@@ -263,6 +263,26 @@ public:
     void clearJobId();
 };
 
+class ServerListener {
+public:
+    void setBindStatus(unsigned char status);
+};
+
+class UpdateManager : public QObject {
+public:
+    void startInstallUpdatePackets();
+    void getCurrentPacketDownloadProgress(int &type, int &progress);
+    void versionDetail(const QString &version, int &major, int &minor, int &patch);
+};
+
+namespace WIFINAMESPACE {
+class Wifi {
+public:
+    void wifiApStop();
+    void wifiStaStop();
+};
+} // namespace WIFINAMESPACE
+
 class QrencodeApp : public QWidget { // _ZTI11QrencodeApp base _ZTI7QWidget (ff_batch9_polish.cpp 252B _ZTV11QrencodeApp)
 public:
     static QrencodeApp *instQrencodeApp;
@@ -449,7 +469,13 @@ public:
     bool m_videoOpen;              // +0x158
     uint8_t pad0h[0x03];           // +0x159..+0x15c
     QString m_pushUrl;             // +0x15c (ff_batch11_mainwindow.cpp)
-    uint8_t pad1[0x08];            // +0x160..+0x168
+    // +0x160/+0x164 stream addresses (AppClient::getStreamAddress
+    // @0x1b1d3c ldr [r3,#0x160], getHlsStreamAddress
+    // ff_batch11_serial_app.cpp; ff_batch8_ui_dialogs.cpp spells
+    // the same pair there). Unaccessed in this TU; QString (4B)
+    // keeps offsets identical to the former pad1[0x08].
+    QString m_streamAddr;          // +0x160
+    QString m_hlsStreamAddr;       // +0x164
     QMutex m_ailiMutex;            // +0x168 (ff_batch11_mainwindow.cpp)
     RTMPControl *m_rtmpControl;    // +0x16c
     QMutex m_rtmpMutex;            // +0x170
@@ -469,7 +495,10 @@ public:
     bool m_cameraExist;            // +0x1aa (ff_batch11_mainwindow.cpp)
     uint8_t pad4b[0x01];
     HotPlug *m_hotPlug;            // +0x1ac (ff_batch11_mainwindow.cpp)
-    uint8_t pad4c[0x04];
+    // +0x1b0 m_wifi (WIFINAMESPACE::Wifi*; ff_batch11_dialogs.cpp
+    // MainWindow m_wifi @0x1b0, wifiApStop/wifiStaStop call sites).
+    // Unaccessed in this TU; pointer (4B) splits former pad4c[0x04].
+    WIFINAMESPACE::Wifi *m_wifi;   // +0x1b0
     NetworkType m_networkType;     // +0x1b4
     int m_printBuildTime;          // +0x1b8
     int m_printTimeUsed;           // +0x1bc
@@ -508,7 +537,15 @@ public:
     pthread_mutex_t m_homeMutex;   // +0x288 (size 0x18 -> 0x2a0)
     pthread_mutex_t m_ledMutex;    // +0x2a0 (size 0x18 -> 0x2b8)
     bool m_openLed;                // +0x2b8
-    uint8_t pad5h[0x2f];
+    uint8_t pad5h[0x17];           // +0x2b9..+0x2d0
+    ServerListener *m_serverListener; // +0x2d0 (ff_batch8_ui_dialogs.cpp
+                                      // MainWindow m_serverListener,
+                                      // AppClient::doNimLogouted
+                                      // @0x1b99fc setBindStatus(0))
+    uint8_t pad5i[0x10];           // +0x2d4..+0x2e4
+    UpdateManager *m_updateManager; // +0x2e4 (ff_batch11_dialogs.cpp
+                                      // m_updateManager/m_updateMgr;
+                                      // ff_batch8_ui_dialogs.cpp)
     Language_Type m_language;      // +0x2e8
 
     // Methods defined in this TU, in VA/definition order below

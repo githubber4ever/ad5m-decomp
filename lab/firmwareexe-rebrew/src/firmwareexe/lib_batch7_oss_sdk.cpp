@@ -103,10 +103,20 @@ public:
     void setUploadId(const std::string &v);
     std::string &MetaData();
 private:
-    uint8_t pad0_[0x4c];
-    std::string m_uploadId;
-    uint8_t pad1_[0x8];
-    std::string m_metaData;
+    // Head per canonical OssObjectRequest base (lib_batch9 dtors:
+    // ServiceRequest 0x30 + bucket_/key_ @+0x30/+0x34 +
+    // requestPayer_ @+0x38 + versionId_ @+0x3c = 0x40) then own
+    // m0_ @+0x40 (lib_batch9_oss_dtors_pic.cpp CompleteMultipart-
+    // UploadRequest layout: m0_ @+0x40, m1_ @+0x4c, m2_ @+0x50,
+    // m3_ @+0x58). Accessor offsets unchanged (uploadId @+0x4c = m1_,
+    // metaData @+0x58 = m3_); former pad1_[0x8] covered m2_/p2_.
+    uint8_t pad0_[0x40];
+    std::string m0_;        // +0x40
+    uint8_t pad1_[0x8];     // +0x44..+0x4c
+    std::string m_uploadId; // +0x4c (m1_)
+    std::string m2_;        // +0x50
+    uint8_t pad2_[0x4];     // +0x54..+0x58
+    std::string m_metaData; // +0x58 (m3_)
 };
 
 class CompleteMultipartUploadResult {
@@ -150,19 +160,35 @@ private:
     bool m_deleteMarker;
 };
 
+class ObjectIdentifier {
+public:
+    const std::string &Key() const;
+    const std::string &VersionId() const;
+private:
+    std::string m_key;
+    std::string m_versionId;
+};
+
 class DeleteObjectVersionsRequest {
 public:
     void setQuiet(bool v);
     void setEncodingType(const std::string &v);
     bool Quiet() const;
     const std::string &EncodingType() const;
-    const std::string &Objects() const;
+    const std::vector<ObjectIdentifier> &Objects() const;
 private:
     uint8_t pad0_[0x38];
-    bool m_quiet;
-    uint8_t pad1_[0x3];
-    std::string m_encodingType;
-    std::string m_objects;
+    bool m_quiet;                    // +0x38
+    uint8_t pad1_[0x3];              // +0x39..+0x3b
+    std::string m_encodingType;      // +0x3c
+    // Canonical lib_batch9_oss_methods.cpp
+    // DeleteObjectVersionsRequest: objects_ is
+    // std::vector<ObjectIdentifier> (12B on arm32; addObject
+    // @0x308fc0/clearObjects @0x309010), requestPayer_ @+0x4c
+    // (lib_batch8_oss_sdk.cpp setRequestPayer). Accessor return
+    // offset (+0x40) unchanged; type was 4B std::string.
+    std::vector<ObjectIdentifier> m_objects; // +0x40 (12B -> +0x4c)
+    uint32_t m_requestPayer;         // +0x4c (RequestPayer enum)
 };
 
 class DeleteObjectVersionsResult {
@@ -182,13 +208,19 @@ public:
     void setEncodingType(const std::string &v);
     bool Quiet() const;
     const std::string &EncodingType() const;
-    const std::string &KeyList() const;
+    const std::list<std::string> &KeyList() const;
 private:
     uint8_t pad0_[0x38];
-    bool m_quiet;
-    uint8_t pad1_[0x3];
-    std::string m_encodingType;
-    std::string m_keyList;
+    bool m_quiet;                    // +0x38
+    uint8_t pad1_[0x3];              // +0x39..+0x3b
+    std::string m_encodingType;      // +0x3c
+    // Canonical lib_batch9_oss_methods.cpp DeleteObjectsRequest:
+    // keyList_ is std::list<std::string> (8B on arm32; clearKeyList
+    // @0x307520 clears +0x40), requestPayer_ @+0x48
+    // (lib_batch8_oss_sdk.cpp setRequestPayer). Accessor/KeyList
+    // return offset (+0x40) unchanged; type was 4B std::string.
+    std::list<std::string> m_keyList; // +0x40 (8B -> +0x48)
+    uint32_t m_requestPayer;         // +0x48 (RequestPayer enum)
 };
 
 class DeleteObjectsResult {
@@ -625,14 +657,6 @@ private:
     std::string m_metaData;
 };
 
-class ObjectIdentifier {
-public:
-    const std::string &Key() const;
-    const std::string &VersionId() const;
-private:
-    std::string m_key;
-    std::string m_versionId;
-};
 
 // Sibling lib_batch9_oss_methods.cpp ObjectMetaData: two 24B
 // HeaderCollection maps at +0x00/+0x18 (C1 @0x2d7dac/D1
@@ -1274,7 +1298,7 @@ const std::string &AlibabaCloud::OSS::DeleteObjectsRequest::EncodingType() const
 
 // ADDRESS: FIRMWAREEXE 0x00307498
 // SYMBOL: _ZNK12AlibabaCloud3OSS20DeleteObjectsRequest7KeyListEv
-const std::string &AlibabaCloud::OSS::DeleteObjectsRequest::KeyList() const
+const std::list<std::string> &AlibabaCloud::OSS::DeleteObjectsRequest::KeyList() const
 {
     return m_keyList;
 }
@@ -1351,7 +1375,7 @@ const std::string &AlibabaCloud::OSS::DeleteObjectVersionsRequest::EncodingType(
 
 // ADDRESS: FIRMWAREEXE 0x00308ff8
 // SYMBOL: _ZNK12AlibabaCloud3OSS27DeleteObjectVersionsRequest7ObjectsEv
-const std::string &AlibabaCloud::OSS::DeleteObjectVersionsRequest::Objects() const
+const std::vector<ObjectIdentifier> &AlibabaCloud::OSS::DeleteObjectVersionsRequest::Objects() const
 {
     return m_objects;
 }
