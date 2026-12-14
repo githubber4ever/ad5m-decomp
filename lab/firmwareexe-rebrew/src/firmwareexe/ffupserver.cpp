@@ -35,18 +35,22 @@
 // all 9 bodies here are first-party bodies
 // (CloudClient/UpdateServerImpl/NetworkManager are FlashForge
 // code, not third-party); rebrew status count (10,539 LIBRARY,
-// 8,632 sourceless + 1,907 file-bound; 2,519 FUNCTION, 183 rows
+// 8,632 sourceless + 1,907 file-bound; 2,520 FUNCTION, 183 rows
 // with no kind yet) comes from match-lib entries, none bound to
-// this file except the 6 FUNCTION rows above. Dry-run match-lib
-// against toolchain libstdc++.a matched only the same 5
+// this file except the 6 FUNCTION rows above (the other 3 VAs
+// here are kind-less RELOC rows resolving via // SYMBOL:). Dry-run
+// match-lib against toolchain libstdc++.a matched only the same 5
 // already-recorded LIBRARY symbols (170B; 3 EXACT + 2 RELOC)
 // project-wide and libgcc.a matched 0 -- no VA in this TU is a
 // libstdc++/libgcc bit, and no new entry was applied (all 5
 // already LIBRARY in toml). libc_nonshared.a dry-run matches 5
 // other VAs (96B eglibc __libc_csu_*/__stat/__fstat/stat64,
-// 4 RELOC + 1 EXACT) with no toml entries yet; not applied here
-// (rebrew-functions.toml is outside this run's writable scope,
-// and none of those VAs is in this TU).
+// 4 RELOC + 1 EXACT, 0x003975d0..0x0039762c) with no toml entries
+// yet; pending --apply by the toml owner (rebrew-functions.toml
+// is outside this run's writable scope, and none of those VAs
+// is in this TU). Source-dir dry-runs likewise add nothing new
+// (zlib 29 matched/0 new, libqrencode 32/0, librtmp 56/0,
+// paho-mqtt-c 156/0 -- every VA already recorded).
 
 #include <stdint.h>
 #include <signal.h>

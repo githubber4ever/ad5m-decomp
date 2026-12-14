@@ -22,12 +22,18 @@
 // different flag sets live in lib_batch9_oss_ctors_cm_pic.cpp and
 // lib_batch9_oss_ctors_def.cpp -- do not merge across -fPIC/-fno-pic
 // boundaries.
-// Library-attribution audit 2026-12-14: all 22 bodies here are
-// LIBRARY (AlibabaCloud OSS, aliyun-oss-cpp-sdk (master), all
-// RELOC in rebrew-functions.toml, file-bound to this TU); zero
-// are tagged FUNCTION and no VA here collides with a
-// first-party TU. Dry-run toolchain match-lib (libstdc++.a 5
-// matches/170B, libgcc.a 0) touches no VA in this TU.
+// Library-attribution audit 2026-12-14 (re-verified 2026-12-14):
+// all 22 bodies here are LIBRARY (AlibabaCloud OSS,
+// aliyun-oss-cpp-sdk (master), all RELOC in
+// rebrew-functions.toml, file-bound to this TU); zero are tagged
+// FUNCTION and no VA here collides with a first-party TU.
+// Dry-run toolchain match-lib (libstdc++.a 5 matches/170B
+// already recorded, libgcc.a 0; libc_nonshared.a 5 eglibc
+// matches/96B at 0x003975d0..0x0039762c pending toml-owner
+// --apply, toml outside this run's writable scope) touches no
+// VA in this TU. Source-dir dry-runs add nothing new (zlib 29
+// matched/0 new, libqrencode 32/0, librtmp 56/0, paho-mqtt-c
+// 156/0 -- every VA already recorded as LIBRARY).
 // Class-owned sectioning (2026-12-14): one ctor per OSS class, each decl
 // grouped with its anchored body under a == <Class> @<VA> == banner,
 // VA-sorted 0x002d7df4..0x003711f8. Upstream OSS TUs interleave these

@@ -28,17 +28,21 @@
 // per VA (never hand-edited toml) and a destination edit outside this
 // run's writable scope, so bodies stay bound here; the sectioning makes
 // that future split a cut-paste of whole sections. No VA moved.
-// Library-attribution audit 2026-12-14: all 36 bodies here are
-// first-party bodies (FlashForge dialogs); Qt 4.8.6 symbols are
-// dynamically linked (DT_NEEDED libQtCore/Gui.so.4) and the stub
-// QWidget/QDialog/QString below only reproduce stock vtable/member
-// offsets (slot 13 setVisible, QString single Data*). No VA in
-// this TU is a statically-linked third-party bit; project-wide Qt
-// 4.8.6 template matches (32 LIBRARY entries in toml, all
-// sourceless) are not file-bound here. Dry-run toolchain
-// match-lib (libstdc++.a 5 matches/170B, libgcc.a 0) touches no
-// VA in this TU; no --apply (rebrew-functions.toml is outside
-// writable scope this run and already records those entries).
+// Library-attribution audit 2026-12-14 (re-verified 2026-12-14):
+// all 36 bodies here are first-party bodies (FlashForge
+// dialogs); Qt 4.8.6 symbols are dynamically linked (DT_NEEDED
+// libQtCore/Gui.so.4) and the stub QWidget/QDialog/QString below
+// only reproduce stock vtable/member offsets (slot 13
+// setVisible, QString single Data*). No VA in this TU is a
+// statically-linked third-party bit; project-wide Qt 4.8.6
+// template matches (32 LIBRARY entries in toml, all sourceless:
+// 2 EXACT + 30 RELOC) are not file-bound here. Dry-run toolchain
+// match-lib (libstdc++.a 5 matches/170B already recorded,
+// libgcc.a 0; libc_nonshared.a 5 eglibc matches/96B at
+// 0x003975d0..0x0039762c pending toml-owner --apply, toml outside
+// this run's writable scope) touches no VA in this TU.
+// Source-dir dry-runs add nothing new (zlib 29 matched/0 new,
+// libqrencode 32/0, librtmp 56/0, paho-mqtt-c 156/0).
 // All 36 toml rows bound here are FUNCTION (RELOC), zero LIBRARY.
 
 #include <stdint.h>
