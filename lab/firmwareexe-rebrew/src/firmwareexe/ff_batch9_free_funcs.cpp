@@ -9,14 +9,17 @@
 
 // ============================================================
 // TU layout (all -O2): distinct original TUs retained in one file,
-// each block self-contained below in VA order within its own cluster:
+// each block self-contained below (block order is load-bearing:
+// rebrew file-test sizes/section layout depend on it -- VA-sorting
+// the blocks regresses pthreadM105/qrc_language; do not reorder):
 //   qrc_language.cpp    0x272360..0x2723c3  qInit/qCleanupResources_language
 //   <libgcc unwind>     0x0cd2e8            unwindCallback (static)
 //   <thread helper>     0x0bd690            pthreadM105
 //   popen.cpp fragment  0x15be60            vpclose (vpopen in own TU)
 // moc_NetworkHot / moc_ExtruderTypeInfo qt_static_metacall blocks
-// (0x26af2c / 0x2701c8) consolidated into ff_batch7_moc.cpp (EOF,
-// with their inline QString stub) and re-proven RELOC there
+// (0x26af2c / 0x2701c8) consolidated into ff_batch7_moc.cpp at their
+// VA slots (with their inline QString stub hoisted there) and
+// re-proven RELOC there
 // (`--no-promote`); their toml rows remain file-less verdicts
 // pending owner rebind (`orphans drop` + `source register` +
 // single-VA test restore) -- do not rebind by hand.

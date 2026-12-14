@@ -15,10 +15,10 @@
 // signals stay in moc_serial_object.cpp (own moc_SerialObject.cpp
 // unit, 29 signals @0x268dd0..0x2696bc, VA-disjoint from the
 // 0x268c6c PrintList block here); NetworkHot/ExtruderTypeInfo
-// metacalls (ex ff_batch9_free_funcs.cpp, appended at EOF with
-// their inline QString stub) are consolidated here and proven
-// RELOC (`--no-promote`, 140/170B) under this TU's cflags,
-// without perturbing
+// metacalls (ex ff_batch9_free_funcs.cpp, with their inline
+// QString stub hoisted above NetworkHot) sit at their VA slots
+// (0x0026af2c / 0x002701c8) and are proven RELOC (`--no-promote`,
+// 140/170B) under this TU's cflags, without perturbing
 // SetTempDialog .part.0 numbering (first-position block above).
 #if defined(__has_include) && __has_include(<QtCore/QObject>) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtGui/QDialog>) && __has_include(<QtGui/QApplication>)
 #include <QtCore/QObject>
@@ -105,7 +105,8 @@ enum Filament_Type {
 // sizes; this moc TU does not reference them.
 
 // TU layout: one class block per moc unit, VA-sorted by first
-// ADDRESS anchor (consolidated from interleaved ff_batch7_moc sections).
+// ADDRESS anchor (consolidated from interleaved ff_batch7_moc sections;
+// NetworkHot/ExtruderTypeInfo ex-EOF blocks now at VA slots).
 // qt_static_metacall precedes its qt_metacall caller within each block
 // so the -O2 IPA .part split matches stock; do not separate pairs.
 // Exception: SetTempDialog (ex ff_batch9_moc25.cpp, consolidated here)
@@ -278,6 +279,101 @@ public:
 };
 // ADDRESS: FIRMWAREEXE 0x0026a240
 void OneLableDialog::qt_static_metacall(QObject *, QMetaObject::Call, int, void **) {}
+
+// Inline QString stub (ex ff_batch9_free_funcs.cpp EOF block): stub-only
+// (no real Qt QString): real QDialog/QString inlining compiles 160B vs
+// 140B stock for NetworkHot, so ref/deref stub is required for RELOC.
+// This TU's stub QMetaObject/QWidget/QDialog heads above already provide
+// the bases; the stub path matches the recorded cflags.
+// Qt 4.8.6 qstring.h: copy ctor = { d(other.d); d->ref.ref(); },
+// dtor = { if (!d->ref.deref()) free(d); }.
+
+struct QBasicAtomicInt {
+    volatile int _q_value;
+    bool ref() __attribute__((always_inline)) {
+        register int newValue;
+        register int result;
+        asm volatile("0:\n"
+                     "ldrex %[newValue], [%[_q_value]]\n"
+                     "add %[newValue], %[newValue], #1\n"
+                     "strex %[result], %[newValue], [%[_q_value]]\n"
+                     "teq %[result], #0\n"
+                     "bne 0b\n"
+                     : [newValue] "=&r" (newValue),
+                       [result] "=&r" (result),
+                       "+m" (_q_value)
+                     : [_q_value] "r" (&_q_value)
+                     : "cc", "memory");
+        return newValue != 0;
+    }
+    bool deref() __attribute__((always_inline)) {
+        register int newValue;
+        register int result;
+        asm volatile("0:\n"
+                     "ldrex %[newValue], [%[_q_value]]\n"
+                     "sub %[newValue], %[newValue], #1\n"
+                     "strex %[result], %[newValue], [%[_q_value]]\n"
+                     "teq %[result], #0\n"
+                     "bne 0b\n"
+                     : [newValue] "=&r" (newValue),
+                       [result] "=&r" (result),
+                       "+m" (_q_value)
+                     : [_q_value] "r" (&_q_value)
+                     : "cc", "memory");
+        return newValue != 0;
+    }
+};
+class QString {
+public:
+    struct Data {
+        QBasicAtomicInt ref;
+        int alloc, size;
+        unsigned short *data;
+        unsigned short clean : 1;
+        unsigned short simpletext : 1;
+        unsigned short righttoleft : 1;
+        unsigned short asciiCache : 1;
+        unsigned short capacity : 1;
+        unsigned short reserved : 11;
+        unsigned short array[1];
+    };
+    Data *d;
+    QString(const QString &other) : d(other.d) { d->ref.ref(); }
+    ~QString() { if (!d->ref.deref()) free(d); }
+    static void free(Data *dd);
+};
+
+// --- NetworkHot (moc; ex ff_batch9_free_funcs.cpp, distinct moc_networkHot.cpp TU) ---
+// VA slot 0x0026af2c between OneLableDialog 0x0026a240 and LoadFilament
+// 0x0026b36c; no .part clone, so position cannot perturb SetTempDialog
+// .part.0 numbering (first-position block above). Inline QString stub
+// in the stub block below is required for RELOC (see stub comment).
+class NetworkHot : public QDialog { // _ZTI base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE (ff_batch9_qwidget_thunks.cpp)
+public:
+    static const QMetaObject staticMetaObject;
+    void on_hidePasswd_pressed();
+    void receiveData(QString data);
+    void on_switchHot_clicked();
+    void doApThreadEnd();
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+};
+
+// ADDRESS: FIRMWAREEXE 0x0026af2c
+// SYMBOL: _ZN10NetworkHot18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+void NetworkHot::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        NetworkHot *_t = static_cast<NetworkHot *>(_o);
+        switch (_id) {
+        case 0: QMetaObject::activate(_t, &staticMetaObject, 0, 0); break;
+        case 1: _t->on_hidePasswd_pressed(); break;
+        case 2: _t->receiveData((*reinterpret_cast< QString(*)>(_a[1]))); break;
+        case 3: _t->on_switchHot_clicked(); break;
+        case 4: _t->doApThreadEnd(); break;
+        default: ;
+        }
+    }
+}
 
 // --- LoadFilament (moc) ---
 class LoadFilament : public QWidget { // _ZTI12LoadFilament base _ZTI7QWidget (ff_batch9_qwidget_thunks.cpp; kept QWidget there)
@@ -585,6 +681,50 @@ void GlobalDomainManager::sigDomainChanged(std::string _t1)
     QMetaObject::activate(this, &staticMetaObject, 0, _a);
 }
 
+// --- ExtruderTypeInfo (moc; ex ff_batch9_free_funcs.cpp, distinct moc_extruderTypeInfo.cpp TU) ---
+// VA slot 0x002701c8 between GlobalDomainManager 0x00270128 and InputCamera
+// 0x00271508; no .part clone. Uses inline QString stub hoisted above.
+class ExtruderTypeInfo : public QDialog { // _ZTI base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE (ff_batch9_qwidget_thunks.cpp)
+public:
+    static const QMetaObject staticMetaObject;
+    void on_toolButton_clicked();
+    void on_btnType1_pressed();
+    void on_btnType2_pressed();
+    void on_btnType3_pressed();
+    void on_btnType4_pressed();
+    void on_btnType1_clicked();
+    void on_btnType2_clicked();
+    void on_btnType3_clicked();
+    void on_btnType4_clicked();
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+};
+
+// ADDRESS: FIRMWAREEXE 0x002701c8
+// SYMBOL: _ZN16ExtruderTypeInfo18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+void ExtruderTypeInfo::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        ExtruderTypeInfo *_t = static_cast<ExtruderTypeInfo *>(_o);
+        switch (_id) {
+        case 0: {
+            QString _t1 = (*reinterpret_cast< QString(*)>(_a[1]));
+            void *_a2[] = { 0, const_cast<void *>(reinterpret_cast<const void *>(&_t1)) };
+            QMetaObject::activate(_t, &staticMetaObject, 0, _a2);
+        } break;
+        case 1: _t->on_toolButton_clicked(); break;
+        case 2: _t->on_btnType1_pressed(); break;
+        case 3: _t->on_btnType2_pressed(); break;
+        case 4: _t->on_btnType3_pressed(); break;
+        case 5: _t->on_btnType4_pressed(); break;
+        case 6: _t->on_btnType1_clicked(); break;
+        case 7: _t->on_btnType2_clicked(); break;
+        case 8: _t->on_btnType3_clicked(); break;
+        case 9: _t->on_btnType4_clicked(); break;
+        default: ;
+        }
+    }
+}
+
 // --- InputCamera (moc) ---
 class InputCamera : public QObject {
 public:
@@ -861,144 +1001,3 @@ public:
 };
 // ADDRESS: FIRMWAREEXE 0x002722b4
 void CloudDecompressingDialog::qt_static_metacall(QObject *, QMetaObject::Call, int, void **) {}
-
-
-// --- NetworkHot / ExtruderTypeInfo moc (ex ff_batch9_free_funcs.cpp) ---
-// Consolidated here (all -O2): original symtab FILE units
-// moc_networkHot.cpp (qt_static_metacall 0x0026af2c GLOBAL, no
-// .part clone) and moc_extruderTypeInfo.cpp (0x002701c8 GLOBAL) are
-// distinct original TUs retained as VA blocks in this consolidated
-// moc TU. Placed after CloudDecompressingDialog (0x002722b4), past
-// SetTempDialog's first-position .part.0 split, so appended
-// definitions cannot perturb that clone numbering. Stub-only (no
-// real Qt QString): real QDialog/QString inlining compiles 160B vs
-// 140B stock for NetworkHot (see ex free_funcs note), so the inline
-// QBasicAtomicInt/QString ref/deref stub below is required for
-// RELOC. The stub QMetaObject/QWidget/QDialog heads in
-// ff_batch9_free_funcs.cpp are NOT repeated here: this TU's heads
-// above (stub fallback, or real Qt when __has_include) already
-// provide them; the stub path matches the recorded cflags.
-// Qt 4.8.6 qstring.h: copy ctor = { d(other.d); d->ref.ref(); },
-// dtor = { if (!d->ref.deref()) free(d); }.
-
-struct QBasicAtomicInt {
-    volatile int _q_value;
-    bool ref() __attribute__((always_inline)) {
-        register int newValue;
-        register int result;
-        asm volatile("0:\n"
-                     "ldrex %[newValue], [%[_q_value]]\n"
-                     "add %[newValue], %[newValue], #1\n"
-                     "strex %[result], %[newValue], [%[_q_value]]\n"
-                     "teq %[result], #0\n"
-                     "bne 0b\n"
-                     : [newValue] "=&r" (newValue),
-                       [result] "=&r" (result),
-                       "+m" (_q_value)
-                     : [_q_value] "r" (&_q_value)
-                     : "cc", "memory");
-        return newValue != 0;
-    }
-    bool deref() __attribute__((always_inline)) {
-        register int newValue;
-        register int result;
-        asm volatile("0:\n"
-                     "ldrex %[newValue], [%[_q_value]]\n"
-                     "sub %[newValue], %[newValue], #1\n"
-                     "strex %[result], %[newValue], [%[_q_value]]\n"
-                     "teq %[result], #0\n"
-                     "bne 0b\n"
-                     : [newValue] "=&r" (newValue),
-                       [result] "=&r" (result),
-                       "+m" (_q_value)
-                     : [_q_value] "r" (&_q_value)
-                     : "cc", "memory");
-        return newValue != 0;
-    }
-};
-class QString {
-public:
-    struct Data {
-        QBasicAtomicInt ref;
-        int alloc, size;
-        unsigned short *data;
-        unsigned short clean : 1;
-        unsigned short simpletext : 1;
-        unsigned short righttoleft : 1;
-        unsigned short asciiCache : 1;
-        unsigned short capacity : 1;
-        unsigned short reserved : 11;
-        unsigned short array[1];
-    };
-    Data *d;
-    QString(const QString &other) : d(other.d) { d->ref.ref(); }
-    ~QString() { if (!d->ref.deref()) free(d); }
-    static void free(Data *dd);
-};
-class NetworkHot : public QDialog { // _ZTI base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE (ff_batch9_qwidget_thunks.cpp)
-public:
-    static const QMetaObject staticMetaObject;
-    void on_hidePasswd_pressed();
-    void receiveData(QString data);
-    void on_switchHot_clicked();
-    void doApThreadEnd();
-    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
-};
-
-// ADDRESS: FIRMWAREEXE 0x0026af2c
-// SYMBOL: _ZN10NetworkHot18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
-void NetworkHot::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
-{
-    if (_c == QMetaObject::InvokeMetaMethod) {
-        NetworkHot *_t = static_cast<NetworkHot *>(_o);
-        switch (_id) {
-        case 0: QMetaObject::activate(_t, &staticMetaObject, 0, 0); break;
-        case 1: _t->on_hidePasswd_pressed(); break;
-        case 2: _t->receiveData((*reinterpret_cast< QString(*)>(_a[1]))); break;
-        case 3: _t->on_switchHot_clicked(); break;
-        case 4: _t->doApThreadEnd(); break;
-        default: ;
-        }
-    }
-}
-
-class ExtruderTypeInfo : public QDialog { // _ZTI base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE (ff_batch9_qwidget_thunks.cpp)
-public:
-    static const QMetaObject staticMetaObject;
-    void on_toolButton_clicked();
-    void on_btnType1_pressed();
-    void on_btnType2_pressed();
-    void on_btnType3_pressed();
-    void on_btnType4_pressed();
-    void on_btnType1_clicked();
-    void on_btnType2_clicked();
-    void on_btnType3_clicked();
-    void on_btnType4_clicked();
-    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
-};
-
-// ADDRESS: FIRMWAREEXE 0x002701c8
-// SYMBOL: _ZN16ExtruderTypeInfo18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
-void ExtruderTypeInfo::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
-{
-    if (_c == QMetaObject::InvokeMetaMethod) {
-        ExtruderTypeInfo *_t = static_cast<ExtruderTypeInfo *>(_o);
-        switch (_id) {
-        case 0: {
-            QString _t1 = (*reinterpret_cast< QString(*)>(_a[1]));
-            void *_a2[] = { 0, const_cast<void *>(reinterpret_cast<const void *>(&_t1)) };
-            QMetaObject::activate(_t, &staticMetaObject, 0, _a2);
-        } break;
-        case 1: _t->on_toolButton_clicked(); break;
-        case 2: _t->on_btnType1_pressed(); break;
-        case 3: _t->on_btnType2_pressed(); break;
-        case 4: _t->on_btnType3_pressed(); break;
-        case 5: _t->on_btnType4_pressed(); break;
-        case 6: _t->on_btnType1_clicked(); break;
-        case 7: _t->on_btnType2_clicked(); break;
-        case 8: _t->on_btnType3_clicked(); break;
-        case 9: _t->on_btnType4_clicked(); break;
-        default: ;
-        }
-    }
-}
