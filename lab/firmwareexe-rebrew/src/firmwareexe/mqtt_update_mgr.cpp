@@ -4,6 +4,7 @@
 #include <pthread.h>
 #include <string>
 #include <vector>
+#include <time.h>
 
 // MqttManager + UpdateManager (33 first-party FUNCTION rows, -O2).
 // Attribution: mqtt::async_client::is_connected() @0x0004303c is
@@ -62,8 +63,7 @@ extern "C" int MQTTAsync_isConnected(void *handle);
 
 namespace mqtt {
 // Canonical layout per lib_batch8_mqttpp.cpp:371 mqtt::async_client:
-// vptr +0x00, pad0_[0x18] to +0x1c (secondary iasync_client
-// subobject span), cli_ (MQTTAsync handle) at +0x1c, serverURI_
+// vptr +0x00, lock_ (std::mutex 24B) +0x04..+0x1b, cli_ (MQTTAsync handle) at +0x1c, serverURI_
 // +0x20, clientId_ +0x24 (lib_batch8_mqttpp.cpp:398-400, disasm
 // @0x375afa/@0x375b2a); is_connected() @0x0004303c loads cli_ at
 // +0x1c. v0..v16 below are this TU's is_connected()-only vtable
@@ -76,8 +76,10 @@ namespace mqtt {
 // Only cli_ is spelled here (strings unused).
 class async_client {
 public:
-    uint8_t pad0_[0x18]; // +0x04..+0x1b secondary iasync_client subobject (lib_batch8_mqttpp.cpp:397)
+    pthread_mutex_t lock_; // +0x04 (24B; std::mutex lock_ in lib_batch8_mqttpp.cpp gnu++11 TU, pthread_mutex_t spelling here under gnu++98 cflags)
     void *cli_; // +0x1c (MQTTAsync handle; lib_batch8_mqttpp.cpp:398)
+    std::string serverURI_; // +0x20
+    std::string clientId_;  // +0x24
 
     virtual void v0();
     virtual void v1();
@@ -288,18 +290,47 @@ enum PackageType {
     PKG_SOFTWARE = 3
 };
 
+struct PkgVersionInfo {
+    PackageType type; // +0x00
+    int major;        // +0x04
+    int minor;        // +0x08
+    int patch;        // +0x0c
+    int appId;        // +0x10
+    int platform;     // +0x14
+    time_t buildTime; // +0x18
+};
+struct CheckParam {
+    std::string sn;                       // +0x00
+    std::string vid;                      // +0x04
+    std::string pid;                      // +0x08
+    std::string name;                     // +0x0c
+    std::string oemName;                  // +0x10
+    PkgVersionInfo hardwareVersion;       // +0x14 (0x1c -> +0x30)
+    std::vector<PkgVersionInfo> versions; // +0x30 (0x3c total)
+    CheckParam();
+    CheckParam &operator=(const CheckParam &other);
+};
+
 // Canonical layout per ff_batch10_o0_sdk2.cpp/ff_batch8_structs.cpp
 // PackageInfo (0x20B): type +0x00, forceUpdate +0x04, buildTime
 // (time_t) +0x08, ver/md5/url/changelistZhCN/changelistEn strings
 // at +0x0c..0x1c (parserPackageInfo str [r3,#8] @0x2cdc5e).
-// Kept as a trivial pad here (0x18B): string members would make
-// vector<PackageInfo> non-trivial and change this TU's vector
-// instantiation codegen (see ff_batch10_o0_sdk2.cpp for the defining
-// TU with the real layout). PackageUpdateInfo is 0x18B on target
-// either way (vector is one pointer), so UpdateManager offsets
-// (+0x14 m_pkgUpdateInfo) are unaffected.
+// Real layout below (0x20B) verified: vector<PackageInfo> copy in
+// getPackageUpdateInfo stays RELOC-identical (66/66B); earlier
+// 0x18B trivial-pad spelling also matched codegen but hid the
+// canonical fields evidenced in ff_batch8_structs.cpp.
 struct PackageInfo {
-    uint8_t m_storage[0x18]; // canonical size 0x20; see above
+    PackageType type;              // +0x00
+    int forceUpdate;               // +0x04 ("force_update" JSON)
+    time_t buildTime;              // +0x08 (parserPackageInfo str [r3,#8] @0x2cdc5e)
+    std::string ver;               // +0x0c
+    std::string md5;               // +0x10
+    std::string url;               // +0x14
+    std::string changelistZhCN;    // +0x18
+    std::string changelistEn;      // +0x1c
+    PackageInfo();
+    PackageInfo(const PackageInfo &other);
+    PackageInfo &operator=(const PackageInfo &other);
 };
 
 // Canonical names per ff_batch8_structs.cpp PackageUpdateInfo.
@@ -312,7 +343,9 @@ struct PackageUpdateInfo {
 
 class UpdateServer {
 public:
-    uint8_t m_prefix[8]; // +0x00 receiver head (UpdateManager +0xdc)
+    // Canonical member m_impl (update_server.cpp 8B shared_ptr<UpdateServerImpl> at +0x00);
+    // std::shared_ptr unavailable under this TU gnu++98 cflags, spelled as ptr+control pair (8B).
+    struct ImplPtr { void *_ptr; void *_control; } m_impl; // +0x00 (8B)
     int stopDownload();
 };
 
@@ -338,12 +371,9 @@ public:
     uint8_t m_qobjectHead[0x0c]; // +0x08..+0x13 QObject-derived head to first member
     ffupserver::PackageUpdateInfo m_pkgUpdateInfo; // +0x14 (size 0x18 -> 0x2c)
     ffupserver::PackageType m_pkgType;             // +0x2c
-    // +0x30 ffupserver::CheckParam m_checkParam (0x3c, canonical in
-    // ff_batch9_final_o2.cpp): checkUpdateFromUpdateSever @0x152de0
-    // passes this+0x30 (r7) as checkUpdate arg1 @0x152e32. Kept as
-    // byte pad here: no accessor in this TU, spelling the struct
-    // would pull its string/vector members into this TU's codegen.
-    uint8_t m_checkParam[0x3c]; // +0x30..+0x6b ffupserver::CheckParam
+    // +0x30 ffupserver::CheckParam m_checkParam (0x3c): checkUpdateFromUpdateSever @0x152de0
+    // passes this+0x30 (r7) as checkUpdate arg1 @0x152e32.
+    ffupserver::CheckParam m_checkParam; // +0x30..+0x6b
     update_firmware_process m_process;             // +0x6c
     pthread_mutex_t m_processMutex;                // +0x70 (size 0x18 -> 0x88)
     pthread_mutex_t m_progressMutex;               // +0x88 (size 0x18 -> 0xa0)

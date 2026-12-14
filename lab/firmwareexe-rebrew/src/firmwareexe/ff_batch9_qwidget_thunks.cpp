@@ -155,8 +155,7 @@ Keyboard::~Keyboard() {}
 namespace ffsdk {
 class CommServer {
 public:
-    struct DeviceEvent {
-    };
+    struct DeviceEvent; // forward-only: no fields evidenced in any TU (ffsdk.cpp:21 canonical)
     // Binary _ZTVN5ffsdk10CommServer12CommListenerE @0x60aad8,
     // _ZTIN5ffsdk10CommServer12CommListenerE @0x60ab18 (8B):
     // slots D1(0), D0(0), cmdReceived, dataReceived(pure), deviceEvent,

@@ -124,7 +124,7 @@ public:
     // out-of-line here, so internal vector storage is never
     // accessed in this TU; no per-field evidence in
     // parseCommand, so no per-field names are guessed.
-    uint32_t m_storage[11]; // opaque match_results storage (44B)
+    uint32_t m_storage[11]; // opaque 44B storage: vector<sub_match> prefix/suffix/m_flags internal, never accessed in this TU (what[] out-of-line)
     explicit match_results(const Allocator &a = Allocator());
     ~match_results();
     const sub_match<BidiIterator> &operator[](int sub) const;
@@ -133,6 +133,7 @@ public:
 };
 
 typedef match_results<std::string::const_iterator> smatch;
+typedef char match_results_storage_must_be_44[sizeof(smatch) == 44 ? 1 : -1];
 
 template <class ST, class SA, class Allocator, class charT, class traits>
 bool regex_search(const std::basic_string<charT, ST, SA> &s,
