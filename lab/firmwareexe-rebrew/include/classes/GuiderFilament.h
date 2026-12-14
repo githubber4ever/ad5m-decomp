@@ -1,6 +1,8 @@
 #ifndef REBREW_SCAFFOLD_GUIDERFILAMENT_H
 #define REBREW_SCAFFOLD_GUIDERFILAMENT_H
 
+#include <stddef.h>
+#include <stdint.h>
 #include <QtCore/QString>
 #include <QtCore/QTimer>
 #include <QtGui/QDialog>
@@ -187,5 +189,9 @@ public:
     // 0x0026d4c4 (42 B) _ZN14GuiderFilament11qt_metacallEN11QMetaObject4CallEiPPv
     //   GuiderFilament::qt_metacall(QMetaObject::Call, int, void**);
 };
+typedef char guiderfilament_assert_qobject_head[(sizeof(QObject) == 8) ? 1 : -1];
+typedef char guiderfilament_assert_qdialog_end[(sizeof(QDialog) == 0x14) ? 1 : -1];
+typedef char guiderfilament_assert_ui[(offsetof(GuiderFilament, ui) == 0x14) ? 1 : -1];
+typedef char guiderfilament_assert_size[(sizeof(GuiderFilament) == 0x40) ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_GUIDERFILAMENT_H

@@ -1,6 +1,7 @@
 #ifndef REBREW_SCAFFOLD_WAITTEMPARRIVE_H
 #define REBREW_SCAFFOLD_WAITTEMPARRIVE_H
 
+#include <stddef.h>
 #include <QtCore/QString>
 #include <QtGui/QDialog>
 
@@ -127,5 +128,9 @@ public:
     // 0x0026ceb4 (38 B) _ZN14WaitTempArrive11qt_metacallEN11QMetaObject4CallEiPPv
     //   WaitTempArrive::qt_metacall(QMetaObject::Call, int, void**);
 };
+typedef char waittemp_assert_qobject_head[(sizeof(QObject) == 8) ? 1 : -1];
+typedef char waittemp_assert_qdialog_end[(sizeof(QDialog) == 0x14) ? 1 : -1];
+typedef char waittemp_assert_ui[(offsetof(WaitTempArrive, ui) == 0x14) ? 1 : -1];
+typedef char waittemp_assert_size[(sizeof(WaitTempArrive) == 0x1c) ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_WAITTEMPARRIVE_H

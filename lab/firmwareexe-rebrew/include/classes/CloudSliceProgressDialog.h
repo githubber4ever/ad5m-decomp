@@ -1,6 +1,7 @@
 #ifndef REBREW_SCAFFOLD_CLOUDSLICEPROGRESSDIALOG_H
 #define REBREW_SCAFFOLD_CLOUDSLICEPROGRESSDIALOG_H
 
+#include <stddef.h>
 #include <QtCore/QString>
 #include <QtGui/QDialog>
 
@@ -129,5 +130,9 @@ public:
     // 0x0027223c (46 B) _ZN24CloudSliceProgressDialog11qt_metacallEN11QMetaObject4CallEiPPv
     //   CloudSliceProgressDialog::qt_metacall(QMetaObject::Call, int, void**);
 };
+typedef char csprogress_assert_qobject_head[(sizeof(QObject) == 8) ? 1 : -1];
+typedef char csprogress_assert_qdialog_end[(sizeof(QDialog) == 0x14) ? 1 : -1];
+typedef char csprogress_assert_ui[(offsetof(CloudSliceProgressDialog, ui) == 0x14) ? 1 : -1];
+typedef char csprogress_assert_size[(sizeof(CloudSliceProgressDialog) == 0x1c) ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_CLOUDSLICEPROGRESSDIALOG_H

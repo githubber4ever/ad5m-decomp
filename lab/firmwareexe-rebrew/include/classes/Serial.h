@@ -1,6 +1,7 @@
 #ifndef REBREW_SCAFFOLD_SERIAL_H
 #define REBREW_SCAFFOLD_SERIAL_H
 
+#include <stddef.h>
 #include <QtCore/QObject>
 #include <QtCore/QString>
 #include <string>
@@ -131,5 +132,9 @@ public:
     // 0x00268d90 (44 B) _ZN6Serial11qt_metacallEN11QMetaObject4CallEiPPv
     //   Serial::qt_metacall(QMetaObject::Call, int, void**);
 };
+typedef char serial_assert_qobject_head[(sizeof(QObject) == 8) ? 1 : -1];
+typedef char serial_assert_fd[(offsetof(Serial, m_fd) == 0x08) ? 1 : -1];
+typedef char serial_assert_shutdown[(offsetof(Serial, m_shutDown) == 0xa8) ? 1 : -1];
+typedef char serial_assert_size[(sizeof(Serial) == 0xac) ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_SERIAL_H

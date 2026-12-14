@@ -1,6 +1,8 @@
 #ifndef REBREW_SCAFFOLD_MOREINFO_H
 #define REBREW_SCAFFOLD_MOREINFO_H
 
+#include <stddef.h>
+#include <stdint.h>
 #include <QtCore/QString>
 #include <QtGui/QDialog>
 
@@ -557,5 +559,9 @@ public:
     // 0x002685e0 (48 B) _ZN8MoreInfo11qt_metacallEN11QMetaObject4CallEiPPv
     //   MoreInfo::qt_metacall(QMetaObject::Call, int, void**);
 };
+typedef char moreinfo_assert_qobject_head[(sizeof(QObject) == 8) ? 1 : -1];
+typedef char moreinfo_assert_qdialog_end[(sizeof(QDialog) == 0x14) ? 1 : -1];
+typedef char moreinfo_assert_ui[(offsetof(MoreInfo, ui) == 0x14) ? 1 : -1];
+typedef char moreinfo_assert_size[(sizeof(MoreInfo) == 0x2c) ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_MOREINFO_H
