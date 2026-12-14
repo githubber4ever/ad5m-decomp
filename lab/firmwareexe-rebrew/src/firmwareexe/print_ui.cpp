@@ -832,6 +832,13 @@ void Print::on_chamberInc_clicked()
 // to 0 mod 8. Fragile to preceding sizes; recheck via rebrew test.
 __attribute__((used, noinline)) static void print_cool_dec_pad4() {}
 
+// Toml row FIRMWAREEXE.0x0013b0bc still carries the stale
+// unqualified identity from ff_batch9_utils_app.cpp (name
+// on_coolRightFanDec_clicked, symbol _on_coolRightFanDec_clicked),
+// so `rebrew test print_ui.cpp` skips this anchor (36/37 tested).
+// Anchor below matches firmwareExe .symtab (60B) and the body is
+// RELOC 60/60 via explicit --symbol test; fixing the row needs
+// `source binding rebind`, which refuses .cpp here (see header).
 // ADDRESS: FIRMWAREEXE 0x0013b0bc
 // SYMBOL: _ZN5Print26on_coolRightFanDec_clickedEv
 void Print::on_coolRightFanDec_clicked()
