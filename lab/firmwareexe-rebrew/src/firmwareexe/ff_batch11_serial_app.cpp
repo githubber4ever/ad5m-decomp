@@ -19,6 +19,7 @@
 
 #include <QtCore/QString>
 #include <QtCore/QMutex>
+#include <QtCore/QFile>
 #include <QtCore/QFileInfo>
 #include <stdint.h>
 #include <stdlib.h>
@@ -64,7 +65,14 @@ public:
     // Stock singleton _ZZ19PowerSavingModeFilevE19PowerSavingModeFile
     // @0x6a20d8, OBJECT .bss, size 12 (guard @0x6a20d4, size 4); ctor
     // initializes member at this+8. Empty class here would be size 1.
-    uint8_t pad0[12];
+    // Interior per canonical ff_batch10_serial_free.cpp (ctor @0x12af9c:
+    // QFileC1 +0x00, then QMutexC1 +0x08; get/set lock this+8):
+    // 8B QFile head + 4B QMutex = 12B. Typed with the real Qt 4.8.6
+    // headers already included above (QFile/QMutex, sizeof 8/4 under
+    // the Qt cflags); no body here constructs it, so codegen for
+    // loadPowerCfgFile (call through the factory) is unchanged.
+    QFile m_file;   // +0x00 (8B: vptr + d_ptr)
+    QMutex m_mutex; // +0x08 (4B: d_ptr)
     void getPowerSavingMode(PrintContinueConfig &cfg);
 };
 

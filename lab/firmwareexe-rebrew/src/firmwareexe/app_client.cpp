@@ -107,11 +107,24 @@ public:
 
 class AppClient {
 public:
-    uint8_t pad0[0x204];
+    // Interior slots carved from the former flat pads per the
+    // canonical sibling view in ff_batch8_ui_dialogs.cpp (same
+    // offsets; behaviours there: doNimDisconnected clears m_isCnt
+    // at +0x08, appNimStop/doNimLogoutPre/doNimLogouted store
+    // +0x268/+0x269, doNimDisconnected increments m_retryTimes at
+    // +0x400 and emits it). No AppClient ctor/dtor is defined in
+    // this TU and no body here accesses them, so offsets/sizes
+    // and codegen are unchanged.
+    uint8_t pad0[0x08];
+    bool m_isCnt;                       // +0x08 (ff_batch8_ui_dialogs.cpp)
+    uint8_t pad0a[0x204 - 0x09];
     AppDelayVideoInfo m_delayVideoInfo; // +0x204 (size 0x14 -> 0x218)
-    uint8_t pad0b[0x58];
+    uint8_t pad0b[0x268 - 0x218];
+    bool m_nimBind;                     // +0x268 (ff_batch8_ui_dialogs.cpp)
+    bool m_nimOnline;                   // +0x269 (ff_batch8_ui_dialogs.cpp)
+    uint8_t pad0c[0x270 - 0x26a];
     NimManager *m_nimManager;           // +0x270
-    uint8_t pad0c[0x24];
+    uint8_t pad0d[0x24];
     MqttManager *m_mqttManager;         // +0x298
     HttpCmdManager *m_httpCmdManager;   // +0x29c
     uint8_t pad1[0x28];
@@ -144,7 +157,9 @@ public:
     std::string m_jobId;                // +0x3c8
     uint8_t pad5c[0x04];
     std::string m_sliceTaskId;          // +0x3d0
-    uint8_t pad6[0x30];
+    uint8_t pad6[0x400 - 0x3d4];
+    int m_retryTimes;                   // +0x400 (ff_batch8_ui_dialogs.cpp:
+                                        // ++ in doNimDisconnected, emitted)
     bool m_postStatusThreadExit;        // +0x404
     uint8_t pad7[0x03];
     ffsdk::Mutex m_postStatusMutex;     // +0x408 (size 0x18 -> 0x420)

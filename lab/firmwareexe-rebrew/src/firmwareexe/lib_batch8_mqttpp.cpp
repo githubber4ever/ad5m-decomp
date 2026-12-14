@@ -112,13 +112,28 @@ private:
     // Offsets verified by getters: get_client ldr [r0,#0x54] @0x00375a7c,
     // get_return_code ldr [r0,#0x58] @0x00375a8c, get_message_id
     // ldr [r0,#0x64] @0x00375a80, is_complete ldrb [r0,#0x7c] @0x00375a84.
-    // vptr occupies +0x00..+0x03; pads keep evidenced offsets/names only.
-    uint8_t pad_0x04_[0x50]; // +0x04..+0x53
+    // Interior slots typed per pinned upstream token.h member order
+    // (lock_, cond_, type_, cli_, rc_, reasonCode_, errMsg_, msgId_,
+    // topics_, userContext_, listener_, nExpected_, complete_):
+    // the forced offsets 0x50 (type_ int), 0x5c (reasonCode_ int),
+    // 0x60 (errMsg_ string 4B), 0x68 (topics_ shared_ptr 8B),
+    // 0x70 (userContext_ void*), 0x74 (listener_ iaction_listener*),
+    // 0x78 (nExpected_ size_t) follow from the anchored neighbours;
+    // lock_/cond_ (+0x04..+0x4f) keep one pad -- their exact split
+    // (std::mutex/std::condition_variable sizes) is not evidenced
+    // by any getter here. Getters below touch cli_/rc_/msgId_/
+    // complete_ only, so codegen is unchanged.
+    uint8_t pad_0x04_[0x4c]; // +0x04..+0x4f (lock_/cond_)
+    int type_;                // +0x50 (token::Type)
     iasync_client *cli_;    // +0x54
     int rc_;                // +0x58
-    uint8_t pad_0x5c_[0x8]; // +0x5c..+0x63
+    int reasonCode_;        // +0x5c
+    std::string errMsg_;    // +0x60 (4B pre-dual-ABI string)
     int msgId_;             // +0x64
-    uint8_t pad_0x68_[0x14]; // +0x68..+0x7b
+    std::shared_ptr<const string_collection> topics_; // +0x68 (8B)
+    void *userContext_;     // +0x70
+    iaction_listener *listener_; // +0x74
+    size_t nExpected_;      // +0x78
     bool complete_;         // +0x7c
 };
 
@@ -179,7 +194,18 @@ public:
     ssl_options &operator=(const ssl_options &rhs);
     void set_enable_server_cert_auth(bool enable);
 private:
-    uint8_t pad_0x00_[0x1c]; // +0x00..+0x1b
+    // opts_ head per pinned MQTTAsync_SSLOptions (paho-mqtt-c):
+    // struct_id[4] +0x00, struct_version +0x04, trustStore/keyStore/
+    // privateKey/privateKeyPassword/enabledCipherSuites char* slots
+    // +0x08..+0x24 -- the +0x1c int slot is enableServerCertAuth
+    // (pinned C struct order; setter here stores at +0x1c).
+    char struct_id[4];       // +0x00 "MQTS"
+    int struct_version;      // +0x04
+    const char *trustStore;  // +0x08
+    const char *keyStore;    // +0x0c
+    const char *privateKey;  // +0x10
+    const char *privateKeyPassword; // +0x14
+    const char *enabledCipherSuites; // +0x18
     int enableServerCertAuth_; // +0x1c
 };
 
@@ -199,21 +225,36 @@ public:
     void set_ssl(const ssl_options &ssl);
     void set_ssl(ssl_options &&ssl);
 private:
-    uint8_t pad_0x00_[0xc]; // +0x00..+0x0b
+    // opts_ projection per pinned MQTTAsync_connectOptions (paho-c
+    // order): struct_id/struct_version/keepAliveInterval head, then
+    // cleansession/maxInflight/will/username/password/connectTimeout/
+    // retryInterval/ssl/onSuccess/onFailure/context/serverURIcount/
+    // serverURIs -- offsets forced by the anchored cleansession_
+    // (+0x0c) and mqttVersion_ (+0x40) stores.
+    char struct_id[4];      // +0x00 "MQTC"
+    int struct_version;     // +0x04
+    int keepAliveInterval;  // +0x08
     int cleansession_;      // +0x0c (lib_batch9_mqttpp.cpp:147)
-    uint8_t pad_0x10_[0x4]; // +0x10..+0x13
+    int maxInflight;        // +0x10
     void *willPtr_;         // +0x14 (lib_batch9 set_will str [r4,#20])
     const char *userNamePtr_;   // +0x18 (lib_batch9 update_c_struct)
     const char *passwordPtr_;   // +0x1c (lib_batch9 update_c_struct)
-    uint8_t pad_0x20_[0x4]; // +0x20..+0x23
-    void *serversPtr_;      // +0x24 (lib_batch9 update_c_struct)
+    int connectTimeout;     // +0x20
+    int retryInterval;      // +0x24 (update_c_struct's int at +0x24;
+                            // formerly misnamed serversPtr_ -- the C
+                            // serverURIs pointer slot is at +0x3c)
     ssl_options *ssl_ptr_;  // +0x28
-    uint8_t pad_0x2c_[0x14]; // +0x2c..+0x3f
+    void *onSuccess;        // +0x2c
+    void *onFailure;        // +0x30
+    void *context;          // +0x34
+    int serverURIcount;     // +0x38
+    void *serverURIs;       // +0x3c (char* const*)
     int mqttVersion_;       // +0x40
     int automaticReconnect_; // +0x44
     int minRetryInterval_;  // +0x48
     int maxRetryInterval_;  // +0x4c
-    uint8_t pad_0x50_[0x8]; // +0x50..+0x57
+    int binarypwd_len;      // +0x50
+    const void *binarypwd_data; // +0x54
     int cleanstart_;        // +0x58 (set_clean_start strgt [r0,#0x58] @0x00377310)
     // +0x5c..+0xb7 subdivided per lib_batch9_mqttpp.cpp connect_options
     // offsets (connectProperties_ +0x5c, willOptionsPtr_ +0x60, will_
@@ -355,11 +396,15 @@ public:
     create_options();
     create_options(int mqttVersion);
 private:
-    // +0x00..+0x0f cover struct_id_/version_/sendWhileDisconnected_/
-    // maxBufferedMessages_ (pinned upstream create_options.h, cf.
-    // lib_batch9_mqttpp.cpp); the int ctor stores at +0x10, which is
-    // MQTTVersion_ -- stock disasm @0x00379302: str r5,[r4,#16].
-    uint8_t pad0_[0x10];
+    // opts_ = MQTTAsync_createOptions (pinned paho-c, cf. the full
+    // projection in lib_batch9_mqttpp.cpp): struct_id/struct_version/
+    // sendWhileDisconnected/maxBufferedMessages head; the int ctor
+    // stores at +0x10, which is MQTTVersion -- stock disasm
+    // @0x00379302: str r5,[r4,#16].
+    char struct_id[4];        // +0x00 "MQCO"
+    int struct_version;       // +0x04
+    int sendWhileDisconnected; // +0x08
+    int maxBufferedMessages;  // +0x0c
     int MQTTVersion_; // +0x10
 };
 
