@@ -11,25 +11,31 @@
 // +0x00 "qrcodeWidget", +0x04 "qrcodeTip", +0x08 "widget",
 // +0x0c "labelQrencode", +0x10 "refresh", +0x14
 // "noNetworkWidget", +0x18 "noNetwork", +0x1c "accountWidget",
-// +0x20 "accountIcon", +0x24 "accountName", +0x28 "out";
-// +0x2c/+0x30 are unnamed pointer-sized words (style-string slot
-// @0x3bfde0 at +0x2c; name unattested, kept as pad) before
-// +0x34 "drop"; sizeof 0x38 (ff_batch9_moc11.cpp/flashforge_ui.cpp).
+// +0x20 "accountIcon", +0x24 "accountName", +0x28 "out",
+// +0x2c "Next", +0x30 "title", +0x34 "drop" (objdump-verified
+// 2026-12-14: per-slot str [r4,#off] + setObjectName .rodata VA +
+// PLT ctor: QWidget/QLabel/QToolButton/QPushButton @+0x34);
+// sizeof 0x38. The @0x3bfde0 style string belongs to +0x28 out,
+// not a +0x2c slot (cf. flashforge_ui.cpp Ui_GuiderQrencode).
+class QLabel;
+class QPushButton;
+class QToolButton;
 class Ui_GuiderQrencode {
 public:
-    QWidget *qrcodeWidget;    // +0x00 "qrcodeWidget"
-    QWidget *qrcodeTip;       // +0x04 "qrcodeTip" (QLabel in stock UI)
-    QWidget *widget;          // +0x08 "widget"
-    QWidget *labelQrencode;   // +0x0c "labelQrencode" (QLabel)
-    QWidget *refresh;         // +0x10 "refresh" (QToolButton)
-    QWidget *noNetworkWidget; // +0x14 "noNetworkWidget"
-    QWidget *noNetwork;       // +0x18 "noNetwork" (QLabel)
-    QWidget *accountWidget;   // +0x1c "accountWidget"
-    QWidget *accountIcon;     // +0x20 "accountIcon" (QLabel)
-    QWidget *accountName;     // +0x24 "accountName" (QLabel)
-    QWidget *out;             // +0x28 "out" (QToolButton)
-    QWidget *pad_2c[2];       // +0x2c/+0x30 unnamed (name unattested)
-    QWidget *drop;            // +0x34 "drop" (QToolButton)
+    QWidget *qrcodeWidget;    // +0x00 "qrcodeWidget" (QWidgetC1)
+    QLabel *qrcodeTip;        // +0x04 "qrcodeTip" (QLabelC1)
+    QWidget *widget;          // +0x08 "widget" (QWidgetC1)
+    QLabel *labelQrencode;    // +0x0c "labelQrencode" (QLabelC1)
+    QToolButton *refresh;     // +0x10 "refresh" (QToolButtonC1)
+    QWidget *noNetworkWidget; // +0x14 "noNetworkWidget" (QWidgetC1)
+    QLabel *noNetwork;        // +0x18 "noNetwork" (QLabelC1)
+    QWidget *accountWidget;   // +0x1c "accountWidget" (QWidgetC1)
+    QLabel *accountIcon;      // +0x20 "accountIcon" (QLabelC1)
+    QLabel *accountName;      // +0x24 "accountName" (QLabelC1)
+    QToolButton *out;         // +0x28 "out" (QToolButtonC1)
+    QToolButton *next;        // +0x2c "Next" (QToolButtonC1 @0x399630)
+    QLabel *title;            // +0x30 "title" (QLabelC1 @0x398a84)
+    QPushButton *drop;        // +0x34 "drop" (QPushButtonC1 @0x3999d8)
     void setupUi(QWidget *);
 };
 namespace Ui {

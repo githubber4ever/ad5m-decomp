@@ -331,8 +331,14 @@ private:
     // trivial bytes here as there: a DynArray member adds
     // ctor/dtor cleanup emission that regressed CompactMode there
     // (verified), so the tail is spelled in trivial fields at the
-    // upstream offsets, keeping sizeof(XMLPrinter)==0x4e and
-    // _compactMode at +0x4d in this TU too (was truncated to +0x04).
+    // upstream offsets, keeping _compactMode at +0x4d in this TU too
+    // (was truncated to +0x04). Stock tail beyond +0x4d proven in
+    // lib_batch9_oss_tinyxml2.cpp spelling + ctor @0x34d494 memset:
+    // _entityFlag[64] +0x4e..0x8d, _restrictedEntityFlag[64]
+    // +0x8e..0xcd, pad +0xce..0xcf, _buffer DynArray<char,20> +0xd0
+    // (32B); sizeof(XMLPrinter)==0xf0 (was truncated 0x4e here).
+    // Tail spelled as trivial bytes (not nested DynArray) per the
+    // _stack rule above: no body in this TU accesses it.
     bool _elementJustOpened; // +0x04
     uint8_t pad05_[0x3c - 0x05]; // +0x05..0x3b (_stack blob + align)
     bool _firstElement;         // +0x3c
@@ -342,6 +348,10 @@ private:
     int _textDepth;              // +0x48
     bool _processEntities;       // +0x4c
     bool _compactMode;           // +0x4d (CompactMode ldrb [r3,#0x4d])
+    bool _entityFlag[64];        // +0x4e..0x8d (ctor clears +0x4e+i @0x34d50c)
+    bool _restrictedEntityFlag[64]; // +0x8e..0xcd (ctor clears +0x8e+i @0x34d518)
+    uint8_t padce_[0xd0 - 0xce]; // +0xce..0xcf (align _buffer)
+    uint8_t _buffer[0xf0 - 0xd0]; // +0xd0..0xef DynArray<char,20> blob (32B)
 };
 
 // Consolidated VA ordering (this lane): XMLPrinter bodies

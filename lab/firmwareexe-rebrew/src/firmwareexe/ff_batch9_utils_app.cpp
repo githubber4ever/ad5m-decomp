@@ -153,6 +153,12 @@ typedef QFlags<ImageConversionFlag> ImageConversionFlags;
 // Qt 4.8.6 QImage stub for GuiderQrencode::convertToGrayImage
 // @0x24066c: width()/height() first, then QImage(w,h,5) constructed
 // directly in the return slot (NRVO), inner loop over src lines.
+// Real <QtGui/QImage> must NOT replace this stub: upstream
+// QPaintDevice::width()/height() are inline metric(PdmWidth/Height)
+// vcalls, but stock @0x24066c PLT-calls QImage::width/height
+// directly (verified: PLT 0x308e4/0x31e14, GOT->dynsym) -- the real
+// header would regress this RELOC to a vcall. Layout is identical
+// (QPaintDeviceStub vptr+painters == upstream, d at +0x08).
 class QPaintDeviceStub {
 public:
     virtual ~QPaintDeviceStub();
@@ -182,7 +188,12 @@ static inline int qRound(float d)
 }
 class GuiderQrencode : public QWidgetStub {
 public:
-    void *ui_stub; // +0x14 projection (canonical Ui::GuiderQrencode* in GuiderQrencode.h)
+    // Canonical member is Ui::GuiderQrencode* ui (GuiderQrencode.h,
+    // ctor @0x242700 str [this,#20]); spelled void* here only because
+    // convertToGrayImage @0x24066c never touches ui and the canonical
+    // Ui type needs the full header include path absent in this TU.
+    // Name kept `ui` (not ui_stub) to match canonical header.
+    void *ui; // +0x14 (canonical Ui::GuiderQrencode* in GuiderQrencode.h)
     QImage convertToGrayImage(const QImage &src);
 };
 

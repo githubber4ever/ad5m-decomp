@@ -957,7 +957,7 @@ TestQrencode::~TestQrencode()
     operator delete(this);
 }
 
-// Stock base QDialog (canonical sole member ui +0x18,
+// Stock base QDialog (canonical sole member ui +0x14,
 // Ui_CompletePrintDialog @0x235b58, in
 // include/classes/CompletePrintDialog.h). Dtor-only stub.
 class CompletePrintDialog {
