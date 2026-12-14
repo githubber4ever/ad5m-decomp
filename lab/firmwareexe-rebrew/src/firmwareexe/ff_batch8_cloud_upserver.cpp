@@ -12,9 +12,12 @@
 // Cross-TU layouts: ff_batch8_structs.cpp (PrinterInfo/StatusDetail/PrinterStatus),
 // ffupserver.cpp (CloudClient::doNotify/doConnectionStatusNotify), update_server.cpp.
 // Consolidation re-verified 2026-12-13: remainder members of both classes
-// (CloudClient ctor/dtor/run/doNotify/generateSnapshot in ff_batch8_final_o0.cpp,
-// ff_batch8_ffsdk2.cpp, ffupserver.cpp, ff_batch9_o0_sdk2.cpp; UpdateServerImpl
-// ctor/dtor/checkUpdate/download/feedback mostly in ff_batch10_o0_sdk2.cpp)
+// (CloudClient ctor/dtor/run/doNotify/generateSnapshot/saveRegistrationCodeToLocal
+// in ff_batch8_final_o0.cpp, ff_batch8_ffsdk2.cpp, ffupserver.cpp,
+// ff_batch8_o0_extra.cpp, ff_batch9_o0_sdk2.cpp; UpdateServerImpl
+// ctor/dtor/checkUpdate/download/feedback mostly in ff_batch10_o0_sdk2.cpp,
+// plus one checkUpdate in ff_batch8_o0_extra.cpp and checkDownloadResult
+// in ff_batch9_o0_sdk.cpp)
 // share this file's -O0 flags and contiguous VA (0x002c7070..0x002d26e4), but
 // splitting this file into cloudclient.cpp/ffupserver.cpp needs `rebrew source
 // rehome`, which refuses C++ method names (see ff_batch8_singletons.cpp

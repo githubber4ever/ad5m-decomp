@@ -15,9 +15,10 @@
 // order (0x002d7bc4..0x0035f120, 25 bound VAs = 25 ADDRESS anchors);
 // each class definition travels with its dtor body so member-dtor
 // calls keep stock offsets. Stock provenance (.symtab STT_FILE,
-// readelf-verified 2026-12-14): the 25 D1 bodies span 6 upstream
+// readelf-verified 2026-12-14): the 25 D1 bodies span 8 upstream
 // TUs (OssClientImpl.cc 13, OssClient.cc 5, PutObjectRequest.cc 2,
-// CurlHttpClient.cc/ThreadExecutor.cc/Bucket.cc 1 each) sharing
+// CurlHttpClient.cc/Url.cc/ThreadExecutor.cc/SignUtils.cc/
+// Bucket.cc 1 each) sharing
 // these -O0 non-PIC flags; grouped here by class, not stock TU.
 // Flag split stays separate:
 // lib_batch9_oss_dtors_pic.cpp holds the -fPIC subset (103 VAs) and
