@@ -179,8 +179,8 @@ typedef struct file_in_zip64_read_info_s {
     /* +0x4c: 8B-alignment pad before compressed_size ZPOS64_T. Never a named field. */
     uint8_t alignment_pad_after_inflate_init[0x04]; /* +0x4c..0x4f */
     ZPOS64_T compressed_size; /* +0x50 */
-    uLong field_at_58; /* +0x58 unzGetLocalExtrafield evidence (ldr word, zero-extended) */
-    ZPOS64_T field_at_60; /* +0x60 unzGetLocalExtrafield evidence (ldrd) */
+    uLong size_extrafield_local; /* +0x58 */
+    ZPOS64_T offset_extrafield_local; /* +0x60 */
     ZPOS64_T total_out_64; /* +0x68 */
     uLong crc32; /* +0x70 running crc */
     uLong crc32_expected; /* +0x74 expected crc copied from cur_file_info.crc at unzOpenCurrentFile3 */
@@ -201,8 +201,8 @@ _Static_assert(offsetof(file_in_zip64_read_info_s, pos_in_zipfile) == 0x40, "pos
 _Static_assert(offsetof(file_in_zip64_read_info_s, inflate_init) == 0x48, "inflate_init +0x48");
 _Static_assert(offsetof(file_in_zip64_read_info_s, compressed_size) == 0x50, "compressed_size +0x50");
 _Static_assert(offsetof(file_in_zip64_read_info_s, total_out_64) == 0x68, "total_out_64 +0x68");
-_Static_assert(offsetof(file_in_zip64_read_info_s, field_at_58) == 0x58, "field_at_58 +0x58");
-_Static_assert(offsetof(file_in_zip64_read_info_s, field_at_60) == 0x60, "field_at_60 +0x60");
+_Static_assert(offsetof(file_in_zip64_read_info_s, size_extrafield_local) == 0x58, "size_extrafield_local +0x58");
+_Static_assert(offsetof(file_in_zip64_read_info_s, offset_extrafield_local) == 0x60, "offset_extrafield_local +0x60");
 _Static_assert(offsetof(file_in_zip64_read_info_s, crc32) == 0x70, "crc32 +0x70");
 _Static_assert(offsetof(file_in_zip64_read_info_s, rest_read_compressed) == 0x78, "rest_read_compressed +0x78");
 _Static_assert(offsetof(file_in_zip64_read_info_s, zfile_func) == 0x88, "zfile_func +0x88");
@@ -374,7 +374,7 @@ extern int inflateEnd(z_stream *strm);
 extern void free(void *ptr);
 extern int strcmp(const char *s1, const char *s2);
 extern int unzCloseCurrentFile(unzFile file);
-int unz64local_GetCurrentFileInfoInternal(unzFile file, unz_file_info64 *pfile_info64, unz_file_info64_internal *pfile_info64_internal, void *pszVar, void *arg5, void *arg6, void *arg7, void *arg8, tm_unz *arg9);
+int unz64local_GetCurrentFileInfoInternal(unzFile file, unz_file_info64 *pfile_info64, unz_file_info64_internal *pfile_info64_internal, char *szFileName, unsigned long fileNameBufferSize, void *extraField, unsigned long extraFieldBufferSize, char *szComment, unsigned long commentBufferSize);
 extern int unzGoToFilePos64(unzFile file, unz64_file_pos *file_pos);
 extern unsigned long strlen(const char *s);
 extern void *memcpy(void *dest, const void *src, unsigned long n);
@@ -558,7 +558,7 @@ unsigned long unzGetLocalExtrafield(unzFile file, void *buf, unsigned long size)
     pfile_in_zip_read_info = s->pfile_in_zip_read;
     if (pfile_in_zip_read_info == NULL)
         return (unsigned long)UNZ_PARAMERROR;
-    readSize = (ZPOS64_T)pfile_in_zip_read_info->field_at_58 - pfile_in_zip_read_info->field_at_60;
+    readSize = (ZPOS64_T)pfile_in_zip_read_info->size_extrafield_local - pfile_in_zip_read_info->offset_extrafield_local;
     if (buf == NULL)
         return (unsigned long)readSize;
     if (readSize < (ZPOS64_T)size)
@@ -567,7 +567,7 @@ unsigned long unzGetLocalExtrafield(unzFile file, void *buf, unsigned long size)
         buf_size = size;
     if (buf_size == 0)
         return 0;
-    if (call_zseek64(&pfile_in_zip_read_info->zfile_func, pfile_in_zip_read_info->filestream, pfile_in_zip_read_info->compressed_size + pfile_in_zip_read_info->field_at_60, 0) != 0)
+    if (call_zseek64(&pfile_in_zip_read_info->zfile_func, pfile_in_zip_read_info->filestream, pfile_in_zip_read_info->compressed_size + pfile_in_zip_read_info->offset_extrafield_local, 0) != 0)
         return (unsigned long)-1;
     if ((*(pfile_in_zip_read_info->zfile_func.zfile_func64.zread_file))(pfile_in_zip_read_info->zfile_func.zfile_func64.opaque, pfile_in_zip_read_info->filestream, buf, buf_size) != buf_size)
         return (unsigned long)-1;
@@ -627,17 +627,17 @@ static void unz64local_DosDateToTmuDate(ZPOS64_T ulDosDate, tm_unz *ptm)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002a8870
-int unzGetCurrentFileInfo64(unzFile file, unz_file_info64 *file_info64, void *pszVar, void *resultExtrafield, unsigned long sizeExtrafield, void *resultComment, unsigned long sizeComment, tm_unz *dos_date)
+int unzGetCurrentFileInfo64(unzFile file, unz_file_info64 *file_info64, char *szFileName, unsigned long fileNameBufferSize, void *extraField, unsigned long extraFieldBufferSize, char *szComment, unsigned long commentBufferSize)
 {
-    return unz64local_GetCurrentFileInfoInternal(file, file_info64, NULL, pszVar, resultExtrafield, sizeExtrafield, resultComment, sizeComment, dos_date);
+    return unz64local_GetCurrentFileInfoInternal(file, file_info64, NULL, szFileName, fileNameBufferSize, extraField, extraFieldBufferSize, szComment, commentBufferSize);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002a88a8
-int unzGetCurrentFileInfo(unzFile file, unz_file_info *file_info, void *filename, void *extrafield, unsigned long sizeExtrafield, void *comment, unsigned long sizeComment, tm_unz *dos_date)
+int unzGetCurrentFileInfo(unzFile file, unz_file_info *file_info, char *filename, unsigned long size_filename, void *extrafield, unsigned long sizeExtrafield, char *comment, unsigned long sizeComment)
 {
     int err;
     unz_file_info64 file_info64;
-    err = unz64local_GetCurrentFileInfoInternal(file, &file_info64, NULL, filename, extrafield, sizeExtrafield, comment, sizeComment, dos_date);
+    err = unz64local_GetCurrentFileInfoInternal(file, &file_info64, NULL, filename, size_filename, extrafield, sizeExtrafield, comment, sizeComment);
     if (err == UNZ_OK) {
         if (file_info != NULL) {
             file_info->version_made_by = file_info64.version_made_by;
@@ -896,7 +896,7 @@ ZPOS64_T unzGetOffset64(unzFile file)
 
 // ADDRESS: FIRMWAREEXE 0x002a8164
 // SYMBOL: unz64local_GetCurrentFileInfoInternal
-int unz64local_GetCurrentFileInfoInternal(unzFile file, unz_file_info64 *pfile_info64, unz_file_info64_internal *pfile_info64_internal, void *pszVar, void *arg5, void *arg6, void *arg7, void *arg8, tm_unz *arg9)
+int unz64local_GetCurrentFileInfoInternal(unzFile file, unz_file_info64 *pfile_info64, unz_file_info64_internal *pfile_info64_internal, char *szFileName, unsigned long fileNameBufferSize, void *extraField, unsigned long extraFieldBufferSize, char *szComment, unsigned long commentBufferSize)
 {
     int err = 0;
     long read_size = 0;
@@ -960,30 +960,30 @@ int unz64local_GetCurrentFileInfoInternal(unzFile file, unz_file_info64 *pfile_i
         err = -1;
     if (unz64local_getLong(&s->zfile_func64, s->filestream, &tmp) != 0)
         err = -1;
-    file_info64_internal_offset = tmp;
+    file_info64_internal.offset_curfile = tmp;
 
     read_size = file_info64.size_filename + read_size;
 
-    if ((err == 0) && ((char *)pszVar != NULL)) {
-        if (file_info64.size_filename < (unsigned long)arg5) {
-            ((char *)pszVar)[file_info64.size_filename] = 0;
+    if ((err == 0) && (szFileName != NULL)) {
+        if (file_info64.size_filename < fileNameBufferSize) {
+            szFileName[file_info64.size_filename] = 0;
             filename_read_size = file_info64.size_filename;
         }
         else
-            filename_read_size = (unsigned long)arg5;
+            filename_read_size = fileNameBufferSize;
 
-        if ((file_info64.size_filename != 0) && ((unsigned long)arg5 != 0)) {
-            if (s->zfile_func64.zfile_func64.zread_file(s->zfile_func64.zfile_func64.opaque, s->filestream, (char *)pszVar, filename_read_size) != filename_read_size)
+        if ((file_info64.size_filename != 0) && (fileNameBufferSize != 0)) {
+            if (s->zfile_func64.zfile_func64.zread_file(s->zfile_func64.zfile_func64.opaque, s->filestream, szFileName, filename_read_size) != filename_read_size)
                 err = -1;
         }
         read_size -= filename_read_size;
     }
 
-    if ((err == 0) && ((char *)arg6 != NULL)) {
-        if (file_info64.size_extrafield < (unsigned long)arg7)
+    if ((err == 0) && (extraField != NULL)) {
+        if (file_info64.size_extrafield < extraFieldBufferSize)
             extra_read_size = file_info64.size_extrafield;
         else
-            extra_read_size = (unsigned long)arg7;
+            extra_read_size = extraFieldBufferSize;
 
         if (read_size != 0) {
             if (call_zseek64(&s->zfile_func64, s->filestream, read_size, 1) == 0)
@@ -992,8 +992,8 @@ int unz64local_GetCurrentFileInfoInternal(unzFile file, unz_file_info64 *pfile_i
                 err = -1;
         }
 
-        if ((file_info64.size_extrafield != 0) && ((unsigned long)arg7 != 0)) {
-            if (s->zfile_func64.zfile_func64.zread_file(s->zfile_func64.zfile_func64.opaque, s->filestream, (char *)arg6, (unsigned long)extra_read_size) != extra_read_size)
+        if ((file_info64.size_extrafield != 0) && (extraFieldBufferSize != 0)) {
+            if (s->zfile_func64.zfile_func64.zread_file(s->zfile_func64.zfile_func64.opaque, s->filestream, extraField, (unsigned long)extra_read_size) != extra_read_size)
                 err = -1;
         }
         read_size += file_info64.size_extrafield - extra_read_size;
@@ -1045,13 +1045,13 @@ int unz64local_GetCurrentFileInfoInternal(unzFile file, unz_file_info64 *pfile_i
         }
     }
 
-    if ((err == 0) && ((char *)arg8 != NULL)) {
-        if (file_info64.size_comment < (unsigned long)arg9) {
-            ((char *)arg8)[file_info64.size_comment] = 0;
+    if ((err == 0) && (szComment != NULL)) {
+        if (file_info64.size_comment < commentBufferSize) {
+            szComment[file_info64.size_comment] = 0;
             comment_read_size = file_info64.size_comment;
         }
         else
-            comment_read_size = (unsigned long)arg9;
+            comment_read_size = commentBufferSize;
 
         if (read_size != 0) {
             if (call_zseek64(&s->zfile_func64, s->filestream, read_size, 1) == 0)
@@ -1060,8 +1060,8 @@ int unz64local_GetCurrentFileInfoInternal(unzFile file, unz_file_info64 *pfile_i
                 err = -1;
         }
 
-        if ((file_info64.size_comment != 0) && ((unsigned long)arg9 != 0)) {
-            if (s->zfile_func64.zfile_func64.zread_file(s->zfile_func64.zfile_func64.opaque, s->filestream, (char *)arg8, comment_read_size) != comment_read_size)
+        if ((file_info64.size_comment != 0) && (commentBufferSize != 0)) {
+            if (s->zfile_func64.zfile_func64.zread_file(s->zfile_func64.zfile_func64.opaque, s->filestream, szComment, comment_read_size) != comment_read_size)
                 err = -1;
         }
         read_size += file_info64.size_comment - comment_read_size;
