@@ -208,17 +208,30 @@ _Static_assert(sizeof(unz64_s) == 0x100, "unz64_s size (malloc 0x100 in unzOpenI
 #endif
 
 /* TU layout: minizip zip.c+unzip.c fragments, -O0 (toml rows). Bodies in binary
- * VA order (unzip.c FILE block 0x002a7ef8..0x002a9c38 first, then zip.c FILE
- * block 0x002a9d14..0x002aa3f0). unzOpen2/unzOpen2_64/unzSetOffset64 are
- * upstream unzip.c; they stay here because unzip.c is outside this run's
- * allowed paths (no cross-file rebind possible), grouped at their true VA
- * position instead of trailing the zip.c bodies.
+ * VA order. Verified in .symtab (objdump -t, FILE blocks):
+ *   unzip.c FILE 0x002a6f9c..0x002a8d90 (locals decrypt_byte..
+ *   unz64local_CheckCurrentFileCoherencyHeader) -- global unzOpen2*
+ *   @0x002a7ef8/@0x002a7f3c sit contiguously inside this span, between
+ *   unzOpenInternal @0x002a798c and unz64local_DosDateToTmuDate
+ *   @0x002a8088; unzSetOffset64 @0x002a9c38 is the last global of the
+ *   same span (after unzGetOffset @0x002a9c10).
+ *   zip.c FILE 0x002a9ce0..0x002aa7a0 (locals decrypt_byte, update_keys
+ *   @0x002a9d14, init_keys @0x002a9da8, crypthead, linkedlist helpers,
+ *   zip64local_* @0x002aa128..0x002aa3f0, SearchCentralDir*).
+ * So the three unzip.c globals first, then the zip.c locals: VA order
+ * and FILE order agree. They stay here because unzip.c is outside this
+ * run's allowed paths (no cross-file rebind possible), grouped at
+ * their true VA position instead of trailing the zip.c bodies.
  * Attribution: all 13 bodies are LIBRARY (zlib 1.2.11 contrib/minizip,
  * third_party/zlib/contrib/minizip/{unzip.c,zip.c}), never FUNCTION/GAME.
  * Toml rows 0x002a7ef8/0x002a7f3c/0x002a9c38 (source=zip.c, no kind/symbol/
  * file) and 0x002a9da8 (size+cflags only) are incomplete: rebind via
  * `rebrew source binding rebind <va> src/firmwareexe/zip.c --name <sym>`
- * (or `rebrew test` promote after register) to file=zip.c kind=LIBRARY. */
+ * (or `rebrew test` promote after register) to file=zip.c kind=LIBRARY.
+ * Retry blocked 2026-12-14: rebind aborts on unrelated stale row
+ * ff_batch9_moc24.cpp (deleted in 13164609, rows 0x0026cd18/0x0026cdc8
+ * still file=-bound there; bodies now in moc_metacast.cpp) --
+ * rehome those rows first (moc owner), then rebind these four. */
 // ADDRESS: FIRMWAREEXE 0x002a7ef8
 // SYMBOL: unzOpen2
 unzFile unzOpen2(const char *path, zlib_filefunc_def *filefunc32)
