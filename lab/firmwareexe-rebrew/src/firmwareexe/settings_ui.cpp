@@ -650,13 +650,22 @@ public:
     uint8_t pad[0xa0 - 0x08];
     CameraFacade();
     bool getCameraRunning();
-    // _ZTV12CameraFacade @0x3e5f00 (56B) slots 0-4: metaObject/
-    // qt_metacast/qt_metacall/D1/D0; _ZTI12CameraFacade @0x3e5ef0
-    // base _ZTI7QObject @0x6a14d8 (8B). Declaration-only here:
+    // _ZTV12CameraFacade @0x3e5f00 (56B .rodata) slots 0-4:
+    // metaObject/qt_metacast/qt_metacall/D1/D0; _ZTI12CameraFacade
+    // @0x3e5ef0 (12B .rodata: vptr 0x6a1508 =
+    // _ZTVN10__cxxabiv120__si_class_type_infoE @0x6a1500 +8,
+    // name _ZTS12CameraFacade @0x3e5ee0 15B,
+    // base _ZTI7QObject @0x6a14d8 8B .bss R_ARM_COPY).
+    // Declaration-only here:
     // unique_ptr delete already dispatches via inherited D0 slot
     // +0x10, and naming the overrides pins the .symtab identities
-    // (staticMetaObject @0x3e5e20 16B, qt_meta_data 100B rev6,
-    // 2 signals sig_mainCameraStatus/sig_cameraHappendError).
+    // (staticMetaObject @0x3e5e20 16B .rodata: superdata
+    // _ZN7QObject16staticMetaObjectE @0x6a14b8, stringdata
+    // _ZL31qt_meta_stringdata_CameraFacade @0x3e5e30 74B, data
+    // _ZL25qt_meta_data_CameraFacade @0x3e5e7c 100B rev6
+    // methodCount=2, extradata
+    // _ZN12CameraFacade25staticMetaObjectExtraDataE @0x3e5f38 8B;
+    // 2 signals sig_mainCameraStatus(bool)/sig_cameraHappendError()).
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);

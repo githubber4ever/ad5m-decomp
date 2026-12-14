@@ -139,8 +139,14 @@ public:
     virtual ~GuiderStart();
     // _ZN11GuiderStart16staticMetaObjectE @0x3e07f0 (16B .rodata:
     // superdata QDialog::staticMetaObject @0x6a14c8, stringdata
-    // @0x3e0800 68B, data @0x3e0844 120B, extradata @0x3e09e0);
-    // declaration-only, sole definition in moc_meta_object.cpp.
+    // _ZL30qt_meta_stringdata_GuiderStart @0x3e0800 68B, data
+    // _ZL24qt_meta_data_GuiderStart @0x3e0844 120B rev6
+    // methodCount=3, extradata
+    // _ZN11GuiderStart25staticMetaObjectExtraDataE @0x3e09e0 8B;
+    // _ZTI11GuiderStart @0x3e08cc 12B .rodata base
+    // _ZTI7QDialog @0x6a17f0 12B .bss copy, name
+    // _ZTS11GuiderStart @0x3e08bc 14B); declaration-only,
+    // sole definition in moc_meta_object.cpp.
     static const QMetaObject staticMetaObject;
 };
 // Layout pins: ui must stay at +0x14 and sizeof at 0x18 under both

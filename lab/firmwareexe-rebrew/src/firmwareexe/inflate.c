@@ -1,5 +1,7 @@
 // Consolidated TU: zlib 1.2.11 inflate.c (stock STT_FILE inflate.c,
-// locals from 0x002a356c with TU-local tables lenfix/distfix/order).
+// locals from 0x002a356c with TU-local .rodata tables
+// lenfix.6223 @0x61486c 2048B, distfix.6224 @0x61506c 128B,
+// order.6252 @0x6150ec 38B — .symtab sec15 .rodata LOCAL OBJECT).
 // Only the 8 state-check glue functions are source-backed here (VA
 // order 0x002a356c..0x002a57ac, -O3 per rebrew-functions.toml); the
 // main inflate() body and table builders in the same STT_FILE range
