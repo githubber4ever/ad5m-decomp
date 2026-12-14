@@ -22,6 +22,7 @@ void standby_twi_set_divider(void)
 {
     standby_twi_state.base[5] = 0x28;
 }
+
 int standby_twi_restore(void)
 {
     volatile uint32_t *r = standby_twi_state.base;
