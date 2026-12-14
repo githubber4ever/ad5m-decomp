@@ -381,4 +381,3 @@ void Config::setRegionDomains(const region_domains &d)
 ServerListener::~ServerListener()
 {
 }
-
