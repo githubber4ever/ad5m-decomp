@@ -28,9 +28,51 @@
 // QWidget stubs above are declaration-only DT_NEEDED Qt surface;
 // std::string find/indexOf helpers they call stay LIBRARY in
 // libstdc++ TUs — do not match-lib these VAs.
+struct QMetaObject {
+    enum Call {
+        InvokeMetaMethod = 0, ReadOnly = 1, Write = 2,
+        QueryPropertyDesignable = 3, QueryPropertyScriptable = 4,
+        QueryPropertyStored = 5, QueryPropertyEditable = 6,
+        QueryPropertyUser = 7, CreateInstance = 8, IndexOfMethod = 9
+    };
+};
+class QEvent;
+class QTimerEvent;
+class QChildEvent;
+// Stock QObject vtable order (Qt 4.8.6): metaObject/qt_metacast/
+// qt_metacall, D1/D0 destructor slots, then event family.
+// _ZTV12CameraFacade @0x3e5f00 (56B, .rodata): word2 metaObject
+// @0x2715e0, word3 qt_metacast @0x271670, word4 qt_metacall
+// @0x27169c, word5 D1 @0x23153c, word6 D0 @0x2315a0, words7-13
+// QObject::event/eventFilter/timerEvent/childEvent/customEvent/
+// connectNotify/disconnectNotify. The prior dtor-only stub made
+// D1/D0 words 2/3 (16B vtable) and pushed d_ptr as a derived
+// member, so this TU's emitted _ZTV12CameraFacade/_ZTI12CameraFacade
+// disagreed in size and slot offsets with stock even though D1
+// body bytes matched (RELOC normalizes the vptr store). Declared-
+// only here (no definitions in this TU, so no competing vtable
+// bodies are emitted); CameraFacade overrides below stay
+// declared-only except its destructor body.
+// TI/meta companions (evidence only, not emitted here):
+// _ZTI12CameraFacade @0x3e5ef0 (12B, .rodata) base 0x6a14d8 =
+// _ZTI7QObject (8B, .bss); _ZN12CameraFacade16staticMetaObjectE
+// @0x3e5e20 (16B): [superdata 0x6a14b8, qt_meta_data @0x3e5e30
+// (2 methods), qt_meta_stringdata @0x3e5e7c, extraData @0x3e5f38
+// (8B: [0, metaObject @0x2715f4])]. metaObject() @0x2715e0 (20B).
 class QObject {
 public:
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *);
+    virtual int qt_metacall(QMetaObject::Call, int, void **);
     virtual ~QObject();
+    virtual bool event(QEvent *);
+    virtual bool eventFilter(QObject *, QEvent *);
+    virtual void timerEvent(QTimerEvent *);
+    virtual void childEvent(QChildEvent *);
+    virtual void customEvent(QEvent *);
+    virtual void connectNotify(const char *);
+    virtual void disconnectNotify(const char *);
+    void *d_ptr; // +0x04 (QScopedPointer<QObjectData> stub word)
 };
 
 class QEventLoop {
@@ -77,9 +119,14 @@ public:
 
 class QWidget : public QObject {
 public:
-    virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
-    virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8();
-    virtual void v9(); virtual void v10(); virtual void v11();
+    // One filler slot before setVisible: QObject stub now carries
+    // the 7 stock event-family slots (words7-13), so the remaining
+    // QWidget-reserved slots before setVisible (+0x34 in stock
+    // _ZTV7QWidget via vtable+0x34) are exactly one (v1). The prior
+    // v1..v11 filler counted from a dtor-only QObject (setVisible
+    // at word13 of a 2-slot base); with the stock QObject order
+    // above it would push setVisible to +0x50.
+    virtual void v1();
     virtual void setVisible(bool visible); // +0x34
     bool close();
     void move(const QPoint &pt);
@@ -331,7 +378,12 @@ void Settings::showStepDetail()
 namespace WIFINAMESPACE {
 bool isCountryKeyLine(const std::string &line);
 }
-// ADDRESS: FIRMWAREEXE 0x000d3790
+// Stock .symtab: _ZN13WIFINAMESPACEL16isCountryKeyLineERKSs
+// @0x000d378f (76B, .text) -- file-local (unnamed-namespace)
+// spelling; this TU emits the external _ZN13WIFINAMESPACE16...
+// spelling and rebrew binds by VA. Do not "fix" the ADDRESS to
+// the Thumb-masked 0x000d378e: rebrew expects the odd (Thumb) VA.
+// ADDRESS: FIRMWAREEXE 0x000d378f
 // SYMBOL: _ZN13WIFINAMESPACE16isCountryKeyLineERKSs
 bool WIFINAMESPACE::isCountryKeyLine(const std::string &line)
 {
@@ -491,10 +543,8 @@ public:
     // +0x68 mutex, new CameraControl -> [+0x9c]; D1 @0x23153c
     // destroys the six Mutexes in reverse and deletes +0x9c via
     // vtable +0x10 -- same body below, renamed fields only).
-    // m_dptr is QObject::d_ptr (QScopedPointer<QObjectData> stub
-    // word), not a CameraFacade member; kept implicit via base in
-    // canonical TUs, spelled here only to place m_m1 at +0x08.
-    void *d_ptr;                    // +0x04 (QObject::d_ptr)
+    // QObject::d_ptr is the base member at +0x04 (see stub above);
+    // first derived member pad_mtx0 at +0x08.
     ffsdk::Mutex pad_mtx0;          // +0x08 (unnamed Mutex slot)
     ffsdk::Mutex m_openMutex;       // +0x20 (camera_ui.cpp; locks +0x98 byte)
     ffsdk::Mutex m_shotMutex;       // +0x38 (ff_batch8_singletons.cpp: doShotPicture MutexLocker @0x231f1e)
@@ -527,7 +577,13 @@ CameraFacade::~CameraFacade()
 // ============================================================
 
 // firmwareExe .symtab: _ZN15WaitMovieDialog19instWaitMovieDialogE
-// @0x6a1dfc, OBJECT GLOBAL sec26 (.bss), size 4. No g_oneLableDialog
+// @0x6a1dfc, OBJECT GLOBAL sec26 (.bss), size 4 (4B pointer slot,
+// same shape as _ZN12CameraFacade16staticMetaObjectE companions
+// and _ZN10GuiderWifi14instGuiderWifiE @0x6a24e4 /
+// _ZN12ShowFileList16instShowFileListE @0x6a18f8, all 4B .bss).
+// _ZTI15WaitMovieDialog @0x3d8a4c (12B, .rodata) base
+// _ZTI7QDialog @0x6a17f0; _ZTV15WaitMovieDialog @0x3d8a58 (264B)
+// word5 D1 @0xd2130. No g_oneLableDialog
 // symbol exists (see ff_batch7_ui2.cpp NetworkWifi::closeOneLabelDialog
 // @0xdc678 and ff_batch11_dialogs.cpp GuiderWifi::openOneLabelDialog
 // @0x00237754, both load 0x6a1dfc). Declared via WaitMovieDialog below

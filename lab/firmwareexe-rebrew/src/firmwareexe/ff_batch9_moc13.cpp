@@ -37,8 +37,18 @@ public:
 };
 
 // Canonical base: QDialog (Qt 4.8.6: QDialog : QWidget : QObject).
-// ff_batch9_qwidget_thunks.cpp _ZThn8_ SelectDialog dtor thunks prove the
-// QWidget MI offset 8; ff_batch11_dialogs.cpp declares
+// .symtab: _ZTI12SelectDialog @0x3d847c (12B, .rodata) base word
+// 0x6a17f0 = _ZTI7QDialog; _ZTV12SelectDialog @0x3d8488 (264B)
+// word2 metaObject @0x2698b0, word3 qt_metacast @0x2698dc, word4
+// qt_metacall @0x269908, word5 D1 @0xcf188, word6 D0 @0xcf330.
+// _ZN12SelectDialog16staticMetaObjectE @0x3d83c0 (16B):
+// [superdata 0x6a14c8, stringdata @0x3d83d0, data @0x3d8408,
+// extraData @0x3d8590 (8B: [0, qt_static_metacall wrapper
+// @0x2698d4])]. This TU emits none of those objects (stub-only
+// types, no key function) -- evidence only, do not emit here.
+// ff_batch9_qwidget_thunks.cpp _ZThn8_N12SelectDialogD1Ev/D0Ev
+// @0xcf328/@0xcf344 (both 8B) prove the QWidget offset 8;
+// ff_batch11_dialogs.cpp declares
 // SelectDialog(Icon_Type, QString, QString, QString, QWidget*).
 // Slots are moc stringdata order (qt_meta_stringdata_SelectDialog
 // @0x3d83d0: on_close_clicked(), on_confirm_clicked();

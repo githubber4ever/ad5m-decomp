@@ -841,9 +841,16 @@ private:
 
 class Writer {
 public:
-    // firmwareExe _ZTVN12AlibabaCloud3OSS4Json6WriterE (20B):
-    // 0,0,__cxa_pure_virtual -- pure virtual destructor plus pure
-    // write at word 4; FastWriter/StyledWriter override it.
+    // firmwareExe _ZTVN12AlibabaCloud3OSS4Json6WriterE @0x69de68
+    // (20B, .data.rel.ro -- not .rodata: the OSS jsoncpp TU was
+    // built -fPIC/relocatable, unlike the Json-scope TU's
+    // .rodata vtables): [0, _ZTIN12AlibabaCloud3OSS4Json6WriterE
+    // @0x69df00 (8B, .data.rel.ro, __class_type_info), 0, 0,
+    // __cxa_pure_virtual @0x314dc] -- pure virtual destructor
+    // plus pure write at word 4; FastWriter/StyledWriter
+    // override it. No OSS-scope Exception/RuntimeError/LogicError
+    // _ZTV/_ZTI symbols exist in .symtab at all (OSS reuses the
+    // Json-scope ::Json::Exception types above).
     virtual ~Writer() = 0;
     virtual std::string write(const Value &) = 0;
 };
@@ -860,7 +867,9 @@ public:
     bool dropNullPlaceholders_;         // +0x09
     bool omitEndingLineFeed_;           // +0x0a
     virtual ~FastWriter();
-    // _ZTVN12AlibabaCloud3OSS4Json10FastWriterE slot 4:
+    // _ZTVN12AlibabaCloud3OSS4Json10FastWriterE @0x69de50 (20B,
+    // .data.rel.ro): word4 FastWriter::write @0x33eb1c; _ZTI...10FastWriterE
+    // @0x69def4 (12B) base word _ZTI...6WriterE @0x69df00.
     // FastWriter::write(const Value&) overrides Writer::write.
     std::string write(const Value &);
     void enableYAMLCompatibility();
@@ -877,9 +886,11 @@ public:
 class StreamWriter {
 public:
     // firmwareExe _ZTVN12AlibabaCloud3OSS4Json12StreamWriterE (20B
-    // @0x69de98): 0,0,__cxa_pure_virtual -- pure virtual destructor
-    // plus pure write(Value,ostream*) at word 4 (BuiltStyled ZTV
-    // word 4 == ...5writeERKNS1_5ValueEPSo).
+    // @0x69de98, .data.rel.ro): [0, _ZTIN12AlibabaCloud3OSS4Json12StreamWriterE
+    // @0x69df14 (8B, .data.rel.ro), 0, 0, __cxa_pure_virtual
+    // @0x314dc] -- pure virtual destructor plus pure
+    // write(Value,ostream*) at word 4 (BuiltStyled ZTV word 4 ==
+    // ...5writeERKNS1_5ValueEPSo).
     virtual ~StreamWriter() = 0;
     virtual void write(const Value &value, std::ostream *out) = 0;
 };
@@ -892,9 +903,12 @@ public:
 
 class CharReader {
 public:
-    // firmwareExe _ZTVN12AlibabaCloud3OSS4Json10CharReaderE (20B):
-    // 0,0,__cxa_pure_virtual -- pure virtual destructor plus pure
-    // parse at word 4; OurCharReader::parse overrides it.
+    // firmwareExe _ZTVN12AlibabaCloud3OSS4Json10CharReaderE
+    // @0x69df50 (20B, .data.rel.ro): [0, _ZTI...10CharReaderE
+    // @0x69df8c (8B, .data.rel.ro), 0, 0, __cxa_pure_virtual
+    // @0x314dc] -- pure virtual destructor plus pure parse at
+    // word 4; OurCharReader::parse overrides it. (Json-scope
+    // analog _ZTVN4Json10CharReaderE @0x616588 is .rodata.)
     virtual ~CharReader() = 0;
     virtual bool parse(const char *, const char *, Value *, std::string *) = 0;
 };

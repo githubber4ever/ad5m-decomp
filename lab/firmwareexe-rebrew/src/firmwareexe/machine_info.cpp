@@ -162,8 +162,8 @@ public:
     // Meta-object evidence (Qt 4.8.6, _ZL24qt_meta_data_MachineInfo
     // @0x3e2404, 1740B .rodata; _ZL30qt_meta_stringdata_MachineInfo
     // @0x3e1c38, 1996B): 14-word header [rev=6, classname=0,
-    // classinfo 0/0, methods=84 @+14, props 0/0, enums 0/0, ctors 0/0,
-    // flags=0, signalCount=5]; 5-word method entries (name,argc=12,
+    // classinfo 0/0, methods=14 @+14 (params offset 84), props 0/0,
+    // enums 0/0, ctors 0/0, flags=0, signalCount=5]; 5-word method entries (name,argc=12,
     // params=12,tag=12,flags) at +14: indices 0..4 flags=5
     // (MethodSignal: sig_copySuccessful(), sig_copyFailed(),
     // sig_uploadSuccessful(), sig_uploadFailed(), translationLabel()),
