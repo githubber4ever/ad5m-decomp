@@ -35,7 +35,7 @@
 // byte-identical (verified by rebrew test). Remaining pad_
 // slots stay unnamed: no sibling accessor pins them yet.
 // Extra weak emissions (not separately bound here): this TU also
-// emits 125 further byte-matching LIBRARY rows already attributed
+// emits 125 further byte-matching library rows already attributed
 // sourceless in rebrew-functions.toml (file=None), verified by
 // `rebrew match-lib --archive <this TU compiled -O0 -std=gnu++11
 // -fno-exceptions> --dry-run` = 333 hits (208 bound here + 125:

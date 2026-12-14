@@ -51,6 +51,14 @@ public:
     int reopen();
     void tcflush();
     void setShutDown(bool flag);
+    std::string errmsg();
+    int read(int fd, void *buf, unsigned int len);
+    int write(int fd, const void *buf, unsigned int len);
+    int recvLine(char *buf, int len);
+    void dataReceivedScan(std::string &s);
+    void send(const std::string &s);
+    void recv(std::string &s, bool flag);
+    void recvWaitOk(std::string &s);
     void sig_bedMesh(QString _t1); // sole Qt4 signal (slot 0 count 1)
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_bedMesh(QString)

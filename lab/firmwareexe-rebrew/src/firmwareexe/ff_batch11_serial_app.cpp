@@ -11,7 +11,7 @@
 // bound in the canonical plain -O2 AppClient TU (app_client.cpp, 31
 // rows); the Qt-include AppClient slots here (0x001b1264+) stay
 // separate because moving the plain rows under Qt cflags breaks
-// their codegen. All rows here are first-party FUNCTION, not LIBRARY.
+// their codegen. All rows here are first-party, not library-attributed.
 // Original STT_FILE provenance (tu-coverage.txt / cpp_elf_import.py tus):
 // SerialObject.cpp 20 (0xb5508-0xbda50 VA range, incl. tails above),
 // FlashClient.cpp 2 (0x102a2c/0x102ab8), PolarClient.cpp 1 (0x15ef3c),

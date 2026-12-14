@@ -8,7 +8,9 @@
 // mangled FvjxxPv). That is a function typeinfo, not a class: no
 // _ZTVFvjxxPvE symbol exists for it (none in .symtab), so none claimed.
 // No class shell is scaffolded: `class void (unsigned int, ...)`
-// is not valid C++; users name the type as
-// void(unsigned int, long long, long long, void*) directly.
+// is not valid C++. Users name the type directly; the typedef
+// below (cf. sibling void_int.h) names it for std::function use
+// (stock _ZNKSt8functionIFvjxxPvEEclEjxxS0_ @0x2f6c24).
+typedef void void_unsigned_int_long_long_long_long_void_t(unsigned int, long long, long long, void *);
 
 #endif // REBREW_SCAFFOLD_VOID_UNSIGNED_INT_LONG_LONG_LONG_LONG_VOID_H
