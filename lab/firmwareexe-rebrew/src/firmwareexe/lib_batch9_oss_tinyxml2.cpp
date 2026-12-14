@@ -307,29 +307,41 @@ private:
     // third_party/aliyun-oss-cpp-sdk/sdk/src/external/tinyxml2/):
     // _elementJustOpened +0x04 (SealElementIfJustOpened @0x34db2c
     // `ldrb/strb [this+4]`), _compactMode +0x4d (CompactMode
-    // @0x34ea9c `ldrb [this+0x4d]`, verified live). Upstream
-    // tinyxml2.h places _stack DynArray<const char*,10>, _firstElement,
-    // _fp, _depth, _textDepth, _processEntities between them, but
-    // that order puts _compactMode at +0x51 (ptr+10 ptrs+2 ints _stack
-    // ends +0x40, _firstElement +0x40, _fp +0x44, _depth +0x48,
-    // _textDepth +0x4c, _processEntities +0x50), contradicting the
-    // stock +0x4d load; the shipped SDK layout therefore differs in
-    // the tail (e.g. _textDepth/_processEntities packing) and cannot
-    // be recovered from upstream alone. Intermediate members are not
-    // accessed by this TU's Visit*/Write bodies and stay unmodelled
-    // pad (a non-trivial DynArray member here would also add ctor/
-    // dtor cleanup emission sibling TUs document as regressing EXACT,
-    // lib_batch7_tinyxml2.cpp:465). No member here is accessed in this TU.
+    // @0x34ea9c `ldrb [this+0x4d]`, verified live in lib_batch7).
+    // Stock tail is the upstream tail shifted by one DynArray word
+    // vs upstream tinyxml2.h (which misplaces _compactMode at
+    // +0x51): _stack DynArray<const char*,10> @+0x08 (52B:
+    // _mem/_pool[10]/_allocated/_size, ends +0x3c), then
+    // _firstElement +0x3c, _fp +0x40, _depth +0x44, _textDepth
+    // +0x48, _processEntities +0x4c, _compactMode +0x4d (ctor
+    // strb [this,#77] @0x34d4ee in tinyxml2.cpp sibling TU).
+    // _stack stays a trivial byte blob (not DynArray<...>): a
+    // DynArray-typed member regressed CompactMode in lib_batch7
+    // (ctor/dtor cleanup emission); no member here is accessed by
+    // this TU's Visit*/Write/Print/Putc bodies (@0x34d598..) except
+    // _fp/_buffer, so blob + typed tail preserves codegen.
     bool _elementJustOpened; // +0x04 (see lib_batch8_tinyxml2.cpp)
-    uint8_t reserved_after_elementJustOpened[0x3b]; /* +0x05..0x3f */
+    uint8_t _stackPad05[0x08 - 0x05]; /* +0x05..0x07 align pad to _stack */
+    uint8_t _stack[0x3c - 0x08]; /* +0x08..0x3b DynArray<const char*,10> blob (upstream) */
+    bool _firstElement; // +0x3c
+    uint8_t _pad3d[0x40 - 0x3d]; /* +0x3d..0x3f pad to _fp alignment */
     FILE* _fp; // +0x40 (ctor str [r3,#64] @0x34d4d2; Write/Putc ldr [r3,#64])
-    uint8_t reserved_after_fp[0x0a]; /* +0x44..0x4d: _depth@+0x44/_textDepth@+0x48/_processEntities@+0x4c/_compactMode@+0x4d (ctor strb [this,#77] @0x34d4ee) */
+    int _depth; // +0x44
+    int _textDepth; // +0x48
+    bool _processEntities; // +0x4c
+    bool _compactMode; // +0x4d (ctor strb [this,#77] @0x34d4ee)
     bool _entityFlag[64]; // +0x4e..0x8d (ctor loop clears [this+0x48+6+i] @0x34d50c, i.e. +0x4e+i)
     bool _restrictedEntityFlag[64]; // +0x8e..0xcd (ctor loop clears [this+0x88+6+i] @0x34d518, i.e. +0x8e+i)
-    uint8_t reserved_after_flags[2]; /* +0xce..0xcf pad to _buffer alignment */
+    uint8_t _padCe[2]; /* +0xce..0xcf pad to _buffer alignment */
     DynArray<char, 20> _buffer; // +0xd0 (ctor DynArray<char,20> ctor @0x34f384 on this+0xd0; Write/Putc PushArr on this+0xd0)
 #if __SIZEOF_POINTER__ == 4
+    // Offset pins via cumulative sizeof (offsetof is ill-formed
+    // inside/outside for private members of incomplete/polomorphic
+    // types in GCC 4.9); sizes are the lib_batch7-verified layout.
     static_assert(sizeof(XMLVisitor) == 4, "XMLVisitor vptr only");
+    static_assert(sizeof(_stack) == 0x34, "_stack DynArray<const char*,10> 52B");
+    static_assert(sizeof(_entityFlag) == 64, "_entityFlag");
+    static_assert(sizeof(_buffer) == 0x20, "_buffer DynArray<char,20> 32B");
 #endif
 };
 
