@@ -222,6 +222,7 @@ public:
     void doStartCheckMd5();
 };
 
+// --- MainWindow (0x00044918) ---
 // ADDRESS: FIRMWAREEXE 0x00044918
 // SYMBOL: _ZN10MainWindow12errorKlipperE7QString
 void MainWindow::errorKlipper(QString msg)
@@ -229,6 +230,7 @@ void MainWindow::errorKlipper(QString msg)
     emitErrorKlipper(msg);
 }
 
+// --- SerialObject (0x000b6478..0x000b6584) ---
 // ADDRESS: FIRMWAREEXE 0x000b6478
 // SYMBOL: _ZN12SerialObject23setAsynGcodeAdjustSpeedE7QString
 void SerialObject::setAsynGcodeAdjustSpeed(QString cmd)
@@ -263,6 +265,7 @@ void SerialObject::setAsynGcodeAdjustChamberFan(QString cmd, QString val)
     sigDelayCmd(cmd);
 }
 
+// --- AppClient (0x001b1a24..0x001b1b8c) ---
 // ADDRESS: FIRMWAREEXE 0x001b1a24
 // SYMBOL: _ZN9AppClient15doStartCheckMd5Ev
 void AppClient::doStartCheckMd5()

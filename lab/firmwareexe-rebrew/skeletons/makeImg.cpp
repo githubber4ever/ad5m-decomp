@@ -13,3 +13,9 @@
 // ADDRESS: 0x001a8ac0
 // SYMBOL: _ZN7MakeImgC2EP7QWidget
 // DEMANGLED: MakeImg::MakeImg(QWidget*)  (1020 B)
+
+// Consolidation cross-ref (STT_FILE makeImg.cpp, 3/5 matched):
+// RELOC-bound siblings: _ZThn8_ D1 @0x001a8a9c, _ZN7MakeImgD0Ev
+// @0x001a8aa4, _ZThn8_ D0 @0x001a8ab8 (sibling batch TUs).
+// Skeleton UNMATCHED rows here: D1 @0x001a88fc, C2 @0x001a8ac0.
+// moc_makeImg.cpp is complete (4/4) as a separate TU.

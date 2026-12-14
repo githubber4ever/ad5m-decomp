@@ -37,3 +37,12 @@
 // ADDRESS: 0x001a6f34
 // SYMBOL: _ZN17Ui_ChangeFilament7setupUiEP7QWidget
 // DEMANGLED: Ui_ChangeFilament::setupUi(QWidget*)  (3688 B)
+
+// Consolidation cross-ref (STT_FILE changeFilament.cpp, 10/17 matched):
+// RELOC-bound siblings include initWidget @0x001a5d68, on_start_clicked
+// @0x001a66ec, moveCenter @0x001a68f8, confirmType @0x001a6a58 and the
+// D1/D0 thunk cluster @0x001a6c90..0x001a6cac (sibling batch TUs).
+// Skeleton UNMATCHED rows here: _GLOBAL__sub_I @0x000385c0,
+// showFilamentType @0x001a5800, doLoadProgress @0x001a5ee4,
+// closeWidget @0x001a6570, D1 @0x001a6ab4, C1 @0x001a6cb4,
+// Ui setupUi @0x001a6f34. moc_changeFilament.cpp (4/5) stays separate.

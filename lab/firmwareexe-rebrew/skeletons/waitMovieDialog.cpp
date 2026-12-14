@@ -18,3 +18,10 @@
 // ADDRESS: 0x000d2320
 // SYMBOL: _ZN15WaitMovieDialogC1E7QStringP7QWidget
 // DEMANGLED: WaitMovieDialog::WaitMovieDialog(QString, QWidget*)  (1834 B)
+
+// Consolidation cross-ref (STT_FILE waitMovieDialog.cpp, 4/7 matched):
+// RELOC-bound siblings: setLabelText @0x000d2128, _ZThn8_ D1
+// @0x000d22fc, D0 @0x000d2304, _ZThn8_ D0 @0x000d2318; D1 body at
+// @0x000d2130+0x1cc is the C1 tail-shared body (see header).
+// Skeleton UNMATCHED rows here: _GLOBAL__sub_I @0x00036350, D2
+// @0x000d2130, C1 @0x000d2320. moc_waitMovieDialog.cpp (4/5) separate.

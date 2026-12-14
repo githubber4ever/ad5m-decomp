@@ -24,3 +24,11 @@
 // ADDRESS: 0x001984b8
 // SYMBOL: _ZN17Ui_GuiderComplete7setupUiEP7QDialog
 // DEMANGLED: Ui_GuiderComplete::setupUi(QDialog*)  (1452 B)
+
+// Consolidation cross-ref (STT_FILE guiderComplete.cpp, 4/8 matched):
+// RELOC-bound siblings live elsewhere, not duplicated here:
+// _ZN14GuiderComplete15on_home_clickedEv @0x001980e4 and D0/thunks
+// @0x001982a0/0x001982a8/0x001982bc (ff_batch7_dtors.cpp etc.).
+// Skeleton UNMATCHED rows here: _GLOBAL__sub_I @0x00038334, D2 @0x00198100,
+// C2 @0x001982c4, Ui setupUi @0x001984b8. moc_guiderComplete.cpp is a
+// separate TU (4/5 matched); do not merge its meta-object rows here.

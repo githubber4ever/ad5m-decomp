@@ -8,7 +8,7 @@
 // tus): Config::getRegionDomains -> Config.cpp; NetworkHot ->
 // networkHot.cpp; QrencodeApp -> qrencodeApp.cpp; AppClient ->
 // appClient.cpp; NimSendMsgCB -> nimManager.cpp. .symtab shows each
-// contiguous with its owning class cluster (Config 0x000ecba0..,
+// contiguous with its owning class cluster (Config 0x000ec934..,
 // NetworkHot 0x0010d0d4.., QrencodeApp 0x001aa538..,
 // AppClient 0x001b196c.., NimManager 0x00255f48..). They stay here
 // only because their -ffunction-sections -fno-builtin-bzero
@@ -195,7 +195,7 @@ struct Ui_NetworkHot {
 // ADDRESS/SYMBOL bodies follow. Cross-file consolidation
 // of these 5 rows
 // (Config/AppClient/NimManager clusters contiguous in .symtab:
-// Config 0x000ecb84 getManualEnvLock.., AppClient 0x001b196c clearJobId..,
+// Config 0x000ec934 initRootConfig.. (getManualEnvLock 0x000ecb84 in-cluster), AppClient 0x001b196c clearJobId..,
 // NimManager 0x00255f48 doNimSendMsgCB..; even VAs, no Thumb bit)
 // is blocked on `rebrew source rehome` refusing C++ method names
 // and `source binding rebind` refusing .cpp (re-probed 2026-12-14,

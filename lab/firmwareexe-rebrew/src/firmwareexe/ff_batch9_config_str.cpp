@@ -14,8 +14,10 @@
 // all Config bodies, one section per owner in VA order
 // (PolarClient 0x00168bfc, AppPostStatus dtor 0x001d1bbc, OrcaServer
 // 0x001e80e4..0x001e8174), its VAs postdating Config. Its class
-// declarations are grouped before the tail bodies; bodies stay in
-// VA order. The GetConfigFile declaration lives with that tail
+// declarations are grouped before the tail bodies in the same VA
+// order (helpers GetConfigFile/MainWindow first, then PolarClient,
+// AppPostStatus, OrcaServer); bodies stay in VA order. The
+// GetConfigFile declaration lives with that tail
 // (m_cfg slot only; no body/call in this TU -- configFile() stays
 // in its owning TUs). Cross-file split of the stock Config.cpp TU
 // (siblings in ff_batch7_controllers.cpp etc.) stays binding-owned
@@ -1293,7 +1295,9 @@ Config *Config::getInstance()
 }
 
 // ============================================================
-// Foreign-class tail (decls only; bodies in VA order below)
+// Foreign-class tail (decls only; decl and body order both VA:
+// helpers, then PolarClient 0x00168bfc, AppPostStatus 0x001d1bbc,
+// OrcaServer 0x001e80e4)
 // ============================================================
 class GetConfigFile {
 public:
@@ -1323,13 +1327,6 @@ public:
     void mainDoCircleFanControl(std::string a, std::string b);
     void mainDoCalibration(std::string a, std::string b);
 };
-
-class OrcaServer {
-public:
-    void doCircleFanControl(std::string a, std::string b);
-    void doCalibration(std::string a, std::string b);
-};
-
 
 class PolarClient {
 public:
@@ -1416,6 +1413,12 @@ struct AppPostStatus {
     bool b104;                    // +0x104
     bool b105;                    // +0x105
     ~AppPostStatus();
+};
+
+class OrcaServer {
+public:
+    void doCircleFanControl(std::string a, std::string b);
+    void doCalibration(std::string a, std::string b);
 };
 
 // --- PolarClient (0x00168bfc) ---
