@@ -69,6 +69,8 @@ class QPushButton : public QWidget {
 // QLabel header would clash with stub QWidget above, no member
 // accessed through these in this TU).
 class QLabel;
+class QGridLayout;
+class QToolButton;
 
 // Stock base is QDialog (not QWidget): _ZTI15WaitMovieDialog ->
 // _ZTI7QDialog, staticMetaObject super = _ZN7QDialog16staticMetaObjectE
@@ -364,36 +366,36 @@ enum Language_Type {
 struct Ui_MainWindow {
     QWidget *centralWidget;      // +0x00 "centralWidget"
     QWidget *guiderWidget;       // +0x04 "guiderWidget"
-    QPushButton *btnNext08;      // +0x08 "Next"
+    QToolButton *btnNext08;      // +0x08 "Next" (setupUi @0x5e436 ctor PLT GOT 0x69eecc -> _ZN11QToolButtonC1EP7QWidget; ff_batch11_mainwindow.cpp)
     QWidget *languageWidget;     // +0x0c "languageWidget"
-    QPushButton *btnChinese;     // +0x10
-    QPushButton *btnEnglish;     // +0x14
-    QPushButton *btnJapanese;    // +0x18
-    QPushButton *btnGerman;      // +0x1c
-    QPushButton *btnFrence;      // +0x20 (stock spelling)
-    QPushButton *btnSpanish;     // +0x24
-    QPushButton *btnKorean;      // +0x28
-    QPushButton *btnItaliano;    // +0x2c
-    QPushButton *btnPortuguese;  // +0x30
-    QPushButton *btnTurkish;     // +0x34
-    QPushButton *btnRussian;     // +0x38
-    QPushButton *btnChineseTra;  // +0x3c
-    QPushButton *btnPolish;      // +0x40 "btnPolish"
+    QToolButton *btnChinese;     // +0x10 (language buttons +0x10..+0x40: setupUi ctor PLT 0x2efc8 -> QToolButtonC1, GOT 0x69eecc, at each store)
+    QToolButton *btnEnglish;     // +0x14
+    QToolButton *btnJapanese;    // +0x18
+    QToolButton *btnGerman;      // +0x1c
+    QToolButton *btnFrence;      // +0x20 (stock spelling)
+    QToolButton *btnSpanish;     // +0x24
+    QToolButton *btnKorean;      // +0x28
+    QToolButton *btnItaliano;    // +0x2c
+    QToolButton *btnPortuguese;  // +0x30
+    QToolButton *btnTurkish;     // +0x34
+    QToolButton *btnRussian;     // +0x38
+    QToolButton *btnChineseTra;  // +0x3c
+    QToolButton *btnPolish;      // +0x40 "btnPolish"
     QPushButton *drop;           // +0x44 "drop"
-    QWidget *selectLan;          // +0x48 "selectLan" QLabel (ff_batch11_mainwindow.cpp)
+    QLabel *selectLan;           // +0x48 "selectLan" (setupUi @0x5eb94 ctor PLT 0x30cd8 GOT 0x69f858 -> _ZN6QLabelC1EP7QWidget6QFlagsIN2Qt10WindowTypeEE)
     QWidget *mainWidget;         // +0x4c "mainWidget"
     QWidget *gridLayoutWidget;   // +0x50 "gridLayoutWidget"
-    void *gridLayout;            // +0x54 QGridLayout* (pointer-only here)
+    QGridLayout *gridLayout;     // +0x54 QGridLayout* (.dynsym UND _ZN11QGridLayoutC1EP7QWidget; ff_batch10_ui_core.cpp/ff_batch11_mainwindow.cpp)
     QWidget *widgetbar;          // +0x58 "widgetbar"
-    QWidget *printerName;        // +0x5c "printerName" QLabel
-    QLabel *top_wifi;            // +0x60
-    QLabel *top_bed;             // +0x64
-    QLabel *top_R;               // +0x68
-    QLabel *top_usb;             // +0x6c
-    QLabel *top_cloud;           // +0x70
-    QLabel *top_camera;          // +0x74
-    QLabel *paValue;             // +0x78 (labelIp in ff_batch11_mainwindow.cpp)
-    QLabel *pushButton;          // +0x7c "pushButton"
+    QLabel *printerName;         // +0x5c "printerName" (setupUi @0x5eda2 ctor PLT 0x30cd8 -> QLabel C1, same GOT 0x69f858; ff_batch11_mainwindow.cpp)
+    QToolButton *top_wifi;       // +0x60 (+0x60..+0x78: setupUi ctor PLT 0x2efc8 -> QToolButtonC1 at each store)
+    QToolButton *top_bed;             // +0x64
+    QToolButton *top_R;               // +0x68
+    QToolButton *top_usb;             // +0x6c
+    QToolButton *top_cloud;           // +0x70
+    QToolButton *top_camera;          // +0x74
+    QToolButton *paValue;             // +0x78 (labelIp in ff_batch11_mainwindow.cpp)
+    QPushButton *pushButton;     // +0x7c "pushButton" (setupUi @0x5f2ea ctor -> QPushButtonC1)
     QLabel *memInfo;             // +0x80 "memInfo"
     QWidget *widgetBtn;          // +0x84 "widgetBtn"
     QPushButton *btnHome;        // +0x88 (ff_batch10_ui_core.cpp Ui::MainWindow btnHome)
