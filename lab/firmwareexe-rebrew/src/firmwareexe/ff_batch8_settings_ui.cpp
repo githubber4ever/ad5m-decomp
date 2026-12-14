@@ -84,12 +84,14 @@ public:
 class QObject {
 public:
     // Binary _ZTV10NetworkEth/_ZTV24CloudDecompressingDialog first slots
-    // (address point): metaObject, qt_metacast, qt_metacall, ~QObject D1,
-    // D0, then event/eventFilter/timerEvent/childEvent/customEvent/
-    // connectNotify/disconnectNotify/devType, with (QDialog::)setVisible
-    // at vptr+0x3c (slot 13). Declaring ~QObject first (previous stub)
-    // put qt_metacall/setVisible callers at the right offsets by luck
-    // (13 slots either way) but with the wrong slot identities.
+    // (address point, _ZTV+8): metaObject, qt_metacast, qt_metacall,
+    // ~QObject D1, D0, then event/eventFilter/timerEvent/childEvent/
+    // customEvent/connectNotify/disconnectNotify/devType, with
+    // (QDialog::)setVisible at AP slot 13 = vptr+0x34 (file word 15,
+    // _ZTV+0x3c; binary callers load [vptr,#0x34], e.g.
+    // showGuiderWidget @0x46b7e). Declaring ~QObject first (previous
+    // stub) put qt_metacall/setVisible callers at the right offsets
+    // by luck (13 slots either way) but with wrong slot identities.
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
@@ -136,9 +138,9 @@ public:
     // _ZN7QObject11customEventEP6QEvent @0x2f728, slot10
     // _ZN7QObject13connectNotifyEPKc @0x2fe9c, slot11
     // _ZN7QObject16disconnectNotifyEPKc @0x31cc8, slot12
-    // _ZNK7QWidget7devTypeEv @0x2f668); setVisible is slot 13
-    // at vptr+0x3c (not +0x34), matching _ZN7QDialog10setVisibleEb
-    // @0x31c1c in _ZTV10NetworkEth slot13 word.
+    // _ZNK7QWidget7devTypeEv @0x2f668); setVisible is AP slot 13
+    // at vptr+0x34 (file word 15, _ZTV+0x3c), matching
+    // _ZN7QDialog10setVisibleEb @0x31c1c in _ZTV10NetworkEth.
     virtual bool event(void *e);
     virtual bool eventFilter(QObject *watched, void *event);
     virtual void timerEvent(void *e);
@@ -147,7 +149,7 @@ public:
     virtual void connectNotify(const char *signal);
     virtual void disconnectNotify(const char *signal);
     virtual int devType() const;
-    virtual void setVisible(bool visible); // vptr +0x3c (slot 13)
+    virtual void setVisible(bool visible); // AP slot 13, vptr+0x34 (_ZTV+0x3c)
     bool close();
     void update();
     void move(const QPoint &pt);
@@ -157,11 +159,12 @@ public:
 class QDialog : public QWidget {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
-    // Binary slot 13 in QDialog-derived vtables (_ZTV10NetworkEth,
-    // _ZTV24CloudDecompressingDialog) is _ZN7QDialog10setVisibleEb
-    // (0x31c1c), not QWidget's (0x30cb4, seen in _ZTV10MainWindow via
-    // QMainWindow). Redeclaring the override keeps the stub faithful
-    // to that evidence; the vptr+0x3c call offset is unchanged.
+    // Binary AP slot 13 in QDialog-derived vtables (_ZTV10NetworkEth
+    // word 15, _ZTV24CloudDecompressingDialog word 15) is
+    // _ZN7QDialog10setVisibleEb (0x31c1c), not QWidget's (0x30cb4,
+    // seen in _ZTV10MainWindow via QMainWindow). Redeclaring the
+    // override keeps the stub faithful; call offset vptr+0x34
+    // (AP slot 13) is unchanged.
     virtual void setVisible(bool visible);
 };
 
