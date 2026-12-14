@@ -643,6 +643,24 @@ private:
     uint32_t acl_; // +0x18 (upstream CannedAccessControlList word, sizeof 0x1c)
 };
 
+class ObjectMetaData {
+public:
+    ObjectMetaData();
+    ObjectMetaData(const ObjectMetaData &);
+    ObjectMetaData(ObjectMetaData &&);
+    ~ObjectMetaData();
+private:
+    // Upstream ObjectMetaData.h: MetaData userMetaData_, metaData_;
+    // (MetaData is HeaderCollection, std::map 24B). C1 @0x2d7dac:
+    // map C1 at this+0, map C1 at this+24 (0x18) -> sizeof 48B.
+    // No vtable/_ZTI for ObjectMetaData in .symtab (D1 only
+    // @0x2d7dd0, 36B), so the non-virtual dtor here is correct;
+    // former 4B pad_ understated sizeof by 44B. Outcome r_ offset
+    // (+20) is from OssError end, so Outcome codegen is unchanged.
+    HeaderCollection userMetaData_; // +0x00 (24B)
+    HeaderCollection metaData_;     // +0x18 (24B -> sizeof 48B)
+};
+
 class GetObjectResult : public OssObjectResult {
 public:
     GetObjectResult();
@@ -650,16 +668,21 @@ public:
     GetObjectResult(GetObjectResult &&);
     ~GetObjectResult();
 private:
-    // Upstream GetObjectResult.h bucket_/key_/metaData_/content_;
-    // lib7 Metadata() string @+0x18, def_pic _M f0_/f1_ @+0x10/+0x14
-    // (preceding ObjectMetaData map head words, kept unnamed),
-    // p1_[44] + _M f3_ tail (content shared_ptr head). Former 4B
-    // pad_ understated sizeof.
+    // Upstream GetObjectResult.h bucket_/key_/metadata_/content_
+    // (metadata_ is ObjectMetaData: upstream ObjectMetaData.h
+    // userMetaData_/metaData_ HeaderCollection pair, 48B, C1
+    // @0x2d7dac -- see ObjectMetaData below). Def_pic _M f0_/f1_
+    // @+0x10/+0x14 = bucket_/key_; p1_[44]+_M f3_ tail = metadata_
+    // remainder + content_ head (44B = 48B ObjectMetaData minus
+    // its first 4B word under _M accounting, from +0x1c).
+    // Former HeaderCollection metaData_ + opaque pad_tail_[20]
+    // understated ObjectMetaData by 20B (48B vs 24B+20B span with
+    // a phantom gap); named metadata_ restores upstream layout
+    // with no Outcome codegen change (size/offsets verified).
     std::string bucket_;            // +0x10 (upstream bucket_)
     std::string key_;               // +0x14 (upstream key_)
-    HeaderCollection metaData_;     // +0x18 (upstream ObjectMetaData metaData_, 24B)
-    uint8_t pad_tail_[20];          // +0x30..+0x43 (metaData tail corroborated by def_pic p1_[44] from +0x1c)
-    std::shared_ptr<std::istream> content_; // +0x44 (upstream content_, 8B -> sizeof 0x4c)
+    ObjectMetaData metadata_;       // +0x18 (upstream metadata_, 48B)
+    std::shared_ptr<std::istream> content_; // +0x48 (upstream content_, 8B -> sizeof 0x50)
 };
 
 class GetObjectTaggingResult : public OssObjectResult {
@@ -823,6 +846,9 @@ private:
     // maxUploads_/isTruncated_/commonPrefixes_/multipartUploadList_;
     // def_pic @0x36accc _M f0_..f5_ + uint32_t f6_ + uint8_t f7_ +
     // _M f8_ + p2_[8] + _M f9_ (ctor inits f6_/f7_).
+    // NOTE p2_[8] is def_pic _M-word compensation (4B _M stand-in
+    // for 12B vector needs +8B), not a real gap: former pad_tail_[8]
+    // pushed multipartUploadList_ to +0x40 vs upstream +0x38.
     std::string bucket_;          // +0x0c (upstream bucket_)
     std::string keyMarker_;       // +0x10 (upstream keyMarker_)
     std::string uploadIdMarker_;  // +0x14 (upstream uploadIdMarker_)
@@ -833,9 +859,8 @@ private:
     bool isTruncated_;            // +0x28 (upstream isTruncated_)
     uint8_t pad_align_[3];        // +0x29..+0x2b
     std::vector<std::string> commonPrefixes_; // +0x2c (upstream CommonPrefixeList vector 12B)
-    uint8_t pad_tail_[8];         // +0x38.. (def_pic p2_[8])
     struct MultipartUpload;
-    std::vector<MultipartUpload> multipartUploadList_; // upstream MultipartUploadList vector tail
+    std::vector<MultipartUpload> multipartUploadList_; // +0x38 (upstream MultipartUploadList vector 12B)
 };
 
 class ListObjectVersionsResult : public OssResult {
@@ -851,6 +876,9 @@ private:
     // objectVersionSummarys_/deleteMarkerSummarys_; def_pic
     // @0x3610e0 _M f0_..f7_ + uint8_t f8_ + uint32_t f9_ + _M f10_ +
     // p2_[8]+_M f11_ + p3_[8]+_M f12_ (ctor inits f8_/f9_).
+    // NOTE p2_/p3_[8] are def_pic _M-word compensation for 12B
+    // vectors, not gaps (see ListMultipartUploadsResult); former
+    // pads pushed both tail vectors +16B past upstream offsets.
     std::string name_;                // +0x0c (upstream name_)
     std::string prefix_;              // +0x10 (upstream prefix_)
     std::string keyMarker_;           // +0x14 (upstream keyMarker_)
@@ -863,12 +891,10 @@ private:
     uint8_t pad_align_[3];            // +0x2d..+0x2f
     uint32_t maxKeys_;                // +0x30 (upstream maxKeys_)
     std::vector<std::string> commonPrefixes_; // +0x34 (upstream CommonPrefixeList vector 12B)
-    uint8_t pad1_[8];                 // +0x40.. (def_pic p2_[8])
     struct ObjectVersionSummary;
-    std::vector<ObjectVersionSummary> objectVersionSummarys_; // upstream vector tail
-    uint8_t pad2_[8];                 // def_pic p3_[8]
+    std::vector<ObjectVersionSummary> objectVersionSummarys_; // +0x40 (upstream vector 12B)
     struct DeleteMarkerSummary;
-    std::vector<DeleteMarkerSummary> deleteMarkerSummarys_; // upstream vector tail
+    std::vector<DeleteMarkerSummary> deleteMarkerSummarys_; // +0x4c (upstream vector 12B)
 };
 
 class ListObjectsResult : public OssResult {
@@ -882,6 +908,7 @@ private:
     // nextMarker_/encodingType_/isTruncated_/maxKeys_/commonPrefixes_/
     // objectSummarys_; def_pic @0x3690c8 _M f0_..f5_ + uint8_t f6_
     // init0 + uint32_t f7_ init0 + _M f8_ + p2_[8] + _M f9_.
+    // NOTE p2_[8] is def_pic _M-word compensation, not a gap.
     std::string name_;          // +0x0c (upstream name_)
     std::string prefix_;        // +0x10 (upstream prefix_)
     std::string marker_;        // +0x14 (upstream marker_)
@@ -892,9 +919,8 @@ private:
     uint8_t pad_align_[3];      // +0x25..+0x27
     uint32_t maxKeys_;          // +0x28 (upstream maxKeys_)
     std::vector<std::string> commonPrefixes_; // +0x2c (upstream CommonPrefixeList vector 12B)
-    uint8_t pad_tail_[8];       // +0x38.. (def_pic p2_[8])
     struct ObjectSummary;
-    std::vector<ObjectSummary> objectSummarys_; // upstream ObjectSummaryList vector tail
+    std::vector<ObjectSummary> objectSummarys_; // +0x38 (upstream ObjectSummaryList vector 12B)
 };
 
 class ListObjectsV2Result : public OssResult {
@@ -909,6 +935,7 @@ private:
     // encodingType_/maxKeys_/keyCount_/isTruncated_/commonPrefixes_/
     // objectSummarys_; def_pic @0x363974 _M f0_..f6_ + uint32_t
     // f7_/f8_ init0 + uint8_t f9_ init0 + _M f10_ + p2_[8] + _M f11_.
+    // NOTE p2_[8] is def_pic _M-word compensation, not a gap.
     std::string name_;                // +0x0c (upstream name_)
     std::string prefix_;              // +0x10 (upstream prefix_)
     std::string startAfter_;          // +0x14 (upstream startAfter_)
@@ -921,9 +948,8 @@ private:
     bool isTruncated_;                // +0x30 (upstream isTruncated_)
     uint8_t pad_align_[3];            // +0x31..+0x33
     std::vector<std::string> commonPrefixes_; // +0x34 (upstream CommonPrefixeList vector 12B)
-    uint8_t pad_tail_[8];             // +0x40.. (def_pic p2_[8])
     struct ObjectSummary;
-    std::vector<ObjectSummary> objectSummarys_; // upstream ObjectSummaryList vector tail
+    std::vector<ObjectSummary> objectSummarys_; // +0x40 (upstream ObjectSummaryList vector 12B)
 };
 
 class ListPartsResult : public OssResult {
@@ -948,24 +974,6 @@ private:
     uint8_t pad_align_[3];            // +0x29..+0x2b
     struct Part;
     std::vector<Part> partList_;      // +0x2c (upstream PartList vector)
-};
-
-class ObjectMetaData {
-public:
-    ObjectMetaData();
-    ObjectMetaData(const ObjectMetaData &);
-    ObjectMetaData(ObjectMetaData &&);
-    ~ObjectMetaData();
-private:
-    // Upstream ObjectMetaData.h: MetaData userMetaData_, metaData_;
-    // (MetaData is HeaderCollection, std::map 24B). C1 @0x2d7dac:
-    // map C1 at this+0, map C1 at this+24 (0x18) -> sizeof 48B.
-    // No vtable/_ZTI for ObjectMetaData in .symtab (D1 only
-    // @0x2d7dd0, 36B), so the non-virtual dtor here is correct;
-    // former 4B pad_ understated sizeof by 44B. Outcome r_ offset
-    // (+20) is from OssError end, so Outcome codegen is unchanged.
-    HeaderCollection userMetaData_; // +0x00 (24B)
-    HeaderCollection metaData_;     // +0x18 (24B -> sizeof 48B)
 };
 
 class PutLiveChannelResult : public OssResult {
