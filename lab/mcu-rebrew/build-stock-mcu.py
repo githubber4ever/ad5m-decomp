@@ -36,7 +36,7 @@ def _toolchain_bins() -> list[Path]:
     # CROSS_COMPILE overrides (cf. release tests' _find_cross).
     suffix = Path("toolchains") / "gcc-arm-none-eabi-10.3-2021.10" / "bin"
     bins = [REPO_ROOT / "build" / suffix]
-    cross = os.environ.get("CROSS_COMPILE", "")
+    cross = os.path.expandvars(os.path.expanduser(os.environ.get("CROSS_COMPILE", "")))
     # CROSS_COMPILE for arm-none-eabi is a prefix like "arm-none-eabi-";
     # only honour it when it names that target (avoid picking up the
     # arm-linux-gnueabi prefix used by the OP-TEE/kernel builds).
@@ -75,7 +75,7 @@ TOOLCHAIN_BIN = TOOLCHAIN_BINS[0]
 # In a gauntlet worktree build/ is a symlink to the primary checkout and may
 # be read-only; MCU_OUT_DIR lets the caller redirect outputs to a writable
 # directory (build-stock-mcu.py --target eboard_iap uses /tmp in CI lanes).
-OUT_DIR = Path(os.environ["MCU_OUT_DIR"]).expanduser() if os.environ.get("MCU_OUT_DIR") else REPO_ROOT / "build" / "mcu-rebrew" / "out"
+OUT_DIR = Path(os.path.expandvars(os.path.expanduser(os.environ["MCU_OUT_DIR"]))) if os.environ.get("MCU_OUT_DIR") else REPO_ROOT / "build" / "mcu-rebrew" / "out"
 REF_DIR = (
     REPO_ROOT / "original" / "mcu-rebrew"
     if (REPO_ROOT / "original" / "mcu-rebrew").is_dir()
