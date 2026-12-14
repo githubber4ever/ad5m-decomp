@@ -13,6 +13,11 @@
 // PIC copy/move-ctor layout stubs for AlibabaCloud::OSS (aliyun-oss-cpp-sdk).
 // All 47 anchored bodies in this TU are third-party LIBRARY symbols
 // (AlibabaCloud::OSS copy/move ctors), not first-party FlashForge code.
+// Metadata lag: rebrew-functions.toml classifies 46 of the 47 rows as
+// LIBRARY for this file; 0x00317dc0 (GetBucketStatResult move ctor,
+// WEAK 92B in .symtab) has a RELOC verdict but no kind/file/symbol
+// fields yet. Classify it LIBRARY via the rebrew CLI (never hand-edit
+// the toml) in a run whose writable scope includes that file.
 // _MC<N> = N-byte copyable member, _MM<N> = N-byte movable member,
 // _VBaseC<N>/_VBaseM<N> = polymorphic base with N bytes payload after vptr,
 // _VBaseC0/_VBaseM0 = empty polymorphic base (vptr only). Field splits are
