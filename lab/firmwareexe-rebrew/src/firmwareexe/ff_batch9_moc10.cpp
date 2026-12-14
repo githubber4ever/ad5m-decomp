@@ -9,6 +9,16 @@
 // Kept separate from the -O2 dialog-slot TUs per moc boundary;
 // qt_meta_data/stringdata order documented at SetFanDialog below. Flags
 // per rebrew-functions.toml (-O2). Do not merge across -O0/-O2.
+// Consolidation blocker (verified 2026-12-14): sole holder of both
+// bound rows (0x0026d998 .part.0 + 0x0026d9b8 wrapper, one shared
+// qt_static_metacall definition, STT_FILE moc_setFanDialog.cpp 5/6 in
+// metadata/tu-coverage.txt). Rename to moc_set_fan_dialog.cpp needs a
+// rebrew-functions.toml rebind outside this lane's writable scope: a
+// per-VA short-name rehome dry-run for 0x0026d998 succeeds but rewrites
+// name/symbol to unqualified qt_static_metacall/_qt_static_metacall,
+// and 0x0026d9b8 is then refused ("already belongs to 0x26d998").
+// Until the toml-owning lane rebinds both rows together, keep this
+// binding; test here 2/2 (0x26d998 RELOC, 0x26d9b8 EXACT).
 #include <stdint.h>
 
 // Real Qt 4.8.6 headers when built with the Qt include path (same
