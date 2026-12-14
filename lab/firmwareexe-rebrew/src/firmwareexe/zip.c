@@ -375,6 +375,9 @@ static int crypthead(const char *passwd, unsigned char *buf, int bufSize, unsign
     int t;
     int c;
     unsigned char header[12 - 2];
+    /* .symtab: calls.6635 @0x6a2c94, 4B OBJECT LOCAL .bss (sec 26) =
+     * file-static counter; spelled static here (LOCAL since the
+     * suffix is compiler-assigned, not a source-level GLOBAL). */
     static unsigned calls = 0;
     if (bufSize < 12)
         return 0;

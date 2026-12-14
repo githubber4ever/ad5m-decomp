@@ -159,6 +159,28 @@ public:
     void sig_uploadSuccessful();  // signal, index 2
     void sig_uploadFailed();      // signal, index 3
     void translationLabel();      // signal, index 4 (_ZN11MachineInfo16translationLabelEv @0x26de20, moc_ui_signals.cpp / ff_batch11_moreinfo.cpp)
+    // Meta-object evidence (Qt 4.8.6, _ZL24qt_meta_data_MachineInfo
+    // @0x3e2404, 1740B .rodata; _ZL30qt_meta_stringdata_MachineInfo
+    // @0x3e1c38, 1996B): 14-word header [rev=6, classname=0,
+    // classinfo 0/0, methods=84 @+14, props 0/0, enums 0/0, ctors 0/0,
+    // flags=0, signalCount=5]; 5-word method entries (name,argc=12,
+    // params=12,tag=12,flags) at +14: indices 0..4 flags=5
+    // (MethodSignal: sig_copySuccessful(), sig_copyFailed(),
+    // sig_uploadSuccessful(), sig_uploadFailed(), translationLabel()),
+    // indices >=5 flags=8 (MethodSlot). QMetaObject::activate for
+    // these signals must use absolute indices 0..4 (no activate
+    // bodies in this TU; signal bodies live in moc TUs).
+    // _ZN11MachineInfo16staticMetaObjectE @0x3e1c28 (16B .rodata)
+    // = [superdata=_ZN7QDialog16staticMetaObjectE @0x6a14c8,
+    // stringdata @0x3e1c38, data @0x3e2404, extradata @0x3e2bf8];
+    // _ZTI11MachineInfo @0x3e2ae0 (12B .rodata) word[2] base =
+    // _ZTI7QDialog @0x6a17f0 (.bss, 12B) -- QDialog is real base.
+    // _ZTV11MachineInfo @0x3e2af0 (264B .rodata): word0 offset=0,
+    // word1 typeinfo @0x3e2ae0, words[2..4]=metaObject/qt_metacast/
+    // qt_metacall (@0x26da15/@0x26de31/@0x26de5d), word5=D1/D2
+    // (@0x1a0f11) -- destructor slots follow the Qt meta trio, so
+    // stub QObject/QWidget/QDialog above must stay declared-only
+    // (defining their dtors here would emit a competing vtable).
     void copySuccessful();
     void copyFailed();
     void uploadSuccessful();

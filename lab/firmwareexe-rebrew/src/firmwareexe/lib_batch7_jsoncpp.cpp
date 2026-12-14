@@ -337,11 +337,14 @@ private:
 
 class CharReader {
 public:
-    // firmwareExe _ZTVN4Json10CharReaderE (20B): words[2..4] =
-    // 0,0,__cxa_pure_virtual -- pure virtual destructor (D1/D0
-    // slots) plus pure parse at word 4. Non-pure ~CharReader()
-    // here filled D1/D0 with this TU's empty dtor, wrong slot
-    // contents; out-of-line definition below still emits D0.
+    // firmwareExe _ZTVN4Json10CharReaderE @0x616588 (20B .rodata):
+    // [0, _ZTIN4Json10CharReaderE @0x6165f0 (8B), 0, 0, __cxa_pure_virtual
+    // @0x314dc] -- pure virtual destructor (D1/D0 slots) plus pure
+    // parse at word 4. Non-pure ~CharReader() here filled D1/D0 with
+    // this TU's empty dtor, wrong slot contents; out-of-line
+    // definition below still emits D0. _ZTI* here is 8B (single
+    // __class_type_info: vtable ptr + name ptr, no base) vs 12B for
+    // derived Exception/RuntimeError/LogicError/FastWriter below.
     virtual ~CharReader() = 0;
     // OurCharReader::parse overrides parse at the same slot.
     virtual bool parse(const char *, const char *, Value *, std::string *) = 0;
@@ -355,7 +358,8 @@ public:
 
 class Writer {
 public:
-    // firmwareExe _ZTVN4Json6WriterE (20B): 0,0,__cxa_pure_virtual
+    // firmwareExe _ZTVN4Json6WriterE @0x6168f0 (20B .rodata):
+    // [0, _ZTIN4Json6WriterE @0x6169c0 (8B), 0,0,__cxa_pure_virtual]
     // -- pure virtual destructor plus pure write at word 4;
     // StyledWriter::write overrides it there.
     virtual ~Writer() = 0;
@@ -370,8 +374,8 @@ public:
 
 class StreamWriter {
 public:
-    // firmwareExe _ZTVN4Json12StreamWriterE (20B @0x616920):
-    // 0,0,__cxa_pure_virtual -- pure virtual destructor plus
+    // firmwareExe _ZTVN4Json12StreamWriterE (20B @0x616920,
+    // _ZTIN4Json12StreamWriterE @0x616a04 8B): 0,0,__cxa_pure_virtual -- pure virtual destructor plus
     // pure write(Value,ostream*) at word 4 (BuiltStyledStreamWriter
     // ZTV word 4 == _ZN4Json23BuiltStyledStreamWriter5writeERKNS_5ValueEPSo).
     // Omitting write here made this class concrete with a 16B
