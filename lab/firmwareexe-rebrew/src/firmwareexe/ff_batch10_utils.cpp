@@ -269,10 +269,16 @@ inline QDebug qCriticalX() { return QDebug(QtCriticalMsg); }
 
 #include <QtGui/QDialog>
 
+// Canonical shared header is include/classes/ProgressDialog.h
+// (Ui::ProgressDialog *ui @+0x14, int m_max @+0x18; setMax
+// @0xd2ab4 ldr/str [this,#0x18]). rebrew compile line has no
+// -I for include/, so this TU spells the same verified tail
+// inline with real Qt types (was ad-hoc void *ui duplicate).
+namespace Ui { struct ProgressDialog; }
 class ProgressDialog : public QDialog {
 public:
-    void *ui; // +0x14
-    int m_max; // +0x18
+    Ui::ProgressDialog *ui; // +0x14
+    int m_max;              // +0x18
     void setMax(int max);
 };
 

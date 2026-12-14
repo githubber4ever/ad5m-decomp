@@ -3,10 +3,26 @@
 
 #include <QtCore/QMetaObject>
 #include <QtCore/QObject>
+#include <QtCore/QString>
 #include <stdint.h>
 #include <string>
 
-namespace ffsdk { class Mutex; }
+namespace ffsdk {
+// Canonical 24B Mutex (ffsdk.cpp: pthread_mutex_t member; size 24B
+// on arm32, ctor/dtor calls @0x278e00/@0x278e1c verified in
+// CameraControl ctor @0x230500/D1 @0x22fcc0 below). Defined here
+// (not merely forward-declared) so CameraControl can spell
+// m_stopMutex by value; includers defining _ZN5ffsdk5Mutex* bodies
+// must not include this header (see ffsdk.cpp own spelling).
+class Mutex {
+public:
+    uint8_t m_mutex[24]; // +0x00 pthread_mutex_t storage (24B arm32)
+    Mutex();
+    ~Mutex();
+    void lock();
+    void unlock();
+};
+} // namespace ffsdk
 class InputCamera;
 class OutputHttp;
 
@@ -34,17 +50,25 @@ public:
     // Canonical tail (camera_ui.cpp, RELOC-verified there; real Qt
     // QObject head 8B): pad0 keeps m_inputCamera at +0x88, sizeof
     // 0xc8 (ff_batch9_final_o2.cpp pad[0xc8-sizeof(QObject)]).
-    // m_stopMutex at +0xb0 is 24B ffsdk::Mutex (camera_ui.cpp
-    // lock/unlock around m_stopSnapshot) spelled via storage here
-    // because ffsdk::Mutex is only forward-declared above;
-    // includers with bodies must provide complete 24B Mutex first.
+    // m_mtx1 @+0x90 / m_mtx2 @+0xb0 are 24B ffsdk::Mutex slots:
+    // ctor @0x230500 calls Mutex::Mutex @0x278e00 on &this+0x90
+    // (@0x230534) and &this+0xb0 (@0x230554); D1 @0x22fcc0 calls
+    // Mutex::~Mutex @0x278e1c on +0xb0 (@0x22fdbc) then +0x90
+    // (@0x22fde4), reverse order. +0xa8 shared_null word between
+    // them (ctor str @0x230538, D1 ldr @0x22fdc4) is a Qt4 QString
+    // (4B Data* head, _ZN7QString11shared_nullE @0x6a1598) slot;
+    // m_stopSnapshot @+0xac is locked via m_stopMutex in
+    // camera_ui.cpp stop/getStop bodies. +0x08..+0x87 gap: ctor
+    // also holds QString heads at +0x08 (str shared_null @0x230518);
+    // interior unaccessed in recovered bodies, kept reserved.
     uint8_t pad0[0x88 - sizeof(QObject)]; // +0x08..+0x87 (head + unaccessed gap)
-    InputCamera *m_inputCamera; // +0x88
-    OutputHttp *m_outputHttp;   // +0x8c (ldr [this,#0x8c])
-    uint8_t pad1[0x1c];         // +0x90..+0xab (unaccessed gap)
-    bool m_stopSnapshot;        // +0xac
+    InputCamera *m_inputCamera; // +0x88 (ctor str @0x23064e)
+    OutputHttp *m_outputHttp;   // +0x8c (ctor str @0x230656; closeCamera ldr @0x22fc0c)
+    ffsdk::Mutex m_mtx1;        // +0x90 (24B -> +0xa8; ctor/D1 above)
+    QString m_stopText;         // +0xa8 (4B QString head; ctor @0x230538, D1 @0x22fdc4)
+    bool m_stopSnapshot;        // +0xac (ctor strb @0x2306c8)
     uint8_t pad2[3];            // +0xad..+0xaf
-    uint8_t m_stopMutex_storage[24]; // +0xb0 ffsdk::Mutex (24B) slot
+    ffsdk::Mutex m_stopMutex;   // +0xb0 (24B -> +0xc8; camera_ui.cpp lock/unlock)
     CameraControl();
     ~CameraControl();
     void suspendForEncode(bool suspend);

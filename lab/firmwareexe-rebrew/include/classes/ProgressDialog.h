@@ -3,10 +3,10 @@
 
 #include <QtCore/QMetaObject>
 #include <QtCore/QString>
-#include <QtGui/QAbstractButton>
 #include <QtGui/QDialog>
 #include <QtGui/QLabel>
 #include <QtGui/QProgressBar>
+#include <QtGui/QPushButton>
 #include <QtGui/QWidget>
 
 namespace Ui {
@@ -14,7 +14,7 @@ struct ProgressDialog {
     QWidget *widget;           // +0x00 "widget" (setupUi @0xd3128)
     QProgressBar *progressBar; // +0x04 "progressBar" (setValue [ui,#4])
     QLabel *label;             // +0x08 "label" (setLabelText [ui,#8])
-    QAbstractButton *ok;       // +0x0c "ok" (setButtonText [ui,#12])
+    QPushButton *ok;           // +0x0c "ok" (setupUi 20B alloc @0xd31d4, str [ui,#0xc]; setButtonText [ui,#12])
 };
 }
 

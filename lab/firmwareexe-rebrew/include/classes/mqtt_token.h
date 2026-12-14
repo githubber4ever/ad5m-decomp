@@ -43,6 +43,15 @@ class unsubscribe_response;
 namespace mqtt {
 class token {
 public:
+    // Stock Type tag (subscriber/dispatch values verified:
+    // get_connect_response compares type_==0 @0x37d820,
+    // get_subscribe_response type_==1 @0x37d9e6,
+    // get_unsubscribe_response type_==3 @0x37dbea). Value 2 is
+    // the intervening PUBLISH tag in upstream order (ctor
+    // overload token(Type,iasync_client&,int) @0x37d3b0 mangles
+    // Type; name mangling _ZN4mqtt5token... unchanged by int->
+    // Type member spelling).
+    enum Type { CONNECT = 0, SUBSCRIBE = 1, PUBLISH = 2, UNSUBSCRIBE = 3 };
     virtual ~token();
     virtual std::shared_ptr<iaction_listener> get_action_callback() const;
     virtual iasync_client *get_client() const;
@@ -71,7 +80,7 @@ public:
 private:
     mutable std::mutex lock_;              // +0x04 (24B)
     mutable std::condition_variable cond_; // +0x1c (48B)
-    int type_;                // +0x50 (token::Type)
+    Type type_;               // +0x50 (token::Type; 0/1/3 dispatches above)
     iasync_client *cli_;    // +0x54
     int rc_;                // +0x58
     int reasonCode_;        // +0x5c

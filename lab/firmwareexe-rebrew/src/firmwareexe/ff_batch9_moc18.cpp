@@ -81,7 +81,10 @@ public:
     // sizeof(QDialog) keeps ui/m_temp/m_type at stock
     // +0x14/+0x18/+0x1c; sizeof 0x20 (new(0x20) @0x11f6c4).
     // No member accessed in this TU.
-    char pad0[0x14 - sizeof(QDialog)];
+    // Stub-base-relative reserved storage (stock QDialog fields
+    // +0x04..0x13 unmodelled in this stub hierarchy; real-Qt
+    // canonical is include/classes/SelectFilament.h).
+    char m_reserved0[0x14 - sizeof(QDialog)];
     Ui::SelectFilament *ui; // +0x14
     int m_temp;            // +0x18
     Filament_Type m_type;  // +0x1c
