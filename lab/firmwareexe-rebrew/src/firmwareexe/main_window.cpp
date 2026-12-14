@@ -13,8 +13,11 @@
 // instantiated here (e.g. Singleton<FanRunInfo>::instance) stay
 // LIBRARY/sourceless elsewhere; do not retag them FUNCTION here.
 // MainWindow::startOpenShotPicture (0x000457d4, between cameraOpenDelay
-// and dialogUpdateProcess) and startCamera (0x00055754, between
-// slot_cameraNotifyEvent and slot_usbNotifyEvent) also belong to this
+// @0x457cc and dialogUpdateProcess @0x45888 in this file) and
+// startCamera (0x00055754, between slot_cameraNotifyEvent @0x55618 in
+// ff_batch11_mainwindow.cpp and initLed @0x55c80 there; in this file
+// the flanking bodies are checkWifiSuccess @0x536a8 and
+// on_calibration_clicked @0x58f14) also belong to this
 // original cluster but stay bound in ff_batch8_singletons.cpp: their
 // bodies match here under this TU's -O2 -ffunction-sections Qt cflags,
 // yet rehome/rebind refuse C++/.cpp binding moves in current rebrew
