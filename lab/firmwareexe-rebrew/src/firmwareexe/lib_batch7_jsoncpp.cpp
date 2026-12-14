@@ -43,6 +43,10 @@
 // -std=gnu++11 the genuine `Value&&` spelling is used unchanged, so
 // pinned rows are byte-identical.
 
+// =====================================================================
+// Section 1: Json (upstream jsoncpp json_value/json_reader/
+// json_writer TUs, -O0 -std=gnu++11 -fno-exceptions)
+// =====================================================================
 namespace Json {
 
 typedef int64_t Int64;
@@ -174,16 +178,6 @@ public:
     bool isObject() const;
 };
 
-
-
-
-
-
-
-
-
-
-
 class ValueIteratorBase {
 public:
     ValueIteratorBase();
@@ -301,8 +295,6 @@ private:
     uint32_t features_;                  // +0x6c (4B Features word)
     bool collectComments_;               // +0x70
 };
-
-
 
 class OurReader {
 public:
@@ -563,6 +555,11 @@ Json::StyledWriter::~StyledWriter() {}
 
 } // namespace Json
 
+// =====================================================================
+// Section 2: AlibabaCloud::OSS::Json (OSS SDK vendored jsoncpp.cpp
+// TU, same -O0 -std=gnu++11 -fno-exceptions flags; VA range
+// 0x002fe338..0x00349f48 disjoint from Section 1)
+// =====================================================================
 namespace AlibabaCloud {
 namespace OSS {
 namespace Json {
@@ -665,9 +662,6 @@ public:
     ValueIterator &operator++();
     Value &operator*() const;
 };
-
-
-
 
 class PathArgument {
 public:
@@ -803,10 +797,6 @@ public:
     void dropNullPlaceholders();
     void omitEndingLineFeed();
 };
-
-
-
-
 
 class StyledWriter : public Writer {
 public:

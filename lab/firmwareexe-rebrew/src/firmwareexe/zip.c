@@ -519,7 +519,6 @@ static unsigned long zip64local_TmzDateToDosDate(const tm_zip *ptm)
            ((ptm->tm_sec / 2) + (32 * ptm->tm_min) + (2048 * (unsigned long)ptm->tm_hour));
 }
 
-
 // ADDRESS: FIRMWAREEXE 0x002aa290
 // SYMBOL: zip64local_getByte
 static int zip64local_getByte(const zip_filefunc64_32_def *pzlib_filefunc_def, void *filestream, int *pi)
