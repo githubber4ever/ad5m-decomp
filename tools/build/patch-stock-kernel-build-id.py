@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import stat
 from pathlib import Path
 
 IMAGE_BYTES = 12970156
@@ -38,11 +39,15 @@ def main():
         # inode) is caught by the stat check after reading the input.
         if args.input.resolve() == args.output.resolve():
             raise ValueError('input and output must be different files')
-        original = args.input.read_bytes()
+        # Reject non-regular input before reading: a FIFO/device would
+        # block forever in read_bytes() and never reach validation.
         try:
             input_stat = args.input.stat()
         except OSError:
             input_stat = None
+        if input_stat is not None and not stat.S_ISREG(input_stat.st_mode):
+            raise ValueError('input must be a regular file')
+        original = args.input.read_bytes()
         output_ref = args.output
         if input_stat is not None and output_ref.is_file():
             try:
