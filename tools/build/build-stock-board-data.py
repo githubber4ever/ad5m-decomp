@@ -44,22 +44,33 @@ def build(output):
     dtc = shutil.which(os.path.expandvars(os.path.expanduser(os.environ.get('DTC') or 'dtc')))
     if not dtc:
         raise ValueError('dtc is required')
-    output.mkdir(parents=True)
+    # Build in a sibling temp dir: a failed dtc/hash check must not leave a
+    # partial output dir that permanently blocks retry (FileExistsError above).
+    staging = output.with_name(output.name + '.tmp-' + str(os.getpid()))
+    staging.mkdir(parents=True)
+    try:
+        return _build_into(staging, output, dtc)
+    except BaseException:
+        shutil.rmtree(staging, ignore_errors=True)
+        raise
+
+
+def _build_into(staging, output, dtc):
     for source, target in [('kernel.dts', 'sunxi.dtb'), ('toc.dts', 'toc.dtb'),
                            ('u-boot-control.dts', 'u-boot-control.dtb')]:
-        with (output / (target + '.log')).open('wb') as log:
-            subprocess.run([dtc, '-I', 'dts', '-O', 'dtb', '-o', str(output / target),
+        with (staging / (target + '.log')).open('wb') as log:
+            subprocess.run([dtc, '-I', 'dts', '-O', 'dtb', '-o', str(staging / target),
                             str(SOURCE / source)], stderr=log, check=True, timeout=60)
-    toc = (output / 'toc.dtb').read_bytes()
+    toc = (staging / 'toc.dtb').read_bytes()
     if len(toc) > 59392:
         raise ValueError('TOC DTB exceeds the stock allocation')
-    (output / 'toc-padded.dtb').write_bytes(toc.ljust(59392, b'\0'))
+    (staging / 'toc-padded.dtb').write_bytes(toc.ljust(59392, b'\0'))
     env = environment((SOURCE / 'environment.txt').read_text(encoding='ascii'))
     for name in ('env.bin', 'env-redund.bin'):
-        (output / name).write_bytes(env)
+        (staging / name).write_bytes(env)
     artifacts = {}
     for name, expected in EXPECTED.items():
-        data = (output / name).read_bytes()
+        data = (staging / name).read_bytes()
         actual = hashlib.sha256(data).hexdigest()
         artifacts[name] = {'bytes': len(data), 'sha256': actual,
                            'expected_sha256': expected, 'byte_identical': actual == expected}
@@ -69,9 +80,12 @@ def build(output):
               'sources': {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
                           for p in sorted(SOURCE.iterdir()) if p.suffix in ('.dts', '.txt')},
               'target_code_imported': False, 'artifacts': artifacts}
-    (output / 'comparison.json').write_text(json.dumps(report, indent=2) + '\n')
+    (staging / 'comparison.json').write_text(json.dumps(report, indent=2) + '\n')
     if not all(item['byte_identical'] for item in artifacts.values()):
-        raise ValueError(f'board data differs from stock; inspect {output / "comparison.json"}')
+        raise ValueError(f'board data differs from stock; inspect {staging / "comparison.json"}')
+    if output.exists() or output.is_symlink():
+        raise FileExistsError(f'output must be new: {output}')
+    staging.rename(output)
     return report
 
 

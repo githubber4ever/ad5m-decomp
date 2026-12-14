@@ -266,6 +266,11 @@ def extract_mcu_blobs(archive_path: Path) -> dict[str, bytes]:
             tgz_names = [n for n in zf.namelist() if n.endswith((".tgz", ".tar", ".tar.gz"))]
             if not tgz_names:
                 raise FileNotFoundError(f"No inner .tgz/.tar found inside {archive_path}")
+            if len(tgz_names) > 1:
+                raise ValueError(
+                    f"Ambiguous OTA zip {archive_path}: multiple inner archives {tgz_names}; "
+                    "refusing to guess by namelist order"
+                )
             inner_bytes = _zip_read_capped(zf, tgz_names[0])
             with tarfile.open(fileobj=io.BytesIO(inner_bytes), mode="r:*") as tf:
                 return _extract_from_ota_tar(tf)
