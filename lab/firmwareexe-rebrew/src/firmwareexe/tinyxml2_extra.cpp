@@ -86,9 +86,8 @@ public:
     void Set(char *start, char *end, int flags);
     void SetStr(const char *str, int flags = 0);
     void SetInternedStr(const char *str);
-    char *GetStr();
+    const char *GetStr();
     bool Empty() const;
-    const char *GetStr() const;
     char *ParseText(char *p, const char *endTag, int flags, int *curLineNum);
     char *ParseName(char *p);
     void CollapseWhitespace();
