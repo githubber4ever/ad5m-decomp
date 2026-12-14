@@ -3,17 +3,23 @@
 // TU boundary (consolidation review): single library TU, already
 // consolidated; -O3 cflags differ from the -O2 project default, do
 // not merge with crc32.c/inflate.c despite VA proximity.
-// Verified in firmwareExe .symtab: adler32_z 0x2a6224 (0x2f2 B)
-// is the sole function from adler32.c here; adler32 0x2a6518 /
-// adler32_combine 0x2a651c / adler32_combine64 0x2a65b0 are
-// tracked in lib_batch8_zlib_minizip.c, not this TU.
+// Verified in firmwareExe .symtab: adler32_z 0x2a6224 (0x2f2 B);
+// adler32 0x2a6518 stays tracked in lib_batch8_zlib_minizip.c
+// (-O2 binding); combine wrappers anchored below (see TU layout).
 // TU layout: zlib adler32.c (-O3 LIBRARY TU, zlib 1.2.11).
-// Single function adler32_z 0x002a6224 (754B, EXACT) -- see above.
+// Anchored here: adler32_z 0x002a6224 (754B, EXACT). Consolidated
+// 2026-12-14: adler32_combine 0x002a651c + adler32_combine64
+// 0x002a65b0 (upstream adler32.c wrappers over adler32_combine_)
+// moved from match-lib-only rows (no source file) into this TU;
+// adler32 0x2a6518 wrapper stays in lib_batch8_zlib_minizip.c
+// (-O2 binding). Bodies below must match at -O3 -D_LARGEFILE64_SOURCE=1.
 
 typedef unsigned char Bytef;
 typedef unsigned int uInt;
 typedef unsigned long uLong;
 typedef size_t z_size_t;
+typedef long z_off_t;
+typedef long long z_off64_t;
 
 #define BASE 65521U
 #define NMAX 5552
@@ -88,4 +94,41 @@ uLong adler32_z(uLong adler, const Bytef *buf, z_size_t len)
     }
 
     return adler | (sum2 << 16);
+}
+
+static uLong adler32_combine_(uLong adler1, uLong adler2, z_off64_t len2)
+{
+    unsigned long sum1;
+    unsigned long sum2;
+    unsigned rem;
+
+    if (len2 < 0)
+        return 0xffffffffUL;
+
+    MOD63(len2);
+    rem = (unsigned)len2;
+    sum1 = adler1 & 0xffff;
+    sum2 = rem * sum1;
+    MOD(sum2);
+    sum1 += (adler2 & 0xffff) + BASE - 1;
+    sum2 += ((adler1 >> 16) & 0xffff) + ((adler2 >> 16) & 0xffff) + BASE - rem;
+    if (sum1 >= BASE) sum1 -= BASE;
+    if (sum1 >= BASE) sum1 -= BASE;
+    if (sum2 >= ((unsigned long)BASE << 1)) sum2 -= ((unsigned long)BASE << 1);
+    if (sum2 >= BASE) sum2 -= BASE;
+    return sum1 | (sum2 << 16);
+}
+
+// ADDRESS: FIRMWAREEXE 0x002a651c
+// SYMBOL: adler32_combine
+uLong adler32_combine(uLong adler1, uLong adler2, z_off_t len2)
+{
+    return adler32_combine_(adler1, adler2, (z_off64_t)len2);
+}
+
+// ADDRESS: FIRMWAREEXE 0x002a65b0
+// SYMBOL: adler32_combine64
+uLong adler32_combine64(uLong adler1, uLong adler2, z_off64_t len2)
+{
+    return adler32_combine_(adler1, adler2, len2);
 }
