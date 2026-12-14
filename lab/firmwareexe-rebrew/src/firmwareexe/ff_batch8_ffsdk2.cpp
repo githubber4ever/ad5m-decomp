@@ -609,6 +609,7 @@ typedef char ffsdk2_assert_impl_checkmutex[(offsetof(UpdateServerImpl, m_checkMu
 typedef char ffsdk2_assert_impl_downloadparam[(offsetof(UpdateServerImpl, m_downloadParam) == 0x8c) ? 1 : -1];
 typedef char ffsdk2_assert_impl_stopdownload[(offsetof(UpdateServerImpl, m_stopDownload) == 0xe0) ? 1 : -1];
 typedef char ffsdk2_assert_impl_threadattr[(offsetof(UpdateServerImpl, m_threadAttr) == 0xe4) ? 1 : -1];
+typedef char ffsdk2_assert_impl_httpheaders[(sizeof(UpdateServerImpl::httpHeaders) == 12) ? 1 : -1];
 
 // ----- UpdateServerImpl.cpp (checkUpdate @0x002cb94c) -----
 // ADDRESS: FIRMWAREEXE 0x002cb94c

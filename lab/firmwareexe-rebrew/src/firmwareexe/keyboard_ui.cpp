@@ -617,11 +617,11 @@ const QMetaObject *Keyboard::metaObject() const
 // fetchAndAddRelaxed with +/-1; free goes through operator delete.
 // _ZdlPv (operator delete(void*), UND _ZdlPv@GLIBCXX_3.4 in
 // firmwareExe .dynsym) declared once at file scope: the former
-// block-local `extern void _ZdlPv(void*)` inside the dtor named the
-// same symbol but as a block-scoped declaration (untyped-extern
-// cluster in this audit); hoisting it changes no codegen (same
-// undefined reloc, same call sequence -- verified by rebrew test).
-extern void _ZdlPv(void *);
+// `extern void _ZdlPv(void*)` mangled in C++ to _Z6_ZdlPvPv (not
+// the stock symbol) despite its name; spelling the real operator
+// emits the exact UND reloc (verified: arm-linux-gnueabi-g++
+// 4.9.4 `U _ZdlPv` vs `U _Z6_ZdlPvPv`, identical call bytes).
+void operator delete(void *);
 struct QStringInlineCopy {
     void *d;
     explicit QStringInlineCopy(const QString &other) : d(other.d) {
@@ -652,7 +652,7 @@ struct QStringInlineCopy {
                      : [newValue] "=&r" (newValue), [result] "=&r" (result), "+m" (*_q_value)
                      : [_q_value] "r" (_q_value)
                      : "cc", "memory");
-        if (!newValue) { _ZdlPv(d); }
+        if (!newValue) { ::operator delete(d); }
     }
 };
 
