@@ -78,11 +78,15 @@
 
 // Real Qt 4.8.6 QMutex (single QMutexData* d, 4B on ARM32; qmutex.h)
 // when built with the Qt include path; stub fallback preserves RELOC
-// matches under the default no-Qt cflags. RTMPControl is a QObject
-// subclass (staticMetaObject @0x3e5cb0, qt_metacall @0x00271594) whose
-// base is already absorbed into m_isConnect's +0x455 offset below via
-// pad0, so no base is added in this TU (get/setIsConnect only touch
-// +0x455 and the mutex at +0x458, asm @0x00226594/@0x002265b0).
+// matches under the default no-Qt cflags. RTMPControl : public QObject
+// (_ZTI11RTMPControl @0x3e5d1c base _ZTI7QObject, _ZTV11RTMPControl
+// @0x3e5d28 56B; canonical spelling in camera_ui.cpp/main_window.cpp/
+// moc_meta_object.cpp). Real QObject is 8B (vptr+d_ptr), identical to
+// the former 8B m_pad_head8, so m_isConnect +0x455 / mutex +0x458 are
+// unchanged (get/setIsConnect byte-identical, verified); the stub
+// below (gate on QMetaObject/QObject include path, nim_manager.cpp
+// precedent) keeps the no-Qt build emitting no vtable in this TU
+// (key function metaObject lives in moc_meta_object.cpp).
 #if defined(__has_include) && __has_include(<QtCore/QMutex>)
 #include <QtCore/QMutex>
 #else
@@ -416,6 +420,36 @@ extern "C" int x264_encoder_encode(void *, x264_nal_t_stub **, int *, x264_pictu
 // size coincidence; declare the real import instead.
 extern "C" int puts(const char *);
 
+#if defined(__has_include) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>)
+#include <QtCore/QMetaObject>
+#include <QtCore/QObject>
+#else
+struct QMetaObject {
+    // Stock Qt 4.8.6 QMetaObject is 16B: _ZN11RTMPControl16staticMetaObjectE
+    // @0x3e5cb0 OBJECT 16B .rodata = {superdata _ZN7QObject16staticMetaObjectE
+    // @0x6a14b8, stringdata _ZL30qt_meta_stringdata_RTMPControl @0x3e5cc0
+    // (13B), data _ZL24qt_meta_data_RTMPControl @0x3e5cd0 (60B), extraData
+    // @0x3e5d60} (nim_manager.cpp 4-word stub spelling).
+    const QMetaObject *superdata;   // +0x00
+    const char *stringdata;         // +0x04
+    const unsigned int *data;       // +0x08
+    const void *extraData;          // +0x0c
+    enum Call { InvokeMetaMethod = 0, ReadProperty, WriteProperty, ResetProperty,
+                QueryPropertyDesignable, QueryPropertyScriptable, QueryPropertyStored,
+                QueryPropertyEditable, QueryPropertyUser, CreateInstance };
+};
+class QObject {
+public:
+    // Slot order per _ZTV11RTMPControl (0x3e5d28, 56B .rodata):
+    // metaObject, qt_metacast, qt_metacall, D1, D0, then QObject tail.
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual ~QObject();
+    void *d_ptr; // +0x04 (QObject size 0x08)
+};
+#endif
+
 // RTMPControl : QObject (SMO _ZN11RTMPControl16staticMetaObjectE
 // @0x3e5cb0 16B .rodata = {superdata _ZN7QObject16staticMetaObjectE
 // @0x6a14b8, stringdata _ZL30qt_meta_stringdata_RTMPControl
@@ -423,8 +457,8 @@ extern "C" int puts(const char *);
 // @0x3e5cd0 60B: rev6, 0 methods/0 signals -- no QMetaObject::activate
 // in this TU, moc slots none}, vtable _ZTV11RTMPControl @0x3e5d28
 // 56B slots metaObject/qt_metacast/qt_metacall/D1/D0 + QObject tail).
-// QObject head (8B) is absorbed in the leading pad;
-// adding a real base here would shift every offset. Evidenced slots:
+// QObject base (8B: vptr+d_ptr) replaces the former 8B pad head at
+// identical offsets; see the QMutex-note above. Evidenced slots:
 // ctor @0x226b4c stores 0 @+0x10/+0x374/+0x438/+0x440/+0x444/+0x454/
 // +0x455/+0x460..+0x470 and builds QMutex @+0x458; X264Init @0x229ea8
 // allocs x264_param_t (24B heap) -> +0x18, stores width 640 @+0x34,
@@ -433,9 +467,8 @@ extern "C" int puts(const char *);
 // (x264_picture_close) then nulls +0x438/+0x374. Interior pad0 fields
 // not accessed by this TU's three bodies stay as a single pad; only
 // slots proven by ctor/X264Init/X264Release/X264Encode are named.
-class RTMPControl {
+class RTMPControl : public QObject {
 public:
-    uint8_t m_pad_head8[0x08]; // QObject head +0x00..+0x07
     // +0x08 QString assigned by setStreamUrl(QString) @0x226805
     // (`add.w r0,r6,#8` + QString::operator= @0x2268fa; arg is
     // QString per mangled _ZN11RTMPControl14setStreamUrlE7QString).
