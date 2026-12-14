@@ -180,9 +180,9 @@ private:
 // QObject() -> vptr store, QReadWriteLock() at +0x08,
 // vector member at +0x0c whose _M_{start,finish,end} words ctor
 // zeroes (+0x0c/+0x10/+0x14; D1 0xaa510 runs QString dtors over
-// [start..finish) then frees via start). Element stride in D1 is
-// 4B (see StrVec note below): QString is the 4B Data* type, so the
-// +0x0c triple is std::vector<QString>.
+// [start..finish) then frees via start). Element stride is 60B
+// (see StrVec note below): each element destroys only its three
+// trailing QString words at +0x30/+0x34/+0x38.
 class PrintList : public QObject {
 public:
     // Stock SMO _ZN9PrintList16staticMetaObjectE @0x3d7a38 (16B
@@ -193,29 +193,29 @@ public:
     // cf. moc_meta_object.cpp metaObject()).
     static const QMetaObject staticMetaObject;
     QReadWriteLock m_lock; // +0x08 (4B, single Private* d; qreadwritelock.h)
-    // Member at +0x0c is the libstdc++ _Vector_base<QString> triple
+    // Member at +0x0c is the libstdc++ _Vector_base triple
     // _M_start/_M_finish/_M_end_of_storage (3 words - also the Qt4
     // QList layout): ctor @0xaa764 zeroes +0x0c/+0x10/+0x14 exactly
     // (str [r0],#8 null vtable-dispatch word then str [r4,#0xc/#0x10/#0x14]=0).
     // D1 @0xaa510 runs QString dtors over [+0x0c.start..+0x10.finish)
-    // stepping by 4B per element (QString is 4B opaque Data* in Qt 4.8.6
-    // qstring.h: single Data *d) then frees via +0x0c: element size 4B
-    // proves std::vector<QString> (12B triple at +0x0c), cf. doFileScan
-    // @0xb0831 which loads [this+0xc] then read3mfSliceConfigFile per
-    // QString element. Spelled as the real vector type below; StrVec
-    // handle names keep the verified words. Element 4B also matches
-    // the 0xaa804 vector-copy prologue (asr #2 element count).
+    // stepping by 60B per element (adds r4,#60; only the QString
+    // words at element+0x30/+0x34/+0x38 are destroyed, in reverse
+    // order, via QString::free when the Data refcount hits 0) then
+    // frees via +0x0c: element size 60B, not 4B. printList @0xaa804
+    // confirms: element count = (finish-start)>>2 * 0xeeeeeeef >> 32
+    // (divide words by 15). StrVec keeps the verified triple words;
+    // the 60B element type itself is not spelled in this TU.
     struct StrVec {
-        // libstdc++ _Vector_base<QString> member names for the three
+        // libstdc++ _Vector_base member names for the three
         // evidenced words (ctor @0xaa764 zeroes +0x0c/+0x10/+0x14;
-        // D1 @0xaa510 walks [start..finish) at 4B/element): renamed
+        // D1 @0xaa510 walks [start..finish) at 60B/element): renamed
         // from m_begin/m_finish/m_capacity handles to the stock
         // _M_* spellings; offsets/types unchanged.
-        void **_M_start;             // +0x0c _Vector_base<QString>::_M_start
+        void **_M_start;             // +0x0c _Vector_base::_M_start
         void **_M_finish;            // +0x10 _M_finish
         void **_M_end_of_storage;    // +0x14 _M_end_of_storage
     };
-    StrVec m_vec; // +0x0c..+0x17 (std::vector<QString> _Vector_base triple)
+    StrVec m_vec; // +0x0c..+0x17 (std::vector<60B element> _Vector_base triple)
 
     PrintList();
     virtual const QMetaObject *metaObject() const;
