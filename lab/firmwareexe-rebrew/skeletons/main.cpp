@@ -1,6 +1,13 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'main.cpp'
- * Total: 29 funcs (17,876 B), unmatched: 14 funcs */
-// Canonical homes: main/onShowMsg/openSerial/bootSerialMainMcu in src/firmwareexe/main_window.cpp.
+ * Total: 29 funcs (17,876 B), unmatched: 14 funcs
+ * Consolidation (re-verified 2026-12-14): no row below has a toml
+ * file=/kind binding yet (all verification-only/unmatched) -- there
+ * is no canonical src/ home to point at: main/onShowMsg/openSerial/
+ * bootSerialMainMcu etc. are NOT defined in main_window.cpp (that TU
+ * holds only MainWindow bodies @0x44910..; a prior pointer claiming
+ * them there was wrong and is removed). First-party-matching lane
+ * owns bodies; keep this skeleton as the STT_FILE provenance list.
+ * Do not merge this original main.cpp TU with -O0 ffsdk TUs. */
 
 // ADDRESS: 0x000332b4
 // SYMBOL: _GLOBAL__sub_I_logFlag
