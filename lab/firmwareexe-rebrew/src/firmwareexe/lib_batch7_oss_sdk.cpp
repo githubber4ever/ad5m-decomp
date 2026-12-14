@@ -84,6 +84,13 @@ private:
 // p0_[4], m0_ @+0x08, m1_ @+0x0c. Same offsets as pad0_ below.
 class CSVOutputFormat {
 public:
+    // Stock _ZTV CSVOutputFormat 28B @0x69e470 (.data.rel.ro):
+    // [0, _ZTI@0x69e4b8, D1@0x36ac5c, D0@0x36acac,
+    // validate@0x36a238, toXML@0x36a3c8, Type@0x36a38c];
+    // _ZTI 12B base OutputFormat _ZTI @0x69e4c4. Pad below keeps
+    // +0x08/+0x0c offsets but no vptr/virtuals; canonical
+    // CSVOutputFormat : OutputFormat per dtors_pic. Rebase needs
+    // OutputFormat defined first (TU-consolidation owner).
     void setRecordDelimiter(const std::string &v);
     void setFieldDelimiter(const std::string &v);
     const std::string &FieldDelimiter() const;
@@ -440,9 +447,12 @@ struct caseInsensitiveLessMsg {
 typedef std::map<std::string, std::string, caseInsensitiveLessMsg> HeaderCollectionMsg;
 class HttpMessage {
 public:
+    // Stock _ZTV HttpMessage 16B @0x69e220 (.data.rel.ro):
+    // [0, _ZTI@0x69e230, D1@0x352aa4, D0@0x352aec] = concrete
+    // virtual ~dtor only; _ZTI 8B. Pad below was vptr word only.
+    virtual ~HttpMessage();
     std::shared_ptr<std::iostream> &Body();
 private:
-    uint8_t pad0_[0x4];
     HeaderCollectionMsg m_headers; // +0x04 (24B -> +0x1c)
     std::shared_ptr<std::iostream> m_body; // +0x1c
 };
@@ -459,12 +469,20 @@ struct TransferProgressSR {
     std::function<void(size_t, int64_t, int64_t, void *)> m_handler; // +0x00 (16B)
     void *m_userData;                                                // +0x10
 };
-class HttpRequest {
+class HttpRequest : public HttpMessage {
 public:
+    // Stock _ZTV HttpRequest 16B @0x69ce08 (.data.rel.ro):
+    // [0, _ZTI@0x69ce18, D1@0x2f85b4, D0@0x2f8610] = concrete
+    // virtual ~dtor only; _ZTI 12B base HttpMessage _ZTI
+    // @0x69e230. Former pad0_[0x48] had no vptr/dtor/HttPMessage
+    // head (HttpMessage is 0x24B: vptr+headers24+body8), so
+    // m_responseStreamFactory was @+0x48 by pad, now by base
+    // (0x24) + pad to +0x48 -- offsets/tests unchanged.
+    virtual ~HttpRequest();
     const IOStreamFactorySR &ResponseStreamFactory() const;
     const TransferProgressSR &TransferProgress() const;
 private:
-    uint8_t pad0_[0x48];
+    uint8_t pad0_[0x24]; // HttpMessage tail +0x24..+0x48
     IOStreamFactorySR m_responseStreamFactory; // +0x48 (16B)
     TransferProgressSR m_transferProgress;     // +0x58 (20B -> +0x6c)
 };
@@ -531,6 +549,12 @@ private:
 
 class JSONOutputFormat {
 public:
+    // Stock _ZTV JSONOutputFormat 28B @0x69e450 (.data.rel.ro):
+    // [0, _ZTI@0x69e4ac, D1@0x36abf4, D0@0x36ac3c,
+    // validate@0x36a238, toXML@0x36a87c, Type@0x36a840];
+    // _ZTI 12B base OutputFormat _ZTI @0x69e4c4. Pad below keeps
+    // offset but no vptr/virtuals; canonical : OutputFormat per
+    // dtors_pic. Rebase needs OutputFormat first (TU owner).
     void setRecordDelimiter(const std::string &v);
     const std::string &RecordDelimiter() const;
 private:
@@ -726,6 +750,18 @@ private:
 };
 
 // Object/OSS base cluster: ObjectMetaData..OssResumableBaseRequest.
+// _ZTV evidence (all 44B .data.rel.ro GLOBAL, slots: D1,D0,
+// Headers@0x2dc154, Parameters@0x2dc25c, Body@0x2dc280,
+// validate@derived, payload@0x2dc338, specialHeaders@0x2dc374,
+// specialParameters@0x2dc38c): OssBucketRequest _ZTV @0x69c708 /
+// _ZTI @0x69c788 base OssRequest _ZTI @0x69c794; OssObjectRequest
+// _ZTV @0x69c6d8 / _ZTI @0x69c77c base @0x69c794; OssResumable-
+// BaseRequest _ZTV @0x69c6a8 / _ZTI @0x69c770 base @0x69c794.
+// Pad stubs below (pad0_[0x30]+members) keep accessor offsets
+// (+0x30 bucket etc.) but have no vptr/virtuals; canonical
+// bases per lib_batch9_oss_methods.cpp (all : OssRequest).
+// Rebase needs ServiceRequest/OssRequest moved above this
+// cluster (TU-consolidation owner); do not add second defs.
 class OssBucketRequest {
 public:
     void setBucket(const std::string &v);
@@ -749,24 +785,6 @@ private:
     std::string m_versionId;
 };
 
-class OssObjectResult {
-public:
-    const std::string &VersionId() const;
-private:
-    uint8_t pad0_[0xc];
-    std::string m_versionId;
-};
-
-class OssRequest {
-public:
-    const std::string &bucket() const;
-    const std::string &key() const;
-private:
-    uint8_t pad0_[0x30];
-    std::string m_bucket;
-    std::string m_key;
-};
-
 class OssResult {
 public:
     // Stock _ZTVN12AlibabaCloud3OSS9OssResultE 16B @0x3c0498
@@ -779,6 +797,32 @@ private:
     bool m_parseDone; // +0x04
     uint8_t pad1_[0x3];
     std::string m_requestId;
+};
+
+class OssObjectResult : public OssResult {
+public:
+    // Stock _ZTVN12AlibabaCloud3OSS15OssObjectResultE 16B @0x3c04a8
+    // (.rodata, WEAK): [0, _ZTI@0x3c0314, D1@0x1d0cbc, D0@0x1d0ddc]
+    // = concrete virtual ~dtor only; _ZTI 12B __si_class_type_info
+    // base _ZTI OssResult @0x3c02ec. Former pad0_[0xc] spelling had
+    // no vptr/dtor and contradicted _ZTV/_ZTI (canonical per
+    // lib_batch8_oss_outcome.cpp / lib_batch9_oss_dtors_pic.cpp).
+    // Rebase preserves offsets: OssResult is 12B (vptr+parseDone+
+    // pad3+requestId string), so m_versionId stays @+0x0c.
+    virtual ~OssObjectResult();
+    const std::string &VersionId() const;
+private:
+    std::string m_versionId; // +0x0c
+};
+
+class OssRequest {
+public:
+    const std::string &bucket() const;
+    const std::string &key() const;
+private:
+    uint8_t pad0_[0x30];
+    std::string m_bucket;
+    std::string m_key;
 };
 
 class OssResumableBaseRequest {
@@ -867,17 +911,23 @@ private:
 };
 
 // Upstream (model/PutObjectResult.h, OssObjectResult base):
-// ETag string @+0x10 (ETag @0x3665fc), crc64_ u64 @+0x14,
-// content_ shared_ptr @+0x20 (Content @0x366630 adds #32).
-// Prior pad[0xc]+string kept the offset but mistyped content_.
-class PutObjectResult {
+// ETag string @+0x10 (ETag @0x3665fc adds #16), crc64_ u64 @+0x18
+// (sibling lib_batch8_oss_outcome.cpp: CRC64 @0x366615 ldrd
+// [this,#24]; ABI pads +0x14..+0x17), content_ shared_ptr @+0x20
+// (Content @0x366630 adds #32). Prior pad[0xc]+string kept the
+// offset but mistyped content_; pad0_[0x10]+u64@+0x14 understated
+// crc64 alignment. Stock _ZTV PutObjectResult 16B @0x3c04c8
+// (.rodata, WEAK): [0, _ZTI@0x3c037c, D1@0x1d0f4c, D0@0x1d10cc];
+// _ZTI 12B base OssObjectResult _ZTI @0x3c0314 (canonical per
+// lib_batch8_oss_outcome.cpp PutObjectResult : OssObjectResult).
+class PutObjectResult : public OssObjectResult {
 public:
+    virtual ~PutObjectResult();
     const std::string &ETag() const;
     const std::shared_ptr<std::iostream> &Content() const;
 private:
-    uint8_t pad0_[0x10];
-    std::string m_ETag; // +0x10
-    uint64_t m_crc64; // +0x14
+    std::string m_ETag; // +0x10 (OssObjectResult is 16B)
+    uint64_t m_crc64; // +0x18
     std::shared_ptr<std::iostream> m_content; // +0x20 (8B)
 };
 
@@ -944,6 +994,34 @@ private:
     std::string m_path;             // +0x08
     IOStreamFactorySR m_responseStreamFactory; // +0x0c (16B -> +0x1c)
     TransferProgressSR m_transferProgress;     // +0x1c (20B -> +0x30)
+};
+
+class OssRequestDerived : public ServiceRequest {
+public:
+    // Stock _ZTVN12AlibabaCloud3OSS10OssRequestE 44B @0x69c738
+    // (.data.rel.ro, GLOBAL): [0, _ZTI@0x69c794, D1@0x2d7c54,
+    // D0@0x2d7ca4, Headers@0x2dc154, Parameters@0x2dc25c,
+    // Body@0x2dc280, validate@0x2dc308, payload@0x2dc338,
+    // specialHeaders@0x2dc374, specialParameters@0x2dc38c];
+    // _ZTI 12B base ServiceRequest _ZTI @0x3c02bc. Stub OssRequest
+    // above (pad0_[0x30], no vptr/virtuals) contradicted _ZTV/_ZTI;
+    // canonical OssRequest : ServiceRequest per
+    // lib_batch9_oss_methods.cpp. This derived spelling is
+    // declaration-only here (no bodies; renamed only to avoid
+    // redefinition with stub -- TU-consolidation owner rebases
+    // stub). bucket()/key() bodies below bind to stub, offsets
+    // +0x30/+0x34 unchanged either way.
+    virtual ~OssRequestDerived();
+    virtual HeaderCollectionMeta Headers() const;
+    virtual HeaderCollectionMeta Parameters() const;
+    virtual std::shared_ptr<std::iostream> Body() const;
+    virtual int validate() const;
+    virtual std::string payload() const;
+    virtual HeaderCollectionMeta specialHeaders() const;
+    virtual HeaderCollectionMeta specialParameters() const;
+private:
+    std::string m_bucket; // +0x30
+    std::string m_key;    // +0x34
 };
 
 // Upstream (ServiceResult.h): vptr +0x00, requestId_ string +0x04
