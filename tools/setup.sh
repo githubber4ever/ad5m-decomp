@@ -358,24 +358,35 @@ check_env() {
   fi
 
   local tc_checks=(
-    "build/toolchains/gcc-arm-none-eabi-10.3-2021.10/bin/arm-none-eabi-gcc|MCU (arm-none-eabi 10.3.1)"
-    "build/toolchains/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-g++|firmwareExe (Linaro 4.9.4)"
-    "vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-gcc|OP-TEE / Kernel / Rootfs (Linaro 5.3.1)"
-    "vendor/toolchains/gcc-linaro-7.2.1-2017.11-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-gcc|boot0 / U-Boot (Linaro 7.2.1)"
-    "vendor/toolchains/gcc-linaro-arm-linux-gnueabi-2012.02-20120222_linux/bin/arm-linux-gnueabi-gcc|boot0 chip-ID (Linaro 4.6.3)"
+    "build/toolchains/gcc-arm-none-eabi-10.3-2021.10/bin/arm-none-eabi-gcc|MCU (arm-none-eabi 10.3.1)|labs"
+    "build/toolchains/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-g++|firmwareExe (Linaro 4.9.4)|labs"
+    "vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-gcc|OP-TEE / Kernel / Rootfs (Linaro 5.3.1)|labs"
+    "vendor/toolchains/gcc-linaro-7.2.1-2017.11-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-gcc|boot0 / U-Boot (Linaro 7.2.1)|bootchain"
+    "vendor/toolchains/gcc-linaro-arm-linux-gnueabi-2012.02-20120222_linux/bin/arm-linux-gnueabi-gcc|boot0 chip-ID (Linaro 4.6.3)|bootchain"
   )
+  local missing_labs="" missing_bootchain=""
   for entry in "${tc_checks[@]}"; do
     local rel="${entry%%|*}"
-    local label="${entry#*|}"
+    local rest="${entry#*|}"
+    local label="${rest%%|*}"
+    local group="${rest#*|}"
     if [ -x "$REPO_ROOT/$rel" ] || { [ -n "$PRIMARY_ROOT" ] && [ -x "$PRIMARY_ROOT/$rel" ]; }; then
       ok "toolchain: $label"
     else
       warn "toolchain missing: $label"
       missing_tc=$((missing_tc + 1))
+      if [ "$group" = "bootchain" ]; then
+        missing_bootchain=1
+      else
+        missing_labs=1
+      fi
     fi
   done
 
-  if [ "$missing_tc" -gt 0 ]; then
+  if [ -n "$missing_labs" ]; then
+    log "Tip: run 'make setup-toolchains-labs' to fetch the missing lab toolchains (MCU / firmwareExe / OP-TEE)."
+  fi
+  if [ -n "$missing_bootchain" ]; then
     log "Tip: run 'make setup-toolchains' to also fetch boot0/U-Boot toolchains (Linaro 7.2.1 & 4.6.3)."
   fi
 }

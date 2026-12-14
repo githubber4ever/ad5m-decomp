@@ -165,6 +165,7 @@ class TestRootfsOverlay(unittest.TestCase):
                 capture_output=True,
                 text=True,
                 check=False,
+                timeout=10,
             )
             self.assertEqual(
                 sh_res.returncode,
@@ -176,6 +177,7 @@ class TestRootfsOverlay(unittest.TestCase):
                 capture_output=True,
                 text=True,
                 check=False,
+                timeout=10,
             )
             self.assertEqual(
                 bash_res.returncode,
@@ -245,6 +247,7 @@ class TestBootchainOrchestrator(unittest.TestCase):
             capture_output=True,
             text=True,
             check=False,
+            timeout=10,
         )
         self.assertEqual(syntax.returncode, 0, f"bash -n failed:\n{syntax.stderr}")
 
@@ -253,6 +256,7 @@ class TestBootchainOrchestrator(unittest.TestCase):
             capture_output=True,
             text=True,
             check=False,
+            timeout=60,
         )
         self.assertEqual(dry.returncode, 0, f"--dry-run failed:\n{dry.stderr}")
 
@@ -293,6 +297,7 @@ class TestRootfsBuilderWrapper(unittest.TestCase):
             capture_output=True,
             text=True,
             check=False,
+            timeout=10,
         )
         self.assertEqual(syntax.returncode, 0, f"bash -n failed:\n{syntax.stderr}")
 
@@ -301,6 +306,7 @@ class TestRootfsBuilderWrapper(unittest.TestCase):
             capture_output=True,
             text=True,
             check=False,
+            timeout=60,
         )
         self.assertEqual(dry.returncode, 0, f"--dry-run failed:\n{dry.stderr}")
 
@@ -355,6 +361,7 @@ class TestDeterministicRootfsExt4FromOverlay(unittest.TestCase):
                 capture_output=True,
                 text=True,
                 check=False,
+                timeout=120,
             )
             self.assertEqual(
                 res.returncode,
@@ -372,6 +379,7 @@ class TestDeterministicRootfsExt4FromOverlay(unittest.TestCase):
                 capture_output=True,
                 text=True,
                 check=False,
+                timeout=60,
             )
             self.assertEqual(
                 fsck_res.returncode,
@@ -387,6 +395,7 @@ class TestDeterministicRootfsExt4FromOverlay(unittest.TestCase):
                 capture_output=True,
                 text=True,
                 check=True,
+                timeout=60,
             )
             self.assertIn("5f0a6c39-0006-4ad5-8000-000000000006", dump_res.stdout)
             self.assertNotIn("orphan_file", dump_res.stdout)
@@ -401,6 +410,7 @@ class TestDeterministicRootfsExt4FromOverlay(unittest.TestCase):
                     capture_output=True,
                     text=True,
                     check=True,
+                    timeout=60,
                 )
                 self.assertIn("Type: regular", stat_res.stdout, f"Missing /{rel} in rootfs.ext4")
 
