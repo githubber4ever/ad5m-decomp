@@ -298,7 +298,8 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x003604dc
 // SYMBOL: _ZN12AlibabaCloud3OSS13LifecycleRuleC1Ev
-AlibabaCloud::OSS::LifecycleRule::LifecycleRule() : status_(0), expiredObjectDeleteMarker_(0) {}
+AlibabaCloud::OSS::LifecycleRule::LifecycleRule()
+    : status_(0), expiredObjectDeleteMarker_(0) {}
 
 // InventoryFilter (0x00360ea8, 1 functions)
 // Upstream InventoryConfiguration.h: std::string prefix_ @+0x00
@@ -341,7 +342,8 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x00360fc4
 // SYMBOL: _ZN12AlibabaCloud3OSS29InventoryOSSBucketDestinationC1Ev
-AlibabaCloud::OSS::InventoryOSSBucketDestination::InventoryOSSBucketDestination() : format_(0) {}
+AlibabaCloud::OSS::InventoryOSSBucketDestination::
+    InventoryOSSBucketDestination() : format_(0) {}
 
 // InventoryConfiguration (0x00361010, 1 functions)
 // Upstream InventoryConfiguration.h order: id_ string @+0x00,
@@ -451,7 +453,8 @@ public:
 private:
     _S key_;
     _S eTag_;
-    int64_t m_size_; // +0x08 (lib_batch9_oss_dtors.cpp ObjectSummary, D1 @0x2ee6d0)
+    // +0x08 (oss_dtors ObjectSummary, D1 @0x2ee6d0)
+    int64_t m_size_;
     _S lastModified_;
     _S storageClass_;
     _S type_;

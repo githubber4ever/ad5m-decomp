@@ -3,7 +3,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <assert.h>
-extern void __assert_fail(const char *, const char *, unsigned int, const char *);
+extern void __assert_fail(const char *, const char *, unsigned int,
+                          const char *);
 
 // TU layout: librtmp rtmp.c subset -O2 (handshake.h helpers
 // GetDigestOffset/GetDHOffset* + RTMP_* accessors). ADDRESS order is
@@ -142,7 +143,8 @@ typedef struct RTMP {
     uint8_t link_tail[0x41f8 - 0x4190]; // Link+0x9c..0x104
 } RTMP;
 
-_Static_assert(sizeof(RTMP) == 0x41f8, "RTMP size must match RTMP_Init memset extent");
+_Static_assert(sizeof(RTMP) == 0x41f8,
+               "RTMP size must match RTMP_Init memset extent");
 
 // ADDRESS: FIRMWAREEXE 0x0024b134
 unsigned int GetDigestOffset2(uint8_t *handshake, unsigned int len)
@@ -227,14 +229,18 @@ void RTMP_SetBufferMS(RTMP *r, int size)
 // so GCC pools __func__ (ldr r3,[pc]) for every handshake helper below
 // instead of movw/movt .LANCHOR0 for the first user. This never-bound
 // definition recreates that TU state; it has no firmwareExe VA.
-void __rtmp_anchor_prime(void) { __assert_fail("prime", "prime.h", 1, __func__); }
+void __rtmp_anchor_prime(void)
+{
+    __assert_fail("prime", "prime.h", 1, __func__);
+}
 
 // ADDRESS: FIRMWAREEXE 0x0024b588
 unsigned int GetDHOffset2(uint8_t *handshake, unsigned int len)
 {
     unsigned int offset = 0;
     if (!(1536 <= len))
-        __assert_fail("1536 <= len", "../source/librtmp/handshake.h", 153, __func__);
+        __assert_fail("1536 <= len", "../source/librtmp/handshake.h", 153,
+                      __func__);
     offset += handshake[768];
     offset += handshake[769];
     offset += handshake[770];
@@ -247,7 +253,8 @@ unsigned int GetDHOffset1(uint8_t *handshake, unsigned int len)
 {
     unsigned int offset = 0;
     if (!(1536 <= len))
-        __assert_fail("1536 <= len", "../source/librtmp/handshake.h", 209, __func__);
+        __assert_fail("1536 <= len", "../source/librtmp/handshake.h", 209,
+                      __func__);
     offset += handshake[1532];
     offset += handshake[1533];
     offset += handshake[1534];
@@ -260,7 +267,8 @@ unsigned int GetDigestOffset1(uint8_t *handshake, unsigned int len)
 {
     unsigned int offset = 0;
     if (!(12 <= len))
-        __assert_fail("12 <= len", "../source/librtmp/handshake.h", 238, __func__);
+        __assert_fail("12 <= len", "../source/librtmp/handshake.h", 238,
+                      __func__);
     offset += handshake[8];
     offset += handshake[9];
     offset += handshake[10];
@@ -269,7 +277,8 @@ unsigned int GetDigestOffset1(uint8_t *handshake, unsigned int len)
 }
 
 // firmwareExe .symtab: RTMP_TLS_ctx @0x724dc8 OBJECT GLOBAL sec26
-// (.bss) size 4; RTMP_TLS_Init @0x24bb21 FUNC (Thumb, even addr 0x24bb20) GLOBAL sec13 (.text)
+// (.bss) size 4; RTMP_TLS_Init @0x24bb21 FUNC (Thumb, even addr
+// 0x24bb20) GLOBAL sec13 (.text)
 // size 58. void* is the 4B ARM32 pointer spelling; this TU only
 // NULL-tests the ctx before RTMP_Init, so the pointee type is not
 // observable in this TU codegen (RTMP_Init 4 relocs verified).

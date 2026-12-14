@@ -118,7 +118,8 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0003d1c8
-void MqttManager::MqttCallback::delivery_complete(std::shared_ptr<mqtt::delivery_token>)
+void MqttManager::MqttCallback::delivery_complete(
+    std::shared_ptr<mqtt::delivery_token>)
 {
 }
 
@@ -701,7 +702,7 @@ public:
     // QCheckBox* +0x48. This TU's plain-class spelling starts at
     // +0x38 (vptr/base elided, same offsets for these arrays).
     QWidgetBase *m_picBtns[4];   // +0x38 (canonical m_picBtns; was m_btns)
-    QWidgetBase *m_checkBoxes[4];  // +0x48 (canonical m_checkBoxes; was m_boxes)
+    QWidgetBase *m_checkBoxes[4]; // +0x48 (canonical; was m_boxes)
     // +0x58: no member in canonical print_wifi/camera_ui spellings
     // (pad_58[0x6c-0x58] there, then m_page +0x6c). visibleBtn loop
     // reads/writes [this+0x58+4*i] setVisible here, so slot is real
@@ -1062,10 +1063,12 @@ public:
     uint8_t pad0[0x08];
     bool m_isCnt;                       // +0x08 (app_client.cpp)
     uint8_t pad0a[0x3ec - 0x09];
-    bool m_localFileUpdateStatus; // +0x3ec (setLocalFileUpdateStatus 0x1b19d4: strb [r0,#0x3ec])
+    // +0x3ec (setLocalFileUpdateStatus 0x1b19d4: strb [r0,#0x3ec])
+    bool m_localFileUpdateStatus;
     uint8_t pad1[0x440 - 0x3ed];
-    bool m_connected;             // +0x440 (canonical per app_client.cpp;
-                                  // getAppConnection 0x1b1108: ldrb [r0,#0x440])
+    // +0x440 canonical per app_client.cpp (getAppConnection
+    // 0x1b1108: ldrb [r0,#0x440])
+    bool m_connected;             // +0x440
     bool m_getUserInfoRunning;    // +0x441 (app_client.cpp)
 
     bool getAppConnection();
@@ -1176,9 +1179,11 @@ struct Ui_GuiderQrencode {
     QWidgetBase *accountName;     // +0x24 "accountName"
     QWidgetBase *out;             // +0x28 "out"
     // +0x30..+0x34: style-string slot @+0x2c (@0x3bfde0) plus one
-    // further unnamed word; drop at +0x34 pins both (former pad2 spanned +0x20..+0x34).
+    // further unnamed word; drop at +0x34 pins both (former pad2
+    // spanned +0x20..+0x34).
     uint8_t pad_2c[0x08];         // +0x2c..+0x34 (unnamed in setupUi evidence)
-    QWidgetBase *drop;            // +0x34 "drop" (setupUi @0x243650, VA 0x3999d8; was w_34)
+    // +0x34 "drop" (setupUi @0x243650, VA 0x3999d8; was w_34)
+    QWidgetBase *drop;            // +0x34
 };
 
 // ================================================================

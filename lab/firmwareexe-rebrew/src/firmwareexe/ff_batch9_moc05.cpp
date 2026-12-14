@@ -1,16 +1,20 @@
-// UpdateFirmwareDialog moc TU (qt_static_metacall only, 0x0026cef0/0x0026cf08, -O2).
-// metaObject in moc_meta_object.cpp (0x0026cedc), qt_metacast in moc_metacast.cpp (0x0026cf10),
-// qt_metacall in moc_metacall.cpp (0x0026cf3c). Do not merge: moc_metacall.cpp uses
-// qt_static_metacall_part0 extern + __builtin_expect, this TU defines the real static -
-// merging changes .part.0 placement. qt_metacall body below duplicates moc_metacall.cpp
-// by VA ownership (moc05 owns 0x0026cef0/0x0026cf08 only); keep as shipped.
+// UpdateFirmwareDialog moc TU (qt_static_metacall only,
+// 0x0026cef0/0x0026cf08, -O2). metaObject in moc_meta_object.cpp
+// (0x0026cedc), qt_metacast in moc_metacast.cpp (0x0026cf10),
+// qt_metacall in moc_metacall.cpp (0x0026cf3c). Do not merge:
+// moc_metacall.cpp uses qt_static_metacall_part0 extern +
+// __builtin_expect, this TU defines the real static - merging
+// changes .part.0 placement. qt_metacall body below duplicates
+// moc_metacall.cpp by VA ownership (moc05 owns
+// 0x0026cef0/0x0026cf08 only); keep as shipped.
 // (Removing the duplicate body was verified to break .part.0 emission:
 // GCC only clones qt_static_metacall when qt_metacall calls it in-TU.)
 
 #include <stdint.h>
 
 struct QMetaObject {
-    // Stock Qt 4.8.6 QMetaObject is 16B: _ZN20UpdateFirmwareDialog16staticMetaObjectE
+    // Stock Qt 4.8.6 QMetaObject is 16B:
+    // _ZN20UpdateFirmwareDialog16staticMetaObjectE
     // @0x3df8d8 is 16B OBJECT .rodata; upstream qobjectdefs.h nests
     // the four words in private `d` (superdata/stringdata/data/
     // extradata) — same offsets/size, named per upstream.
@@ -73,7 +77,6 @@ public:
 // QDialog::qt_metacall chain would change. Slot order below is the
 // qt_static_metacall case order 0..2 (0x0026cef0/.part.0 + 0x0026cf08).
 class QTextEdit;
-class QWidget;
 class QLabel;
 class QToolButton;
 struct UiUpdateFirmware {
@@ -109,7 +112,8 @@ public:
     void on_ok_clicked();
     void on_forceUpgrade_clicked();
     void on_cancel_clicked();
-    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c,
+                                   int _id, void **_a);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 // ADDRESS: FIRMWAREEXE 0x0026cef0
