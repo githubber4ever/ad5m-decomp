@@ -444,6 +444,16 @@ void Json::Value::copyPayload(const Value &other) {
     dupPayload(other);
 }
 
+// ADDRESS: FIRMWAREEXE 0x002ae818
+// SYMBOL: _ZNK4Json5Value7compareERKS0_
+int Json::Value::compare(const Value &other) const {
+    if (*this < other)
+        return -1;
+    if (*this > other)
+        return 1;
+    return 0;
+}
+
 // ADDRESS: FIRMWAREEXE 0x002aea84
 // SYMBOL: _ZNK4Json5ValueleERKS0_
 bool Json::Value::operator<=(const Value &other) const {
@@ -462,26 +472,10 @@ bool Json::Value::operator!=(const Value &other) const {
     return !(*this == other);
 }
 
-// ADDRESS: FIRMWAREEXE 0x002ae818
-// SYMBOL: _ZNK4Json5Value7compareERKS0_
-int Json::Value::compare(const Value &other) const {
-    if (*this < other)
-        return -1;
-    if (*this > other)
-        return 1;
-    return 0;
-}
-
 // ADDRESS: FIRMWAREEXE 0x002afe38
 // SYMBOL: _ZNK4Json5ValuecvbEv
 Json::Value::operator bool() const {
     return !isNull();
-}
-
-// ADDRESS: FIRMWAREEXE 0x002b0b28
-// SYMBOL: _ZNK4Json5Value12isValidIndexEj
-bool Json::Value::isValidIndex(ArrayIndex index) const {
-    return index < size();
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b0aec
@@ -490,6 +484,12 @@ Json::Value Json::Value::get(ArrayIndex index,
                              const Value &defaultValue) const {
     const Value *volatile v = &(*this)[index];
     return v == &nullSingleton() ? defaultValue : *v;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002b0b28
+// SYMBOL: _ZNK4Json5Value12isValidIndexEj
+bool Json::Value::isValidIndex(ArrayIndex index) const {
+    return index < size();
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b0c94
@@ -512,16 +512,16 @@ Value &Json::Value::operator[](const char *key) {
     return resolveReference(key, key + strlen(key));
 }
 
-// ADDRESS: FIRMWAREEXE 0x002b0d80
-// SYMBOL: _ZN4Json5ValueixERKNS_12StaticStringE
-Value &Json::Value::operator[](const StaticString &key) {
-    return resolveReference(key.c_str());
-}
-
 // ADDRESS: FIRMWAREEXE 0x002b0d48
 // SYMBOL: _ZN4Json5ValueixERKSs
 Value &Json::Value::operator[](const std::string &key) {
     return resolveReference(key.data(), key.data() + key.size());
+}
+
+// ADDRESS: FIRMWAREEXE 0x002b0d80
+// SYMBOL: _ZN4Json5ValueixERKNS_12StaticStringE
+Value &Json::Value::operator[](const StaticString &key) {
+    return resolveReference(key.c_str());
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b0da4
