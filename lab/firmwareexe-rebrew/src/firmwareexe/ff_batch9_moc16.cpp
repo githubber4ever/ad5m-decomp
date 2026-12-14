@@ -84,31 +84,63 @@ public:
 // _b9_seed/_b9_seed_caller retained: removing them renumbers the
 // qt_static_metacall IPA clone (.part.1 -> .part.0 in Linaro GCC
 // 4.9.4) and drops the EXACT row's symbol name.
+class Ui_DrawWidget;
+struct EXCLUDE_OBJECT;
+template <typename T>
+class QList {
+public:
+    void *d; // Qt4 QList: single Data* (4B on arm32)
+};
+// Canonical QMutex head (Qt 4.8.6 qmutex.h: single QMutexPrivate* d,
+// 4B; ff_batch8_ui_dialogs.cpp/ff_batch10_serial_free.cpp spelling).
+class QMutex {
+    void *d;
+public:
+    QMutex();
+    ~QMutex();
+    void lock();
+    void unlock();
+};
+
 class DrawWidget : public QDialog {
 public:
     // _ZN10DrawWidget14instDrawWidgetE 4B GLOBAL @0x6a250c
     // (ff_batch11_print_wifi.cpp sole definition/use:
     // `DrawWidget::instDrawWidget = new DrawWidget(...)`).
     static DrawWidget *instDrawWidget;
-    // Data members evidenced in ff_batch7_ui2.cpp (on_xLeft/on_xRight/
-    // on_yUp/on_yDown adjust them by 20.0f): m_x +0x20, m_y +0x24 in the
-    // real hierarchy. This TU's stub hierarchy is vptr-only (4B), so the
-    // pad is sized to land m_x at +0x20 here too. Not accessed by the
-    // metacall functions below; declaring them does not affect the vtable.
-    // pad_00 covers stub QObject storage (vptr + d_ptr, 8B on arm32)
-    // plus the QWidget/QDialog storage the stub omits; 0x18 bytes land
-    // m_x at +0x20 exactly as in ff_batch7_ui2.cpp (pad1[0x0c] after
-    // its deeper stub base) and ff_batch11_print_wifi.cpp
-    // (pad_14[0x1c] after 0x14 of real Qt base). uint8_t matches
-    // sibling TUs; char here was the only non-canonical pad type.
-    // Slots inside pad_00 proven by ctor @0x245b38 (str [this,#0x14]
-    // Ui_DrawWidget* new 0x24; str [this,#0x28] QList d_ptr;
-    // +0x18=2.0f/+0x1c=0.7f inits) stay pad: no TU accessor names
-    // them, and Ui_DrawWidget::setupUi(QDialog*) @0x246ea8 confirms
-    // only the +0x14 Ui* type. Do not guess names without evidence.
-    uint8_t pad_00[0x20 - 0x08];
+    // Layout in the real hierarchy (QDialog base 0x14B; sizeof 0x30,
+    // operator new 48 @0x131e22). This TU's stub hierarchy is 8B
+    // (vptr + d_ptr), so pad_08 lands ui at the real +0x14 exactly as
+    // ff_batch11_print_wifi.cpp (pad_14 after its 0x14 real base).
+    // None of these fields is accessed by the metacall functions
+    // below; declaring them does not affect the vtable or codegen.
+    // Evidence (ctor _ZN10DrawWidgetC1E5QListI14EXCLUDE_OBJECTEP7QWidget
+    // @0x245b38, D1 @0x244820, paintEvent @0x2462b0):
+    //   ui        +0x14 Ui_DrawWidget* (new 0x24, str [this,#20];
+    //             D1 ldr [this,#20] -> operator delete; setupUi this+0x14)
+    //   m_scaleX  +0x18 float 2.0f (ctor str [this,#24]=0x40000000;
+    //             QPainter::scale(this+0x18,this+0x1c) @0x24647e;
+    //             on_xInc/on_xDec +/-0.5f clamped >=0.5f)
+    //   m_scaleY  +0x1c float 1.8f (ctor str [this,#28]=0x3fe66666;
+    //             second scale arg above)
+    //   m_x/m_y   +0x20/+0x24 floats (QPainter::translate args;
+    //             ff_batch7_ui2.cpp on_xLeft @0x2444c4 ldr/str +/-20.0f)
+    //   m_exclude +0x28 QList<EXCLUDE_OBJECT> (ctor str d_ptr +
+    //             ldrex/strex ref; D1 QList<EXCLUDE_OBJECT>::D1
+    //             @0x1503e4 on this+40; on_set ldr [this,#40];
+    //             Print::m_exclude passed by ctor arg in
+    //             ff_batch11_print_wifi.cpp)
+    //   m_mutex   +0x2c QMutex (ctor QMutex::QMutex(this+44,0)
+    //             PLT 0x2e774 GOT 0x69ec10; D1 QMutex::~QMutex
+    //             PLT 0x307b8 on this+44; paintEvent lock add #44)
+    uint8_t pad_08[0x14 - 0x08];
+    Ui_DrawWidget *ui;           // +0x14
+    float m_scaleX;              // +0x18 (QPainter::scale sx)
+    float m_scaleY;              // +0x1c (QPainter::scale sy)
     float m_x; // +0x20 (ff_batch7_ui2.cpp on_xLeft @0x2444c4 ldr/str)
     float m_y; // +0x24 (ff_batch7_ui2.cpp on_yUp @0x2444fc)
+    QList<EXCLUDE_OBJECT> m_exclude; // +0x28
+    QMutex m_mutex;                  // +0x2c
     void on_close_clicked();
     void on_xInc_clicked();
     void on_xDec_clicked();
@@ -132,8 +164,14 @@ public:
 // checks do not false-fail; stock target is arm32-thumb.
 #if !defined(__LP64__) && !defined(_WIN64)
 #if __cplusplus >= 201103L
+static_assert(offsetof(DrawWidget, ui) == 0x14, "DrawWidget ui +0x14");
+static_assert(offsetof(DrawWidget, m_scaleX) == 0x18, "DrawWidget m_scaleX +0x18");
+static_assert(offsetof(DrawWidget, m_scaleY) == 0x1c, "DrawWidget m_scaleY +0x1c");
 static_assert(offsetof(DrawWidget, m_x) == 0x20, "DrawWidget m_x +0x20");
 static_assert(offsetof(DrawWidget, m_y) == 0x24, "DrawWidget m_y +0x24");
+static_assert(offsetof(DrawWidget, m_exclude) == 0x28, "DrawWidget m_exclude +0x28");
+static_assert(offsetof(DrawWidget, m_mutex) == 0x2c, "DrawWidget m_mutex +0x2c");
+static_assert(sizeof(DrawWidget) == 0x30, "DrawWidget sizeof 0x30");
 #else
 typedef char offsetof_DrwWidget_m_x[(offsetof(DrawWidget, m_x) == 0x20) ? 1 : -1];
 typedef char offsetof_DrwWidget_m_y[(offsetof(DrawWidget, m_y) == 0x24) ? 1 : -1];

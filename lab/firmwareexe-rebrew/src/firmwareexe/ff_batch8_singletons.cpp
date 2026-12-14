@@ -170,21 +170,25 @@ public:
     // `strb 0,[r4,#0x98]`) and D1 @0x23153c (same six Mutex dtors in
     // reverse, m_control delete at +0x9c). Names m_openMutex/
     // m_runningMutex/m_cameraRunning/m_control are camera_ui.cpp's
-    // (accessors lock +0x20/+0x68 around the +0x98 byte); the other
-    // four mutex slots are typed ffsdk::Mutex as in
-    // ff_batch9_final_o2.cpp (pad_mtx0/pad_mtx2/pad_mtx3/pad_mtx5),
-    // unnamed in any TU (ff_batch8_final_o2.cpp m_m1/m_m3/m_m4/m_m6).
+    // (accessors lock +0x20/+0x68 around the +0x98 byte).
+    // m_shotMutex (+0x38): ffsdk::MutexLocker(&this+0x38) for the
+    // whole doShotPicture @0x231f18 body (MutexLockerC1 @0x231f26).
+    // m_shotThreadMutex (+0x80): MutexLocker(&this+0x80) in
+    // startShotPictureThread @0x231a08 guarding the +0x9b flag
+    // (checked @0x231a18, set 1 @0x231bf2 before thread spawn).
+    // +0x08/+0x50 Mutexes have no locker in any CameraFacade
+    // method (ctor/D1 only); they stay pad_mtx0/pad_mtx3.
     // Total sizeof stays 0xa0 (ff_batch11_mainwindow.cpp /
     // ff_batch11_dialogs.cpp pad[0xa0-sizeof(QObject)]).
     ffsdk::Mutex pad_mtx0;         // +0x08 (unnamed Mutex slot)
     ffsdk::Mutex m_openMutex;      // +0x20 (24B -> 0x38, camera_ui.cpp)
-    ffsdk::Mutex pad_mtx2;         // +0x38 (unnamed Mutex slot)
+    ffsdk::Mutex m_shotMutex;      // +0x38 (doShotPicture MutexLocker)
     ffsdk::Mutex pad_mtx3;         // +0x50 (unnamed Mutex slot)
     ffsdk::Mutex m_runningMutex;   // +0x68 (24B -> 0x80, camera_ui.cpp)
-    ffsdk::Mutex pad_mtx5;         // +0x80 (unnamed Mutex slot)
+    ffsdk::Mutex m_shotThreadMutex; // +0x80 (startShotPictureThread MutexLocker)
     bool m_cameraRunning;          // +0x98 (ctor strb under m_runningMutex)
     uint8_t pad_99[0x02];          // +0x99..+0x9a
-    bool m_flag9b;                 // +0x9b (ctor strb 0,[r4,#0x9b] @0x230eb0; ff_batch9_final_o2.cpp same slot)
+    bool m_shotThreadStarted;      // +0x9b (ctor strb 0 @0x230eb0; startShotPictureThread sets 1 under m_shotThreadMutex)
     CameraControl *m_control;      // +0x9c (ctor stores new CameraControl)
     CameraFacade();
     virtual ~CameraFacade();
@@ -199,8 +203,10 @@ static_assert(sizeof(CameraFacade) == 0xa0, "CameraFacade sizeof 0xa0");
 static_assert(sizeof(ffsdk::Mutex) == 0x18, "ffsdk::Mutex sizeof 0x18");
 static_assert(offsetof(CameraFacade, m_openMutex) == 0x20, "CameraFacade m_openMutex +0x20");
 static_assert(offsetof(CameraFacade, m_runningMutex) == 0x68, "CameraFacade m_runningMutex +0x68");
+static_assert(offsetof(CameraFacade, m_shotMutex) == 0x38, "CameraFacade m_shotMutex +0x38");
+static_assert(offsetof(CameraFacade, m_shotThreadMutex) == 0x80, "CameraFacade m_shotThreadMutex +0x80");
 static_assert(offsetof(CameraFacade, m_cameraRunning) == 0x98, "CameraFacade m_cameraRunning +0x98");
-static_assert(offsetof(CameraFacade, m_flag9b) == 0x9b, "CameraFacade m_flag9b +0x9b");
+static_assert(offsetof(CameraFacade, m_shotThreadStarted) == 0x9b, "CameraFacade m_shotThreadStarted +0x9b");
 static_assert(offsetof(CameraFacade, m_control) == 0x9c, "CameraFacade m_control +0x9c");
 #endif
 

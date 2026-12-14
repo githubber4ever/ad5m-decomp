@@ -34,8 +34,15 @@ typedef struct {
     unsigned char *data;
 } BitStream;
 
+// Upstream qrencode.h enums (values identical to qrinput/qrencode.c):
+// QR_ECLEVEL_L=0, QR_MODE_8=2, QR_MODE_NUL=-1.
+typedef enum { QR_ECLEVEL_L = 0, QR_ECLEVEL_M, QR_ECLEVEL_Q, QR_ECLEVEL_H } QRecLevel;
+typedef enum { QR_MODE_NUL = -1, QR_MODE_NUM = 0, QR_MODE_AN = 1, QR_MODE_8 = 2,
+               QR_MODE_KANJI = 3, QR_MODE_STRUCTURE, QR_MODE_ECI,
+               QR_MODE_FNC1FIRST, QR_MODE_FNC1SECOND } QRencodeMode;
+
 typedef struct _QRinput_List {
-    int mode;
+    QRencodeMode mode;
     int size;
     unsigned char *data;
     BitStream *bstream;
@@ -44,7 +51,7 @@ typedef struct _QRinput_List {
 
 typedef struct _QRinput {
     int version;
-    int level;
+    QRecLevel level;
     QRinput_List *head;
     QRinput_List *tail;
     int mqr;
@@ -64,6 +71,14 @@ typedef struct _QRinput_Struct {
     QRinput_InputList *tail;
 } QRinput_Struct;
 
+// Upstream qrencode.c RSblock/QRRawCode/MQRRawCode (file-local types).
+typedef struct {
+    int dataLength;
+    int eccLength;
+    unsigned char *data;
+    unsigned char *ecc;
+} RSblock;
+
 typedef struct {
     int version;
     int dataLength;
@@ -72,7 +87,7 @@ typedef struct {
     unsigned char *ecccode;
     int b1;
     int blocks;
-    void *rsblock;
+    RSblock *rsblock;
     int count;
 } QRRawCode;
 
@@ -82,20 +97,10 @@ typedef struct {
     int eccLength;
     unsigned char *datacode;
     unsigned char *ecccode;
-    void *rsblock;
+    RSblock *rsblock;
     int oddbits;
     int count;
 } MQRRawCode;
-
-// Upstream qrencode.h enums (values identical to qrinput/qrencode.c):
-// QR_ECLEVEL_L=0, QR_MODE_8=2, QR_MODE_NUL=-1 -- named here so wrappers
-// below read as upstream instead of magic 0/-1 literals. QRecLevel/
-// QRencodeMode singletons keep the enum names/types faithful without
-// colliding with the int fields already used in local structs.
-typedef enum { QR_ECLEVEL_L = 0, QR_ECLEVEL_M, QR_ECLEVEL_Q, QR_ECLEVEL_H } QRecLevel;
-typedef enum { QR_MODE_NUL = -1, QR_MODE_NUM = 0, QR_MODE_AN = 1, QR_MODE_8 = 2,
-               QR_MODE_KANJI = 3, QR_MODE_STRUCTURE, QR_MODE_ECI,
-               QR_MODE_FNC1FIRST, QR_MODE_FNC1SECOND } QRencodeMode;
 extern QRinput *QRinput_new2(int version, QRecLevel level);
 extern QRcode *QRcode_encodeStringReal(const char *string, int version, QRecLevel level, int mqr, QRencodeMode hint, int casesensitive);
 extern QRcode *QRcode_encodeDataReal(const unsigned char *data, int length, int version, QRecLevel level, int mqr);
