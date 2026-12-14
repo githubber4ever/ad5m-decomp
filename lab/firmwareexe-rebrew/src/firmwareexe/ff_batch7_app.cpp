@@ -84,6 +84,18 @@
 // the rebrew tool itself (C++-aware definition binding), not
 // just config. Keep o2c intact; no body here is anchored.
 
+// Declarations grouped: common Qt/lib stubs first, then class clusters in
+// originating-TU/body (VA) order (see body section headers below).
+// Compile-verified 2026-12-14 (rebrew test --no-promote, 27 RELOC):
+// forward decls above are required because Ui_*/SerialObject follow
+// their VA-ordered holders in this TU.
+// Ui_* widgets + SerialObject forward-declared here: ShowFileList/MoreInfo/
+// Settings hold them by value but precede them in VA order.
+struct Ui_ShowFileList;
+struct Ui_MoreInfo;
+struct SettingsUi;
+class SerialObject;
+
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
     // 16B per .symtab: every staticMetaObject is sec15 OBJECT 16B;
@@ -96,8 +108,11 @@ struct QMetaObject {
 };
 
 class QEvent;
+
 class QTimerEvent;
+
 class QChildEvent;
+
 class QObject {
 public:
     // Stock slots 0..2 (_ZTV* = metaObject, qt_metacast, qt_metacall).
@@ -132,6 +147,22 @@ public:
     void unlock();
 };
 
+class QString {
+public:
+    void *d;
+    QString(const QString &other);
+    ~QString();
+};
+
+template <typename T>
+
+class QList {
+public:
+    void *d;
+    void clear();
+    void append(const T &t);
+};
+
 class QWidget : public QObject {
 public:
     virtual void setVisible(bool visible); // +0x34 (slot 13)
@@ -146,8 +177,10 @@ public:
 // so codegen is unchanged.
 class QAbstractButton : public QWidget {
 };
+
 class QPushButton : public QAbstractButton {
 };
+
 class QLabel : public QWidget {
 };
 
@@ -172,6 +205,25 @@ class QDialog : public QWidget {
 };
 
 class QMainWindow : public QWidget {
+};
+
+class QTabWidget : public QWidget {
+public:
+    void setCurrentIndex(int index);
+};
+
+class QCheckBox : public QAbstractButton {
+};
+
+// Ui::MoreInfo in ff_batch11_moreinfo.cpp (Ui_MoreInfo::setupUi
+// @0x950e8 stores every slot; canonical map there): tabWidget@+0x00
+// QTabWidget*, pidStart@+0x1ac / pidSave@+0x1b0 QPushButton*. Only
+// pidSave is dereferenced here (on_pidStart @0x909f8: ldr.w
+// [r3,#0x1b0] then vtable +0x34 = inherited QWidget::setVisible).
+// Interior slots named per canonical Ui::MoreInfo (debug@+0x04,
+// box_PID@+0x1a8 QGroupBox*); pointer-sized, layout-only,
+// offsets unchanged.
+class QGroupBox : public QWidget {
 };
 
 namespace ffsdk {
@@ -199,97 +251,6 @@ public:
 };
 }
 
-class Config {
-public:
-    uint8_t pad0[0x228];
-    int m_filamentType;   // +0x228
-    uint8_t pad1[4];
-    Json::Value m_root;   // +0x230
-
-    void setFilamentType(int type);
-    int getFilamentType();
-    void setGuideStatus(bool status);
-    bool getNetworkManualStatus();
-    void setCameraStatus(bool v);
-    void setCameraVideoStatus(bool v);
-};
-
-class GetConfigFile {
-public:
-    // Canonical layout: sole member Config* m_cfg (ff_batch9_final_o2.cpp:
-    // configFile() @0xf8374 is `ldr r0,[r0,#0]`; ctor @0xf8358 stores
-    // Config::getInstance() @0xf74ea to +0x00). Local-static singleton
-    // _ZZ13getConfigFilevE13getConfigFile @0x6a1fa8 4B .bss sec26,
-    // guard _ZGVZ13getConfigFilevE13getConfigFile @0x6a1fa4 (ff_batch7_extra.cpp).
-    Config *m_cfg;
-    Config *configFile();
-};
-extern GetConfigFile *getConfigFile();
-
-class GuiderStart : public QDialog { // _ZTI11GuiderStart base _ZTI7QDialog
-public:
-    // firmwareExe .symtab sec26 (.bss) 4B OBJECT _ZN11GuiderStart15instGuiderStartE @0x6a2214
-    static GuiderStart *instGuiderStart;
-    uint8_t pad[0x14]; // total 24B
-    GuiderStart(QWidget *parent = 0);
-    void on_Next_clicked();
-};
-
-class GuiderWifi : public QDialog { // _ZTI10GuiderWifi base _ZTI7QDialog
-public:
-    // _ZN10GuiderWifi14instGuiderWifiE @0x6a24e4, 4B .bss
-    static GuiderWifi *instGuiderWifi;
-    uint8_t pad[0x64];
-    bool m_scanning; // +0x68
-    uint8_t pad2[0x13]; // total 0x7c = 124B
-    GuiderWifi(QWidget *parent = 0);
-    void startInitWiFiList();
-    void sig_hideOneLableDialog();
-};
-
-class GuiderLevelPrint : public QDialog { // _ZTI16GuiderLevelPrint base _ZTI7QDialog
-public:
-    // _ZN16GuiderLevelPrint20instGuiderLevelPrintE @0x6a223c, 4B .bss
-    static GuiderLevelPrint *instGuiderLevelPrint;
-    uint8_t pad[0x164]; // total 360B
-    GuiderLevelPrint(QWidget *parent = 0);
-};
-
-class License : public QDialog { // _ZTI7License base _ZTI7QDialog
-public:
-    // _ZN7License11instLicenseE @0x6a2280, 4B .bss
-    static License *instLicense;
-    uint8_t pad[0x20]; // total 36B
-    License(QWidget *parent = 0);
-};
-
-class MaintenanceDialog : public QDialog { // _ZTI17MaintenanceDialog base _ZTI7QDialog
-public:
-    // _ZN17MaintenanceDialog21instMaintenanceDialogE @0x6a22c4, 4B .bss
-    static MaintenanceDialog *instMaintenanceDialog;
-    uint8_t pad[0x1c]; // total 32B
-    MaintenanceDialog(QWidget *parent = 0);
-};
-
-class QrencodeApp : public QWidget {
-public:
-    // _ZN11QrencodeApp15instQrencodeAppE @0x6a2308, 4B .bss
-    static QrencodeApp *instQrencodeApp;
-    uint8_t pad[0x1c]; // total 32B
-    QrencodeApp(QWidget *parent = 0);
-    void showUserName(bool show);
-    void showUserThum(bool show);
-    void showNoNetwork();
-    void connectLost();
-    void onQrAutoRefresh();
-    void on_back_clicked();
-    void on_out_clicked();
-    void on_refresh_clicked();
-    void updateUserInfo();
-    void onGetUserInfoResult(int res);
-    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
-};
-
 class MainWindow : public QMainWindow { // _ZTI10MainWindow base _ZTI11QMainWindow
 public:
     // _ZN10MainWindow14instMainWindowE @0x6a1878, 4B .bss (no g_mainWindow symbol exists)
@@ -298,68 +259,6 @@ public:
     void guiderCompleteGoMain();
     void showGuiderStart();
     void closeCamera();
-};
-
-class QString {
-public:
-    void *d;
-    QString(const QString &other);
-    ~QString();
-};
-
-template <typename T>
-class QList {
-public:
-    void *d;
-    void clear();
-    void append(const T &t);
-};
-
-class PreBuild : public QDialog { // _ZTI8PreBuild base _ZTI7QDialog
-public:
-    static PreBuild *instPreBuild;
-};
-
-class QTabWidget : public QWidget {
-public:
-    void setCurrentIndex(int index);
-};
-
-// Field names are Ui_ShowFileList::setupUi @0x72d24 objectNames
-// (canonical ff_batch11_print_wifi.cpp): +0x7c groupBox, +0x84
-// listChara, +0x88 listTime, +0x8c groupBox2, +0x9c selectAllBtn,
-// +0xa4 local, +0xa8 usb. on_local/on_usb load ui+0x7c
-// (setVisible(1)) then ui+0x8c (setVisible(0)) in binary order.
-// Intermediate slots named at canonical offsets/types per
-// ff_batch11_print_wifi.cpp Ui_ShowFileList (setupUi @0x72d24:
-// listChara/listTime are QPushButton ctor targets; only groupBox/
-// groupBox2 are dereferenced here, via QWidget::setVisible).
-struct Ui_ShowFileList {
-    uint8_t pad0[0x7c];
-    QWidget *groupBox; // +0x7c (was pageBar)
-    uint8_t pad1[4];
-    QPushButton *listChara;  // +0x84
-    QPushButton *listTime;   // +0x88
-    QWidget *groupBox2; // +0x8c (was selectBar)
-    uint8_t pad2[0x0c];
-    QWidget *selectAllBtn; // +0x9c
-    uint8_t pad3[4];
-    QWidget *local; // +0xa4
-    QWidget *usb;   // +0xa8
-};
-
-// Canonical Ui_Settings (settings_ui.cpp, setupUi @0x834c4):
-// tabWidget@+0x00 QTabWidget*, hideCamera@+0x1f4 QLabel* (QLabel C1).
-// No body in this TU dereferences SettingsUi; the o2c copy calls
-// only inherited QWidget::setVisible on hideCamera.
-struct SettingsUi {
-    QTabWidget *tabWidget; // +0x00
-    uint8_t pad4[0x1f0 - 4];
-    QLabel *hideFilter;  // +0x1f0 "hideFilter" (settings_ui.cpp setupUi @0x834c4)
-    QLabel *hideCamera; // +0x1f4
-};
-
-class QCheckBox : public QAbstractButton {
 };
 
 class ShowFileList : public QDialog { // _ZTI12ShowFileList base _ZTI7QDialog
@@ -403,44 +302,27 @@ public:
     void preBuildCopy(QString file);
 };
 
-class SerialObject; // defined below in this TU; Settings::m_serial type
-
-class Settings : public QDialog { // _ZTI8Settings base _ZTI7QDialog
-public:
-    // Canonical head per settings_ui.cpp (offset asserts there):
-    // stub-QObject base is 4B here vs 8B real, so pad0[0x10] puts
-    // m_serial at binary +0x14 and ui at +0x18 (both unchanged).
-    // (forward decl above)
-    uint8_t pad0[0x10];
-    SerialObject *m_serial; // +0x14 (settings_ui.cpp/kb_temp canonical)
-    SettingsUi *ui;         // +0x18 (ff_batch9_app_o2c.cpp unified)
-    uint8_t pad1c[0x1d4];
-    bool m_cameraWidgetInited; // +0x1f0 (ff_batch11_kb_temp.cpp; set only by initSettingCameraWidget @0x75b14 strb #1 @0x75b2c, cleared by all other init*Widget incl. cloud @0x76528 + tab-change default @0x785d4; settings_ui.cpp calls same byte m_cloudFlag)
-    void initSettingCalibrationWidget();
-    void initSettingFilterWidget();
-    void initSettingCameraWidget();
-    void initSettingCloudWidget();
-    void on_tabWidget_currentChanged(int index);
-    void updateCameraPage(bool hasCamera);
-};
-
-// Ui::MoreInfo in ff_batch11_moreinfo.cpp (Ui_MoreInfo::setupUi
-// @0x950e8 stores every slot; canonical map there): tabWidget@+0x00
-// QTabWidget*, pidStart@+0x1ac / pidSave@+0x1b0 QPushButton*. Only
-// pidSave is dereferenced here (on_pidStart @0x909f8: ldr.w
-// [r3,#0x1b0] then vtable +0x34 = inherited QWidget::setVisible).
-// Interior slots named per canonical Ui::MoreInfo (debug@+0x04,
-// box_PID@+0x1a8 QGroupBox*); pointer-sized, layout-only,
-// offsets unchanged.
-class QGroupBox : public QWidget {
-};
-struct Ui_MoreInfo {
-    QTabWidget *tabWidget; // +0x00
-    QWidget *debug;        // +0x04 (canonical, ff_batch11_moreinfo.cpp)
-    uint8_t pad08[0x1a8 - 0x08];
-    QGroupBox *box_PID;    // +0x1a8 (canonical)
-    QPushButton *pidStart; // +0x1ac
-    QPushButton *pidSave; // +0x1b0 (was pidBtn)
+// Field names are Ui_ShowFileList::setupUi @0x72d24 objectNames
+// (canonical ff_batch11_print_wifi.cpp): +0x7c groupBox, +0x84
+// listChara, +0x88 listTime, +0x8c groupBox2, +0x9c selectAllBtn,
+// +0xa4 local, +0xa8 usb. on_local/on_usb load ui+0x7c
+// (setVisible(1)) then ui+0x8c (setVisible(0)) in binary order.
+// Intermediate slots named at canonical offsets/types per
+// ff_batch11_print_wifi.cpp Ui_ShowFileList (setupUi @0x72d24:
+// listChara/listTime are QPushButton ctor targets; only groupBox/
+// groupBox2 are dereferenced here, via QWidget::setVisible).
+struct Ui_ShowFileList {
+    uint8_t pad0[0x7c];
+    QWidget *groupBox; // +0x7c (was pageBar)
+    uint8_t pad1[4];
+    QPushButton *listChara;  // +0x84
+    QPushButton *listTime;   // +0x88
+    QWidget *groupBox2; // +0x8c (was selectBar)
+    uint8_t pad2[0x0c];
+    QWidget *selectAllBtn; // +0x9c
+    uint8_t pad3[4];
+    QWidget *local; // +0xa4
+    QWidget *usb;   // +0xa8
 };
 
 class MoreInfo : public QDialog { // _ZTI8MoreInfo base _ZTI7QDialog
@@ -464,6 +346,17 @@ public:
     int m_servoAngle;             // +0x28
     void on_pidStart_clicked();
 };
+
+struct Ui_MoreInfo {
+    QTabWidget *tabWidget; // +0x00
+    QWidget *debug;        // +0x04 (canonical, ff_batch11_moreinfo.cpp)
+    uint8_t pad08[0x1a8 - 0x08];
+    QGroupBox *box_PID;    // +0x1a8 (canonical)
+    QPushButton *pidStart; // +0x1ac
+    QPushButton *pidSave; // +0x1b0 (was pidBtn)
+};
+
+class SerialObject; // defined below in this TU; Settings::m_serial type
 
 // _ZTI12SerialObject @0x3d820c 12B si_class (base _ZTI7QObject
 // @0x6a14d8), _ZTV12SerialObject @0x3d8218 56 .rodata, SMO
@@ -491,12 +384,78 @@ public:
     void setHomedStatus(std::string status);
 };
 
+class Config {
+public:
+    uint8_t pad0[0x228];
+    int m_filamentType;   // +0x228
+    uint8_t pad1[4];
+    Json::Value m_root;   // +0x230
+
+    void setFilamentType(int type);
+    int getFilamentType();
+    void setGuideStatus(bool status);
+    bool getNetworkManualStatus();
+    void setCameraStatus(bool v);
+    void setCameraVideoStatus(bool v);
+};
+
+class GetConfigFile {
+public:
+    // Canonical layout: sole member Config* m_cfg (ff_batch9_final_o2.cpp:
+    // configFile() @0xf8374 is `ldr r0,[r0,#0]`; ctor @0xf8358 stores
+    // Config::getInstance() @0xf74ea to +0x00). Local-static singleton
+    // _ZZ13getConfigFilevE13getConfigFile @0x6a1fa8 4B .bss sec26,
+    // guard _ZGVZ13getConfigFilevE13getConfigFile @0x6a1fa4 (ff_batch7_extra.cpp).
+    Config *m_cfg;
+    Config *configFile();
+};
+extern GetConfigFile *getConfigFile();
+
+class Settings : public QDialog { // _ZTI8Settings base _ZTI7QDialog
+public:
+    // Canonical head per settings_ui.cpp (offset asserts there):
+    // stub-QObject base is 4B here vs 8B real, so pad0[0x10] puts
+    // m_serial at binary +0x14 and ui at +0x18 (both unchanged).
+    // (forward decl above)
+    uint8_t pad0[0x10];
+    SerialObject *m_serial; // +0x14 (settings_ui.cpp/kb_temp canonical)
+    SettingsUi *ui;         // +0x18 (ff_batch9_app_o2c.cpp unified)
+    uint8_t pad1c[0x1d4];
+    bool m_cameraWidgetInited; // +0x1f0 (ff_batch11_kb_temp.cpp; set only by initSettingCameraWidget @0x75b14 strb #1 @0x75b2c, cleared by all other init*Widget incl. cloud @0x76528 + tab-change default @0x785d4; settings_ui.cpp calls same byte m_cloudFlag)
+    void initSettingCalibrationWidget();
+    void initSettingFilterWidget();
+    void initSettingCameraWidget();
+    void initSettingCloudWidget();
+    void on_tabWidget_currentChanged(int index);
+    void updateCameraPage(bool hasCamera);
+};
+
+// Canonical Ui_Settings (settings_ui.cpp, setupUi @0x834c4):
+// tabWidget@+0x00 QTabWidget*, hideCamera@+0x1f4 QLabel* (QLabel C1).
+// No body in this TU dereferences SettingsUi; the o2c copy calls
+// only inherited QWidget::setVisible on hideCamera.
+struct SettingsUi {
+    QTabWidget *tabWidget; // +0x00
+    uint8_t pad4[0x1f0 - 4];
+    QLabel *hideFilter;  // +0x1f0 "hideFilter" (settings_ui.cpp setupUi @0x834c4)
+    QLabel *hideCamera; // +0x1f4
+};
+
 class NetworkStatic : public QDialog { // _ZTI13NetworkStatic base _ZTI7QDialog
 public:
     void openStaticSetting();
     void closeStaticSetting();
     void setEnableInput();
     void on_switchStatic_clicked();
+};
+
+class GuiderStart : public QDialog { // _ZTI11GuiderStart base _ZTI7QDialog
+public:
+    // firmwareExe .symtab sec26 (.bss) 4B OBJECT _ZN11GuiderStart15instGuiderStartE @0x6a2214
+    static GuiderStart *instGuiderStart;
+    uint8_t pad[0x14]; // total 24B
+    GuiderStart(QWidget *parent = 0);
+    void on_Next_clicked();
 };
 
 class GuiderFilament : public QDialog { // _ZTI14GuiderFilament base _ZTI7QDialog
@@ -512,30 +471,28 @@ public:
     void on_btnAccount_clicked();
 };
 
-class buzzerPlay {
-public:
-    enum TuneId { TUNE_0 = 0 };
-    // Canonical typed layout per ff_batch10_ui_core.cpp /
-    // ff_batch9_app_o2.cpp (ctor @0x1a919c pwm sysfs paths, play/stop):
-    // four std::string +0x00..0x0f, m_isPlaying +0x10, queue +0x14
-    // (0x28B) -> pthread_t +0x3c. Declaration-only here (start()
-    // body lives in ff_batch9_app_o2.cpp); layout-only, no body in
-    // this TU touches buzzerPlay, so codegen is unchanged.
-    std::string m_exportPath;    // +0x00 (".../export")
-    std::string m_devPath;       // +0x04 (".../enable")
-    std::string m_periodPath;    // +0x08 (".../period")
-    std::string m_dutyCyclePath; // +0x0c (".../duty_cycle")
-    bool m_isPlaying;            // +0x10 (was m_running)
-    uint8_t pad11[0x03];         // +0x11..0x13
-    std::queue<TuneId> m_queue;  // +0x14 (0x28B)
-    pthread_t m_thread;          // +0x3c (was m_tid)
-    pthread_mutex_t m_mutex;     // +0x40
-    bool start();
-};
-
 class LcdDisplay {
 public:
     void initLcdDisplay();
+};
+
+class QrencodeApp : public QWidget {
+public:
+    // _ZN11QrencodeApp15instQrencodeAppE @0x6a2308, 4B .bss
+    static QrencodeApp *instQrencodeApp;
+    uint8_t pad[0x1c]; // total 32B
+    QrencodeApp(QWidget *parent = 0);
+    void showUserName(bool show);
+    void showUserThum(bool show);
+    void showNoNetwork();
+    void connectLost();
+    void onQrAutoRefresh();
+    void on_back_clicked();
+    void on_out_clicked();
+    void on_refresh_clicked();
+    void updateUserInfo();
+    void onGetUserInfoResult(int res);
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
 
 class AppClient : public QObject { // _ZTI9AppClient base _ZTI7QObject (moc_app_client.cpp superdata)
@@ -566,21 +523,6 @@ public:
     static size_t write_func_download(void *ptr, size_t size, size_t nmemb, void *userdata);
 };
 
-// Canonical names per ff_batch10_net_cloud.cpp /
-// ff_batch9_struct_dtors.cpp / global_domain_manager.cpp:
-// Config::setRegionDomains @0xf47e0 loads JSON keys
-// appUrl@0x3adde0, sliceWeb@0x3ade04, web@0x3ade10,
-// version@0x39792c, report@0x3ade14 in +0x00..+0x10 offset order
-// (5 x std::string, 4B each). Layout unchanged.
-struct region_domains {
-    std::string appUrl;   // +0x00 (was a)
-    std::string sliceWeb; // +0x04 (was b)
-    std::string web;      // +0x08 (was c)
-    std::string version;  // +0x0c (was d)
-    std::string report;   // +0x10 (was e)
-    region_domains &operator=(const region_domains &other);
-};
-
 class OrcaMulticast {
 public:
     enum ConnectStatus {};
@@ -600,6 +542,33 @@ public:
     std::string printerName() const;
     void setPrinterName(const std::string &name);
     int statusCode() const;
+};
+
+// Canonical names per ff_batch10_net_cloud.cpp /
+// ff_batch9_struct_dtors.cpp / global_domain_manager.cpp:
+// Config::setRegionDomains @0xf47e0 loads JSON keys
+// appUrl@0x3adde0, sliceWeb@0x3ade04, web@0x3ade10,
+// version@0x39792c, report@0x3ade14 in +0x00..+0x10 offset order
+// (5 x std::string, 4B each). Layout unchanged.
+struct region_domains {
+    std::string appUrl;   // +0x00 (was a)
+    std::string sliceWeb; // +0x04 (was b)
+    std::string web;      // +0x08 (was c)
+    std::string version;  // +0x0c (was d)
+    std::string report;   // +0x10 (was e)
+    region_domains &operator=(const region_domains &other);
+};
+
+class GuiderWifi : public QDialog { // _ZTI10GuiderWifi base _ZTI7QDialog
+public:
+    // _ZN10GuiderWifi14instGuiderWifiE @0x6a24e4, 4B .bss
+    static GuiderWifi *instGuiderWifi;
+    uint8_t pad[0x64];
+    bool m_scanning; // +0x68
+    uint8_t pad2[0x13]; // total 0x7c = 124B
+    GuiderWifi(QWidget *parent = 0);
+    void startInitWiFiList();
+    void sig_hideOneLableDialog();
 };
 
 // Canonical names per ff_batch9_struct_dtors.cpp NimRegInfo and
@@ -628,6 +597,51 @@ public:
     void setRegInfo(NimRegInfo info);
 };
 
+class GuiderLevelPrint : public QDialog { // _ZTI16GuiderLevelPrint base _ZTI7QDialog
+public:
+    // _ZN16GuiderLevelPrint20instGuiderLevelPrintE @0x6a223c, 4B .bss
+    static GuiderLevelPrint *instGuiderLevelPrint;
+    uint8_t pad[0x164]; // total 360B
+    GuiderLevelPrint(QWidget *parent = 0);
+};
+
+class License : public QDialog { // _ZTI7License base _ZTI7QDialog
+public:
+    // _ZN7License11instLicenseE @0x6a2280, 4B .bss
+    static License *instLicense;
+    uint8_t pad[0x20]; // total 36B
+    License(QWidget *parent = 0);
+};
+
+class MaintenanceDialog : public QDialog { // _ZTI17MaintenanceDialog base _ZTI7QDialog
+public:
+    // _ZN17MaintenanceDialog21instMaintenanceDialogE @0x6a22c4, 4B .bss
+    static MaintenanceDialog *instMaintenanceDialog;
+    uint8_t pad[0x1c]; // total 32B
+    MaintenanceDialog(QWidget *parent = 0);
+};
+
+class buzzerPlay {
+public:
+    enum TuneId { TUNE_0 = 0 };
+    // Canonical typed layout per ff_batch10_ui_core.cpp /
+    // ff_batch9_app_o2.cpp (ctor @0x1a919c pwm sysfs paths, play/stop):
+    // four std::string +0x00..0x0f, m_isPlaying +0x10, queue +0x14
+    // (0x28B) -> pthread_t +0x3c. Declaration-only here (start()
+    // body lives in ff_batch9_app_o2.cpp); layout-only, no body in
+    // this TU touches buzzerPlay, so codegen is unchanged.
+    std::string m_exportPath;    // +0x00 (".../export")
+    std::string m_devPath;       // +0x04 (".../enable")
+    std::string m_periodPath;    // +0x08 (".../period")
+    std::string m_dutyCyclePath; // +0x0c (".../duty_cycle")
+    bool m_isPlaying;            // +0x10 (was m_running)
+    uint8_t pad11[0x03];         // +0x11..0x13
+    std::queue<TuneId> m_queue;  // +0x14 (0x28B)
+    pthread_t m_thread;          // +0x3c (was m_tid)
+    pthread_mutex_t m_mutex;     // +0x40
+    bool start();
+};
+
 class ShowBigPicture : public QDialog { // _ZTI14ShowBigPicture base _ZTI7QDialog
 public:
     static const QMetaObject staticMetaObject;
@@ -639,6 +653,11 @@ public:
     void slot_copySuccessful();
     void slot_copyFailed();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+};
+
+class PreBuild : public QDialog { // _ZTI8PreBuild base _ZTI7QDialog
+public:
+    static PreBuild *instPreBuild;
 };
 
 class PrintCompleteDialog : public QDialog { // _ZTI19PrintCompleteDialog base _ZTI7QDialog

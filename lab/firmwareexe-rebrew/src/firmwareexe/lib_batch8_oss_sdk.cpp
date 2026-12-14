@@ -88,6 +88,169 @@ public:
     void setExpirationTime(const std::string &v);
 };
 
+// Class declarations grouped by originating upstream TU in body/VA order
+// (per-TU headers on bodies below); enums/HttpClient/ObjectMetaData hoisted above.
+// OutputFormat forward-declared here: SelectObjectRequest (SelectObjectRequest.cc)
+// precedes OutputFormat.cc in VA order but holds OutputFormat* members.
+class OutputFormat;
+
+class PutObjectRequest {
+public:
+    std::shared_ptr<std::iostream> Body() const;
+private:
+    uint8_t pad0_[0x40];
+    std::shared_ptr<std::iostream> m_body; // +0x40, returned by Body()
+};
+
+class OssRequest {
+public:
+    int validate() const;
+private:
+};
+
+class OssObjectRequest {
+public:
+    void setRequestPayer(RequestPayer v);
+private:
+    uint8_t pad0_[0x38];
+    RequestPayer m_requestPayer; // +0x38, set by setRequestPayer()
+};
+
+class OssResumableBaseRequest {
+public:
+    void setRequestPayer(RequestPayer v);
+    uint64_t TrafficLimit() const;
+    uint64_t PartSize() const;
+    uint64_t ObjectSize() const;
+private:
+    uint8_t pad0_[0x38];
+    uint64_t m_partSize;         // +0x38, returned by PartSize()
+    uint64_t m_objectSize;       // +0x40, returned by ObjectSize()
+    uint8_t pad1_[0x10];
+    RequestPayer m_requestPayer; // +0x58, set by setRequestPayer()
+    uint8_t pad2_[0x4];
+    uint64_t m_trafficLimit;     // +0x60, returned by TrafficLimit()
+};
+
+class ServiceRequest {
+public:
+    std::string Path() const;
+private:
+    uint8_t pad0_[0x8];
+    std::string m_path; // +0x08, returned by Path()
+};
+
+class SetBucketAclRequest {
+public:
+    void setAcl(CannedAccessControlList v);
+private:
+    uint8_t pad0_[0x38];
+    CannedAccessControlList m_acl; // +0x38, set by setAcl()
+};
+
+// Body() @0x00307330 returns a null shared_ptr (movs r1,#0;
+// bl shared_ptr(nullptr_t) @0x3073d8): no m_body member is read,
+// so the empty class is exact, unlike PutObject*Request below.
+class GetObjectByUrlRequest {
+public:
+    std::shared_ptr<std::iostream> Body() const;
+private:
+};
+
+class DeleteObjectsRequest {
+public:
+    void setRequestPayer(RequestPayer v);
+private:
+    uint8_t pad0_[0x48];
+    RequestPayer m_requestPayer; // +0x48, set by setRequestPayer()
+};
+
+class PutObjectByUrlRequest {
+public:
+    std::shared_ptr<std::iostream> Body() const;
+private:
+    uint8_t pad0_[0x30];
+    std::shared_ptr<std::iostream> m_body; // +0x30, returned by Body()
+};
+
+class GetObjectRequest {
+public:
+    void setRange(long long a, long long b);
+    void setRange(long long a, long long b, bool standardMode);
+private:
+    uint8_t pad0_[0x40];
+    // Upstream range_[2] @+0x40: setRange(i64,i64) stores to +0x40/+0x48,
+    // sets +0x50=1 and clears +0x98; setRange(i64,i64,bool) stores the
+    // bool to +0x98 instead. Corroborated by lib_batch9_oss_dtors_pic.cpp.
+    int64_t m_rangeStart; // +0x40, first setRange() argument (range_[0])
+    int64_t m_rangeEnd;   // +0x48, second setRange() argument (range_[1])
+    bool m_hasRange;      // +0x50, set true by setRange()
+    uint8_t pad1_[0x47];
+    bool m_rangeIsStandardMode; // +0x98
+};
+
+class RestoreObjectRequest {
+public:
+    void setTierType(TierType v);
+private:
+    uint8_t pad0_[0x44];
+    TierType m_tierType;     // +0x44, set by setTierType()
+    bool m_hasTierType;      // +0x48, set true by setTierType()
+};
+
+class DeleteObjectVersionsRequest {
+public:
+    void setRequestPayer(RequestPayer v);
+private:
+    uint8_t pad0_[0x4c];
+    RequestPayer m_requestPayer; // +0x4c, set by setRequestPayer()
+};
+
+// Stock setExpires @0x30ade4: std::to_string(arg) forwarded to
+// ObjectMetaData::setExpirationTime on the subobject at +0x0c
+// (lib_batch9_oss_methods.cpp GeneratePresignedUrlRequest layout:
+// bucket +0x00, key +0x04, Http::Method +0x08, metaData +0x0c).
+// Diverges from pinned upstream (expires_ = unixTime): binary wins.
+class GeneratePresignedUrlRequest {
+public:
+    void setExpires(int64_t v);
+private:
+    uint8_t pad0_[0xc]; // +0x00..+0x0b (bucket_, key_, method_)
+    ObjectMetaData m_metaData; // +0x0c, setExpirationTime target
+};
+
+class UploadPartRequest {
+public:
+    void setContentLength(unsigned long long v);
+    std::shared_ptr<std::iostream> Body() const;
+private:
+    uint8_t pad0_[0x48];
+    std::shared_ptr<std::iostream> m_body; // +0x48, returned by Body()
+    unsigned long long m_contentLength;    // +0x50, set by setContentLength()
+    bool m_hasContentLength;               // +0x58, set true by setContentLength()
+};
+
+class DownloadObjectRequest {
+public:
+    void setRange(long long a, long long b);
+private:
+    uint8_t pad0_[0x6c];
+    bool m_hasRange; // +0x6c, set true by setRange()
+    uint8_t pad1_[0x3];
+    int64_t m_rangeStart; // +0x70, first setRange() argument
+    int64_t m_rangeEnd;   // +0x78, second setRange() argument
+};
+
+class Signer {
+public:
+    std::string name() const;
+    std::string version() const;
+private:
+    uint8_t pad0_[0x8];
+    std::string m_name;    // +0x08, returned by name()
+    std::string m_version; // +0x0c, returned by version()
+};
+
 // Layout per OSS Client accessors in this TU: getRequestDateOffset()
 // @0x350c4c loads [this+8], serviceName() @0x350460 returns the
 // std::string at +0x10. disable/enable/isEnableRequest
@@ -110,110 +273,11 @@ private:
     std::shared_ptr<HttpClient> m_httpClient; // +0x78, ->disable/enable/isEnable
 };
 
-class CompleteMultipartUploadResult {
+class InventoryOSSBucketDestination {
 public:
-    uint64_t CRC64() const;
+    void setFormat(InventoryFormat v);
 private:
-    uint8_t pad0_[0x28];
-    uint64_t m_crc64; // +0x28, returned by CRC64()
-};
-
-class DeleteObjectVersionsRequest {
-public:
-    void setRequestPayer(RequestPayer v);
-private:
-    uint8_t pad0_[0x4c];
-    RequestPayer m_requestPayer; // +0x4c, set by setRequestPayer()
-};
-
-class DeleteObjectsRequest {
-public:
-    void setRequestPayer(RequestPayer v);
-private:
-    uint8_t pad0_[0x48];
-    RequestPayer m_requestPayer; // +0x48, set by setRequestPayer()
-};
-
-class DownloadObjectRequest {
-public:
-    void setRange(long long a, long long b);
-private:
-    uint8_t pad0_[0x6c];
-    bool m_hasRange; // +0x6c, set true by setRange()
-    uint8_t pad1_[0x3];
-    int64_t m_rangeStart; // +0x70, first setRange() argument
-    int64_t m_rangeEnd;   // +0x78, second setRange() argument
-};
-
-// Stock setExpires @0x30ade4: std::to_string(arg) forwarded to
-// ObjectMetaData::setExpirationTime on the subobject at +0x0c
-// (lib_batch9_oss_methods.cpp GeneratePresignedUrlRequest layout:
-// bucket +0x00, key +0x04, Http::Method +0x08, metaData +0x0c).
-// Diverges from pinned upstream (expires_ = unixTime): binary wins.
-class GeneratePresignedUrlRequest {
-public:
-    void setExpires(int64_t v);
-private:
-    uint8_t pad0_[0xc]; // +0x00..+0x0b (bucket_, key_, method_)
-    ObjectMetaData m_metaData; // +0x0c, setExpirationTime target
-};
-
-class GenerateRTMPSignedUrlRequest {
-public:
-    uint64_t Expires() const;
-private:
-    uint8_t pad0_[0x40];
-    uint64_t m_expires; // +0x40, returned by Expires()
-};
-
-class GetLiveChannelInfoResult {
-public:
-    uint64_t FragCount() const;
-    uint64_t FragDuration() const;
-private:
-    uint8_t pad0_[0x20];
-    uint64_t m_fragDuration; // +0x20, returned by FragDuration()
-    uint64_t m_fragCount;    // +0x28, returned by FragCount()
-};
-
-class GetLiveChannelStatResult {
-public:
-    uint64_t AudioBandWidth() const;
-    uint64_t FrameRate() const;
-    uint64_t VideoBandWidth() const;
-    uint64_t SampleRate() const;
-private:
-    uint8_t pad0_[0x20];
-    uint64_t m_frameRate;     // +0x20, returned by FrameRate()
-    uint64_t m_videoBandWidth; // +0x28, returned by VideoBandWidth()
-    uint8_t pad1_[0x8];
-    uint64_t m_sampleRate;    // +0x38, returned by SampleRate()
-    uint64_t m_audioBandWidth; // +0x40, returned by AudioBandWidth()
-};
-
-// Body() @0x00307330 returns a null shared_ptr (movs r1,#0;
-// bl shared_ptr(nullptr_t) @0x3073d8): no m_body member is read,
-// so the empty class is exact, unlike PutObject*Request below.
-class GetObjectByUrlRequest {
-public:
-    std::shared_ptr<std::iostream> Body() const;
-private:
-};
-
-class GetObjectRequest {
-public:
-    void setRange(long long a, long long b);
-    void setRange(long long a, long long b, bool standardMode);
-private:
-    uint8_t pad0_[0x40];
-    // Upstream range_[2] @+0x40: setRange(i64,i64) stores to +0x40/+0x48,
-    // sets +0x50=1 and clears +0x98; setRange(i64,i64,bool) stores the
-    // bool to +0x98 instead. Corroborated by lib_batch9_oss_dtors_pic.cpp.
-    int64_t m_rangeStart; // +0x40, first setRange() argument (range_[0])
-    int64_t m_rangeEnd;   // +0x48, second setRange() argument (range_[1])
-    bool m_hasRange;      // +0x50, set true by setRange()
-    uint8_t pad1_[0x47];
-    bool m_rangeIsStandardMode; // +0x98
+    InventoryFormat m_format; // +0x00, set by setFormat()
 };
 
 class InventoryConfiguration {
@@ -226,11 +290,12 @@ private:
     InventoryIncludedObjectVersions m_includedObjectVersions; // +0x30
 };
 
-class InventoryOSSBucketDestination {
+class LifecycleRule {
 public:
-    void setFormat(InventoryFormat v);
+    void setStatus(RuleStatus v);
 private:
-    InventoryFormat m_format; // +0x00, set by setFormat()
+    uint8_t pad0_[0x8];
+    RuleStatus m_status; // +0x08, set by setStatus()
 };
 
 class LifeCycleExpiration {
@@ -249,84 +314,6 @@ private:
     StorageClass m_storageClass; // +0x08, set by setStorageClass()
 };
 
-class LifecycleRule {
-public:
-    void setStatus(RuleStatus v);
-private:
-    uint8_t pad0_[0x8];
-    RuleStatus m_status; // +0x08, set by setStatus()
-};
-
-class ListPartsRequest {
-public:
-    void setPartNumberMarker(unsigned int v);
-private:
-    uint8_t pad0_[0x4c];
-    unsigned int m_partNumberMarker; // +0x4c, set by setPartNumberMarker()
-    bool m_hasPartNumberMarker;      // +0x50, set true by setPartNumberMarker()
-};
-
-class OssObjectRequest {
-public:
-    void setRequestPayer(RequestPayer v);
-private:
-    uint8_t pad0_[0x38];
-    RequestPayer m_requestPayer; // +0x38, set by setRequestPayer()
-};
-
-class OssRequest {
-public:
-    int validate() const;
-private:
-};
-
-class OssResumableBaseRequest {
-public:
-    void setRequestPayer(RequestPayer v);
-    uint64_t TrafficLimit() const;
-    uint64_t PartSize() const;
-    uint64_t ObjectSize() const;
-private:
-    uint8_t pad0_[0x38];
-    uint64_t m_partSize;         // +0x38, returned by PartSize()
-    uint64_t m_objectSize;       // +0x40, returned by ObjectSize()
-    uint8_t pad1_[0x10];
-    RequestPayer m_requestPayer; // +0x58, set by setRequestPayer()
-    uint8_t pad2_[0x4];
-    uint64_t m_trafficLimit;     // +0x60, returned by TrafficLimit()
-};
-
-class OutputFormat {
-public:
-    int validate() const;
-private:
-};
-
-class PutObjectByUrlRequest {
-public:
-    std::shared_ptr<std::iostream> Body() const;
-private:
-    uint8_t pad0_[0x30];
-    std::shared_ptr<std::iostream> m_body; // +0x30, returned by Body()
-};
-
-class PutObjectRequest {
-public:
-    std::shared_ptr<std::iostream> Body() const;
-private:
-    uint8_t pad0_[0x40];
-    std::shared_ptr<std::iostream> m_body; // +0x40, returned by Body()
-};
-
-class RestoreObjectRequest {
-public:
-    void setTierType(TierType v);
-private:
-    uint8_t pad0_[0x44];
-    TierType m_tierType;     // +0x44, set by setTierType()
-    bool m_hasTierType;      // +0x48, set true by setTierType()
-};
-
 class SelectObjectRequest {
 public:
     uint64_t MaxSkippedRecordsAllowed() const;
@@ -342,41 +329,60 @@ private:
     OutputFormat* m_outputFormat; // +0xbc, set by setOutputFormat()
 };
 
-class ServiceRequest {
+class OutputFormat {
 public:
-    std::string Path() const;
+    int validate() const;
 private:
-    uint8_t pad0_[0x8];
-    std::string m_path; // +0x08, returned by Path()
 };
 
-class SetBucketAclRequest {
+class CompleteMultipartUploadResult {
 public:
-    void setAcl(CannedAccessControlList v);
+    uint64_t CRC64() const;
 private:
-    uint8_t pad0_[0x38];
-    CannedAccessControlList m_acl; // +0x38, set by setAcl()
+    uint8_t pad0_[0x28];
+    uint64_t m_crc64; // +0x28, returned by CRC64()
 };
 
-class Signer {
+class ListPartsRequest {
 public:
-    std::string name() const;
-    std::string version() const;
+    void setPartNumberMarker(unsigned int v);
 private:
-    uint8_t pad0_[0x8];
-    std::string m_name;    // +0x08, returned by name()
-    std::string m_version; // +0x0c, returned by version()
+    uint8_t pad0_[0x4c];
+    unsigned int m_partNumberMarker; // +0x4c, set by setPartNumberMarker()
+    bool m_hasPartNumberMarker;      // +0x50, set true by setPartNumberMarker()
 };
 
-class UploadPartRequest {
+class GetLiveChannelStatResult {
 public:
-    void setContentLength(unsigned long long v);
-    std::shared_ptr<std::iostream> Body() const;
+    uint64_t AudioBandWidth() const;
+    uint64_t FrameRate() const;
+    uint64_t VideoBandWidth() const;
+    uint64_t SampleRate() const;
 private:
-    uint8_t pad0_[0x48];
-    std::shared_ptr<std::iostream> m_body; // +0x48, returned by Body()
-    unsigned long long m_contentLength;    // +0x50, set by setContentLength()
-    bool m_hasContentLength;               // +0x58, set true by setContentLength()
+    uint8_t pad0_[0x20];
+    uint64_t m_frameRate;     // +0x20, returned by FrameRate()
+    uint64_t m_videoBandWidth; // +0x28, returned by VideoBandWidth()
+    uint8_t pad1_[0x8];
+    uint64_t m_sampleRate;    // +0x38, returned by SampleRate()
+    uint64_t m_audioBandWidth; // +0x40, returned by AudioBandWidth()
+};
+
+class GetLiveChannelInfoResult {
+public:
+    uint64_t FragCount() const;
+    uint64_t FragDuration() const;
+private:
+    uint8_t pad0_[0x20];
+    uint64_t m_fragDuration; // +0x20, returned by FragDuration()
+    uint64_t m_fragCount;    // +0x28, returned by FragCount()
+};
+
+class GenerateRTMPSignedUrlRequest {
+public:
+    uint64_t Expires() const;
+private:
+    uint8_t pad0_[0x40];
+    uint64_t m_expires; // +0x40, returned by Expires()
 };
 
 // --- PutObjectRequest (0x002d7828) [PutObjectRequest.cc] ---
