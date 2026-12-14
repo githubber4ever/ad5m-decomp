@@ -201,23 +201,19 @@ int vpclose(FILE *fp)
 // ============================================================
 // moc_NetworkHot.cpp / moc_ExtruderTypeInfo.cpp fragments:
 // moc qt_static_metacall (QString-signal slots)
-// Real Qt 4.8.6 headers when built with the Qt include path
-// (__has_include pattern as moc_serial_object.cpp); stub fallback
-// below reproduces the exact refcount sequences under the default
-// no-Qt cflags recorded in rebrew-functions.toml. Qt 4.8.6
-// qstring.h: copy ctor = { d(other.d); d->ref.ref(); },
+// Stub-only (no real Qt headers): the earlier __has_include Qt
+// branch never compiled in this TU (the SerialObject/QDebug heads
+// above conflict with Qt's QObject/QDebug), and real
+// QDialog/QString inlining compiles 160B vs 140B stock for
+// NetworkHot (register allocation + cleanup landing pad), so the
+// stub below is the byte-matching path under every cflags set.
+// Qt 4.8.6 qstring.h: copy ctor = { d(other.d); d->ref.ref(); },
 // dtor = { if (!d->ref.deref()) free(d); } with Data{ref,...}
 // and QBasicAtomicInt::ref/deref inlined as ldrex/add|sub/strex
 // loops (qatomic_armv6.h). Declaring ctor/dtor out-of-line
 // compiled 8B short (SIZE_MISMATCH) for both slots.
 // ============================================================
 
-#if defined(__has_include) && __has_include(<QtCore/QString>) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtGui/QDialog>)
-#include <QtCore/QString>
-#include <QtCore/QMetaObject>
-#include <QtCore/QObject>
-#include <QtGui/QDialog>
-#else
 // QObject already defined above (SerialObject head); d_ptr word
 // there keeps this stub layout-identical.
 // Stock QMetaObject is 16B (superdata/stringdata/data/extraData);
@@ -292,8 +288,6 @@ public:
     ~QString() { if (!d->ref.deref()) free(d); }
     static void free(Data *dd);
 };
-#endif
-
 class NetworkHot : public QDialog { // _ZTI base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE (ff_batch9_qwidget_thunks.cpp)
 public:
     static const QMetaObject staticMetaObject;
