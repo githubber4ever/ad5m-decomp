@@ -696,15 +696,19 @@ def emit_class_headers(
             safe = safe[:191] + "_" + hashlib.sha256(cls.name.encode()).hexdigest()[:8]
         guard = f"REBREW_SCAFFOLD_{safe.upper()}_H"
         base_clause = ""
+        # Initialised unconditionally: a baseless (leaf_or_root /
+        # vtable-only) class previously left base_comments unbound and
+        # crashed the whole emit with UnboundLocalError.
+        base_comments: list[str] = []
         if cls.bases:
             parts = []
-            base_comments = []
             for b in cls.bases:
                 # Template-instantiation / lambda bases cannot be
                 # spelled without their (often undeclared) primary
                 # template + args; keep them as a comment so the
                 # header still parses (evidence stays in JSON).
-                if "<" in b.name or "(" in b.name or "{" in b.name:
+                b_is_foreign_qualified = "::" in b.name and not b.name.startswith((cls.name.rpartition("::")[0] + "::") if "::" in cls.name else "\0")
+                if "<" in b.name or "(" in b.name or "{" in b.name or b_is_foreign_qualified:
                     base_comments.append(f"// base {b.name} at +0x{b.offset:x} ({'virtual ' if b.is_virtual else ''}{'public' if b.is_public else 'private'})")
                     continue
                 vis = "public" if b.is_public else "private"
@@ -717,12 +721,30 @@ def emit_class_headers(
         # identical to the pre-fix scaffold for global classes).
         ns_parts = namespaces.split("::") if namespaces else []
         indent = "    " * len(ns_parts)
+        # Real Qt 4.8.6 headers (not hand-rolled stubs) for evidenced
+        # Qt bases / Q_OBJECT classes: <QtCore/QObject> for QObject
+        # ancestry + QMetaObject, <QtGui/<Base>> for QWidget-derived
+        # bases. Verified against build/upstream-libs/qt-4.8.6/include.
+        qt_includes: list[str] = []
+        qm_pre = qt_metas.get(cls.name)
+        base_names = [b.name for b in cls.bases if "<" not in b.name and "(" not in b.name and "{" not in b.name and "::" not in b.name]
+        if qm_pre is not None or any(n == "QObject" or n.startswith("Q") for n in base_names):
+            qt_includes.append("#include <QtCore/QObject>")
+            qt_includes.append("#include <QtCore/QMetaObject>")
+        for n in base_names:
+            if n.startswith("Q") and n not in ("QObject",):
+                qt_includes.append(f"#include <QtGui/{n}>")
         lines = [
             f"#ifndef {guard}",
             f"#define {guard}",
             "",
-            f"// Auto-scaffolded from ELF RTTI (_ZTI @ 0x{cls.rtti_va:08x}) & vtable (_ZTV @ 0x{cls.vtable_va:08x})",
         ]
+        lines.extend(qt_includes)
+        if qt_includes:
+            lines.append("")
+        lines.append(
+            f"// Auto-scaffolded from ELF RTTI (_ZTI @ 0x{cls.rtti_va:08x}) & vtable (_ZTV @ 0x{cls.vtable_va:08x})"
+        )
         lines.extend(f"{'    ' * i}namespace {ns} {{" for i, ns in enumerate(ns_parts))
         lines.append(f"{indent}class {leaf}{base_clause} {{")
         lines.extend(f"{indent}{c}" for c in base_comments)
@@ -740,6 +762,7 @@ def emit_class_headers(
                     lines.append(f"    // enum {en.name} {{ {vals} }};")
         lines.append("public:")
         if qm is not None:
+            lines.append(f"    static const QMetaObject staticMetaObject; // @0x{qm.va:08x} 16B")
             sigs = [m for m in qm.methods if m.kind == "signal"]
             slots = [m for m in qm.methods if m.kind == "slot"]
             if sigs:
