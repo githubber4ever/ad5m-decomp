@@ -28,6 +28,9 @@
 // their VAs interleave (e.g. CharReader::~CharReader twins
 // 0x00341d10 here vs 0x00341d44 in lib_batch7); merging across that
 // boundary needs `rebrew source rehome`, not a plain move.
+// LIBRARY attribution re-verified 2026-12-14: all 15 rows bound
+// LIBRARY (14 anchored RELOC + 1 unanchored EXACT _Rb_tree_iterator),
+// no FUNCTION mis-tag; merge blocked as above.
 
 #include <stdint.h>
 #include <stddef.h>

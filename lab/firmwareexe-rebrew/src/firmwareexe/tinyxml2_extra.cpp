@@ -22,7 +22,12 @@
 // -fno-exceptions, updated_by="match"); both spellings byte-match
 // (EXACT/RELOC) under this TU's non-PIC compile, so the twins are proven
 // duplicates, not missing bindings. No VA changed. _errorNames stays
-// immediately before ErrorIDToName. Consolidation note: already one
+// immediately before ErrorIDToName. Re-verified 2026-12-14 (rebrew
+// 6.154.0): `library bind-source` refuses .cpp/C++ symbols and
+// `source binding rebind` refuses this TU, so the 23 sourceless
+// twins stay sourceless LIBRARY rows (still counted by `rebrew
+// status`); no binding repair is available without C++ bind-source.
+// Consolidation note: already one
 // class-owned TU in strict VA order (per-class banners below);
 // splitting per class would need `rebrew source rehome` per VA to
 // new destinations (toml not in writable scope) and would break the

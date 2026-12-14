@@ -14,6 +14,14 @@
 // (0x002ae010/0x002ae0a8/0x002ae0d0) = 33 bound; the 10 unbound
 // anchors test RELOC/EXACT via SYMBOL but stay uncounted until a
 // `rebrew metadata`/`library bind-source` repair binds them.
+// Re-verified 2026-12-14 (rebrew 6.154.0): `library bind-source`
+// refuses .cpp/C++ symbols ("requires a supported C symbol and .c
+// source") and `source binding rebind` refuses this TU ("outside
+// the target/shared source discovery roots"); `source anchors`
+// refuses the 10 unbound anchors. StaticString anchor corrected
+// C2->C1 (_ZN4Json12StaticStringC1EPKc, stored toml symbol; .symtab
+// aliases C1/C2 at 0x002b25fc) -- tests EXACT under the stored name.
+// Bindings stay uncounted until rebrew gains C++ bind-source.
 // Verified in firmwareExe .symtab
 // (nm -S): Value/StaticString cluster 0x002b25fc..0x002b2674 is
 // contiguous (sole neighbour PathArgument D1 0x002b269c tracked
@@ -594,7 +602,7 @@ int Json::Value::getOffsetLimit() const
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b25fc
-// SYMBOL: _ZN4Json12StaticStringC2EPKc
+// SYMBOL: _ZN4Json12StaticStringC1EPKc
 Json::StaticString::StaticString(const char *czstring)
     : c_str_(czstring)
 {
