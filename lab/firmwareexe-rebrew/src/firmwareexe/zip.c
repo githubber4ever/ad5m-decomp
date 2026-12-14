@@ -274,14 +274,10 @@ _Static_assert(sizeof(unz64_s) == 0x100, "unz64_s size (malloc 0x100 in unzOpenI
  * their true VA position instead of trailing the zip.c bodies.
  * Attribution: all 20 bodies are LIBRARY (zlib 1.2.11 contrib/minizip,
  * third_party/zlib/contrib/minizip/{unzip.c,zip.c}), never FUNCTION/GAME.
- * Rows 0x002a7ef8/0x002a7f3c/0x002a9c38 (source=zip.c only, no kind/symbol/
- * file) and 0x002a9da8 (size+cflags only) are not yet bound: `rebrew verify`
- * scopes this TU to the 5 bound rows, while `rebrew test` checks all 20
- * SYMBOL-anchored bodies. Binding them (file=zip.c kind=LIBRARY) needs a
- * metadata repair via the rebrew CLI (register or binding rebind), not a
- * hand-edited toml; the earlier ff_batch9_moc24.cpp blocker rows
- * 0x0026cd18/0x0026cdc8 are rehoused in settings_ui.cpp, so rebind no
- * longer aborts on them. */
+ * Rows 0x002a7ef8/0x002a7f3c/0x002a9c38/0x002a9da8 bind correctly via
+ * `rebrew library bind-source --symbol _<name>` (file=zip.c
+ * kind=LIBRARY; verified 9/9, 0 GAME). `rebrew source register`
+ * must not be used here: it tags them kind=FUNCTION (GAME). */
 // ADDRESS: FIRMWAREEXE 0x002a7ef8
 // SYMBOL: unzOpen2
 unzFile unzOpen2(const char *path, zlib_filefunc_def *filefunc32)
