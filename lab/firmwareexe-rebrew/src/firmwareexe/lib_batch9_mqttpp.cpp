@@ -334,12 +334,29 @@ mqtt::create_options::create_options(int mqttVersion, int maxBufferedMessages) {
 }
 #endif
 
+// paho-mqtt-cpp 1.2.0 properties.h copy-assignment body (@0x0037b1b0,
+// 38B): free own list, props_ = MQTTProperties_copy(&rhs.props_) via
+// sp return-temp (ldmia sp/stmia this). Byte-exact under -O2 -fPIC
+// (verified standalone Linaro 4.9.4: push {r4,r5,lr}, sp#20,
+// r4=rhs/r5=this); non-PIC -O2 allocates r6 + sp#16, so this TU's
+// -O2 group cannot verify it and no toml row exists for 0x37b1b0.
+// Body below has no ADDRESS anchor (anchor without a toml SIZE
+// row is SKIPPED by rebrew test); promote with a -fPIC toml row.
+#if __cplusplus >= 201103L
+properties& properties::operator=(const properties& rhs) {
+    if (&rhs != this) {
+        MQTTProperties_free(&props_);
+        props_ = MQTTProperties_copy(&rhs.props_);
+    }
+    return *this;
+}
+#endif
+
 // paho-mqtt-cpp 1.2.0 properties.h move-assignment body:
 // move frees own list, steals rhs struct, zeroes rhs field-wise
 // (props_ is 16B MQTTProperties; field stores inline unlike memset
-// call). Copy-assignment @0x0037b1b0 has identical upstream semantics
-// (free + MQTTProperties_copy) but Linaro 4.9.4 here allocates
-// r6/r4+sp#16 vs stock r4/r5+sp#20, so it stays declared-only.
+// call). Copy-assignment @0x0037b1b0 (-O2 -fPIC, above) has identical
+// upstream semantics (free + MQTTProperties_copy).
 // VA-ordered between create_options 0x00379308 and ssl_options
 // 0x0037c10c (consolidation 2026-12-14); file-test picks cflags
 // from first anchor, unchanged. Anchor-only toml row (no
