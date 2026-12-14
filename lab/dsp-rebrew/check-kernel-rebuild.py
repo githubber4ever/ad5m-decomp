@@ -24,7 +24,7 @@ except ModuleNotFoundError as _elf_error:
 
     for _candidate in (
         f"/usr/lib/python{_sys.version_info.major}.{_sys.version_info.minor}/dist-packages",
-        f"/usr/lib/python{_sys.version_info.major}.{_sys.version_info.minor}/dist-packages",
+        f"/usr/lib/python{_sys.version_info.major}/dist-packages",
         f"/usr/local/lib/python{_sys.version_info.major}.{_sys.version_info.minor}/dist-packages",
         "/usr/lib/python3/dist-packages",
     ):
