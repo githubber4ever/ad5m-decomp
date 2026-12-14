@@ -6,13 +6,16 @@
 // ff_batch9_moc_metacall.cpp / ff_batch10_net_cloud2.cpp (-O2 only;
 // never merge -O0 OSS/ffsdk library TUs into this TU). Non-moc
 // bodies stay in their class TUs.
-// Base-class fidelity: metacast-only blocks below inherit QObject
-// directly (only qt_metacast's own slot matters for codegen here);
-// classes with a qt_metacall body inherit their TI-proven base
-// (SelectDialog/NetworkEth/GuiderPrintState : QDialog, _ZTI*
-// base _ZTI7QDialog in ff_batch7_ui/ff_batch11_*). Do not "fix"
-// metacast-only bases without re-test: QDialog::qt_metacall chain
-// changes emitted code for metacall blocks.
+// Base-class fidelity: every block below inherits its stock
+// direct base from _ZTI<Class> (si_class base field, symtab
+// evidence): most are QDialog (base _ZTI7QDialog), some QWidget,
+// MainWindow QMainWindow, GlobalApplication QApplication, the
+// rest QObject. Metacast bodies call QObject::qt_metacast
+// qualified, so the true base changes no metacast codegen;
+// metacall blocks keep their qualified QDialog::qt_metacall
+// chain. (Previously metacast-only blocks said QObject, which
+// contradicts _ZTI* and other TUs' declarations of the same
+// classes, e.g. ShowFileList:QDialog in ff_batch7_app.cpp.)
 #include <string.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -140,6 +143,16 @@ class QDialog : public QWidget {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
+
+class QMainWindow : public QWidget {
+public:
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+
+class QApplication : public QObject {
+public:
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
 #endif
 
 // Unanchored padding function: absorbs the literal-pool/movw flip
@@ -160,7 +173,7 @@ void *Padding::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_MainWindow[] = "MainWindow";
-class MainWindow : public QObject {
+class MainWindow : public QMainWindow {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -178,7 +191,7 @@ void *MainWindow::qt_metacast(const char *_clname)
 
 
 static const char qt_meta_stringdata_Home[] = "Home";
-class Home : public QObject {
+class Home : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -194,7 +207,7 @@ void *Home::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_ShowFileList[] = "ShowFileList";
-class ShowFileList : public QObject {
+class ShowFileList : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -210,7 +223,7 @@ void *ShowFileList::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_Settings[] = "Settings";
-class Settings : public QObject {
+class Settings : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -226,7 +239,7 @@ void *Settings::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_Filament[] = "Filament";
-class Filament : public QObject {
+class Filament : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -242,7 +255,7 @@ void *Filament::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_MoreInfo[] = "MoreInfo";
-class MoreInfo : public QObject {
+class MoreInfo : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -258,7 +271,7 @@ void *MoreInfo::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_PreBuild[] = "PreBuild";
-class PreBuild : public QObject {
+class PreBuild : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -402,7 +415,7 @@ int SelectDialog::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 }
 
 static const char qt_meta_stringdata_ConfirmDialog[] = "ConfirmDialog";
-class ConfirmDialog : public QObject {
+class ConfirmDialog : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -418,7 +431,7 @@ void *ConfirmDialog::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_PrintCompleteDialog[] = "PrintCompleteDialog";
-class PrintCompleteDialog : public QObject {
+class PrintCompleteDialog : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -434,7 +447,7 @@ void *PrintCompleteDialog::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_WaitMovieDialog[] = "WaitMovieDialog";
-class WaitMovieDialog : public QObject {
+class WaitMovieDialog : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -450,7 +463,7 @@ void *WaitMovieDialog::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_ProgressDialog[] = "ProgressDialog";
-class ProgressDialog : public QObject {
+class ProgressDialog : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -484,7 +497,7 @@ void *WIFINAMESPACE::Wifi::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_NetworkWifi[] = "NetworkWifi";
-class NetworkWifi : public QObject {
+class NetworkWifi : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -500,7 +513,7 @@ void *NetworkWifi::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_OneLableDialog[] = "OneLableDialog";
-class OneLableDialog : public QObject {
+class OneLableDialog : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -516,7 +529,7 @@ void *OneLableDialog::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_Keyboard[] = "Keyboard";
-class Keyboard : public QObject {
+class Keyboard : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -578,7 +591,7 @@ int NetworkEth::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 }
 
 static const char qt_meta_stringdata_NetworkHot[] = "NetworkHot";
-class NetworkHot : public QObject {
+class NetworkHot : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -594,7 +607,7 @@ void *NetworkHot::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_NetworkStatic[] = "NetworkStatic";
-class NetworkStatic : public QObject {
+class NetworkStatic : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -610,7 +623,7 @@ void *NetworkStatic::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_SetTempDialog[] = "SetTempDialog";
-class SetTempDialog : public QObject {
+class SetTempDialog : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -626,7 +639,7 @@ void *SetTempDialog::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_SelectFilament[] = "SelectFilament";
-class SelectFilament : public QObject {
+class SelectFilament : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -642,7 +655,7 @@ void *SelectFilament::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_LoadFilament[] = "LoadFilament";
-class LoadFilament : public QObject {
+class LoadFilament : public QWidget {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -658,7 +671,7 @@ void *LoadFilament::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_UnloadFilament[] = "UnloadFilament";
-class UnloadFilament : public QObject {
+class UnloadFilament : public QWidget {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -674,7 +687,7 @@ void *UnloadFilament::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_ClearFilament[] = "ClearFilament";
-class ClearFilament : public QObject {
+class ClearFilament : public QWidget {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -690,7 +703,7 @@ void *ClearFilament::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_FlashConfig[] = "FlashConfig";
-class FlashConfig : public QObject {
+class FlashConfig : public QWidget {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -706,7 +719,7 @@ void *FlashConfig::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_Language[] = "Language";
-class Language : public QObject {
+class Language : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -722,7 +735,7 @@ void *Language::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_SetParameter[] = "SetParameter";
-class SetParameter : public QObject {
+class SetParameter : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -738,7 +751,7 @@ void *SetParameter::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_CloudDownLoadProgress[] = "CloudDownLoadProgress";
-class CloudDownLoadProgress : public QObject {
+class CloudDownLoadProgress : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -754,7 +767,7 @@ void *CloudDownLoadProgress::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_Print[] = "Print";
-class Print : public QObject {
+class Print : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -804,7 +817,7 @@ void ClientAPI::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, v
 }
 
 static const char qt_meta_stringdata_PolarConfig[] = "PolarConfig";
-class PolarConfig : public QObject {
+class PolarConfig : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -820,7 +833,7 @@ void *PolarConfig::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_ShowCameraPicture[] = "ShowCameraPicture";
-class ShowCameraPicture : public QObject {
+class ShowCameraPicture : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -836,7 +849,7 @@ void *ShowCameraPicture::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_ShowBigPicture[] = "ShowBigPicture";
-class ShowBigPicture : public QObject {
+class ShowBigPicture : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -852,7 +865,7 @@ void *ShowBigPicture::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_PlayCameraVideo[] = "PlayCameraVideo";
-class PlayCameraVideo : public QObject {
+class PlayCameraVideo : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -959,7 +972,7 @@ void *CustomTemp::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_WaitTempArrive[] = "WaitTempArrive";
-class WaitTempArrive : public QObject {
+class WaitTempArrive : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -975,7 +988,7 @@ void *WaitTempArrive::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_UpdateFirmwareDialog[] = "UpdateFirmwareDialog";
-class UpdateFirmwareDialog : public QObject {
+class UpdateFirmwareDialog : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -1074,7 +1087,7 @@ void *UpdateMainDialog::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_ShowFirmwareLogs[] = "ShowFirmwareLogs";
-class ShowFirmwareLogs : public QObject {
+class ShowFirmwareLogs : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -1090,7 +1103,7 @@ void *ShowFirmwareLogs::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_Scanner[] = "Scanner";
-class Scanner : public QObject {
+class Scanner : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -1106,7 +1119,7 @@ void *Scanner::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_WeightAdjust[] = "WeightAdjust";
-class WeightAdjust : public QObject {
+class WeightAdjust : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -1122,7 +1135,7 @@ void *WeightAdjust::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_DelayDialog[] = "DelayDialog";
-class DelayDialog : public QObject {
+class DelayDialog : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -1138,7 +1151,7 @@ void *DelayDialog::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_GuiderStart[] = "GuiderStart";
-class GuiderStart : public QObject {
+class GuiderStart : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -1154,7 +1167,7 @@ void *GuiderStart::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_GuiderFilament[] = "GuiderFilament";
-class GuiderFilament : public QObject {
+class GuiderFilament : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -1170,7 +1183,7 @@ void *GuiderFilament::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_GuiderLevelPrint[] = "GuiderLevelPrint";
-class GuiderLevelPrint : public QObject {
+class GuiderLevelPrint : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -1237,7 +1250,7 @@ int GuiderPrintState::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 }
 
 static const char qt_meta_stringdata_GuiderComplete[] = "GuiderComplete";
-class GuiderComplete : public QObject {
+class GuiderComplete : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -1253,7 +1266,7 @@ void *GuiderComplete::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_AutoCloseDialog[] = "AutoCloseDialog";
-class AutoCloseDialog : public QObject {
+class AutoCloseDialog : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -1269,7 +1282,7 @@ void *AutoCloseDialog::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_License[] = "License";
-class License : public QObject {
+class License : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -1285,7 +1298,7 @@ void *License::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_SetFanDialog[] = "SetFanDialog";
-class SetFanDialog : public QObject {
+class SetFanDialog : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -1301,7 +1314,7 @@ void *SetFanDialog::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_MachineInfo[] = "MachineInfo";
-class MachineInfo : public QObject {
+class MachineInfo : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -1317,7 +1330,7 @@ void *MachineInfo::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_ChangeFilament[] = "ChangeFilament";
-class ChangeFilament : public QObject {
+class ChangeFilament : public QWidget {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -1333,7 +1346,7 @@ void *ChangeFilament::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_MaintenanceDialog[] = "MaintenanceDialog";
-class MaintenanceDialog : public QObject {
+class MaintenanceDialog : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -1349,7 +1362,7 @@ void *MaintenanceDialog::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_MakeImg[] = "MakeImg";
-class MakeImg : public QObject {
+class MakeImg : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -1365,7 +1378,7 @@ void *MakeImg::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_GlobalApplication[] = "GlobalApplication";
-class GlobalApplication : public QObject {
+class GlobalApplication : public QApplication {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -1381,7 +1394,7 @@ void *GlobalApplication::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_LcdProtect[] = "LcdProtect";
-class LcdProtect : public QObject {
+class LcdProtect : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -1397,7 +1410,7 @@ void *LcdProtect::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_QrencodeApp[] = "QrencodeApp";
-class QrencodeApp : public QObject {
+class QrencodeApp : public QWidget {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -1461,7 +1474,7 @@ void *GlobalDomainManager::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_ExtruderTypeInfo[] = "ExtruderTypeInfo";
-class ExtruderTypeInfo : public QObject {
+class ExtruderTypeInfo : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -1477,7 +1490,7 @@ void *ExtruderTypeInfo::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_NetworkMode[] = "NetworkMode";
-class NetworkMode : public QObject {
+class NetworkMode : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -1557,7 +1570,7 @@ void *CameraFacade::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_TestQrencode[] = "TestQrencode";
-class TestQrencode : public QObject {
+class TestQrencode : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -1573,7 +1586,7 @@ void *TestQrencode::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_CompletePrintDialog[] = "CompletePrintDialog";
-class CompletePrintDialog : public QObject {
+class CompletePrintDialog : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -1589,7 +1602,7 @@ void *CompletePrintDialog::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_ErrorDialog[] = "ErrorDialog";
-class ErrorDialog : public QObject {
+class ErrorDialog : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -1605,7 +1618,7 @@ void *ErrorDialog::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_GuiderWifi[] = "GuiderWifi";
-class GuiderWifi : public QObject {
+class GuiderWifi : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -1621,7 +1634,7 @@ void *GuiderWifi::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_GuiderQrencode[] = "GuiderQrencode";
-class GuiderQrencode : public QObject {
+class GuiderQrencode : public QWidget {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -1637,7 +1650,7 @@ void *GuiderQrencode::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_DrawWidget[] = "DrawWidget";
-class DrawWidget : public QObject {
+class DrawWidget : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -1653,7 +1666,7 @@ void *DrawWidget::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_ResumeDialog[] = "ResumeDialog";
-class ResumeDialog : public QObject {
+class ResumeDialog : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -1669,7 +1682,7 @@ void *ResumeDialog::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_UncompressDialog[] = "UncompressDialog";
-class UncompressDialog : public QObject {
+class UncompressDialog : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -1685,7 +1698,7 @@ void *UncompressDialog::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_UncompressPrint[] = "UncompressPrint";
-class UncompressPrint : public QObject {
+class UncompressPrint : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -1701,7 +1714,7 @@ void *UncompressPrint::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_RecoveryProgressDialog[] = "RecoveryProgressDialog";
-class RecoveryProgressDialog : public QObject {
+class RecoveryProgressDialog : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -1717,7 +1730,7 @@ void *RecoveryProgressDialog::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_CancelDialog[] = "CancelDialog";
-class CancelDialog : public QObject {
+class CancelDialog : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -1796,7 +1809,7 @@ void *NimManager::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_WaitMovieBtn[] = "WaitMovieBtn";
-class WaitMovieBtn : public QObject {
+class WaitMovieBtn : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -1828,7 +1841,7 @@ void *OssLogUploader::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_CloudSliceQueueDialog[] = "CloudSliceQueueDialog";
-class CloudSliceQueueDialog : public QObject {
+class CloudSliceQueueDialog : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -1844,7 +1857,7 @@ void *CloudSliceQueueDialog::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_CloudSliceProgressDialog[] = "CloudSliceProgressDialog";
-class CloudSliceProgressDialog : public QObject {
+class CloudSliceProgressDialog : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -1860,7 +1873,7 @@ void *CloudSliceProgressDialog::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_CloudTaskLoadingDialog[] = "CloudTaskLoadingDialog";
-class CloudTaskLoadingDialog : public QObject {
+class CloudTaskLoadingDialog : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -1876,7 +1889,7 @@ void *CloudTaskLoadingDialog::qt_metacast(const char *_clname)
 }
 
 static const char qt_meta_stringdata_CloudDecompressingDialog[] = "CloudDecompressingDialog";
-class CloudDecompressingDialog : public QObject {
+class CloudDecompressingDialog : public QDialog {
 public:
     virtual void *qt_metacast(const char *_clname);
 };

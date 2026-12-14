@@ -15,12 +15,12 @@
 // stock _ZTV* (checked OssRequest @0x69c738 44B: slot1 == ...OssRequestD0Ev).
 // Exception: 8 abstract classes have a PURE-VIRTUAL destructor in stock
 // (null D1/D0 slots, 8B __class_type_info vs 12B si_class, D0 bodies still
-// emitted out-of-line): RetryStrategy (_ZTV @0x69c708 24B, _ZTI @0x69c690),
-// ServiceRequest (_ZTI @0x3d5be4 .rodata - its _ZTV is in .rodata sec21
-// 28B with null slots, D1 @0x2d06e1 84B/D0 @0x2d07b5 30B),
-// CredentialsProvider (_ZTV @0x69de38 20B), Signer (_ZTV @0x69e078 20B),
-// Client (_ZTV @0x69e0a0 24B), HttpClient (_ZTV @0x69e1d8 20B),
-// Executor (_ZTV @0x69e314 20B) and OutputFormat (_ZTV @0x69e8d8 28B,
+// emitted out-of-line): RetryStrategy (_ZTV @0x69c5a0 24B, _ZTI @0x69c5c4),
+// ServiceRequest (_ZTI @0x3c02bc .rodata - its _ZTV is in .rodata sec15
+// @0x3c0478 28B with null slots, D1 @0x2d06e1 84B/D0 @0x2d07b5 30B),
+// CredentialsProvider (_ZTV @0x69cd88 20B), Signer (_ZTV @0x69e188 20B),
+// Client (_ZTV @0x69e1c8 24B), HttpClient (_ZTV @0x69e200 20B),
+// Executor (_ZTV @0x69e280 20B) and OutputFormat (_ZTV @0x69e490 28B,
 // D1 @0x36fb39 52B/D0 @0x36fb75 30B). Declaring those `= 0` above keeps
 // this TU's truncated _ZTV null-slotted like stock; the out-of-line
 // `X::~X() {}` definitions below still emit their D1/D0 bodies for rebrew.
