@@ -35,10 +35,11 @@
 //   ffupserver @0x15a530..0x15ada0: PackageInfo, PkgDownloadInfo,
 //     UpdateManager::download_packet_info; StatusRsp/StatusDetail/
 //     ThreadArg @0x10a5b8..0x10abf0 (contiguous triplet).
-// FUNCTION (first-party struct dtors, not LIBRARY): all 31 rows here
-// are kind="FUNCTION" in rebrew-functions.toml (RELOC, -O2
-// -std=gnu++11); their std::string members instantiate libstdc++
-// LIBRARY dtors in libstdc++'s own TUs — no LIBRARY rows bound here.
+// Attribution: first-party struct dtors (not library rows). All 31
+// rows here are kind="FUNCTION" in rebrew-functions.toml (RELOC,
+// -O2 -std=gnu++11); their std::string members instantiate
+// libstdc++ library dtors in libstdc++'s own TUs — no library rows
+// bound here.
 
 // --- cluster: app-info @0x434e8..0x60588 (own-class dtors) ---
 struct MqttMgrRegInfo {

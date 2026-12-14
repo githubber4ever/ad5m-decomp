@@ -1,11 +1,12 @@
 // OrcaServer cohesive TU (26 rows, -O2): impl 0x001e8204-0x001e82b8 +
 // moc signals/metaObject 0x00270378-0x00270628 + metacast/metacall 0x002714ac/0x002714d8.
 // qt_meta_stringdata_OrcaServer ties signals to metaObject; no split needed.
-// FUNCTION (first-party moc/app output, not LIBRARY): all 26 toml-bound
-// rows here are kind="FUNCTION" (RELOC); qt_static_metacall
-// @0x00270660 (3658B RELOC) is anchored here but sourceless in toml
-// (no file=/kind=/symbol= binding yet, Qt-include cflags) — toml owner
-// to backfill. Qt 4.8.6 is DT_NEEDED; no Qt LIBRARY rows in this TU.
+// Attribution: first-party moc/app output (not library rows). All
+// 26 toml-bound rows here are kind="FUNCTION" (RELOC);
+// qt_static_metacall @0x00270660 (3658B RELOC) is anchored here but
+// sourceless in toml (no file=/kind=/symbol= binding yet,
+// Qt-include cflags) — toml owner to backfill. Qt 4.8.6 is
+// DT_NEEDED; no Qt library rows in this TU.
 #include <stdint.h>
 #include <string.h>
 #include <pthread.h>

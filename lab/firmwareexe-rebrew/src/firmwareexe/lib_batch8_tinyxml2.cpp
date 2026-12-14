@@ -9,14 +9,15 @@
 // -O0 -std=gnu++11 -fno-exceptions -fPIC; VA 0x0034d6a0-0x0034febc.
 // Consolidation: bodies in VA order (XMLPrinter @0x34d6a0 first,
 // instantiations @0x34e0b0 second); toml bindings unchanged.
-// LIBRARY tinyxml2 (embedded in aliyun-oss-cpp-sdk): all 69 rows bound
-// here are kind="LIBRARY" in rebrew-functions.toml (note
-// "tinyxml2 (embedded in aliyun-oss-cpp-sdk)", 53 RELOC + 16 EXACT),
-// upstream sdk/src/external/tinyxml2/tinyxml2.cpp in
+// Attribution: tinyxml2 library code (embedded in
+// aliyun-oss-cpp-sdk). All 69 rows bound here are kind="LIBRARY" in
+// rebrew-functions.toml (note "tinyxml2 (embedded in
+// aliyun-oss-cpp-sdk)", 53 RELOC + 16 EXACT), upstream
+// sdk/src/external/tinyxml2/tinyxml2.cpp in
 // third_party/aliyun-oss-cpp-sdk (pinned submodule); the 13 anchored
 // XMLPrinter bodies emit here, the other 56 rows are explicit
 // template instantiations below (toml-bound, no ADDRESS anchor).
-// No first-party FUNCTION rows in this TU; do not retag.
+// No first-party rows in this TU; do not retag.
 
 namespace AlibabaCloud {
 namespace OSS {
