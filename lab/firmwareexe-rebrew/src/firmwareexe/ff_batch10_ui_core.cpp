@@ -578,6 +578,9 @@ public:
 
 // Size pins: former pad totals preserved exactly (see per-class
 // comments); fail compile if any evidenced offset drifts.
+// ILP32-only: LP64 hosts widen pointers and shift offsets (cf.
+// pmic-data.h / language_filament_ui.cpp guards).
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
 typedef char f10_assert_sizeof_guiderprintstate[(sizeof(GuiderPrintState) == 0x18) ? 1 : -1];
 typedef char f10_assert_sizeof_waitmovie[(sizeof(WaitMovieDialog) == 0x28) ? 1 : -1];
 typedef char f10_assert_sizeof_confirm[(sizeof(ConfirmDialog) == 0x18) ? 1 : -1];
@@ -585,6 +588,7 @@ typedef char f10_assert_sizeof_showfilelist[(sizeof(ShowFileList) == 0xdc) ? 1 :
 typedef char f10_assert_sizeof_settings[(sizeof(Settings) == 0x1f8) ? 1 : -1];
 typedef char f10_assert_sizeof_filament[(sizeof(Filament) == 0x1c) ? 1 : -1];
 typedef char f10_assert_sizeof_home[(sizeof(Home) == 0x28) ? 1 : -1];
+#endif
 
 namespace Ui {
 class MachineInfo;
@@ -1018,7 +1022,8 @@ public:
 
 // Offset pins for the canonical Ui::* expansions above (ARM32
 // pointer slots; evidence in each class comment). Fail compile
-// if any evidenced offset drifts. No code emitted.
+// if any evidenced offset drifts. No code emitted. ILP32-only.
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
 typedef char f10_assert_moreinfo_tabWidget[(offsetof(Ui::MoreInfo, tabWidget) == 0x00) ? 1 : -1];
 typedef char f10_assert_moreinfo_textEdit[(offsetof(Ui::MoreInfo, textEdit) == 0x08) ? 1 : -1];
 typedef char f10_assert_moreinfo_h_nozzle_t[(offsetof(Ui::MoreInfo, h_nozzle_t) == 0x64) ? 1 : -1];
@@ -1028,6 +1033,7 @@ typedef char f10_assert_guiderwifi_switchWifi[(offsetof(Ui::GuiderWifi, switchWi
 typedef char f10_assert_print_step4[(offsetof(Ui::Print, step4) == 0xe8) ? 1 : -1];
 typedef char f10_assert_print_led[(offsetof(Ui::Print, led) == 0x114) ? 1 : -1];
 typedef char f10_assert_print_fan[(offsetof(Ui::Print, fan) == 0x11c) ? 1 : -1];
+#endif
 
 // Pointer-only stubs (MainWindow members m_flashClient@+0x2e0 /
 // m_appClient@+0x144 / m_orcaServer@+0x148 below; interiors never

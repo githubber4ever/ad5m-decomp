@@ -314,15 +314,19 @@ static_assert(sizeof(Language) == 0x18, "Language size (_Znwj 0x18 @0x19d672)");
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
+#if __SIZEOF_POINTER__ == 4
 static_assert(offsetof(SelectFilament, ui) == 0x14, "SelectFilament::ui");
 static_assert(offsetof(SelectFilament, m_temp) == 0x18, "SelectFilament::m_temp");
 static_assert(offsetof(SelectFilament, m_type) == 0x1c, "SelectFilament::m_type");
+#endif
 #if defined(__clang__)
 #pragma clang diagnostic pop
 #elif defined(__GNUC__)
 #pragma GCC diagnostic pop
 #endif
+#if __SIZEOF_POINTER__ == 4
 static_assert(sizeof(SelectFilament) == 0x20, "SelectFilament size");
+#endif
 #endif
 
 // ============================================================

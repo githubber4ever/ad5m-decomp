@@ -117,6 +117,9 @@ public:
 // setter/getter asm @0xdc4a8..0xdc4e8 (adds/str/ldr offsets in TU
 // header) and ctor zero stores @0xdc288..0xdc30e. C-array typedef
 // (TU has no -std flag; pre-C++11 default). No code emitted.
+// ILP32-only: on LP64 hosts void* widens QString to 8B and offsets
+// shift (cf. pmic-data.h / language_filament_ui.cpp guards).
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
 typedef char wifi_assert_ssid[(offsetof(WIFINAMESPACE::WifiInfo, m_ssid) == 0x00) ? 1 : -1];
 typedef char wifi_assert_password[(offsetof(WIFINAMESPACE::WifiInfo, m_password) == 0x04) ? 1 : -1];
 typedef char wifi_assert_identity[(offsetof(WIFINAMESPACE::WifiInfo, m_identity) == 0x08) ? 1 : -1];
@@ -132,6 +135,7 @@ typedef char wifi_assert_size[(sizeof(WIFINAMESPACE::WifiInfo) == 0x24) ? 1 : -1
 // _ZTIN13WIFINAMESPACE8WifiInfoE, no
 // staticMetaObject) -- member-only layout above is complete.
 typedef char wifi_assert_ssid_size[(sizeof(WIFINAMESPACE::WifiInfo::m_ssid) == 4) ? 1 : -1];
+#endif
 
 // ADDRESS: FIRMWAREEXE 0x000dc4a8
 // SYMBOL: _ZN13WIFINAMESPACE8WifiInfo14setSignalLevelENS_15WifiSignalLevelE
