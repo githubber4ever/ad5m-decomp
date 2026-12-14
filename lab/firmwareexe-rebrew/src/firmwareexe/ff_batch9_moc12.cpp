@@ -118,7 +118,6 @@ void WeightAdjust::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id
         default: ;
         }
     }
-    (void)_a;
 }
 // Unbound helper (no ADDRESS anchor here): anchored qt_metacall
 // @0x0026d2f8 lives in moc_metacall.cpp; this duplicate definition

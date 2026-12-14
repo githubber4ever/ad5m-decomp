@@ -1942,8 +1942,6 @@ public:
 void __attribute__((used)) _buzzerPlay_pop_front_helper(std::deque<buzzerPlay::TuneId> &q)
 {
     q.pop_front();
-    std::deque<buzzerPlay::TuneId> tmp;
-    (void)tmp;
 }
 
 // ADDRESS: FIRMWAREEXE 0x001a8f30
