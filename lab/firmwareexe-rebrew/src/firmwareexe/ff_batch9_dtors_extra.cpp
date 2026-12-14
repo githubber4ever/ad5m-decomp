@@ -149,9 +149,18 @@ public:
     int m_fdSet1;                // +0xa4 (fd_set word 1)
     int m_shutDown;              // +0xa8
 
+    Serial(const std::string &dev, const std::string &s2, const std::string &s3);
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual ~Serial();
+    int open(const char *path, int flags);
+    int open();
     int close();
     static int close(int fd);
-    virtual ~Serial();
+    int reopen();
+    void setShutDown(bool flag);
+    void sig_bedMesh(QString _t1); // sole Qt4 signal, canonical ff_batch10_serial_qtlog.cpp
 };
 
 // ADDRESS: FIRMWAREEXE 0x000b2ed0

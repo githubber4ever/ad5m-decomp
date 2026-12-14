@@ -164,8 +164,9 @@ public:
     std::string m_authToken; // +0x28 (updateAuthToken target)
     std::string m_clientId;  // +0x2c ("clientId=" label above)
     // Trailing fields per canonical ff_batch10_net_cloud.cpp
-    // HttpCmdManager (m_u30 +0x30, m_u38 +0x38, m_u40 +0x40,
-    // m_u48 +0x48, m_net +0x50). Declared only here: this TU's
+    // HttpCmdManager (m_cmdLastMsgId +0x30, m_u38 +0x38, m_u40 +0x40,
+    // m_u48 +0x48, m_net +0x50; m_u* kept offset-named: no semantic
+    // name evidenced in any TU). Declared only here: this TU's
     // getRequestInfo touches +0x24..+0x2c only, so codegen is
     // unchanged; they keep sizeof/offsets canonical. +0x30 is
     // the cmd last-msg-id cursor evidenced above.

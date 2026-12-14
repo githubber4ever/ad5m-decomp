@@ -1,6 +1,11 @@
 #ifndef REBREW_SCAFFOLD_SERIAL_H
 #define REBREW_SCAFFOLD_SERIAL_H
 
+#include <QtCore/QObject>
+#include <QtCore/QString>
+#include <string>
+#include <termios.h>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d7b74) & vtable (_ZTV @ 0x003d7b80)
 class Serial : public QObject /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d7ae8, super=QObject)
@@ -14,6 +19,39 @@ public:
     // Declared-only here (scaffold header, no definition). No
     // _ZN6Serial...inst... singleton exists in .symtab (none claimed).
     static const QMetaObject staticMetaObject;
+    // Verified layout (canonical ff_batch10_serial_qtlog.cpp Serial):
+    // QObject head vptr@+0x00/d_ptr@+0x04; m_fd@+0x08; strings
+    // m_dev/m_s2/m_s3@+0x0c/+0x10/+0x14 (ctor params _ZN6SerialC1E
+    // @0xb2dc8); termios pair +0x18/+0x54 (60B each); m_buf@+0x90
+    // counters +0x94..+0x9c (recv @0xb41f0); fd_set pair +0xa0/+0xa4
+    // (recvLine @0xb3844, init 5/0); m_shutDown@+0xa8 (setShutDown
+    // bool @0xb2ea4); sizeof 0xac.
+    int m_fd;                      // +0x08
+    std::string m_dev;             // +0x0c
+    std::string m_s2;              // +0x10
+    std::string m_s3;              // +0x14
+    struct termios m_oldTermios;   // +0x18 (60B)
+    struct termios m_newTermios;   // +0x54 (60B)
+    char *m_buf;                   // +0x90
+    int m_bufSize;                 // +0x94 (ctor init 4096)
+    int m_bufPos;                  // +0x98 (recv consumed offset)
+    int m_bufLen;                  // +0x9c (recv buffered length)
+    int m_fdSet0;                  // +0xa0 (fd_set word 0, init 5)
+    int m_fdSet1;                  // +0xa4 (fd_set word 1)
+    int m_shutDown;                // +0xa8
+    Serial(const std::string &dev, const std::string &s2, const std::string &s3);
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual ~Serial();
+    int open(const char *path, int flags);
+    int open();
+    int close();
+    static int close(int fd);
+    int reopen();
+    void tcflush();
+    void setShutDown(bool flag);
+    void sig_bedMesh(QString _t1); // sole Qt4 signal (slot 0 count 1)
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_bedMesh(QString)
 

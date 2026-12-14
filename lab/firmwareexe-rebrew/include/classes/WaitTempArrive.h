@@ -1,6 +1,12 @@
 #ifndef REBREW_SCAFFOLD_WAITTEMPARRIVE_H
 #define REBREW_SCAFFOLD_WAITTEMPARRIVE_H
 
+#include <QtCore/QString>
+#include <QtGui/QDialog>
+
+class SerialObject;
+namespace Ui { class WaitTempArrive; }
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003df7bc) & vtable (_ZTV @ 0x003df7c8)
 class WaitTempArrive : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003df6e0, super=QDialog)
@@ -17,6 +23,14 @@ public:
     // @0x006a21a4, 4B OBJECT GLOBAL sec26 (.bss) = WaitTempArrive*
     // (.symtab-verified skeleton decl; zero-init, decl-only here).
     static WaitTempArrive *instWaitTempArrive;
+    // Verified layout (canonical ff_batch11_dialogs.cpp
+    // WaitTempArrive): QDialog ends +0x14; ui@+0x14, m_serial@+0x18
+    // (slot_move @0x17f57c homeManager/sendGcodeCmd); sizeof 0x1c.
+    Ui::WaitTempArrive *ui; // +0x14
+    SerialObject *m_serial; // +0x18
+    void on_close_clicked();
+    void slot_move();
+    void slot_timer();
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   on_close_clicked()
     //   slot:   slot_timer()

@@ -427,7 +427,7 @@ private:
     uint8_t pad_align_[2];              // +0x02..+0x03 alignment to string
     InventorySSEKMS inventorySSEKMS_;   // +0x04 (upstream inventorySSEKMS_)
     bool inventorySSEKMSIsSet_;         // +0x08 (upstream inventorySSEKMSIsSet_, sizeof 12B)
-    uint8_t pad_tail_[3];
+    uint8_t reserved_tail_[3];          // +0x09..+0x0b (tail pad to 12B; Encryption C1 @0x360f34 touches only +0x00/+0x01/+0x04/+0x08)
 };
 class InventoryOSSBucketDestination {
 public:

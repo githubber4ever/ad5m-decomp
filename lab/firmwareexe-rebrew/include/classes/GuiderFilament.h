@@ -1,6 +1,21 @@
 #ifndef REBREW_SCAFFOLD_GUIDERFILAMENT_H
 #define REBREW_SCAFFOLD_GUIDERFILAMENT_H
 
+#include <QtCore/QString>
+#include <QtCore/QTimer>
+#include <QtGui/QDialog>
+
+class SerialObject;
+class QCloseEvent;
+namespace Ui { class GuiderFilament; }
+enum Filament_Type {
+    Filament_Type_0 = 0, Filament_Type_1 = 1, Filament_Type_2 = 2,
+    Filament_Type_3 = 3, Filament_Type_4 = 4, Filament_Type_5 = 5,
+    Filament_Type_6 = 6, Filament_Type_7 = 7, Filament_Type_8 = 8,
+    Filament_Type_9 = 9, Filament_Type_10 = 10, Filament_Type_11 = 11,
+    Filament_Type_12 = 12
+};
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e0bf4) & vtable (_ZTV @ 0x003e0c00)
 class GuiderFilament : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e09e8, super=QDialog)
@@ -17,6 +32,32 @@ public:
     // @0x006a2228, 4B OBJECT GLOBAL sec26 (.bss) = GuiderFilament*
     // (.symtab-verified; zero-init, decl-only in this header).
     static GuiderFilament *instGuiderFilament;
+    // Verified layout (canonical ff_batch11_dialogs.cpp
+    // GuiderFilament): QDialog ends +0x14; ui@+0x14, m_timer@+0x18,
+    // m_serial@+0x1c, m_targetTemp@+0x20, m_retryCount@+0x24,
+    // m_elapsedSec@+0x28 (doLoadProgress @0x18debc), m_isIdle bool
+    // @+0x2c, pad +0x2d..+0x33, m_state@+0x34, m_stateCountdown@+0x38,
+    // m_extrudeAmount@+0x3c; sizeof 0x40.
+    Ui::GuiderFilament *ui;     // +0x14
+    QTimer *m_timer;            // +0x18
+    SerialObject *m_serial;     // +0x1c
+    int m_targetTemp;           // +0x20
+    int m_retryCount;           // +0x24
+    int m_elapsedSec;           // +0x28
+    bool m_isIdle;              // +0x2c
+    uint8_t pad_2d[0x34 - 0x2d]; // +0x2d..+0x33
+    int m_state;                // +0x34
+    int m_stateCountdown;       // +0x38
+    int m_extrudeAmount;        // +0x3c
+    void initWidget();
+    void on_cancel_clicked();
+    void on_print_clicked();
+    void on_load_clicked();
+    void showFilamentType(Filament_Type type);
+    void confirmType(Filament_Type type, int unused);
+    void closeWidget();
+    void on_drop_clicked();
+    void doLoadProgress();
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   closeWidget()
     //   slot:   confirmType(Filament_Type,int)

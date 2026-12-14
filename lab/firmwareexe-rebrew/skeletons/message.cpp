@@ -1,5 +1,10 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'message.cpp'
- * Total: 13 funcs (4,056 B), unmatched: 5 funcs */
+ * Total: 13 funcs (4,056 B), unmatched: 5 funcs
+ * Layout evidence (rebrew binary asm show): default ctor
+ * _ZN4mqtt7messageC2Ev @0x37a184 copies 48B via ldm/stm x3 ->
+ * sizeof(mqtt::message)==48 (0x30); buffer_ref ctor @0x37a7b0
+ * stores int arg @+0x10 (str.w sl,[r6,#0x10] @0x37a85e) and
+ * bool arg @+0x14 (str r4,[r6,#0x14] @0x37a866). Decl-only. */
 
 // ADDRESS: 0x0037a184
 // SYMBOL: _ZN4mqtt7messageC2Ev

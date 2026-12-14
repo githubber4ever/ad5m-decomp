@@ -1,6 +1,12 @@
 #ifndef REBREW_SCAFFOLD_CLOUDSLICEPROGRESSDIALOG_H
 #define REBREW_SCAFFOLD_CLOUDSLICEPROGRESSDIALOG_H
 
+#include <QtCore/QString>
+#include <QtGui/QDialog>
+
+class QCloseEvent;
+namespace Ui { class CloudSliceProgressDialog; }
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e7ed0) & vtable (_ZTV @ 0x003e7ee0)
 class CloudSliceProgressDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e7df8, super=QDialog)
@@ -17,6 +23,15 @@ public:
     // @0x006a25bc, 4B OBJECT GLOBAL sec26 (.bss) = CloudSliceProgressDialog*
     // (.symtab-verified; zero-init, decl-only in this header).
     static CloudSliceProgressDialog *instCloudSliceProgressDialog;
+    // Verified layout (canonical ff_batch11_dialogs.cpp
+    // CloudSliceProgressDialog): QDialog ends +0x14; ui@+0x14,
+    // m_closed bool@+0x18 (closeEvent @0x264f28 sets it); sizeof 0x1c.
+    Ui::CloudSliceProgressDialog *ui; // +0x14
+    bool m_closed;                    // +0x18
+    virtual void closeEvent(QCloseEvent *e); // stock _ZTV slot32 override
+    void sig_cancelSlice();
+    void setProgressValue(int value);
+    void on_btn_cancel_clicked();
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_cancelSlice()
 

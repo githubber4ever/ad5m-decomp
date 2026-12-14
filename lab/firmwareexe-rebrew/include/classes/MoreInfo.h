@@ -1,6 +1,12 @@
 #ifndef REBREW_SCAFFOLD_MOREINFO_H
 #define REBREW_SCAFFOLD_MOREINFO_H
 
+#include <QtCore/QString>
+#include <QtGui/QDialog>
+
+class SerialObject;
+namespace Ui { class MoreInfo; }
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d727c) & vtable (_ZTV @ 0x003d7288)
 class MoreInfo : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d6218, super=QDialog)
@@ -17,6 +23,25 @@ public:
     // @0x006a1934, 4B OBJECT GLOBAL sec26 (.bss) = MoreInfo*
     // (.symtab-verified; zero-init, decl-only in this header).
     static MoreInfo *instMoreInfo;
+    // Verified layout (canonical ff_batch11_moreinfo.cpp MoreInfo):
+    // QDialog ends +0x14; ui@+0x14, m_serial@+0x18, bool block
+    // +0x1c..+0x24 (m_chamberFanOn on/off vs SET_FAN_SPEED
+    // @0x8e1e9; +0x22 ctor strb0 @0x92f6a unnamed in binary, kept
+    // offset-named), pad +0x25..+0x27, m_servoAngle int@+0x28
+    // (on_servo_clicked); sizeof 0x2c.
+    Ui::MoreInfo *ui;              // +0x14
+    SerialObject *m_serial;        // +0x18
+    bool m_chamberFanOn;           // +0x1c
+    bool m_extruderHeaterFanOff;   // +0x1d
+    bool m_testPin;                // +0x1e
+    bool m_filter0Fan;             // +0x1f
+    bool m_filter1Fan;             // +0x20
+    bool m_pcbFanOn;               // +0x21
+    bool m_field22;                // +0x22 (ctor strb 0 @0x92f6a; unnamed)
+    bool m_xyStop;                 // +0x23
+    bool m_zStop;                  // +0x24
+    uint8_t pad_25[3];             // +0x25..+0x27
+    int m_servoAngle;              // +0x28
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_pidComplete()
 
