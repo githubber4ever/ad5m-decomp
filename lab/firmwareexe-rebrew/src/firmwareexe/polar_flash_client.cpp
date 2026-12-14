@@ -35,6 +35,13 @@ enum Machine_Status {
 
 struct StatusRsp;
 
+// DownLoadFile (slot_checkNetwork passes +0x08 as this to
+// abortDownloadFile @0x16792e); layout unused in this TU.
+class DownLoadFile {
+public:
+    void abortDownloadFile(bool flag);
+};
+
 class QString {
 public:
     // _ZN7QString11shared_nullE: OBJECT GLOBAL @0x6a1598, .bss sec26,
@@ -656,8 +663,12 @@ public:
 
     uint8_t pad0[0xd8];
     int m_downloadProgress;       // +0xe0
-    uint8_t pad1[0x18];
-    pthread_mutex_t m_dlMutex;    // +0xfc
+    pthread_mutex_t m_statusMutex; // +0xe4 (ctor pthread_mutex_init
+                                    // @0x102db4; getStatus @0x1057ba locks
+                                    // this+0xe4, delaySetStatus likewise)
+    pthread_mutex_t m_dlMutex;    // +0xfc (ctor pthread_mutex_init
+                                    // @0x102dbe; set/getCurrentDownloadProgress
+                                    // lock this+0xfc around +0xe0)
 
     static void qt_static_metacall(QObject *, QMetaObject::Call, int, void **);
     virtual const QMetaObject *metaObject() const;
@@ -934,7 +945,7 @@ public:
     // ctor @0x15f47a), m_videoMutex/m_dlMutex (pthread_mutex_init
     // @0x15f41a/@0x15f436, lock/unlock in the flag/progress pairs).
     // +0x1c is a bool (ctor strb [r4,#0x1c]=0 @0x15f488), not pad.
-    // Tail (ctor/D1/slot_connect_cloud, beyond field_0xfc):
+    // Tail (ctor/D1/slot_connect_cloud, beyond m_networkCheckCount):
     // +0x100..+0x10f, size 0x110 (ff_batch7_extra.cpp pad[0x10c]
     // after 8B QObject head). +0x100 is a QMutex (4B in real
     // Qt 4.8.6: single QMutexData *d, qmutex.h -- NOT 8B; the
@@ -962,24 +973,35 @@ public:
     // external class layout. cancelStatusUpdate ldr/str
     // [+0x40] @0x160e4c/0x160e64 is a lock-free word inside
     // pad3c (+0x3c..+0x43), not m_videoMutex (+0x44).
-    int field_0x08;                  // +0x08 (ctor str 0 @0x15f48a)
-    bool field_0x0c;                 // +0x0c (ctor strb 0 @0x15f5f6)
+    DownLoadFile *m_downloadFile;    // +0x08 (ctor str 0 @0x15f48a; null-checked
+                                     // and passed as this to
+                                     // abortDownloadFile @0x16792e in
+                                     // slot_checkNetwork)
+    bool m_downloadFileFlag;         // +0x0c (ctor strb 0 @0x15f5f6; byte test
+                                     // @0x167892 gates that abort call)
     std::string strings_0x10[2];     // +0x10/+0x14 (empty-rep @0x15f384/0x15f388)
     std::string m_printerJobId;      // +0x18 (empty-rep @0x15f38a; assign under
                                      // m_jobMutex in setPolarPrinterJobId
                                      // @0x1625a0: lock this+0x74 @0x162622,
                                      // bl _ZNSs6assign @0x162642 on this+0x18;
                                      // ctor timer-like init @0x15f46e on +0x18)
-    bool field_0x1c;                 // +0x1c (ctor strb 0 @0x15f488)
+    bool m_printingFlag;             // +0x1c (ctor strb 0 @0x15f488;
+                                     // setPrintingFlag stores here)
     uint8_t pad1d[0x03];             // +0x1d..+0x1f
-    int field_0x20;                  // +0x20 (ctor str 0 @0x15f484)
-    bool m_stopFlag;                 // +0x24 (ctor 0; mustStopConnect 0)
-    bool field_0x25;                 // +0x25 (ctor strb 1 @0x15f47a)
-    uint8_t pad26[0x02];             // +0x26..+0x27
+    int m_currentJobState;           // +0x20 (ctor str 0 @0x15f484; statusUpdate
+                                     // stores a status code here, D1 resets it)
+    bool m_stopFlag;                 // +0x24 (ctor 0; mustStopConnect 0;
+                                     // statusUpdate ldrb test @0x167978)
+    bool m_sendFlag;                 // +0x25 (ctor strb 1 @0x15f47a; cleared by
+                                     // polarCloudStart @0x15fcb8)
+    bool m_cloudStarted;             // +0x26 (strb 0 in polarCloudStart
+                                     // @0x15fcb6; no other access evidenced)
+    uint8_t pad27;                   // +0x27
     int m_downloadProgress;          // +0x28
-    int field_0x2c;                  // +0x2c (ctor str 0 @0x15f486)
+    int m_currentPrintState;         // +0x2c (ctor str 0 @0x15f486; statusUpdate
+                                     // stores the active print state @0x16843a)
     std::string strings_0x30[3];     // +0x30/+0x34/+0x38 (empty-rep)
-    int field_0x3c;                  // +0x3c (word in former pad3c; no
+    int m_timerWord3c;               // +0x3c (word in former pad3c; no
                                      // separate access evidenced)
     QTimer *m_statusTimer;           // +0x40 (cancelStatusUpdate @0x160e48:
                                      // ldr [r0,#0x40] @0x160e4c, stop @0x160e54,
@@ -992,13 +1014,17 @@ public:
     pthread_mutex_t m_mutex_8c;      // +0x8c (mutex_init @0x15f440; no
                                      // lock-site name evidenced yet)
     std::string strings_0xa4[18];    // +0xa4..+0xe8 (empty-rep)
-    bool field_0xec;                 // +0xec (ctor strb 0 @0x15f5e4)
+    bool m_sendingVideoFlag;         // +0xec (ctor strb 0 @0x15f5e4; cleared
+                                     // under m_videoMutex in
+                                     // cancelStatusUpdate @0x160ee4)
     uint8_t pad_ed[0x03];            // +0xed..+0xef
     std::string string_0xf0;         // +0xf0 (empty-rep)
     bool m_sendingVideo;             // +0xf4
     uint8_t pad3[0x03];
     QTimer *m_networkTimer;          // +0xf8
-    int field_0xfc;                  // +0xfc (ctor str 0 @0x15f5f8)
+    int m_networkCheckCount;         // +0xfc (ctor str 0 @0x15f5f8;
+                                     // slot_checkNetwork increments it and
+                                     // compares against 29 @0x167914)
     // +0x100 tail, shapes only (no semantic member names evidenced):
     // Real QMutex is 4B in Qt 4.8.6 (QMutexData *d only, qmutex.h);
     // the pair at +0x104/+0x108 is std::shared_ptr<ssio::client>
@@ -1012,7 +1038,7 @@ public:
         QMutex m_clientMutex; // +0x100 QMutex (ctor @0x15f3de, D1 @0x15f8f2; 4B, qmutex.h)
         void *sharedPtrObject;  // +0x104 shared_ptr object half (ssio::client*)
         void *sharedPtrControl; // +0x108 shared_ptr control half
-        void *field_0x10c;      // +0x10c (heap object ptr store @0x15f3f8)
+        void *m_clientObject;   // +0x10c (heap object ptr store @0x15f3f8)
     } m_client;                 // +0x100, sizeof 0x10 -> total 0x110
 
     static void qt_static_metacall(QObject *, QMetaObject::Call, int, void **);

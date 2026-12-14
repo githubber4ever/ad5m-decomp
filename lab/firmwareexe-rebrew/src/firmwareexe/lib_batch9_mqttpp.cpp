@@ -180,6 +180,32 @@ private:
 // onSuccess_/onFailure_/context_/serverURIcount_/serverURIs_
 // +0x2c/+0x30/+0x34/+0x38/+0x3c, MQTTVersion +0x40 slots follow.
 // Named per upstream MQTTAsync_connectOptions field order.
+
+// will_options projection (paho-mqtt-cpp will_options.h: opts_/
+// topic_/payload_/props_; ctor @0x37ed14 copies a 32B
+// MQTTAsync_willOptions, zeroes topic_/payload_ shared_ptr pairs
+// at +0x20..+0x2c, properties ctor at +0x30). sizeof 0x40.
+class will_options {
+public:
+    struct {
+        char struct_id[4];
+        int struct_version;
+        const char* topicName;
+        const char* message;
+        int retained;
+        int qos;
+        struct {
+            int len;
+            const void* data;
+        } payload;
+    } opts_;
+    void* topicPtr_;    // +0x20 string_ref shared_ptr
+    void* topicCtrl_;   // +0x24
+    void* payloadPtr_;  // +0x28 binary_ref shared_ptr
+    void* payloadCtrl_; // +0x2c
+    properties props_;  // +0x30
+};
+
 class connect_options {
 public:
     void set_properties(const properties& props);
@@ -222,7 +248,7 @@ private:
     const void* httpHeadersPtr_;  // +0x6c (MQTTAsync_nameValue* array; distinct from httpHeaders_ map at +0x170)
     const char* httpProxyPtr_;    // +0x70 (str [r4,#0x70] @0x3775ee)
     const char* httpsProxyPtr_;   // +0x74 (str [r4,#0x74] @0x37760e)
-    uint8_t will_[0x40];          // +0x78..+0xb7 (will_options bytes)
+    will_options will_;           // +0x78..+0xb7 (will_options)
     ssl_options ssl_;             // +0xb8 (ctor +0xb8 @0x377aac)
     uint8_t tail118_[0x13c - 0xb8 - sizeof(ssl_options)]; // -> +0x13c
     void* userName_;              // +0x13c buffer_ref buf
