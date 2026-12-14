@@ -11,11 +11,12 @@
 #include <list>
 
 namespace WIFINAMESPACE {
-struct wifi_ap_t {
-    std::string ssid;            // +0x00, sizeof 0x14 (canonical)
-    uint8_t pad_04[0x08];
-    std::string s_1;             // +0x0c
-    std::string s_2;             // +0x10
+struct wifi_ap_t {               // sizeof 0x14 (28B list alloc = 8B node hdr + 20B payload @0xd4dfa)
+    std::string ssid;            // +0x00 (4B pre-dual-ABI string; dtor @0xdb7c8)
+    int signalStrength;          // +0x04 percent 0..100 (clamped @0xd4eb2; compare_dbm @0xdc12a ldr [node+16]=payload+4)
+    std::string bssid;           // +0x08 (copy @0xd4e06; "bssid / frequency" @0x3aae68)
+    int frequency;               // +0x0c (toInt @0xd4cf6 -> node+0x0c @0xd4e20)
+    std::string auth;            // +0x10 (" auth:" @0x3aaebc; dtor destroys +0/+8/+16 only)
 };
 enum WifiLockFlag { LOCK_FLAG_0 = 0 };
 enum eap_method { EAP_METHOD_0 = 0 };
@@ -57,6 +58,10 @@ class Wifi;
 // _ZN10GuiderWifi25staticMetaObjectExtraDataE @0x003e6a40 (8B)}.
 // Layout verified with Linaro GCC 4.9.4: sizeof 0x7c, ui +0x14,
 // m_apList +0x28, m_connectedSsid +0x38, m_wifiInfo +0x3c, m_wifi +0x64.
+// wifi_ap_t fields corrected: was pad_04[8]/s_1@+12/s_2@+16; binary
+// is ssid@0/strength(int)@4/bssid@8/freq(int)@12/auth@16, sizeof 0x14
+// (parseScanResults @0xd4a6c 28B alloc incl. 8B list-node header;
+// dtor @0xdb7c8 destroys strings at +0/+8/+16 only).
 class GuiderWifi : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e64c0, super=QDialog)
     // .symtab: instGuiderWifi @0x6a24e4 4B .bss sec26; staticMetaObject

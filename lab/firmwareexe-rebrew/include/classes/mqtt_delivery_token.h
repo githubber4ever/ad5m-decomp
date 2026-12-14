@@ -26,14 +26,17 @@
 // lib_batch8_mqttpp.cpp mention above is the token-base getter
 // run only; delivery_token bodies have no source file binding.
 namespace mqtt {
+class message;
 class delivery_token : public token /* +0x0 */ {
 public:
-    // Verified layout: token base ends at +0x8c in stock binary
-    // (three unique_ptr response members at +0x80/+0x84/+0x88 per
-    // upstream paho token.h; scaffold mqtt_token.h omits them, so
-    // its +0x80 sizeof is superseded by this binary evidence).
-    // const_message_ptr msg_;  // +0x8c shared_ptr pair, object half
-    // +0x8c, control half +0x90; get_message @0x375d6c loads both.
+    // Verified layout: token base ends at +0x8c (mqtt_token.h tail
+    // connRsp_/subRsp_/unsubRsp_ at +0x80/+0x84/+0x88, 4B each).
+    // const_message_ptr msg_ below at +0x8c (object half) / +0x90
+    // (control half): get_message @0x375d6c ldr [r1,#0x90]/[r1,#0x8c];
+    // D1 @0x3763e6 ldr [r0,#0x90] -> _M_release @0x3763f2.
+private:
+    std::shared_ptr<const message> msg_; // +0x8c (8B -> +0x94)
+public:
     // --- Virtual table slots ---
     // slot[ 0] @ 0x003763dc: mqtt::delivery_token::~delivery_token()
     // slot[ 1] @ 0x0037683c: mqtt::delivery_token::~delivery_token()
