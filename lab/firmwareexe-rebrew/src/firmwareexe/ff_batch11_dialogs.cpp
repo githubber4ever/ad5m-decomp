@@ -31,6 +31,7 @@
 #include <QtGui/QProgressBar>
 #include <QtGui/QTextEdit>
 #include <QtGui/QWidget>
+#include <list>
 #include <memory>
 #include <pthread.h>
 #include <stdint.h>
@@ -149,10 +150,38 @@ public:
 };
 
 namespace WIFINAMESPACE {
+// Canonical wifi_ap_t / WifiInfo per printer_dialogs.cpp /
+// ff_batch11_print_wifi.cpp / wifi_info.cpp (sizes 0x14 / 0x24);
+// typed layout only here (no ctor/dtor anchored in this TU).
+struct wifi_ap_t {
+    std::string ssid; // +0x00
+    uint8_t pad_04[0x08];
+    std::string s_1; // +0x0c
+    std::string s_2; // +0x10 (sizeof 0x14)
+};
+enum WifiLockFlag { LOCK_FLAG_0 = 0 };
+enum eap_method { EAP_METHOD_0 = 0 };
+enum eap_phase_authentication { EAP_PHASE2_0 = 0 };
+enum WifiSignalLevel { SIGNAL_LEVEL_0 = 0 };
+enum WI_FI_key_mgmt { KEY_MGMT_0 = 0 };
+struct WifiInfo {
+    QString m_ssid;                        // +0x00
+    QString m_password;                    // +0x04
+    QString m_identity;                    // +0x08
+    eap_method m_eapMethod;                // +0x0c
+    eap_phase_authentication m_eapPhase2;  // +0x10
+    WifiLockFlag m_locked;                 // +0x14
+    WifiSignalLevel m_signalLevel;         // +0x18
+    WI_FI_key_mgmt m_wifiMgmt;             // +0x1c
+    QString m_connect;                     // +0x20 (sizeof 0x24)
+};
 class Wifi {
 public:
     void wifiApStop();
     void wifiStaStop();
+    void wifiStaStart();
+    void wifiConnect(WifiInfo &info);
+    void scan(std::list<wifi_ap_t> &list);
 };
 } // namespace WIFINAMESPACE
 
@@ -297,7 +326,11 @@ public:
     // _ZN15WaitMovieDialog16staticMetaObjectE: OBJECT GLOBAL sec
     // 15 (.rodata), size 16 @0x3d89d8; superdata QDialog SMO.
     static const QMetaObject staticMetaObject;
-    uint8_t pad_14[0x28 - 0x14];
+    // ui +0x14 per ff_batch11_moreinfo.cpp canonical (ctor
+    // @0xd2320 str [r4,#20] after new 12B Ui @0xd233c); tail
+    // +0x18..+0x28 unaccessed here. Former pad_14 kept offsets.
+    void *ui; // +0x14 (UiWaitMovieDialog* canonical; unaccessed here)
+    uint8_t pad_18[0x28 - 0x18];
     static WaitMovieDialog *instWaitMovieDialog;
     WaitMovieDialog(QString msg, QWidget *parent = 0);
     void setLabelText(QString text);
@@ -312,7 +345,9 @@ public:
     }
 
     static SelectDialog *instSelectDialog;
-    uint8_t pad_14[0x18 - 0x14];
+    // ui +0x14 per ff_batch11_mainwindow.cpp canonical (ctor
+    // @0xcf34c str [r4,#20] after new 20B Ui; sizeof 0x18).
+    void *ui; // +0x14 (Ui::SelectDialog* canonical; unaccessed here)
     SelectDialog(Icon_Type type, QString msg, QString okText, QString cancelText, QWidget *parent = 0);
 };
 
@@ -325,7 +360,9 @@ public:
     }
 
     static ConfirmDialog *instConfirmDialog;
-    uint8_t pad_14[0x18 - 0x14];
+    // ui +0x14: same 0x18 shape as SelectDialog (ctor @0xd06ac
+    // new Ui str [r4,#20], per ff_batch11_dialogs canonical head).
+    void *ui; // +0x14 (Ui::ConfirmDialog* canonical; unaccessed here)
     ConfirmDialog(Icon_Type type, QString msg, QString okText, QWidget *parent = 0);
     void setLabelText(Icon_Type type, QString msg);
 };
@@ -739,8 +776,30 @@ public:
         return staticMetaObject.tr(s, c);
     }
 
-    uint8_t pad_14[0x78 - 0x14];
-    bool m_isConnecting; // 0x78
+    // Canonical typed interior per printer_dialogs.cpp /
+    // ff_batch8_final_o2.cpp GuiderWifi (ui +0x14; apList +0x28
+    // std::list<wifi_ap_t> 8B; connectedSsid +0x38 QString;
+    // wifiInfo +0x3c 0x24B -> +0x60; wifi +0x64 doInitWifi
+    // @0x237600; isScanning +0x68 endInitWiFiListAndShow
+    // @0x237820; pageIndex/pageSize/showListCount +0x6c/+0x70/
+    // +0x74 ctor str 7 @0x23a310, getShowList @0x239b0a;
+    // isConnecting +0x78). Former pad_14[0x64] kept same offsets;
+    // no access to interior in this TU except m_isConnecting.
+    uint8_t pad_14[0x14 - 0x14];
+    void *ui; // +0x14 (Ui::GuiderWifi* canonical; unaccessed here)
+    uint8_t pad_18[0x28 - 0x18];
+    std::list<WIFINAMESPACE::wifi_ap_t> m_apList; // +0x28 (8B -> +0x30)
+    uint8_t pad_30[0x38 - 0x30];
+    QString m_connectedSsid;                      // +0x38
+    WIFINAMESPACE::WifiInfo m_wifiInfo;           // +0x3c (0x24B -> +0x60)
+    uint8_t pad_60[0x64 - 0x60];
+    WIFINAMESPACE::Wifi *m_wifi;                  // +0x64
+    bool m_isScanning;                            // +0x68
+    uint8_t pad_69[0x03];
+    int m_pageIndex;                              // +0x6c
+    int m_pageSize;                               // +0x70
+    int m_showListCount;                          // +0x74
+    bool m_isConnecting;                          // +0x78
 
     // Signal per qt_meta_data_GuiderWifi @0x3e66fc (540B,
     // methodCount 24, signalCount 1): index 0 is

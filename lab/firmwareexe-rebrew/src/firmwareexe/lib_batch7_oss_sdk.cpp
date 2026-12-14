@@ -128,14 +128,25 @@ public:
     const std::string &EncodingType() const;
     const std::string &Content() const;
 private:
-    uint8_t pad0_[0x10];
-    std::string m_location;
-    std::string m_bucket;
-    std::string m_key;
-    std::string m_ETag;
-    std::string m_encodingType;
-    uint8_t pad1_[0xc];
-    std::string m_content;
+    // OssObjectResult head per lib_batch8_oss_outcome.cpp canonical
+    // (OssResult: vptr +0x00, parseDone_ +0x04, pad +0x05..0x07,
+    // requestId_ +0x08; OssObjectResult versionId_ +0x0c; sizeof
+    // 0x10). Spelled as plain words here (no virtual inheritance
+    // change; accessors below unchanged): Location @0x36c698
+    // adds #16, Key @0x36c6b0 adds #24, Content @0x36c72c adds #48.
+    uint32_t m_vptr;                 // +0x00 (OssResult vptr word)
+    bool m_parseDone;                // +0x04 (upstream parseDone_)
+    uint8_t pad0_[0x3];              // +0x05..+0x07
+    std::string m_requestId;         // +0x08 (upstream requestId_)
+    std::string m_versionId;         // +0x0c (upstream versionId_)
+    std::string m_location;          // +0x10
+    std::string m_bucket;            // +0x14
+    std::string m_key;               // +0x18
+    std::string m_ETag;              // +0x1c
+    std::string m_encodingType;      // +0x20
+    uint8_t pad1_[0x4];              // +0x24..+0x28 (alignment to crc64)
+    uint64_t m_crc64;                // +0x28 (CRC64 @0x36c710 ldrd [r3,#40]; lib_batch8_oss_sdk.cpp)
+    std::string m_content;           // +0x30
 };
 
 class CopyObjectResult {
