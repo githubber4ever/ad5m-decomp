@@ -74,8 +74,8 @@ public:
     void closeHotspot();
     void openHotspot();
     void on_switchHot_clicked();
-    void getSSIDName();
-    void getPassword();
+    QString getSSIDName();
+    QString getPassword();
     void stopThread();
     void apThreadEnd();
     // --- Qt4 signals (staticMetaObject) ---
@@ -180,9 +180,9 @@ public:
     // 0x0010f7c8 (1014 B) _ZN10NetworkHot20on_switchHot_clickedEv
     //   NetworkHot::on_switchHot_clicked();
     // 0x0010fbc0 (1116 B) _ZN10NetworkHot11getSSIDNameEv
-    //   NetworkHot::getSSIDName();
+    //   QString NetworkHot::getSSIDName();
     // 0x0011001c (1116 B) _ZN10NetworkHot11getPasswordEv
-    //   NetworkHot::getPassword();
+    //   QString NetworkHot::getPassword();
     // 0x00110478 (1908 B) _ZN10NetworkHotC2EP7QWidget
     //   NetworkHot::NetworkHot(QWidget*);
     // 0x00110478 (1908 B) _ZN10NetworkHotC1EP7QWidget
