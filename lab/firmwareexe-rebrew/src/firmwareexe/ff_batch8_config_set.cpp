@@ -1,6 +1,8 @@
 #include <stdint.h>
+#include <stddef.h>
 #include <pthread.h>
 #include <string>
+#include <map>
 
 // Config.cpp (setter half, class-owned TU): Config setters,
 // VA-contiguous 0x000ed010-0x000f4928, all -O2 -std=gnu++11. Pair
@@ -41,9 +43,42 @@ public:
 }
 
 namespace Json {
+// Canonical jsoncpp Value layout (jsoncpp.cpp Value /
+// ff_batch9_config_str.cpp Json::Value): ValueHolder union +0x00
+// (8B), bits_ +0x08, comments_ +0x0c, start_ +0x10, limit_ +0x14;
+// sizeof 0x18 ARM32 -- replaces the former opaque uint8_t pad[0x18]
+// (identical size; setters below only pass Value temporaries /
+// operator[] results, never touching members directly, so codegen
+// is unchanged -- verified by rebrew test). Config typed-view
+// Json slots all sit at 8B-aligned offsets, so m_mutex stays +0x2f0.
 class Value {
 public:
-    uint8_t pad[0x18];
+    class CZString {
+    public:
+        const char *cstr_;
+        unsigned int storage_;
+        bool operator<(const CZString &other) const;
+    };
+    typedef std::map<CZString, Value> ObjectValues;
+    struct CommentInfo {
+        char *comment_;
+        ~CommentInfo();
+    };
+    union ValueHolder {
+        int64_t int_;
+        uint64_t uint_;
+        double real_;
+        bool bool_;
+        char *string_;
+        ObjectValues *map_;
+    } value_; // +0x00
+    struct {
+        unsigned int value_type_ : 8; // +0x08
+        unsigned int allocated_ : 1;
+    } bits_;
+    CommentInfo *comments_; // +0x0c
+    ptrdiff_t start_; // +0x10
+    ptrdiff_t limit_; // +0x14 (sizeof(Value)==0x18)
     Value(int v);
     Value(unsigned int v);
     Value(long long v);

@@ -85,11 +85,24 @@ class QChildEvent;
 
 // Real Qt 4.8.6 QString: single Data* d (4B ARM32, qstring.h);
 // needed for Serial::sig_bedMesh(QString) decl below (moc_serial_object
-// canonical stub). Declared-only here; no QString object is touched
-// in this TU, so codegen is unchanged.
+// canonical stub). Full Data per moc_serial_object.cpp/moc_metacast.cpp
+// (sizeof(Data)==20 matches _ZN7QString11shared_nullE OBJECT 20
+// .bss @0x6a1598); was incomplete struct Data;. Declared-only here;
+// no QString object is touched in this TU, so codegen is unchanged.
 class QString {
 public:
-    struct Data;
+    struct Data {
+        int ref;
+        int alloc, size;
+        unsigned short *data;
+        unsigned short clean : 1;
+        unsigned short simpletext : 1;
+        unsigned short righttoleft : 1;
+        unsigned short asciiCache : 1;
+        unsigned short capacity : 1;
+        unsigned short reserved : 11;
+        unsigned short array[1]; // Qt 4.8.6 qstring.h Data tail
+    };
     Data *d; // +0x00
     QString(const QString &);
     ~QString();

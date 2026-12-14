@@ -83,11 +83,20 @@ public:
 
 // Qt 4.8.6 qpaintdevice.h: QPaintDevice is QWidget's second base
 // (qwidget.h:150); vptr +0x08, ushort painters +0x0c. Declared-only.
+// Canonical per ff_batch9_moc10.cpp: paintEngine() returns
+// QPaintEngine* (was void*; same 4B slot, decl-only) and metric()
+// is the third QPaintDevice virtual after paintEngine (stock
+// _ZTV7License secondary vtable slot @+0xec area / QWidget::metric
+// slot44 in _ZTV7License; missing here made the stub secondary
+// vtable one slot short of the 24B stock shape).
+class QPaintEngine;
 class QPaintDevice {
 public:
+    enum PaintDeviceMetric { };
     virtual ~QPaintDevice();
     virtual int devType() const;
-    virtual void *paintEngine() const;
+    virtual QPaintEngine *paintEngine() const;
+    virtual int metric(PaintDeviceMetric metric) const;
 protected:
     unsigned short painters; // +0x0c
 };
