@@ -94,11 +94,14 @@ public:
     virtual void disconnectNotify(const char *);
 };
 // QString stub (4B) preserves offsets/mangling; inline copy/dtor
-// mirror Qt 4.8.6 qstring.h:725,880 (atomic ref/deref via
-// qatomic_armv6 fetchAndAddOrdered ldrex/strex, free(Data*) on
-// last ref) so qt_static_metacall QString cases inline like stock
-// (verified asm 0x26eeda: ldrex/add/strex ref, deref+free on exit)
-// instead of external ctor/dtor calls.
+// mirror Qt 4.8.6 qstring.h:725,880 and qatomic_armv6.h/QBasicAtomicInt
+// (bool ref/deref, free(Data*) on last ref) so qt_static_metacall
+// QString cases inline like stock (verified asm 0x26eeda:
+// ldrex/add/strex ref, deref+free on exit) instead of external
+// ctor/dtor calls. The ldrex loop below is Qt's own qatomic_armv6
+// spelling kept only in this no-Qt stub arm; the preferred arm
+// above includes real Qt headers (zero inline asm) when the Qt
+// include path is present.
 struct QBasicAtomicInt {
     volatile int _q_value;
     bool ref() __attribute__((always_inline)) {
@@ -117,7 +120,7 @@ struct QBasicAtomicInt {
                      : "cc", "memory");
         return newValue != 0;
     }
-    int deref() __attribute__((always_inline)) {
+    bool deref() __attribute__((always_inline)) {
         register int newValue;
         register int result;
         asm volatile("0:\n"
@@ -131,7 +134,7 @@ struct QBasicAtomicInt {
                        "+m" (_q_value)
                      : [_q_value] "r" (&_q_value)
                      : "cc", "memory");
-        return newValue;
+        return newValue != 0;
     }
 };
 class QString {
