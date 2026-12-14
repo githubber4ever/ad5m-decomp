@@ -54,6 +54,12 @@
 // RELOC, and ff_batch7_net.cpp 29/29 (28 RELOC + 1 EXACT) incl.
 // both setters.
 // See ff_batch10_net_cloud.cpp header. Do not merge -O0 TUs.
+// Qt linkage note: with real Qt headers this TU references
+// QObject::metaObject() const (_ZNK7QObject10metaObjectEv), which
+// has no defined symbol in firmwareExe (stock defines only
+// _ZTI7QObject @0x6a14d8 for QObject; metaObject is a DT_NEEDED
+// libQtCore.so.4 import). RELOC compare masks reloc targets, so
+// the reference verifies byte-wise; do not define it here.
 // TU boundary (consolidation review): cohesive D1Ev owning-dtor TU
 // (5 toml file= rows + 7 ADDRESS-only rows verified below; flags per
 // split above, VA order per comment above). Sections:

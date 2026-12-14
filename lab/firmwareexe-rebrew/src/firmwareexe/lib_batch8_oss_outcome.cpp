@@ -31,6 +31,19 @@
 // alignment, so Outcome<E,R> copy/move codegen must stay
 // byte-identical (verified by rebrew test). Remaining pad_
 // slots stay unnamed: no sibling accessor pins them yet.
+// Extra weak emissions (not separately bound here): this TU also
+// emits 125 further byte-matching LIBRARY rows already attributed
+// sourceless in rebrew-functions.toml (file=None), verified by
+// `rebrew match-lib --archive <this TU compiled -O0 -std=gnu++11
+// -fno-exceptions> --dry-run` = 333 hits (208 bound here + 125:
+// std::move/std::forward helpers, libstdc++ __shared_count/
+// _Sp_counted_base/__gthread helpers, shared_ptr<HttpResponse>).
+// They stay sourceless LIBRARY: do not claim them for this file
+// without a toml rehome (out of scope here), and do not suppress
+// them -- suppressing would change Outcome codegen. The other
+// weak definitions this TU emits have no firmwareExe counterpart
+// (explicit-instantiation tail instantiates the full Outcome
+// member set; stock kept only instantiated/cloned rows).
 
 namespace AlibabaCloud {
 namespace OSS {
