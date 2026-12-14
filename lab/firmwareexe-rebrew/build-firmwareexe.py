@@ -166,6 +166,32 @@ def _reloc_byte_span(r_type: int) -> int:
     return 4
 
 
+def _thm_movw_imm(code4):
+    hw1, hw2 = struct.unpack("<HH", code4)
+    return ((hw1 & 0xF) << 12) | (((hw1 >> 10) & 1) << 11) | (((hw2 >> 12) & 0x7) << 8) | (hw2 & 0xFF)
+
+
+def _encode_thm_movw_movt(code4, value, high):
+    hw1, hw2 = struct.unpack("<HH", code4)
+    imm = (value >> 16) & 0xFFFF if high else value & 0xFFFF
+    hw1 = (hw1 & ~0x040F) | (((imm >> 11) & 1) << 10) | ((imm >> 12) & 0xF)
+    hw2 = (hw2 & ~0x70FF) | (((imm >> 8) & 0x7) << 12) | (imm & 0xFF)
+    return struct.pack("<HH", hw1, hw2)
+
+
+def _encode_arm_branch24(code4, pc, target, link):
+    delta = target - (pc + 8)
+    if delta & 3:
+        return None
+    imm24 = delta >> 2
+    if imm24 < -(1 << 23) or imm24 >= (1 << 23):
+        return None
+    insn = struct.unpack("<I", code4)[0]
+    insn = (insn & ~0x00FFFFFF) | (imm24 & 0xFFFFFF)
+    insn = (insn | (1 << 24)) if link else (insn & ~(1 << 24))
+    return struct.pack("<I", insn)
+
+
 def _encode_thm_branch24(pc: int, target: int, is_blx: bool, is_branch: bool) -> bytes | None:
     """Encode Thumb-2 BL / BLX / B.W (32-bit T4/T2 instruction)."""
     if is_blx:
@@ -304,6 +330,40 @@ def _extract_and_link_functions(
                             is_branch=(r_type == R_ARM_THM_JUMP24),
                         )
                         if enc is not None and enc == stock_slice[rel_off : rel_off + 4]:
+                            code[rel_off : rel_off + 4] = enc
+                            patched = True
+                    elif r_type in (R_ARM_THM_MOVW_ABS_NC, R_ARM_THM_MOVT_ABS):
+                        tmpl = bytes(code[rel_off : rel_off + 4])
+                        addend = _thm_movw_imm(tmpl)
+                        # MOVW/MOVT pair split imm: MOVW carries low16 of A,
+                        # MOVT high16; reconstruct full A only when paired is
+                        # unnecessary -- stock equality guard below validates.
+                        val = (t_va | (1 if t_thumb else 0))
+                        cand = _encode_thm_movw_movt(tmpl, val + (addend if r_type == R_ARM_THM_MOVW_ABS_NC else (addend << 16)), r_type == R_ARM_THM_MOVT_ABS)
+                        if cand == stock_slice[rel_off : rel_off + 4]:
+                            code[rel_off : rel_off + 4] = cand
+                            patched = True
+                    elif r_type in (R_ARM_MOVW_ABS_NC, R_ARM_MOVT_ABS):
+                        insn = struct.unpack_from("<I", code, rel_off)[0]
+                        addend = insn & 0xFFF
+                        val = (t_va | (1 if t_thumb else 0)) + addend
+                        imm12 = ((val >> 16) & 0xFFF) if r_type == R_ARM_MOVT_ABS else (val & 0xFFF)
+                        enc_insn = (insn & ~0xFFF) | imm12
+                        enc = struct.pack("<I", enc_insn)
+                        if enc == stock_slice[rel_off : rel_off + 4]:
+                            code[rel_off : rel_off + 4] = enc
+                            patched = True
+                    elif r_type in (R_ARM_CALL, R_ARM_JUMP24):
+                        enc = _encode_arm_branch24(bytes(code[rel_off : rel_off + 4]), pc, t_va, r_type == R_ARM_CALL)
+                        if enc is not None and enc == stock_slice[rel_off : rel_off + 4]:
+                            code[rel_off : rel_off + 4] = enc
+                            patched = True
+                    elif r_type == R_ARM_PREL31:
+                        raw = struct.unpack_from("<I", code, rel_off)[0]
+                        addend = raw - (1 << 32) if raw & 0x80000000 else raw
+                        val = (t_va | (1 if t_thumb else 0)) + addend - pc
+                        enc = struct.pack("<I", val & 0xFFFFFFFF)
+                        if enc == stock_slice[rel_off : rel_off + 4]:
                             code[rel_off : rel_off + 4] = enc
                             patched = True
                     elif r_type in (R_ARM_ABS32, R_ARM_TARGET1):
