@@ -626,7 +626,7 @@ void AppClient::emitCloudSliceStartDeviceRet(std::string sliceTaskId, std::strin
 // SYMBOL: _ZN9AppClient18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 // Attribution/binding: toml stub row 0x0026e750 (RELOC, no file/kind/
 // name/symbol) has no source binding; this definition byte-matches
-// RELOC 5886B/608 relocs (`rebrew test --va 0x26e750`). Rebind via
+// RELOC 5886B/608 relocs (`rebrew test src/firmwareexe/moc_app_client.cpp`). Rebind via
 // `source binding rebind` refuses .cpp targets ("replacement is
 // outside the target/shared source discovery roots", .c-only) and
 // toml is outside this lane's writable scope, so row stays stubbed

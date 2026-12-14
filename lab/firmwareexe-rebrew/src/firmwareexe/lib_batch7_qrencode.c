@@ -184,8 +184,10 @@ QRcode *QRcode_encodeData(int size, const unsigned char *data, int version, int 
 // twin (libqrencode 4.0.2, -O2 -DHAVE_CONFIG_H, updated_by="match");
 // this body byte-matches RELOC (50B) under this TU's -O2 flags, so
 // twin is proven duplicate, not missing binding (cf. tinyxml2_extra.cpp
-// / unzip.c twin convention). Rebind to this file blocked in this
-// lane (toml outside writable scope); rebind dry-run verified.
+// / unzip.c twin convention). Rebind to this file verified dry-run
+// (rebrew 6.154.0: `source rehome` and `source binding rebind`
+// both accept this .c TU, changed=true); applying either writes
+// rebrew-functions.toml, outside this lane's writable scope.
 QRcode *QRcode_encodeString8bit(const char *string, int version, int level)
 {
     if (string == NULL) {
@@ -205,7 +207,8 @@ QRcode *QRcode_encodeDataMQR(int size, const unsigned char *data, int version, i
 // ADDRESS: FIRMWAREEXE 0x002d37e4
 // SYMBOL: QRcode_encodeString8bitMQR
 // Attribution: sourceless match-lib LIBRARY twin (same convention
-// and rebind block as QRcode_encodeString8bit above); RELOC 50B here.
+// as QRcode_encodeString8bit above; rehome/rebind dry-run verified);
+// RELOC 50B here.
 QRcode *QRcode_encodeString8bitMQR(const char *string, int version, int level)
 {
     if (string == NULL) {
@@ -239,7 +242,7 @@ QRcode_List *QRcode_encodeDataStructured(int size, const unsigned char *data, in
 // ADDRESS: FIRMWAREEXE 0x002d394c
 // SYMBOL: QRcode_encodeString8bitStructured
 // Attribution: sourceless match-lib LIBRARY twin (see encodeString8bit
-// note above); RELOC 62B here.
+// note above; rehome/rebind dry-run verified); RELOC 62B here.
 // Upstream (qrencode.c:845) calls QRcode_encodeDataStructured(strlen(...));
 // stock inlines that one-line wrapper (24 insns, RELOC-verified here),
 // so call StructuredReal directly with the wrapper's eightbit=1,
@@ -256,7 +259,7 @@ QRcode_List *QRcode_encodeString8bitStructured(const char *string, int version, 
 // ADDRESS: FIRMWAREEXE 0x002d398c
 // SYMBOL: QRcode_encodeStringStructured
 // Attribution: sourceless match-lib LIBRARY twin (see encodeString8bit
-// note above); RELOC 60B here.
+// note above; rehome/rebind dry-run verified); RELOC 60B here.
 QRcode_List *QRcode_encodeStringStructured(const char *string, int version, int level, int hint, int casesensitive)
 {
     if (string == NULL) {
