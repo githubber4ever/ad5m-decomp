@@ -1,3 +1,10 @@
+// Consolidation re-verified 2026-12-14 (rebrew per-file --no-promote =
+// pass, 6/6 EXACT/RELOC): already class-grouped -O0 cluster, bodies in
+// strict VA order (0x002c7fdc..0x002d2604, no VA moved, no duplicate VA).
+// Symtab VA contiguity confirms the three original TUs below; boundary
+// functions (sibling bodies out of writable scope) stay where bound --
+// moving them would need a rebrew rehome per VA (never hand-edited toml)
+// and a destination edit outside this file's scope.
 // TU layout (consolidated): -O0 cluster, blocks VA-sorted by original TU
 // (firmwareExe .symtab STT_FILE): CloudClient.cpp (doNotify 0x2c7fdc,
 // doConnectionStatusNotify 0x2c80bc), UpdateServerImpl.cpp (stopDownload

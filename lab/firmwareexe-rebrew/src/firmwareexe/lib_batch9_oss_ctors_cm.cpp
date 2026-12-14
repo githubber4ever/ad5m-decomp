@@ -1,3 +1,11 @@
+// Consolidation re-verified 2026-12-14 (rebrew per-file --no-promote =
+// pass, 22/22 RELOC): already one cohesive -O0 -std=gnu++11
+// -fno-exceptions copy/move-ctor TU, bodies in strict VA order
+// (0x002d7df4..0x003711f8, one ctor per class, no VA moved, no
+// duplicate VA). Symtab contiguity is per-class (each ctor sits with
+// its class's other members in firmwareExe), so no wider merge is
+// safe here: -fPIC/-fno-pic siblings stay separate (flag boundary
+// below) and class-owned splits would need rebrew rehome per VA.
 // TU layout: library (AlibabaCloud OSS) copy/move ctors -O0
 // -std=gnu++11 -fno-exceptions (per rebrew-functions.toml verification
 // cflags for this TU) -ffunction-sections batch TU; VA-sorted blocks
