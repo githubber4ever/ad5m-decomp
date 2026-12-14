@@ -143,7 +143,19 @@ class QPushButton; // pointer-only below; canonical type for numberClear/filamen
 
 class QString {
 public:
-    void *d;
+    struct Data {
+        int ref;
+        int alloc, size;
+        unsigned short *data;
+        unsigned short clean : 1;
+        unsigned short simpletext : 1;
+        unsigned short righttoleft : 1;
+        unsigned short asciiCache : 1;
+        unsigned short capacity : 1;
+        unsigned short reserved : 11;
+        unsigned short array[1]; // Qt 4.8.6 qstring.h Data tail; sizeof(Data)==20 matches _ZN7QString11shared_nullE @0x6a1598 OBJECT 20 .bss (canonical moc_serial_object.cpp; was void* d)
+    };
+    Data *d;
     ~QString();
     QString &operator=(const QString &other);
     bool isEmpty() const;

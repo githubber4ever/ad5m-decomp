@@ -80,7 +80,14 @@ public:
     struct Data {
         QBasicAtomicInt ref;
         int alloc, size;
-        void *data;
+        unsigned short *data;
+        unsigned short clean : 1;
+        unsigned short simpletext : 1;
+        unsigned short righttoleft : 1;
+        unsigned short asciiCache : 1;
+        unsigned short capacity : 1;
+        unsigned short reserved : 11;
+        unsigned short array[1]; // Qt 4.8.6 qstring.h Data tail; sizeof(Data)==20 matches _ZN7QString11shared_nullE @0x6a1598 OBJECT 20 .bss (canonical moc_serial_object.cpp/moc_main_window.cpp; was void* data 16B)
     };
     Data *d; // +0x00 (4B, qstring.h Data*)
     static Data shared_null;
@@ -160,7 +167,10 @@ public:
 };
 
 struct QMetaObject {
-    enum Call { InvokeMetaMethod = 0 };
+    enum Call { InvokeMetaMethod = 0, ReadProperty, WriteProperty, ResetProperty,
+                QueryPropertyDesignable, QueryPropertyScriptable,
+                QueryPropertyStored, QueryPropertyEditable, QueryPropertyUser,
+                CreateInstance = 50 };
     const QMetaObject *superdata;
     const char *stringdata;
     const uint32_t *data;
