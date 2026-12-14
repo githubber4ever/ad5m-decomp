@@ -58,10 +58,15 @@ public:
 
 class GetConfigFile {
 public:
+    // Binary singleton _ZZ13getConfigFilevE13getConfigFile @0x6a1fa8
+    // (.bss sec26, 4B OBJECT; ctor @0xf8358 stores Config* at +0,
+    // configFile() @0xf8374 loads [this+0]; canonical print_ui.cpp).
+    // Empty class was 1B vs stock 4B.
+    Config *m_cfg; // +0x00
     Config *configFile();
 };
 
-GetConfigFile *getConfigFile();
+extern GetConfigFile *getConfigFile();
 
 class HttpCmdManager {
 public:
