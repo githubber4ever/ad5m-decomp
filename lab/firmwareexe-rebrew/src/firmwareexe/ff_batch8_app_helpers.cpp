@@ -485,7 +485,7 @@ AppRegInfo::AppRegInfo() {}
 // Binary: _ZTI24CloudDecompressingDialog @0x3e8214 base _ZTI7QDialog,
 // staticMetaObject @0x3e8190 superdata _ZN7QDialog16staticMetaObjectE,
 // _ZTV24CloudDecompressingDialog 264B with QDialog::setVisible at slot
-// 15 (+0x34 from vptr). The QWidget stub above has setVisible at the
+// 13 (+0x34 from vptr; vtable entry 15, 0x31c1c PLT). The QWidget stub above has setVisible at the
 // same +0x34 offset (v1..v11 pad the QObject slots), so showDialog's
 // vtable load at +0x34 is unchanged; spelling the true QDialog base
 // (via this TU's QDialog, whose qt_metacall override would shift

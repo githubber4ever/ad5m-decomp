@@ -58,7 +58,8 @@ int platform_smc_handle(struct thread_smc_args *args)
 		case CAN_SUBCMD_INIT:
 			ret = can_check_chip_id(CAN_CHIP_ID_T113);
 			if (!ret) {
-				can_check_config(can_id, CAN_GPIO_PA, CAN0_PA,
+				can_check_config(can_id, CAN_GPIO_PA,
+						 can_id == 0 ? CAN0_PA : CAN1_PA,
 						 CAN_CCU_BGR_PA);
 				can_get_addr(can_id, &smc_can_gpio_va,
 					     &smc_can_ctrl_va, &smc_can_ccu_va);

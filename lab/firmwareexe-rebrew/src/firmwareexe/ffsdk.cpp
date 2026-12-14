@@ -53,7 +53,8 @@ public:
 
     // +0x00 vptr. Stock _ZTVN5ffsdk10CommServerE @0x60aac0, .rodata,
     // 24B: [0, _ZTI@0x60aaf8, D1=0, D0=0, __cxa_pure_virtual,
-    // __cxa_pure_virtual]; slots 4/5 are pure start/stop, overridden
+    // __cxa_pure_virtual]; vptr slots 2/3 (entries 4/5) are pure
+    // start/stop, overridden
     // in NetworkServer (_ZTVN5ffsdk13NetworkServerE @0x60b830).
     // Canonical per ff_batch8_ffsdk2.cpp/ff_batch11_o0_socket.cpp;
     // this TU emits no CommServer vtable, so declaring the virtuals
