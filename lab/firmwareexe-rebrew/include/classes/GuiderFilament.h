@@ -58,6 +58,14 @@ public:
     void closeWidget();
     void on_drop_clicked();
     void doLoadProgress();
+    // Remaining Qt4 slots (qt_meta_data_GuiderFilament methodCount 10;
+    // symtab _ZN14GuiderFilament23on_filamentType_clickedEv 2B @0x18d4a8,
+    // _ZN14GuiderFilament15on_back_clickedEv 68B @0x18d460,
+    // _ZN14GuiderFilament16on_back2_clickedEv 4B @0x18d4a4; moc cases
+    // 2/6/8 in ff_batch9_moc20.cpp). Declared-only here (scaffold).
+    void on_filamentType_clicked();
+    void on_back_clicked();
+    void on_back2_clicked();
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   closeWidget()
     //   slot:   confirmType(Filament_Type,int)

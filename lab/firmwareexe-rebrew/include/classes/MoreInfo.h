@@ -42,6 +42,113 @@ public:
     bool m_zStop;                  // +0x24
     uint8_t pad_25[3];             // +0x25..+0x27
     int m_servoAngle;              // +0x28
+    // Qt4 meta-object declarations (qt_meta_data_MoreInfo @0x3d6a64:
+    // methodCount 100 = 1 signal + 99 slots, signalCount 1;
+    // qt_meta_stringdata_MoreInfo @0x3d6228 2108B). All void(); sole
+    // parameterised slot showInputShaperInfo(QString) (symtab
+    // _ZN8MoreInfo19showInputShaperInfoE7QString). Declared-only
+    // here (scaffold header); bodies in canonical TUs
+    // (ff_batch11_moreinfo.cpp et al.).
+    void sig_pidComplete();
+    void on_restart_clicked();
+    void on_switchEnv_clicked();
+    void on_envLock_clicked();
+    void slot_temp();
+    void on_btn0_clicked();
+    void on_btn1_clicked();
+    void on_btn2_clicked();
+    void on_btn3_clicked();
+    void on_btn4_clicked();
+    void on_btn5_clicked();
+    void on_btn6_clicked();
+    void on_btn7_clicked();
+    void on_btn8_clicked();
+    void on_btn9_clicked();
+    void on_btnPoint_clicked();
+    void on_negative_clicked();
+    void on_btnG_clicked();
+    void on_send_clicked();
+    void on_btnM_clicked();
+    void on_btnE_clicked();
+    void on_btnF_clicked();
+    void on_btnS_clicked();
+    void on_btnT_clicked();
+    void on_btnX_clicked();
+    void on_btnY_clicked();
+    void on_btnZ_clicked();
+    void on_btnSpace_clicked();
+    void on_remove_clicked();
+    void on_M112_clicked();
+    void on_restart2_clicked();
+    void on_chamberFan_clicked();
+    void on_clearScreen_clicked();
+    void on_extruderHeaterFan_clicked();
+    void on_testPin_clicked();
+    void on_bed_inc_t_clicked();
+    void on_bed_dec_t_clicked();
+    void on_bed_inc_clicked();
+    void on_bed_dec_clicked();
+    void on_bed_start_clicked();
+    void on_bed_stop_clicked();
+    void slot_checkBedTemperature();
+    void on_nozzle_inc_t_clicked();
+    void on_nozzle_dec_t_clicked();
+    void on_nozzle_inc_clicked();
+    void on_nozzle_dec_clicked();
+    void on_nozzle_start_clicked();
+    void on_nozzle_stop_clicked();
+    void slot_checkNozzleTemperature();
+    void on_getCfg_clicked();
+    void on_putCfg_clicked();
+    void on_xyInc_clicked();
+    void on_xyDec_clicked();
+    void on_xyStart_clicked();
+    void slot_xyTest();
+    void on_zInc_clicked();
+    void on_zDec_clicked();
+    void on_zStart_clicked();
+    void slot_zTest();
+    void on_startX_clicked();
+    void on_setX_clicked();
+    void on_startY_clicked();
+    void on_setY_clicked();
+    void showInputShaperInfo(QString info);
+    void on_Home_clicked();
+    void on_close_clicked();
+    void on_saveconfig_clicked();
+    void on_filter0Fan_clicked();
+    void on_filter1Fan_clicked();
+    void on_home_clicked();
+    void on_startXY_clicked();
+    void on_xyStop_clicked();
+    void on_zStop_clicked();
+    void on_filament_clicked();
+    void on_pcbFan_clicked();
+    void on_servo_clicked();
+    void on_filter_inc_clicked();
+    void on_filter_dec_clicked();
+    void on_internelFan_clicked();
+    void on_external_clicked();
+    void on_pid_clicked();
+    void on_pid_inc_clicked();
+    void on_pid_dec_clicked();
+    void on_pidStart_clicked();
+    void on_pidSave_clicked();
+    void doPidStart();
+    void slot_pidComplete();
+    void on_zOffset_clicked();
+    void on_setOffset_clicked();
+    void on_offset1_clicked();
+    void on_offset2_clicked();
+    void on_offset3_clicked();
+    void on_h_nozzle_inc_t_clicked();
+    void on_h_nozzle_dec_t_clicked();
+    void on_h_nozzle_start_clicked();
+    void on_h_nozzle_stop_clicked();
+    void on_tempInc_clicked();
+    void on_tempDec_clicked();
+    void on_tempStart_clicked();
+    void on_tempStop_clicked();
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_pidComplete()
 
