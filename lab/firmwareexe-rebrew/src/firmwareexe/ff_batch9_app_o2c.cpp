@@ -72,6 +72,18 @@ public:
     void update();
 };
 
+// Canonical Qt 4.8.6 chains (settings_ui.cpp / ff_batch11_print_wifi.cpp):
+// QPushButton : QAbstractButton : QWidget, QLabel : QWidget. Empty
+// stubs (no virtuals/members) -- pointer types only below; the only
+// dereferences here are inherited QWidget::setVisible (slot 13) on
+// hideCamera, so codegen is unchanged.
+class QAbstractButton : public QWidget {
+};
+class QPushButton : public QAbstractButton {
+};
+class QLabel : public QWidget {
+};
+
 class QDialog : public QWidget {
 };
 
@@ -84,10 +96,13 @@ public:
 // @0x3a0d44 stored [r4]; +0x1f4 "hideCamera" @0x3a2d8c stored
 // [r4,#0x1f4] @0x8a5d8. Canonical map: ff_batch11_kb_temp.cpp Ui::Settings
 // (+0x64 tabNetwork in ff_batch8_settings_ui.cpp is aliases/same widget).
+// hideCamera is QLabel* in canonical Ui_Settings (settings_ui.cpp:
+// QLabel C1 + setObjectName @0x834c4); setVisible below resolves to
+// the inherited QWidget virtual slot 13 either way.
 struct SettingsUi {
     QTabWidget *tabWidget; // +0x00
     uint8_t pad4[0x1f0];
-    QWidget *hideCamera; // +0x1f4
+    QLabel *hideCamera; // +0x1f4
 };
 
 class QMainWindow : public QWidget {
@@ -157,14 +172,14 @@ public:
 // (canonical ff_batch11_print_wifi.cpp): +0x7c groupBox, +0x84
 // listChara, +0x88 listTime, +0x8c groupBox2, +0x9c selectAllBtn,
 // +0xa4 local, +0xa8 usb. No body in this TU touches ui, so codegen
-// is unchanged. QWidget* for button slots (QPushButton* canonical;
-// no button-specific call here).
+// is unchanged. listChara/listTime are QPushButton* there
+// (QPushButton C1 in setupUi); kept canonical here.
 struct Ui_ShowFileList {
     uint8_t pad0[0x7c];
     QWidget *groupBox; // +0x7c (was pageBar)
     uint8_t pad1[4];
-    QWidget *listChara;  // +0x84
-    QWidget *listTime;   // +0x88
+    QPushButton *listChara;  // +0x84
+    QPushButton *listTime;   // +0x88
     QWidget *groupBox2; // +0x8c (was selectBar)
     uint8_t pad2[0x0c];
     QWidget *selectAllBtn; // +0x9c

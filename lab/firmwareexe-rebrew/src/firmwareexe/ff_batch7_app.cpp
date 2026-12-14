@@ -108,6 +108,18 @@ public:
     void update();
 };
 
+// Canonical Qt 4.8.6 chains (settings_ui.cpp / ff_batch11_print_wifi.cpp):
+// QPushButton : QAbstractButton : QWidget, QLabel : QWidget. Empty
+// stubs (no virtuals/members) -- pointer types only below; every call
+// on them here is the inherited QWidget::setVisible virtual (slot 13),
+// so codegen is unchanged.
+class QAbstractButton : public QWidget {
+};
+class QPushButton : public QAbstractButton {
+};
+class QLabel : public QWidget {
+};
+
 // Settings/ShowFileList/MoreInfo/MachineInfo and Guider*/License/
 // MaintenanceDialog/ShowBigPicture/PrintCompleteDialog: QDialog per
 // ff_batch9_qwidget_thunks.cpp (_ZTI base _ZTI7QDialog +
@@ -282,14 +294,15 @@ public:
 // +0xa4 local, +0xa8 usb. on_local/on_usb load ui+0x7c
 // (setVisible(1)) then ui+0x8c (setVisible(0)) in binary order.
 // Intermediate slots named at canonical offsets/types per
-// ff_batch11_print_wifi.cpp (QPushButton* there; QWidget* here, no
-// button-specific call in this TU) -- offsets/codegen unchanged.
+// ff_batch11_print_wifi.cpp Ui_ShowFileList (setupUi @0x72d24:
+// listChara/listTime are QPushButton ctor targets; only groupBox/
+// groupBox2 are dereferenced here, via QWidget::setVisible).
 struct Ui_ShowFileList {
     uint8_t pad0[0x7c];
     QWidget *groupBox; // +0x7c (was pageBar)
     uint8_t pad1[4];
-    QWidget *listChara;  // +0x84
-    QWidget *listTime;   // +0x88
+    QPushButton *listChara;  // +0x84
+    QPushButton *listTime;   // +0x88
     QWidget *groupBox2; // +0x8c (was selectBar)
     uint8_t pad2[0x0c];
     QWidget *selectAllBtn; // +0x9c
@@ -298,10 +311,14 @@ struct Ui_ShowFileList {
     QWidget *usb;   // +0xa8
 };
 
+// Canonical Ui_Settings (settings_ui.cpp, setupUi @0x834c4):
+// tabWidget@+0x00 QTabWidget*, hideCamera@+0x1f4 QLabel* (QLabel C1).
+// No body in this TU dereferences SettingsUi; the o2c copy calls
+// only inherited QWidget::setVisible on hideCamera.
 struct SettingsUi {
     QTabWidget *tabWidget; // +0x00
     uint8_t pad4[0x1f0];
-    QWidget *hideCamera; // +0x1f4
+    QLabel *hideCamera; // +0x1f4
 };
 
 class ShowFileList : public QDialog { // _ZTI12ShowFileList base _ZTI7QDialog
@@ -348,16 +365,17 @@ public:
     void updateCameraPage(bool hasCamera);
 };
 
-// Ui::MoreInfo in ff_batch11_moreinfo.cpp/flashforge_ui.cpp;
-// +0x1b0 via setVisible in on_pidStart (0x909f8: ldr.w [r3,#0x1b0]
-// then vtable +0x34). Canonical slot at +0x1b0 is pidSave
-// (ff_batch11_moreinfo.cpp Ui::MoreInfo: pidStart@+0x1ac,
-// pidSave@+0x1b0, both QPushButton*); "pidBtn" was unattested.
-// QWidget* here (no QPushButton stub in this TU; setVisible resolves
-// via QWidget slot 13 either way) -- offset/codegen unchanged.
+// Ui::MoreInfo in ff_batch11_moreinfo.cpp (Ui_MoreInfo::setupUi
+// @0x950e8 stores every slot; canonical map there): tabWidget@+0x00
+// QTabWidget*, pidStart@+0x1ac / pidSave@+0x1b0 QPushButton*. Only
+// pidSave is dereferenced here (on_pidStart @0x909f8: ldr.w
+// [r3,#0x1b0] then vtable +0x34 = inherited QWidget::setVisible);
+// naming the head/tail slots is layout-only, offsets unchanged.
 struct Ui_MoreInfo {
-    uint8_t pad_[0x1b0];
-    QWidget *pidSave; // +0x1b0 (was pidBtn)
+    QTabWidget *tabWidget; // +0x00
+    uint8_t pad_04[0x1ac - 0x04];
+    QPushButton *pidStart; // +0x1ac
+    QPushButton *pidSave; // +0x1b0 (was pidBtn)
 };
 
 class MoreInfo : public QDialog { // _ZTI8MoreInfo base _ZTI7QDialog

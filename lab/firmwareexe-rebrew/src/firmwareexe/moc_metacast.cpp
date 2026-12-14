@@ -1737,12 +1737,12 @@ public:
     std::string m_regInfo_d; // +0x1c
     std::string m_regInfo_e; // +0x20
     uint8_t pad24[0x04];
-    bool m_connectStatus;
-    bool m_kickout;
+    bool m_connectStatus; // +0x28 (nim_manager.cpp canonical)
+    bool m_kickout;       // +0x29
     uint8_t pad2a[0x06];
-    bool m_b30;
+    bool m_b30;           // +0x30
     uint8_t pad31[0x03];
-    bool m_delayLogin;
+    bool m_delayLogin;    // +0x34
     static const QMetaObject staticMetaObject;
     inline void sigNimConnected() { QMetaObject::activate(this, &staticMetaObject, 0, 0); }
     inline void sigNimLoginFailed() { QMetaObject::activate(this, &staticMetaObject, 1, 0); }
