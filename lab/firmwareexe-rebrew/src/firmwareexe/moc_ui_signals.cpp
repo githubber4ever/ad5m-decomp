@@ -87,8 +87,7 @@ enum Language_Type { LANGUAGE_TYPE_0 = 0 };
 // Class declarations (hoisted; bodies below in VA order grouped
 // by owning class -- same layout as ff_batch7_extra.cpp /
 // ff_batch9_final_o2.cpp: all decls above, only ADDRESS/SYMBOL
-// bodies follow. Decl text unchanged by hoist; each class was
-// interleaved with its emitter bodies. Bodies/flags unchanged.)
+// bodies follow; bodies grouped by owning class below.)
 // ============================================================
 
 // --- class ShowFileList : public QDialog (moc signal emitters) ---

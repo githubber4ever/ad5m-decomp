@@ -418,10 +418,7 @@ void Config::initWebConsoleInfo()
     reinterpret_cast<std::string *>(raw + 0x224)->assign("1234", 4);
 }
 
-// ============================================================
-// UpdateManager::checkUpdateFromUpdateSever
-// ============================================================
-
+// --- UpdateManager (UpdateManager.cpp) ---
 // ADDRESS: FIRMWAREEXE 0x00152de0
 // SYMBOL: _ZN13UpdateManager26checkUpdateFromUpdateSeverEv
 int UpdateManager::checkUpdateFromUpdateSever()
@@ -438,10 +435,7 @@ int UpdateManager::checkUpdateFromUpdateSever()
     return ret;
 }
 
-// ============================================================
-// GlobalApplication::GlobalApplication
-// ============================================================
-
+// --- GlobalApplication (GlobalApplication.cpp) ---
 // ADDRESS: FIRMWAREEXE 0x001a9c20
 // SYMBOL: _ZN17GlobalApplicationC1ERiPPc
 GlobalApplication::GlobalApplication(int &argc, char **argv)
@@ -454,10 +448,7 @@ GlobalApplication::GlobalApplication(int &argc, char **argv)
     m_timer->start();
 }
 
-// ============================================================
-// CameraFacade::CameraFacade
-// ============================================================
-
+// --- CameraFacade (CameraFacade.cpp) ---
 // ADDRESS: FIRMWAREEXE 0x00230e60
 // SYMBOL: _ZN12CameraFacadeC1Ev
 CameraFacade::CameraFacade()

@@ -177,9 +177,7 @@ struct Ui_NetworkHot {
 // Remaining class declarations (hoisted; bodies below in VA
 // order grouped by owning class -- same layout as
 // ff_batch7_extra.cpp / ff_batch9_final_o2.cpp: all decls above,
-// only ADDRESS/SYMBOL bodies follow. Decl text unchanged by hoist;
-// NetworkHot/QrencodeApp/AppClient/NimManager were interleaved
-// with their bodies. Cross-file consolidation of these 5 rows
+// only ADDRESS/SYMBOL bodies follow. Cross-file consolidation of these 5 rows
 // (Config/AppClient/NimManager clusters contiguous in .symtab:
 // Config 0xecb85.., AppClient 0x1b196d.., NimManager 0x255f49..)
 // is blocked on `rebrew source rehome` refusing C++ method names
@@ -227,10 +225,7 @@ public:
 };
 
 
-// ============================================================
-// Config::getRegionDomains (0x000ecc9c)
-// ============================================================
-
+// --- Config::getRegionDomains ---
 // ADDRESS: FIRMWAREEXE 0x000ecc9c
 // SYMBOL: _ZN6Config16getRegionDomainsEv
 region_domains Config::getRegionDomains()
@@ -241,10 +236,7 @@ region_domains Config::getRegionDomains()
     return r;
 }
 
-// ============================================================
-// NetworkHot::initShowMsgPage (0x0010d0d4)
-// ============================================================
-
+// --- NetworkHot::initShowMsgPage ---
 // ADDRESS: FIRMWAREEXE 0x0010d0d4
 // SYMBOL: _ZN10NetworkHot15initShowMsgPageEv
 void NetworkHot::initShowMsgPage()
@@ -256,10 +248,7 @@ void NetworkHot::initShowMsgPage()
     }
 }
 
-// ============================================================
-// QrencodeApp::invertAndAddFive (0x001aa54c)
-// ============================================================
-
+// --- QrencodeApp::invertAndAddFive ---
 // ADDRESS: FIRMWAREEXE 0x001aa54c
 // SYMBOL: _ZN11QrencodeApp16invertAndAddFiveERKSs
 std::string QrencodeApp::invertAndAddFive(const std::string &str)
@@ -271,10 +260,7 @@ std::string QrencodeApp::invertAndAddFive(const std::string &str)
     return res;
 }
 
-// ============================================================
-// AppClient::timeToString (0x001b199c)
-// ============================================================
-
+// --- AppClient::timeToString ---
 // ADDRESS: FIRMWAREEXE 0x001b199c
 // SYMBOL: _ZN9AppClient12timeToStringEl
 std::string AppClient::timeToString(long t)
@@ -286,10 +272,7 @@ std::string AppClient::timeToString(long t)
     return std::string(buf);
 }
 
-// ============================================================
-// NimSendMsgCB (0x00256444)
-// ============================================================
-
+// --- NimSendMsgCB ---
 // ADDRESS: FIRMWAREEXE 0x00256444
 // SYMBOL: _Z12NimSendMsgCBPKcPKv
 void NimSendMsgCB(const char *json_extension, const void *user_data)

@@ -184,15 +184,10 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
 
-// Unanchored helper (GlobalDomainManager::nextRandom; used by calcNextRefreshMs):
-uint64_t GlobalDomainManager::nextRandom()
-{
-    m_rngState = m_rngState * 0x5851f42d4c957f2dULL + 0x14057b7ef767814fULL;
-    return m_rngState >> 33;
-}
-
 // ============================================================
-// Class declarations continued (bodies below in VA order)
+// Class declarations continued (all decls above bodies; the
+// unanchored GlobalDomainManager::nextRandom helper used by
+// calcNextRefreshMs lives with its class bodies below)
 // ============================================================
 class HttpCmdManager : public QObject {
 public:
@@ -575,7 +570,7 @@ int DownLoadFile::postFormData(
     return ret;
 }
 
-// --- AppClient (+ AppRegInfo copy ctor) ---
+// --- AppClient (incl. slots + AppRegInfo copy ctor at 0x001d161c) ---
 // ADDRESS: FIRMWAREEXE 0x001b0ccc
 // SYMBOL: _ZN9AppClient8initDataEv
 void AppClient::initData()
@@ -734,7 +729,6 @@ std::string AppClient::getLightStatus()
     return res;
 }
 
-// --- AppClient slots ---
 // ADDRESS: FIRMWAREEXE 0x001c88ac
 // SYMBOL: _ZN9AppClient11slotMqttMsgESs
 void AppClient::slotMqttMsg(std::string msg)
@@ -749,7 +743,6 @@ void AppClient::slotHttpCmdMsg(std::string msg)
     parseResponse(msg, "HTTP");
 }
 
-// --- AppRegInfo ---
 // ADDRESS: FIRMWAREEXE 0x001d161c
 // SYMBOL: _ZN10AppRegInfoC2ERKS_
 AppRegInfo::AppRegInfo(const AppRegInfo &other)
@@ -782,6 +775,13 @@ GlobalDomainManager::GlobalDomainManager(QObject *parent)
     : QObject(parent), m_stop(false), m_thread(0), m_threadStarted(false), m_forceRefresh(false), m_accelerate(false), m_keepAlive(false), m_failCount(0), m_nextRefreshMs(0), m_rngState(0), m_emptyDataCount(0), m_net(new AppNetworkManager(10))
 {
     m_rngState = nowMs() ^ reinterpret_cast<unsigned long>(this);
+}
+
+// Unanchored helper (GlobalDomainManager::nextRandom; used by calcNextRefreshMs):
+uint64_t GlobalDomainManager::nextRandom()
+{
+    m_rngState = m_rngState * 0x5851f42d4c957f2dULL + 0x14057b7ef767814fULL;
+    return m_rngState >> 33;
 }
 
 // ADDRESS: FIRMWAREEXE 0x001df2a8
