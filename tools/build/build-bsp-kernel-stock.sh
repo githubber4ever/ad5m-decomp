@@ -130,7 +130,7 @@ backports = ['drivers/net/can/sunxi_can.c',
 backport_hashes = {}
 for name in backports:
     data = subprocess.check_output(['git', '-C', str(tina_bsp),
-                                    'show', pins['tina-bsp-kernel']['sha'] + ':' + name])
+                                    'show', pins['tina-bsp-kernel']['sha'] + ':' + name], timeout=30)
     (src / name).write_bytes(data)
     backport_hashes[name] = hashlib.sha256(data).hexdigest()
 (out / 'inputs.json').write_text(json.dumps({

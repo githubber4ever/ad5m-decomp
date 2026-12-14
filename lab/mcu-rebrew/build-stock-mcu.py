@@ -193,7 +193,7 @@ def find_tool(name: str) -> str:
 def run(cmd: list[str], verbose: bool = False) -> subprocess.CompletedProcess[str]:
     if verbose:
         print("  $", " ".join(cmd))
-    res = subprocess.run(cmd, capture_output=True, text=True)
+    res = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
     if res.returncode != 0:
         sys.stderr.write(f"Command failed ({res.returncode}): {' '.join(cmd)}\n")
         if res.stdout:
