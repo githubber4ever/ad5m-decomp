@@ -10,9 +10,43 @@
  * writable scope; staging it in ff_batch9_moc07.cpp (out of
  * scope) or rehoming via `rebrew source rehome` (refuses C++
  * methods, 6.154.0) is blocked, so keep split until both
- * endpoints + moc07 are in one lane's scope. Only the
- * _GLOBAL__sub_I below remains unmatched in this skeleton. */
+ * endpoints + moc07 are in one lane's scope.
+ * _GLOBAL__sub_I (54B @0x0003a3e8): staged below via the stock
+ * TU-local static QString. Stock disassembly is the direct
+ * QString(const char*) ctor shape (fromAscii_helper(r0=":/res/icon/",
+ * r1=-1), str to ICON_PATH, __cxa_atexit tail), i.e.
+ * `static QString ICON_PATH(":/res/icon/");` -- NOT
+ * `= QString::fromAscii(...)` (that holds the address in r4
+ * across the call). qt_static_metacall is staged unanchored
+ * (bound body stays in ff_batch9_moc07.cpp) only so GCC names
+ * the initializer _GLOBAL__sub_I__ZN11GuiderStart18qt_static_metacall...
+ * as in stock.
+ */
+#include <QtCore/QString>
+#include <stdint.h>
 
-// ADDRESS: 0x0003a3e8
+struct QMetaObject {
+    enum Call { InvokeMetaMethod = 0 };
+};
+class QObject {
+public:
+    virtual ~QObject();
+};
+
+static QString ICON_PATH(":/res/icon/");
+
+class GuiderStart {
+public:
+    static void qt_static_metacall(QObject *, QMetaObject::Call, int, void **);
+};
+// ADDRESS: FIRMWAREEXE 0x0003a3e8
 // SYMBOL: _GLOBAL__sub_I__ZN11GuiderStart18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
-// DEMANGLED: _GLOBAL__sub_I__ZN11GuiderStart18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv  (54 B)
+// Staged unanchored (bound row in ff_batch9_moc07.cpp, out of scope):
+// present only to anchor the _GLOBAL__sub_I mangling above.
+void GuiderStart::qt_static_metacall(QObject *o, QMetaObject::Call c, int id, void **a)
+{
+    (void)o;
+    (void)c;
+    (void)id;
+    (void)a;
+}

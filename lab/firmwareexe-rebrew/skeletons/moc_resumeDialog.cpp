@@ -9,9 +9,43 @@
  * (qt_metacall 0x271c84). Staging only metaObject here would
  * strand it from its qt_static_metacall owner, and `rebrew
  * source rehome` refuses C++ methods (6.154.0), so keep split
- * until ff_batch7_moc.cpp is in the same lane's scope. Only the
- * _GLOBAL__sub_I below remains unmatched in this skeleton. */
+ * until ff_batch7_moc.cpp is in the same lane's scope.
+ * _GLOBAL__sub_I (54B @0x0003aa68): staged below via the stock
+ * TU-local static QString. Stock disassembly is the direct
+ * QString(const char*) ctor shape (fromAscii_helper(r0=":/res/icon/",
+ * r1=-1), str to ICON_PATH, __cxa_atexit tail), i.e.
+ * `static QString ICON_PATH(":/res/icon/");` -- NOT
+ * `= QString::fromAscii(...)` (that holds the address in r4
+ * across the call). qt_static_metacall is staged unanchored
+ * (bound body stays in ff_batch7_moc.cpp) only so GCC names
+ * the initializer _GLOBAL__sub_I__ZN12ResumeDialog18qt_static_metacall...
+ * as in stock.
+ */
+#include <QtCore/QString>
+#include <stdint.h>
 
-// ADDRESS: 0x0003aa68
+struct QMetaObject {
+    enum Call { InvokeMetaMethod = 0 };
+};
+class QObject {
+public:
+    virtual ~QObject();
+};
+
+static QString ICON_PATH(":/res/icon/");
+
+class ResumeDialog {
+public:
+    static void qt_static_metacall(QObject *, QMetaObject::Call, int, void **);
+};
+// ADDRESS: FIRMWAREEXE 0x0003aa68
 // SYMBOL: _GLOBAL__sub_I__ZN12ResumeDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
-// DEMANGLED: _GLOBAL__sub_I__ZN12ResumeDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv  (54 B)
+// Staged unanchored (bound row in ff_batch7_moc.cpp, out of scope):
+// present only to anchor the _GLOBAL__sub_I mangling above.
+void ResumeDialog::qt_static_metacall(QObject *o, QMetaObject::Call c, int id, void **a)
+{
+    (void)o;
+    (void)c;
+    (void)id;
+    (void)a;
+}
