@@ -232,6 +232,14 @@ public:
 
 class GetConfigFile {
 public:
+    // Binary: ctor _ZN13GetConfigFileC1Ev @0xf8358 `str r0,[r4,#0]`
+    // (Config::getInstance() result at +0), configFile() @0xf8374
+    // `ldr r0,[r0,#0]`; singleton _ZZ13getConfigFilevE13getConfigFile
+    // 4B @0x6a1fa8 (.bss). Empty class was 1B. Canonical spelling
+    // ff_batch8_ui_dialogs.cpp/ff_batch9_polish.cpp/print_ui.cpp.
+    // Codegen-neutral here (only the getConfigFile()->configFile()
+    // chain is called; m_cfg never accessed directly).
+    Config *m_cfg; // +0x00
     Config *configFile();
 };
 
