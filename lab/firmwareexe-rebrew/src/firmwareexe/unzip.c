@@ -188,13 +188,9 @@ typedef struct unz_filefunc32_def_s {
    Spans with no naming evidence stay reserved. */
 typedef struct file_in_zip64_read_info_s {
     Bytef *read_buffer; /* +0x00 */
-    z_stream stream; /* +0x04 (0x38) */
-    /* +0x3c: 8B-alignment pad before pos_in_zipfile ZPOS64_T. Never a named field. */
-    uint8_t alignment_pad_after_stream[0x04]; /* +0x3c..0x3f */
+    z_stream stream; /* +0x04 (0x38); +0x3c..0x3f implicit ABI pad */
     ZPOS64_T pos_in_zipfile; /* +0x40 */
-    int inflate_init; /* +0x48 */
-    /* +0x4c: 8B-alignment pad before compressed_size ZPOS64_T. Never a named field. */
-    uint8_t alignment_pad_after_inflate_init[0x04]; /* +0x4c..0x4f */
+    int inflate_init; /* +0x48; +0x4c..0x4f implicit ABI pad */
     ZPOS64_T compressed_size; /* +0x50 */
     uLong size_extrafield_local; /* +0x58 */
     ZPOS64_T offset_extrafield_local; /* +0x60 */
@@ -205,9 +201,7 @@ typedef struct file_in_zip64_read_info_s {
     ZPOS64_T rest_read_uncompressed; /* +0x80 */
     unz_filefunc64_32_def zfile_func; /* +0x88 (0x2c) */
     void *filestream; /* +0xb4 */
-    int compression_method; /* +0xb8 */
-    /* +0xbc: 8B-alignment pad before byte_before_the_zipfile ZPOS64_T. Never a named field. */
-    uint8_t alignment_pad_after_compression_method[0x04]; /* +0xbc..0xbf */
+    int compression_method; /* +0xb8; +0xbc..0xbf implicit ABI pad */
     ZPOS64_T byte_before_the_zipfile; /* +0xc0 */
     int raw; /* +0xc8 */
 } file_in_zip64_read_info_s;
@@ -312,10 +306,7 @@ typedef struct unz_file_info64_internal_s {
 typedef struct unz64_s {
     unz_filefunc64_32_def zfile_func64; /* +0x00 (0x2c) */
     int is64bitOpenFunction; /* +0x2c */
-    void *filestream; /* +0x30 */
-    /* +0x34: 8B-alignment pad before gi's ZPOS64_T number_entry
-     * (cf. zip.c twin alignment_pad_before_gi). Never a named field. */
-    uint8_t alignment_pad_before_gi[4]; /* +0x34 */
+    void *filestream; /* +0x30; +0x34..0x37 implicit ABI pad */
     unz_global_info64 gi; /* +0x38: number_entry (8B), +0x40: size_comment (4B) */
     ZPOS64_T byte_before_the_zipfile; /* +0x48 */
     ZPOS64_T num_file; /* +0x50 */
@@ -344,7 +335,6 @@ _Static_assert(offsetof(unz64_s, pos_in_central_dir) == 0x58, "pos_in_central_di
 _Static_assert(offsetof(unz64_s, current_file_ok) == 0x60, "current_file_ok +0x60");
 _Static_assert(offsetof(unz64_s, cur_file_info) == 0x80, "cur_file_info +0x80");
 _Static_assert(offsetof(unz64_s, cur_file_info_internal) == 0xd8, "cur_file_info_internal +0xd8");
-_Static_assert(offsetof(unz64_s, alignment_pad_before_gi) == 0x34, "alignment pad +0x34");
 _Static_assert(offsetof(unz64_s, central_pos) == 0x68, "central_pos +0x68");
 _Static_assert(offsetof(unz64_s, size_central_dir) == 0x70, "size_central_dir +0x70");
 _Static_assert(offsetof(unz64_s, offset_central_dir) == 0x78, "offset_central_dir +0x78");
