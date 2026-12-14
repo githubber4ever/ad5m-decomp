@@ -43,6 +43,21 @@
 // move-assignment @0x0037b1d8 between create_options and
 // ssl_options; duplicate 0x00379308 anchor is the gnu++98
 // parse fallback below (mutually exclusive #if branches).
+// Companion rows stay split by original paho TU, same flags
+// (-O2 -std=gnu++11 -fno-exceptions, toml): lib_batch8_mqttpp.cpp
+// (31 rows) holds connect_options set_ssl 0x003772dc/0x003772f0,
+// set_clean_session 0x00377304, set_clean_start 0x00377310,
+// set_mqtt_version 0x00377588, set_automatic_reconnect 0x00377598,
+// create_options default ctor 0x003792f8 and ssl_options
+// set_enable_server_cert_auth 0x0037c198 -- VA-interleaved with
+// this TU's setters above, so a single global VA order would
+// split each class layout from its definitions (see header).
+// Folding needs a rebrew rehome of the 11 rows bound here
+// (writes rebrew-functions.toml, never hand-edit) into a file
+// outside this lane's writable scope; keep split, do not
+// duplicate definitions. properties copy-assignment @0x0037b1b0
+// below stays unanchored: no toml row exists for it, and this
+// TU's non-PIC -O2 group does not reproduce its -fPIC bytes.
 namespace mqtt {
 
 static inline const char* c_str_opt(const std::string& s) {

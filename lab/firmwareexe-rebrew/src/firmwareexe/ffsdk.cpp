@@ -11,6 +11,20 @@
 // this file only (its toml row carries no file/symbol binding; the
 // other 27 rows bind here), so `rebrew test` on this file is what
 // verifies it (RELOC, -O0 -std=gnu++11).
+// Not consolidated further here (same -O0 family, stay split):
+// ffsdk rows in ff_batch8_ffsdk.cpp (27), ff_batch8_ffsdk2.cpp (10),
+// ff_batch9_o0_sdk.cpp (10), ff_batch9_o0_sdk2.cpp (6),
+// ff_batch10_o0_sdk.cpp (13), ff_batch8_o0_extra.cpp (8) all carry
+// `-O0 -std=gnu++11` while this TU's 27 bound rows carry bare `-O0`
+// (cmd_default's unbound row is `-O0 -std=gnu++11`), and
+// ff_batch11_o0_socket.cpp adds -ffunction-sections; merging needs
+// a rebrew rehome (writes rebrew-functions.toml, never hand-edit)
+// plus flag unification, and the other files are outside this
+// lane's writable scope. ffsdk_file_handle.cpp (4, bare -O0)
+// matches these flags exactly but is likewise out of scope; no
+// definition is duplicated here. Stock TUs are per class here
+// (STT_FILE FileManager.cpp in metadata/tu-coverage.txt), not one
+// stock ffsdk.cpp holding all of the above.
 // std::function is forward-declared, not <functional>-included:
 // this TU's toolchain-None group has no sysroot include path for
 // <functional> (compile error verified 2026-12-14), and every use

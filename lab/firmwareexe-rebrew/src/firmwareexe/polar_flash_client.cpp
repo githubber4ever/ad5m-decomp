@@ -18,11 +18,20 @@
 #define POLAR_QT_ATOMIC 0
 #endif
 
-// TU layout: consolidated -O2 client/listener TUs in VA order
-// (class-owned sections below): ServerListener
-// 0x000f9a48..0x0026a920 (body + moc_serverlistener), FlashClient
-// 0x00102a08..0x0026ae64 (body + moc_flashclient), PolarClient
-// 0x0015ef00..0x0026ca28 (body + moc_polarclient).
+// TU layout: consolidated -O2 client/listener TUs, class-owned
+// sections in per-class VA order (global VA order would interleave
+// the three distinct original -O2 units): ServerListener
+// 0x000f9a48..0x0026a920 (ServerListener.cpp body + moc_ServerListener
+// VA 0x0026a4ac+), FlashClient 0x00102a08..0x0026ae64 (FlashClient.cpp
+// body + moc_FlashClient VA 0x0026a950+), PolarClient
+// 0x0015ef00..0x0026ca28 (PolarClient.cpp body + moc_PolarClient
+// VA 0x0026c43c+). Provenance: .symtab STT_FILE + ARM mapping symbols
+// (metadata/tu-coverage.txt: ServerListener.cpp 13/66, FlashClient.cpp
+// 13/49, PolarClient.cpp 46/133 funcs; moc_* 14/16 each -- the two
+// unmatched per moc TU are _GLOBAL__sub_I_ + qt_static_metacall in
+// skeletons/moc_*.cpp, whose bodies sit unanchored in the moc range
+// below: no toml row exists at 0x0026a5bc/0x0026aa2c/0x0026c558, so
+// anchoring them here would need a toml row first, not an anchor).
 // All 66 rows: -O2 (rebrew-functions.toml); moc methods kept with
 // their owning class in this file. Do not merge -O0 ffsdk TUs here.
 // Not consolidated further here: ~ServerListener D0 @0x000ffc48
@@ -34,12 +43,30 @@
 // any TU (unbound symtab only), so they cannot be rehomed here.
 // Consolidation re-verified 2026-12-14 (rebrew 6.154.0, symtab):
 // class sections are VA-ordered within each class (body range
-// then moc range 0x0026a4ac+/0x0026a950+/0x0026c43c+); global VA
-// order would interleave the three distinct -O2 units. Anchors
-// (69 incl. 3 unbound) unique; inline asm is only the no-Qt
-// fallback ldrex/strex refcount loops below (Qt path uses the
-// real QBasicAtomicInt::ref()). Cross-file dtor/thunk rehome
-// blocked as above; keep sections split.
+// then moc range 0x0026a4ac+/0x0026a950+/0x0026c43c+, qt_static_metacall
+// unanchored in VA position between qt_metacast and qt_metacall).
+// Anchors (69 incl. 3 unbound: mustStopConnect 0x0015fdfc,
+// OnOpened 0x00164b44, OnFailed 0x00164bec) unique; inline asm is
+// only the no-Qt fallback ldrex/strex refcount loops below (Qt path
+// uses the real QBasicAtomicInt::ref()). Remaining ServerListener/
+// FlashClient/PolarClient rows outside this file stay put (toml
+// file=, same -O2 base but different exact cflags, do not merge):
+// ~ServerListener D0 0x000ffc48 + ~FlashClient 0x00103a48 +
+// ~PolarClient 0x0015fbf0 in ff_batch7_dtors.cpp (bare -O2, matches
+// this TU exactly, but the destination file is outside this lane's
+// writable scope and a rehome writes rebrew-functions.toml, which
+// only rebrew may write); non-virtual dtor thunks 0x000ffc40/
+// 0x000ffc5c in ff_batch10_small.cpp (-O2 -std=gnu++11
+// -ffunction-sections) and cmdReceived/dataReceived thunks
+// 0x001020a0/0x000fff28 in ff_batch9_qwidget_thunks.cpp (bare -O2);
+// FlashClient emit* 0x00102a2c/0x00102ab8 + PolarClient
+// emitCloudDownloadProgressShow 0x0015ef3c in
+// ff_batch11_serial_app.cpp (-O2 -std=gnu++11 -ffunction-sections
+// + staged Qt includes); PolarClient sendCancelStatus 0x00168bfc in
+// ff_batch9_config_str.cpp (-O2 -std=gnu++11 -ffunction-sections
+// --param max-inline-insns-single=9). Short-name `source rehome`
+// dry-runs for C++ methods but a real rehome writes the toml
+// (never hand-edit it); see ff_batch7_app.cpp header. Keep split.
 
 enum Icon_Type {
     ICON_NONE = 0
