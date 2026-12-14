@@ -107,6 +107,8 @@ public:
     void setText(const QString &text);
 };
 
+class QTabWidget; // pointer slot only in MoreInfoUi below (ff_batch11_moreinfo.cpp canonical QTabWidget*)
+
 // SerialObject/MainWindow decl-only stubs sit adjacent to their
 // sole-owner clusters (MoreInfo/GlobalApplication) below.
 
@@ -157,12 +159,13 @@ struct UiTitle12 {
 };
 
 // Canonical ProgressDialog Ui (ff_batch11_dialogs.cpp Ui::ProgressDialog):
-// pad_00[4] then QProgressBar *progressBar at +4, and m_max at +0x18 in
+// widget@+0 then QProgressBar *progressBar at +4, and m_max at +0x18 in
 // ff_batch11_dialogs.cpp. This TU's setLabelText dereferences +8 and
 // setButtonText +12 through its own view -- neither matches that single
 // +4 slot, so keep the verified offsets (disasm 0xd2a4c/0xd2a54: ldr [ui,#0xc]
 // / [ui,#8]; setValue 0xd2a5c: [ui,#4] + m_max [this,#0x18]) and name the
 // slots by offset rather than claiming the canonical widget type.
+// (+0 slot: Ui widget, setupUi @0xd3128, as in UiLabel4/UiTitle12 below.)
 struct UiProgress {
     QWidget *widget;           // +0 "widget" (setupUi @0xd3128)
     QProgressBar *progressBar; // +4 "progressBar" (setupUi @0xd3128)
@@ -224,7 +227,7 @@ public:
 // naming the two preceding pointer slots keeps the +8 offset
 // evidenced instead of an opaque pad (all slots 4B pointers).
 struct MoreInfoUi {
-    QWidget *tabWidget; // +0x00 "tabWidget" (Ui::MoreInfo setupUi @0x950e8)
+    QTabWidget *tabWidget; // +0x00 "tabWidget" (Ui::MoreInfo setupUi @0x950e8; ff_batch11_moreinfo.cpp QTabWidget*)
     QWidget *debug;     // +0x04 "debug" (Ui::MoreInfo setupUi @0x950e8)
     QTextEdit *textEdit; // +8 (Ui::MoreInfo in ff_batch11_moreinfo.cpp)
 };

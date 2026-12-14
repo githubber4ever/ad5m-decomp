@@ -562,7 +562,7 @@ const uint32_t *get_crc_table(void)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002a6518
-unsigned long adler32(unsigned long adler, const unsigned char *buf, unsigned int len)
+unsigned long adler32(unsigned long adler, const unsigned char *buf, size_t len)
 {
     return adler32_z(adler, buf, len);
 }

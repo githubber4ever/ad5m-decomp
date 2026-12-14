@@ -33,8 +33,9 @@
 // Canonical per ff_batch11_print_wifi.cpp / moc_app_client.cpp
 // (Icon_Type_Error=1, Icon_Type_Success=2); this TU's signal emitter
 // only forwards the value, so spelling cannot alter its codegen.
+// No zero enumerator named (moc_app_client.cpp canonical):
+// Icon_Type_Error=1, Icon_Type_Success=2 only.
 enum Icon_Type {
-    ICON_NONE = 0,
     Icon_Type_Error = 1,
     Icon_Type_Success = 2
 };
