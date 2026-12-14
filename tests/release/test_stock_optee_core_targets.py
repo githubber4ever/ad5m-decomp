@@ -90,6 +90,12 @@ def _elf(path):
             raise AssertionError('invalid reference')
         return tab[n:e].decode('utf-8', 'replace')
 
+    # A section named as a symbol table but typed SHT_NOBITS is a
+    # zero-filled placeholder, not a table: the typ==2 loop below
+    # would skip it and manufacture an empty funcs map.
+    for nm, typ, _f, _addr, _off, _size, _link, _i, _a, _e in raw:
+        if typ == 8 and 'symtab' in name(stab, nm):
+            raise AssertionError('invalid reference')
     secs = {}
     order = []
     for nm, typ, _f, addr, off, size, link, _i, _a, _e in raw:
@@ -104,7 +110,10 @@ def _elf(path):
     for nm, typ, _f, _addr, _off, _size, link, _i, _a, _e in raw:
         if typ != 2:  # SHT_SYMTAB
             continue
-        if link >= len(raw) or name(stab, nm) not in secs:
+        # A NOBITS (zero-filled) symtab/linked strtab is not a real
+        # table: accepting it manufactured an empty funcs map and
+        # hid a corrupt reference as merely ambiguous callees.
+        if link >= len(raw) or _size == 0 or raw[link][1] == 8 or name(stab, nm) not in secs:
             raise AssertionError('invalid reference')
         str_off, str_size = raw[link][4], raw[link][5]
         strs = blob[str_off:str_off + str_size]
@@ -126,6 +135,11 @@ def _rel_offsets(secs, sec_name):
     if not rel:
         return []
     data = rel[0]
+    # Elf32_Rel is 8B; a trailing partial entry means truncated
+    # table. Dropping it silently left that relocation unzeroed
+    # in the callee comparison instead of rejecting the reference.
+    if len(data) % 8:
+        raise AssertionError('invalid reference')
     return [_u32(data, i * 8) for i in range(len(data) // 8)]
 
 
@@ -416,6 +430,41 @@ class EmbeddedAuditHelperTests(unittest.TestCase):
                 path.write_bytes(bytes(bad))
                 with self.assertRaises(AssertionError):
                     _elf(path)
+
+    def test_elf_rejects_nobits_symtab_and_truncated_rel(self):
+        # A SHT_NOBITS section named .symtab is a zero-filled
+        # placeholder: accepting it manufactured an empty funcs
+        # map. A .rel body whose length is not a multiple of 8B
+        # (Elf32_Rel) is truncated: dropping the partial entry
+        # silently left that relocation unzeroed in comparisons.
+        with self.assertRaises(AssertionError):
+            _rel_offsets({'.rel.text': (b'\x00' * 9, 0)}, '.text')
+        self.assertEqual(_rel_offsets({'.rel.text': (struct.pack('<II', 0x100, 2), 0)},
+                                      '.text'), [0x100])
+        shstr = b'\x00.text\x00.symtab\x00.strtab\x00.shstrtab\x00'
+        text = b'\x00' * 16
+        strtab = b'\x00foo\x00'
+        shstr_off = 52 + 16 + len(strtab)
+        shoff = (shstr_off + len(shstr) + 3) & ~3
+        blob = bytearray(shoff + 5 * 40)
+        blob[:5] = b'\x7fELF\x01'
+        struct.pack_into('<I', blob, 32, shoff)
+        struct.pack_into('<HHH', blob, 46, 40, 5, 4)
+        blob[52:68] = text
+        blob[68:68 + len(strtab)] = strtab
+        blob[shstr_off:shstr_off + len(shstr)] = shstr
+        entries = [(0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+                   (1, 1, 6, 0x1000, 52, 16, 0, 0, 4, 0),
+                   (7, 8, 0, 0, 52, 16, 3, 1, 8, 4),
+                   (15, 3, 0, 0, 68, len(strtab), 0, 0, 1, 0),
+                   (23, 3, 0, 0, shstr_off, len(shstr), 0, 0, 1, 0)]
+        for i, entry in enumerate(entries):
+            struct.pack_into('<IIIIIIIIII', blob, shoff + i * 40, *entry)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'nobits-symtab.elf'
+            path.write_bytes(bytes(blob))
+            with self.assertRaises(AssertionError):
+                _elf(path)
 
 
 @unittest.skipUnless((BUILD / 'build/core/tee.elf').exists() and STOCK.exists(),
