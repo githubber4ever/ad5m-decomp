@@ -131,12 +131,16 @@ public:
     MqttManager *m_mqttManager;         // +0x298
     HttpCmdManager *m_httpCmdManager;   // +0x29c
     uint8_t pad1[0x28];
-    // +0x2c8/+0x2cc: pair cleared together by initStr/doNimLoginFailed
-    // and by doRegSuccess/doNimConnected (add.w #0x2cc then #0x2c8 with
-    // empty-string constant @0x3a7d10); no .rodata/Qt-meta name found
-    // for either (searched AppClient log strings), so they keep offset
-    // names. Alias check: setDelayVideoInfo logs baseUrl only at +0x2e0.
-    std::string m_str2c8;               // +0x2c8
+    // +0x2c8/+0x2cc: pair of std::strings cleared together (initStr
+    // @0x001b113c, doNimLoginFailed, ctor, doRegSuccess,
+    // doNimConnected, appNimStop, doNimDisconnected) and destroyed
+    // in ~AppClient. +0x2c8 is the cached upload-status JSON:
+    // checkNeedUploadStatus @0x001b3254 reads/copies it
+    // (@0x001b325a/3282/3348/335a) against its std::string arg.
+    // +0x2cc has no non-clear reader in the binary, so it keeps
+    // its offset name. Alias check: setDelayVideoInfo logs baseUrl
+    // only at +0x2e0.
+    std::string m_strUploadStatus;      // +0x2c8 (checkNeedUploadStatus)
     std::string m_str2cc;               // +0x2cc
     uint8_t pad1b[0x04];
     int m_downloadProgress;             // +0x2d4
@@ -277,7 +281,7 @@ void AppClient::emitDownloadUserSuccess()
 void AppClient::initStr()
 {
     m_str2cc = "";
-    m_str2c8 = "";
+    m_strUploadStatus = "";
 }
 
 // ADDRESS: FIRMWAREEXE 0x001b1164
@@ -357,7 +361,7 @@ void AppClient::closeNim()
 void AppClient::doNimLoginFailed()
 {
     m_str2cc = "";
-    m_str2c8 = "";
+    m_strUploadStatus = "";
     m_connected = false;
     if (m_domainMgr) {
         m_domainMgr->requestRefreshNow();

@@ -122,9 +122,17 @@ public:
 // pthread_t m_thread + m_threadStarted, std::vector<AckItem> m_acks
 // (AckItem = 5 std::strings, ackMsg args) instead of byte pads.
 // m_mqttOnline stays volatile (ff_batch11_print_wifi.cpp: target
-// emits ldrb+uxtb; dropping volatile changes codegen). +0x24/+0x28/
-// +0x2c strings returned by getRequestInfo keep offset names
-// (no evidenced names in binary strings or meta strings).
+// emits ldrb+uxtb; dropping volatile changes codegen). Request
+// strings named from start() @0x001dada4: stores arg1->+0x24,
+// arg2->+0x28, arg3->+0x2c (@0x001daf16/20/2a) then header labels
+// "baseUrl=" @0x003c3b28, "authToken=" @0x003c3b34, "clientId="
+// @0x003c3b40 built from +0x24/+0x28/+0x2c (@0x001db144/2a8/402);
+// corroborated by updateAuthToken @0x001d7fa0 storing into +0x28
+// and start's "invalid params: baseUrl or authToken is empty" guard
+// on args 1/2. +0x30 u64 cursor: start stores its 4th (stack u64)
+// arg there (@0x001daf38 strd [this,#0x30]); both callers pass
+// Config::getCmdLastMsgId() (@0x001b8650/@0x001b9c64, strd [sp]),
+// and doFlushAcks advances it (@0x001d72d8 strd [this,#0x30]).
 class HttpCmdManager {
 public:
     struct AckItem {
@@ -142,16 +150,16 @@ public:
     uint8_t pad1b[0x14 - 0x11];
     QMutex m_mutex;               // +0x14
     std::vector<AckItem> m_acks;  // +0x18 (size 0x0c -> 0x24)
-    std::string m_s24; // +0x24
-    std::string m_s28; // +0x28
-    std::string m_s2c; // +0x2c
+    std::string m_baseUrl;   // +0x24 ("baseUrl=" label above)
+    std::string m_authToken; // +0x28 (updateAuthToken target)
+    std::string m_clientId;  // +0x2c ("clientId=" label above)
     // Trailing fields per canonical ff_batch10_net_cloud.cpp
     // HttpCmdManager (m_u30 +0x30, m_u38 +0x38, m_u40 +0x40,
     // m_u48 +0x48, m_net +0x50). Declared only here: this TU's
     // getRequestInfo touches +0x24..+0x2c only, so codegen is
-    // unchanged; they keep sizeof/offsets canonical (no evidenced
-    // names/types beyond canonical widths -- m_* names kept).
-    uint64_t m_u30; // +0x30
+    // unchanged; they keep sizeof/offsets canonical. +0x30 is
+    // the cmd last-msg-id cursor evidenced above.
+    uint64_t m_cmdLastMsgId; // +0x30
     uint32_t m_u38; // +0x38
     uint64_t m_u40; // +0x40
     uint64_t m_u48; // +0x48
@@ -290,13 +298,27 @@ public:
     PrintContinueConfig m_powerCfg; // +0xb4 (loadPowerCfgFile add.w r1,r4,#0xb4)
     QMutex m_powerCfgMutex;         // +0x120 (config 0x6cB -> 0x120)
     QString m_powerStr;             // +0x124 (loadPowerCfgFile add.w r0,r4,#0x124)
-    uint8_t pad4[0x198 - 0x128];
+    // Interior per canonical serial_object.cpp SerialObject
+    // (+0x128..+0x198 was pad4 here; no body in this TU touches
+    // these, so expanding to the typed canonical fields is
+    // codegen-neutral -- same offsets/sizes).
+    uint8_t pad4[0x18];             // +0x128..+0x13f
+    int m_printFileTemperature;     // +0x140
+    uint8_t pad5a[0x30];            // +0x144..+0x173
+    bool m_flagSpeed;               // +0x174
+    bool m_flagZ;                   // +0x175
+    bool m_pad176;                  // +0x176
+    bool m_flagRightCoolFan;        // +0x177
+    bool m_flagChamberFan;          // +0x178
+    uint8_t pad5b2[0x1f];           // +0x179..+0x197
     int m_nozzleRightRealTemp;  // +0x198
     int m_nozzleRightTargetTemp; // +0x19c
     int m_bedRealTemp;          // +0x1a0
     int m_bedTargetTemp;        // +0x1a4
     int m_weightValue;          // +0x1a8
     int m_tvocValue;            // +0x1ac
+    bool m_homedStatus;             // +0x1b0
+    uint8_t pad5b[0x03];            // +0x1b1..+0x1b3
 
     QString sendGcodeCmd(QString cmd, bool b1, APIType api, bool b2, bool b3);
     void clearFanValue(float val);
@@ -607,9 +629,9 @@ void SerialObject::pausePrintDo()
 bool HttpCmdManager::getRequestInfo(std::string &a, std::string &b, std::string &c)
 {
     QMutexLocker locker(&m_mutex);
-    a = m_s24;
-    b = m_s28;
-    c = m_s2c;
+    a = m_baseUrl;
+    b = m_authToken;
+    c = m_clientId;
     return !a.empty() && !b.empty();
 }
 
