@@ -60,6 +60,10 @@
 // No Qt include path under this TU's recorded plain -O2 cflags:
 // TU-local QBasicAtomicInt with the identical ldrex/sub/add/strex/
 // teq loop (Qt 4.8.6 qatomic_armv6.h QBasicAtomicInt::ref/deref).
+// __atomic_*_fetch alternative measured 2026-12-14 (in-class and
+// out-of-line forms): Settings row drops 870/870B RELOC ->
+// 116/844B SIZE_MISMATCH in this TU, so the inline loop stays
+// (byte-pinned gate outranks zero-asm hygiene here).
 #define MOC22_QT_ATOMIC 0
 struct QBasicAtomicInt {
     int _q_value;
