@@ -3,11 +3,14 @@
 // completeDialogNext, anchored rows in VA order) + moc_print.cpp
 // block 0x0026b8c4..0x0026c138 (metaObject/activate stubs +
 // qt_metacall, anchored). initPrintStep @0x0012f334 and trim
-// @0x00131960 bodies are verbatim copies interleaved at their stock
-// VAs but stay unanchored: their toml rows name ff_batch10_ui_core.cpp
-// (-O2 -std=gnu++11 -ffunction-sections) and `rebrew source rehome`
-// refuses C++ qualified names, so anchoring here without a rebind
-// would duplicate-anchor; do not anchor or rename them in this file.
+// @0x00131960 are declared only (no bodies here): their anchored
+// definitions stay in ff_batch10_ui_core.cpp, whose toml rows bind
+// them (-O2 -std=gnu++11 -ffunction-sections). `rebrew source
+// rehome` and `source binding rebind` both refuse .cpp methods
+// (re-verified on 6.154.0), and rebrew-functions.toml is outside
+// this pass's scope, so neither move nor anchor-in-print_ui is
+// available; keeping duplicate unanchored bodies here (the prior
+// state) only risked drift from the bound copies.
 #include <stdint.h>
 #include <cctype>
 #include <string>
@@ -313,11 +316,10 @@ enum ExtruderType {
 };
 
 // Consolidation note: Print::initPrintStep (0x12f334) and Print::trim
-// (0x131960) moved here from ff_batch10_ui_core.cpp (same -O2 Print TU:
-// VA-interleaved with this file's 0x12f108..0x13432c block; bodies
-// verbatim, anchors omitted pending rehome). Their toml rows still name
-// ff_batch10_ui_core.cpp -- rehome via `rebrew source rehome` where
-// toml is in scope. Print::tr inline added for initPrintStep.
+// (0x131960) belong to this VA block but stay defined+anchored in
+// ff_batch10_ui_core.cpp (toml-bound there; rehome/rebind refuse .cpp
+// methods and the toml is out of scope). Declared on Print below, not
+// duplicated here. Print::tr inline retained for the decl context.
 class Config {
 public:
     bool getAutoCalibratonEveryPrint();
@@ -521,33 +523,8 @@ void Print::doPrintStateClear(std::string state)
     }
 }
 
-// 0x0012f334 Print::initPrintStep (_ZN5Print13initPrintStepEv) bound to ff_batch10_ui_core.cpp in toml;
-// definition consolidated here, anchor omitted pending rehome.
-void Print::initPrintStep()
-{
-    m_autoCalibEveryPrint = getConfigFile()->configFile()->getAutoCalibratonEveryPrint();
-    ui->step1_tip->setText(tr("Homing"));
-    ui->step1_tip->setStyleSheet("font:18px;border:0px;color:#FFFFFF;font-weight:bold;");
-    if (m_autoCalibEveryPrint) {
-        ui->step2_tip->setText(tr("Calibration"));
-        ui->step2_tip->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
-        ui->step3_tip->setText(tr("Move to start position"));
-        ui->step3_tip->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
-        ui->step4_tip->setText(tr("Preheating"));
-        ui->step4_tip->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
-        ui->line3->show();
-        ui->step4->show();
-        ui->step4_tip->show();
-    } else {
-        ui->step2_tip->setText(tr("Move to start position"));
-        ui->step2_tip->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
-        ui->step3_tip->setText(tr("Preheating"));
-        ui->step3_tip->setStyleSheet("font:18px;border:0px;color:rgba(255,255,255,95);");
-        ui->line3->hide();
-        ui->step4->hide();
-        ui->step4_tip->hide();
-    }
-}
+// Print::initPrintStep @0x0012f334: defined+anchored in
+// ff_batch10_ui_core.cpp (toml-bound there); no duplicate body here.
 
 
 // ADDRESS: FIRMWAREEXE 0x0012f5b8
@@ -685,23 +662,8 @@ void Print::on_platformAdm_clicked()
     on_platform_clicked();
 }
 
-// 0x00131960 Print::trim (_ZN5Print4trimERKSs) bound to ff_batch10_ui_core.cpp in toml;
-// definition consolidated here, anchor omitted pending rehome.
-std::string Print::trim(const std::string &str)
-{
-    if (str.empty()) {
-        return str;
-    }
-    std::string::const_iterator first = str.begin();
-    while (first != str.end() && std::isspace(static_cast<unsigned char>(*first))) {
-        ++first;
-    }
-    std::string::const_iterator last = str.end();
-    while ((last - 1) - first > 0 && std::isspace(static_cast<unsigned char>(*(last - 1)))) {
-        --last;
-    }
-    return std::string(first, last);
-}
+// Print::trim @0x00131960: defined+anchored in ff_batch10_ui_core.cpp
+// (toml-bound there); no duplicate body here.
 
 // ADDRESS: FIRMWAREEXE 0x0013432c
 // SYMBOL: _ZN5Print25doAutoCalibrationCompleteEv
