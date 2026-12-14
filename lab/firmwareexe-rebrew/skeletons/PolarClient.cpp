@@ -1,5 +1,17 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'PolarClient.cpp'
- * Total: 133 funcs (53,164 B), unmatched: 87 funcs */
+ * Total: 133 funcs (53,164 B), unmatched: 75 funcs (50,986 B listed)
+ * Consolidation note (2026-12-14, TU-boundary review): 12 formerly
+ * listed std::_Sp_counted_ptr<ssio::*_message> helpers @0x0016afb4..
+ * 0x0016b060 (96 B) are bound EXACT/RELOC in ff_batch10_ssio.cpp
+ * (ssio message TU, sio_message.h) and removed here to avoid a
+ * duplicate-VA claim; no body moved. The neighbouring 2B
+ * _Sp_counted_ptr D1/D2 rows @0x0016afa4..0x0016afb0 and
+ * object_message D0 @0x0016b018 remain listed: they are STUB
+ * rows in rebrew-functions.toml (no source binding) and their
+ * true home is the ff_batch10_ssio.cpp ssio TU, not PolarClient.
+ * Remaining entries are PolarClient.cpp STT_FILE bodies plus
+ * template instantiations emitted in that TU; decompiling them
+ * is firmwareexe-firstparty-matching scope, not TU consolidation. */
 
 // ADDRESS: 0x00037a34
 // SYMBOL: _GLOBAL__sub_I_arg
@@ -205,69 +217,21 @@
 // SYMBOL: _ZNSt15_Sp_counted_ptrIPN4ssio11int_messageELN9__gnu_cxx12_Lock_policyE2EED2Ev
 // DEMANGLED: std::_Sp_counted_ptr<ssio::int_message*, (__gnu_cxx::_Lock_policy)2>::~_Sp_counted_ptr()  (2 B)
 
-// ADDRESS: 0x0016afb4
-// SYMBOL: _ZNSt15_Sp_counted_ptrIPN4ssio14object_messageELN9__gnu_cxx12_Lock_policyE2EE10_M_disposeEv
-// DEMANGLED: std::_Sp_counted_ptr<ssio::object_message*, (__gnu_cxx::_Lock_policy)2>::_M_dispose()  (12 B)
-
-// ADDRESS: 0x0016afc0
-// SYMBOL: _ZNSt15_Sp_counted_ptrIPN4ssio14object_messageELN9__gnu_cxx12_Lock_policyE2EE14_M_get_deleterERKSt9type_info
-// DEMANGLED: std::_Sp_counted_ptr<ssio::object_message*, (__gnu_cxx::_Lock_policy)2>::_M_get_deleter(std::type_info const&)  (4 B)
-
 // ADDRESS: 0x0016afc4
 // SYMBOL: _ZNSt15_Sp_counted_ptrIPN4ssio14string_messageELN9__gnu_cxx12_Lock_policyE2EE10_M_disposeEv
 // DEMANGLED: std::_Sp_counted_ptr<ssio::string_message*, (__gnu_cxx::_Lock_policy)2>::_M_dispose()  (12 B)
-
-// ADDRESS: 0x0016afd0
-// SYMBOL: _ZNSt15_Sp_counted_ptrIPN4ssio14string_messageELN9__gnu_cxx12_Lock_policyE2EE14_M_get_deleterERKSt9type_info
-// DEMANGLED: std::_Sp_counted_ptr<ssio::string_message*, (__gnu_cxx::_Lock_policy)2>::_M_get_deleter(std::type_info const&)  (4 B)
 
 // ADDRESS: 0x0016afd4
 // SYMBOL: _ZNSt15_Sp_counted_ptrIPN4ssio14double_messageELN9__gnu_cxx12_Lock_policyE2EE10_M_disposeEv
 // DEMANGLED: std::_Sp_counted_ptr<ssio::double_message*, (__gnu_cxx::_Lock_policy)2>::_M_dispose()  (12 B)
 
-// ADDRESS: 0x0016afe0
-// SYMBOL: _ZNSt15_Sp_counted_ptrIPN4ssio14double_messageELN9__gnu_cxx12_Lock_policyE2EE14_M_get_deleterERKSt9type_info
-// DEMANGLED: std::_Sp_counted_ptr<ssio::double_message*, (__gnu_cxx::_Lock_policy)2>::_M_get_deleter(std::type_info const&)  (4 B)
-
 // ADDRESS: 0x0016afe4
 // SYMBOL: _ZNSt15_Sp_counted_ptrIPN4ssio11int_messageELN9__gnu_cxx12_Lock_policyE2EE10_M_disposeEv
 // DEMANGLED: std::_Sp_counted_ptr<ssio::int_message*, (__gnu_cxx::_Lock_policy)2>::_M_dispose()  (12 B)
 
-// ADDRESS: 0x0016aff0
-// SYMBOL: _ZNSt15_Sp_counted_ptrIPN4ssio11int_messageELN9__gnu_cxx12_Lock_policyE2EE14_M_get_deleterERKSt9type_info
-// DEMANGLED: std::_Sp_counted_ptr<ssio::int_message*, (__gnu_cxx::_Lock_policy)2>::_M_get_deleter(std::type_info const&)  (4 B)
-
 // ADDRESS: 0x0016b018
 // SYMBOL: _ZNSt15_Sp_counted_ptrIPN4ssio14object_messageELN9__gnu_cxx12_Lock_policyE2EED0Ev
 // DEMANGLED: std::_Sp_counted_ptr<ssio::object_message*, (__gnu_cxx::_Lock_policy)2>::~_Sp_counted_ptr()  (12 B)
-
-// ADDRESS: 0x0016b024
-// SYMBOL: _ZNSt15_Sp_counted_ptrIPN4ssio14object_messageELN9__gnu_cxx12_Lock_policyE2EE10_M_destroyEv
-// DEMANGLED: std::_Sp_counted_ptr<ssio::object_message*, (__gnu_cxx::_Lock_policy)2>::_M_destroy()  (8 B)
-
-// ADDRESS: 0x0016b02c
-// SYMBOL: _ZNSt15_Sp_counted_ptrIPN4ssio14string_messageELN9__gnu_cxx12_Lock_policyE2EED0Ev
-// DEMANGLED: std::_Sp_counted_ptr<ssio::string_message*, (__gnu_cxx::_Lock_policy)2>::~_Sp_counted_ptr()  (12 B)
-
-// ADDRESS: 0x0016b038
-// SYMBOL: _ZNSt15_Sp_counted_ptrIPN4ssio14string_messageELN9__gnu_cxx12_Lock_policyE2EE10_M_destroyEv
-// DEMANGLED: std::_Sp_counted_ptr<ssio::string_message*, (__gnu_cxx::_Lock_policy)2>::_M_destroy()  (8 B)
-
-// ADDRESS: 0x0016b040
-// SYMBOL: _ZNSt15_Sp_counted_ptrIPN4ssio14double_messageELN9__gnu_cxx12_Lock_policyE2EED0Ev
-// DEMANGLED: std::_Sp_counted_ptr<ssio::double_message*, (__gnu_cxx::_Lock_policy)2>::~_Sp_counted_ptr()  (12 B)
-
-// ADDRESS: 0x0016b04c
-// SYMBOL: _ZNSt15_Sp_counted_ptrIPN4ssio14double_messageELN9__gnu_cxx12_Lock_policyE2EE10_M_destroyEv
-// DEMANGLED: std::_Sp_counted_ptr<ssio::double_message*, (__gnu_cxx::_Lock_policy)2>::_M_destroy()  (8 B)
-
-// ADDRESS: 0x0016b054
-// SYMBOL: _ZNSt15_Sp_counted_ptrIPN4ssio11int_messageELN9__gnu_cxx12_Lock_policyE2EED0Ev
-// DEMANGLED: std::_Sp_counted_ptr<ssio::int_message*, (__gnu_cxx::_Lock_policy)2>::~_Sp_counted_ptr()  (12 B)
-
-// ADDRESS: 0x0016b060
-// SYMBOL: _ZNSt15_Sp_counted_ptrIPN4ssio11int_messageELN9__gnu_cxx12_Lock_policyE2EE10_M_destroyEv
-// DEMANGLED: std::_Sp_counted_ptr<ssio::int_message*, (__gnu_cxx::_Lock_policy)2>::_M_destroy()  (8 B)
 
 // ADDRESS: 0x0016b188
 // SYMBOL: _ZNSt14_Function_base13_Base_managerISt5_BindIFSt7_Mem_fnIM11PolarClientFvRKSsRKSt10shared_ptrIN4ssio7messageEEbRNS8_4listEEEPS3_St12_PlaceholderILi1EESI_ILi2EESI_ILi3EESI_ILi4EEEEE10_M_managerERSt9_Any_dataRKSQ_St18_Manager_operation

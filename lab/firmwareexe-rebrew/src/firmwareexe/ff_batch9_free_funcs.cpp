@@ -13,9 +13,24 @@
 // rebrew file-test sizes/section layout depend on it -- VA-sorting
 // the blocks regresses pthreadM105/qrc_language; do not reorder):
 //   qrc_language.cpp    0x272360..0x2723c3  qInit/qCleanupResources_language
-//   <thread helper>     0x0bd690            pthreadM105
+//   SerialObject.cpp    0x0bd690            pthreadM105 (SerialObject
+//                       thread helper; STT_FILE SerialObject.cpp,
+//                       not a free-standing TU)
 //   <libgcc unwind>     0x0cd2e8            unwindCallback (static)
-//   popen.cpp fragment  0x15be60            vpclose (vpopen in own TU)
+//   popen.cpp fragment  0x15be60            vpclose only (vpopen
+//                       @0x15bd2c, its writer, lives in its own TU)
+// Consolidation review 2026-12-14 (STT_FILE + .symtab + toml):
+// all six rows share plain -O2 (no -std override, no -fPIC);
+// splitting into per-original-TU files (qrc_language.cpp,
+// SerialObject fragment, popen fragment) would need a
+// `rebrew source rehome` per VA, but `source binding rebind`
+// on this file errors "replacement is outside the target/shared
+// source discovery roots" (verified dry-run) and `source
+// rehome` reports the .cpp definition not found, so no VA can
+// move without hand-editing rebrew-functions.toml (forbidden).
+// Blocks stay consolidated here in load-bearing order; do not
+// merge -O0 ffsdk TUs or -O2 -std=gnu++11 struct-dtor TUs
+// (ff_batch9_struct_dtors2.cpp) into this file.
 // moc_NetworkHot / moc_ExtruderTypeInfo qt_static_metacall blocks
 // (0x26af2c / 0x2701c8) consolidated into ff_batch7_moc.cpp at their
 // VA slots (with their inline QString stub hoisted there) and

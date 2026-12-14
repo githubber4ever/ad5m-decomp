@@ -14,7 +14,16 @@
  * MQTTProtocol_addressPort 0x39132c). No cross-file merge is
  * VA-contiguous; all three rows share -O2 -fPIC here (upstream
  * paho-mqtt-c 1.3.13 is -O3 -DNDEBUG -fPIC). Do not merge -O0
- * ffsdk or C++ batch bodies here. */
+ * ffsdk or C++ batch bodies here.
+ * Consolidation review 2026-12-14: splitting into per-upstream
+ * MQTTPacket.c / Log.c / Thread.c files would need a
+ * `rebrew source rehome` per VA plus deletion of this file;
+ * the plain--O2 library TU paho_mqtt_c.c already documents
+ * (header, 2026-12-14) that folding this -O2 -fPIC fragment
+ * into it needs that rehome and flag separation from its
+ * 26 plain--O2 rows. No VA-contiguous same-flag destination
+ * exists in scope, so the three bodies stay here VA-ordered;
+ * re-verified RELOC 3/3 after this note. */
 
 /* Binary Log locals (.bss sec26, from 0x6a76d4; upstream Log.c
  * declaration order differs -- this projection keeps binary slot

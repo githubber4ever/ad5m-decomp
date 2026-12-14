@@ -1,6 +1,16 @@
 #ifndef REBREW_SCAFFOLD_MQTTMANAGER_MQTTCALLBACK_H
 #define REBREW_SCAFFOLD_MQTTMANAGER_MQTTCALLBACK_H
 
+// Consolidation note (2026-12-14): nested class of MqttManager
+// (mqttManager.cpp STT_FILE TU). Its bodies are not one TU here:
+// delivery_complete @0x0003d1c8 EXACT and D1/D2 @0x00042ff8 EXACT
+// bind in flashforge_ui.cpp, D0 @0x00043004 RELOC in
+// ff_batch7_extra.cpp, callback::connected @0x00042fdc EXACT in
+// lib_batch8_mqttpp.cpp; connection_lost @0x00042a1c (468 B) and
+// message_arrived @0x00042bf0 (592 B) have no source binding yet
+// (firstparty-matching lane, mqttManager.cpp TU). Do not merge
+// the -O3 -fPIC paho-mqtt-cpp base (mqtt::callback) with the
+// -O2 Qt MqttManager TU; header stays scaffold-only.
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x0039842c, 12B OBJECT GLOBAL sec15 .rodata) & vtable (_ZTV @ 0x00398320, 32B OBJECT GLOBAL sec15 .rodata: 6 slots, no secondary group)
 class MqttManager::MqttCallback : public mqtt::callback /* +0x0 */ {
 public:

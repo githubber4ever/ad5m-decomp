@@ -1,9 +1,13 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'will_options.cpp'
- * Total: 14 funcs (4,756 B), unmatched: 4 funcs */
-
-// ADDRESS: 0x00033268
-// SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.2
-// DEMANGLED: std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Rep::_M_dispose(std::allocator<char> const&) [clone .part.2]  (76 B)
+ * Total: 14 funcs (4,756 B), unmatched: 3 funcs (1,092 B listed)
+ * Consolidation note (2026-12-14, TU-boundary review): the former
+ * first entry @0x00033268 (_ZNSs4_Rep10_M_disposeERKSaIcE.part.2,
+ * 76 B, clone .part.2) is a sourceless LIBRARY RELOC row
+ * (paho-mqtt-cpp 1.2.0 record, -O3 -DNDEBUG -fPIC) already
+ * matched outside this TU; removed here so the skeleton lists
+ * only will_options.cpp TU bodies (mqtt::will_options ctor +
+ * copy/move assignment), which stay unmatched for the
+ * firstparty-matching lane. No body moved. */
 
 // ADDRESS: 0x0037ed14
 // SYMBOL: _ZN4mqtt12will_optionsC2Ev
