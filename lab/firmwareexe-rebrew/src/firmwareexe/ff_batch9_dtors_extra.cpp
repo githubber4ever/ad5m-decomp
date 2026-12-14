@@ -27,8 +27,9 @@
 // stock qdebug.h try/catch compiled out) at top; the stub
 // QMetaObject/QObject below (needed for the D1Ev/moc bodies)
 // is guarded by QOBJECT_H so the Qt build uses real QObject.
-// New rows carry -O2 -std=gnu++11 + Qt -I (see toml); D1Ev rows
-// keep their plain -O2/-std rows (rebrew compiles per-VA).
+// All 12 bound rows carry -O2 -std=gnu++11 + Qt -I per
+// rebrew-functions.toml (rebrew compiles per-VA; see flag split
+// below for the sole -ffunction-sections row).
 // TU layout (consolidated): Serial::close(int) 0x000b2ed0 plus
 // D1Ev owning-destructor cluster
 // 0x000b30c8..0x000ccb18 (Serial/QtLog), 0x0015a3a8..0x0015aac0
@@ -50,7 +51,8 @@
 // file=/name= binding (rebrew source rehome: no function row), so it
 // cannot be rehomed by VA, and moc_metacall.cpp rows are plain -O2
 // (flag-incompatible). Verified: rebrew test --no-promote here 12/12
-// RELOC, and ff_batch7_net.cpp 29/29 RELOC incl. both setters.
+// RELOC, and ff_batch7_net.cpp 29/29 (28 RELOC + 1 EXACT) incl.
+// both setters.
 // See ff_batch10_net_cloud.cpp header. Do not merge -O0 TUs.
 // TU boundary (consolidation review): cohesive D1Ev owning-dtor TU
 // (5 toml file= rows + 7 ADDRESS-only rows verified below; flags per

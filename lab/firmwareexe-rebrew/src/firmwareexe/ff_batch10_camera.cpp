@@ -14,8 +14,11 @@
 // camera_ui.cpp (accessors/sendFrame) and flashforge_ui.cpp
 // (wait-time set/get) at plain -O2 (no -std=gnu++11/
 // -ffunction-sections: flag-incompatible with this TU), the D0Ev
-// stub in ff_batch7_dtors.cpp, moc rows in ff_batch7_moc.cpp /
-// moc_metacall.cpp — do not merge -O0 ffsdk TUs here.
+// stub in ff_batch7_dtors.cpp, moc rows in ff_batch7_moc.cpp
+// (qt_static_metacall 0x271508), moc_meta_object.cpp (metaObject
+// 0x27150c), moc_metacast.cpp (qt_metacast 0x271520) and
+// moc_metacall.cpp (qt_metacall 0x27154c) — do not merge -O0
+// ffsdk TUs here.
 // Cross-file rehome to a single inputcamera.cpp needs `rebrew source
 // rehome` (writes rebrew-functions.toml) plus edits to camera_ui.cpp /
 // flashforge_ui.cpp / ff_batch7_dtors.cpp, and flag reconciliation
