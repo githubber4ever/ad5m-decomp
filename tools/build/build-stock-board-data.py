@@ -41,7 +41,7 @@ def environment(text):
 def build(output):
     if output.exists() or output.is_symlink():
         raise FileExistsError(f'output must be new: {output}')
-    dtc = shutil.which(os.environ.get('DTC', 'dtc'))
+    dtc = shutil.which(os.path.expandvars(os.path.expanduser(os.environ.get('DTC') or 'dtc')))
     if not dtc:
         raise ValueError('dtc is required')
     output.mkdir(parents=True)

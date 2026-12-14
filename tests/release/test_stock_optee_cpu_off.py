@@ -19,8 +19,9 @@ def _find_cross() -> str:
     silently skipped on worktree checkouts. PATH-relative
     CROSS_COMPILE is honoured via shutil.which.
     """
+    env_cross = os.path.expandvars(os.path.expanduser(os.environ.get('CROSS_COMPILE', '')))
     candidates = [
-        os.environ.get('CROSS_COMPILE', ''),
+        env_cross,
         str(ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'),
         str(ROOT / 'build/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'),
     ]
@@ -44,8 +45,13 @@ CROSS = _find_cross()
 SOURCE = ROOT / 'vendor/optee/standby-host-src/cpu-off.S'
 
 
-@unittest.skipUnless(shutil.which(CROSS + 'gcc') and shutil.which('qemu-arm'),
-                     'pinned Linaro 5.3.1 and qemu-arm required')
+def _has_binutils():
+    # objcopy/readelf are also used; gcc alone is not sufficient (cf. cpu_control).
+    return all(shutil.which(CROSS + t) for t in ('gcc', 'objcopy', 'readelf'))
+
+
+@unittest.skipUnless(_has_binutils() and shutil.which('qemu-arm'),
+                     'pinned Linaro 5.3.1 compiler+binutils and qemu-arm required')
 class CpuOffTests(unittest.TestCase):
     def test_bytes_unwind_and_modeled_shutdown_order(self):
         with tempfile.TemporaryDirectory() as folder:
