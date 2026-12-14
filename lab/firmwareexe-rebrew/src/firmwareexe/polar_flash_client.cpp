@@ -25,11 +25,13 @@
 // 0x0015ef00..0x0026ca28 (body + moc_polarclient).
 // All 66 rows: -O2 (rebrew-functions.toml); moc methods kept with
 // their owning class in this file. Do not merge -O0 ffsdk TUs here.
-// Not consolidated further here: ~ServerListener D1/D2 @0x000ffb60 +
-// D0 @0x000ffc48 stay anchored in ff_batch7_dtors.cpp and its
-// non-virtual thunks @0x000ffc40/@0x000ffc5c in ff_batch10_small.cpp
-// (this TU defines no destructor); moving either needs a rebrew
-// rehome of those rows plus flag unification.
+// Not consolidated further here: ~ServerListener D0 @0x000ffc48
+// stays anchored in ff_batch7_dtors.cpp and its non-virtual
+// thunks @0x000ffc40/@0x000ffc5c in ff_batch10_small.cpp (this TU
+// defines no destructor); moving either needs a rebrew rehome of
+// those rows plus flag unification. D1/D2 @0x000ffb60 (224B body)
+// and FlashClient/PolarClient D1/D2 have no toml row or anchor in
+// any TU (unbound symtab only), so they cannot be rehomed here.
 // Consolidation re-verified 2026-12-14 (rebrew 6.154.0, symtab):
 // class sections are VA-ordered within each class (body range
 // then moc range 0x0026a4ac+/0x0026a950+/0x0026c43c+); global VA
@@ -332,7 +334,7 @@ public:
 };
 
 namespace ffsdk {
-// Canonical member type per ffsdk.cpp:162 (pthread_mutex_t, 24B on
+// Canonical member type per ffsdk.cpp Mutex (pthread_mutex_t, 24B on
 // ARM32); lock/unlock pass &m_mutex (0x278e38/0x278e74 from
 // ServerListener @0xc8 via add.w), identical size/offsets to the
 // former uint8_t[0x18].
