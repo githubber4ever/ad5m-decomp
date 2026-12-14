@@ -1,10 +1,15 @@
 #ifndef REBREW_SCAFFOLD_WEIGHTADJUST_H
 #define REBREW_SCAFFOLD_WEIGHTADJUST_H
 
+#include <QtGui/QDialog>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e04dc) & vtable (_ZTV @ 0x003e04e8)
 class WeightAdjust : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e0318, super=QDialog)
 public:
+    // _ZN12WeightAdjust16instWeightAdjustE @0x6a21f8 4B .bss sec26
+    static WeightAdjust *instWeightAdjust;
+    static const QMetaObject staticMetaObject; // _ZN12WeightAdjust16staticMetaObjectE @0x3e0318 16B .rodata
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   on_close_clicked()
     //   slot:   getWeightValue()

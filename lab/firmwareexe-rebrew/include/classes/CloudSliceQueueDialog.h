@@ -1,6 +1,8 @@
 #ifndef REBREW_SCAFFOLD_CLOUDSLICEQUEUEDIALOG_H
 #define REBREW_SCAFFOLD_CLOUDSLICEQUEUEDIALOG_H
 
+#include <QtGui/QDialog>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e7cd8) & vtable (_ZTV @ 0x003e7ce8)
 class CloudSliceQueueDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e7c08, super=QDialog)
@@ -9,6 +11,7 @@ public:
     // @0x006a25a8 4B OBJECT GLOBAL .bss sec26 (canonical decl
     // ff_batch11_mainwindow.cpp; _GLOBAL__sub_I_ initializer @0x0039464).
     static CloudSliceQueueDialog *instCloudSliceQueueDialog;
+    static const QMetaObject staticMetaObject; // _ZN21CloudSliceQueueDialog16staticMetaObjectE @0x3e7c08 16B .rodata
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_cancelQueue()
 

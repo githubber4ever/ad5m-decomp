@@ -1,10 +1,18 @@
 #ifndef REBREW_SCAFFOLD_SERIALOBJECT_H
 #define REBREW_SCAFFOLD_SERIALOBJECT_H
 
+#include <QtCore/QObject>
+#include <QtCore/QString>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d820c) & vtable (_ZTV @ 0x003d8218)
 class SerialObject : public QObject /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d7bc0, super=QObject)
 public:
+    // _ZN12SerialObject5m_devE @0x6a19c0 4B .bss sec26 GLOBAL OBJECT:
+    // static QString (one rep pointer on ARM32 Qt4), not a pointer
+    // (serial_object.cpp/ff_batch11_moreinfo.cpp canonical).
+    static QString m_dev;
+    static const QMetaObject staticMetaObject; // _ZN12SerialObject16staticMetaObjectE @0x3d7bc0 16B .rodata
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sendPrintPersent(float,bool)
     //   signal: showSerialError(QString,QString,bool)

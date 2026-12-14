@@ -1,10 +1,15 @@
 #ifndef REBREW_SCAFFOLD_GUIDERLEVELPRINT_H
 #define REBREW_SCAFFOLD_GUIDERLEVELPRINT_H
 
+#include <QtGui/QDialog>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e1168) & vtable (_ZTV @ 0x003e1178)
 class GuiderLevelPrint : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e0d10, super=QDialog)
 public:
+    // _ZN16GuiderLevelPrint20instGuiderLevelPrintE @0x6a223c 4B .bss sec26
+    static GuiderLevelPrint *instGuiderLevelPrint;
+    static const QMetaObject staticMetaObject; // _ZN16GuiderLevelPrint16staticMetaObjectE @0x3e0d10 16B .rodata
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_doAutoCalibrationMesh(QString)
     //   signal: sig_recommendX()
