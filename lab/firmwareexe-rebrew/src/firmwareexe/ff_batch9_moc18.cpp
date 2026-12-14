@@ -105,6 +105,11 @@ void SelectFilament::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _
         }
     }
 }
+// Attribution: both anchored rows (qt_static_metacall.part.0
+// 0x26b29c RELOC + qt_static_metacall 0x26b2f0 EXACT) are
+// first-party moc FUNCTION (Qt 4.8.6-generated code for the
+// FlashForge SelectFilament class), never LIBRARY; QtCore itself
+// is DT_NEEDED. The qt_metacall bridge below is unanchored.
 // TU boundary (consolidation review): generated moc_SelectFilament
 // unit, VA-contiguous 0x0026b260..0x0026b357 -- verified in
 // firmwareExe .symtab (nm -S): metaObject 0x26b260 (0x14 B),

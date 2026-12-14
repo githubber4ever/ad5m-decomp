@@ -376,6 +376,14 @@ public:
 // bytes). Bodies stay VA-ordered and grouped by owning class
 // (see section banners).
 // TU layout: single -O2 batch TU (no Qt -I path; local stubs above).
+// Attribution: all 21 anchored bodies are first-party FUNCTION
+// (FlashForge UI/AppClient, never LIBRARY; Qt helpers are DT_NEEDED
+// stubs only). 13 rows are file-bound in toml (0xaa794..0x1b1f68);
+// the 8 AppClient rows 0x1b1dbc/0x1b67a4/0x1b8e58/0x1b8fe0/0x1b992c/
+// 0x1b99fc/0x1b9ae4/0x1c0040 are verification-only (size/status, no
+// file=/kind=/symbol=/name): bind via `rebrew source binding rebind
+// <va> src/firmwareexe/ff_batch8_ui_dialogs.cpp` (toml owner), never
+// match-lib.
 // Bodies in VA order grouped by owning class: PrintList 0x000aa794,
 // CameraRun 0x000f8378, ClientAPI 0x001508a8..0x00150914 (cont.)
 // UpdateMainDialog 0x00183284, GuiderLevelPrint 0x001906e4..0x001916a8,

@@ -9,6 +9,11 @@
 // moc_metacast.cpp — removing it makes qt_static_metacall unused, so
 // GCC drops/.part.0-clones it and both anchors fail EXTRACT_ERROR/
 // SIZE_MISMATCH. Keep as-is until rehome moves both anchors together.
+// Attribution: both anchored rows (qt_static_metacall.part.0
+// 0x26d79c RELOC + qt_static_metacall 0x26d7ac EXACT) are
+// first-party moc FUNCTION (Qt 4.8.6-generated code for the
+// FlashForge GuiderPrintState class), never LIBRARY; the
+// unanchored qt_metacall bridge below is not a separate row.
 // Sibling moc20 (GuiderFilament) likewise stays separate.
 #include <stdint.h>
 struct QMetaObject {

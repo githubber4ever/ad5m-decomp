@@ -25,6 +25,10 @@
 // Never merge with -O2 Qt TUs.
 // TU layout: NetworkServer.cpp (-O0 ffsdk TU, single socketThread
 // 0x00279b48, 976B).
+// Attribution: socketThread is first-party ffsdk FUNCTION (toml
+// kind=FUNCTION bound to this file), never LIBRARY. The vector<
+// pthread_t> weak cluster at 0x279f18+ is libstdc++ LIBRARY in
+// toml, not bound here; do not match-lib 0x279b48.
 
 
 namespace ffsdk {
