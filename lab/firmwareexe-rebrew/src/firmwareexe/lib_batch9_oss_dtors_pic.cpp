@@ -103,8 +103,8 @@ private:
 
 class RetryStrategy {
 public:
-    // Stock _ZTV...13RetryStrategyE 0x69c5a0 24B: NULL,NULL,pure,pure
-    // (pure dtor + shouldRetry/calcDelayTimeMs). Dtor-only emits 16B.
+    // Stock _ZTV...13RetryStrategyE 0x69c5a0 24B: offset-to-top/RTTI,
+    // then pure,pure (pure dtor + shouldRetry/calcDelayTimeMs). Dtor-only emits 16B.
     virtual ~RetryStrategy() = 0;
     virtual bool shouldRetry(const Error &, long) const = 0;
     virtual long calcDelayTimeMs(const Error &, long) const = 0;
@@ -117,7 +117,7 @@ AlibabaCloud::OSS::RetryStrategy::~RetryStrategy() {}
 class ServiceRequest {
 public:
     // Stock _ZTV...14ServiceRequestE 0x3c0478 (.rodata) 28B:
-    // NULL,NULL,pure,pure,pure (pure dtor + Headers/Parameters/Body).
+    // offset-to-top/RTTI, then pure,pure,pure (pure dtor + Headers/Parameters/Body).
     virtual ~ServiceRequest() = 0;
     virtual const _M &Headers() const = 0;
     virtual const _M &Parameters() const = 0;
@@ -724,7 +724,7 @@ private:
 
 class CredentialsProvider {
 public:
-    // Stock _ZTV...19CredentialsProviderE 0x69cd88 20B: NULL,NULL,pure.
+    // Stock _ZTV...19CredentialsProviderE 0x69cd88 20B: offset-to-top/RTTI, pure-dtor (x2), pure getCredentials.
     virtual ~CredentialsProvider() = 0;
     virtual _M getCredentials() = 0;
 };
@@ -1437,7 +1437,7 @@ class HttpResponse;
 // vtable size here, signatures are slot stand-ins.
 class Client {
 public:
-    // Stock _ZTV...6ClientE 0x69e1c8 24B: NULL,NULL,pure,hasResponseError.
+    // Stock _ZTV...6ClientE 0x69e1c8 24B: offset-to-top/RTTI,pure,hasResponseError.
     virtual ~Client() = 0;
     virtual void buildHttpRequest(const std::string &, const ServiceRequest &, int) const = 0;
     virtual bool hasResponseError(const std::shared_ptr<HttpResponse> &) const;
@@ -1454,7 +1454,7 @@ AlibabaCloud::OSS::Client::~Client() {}
 
 class HttpClient {
 public:
-    // Stock _ZTV...10HttpClientE 0x69e200 20B: NULL,NULL,pure (makeRequest).
+    // Stock _ZTV...10HttpClientE 0x69e200 20B: offset-to-top/RTTI,pure (makeRequest).
     virtual ~HttpClient() = 0;
     virtual void makeRequest(const std::shared_ptr<HttpRequest> &) = 0;
 protected:
@@ -1474,7 +1474,7 @@ AlibabaCloud::OSS::HttpMessage::~HttpMessage() {}
 class Runnable;
 class Executor {
 public:
-    // Stock _ZTV...8ExecutorE 0x69e280 20B: NULL,NULL,pure (execute).
+    // Stock _ZTV...8ExecutorE 0x69e280 20B: offset-to-top/RTTI,pure (execute).
     virtual ~Executor() = 0;
     virtual void execute(Runnable *) = 0;
 private:
@@ -1502,7 +1502,7 @@ AlibabaCloud::OSS::SelectObjectRequest::~SelectObjectRequest() {}
 
 class OutputFormat {
 public:
-    // Stock _ZTV...12OutputFormatE 0x69e490 28B: NULL,NULL,validate,pure,pure.
+    // Stock _ZTV...12OutputFormatE 0x69e490 28B: offset-to-top/RTTI,validate,pure,pure.
     virtual ~OutputFormat() = 0;
     virtual const _M &validate() const;
     virtual const _M &toXML() const = 0;

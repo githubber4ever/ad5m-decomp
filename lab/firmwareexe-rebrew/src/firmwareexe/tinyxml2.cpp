@@ -270,8 +270,8 @@ class __attribute__((visibility("hidden"))) XMLNode {
 public:
     // Stock layout (ctor 0x34ac9c, _ZTVN...XMLNodeE 0x69e040 80B, 18 slots):
     // slots 0-11 To* (non-const then const), 12-14 pure ShallowClone/
-    // ShallowEqual/Accept, 15-16 virtual dtor (NULL in abstract base
-    // vtable, derived D1/D0 in concrete vtables), 17 ParseDeep. The
+    // ShallowEqual/Accept, 15-16 virtual dtor (__cxa_pure_virtual in
+    // abstract base vtable, derived D1/D0 in concrete vtables), 17 ParseDeep. The
     // dtor must be declared between Accept and ParseDeep: declaring it
     // first would shift every slot by 2. Members below keep identical
     // offsets/sizes (vptr +0x00 .. _memPool +0x30, total 0x34).
@@ -303,8 +303,9 @@ public:
     virtual XMLNode *ShallowClone(XMLDocument *document) const = 0;
     virtual bool ShallowEqual(const XMLNode *compare) const = 0;
     virtual bool Accept(XMLVisitor *visitor) const = 0;
-    // Pure: binary _ZTV...XMLNodeE 0x69e040 slots 15-16 are NULL,NULL
-    // (derived vtables put concrete D1/D0 there); a non-pure dtor would
+    // Pure: binary _ZTV...XMLNodeE 0x69e040 slots 15-16 are both
+    // __cxa_pure_virtual (PLT 0x314dc; derived vtables put concrete
+    // D1/D0 there); a non-pure dtor would
     // emit weak D1/D0 entries in this abstract base vtable instead.
     virtual ~XMLNode() = 0;
     virtual char *ParseDeep(char *p, StrPair *parentLeaving, int *lineNum);
