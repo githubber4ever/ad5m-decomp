@@ -31,6 +31,7 @@
 #include <iostream>
 #include <fstream>
 #include <functional>
+#include <map>
 
 namespace AlibabaCloud {
 namespace OSS {
@@ -38,7 +39,20 @@ namespace OSS {
 enum StorageClass { StorageClass_Default = 0 };
 enum CannedAccessControlList { CannedAccessControlList_Default = 0 };
 namespace Http { enum Method { Method_Default = 0 }; }
-class ObjectMetaData;
+// Canonical ObjectMetaData (lib_batch9_oss_methods.cpp: C1
+// @0x2d7dac two caseInsensitive maps, D1 @0x2d7dd0 destroys both;
+// UserMetaData() @0x2da738 this+0x00, HttpMetaData() @0x2da654
+// this+0x18; 48B). Completes the former incomplete decl used only
+// by-value in PutObjectByUrlRequest/PutObjectRequest below.
+struct caseInsensitiveLessClient {
+    bool operator()(const std::string &lhs, const std::string &rhs) const;
+};
+typedef std::map<std::string, std::string, caseInsensitiveLessClient> HeaderCollectionClient;
+class ObjectMetaData {
+private:
+    HeaderCollectionClient m_userMetaData; // +0x00 (24B)
+    HeaderCollectionClient m_httpMetaData; // +0x18 (24B)
+}; // 48B
 class ServiceRequest;
 class HttpResponse;
 class HttpRequest;
@@ -67,11 +81,25 @@ class CopyObjectRequest;
 // (dtors_pic/methods TUs own the stock vtables); do not add
 // virtuals here without re-verifying every OssClient body.
 typedef std::function<std::shared_ptr<std::iostream>()> IOStreamFactory;
+// Canonical ServiceRequest span (lib_batch9_oss_methods.cpp:
+// C1 @0x2dd5f0 vptr+0x00, flags+0x04, path string+0x08, factory
+// function+0x0c (16B), TransferProgress+0x1c (20B) -> +0x30).
+// This TU keeps the non-polymorphic 0x30 placeholder (dtors_pic/
+// methods own the stock 28B vtable); typed sub-spans below are
+// size-identical to the former srv_pad0_[12] words.
+struct caseSensitiveLessClient {
+    bool operator()(const std::string &lhs, const std::string &rhs) const;
+};
+typedef std::map<std::string, std::string, caseSensitiveLessClient> ParameterCollectionClient;
 class ServiceRequest {
 public:
     void setResponseStreamFactory(const IOStreamFactory &factory);
 protected:
-    uint32_t srv_pad0_[12]; // 0x00..0x2f ServiceRequest span
+    void *m_vptrPlaceholder; // +0x00 (stock vptr; placeholder here)
+    int m_flags;             // +0x04
+    std::string m_path;      // +0x08
+    IOStreamFactory m_responseStreamFactory; // +0x0c (16B -> +0x1c)
+    uint8_t m_transferProgress[20]; // +0x1c..+0x2f (handler+userData)
 };
 typedef ServiceRequest ServiceRequestBase;
 class OssRequestBase : public ServiceRequestBase {
@@ -144,10 +172,14 @@ public:
     ~GeneratePresignedUrlRequest();
     void setExpires(int64_t expires);
 private:
+    // C1 @0x30ac44 (lib_batch9_oss_methods.cpp): bucket+0x00,
+    // key+0x04, method+0x08, ObjectMetaData C1+0x0c (48B),
+    // caseSensitive map C1+0x3c (24B) -> +0x54. Total unchanged.
     std::string m_bucket; // +0x00 (lib_batch9_oss_methods.cpp)
     std::string m_key;    // +0x04
     Http::Method m_method; // +0x08
-    uint32_t pad_[18];    // +0x0c..0x53 ObjectMetaData+parameters (0x54 total)
+    ObjectMetaData m_metaData; // +0x0c (48B)
+    ParameterCollectionClient m_parameters; // +0x3c (24B -> +0x54)
 };
 class GenerateRTMPSignedUrlRequest;
 class GetBucketAclRequest : public OssBucketRequestBase {
@@ -217,7 +249,10 @@ public:
     GetObjectByUrlRequest(std::string const&);
     ~GetObjectByUrlRequest();
 private:
-    uint32_t pad_[12];
+    // Sole string ctor arg: url_ at +0x30 (lib_batch9_oss_dtors_pic.cpp
+    // D1 @0x2f1f60). Total unchanged (0x30 base + 12 words).
+    std::string m_url; // +0x30
+    uint32_t m_reserved34[11]; // +0x34..+0x5f
 };
 class GetObjectMetaRequest : public OssObjectRequestBase {
 public:
@@ -248,7 +283,16 @@ public:
     ListBucketsRequest();
     ~ListBucketsRequest();
 private:
-    uint32_t pad_[9];
+    // Upstream ListBucketsRequest.h (dtors_pic D1 @0x2f1538):
+    // prefix_ +0x38, marker_ +0x40 (each string+4B int/bool span),
+    // tag_ Tag{key_,value_} +0x50. Total unchanged (0x38 + 9 words).
+    std::string m_prefix; // +0x38
+    uint32_t m_reserved3c; // +0x3c (maxKeys span)
+    std::string m_marker; // +0x40
+    uint32_t m_reserved44[3]; // +0x44..+0x4f
+    std::string m_tagKey; // +0x50 (Tag key_)
+    std::string m_tagValue; // +0x54 (Tag value_)
+    uint32_t m_reserved58; // +0x58 tail (keeps former 0x38+9-word total)
 };
 class ListLiveChannelRequest;
 class ListMultipartUploadsRequest;
@@ -257,14 +301,47 @@ public:
     ListObjectVersionsRequest(std::string const&);
     ~ListObjectVersionsRequest();
 private:
-    uint32_t pad_[12];
+    // Upstream (dtors_pic D1 @0x2f1388): delimiter_ +0x38,
+    // keyMarker_ +0x40, prefix_ +0x50, encodingType_ +0x58,
+    // versionIdMarker_ +0x60 (each string+pad span). Total
+    // unchanged (0x38 + 12 words = 0x68).
+    std::string m_delimiter; // +0x38
+    uint32_t m_reserved3c; // +0x3c
+    std::string m_keyMarker; // +0x40
+    uint32_t m_reserved44[3]; // +0x44..+0x4f
+    std::string m_prefix; // +0x50
+    uint32_t m_reserved54; // +0x54
+    std::string m_encodingType; // +0x58
+    uint32_t m_reserved5c; // +0x5c
+    std::string m_versionIdMarker; // +0x60
+    uint32_t m_reserved64; // +0x64 tail (total 0x38+12 words = 0x68)
 };
 class ListObjectsRequest : public OssBucketRequestBase {
 public:
     ListObjectsRequest(std::string const&);
     ~ListObjectsRequest();
 private:
-    uint32_t pad_[11];
+    // C1 @0x2e977c: string C1 at +0x38/+0x40/+0x50/+0x58 with
+    // strb 0 at +0x3c/+0x44/+0x4c/+0x54/+0x5c and str 0 at +0x60
+    // (prefix/marker/delimiter/encodingType string+bool spans,
+    // maxKeys int at +0x60 region). Member names follow the
+    // ListObjectVersions/ListBuckets upstream pattern; offsets
+    // are the C1-evidenced slots. Total unchanged (0x38+11 words).
+    std::string m_prefix; // +0x38
+    bool m_prefixSet;     // +0x3c
+    uint8_t m_reserved3d[3];
+    std::string m_marker; // +0x40
+    bool m_markerSet;     // +0x44
+    uint8_t m_reserved45[3];
+    uint32_t m_reserved48; // +0x48 (strb target +0x4c inside)
+    uint32_t m_reserved4c;
+    std::string m_delimiter; // +0x50
+    bool m_delimiterSet;  // +0x54
+    uint8_t m_reserved55[3];
+    std::string m_encodingType; // +0x58
+    bool m_encodingTypeSet; // +0x5c
+    uint8_t m_reserved5d[3];
+    uint32_t m_maxKeys; // +0x60 (C1 str 0 @+0x60)
 };
 class ListObjectsV2Request;
 class ListPartsRequest;
@@ -279,17 +356,25 @@ public:
     PutObjectByUrlRequest(std::string const&, std::shared_ptr<std::iostream > const&, ObjectMetaData const&);
     ~PutObjectByUrlRequest();
 private:
-    uint32_t pad_[14];
+    // Ctor (url, body[, meta]) per lib_batch9_oss_dtors_pic.cpp
+    // D1 @0x2f1fc8: url_ string +0x30, body_ shared_ptr 8B span
+    // +0x34..+0x3b. Total unchanged (0x30 base + 14 words = 0x68);
+    // trailing words stay reserved (meta stored in body ctor).
+    std::string m_url; // +0x30
+    std::shared_ptr<std::iostream> m_body; // +0x34 (8B)
+    uint32_t m_reserved3c[11]; // +0x3c..+0x67 (total 0x30+14 words)
 };
 class PutObjectRequest : public OssObjectRequestBase {
 public:
     PutObjectRequest(std::string const&, std::string const&, std::shared_ptr<std::iostream > const&);
     ~PutObjectRequest();
 private:
-    // lib_batch7_oss_sdk.cpp: content shared_ptr at +0x40,
-    // metaData at +0x48; OssObjectRequestBase ends +0x40, so
-    // keep the tail pad (total unchanged 0x78).
-    uint32_t pad_[14];
+    // lib_batch7_oss_sdk.cpp (upstream PutObjectRequest.h):
+    // content_ shared_ptr @+0x40, metaData_ ObjectMetaData @+0x48
+    // (MetaData @0x2d7810 adds #72). OssObjectRequestBase ends
+    // +0x40; total unchanged 0x78 (0x40 + 8B + 48B).
+    std::shared_ptr<std::iostream> m_content; // +0x40 (8B)
+    ObjectMetaData m_metaData; // +0x48 (48B -> +0x78)
 };
 class RestoreObjectRequest : public OssObjectRequestBase {
 public:

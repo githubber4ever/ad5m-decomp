@@ -49,9 +49,14 @@ struct QMetaObject {
 
 class QObjectData {
 public:
+    // Stock Qt 4.8.6 QObjectData (qobject.h): vptr +0x00, q_ptr
+    // +0x04, parent +0x08, children/flags/postedEvents +0x0c..+0x17,
+    // metaObject +0x18 (Print::metaObject @0x26b8c4 reads d_ptr+0x18).
+    // keyboard_ui.cpp canonical spelling; size/offsets unchanged.
     void *vptr;
-    QObject *parent;
-    uint8_t pad[0x10];
+    QObject *q_ptr;   // +0x04
+    QObject *parent;  // +0x08
+    uint8_t pad[0x0c]; // +0x0c..+0x17: children/flags/postedEvents
     QMetaObject *metaObject; // +0x18
 };
 
@@ -309,8 +314,12 @@ public:
 class MainWindow {
 public:
     // _ZN10MainWindow14instMainWindowE @0x6a1878, .bss, 4B GLOBAL.
+    // Non-polymorphic stub in this TU (canonical MainWindow derives
+    // QMainWindow in ff_batch10_ui_core.cpp/ff_batch11_mainwindow.cpp);
+    // only +0x2d8/+0x2dc/+0x2e0 accessed here (delayPauseStatus
+    // @0x130a44, delayResumeStatus @0x130c64), so stub offsets match.
     static MainWindow *instMainWindow;
-    uint8_t pad0[0x2d8];
+    uint8_t pad_00[0x2d8];
     PolarClient *m_polarClient; // +0x2d8
     // +0x2dc split per canonical MainWindow (ff_batch7_extra.cpp
     // startPolarCloud: m_polarThread = new QThread(0) @+0x2dc,
@@ -503,22 +512,25 @@ struct PrintSetInfo {
 
 class Print : public QDialog {
 public:
-    uint8_t pad0[0x00]; // QWidget base is 0x14 (vptr+d_ptr+pad); timer at +0x14
+    // Canonical vs ff_batch11_print_wifi.cpp Print (pad_<off> names,
+    // same offsets/sizes; no added member is accessed in this TU
+    // beyond those already spelled, so codegen is unchanged).
+    // QWidget base is 0x14 (vptr+d_ptr+pad); timer at +0x14.
     QTimer *m_recoveryTimer;  // +0x14
-    uint8_t pad1[0x14];
+    uint8_t pad_18[0x2c - 0x18];
     Ui_Print *ui;             // +0x2c
-    uint8_t pad2[0x20];
+    uint8_t pad_30[0x50 - 0x30];
     QMutex m_mutex;           // +0x50 (ff_batch11_print_wifi.cpp)
-    uint8_t pad3[0x0c];
+    uint8_t pad_54[0x60 - 0x54];
     SerialObject *m_serial;   // +0x60
-    uint8_t pad4[0x01];
+    uint8_t pad_64[0x65 - 0x64];
     bool m_bPrepared;         // +0x65 (ff_batch11_print_wifi.cpp)
-    uint8_t pad5[0x32];
+    uint8_t pad_66[0x98 - 0x66];
     bool m_autoCalibEveryPrint; // +0x98 (initPrintStep strb/ldrb
                                 // [this+0x98] @0x12f350/0x12f39c;
                                 // ff_batch10_ui_core.cpp Print)
     bool m_detailShown;       // +0x99
-    uint8_t pad6[0x0b];
+    uint8_t pad_9a[0xa5 - 0x9a];
     bool m_dataReply;         // +0xa5
     // +0xa6/+0xa7/+0xa8: doAutoCalibrationComplete's OR-branch flags
     // (ldrb a6/a8/a7 @0x13432c); doAutoCalibration writes a7 @0x12fb8e
@@ -529,30 +541,30 @@ public:
     bool m_autoCalibClose_a6; // +0xa6
     bool m_autoCalibClose_a7; // +0xa7
     bool m_autoCalibClose_a8; // +0xa8
-    uint8_t pad7[0x07];
+    uint8_t pad_a9[0xb0 - 0xa9];
     // checkTvocFan @0x12f140 (ff_batch10_ui_core.cpp Print): +0xb0 movie
     // plays tvoc_green.gif when tvoc>0x1d (+0xb5 clear) and
     // tvoc_orange.gif when tvoc<=0x1d (+0xb4 clear).
     QMovie *m_tvocMovie;       // +0xb0
     bool m_tvocOrangeShown;    // +0xb4 (set on orange path @0x12f2d2)
     bool m_tvocGreenShown;     // +0xb5 (set on green path @0x12f1f8)
-    uint8_t pad7b[0x02];
+    uint8_t pad_b6[0xb8 - 0xb6];
     int m_speed;              // +0xb8
     float m_zOffset;          // +0xbc
     float m_zOffsetBase;      // +0xc0 (mainDoPrintSetControl in
-                              // ff_batch11_print_wifi.cpp; was in pad8)
-    uint8_t pad8[0x3c];
+                              // ff_batch11_print_wifi.cpp)
+    uint8_t pad_c4[0x100 - 0xc4];
     int m_progressValue;      // +0x100 (flashforge_ui.cpp Print::getProgressValue)
-    uint8_t pad9[0x0c];
+    uint8_t pad_104[0x110 - 0x104];
     int m_printStatus;        // +0x110
-    uint8_t pad10[0x2c8];
+    uint8_t pad_114[0x3dc - 0x114];
     float m_coolFan;          // +0x3dc
-    uint8_t pad11[0x01];
+    uint8_t pad_3e0[0x01];
     bool m_coolFanFlag;       // +0x3e1
-    uint8_t pad12[0x02];
+    uint8_t pad_3e2[0x02];
     float m_chamberFan;       // +0x3e4
     bool m_chamberFanFlag;    // +0x3e8
-    uint8_t pad13[0x03];
+    uint8_t pad_3e9[0x3ec - 0x3e9];
     PrintSetInfo m_printSetInfo; // +0x3ec (ff_batch11_print_wifi.cpp)
     QList<EXCLUDE_OBJECT> m_exclude;  // +0x424 (sizeof QListData == 4B header)
 
@@ -626,6 +638,24 @@ public:
     int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
+
+// Print/MainWindow offset pins (verified vs ff_batch11_print_wifi.cpp /
+// ff_batch10_ui_core.cpp Print; Print body accesses: ui->labelLayerTotal
+// @0x1305b0, m_printStatus @0x130a68, m_exclude.size() @0x130a68).
+typedef char Print_m_recoveryTimer_at_0x14[__builtin_offsetof(Print, m_recoveryTimer) == 0x14 ? 1 : -1];
+typedef char Print_ui_at_0x2c[__builtin_offsetof(Print, ui) == 0x2c ? 1 : -1];
+typedef char Print_m_mutex_at_0x50[__builtin_offsetof(Print, m_mutex) == 0x50 ? 1 : -1];
+typedef char Print_m_serial_at_0x60[__builtin_offsetof(Print, m_serial) == 0x60 ? 1 : -1];
+typedef char Print_m_bPrepared_at_0x65[__builtin_offsetof(Print, m_bPrepared) == 0x65 ? 1 : -1];
+typedef char Print_m_speed_at_0xb8[__builtin_offsetof(Print, m_speed) == 0xb8 ? 1 : -1];
+typedef char Print_m_progressValue_at_0x100[__builtin_offsetof(Print, m_progressValue) == 0x100 ? 1 : -1];
+typedef char Print_m_printStatus_at_0x110[__builtin_offsetof(Print, m_printStatus) == 0x110 ? 1 : -1];
+typedef char Print_m_coolFan_at_0x3dc[__builtin_offsetof(Print, m_coolFan) == 0x3dc ? 1 : -1];
+typedef char Print_m_chamberFan_at_0x3e4[__builtin_offsetof(Print, m_chamberFan) == 0x3e4 ? 1 : -1];
+typedef char Print_m_printSetInfo_at_0x3ec[__builtin_offsetof(Print, m_printSetInfo) == 0x3ec ? 1 : -1];
+typedef char Print_m_exclude_at_0x424[__builtin_offsetof(Print, m_exclude) == 0x424 ? 1 : -1];
+typedef char MainWindow_m_polarClient_at_0x2d8[__builtin_offsetof(MainWindow, m_polarClient) == 0x2d8 ? 1 : -1];
+typedef char MainWindow_m_flashClient_at_0x2e0[__builtin_offsetof(MainWindow, m_flashClient) == 0x2e0 ? 1 : -1];
 
 // ADDRESS: FIRMWAREEXE 0x0012f108
 // SYMBOL: _ZN5Print17doPrintStateClearESs

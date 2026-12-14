@@ -35,8 +35,14 @@ public:
 // (autoClose() @0x2a2d50, setAutoClose @0x2a2d68). Stock has no
 // _ZTV/_ZTI for FileHandle (non-polymorphic; .symtab lists only
 // C1/C2/D1/D2/handle/autoClose/setAutoClose FUNC symbols).
+// Binary: C1 @0x2a2cec str fd->[this], strb autoClose->[this,#4];
+// D1 @0x2a2d14 ldrb [this,#4] gates close(ldr [this]); handle()
+// @0x2d38 ldr [this]; autoClose() @0x2a2d50 ldrb [this,#4];
+// setAutoClose @0x2a2d68 strb ->[this,#4]. Identical spelling in
+// ff_batch8_ffsdk.cpp / ff_batch10_o0_sdk.cpp / ff_batch11_o0_socket.cpp.
 typedef char FileHandle_m_fd_at_0x00[__builtin_offsetof(ffsdk::FileHandle, m_fd) == 0x00 ? 1 : -1];
 typedef char FileHandle_m_autoClose_at_0x04[__builtin_offsetof(ffsdk::FileHandle, m_autoClose) == 0x04 ? 1 : -1];
+typedef char FileHandle_size_must_be_0x08[sizeof(ffsdk::FileHandle) == 0x08 ? 1 : -1];
 
 // ADDRESS: FIRMWAREEXE 0x002a2cec
 // SYMBOL: _ZN5ffsdk10FileHandleC1Eib
