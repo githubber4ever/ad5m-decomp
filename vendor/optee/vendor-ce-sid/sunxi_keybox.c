@@ -105,7 +105,9 @@ int sunxi_keybox_store(struct sunxi_keybox_input *in)
 	memset(lower_name, 0, sizeof(lower_name));
 	p = in->name;
 	q = lower_name;
-	while (*p) {
+	/* in->name is a fixed 64-byte field, not guaranteed NUL-terminated;
+	 * bound the copy so a malformed name cannot overrun lower_name. */
+	while (*p && q < lower_name + sizeof(lower_name) - 1) {
 		char c = *p++;
 		if ((uint8_t)(c - 'A') <= 25U)
 			c = (char)(c + 32);
@@ -140,6 +142,10 @@ exist:
 
 found:
 	keybox_table[i].len = in->len;
+	/* Zero first: on slot reuse the previous name is longer, and
+	 * copying only strlen(lower_name) bytes would leave its tail
+	 * appended to the new name (strcmp then never matches). */
+	memset(keybox_table[i].name, 0, sizeof(keybox_table[i].name));
 	memcpy(keybox_table[i].name, lower_name, strlen(lower_name));
 	keybox_table[i].data = malloc(in->len);
 	if (!keybox_table[i].data) {
