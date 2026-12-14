@@ -285,7 +285,8 @@ private:
     // Kept flat (no StreamWriter base) so indent() (+0x14/+0x1c only)
     // codegen stays byte-identical; offsets unchanged: sout_ slot
     // +0x04 inside the 20B prefix, tail words +0x20..+0x30 typed.
-    uint8_t pad0_[8];             // +0x00 (vptr +0x00, sout_ +0x04)
+    void *vptr_;                // +0x00 (StreamWriter vtable)
+    std::ostream *sout_;        // +0x04 (StreamWriter::sout_)
     struct ChildValues { uint32_t begin_; uint32_t end_; uint32_t capacity_; };
     ChildValues childValues_;     // +0x08 (vector<JSONCPP_STRING>, 12B)
     std::string indentString_;    // +0x14 (indent 0x2c5a40: this+20)

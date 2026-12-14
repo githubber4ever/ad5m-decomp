@@ -51,6 +51,7 @@ public:
     void errorKlipper(QString msg);
 };
 
+class ClientAPI;
 class SerialObject : public QObject {
 public:
     // Canonical flat layout per serial_object.cpp: relocated head typed
@@ -82,7 +83,7 @@ public:
     pthread_t m_realPthread;        // +0x60
     int m_recvId;                   // +0x64
     QMutex m_recvIdMutex;           // +0x68
-    void *m_clientApi;              // +0x6c (ClientAPI*; serial_object.cpp)
+    ClientAPI *m_clientApi;         // +0x6c (serial_object.cpp canonical type)
     bool m_hostHappendError;        // +0x70
     bool m_stopBuild;               // +0x71
     bool m_buildPaused;             // +0x72
@@ -111,7 +112,7 @@ public:
     int m_speedPrinting;              // +0xd0
     uint8_t padPower0b[0x18];         // +0xd4..0xeb
     QString m_powerCfgCoolLeftFan;    // +0xec (m_powerCfg.m_coolLeftFan)
-    QString m_rightCoolFan;           // +0xf0 (m_powerCfg.m_coolRightFan)
+    QString m_coolRightFan;           // +0xf0 (m_powerCfg.m_coolRightFan; serial_object.cpp)
     QString m_chamberFan;             // +0xf4 (m_powerCfg.m_chamberFan)
     QString m_powerCfgClearFan;       // +0xf8 (m_powerCfg.m_clearFan)
     QString m_zAdjustPrinting;        // +0xfc
@@ -146,10 +147,11 @@ public:
 // (removing them drops it to NEAR_MATCHING 187/188B — verified):
 // keep exactly as-is. setLabelText body lives in ff_batch7_ui.cpp
 // (ui is UiShowMessage8* @+0x14 there, showMessage @ui+0x08).
+struct UiShowMessage8;
 class WaitMovieDialog : public QDialog {
 public:
-    void *ui; // +0x14 (Ui::WaitMovieDialog* UiShowMessage8*; ff_batch7_ui.cpp
-              // setLabelText dereferences ui->showMessage @0xd2128)
+    UiShowMessage8 *ui; // +0x14 (Ui::WaitMovieDialog*; ff_batch7_ui.cpp:151
+              // UiShowMessage8{widget,label,showMessage}, setLabelText @0xd2128)
     uint8_t pad_18[0x28 - 0x18];
     static WaitMovieDialog *instWaitMovieDialog;
     WaitMovieDialog(QString msg, QWidget *parent = 0);
@@ -201,7 +203,7 @@ void SerialObject::setAsynGcodeAdjustZ(QString cmd)
 void SerialObject::setAsynGcodeAdjustRightCoolFan(QString cmd, QString val)
 {
     m_flagRightCoolFan = 0;
-    m_rightCoolFan = val;
+    m_coolRightFan = val;
     sigDelayCmd(cmd);
 }
 
