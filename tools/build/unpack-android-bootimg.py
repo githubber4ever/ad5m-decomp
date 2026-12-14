@@ -114,25 +114,21 @@ def main(argv: list[str]) -> int:
                 return 1
 
         # Reject slices extending past EOF before allocating/reading them.
-        # Middle slices must be followed by their page padding bytes in the
-        # image (offsets are page-aligned), so a truncated middle slice is
-        # rejected even when raw slice bytes happen to fit: total_size must
-        # cover the aligned end of every slice except the last present one,
-        # whose trailing padding may be absent (slice_to reads raw sizes).
+        # Every present slice except the last must be followed by its full
+        # page padding, and the last present slice by its raw bytes: this
+        # covers the aligned end of every slice except the last present
+        # one, whose trailing padding may be absent (covers kernel-only,
+        # kernel+ramdisk, and kernel+second truncations alike).
         kernel_off = page_size
         ramdisk_off = kernel_off + align_up(kernel_size, page_size)
         second_off = ramdisk_off + align_up(ramdisk_size, page_size)
         total_size = (
             second_off + second_size
             if second_size
-            else (kernel_off + kernel_size
-                  if ramdisk_size == 0
-                  else ramdisk_off + ramdisk_size)
+            else (ramdisk_off + ramdisk_size
+                  if ramdisk_size
+                  else kernel_off + kernel_size)
         )
-        # A present ramdisk with a zero second slice still needs its own
-        # data bytes present (covered above); absent ramdisk+second needs
-        # only kernel bytes. An image ending inside kernel padding (but
-        # after kernel data) is accepted only when no later slice exists.
         if total_size > img_size:
             sys.stderr.write(
                 f"ERROR: image truncated: slices need {total_size} bytes, "
@@ -184,9 +180,12 @@ def main(argv: list[str]) -> int:
             slices.append((outdir / out_name, data))
 
         # Refuse to overwrite any output that is not a regular file
-        # (e.g. a directory) before writing the earlier slices.
-        for path, _data in slices:
-            if path.exists() and not path.is_file():
+        # (e.g. a directory or symlink) before writing the earlier slices.
+        # Symlinks are rejected too: write_bytes would follow them and
+        # clobber the target (incl. another output or the cfg). Include
+        # bootimg.cfg so a bad cfg path cannot leave partial slices.
+        for path, _data in slices + [(outdir / "bootimg.cfg", b"")]:
+            if path.is_symlink() or (path.exists() and not path.is_file()):
                 sys.stderr.write(f"ERROR: cannot write {path}: not a regular file\n")
                 return 1
 
