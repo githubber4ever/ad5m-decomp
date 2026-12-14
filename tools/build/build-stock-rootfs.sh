@@ -15,7 +15,7 @@ set -euo pipefail
 # Resolve a path's absolute form with python3 (already required below) instead
 # of external dirname/realpath, which are not in the documented host packages.
 abs_path() {
-    python3 -c 'import os,sys; print(os.path.normpath(sys.argv[1] if os.path.isabs(sys.argv[1]) else os.path.join(os.getcwd(), sys.argv[1])))' "$1"
+    python3 -c 'import os,sys,re; p=os.path.normpath(sys.argv[1] if os.path.isabs(sys.argv[1]) else os.path.join(os.getcwd(), sys.argv[1])); print(re.sub(r"^/{2,}", "/", p))' "$1"
 }
 
 SCRIPT_PATH="$0"
@@ -215,16 +215,6 @@ if (( ROOTFS_TAR_SET )) && [[ -z "$ROOTFS_TAR" ]]; then
     echo "ERROR: empty value for --rootfs-tar option" >&2
     exit 2
 fi
-# '/' (or any root) as --output-dir would make STAGED_ROOTFS_DIR='/staged-...'
-# and rm -rf it; OUT_DIR/BR_OUT_DIR must not be the filesystem root.
-for _opt_name in OUT_DIR BR_OUT_DIR; do
-    if [[ "${!_opt_name}" == "/" ]]; then
-        echo "ERROR: ${_opt_name} must not be '/'" >&2
-        exit 2
-    fi
-done
-unset _opt_name
-
 run_stage() {
     local stage="$1"
     shift
@@ -235,12 +225,22 @@ run_stage() {
 }
 
 OUT_DIR="$(abs_path "$OUT_DIR")"
+BR_OUT_DIR="$(abs_path "$BR_OUT_DIR")"
+# '/' (or any spelling normalizing to it, e.g. '//', '/..', '/tmp/..') as
+# --output-dir/--br-out-dir would make STAGED_ROOTFS_DIR='/staged-...'
+# and rm -rf it; must reject after normalization, not the raw spelling.
+for _opt_name in OUT_DIR BR_OUT_DIR; do
+    if [[ "${!_opt_name}" == "/" ]]; then
+        echo "ERROR: ${_opt_name} must not be '/'" >&2
+        exit 2
+    fi
+done
+unset _opt_name
 MODEL_OVERLAY_DIR="$OUT_DIR/model-overlay-${MODEL}"
 STAGED_ROOTFS_DIR="$OUT_DIR/staged-rootfs-${MODEL}"
 ROOTFS_EXT4_OUT="$OUT_DIR/rootfs.ext4"
 UDISK_EXT4_OUT="$OUT_DIR/udisk.ext4"
 MANIFEST_OUT="$(abs_path "$OUT_DIR/SHA256SUMS")"
-BR_OUT_DIR="$(abs_path "$BR_OUT_DIR")"
 BUILDROOT_DIR="$(abs_path "$BUILDROOT_DIR")"
 TOOLCHAIN_PATH="$(abs_path "$TOOLCHAIN_PATH")"
 if [[ -n "$SPLASHES_DIR" ]]; then
