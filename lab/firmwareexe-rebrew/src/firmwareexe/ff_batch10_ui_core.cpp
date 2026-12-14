@@ -274,6 +274,15 @@ public:
 
 class QStackedWidget : public QWidget {};
 
+// Pointer-only stubs for canonical Ui::* slot types below
+// (ff_batch11_moreinfo.cpp / print_ui.cpp ctor PLT types); never
+// instantiated in this TU, so no vtable/codegen is emitted.
+class QTabWidget : public QWidget {};
+class QGroupBox : public QWidget {};
+class QToolButton : public QWidget {};
+class QProgressBar : public QWidget {};
+class QFrame : public QWidget {};
+
 class QGridLayout : public QLayout {
 public:
     void addWidget(QWidget *w, int row, int column, Qt::Alignment alignment = 0);
@@ -566,26 +575,101 @@ public:
 
 class MoreInfo {
 public:
-    uint8_t pad_00[0x08];
-    QTextEdit *textEdit;   // +0x08
-    // Canonical Ui::MoreInfo inter-field widgets (ff_batch11_moreinfo.cpp,
-    // real Qt types there; QLineEdit here): offsets evidenced there.
-    uint8_t pad_0c[0x64 - 0x0c];
-    QLineEdit *h_nozzle_t;    // +0x64
-    uint8_t pad_68[0xa4 - 0x68];
-    QLineEdit *lineEdit;      // +0xa4
-    uint8_t pad_a8[0xac - 0xa8];
-    QTextEdit *textEdit2;     // +0xac
-    uint8_t pad_b0[0x104 - 0xb0];
-    QLineEdit *bed_val;       // +0x104
-    QLineEdit *bed_t;         // +0x108
-    uint8_t pad_10c[0x130 - 0x10c];
-    QLineEdit *nozzle_val;    // +0x130
-    QLineEdit *nozzle_t;      // +0x134
-    uint8_t pad_138[0x140 - 0x138];
-    QLabel *tempLabel;        // +0x140
-    uint8_t pad_144[0x160 - 0x144];
-    QLineEdit *xy_val; // +0x160 (canonical Ui::MoreInfo::xy_val, ff_batch11_moreinfo.cpp)
+    // Canonical Ui::MoreInfo (ff_batch11_moreinfo.cpp): every slot
+    // stored by Ui_MoreInfo::setupUi @0x950e8 (str [this+off] after
+    // ctor + setObjectName); types are the ctor PLT targets there.
+    // This TU accesses only textEdit/xy_val (kept QTextEdit*/
+    // QLineEdit* as before); pad_* slots replaced 1:1 by the
+    // canonical names at identical offsets (pointer-sized only).
+    QTabWidget *tabWidget;          // +0x00
+    QWidget *debug;                 // +0x04
+    QTextEdit *textEdit;            // +0x08
+    QPushButton *restart;           // +0x0c
+    QPushButton *M112;              // +0x10
+    QPushButton *restart2;          // +0x14
+    QPushButton *chamberFan;        // +0x18
+    QPushButton *clearScreen;       // +0x1c
+    QPushButton *extruderHeaterFan; // +0x20
+    QPushButton *saveconfig;        // +0x24
+    QPushButton *filter0Fan;        // +0x28
+    QPushButton *filter1Fan;        // +0x2c
+    QPushButton *filament;          // +0x30
+    QPushButton *pcbFan;            // +0x34
+    QPushButton *servo;             // +0x38
+    QPushButton *pid;               // +0x3c
+    QPushButton *switchEnv;         // +0x40
+    QPushButton *envLock;           // +0x44
+    QPushButton *zOffset;           // +0x48
+    QPushButton *setOffset;         // +0x4c
+    QPushButton *offset1;           // +0x50
+    QPushButton *offset2;           // +0x54
+    QPushButton *offset3;           // +0x58
+    QGroupBox *box_extruderTest_2;  // +0x5c
+    QToolButton *h_nozzle_start;    // +0x60
+    QLineEdit *h_nozzle_t;          // +0x64 "h_nozzle_value"
+    QToolButton *h_nozzle_dec_t;    // +0x68
+    QToolButton *h_nozzle_inc_t;    // +0x6c
+    QToolButton *h_nozzle_stop;     // +0x70
+    QWidget *manual;                // +0x74
+    QPushButton *btn0;              // +0x78
+    QPushButton *btn1;              // +0x7c
+    QPushButton *btn3;              // +0x80
+    QPushButton *btn2;              // +0x84
+    QPushButton *btn5;              // +0x88
+    QPushButton *btn4;              // +0x8c
+    QPushButton *btnPoint;          // +0x90
+    QPushButton *btn8;              // +0x94
+    QPushButton *btn7;              // +0x98
+    QPushButton *btn6;              // +0x9c
+    QPushButton *btn9;              // +0xa0
+    QLineEdit *lineEdit;            // +0xa4 "cmdlineEdit"
+    QLabel *cmdLabel;               // +0xa8
+    QTextEdit *textEdit2;           // +0xac "textEditManual"
+    QPushButton *remove;            // +0xb0
+    QPushButton *negative;          // +0xb4
+    QPushButton *send;              // +0xb8
+    QPushButton *btnSpace;          // +0xbc
+    QPushButton *btnE;              // +0xc0
+    QPushButton *btnF;              // +0xc4
+    QPushButton *btnM;              // +0xc8
+    QPushButton *btnG;              // +0xcc
+    QPushButton *btnS;              // +0xd0
+    QPushButton *btnT;              // +0xd4
+    QPushButton *btnY;              // +0xd8
+    QPushButton *btnX;              // +0xdc
+    QPushButton *btnZ;              // +0xe0
+    QWidget *test;                  // +0xe4
+    QGroupBox *box_platformTest;    // +0xe8
+    QLabel *bed_tip;                // +0xec
+    QToolButton *bed_start;         // +0xf0
+    QLabel *bed_count;              // +0xf4
+    QToolButton *bed_stop;          // +0xf8
+    QToolButton *bed_dec;           // +0xfc
+    QToolButton *bed_inc;           // +0x100
+    QLineEdit *bed_val;             // +0x104 "bed_value"
+    QLineEdit *bed_t;               // +0x108 "bed_value_t"
+    QToolButton *bed_dec_t;         // +0x10c
+    QToolButton *bed_inc_t;         // +0x110
+    QGroupBox *box_extruderTest;    // +0x114
+    QLabel *nozzle_tip;             // +0x118
+    QToolButton *nozzle_start;      // +0x11c
+    QLabel *nozzle_count;           // +0x120
+    QToolButton *nozzle_stop;       // +0x124
+    QToolButton *nozzle_dec;        // +0x128
+    QToolButton *nozzle_inc;        // +0x12c
+    QLineEdit *nozzle_val;          // +0x130 "nozzle_value"
+    QLineEdit *nozzle_t;            // +0x134 "nozzle_value_t"
+    QToolButton *nozzle_dec_t;      // +0x138
+    QToolButton *nozzle_inc_t;      // +0x13c
+    QLabel *tempLabel;              // +0x140 "temperature"
+    QGroupBox *box_changeCfg;       // +0x144
+    QPushButton *getCfg;            // +0x148
+    QPushButton *putCfg;            // +0x14c
+    QGroupBox *box_XYTest;          // +0x150
+    QPushButton *xyStart;           // +0x154
+    QLabel *xyTip;                  // +0x158
+    QLabel *xyCount;                // +0x15c
+    QLineEdit *xy_val;              // +0x160 "xyValue"
 };
 
 class MachineInfo {
@@ -692,40 +776,128 @@ public:
 
 class GuiderWifi {
 public:
-    // +0x34 doInitWifi setEnabled target. Canonical name
-    // switchWifi per Ui_GuiderWifi::setupUi @0x23e188
-    // (movw 0xc32c/movt 0x3a -> VA 0x3ac32c "switchWifi",
-    // str [r4,#0x34]); former w34 was offset-only.
-    uint8_t pad_00[0x34];
-    QWidget *switchWifi; // +0x34 "switchWifi"
+    // Canonical Ui::GuiderWifi (printer_dialogs.cpp /
+    // ff_batch8_final_o2.cpp): Ui_GuiderWifi::setupUi @0x23e188
+    // store+setObjectName pairs per slot; types follow the ctor
+    // PLT there. Only switchWifi is accessed here (setEnabled,
+    // kept QWidget* as before); pad_00 replaced 1:1 at identical
+    // offsets (pointer-sized only).
+    QWidget *heatWidget;        // +0x00 "heatWidget"
+    QLabel *label_2;            // +0x04 "label_2"
+    QWidget *tableWidget;       // +0x08 "tableWidget"
+    QLabel *chooseTip;          // +0x0c "chooseTip"
+    QLabel *showIp;             // +0x10 "showIp"
+    QWidget *widgetPage;        // +0x14 "widgetPage"
+    QWidget *labelPage;         // +0x18 "labelPage"
+    QWidget *up;                // +0x1c "up"
+    QWidget *down;              // +0x20 "down"
+    QLabel *network_wifi_icon;  // +0x24 "network_wifi_icon"
+    QWidget *network_wifi;      // +0x28 "network_wifi"
+    QLabel *title_2;            // +0x2c "title_2"
+    QWidget *drop;              // +0x30 "drop"
+    QWidget *switchWifi;        // +0x34 "switchWifi" (doInitWifi setEnabled target)
 };
 
 class Print {
 public:
-    // Canonical Ui::Print names/types per print_ui.cpp (setupUi
-    // _ZN8Ui_Print7setupUiEP7QDialog @0x148ec0): step4 +0xe8
-    // (str.w [r4,#232] @0x14d68c, VA 0x3a2600 "step4"), line +0xec
-    // (@0x14d716, 0x3a895c), step1_tip..step4_tip +0xf0..+0xfc,
-    // line2 +0x100, line3 +0x104, led +0x114 (@0x14dcd0, 0x3c843c),
-    // fan +0x11c (@0x14ddd8, 0x3a8500). QWidget* here vs
-    // QToolButton*/QLabel* there: pointer size/offsets identical,
-    // only show/hide/setText calls used in this TU. Types for
-    // step4/led/fan kept QWidget*/QLabel* as before.
-    uint8_t pad_00[0xe8];
-    QWidget *step4;     // +0xe8 "step4" (was stepIcon_e8)
-    QWidget *line;      // +0xec "line" (was pad_ec)
-    QLabel *step1_tip;  // +0xf0 (was stepLabel1)
-    QLabel *step2_tip;  // +0xf4 (was stepLabel2)
-    QLabel *step3_tip;  // +0xf8 (was stepLabel3)
-    QLabel *step4_tip;  // +0xfc (was stepLabel4)
-    QLabel *line2;      // +0x100 "line2" (was pad_100)
-    QWidget *line3;     // +0x104 (was stepLine_104)
-    uint8_t pad_108[0x0c];
-    QWidget *led;       // +0x114 "led" (was btnLed)
-    uint8_t pad_118[0x04];
-    QLabel *fan;        // +0x11c "fan" (was tvocLabel)
+    // Canonical Ui::Print (print_ui.cpp Ui_Print / setupUi
+    // _ZN8Ui_Print7setupUiEP7QDialog @0x148ec0): every slot is a
+    // setupUi ctor+setObjectName+store; types follow the ctor
+    // PLT there. Evidence anchors: step4 +0xe8 (str.w [r4,#232]
+    // @0x14d68c, VA 0x3a2600 "step4"), line +0xec (@0x14d716,
+    // 0x3a895c), led +0x114 (@0x14dcd0, 0x3c843c), fan +0x11c
+    // (@0x14ddd8, 0x3a8500). Accessed here: step*_tip/line2
+    // (QLabel* setText, kept), step4/line3 (show/hide only,
+    // kept QWidget* as before), fan (QLabel*, kept). pad_00/
+    // pad_108/pad_118 replaced 1:1 by canonical names at
+    // identical offsets (pointer-sized only).
+    QWidget *widgetCalData;   // +0x00 "widgetCalData"
+    QWidget *dataWidget;      // +0x04 "dataWidget"
+    QLabel *min;              // +0x08 "min"
+    QLabel *max;              // +0x0c "max"
+    QLabel *dataInfo;         // +0x10 "dataInfo"
+    QToolButton *dataCancel;  // +0x14 "dataCancel"
+    QToolButton *dataReply;   // +0x18 "dataReply"
+    QWidget *widget;          // +0x1c "widget"
+    QLabel *point4;           // +0x20 "point4"
+    QLabel *point5;           // +0x24 "point5"
+    QLabel *point1;           // +0x28 "point1"
+    QLabel *point3;           // +0x2c "point3"
+    QLabel *point2;           // +0x30 "point2"
+    QLabel *point9;           // +0x34 "point9"
+    QLabel *point6;           // +0x38 "point6"
+    QLabel *point10;          // +0x3c "point10"
+    QLabel *point8;           // +0x40 "point8"
+    QLabel *point7;           // +0x44 "point7"
+    QLabel *point11;          // +0x48 "point11"
+    QLabel *point12;          // +0x4c "point12"
+    QLabel *point13;          // +0x50 "point13"
+    QLabel *point14;          // +0x54 "point14"
+    QLabel *point15;          // +0x58 "point15"
+    QLabel *point18;          // +0x5c "point18"
+    QLabel *point17;          // +0x60 "point17"
+    QLabel *point19;          // +0x64 "point19"
+    QLabel *point16;          // +0x68 "point16"
+    QLabel *point20;          // +0x6c "point20"
+    QLabel *point23;          // +0x70 "point23"
+    QLabel *point25;          // +0x74 "point25"
+    QLabel *point24;          // +0x78 "point24"
+    QLabel *point21;          // +0x7c "point21"
+    QLabel *point22;          // +0x80 "point22"
+    QLabel *labelValueShow;   // +0x84 "labelValueShow"
+    QLabel *labelRealStep;    // +0x88 "labelRealStep"
+    QLabel *labelStepTotal;   // +0x8c "labelStepTotal"
+    QLabel *labelValue;       // +0x90 "labelValue"
+    QLabel *autoWarn;         // +0x94 "autoWarn"
+    QLabel *before;           // +0x98 "before"
+    QLabel *end;              // +0x9c "end"
+    QLabel *set;              // +0xa0 "set"
+    QWidget *widgetAllPrint;  // +0xa4 "widgetAllPrint"
+    QWidget *widgetPrint;     // +0xa8 "widgetPrint"
+    QLabel *fileName;         // +0xac "fileName"
+    QToolButton *pause;       // +0xb0 "pause"
+    QToolButton *stop;        // +0xb4 "stop"
+    QLabel *thumbnail;        // +0xb8 "thumbnail"
+    QToolButton *resume;      // +0xbc "resume"
+    QProgressBar *progressBar; // +0xc0 "progressBar"
+    QLabel *status;           // +0xc4 "status"
+    QLabel *showProgress;     // +0xc8 "showProgress"
+    QLabel *buildTimelabel;   // +0xcc "buildTimelabel"
+    QToolButton *exclude;     // +0xd0 "exclude"
+    QFrame *framePrePrint;    // +0xd4 "framePrePrint"
+    QLabel *prePrint;         // +0xd8 "prePrint"
+    QToolButton *step1;       // +0xdc "step1"
+    QToolButton *step2;       // +0xe0 "step2"
+    QToolButton *step3;       // +0xe4 "step3"
+    QWidget *step4;           // +0xe8 "step4" (QToolButton* in print_ui.cpp; QWidget* here, show/hide only)
+    QLabel *line;             // +0xec "line"
+    QLabel *step1_tip;        // +0xf0 "step1_tip"
+    QLabel *step2_tip;        // +0xf4 "step2_tip"
+    QLabel *step3_tip;        // +0xf8 "step3_tip"
+    QLabel *step4_tip;        // +0xfc "step4_tip"
+    QLabel *line2;            // +0x100 "line2"
+    QWidget *line3;           // +0x104 "line3" (QLabel* in print_ui.cpp; QWidget* here, show/hide only)
+    QWidget *widgetADMPRO;    // +0x108 "widgetADMPRO"
+    QToolButton *platform;    // +0x10c "platform"
+    QToolButton *extruderL;   // +0x110 "extruderL"
+    QToolButton *led;         // +0x114 "led"
+    QToolButton *info;        // +0x118 "info"
+    QLabel *fan;              // +0x11c "fan"
 };
 }
+
+// Offset pins for the canonical Ui::* expansions above (ARM32
+// pointer slots; evidence in each class comment). Fail compile
+// if any evidenced offset drifts. No code emitted.
+typedef char f10_assert_moreinfo_tabWidget[(offsetof(Ui::MoreInfo, tabWidget) == 0x00) ? 1 : -1];
+typedef char f10_assert_moreinfo_textEdit[(offsetof(Ui::MoreInfo, textEdit) == 0x08) ? 1 : -1];
+typedef char f10_assert_moreinfo_h_nozzle_t[(offsetof(Ui::MoreInfo, h_nozzle_t) == 0x64) ? 1 : -1];
+typedef char f10_assert_moreinfo_xy_val[(offsetof(Ui::MoreInfo, xy_val) == 0x160) ? 1 : -1];
+typedef char f10_assert_guiderwifi_heatWidget[(offsetof(Ui::GuiderWifi, heatWidget) == 0x00) ? 1 : -1];
+typedef char f10_assert_guiderwifi_switchWifi[(offsetof(Ui::GuiderWifi, switchWifi) == 0x34) ? 1 : -1];
+typedef char f10_assert_print_step4[(offsetof(Ui::Print, step4) == 0xe8) ? 1 : -1];
+typedef char f10_assert_print_led[(offsetof(Ui::Print, led) == 0x114) ? 1 : -1];
+typedef char f10_assert_print_fan[(offsetof(Ui::Print, fan) == 0x11c) ? 1 : -1];
 
 class FlashClient {
 public:
