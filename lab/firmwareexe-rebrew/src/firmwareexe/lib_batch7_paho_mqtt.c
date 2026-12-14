@@ -190,7 +190,13 @@ void MQTTProtocol_closeSession(MQTTClientSession *client, int sendwill)
 }
 
 extern void StackTrace_entry(const char *name, int line, int level);
-extern void StackTrace_exit(const char *name, int line, int *arg, int level);
+/* arg is void* (upstream StackTrace.h): StackTrace_exit @0x395ef4 only
+ * tests r2 for NULL (cbz r7 @0x395f94) and forwards it as a vararg
+ * value to Log_stackTrace (str r7,[sp,#8] @0x395fa4); it never
+ * dereferences it as int*. int* here forced a cast at the one
+ * non-NULL call (MQTTAsync_malloc passes &rc) -- void* takes both
+ * stock call shapes (NULL, &rc) with no cast and identical codegen. */
+extern void StackTrace_exit(const char *name, int line, void *arg, int level);
 extern void *mymalloc(const char *file, int line, size_t size);
 extern void myfree(const char *file, int line, void *ptr);
 extern void MQTTProperties_free(MQTTProperties *props);

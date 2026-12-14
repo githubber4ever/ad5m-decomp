@@ -40,8 +40,9 @@
 // stubs declare). Stock qt_metacall (0x270350, in moc_metacall.cpp)
 // calls QDialog::qt_metacall via PLT GOT 0x69edec
 // (_ZN7QDialog11qt_metacall... UND), creates the extra _ZThn8_
-// secondary vtable at _ZTV11NetworkMode+0xf0 (offset-to-top -8,
-// _ZThn8_N11NetworkModeD1/D0) proving QDialog:QWidget at +8.
+// secondary vtable header at _ZTV11NetworkMode+0xec (offset-to-top
+// -8 @+0xec, _ZTI @+0xf0, _ZThn8_N11NetworkModeD1/D0 @+0xf4/+0xf8)
+// proving QDialog:QWidget at +8.
 // qt_meta_data_NetworkMode @0x3e526c (120B): methods=3 @off14,
 // all flags 0x08 (private slot), stringdata @0x3e5220 (74B) ids
 // 0=on_switchMode_clicked(), 1=on_reflash_clicked(), 2=enableSwitch()
