@@ -277,31 +277,31 @@ struct CustomTemp {
     void *numberClear;         // +0x50 QPushButton* (ff_batch11_kb_temp.cpp Ui::CustomTemp)
 };
 struct GuiderFilament {
-    QLabel *label_00;      // +0x00 (ff_batch11_dialogs.cpp Ui::GuiderFilament)
-    QWidget *w_04;         // +0x04
-    QWidget *w_08;         // +0x08
-    QWidget *w_0c;         // +0x0c
-    QLabel *label_10;      // +0x10
-    void *btn_14;          // +0x14 QPushButton* (ff_batch11_dialogs.cpp Ui)
-    QWidget *w_18;         // +0x18
-    QWidget *w_1c;         // +0x1c
+    QLabel *title;      // +0x00 (ff_batch11_dialogs.cpp Ui::GuiderFilament title)
+    QWidget *drop;         // +0x04 (ff_batch11_dialogs.cpp Ui::GuiderFilament drop)
+    QWidget *heatWidget;         // +0x08 (ff_batch11_dialogs.cpp Ui::GuiderFilament heatWidget)
+    QWidget *cancel;         // +0x0c (ff_batch11_dialogs.cpp Ui::GuiderFilament cancel)
+    QLabel *stepMsg;      // +0x10 (ff_batch11_dialogs.cpp Ui::GuiderFilament stepMsg)
+    void *filamentType;          // +0x14 QPushButton* (ff_batch11_dialogs.cpp Ui::GuiderFilament filamentType)
+    QWidget *load;         // +0x18 (ff_batch11_dialogs.cpp Ui::GuiderFilament load)
+    QWidget *labelImage;         // +0x1c (ff_batch11_dialogs.cpp Ui::GuiderFilament labelImage)
     uint8_t pad_20[0x2c - 0x20];
-    QWidget *w_2c;         // +0x2c
-    QWidget *w_30;         // +0x30
+    QWidget *back;         // +0x2c (ff_batch11_dialogs.cpp Ui::GuiderFilament back)
+    QWidget *completeWidget;         // +0x30 (ff_batch11_dialogs.cpp Ui::GuiderFilament completeWidget)
     uint8_t pad_34[0x38 - 0x34];
-    void *btn_38;          // +0x38 QPushButton* (ff_batch11_dialogs.cpp Ui)
+    void *filamentType2;          // +0x38 QPushButton* (ff_batch11_dialogs.cpp Ui::GuiderFilament filamentType2)
 };
 struct UnloadFilament {
     uint8_t pad_00[0x08];
-    QWidget *w_08;       // +0x08 (ff_batch11_dialogs.cpp Ui::UnloadFilament)
-    QLabel *label_0c;    // +0x0c
-    QWidget *w_10;       // +0x10
-    void *btn_14;        // +0x14 QPushButton* (ff_batch11_dialogs.cpp Ui)
-    QWidget *w_18;       // +0x18
-    QWidget *w_1c;       // +0x1c
-    QWidget *w_20;       // +0x20
+    QWidget *close;       // +0x08 (ff_batch11_dialogs.cpp Ui::UnloadFilament close)
+    QLabel *description;    // +0x0c (ff_batch11_dialogs.cpp Ui::UnloadFilament description)
+    QWidget *showFilamentType;       // +0x10 (ff_batch11_dialogs.cpp Ui::UnloadFilament showFilamentType)
+    void *start;        // +0x14 QPushButton* (ff_batch11_dialogs.cpp Ui::UnloadFilament start)
+    QWidget *labelImage;       // +0x18 (ff_batch11_dialogs.cpp Ui::UnloadFilament labelImage)
+    QWidget *tipFilament;       // +0x1c (ff_batch11_dialogs.cpp Ui::UnloadFilament tipFilament)
+    QWidget *filamentWidget;       // +0x20 (ff_batch11_dialogs.cpp Ui::UnloadFilament filamentWidget)
     uint8_t pad_24[0x4c - 0x24];
-    QWidget *w_4c;       // +0x4c
+    QWidget *step;       // +0x4c (ff_batch11_dialogs.cpp Ui::UnloadFilament step)
 };
 } // namespace Ui
 
@@ -538,19 +538,19 @@ public:
 };
 } // namespace WIFINAMESPACE
 
-// Ui::GuiderLevelPrint (ff_batch11_dialogs.cpp: w_08 +0x08, w_20 +0x20,
-// label_24/28 +0x24/+0x28). +0x00 is a widget in stock
-// (on_zAutoAgain @0x19176c ldr [ui,#0] setVisible) but pad in canonical
-// TU; keep w_00 here so this TU's anchored body stays exact.
+// Ui::GuiderLevelPrint (ff_batch11_dialogs.cpp: warnWidget +0x08,
+// calibrateWidget +0x20, remain/stepTip +0x24/+0x28). +0x00 is a widget
+// in stock (on_zAutoAgain @0x19176c ldr [ui,#0] setVisible) but pad in
+// canonical TU; name kept offset-named (no evidenced widget name).
 namespace Ui {
 struct GuiderLevelPrint {
-    QWidget *w_00;    // +0x00
+    QWidget *w_00;    // +0x00 (no evidenced name; canonical TU has pad_00[0x08])
     uint8_t pad_04[0x04];
-    QWidget *w_08;    // +0x08
+    QWidget *warnWidget;    // +0x08 (ff_batch11_dialogs.cpp Ui::GuiderLevelPrint warnWidget)
     uint8_t pad_0c[0x20 - 0x0c];
-    QWidget *w_20;    // +0x20
-    QLabel *label_24; // +0x24 (ff_batch11_dialogs.cpp Ui::GuiderLevelPrint QLabel*)
-    QLabel *label_28; // +0x28
+    QWidget *calibrateWidget;    // +0x20 (ff_batch11_dialogs.cpp Ui::GuiderLevelPrint calibrateWidget)
+    QLabel *remain; // +0x24 (ff_batch11_dialogs.cpp Ui::GuiderLevelPrint remain)
+    QLabel *stepTip; // +0x28 (ff_batch11_dialogs.cpp Ui::GuiderLevelPrint stepTip)
 };
 } // namespace Ui
 
@@ -641,8 +641,8 @@ void GuiderLevelPrint::on_zAutoStop_clicked()
 // SYMBOL: _ZN16GuiderLevelPrint21on_zAutoAgain_clickedEv
 void GuiderLevelPrint::on_zAutoAgain_clicked()
 {
-    ui->w_20->setVisible(true);
-    ui->w_08->setVisible(false);
+    ui->calibrateWidget->setVisible(true);
+    ui->warnWidget->setVisible(false);
     ui->w_00->setVisible(false);
     QTimer::singleShot(10, this, "1doAutoCalibration()");
 }

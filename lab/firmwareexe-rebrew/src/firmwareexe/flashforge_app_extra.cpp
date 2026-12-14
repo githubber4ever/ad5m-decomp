@@ -302,14 +302,14 @@ void PreBuild::on_boxLevel_clicked()
 namespace Ui {
 struct SetParameter {
     uint8_t pad_00[0x1c];
-    void *label_1c; // +0x1c QLabel* (ff_batch11_dialogs.cpp Ui::SetParameter)
+    void *value; // +0x1c QLabel* (ff_batch11_dialogs.cpp Ui::SetParameter value)
 };
 struct UpdateMainDialog {
-    void *w_00; // +0x00 QWidget* (ff_batch11_dialogs.cpp Ui)
+    void *widgetMain; // +0x00 QWidget* (ff_batch11_dialogs.cpp Ui::UpdateMainDialog widgetMain)
     uint8_t pad_04[0x30];
-    void *w_34; // +0x34 QWidget* (ff_batch11_dialogs.cpp Ui)
+    void *widgetSearch; // +0x34 QWidget* (ff_batch11_dialogs.cpp Ui::UpdateMainDialog widgetSearch)
     uint8_t pad_38[0x04];
-    void *label_3c; // +0x3c QLabel* (ff_batch11_dialogs.cpp Ui)
+    void *searchTip; // +0x3c QLabel* (ff_batch11_dialogs.cpp Ui::UpdateMainDialog searchTip)
 };
 } // namespace Ui
 
