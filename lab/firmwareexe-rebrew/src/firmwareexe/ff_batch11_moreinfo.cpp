@@ -49,7 +49,13 @@
 // verification, no function row to rehome), so the binding needs a
 // rebrew-tooling fix, not a hand-edited toml change. All bound
 // rows here stay first-party FUNCTION (MoreInfo/MachineInfo app
-// code), never LIBRARY. Verified 2026-12-14: `rebrew library
+// code), never LIBRARY -- the two orphans included: slot_xyTest/
+// slot_zTest are FlashForge app slots (0x0008f530/0x0008f878, 216 B
+// each, toml rows carry only size/cflags/status+verification, no
+// kind LIBRARY), so LIBRARY attribution must not claim them;
+// emitted Qt/std weak helpers in this TU likewise stay unanchored
+// LIBRARY candidates for match-lib, never FUNCTION anchors here.
+// Verified 2026-12-14: `rebrew library
 // bind-source` refuses these C++ orphans ("requires a supported
 // C symbol and .c source") and `rebrew source register --dry-run`
 // on this TU reports 101 functions without creating file=/kind

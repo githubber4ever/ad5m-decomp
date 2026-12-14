@@ -179,6 +179,7 @@ public:
     // slot[62] @ 0x0002ebb8: _ZThn8_NK7QWidget11paintEngineEv
     // slot[63] @ 0x000303e8: _ZThn8_NK7QWidget6metricEN12QPaintDevice17PaintDeviceMetricE
 
+// Attribution (2026-12-14): MachineInfo::* rows are first-party FUNCTION (moc-generated dispatch included), never LIBRARY. Qt 4.8.6 weak/template helpers emitted by includers are LIBRARY candidates for match-lib only; do not anchor them here.
     // --- Discovered methods (.symtab) ---
     // 0x0019b590 (2528 B) _ZN11MachineInfo10initWidgetEv
     //   MachineInfo::initWidget();

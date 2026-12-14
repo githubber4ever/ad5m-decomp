@@ -17,16 +17,22 @@
 // -O0 -std=gnu++11 -fno-exceptions. Third-party LIBRARY code, not
 // first-party FUNCTION. Keep separate from first-party -O2 app TUs
 // and from sibling lib_batch7/9_jsoncpp.cpp flag clusters.
-// Emitted-but-unregistered weak std::* instantiations (verified
-// 2026-12-14 by `rebrew match-lib --source-dir <this file>` at the
-// flags above, dry-run: 59 matched incl. the 43 bound rows + 4
-// InRange): _Rb_tree_iterator/_Rb_tree_node/__aligned_buffer for
-// pair<CZString,Value> @0x2b2764/0x2b279c/0x2b27c0/0x2b32a4/
+// LIBRARY audit (re-verified 2026-12-14): toml binds 43 file= rows
+// to this TU (all kind=LIBRARY, -O0 flags above). `rebrew match-lib
+// --source-dir <this file> --cflags <flags above> --dry-run` reports
+// 59 matched (6 EXACT, 53 RELOC, 2110 B) incl. the 4 InRange
+// instantiations at file tail -- i.e. 12 emitted weak std::
+// instantiations beyond the 43 bound + 4 InRange rows have no toml
+// file= row yet: _Rb_tree_iterator/_Rb_tree_node/__aligned_buffer
+// for pair<CZString,Value> @0x2b2764/0x2b279c/0x2b27c0/0x2b32a4/
 // 0x2b3ddc/0x2b4e68, stack/deque for Value @0x2bcf60/0x2bd830/
-// 0x2bd864/0x2bdd44/0x2bf234/0x2bffc0/0x2c0368 have no toml row yet
-// (except _ZSt16__deque_buf_sizej @0x2bc960, LIBRARY libstdc++).
-// They are LIBRARY, never FUNCTION; register via match-lib --apply
-// in the toml-owning lane, do not anchor them here.
+// 0x2bd864/0x2bdd44/0x2bf234/0x2bffc0/0x2c0368 (except
+// _ZSt16__deque_buf_sizej @0x2bc960, LIBRARY libstdc++). They are
+// LIBRARY, never FUNCTION; `match-lib --apply` without --cflags
+// spuriously reports 0 matched (project default is -O2), so always
+// pass the -O0 cluster flags. Register in the toml-owning lane;
+// rebrew-functions.toml is out of scope for this lane, do not
+// hand-edit it or anchor the weak rows here.
 namespace Json {
 
 typedef int64_t Int64;

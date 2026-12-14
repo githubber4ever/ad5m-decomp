@@ -9,6 +9,13 @@
 // get_vector-const/get_vector/get_map-const/get_map -- see
 // ssio_int_message.h etc. Base getters are the virtual defaults those
 // slots fall back to; canonical declarations in ff_batch10_ssio.cpp.)
+// Attribution: ssio::message::* rows are first-party FUNCTION
+// (ff_batch10_ssio.cpp, kind=FUNCTION, -O2 -std=gnu++11), never
+// LIBRARY. The socket.io-client-cpp transport itself is DT_NEEDED
+// (libssioclient_arm.so.1, /opt/cloud/socketio/lib/, see
+// DEPENDENCIES.md) with zero static .symtab definitions, so no
+// ssio symbol may be matched against toolchain/third_party
+// archives as LIBRARY.
 #include <cstdint>
 #include <map>
 #include <memory>

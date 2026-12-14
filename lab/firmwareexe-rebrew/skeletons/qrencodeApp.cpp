@@ -1,7 +1,14 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'qrencodeApp.cpp'
  * Total: 30 funcs (24,816 B), unmatched: 19 funcs */
 // Canonical layout: src/firmwareexe/ff_batch7_ui2.cpp QrencodeApp (QWidget base 0x14).
+// LIBRARY attribution (2026-12-14): _ZNSs4_Rep10_M_dispose clone
+// @0x00032a24 (68 B, LOCAL .part.1) is libstdc++ (GCC 4.9.4) LIBRARY,
+// never FUNCTION; _GLOBAL__sub_I @0x00038770 is compiler static-init
+// glue. QrencodeApp::* / Ui_QrencodeApp::* are first-party FlashForge
+// UI FUNCTIONs -- despite the name they are not libqrencode 4.0.2
+// (that LIBRARY lives in lib_batch7_qrencode.c); do not retag.
 
+// LIBRARY libstdc++ (GCC 4.9.4) std::string _Rep dispose clone -- never FUNCTION.
 // ADDRESS: 0x00032a24
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.1
 // DEMANGLED: std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Rep::_M_dispose(std::allocator<char> const&) [clone .part.1]  (68 B)

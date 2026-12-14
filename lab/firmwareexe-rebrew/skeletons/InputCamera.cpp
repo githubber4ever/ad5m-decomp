@@ -1,7 +1,12 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'InputCamera.cpp'
  * Total: 45 funcs (35,346 B), unmatched: 23 funcs */
 // Canonical layout: src/firmwareexe/camera_ui.cpp InputCamera (QObject base 0x08).
+// LIBRARY attribution (2026-12-14): _ZNSs4_Rep10_M_dispose clone
+// @0x00032cfc (68 B, LOCAL .part.1) is libstdc++ (GCC 4.9.4) LIBRARY,
+// never FUNCTION; _GLOBAL__sub_I @0x00038cf4 is compiler static-init
+// glue. All InputCamera::* rows stay first-party FUNCTION.
 
+// LIBRARY libstdc++ (GCC 4.9.4) std::string _Rep dispose clone -- never FUNCTION.
 // ADDRESS: 0x00032cfc
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.1
 // DEMANGLED: std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Rep::_M_dispose(std::allocator<char> const&) [clone .part.1]  (68 B)

@@ -1,6 +1,10 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'updateMainDialog.cpp'
  * Total: 21 funcs (13,068 B), unmatched: 7 funcs */
 // Canonical layout: src/firmwareexe/ff_batch8_ui_dialogs.cpp UpdateMainDialog; moc in ff_batch9_moc23.cpp.
+// Attribution (2026-12-14): UpdateMainDialog::* / Ui_UpdateMainDialog::setupUi
+// are first-party FUNCTION (-O2); moc qt_static_metacall rows in
+// ff_batch9_moc23.cpp (0x0026cf78 RELOC + 0x0026d004 EXACT) are likewise
+// FUNCTION, never LIBRARY. _GLOBAL__sub_I @0x00037e78 is glue.
 
 // ADDRESS: 0x00037e78
 // SYMBOL: _GLOBAL__sub_I__ZN16UpdateMainDialog20instUpdateMainDialogE
