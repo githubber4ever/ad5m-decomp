@@ -49,21 +49,22 @@ private:
 AlibabaCloud::OSS::ObjectMetaData::ObjectMetaData() {}
 
 // TransferProgress (0x002dd9fc, 1 functions)
-// Canonical (lib_batch9_oss_dtors.cpp/lib_batch9_oss_methods.cpp):
-// std::function<void(size_t,int64_t,int64_t,void*)> handler 16B
-// @+0x00 (_M placeholder) + void* userData @+0x10. Default ctor
-// @0x2dd9fc bls only the +0x00 handler ctor (0x2dda68); userData
-// left untouched, so trailing word stays uint32_t filler spelling
-// (size/offset identical, no codegen change). Member names are the
-// bare upstream Types.h struct fields (Handler/UserData), matching
-// lib_batch9_oss_ctors_cm.cpp's copy-ctor TU; former m_handler_/
-// m_userData_ invented an m_ prefix upstream does not have.
+// Canonical (lib_batch9_oss_dtors.cpp/lib_batch9_oss_methods.cpp/
+// lib_batch9_oss_ctors_cm.cpp:110): std::function<void(size_t,
+// int64_t,int64_t,void*)> handler 16B @+0x00 (_M placeholder) +
+// void* UserData @+0x10 (upstream Types.h:202). Default ctor
+// @0x2dd9fc bls only the +0x00 handler ctor (0x2dda68); UserData
+// left untouched, so the typed void* spelling (4B, same offset) is
+// codegen-identical to the former uint32_t filler. Member names
+// are the bare upstream Types.h fields (Handler/UserData),
+// matching the copy-ctor TU; former m_handler_/m_userData_
+// invented an m_ prefix upstream does not have.
 class TransferProgress {
 public:
     TransferProgress();
 private:
     _M Handler;
-    uint32_t UserData;
+    void *UserData;
 };
 // ADDRESS: FIRMWAREEXE 0x002dd9fc
 // SYMBOL: _ZN12AlibabaCloud3OSS16TransferProgressC1Ev

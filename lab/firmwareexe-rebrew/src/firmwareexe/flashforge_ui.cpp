@@ -38,6 +38,10 @@
 #include <string>
 
 class QPaintEvent;
+class QTimer;
+class QMovie;
+class SerialObject;
+class Ui_Filament;
 
 namespace std {
 template <typename T>
@@ -270,10 +274,11 @@ public:
     // Filament pad to 0x1c total = ui@+0x14 + m_operationFilament
     // @+0x18, the sole evidenced data slot: setOperationFilament
     // strb [this,#0x18] @0x8b490 here, ff_batch9_moc02.cpp
-    // canonical note). ui type is not spelled here (plain class,
-    // no QDialog base in this TU); byte span only, offset identical.
+    // canonical note). ui is Ui_Filament* per _ZN11Ui_Filament7setupUiEP7QDialog
+    // @0x8c3bc (1640B WEAK) and ff_batch10_ui_core.cpp Filament;
+    // plain class here (no QDialog base in this TU), byte span only.
     uint8_t pad0[0x14];
-    void *ui; // +0x14 (Ui::Filament* there)
+    Ui_Filament *ui; // +0x14 (Ui_Filament* there)
     bool m_operationFilament; // +0x18
 
     void setOperationFilament(bool op);
@@ -319,9 +324,9 @@ public:
     Ui_MoreInfo *ui; // +0x14
     // +0x18/+0x1c carved per canonical ff_batch11_moreinfo.cpp
     // MoreInfo (0x8e1ee ldrb [r0,#0x1c] chamber-fan toggle; ctor
-    // strb 1 [r4,#0x1c] @0x92f5c). Pointer/bool spelling only;
-    // no member is accessed in this TU, offsets unchanged.
-    void *m_serial;      // +0x18 (SerialObject* there)
+    // strb 1 [r4,#0x1c] @0x92f5c). SerialObject* spelling per
+    // ff_batch11_moreinfo.cpp MoreInfo::m_serial; not accessed here.
+    SerialObject *m_serial; // +0x18 (SerialObject* there)
     bool m_chamberFanOn; // +0x1c
     bool m_extruderHeaterFanOff; // +0x1d (ff_batch11_moreinfo.cpp)
     bool m_testPin;              // +0x1e
@@ -592,16 +597,16 @@ public:
     // m_tvocMovie @+0xb0, m_tvoc{Orange,Green}Shown @+0xb4/+0xb5,
     // m_speed @+0xb8, m_zOffset @+0xbc, m_zOffsetBase @+0xc0,
     // m_progressValue @+0x100 (getProgressValue here). Spellings
-    // only between accessed slots (void* for QTimer*/SerialObject*/
-    // QMovie*, uint8_t for QMutex there); offsets/sizes identical.
+    // only between accessed slots (QTimer*/SerialObject*/
+    // QMovie* per print_ui.cpp, uint8_t for QMutex there); offsets/sizes identical.
     uint8_t pad0[0x14];
-    void *m_recoveryTimer; // +0x14 (QTimer* there)
+    QTimer *m_recoveryTimer; // +0x14 (QTimer* there)
     uint8_t pad1a[0x2c - 0x18];
     Ui_Print *ui;          // +0x2c
     uint8_t pad1[0x50 - 0x30];
     uint8_t m_mutex[4];    // +0x50 (QMutex there)
     uint8_t pad2[0x60 - 0x54];
-    void *m_serial;        // +0x60 (SerialObject* there)
+    SerialObject *m_serial; // +0x60 (SerialObject* there)
     uint8_t pad3[0x65 - 0x64];
     bool m_bPrepared;      // +0x65
     uint8_t pad4[0x98 - 0x66];
@@ -613,7 +618,7 @@ public:
     bool m_autoCalibClose_a7; // +0xa7
     bool m_autoCalibClose_a8; // +0xa8
     uint8_t pad6[0xb0 - 0xa9];
-    void *m_tvocMovie;     // +0xb0 (QMovie* there)
+    QMovie *m_tvocMovie;     // +0xb0 (QMovie* there)
     bool m_tvocOrangeShown; // +0xb4
     bool m_tvocGreenShown;  // +0xb5
     uint8_t pad7[0xb8 - 0xb6];

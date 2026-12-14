@@ -278,11 +278,14 @@ unsigned int GetDigestOffset1(uint8_t *handshake, unsigned int len)
 
 // firmwareExe .symtab: RTMP_TLS_ctx @0x724dc8 OBJECT GLOBAL sec26
 // (.bss) size 4; RTMP_TLS_Init @0x24bb21 FUNC (Thumb, even addr
-// 0x24bb20) GLOBAL sec13 (.text)
-// size 58. void* is the 4B ARM32 pointer spelling; this TU only
-// NULL-tests the ctx before RTMP_Init, so the pointee type is not
-// observable in this TU codegen (RTMP_Init 4 relocs verified).
-extern void *RTMP_TLS_ctx;
+// 0x24bb20) GLOBAL sec13 (.text) size 58; RTMP_TLS_AllocServerContext
+// @0x24bb5c, RTMP_TLS_FreeServerContext @0x24bbac. SSL_CTX* is the
+// upstream librtmp TLS ctx type (RTMP_TLS_AllocServerContext returns
+// SSL_CTX*, lib_batch7_rtmp.c RTMP_TLS_FreeServerContext takes the
+// same ctx); 4B OBJECT in .bss matches one ARM32 pointer. This TU
+// only NULL-tests the ctx before RTMP_Init (4 relocs verified).
+struct SSL_CTX;
+extern struct SSL_CTX *RTMP_TLS_ctx;
 extern void RTMP_TLS_Init(void);
 
 // ADDRESS: FIRMWAREEXE 0x0024bbc0

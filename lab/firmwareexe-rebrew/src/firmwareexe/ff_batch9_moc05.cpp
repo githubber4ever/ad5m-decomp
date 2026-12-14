@@ -15,15 +15,16 @@
 struct QMetaObject {
     // Stock Qt 4.8.6 QMetaObject is 16B:
     // _ZN20UpdateFirmwareDialog16staticMetaObjectE
-    // @0x3df8d8 is 16B OBJECT .rodata; upstream qobjectdefs.h nests
-    // the four words in private `d` (superdata/stringdata/data/
-    // extradata) — same offsets/size, named per upstream.
-    struct {
-        const QMetaObject *superdata;   // +0x00
-        const char *stringdata;         // +0x04
-        const unsigned int *data;       // +0x08
-        const void *extradata;          // +0x0c
-    } d;
+    // @0x3df8d8 is 16B OBJECT .rodata sec15; flat four words are
+    // the canonical spelling in every sibling moc TU
+    // (moc_serial_object.cpp/ff_batch9_moc19.cpp/flashforge_ui.cpp
+    // Serial): superdata/stringdata/data/extradata at +0x00/+0x04/
+    // +0x08/+0x0c, superdata word = _ZN7QDialog16staticMetaObjectE
+    // @0x6a14c8 (16B .bss sec26, verified in .symtab).
+    const QMetaObject *superdata;   // +0x00
+    const char *stringdata;         // +0x04
+    const unsigned int *data;       // +0x08
+    const void *extradata;          // +0x0c
     // Full Qt 4.8.6 QMetaObject::Call (moc_serial_object.cpp canonical
     // 10-value spelling for this enum); mangling _ZN11QMetaObject4CallE
     // carries only the enum name and this TU compares only ==0
