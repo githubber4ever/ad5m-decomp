@@ -195,7 +195,7 @@ public:
 };
 
 /* Binary _ZL29qt_meta_stringdata_OrcaServer @0x3e5420, 1255B
- * (.rodata sec14): classname + 29 method signatures/tags in
+ * (.rodata sec15): classname + 29 method signatures/tags in
  * qt_meta_data_OrcaServer order (19 signals, indices 0-18). */
 static const char qt_meta_stringdata_OrcaServer[] =
     "OrcaServer\0"

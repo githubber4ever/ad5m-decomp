@@ -33,10 +33,9 @@
 // unchanged RELOC; binding them under those cflags is a toml
 // write for the metadata owner.
 // File-level `rebrew test <this .cpp>` without --cflags falls
-// back to project -O2 (no -std=gnu++11) and fails to compile
-// (client_/make_shared not declared, lines >=1316); use
-// `rebrew test --all --no-promote` (131/131 RELOC bound here)
-// or explicit --cflags/-va/--size/--symbol tests.
+// back to project -O2 (no -std=gnu++11) and fails to compile;
+// use `rebrew test --all --no-promote` (131/131 RELOC bound
+// here) or explicit --cflags/-va/--size/--symbol tests.
 // Print initPrintStep/trim in print_ui.cpp stay bound to ff_batch10_ui_core.cpp pending rehome.
 // Consolidation re-verified 2026-12-14 (rebrew test --all
 // --no-promote: 131/131 RELOC bound here; the 6 further anchors

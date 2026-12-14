@@ -114,7 +114,8 @@ public:
     // word13 signalCount=0; all 3 method flags 0x08=private slots),
     // extradata _ZN11DelayDialog25staticMetaObjectExtraDataE @0x3e07e8};
     // _ZTI11DelayDialog @0x3e06d4 (12B __si_class_type_info) base
-    // _ZTI7QDialog @0x6a17f0, name _ZTS11DelayDialog @0x3e06c4 (14B).
+    // _ZTI7QDialog @0x6a17f0 (12B), name _ZTS11DelayDialog
+    // @0x3e06c4 (14B).
     static const QMetaObject staticMetaObject;
     // Singleton _ZN11DelayDialog15instDelayDialogE @0x6a2200 (4B .bss
     // sec26 OBJECT GLOBAL). Def below: no other TU defines it.
@@ -125,7 +126,9 @@ public:
     // QString ctor @0x2fce4 (@0x3ca11 is the QString dtor passed
     // to __cxa_atexit @0x30ce4, not inlined here), not this
     // zero-init pointer -- so instDelayDialog needs no initializer
-    // and no atexit registration in this TU.
+    // and no atexit registration in this TU. (That _GLOBAL__sub_I
+    // initializes the moc_delayDialog.cpp TU-local _ZL9ICON_PATH
+    // @0x6a21fc, 4B; the many other TU-local copies share the name.)
     static DelayDialog *instDelayDialog;
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
