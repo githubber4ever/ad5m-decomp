@@ -34,8 +34,11 @@ namespace Json {
 // _ZN4JsonL29duplicateAndPrefixStringValueEPKcj @0x2ad5d0,
 // _ZN4JsonL18releaseStringValueEPcj @0x2ad730). Declared only here;
 // bodies anchored in jsoncpp.cpp, not duplicated (symbol collision).
-char *duplicateAndPrefixStringValue(const char *value, unsigned int length);
-void releaseStringValue(char *value, unsigned int length);
+// `static` required: without it these mangle to external
+// _ZN4Json29duplicateAndPrefixStringValueEPKcj /
+// _ZN4Json18releaseStringValueEPcj, absent from firmwareExe .symtab.
+static char *duplicateAndPrefixStringValue(const char *value, unsigned int length);
+static void releaseStringValue(char *value, unsigned int length);
 
 typedef int Int;
 typedef unsigned int UInt;
