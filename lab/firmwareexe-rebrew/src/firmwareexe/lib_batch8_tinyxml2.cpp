@@ -183,11 +183,14 @@ public:
     };
 
     MemPoolT() : _blockPtrs(), _root(0), _currentAllocs(0), _nAllocs(0), _maxAllocs(0), _nUntracked(0) {}
-    // Stock _ZTV...MemPoolTILi40EEE @0x69dff0 36B: slots D1/D0,
-    // ItemSize, Alloc, Free, SetTracked, Clear @0x34f255 (slot 8,
-    // after __cxa_pure_virtual-free overrides) -- Clear is virtual
-    // (MemPool::Clear()=0 above), as in lib_batch7_tinyxml2.cpp.
-    // Non-virtual here left slot 8 = __cxa_pure_virtual in the
+    // Stock _ZTV...MemPoolTILi40EEE @0x69dff0 36B (.data.rel.ro sec22):
+    // words [0, _ZTI@0x69e130, D1@0x34ef75, D0@0x34efc1,
+    // ItemSize@0x34fe41, Alloc@0x34ed3d, Free@0x34fe55,
+    // SetTracked@0x34fe8d, Clear@0x34f255] -- Clear is slot 6
+    // (word 8; vptr+0x18), after __cxa_pure_virtual-free overrides.
+    // Clear is virtual (MemPool::Clear()=0 above), as in
+    // lib_batch7_tinyxml2.cpp.
+    // Non-virtual here left slot 6 = __cxa_pure_virtual in the
     // emitted vtable. Dtor calls Clear() (virtual dispatch on
     // *this in MemPoolT resolves to MemPoolT::Clear directly).
     virtual ~MemPoolT()
