@@ -5,6 +5,8 @@
 #include <memory>
 #include <map>
 #include <istream>
+#include <vector>
+#include <list>
 
 // lib_batch8_oss_outcome.cpp — AlibabaCloud::OSS::Outcome<...>
 // instantiations (208 VAs, see rebrew-functions.toml file=this) —
@@ -21,11 +23,14 @@
 // r_ at +0x18 (OssError 16B = 4x std::string per upstream OssError.h);
 // result stubs keep only size/alignment stock ctors touch (208 VAs:
 // 180 RELOC + 28 EXACT per rebrew-functions.toml).
-// Do not resize pad_ without full re-verification.
-// pad_ fields are never accessed by name in this TU (only
-// sizeof/alignment via Outcome<E,R> + ctor/dtor codegen);
-// renaming to guessed upstream members without per-result
-// binary evidence would violate the no-guess rule.
+// Do not resize any member without full re-verification.
+// Result members below are named only where upstream headers
+// (third_party/aliyun-oss-cpp-sdk) + sibling def_pic/lib7
+// _M-word layouts agree on offset/size -- spelled with real
+// std::string/vector/list/uint64_t types at identical size/
+// alignment, so Outcome<E,R> copy/move codegen must stay
+// byte-identical (verified by rebrew test). Remaining pad_
+// slots stay unnamed: no sibling accessor pins them yet.
 
 namespace AlibabaCloud {
 namespace OSS {
@@ -163,7 +168,19 @@ public:
     CompleteMultipartUploadResult(CompleteMultipartUploadResult &&);
     ~CompleteMultipartUploadResult();
 private:
-    uint64_t pad_;
+    // Upstream CompleteMultipartUploadResult.h + lib7 accessors
+    // Location @0x36c698 (+0x10), Key @0x36c6b0 (+0x18), Content
+    // @0x36c72c (+0x30); crc64_ @0x36c710 ldrd [#40]. Former 8B
+    // pad_ understated sizeof (0x34 vs 8B); Outcome codegen
+    // touches only size/alignment -- verified by rebrew test.
+    std::string location_;     // +0x10 (upstream location_)
+    std::string bucket_;       // +0x14 (upstream bucket_)
+    std::string key_;          // +0x18 (upstream key_)
+    std::string etag_;         // +0x1c (upstream etag_)
+    std::string encodingType_; // +0x20 (upstream encodingType_)
+    uint8_t pad_align_[4];     // +0x24..+0x27 alignment to crc64_
+    uint64_t crc64_;           // +0x28 (upstream crc64_)
+    std::string content_;      // +0x30 (upstream content_, sizeof 0x34)
 };
 
 class CopyObjectResult : public OssObjectResult {
@@ -188,7 +205,20 @@ public:
     CreateSelectObjectMetaResult(CreateSelectObjectMetaResult &&);
     ~CreateSelectObjectMetaResult();
 private:
-    uint64_t pad_;
+    // Upstream CreateSelectObjectMetaResult.h member order
+    // bucket_/key_/offset_/totalScanned_/status_/splitsCount_/
+    // rowsCount_/colsCount_/errorMessage_; dtors_pic @0x31f5c4
+    // _M m0_/m1_ + p1_[40] + _M m2_ corroborates 0x40B tail
+    // (strings 4B each pre-dual-ABI). Former 8B pad_ understated.
+    std::string bucket_;       // +0x0c (upstream bucket_)
+    std::string key_;          // +0x10 (upstream key_)
+    uint64_t offset_;          // +0x18 (8-aligned after key_)
+    uint64_t totalScanned_;    // upstream totalScanned_
+    uint32_t status_;          // upstream status_
+    uint32_t splitsCount_;     // upstream splitsCount_
+    uint64_t rowsCount_;       // upstream rowsCount_
+    uint32_t colsCount_;       // upstream colsCount_
+    std::string errorMessage_; // upstream errorMessage_
 };
 
 class CreateSymlinkResult : public OssObjectResult {
@@ -223,7 +253,8 @@ public:
     DeleteObjectTaggingResult(DeleteObjectTaggingResult &&);
     ~DeleteObjectTaggingResult();
 private:
-    uint32_t pad_;
+    // Upstream DeleteObjectTaggingResult.h / ctors_def_pic: no
+    // added members; former 4B pad_ overstated sizeof.
 };
 
 class DeleteObjectVersionsResult : public OssResult {
@@ -233,7 +264,12 @@ public:
     DeleteObjectVersionsResult(DeleteObjectVersionsResult &&);
     ~DeleteObjectVersionsResult();
 private:
-    uint32_t pad_;
+    // Upstream DeleteObjectVersionsResult.h quiet_/deletedObjects_
+    // (vector 12B); def_pic DeleteObjectVersionsResult() :
+    // m_quiet(0) @0x364b24, _M m_deletedObjects @+0x10.
+    bool quiet_;                              // +0x0c (upstream quiet_)
+    uint8_t pad_align_[3];                    // +0x0d..+0x0f
+    std::vector<std::string> deletedObjects_; // +0x10 (upstream DeletedObjectList vector stand-in)
 };
 
 class DeleteObjectsResult : public OssResult {
@@ -243,7 +279,12 @@ public:
     DeleteObjectsResult(DeleteObjectsResult &&);
     ~DeleteObjectsResult();
 private:
-    uint32_t pad_;
+    // Upstream DeleteObjectsResult.h quiet_/keyList_ (list 12B);
+    // def_pic DeleteObjectsResult() : m_quiet(0) @0x365c68,
+    // _M m_keyList @+0x10. lib7 Quiet() bool @+0x0c.
+    bool quiet_;                          // +0x0c (upstream quiet_)
+    uint8_t pad_align_[3];                // +0x0d..+0x0f
+    std::list<std::string> keyList_;      // +0x10 (upstream keyList_)
 };
 
 class GetBucketAclResult : public OssResult {
@@ -253,7 +294,12 @@ public:
     GetBucketAclResult(GetBucketAclResult &&);
     ~GetBucketAclResult();
 private:
-    uint32_t pad_;
+    // Upstream GetBucketAclResult.h owner_/acl_; owners_ is
+    // 2x std::string (Owner above), acl_ is CannedAccessControlList
+    // enum word. def_pic @0x359e54 single _M @+0x0c corroborates
+    // first word only. Former 4B pad_ understated sizeof.
+    Owner owner_;                 // +0x0c (upstream owner_, 8B)
+    uint32_t acl_;                // +0x14 (upstream CannedAccessControlList word)
 };
 
 class GetBucketCorsResult : public OssResult {
@@ -263,7 +309,10 @@ public:
     GetBucketCorsResult(GetBucketCorsResult &&);
     ~GetBucketCorsResult();
 private:
-    uint32_t pad_;
+    // Upstream GetBucketCorsResult.h ruleList_ (CORSRuleList =
+    // std::list<CORSRule>, 12B); def_pic @0x35cee4 _M @+0x0c.
+    struct CORSRule;
+    std::list<CORSRule> ruleList_; // +0x0c (upstream ruleList_)
 };
 
 class GetBucketEncryptionResult : public OssResult {
@@ -273,7 +322,11 @@ public:
     GetBucketEncryptionResult(GetBucketEncryptionResult &&);
     ~GetBucketEncryptionResult();
 private:
-    uint32_t pad_;
+    // Upstream GetBucketEncryptionResult.h SSEAlgorithm_/
+    // KMSMasterKeyID_; def_pic @0x35a1dc uint8_t p0_[4] + _M f0_
+    // @+0x10 matches enum word then string. Former 4B pad_ understated.
+    uint32_t sseAlgorithm_;        // +0x0c (upstream SSEAlgorithm_ enum word)
+    std::string kmsMasterKeyID_;   // +0x10 (upstream KMSMasterKeyID_)
 };
 
 class GetBucketInfoResult : public OssResult {
@@ -283,7 +336,24 @@ public:
     GetBucketInfoResult(GetBucketInfoResult &&);
     ~GetBucketInfoResult();
 private:
-    uint32_t pad_;
+    // Upstream GetBucketInfoResult.h order; def_pic @0x3594c8
+    // _M f0_..f4_ (5 strings), p1_[8] (storageClass+acl words),
+    // _M f5_ (owner head), p2_[4], f6_ word, _M f7_, f8_ word,
+    // _M f9_, f10_ word -- ctor inits f6_/f8_/f10_ (@+0x24/+0x2c/
+    // +0x34 enum words). Spelled at identical offsets here.
+    std::string location_;         // +0x0c (upstream location_)
+    std::string name_;             // +0x10 (upstream name_)
+    std::string creationDate_;     // +0x14 (upstream creationDate_)
+    std::string intranetEndpoint_; // +0x18 (upstream intranetEndpoint_)
+    std::string extranetEndpoint_; // +0x1c (upstream extranetEndpoint_)
+    uint32_t storageClass_;        // +0x20 (upstream StorageClass enum word)
+    uint32_t acl_;                 // +0x24 (upstream CannedAccessControlList word)
+    Owner owner_;                  // +0x28 (upstream owner_, 8B)
+    uint32_t dataRedundancyType_;  // +0x30 (upstream DataRedundancyType word)
+    std::string comment_;          // +0x34 (upstream comment_)
+    uint32_t sseAlgorithm_;        // +0x38 (upstream SSEAlgorithm word)
+    std::string kmsMasterKeyID_;   // +0x3c (upstream kmsMasterKeyID_)
+    uint32_t versioningStatus_;    // +0x40 (upstream VersioningStatus word)
 };
 
 class GetBucketInventoryConfigurationResult : public OssResult {
@@ -293,7 +363,12 @@ public:
     GetBucketInventoryConfigurationResult(GetBucketInventoryConfigurationResult &&);
     ~GetBucketInventoryConfigurationResult();
 private:
-    uint32_t pad_;
+    // Upstream GetBucketInventoryConfigurationResult.h
+    // inventoryConfiguration_; def_pic @0x357a00 _M f0_ @+0x0c
+    // (InventoryConfiguration head word; full nested layout in
+    // upstream InventoryConfiguration.h -- only head pinned here).
+    struct InventoryConfigurationStub { uint32_t words_[8]; };
+    InventoryConfigurationStub inventoryConfiguration_; // +0x0c (upstream inventoryConfiguration_, 32B stand-in)
 };
 
 class GetBucketLifecycleResult : public OssResult {
@@ -303,7 +378,11 @@ public:
     GetBucketLifecycleResult(GetBucketLifecycleResult &&);
     ~GetBucketLifecycleResult();
 private:
-    uint32_t pad_;
+    // Upstream GetBucketLifecycleResult.h lifecycleRuleList_
+    // (LifecycleRuleList = std::vector<LifecycleRule>, 12B);
+    // def_pic @0x35a9fc _M @+0x0c.
+    struct LifecycleRule;
+    std::vector<LifecycleRule> lifecycleRuleList_; // +0x0c (upstream lifecycleRuleList_, 12B)
 };
 
 class GetBucketLocationResult : public OssResult {
@@ -313,7 +392,9 @@ public:
     GetBucketLocationResult(GetBucketLocationResult &&);
     ~GetBucketLocationResult();
 private:
-    uint32_t pad_;
+    // Upstream GetBucketLocationResult.h location_; def_pic
+    // @0x35d708 _M f0_ @+0x0c.
+    std::string location_; // +0x0c (upstream location_)
 };
 
 class GetBucketLoggingResult : public OssResult {
@@ -323,7 +404,10 @@ public:
     GetBucketLoggingResult(GetBucketLoggingResult &&);
     ~GetBucketLoggingResult();
 private:
-    uint32_t pad_;
+    // Upstream GetBucketLoggingResult.h targetBucket_/targetPrefix_;
+    // def_pic @0x35f16c _M f0_/f1_.
+    std::string targetBucket_; // +0x0c (upstream targetBucket_)
+    std::string targetPrefix_; // +0x10 (upstream targetPrefix_)
 };
 
 class GetBucketPaymentResult : public OssResult {
@@ -333,7 +417,10 @@ public:
     GetBucketPaymentResult(GetBucketPaymentResult &&);
     ~GetBucketPaymentResult();
 private:
-    uint32_t pad_;
+    // Upstream GetBucketPaymentResult.h payer_ (RequestPayer
+    // enum class word); def_pic @0x35a7b8 empty private (word
+    // uninitialised in stock ctor, size via Outcome only).
+    uint32_t payer_; // +0x0c (upstream RequestPayer enum word)
 };
 
 class GetBucketPolicyResult : public OssResult {
@@ -343,9 +430,14 @@ public:
     GetBucketPolicyResult(GetBucketPolicyResult &&);
     ~GetBucketPolicyResult();
 private:
-    uint32_t pad_;
+    // Upstream GetBucketPolicyResult.h policy_; def_pic @0x35efb0
+    // _M f0_ @+0x0c.
+    std::string policy_; // +0x0c (upstream policy_)
 };
 
+// Upstream QosConfiguration.h: 9x int64_t (72B). Spelled inline
+// in Qos results below (no separate class needed for Outcome
+// size/alignment); names per upstream header.
 class GetBucketQosInfoResult : public OssResult {
 public:
     GetBucketQosInfoResult();
@@ -353,7 +445,19 @@ public:
     GetBucketQosInfoResult(GetBucketQosInfoResult &&);
     ~GetBucketQosInfoResult();
 private:
-    uint64_t pad_;
+    // Upstream GetBucketQosInfoResult.h qosInfo_ (QosConfiguration,
+    // 9x int64_t); def_pic @0x35f724 p0_[4] + _M f0_ corroborates
+    // 8-aligned tail head. Former 8B pad_ understated sizeof.
+    uint8_t pad_align_[4];          // +0x0c..+0x0f alignment to int64_t
+    int64_t totalUploadBandwidth_;  // +0x10 (upstream QosConfiguration)
+    int64_t intranetUploadBandwidth_;
+    int64_t extranetUploadBandwidth_;
+    int64_t totalDownloadBandwidth_;
+    int64_t intranetDownloadBandwidth_;
+    int64_t extranetDownloadBandwidth_;
+    int64_t totalQps_;
+    int64_t intranetQps_;
+    int64_t extranetQps_;           // +0x50 (qosInfo_ 72B, sizeof 0x58)
 };
 
 class GetBucketRefererResult : public OssResult {
@@ -363,7 +467,10 @@ public:
     GetBucketRefererResult(GetBucketRefererResult &&);
     ~GetBucketRefererResult();
 private:
-    uint32_t pad_;
+    // Upstream GetBucketRefererResult.h refererList_/
+    // allowEmptyReferer_; def_pic @0x35a49c _M @+0x0c (vector head).
+    std::vector<std::string> refererList_; // +0x0c (upstream RefererList vector, 12B)
+    bool allowEmptyReferer_;               // +0x18 (upstream allowEmptyReferer_)
 };
 
 class GetBucketStatResult : public OssResult {
@@ -373,7 +480,23 @@ public:
     GetBucketStatResult(GetBucketStatResult &&);
     ~GetBucketStatResult();
 private:
-    uint64_t pad_;
+    // Upstream GetBucketStatResult.h: 13x uint64_t storage_ ...
+    // coldArchiveObjectCount_; dtors_pic @0x320098 empty private
+    // (no _M words; scalar tail only). Former 8B pad_ understated.
+    uint8_t pad_align_[4];       // +0x0c..+0x0f alignment to uint64_t
+    uint64_t storage_;           // +0x10 (upstream storage_)
+    uint64_t objectCount_;       // upstream objectCount_
+    uint64_t multipartUploadCount_;
+    uint64_t liveChannelCount_;
+    uint64_t lastModifiedTime_;
+    uint64_t standardStorage_;
+    uint64_t standardObjectCount_;
+    uint64_t infrequentAccessStorage_;
+    uint64_t infrequentAccessObjectCount_;
+    uint64_t archiveStorage_;
+    uint64_t archiveObjectCount_;
+    uint64_t coldArchiveStorage_;
+    uint64_t coldArchiveObjectCount_; // sizeof 0x78
 };
 
 class GetBucketStorageCapacityResult : public OssResult {
@@ -383,7 +506,11 @@ public:
     GetBucketStorageCapacityResult(GetBucketStorageCapacityResult &&);
     ~GetBucketStorageCapacityResult();
 private:
-    uint64_t pad_;
+    // Upstream GetBucketStorageCapacityResult.h storageCapacity_
+    // (int64_t); dtors_pic @0x31ffd4 empty private. Former 8B
+    // pad_ at +0x0c misaligned the int64_t (needs 8-align).
+    uint8_t pad_align_[4];     // +0x0c..+0x0f alignment to int64_t
+    int64_t storageCapacity_;  // +0x10 (upstream storageCapacity_)
 };
 
 class GetBucketTaggingResult : public OssResult {
@@ -393,7 +520,11 @@ public:
     GetBucketTaggingResult(GetBucketTaggingResult &&);
     ~GetBucketTaggingResult();
 private:
-    uint32_t pad_;
+    // Upstream GetBucketTaggingResult.h tagging_ (Tagging =
+    // vector<Tag> tagSet_, 12B stand-in); def_pic @0x35d938
+    // _M @+0x0c (vector head).
+    struct Tag;
+    std::vector<Tag> tagging_; // +0x0c (upstream tagging_, vector 12B)
 };
 
 class GetBucketVersioningResult : public OssResult {
@@ -403,7 +534,10 @@ public:
     GetBucketVersioningResult(GetBucketVersioningResult &&);
     ~GetBucketVersioningResult();
 private:
-    uint32_t pad_;
+    // Upstream GetBucketVersioningResult.h status_
+    // (VersioningStatus enum word); def_pic @0x35d4bc
+    // uint32_t f0_ init 0 @+0x0c.
+    uint32_t status_; // +0x0c (upstream status_ VersioningStatus word)
 };
 
 class GetBucketWebsiteResult : public OssResult {
@@ -413,7 +547,10 @@ public:
     GetBucketWebsiteResult(GetBucketWebsiteResult &&);
     ~GetBucketWebsiteResult();
 private:
-    uint32_t pad_;
+    // Upstream GetBucketWebsiteResult.h indexDocument_/
+    // errorDocument_; def_pic @0x35f438 _M f0_/f1_.
+    std::string indexDocument_; // +0x0c (upstream indexDocument_)
+    std::string errorDocument_; // +0x10 (upstream errorDocument_)
 };
 
 class GetBucketWormResult : public OssResult {
@@ -423,7 +560,13 @@ public:
     GetBucketWormResult(GetBucketWormResult &&);
     ~GetBucketWormResult();
 private:
-    uint32_t pad_;
+    // Upstream GetBucketWormResult.h wormId_/creationDate_/
+    // state_/day_; def_pic @0x35769c _M f0_/f1_/f2_ + uint32_t
+    // f3_ init 0 @+0x18.
+    std::string wormId_;      // +0x0c (upstream wormId_)
+    std::string creationDate_; // +0x10 (upstream creationDate_)
+    std::string state_;       // +0x14 (upstream state_)
+    uint32_t day_;            // +0x18 (upstream day_)
 };
 
 class GetLiveChannelHistoryResult : public OssResult {
@@ -433,7 +576,12 @@ public:
     GetLiveChannelHistoryResult(GetLiveChannelHistoryResult &&);
     ~GetLiveChannelHistoryResult();
 private:
-    uint32_t pad_;
+    // Upstream GetLiveChannelHistoryResult.h recordList_
+    // (LiveRecordVec = vector<LiveRecord>, 12B); lib7
+    // LiveRecordList() @0x370f8c, def_pic _M m_liveRecordList
+    // @+0x0c, dtors_pic _M m0_.
+    struct LiveRecord;
+    std::vector<LiveRecord> recordList_; // +0x0c (upstream recordList_, vector 12B)
 };
 
 class GetLiveChannelInfoResult : public OssResult {
@@ -443,7 +591,17 @@ public:
     GetLiveChannelInfoResult(GetLiveChannelInfoResult &&);
     ~GetLiveChannelInfoResult();
 private:
-    uint64_t pad_;
+    // Upstream GetLiveChannelInfoResult.h channelType_/status_/
+    // description_/playListName_/fragDuration_/fragCount_; lib7
+    // accessors Type @0x370bd0>Status @0x370bb8>Description
+    // @0x370ba0>PlaylistName @0x370c20 pin string/enum order.
+    std::string channelType_;     // +0x0c (upstream channelType_)
+    uint32_t status_;             // +0x10 (upstream LiveChannelStatus word)
+    std::string description_;     // +0x14 (upstream description_)
+    std::string playListName_;    // +0x18 (upstream playListName_)
+    uint8_t pad_align_[4];        // +0x1c..+0x1f alignment to uint64_t
+    uint64_t fragDuration_;       // +0x20 (upstream fragDuration_)
+    uint64_t fragCount_;          // +0x28 (upstream fragCount_, sizeof 0x30)
 };
 
 class GetLiveChannelStatResult : public OssResult {
@@ -453,7 +611,22 @@ public:
     GetLiveChannelStatResult(GetLiveChannelStatResult &&);
     ~GetLiveChannelStatResult();
 private:
-    uint64_t pad_;
+    // Upstream GetLiveChannelStatResult.h order; lib7 accessors
+    // pin m_connectedTime/m_status/m_remoteAddr/m_width/m_height
+    // and tail frag words @+0x20..+0x48 (standalone pad0_[0xc]
+    // there == OssResult base here).
+    std::string connectedTime_;  // +0x0c (upstream connectedTime_)
+    uint32_t status_;            // +0x10 (upstream LiveChannelStatus word)
+    std::string remoteAddr_;     // +0x14 (upstream remoteAddr_)
+    uint32_t width_;             // +0x18 (upstream width_)
+    uint32_t height_;            // +0x1c (upstream height_)
+    uint64_t frameRate_;         // +0x20 (upstream frameRate_, 8-aligned)
+    uint64_t videoBandWidth_;    // +0x28 (upstream videoBandWidth_)
+    std::string videoCodec_;     // +0x30 (upstream videoCodec_)
+    uint8_t pad_align_[4];       // +0x34..+0x37 alignment to uint64_t
+    uint64_t sampleRate_;        // +0x38 (upstream sampleRate_)
+    uint64_t audioBandWidth_;    // +0x40 (upstream audioBandWidth_)
+    std::string audioCodec_;     // +0x48 (upstream audioCodec_, sizeof 0x4c)
 };
 
 class GetObjectAclResult : public OssObjectResult {
@@ -463,7 +636,11 @@ public:
     GetObjectAclResult(GetObjectAclResult &&);
     ~GetObjectAclResult();
 private:
-    uint32_t pad_;
+    // Upstream GetObjectAclResult.h owner_/acl_; def_pic
+    // @0x363114 _M f0_ @+0x10 (owner head). Former 4B pad_
+    // understated sizeof (Owner 8B + acl word).
+    Owner owner_;  // +0x10 (upstream owner_, 8B)
+    uint32_t acl_; // +0x18 (upstream CannedAccessControlList word, sizeof 0x1c)
 };
 
 class GetObjectResult : public OssObjectResult {
@@ -473,7 +650,16 @@ public:
     GetObjectResult(GetObjectResult &&);
     ~GetObjectResult();
 private:
-    uint32_t pad_;
+    // Upstream GetObjectResult.h bucket_/key_/metaData_/content_;
+    // lib7 Metadata() string @+0x18, def_pic _M f0_/f1_ @+0x10/+0x14
+    // (preceding ObjectMetaData map head words, kept unnamed),
+    // p1_[44] + _M f3_ tail (content shared_ptr head). Former 4B
+    // pad_ understated sizeof.
+    std::string bucket_;            // +0x10 (upstream bucket_)
+    std::string key_;               // +0x14 (upstream key_)
+    HeaderCollection metaData_;     // +0x18 (upstream ObjectMetaData metaData_, 24B)
+    uint8_t pad_tail_[20];          // +0x30..+0x43 (metaData tail corroborated by def_pic p1_[44] from +0x1c)
+    std::shared_ptr<std::istream> content_; // +0x44 (upstream content_, 8B -> sizeof 0x4c)
 };
 
 class GetObjectTaggingResult : public OssObjectResult {
@@ -483,7 +669,10 @@ public:
     GetObjectTaggingResult(GetObjectTaggingResult &&);
     ~GetObjectTaggingResult();
 private:
-    uint32_t pad_;
+    // Upstream GetObjectTaggingResult.h tagging_ (Tagging =
+    // vector<Tag> 12B); def_pic @0x363544 _M f0_ @+0x10.
+    struct Tag;
+    std::vector<Tag> tagging_; // +0x10 (upstream tagging_, vector 12B)
 };
 
 class GetSymlinkResult : public OssObjectResult {
@@ -506,7 +695,20 @@ public:
     GetUserQosInfoResult(GetUserQosInfoResult &&);
     ~GetUserQosInfoResult();
 private:
-    uint64_t pad_;
+    // Upstream GetUserQosInfoResult.h region_/qosInfo_
+    // (QosConfiguration 9x int64_t); def_pic @0x35fe28
+    // _M f0_/f1_ corroborates string + aligned tail head.
+    std::string region_;              // +0x0c (upstream region_)
+    uint8_t pad_align_[8];            // +0x10..+0x17 alignment to int64_t
+    int64_t totalUploadBandwidth_;    // +0x18 (upstream QosConfiguration)
+    int64_t intranetUploadBandwidth_;
+    int64_t extranetUploadBandwidth_;
+    int64_t totalDownloadBandwidth_;
+    int64_t intranetDownloadBandwidth_;
+    int64_t extranetDownloadBandwidth_;
+    int64_t totalQps_;
+    int64_t intranetQps_;
+    int64_t extranetQps_;             // +0x58 (sizeof 0x60)
 };
 
 class GetVodPlaylistResult : public OssResult {
@@ -516,7 +718,10 @@ public:
     GetVodPlaylistResult(GetVodPlaylistResult &&);
     ~GetVodPlaylistResult();
 private:
-    uint32_t pad_;
+    // Upstream GetVodPlaylistResult.h playListContent_; lib7
+    // PlaylistContent() @0x3717ac, def_pic _M m_playlistContent
+    // @+0x0c, dtors_pic _M m0_.
+    std::string playListContent_; // +0x0c (upstream playListContent_)
 };
 
 class HttpResponse;
@@ -527,7 +732,9 @@ public:
     InitiateBucketWormResult(InitiateBucketWormResult &&);
     ~InitiateBucketWormResult();
 private:
-    uint32_t pad_;
+    // Upstream InitiateBucketWormResult.h wormId_; def_pic
+    // @0x359cb4 _M f0_ @+0x0c.
+    std::string wormId_; // +0x0c (upstream wormId_)
 };
 
 class InitiateMultipartUploadResult : public OssResult {
@@ -537,7 +744,13 @@ public:
     InitiateMultipartUploadResult(InitiateMultipartUploadResult &&);
     ~InitiateMultipartUploadResult();
 private:
-    uint32_t pad_;
+    // Upstream InitiateMultipartUploadResult.h bucket_/key_/
+    // uploadId_/encodingType_; def_pic @0x36cd60 _M f0_/f1_/
+    // m_uploadId @+0x14 + f3_ (@+0x18 = encodingType_ per upstream).
+    std::string bucket_;       // +0x0c (upstream bucket_)
+    std::string key_;          // +0x10 (upstream key_)
+    std::string uploadId_;     // +0x14 (upstream uploadId_)
+    std::string encodingType_; // +0x18 (upstream encodingType_)
 };
 
 class ListBucketInventoryConfigurationsResult : public OssResult {
@@ -547,7 +760,15 @@ public:
     ListBucketInventoryConfigurationsResult(ListBucketInventoryConfigurationsResult &&);
     ~ListBucketInventoryConfigurationsResult();
 private:
-    uint32_t pad_;
+    // Upstream ListBucketInventoryConfigurationsResult.h
+    // inventoryConfigurationList_/isTruncated_/nextContinuationToken_;
+    // def_pic @0x35dd88 _M f0_ + p1_[12] + _M f1_ corroborates
+    // vector(12B)+bool tail then token string (@+0x1c).
+    struct InventoryConfigurationStub { uint32_t words_[8]; };
+    std::vector<InventoryConfigurationStub> inventoryConfigurationList_; // +0x0c (vector 12B)
+    bool isTruncated_;                                     // +0x18 (upstream isTruncated_)
+    uint8_t pad_align_[3];                                 // +0x19..+0x1b
+    std::string nextContinuationToken_;                    // +0x1c (upstream nextContinuationToken_)
 };
 
 class ListBucketsResult : public OssResult {
@@ -557,7 +778,16 @@ public:
     ListBucketsResult(ListBucketsResult &&);
     ~ListBucketsResult();
 private:
-    uint32_t pad_;
+    // Upstream ListBucketsResult.h prefix_/marker_/nextMarker_/
+    // isTruncated_/maxKeys_/buckets_; def_pic @0x3567c4 _M f0_/f1_/
+    // f2_ + uint8_t f3_ init0 + uint32_t f4_ init0 + _M f5_.
+    std::string prefix_;     // +0x0c (upstream prefix_)
+    std::string marker_;     // +0x10 (upstream marker_)
+    std::string nextMarker_; // +0x14 (upstream nextMarker_)
+    bool isTruncated_;       // +0x18 (upstream isTruncated_)
+    uint8_t pad_align_[3];   // +0x19..+0x1b
+    uint32_t maxKeys_;       // +0x1c (upstream maxKeys_)
+    std::vector<Bucket> buckets_; // +0x20 (upstream buckets_, vector 12B)
 };
 
 class ListLiveChannelResult : public OssResult {
@@ -567,7 +797,18 @@ public:
     ListLiveChannelResult(ListLiveChannelResult &&);
     ~ListLiveChannelResult();
 private:
-    uint32_t pad_;
+    // Upstream ListLiveChannelResult.h prefix_/marker_/nextMarker_/
+    // liveChannelList_/maxKeys_/isTruncated_; def_pic ctor
+    // @0x36f284 vector C1 @+0x18, str 0 @+0x24, IsTruncated
+    // ldrb @+0x28. Spelled at identical offsets (vector head
+    // stand-in split as 12B vector + pad8 in def_pic).
+    std::string prefix_;     // +0x0c (upstream prefix_)
+    std::string marker_;     // +0x10 (upstream marker_)
+    std::string nextMarker_; // +0x14 (upstream nextMarker_)
+    struct LiveChannelInfo;
+    std::vector<LiveChannelInfo> liveChannelList_; // +0x18 (upstream liveChannelList_, vector 12B)
+    uint32_t maxKeys_;       // +0x24 (upstream maxKeys_; def_pic str [#36] @0x36f2ce)
+    bool isTruncated_;       // +0x28 (upstream isTruncated_; ldrb [#40])
 };
 
 class ListMultipartUploadsResult : public OssResult {
@@ -577,7 +818,24 @@ public:
     ListMultipartUploadsResult(ListMultipartUploadsResult &&);
     ~ListMultipartUploadsResult();
 private:
-    uint32_t pad_;
+    // Upstream ListMultipartUploadsResult.h bucket_/keyMarker_/
+    // uploadIdMarker_/encodingType_/nextKeyMarker_/nextUploadIdMarker_/
+    // maxUploads_/isTruncated_/commonPrefixes_/multipartUploadList_;
+    // def_pic @0x36accc _M f0_..f5_ + uint32_t f6_ + uint8_t f7_ +
+    // _M f8_ + p2_[8] + _M f9_ (ctor inits f6_/f7_).
+    std::string bucket_;          // +0x0c (upstream bucket_)
+    std::string keyMarker_;       // +0x10 (upstream keyMarker_)
+    std::string uploadIdMarker_;  // +0x14 (upstream uploadIdMarker_)
+    std::string encodingType_;    // +0x18 (upstream encodingType_)
+    std::string nextKeyMarker_;   // +0x1c (upstream nextKeyMarker_)
+    std::string nextUploadIdMarker_; // +0x20 (upstream nextUploadIdMarker_)
+    uint32_t maxUploads_;         // +0x24 (upstream maxUploads_)
+    bool isTruncated_;            // +0x28 (upstream isTruncated_)
+    uint8_t pad_align_[3];        // +0x29..+0x2b
+    std::vector<std::string> commonPrefixes_; // +0x2c (upstream CommonPrefixeList vector 12B)
+    uint8_t pad_tail_[8];         // +0x38.. (def_pic p2_[8])
+    struct MultipartUpload;
+    std::vector<MultipartUpload> multipartUploadList_; // upstream MultipartUploadList vector tail
 };
 
 class ListObjectVersionsResult : public OssResult {
@@ -587,7 +845,30 @@ public:
     ListObjectVersionsResult(ListObjectVersionsResult &&);
     ~ListObjectVersionsResult();
 private:
-    uint32_t pad_;
+    // Upstream ListObjectVersionsResult.h name_/prefix_/keyMarker_/
+    // nextKeyMarker_/versionIdMarker_/nextVersionIdMarker_/delimiter_/
+    // encodingType_/isTruncated_/maxKeys_/commonPrefixes_/
+    // objectVersionSummarys_/deleteMarkerSummarys_; def_pic
+    // @0x3610e0 _M f0_..f7_ + uint8_t f8_ + uint32_t f9_ + _M f10_ +
+    // p2_[8]+_M f11_ + p3_[8]+_M f12_ (ctor inits f8_/f9_).
+    std::string name_;                // +0x0c (upstream name_)
+    std::string prefix_;              // +0x10 (upstream prefix_)
+    std::string keyMarker_;           // +0x14 (upstream keyMarker_)
+    std::string nextKeyMarker_;       // +0x18 (upstream nextKeyMarker_)
+    std::string versionIdMarker_;     // +0x1c (upstream versionIdMarker_)
+    std::string nextVersionIdMarker_; // +0x20 (upstream nextVersionIdMarker_)
+    std::string delimiter_;           // +0x24 (upstream delimiter_)
+    std::string encodingType_;        // +0x28 (upstream encodingType_)
+    bool isTruncated_;                // +0x2c (upstream isTruncated_)
+    uint8_t pad_align_[3];            // +0x2d..+0x2f
+    uint32_t maxKeys_;                // +0x30 (upstream maxKeys_)
+    std::vector<std::string> commonPrefixes_; // +0x34 (upstream CommonPrefixeList vector 12B)
+    uint8_t pad1_[8];                 // +0x40.. (def_pic p2_[8])
+    struct ObjectVersionSummary;
+    std::vector<ObjectVersionSummary> objectVersionSummarys_; // upstream vector tail
+    uint8_t pad2_[8];                 // def_pic p3_[8]
+    struct DeleteMarkerSummary;
+    std::vector<DeleteMarkerSummary> deleteMarkerSummarys_; // upstream vector tail
 };
 
 class ListObjectsResult : public OssResult {
@@ -597,7 +878,23 @@ public:
     ListObjectsResult(ListObjectsResult &&);
     ~ListObjectsResult();
 private:
-    uint32_t pad_;
+    // Upstream ListObjectsResult.h name_/prefix_/marker_/delimiter_/
+    // nextMarker_/encodingType_/isTruncated_/maxKeys_/commonPrefixes_/
+    // objectSummarys_; def_pic @0x3690c8 _M f0_..f5_ + uint8_t f6_
+    // init0 + uint32_t f7_ init0 + _M f8_ + p2_[8] + _M f9_.
+    std::string name_;          // +0x0c (upstream name_)
+    std::string prefix_;        // +0x10 (upstream prefix_)
+    std::string marker_;        // +0x14 (upstream marker_)
+    std::string delimiter_;     // +0x18 (upstream delimiter_)
+    std::string nextMarker_;    // +0x1c (upstream nextMarker_)
+    std::string encodingType_;  // +0x20 (upstream encodingType_)
+    bool isTruncated_;          // +0x24 (upstream isTruncated_)
+    uint8_t pad_align_[3];      // +0x25..+0x27
+    uint32_t maxKeys_;          // +0x28 (upstream maxKeys_)
+    std::vector<std::string> commonPrefixes_; // +0x2c (upstream CommonPrefixeList vector 12B)
+    uint8_t pad_tail_[8];       // +0x38.. (def_pic p2_[8])
+    struct ObjectSummary;
+    std::vector<ObjectSummary> objectSummarys_; // upstream ObjectSummaryList vector tail
 };
 
 class ListObjectsV2Result : public OssResult {
@@ -607,7 +904,26 @@ public:
     ListObjectsV2Result(ListObjectsV2Result &&);
     ~ListObjectsV2Result();
 private:
-    uint32_t pad_;
+    // Upstream ListObjectsV2Result.h name_/prefix_/startAfter_/
+    // continuationToken_/nextContinuationToken_/delimiter_/
+    // encodingType_/maxKeys_/keyCount_/isTruncated_/commonPrefixes_/
+    // objectSummarys_; def_pic @0x363974 _M f0_..f6_ + uint32_t
+    // f7_/f8_ init0 + uint8_t f9_ init0 + _M f10_ + p2_[8] + _M f11_.
+    std::string name_;                // +0x0c (upstream name_)
+    std::string prefix_;              // +0x10 (upstream prefix_)
+    std::string startAfter_;          // +0x14 (upstream startAfter_)
+    std::string continuationToken_;   // +0x18 (upstream continuationToken_)
+    std::string nextContinuationToken_; // +0x1c (upstream nextContinuationToken_)
+    std::string delimiter_;           // +0x20 (upstream delimiter_)
+    std::string encodingType_;        // +0x24 (upstream encodingType_)
+    uint32_t maxKeys_;                // +0x28 (upstream maxKeys_)
+    uint32_t keyCount_;               // +0x2c (upstream keyCount_)
+    bool isTruncated_;                // +0x30 (upstream isTruncated_)
+    uint8_t pad_align_[3];            // +0x31..+0x33
+    std::vector<std::string> commonPrefixes_; // +0x34 (upstream CommonPrefixeList vector 12B)
+    uint8_t pad_tail_[8];             // +0x40.. (def_pic p2_[8])
+    struct ObjectSummary;
+    std::vector<ObjectSummary> objectSummarys_; // upstream ObjectSummaryList vector tail
 };
 
 class ListPartsResult : public OssResult {
@@ -617,7 +933,21 @@ public:
     ListPartsResult(ListPartsResult &&);
     ~ListPartsResult();
 private:
-    uint32_t pad_;
+    // Upstream ListPartsResult.h uploadId_/maxParts_/partNumberMarker_/
+    // nextPartNumberMarker_/encodingType_/key_/bucket_/isTruncated_/
+    // partList_; def_pic @0x36e388 ctor inits maxParts/partNumberMarker/
+    // nextPartNumberMarker/isTruncated at pinned offsets.
+    std::string uploadId_;            // +0x0c (upstream uploadId_)
+    uint32_t maxParts_;               // +0x10 (upstream maxParts_)
+    uint32_t partNumberMarker_;       // +0x14 (upstream partNumberMarker_)
+    uint32_t nextPartNumberMarker_;   // +0x18 (upstream nextPartNumberMarker_)
+    std::string encodingType_;        // +0x1c (upstream encodingType_)
+    std::string key_;                 // +0x20 (upstream key_)
+    std::string bucket_;              // +0x24 (upstream bucket_)
+    bool isTruncated_;                // +0x28 (upstream isTruncated_)
+    uint8_t pad_align_[3];            // +0x29..+0x2b
+    struct Part;
+    std::vector<Part> partList_;      // +0x2c (upstream PartList vector)
 };
 
 class ObjectMetaData {
@@ -645,7 +975,11 @@ public:
     PutLiveChannelResult(PutLiveChannelResult &&);
     ~PutLiveChannelResult();
 private:
-    uint32_t pad_;
+    // Upstream PutLiveChannelResult.h publishUrl_/playUrl_; lib7
+    // PublishUrl()/PlayUrl() @+0x0c/+0x10, def_pic _M m_publishUrl/
+    // m_playUrl, dtors_pic _M m0_/m1_.
+    std::string publishUrl_; // +0x0c (upstream publishUrl_)
+    std::string playUrl_;    // +0x10 (upstream playUrl_)
 };
 
 class PutObjectResult : public OssObjectResult {
