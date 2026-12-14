@@ -26,7 +26,7 @@
 // is a third-party LIBRARY symbol (this TU calls librtmp/Qt
 // QMutex/curl only via UND refs, defines no RTMP_*/std::/QList
 // symbols). The Nim*CB callbacks formerly here now live in
-// nim_manager.cpp (22 toml rows bound to this file; the 7
+// nim_manager.cpp (22 rows bound to this file in the toml; the 7
 // size-only rows above resolve via ADDRESS anchors).
 // nextRandom @0x001df264 and X264Encode @0x002265d0 are size-only
 // rows (68B/154B) that byte-match (EXACT/RELOC) via their ADDRESS
@@ -35,25 +35,20 @@
 // below (RELOC at stock sizes once startRead/startWrite are
 // declared static -- stock saves r0/r1/r2 with no this-pointer, see
 // the declaration below); never hand-edit the toml. Toolchain
-// match-lib (Linaro 4.9.4,
-//   --dry-run and --apply verified this run): libstdc++.a yields
-//   exactly 5 hits (3 EXACT + 2 RELOC, 170B), all already recorded
-//   as LIBRARY, so --apply adds 0 bytes; libgcc.a and libsupc++.a
-//   yield 0. libc_nonshared.a IS present in this toolchain tree
-//   (gcc -print-file-name=libc_nonshared.a resolves it) and yields
-//   5 further hits (1 EXACT + 4 RELOC, 96B: __libc_csu_init
-//   @0x003975d0, __libc_csu_fini @0x00397610, __stat @0x00397614,
-//   __fstat @0x00397620, stat64 @0x0039762c) with no toml rows yet;
-//   recording them is `match-lib --archive <libc_nonshared.a>
-//   --apply` (toml-owning lane, not done from this TU).
-//   Four std:: rows are mis-noted "Qt 4.8.6" in the toml: the two
-//   libstdc++ hits above (std::ctype do_widen @0x0005dbd0,
-//   do_narrow @0x001f3370; match-lib proves libstdc++ member
-//   0073_ctype.o) plus std::string _S_construct< char* >
-//   @0x000b2d5c and _Rep::_M_dispose .part.0 @0x000325a0 (Ss =
-//   std::basic_string; .part.2/.3 siblings are correctly noted
-//   "libstdc++ (GCC 4.9.4)"). `rebrew metadata` has no note-retag
-//   command, so that fix also belongs to the toml-owning lane.
+// match-lib (Linaro 4.9.4, dry-run re-verified this run):
+// libstdc++.a yields exactly 5 hits (3 EXACT + 2 RELOC, 170B), all
+// already recorded as LIBRARY, so it would add 0 bytes;
+// libsupc++.a yields 0. libc_nonshared.a (Toolchain archive path:
+// libc/usr/lib/libc_nonshared.a) yields 5 further hits
+// (1 EXACT + 4 RELOC, 96B: __libc_csu_init @0x003975d0/64B RELOC,
+// __libc_csu_fini @0x00397610/2B EXACT, __stat @0x00397614/10B,
+// __fstat @0x00397620/10B, stat64 @0x0039762c/10B) with no toml
+// rows; recording them needs a match-lib apply run (toml-owning
+// lane, not done from this TU). Four std:: rows are mis-noted
+// "Qt 4.8.6" in the toml (ctype do_widen/narrow @0x0005dbd0/
+// @0x001f3370, _S_construct @0x000b2d5c, _M_dispose.part.0
+// @0x000325a0); no metadata retag command exists, so that fix
+// also belongs to the toml-owning lane.
 
 // Stock clientAPI.cpp was built against Qt configured with
 // QT_NO_EXCEPTIONS (qglobal.h: QT_TRY/QT_CATCH become if/else, so

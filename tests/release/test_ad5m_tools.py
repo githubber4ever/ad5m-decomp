@@ -751,9 +751,17 @@ class TestFormat3Hygiene(unittest.TestCase):
         # qMetaType*Helper<T>) is an address anchor, not a stale status
         # pin; other LIBRARY forms stay banned. Spelled without the
         # literal token so this test file itself stays grep-clean.
+        # Format-3 pins carry a bare machine value with no prose
+        # tail ("// SIZE: 0x.." / "// STUB: FIRMWAREEXE 0x..",
+        # optionally closed by "*/"); prose carrying extra words
+        # ("Invalid SIZE: 0", "SIZE: 0 plus ...") is not a pin.
+        # Per-keyword value shapes keep long CFLAGS pins banned
+        # without reopening prose. LIBRARY anchors stay allowed.
         forbidden = re.compile(
-            r"(?://|/\*)\s*(STATUS|SIZE|CFLAGS|ORIGIN|FUNCTION|STUB)\s*:"
-            r"|(?://|/\*)\s*LIBRARY\s*:(?!.*\bFIRMWAREEXE\s+0x[0-9a-fA-F]+)"
+            r"^\s*(?://|/\*)\s*(?:SIZE|STATUS)\s*:\s*\S+\s*(?:\*/)?\s*$"
+            r"|^\s*(?://|/\*)\s*(?:ORIGIN|FUNCTION|STUB)\s*:\s*\S+(?:\s+\S+){0,2}\s*(?:\*/)?\s*$"
+            r"|^\s*(?://|/\*)\s*CFLAGS\s*:\s*-.*(?:\*/)?\s*$"
+            r"|^\s*(?://|/\*)\s*LIBRARY\s*:(?!.*\bFIRMWAREEXE\s+0x[0-9a-fA-F]+)"
         )
         for lab in ("firmwareexe-rebrew", "mcu-rebrew"):
             src = ROOT / "lab" / lab / "src"
