@@ -17,9 +17,12 @@
 // cflags recorded in rebrew-functions.toml. Real Q_OBJECT declares
 // virtual int qt_metacall(QMetaObject::Call, int, void **) on QObject,
 // QWidget and QDialog (qobjectdefs.h), so the stub signatures match.
-// Stub QMetaObject holds only the Call enum used here; stock
-// staticMetaObject is 16B (superdata/stringdata/data/extraData), but
-// this TU takes no QMetaObject object, so codegen is unchanged.
+// Stub QMetaObject is the real 16B (superdata/stringdata/data/
+// extradata) form per firmwareExe _ZN12SetFanDialog16staticMetaObjectE
+// @0x3e19e8 (16B .rodata) and canonical moc_meta_object.cpp /
+// global_domain_manager.cpp; the former enum-only stub conflicted
+// on QMetaObject's type across TUs. No code in this TU odr-uses a
+// QMetaObject object (Call enum only), so codegen is unchanged.
 #if defined(__has_include) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>) && __has_include(<QtGui/QWidget>) && __has_include(<QtGui/QDialog>)
 #include <QtCore/QMetaObject>
 #include <QtCore/QObject>
@@ -40,6 +43,10 @@ struct QMetaObject {
         QueryPropertyUser,
         CreateInstance
     };
+    const QMetaObject *superdata;
+    const char *stringdata;
+    const uint32_t *data;
+    const void *extradata;
 };
 
 class QObject {
@@ -75,15 +82,18 @@ public:
 // painters +0x0c; QWidgetData *data is last QWidget member at +0x10
 // (qwidget.h:815). QObject subobject is 8B (vptr+d_ptr), so QDialog
 // derived members start at +0x14. Declared-only stubs matching those
-// offsets; no code in this TU touches them.
+// offsets; no code in this TU touches them. QPaintDevice is 8B
+// (vptr + ushort painters + 2B tail pad; canonical
+// ff_batch9_moc03.cpp/ff_batch9_qwidget_thunks.cpp): the former
+// explicit `unsigned int painters_pad_` made it 12B, shifting
+// QWidget::data to +0x14 and every QDialog-derived member (ui) +4.
 class QPaintDevice {
 public:
     virtual ~QPaintDevice();
     virtual int devType() const;
     virtual void *paintEngine() const;
 protected:
-    unsigned short painters; // +0x0c (4B slot incl. alignment pad)
-    unsigned int painters_pad_;
+    unsigned short painters; // +0x0c (2B; tail pad to 8B only)
 };
 
 class QWidget : public QObject, public QPaintDevice {
@@ -141,6 +151,9 @@ class SerialObject;
 void qt_static_metacall_part0(QObject *_o, int _id);
 class SetFanDialog : public QDialog {
 public:
+    // Declared-only (canonical moc_meta_object.cpp): stock
+    // _ZN12SetFanDialog16staticMetaObjectE @0x3e19e8, 16B .rodata.
+    static const QMetaObject staticMetaObject;
     Ui::SetFanDialog *ui; // +0x14
     uint8_t pad_18[4];      // +0x18
     float m_chamberSpeed;   // +0x1c
