@@ -23,6 +23,13 @@ public:
 #endif
 
 struct QMetaObject {
+    // Stock Qt 4.8.6 QMetaObject is 16B: _ZN17MaintenanceDialog16staticMetaObjectE
+    // @0x3e2ed8 is 16B OBJECT .rodata (superdata/stringdata/data/extraData);
+    // empty stub understated size (ff_batch9_moc05/moc19 precedent).
+    const QMetaObject *superdata;
+    const char *stringdata;
+    const unsigned int *data;
+    const void *extraData;
     enum Call { InvokeMetaMethod = 0 };
 };
 

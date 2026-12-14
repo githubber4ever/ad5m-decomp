@@ -1,4 +1,7 @@
-/* Descriptor selection: bit zero is special; other indices are bounded inclusively. */
+/* Descriptor selection: bit zero is special; other indices are bounded inclusively.
+   Stock quirks preserved: bit 0 returns entries[0] without testing count
+   (offset +8), and bit == count returns entries[count] (one past last).
+   Callers must bounds-check the returned pointer before dereferencing. */
 .syntax unified
 .arm
 .section .text.standby_find_descriptor,"ax",%progbits

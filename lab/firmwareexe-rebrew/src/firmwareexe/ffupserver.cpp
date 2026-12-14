@@ -116,6 +116,14 @@ public:
     ConnStatusNotifyCb m_connCb; // +0x138
     void *m_connCtx;             // +0x13c
     pthread_mutex_t m_connMutex; // +0x140 (0x18, canonical ff_batch8_cloud_upserver.cpp; guards m_connCb/m_connCtx, not accessed in this TU)
+    // Canonical trailing head (ff_batch8_cloud_upserver.cpp CloudClient):
+    // snap cb/ctx + snapshot string + mutex + thread; none accessed in
+    // this TU, spelling them keeps every full-object offset identical.
+    void (*m_snapCb)(void *, std::string &); // +0x158
+    void *m_snapCtx;                         // +0x15c
+    std::string m_snapshot;                  // +0x160
+    pthread_mutex_t m_snapMutex;             // +0x164 (0x18 -> +0x17c)
+    pthread_t m_thread;                      // +0x17c
 
     int doNotify(StatusRsp *rsp);
     int doConnectionStatusNotify();
