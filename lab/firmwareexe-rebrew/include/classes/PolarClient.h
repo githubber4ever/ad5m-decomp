@@ -1,7 +1,14 @@
 #ifndef REBREW_SCAFFOLD_POLARCLIENT_H
 #define REBREW_SCAFFOLD_POLARCLIENT_H
 
+#include <QtCore/QMutex>
 #include <QtCore/QObject>
+#include <QtCore/QTimer>
+#include <cstdint>
+#include <pthread.h>
+#include <string>
+
+class DownLoadFile;
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003de8a8, 12B OBJECT sec15
 // (.rodata)) & vtable (_ZTV @ 0x003de8b8, 56B OBJECT sec15 (.rodata)).
@@ -18,6 +25,44 @@ class PolarClient : public QObject /* +0x0 */ {
     // Qt lib); no inst* singleton in .symtab; declared-only.
     static const QMetaObject staticMetaObject;
 public:
+    // Verified layout (canonical TU: polar_flash_client.cpp ctor
+    // @0x15f3b8 stores; QObject base 0x08B, sizeof 0x110).
+    DownLoadFile *m_downloadFile;     // +0x08 new in ctor
+    bool m_downloadFileFlag;          // +0x0c ctor strb 0
+    std::string strings_0x10[2];      // +0x10/+0x14 empty-rep inited
+    std::string m_printerJobId;       // +0x18
+    bool m_printingFlag;              // +0x1c
+    uint8_t pad1d[0x03];              // +0x1d..+0x1f
+    int m_currentJobState;            // +0x20
+    bool m_stopFlag;                  // +0x24
+    bool m_sendFlag;                  // +0x25 ctor strb 1
+    bool m_cloudStarted;              // +0x26
+    uint8_t pad27;                    // +0x27
+    int m_downloadProgress;           // +0x28
+    int m_currentPrintState;          // +0x2c
+    std::string m_polarCloudAccount;  // +0x30
+    std::string m_polarCloudPINCode;  // +0x34
+    std::string m_polarCloudSerialNo; // +0x38
+    int m_timerWord3c;                // +0x3c
+    QTimer *m_statusTimer;            // +0x40
+    pthread_mutex_t m_videoMutex;     // +0x44 size 0x18 to +0x5c
+    pthread_mutex_t m_dlMutex;        // +0x5c size 0x18 to +0x74
+    pthread_mutex_t m_jobMutex;       // +0x74 size 0x18 to +0x8c
+    pthread_mutex_t m_mutex_8c;       // +0x8c size 0x18 to +0xa4
+    std::string strings_0xa4[18];     // +0xa4..+0xe8 empty-rep inited
+    bool m_sendingVideoFlag;          // +0xec
+    uint8_t pad_ed[0x03];             // +0xed..+0xef
+    std::string string_0xf0;          // +0xf0
+    bool m_sendingVideo;              // +0xf4
+    uint8_t pad_f5[0x03];             // +0xf5..+0xf7
+    QTimer *m_networkTimer;           // +0xf8
+    int m_networkCheckCount;          // +0xfc
+    struct ClientGroup {              // +0x100 sizeof 0x10
+        QMutex m_clientMutex;         // +0x100 4B qmutex.h
+        void *sharedPtrObject;        // +0x104 shared_ptr object half
+        void *sharedPtrControl;       // +0x108 shared_ptr control half
+        void *m_clientObject;         // +0x10c
+    } m_client;                       // +0x100..+0x110
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_Register_success()
     //   signal: sig_start_Register(QString)

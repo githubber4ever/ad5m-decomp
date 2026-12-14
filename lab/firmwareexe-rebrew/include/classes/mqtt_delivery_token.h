@@ -14,6 +14,12 @@
 namespace mqtt {
 class delivery_token : public token /* +0x0 */ {
 public:
+    // Verified layout: token base ends at +0x8c in stock binary
+    // (three unique_ptr response members at +0x80/+0x84/+0x88 per
+    // upstream paho token.h; scaffold mqtt_token.h omits them, so
+    // its +0x80 sizeof is superseded by this binary evidence).
+    // const_message_ptr msg_;  // +0x8c shared_ptr pair, object half
+    // +0x8c, control half +0x90; get_message @0x375d6c loads both.
     // --- Virtual table slots ---
     // slot[ 0] @ 0x003763dc: mqtt::delivery_token::~delivery_token()
     // slot[ 1] @ 0x0037683c: mqtt::delivery_token::~delivery_token()

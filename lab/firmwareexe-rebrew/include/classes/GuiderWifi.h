@@ -1,7 +1,40 @@
 #ifndef REBREW_SCAFFOLD_GUIDERWIFI_H
 #define REBREW_SCAFFOLD_GUIDERWIFI_H
 
+#include <QtCore/QString>
 #include <QtGui/QDialog>
+#include <QtGui/QLabel>
+#include <QtGui/QPushButton>
+#include <QtGui/QTableWidget>
+#include <QtGui/QToolButton>
+#include <cstdint>
+#include <list>
+
+namespace WIFINAMESPACE {
+struct wifi_ap_t {
+    std::string ssid;            // +0x00, sizeof 0x14 (canonical)
+    uint8_t pad_04[0x08];
+    std::string s_1;             // +0x0c
+    std::string s_2;             // +0x10
+};
+enum WifiLockFlag { LOCK_FLAG_0 = 0 };
+enum eap_method { EAP_METHOD_0 = 0 };
+enum eap_phase_authentication { EAP_PHASE2_0 = 0 };
+enum WifiSignalLevel { SIGNAL_LEVEL_0 = 0 };
+enum WI_FI_key_mgmt { KEY_MGMT_0 = 0 };
+struct WifiInfo {                // sizeof 0x24 (canonical)
+    QString m_ssid;              // +0x00
+    QString m_password;          // +0x04
+    QString m_identity;          // +0x08
+    eap_method m_eapMethod;      // +0x0c
+    eap_phase_authentication m_eapPhase2;  // +0x10
+    WifiLockFlag m_locked;       // +0x14
+    WifiSignalLevel m_signalLevel;  // +0x18
+    WI_FI_key_mgmt m_wifiMgmt;   // +0x1c
+    QString m_connect;           // +0x20
+};
+class Wifi;
+}  // namespace WIFINAMESPACE
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e6928, 12B OBJECT sec15
 // (.rodata)) & vtable (_ZTV @ 0x003e6938, 264B OBJECT sec15 (.rodata)).
@@ -19,6 +52,40 @@ class GuiderWifi : public QDialog /* +0x0 */ {
     static GuiderWifi *instGuiderWifi;
     static const QMetaObject staticMetaObject;
 public:
+    // Verified layout (canonical TUs: printer_dialogs.cpp ctor
+    // @0x23a140, ff_batch8_final_o2.cpp Ui::GuiderWifi, ff_batch10
+    // ui_core.cpp setupUi @0x23cc20; types-only, no ownership).
+    struct Ui {
+        QWidget *heatWidget;          // +0x00 objectName heatWidget
+        QLabel *label_2;              // +0x04 objectName label_2
+        QTableWidget *tableWidget;    // +0x08 objectName tableWidget
+        QLabel *chooseTip;            // +0x0c objectName chooseTip
+        QLabel *showIp;               // +0x10 objectName showIp
+        QWidget *widgetPage;          // +0x14 objectName widgetPage
+        QToolButton *labelPage;       // +0x18 objectName labelPage
+        QToolButton *up;              // +0x1c objectName up
+        QToolButton *down;            // +0x20 objectName down
+        QLabel *network_wifi_icon;    // +0x24 objectName network_wifi_icon
+        QToolButton *network_wifi;    // +0x28 objectName network_wifi
+        QLabel *title_2;              // +0x2c objectName title_2
+        QPushButton *drop;            // +0x30 objectName drop
+        QToolButton *switchWifi;      // +0x34 objectName switchWifi
+    };  // sizeof 0x38
+    Ui *ui;                           // +0x14 new Ui in ctor
+    uint8_t pad1a[0x04];              // +0x18
+    uint8_t pad1b[0x0c];              // +0x1c..+0x27
+    std::list<WIFINAMESPACE::wifi_ap_t> m_apList;  // +0x28 8B to +0x30
+    uint8_t pad2[0x08];               // +0x30
+    QString m_connectedSsid;          // +0x38 stub QString word
+    WIFINAMESPACE::WifiInfo m_wifiInfo;  // +0x3c 0x24B to +0x60
+    uint8_t pad3[0x04];               // +0x60
+    WIFINAMESPACE::Wifi *m_wifi;      // +0x64
+    bool m_isScanning;                // +0x68
+    uint8_t pad4[3];                  // +0x69
+    int m_pageIndex;                  // +0x6c
+    int m_pageSize;                   // +0x70 ctor str 7
+    int m_showListCount;              // +0x74
+    bool m_isConnecting;              // +0x78
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_hideOneLableDialog()
 

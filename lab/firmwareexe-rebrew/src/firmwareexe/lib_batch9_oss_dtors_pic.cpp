@@ -252,16 +252,23 @@ class ListObjectVersionsRequest : public OssBucketRequest {
 public:
     virtual ~ListObjectVersionsRequest();
 private:
-    // Upstream ListObjectVersionsRequest.h: string+bool quadruples +
-    // maxKeys_ int+bool at +0x48 (stock D1 0x2f1388 offsets).
-    _M delimiter_;     // +0x38
-    uint8_t p1_[4];
+    // Upstream ListObjectVersionsRequest.h: string+bool pairs +
+    // maxKeys_ int+bool; stock D1 0x2f1388 offsets below.
+    _M delimiter_;          // +0x38
+    bool delimiterIsSet_;   // +0x3c
+    uint8_t pad1a[3];
     _M keyMarker_;     // +0x40
-    uint8_t p2_[12];
+    bool keyMarkerIsSet_;  // +0x44
+    uint8_t pad2a[3];
+    int maxKeys_;      // +0x48
+    bool maxKeysIsSet_;  // +0x4c
+    uint8_t pad2b[3];
     _M prefix_;        // +0x50
-    uint8_t p3_[4];
+    bool prefixIsSet_;  // +0x54
+    uint8_t pad3[3];
     _M encodingType_;  // +0x58
-    uint8_t p4_[4];
+    bool encodingTypeIsSet_;  // +0x5c
+    uint8_t pad4[3];
     _M versionIdMarker_; // +0x60
 };
 // ADDRESS: FIRMWAREEXE 0x002f1388
@@ -306,9 +313,14 @@ private:
     // maxKeys_ int+bool, tag_ Tag{key_,value_} at +0x50 (stock
     // D1 0x2f1538 calls Tag dtor 0x2ed9ec there).
     _M prefix_;     // +0x38
-    uint8_t p1_[4];
+    bool prefixIsSet_;  // +0x3c
+    uint8_t pad1[3];
     _M marker_;     // +0x40
-    uint8_t p2_[12];
+    bool markerIsSet_;  // +0x44
+    uint8_t pad2a[3];
+    int maxKeys_;     // +0x48
+    bool maxKeysIsSet_;  // +0x4c
+    uint8_t pad2b[3];
     _M tag_;        // +0x50 (Tag: key_+value_ pair)
 };
 // ADDRESS: FIRMWAREEXE 0x002f1538
@@ -528,16 +540,19 @@ private:
     // nonmatchingETags_ vectors at +0x68/+0x74; responseHeaderParameters_
     // map span to +0x9c; trafficLimit_ u64; rangeIsStandardMode_
     // + pad + userAgent_ string at +0x9c.
-    uint8_t p0_[20];
+    int64_t range_[2];        // +0x40..+0x48 (upstream order)
+    bool rangeIsSet_;         // +0x48
+    uint8_t pad0[3];
     _M modifiedSince_;    // +0x54
     _M unmodifiedSince_;  // +0x58
-    _M process_;          // +0x5c
-    uint8_t p1_[8];
+    _M process_;          // +0x5c stock offset (upstream order differs)
+    uint8_t pad1a[8];     // +0x60..+0x67 vector tail pad
     _M matchingETags_;    // +0x68 (vector<string>)
-    uint8_t p2_[8];
+    uint8_t pad2[8];      // +0x6c..+0x73 vector tail pad
     _M nonmatchingETags_; // +0x74 (vector<string>)
     _M m5_;               // +0x78 (responseHeaderParameters_ map head; span via p3_)
-    uint8_t p3_[32];
+    uint8_t trafficLimit_[8];  // +0x80..+0x88 within map span (upstream u64)
+    uint8_t p3_[24];
     _M userAgent_; // +0x9c
 };
 // ADDRESS: FIRMWAREEXE 0x002f1d80

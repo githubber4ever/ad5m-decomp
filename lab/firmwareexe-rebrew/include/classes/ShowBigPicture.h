@@ -1,7 +1,10 @@
 #ifndef REBREW_SCAFFOLD_SHOWBIGPICTURE_H
 #define REBREW_SCAFFOLD_SHOWBIGPICTURE_H
 
+#include <QtCore/QString>
 #include <QtGui/QDialog>
+#include <QtGui/QLabel>
+#include <QtGui/QPushButton>
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003dee4c, 12B OBJECT sec15
 // (.rodata)) & vtable (_ZTV @ 0x003dee58, 264B OBJECT sec15 (.rodata)).
@@ -20,6 +23,20 @@ class ShowBigPicture : public QDialog /* +0x0 */ {
     static ShowBigPicture *instShowBigPicture;
     static const QMetaObject staticMetaObject;
 public:
+    // Verified layout (ctor @0x1766bc: QString share at +0x14, new
+    // Ui 24B at +0x18; setupUi @0x177e14 stores at +0,+4,+8,+12,
+    // +16,+20). Ui names are .ui objectNames; slots below prove
+    // back/exportBtn/delectBtn are QPushButton.
+    QString m_filePath;               // +0x14 ctor param QString
+    struct Ui_ShowBigPicture {
+        QWidget *widget;              // +0x00
+        QLabel *labelImage;           // +0x04 objectName labelImage
+        QLabel *labelMessage;         // +0x08 objectName labelMessage
+        QPushButton *delectBtn;       // +0x0c on_delectBtn_clicked
+        QPushButton *exportBtn;       // +0x10 on_exportBtn_clicked
+        QPushButton *back;            // +0x14 on_back_clicked
+    };  // sizeof 0x18, 24B alloc in ctor
+    Ui_ShowBigPicture *ui;            // +0x18
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_copySuccessful()
     //   signal: sig_copyFailed()

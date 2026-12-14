@@ -2,6 +2,8 @@
 #define REBREW_SCAFFOLD_NETWORKMODE_H
 
 #include <QtGui/QDialog>
+#include <QtGui/QLabel>
+#include <QtGui/QPushButton>
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e52f4, 12B OBJECT sec15
 // (.rodata)) & vtable (_ZTV @ 0x003e5300, 264B OBJECT sec15 (.rodata)).
@@ -19,6 +21,16 @@ class NetworkMode : public QDialog /* +0x0 */ {
     static NetworkMode *instNetworkMode;
     static const QMetaObject staticMetaObject;
 public:
+    // Verified layout (canonical TU: settings_ui.cpp Ui::NetworkMode
+    // setupUi; QDialog base 0x14B, ui ptr at +0x14).
+    struct Ui {
+        QWidget *widget;          // +0x00 objectName "widget"
+        QLabel *showMode;         // +0x04 objectName "showMode"
+        QPushButton *switchMode;  // +0x08 objectName "switchMode"
+        QLabel *netInfo;          // +0x0c objectName "netInfo"
+        QWidget *widgetMode;      // +0x10 objectName "widgetMode"
+    };  // sizeof 0x14
+    Ui *ui;                       // +0x14 allocated in ctor
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   on_switchMode_clicked()
     //   slot:   on_reflash_clicked()
