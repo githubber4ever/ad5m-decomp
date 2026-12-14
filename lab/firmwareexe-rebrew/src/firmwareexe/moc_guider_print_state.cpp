@@ -166,6 +166,11 @@ struct UiGuiderPrintState;
 
 class GuiderPrintState : public QDialog {
 public:
+    // Stock _ZN16GuiderPrintState20instGuiderPrintStateE
+    // @0x6a2250 (4B .bss sec26, GLOBAL OBJECT;
+    // guiderPrintState.cpp _GLOBAL__sub_I). Declared-only here
+    // (moc TU accesses no singleton).
+    static GuiderPrintState *instGuiderPrintState;
     static const QMetaObject staticMetaObject;
     // Layout (no member accessed in this TU): ff_batch7_ui.cpp
     // canonical GuiderPrintState has UiGuiderPrintState *ui @+0x14

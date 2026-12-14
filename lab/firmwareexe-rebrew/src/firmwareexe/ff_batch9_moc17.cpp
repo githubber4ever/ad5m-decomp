@@ -164,6 +164,10 @@ struct Ui_Home;
 
 class Home : public QDialog {
 public:
+    // Stock _ZN4Home8instHomeE @0x6a18e4 (4B .bss sec26, GLOBAL
+    // OBJECT; home.cpp _GLOBAL__sub_I__ZN4Home8instHomeE).
+    // Declared-only here (moc TU accesses no singleton).
+    static Home *instHome;
     static const QMetaObject staticMetaObject;
     // No member is accessed in this TU. Real Qt QWidget ends
     // @+0x14 (d_ptr @+0x04, QPaintDevice vptr2 @+0x08, data

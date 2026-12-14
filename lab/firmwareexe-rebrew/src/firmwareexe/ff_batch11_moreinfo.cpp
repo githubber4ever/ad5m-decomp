@@ -2,6 +2,7 @@
 #include <QtCore/QMetaObject>
 #include <QtCore/QString>
 #include <QtCore/QTimer>
+#include <QtCore/QTranslator>
 #include <QtGui/QDialog>
 #include <QtGui/QGroupBox>
 #include <QtGui/QIcon>
@@ -79,6 +80,12 @@ enum APIType {
 // through SerialObject* occur here, so codegen is unchanged.
 class SerialObject : public QObject {
 public:
+    // Stock _ZN12SerialObject5m_devE @0x6a19c0 (4B .bss sec26,
+    // GLOBAL OBJECT): SerialObject.cpp _GLOBAL__sub_I stores
+    // QString::shared_null @0x6a1598 at [0x6a19b0+16] -- a 4B
+    // QString (one rep pointer on ARM32 Qt4), not a pointer.
+    // Declared-only here (no use in this TU).
+    static QString m_dev;
     void setPlatformHeat(int temp);
     void setNozzleHeat(int temp);
     void setSaveConfig(bool v);
@@ -1126,6 +1133,13 @@ public:
     // (4B .bss; machine_info.cpp) -- declared-only here, untouched
     // by this TU's bodies, so codegen is unchanged.
     static MachineInfo *instMachineInfo;
+    // Stock _ZN11MachineInfo10translatorE @0x6a229c (4B .bss sec26,
+    // GLOBAL OBJECT): initTranslator @0x3c2c0 allocs 8B, calls
+    // QTranslator::QTranslator(QObject*) PLT, stores the pointer
+    // here, removes the old via removeTranslator + vcall slot4,
+    // then installs it -- so the type is QTranslator*, not a
+    // MachineInfo* or void*. Declared-only here (no use in this TU).
+    static QTranslator *translator;
     // Stock _ZN11MachineInfo16staticMetaObjectE @0x3e1c28 (16B .rodata;
     // sibling MoreInfo declares its own at @0x3d6218). Declared-only
     // here (no tr()/metaObject use in this TU), so no code emitted.
