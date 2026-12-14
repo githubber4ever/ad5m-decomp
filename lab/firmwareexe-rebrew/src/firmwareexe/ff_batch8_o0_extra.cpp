@@ -101,14 +101,11 @@ public:
     virtual int stop() = 0;
 };
 
-// --- CommServer (CommServer.cpp) ---
-
-// ADDRESS: FIRMWAREEXE 0x002724f0
-// SYMBOL: _ZN5ffsdk10CommServerC1Ev
-ffsdk::CommServer::CommServer()
-    : m_mode(MODE_CMD), m_mutex(new Mutex()), m_listener(0)
-{
-}
+// Consolidated declaration block (2026-12-14): every ffsdk/ffupserver
+// class/struct/enum used below is declared here, before the first
+// body, so bodies read top-to-bottom in VA order with no interleaved
+// declarations. Declarations emit no code; bodies and their
+// -O0 -std=gnu++11 cflags are unchanged (no VA moved between files).
 
 // --- FileManager / asyncCopy (FileManager.cpp) ---
 class FileManager {
@@ -117,19 +114,6 @@ public:
     static int copy(const std::string &src, const std::string &dst,
                     const std::function<void(int, int)> &progressCb);
 };
-
-// ADDRESS: FIRMWAREEXE 0x002746b8
-// SYMBOL: _ZN5ffsdk11FileManager6renameERKSsS2_
-int ffsdk::FileManager::rename(const std::string &oldPath, const std::string &newPath)
-{
-    if (::rename(oldPath.c_str(), newPath.c_str()) != 0) {
-        fprintf(stderr, "FileManager::rename line %d: %s -> %s (%s)\n",
-                297, oldPath.c_str(), newPath.c_str(), strerror(errno));
-        return -errno;
-    }
-    sync();
-    return 0;
-}
 
 enum FileType {
     TYPE_NONE = 0,
@@ -159,6 +143,53 @@ struct AsyncCopyParam {
 
 void *asyncCopyThread(void *arg);
 
+// Canonical per ff_batch8_ffsdk.cpp / ff_batch9_o0_sdk2.cpp
+// (b0/b1/b2 at +0x00..0x02, dir +0x04; no evidenced semantic names).
+struct AsyncEntryListParam {
+    bool b0;                                                        // +0x00
+    bool b1;                                                        // +0x01
+    bool b2;                                                        // +0x02
+    std::string dir;                                                // +0x04
+    std::string filter;                                             // +0x08
+    std::vector<std::string> exts;                                  // +0x0c
+    std::function<void(int, const std::vector<FileInfo> &)> cb;     // +0x18
+
+    AsyncEntryListParam(const AsyncEntryListParam &other);
+};
+
+// --- Utils (Utils.cpp) ---
+class Utils {
+public:
+    static std::string leftTrim(const std::string &str);
+    static std::string rightTrim(const std::string &str);
+    static std::string trim(const std::string &str);
+};
+
+// --- CommServer (CommServer.cpp) ---
+
+// ADDRESS: FIRMWAREEXE 0x002724f0
+// SYMBOL: _ZN5ffsdk10CommServerC1Ev
+ffsdk::CommServer::CommServer()
+    : m_mode(MODE_CMD), m_mutex(new Mutex()), m_listener(0)
+{
+}
+
+// --- FileManager / asyncCopy (FileManager.cpp) ---
+// (class FileManager declaration hoisted to TU-top decl block)
+// ADDRESS: FIRMWAREEXE 0x002746b8
+// SYMBOL: _ZN5ffsdk11FileManager6renameERKSsS2_
+int ffsdk::FileManager::rename(const std::string &oldPath, const std::string &newPath)
+{
+    if (::rename(oldPath.c_str(), newPath.c_str()) != 0) {
+        fprintf(stderr, "FileManager::rename line %d: %s -> %s (%s)\n",
+                297, oldPath.c_str(), newPath.c_str(), strerror(errno));
+        return -errno;
+    }
+    sync();
+    return 0;
+}
+
+// (FileType/FileInfo/AsyncCopyParam declarations hoisted to TU-top decl block)
 } // namespace ffsdk
 
 // asyncCopyThread is defined outside namespace ffsdk (qualified below):
@@ -188,20 +219,7 @@ ffsdk::AsyncCopyParam::AsyncCopyParam(const ffsdk::AsyncCopyParam &other)
 {
 }
 
-// Canonical per ff_batch8_ffsdk.cpp / ff_batch9_o0_sdk2.cpp
-// (b0/b1/b2 at +0x00..0x02, dir +0x04; no evidenced semantic names).
-struct AsyncEntryListParam {
-    bool b0;                                                        // +0x00
-    bool b1;                                                        // +0x01
-    bool b2;                                                        // +0x02
-    std::string dir;                                                // +0x04
-    std::string filter;                                             // +0x08
-    std::vector<std::string> exts;                                  // +0x0c
-    std::function<void(int, const std::vector<FileInfo> &)> cb;     // +0x18
-
-    AsyncEntryListParam(const AsyncEntryListParam &other);
-};
-
+// (AsyncEntryListParam declaration hoisted to TU-top decl block)
 // Anchorless (see TU header): stored name carries a "(copy)" suffix.
 // SYMBOL in rebrew-functions.toml: _ZN5ffsdk19AsyncEntryListParamC1ERKS0_
 ffsdk::AsyncEntryListParam::AsyncEntryListParam(const ffsdk::AsyncEntryListParam &other)
@@ -210,13 +228,7 @@ ffsdk::AsyncEntryListParam::AsyncEntryListParam(const ffsdk::AsyncEntryListParam
 }
 
 // --- Utils (Utils.cpp) ---
-class Utils {
-public:
-    static std::string leftTrim(const std::string &str);
-    static std::string rightTrim(const std::string &str);
-    static std::string trim(const std::string &str);
-};
-
+// (class Utils declaration hoisted to TU-top decl block)
 // ADDRESS: FIRMWAREEXE 0x0027aebc
 // SYMBOL: _ZN5ffsdk5Utils8leftTrimERKSs
 std::string ffsdk::Utils::leftTrim(const std::string &str)
@@ -405,6 +417,24 @@ public:
     void downloadCB(int code, const std::string &msg);
 };
 
+// Canonical alias of ffupserver::NetworkManager (ffupserver.cpp /
+// ff_batch10_o0_sdk2.cpp: this ctx is the NetworkManager passed as
+// curl userdata; ctor @0x2d2604 zeroes +0x00/+0x08, sets +0x10=1,
+// zeroes +0x14/+0x18; progressCB reads +0x08/+0x14/+0x18 only).
+// Field names are the canonical NetworkManager names
+// (ffupserver.cpp / ff_batch10_o0_sdk2.cpp); +0x10 stays
+// m_field10 (no evidenced name -- ffupserver.cpp canonical).
+struct ProgressCtx {
+    double m_resumeFrom;                    // +0x00
+    double m_lastNow;                       // +0x08
+    int m_field10;                          // +0x10 (ctor str #1; was pad10)
+    int (*m_progressCb)(void *, double, double); // +0x14
+    void *m_progressCtx;                    // +0x18
+};
+
+void *downloadThreadFunc(void *arg);
+int progressCB(void *clientp, double dltotal, double dlnow, double ultotal, double ulnow);
+
 // Anchorless (see TU header): stored name carries an "(async)" suffix.
 // SYMBOL in rebrew-functions.toml:
 // _ZN10ffupserver16UpdateServerImpl11checkUpdateERKNS_10CheckParamERKSt8functionIFvRKNS_17PackageUpdateInfoEEE
@@ -426,9 +456,6 @@ int ffupserver::UpdateServerImpl::checkUpdate(const CheckParam &param,
     }
     return 0;
 }
-
-void *downloadThreadFunc(void *arg);
-int progressCB(void *clientp, double dltotal, double dlnow, double ultotal, double ulnow);
 
 } // namespace ffupserver
 
@@ -454,21 +481,7 @@ void *ffupserver::downloadThreadFunc(void *arg)
     pthread_exit(0);
 }
 
-// Canonical alias of ffupserver::NetworkManager (ffupserver.cpp /
-// ff_batch10_o0_sdk2.cpp: this ctx is the NetworkManager passed as
-// curl userdata; ctor @0x2d2604 zeroes +0x00/+0x08, sets +0x10=1,
-// zeroes +0x14/+0x18; progressCB reads +0x08/+0x14/+0x18 only).
-// Field names are the canonical NetworkManager names
-// (ffupserver.cpp / ff_batch10_o0_sdk2.cpp); +0x10 stays
-// m_field10 (no evidenced name -- ffupserver.cpp canonical).
-struct ProgressCtx {
-    double m_resumeFrom;                    // +0x00
-    double m_lastNow;                       // +0x08
-    int m_field10;                          // +0x10 (ctor str #1; was pad10)
-    int (*m_progressCb)(void *, double, double); // +0x14
-    void *m_progressCtx;                    // +0x18
-};
-
+// (ProgressCtx declaration hoisted above checkUpdate body)
 // ADDRESS: FIRMWAREEXE 0x002d2fb8
 // SYMBOL: _ZN10ffupserver10progressCBEPvdddd
 int ffupserver::progressCB(void *clientp, double dltotal, double dlnow, double ultotal, double ulnow)

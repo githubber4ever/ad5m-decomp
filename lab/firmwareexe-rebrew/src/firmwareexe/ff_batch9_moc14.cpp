@@ -15,6 +15,10 @@
 // "refuses C++ methods" no longer holds for the short-name form.
 // Removing this TU needs a toml-scoped rehome (both rows) + dialogs
 // flag alignment reproducing EXACT 8B + .part.1 RELOC.
+// Consolidation 2026-12-14: the unanchored duplicate copy of this
+// qt_static_metacall in ff_batch11_dialogs.cpp was removed (under
+// that TU's flags it does not reproduce 0x26aeb8); this TU now holds
+// the single definition. No VA moved; bound EXACT/RELOC unchanged.
 // Anchor + stub hierarchy below retain EXACT 8B + RELOC .part.1
 // under default -O2 (no -ffunction-sections); dialogs copy is
 // unanchored duplicate (same pattern as former qt_metacall dup)

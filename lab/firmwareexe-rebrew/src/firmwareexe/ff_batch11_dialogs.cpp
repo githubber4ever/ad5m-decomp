@@ -17,14 +17,12 @@
 // flashforge_ui.cpp residuals stay in their own TUs — rejoining
 // needs rebinding file= entries in rebrew-functions.toml (outside
 // this lane's writable scope) and must not merge -O0 with -O2.
-// NetworkEth moc @0x26aeb8: unanchored copy below sits in VA order
-// after CloudSliceProgressDialog app bodies, before NetworkStatic
-// moc @0x26b038 (bound here, RELOC 118/118B under this TU's flags);
-// bound anchor + EXACT verdict stay in ff_batch9_moc14.cpp (default
-// -O2, no -ffunction-sections) -- this TU's flags do not reproduce
-// 0x26aeb8 bytes (`rebrew test --va` STUB, IPA clone renumbering).
-// Short-name `source rehome` dry-runs to here but writes the toml
-// (out of scope) and must move 0x26aea8 .part.1 with it.
+// NetworkEth moc @0x26aeb8: bound anchor + EXACT verdict stay in
+// ff_batch9_moc14.cpp (default -O2, no -ffunction-sections) -- this
+// TU's flags do not reproduce 0x26aeb8 bytes (`rebrew test --va`
+// STUB, IPA clone renumbering). The former unanchored duplicate
+// copy here was removed 2026-12-14 (see moc block); NetworkStatic
+// moc @0x26b038 remains bound here (RELOC 118/118B).
 #include <QtCore/QCoreApplication>
 #include <QtCore/QEvent>
 #include <QtCore/QFile>
@@ -2042,58 +2040,28 @@ void CloudSliceProgressDialog::on_btn_cancel_clicked()
 }
 
 // ================================================================
-// moc block (0x0026aeb8-0x00271890, 6 bound functions + 1 unanchored
-// NetworkEth consolidated copy; original moc_*.cpp TUs per
+// moc block (0x0026aeb8-0x00271890, 6 bound functions; NetworkEth
+// moc copy removed, bound in ff_batch9_moc14.cpp; original moc_*.cpp TUs per
 // metadata/tu-coverage.txt: moc_networkEth.cpp @@0x26aeb8,
 // moc_networkStatic.cpp @0x26b038, moc_polarConfig.cpp @0x26c358,
 // moc_scanner.cpp @0x26d128, moc_guiderLevelPrint.cpp @0x26d504,
 // moc_guiderWifi.cpp @0x00271890). Bound anchors below stay in
-// ascending VA order; the unanchored NetworkEth copy is first in
-// VA order (.part.1 @0x26aea8 < this copy @0x26aeb8) but is NOT the
-// bound definition -- its EXACT anchor stays in ff_batch9_moc14.cpp
-// under default -O2 (see its header; this TU's -ffunction-sections
-// flags do not reproduce 0x26aeb8). App bodies for NetworkStatic/
+// ascending VA order. App bodies for NetworkStatic/
 // GuiderLevelPrint/GuiderWifi are above (single VAs 0x0011185c..
 // 0x00112664 / 0x001901a8..0x00191ba0 / 0x00237754); PolarConfig/
 // Scanner have no app bodies in this TU (moc-only here).
 // ================================================================
 
-// --- moc: NetworkEth qt_static_metacall (consolidated copy;
-// .symtab: .part.1 @0x26aea8, this @0x26aeb8, qt_metacast
-// @0x26aec0, qt_metacall @0x26aeec, then NetworkStatic moc
-// @0x26b038 below. Bound anchor + EXACT verdict stay in
-// ff_batch9_moc14.cpp under default -O2: verified 2026-12-14
-// that this TU's -ffunction-sections/StagedQt flags do not
-// reproduce 0x26aeb8 bytes via rebrew test --va (different
-// IPA/IPRA clone); short-name rehome dry-runs here but is
-// toml-scoped (out of this lane) + must move .part.1 together,
-// so this unanchored copy is consolidation-in-place only, not
-// the bound definition. Do not add ADDRESS here.) ---
-void NetworkEth::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
-{
-    if (_c == QMetaObject::InvokeMetaMethod) {
-        NetworkEth *_t = static_cast<NetworkEth *>(_o);
-        switch (_id) {
-        case 0: _t->changeConnectedStatus(); break;
-        case 1: _t->on_switchEth_clicked(); break;
-        default: ;
-        }
-    }
-}
-// Unannotated qt_metacall body + seed below mirror former TU
-// (IPA .part.1 trigger; bound copy races in moc_metacast.cpp).
-int NetworkEth::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
-{
-    _id = QDialog::qt_metacall(_c, _id, _a);
-    if (_id < 0) return _id;
-    if (_c == QMetaObject::InvokeMetaMethod) {
-        if (_id < 2) qt_static_metacall(this, _c, _id, _a);
-        _id -= 2;
-    }
-    return _id;
-}
-static void _b9_seed_eth(int c, int id) { (void)c; (void)id; }
-void _b9_seed_eth_caller(int c, int id) { _b9_seed_eth(c, id); if (c == 1) _b9_seed_eth(0, id); }
+// --- moc: NetworkEth (consolidated 2026-12-14): unanchored duplicate
+// qt_static_metacall/qt_metacall copy removed; the single bound
+// definition (0x26aea8 .part.1 + 0x26aeb8 EXACT/RELOC) stays in
+// ff_batch9_moc14.cpp under default -O2, where its flags reproduce
+// the stock bytes. This TU's -O2 -ffunction-sections + staged-Qt
+// flags emit different IPA-clone bytes for 0x26aeb8 (verified via
+// rebrew test --va STUB), so anchoring the copy here would steal
+// the VA without matching. App bodies for NetworkEth stay above
+// (0x10b5b4..0x10ba64); moc_networkEth.cpp is the original TU per
+// metadata/tu-coverage.txt. ---
 
 // --- moc: NetworkStatic qt_static_metacall (moc_networkStatic.cpp) ---
 
