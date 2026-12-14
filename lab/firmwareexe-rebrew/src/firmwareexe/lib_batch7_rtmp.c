@@ -120,14 +120,20 @@ typedef void (RTMP_LogCallback)(int level, const char *fmt, va_list);
  * [0x6a07b8+4] (cb, .data sec25, 4B, init 0x0024a6c1 =
  * rtmp_log_default|1): the .data word at 0x6a07b8 is RTMP_debuglevel
  * (=1, sec25 4B), immediately followed by cb. This TU keeps cb as a
- * separate static (2 relocs, RELOC): the access offset is the same.
+ * separate static (2 relocs, RELOC): the access offset is the same,
+ * but the initializer must match stock .data (was zero-init .bss here:
+ * a zero cb would fault in RTMP_Log's blx r3 @0x24a7c0 before any
+ * RTMP_LogSetCallback call). Upstream log.c: `*cb = rtmp_log_default`;
+ * rtmp_log_default (LOCAL @0x24a6c0 168B) is defined by the unbound
+ * log.c row, same extern pattern as RTMP_Log below.
  * clk_tck (0x6a2528, .bss) sits between neednl and the next TU block;
  * RTMP_ctrlC is 0x724dcc (.bss sec26, 4B). */
 static FILE *fmsg;
 /* neednl/clk_tck above are documented binary slots only; no function
  * in this TU accesses them, so they are not declared here. */
 unsigned int RTMP_debuglevel = 1;
-static RTMP_LogCallback *cb;
+extern void rtmp_log_default(int level, const char *fmt, va_list args);
+static RTMP_LogCallback *cb = rtmp_log_default;
 int RTMP_ctrlC;
 
 extern void SSL_CTX_free(void *ctx);

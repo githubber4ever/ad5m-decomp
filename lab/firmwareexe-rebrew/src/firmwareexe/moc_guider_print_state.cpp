@@ -17,7 +17,32 @@
 // Sibling moc20 (GuiderFilament) likewise stays separate.
 #include <stdint.h>
 struct QMetaObject {
-    enum Call { InvokeMetaMethod = 0 };
+    // Binary evidence (firmwareExe .symtab/.rodata sec15):
+    // _ZN16GuiderPrintState16staticMetaObjectE @0x3e1288 16B =
+    // {superdata=_ZN7QDialog16staticMetaObjectE @0x6a14c8,
+    // stringdata @0x3e1298 56B, data=qt_meta_data @0x3e12d0 100B,
+    // extradata=staticMetaObjectExtraData @0x3e1460={0,qt_static_metacall}}.
+    // Same 4-word/16B shape as ff_batch9_moc17.cpp stub arm; the old
+    // enum-only stub was 1B, a size/type mismatch vs every
+    // staticMetaObject in firmwareExe (all 16B .rodata). Codegen-neutral
+    // here: only QMetaObject::Call + pointers are used.
+    const QMetaObject *superdata;
+    const char *stringdata;
+    const unsigned int *data;
+    const void *extradata;
+    // Qt 4.8.6 qobjectdefs.h QMetaObject::Call enumerators in order.
+    enum Call {
+        InvokeMetaMethod = 0,
+        ReadProperty,
+        WriteProperty,
+        ResetProperty,
+        QueryPropertyDesignable,
+        QueryPropertyScriptable,
+        QueryPropertyStored,
+        QueryPropertyEditable,
+        QueryPropertyUser,
+        CreateInstance
+    };
 };
 
 class QObject {
@@ -57,8 +82,8 @@ public:
     // canonical GuiderPrintState has UiGuiderPrintState *ui @+0x14
     // and setLabelText loads ui+0x14; stock new(24) in
     // MainWindow::guiderPrintResult @0x449e0. Stub QDialog chain
-    // here is vptr-only (4B), so pad[0x10] keeps ui at stock +0x14
-    // and sizeof at 24B.
+    // here is vptr-only (4B), so pad keeps ui at stock +0x14 and
+    // sizeof at 24B (0x18; ctor stores ui at [r4,#20] @0x197598).
     uint8_t pad[0x14 - sizeof(QDialog)];
     void *ui; // +0x14 UiGuiderPrintState* in ff_batch7_ui.cpp
     void on_home_clicked();

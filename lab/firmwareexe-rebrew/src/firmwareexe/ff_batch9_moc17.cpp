@@ -97,6 +97,12 @@ public:
     void on_remove_clicked();
     void on_ossInfo_clicked();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+    // D1/D0 at slots 3/4 per _ZTV4Home @0x3d4bb8 (D1 0x622cc, D0
+    // 0x6248c; see evidence block below): virtual ~Home() required
+    // for that order, matching moc_metacall.cpp's Home decl. Was
+    // omitted here, placing this TU's qt_metacall slot after a
+    // missing dtor pair (inconsistent with the documented vtable).
+    virtual ~Home();
     virtual const QMetaObject *metaObject() const;
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
