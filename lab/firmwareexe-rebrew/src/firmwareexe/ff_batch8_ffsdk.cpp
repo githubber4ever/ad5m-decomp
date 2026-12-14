@@ -121,7 +121,7 @@ void ffsdk::CommServer::notifyDeviceRemoved(const DeviceEvent &event)
 class FileManager {
 public:
     std::string m_fileName; // +0x00
-    pthread_t m_thread;     // +0x04
+    pthread_t m_thread;     // +0x04 (ctor str 0 @0x273c14; dtor ldr [this+4] @0x273c4e)
 
     FileManager();
     FileManager(const std::string &fileName);

@@ -171,7 +171,7 @@ public:
     bool m_bSubDir;            // +0x32 (canonical)
     bool m_bPreBuildCopy;      // +0x33 (canonical)
     uint8_t pad_34[4];
-    void *m_curPath;           // +0x38 QString slot (4B ptr-sized stub)
+    void *m_curPath;           // +0x38 QString slot (ff_batch11_print_wifi.cpp canonical; void* stub here, no Qt include on this TU)
     uint8_t pad_3c[4];
     void *ui;                  // +0x40 Ui_ShowFileList* (canonical)
     QPushButton *m_clickBtns[6]; // +0x44 (canonical)
@@ -370,17 +370,14 @@ void SetParameter::on_cancel_clicked()
 class UpdateMainDialog : public QDialog {
 public:
     // Canonical per ff_batch8_ui_dialogs.cpp UpdateMainDialog ctor
-    // 0x183300 (m_isForce2 +0x1c, m_isForce +0x1d, ui +0x20,
-    // m_b24/m_b25 +0x24/+0x25, m_timer +0x28, m_first +0x2c;
-    // ff_batch11_dialogs.cpp agrees on m_isForce/ui). Names at
-    // +0x1c/+0x24/+0x25 are unverified in both TUs; kept opaque.
+    // 0x183300 (ui +0x20, m_timer +0x28, m_first +0x2c).
     uint8_t pad0[0x18]; // stub QDialog 4B vs 0x14 real (see SetParameter)
-    uint8_t m_b1c;           // +0x1c (canonical slot, name unverified)
-    bool m_isForce;          // +0x1d
+    bool m_isForce2;         // +0x1c (ctor bool arg1 @0x183300; ff_batch8_ui_dialogs.cpp)
+    bool m_isForce;          // +0x1d (ctor bool arg2)
     uint8_t pad1e[2];
     void *ui;                // +0x20 Ui::UpdateMainDialog*
-    uint8_t m_b24;           // +0x24 (name unverified)
-    uint8_t m_b25;           // +0x25 (name unverified)
+    bool m_showProgressBar;  // +0x24 (updateProcess gate @0x1826e0, ff_batch8_ui_dialogs.cpp)
+    bool m_findNewFirmware;  // +0x25 (updateProcess gate @0x1826e0)
     uint8_t pad26[2];
     QTimer *m_timer;         // +0x28
     bool m_first;            // +0x2c
@@ -438,14 +435,14 @@ void NimLogoutCB(const char *, const void *);
 
 class NimManager : public QObject {
 public:
-    // Canonical per nim_manager.cpp (QObject 8B; m_s1c/m_s20
+    // Canonical per nim_manager.cpp (QObject 8B; m_regInfo_d/e
     // std::string targets of sendP2PDataMsg, m_b30 toggle there).
     // std::string is 4B on this target; only +0x28/+0x29/+0x34 are
     // touched here, and spelling the strings adds no ctor calls
     // (no NimManager ctor defined in this TU).
     uint8_t pad0[0x18];      // stub QObject 4B vs 8B real: +0x04..+0x1b
-    void *m_s1c;             // +0x1c std::string slot (4B)
-    void *m_s20;             // +0x20 std::string slot (4B)
+    void *m_regInfo_d;     // +0x1c std::string slot (nim_manager.cpp m_regInfo.d)
+    void *m_regInfo_e;     // +0x20 std::string slot (nim_manager.cpp m_regInfo.e)
     uint8_t pad24[0x04];     // +0x24..+0x27
     bool m_connectStatus;    // +0x28
     bool m_kickout;          // +0x29

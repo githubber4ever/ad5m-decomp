@@ -32,15 +32,21 @@ typedef enum {
 } QRecLevel;
 
 // Canonical node types per sibling lib_batch7_qrencode.c (upstream
-// qrinput.c: QRinput_List/QRinput_InputList). Only head/tail pointer
-// slots are touched by this TU (getVersion/getErrorCorrectionLevel read
-// version/level; Struct_setParity writes parity), so the typed
-// pointers keep sizeof/offsets identical.
+// qrinput.c: BitStream/QRinput_List/QRinput_InputList). Only head/tail
+// pointer slots are touched by this TU (getVersion/
+// getErrorCorrectionLevel read version/level; Struct_setParity writes
+// parity); BitStream* is pointer-sized like the former void* here.
+typedef struct {
+    size_t length;
+    size_t datasize;
+    unsigned char *data;
+} BitStream;
+
 typedef struct _QRinput_List {
     int mode;
     int size;
     unsigned char *data;
-    void *bstream;
+    BitStream *bstream;
     struct _QRinput_List *next;
 } QRinput_List;
 

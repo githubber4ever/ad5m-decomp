@@ -678,8 +678,12 @@ public:
     uint8_t mw_pad01[0x34];
     ffsdk::Mutex m_statusMutex;  // +0x60 (size 0x18; main_window.cpp m_statusMutex)
     ffsdk::Mutex m_calMutex;     // +0x78 (size 0x18; ff_batch11_mainwindow.cpp m_calMutex)
-    int m_printerState;            // +0x90
-    ffsdk::Mutex m_stateMutex;     // +0x94 (size 0x18)
+    int m_moveMode;                // +0x90 (Move_Mode in main_window.cpp;
+                                   // stored under +0x94 mutex by both
+                                   // setMoveMode @0x45185 and
+                                   // setPrinterStatus @0x4bda8;
+                                   // ff_batch8_ui_extra.cpp note)
+    ffsdk::Mutex m_moveMutex;      // +0x94 (size 0x18)
     uint8_t mw_pad02a[0x84];
     int m_cloudState;            // +0x130 (polar_flash_client.cpp/ff_batch9_config_str.cpp m_cloudState)
     int m_downloadProgress;        // +0x134
@@ -690,16 +694,22 @@ public:
     bool m_orcaDownloading;        // +0x14c
     uint8_t mw_pad02c[0x27];
     pthread_mutex_t m_cameraMutex; // +0x174 (size 0x18)
-    bool m_cameraBusy;             // +0x18c
+    bool m_cameraOpBusy;           // +0x18c
     uint8_t mw_pad0b[0x0b];
     Ui::MainWindow *ui;            // +0x198
-    MainWidget m_curWidget;        // +0x19c
+    MainWidget m_mainWidget;       // +0x19c (ff_batch11_mainwindow.cpp)
     uint8_t mw_pad0c[0x09];
-    bool m_usbMounted;             // +0x1a9
+    bool m_b1a9;                   // +0x1a9 (bool b1a9; MoreInfo::on_getCfg_clicked
+                                   // @0x8edc4 / on_putCfg_clicked ldrb [mw,#0x1a9],
+                                   // gated before /media cp; canonical
+                                   // main_window/ff_batch11 pads leave it
+                                   // unnamed pad4a[0x01], no name attested)
     uint8_t mw_pad1[0x26];
     bool m_fanRunInit;           // +0x1d0 (main_window.cpp m_fanRunInit; initFanRunInfo sets it)
     uint8_t mw_pad4[0x9b];
-    pthread_mutex_t m_mutex26c;    // +0x26c
+    pthread_mutex_t m_pageMutex;   // +0x26c (main_window.cpp/ff_batch11_mainwindow.cpp;
+                                   // guiderCompleteGoBuild @0x589bc +
+                                   // showMainIcon lock it)
     uint8_t mw_pad5[0x54];
     PolarClient *m_polarClient;    // +0x2d8
     QThread *m_polarThread;      // +0x2dc (ff_batch7_extra.cpp m_polarThread, startPolarCloud)
@@ -724,9 +734,9 @@ public:
     void sigCameraOpFinished(bool isOpen, bool ok);
     void initFanRunInfo();
     void setStateLocked(int s) {
-        m_stateMutex.lock();
-        m_printerState = s;
-        m_stateMutex.unlock();
+        m_moveMutex.lock();
+        m_moveMode = s;
+        m_moveMutex.unlock();
     }
     void setMainMachineStatus(Machine_Status status);
     void setPrinterStatus(bool busy, bool paused);
@@ -1293,13 +1303,13 @@ void MainWindow::guiderCompleteGoBuild()
     ui->settings->show();
     ui->info->show();
     ui->calibration->hide();
-    pthread_mutex_lock(&m_mutex26c);
-    if (m_curWidget != MAIN_WIDGET_BUILD) {
-        m_curWidget = MAIN_WIDGET_BUILD;
+    pthread_mutex_lock(&m_pageMutex);
+    if (m_mainWidget != MAIN_WIDGET_BUILD) {
+        m_mainWidget = MAIN_WIDGET_BUILD;
         changeMainwindow(MAIN_WIDGET_BUILD);
         update();
     }
-    pthread_mutex_unlock(&m_mutex26c);
+    pthread_mutex_unlock(&m_pageMutex);
 }
 
 // ============================================================
@@ -1336,7 +1346,7 @@ public:
 // SYMBOL: _ZN8MoreInfo17on_getCfg_clickedEv
 void MoreInfo::on_getCfg_clicked()
 {
-    if (!MainWindow::instMainWindow->m_usbMounted) {
+    if (!MainWindow::instMainWindow->m_b1a9) {
         ConfirmDialog::instConfirmDialog = new ConfirmDialog(ICON_TYPE_1, tr("Please insert USB Disk !"), tr("Ok"), 0);
         ConfirmDialog::instConfirmDialog->show();
         return;
@@ -1366,7 +1376,7 @@ void MoreInfo::on_getCfg_clicked()
 // SYMBOL: _ZN8MoreInfo17on_putCfg_clickedEv
 void MoreInfo::on_putCfg_clicked()
 {
-    if (!MainWindow::instMainWindow->m_usbMounted) {
+    if (!MainWindow::instMainWindow->m_b1a9) {
         ConfirmDialog::instConfirmDialog = new ConfirmDialog(ICON_TYPE_1, tr("Please insert USB Disk !"), tr("Ok"), 0);
         ConfirmDialog::instConfirmDialog->show();
         return;
