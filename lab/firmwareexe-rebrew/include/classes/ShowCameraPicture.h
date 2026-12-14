@@ -2,8 +2,24 @@
 #define REBREW_SCAFFOLD_SHOWCAMERAPICTURE_H
 
 #include <QtGui/QDialog>
+#include <QtGui/QCheckBox>
+#include <QtGui/QPushButton>
 #include <QtCore/QStringList>
 #include <vector>
+
+class QWidget;
+
+// ShowCameraImageVideo (camera_ui.cpp/ff_batch11_print_wifi.cpp
+// canonical; ShowCamera_Image=0, ShowCamera_Video=1, ctor arg
+// _ZN17ShowCameraPictureC2E20ShowCameraImageVideoP7QWidget).
+enum ShowCameraImageVideo {
+    ShowCamera_Image = 0,
+    ShowCamera_Video = 1
+};
+
+namespace Ui {
+class ShowCameraPicture;
+} // namespace Ui
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003deba4) & vtable (_ZTV @ 0x003debb0)
 class ShowCameraPicture : public QDialog /* +0x0 */ {
@@ -33,17 +49,16 @@ public:
     // +0x14 word (QDialog tail under the 0x14 real base) and the
     // +0x1c/+0x34/+0x58/+0x70 gaps have no evidenced name.
 private:
-    struct CameraFileItem { uint8_t data[20]; };
-    struct Ui_ShowCameraPicture_fwd;
+    struct CameraFileItem { uint8_t data[20]; }; // 20B element (camera_ui.cpp canonical)
     uint8_t pad_14[0x18 - 0x14]; // +0x14..+0x17
     QList<QString> m_selectedList; // +0x18
     uint8_t pad_1c[4];             // +0x1c..+0x1f
-    Ui_ShowCameraPicture_fwd *ui;  // +0x20 Ui::ShowCameraPicture*
+    Ui::ShowCameraPicture *ui;     // +0x20 Ui::ShowCameraPicture* (setupUi @0x174da0)
     std::vector<CameraFileItem> m_files; // +0x24 (12B header)
-    int m_mode;                    // +0x30 ShowCameraImageVideo (Image=0, Video=1)
+    ShowCameraImageVideo m_mode;   // +0x30 ShowCameraImageVideo (Image=0, Video=1)
     uint8_t pad_34[4];             // +0x34..+0x37
-    void *m_picBtns[4];            // +0x38 QPushButton* x4 (pictureBtnStyle @0x0016cdcc)
-    void *m_checkBoxes[4];         // +0x48 QCheckBox* x4 (disableBox @0x0016cc14)
+    QPushButton *m_picBtns[4];     // +0x38 QPushButton* x4 (pictureBtnStyle @0x0016cdcc)
+    QCheckBox *m_checkBoxes[4];    // +0x48 QCheckBox* x4 (disableBox @0x0016cc14)
     uint8_t pad_58[0x6c - 0x58];   // +0x58..+0x6b
     int m_page;                    // +0x6c
     uint8_t pad_70[0x7c - 0x70];   // +0x70..+0x7b

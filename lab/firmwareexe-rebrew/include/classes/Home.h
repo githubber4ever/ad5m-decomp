@@ -2,6 +2,21 @@
 #define REBREW_SCAFFOLD_HOME_H
 
 #include <QtGui/QDialog>
+#include <QtGui/QMovie>
+
+class SerialObject;
+
+// SetTempType (SetTempDialog.h canonical; TEMP_EXTRUDER_L=2,
+// TEMP_PLATFORM=3 per ff_batch8_settings_ui.cpp Home handlers,
+// stored at +0x1c by on_extruderL/on_platform). 0/1 not evidenced.
+enum SetTempType {
+    TEMP_EXTRUDER_L = 2,
+    TEMP_PLATFORM = 3
+};
+
+namespace Ui {
+class Home;
+} // namespace Ui
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d4bac) & vtable (_ZTV @ 0x003d4bb8)
 class Home : public QDialog /* +0x0 */ {
@@ -29,11 +44,10 @@ public:
     // +0x24/+0x25 bool toggles (ctor strb 1 @0x00064886/@0x0006488e,
     // getTemperature toggle @0x00061ade) have no evidenced name.
 private:
-    struct Ui_Home_fwd;
-    Ui_Home_fwd *ui; // +0x14 Ui::Home* (ctor str [r4,#20])
-    void *m_serial;  // +0x18 SerialObject* (getInstance store)
-    int m_tempType;  // +0x1c SetTempType (TEMP_EXTRUDER_L=2, TEMP_PLATFORM=3 per ff_batch8_settings_ui.cpp)
-    void *m_movie;   // +0x20 QMovie* (ctor new+store; ~Home stop/delete @0x000623d8)
+    Ui::Home *ui;           // +0x14 Ui::Home* (ctor str [r4,#20]; Ui::Home setupUi @0x65780)
+    SerialObject *m_serial; // +0x18 SerialObject* (getInstance store; ff_batch10_ui_core.cpp m_serial +0x18)
+    SetTempType m_tempType; // +0x1c SetTempType (TEMP_EXTRUDER_L=2/TEMP_PLATFORM=3; ctor stores 0 @0x64884)
+    QMovie *m_movie;        // +0x20 QMovie* (ctor new+store; ~Home stop/delete @0x000623d8)
     bool field_0x24; // +0x24 (ctor strb 1; getTemperature toggle, unnamed in binary)
     bool field_0x25; // +0x25 (ctor strb 1; getTemperature toggle, unnamed in binary)
     uint8_t pad_26[0x28 - 0x26]; // +0x26..+0x27 (sizeof = 0x28)

@@ -3,6 +3,10 @@
 
 #include <QtGui/QDialog>
 
+namespace Ui {
+class NetworkStatic;
+} // namespace Ui
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003dadb0) & vtable (_ZTV @ 0x003dadc0)
 class NetworkStatic : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003dac90, super=QDialog)
@@ -21,8 +25,7 @@ public:
     // ff_batch11_dialogs.cpp / settings_ui.cpp). Vtable slot 6 is
     // the eventFilter override @0x001122e8 (see slot table below).
 private:
-    struct Ui_NetworkStatic_fwd;
-    Ui_NetworkStatic_fwd *ui; // +0x14 Ui::NetworkStatic*
+    Ui::NetworkStatic *ui; // +0x14 Ui::NetworkStatic* (setupUi @0x115401)
     bool m_inputEnabled;      // +0x18 (ctor strb; setDisable/EnableInput)
     uint8_t pad_19[0x1c - 0x19]; // +0x19..+0x1b
     int m_editType;           // +0x1c (ctor str; sizeof = 0x24 with tail pad)

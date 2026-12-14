@@ -2,6 +2,11 @@
 #define REBREW_SCAFFOLD_POLARCONFIG_H
 
 #include <QtGui/QDialog>
+#include <QtCore/QString>
+
+namespace Ui {
+class PolarConfig;
+} // namespace Ui
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003de200) & vtable (_ZTV @ 0x003de210)
 class PolarConfig : public QDialog /* +0x0 */ {
@@ -25,8 +30,7 @@ public:
     // stored in ctor/~PolarConfig, so +0x18..+0x1f stay one pad slot.
     // Vtable slot 6 is the eventFilter override @0x0015c66c.
 private:
-    struct Ui_PolarConfig_fwd;
-    Ui_PolarConfig_fwd *ui; // +0x14 Ui::PolarConfig*
+    Ui::PolarConfig *ui; // +0x14 Ui::PolarConfig* (setupUi @0x15e038)
     uint8_t pad_ui_tail[0x08]; // +0x18..+0x1f
     QString m_account; // +0x20 (get/setPolarCloudAccount)
     QString m_pinCode; // +0x24 (get/setPolarCloudPINCode; sizeof = 0x28)
