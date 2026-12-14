@@ -1,5 +1,5 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'setFanDialog.cpp'
- * Total: 12 funcs (4,614 B), unmatched: 4 funcs
+ * Total: 12 funcs (4,614 B), unmatched: 3 funcs (D1 bound below)
  * Audit: qt_meta_stringdata_SetFanDialog _ZL31 @0x3e19f8 115B,
  * qt_meta_data_SetFanDialog _ZL25 @0x3e1a6c 140B (.rodata sec15),
  * staticMetaObject @0x3e19e8 16B, _ZTI12SetFanDialog @0x3e1b08

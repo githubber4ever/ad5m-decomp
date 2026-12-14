@@ -6,8 +6,10 @@
 #include <utility>
 
 // mqttpp options (class-owned TU): create_options + ssl_options +
-// connect_options setters. All 11 rows share -O2 -std=gnu++11
-// -fno-exceptions (rebrew-functions.toml); kept separate from
+// connect_options setters. 11 of the 13 bound rows share
+// -O2 -std=gnu++11 -fno-exceptions (rebrew-functions.toml); the
+// other two are the properties assignments @0x0037b1b0/-O2 -fPIC
+// and @0x0037b1d8 (see below); kept separate from
 // lib_batch8_mqttpp.cpp, whose remaining rows are the paho-mqtt-cpp
 // 1.2 originals this TU only backs with layout evidence.
 // Definition order is VA order within each class section
@@ -22,9 +24,9 @@
 // share these per-row cflags (-O2 -std=gnu++11 -fno-exceptions) and
 // interleaved layouts (connect_options ssl_ @+0xb8, ssl_options
 // trustStore @+0x48): folding this TU into lib_batch8_mqttpp.cpp is a
-// rehome of the 11 rows, not a plain move (destination out of scope
+// rehome of the 13 rows, not a plain move (destination out of scope
 // here), so keep split and do not duplicate definitions.
-// Library attribution: all 11 rows bound here are kind="LIBRARY" in
+// Library attribution: the 11 options rows bound here are kind="LIBRARY" in
 // rebrew-functions.toml (paho-mqtt-cpp 1.2.0 upstream, -O2 gnu++11);
 // attribution rests on these source-backed RELOC rows, not a
 // sourceless sweep. Verified 2026-12-14: pinned upstream
@@ -39,10 +41,13 @@
 // --source-dir third_party/paho.mqtt.cpp` reports 0 compiled/50
 // failed without those -I paths, so no count claim rests on it.
 // Whole-file test compiles this TU once per stored-cflags group; the
-// properties move-assignment anchor (0x0037b1d8) carries stored
-// -O2 -std=gnu++11 -fno-exceptions flags in rebrew-functions.toml
-// (anchor-only row: no file/kind/name binding, verified RELOC via
-// this file's test). C++11-only syntax below is still guarded
+// properties copy/move assignments (@0x0037b1b0 -fPIC / @0x0037b1d8
+// -fno-exceptions) are bound here in rebrew-functions.toml as
+// kind="FUNCTION" rows (bogus symbols, no mangled name) with the
+// stored flags noted at each body, verified RELOC via this file's
+// test; retagging them LIBRARY needs the toml owner (rebrew has no
+// retag command) -- do not cite them as LIBRARY rows. C++11-only
+// syntax below is still guarded
 // (#if __cplusplus >= 201103L): under canonical -std=gnu++11 every
 // row takes the C++11 branch unchanged, while a default-std
 // (gnu++98) fallback compile of this TU still parses. Do not remove
@@ -61,7 +66,7 @@
 // set_enable_server_cert_auth 0x0037c198 -- VA-interleaved with
 // this TU's setters above, so a single global VA order would
 // split each class layout from its definitions (see header).
-// Folding needs a rebrew rehome of the 11 rows bound here
+// Folding needs a rebrew rehome of the 13 rows bound here
 // (writes rebrew-functions.toml, never hand-edit) into a file
 // outside this lane's writable scope; keep split, do not
 // duplicate definitions. properties copy-assignment @0x0037b1b0
@@ -403,8 +408,9 @@ properties& properties::operator=(const properties& rhs) {
 // upstream semantics (free + MQTTProperties_copy).
 // VA-ordered between create_options 0x00379308 and ssl_options
 // 0x0037c10c (consolidation 2026-12-14); file-test picks cflags
-// from first anchor, unchanged. Anchor-only toml row (no
-// file/symbol binding); flags below are its stored row flags.
+// from first anchor, unchanged. Bound here in rebrew-functions.toml
+// (kind="FUNCTION", bogus symbol -- see header); flags below are
+// its stored row flags.
 #if __cplusplus >= 201103L
 // ADDRESS: FIRMWAREEXE 0x0037b1d8
 // SYMBOL: _ZN4mqtt10propertiesaSEOS0_

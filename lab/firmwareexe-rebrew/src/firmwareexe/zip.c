@@ -280,7 +280,7 @@ _Static_assert(sizeof(unz64_s) == 0x100, "unz64_s size (malloc 0x100 in unzOpenI
  * --symbol _<name>` applied for the crypthead/datablock/linkedlist/
  * getByte..getLong64/SearchCentralDir rows, unzOpen2{,_64}/unzSetOffset64,
  * and init_keys; the 5 pre-bound rows keep their existing binds).
- * `rebrew verify src/firmwareexe/zip.c --no-promote` passes 20/20.
+ * `rebrew test src/firmwareexe/zip.c --no-promote` passes 20/20.
  * `rebrew source register` must not be used here: it tags them
  * kind=FUNCTION (GAME) with bogus symbols. */
 // ADDRESS: FIRMWAREEXE 0x002a7ef8

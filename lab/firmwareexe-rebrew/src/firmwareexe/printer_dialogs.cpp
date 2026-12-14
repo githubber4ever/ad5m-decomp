@@ -1,8 +1,10 @@
 // Consolidation re-verified 2026-12-14 (rebrew --no-promote = pass):
-// already class-grouped -O2 dialog cluster (36 anchored bodies,
-// VA-ordered 0x000cd4bc-0x0023b348: HotPlug/PrintCompleteDialog/
+// already class-grouped -O2 dialog cluster (38 anchored bodies:
+// 36 VA-ordered 0x000cd4bc-0x0023b348 (HotPlug/PrintCompleteDialog/
 // UnloadFilament/CustomTemp/GuiderLevelPrint/
-// CompletePrintDialog/GuiderWifi sections below). Single-body
+// CompletePrintDialog/GuiderWifi sections below) plus the
+// NetworkStatic/SetFanDialog destructors at the tail
+// (0x00112750/0x0019a7ec, real-Qt branch; see tail note). Single-body
 // CustomTemp slot (0x0017d7d8) stays here: its sibling bodies live
 // in ff_batch11_kb_temp.cpp (out of writable scope this run) and
 // moving it would need a rebrew rehome per VA (never hand-edited
@@ -28,8 +30,11 @@
 // per VA (never hand-edited toml) and a destination edit outside this
 // run's writable scope, so bodies stay bound here; the sectioning makes
 // that future split a cut-paste of whole sections. No VA moved.
+// The tail NetworkStatic/SetFanDialog destructors are bound here
+// in rebrew-functions.toml (file= this TU, FUNCTION RELOC); the
+// skeleton notes saying "pending binding" are stale.
 // Library-attribution audit 2026-12-14 (re-verified 2026-12-14):
-// all 36 bodies here are first-party bodies (FlashForge
+// all 38 bodies here are first-party bodies (FlashForge
 // dialogs); Qt 4.8.6 symbols are dynamically linked (DT_NEEDED
 // libQtCore/Gui.so.4) and the stub QWidget/QDialog/QString below
 // only reproduce stock vtable/member offsets (slot 13
@@ -43,7 +48,7 @@
 // this run's writable scope) touches no VA in this TU.
 // Source-dir dry-runs add nothing new (zlib 29 matched/0 new,
 // libqrencode 32/0, librtmp 56/0, paho-mqtt-c 156/0).
-// All 36 toml rows bound here are FUNCTION (RELOC), zero LIBRARY.
+// All 38 toml rows bound here are FUNCTION (RELOC), zero LIBRARY.
 
 #include <stdint.h>
 #include <pthread.h>
@@ -1062,7 +1067,8 @@ void GuiderWifi::startInitWiFiList()
 // Singleton slots sit 16B after the TU file-local ICON_PATH
 // (_ZL9ICON_PATH @0x6a203c / @0x6a2284; inst @0x6a204c /
 // @0x6a2294), canonical ff_batch11_print_wifi.cpp spelling.
-// Bodies hosted here pending metadata binding to their class TUs.
+// Bodies bound here in rebrew-functions.toml (FUNCTION RELOC);
+// hosted pending a rehome to their class TUs (rebrew rebind per VA).
 #if defined(__has_include) && __has_include(<QtGui/QDialog>)
 static QString ICON_PATH;
 

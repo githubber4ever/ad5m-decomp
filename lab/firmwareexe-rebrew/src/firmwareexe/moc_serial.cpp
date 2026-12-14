@@ -1,4 +1,11 @@
 // Qt 4.8.6 moc_Serial.cpp — Serial::qt_static_metacall (recovered from staticMetaObject).
+// TU boundary: sole body here (moc_Serial.cpp STT_FILE, 4/5 matched
+// per tu-coverage.txt); the Serial signal bodies stay in
+// moc_serial_object.cpp (SerialObject signals) and qt_metacall in
+// moc_metacall.cpp -- merging would collide on the Serial class
+// definition and need a rebrew rehome per VA (never hand-edit the
+// toml). Flags: per-row -O2 -std=gnu++11 + Qt include path
+// (rebrew-functions.toml 0x00268cc8, RELOC 124/124B verified).
 
 #include <QtCore/QObject>
 #include <QtCore/QString>

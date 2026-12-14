@@ -1,5 +1,5 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'networkStatic.cpp'
- * Total: 19 funcs (20,130 B), unmatched: 10 funcs
+ * Total: 19 funcs (20,130 B), unmatched: 9 funcs (D1 bound below)
  * Audit: qt_meta_stringdata_NetworkStatic _ZL32 @0x3daca0 113B,
  * qt_meta_data_NetworkStatic _ZL26 @0x3dad14 140B (.rodata sec15),
  * staticMetaObject @0x3dac90 16B, _ZTI13NetworkStatic @0x3dadb0

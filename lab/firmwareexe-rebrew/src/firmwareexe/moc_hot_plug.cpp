@@ -1,4 +1,10 @@
 // Qt 4.8.6 moc_hotPlug.cpp — HotPlug::qt_static_metacall (recovered from staticMetaObject).
+// TU boundary: sole body here (moc_hotPlug.cpp STT_FILE, 5/6 matched
+// per tu-coverage.txt); metaObject/qt_metacast/qt_metacall companions
+// stay in moc_meta_object.cpp/moc_metacast.cpp/moc_metacall.cpp --
+// merging them here would need a rebrew rehome per VA (never hand-edit
+// the toml). Flags: per-row -O2 -std=gnu++11 + Qt include path
+// (rebrew-functions.toml 0x00269764, RELOC 202/202B verified).
 
 #include <QtCore/QObject>
 #include <QtCore/QString>
