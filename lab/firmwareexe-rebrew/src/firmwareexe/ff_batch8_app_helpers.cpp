@@ -18,10 +18,11 @@
 // OssLogUploader dtors, ShowFileList/Serial/License/AppRegInfo/
 // CloudDecompressingDialog/CameraFacade/SetParameter) plus 8 Qt
 // 4.8.6 qMetaTypeDeleteHelper/qMetaTypeConstructHelper weak
-// instantiations (Qt template helpers, see below; bodies stay here
-// because rebrew-functions.toml binds those VAs to this file as
-// kind="FUNCTION" -- rebrew bind-source/adopt only accept C symbols
-// or stock archives, so they cannot be retagged LIBRARY here).
+// instantiations (upstream third_party/qt/src/corelib/kernel/
+// qmetatype.h:132-144, LIBRARY not first-party FUNCTION; bodies
+// stay here while rebrew-functions.toml binds those VAs to this
+// file as kind="FUNCTION" — retiring that claim then
+// `rebrew library bind-source` retags them LIBRARY, see below).
 // Default -O2 unless toml says otherwise; do not merge -O0 ffsdk
 // bodies here.
 
@@ -109,12 +110,16 @@ class QTextEdit : public QAbstractScrollArea {
 // duplicating them there would emit the same weak symbols from an
 // incompatible-flag TU. The 8 anchored VAs below are still bound in
 // rebrew-functions.toml to this file as kind="FUNCTION" (RELOC) — a
-// known mis-tag: they are Qt LIBRARY instantiations. Retagging needs
-// `rebrew library bind-source` after retiring the FUNCTION claim
-// (bind-source refuses an active non-library claim); `rebrew library
-// adopt` needs a stock archive, and none links header instantiations.
-// Until that retag lands, the bodies must stay here or `rebrew test`
-// finds no candidate for them.
+// known mis-tag: they are Qt LIBRARY instantiations (bodies verbatim
+// upstream qmetatype.h above). Retagging needs
+// `rebrew source binding retire <va>` then
+// `rebrew library bind-source <va> src/firmwareexe/ff_batch8_app_helpers.cpp --symbol <sym>`
+// (bind-source refuses an active non-library claim; dry-run verified
+// 2026-12-14 for all 8 VAs); `rebrew library adopt` needs a stock
+// archive, and none links header instantiations. Until that retag
+// lands in rebrew-functions.toml (out of scope for a source-only
+// fix), the bodies must stay here or `rebrew test` finds no
+// candidate for them.
 
 enum dev_action_t {};
 enum Filament_Type {};
