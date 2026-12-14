@@ -2,20 +2,22 @@
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdio.h>
+#include <assert.h>
 
 // TU boundary (consolidation review): single original librtmp amf.c
-// TU (STT_FILE amf.c; verified nm -S VA run 0x2488a8..0x249afc --
-// DecodeInt16..AMF3Prop_Decode contiguous). Bodies here are VA-ordered
-// (21 file=-bound rows + EncodeString 0x2489b4 + match-lib rows
-// EncodeNamedString 0x248a9c/EncodeNamedNumber 0x248ae0/
-// EncodeNamedBoolean 0x248b70/AMF_Reset 0x24921c/AMFProp_Reset
-// 0x24924c whose toml rows carry no file= binding, so rebrew counts 21 bound
-// rows for the ADDRESS anchors here). Remaining neighbours
-// AMF3ReadString 0x248c80..AMF_EncodeEcmaArray 0x248f04,
-// AMF_GetProp 0x248fe0.., AMFProp_Dump 0x249080.., AMF3_Decode
-// 0x2492b0.., AMF3Prop_Decode 0x2494f0 are match-lib only (no source body
-// anywhere) -- do not invent bodies here. Already class-owned;
-// project-default -O2 C flags, never merge with -O0/-O2 C++ batches.
+// TU (STT_FILE amf.c; verified nm -S VA run 0x2488a8..0x249afc).
+// VA-ordered bodies: 27 ADDRESS-anchored rows (21 file=-bound +
+// EncodeString + match-lib EncodeNamed*/AMF_Reset/AMFProp_Reset);
+// 14 further upstream amf.c bodies below are unanchored LIBRARY
+// twins (sourceless kind="LIBRARY" rows in rebrew-functions.toml,
+// already counted -- `rebrew match-lib --source-dir
+// third_party/rtmpdump/librtmp/amf.c` -O2 matches all 44).
+// AMFProp_GetBoolean/AMF_Dump/AMF3CD_AddProp stay anchored only in
+// lib_batch7_rtmp.c (out of this lane's writable scope).
+// Project-default -O2 C flags, never merge with -O0/-O2 C++ batches.
+// RTMP_Log declared inline (upstream log.h pulls rtmp_sys.h);
+// levels ERROR=1/DEBUG=4 per log.h.
 
 typedef struct AVal {
     char *av_val;
@@ -63,6 +65,30 @@ typedef struct AMFObjectProperty {
 } AMFObjectProperty;
 
 void AMFProp_Reset(AMFObjectProperty *prop);
+char *AMF_Encode(AMFObject *obj, char *pBuffer, char *pBufEnd);
+char *AMF_EncodeEcmaArray(AMFObject *obj, char *pBuffer, char *pBufEnd);
+char *AMF_EncodeArray(AMFObject *obj, char *pBuffer, char *pBufEnd);
+char *AMFProp_Encode(AMFObjectProperty *prop, char *pBuffer, char *pBufEnd);
+int AMF_Decode(AMFObject *obj, const char *pBuffer, int nSize, int bDecodeName);
+int AMF_DecodeArray(AMFObject *obj, const char *pBuffer, int nSize, int nArrayLen, int bDecodeName);
+int AMF3_Decode(AMFObject *obj, const char *pBuffer, int nSize, int bAMFData);
+int AMF3Prop_Decode(AMFObjectProperty *prop, const char *pBuffer, int nSize, int bDecodeName);
+int AMFProp_Decode(AMFObjectProperty *prop, const char *pBuffer, int nSize, int bDecodeName);
+void AMF_AddProp(AMFObject *obj, const AMFObjectProperty *prop);
+void AMF_Dump(AMFObject *obj);
+void AMFProp_Dump(AMFObjectProperty *prop);
+void RTMP_Log(int level, const char *format, ...);
+#define TRUE 1
+#define FALSE 0
+#define RTMP_LOGERROR 1
+#define RTMP_LOGDEBUG 4
+#define AVC(str) {str, sizeof(str)-1}
+#define AVMATCH(a1,a2) ((a1)->av_len == (a2)->av_len && !memcmp((a1)->av_val,(a2)->av_val,(a1)->av_len))
+typedef enum { AMF3_UNDEFINED = 0, AMF3_NULL, AMF3_FALSE, AMF3_TRUE, AMF3_INTEGER, AMF3_DOUBLE, AMF3_STRING, AMF3_XML_DOC, AMF3_DATE, AMF3_ARRAY, AMF3_OBJECT, AMF3_XML, AMF3_BYTE_ARRAY } AMF3DataType;
+typedef struct AMF3ClassDef { AVal cd_name; char cd_externalizable; char cd_dynamic; int cd_num; AVal *cd_props; } AMF3ClassDef;
+AVal *AMF3CD_GetProp(AMF3ClassDef *cd, int nIndex);
+static const AVal AV_empty = { 0, 0 };
+static const AMFObjectProperty AMFProp_Invalid = { {0, 0}, AMF_INVALID };
 
 // ADDRESS: FIRMWAREEXE 0x002488a8
 // SYMBOL: AMF_DecodeInt16
@@ -360,11 +386,357 @@ int AMF3ReadInteger(const char *data, int32_t *valp)
     return i > 2 ? 4 : i + 1;
 }
 
+// LIBRARY twin AMF3ReadString @0x00248c80: toml row is sourceless match-lib
+// LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below
+// byte-matches RELOC from upstream amf.c -- proven duplicate, not
+// missing binding (qrencode/tinyxml2 twin convention). No ADDRESS
+// anchor: rebind blocked in this lane (toml + lib_batch7_rtmp.c
+// outside writable scope; see its header on cross-file rehome).
+int
+AMF3ReadString(const char *data, AVal *str)
+{
+  int32_t ref = 0;
+  int len;
+  assert(str != 0);
+
+  len = AMF3ReadInteger(data, &ref);
+  data += len;
+
+  if ((ref & 0x1) == 0)
+    {				/* reference: 0xxx */
+      uint32_t refIndex = (ref >> 1);
+      RTMP_Log(RTMP_LOGDEBUG,
+	  "%s, string reference, index: %d, not supported, ignoring!",
+	  __FUNCTION__, refIndex);
+	  str->av_val = NULL;
+	  str->av_len = 0;
+      return len;
+    }
+  else
+    {
+      uint32_t nSize = (ref >> 1);
+
+      str->av_val = (char *)data;
+      str->av_len = nSize;
+
+      return len + nSize;
+    }
+  return len;
+}
+
+// LIBRARY twin AMF_EncodeArray @0x00248cec: toml row is sourceless match-lib
+// LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below
+// byte-matches RELOC from upstream amf.c -- proven duplicate, not
+// missing binding (qrencode/tinyxml2 twin convention). No ADDRESS
+// anchor: rebind blocked in this lane (toml + lib_batch7_rtmp.c
+// outside writable scope; see its header on cross-file rehome).
+char *
+AMF_EncodeArray(AMFObject *obj, char *pBuffer, char *pBufEnd)
+{
+  int i;
+
+  if (pBuffer+4 >= pBufEnd)
+    return NULL;
+
+  *pBuffer++ = AMF_STRICT_ARRAY;
+
+  pBuffer = AMF_EncodeInt32(pBuffer, pBufEnd, obj->o_num);
+
+  for (i = 0; i < obj->o_num; i++)
+    {
+      char *res = AMFProp_Encode(&obj->o_props[i], pBuffer, pBufEnd);
+      if (res == NULL)
+	{
+	  RTMP_Log(RTMP_LOGERROR, "AMF_Encode - failed to encode property in index %d",
+	      i);
+	  break;
+	}
+      else
+	{
+	  pBuffer = res;
+	}
+    }
+
+  //if (pBuffer + 3 >= pBufEnd)
+  //  return NULL;			/* no room for the end marker */
+
+  //pBuffer = AMF_EncodeInt24(pBuffer, pBufEnd, AMF_OBJECT_END);
+
+  return pBuffer;
+}
+
+// LIBRARY twin AMFProp_Encode @0x00248d64: toml row is sourceless match-lib
+// LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below
+// byte-matches RELOC from upstream amf.c -- proven duplicate, not
+// missing binding (qrencode/tinyxml2 twin convention). No ADDRESS
+// anchor: rebind blocked in this lane (toml + lib_batch7_rtmp.c
+// outside writable scope; see its header on cross-file rehome).
+char *
+AMFProp_Encode(AMFObjectProperty *prop, char *pBuffer, char *pBufEnd)
+{
+  if (prop->p_type == AMF_INVALID)
+    return NULL;
+
+  if (prop->p_type != AMF_NULL && pBuffer + prop->p_name.av_len + 2 + 1 >= pBufEnd)
+    return NULL;
+
+  if (prop->p_type != AMF_NULL && prop->p_name.av_len)
+    {
+      *pBuffer++ = prop->p_name.av_len >> 8;
+      *pBuffer++ = prop->p_name.av_len & 0xff;
+      memcpy(pBuffer, prop->p_name.av_val, prop->p_name.av_len);
+      pBuffer += prop->p_name.av_len;
+    }
+
+  switch (prop->p_type)
+    {
+    case AMF_NUMBER:
+      pBuffer = AMF_EncodeNumber(pBuffer, pBufEnd, prop->p_vu.p_number);
+      break;
+
+    case AMF_BOOLEAN:
+      pBuffer = AMF_EncodeBoolean(pBuffer, pBufEnd, prop->p_vu.p_number != 0);
+      break;
+
+    case AMF_STRING:
+      pBuffer = AMF_EncodeString(pBuffer, pBufEnd, &prop->p_vu.p_aval);
+      break;
+
+    case AMF_NULL:
+      if (pBuffer+1 >= pBufEnd)
+        return NULL;
+      *pBuffer++ = AMF_NULL;
+      break;
+
+    case AMF_OBJECT:
+      pBuffer = AMF_Encode(&prop->p_vu.p_object, pBuffer, pBufEnd);
+      break;
+
+    case AMF_ECMA_ARRAY:
+      pBuffer = AMF_EncodeEcmaArray(&prop->p_vu.p_object, pBuffer, pBufEnd);
+      break;
+
+    case AMF_STRICT_ARRAY:
+      pBuffer = AMF_EncodeArray(&prop->p_vu.p_object, pBuffer, pBufEnd);
+      break;
+
+    default:
+      RTMP_Log(RTMP_LOGERROR, "%s, invalid type. %d", __FUNCTION__, prop->p_type);
+      pBuffer = NULL;
+    };
+
+  return pBuffer;
+}
+
+// LIBRARY twin AMF_Encode @0x00248e94: toml row is sourceless match-lib
+// LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below
+// byte-matches RELOC from upstream amf.c -- proven duplicate, not
+// missing binding (qrencode/tinyxml2 twin convention). No ADDRESS
+// anchor: rebind blocked in this lane (toml + lib_batch7_rtmp.c
+// outside writable scope; see its header on cross-file rehome).
+char *
+AMF_Encode(AMFObject *obj, char *pBuffer, char *pBufEnd)
+{
+  int i;
+
+  if (pBuffer+4 >= pBufEnd)
+    return NULL;
+
+  *pBuffer++ = AMF_OBJECT;
+
+  for (i = 0; i < obj->o_num; i++)
+    {
+      char *res = AMFProp_Encode(&obj->o_props[i], pBuffer, pBufEnd);
+      if (res == NULL)
+	{
+	  RTMP_Log(RTMP_LOGERROR, "AMF_Encode - failed to encode property in index %d",
+	      i);
+	  break;
+	}
+      else
+	{
+	  pBuffer = res;
+	}
+    }
+
+  if (pBuffer + 3 >= pBufEnd)
+    return NULL;			/* no room for the end marker */
+
+  pBuffer = AMF_EncodeInt24(pBuffer, pBufEnd, AMF_OBJECT_END);
+
+  return pBuffer;
+}
+
+// LIBRARY twin AMF_EncodeEcmaArray @0x00248f04: toml row is sourceless match-lib
+// LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below
+// byte-matches RELOC from upstream amf.c -- proven duplicate, not
+// missing binding (qrencode/tinyxml2 twin convention). No ADDRESS
+// anchor: rebind blocked in this lane (toml + lib_batch7_rtmp.c
+// outside writable scope; see its header on cross-file rehome).
+char *
+AMF_EncodeEcmaArray(AMFObject *obj, char *pBuffer, char *pBufEnd)
+{
+  int i;
+
+  if (pBuffer+4 >= pBufEnd)
+    return NULL;
+
+  *pBuffer++ = AMF_ECMA_ARRAY;
+
+  pBuffer = AMF_EncodeInt32(pBuffer, pBufEnd, obj->o_num);
+
+  for (i = 0; i < obj->o_num; i++)
+    {
+      char *res = AMFProp_Encode(&obj->o_props[i], pBuffer, pBufEnd);
+      if (res == NULL)
+	{
+	  RTMP_Log(RTMP_LOGERROR, "AMF_Encode - failed to encode property in index %d",
+	      i);
+	  break;
+	}
+      else
+	{
+	  pBuffer = res;
+	}
+    }
+
+  if (pBuffer + 3 >= pBufEnd)
+    return NULL;			/* no room for the end marker */
+
+  pBuffer = AMF_EncodeInt24(pBuffer, pBufEnd, AMF_OBJECT_END);
+
+  return pBuffer;
+}
+
+// LIBRARY twin AMF_AddProp @0x00248f90: toml row is sourceless match-lib
+// LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below
+// byte-matches RELOC from upstream amf.c -- proven duplicate, not
+// missing binding (qrencode/tinyxml2 twin convention). No ADDRESS
+// anchor: rebind blocked in this lane (toml + lib_batch7_rtmp.c
+// outside writable scope; see its header on cross-file rehome).
+void
+AMF_AddProp(AMFObject *obj, const AMFObjectProperty *prop)
+{
+  if (!(obj->o_num & 0x0f))
+    obj->o_props =
+      realloc(obj->o_props, (obj->o_num + 16) * sizeof(AMFObjectProperty));
+  memcpy(&obj->o_props[obj->o_num++], prop, sizeof(AMFObjectProperty));
+}
+
 // ADDRESS: FIRMWAREEXE 0x00248fdc
 // SYMBOL: AMF_CountProp
 int AMF_CountProp(AMFObject *obj)
 {
     return obj->o_num;
+}
+
+// LIBRARY twin AMF_GetProp @0x00248fe0: toml row is sourceless match-lib
+// LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below
+// byte-matches RELOC from upstream amf.c -- proven duplicate, not
+// missing binding (qrencode/tinyxml2 twin convention). No ADDRESS
+// anchor: rebind blocked in this lane (toml + lib_batch7_rtmp.c
+// outside writable scope; see its header on cross-file rehome).
+AMFObjectProperty *
+AMF_GetProp(AMFObject *obj, const AVal *name, int nIndex)
+{
+  if (nIndex >= 0)
+    {
+      if (nIndex < obj->o_num)
+	return &obj->o_props[nIndex];
+    }
+  else
+    {
+      int n;
+      for (n = 0; n < obj->o_num; n++)
+	{
+	  if (AVMATCH(&obj->o_props[n].p_name, name))
+	    return &obj->o_props[n];
+	}
+    }
+
+  return (AMFObjectProperty *)&AMFProp_Invalid;
+}
+
+// LIBRARY twin AMFProp_Dump @0x00249080: toml row is sourceless match-lib
+// LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below
+// byte-matches RELOC from upstream amf.c -- proven duplicate, not
+// missing binding (qrencode/tinyxml2 twin convention). No ADDRESS
+// anchor: rebind blocked in this lane (toml + lib_batch7_rtmp.c
+// outside writable scope; see its header on cross-file rehome).
+void
+AMFProp_Dump(AMFObjectProperty *prop)
+{
+  char strRes[256];
+  char str[256];
+  AVal name;
+
+  if (prop->p_type == AMF_INVALID)
+    {
+      RTMP_Log(RTMP_LOGDEBUG, "Property: INVALID");
+      return;
+    }
+
+  if (prop->p_type == AMF_NULL)
+    {
+      RTMP_Log(RTMP_LOGDEBUG, "Property: NULL");
+      return;
+    }
+
+  if (prop->p_name.av_len)
+    {
+      name = prop->p_name;
+    }
+  else
+    {
+      name.av_val = "no-name.";
+      name.av_len = sizeof("no-name.") - 1;
+    }
+  if (name.av_len > 18)
+    name.av_len = 18;
+
+  snprintf(strRes, 255, "Name: %18.*s, ", name.av_len, name.av_val);
+
+  if (prop->p_type == AMF_OBJECT)
+    {
+      RTMP_Log(RTMP_LOGDEBUG, "Property: <%sOBJECT>", strRes);
+      AMF_Dump(&prop->p_vu.p_object);
+      return;
+    }
+  else if (prop->p_type == AMF_ECMA_ARRAY)
+    {
+      RTMP_Log(RTMP_LOGDEBUG, "Property: <%sECMA_ARRAY>", strRes);
+      AMF_Dump(&prop->p_vu.p_object);
+      return;
+    }
+  else if (prop->p_type == AMF_STRICT_ARRAY)
+    {
+      RTMP_Log(RTMP_LOGDEBUG, "Property: <%sSTRICT_ARRAY>", strRes);
+      AMF_Dump(&prop->p_vu.p_object);
+      return;
+    }
+
+  switch (prop->p_type)
+    {
+    case AMF_NUMBER:
+      snprintf(str, 255, "NUMBER:\t%.2f", prop->p_vu.p_number);
+      break;
+    case AMF_BOOLEAN:
+      snprintf(str, 255, "BOOLEAN:\t%s",
+	       prop->p_vu.p_number != 0.0 ? "TRUE" : "FALSE");
+      break;
+    case AMF_STRING:
+      snprintf(str, 255, "STRING:\t%.*s", prop->p_vu.p_aval.av_len,
+	       prop->p_vu.p_aval.av_val);
+      break;
+    case AMF_DATE:
+      snprintf(str, 255, "DATE:\ttimestamp: %.2f, UTC offset: %d",
+	       prop->p_vu.p_number, prop->p_UTCoffset);
+      break;
+    default:
+      snprintf(str, 255, "INVALID TYPE 0x%02x", (unsigned char)prop->p_type);
+    }
+
+  RTMP_Log(RTMP_LOGDEBUG, "Property: <%s%s>", strRes, str);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0024921c
@@ -390,4 +762,589 @@ void AMFProp_Reset(AMFObjectProperty *prop)
         prop->p_vu.p_aval.av_val = NULL;
     }
     prop->p_type = AMF_INVALID;
+}
+
+// LIBRARY twin AMF3_Decode @0x002492b0: toml row is sourceless match-lib
+// LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below
+// byte-matches RELOC from upstream amf.c -- proven duplicate, not
+// missing binding (qrencode/tinyxml2 twin convention). No ADDRESS
+// anchor: rebind blocked in this lane (toml + lib_batch7_rtmp.c
+// outside writable scope; see its header on cross-file rehome).
+int
+AMF3_Decode(AMFObject *obj, const char *pBuffer, int nSize, int bAMFData)
+{
+  int nOriginalSize = nSize;
+  int32_t ref;
+  int len;
+
+  obj->o_num = 0;
+  obj->o_props = NULL;
+  if (bAMFData)
+    {
+      if (*pBuffer != AMF3_OBJECT)
+	RTMP_Log(RTMP_LOGERROR,
+	    "AMF3 Object encapsulated in AMF stream does not start with AMF3_OBJECT!");
+      pBuffer++;
+      nSize--;
+    }
+
+  ref = 0;
+  len = AMF3ReadInteger(pBuffer, &ref);
+  pBuffer += len;
+  nSize -= len;
+
+  if ((ref & 1) == 0)
+    {				/* object reference, 0xxx */
+      uint32_t objectIndex = (ref >> 1);
+
+      RTMP_Log(RTMP_LOGDEBUG, "Object reference, index: %d", objectIndex);
+    }
+  else				/* object instance */
+    {
+      int32_t classRef = (ref >> 1);
+
+      AMF3ClassDef cd = { {0, 0}
+      };
+      AMFObjectProperty prop;
+
+      if ((classRef & 0x1) == 0)
+	{			/* class reference */
+	  uint32_t classIndex = (classRef >> 1);
+	  RTMP_Log(RTMP_LOGDEBUG, "Class reference: %d", classIndex);
+	}
+      else
+	{
+	  int32_t classExtRef = (classRef >> 1);
+	  int i, cdnum;
+
+	  cd.cd_externalizable = (classExtRef & 0x1) == 1;
+	  cd.cd_dynamic = ((classExtRef >> 1) & 0x1) == 1;
+
+	  cdnum = classExtRef >> 2;
+
+	  /* class name */
+
+	  len = AMF3ReadString(pBuffer, &cd.cd_name);
+	  nSize -= len;
+	  pBuffer += len;
+
+	  /*std::string str = className; */
+
+	  RTMP_Log(RTMP_LOGDEBUG,
+	      "Class name: %s, externalizable: %d, dynamic: %d, classMembers: %d",
+	      cd.cd_name.av_val, cd.cd_externalizable, cd.cd_dynamic,
+	      cd.cd_num);
+
+	  for (i = 0; i < cdnum; i++)
+	    {
+	      AVal memberName;
+	      if (nSize <=0)
+		{
+invalid:
+		  RTMP_Log(RTMP_LOGDEBUG, "%s, invalid class encoding!",
+		    __FUNCTION__);
+		  return nOriginalSize;
+		}
+	      len = AMF3ReadString(pBuffer, &memberName);
+	      RTMP_Log(RTMP_LOGDEBUG, "Member: %s", memberName.av_val);
+	      AMF3CD_AddProp(&cd, &memberName);
+	      nSize -= len;
+	      pBuffer += len;
+	    }
+	}
+
+      /* add as referencable object */
+
+      if (cd.cd_externalizable)
+	{
+	  int nRes;
+	  AVal name = AVC("DEFAULT_ATTRIBUTE");
+
+	  RTMP_Log(RTMP_LOGDEBUG, "Externalizable, TODO check");
+
+	  nRes = AMF3Prop_Decode(&prop, pBuffer, nSize, FALSE);
+	  if (nRes == -1)
+	    RTMP_Log(RTMP_LOGDEBUG, "%s, failed to decode AMF3 property!",
+		__FUNCTION__);
+	  else
+	    {
+	      nSize -= nRes;
+	      pBuffer += nRes;
+	    }
+
+	  AMFProp_SetName(&prop, &name);
+	  AMF_AddProp(obj, &prop);
+	}
+      else
+	{
+	  int nRes, i;
+	  for (i = 0; i < cd.cd_num; i++)	/* non-dynamic */
+	    {
+	      if (nSize <=0)
+	        goto invalid;
+	      nRes = AMF3Prop_Decode(&prop, pBuffer, nSize, FALSE);
+	      if (nRes == -1)
+		RTMP_Log(RTMP_LOGDEBUG, "%s, failed to decode AMF3 property!",
+		    __FUNCTION__);
+
+	      AMFProp_SetName(&prop, AMF3CD_GetProp(&cd, i));
+	      AMF_AddProp(obj, &prop);
+
+	      pBuffer += nRes;
+	      nSize -= nRes;
+	    }
+	  if (cd.cd_dynamic)
+	    {
+	      int len = 0;
+
+	      do
+		{
+		  if (nSize <=0)
+		    goto invalid;
+		  nRes = AMF3Prop_Decode(&prop, pBuffer, nSize, TRUE);
+		  AMF_AddProp(obj, &prop);
+
+		  pBuffer += nRes;
+		  nSize -= nRes;
+
+		  len = prop.p_name.av_len;
+		}
+	      while (len > 0);
+	    }
+	}
+      RTMP_Log(RTMP_LOGDEBUG, "class object!");
+    }
+  return nOriginalSize - nSize;
+}
+
+// LIBRARY twin AMF3Prop_Decode @0x002494f0: toml row is sourceless match-lib
+// LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below
+// byte-matches RELOC from upstream amf.c -- proven duplicate, not
+// missing binding (qrencode/tinyxml2 twin convention). No ADDRESS
+// anchor: rebind blocked in this lane (toml + lib_batch7_rtmp.c
+// outside writable scope; see its header on cross-file rehome).
+int
+AMF3Prop_Decode(AMFObjectProperty *prop, const char *pBuffer, int nSize,
+		int bDecodeName)
+{
+  int nOriginalSize = nSize;
+  AMF3DataType type;
+
+  prop->p_name.av_len = 0;
+  prop->p_name.av_val = NULL;
+
+  if (nSize == 0 || !pBuffer)
+    {
+      RTMP_Log(RTMP_LOGDEBUG, "empty buffer/no buffer pointer!");
+      return -1;
+    }
+
+  /* decode name */
+  if (bDecodeName)
+    {
+      AVal name;
+      int nRes = AMF3ReadString(pBuffer, &name);
+
+      if (name.av_len <= 0)
+	return nRes;
+
+      nSize -= nRes;
+      if (nSize <= 0)
+	return -1;
+      prop->p_name = name;
+      pBuffer += nRes;
+    }
+
+  /* decode */
+  type = *pBuffer++;
+  nSize--;
+
+  switch (type)
+    {
+    case AMF3_UNDEFINED:
+    case AMF3_NULL:
+      prop->p_type = AMF_NULL;
+      break;
+    case AMF3_FALSE:
+      prop->p_type = AMF_BOOLEAN;
+      prop->p_vu.p_number = 0.0;
+      break;
+    case AMF3_TRUE:
+      prop->p_type = AMF_BOOLEAN;
+      prop->p_vu.p_number = 1.0;
+      break;
+    case AMF3_INTEGER:
+      {
+	int32_t res = 0;
+	int len = AMF3ReadInteger(pBuffer, &res);
+	prop->p_vu.p_number = (double)res;
+	prop->p_type = AMF_NUMBER;
+	nSize -= len;
+	break;
+      }
+    case AMF3_DOUBLE:
+      if (nSize < 8)
+	return -1;
+      prop->p_vu.p_number = AMF_DecodeNumber(pBuffer);
+      prop->p_type = AMF_NUMBER;
+      nSize -= 8;
+      break;
+    case AMF3_STRING:
+    case AMF3_XML_DOC:
+    case AMF3_XML:
+      {
+	int len = AMF3ReadString(pBuffer, &prop->p_vu.p_aval);
+	prop->p_type = AMF_STRING;
+	nSize -= len;
+	break;
+      }
+    case AMF3_DATE:
+      {
+	int32_t res = 0;
+	int len = AMF3ReadInteger(pBuffer, &res);
+
+	nSize -= len;
+	pBuffer += len;
+
+	if ((res & 0x1) == 0)
+	  {			/* reference */
+	    uint32_t nIndex = (res >> 1);
+	    RTMP_Log(RTMP_LOGDEBUG, "AMF3_DATE reference: %d, not supported!", nIndex);
+	  }
+	else
+	  {
+	    if (nSize < 8)
+	      return -1;
+
+	    prop->p_vu.p_number = AMF_DecodeNumber(pBuffer);
+	    nSize -= 8;
+	    prop->p_type = AMF_NUMBER;
+	  }
+	break;
+      }
+    case AMF3_OBJECT:
+      {
+	int nRes = AMF3_Decode(&prop->p_vu.p_object, pBuffer, nSize, TRUE);
+	if (nRes == -1)
+	  return -1;
+	nSize -= nRes;
+	prop->p_type = AMF_OBJECT;
+	break;
+      }
+    case AMF3_ARRAY:
+    case AMF3_BYTE_ARRAY:
+    default:
+      RTMP_Log(RTMP_LOGDEBUG, "%s - AMF3 unknown/unsupported datatype 0x%02x, @%p",
+	  __FUNCTION__, (unsigned char)(*pBuffer), pBuffer);
+      return -1;
+    }
+  if (nSize < 0)
+    return -1;
+
+  return nOriginalSize - nSize;
+}
+
+// LIBRARY twin AMFProp_Decode @0x002496c8: toml row is sourceless match-lib
+// LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below
+// byte-matches RELOC from upstream amf.c -- proven duplicate, not
+// missing binding (qrencode/tinyxml2 twin convention). No ADDRESS
+// anchor: rebind blocked in this lane (toml + lib_batch7_rtmp.c
+// outside writable scope; see its header on cross-file rehome).
+int
+AMFProp_Decode(AMFObjectProperty *prop, const char *pBuffer, int nSize,
+	       int bDecodeName)
+{
+  int nOriginalSize = nSize;
+  int nRes;
+
+  prop->p_name.av_len = 0;
+  prop->p_name.av_val = NULL;
+
+  if (nSize == 0 || !pBuffer)
+    {
+      RTMP_Log(RTMP_LOGDEBUG, "%s: Empty buffer/no buffer pointer!", __FUNCTION__);
+      return -1;
+    }
+
+  if (bDecodeName && nSize < 4)
+    {				/* at least name (length + at least 1 byte) and 1 byte of data */
+      RTMP_Log(RTMP_LOGDEBUG,
+	  "%s: Not enough data for decoding with name, less than 4 bytes!",
+	  __FUNCTION__);
+      return -1;
+    }
+
+  if (bDecodeName)
+    {
+      unsigned short nNameSize = AMF_DecodeInt16(pBuffer);
+      if (nNameSize > nSize - 2)
+	{
+	  RTMP_Log(RTMP_LOGDEBUG,
+	      "%s: Name size out of range: namesize (%d) > len (%d) - 2",
+	      __FUNCTION__, nNameSize, nSize);
+	  return -1;
+	}
+
+      AMF_DecodeString(pBuffer, &prop->p_name);
+      nSize -= 2 + nNameSize;
+      pBuffer += 2 + nNameSize;
+    }
+
+  if (nSize == 0)
+    {
+      return -1;
+    }
+
+  nSize--;
+
+  prop->p_type = *pBuffer++;
+  switch (prop->p_type)
+    {
+    case AMF_NUMBER:
+      if (nSize < 8)
+	return -1;
+      prop->p_vu.p_number = AMF_DecodeNumber(pBuffer);
+      nSize -= 8;
+      break;
+    case AMF_BOOLEAN:
+      if (nSize < 1)
+	return -1;
+      prop->p_vu.p_number = (double)AMF_DecodeBoolean(pBuffer);
+      nSize--;
+      break;
+    case AMF_STRING:
+      {
+	unsigned short nStringSize = AMF_DecodeInt16(pBuffer);
+
+	if (nSize < (long)nStringSize + 2)
+	  return -1;
+	AMF_DecodeString(pBuffer, &prop->p_vu.p_aval);
+	nSize -= (2 + nStringSize);
+	break;
+      }
+    case AMF_OBJECT:
+      {
+	int nRes = AMF_Decode(&prop->p_vu.p_object, pBuffer, nSize, TRUE);
+	if (nRes == -1)
+	  return -1;
+	nSize -= nRes;
+	break;
+      }
+    case AMF_MOVIECLIP:
+      {
+	RTMP_Log(RTMP_LOGERROR, "AMF_MOVIECLIP reserved!");
+	return -1;
+	break;
+      }
+    case AMF_NULL:
+    case AMF_UNDEFINED:
+    case AMF_UNSUPPORTED:
+      prop->p_type = AMF_NULL;
+      break;
+    case AMF_REFERENCE:
+      {
+	RTMP_Log(RTMP_LOGERROR, "AMF_REFERENCE not supported!");
+	return -1;
+	break;
+      }
+    case AMF_ECMA_ARRAY:
+      {
+	nSize -= 4;
+
+	/* next comes the rest, mixed array has a final 0x000009 mark and names, so its an object */
+	nRes = AMF_Decode(&prop->p_vu.p_object, pBuffer + 4, nSize, TRUE);
+	if (nRes == -1)
+	  return -1;
+	nSize -= nRes;
+	break;
+      }
+    case AMF_OBJECT_END:
+      {
+	return -1;
+	break;
+      }
+    case AMF_STRICT_ARRAY:
+      {
+	unsigned int nArrayLen = AMF_DecodeInt32(pBuffer);
+	nSize -= 4;
+
+	nRes = AMF_DecodeArray(&prop->p_vu.p_object, pBuffer + 4, nSize,
+				   nArrayLen, FALSE);
+	if (nRes == -1)
+	  return -1;
+	nSize -= nRes;
+	break;
+      }
+    case AMF_DATE:
+      {
+	RTMP_Log(RTMP_LOGDEBUG, "AMF_DATE");
+
+	if (nSize < 10)
+	  return -1;
+
+	prop->p_vu.p_number = AMF_DecodeNumber(pBuffer);
+	prop->p_UTCoffset = AMF_DecodeInt16(pBuffer + 8);
+
+	nSize -= 10;
+	break;
+      }
+    case AMF_LONG_STRING:
+    case AMF_XML_DOC:
+      {
+	unsigned int nStringSize = AMF_DecodeInt32(pBuffer);
+	if (nSize < (long)nStringSize + 4)
+	  return -1;
+	AMF_DecodeLongString(pBuffer, &prop->p_vu.p_aval);
+	nSize -= (4 + nStringSize);
+	if (prop->p_type == AMF_LONG_STRING)
+	  prop->p_type = AMF_STRING;
+	break;
+      }
+    case AMF_RECORDSET:
+      {
+	RTMP_Log(RTMP_LOGERROR, "AMF_RECORDSET reserved!");
+	return -1;
+	break;
+      }
+    case AMF_TYPED_OBJECT:
+      {
+	RTMP_Log(RTMP_LOGERROR, "AMF_TYPED_OBJECT not supported!");
+	return -1;
+	break;
+      }
+    case AMF_AVMPLUS:
+      {
+	int nRes = AMF3_Decode(&prop->p_vu.p_object, pBuffer, nSize, TRUE);
+	if (nRes == -1)
+	  return -1;
+	nSize -= nRes;
+	prop->p_type = AMF_OBJECT;
+	break;
+      }
+    default:
+      RTMP_Log(RTMP_LOGDEBUG, "%s - unknown datatype 0x%02x, @%p", __FUNCTION__,
+	  prop->p_type, pBuffer - 1);
+      return -1;
+    }
+
+  return nOriginalSize - nSize;
+}
+
+// LIBRARY twin AMF_DecodeArray @0x00249a04: toml row is sourceless match-lib
+// LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below
+// byte-matches RELOC from upstream amf.c -- proven duplicate, not
+// missing binding (qrencode/tinyxml2 twin convention). No ADDRESS
+// anchor: rebind blocked in this lane (toml + lib_batch7_rtmp.c
+// outside writable scope; see its header on cross-file rehome).
+int
+AMF_DecodeArray(AMFObject *obj, const char *pBuffer, int nSize,
+		int nArrayLen, int bDecodeName)
+{
+  int nOriginalSize = nSize;
+  int bError = FALSE;
+
+  obj->o_num = 0;
+  obj->o_props = NULL;
+  while (nArrayLen > 0)
+    {
+      AMFObjectProperty prop;
+      int nRes;
+      nArrayLen--;
+
+      if (nSize <= 0)
+	{
+	  bError = TRUE;
+	  break;
+	}
+      nRes = AMFProp_Decode(&prop, pBuffer, nSize, bDecodeName);
+      if (nRes == -1)
+	{
+	  bError = TRUE;
+	  break;
+	}
+      else
+	{
+	  nSize -= nRes;
+	  pBuffer += nRes;
+	  AMF_AddProp(obj, &prop);
+	}
+    }
+  if (bError)
+    return -1;
+
+  return nOriginalSize - nSize;
+}
+
+// LIBRARY twin AMF_Decode @0x00249a6c: toml row is sourceless match-lib
+// LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below
+// byte-matches RELOC from upstream amf.c -- proven duplicate, not
+// missing binding (qrencode/tinyxml2 twin convention). No ADDRESS
+// anchor: rebind blocked in this lane (toml + lib_batch7_rtmp.c
+// outside writable scope; see its header on cross-file rehome).
+int
+AMF_Decode(AMFObject *obj, const char *pBuffer, int nSize, int bDecodeName)
+{
+  int nOriginalSize = nSize;
+  int bError = FALSE;		/* if there is an error while decoding - try to at least find the end mark AMF_OBJECT_END */
+
+  obj->o_num = 0;
+  obj->o_props = NULL;
+  while (nSize > 0)
+    {
+      AMFObjectProperty prop;
+      int nRes;
+
+      if (nSize >=3 && AMF_DecodeInt24(pBuffer) == AMF_OBJECT_END)
+	{
+	  nSize -= 3;
+	  bError = FALSE;
+	  break;
+	}
+
+      if (bError)
+	{
+	  RTMP_Log(RTMP_LOGERROR,
+	      "DECODING ERROR, IGNORING BYTES UNTIL NEXT KNOWN PATTERN!");
+	  nSize--;
+	  pBuffer++;
+	  continue;
+	}
+
+      nRes = AMFProp_Decode(&prop, pBuffer, nSize, bDecodeName);
+      if (nRes == -1)
+	{
+	  bError = TRUE;
+	  break;
+	}
+      else
+	{
+	  nSize -= nRes;
+	  if (nSize < 0)
+	    {
+	      bError = TRUE;
+	      break;
+	    }
+	  pBuffer += nRes;
+	  AMF_AddProp(obj, &prop);
+	}
+    }
+
+  if (bError)
+    return -1;
+
+  return nOriginalSize - nSize;
+}
+
+// LIBRARY twin AMF3CD_GetProp @0x00249ae8: toml row is sourceless match-lib
+// LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below
+// byte-matches RELOC from upstream amf.c -- proven duplicate, not
+// missing binding (qrencode/tinyxml2 twin convention). No ADDRESS
+// anchor: rebind blocked in this lane (toml + lib_batch7_rtmp.c
+// outside writable scope; see its header on cross-file rehome).
+AVal *
+AMF3CD_GetProp(AMF3ClassDef *cd, int nIndex)
+{
+  if (nIndex >= cd->cd_num)
+    return (AVal *)&AV_empty;
+  return &cd->cd_props[nIndex];
 }
