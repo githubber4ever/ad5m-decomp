@@ -105,7 +105,7 @@ public:
 
 class NimManager : public QObject {
 public:
-    uint8_t pad_reg[0x14];     // +0x08..+0x1b m_regInfo.a/b/id/c (flat; see layout note)
+    uint8_t m_regInfo_ab_id_c[0x14]; // +0x08..+0x1b m_regInfo.a/b/id/c (flat; see layout note)
     std::string m_regInfo_d;   // +0x1c m_regInfo.d (ff_batch10_net_cloud sendP2PDataMsg target)
     std::string m_regInfo_e;   // +0x20 m_regInfo.e (ff_batch10_net_cloud sendP2PDataMsg target)
     uint8_t pad24[0x04];       // +0x24..+0x27

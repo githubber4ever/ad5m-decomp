@@ -182,11 +182,15 @@ struct general_config {
 // SYMBOL: _ZN14general_configD1Ev
 general_config::~general_config() {}
 
+// Config-block spelling (base Config+0xc8 per ff_batch8_config_set.cpp
+// typed view: status bool @+0xc8, account/regCode/serverUrl strings
+// @+0xcc/+0xd0/+0xd4 via setFlashCloudAccount @0xf3bd1 etc.).
 struct flash_cloud_config {
-    uint8_t pad_0[0x4];
-    std::string s_0; // +0x4
-    std::string s_1; // +0x8
-    std::string s_2; // +0xc
+    bool status;              // +0x00 (Config+0xc8 m_flashCloudStatus)
+    uint8_t pad_1[0x3];       // +0x01..+0x03
+    std::string account;      // +0x04 (m_flashCloudAccount)
+    std::string regCode;      // +0x08 (m_flashCloudRegCode)
+    std::string serverUrl;    // +0x0c (m_flashCloudServerUrl)
     ~flash_cloud_config();
 };
 // ADDRESS: FIRMWAREEXE 0x000f7790
@@ -194,70 +198,95 @@ struct flash_cloud_config {
 flash_cloud_config::~flash_cloud_config() {}
 
 
+// Config+0xf0 block (ff_batch8_config_set.cpp: status @+0xf0,
+// account/PINCode/serialNo @+0xf4/+0xf8/+0xfc).
 struct polar_cloud_config {
-    uint8_t pad_0[0x4];
-    std::string s_0; // +0x4
-    std::string s_1; // +0x8
-    std::string s_2; // +0xc
+    bool status;              // +0x00 (Config+0xf0 m_polarCloudStatus)
+    uint8_t pad_1[0x3];       // +0x01..+0x03
+    std::string account;      // +0x04 (m_polarCloudAccount)
+    std::string pinCode;      // +0x08 (m_polarCloudPINCode)
+    std::string serialNo;     // +0x0c (m_polarCloudSerialNo)
     ~polar_cloud_config();
 };
 // ADDRESS: FIRMWAREEXE 0x000f787c
 // SYMBOL: _ZN18polar_cloud_configD1Ev
 polar_cloud_config::~polar_cloud_config() {}
 
+// Config+0x118 block (ff_batch8_config_set.cpp: status @+0x118,
+// code/token @+0x11c/+0x120).
 struct printeros_cloud_config {
-    uint8_t pad_0[0x4];
-    std::string s_0; // +0x4
-    std::string s_1; // +0x8
+    bool status;              // +0x00 (Config+0x118 m_printerOsStatus)
+    uint8_t pad_1[0x3];       // +0x01..+0x03
+    std::string code;         // +0x04 (m_printerOsCode)
+    std::string token;        // +0x08 (m_printerOsToken)
     ~printeros_cloud_config();
 };
 // ADDRESS: FIRMWAREEXE 0x000f7968
 // SYMBOL: _ZN22printeros_cloud_configD1Ev
 printeros_cloud_config::~printeros_cloud_config() {}
 
+// Config+0x160 block (ff_batch8_config_set.cpp: wifiHotspot/
+// wifiStation/ethernet/lanMode/udhcp/manual bools @+0x160..+0x165,
+// ip/gateway/netmask/dns strings @+0x168..+0x174).
 struct network_config {
-    uint8_t pad_0[0x8];
-    std::string s_0; // +0x8
-    std::string s_1; // +0xc
-    std::string s_2; // +0x10
-    std::string s_3; // +0x14
+    bool wifiHotspotStatus;   // +0x00 (Config+0x160)
+    bool wifiStationStatus;   // +0x01
+    bool ethernetStatus;      // +0x02
+    bool lanModeStatus;       // +0x03
+    bool networkUdhcpcStatus; // +0x04
+    bool networkManualStatus; // +0x05
+    uint8_t pad_6[0x2];       // +0x06..+0x07
+    std::string ip;           // +0x08 (m_networkIp)
+    std::string gateway;      // +0x0c (m_networkGateway)
+    std::string netmask;      // +0x10 (m_networkNetmask)
+    std::string dns;          // +0x14 (m_networkDns)
     ~network_config();
 };
 // ADDRESS: FIRMWAREEXE 0x000f7a0c
 // SYMBOL: _ZN14network_configD1Ev
 network_config::~network_config() {}
 
+// Config+0x1b8 block (ff_batch8_config_set.cpp: first bool @+0x1b8,
+// user/pass strings @+0x1bc/+0x1c0).
 struct web_console_config {
-    uint8_t pad_0[0x4];
-    std::string s_0; // +0x4
-    std::string s_1; // +0x8
+    bool first;               // +0x00 (Config+0x1b8 m_webConsoleFirst)
+    uint8_t pad_1[0x3];       // +0x01..+0x03
+    std::string user;         // +0x04 (m_webConsoleUser)
+    std::string pass;         // +0x08 (m_webConsolePass)
     ~web_console_config();
 };
 // ADDRESS: FIRMWAREEXE 0x000f7b44
 // SYMBOL: _ZN18web_console_configD1Ev
 web_console_config::~web_console_config() {}
 
+// Config+0x1e0 block (initWebConsoleInfo @0xec879 assigns strings
+// @+0x1e0/+0x1e4/+0x1e8, zeroes ints @+0x1ec..+0x208, "" @+0x20c..
+// +0x214, 200 @+0x218, "idle" @+0x21c, zero @+0x220, str @+0x224;
+// ff_batch8_config_set.cpp m_info_* spellings). Int slots keep
+// offset-indexed names (no semantic name evidenced).
 struct webConsole_info {
-    std::string s_0; // +0x0
-    std::string s_1; // +0x4
-    std::string s_2; // +0x8
-    uint8_t pad_c[0x20];
-    std::string s_3; // +0x2c
-    std::string s_4; // +0x30
-    std::string s_5; // +0x34
-    uint8_t pad_38[0x4];
-    std::string s_6; // +0x3c
-    uint8_t pad_40[0x4];
-    std::string s_7; // +0x44
+    std::string s_0; // +0x00 (Config+0x1e0, "50-300 microns")
+    std::string s_1; // +0x04 (Config+0x1e4)
+    std::string s_2; // +0x08 (Config+0x1e8)
+    int i_1ec[8];    // +0x0c..+0x2b (zeroed ints @Config+0x1ec..+0x208)
+    std::string s_3; // +0x2c (Config+0x20c)
+    std::string s_4; // +0x30 (Config+0x210)
+    std::string s_5; // +0x34 (Config+0x214)
+    int i_218;       // +0x38 (Config+0x218, =200 @0xec902)
+    std::string s_6; // +0x3c (Config+0x21c, "idle")
+    int i_220;       // +0x40 (Config+0x220, zeroed)
+    std::string s_7; // +0x44 (Config+0x224)
     ~webConsole_info();
 };
 // ADDRESS: FIRMWAREEXE 0x000f7be8
 // SYMBOL: _ZN15webConsole_infoD1Ev
 webConsole_info::~webConsole_info() {}
 
+// Config+0x248 pair (ff_batch8_config_set.cpp: userName @+0x248,
+// userImage @+0x24c).
 struct app_user_config {
-    std::string s_0; // +0x0
-    std::string s_1; // +0x4
+    std::string userName;  // +0x00 (Config+0x248)
+    std::string userImage; // +0x04 (Config+0x24c)
     ~app_user_config();
 };
 // ADDRESS: FIRMWAREEXE 0x000f7e60
@@ -281,15 +310,18 @@ struct region_domains {
 // SYMBOL: _ZN14region_domainsD1Ev
 region_domains::~region_domains() {}
 
+// Config+0x268 block (ff_batch8_config_set.cpp / setPlatformAppUrl
+// @0xf46b9 writes @+0x268 and @+0x274, setBootstrapUrl @+0x270;
+// s3..s7 are region_domains @+0x274..+0x284).
 struct platform_config {
-    std::string s_0; // +0x0
-    std::string s_1; // +0x4
-    std::string s_2; // +0x8
-    std::string s_3; // +0xc
-    std::string s_4; // +0x10
-    std::string s_5; // +0x14
-    std::string s_6; // +0x18
-    std::string s_7; // +0x1c
+    std::string platformAppUrl;    // +0x00 (Config+0x268)
+    std::string platformHealthxUrl; // +0x04 (Config+0x26c)
+    std::string bootstrapUrl;      // +0x08 (Config+0x270)
+    std::string cloudDomain;       // +0x0c (Config+0x274, region_domains.appUrl slot)
+    std::string mqttDomain;        // +0x10 (Config+0x278)
+    std::string ossDomain;         // +0x14 (Config+0x27c)
+    std::string cdnDomain;         // +0x18 (Config+0x280)
+    std::string apiDomain;         // +0x1c (Config+0x284)
     ~platform_config();
 };
 // ADDRESS: FIRMWAREEXE 0x000f8084

@@ -394,18 +394,30 @@ extern "C" int puts(const char *);
 // slots proven by ctor/X264Init/X264Release/X264Encode are named.
 class RTMPControl {
 public:
-    uint8_t m_pad_head[0x18]; // QObject head +0x00..+0x17
+    uint8_t m_pad_head8[0x08]; // QObject head +0x00..+0x07
+    // +0x08 QString assigned by setStreamUrl(QString) @0x226805
+    // (`add.w r0,r6,#8` + QString::operator= @0x2268fa; arg is
+    // QString per mangled _ZN11RTMPControl14setStreamUrlE7QString).
+    // Sized 4B (single Data* on ARM32) under both Qt and stub modes.
+    QString m_streamUrl;       // +0x08
+    uint32_t m_field_c;        // +0x0c (ctor-adjacent slot; no evidenced name)
+    uint32_t m_field_10;       // +0x10 (ctor zeroes @0x226b9e; name not evidenced)
+    uint8_t m_pad14[0x04];     // +0x14..+0x17
     x264_param_t_stub *m_param; // +0x18 (X264Init: operator new(24) -> x264_param_default(this+0x18))
     uint8_t m_pad0[0x374 - 0x1c]; // +0x1c..+0x373 (incl width@+0x34,height@+0x38,fps@+0x2c8)
     x264_nal_t_stub *m_nal;      // +0x374 (X264Init/X264Release nal array, stride 32)
     x264_picture_t_stub m_pic;  // +0x378 (X264Encode member pic; plane@+0x3b4)
     uint8_t m_pad1[0x438 - (0x378 + sizeof(x264_picture_t_stub))];
     void *m_x264Encoder;        // +0x438 (x264_encoder_open handle; X264Encode cbz @0x2265ea, Release closes it)
-    uint8_t m_pad2[0x454 - 0x43c]; // +0x43c..+0x453 (incl +0x440/+0x444 freed in Release)
+    uint8_t m_pad2a[0x04];      // +0x43c..+0x43f
+    void *m_field440;           // +0x440 (ctor zero @0x226cbc; X264Release frees via operator delete @0x22776c then nulls, also nulls +0x448)
+    void *m_field444;           // +0x444 (ctor zero @0x226cc0; X264Release frees @0x227780 then nulls, also nulls +0x44c)
+    uint8_t m_pad2b[0x454 - 0x448]; // +0x448..+0x453 (incl adjacent +0x448/+0x44c null stores in Release)
     bool m_encodeFlag;         // +0x454 (ctor strb 0 @0x226ca4; X264Encode ldrb [r0,#0x454])
     bool m_isConnect;          // +0x455 (ctor strb 0 @0x226cb0; get/setIsConnect lock @+0x458)
     uint8_t m_pad3[2];
     QMutex m_mutex;            // +0x458 (ctor QMutex(this+0x458) @0x226b98)
+    uint8_t m_pad_tail[0x474 - 0x45c]; // +0x45c..+0x473 (ctor zeroes ptrs @+0x460..+0x470)
 
     int X264Encode(unsigned char *img, int *result);
     bool getIsConnect();
