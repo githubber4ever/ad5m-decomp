@@ -55,8 +55,10 @@ class XMLVisitor;
 // (AlibabaCloud::OSS::tinyxml2, embedded tinyxml2 in
 // third_party/aliyun-oss-cpp-sdk/sdk/src/external/tinyxml2).
 // Attribution: all 36 bodies are LIBRARY, never FUNCTION/GAME.
-// Toml rows 0x0034a7e4/0x0034a930/0x0034aa30 are sourceless match-lib
-// duplicates (kind=LIBRARY, no file=): their bodies live here
+// Toml rows 0x00349fa4/0x0034a7e4/0x0034a930/0x0034aa30/0x0034b728/
+// 0x0034b8a0/0x0034ba18/0x0034d598/0x0034d600/0x0034d654 (10) are
+// sourceless match-lib LIBRARY rows (kind=LIBRARY, note tinyxml2
+// (aliyun-oss-cpp-sdk), no file=): their bodies live here
 // (RELOC-verified, cf. SYMBOL annotation lines below), but plain
 // `rebrew source binding rebind <va> src/firmwareexe/lib_batch9_oss_tinyxml2.cpp`
 // currently fails (`must compile one unambiguous definition` /
