@@ -314,6 +314,10 @@ def build_ext4_image(
     # truncate a longer label, so reject it instead of losing data.
     if len(label.encode("utf-8")) > 16:
         raise ValueError(f"ext4 label exceeds 16 bytes: {label!r}")
+    # ext4 ctime is a 32-bit epoch; an out-of-range fake_time would wrap
+    # in debugfs/mke2fs and silently break byte-identical output.
+    if not 0 <= int(fake_time) <= 0xFFFFFFFF:
+        raise ValueError(f"fake_time out of range (0..4294967295): {fake_time!r}")
 
     # Validate UUID format before mutating the caller's source tree.
     canonical_uuid = str(uuid.UUID(fs_uuid))
@@ -529,6 +533,8 @@ def main(argv: list[str] | None = None) -> int:
         _sde_default = int(_sde) if _sde is not None else DEFAULT_FAKE_TIME
     except ValueError:
         parser.error(f"SOURCE_DATE_EPOCH={_sde!r} is not a valid integer timestamp")
+    if not 0 <= _sde_default <= 0xFFFFFFFF:
+        parser.error(f"SOURCE_DATE_EPOCH={_sde!r} is out of range (0..4294967295)")
     parser.add_argument(
         "--fake-time",
         type=int,
@@ -546,6 +552,8 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("Specify at least one of --rootfs-out or --udisk-out")
     if args.rootfs_out is not None and args.rootfs_dir is None:
         parser.error("--rootfs-out requires --rootfs-dir")
+    if not 0 <= args.fake_time <= 0xFFFFFFFF:
+        parser.error(f"--fake-time={args.fake_time!r} is out of range (0..4294967295)")
 
     verify = not args.no_verify
 

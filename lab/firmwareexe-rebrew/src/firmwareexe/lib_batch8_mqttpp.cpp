@@ -3,11 +3,12 @@
 #include <string>
 #include <memory>
 
-// LIBRARY paho-mqtt-cpp 1.2 (pinned third_party/paho.mqtt.cpp),
-// kind="LIBRARY" (note "paho-mqtt-cpp 1.2") in rebrew-functions.toml,
-// -O2 -std=gnu++11 -fno-exceptions. Third-party LIBRARY code, not
-// first-party FUNCTION. Verified against pinned upstream headers
-// (callback/token/ssl_options/connect_options/create_options/
+// Attribution: paho-mqtt-cpp 1.2 library code (pinned
+// third_party/paho.mqtt.cpp), kind="LIBRARY" (note "paho-mqtt-cpp
+// 1.2") in rebrew-functions.toml, -O2 -std=gnu++11 -fno-exceptions.
+// Third-party library code, not first-party rows. Verified against
+// pinned upstream headers (callback/token/ssl_options/
+// connect_options/create_options/
 // properties/async_client) and stock disasm.
 //
 // TU layout (consolidated): paho-mqtt-cpp 1.2, one class block per
