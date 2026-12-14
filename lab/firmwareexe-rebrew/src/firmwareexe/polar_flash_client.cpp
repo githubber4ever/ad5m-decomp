@@ -1313,7 +1313,16 @@ public:
     int m_downloadProgress;          // +0x28
     int m_currentPrintState;         // +0x2c (ctor str 0 @0x15f486; statusUpdate
                                      // stores the active print state @0x16843a)
-    std::string strings_0x30[3];     // +0x30/+0x34/+0x38 (empty-rep)
+    // +0x30/+0x34/+0x38 (was strings_0x30[3]): empty-rep in ctor
+    // @0x15f38c..0x15f390; polarCloudStart assigns Config getters
+    // in order: getPolarCloudAccount @0x15fd0e -> +0x30 @0x15fd14,
+    // getPolarCloudPINCode @0x15fd38 -> +0x34 @0x15fd3e,
+    // getPolarCloudSerialNo @0x15fd5a -> +0x38 @0x15fd60 (each via
+    // string assign PLT @0x300c4, r1=this+off); statusUpdate reads
+    // +0x38 as ssio key @0x167b34, +0x18 as key @0x16812a.
+    std::string m_polarCloudAccount; // +0x30
+    std::string m_polarCloudPINCode; // +0x34
+    std::string m_polarCloudSerialNo; // +0x38
     int m_timerWord3c;               // +0x3c (word in former pad3c; no
                                      // separate access evidenced)
     QTimer *m_statusTimer;           // +0x40 (cancelStatusUpdate @0x160e48:
