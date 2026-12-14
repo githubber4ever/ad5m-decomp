@@ -689,6 +689,11 @@ static ZPOS64_T unz64local_SearchCentralDir64(const unz_filefunc64_32_def *pzlib
     return relativeOffset;
 }
 
+// unzOpenInternal body below byte-matches stock (1388B, .symtab) at
+// this TU canonical -O0 flags (RELOC 1388/1388 verified via explicit
+// VA+size+symbol+cflags test); whole-file test SKIPs it only because
+// no toml row carries its extent yet, a metadata-lane registration
+// outside this TU.
 // ADDRESS: FIRMWAREEXE 0x002a798c
 unzFile unzOpenInternal(const void *path, const unz_filefunc64_32_def *pzlib_filefunc64_32_def, int is64bitOpenFunction)
 {
