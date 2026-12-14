@@ -16,9 +16,24 @@
  * #if defined(USE_SELECT) (Socket.h pending_wset), and this build
  * uses poll (PAHO_USE_SELECT=OFF upstream default), so USE_SELECT is
  * undefined here. Socket_error is not in this TU: it is sourceless
- * LIBRARY RELOC from upstream Socket.o (-O3 -fPIC, match-lib).
- * Native symbol is _clientSockCompare (leading underscore, per
- * match-lib symbol output); stored name stays clientSockCompare.
+ * LIBRARY RELOC from upstream Socket.o (-O3 -DNDEBUG -fPIC
+ * -DOPENSSL -D_GNU_SOURCE -DPAHO_MQTT_STATIC -fvisibility=hidden,
+ * match-lib; recorded cflags on 193 of 218 sourceless paho C rows,
+ * other 25 carry plain -O3 -DNDEBUG -fPIC).
+ * Native symbol is clientSockCompare (stock .symtab type t @0x382284,
+ * no leading underscore); stored name/symbol stay clientSockCompare.
+ * Remaining unmatched paho C (2026-12-14 audit, pinned 1.3.13):
+ * upstream MQTTAsync.c/MQTTAsyncUtils.c/MQTTProtocolClient.c/
+ * Socket.c/WebSocket.c large bodies (e.g. MQTTAsync_create @0x3802a4,
+ * MQTTAsync_connect @0x380784, Socket_close @0x38ddb8) match at
+ * plain -O2 without -DOPENSSL (dry-run: 19 MQTTAsync.c + 11
+ * MQTTAsyncUtils.c RELOC, 5,472 B) but not at the recorded
+ * -O3 -DOPENSSL sourceless cflags (only 3/53 MQTTAsync symbols);
+ * bind via `rebrew match-lib --source-dir ../../third_party/
+ * paho.mqtt.c/src --cflags "...-O2" --apply` in a run whose scope
+ * includes rebrew-functions.toml. TreeRemoveKey @0x39759c (4 B) is
+ * the only other unmatched Tree symbol. This TU's 28 rows are
+ * unaffected (all plain -O2, 26 EXACT + 2 -O2 -fPIC).
  * Consolidation: already library-owned single TU (28 EXACT rows);
  * no merge with lib_batch7/8 fragments without a rebrew rebind. */
 
