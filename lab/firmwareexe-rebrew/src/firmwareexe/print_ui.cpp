@@ -1,8 +1,9 @@
 // Consolidation re-verified 2026-12-14 (rebrew per-file
-// --no-promote: 38/38 RELOC tested here, 39 anchors total; the
-// anchor 0x0013b0bc is RELOC via explicit --symbol test, skipped
-// by file-level test for the stale toml row noted below): bodies
-// in strict VA order, no VA moved, no duplicate VA (each VA has
+// --no-promote: 38/38 RELOC tested here, 40 anchors total;
+// filamentTotalCount @0x00138228 has no toml row (SKIP; size-0 lint)
+// and 0x0013b0bc is RELOC via explicit --va test,
+// skipped by file-level test for the stale toml row noted below):
+// bodies in strict VA order, no VA moved, no duplicate VA (each VA has
 // exactly one anchored definition tree-wide). Flags: plain -O2
 // project default for every row bound here; the ff_batch10_ui_core
 // siblings initPrintStep/trim carry -O2 -std=gnu++11
@@ -973,14 +974,6 @@ void Print::on_detail_clicked()
     }
 }
 
-// ADDRESS: FIRMWAREEXE 0x00138228
-// SYMBOL: _ZN5Print18filamentTotalCountEf
-void Print::filamentTotalCount(float file)
-{
-    qDebug() << "../source/UI/print.cpp" << __FUNCTION__ << "filament total: " << file;
-    getConfigFile()->configFile()->setFilamentCumulative(file);
-}
-
 // ADDRESS: FIRMWAREEXE 0x00130f90
 // SYMBOL: _ZN5Print19on_speedDec_clickedEv
 void Print::on_speedDec_clicked()
@@ -1084,6 +1077,14 @@ void Print::doAutoCalibrationComplete()
     } else {
         resetZcheck(true, true, false);
     }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00138228
+// SYMBOL: _ZN5Print18filamentTotalCountEf
+void Print::filamentTotalCount(float file)
+{
+    qDebug() << "../source/UI/print.cpp" << __FUNCTION__ << "filament total: " << file;
+    getConfigFile()->configFile()->setFilamentCumulative(file);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0013a4b0
