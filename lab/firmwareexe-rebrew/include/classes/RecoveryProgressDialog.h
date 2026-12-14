@@ -12,8 +12,10 @@ struct RecoveryProgressDialog {
     QWidget *widget;           // +0x00 "widget" (setupUi @0x253708)
     QProgressBar *progressBar; // +0x04 "progressBar" (setValue [ui,#4])
     QLabel *label;             // +0x08 "label" (setLabelText [ui,#8])
-    void *slot_0c;             // +0x0c (setupUi tail, unnamed here)
-    void *slot_10;             // +0x10 (setupUi tail, unnamed here)
+    // No further members: setupUi @0x253708 allocates exactly
+    // 12B (Ui_RecoveryProgressDialog::setupUi rx 0x3d1a80); the
+    // +0x0c/+0x10 tail slots previously listed here were invented
+    // and contradicted the 12B allocation + 3 stores str [r?,#0/4/8].
 };
 }
 
