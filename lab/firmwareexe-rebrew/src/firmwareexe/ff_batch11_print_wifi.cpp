@@ -12,12 +12,13 @@
 // Print 0x12f0b4.., HttpCmdManager 0x1d58e0), all rows
 // -O2 -ffunction-sections with real Qt 4.8.6 headers per
 // rebrew-functions.toml. Splitting per class into wifi_info.cpp/
-// print_ui.cpp/settings_ui.cpp needs a rebrew rehome, which
-// refuses C++ method names even for the current file (probe:
-// does-not-define MainWindow::guiderPrintResult on an owning TU;
-// colon-NAME form corrupts the mangled symbol -- see
-// ff_batch8_singletons.cpp header). Keep as-is until rehome handles
-// .cpp methods; do not merge -O0 ffsdk or stub-Qt TUs here
+// print_ui.cpp/settings_ui.cpp needs a rebrew rehome. Re-probed
+// with rebrew 6.154.0: bare `0xVA=<path>` still fails on C++
+// methods ("does not define <Class>::<method>", even for the
+// current file); `:NAME` works only for plain names (mangled /
+// `Class::method` NAMEs rejected, and six rows here are
+// scaffold-only with no full toml entry to rebind). Keep as-is
+// until rehome binds .cpp methods; do not merge -O0 ffsdk or stub-Qt TUs here
 // (different cflags). Print::mainDoPrintSetControl (0x13b028) is
 // defined once, anchored in ff_batch8_ui_extra.cpp; see Print block.
 #include <QtCore/QList>

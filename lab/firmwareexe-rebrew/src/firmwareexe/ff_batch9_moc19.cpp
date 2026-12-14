@@ -17,10 +17,13 @@ struct QMetaObject {
 // @0x26b498 / qt_metacall @0x26b4c4 in moc_metacall.cpp).
 // Renaming to the class-owned moc_unloadfilament.cpp needs a
 // rebrew rehome, which refuses C++ method names even for the
-// current file (re-probed: `rehome
-// 0x26b488=ff_batch9_moc19.cpp --dry-run` -> "does not define
-// UnloadFilament::qt_static_metacall"); keep ff_batch9_moc19.cpp binding
-// until rehome handles .cpp methods. Do not merge with -O0 or
+// current file (re-probed with rebrew 6.154.0: bare
+// `0x26b488=src/firmwareexe/ff_batch9_moc19.cpp --dry-run` ->
+// "does not define UnloadFilament::qt_static_metacall"; the
+// `:NAME` form accepts only plain names like `qt_static_metacall`
+// and rejects mangled/`Class::method` names, which would corrupt
+// the row's symbol); keep ff_batch9_moc19.cpp binding until
+// rehome binds .cpp methods. Do not merge with -O0 or
 // Qt-include TUs. Unanchored qt_metacall below duplicates the
 // anchored copy in moc_metacall.cpp (0x26b4c4) but is load-bearing:
 // removing it makes qt_static_metacall unused, both anchors fail.

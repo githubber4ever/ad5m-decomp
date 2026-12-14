@@ -29,6 +29,7 @@ typedef size_t z_size_t;
 #define MOD63(a) a %= BASE
 
 // ADDRESS: FIRMWAREEXE 0x002a6224
+// SYMBOL: adler32_z
 uLong adler32_z(uLong adler, const Bytef *buf, z_size_t len)
 {
     unsigned long sum2;

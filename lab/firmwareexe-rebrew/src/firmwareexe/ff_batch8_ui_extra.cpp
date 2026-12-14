@@ -15,13 +15,16 @@
 // ff_batch10_ui_core.cpp / ff_batch11_print_wifi.cpp have been
 // removed (verified: no other definition of these symbols in
 // those TUs); the single anchored copies here are canonical.
-// Consolidation blocked (re-probed): `rebrew source rehome
-// 0x449e0=<dest>.cpp --dry-run` refuses C++ methods
-// ("does not define MainWindow::guiderPrintResult"), so these
-// five -O2 stub-Qt bodies cannot move to ff_batch11_mainwindow.cpp
-// (Qt-include TU, different cflags) or ff_batch11_print_wifi.cpp
-// (-ffunction-sections Qt) until rehome handles .cpp methods and
-// rebrew-functions.toml rebinding is in scope.
+// Consolidation blocked (re-probed with rebrew 6.154.0): bare
+// `rebrew source rehome 0x449e0=<dest>.cpp --dry-run` refuses
+// C++ methods ("does not define MainWindow::guiderPrintResult",
+// even for this owning file); the `:NAME` escape hatch accepts
+// only plain names and rejects mangled/`Class::method` names.
+// So these five -O2 stub-Qt bodies cannot move to
+// ff_batch11_mainwindow.cpp (Qt-include TU, different cflags)
+// or ff_batch11_print_wifi.cpp (-ffunction-sections Qt) until
+// rehome binds .cpp methods and rebrew-functions.toml
+// rebinding is in scope.
 struct QMetaObject;
 class QObject {
 public:
@@ -102,6 +105,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0007c1b4
+// SYMBOL: _ZN8Settings14closeAllWidgetEv
 void Settings::closeAllWidget()
 {
     if (NetworkEth::instNetworkEth) { NetworkEth::instNetworkEth->close(); NetworkEth::instNetworkEth = 0; }
