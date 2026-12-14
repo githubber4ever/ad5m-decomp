@@ -1,7 +1,12 @@
 // TU layout (getter half of Config.cpp, plain -O2, 49 anchored rows):
 // getPlatformAppUrl @0xecba8 .. getLcdProtect @0xf20a8 in VA order.
-// Already single class-owned TU (one Config def, 49 getters in VA
-// order); setter/typed siblings stay separate by flag/layout (below).
+// One original Config.cpp TU (STT_FILE Config.cpp 202 funcs/49422B,
+// metadata/tu-coverage.txt); this file is its getter half (one
+// Config def, 49 getters in VA order). Setter/typed siblings stay
+// separate by flag/layout (below): setters interleave in VA order
+// (setLeftExtruderXOffset @0xed010 between getPlatformHealthxUrl
+// and getLeftExtruderXOffset), so getter/setter split is a
+// tree artefact, not two original TUs.
 // Pair with ff_batch8_config_set.cpp (setter half, -O2 -std=gnu++11,
 // VA-contiguous interleaved 0xed010..0xf4928) and typed-layout
 // offshoots getBootstrapUrl/setRegionDomains in ff_batch10_small.cpp
@@ -23,6 +28,7 @@
 // raw arrays. Note +0x268 is m_platformAppUrl (setPlatformAppUrl writes
 // raw+0x268 and raw+0x274), not ff_batch10_small's m_s0_copy.
 #include <stdint.h>
+#include <stddef.h>
 #include <pthread.h>
 #include <string>
 
@@ -296,6 +302,15 @@ public:
     bool getCheckAppFrist();
     bool getLcdProtect();
 };
+
+// Layout pins (plain -O2, no -std=gnu++11: static_assert is
+// unavailable, typedef-array pins are codegen-neutral; offsets
+// per ff_batch9_config_str/ff_batch8_config_set typed views).
+typedef char config_get_mutex_off[(offsetof(Config, m_mutex) == 0x2f0) ? 1 : -1];
+typedef char config_get_loglvl_off[(offsetof(Config, typed.m_logLevel) == 0x18) ? 1 : -1];
+typedef char config_get_appurl_off[(offsetof(Config, typed.m_platformAppUrl_raw) == 0x268) ? 1 : -1];
+typedef char config_get_str20c_off[(offsetof(Config, typed.m_info_str_20c_raw) == 0x20c) ? 1 : -1];
+typedef char config_get_int218_off[(offsetof(Config, typed.m_info_int_218) == 0x218) ? 1 : -1];
 
 // ADDRESS: FIRMWAREEXE 0x000ecba8
 // SYMBOL: _ZN6Config17getPlatformAppUrlEv

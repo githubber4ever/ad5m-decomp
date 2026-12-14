@@ -17,28 +17,46 @@
 #include <vector>
 
 // TU cluster (all -O2 -std=gnu++11 per rebrew-functions.toml; do not
-// merge -O0 ffsdk bodies here), class-owned sections in VA order:
+// merge -O0 ffsdk bodies here), class-owned sections in VA order,
+// provenance per .symtab STT_FILE (tools/cpp_elf_import.py tus +
+// metadata/tu-coverage.txt: Base64 3 funcs/1088B, UrlSaveBase64
+// 3/1098B, HttpCmdManager 26, AliLiveUrlGenerator 8, CrashBacktrace
+// 5, Wifi 59, qrencodeApp 30, drawWidget 24):
 //   1. CrashBacktrace.cpp TU: writeCrashToFd + registerCrashHandlers
 //      + setCrashLogPath, VA-contiguous 0xcd1c4..0xcd3b4 (one original
 //      TU per .symtab STT_FILE; crashHandler @0xcd284 in
 //      ff_batch9_app_o2.cpp, unwindCallback @0xcd2e8 in
 //      ff_batch9_free_funcs.cpp).
-//   2. WIFINAMESPACE::Wifi TU: exec_cmd_get_output @0xd7200 (own
-//      QDebug/QTextStream/QString stub section below).
-//   3. QrencodeApp TU: convertToGrayImage @0x1ac584 (own QImage/Qt
-//      stub section; its QString/QObject/QWidget spellings are
-//      TU-local duplicates of section 2's, never shared across TUs).
-//   4. base64 / joinHeaders / IsPointOnLine free-function TU:
-//      @0x1b0568, @0x1d56a4, @0x20f478, @0x243dd4.
-//   5. AliLiveUrlGenerator TU: VA-contiguous 0x2622e0..0x263820 incl.
-//      ctor (bound in ff_batch9_app_o2.cpp, identical flags; toml row
-//      for 0x2622e0 still binds the old file until a rebrew rehome —
-//      see ctor note below, no definition here).
-// Consolidation 2026-12-14: sections 1-5 are the cohesive class-owned
-// units of this file; stub types stay per-section (merging the two
-// QString/QObject spellings would couple sections 2 and 3 and risk
-// codegen drift, so they are deliberately not unified). No VA moved
-// across files this run (rehome needs toml writes out of scope).
+//   2. Wifi.cpp TU (WIFINAMESPACE::Wifi): exec_cmd_get_output
+//      @0xd7200 (own QDebug/QTextStream/QString stub section below;
+//      VA-adjacent Wifi methods getDisConnect @0xd6e68..setCountry
+//      @0xd74a8 in sibling TUs, same original TU, not moved here).
+//   3. qrencodeApp.cpp TU (QrencodeApp): convertToGrayImage
+//      @0x1ac584 (own QImage/Qt stub section; its QString/QObject/
+//      QWidget spellings are TU-local duplicates of section 2's,
+//      never shared across TUs).
+//   4a. Base64.cpp TU: base64Encode @0x1b0568 (skeleton Base64.cpp:
+//       1 unmatched of 3, _GLOBAL__sub_I_ @0x38804).
+//   4b. HttpCmdManager.cpp TU: joinHeaders @0x1d56a4 (LOCAL, sits
+//       before HttpCmdManager ctor @0x1d5a40 in VA order).
+//   4c. UrlSaveBase64.cpp TU: UrlSaveBase64::base64Encode
+//       @0x20f478 (skeleton: 2 unmatched of 3, base64Decode
+//       @0x20f688; distinct TU/charset from 4a, do not unify).
+//   4d. drawWidget.cpp TU: IsPointOnLine @0x243dd4 (skeleton
+//       drawWidget.cpp: Point_In_Polygon_2D @0x24403c unmatched
+//       there; IsIntersect @0x243ed0 twin in ff_batch10_serial_free.cpp).
+//   5. AliLiveUrlGenerator.cpp TU: VA-contiguous 0x2622e0..0x263820 incl.
+//      ctor (bound in ff_batch9_app_o2.cpp, identical flags; toml rows
+//      for 0x2622e0/0x262bc0/0x262f3c carry no file binding until a
+//      rebrew rehome — see ctor note below, no definition here).
+// Consolidation 2026-12-14: sections are the cohesive class-owned
+// units of this file, now split above by true STT_FILE TU (was one
+// mislabelled "free-function TU" for 4a-4d); stub types stay
+// per-section (merging the two QString/QObject spellings would
+// couple sections 2 and 3 and risk codegen drift, so they are
+// deliberately not unified). No VA moved across files this run
+// (rehome needs toml writes out of scope: cli `source rehome` is
+// C-only, `library bind-source` likewise rejects these C++ symbols).
 
 // ============================================================
 // Section 1: CrashBacktrace TU — writeCrashToFd (0x000cd1c4, 190B) +
@@ -400,6 +418,16 @@ public:
     QImage convertToGrayImage(const QImage &src);
 };
 
+// Layout pins (qrencodeApp.cpp TU head, metaObject @0x26e0f0 size
+// 0x14 proves derived size >= head): static_assert is available
+// here (-std=gnu++11 rows only for this file).
+static_assert(sizeof(QObject) == 0x08, "QObject stub 0x08");
+// QPaintDevice::painters is protected; pinned via QWidget projection below.
+static_assert(sizeof(QWidget) == 0x14, "QWidget stub head 0x14");
+static_assert(offsetof(QWidget, painters) == 0x0c, "QWidget painters +0x0c");
+static_assert(sizeof(QrencodeApp) == 0x14, "QrencodeApp head 0x14 (no own members used here)");
+static_assert(QImage::Format_ARGB32 == 5, "QImage Format_ARGB32 == 5 (cmp r0,#5 @0x1ac5a2)");
+
 // ADDRESS: FIRMWAREEXE 0x001ac584
 // SYMBOL: _ZN11QrencodeApp18convertToGrayImageERK6QImage
 QImage QrencodeApp::convertToGrayImage(const QImage &src)
@@ -439,7 +467,7 @@ QImage QrencodeApp::convertToGrayImage(const QImage &src)
 }
 
 // ============================================================
-// Section 4: free-function TU — base64Encode (0x001b0568, 528B)
+// Section 4a: Base64.cpp TU — base64Encode (0x001b0568, 528B)
 // ============================================================
 
 // _ZL13g_Base64Chars: LOCAL OBJECT @0x6a230c, .bss idx26, size 4
@@ -494,7 +522,7 @@ int base64Encode(const unsigned char *bytes_to_encode, unsigned int in_len, std:
     return 0;
 }
 
-// joinHeaders (0x001d56a4, 116B)
+// Section 4b: HttpCmdManager.cpp TU — joinHeaders (0x001d56a4, 116B)
 
 // ADDRESS: FIRMWAREEXE 0x001d56a4
 // SYMBOL: _ZL11joinHeadersRKSt6vectorISsSaISsEE
@@ -510,7 +538,7 @@ static __attribute__((used)) std::string joinHeaders(const std::vector<std::stri
     return result;
 }
 
-// UrlSaveBase64::base64Encode (0x0020f478, 528B)
+// Section 4c: UrlSaveBase64.cpp TU — UrlSaveBase64::base64Encode (0x0020f478, 528B)
 
 namespace UrlSaveBase64 {
 extern const std::string g_Base64Chars; // _ZN13UrlSaveBase6413g_Base64CharsE: GLOBAL OBJECT @0x6a2470, .bss idx26, size 4 (std::string rep ptr; "-_" variant rodata @0x3c894c; const selects const operator[] matching original codegen)
@@ -560,7 +588,7 @@ int UrlSaveBase64::base64Encode(const unsigned char *bytes_to_encode, unsigned i
     return 0;
 }
 
-// IsPointOnLine (0x00243dd4, 252B) — aligned to 4 mod 8
+// Section 4d: drawWidget.cpp TU — IsPointOnLine (0x00243dd4, 252B) — aligned to 4 mod 8
 
 // ADDRESS: FIRMWAREEXE 0x00243dd4
 // SYMBOL: _Z13IsPointOnLinedddddd
@@ -600,12 +628,23 @@ public:
     std::string generateRTMPPlayUrl(const std::string &appName, const std::string &streamName, unsigned int expireSeconds) const;
 };
 
+// Layout pins: four std::string slots, ctor @0x2622e0 writes them
+// in order at +0x00/+0x04/+0x08/+0x0c (ff_batch9_app_o2.cpp).
+static_assert(offsetof(AliLiveUrlGenerator, m_pushDomain) == 0x00, "AliLive pushDomain +0x00");
+static_assert(offsetof(AliLiveUrlGenerator, m_playDomain) == 0x04, "AliLive playDomain +0x04");
+static_assert(offsetof(AliLiveUrlGenerator, m_pushKey) == 0x08, "AliLive pushKey +0x08");
+static_assert(offsetof(AliLiveUrlGenerator, m_playKey) == 0x0c, "AliLive playKey +0x0c");
+static_assert(sizeof(AliLiveUrlGenerator) == 0x10, "AliLiveUrlGenerator 0x10");
+
 // _ZN19AliLiveUrlGeneratorC1ESsSsSsSs @0x002622e0/40B RELOC is bound
 // in ff_batch9_app_o2.cpp (identical -O2 -std=gnu++11). No definition
 // here: an unanchored copy duplicates that symbol at link time and
 // `rebrew source rehome` cannot retarget the C++ row (name lookup
 // fails for mangled/demangled spellings), so keep the single bound
-// definition there until rehome supports C++ TUs.
+// definition there until rehome supports C++ TUs. Likewise the
+// generateRTMPPushUrl @0x262bc0 / generateRTMPPlayUrl @0x262f3c toml
+// rows carry no file binding (sourceless RELOC rows, verified from
+// this file by `rebrew test`); bind via the toml lane only.
 
 // ADDRESS: FIRMWAREEXE 0x00262308
 // SYMBOL: _ZN19AliLiveUrlGenerator8md5_hashERKSs

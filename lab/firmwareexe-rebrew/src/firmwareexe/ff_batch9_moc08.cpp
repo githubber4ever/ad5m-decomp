@@ -1,28 +1,22 @@
-// TU layout: moc_MaintenanceDialog.cpp unit (class-owned moc TU:
-// qt_static_metacall .part.0 at 0x0026df4c + qt_static_metacall at
-// 0x0026df64 (.symtab: _ZN17MaintenanceDialog18qt_static_metacallE...
-// GLOBAL HIDDEN 8B @0x26df65; qt_metacall is @0x26df99 (symtab, Thumb LSB set)
-// in moc_metacall.cpp (rebrew anchor 0x0026df98).
-// Keep moc units separate from the qt_metacall
-// dispatcher TU (moc_metacall.cpp, whose MaintenanceDialog
-// qt_metacall @0x0026df98 is a distinct VA) and from the
-// metaObject/metacast units (moc_meta_object.cpp/moc_metacast.cpp).
-// Consolidation re-verified 2026-12-14 (rebrew --no-promote = pass):
-// already class-owned moc_MaintenanceDialog.cpp unit (2 anchored
-// bodies, .symtab-adjacent 0x0026df4c/0x0026df64, -O2). Keep moc
-// separated: qt_metacall @0x0026df98 stays in moc_metacall.cpp
-// (distinct VA, dispatcher TU) and metaObject/metacast stay in
-// moc_meta_object.cpp/moc_metacast.cpp -- folding them in would
-// move bound VAs across TUs. Renaming to moc_maintenanceDialog.cpp
-// would need a rebrew rehome per VA (never hand-edited toml) +
-// file out of writable scope this run; bodies stay put.
-// Re-verified 2026-12-14: already class-owned moc unit; no fold-in
-// (above), no VA moved. Rows: -O2 (rebrew-functions.toml).
+// TU layout: moc_maintenanceDialog.cpp unit (class-owned moc TU,
+// STT_FILE per tools/cpp_elf_import.py tus: 5 funcs/134B —
+// metaObject @0x0026df39 (20B), qt_static_metacall .part.0
+// @0x0026df4c, qt_static_metacall @0x0026df64, qt_metacast
+// @0x0026df6d, qt_metacall @0x0026df98, VA-contiguous, all -O2).
 // .part.0 is LOCAL in moc_maintenanceDialog.cpp (.symtab FILE
-// segment); the non-.part
-// qt_static_metacall symbol is GLOBAL/HIDDEN at 0x0026df64.
+// segment); the non-.part qt_static_metacall is GLOBAL/HIDDEN
+// @0x0026df65. Consolidation 2026-12-14: this TU keeps only its
+// two .part.0/non-.part bodies anchored; qt_metacall below stays
+// unanchored (it forces the .part.0 split, moc05 precedent, VA
+// 0x0026df98 bound in moc_metacall.cpp), and metaObject/metacast
+// stay bound in moc_meta_object.cpp/moc_metacast.cpp — folding
+// them in would duplicate/move bound VAs across TUs. All five
+// bodies are one original moc TU; the split in this tree is by
+// toml row binding only, and reunifying needs a rebrew rehome
+// per VA (never hand-edited toml), out of writable scope here.
 
 #include <stdint.h>
+#include <stddef.h>
 
 // Qt 4.8.6 QString is a single Data* (4B ARM32), matching the
 // +0x18 slot (ff_batch7_ui.cpp: QString maintenanceText +0x18).
@@ -148,6 +142,17 @@ public:
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
+
+// Layout pins: rows here are plain -O2 (no -std=gnu++11), so
+// static_assert(C++11) is unavailable (ff_batch9_moc09/moc10
+// precedent); sizeof pins via typedef-array are codegen-neutral.
+typedef char moc08_painters_off[(offsetof(QDialog, painters) == 0x0c) ? 1 : -1];
+typedef char moc08_data_off[(offsetof(QDialog, data) == 0x10) ? 1 : -1];
+typedef char moc08_ui_off[(offsetof(MaintenanceDialog, ui) == 0x14) ? 1 : -1];
+typedef char moc08_text_off[(offsetof(MaintenanceDialog, maintenanceText) == 0x18) ? 1 : -1];
+typedef char moc08_page_off[(offsetof(MaintenanceDialog, page) == 0x1c) ? 1 : -1];
+typedef char moc08_smo_size[(sizeof(QMetaObject) == 0x10) ? 1 : -1];
+
 // ADDRESS: FIRMWAREEXE 0x0026df4c
 // SYMBOL: _ZN17MaintenanceDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0
 // ADDRESS: FIRMWAREEXE 0x0026df64
