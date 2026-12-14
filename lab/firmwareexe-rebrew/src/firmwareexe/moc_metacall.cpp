@@ -39,17 +39,18 @@ struct QMetaObject {
 };
 class QObject {
 public:
-    // Stock Qt 4.8.6 vtable order (moc_meta_object.cpp canonical stub;
-    // ff_batch9_moc03.cpp _ZTV11FlashConfig @0x3dc0f8: metaObject,
-    // qt_metacast, qt_metacall, D1, D0): qt_metacall is slot 2 (+0x08
-    // from vptr), not slot 0. This TU's "~QObject first" spine put it
-    // at slot 1 and never emitted a vtable (key function is
-    // metaObject in moc_meta_object.cpp), so tested qt_metacall bodies
-    // are unaffected; spine kept verbatim per ff_batch9_moc14.cpp
-    // warning (aligning flips IPA .part clone numbering to
-    // NEAR_MATCHING) -- documented here, not reordered.
-    virtual ~QObject();
+    // Stock Qt 4.8.6 vtable order per moc_meta_object.cpp canonical stub
+    // and ff_batch9_moc03.cpp _ZTV11FlashConfig @0x3dc0f8 (252B, .rodata):
+    // slot0 metaObject, slot1 qt_metacast, slot2 qt_metacall (+0x08 from
+    // vptr), slot3 D1, slot4 D0. Former "~QObject first" spine placed
+    // qt_metacall at slot1 (wrong offset). Declaring metaObject/
+    // qt_metacast (defined in moc_meta_object.cpp, not emitted here)
+    // restores slot2; this TU owns no vtable (key function metaObject
+    // lives there), so emitted qt_metacall bodies are unchanged.
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual ~QObject();
 };
 
 class QWidget : public QObject {
