@@ -41,6 +41,7 @@
 #include <stddef.h>
 #include <pthread.h>
 #include <string>
+#include <map>
 
 namespace ffsdk {
 // Canonical layout per ffsdk.cpp:162: one pthread_mutex_t (24B on
@@ -55,11 +56,45 @@ public:
 }
 
 namespace Json {
-// 24B value storage (jsoncpp Value: type + ptr/union + map); only the
-// accessors below touch it here, so the bytes stay opaque.
+// Canonical jsoncpp Value layout (jsoncpp.cpp Value /
+// ff_batch9_config_str.cpp / ff_batch8_config_set.cpp Json::Value):
+// ValueHolder union +0x00 (8B), bits_ +0x08, comments_ +0x0c,
+// start_ +0x10, limit_ +0x14; sizeof 0x18 ARM32. Replaces the former
+// opaque uint8_t pad[0x18] at identical span; getter bodies below
+// only pass Value refs through operator[]/assign/isMember/as* calls
+// and never touch members directly, so codegen is unchanged
+// (verified by rebrew test). Assignment keeps the const& spelling
+// this TU already proved RELOC: the by-value copy-and-swap spelling
+// (ff_batch10_small.cpp) changes initCameraConfig codegen here
+// (SIZE_MISMATCH, verified 2026-12-14) and must not be copied in.
 class Value {
 public:
-    uint8_t pad[0x18]; // canonical per ff_batch8_config_set.cpp Json::Value
+    class CZString {
+    public:
+        const char *cstr_;
+        unsigned int storage_;
+        bool operator<(const CZString &other) const;
+    };
+    typedef std::map<CZString, Value> ObjectValues;
+    struct CommentInfo {
+        char *comment_;
+        ~CommentInfo();
+    };
+    union ValueHolder {
+        int64_t int_;
+        uint64_t uint_;
+        double real_;
+        bool bool_;
+        char *string_;
+        ObjectValues *map_;
+    } value_; // +0x00
+    struct {
+        unsigned int value_type_ : 8; // +0x08
+        unsigned int allocated_ : 1;
+    } bits_;
+    CommentInfo *comments_; // +0x0c
+    ptrdiff_t start_;       // +0x10
+    ptrdiff_t limit_;       // +0x14 (sizeof(Value)==0x18)
     bool isMember(const char *key) const;
     Value &operator[](const char *key);
     Value &operator=(const Value &other);
@@ -69,6 +104,10 @@ public:
     float asFloat() const;
     double asDouble() const;
 };
+typedef char Json_Value_size_0x18[sizeof(Json::Value) == 0x18 ? 1 : -1];
+typedef char Json_Value_value_at_0x00[__builtin_offsetof(Json::Value, value_) == 0x00 ? 1 : -1];
+typedef char Json_Value_comments_at_0x0c[__builtin_offsetof(Json::Value, comments_) == 0x0c ? 1 : -1];
+typedef char Json_Value_limit_at_0x14[__builtin_offsetof(Json::Value, limit_) == 0x14 ? 1 : -1];
 }
 
 class Config {

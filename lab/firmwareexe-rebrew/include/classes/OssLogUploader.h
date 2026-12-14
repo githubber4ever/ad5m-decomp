@@ -96,5 +96,11 @@ public:
 // Kept declared-only here, matching that TU's spelling; define
 // it in its owning TU.
 typedef char OssLogUploader_size_eq_QObject[sizeof(OssLogUploader) == sizeof(QObject) ? 1 : -1];
+// Absolute arm pin (twin of SetTempDialog_size_0x24): the relative
+// pin above cannot catch a Qt stub/base drift shifting both sides
+// together; stock QObject subobject is 8B on ARM32 (vptr +0x00,
+// d_ptr +0x04, Qt 4.8.6 qobject.h), so a derived-class member would
+// also break this.
+typedef char OssLogUploader_size_0x08[sizeof(OssLogUploader) == 0x08 ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_OSSLOGUPLOADER_H

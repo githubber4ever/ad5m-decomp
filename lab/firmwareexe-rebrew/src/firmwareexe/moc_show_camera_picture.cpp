@@ -157,6 +157,20 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
+// Offset pins (canonical camera_ui.cpp / include/classes/
+// ShowCameraPicture.h: m_selectedList +0x18, ui +0x20 under the 0x14
+// real QDialog base, m_page +0x6c, m_bSelectMode +0x7c, sizeof 0x80;
+// typedef-char form kept because this TU's stub QObject is vptr-only
+// so pins must fail loudly if the stub pad0 ever drifts -- the
+// canonical pins in ShowCameraPicture.h cannot compile here).
+typedef char ShowCameraPicture_m_selectedList_at_0x18[__builtin_offsetof(ShowCameraPicture, m_selectedList) == 0x18 ? 1 : -1];
+typedef char ShowCameraPicture_ui_at_0x20[__builtin_offsetof(ShowCameraPicture, ui) == 0x20 ? 1 : -1];
+typedef char ShowCameraPicture_m_mode_at_0x30[__builtin_offsetof(ShowCameraPicture, m_mode) == 0x30 ? 1 : -1];
+typedef char ShowCameraPicture_m_picBtns_at_0x38[__builtin_offsetof(ShowCameraPicture, m_picBtns) == 0x38 ? 1 : -1];
+typedef char ShowCameraPicture_m_checkBoxes_at_0x48[__builtin_offsetof(ShowCameraPicture, m_checkBoxes) == 0x48 ? 1 : -1];
+typedef char ShowCameraPicture_m_page_at_0x6c[__builtin_offsetof(ShowCameraPicture, m_page) == 0x6c ? 1 : -1];
+typedef char ShowCameraPicture_m_bSelectMode_at_0x7c[__builtin_offsetof(ShowCameraPicture, m_bSelectMode) == 0x7c ? 1 : -1];
+typedef char ShowCameraPicture_size_0x80[sizeof(ShowCameraPicture) == 0x80 ? 1 : -1];
 // ADDRESS: FIRMWAREEXE 0x0026ca6c
 // SYMBOL: _ZN17ShowCameraPicture18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0
 // ADDRESS: FIRMWAREEXE 0x0026cad4
