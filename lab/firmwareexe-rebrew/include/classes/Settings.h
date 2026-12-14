@@ -5,6 +5,18 @@
 class Settings : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d5370, super=QDialog)
 public:
+    // _ZN8Settings16staticMetaObjectE @0x003d5370, 16B OBJECT GLOBAL
+    // sec15 (.rodata) = {superdata _ZN7QDialog16staticMetaObjectE
+    // @0x006a14c8, stringdata @0x003d5380, data qt_meta_data_Settings
+    // @0x003d5990 (rev6, methodCount 66 = 8 signals + 58 slots
+    // below), extradata
+    // _ZN8Settings25staticMetaObjectExtraDataE @0x003d6018 (8B)}.
+    // Declared-only here (scaffold header, no definition).
+    static const QMetaObject staticMetaObject;
+    // Singleton _ZN8Settings12instSettingsE @0x006a190c, 4B OBJECT
+    // GLOBAL sec26 (.bss) = Settings* (.symtab-verified; zero-init,
+    // decl-only in this header).
+    static Settings *instSettings;
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_homeFinished()
     //   signal: sig_doAutoCalibrationMesh(QString)
@@ -133,6 +145,12 @@ public:
     // slot[54] @ 0x00030754: QDialog::done(int)
     // slot[55] @ 0x0002f3a8: QDialog::accept()
     // slot[56] @ 0x0002f8fc: QDialog::reject()
+    // Secondary QPaintDevice vtable group (@ +0x08, offset -8):
+    // header words 0xfffffff8, _ZTI8Settings @0x003d5f00,
+    // then D1 thunk _ZThn8_N8SettingsD1Ev @0x0007d428,
+    // D0 thunk _ZThn8_N8SettingsD0Ev @0x0007d444,
+    // QWidget::~QWidget thunks @0x0002e6e4/@0x0002ebb8/@0x000303e8.
+    // (264B total: 2 header + 57 primary + 2 header + 5 secondary.)
 
     // --- Discovered methods (.symtab) ---
     // 0x00075460 (68 B) _ZN8Settings25setCalibratonButtonEnableEbb.part.4

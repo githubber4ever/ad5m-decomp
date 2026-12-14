@@ -5,6 +5,19 @@
 class PlayCameraVideo : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003def68, super=QDialog)
 public:
+    // _ZN15PlayCameraVideo16staticMetaObjectE @0x003def68, 16B OBJECT
+    // GLOBAL sec15 (.rodata) = {superdata _ZN7QDialog16staticMetaObjectE
+    // @0x006a14c8, stringdata _ZL34qt_meta_stringdata_PlayCameraVideo
+    // @0x003def78 (173B), data _ZL28qt_meta_data_PlayCameraVideo
+    // @0x003df028 (220B: rev6, methodCount 8 = 2 signals +
+    // 6 slots below), extradata
+    // _ZN15PlayCameraVideo25staticMetaObjectExtraDataE @0x003df230 (8B)}.
+    // Declared-only here (scaffold header, no definition).
+    static const QMetaObject staticMetaObject;
+    // Singleton _ZN15PlayCameraVideo19instPlayCameraVideoE
+    // @0x006a2188, 4B OBJECT GLOBAL sec26 (.bss) = PlayCameraVideo*
+    // (.symtab-verified; zero-init, decl-only in this header).
+    static PlayCameraVideo *instPlayCameraVideo;
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_copyFinished()
     //   signal: sig_copyFail()
@@ -75,6 +88,12 @@ public:
     // slot[54] @ 0x00030754: QDialog::done(int)
     // slot[55] @ 0x0002f3a8: QDialog::accept()
     // slot[56] @ 0x0002f8fc: QDialog::reject()
+    // Secondary QPaintDevice vtable group (@ +0x08, offset -8):
+    // header words 0xfffffff8, _ZTI15PlayCameraVideo @0x003df118,
+    // then D1 thunk _ZThn8_N15PlayCameraVideoD1Ev @0x00178a1c,
+    // D0 thunk _ZThn8_N15PlayCameraVideoD0Ev @0x00178a38,
+    // QWidget::~QWidget thunks @0x0002e6e4/@0x0002ebb8/@0x000303e8.
+    // (264B total: 2 header + 57 primary + 2 header + 5 secondary.)
 
     // --- Discovered methods (.symtab) ---
     // 0x001785e8 (4 B) _ZN15PlayCameraVideo15on_back_clickedEv

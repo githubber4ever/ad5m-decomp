@@ -1384,7 +1384,8 @@ Json::OurFeatures Json::OurFeatures::all()
 // json_writer.cpp FILE block (0x002c30e4..): Writer/FastWriter
 // declaration grouped with its definitions (one class TU block).
 // Binary _ZTIN4Json10FastWriterE (0x6169a0, 12B __si_class_type_info) base
-// == _ZTIN4Json6WriterE (0x6169c0): FastWriter : public Writer (slot 4
+// == _ZTIN4Json6WriterE (0x6169c0, 8B __class_type_info: no base word,
+// root class): FastWriter : public Writer (slot 4
 // __cxa_pure_virtual, lib_batch7_jsoncpp.cpp). Writer ctor 0x002c6a58
 // stores only the vptr at +0x00 (no +0x04 slot); FastWriter ctor
 // 0x002c3094 string-C1s +0x04 (document_) then zeroes bools at
