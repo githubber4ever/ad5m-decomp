@@ -312,7 +312,7 @@ public:
     uint16_t m_u16_1e;            // +0x1e (ctor strh @0x210e00, dup arg)
     uint8_t m_connectMode;        // +0x20 (getConnectMode ldrb @0x20fe64)
     uint8_t m_bindStatus;         // +0x21 (getBindStatus ldrb @0x20fe84; setBindStatusEh strb.w raw @0x210266, no bool normalization)
-    uint8_t pad11[2];             // +0x22..+0x23
+    uint8_t pad22[2];             // +0x22..+0x23 alignment to m_mutex (was pad11; canonical ff_batch7_net.cpp m_pad1)
     // mutable per canonical ff_batch7_app.cpp/ff_batch7_net.cpp
     // (MutexLocker(this+0x24) in const accessors); this TU's dtor
     // body only calls stop(), so no codegen change here.

@@ -40,7 +40,21 @@ struct QMetaObject {
     const char *stringdata;
     const unsigned int *data;
     const void *extradata;
-    enum Call { InvokeMetaMethod = 0 };
+    // Qt 4.8.6 qobjectdefs.h Call order (InvokeMetaMethod..CreateInstance);
+    // only InvokeMetaMethod is compared by bodies below, so spelling
+    // the full enum is codegen-neutral (verified by rebrew test).
+    enum Call {
+        InvokeMetaMethod = 0,
+        ReadProperty,
+        WriteProperty,
+        ResetProperty,
+        QueryPropertyDesignable,
+        QueryPropertyScriptable,
+        QueryPropertyStored,
+        QueryPropertyEditable,
+        QueryPropertyUser,
+        CreateInstance
+    };
     static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
 };
 class QObject {
@@ -103,7 +117,7 @@ public:
         Data *d;
     };
 };
-struct Ui_ShowCameraPicture;
+struct Ui_ShowCameraPicture; // full layout in camera_ui.cpp/ff_batch11_print_wifi.cpp (+0x68)
 struct CameraFileItem {
     uint8_t data[20]; // +0x00 (20B element; canonical camera_ui.cpp/ff_batch11_print_wifi.cpp)
 };

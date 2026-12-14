@@ -369,6 +369,103 @@ private:
     uint32_t versioningStatus_;    // +0x40 (upstream VersioningStatus word)
 };
 
+// Canonical nested Inventory* layouts per upstream
+// InventoryConfiguration.h (member order id_/isEnabled_/filter_/
+// destination_/schedule_/includedObjectVersions_/optionalFields_;
+// InventoryOSSBucketDestination format_/accountId_/roleArn_/bucket_/
+// prefix_/encryption_; InventoryEncryption SSEOSS+flag/SSEKMS+flag).
+// Stock InventoryConfiguration C1 @0x361010 proves offsets: string
+// C1 @+0x00, strb 0 @+0x04, InventoryFilter C1 @+0x08, Inventory-
+// Destination C1 @+0x0c, str 0 @+0x2c/+0x30 (schedule_/included-
+// ObjectVersions_ enum words), vector<InventoryOptionalField> C1
+// @+0x34 -> sizeof 0x40 (64B). Nested ctors: Filter string @+0x00
+// (@0x360ea8); Destination forwards @+0x00 to
+// InventoryOSSBucketDestination C1 @0x360fc4 (enum str @+0x00,
+// strings @+0x04/+0x08/+0x0c/+0x10, Encryption C1 @+0x14);
+// Encryption C1 @0x360f34 (SSEOSS C1 @+0x00, flag strb @+0x01,
+// SSEKMS string C1 @+0x04, flag strb @+0x08) -> 12B. Former
+// words_[8] stub understated sizeof by 32B (32B vs 64B); Outcome
+// copy/move touches only size/alignment here -- verified by
+// rebrew test.
+class InventoryFilter {
+public:
+    InventoryFilter();
+    InventoryFilter(const InventoryFilter &);
+    InventoryFilter(InventoryFilter &&);
+    ~InventoryFilter();
+private:
+    std::string prefix_; // +0x00 (upstream prefix_)
+};
+class InventorySSEOSS {
+public:
+    InventorySSEOSS();
+    InventorySSEOSS(const InventorySSEOSS &);
+    InventorySSEOSS(InventorySSEOSS &&);
+    ~InventorySSEOSS();
+};
+class InventorySSEKMS {
+public:
+    InventorySSEKMS();
+    InventorySSEKMS(const InventorySSEKMS &);
+    InventorySSEKMS(InventorySSEKMS &&);
+    ~InventorySSEKMS();
+private:
+    std::string keyId_; // +0x00 (upstream keyId_)
+};
+class InventoryEncryption {
+public:
+    InventoryEncryption();
+    InventoryEncryption(const InventoryEncryption &);
+    InventoryEncryption(InventoryEncryption &&);
+    ~InventoryEncryption();
+private:
+    InventorySSEOSS inventorySSEOSS_;   // +0x00 (upstream inventorySSEOSS_, 1B empty)
+    bool inventorySSEOSIsSet_;          // +0x01 (upstream inventorySSEOSIsSet_)
+    uint8_t pad_align_[2];              // +0x02..+0x03 alignment to string
+    InventorySSEKMS inventorySSEKMS_;   // +0x04 (upstream inventorySSEKMS_)
+    bool inventorySSEKMSIsSet_;         // +0x08 (upstream inventorySSEKMSIsSet_, sizeof 12B)
+    uint8_t pad_tail_[3];
+};
+class InventoryOSSBucketDestination {
+public:
+    InventoryOSSBucketDestination();
+    InventoryOSSBucketDestination(const InventoryOSSBucketDestination &);
+    InventoryOSSBucketDestination(InventoryOSSBucketDestination &&);
+    ~InventoryOSSBucketDestination();
+private:
+    uint32_t format_;              // +0x00 (upstream InventoryFormat enum word)
+    std::string accountId_;        // +0x04 (upstream accountId_)
+    std::string roleArn_;          // +0x08 (upstream roleArn_)
+    std::string bucket_;           // +0x0c (upstream bucket_)
+    std::string prefix_;           // +0x10 (upstream prefix_)
+    InventoryEncryption encryption_; // +0x14 (upstream encryption_, 12B -> sizeof 32B)
+};
+class InventoryDestination {
+public:
+    InventoryDestination();
+    InventoryDestination(const InventoryDestination &);
+    InventoryDestination(InventoryDestination &&);
+    ~InventoryDestination();
+private:
+    InventoryOSSBucketDestination OSSBucketDestination_; // +0x00 (upstream InventoryOSSBucketDestination_)
+};
+class InventoryConfiguration {
+public:
+    InventoryConfiguration();
+    InventoryConfiguration(const InventoryConfiguration &);
+    InventoryConfiguration(InventoryConfiguration &&);
+    ~InventoryConfiguration();
+private:
+    std::string id_;                                // +0x00 (upstream id_)
+    bool isEnabled_;                                // +0x04 (upstream isEnabled_)
+    uint8_t pad_align_[3];                          // +0x05..+0x07 alignment to filter_
+    InventoryFilter filter_;                        // +0x08 (upstream filter_)
+    InventoryDestination destination_;              // +0x0c (upstream destination_, 32B)
+    uint32_t schedule_;                             // +0x2c (upstream InventoryFrequency enum word)
+    uint32_t includedObjectVersions_;               // +0x30 (upstream InventoryIncludedObjectVersions enum word)
+    std::vector<uint32_t> optionalFields_;          // +0x34 (upstream vector<InventoryOptionalField>, 12B -> sizeof 64B)
+};
+
 class GetBucketInventoryConfigurationResult : public OssResult {
 public:
     GetBucketInventoryConfigurationResult();
@@ -377,11 +474,9 @@ public:
     ~GetBucketInventoryConfigurationResult();
 private:
     // Upstream GetBucketInventoryConfigurationResult.h
-    // inventoryConfiguration_; def_pic @0x357a00 _M f0_ @+0x0c
-    // (InventoryConfiguration head word; full nested layout in
-    // upstream InventoryConfiguration.h -- only head pinned here).
-    struct InventoryConfigurationStub { uint32_t words_[8]; };
-    InventoryConfigurationStub inventoryConfiguration_; // +0x0c (upstream inventoryConfiguration_, 32B stand-in)
+    // inventoryConfiguration_; stock C1 @0x357a00 calls
+    // InventoryConfiguration C1 @+0x0c (sizeof now 64B, see above).
+    InventoryConfiguration inventoryConfiguration_; // +0x0c (64B)
 };
 
 class GetBucketLifecycleResult : public OssResult {
@@ -799,10 +894,11 @@ public:
 private:
     // Upstream ListBucketInventoryConfigurationsResult.h
     // inventoryConfigurationList_/isTruncated_/nextContinuationToken_;
-    // def_pic @0x35dd88 _M f0_ + p1_[12] + _M f1_ corroborates
-    // vector(12B)+bool tail then token string (@+0x1c).
-    struct InventoryConfigurationStub { uint32_t words_[8]; };
-    std::vector<InventoryConfigurationStub> inventoryConfigurationList_; // +0x0c (vector 12B)
+    // stock C1 @0x35dd88: vector<InventoryConfiguration> C1 @+0x0c
+    // (now canonical 64B element, see InventoryConfiguration above;
+    // stock symbol _ZNSt6vectorIN12AlibabaCloud3OSS22Inventory-
+    // ConfigurationESaIS2_EE @0x35e808), string C1 @+0x1c.
+    std::vector<InventoryConfiguration> inventoryConfigurationList_; // +0x0c (vector 12B, 64B elements)
     bool isTruncated_;                                     // +0x18 (upstream isTruncated_)
     uint8_t pad_align_[3];                                 // +0x19..+0x1b
     std::string nextContinuationToken_;                    // +0x1c (upstream nextContinuationToken_)

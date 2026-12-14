@@ -172,16 +172,16 @@ public:
     // getCameraRunning 0x21df4c / getCameraThreadExited
     // 0x21df88 prove +0x36c/+0x370 and +0x388/+0x38c.
     bool m_transforImageError;      // +0x348
-    uint8_t pad348[3];
+    uint8_t pad349[3];              // +0x349..+0x34b alignment to m_streamFlag (was pad348)
     int m_streamFlag;               // +0x34c
     bool m_canSendFrame;            // +0x350
-    uint8_t pad350[3];
+    uint8_t pad351[3];              // +0x351..+0x353 alignment to m_errorMutex (was pad350)
     ffsdk::Mutex m_errorMutex;      // +0x354 (24B -> 0x36c)
     bool m_cameraRunning;           // +0x36c
-    uint8_t pad36c[3];
+    uint8_t pad36d[3];              // +0x36d..+0x36f alignment to m_runningMutex (was pad36c)
     ffsdk::Mutex m_runningMutex;    // +0x370 (24B -> 0x388)
     bool m_cameraThreadExited;      // +0x388
-    uint8_t pad388[3];
+    uint8_t pad389[3];              // +0x389..+0x38b alignment to m_exitMutex (was pad388)
     ffsdk::Mutex m_exitMutex;       // +0x38c (24B -> 0x3a4)
 
     int setSnapShotFileName(const std::string &name);
