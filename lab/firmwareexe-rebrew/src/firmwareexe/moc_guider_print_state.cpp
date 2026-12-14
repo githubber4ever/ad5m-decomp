@@ -197,7 +197,10 @@ public:
 // same assert shape as ff_batch10_ui_core.cpp GuiderPrintState.
 // Both stub (sizeof(QDialog)==0x10 + pad) and real-Qt (0x14) arms
 // keep ui at +0x14, so the pin holds either way; emits no code.
+// ILP32-only: LP64 hosts widen pointers and shift offsets.
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
 typedef char GuiderPrintState_size_must_be_0x18[sizeof(GuiderPrintState) == 0x18 ? 1 : -1];
+#endif
 // Stock _ZN16GuiderPrintState20instGuiderPrintStateE @0x6a2250, 4B
 // OBJECT GLOBAL sec26 (.bss): zero-init singleton pointer. Sole
 // definition (declared-only in ff_batch8_ui_extra/ff_batch10_ui_core/

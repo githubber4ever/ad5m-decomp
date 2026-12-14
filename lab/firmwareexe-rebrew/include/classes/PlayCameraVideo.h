@@ -172,9 +172,12 @@ public:
     //   PlayCameraVideo::qt_metacall(QMetaObject::Call, int, void**);
 };
 // Offset-verified pins (real Qt bases; fail compile on drift).
+// ILP32-only: LP64 hosts widen pointers/strings and shift offsets.
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
 typedef char pcv_assert_qdialog_end[(sizeof(QDialog) == 0x14) ? 1 : -1];
 typedef char pcv_assert_filepath[( __builtin_offsetof(PlayCameraVideo, m_filePath) == 0x14) ? 1 : -1];
 typedef char pcv_assert_ui[( __builtin_offsetof(PlayCameraVideo, ui) == 0x18) ? 1 : -1];
 typedef char pcv_assert_size[(sizeof(PlayCameraVideo) == 0x1c) ? 1 : -1];
+#endif
 
 #endif // REBREW_SCAFFOLD_PLAYCAMERAVIDEO_H

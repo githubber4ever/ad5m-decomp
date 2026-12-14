@@ -148,9 +148,11 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
-#if !defined(__has_include) || !(__has_include(<QtCore/QMetaObject>))
+#if (!defined(__has_include) || !(__has_include(<QtCore/QMetaObject>))) && \
+    defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
 // Offset pins (ARM32, stub-Qt head above): QWidget data +0x10,
 // derived ui +0x14, sizeof 0x18 (cf. ff_batch11_dialogs.cpp pad_14[0x18-0x14]).
+// ILP32-only: LP64 hosts widen pointers and shift offsets.
 typedef char gq_assert_qpaintdevice_painters[(offsetof(QPaintDevice, painters) == 0x04) ? 1 : -1];
 typedef char gq_assert_qpaintdevice_size[(sizeof(QPaintDevice) == 0x08) ? 1 : -1];
 typedef char gq_assert_qwidget_data[(offsetof(QWidget, data) == 0x10) ? 1 : -1];
