@@ -37,7 +37,7 @@
 #include <QtCore/QMetaObject>
 #include <QtCore/QObject>
 #else
-class QObject {};
+class QObject;
 struct QMetaObject {
     // Binary staticMetaObject objects are 16B .rodata (moc_meta_object.cpp:
     // {superdata, stringdata, data, extradata}; ff_batch9_moc03.cpp
@@ -55,6 +55,20 @@ struct QMetaObject {
                 QueryPropertyDesignable, QueryPropertyScriptable, QueryPropertyStored,
                 QueryPropertyEditable, QueryPropertyUser, CreateInstance };
     static void activate(QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
+};
+// Stock Qt 4.8.6 vtable order (moc_meta_object.cpp canonical stub;
+// binary _ZTV9AppClient @0x3e4c70 56B: slot0 metaObject 0x26e191,
+// slot1 qt_metacast 0x26fe71, slot2 qt_metacall 0x26fe9d, slot3 D1
+// 0x1b5ff5, slot4 D0 0x1b66a5, then QObject slots). Empty stub gave
+// AppClient no vtable at all; declarations only (key function
+// metaObject is defined in moc_meta_object.cpp, so no vtable is
+// emitted in this TU), preserving activate/static_metacall codegen.
+class QObject {
+public:
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual ~QObject();
 };
 // QString stub (4B) preserves offsets/mangling; inline copy/dtor
 // mirror Qt 4.8.6 qstring.h:725,880 (atomic ref/deref via

@@ -32,6 +32,15 @@
 #include <QtGui/QDialog>
 #else
 struct QMetaObject {
+    // Binary staticMetaObject objects are 16B .rodata
+    // (_ZN4Home16staticMetaObjectE @0x3d4910 sz16 = {superdata,
+    // stringdata, data, extradata}); empty stub was 1B. Same 4-word
+    // shape as moc_app_client.cpp/moc_metacall.cpp stubs; codegen-
+    // neutral here (only QMetaObject::Call + pointers are used).
+    const QMetaObject *superdata;
+    const char *stringdata;
+    const unsigned int *data;
+    const void *extradata;
     // Qt 4.8.6 qobjectdefs.h QMetaObject::Call enumerators in order.
     enum Call {
         InvokeMetaMethod = 0,

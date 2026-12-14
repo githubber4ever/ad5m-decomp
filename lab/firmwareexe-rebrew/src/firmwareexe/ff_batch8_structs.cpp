@@ -99,10 +99,10 @@ PrinterInfo::PrinterInfo() {}
 // EstimateTime +0x80 / Right +0x84 / Left +0x88 int-as-double
 // (ldr.w + __aeabi_i2d + Value(double)), CurTemps array built at
 // stack+0x60 / TargetTemps at stack+0x48 assigned as arrays.
-// ff_batch9_struct_dtors2.cpp StatusDetail swaps s0/s1
-// (registrationCode @+0x00, printerName @+0x04) against this
-// evidence; that TU is outside this lane's writable scope, do
-// not copy its spelling. Types/offsets here unchanged.
+// Cross-check 2026-12-14: ff_batch9_struct_dtors2.cpp StatusDetail
+// now spells the same order (printerName @+0x00, registrationCode
+// @+0x04) with its former s0/s1 swap corrected; types/offsets here
+// unchanged.
 struct StatusDetail {
     std::string printerName;       // +0x00
     std::string registrationCode;  // +0x04
