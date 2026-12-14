@@ -703,7 +703,7 @@ unzFile unzOpenInternal(const void *path, const unz_filefunc64_32_def *pzlib_fil
     int err = 0;
 
     {
-        register unsigned long sz32 = sizeof(unz_filefunc64_def);
+        register unsigned long sz32 __asm__("r3") = sizeof(unz_filefunc64_def);
         if (sz32 != 32)
             return NULL;
     }
@@ -739,7 +739,7 @@ unzFile unzOpenInternal(const void *path, const unz_filefunc64_32_def *pzlib_fil
                 err = -1;
             if (unz64local_getLong64(&s.zfile_func64, s.filestream, &size_central_dir64) != 0)
                 err = -1;
-            if ((s.gi.number_entry != number_entry64) || (offset_cd != 0) || (size_central_dir != 0))
+            if ((s.gi.number_entry != size_central_dir64) || (offset_cd != 0) || (size_central_dir != 0))
                 err = UNZ_BADZIPFILE;
             if (unz64local_getLong64(&s.zfile_func64, s.filestream, &s.size_central_dir) != 0)
                 err = -1;
@@ -756,7 +756,7 @@ unzFile unzOpenInternal(const void *path, const unz_filefunc64_32_def *pzlib_fil
                 err = -1;
             if (unz64local_getLong(&s.zfile_func64, s.filestream, &uL) != 0)
                 err = -1;
-            if (unz64local_getShort(&s.zfile_func64, s.filestream, &uL) != 0)
+            if (unz64local_getShort(&s.zfile_func64, s.filestream, &size_central_dir) != 0)
                 err = -1;
             if (unz64local_getShort(&s.zfile_func64, s.filestream, &offset_cd) != 0)
                 err = -1;
