@@ -43,7 +43,11 @@ public:
 // Stub hierarchy above is codegen-only (QObject stub is vptr-only,
 // 4B, no d_ptr), so pad below puts ui at +0x14 in the stub view too,
 // matching the binary ctor store; no member access in this TU, so
-// the pad emits no code. Stub qt_metacall is slot 0, not binary
+// the pad emits no code. Canonical real-Qt layout (ff_batch11_dialogs.cpp
+// SelectDialog : QDialog, sizeof(QDialog)=0x14): Ui_SelectDialog *ui
+// is the first derived field at +0x14 (ctor @0xcf34c str [r4,#20]);
+// dialogs TU spells the gap as pad_14[0x18-0x14] ahead of its ctor
+// decl. Here ui_14 is the stub-view equivalent name (not pad_*). Stub qt_metacall is slot 0, not binary
 // slot 2 (metaObject/qt_metacast/qt_metacall) -- aligning it flips
 // qt_static_metacall to NEAR_MATCHING (IPA clone renumbering, cf.
 // moc14 note); no virtual call through this stub occurs in this TU.
@@ -57,7 +61,7 @@ static void _b9_seed(int c, int id) { (void)c; (void)id; }
 struct Ui_SelectDialog;
 class SelectDialog : public QDialog {
 public:
-    uint8_t pad[0x10]; // stub QDialog 4B -> ui at +0x14 (binary ctor @0xcf34c)
+    uint8_t stubGapToUi14[0x10]; // stub QDialog 4B -> ui at +0x14 (binary ctor @0xcf34c)
     Ui_SelectDialog *ui; // +0x14 (ctor @0xcf34c str [r4,#20])
     void on_close_clicked();
     void on_confirm_clicked();

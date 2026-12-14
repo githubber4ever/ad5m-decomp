@@ -235,17 +235,62 @@ enum PackageType {
     PKG_KERNEL = 0
 };
 
+struct PkgVersionInfo {
+    PackageType type; // +0x00
+    int major;        // +0x04
+    int minor;        // +0x08
+    int patch;        // +0x0c
+    int appId;      // +0x10 (sent as ?app_id= in download query)
+    int platform;     // +0x14 (sent as &platform= in download query)
+    time_t buildTime; // +0x18
+};
+
+// Canonical layout per ff_batch10_o0_sdk2.cpp /
+// ff_batch8_cloud_upserver.cpp (ctor 0x2cb548 assignment below
+// copies 0x3cB; sibling ctors type every slot). Typed fields
+// occupy the former pad[0x3c]; sizes/offsets unchanged, no
+// member accessed through CheckParam in this TU beyond copy.
 struct CheckParam {
-    uint8_t pad[0x3c];
+    std::string sn;                       // +0x00
+    std::string vid;                      // +0x04
+    std::string pid;                      // +0x08
+    std::string name;                     // +0x0c
+    std::string oemName;                  // +0x10
+    PkgVersionInfo hardwareVersion;       // +0x14 (size 0x1c -> ends at 0x30)
+    std::vector<PkgVersionInfo> versions; // +0x30 (size 0x0c -> ends at 0x3c)
     CheckParam &operator=(const CheckParam &other);
 };
 
+struct PkgDownloadInfo {
+    PackageType type;   // +0x00
+    std::string ver;    // +0x04
+    std::string url;    // +0x08
+    std::string savePath; // +0x0c
+};
+
 struct DownloadParam {
-    uint8_t pad[0x18];
+    std::string vid;                   // +0x00
+    std::string pid;                   // +0x04
+    std::string sessionId;             // +0x08
+    std::vector<PkgDownloadInfo> pkgs; // +0x0c (size 0x0c -> ends at 0x18)
+};
+
+struct PackageInfo {
+    PackageType type;              // +0x00
+    int forceUpdate;               // +0x04
+    time_t buildTime;              // +0x08 (ARM32 time_t, 4B)
+    std::string ver;               // +0x0c
+    std::string md5;               // +0x10
+    std::string url;               // +0x14
+    std::string changelistZhCN;    // +0x18
+    std::string changelistEn;      // +0x1c
 };
 
 struct PackageUpdateInfo {
-    uint8_t pad[0x18];
+    int code;                      // +0x00
+    std::string msg;               // +0x04
+    std::string sessionId;         // +0x08
+    std::vector<PackageInfo> pkgs; // +0x0c (size 0x0c -> ends at 0x18)
 };
 
 extern void *checkThreadFunc(void *arg);

@@ -213,9 +213,16 @@ public:
     // signals received via disconnect(SIGNAL(...)) in startOrcaServerAlwayOpen
 };
 
+namespace Ui { class Home; }
+
 class Home : public QDialog { // _ZTI4Home base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE
 public:
-    uint8_t pad[0x28 - sizeof(QDialog)];
+    // ui +0x14 per ff_batch11_dialogs.cpp canonical Home
+    // (Ui::Home *ui; dialogs ctor sets it; no access in this TU
+    // beyond construction/show). Tail pad preserves the proven
+    // +0x28 allocation size (former pad[0x28-sizeof(QDialog)]).
+    Ui::Home *ui; // +0x14 (canonical ff_batch11_dialogs.cpp)
+    uint8_t padTail[0x28 - 0x18]; // +0x18..+0x28
     static Home *instHome;
     Home(QWidget *parent = 0);
 };
@@ -396,28 +403,39 @@ struct Ui_MainWindow {
     QWidget *guiderWidget;          // +0x04 "guiderWidget" QWidget C1 @0x5e3e8
     QToolButton *btnNext08;         // +0x08 "Next" QToolButton C1 @0x5e436
     QWidget *languageWidget;        // +0x0c "languageWidget" QWidget C1 @0x5e4b6
-    QToolButton *btnChinese;        // +0x10 QToolButton C1
-    QToolButton *btnEnglish;        // +0x14
-    QToolButton *btnJapanese;       // +0x18
-    QToolButton *btnGerman;         // +0x1c
-    QToolButton *btnFrence;         // +0x20 (stock spelling)
-    QToolButton *btnSpanish;        // +0x24
-    QToolButton *btnKorean;         // +0x28
-    QToolButton *btnItaliano;       // +0x2c
-    QToolButton *btnPortuguese;     // +0x30
-    QToolButton *btnTurkish;        // +0x34
-    QToolButton *btnRussian;        // +0x38
-    QToolButton *btnChineseTra;     // +0x3c
-    QToolButton *btnPolish;         // +0x40 "btnPolish" QToolButton C1 @0x5eab8
-    QPushButton *btnSkip44;         // +0x44 "drop" QPushButton C1 @0x5eb2e
+    // Language buttons +0x10..+0x40 are QPushButton per canonical
+    // Ui::MainWindow in ff_batch10_ui_core.cpp (setupUi ctor PLT
+    // _ZN11QPushButtonC1EP7QWidget; only setText/setStyleSheet used).
+    QPushButton *btnChinese;        // +0x10
+    QPushButton *btnEnglish;        // +0x14
+    QPushButton *btnJapanese;       // +0x18
+    QPushButton *btnGerman;         // +0x1c
+    QPushButton *btnFrence;         // +0x20 (stock spelling)
+    QPushButton *btnSpanish;        // +0x24
+    QPushButton *btnKorean;         // +0x28
+    QPushButton *btnItaliano;       // +0x2c
+    QPushButton *btnPortuguese;     // +0x30
+    QPushButton *btnTurkish;        // +0x34
+    QPushButton *btnRussian;        // +0x38
+    QPushButton *btnChineseTra;     // +0x3c
+    QPushButton *btnPolish;         // +0x40 "btnPolish" QPushButton C1 @0x5eab8
+    QPushButton *drop;              // +0x44 "drop" QPushButton C1 @0x5eb2e (canonical ff_batch10_ui_core.cpp; was btnSkip44)
     QLabel *selectLan;              // +0x48 "selectLan" QLabel C1 @0x5eba2
     QWidget *mainWidget;            // +0x4c "mainWidget" QWidget C1 @0x5ec42
     QWidget *gridLayoutWidget;      // +0x50 "gridLayoutWidget" QWidget C1 @0x5ec92
     QGridLayout *gridLayout;        // +0x54 QGridLayout C1 @0x5ecda
     QWidget *widgetbar;             // +0x58 "widgetbar" QWidget C1 @0x5ed3a
     QLabel *printerName;            // +0x5c "printerName" QLabel C1 @0x5edaa
-    uint8_t pad0d[0x18];
-    QLabel *labelIp;                // +0x78
+    // +0x60..+0x74 top_* QLabel per canonical Ui::MainWindow in
+    // ff_batch10_ui_core.cpp (setupUi ctor/store evidence there;
+    // no access in this TU, offsets unchanged).
+    QLabel *top_wifi;               // +0x60
+    QLabel *top_bed;                // +0x64
+    QLabel *top_R;                  // +0x68
+    QLabel *top_usb;                // +0x6c
+    QLabel *top_cloud;              // +0x70
+    QLabel *top_camera;             // +0x74
+    QLabel *labelIp;                // +0x78 (canonical name paValue in ff_batch10_ui_core.cpp; kept: accessed below)
     QLabel *pushButton;             // +0x7c (setupUi: setObjectName "pushButton"; doRetryTimes writes retry count)
     QLabel *memInfo;                // +0x80 (setupUi: setObjectName "memInfo"; doDebugMemInfo writes it)
     QWidget *widgetBtn;             // +0x84 (setupUi: setObjectName "widgetBtn", QWidget ctor)
@@ -713,7 +731,7 @@ void MainWindow::doDebugMemInfo(int mem)
 void MainWindow::doGuiderTranlate()
 {
     ui->selectLan->setText(tr("Select the language"));
-    ui->btnSkip44->setText(tr("Skip"));
+    ui->drop->setText(tr("Skip"));
     ui->btnNext08->setText(tr("Next"));
 }
 
