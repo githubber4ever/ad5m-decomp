@@ -1,5 +1,11 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'common.cpp'
- * Total: 30 funcs (33,810 B), unmatched: 27 funcs */
+ * Total: 30 funcs (33,810 B), unmatched: 27 funcs
+ * Global evidence (.symtab): g_file_thum_mutex @0x006a1950, 24B OBJECT
+ * GLOBAL .bss (sec26) -- ffsdk::Mutex (pthread_mutex_t 24B; ctor
+ * _ZN5ffsdk5MutexC1Ev @0x00278e00 pthread_mutex_init on sole member).
+ * Its _GLOBAL__sub_I initializer below (0x00035f70) calls that ctor on
+ * &g_file_thum_mutex (this+4 store belongs to preceding ICON_PATH
+ * @0x006a194c). Declared nowhere else; sole definition belongs here. */
 
 // ADDRESS: 0x00032628
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0
