@@ -612,17 +612,25 @@ public:
     virtual ~UploadPartRequest();
 private:
     // Original sequence/sizes verbatim (any re-typing grew this
-    // D1 past stock 80B): pad4 (partNumber_ int @+0x40 per
-    // lib_batch7_oss_sdk.cpp), uploadId_ string @+0x44, next _M
-    // @+0x48, pad28 (+0x4c..+0x67, trafficLimit_ u64 @+0x60 region
-    // inside), then _M @+0x68 and @+0x6c (userAgent_ string region,
-    // lib_batch7). Names only; types/sizes unchanged.
-    uint8_t m_partNumber_[4];
-    _M m_uploadId_;
-    _M m_slot2_;
-    uint8_t m_reserved4c_[28];
-    _M m_trafficLimit_;
-    _M m_userAgent_;
+    // D1 past stock 100B): partNumber_ int @+0x40
+    // (setPartNumber @0x30b388 stores [this,#64]), uploadId_
+    // string @+0x44 (setUploadId @0x30b3a0), content_
+    // shared_ptr<istream> @+0x48 (setContent @0x30b3bc calls
+    // shared_ptr<ISd> operator= there; D1 @0x2f2038 calls its
+    // D1 at +0x48), contentLength_ u64 @+0x50 + bool @+0x58
+    // (setContentLength @0x30b3f4 strd [this,#80], bool [this,#88]),
+    // trafficLimit_ u64 @+0x60 (setTrafficLimit @0x30b41c strd
+    // [this,#96]), userAgent_ string @+0x68 (setUserAgent
+    // @0x30b43c), contentMd5_ string @+0x6c + bool @+0x70
+    // (setContentMd5 @0x30b458). Sizes/types unchanged: the
+    // _M slots at +0x48/+0x68/+0x6c keep the D1 member-dtor
+    // calls (shared_ptr/string/string) byte-identical.
+    uint8_t m_partNumber_[4];              // +0x40 partNumber_
+    _M m_uploadId_;                        // +0x44 uploadId_
+    _M m_content_;                         // +0x48 content_ (shared_ptr slot)
+    uint8_t m_reserved4c_[28];             // +0x4c..: contentLength_ @+0x50, trafficLimit_ @+0x60 inside
+    _M m_userAgent_;                       // +0x68 userAgent_
+    _M m_contentMd5_;                      // +0x6c contentMd5_
 };
 // ADDRESS: FIRMWAREEXE 0x002f2038
 // SYMBOL: _ZN12AlibabaCloud3OSS17UploadPartRequestD1Ev
@@ -633,21 +641,32 @@ public:
     virtual ~UploadPartCopyRequest();
 private:
     // Original sequence/sizes kept (re-typed scalars grew this
-    // D1 past stock 92B): source bucket/key + uploadId strings
-    // at +0x38/+0x3c/+0x40 (lib_batch7_oss_sdk.cpp), then pads
-    // naming partNumber_ (+0x4c region), trafficLimit_ (+0x88
-    // region) and the remaining stock _M slots verbatim.
-    _M m_sourceBucket_;
-    _M m_sourceKey_;
-    _M m_uploadId_;
-    uint8_t m_partNumber_[24];
-    _M m_trafficLimit_;
-    uint8_t m_reserved54_[4];
-    _M m_slot5_;
-    uint8_t m_reserved5c_[4];
-    _M m_slot7_;
-    uint8_t m_reserved64_[4];
-    _M m_slot9_;
+    // D1 past stock 132B): uploadId_ string @+0x40
+    // (setUploadId @0x30bc28), srcBucket_ @+0x44 / srcKey_
+    // @+0x48 (SetCopySource @0x30bc44), partNumber_ @+0x4c
+    // (setPartNumber @0x30bc10 stores [this,#76]), copy source
+    // range begin @+0x50 / end @+0x58 + bool @+0x60
+    // (setCopySourceRange @0x30bc70), sourceIfMatch_ string
+    // @+0x64 + bool @+0x68 (SetSourceIfMatchETag @0x30bca0),
+    // sourceIfNotMatch_ @+0x6c + bool @+0x70 (@0x30bcc4),
+    // sourceIfModifiedSince_ @+0x74 + bool @+0x78 (@0x30bce8),
+    // sourceIfUnModifiedSince_ @+0x7c + bool @+0x80 (@0x30bd0c),
+    // trafficLimit_ u64 @+0x88 (setTrafficLimit @0x30bd30 strd
+    // [this,#136]). Names corrected to these setter-proven
+    // offsets; types/sizes unchanged, so the D1 @0x2f20bc
+    // member-dtor calls at +0x40/+0x44/+0x48/+0x64/+0x6c/
+    // +0x74/+0x7c stay byte-identical.
+    _M m_uploadId_;                        // +0x40 uploadId_
+    _M m_srcBucket_;                       // +0x44 srcBucket_
+    _M m_srcKey_;                          // +0x48 srcKey_
+    uint8_t m_partNumber_[24];             // +0x4c partNumber_ @+0x4c, range @+0x50/+0x58 inside
+    _M m_sourceIfMatch_;                   // +0x64 sourceIfMatch_
+    uint8_t m_reserved68_[4];              // +0x68 bool + pad
+    _M m_sourceIfNotMatch_;                // +0x6c sourceIfNotMatch_
+    uint8_t m_reserved70_[4];              // +0x70 bool + pad
+    _M m_sourceIfModifiedSince_;           // +0x74 sourceIfModifiedSince_
+    uint8_t m_reserved78_[4];              // +0x78 bool + pad
+    _M m_sourceIfUnModifiedSince_;         // +0x7c sourceIfUnModifiedSince_
 };
 // ADDRESS: FIRMWAREEXE 0x002f20bc
 // SYMBOL: _ZN12AlibabaCloud3OSS21UploadPartCopyRequestD1Ev
@@ -657,9 +676,15 @@ class CopyObjectRequest : public OssObjectRequest {
 public:
     virtual ~CopyObjectRequest();
 private:
-    _M m0_;
-    _M m1_;
-    _M m2_;
+    // srcBucket_ string @+0x40 / srcKey_ @+0x44
+    // (setCopySource @0x30a568 assigns [this,#64]/[this,#68];
+    // C1 @0x30a4b4 constructs both there) and metaData_
+    // ObjectMetaData @+0x48 (same C1 calls its C1 at +72).
+    // _M slots keep the D1 @0x2f2160 member-dtor calls at
+    // identical offsets with unchanged types/sizes.
+    _M m_srcBucket_; // +0x40 srcBucket_
+    _M m_srcKey_;    // +0x44 srcKey_
+    _M m_metaData_;  // +0x48 metaData_ (ObjectMetaData slot)
 };
 // ADDRESS: FIRMWAREEXE 0x002f2160
 // SYMBOL: _ZN12AlibabaCloud3OSS17CopyObjectRequestD1Ev

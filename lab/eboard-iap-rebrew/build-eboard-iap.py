@@ -158,6 +158,9 @@ def main() -> int:
     ], env, args.verbose)
 
     built = bin_path.read_bytes()
+    if len(built) > 0x10000:
+        print(f"error: built image is {len(built):,} B, exceeds the 64-KiB flash size", file=sys.stderr)
+        return 2
     padded = built + b"\xFF" * (0x10000 - len(built))
     pad_path.write_bytes(padded)
     print(f"[eboard_iap_armcc] Built {bin_path.name}: {len(built):,} B (sha256:{hashlib.sha256(built).hexdigest()[:16]}...)")
