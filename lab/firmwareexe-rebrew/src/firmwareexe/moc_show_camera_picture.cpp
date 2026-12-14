@@ -115,7 +115,7 @@ enum ShowCameraImageVideo {
 class ShowCameraPicture : public QDialog { // _ZTI17ShowCameraPicture base _ZTI7QDialog
 public:
     static const QMetaObject staticMetaObject;
-    uint8_t pad0[0x14];                 // +0x00..+0x13 (vptr + QWidget/QObject base words; stub base above is vptr-only)
+    uint8_t pad0[0x14];                 // +0x04..+0x17 (stub QObject vptr at +0x00; stock QWidget/QObject words)
     QList<QString> m_selectedList;      // +0x18 (4B; camera_ui.cpp initWidgetShow QList::clear)
     uint8_t pad1[4];                    // +0x1c..+0x1f
     Ui_ShowCameraPicture *ui;           // +0x20

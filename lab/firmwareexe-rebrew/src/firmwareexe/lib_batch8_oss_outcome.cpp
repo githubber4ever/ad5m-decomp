@@ -719,11 +719,12 @@ public:
     ~GetUserQosInfoResult();
 private:
     // Upstream GetUserQosInfoResult.h region_/qosInfo_
-    // (QosConfiguration 9x int64_t); def_pic @0x35fe28
-    // _M f0_/f1_ corroborates string + aligned tail head.
+    // (QosConfiguration 9x int64_t); stock C1 @0x35fe28 calls
+    // QosConfigurationC1 at this+16 and move ctor @0x31860c
+    // copies 72B at +16 (movs r2,#72 @0x31864c), so no pad:
+    // region_ string ends at +0x10, already 8-aligned.
     std::string region_;              // +0x0c (upstream region_)
-    uint8_t pad_align_[8];            // +0x10..+0x17 alignment to int64_t
-    int64_t totalUploadBandwidth_;    // +0x18 (upstream QosConfiguration)
+    int64_t totalUploadBandwidth_;    // +0x10 (upstream QosConfiguration)
     int64_t intranetUploadBandwidth_;
     int64_t extranetUploadBandwidth_;
     int64_t totalDownloadBandwidth_;
@@ -731,7 +732,7 @@ private:
     int64_t extranetDownloadBandwidth_;
     int64_t totalQps_;
     int64_t intranetQps_;
-    int64_t extranetQps_;             // +0x58 (sizeof 0x60)
+    int64_t extranetQps_;             // +0x50 (sizeof 0x58)
 };
 
 class GetVodPlaylistResult : public OssResult {
@@ -998,10 +999,13 @@ public:
     ~PutObjectResult();
 private:
     // Upstream PutObjectResult.h eTag_/crc64_/content_
-    // (+0x10 string, +0x14 uint64_t, +0x1c shared_ptr).
+    // (+0x10 string, +0x18 uint64_t, +0x20 shared_ptr; ABI pads
+    // +0x14..+0x17 before crc64_). Stock accessors: ETag @0x3665fd
+    // adds #16, CRC64 @0x366615 ldrd [this,#24], Content @0x366631
+    // adds #32; sizeof 0x28 (cf. lib_batch7_oss_sdk.cpp sibling).
     std::string eTag_;                          // +0x10 (upstream eTag_)
-    uint64_t crc64_;                            // +0x14
-    std::shared_ptr<std::istream> content_;     // +0x1c (8B)
+    uint64_t crc64_;                            // +0x18
+    std::shared_ptr<std::istream> content_;     // +0x20 (8B, sizeof 0x28)
 };
 
 class RestoreObjectResult : public OssObjectResult {
