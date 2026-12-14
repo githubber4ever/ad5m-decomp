@@ -23,6 +23,13 @@
 // (no -std=gnu++11) and fails to compile; use `rebrew test --all`
 // (131/131 RELOC) or VA/explicit-symbol tests.
 // Print initPrintStep/trim in print_ui.cpp stay bound to ff_batch10_ui_core.cpp pending rehome.
+// Consolidation re-verified 2026-12-14 (rebrew test --all
+// --no-promote: 131/131 RELOC bound here; the 6 further anchors
+// below have no toml rows yet): single class-owned TU (stock
+// STT_FILE OssClient.cc), bodies in strict VA order, no VA
+// moved, no duplicate VA. Flags: -O0 -std=gnu++11
+// -fno-exceptions for every row bound here; NOT merged with
+// any -O2 Qt TU nor the -fPIC lib_batch9_oss_*_pic siblings.
 #include <stdint.h>
 #include <stddef.h>
 #include <string>
@@ -701,6 +708,15 @@ private:
 
 } // namespace OSS
 } // namespace AlibabaCloud
+
+// ============================================================
+// OssClient bodies (upstream OssClient.cc, -O0; VA-ordered)
+// ============================================================
+// 131 toml-bound RELOC rows + 6 unbound anchors interleaved in
+// VA order (see header). Decls above stay in VA order; the
+// SetBucketVersioning decl at OssClient.h:584 sits between
+// DeleteBucketPolicy and SetBucketInventoryConfiguration,
+// matching body VAs 0x2de7b8/0x2de7e4, so no decl moves.
 
 // ADDRESS: FIRMWAREEXE 0x002de1fc
 // SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient11ListBucketsEv
@@ -1443,6 +1459,10 @@ AlibabaCloud::OSS::DummyOutcome AlibabaCloud::OSS::OssClient::ListMultipartUploa
 AlibabaCloud::OSS::DummyOutcome AlibabaCloud::OSS::OssClient::ListParts(const AlibabaCloud::OSS::ListPartsRequest &request) const {
     return client_->ListParts(request);
 }
+
+// ---- Live-channel / RTMP / resumable tail (VA gap
+// 0x002e01e4..0x002e13cc holds sourceless Async lambda bodies,
+// no file binding; bodies resume in VA order below) ----
 
 // ADDRESS: FIRMWAREEXE 0x002e13cc
 // SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient20PutLiveChannelStatusERKNS0_27PutLiveChannelStatusRequestE

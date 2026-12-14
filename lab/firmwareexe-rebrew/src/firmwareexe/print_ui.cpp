@@ -1,8 +1,18 @@
+// Consolidation re-verified 2026-12-14 (rebrew per-file
+// --no-promote: 36/36 RELOC bound here; the 37th anchor
+// 0x0013b0bc is RELOC via explicit --symbol test, skipped by
+// file-level test for the stale toml row noted below): bodies
+// in strict VA order, no VA moved, no duplicate VA (each VA has
+// exactly one anchored definition tree-wide). Flags: plain -O2
+// project default for every row bound here; the ff_batch10_ui_core
+// siblings initPrintStep/trim carry -O2 -std=gnu++11
+// -ffunction-sections and are NOT merged into this TU.
 // TU layout (consolidated Print TU, plain -O2 project default):
 // print.cpp block 0x0012f108..0x001479d8 (doPrintStateClear ..
 // completeDialogNext, anchored rows in VA order) + moc_print.cpp
 // block 0x0026b8c4..0x0026c138 (metaObject/activate stubs +
-// qt_metacall, anchored). initPrintStep @0x0012f334 and trim
+// qt_metacall, anchored, banner-grouped below). initPrintStep
+// @0x0012f334 and trim
 // @0x00131960 are declared only (no bodies here): their anchored
 // definitions stay in ff_batch10_ui_core.cpp, whose toml rows bind
 // them (-O2 -std=gnu++11 -ffunction-sections). `rebrew source
@@ -318,6 +328,8 @@ public:
     // QMainWindow in ff_batch10_ui_core.cpp/ff_batch11_mainwindow.cpp);
     // only +0x2d8/+0x2dc/+0x2e0 accessed here (delayPauseStatus
     // @0x130a44, delayResumeStatus @0x130c64), so stub offsets match.
+    // Offset pins co-located with the stub (fail compile on drift);
+    // formerly grouped with the Print pins after class Print.
     static MainWindow *instMainWindow;
     uint8_t pad_00[0x2d8];
     PolarClient *m_polarClient; // +0x2d8
@@ -329,6 +341,9 @@ public:
     QThread *m_polarThread;   // +0x2dc
     FlashClient *m_flashClient; // +0x2e0
 };
+
+typedef char MainWindow_m_polarClient_at_0x2d8[__builtin_offsetof(MainWindow, m_polarClient) == 0x2d8 ? 1 : -1];
+typedef char MainWindow_m_flashClient_at_0x2e0[__builtin_offsetof(MainWindow, m_flashClient) == 0x2e0 ? 1 : -1];
 
 class SerialObject {
 public:
@@ -654,8 +669,6 @@ typedef char Print_m_coolFan_at_0x3dc[__builtin_offsetof(Print, m_coolFan) == 0x
 typedef char Print_m_chamberFan_at_0x3e4[__builtin_offsetof(Print, m_chamberFan) == 0x3e4 ? 1 : -1];
 typedef char Print_m_printSetInfo_at_0x3ec[__builtin_offsetof(Print, m_printSetInfo) == 0x3ec ? 1 : -1];
 typedef char Print_m_exclude_at_0x424[__builtin_offsetof(Print, m_exclude) == 0x424 ? 1 : -1];
-typedef char MainWindow_m_polarClient_at_0x2d8[__builtin_offsetof(MainWindow, m_polarClient) == 0x2d8 ? 1 : -1];
-typedef char MainWindow_m_flashClient_at_0x2e0[__builtin_offsetof(MainWindow, m_flashClient) == 0x2e0 ? 1 : -1];
 
 // ADDRESS: FIRMWAREEXE 0x0012f108
 // SYMBOL: _ZN5Print17doPrintStateClearESs
@@ -900,6 +913,15 @@ void Print::completeDialogNext()
 {
     continuePrint();
 }
+
+// ============================================================
+// moc_print.cpp (generated meta-object TU, grouped separately)
+// ============================================================
+// Stock STT_FILE moc_print.cpp block 0x0026b8c4..0x0026c138:
+// metaObject / activate signal stubs (local indices 0..10) /
+// qt_metacall. Kept in this consolidated -O2 TU only because the
+// toml rows bind here; no body moves across the print.cpp /
+// moc_print.cpp boundary (rehome/rebind refuse .cpp, see header).
 
 // ADDRESS: FIRMWAREEXE 0x0026b8c4
 // SYMBOL: _ZNK5Print10metaObjectEv

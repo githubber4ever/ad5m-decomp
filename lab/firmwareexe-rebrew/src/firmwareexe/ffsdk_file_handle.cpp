@@ -8,6 +8,13 @@
 // (discovery defaults to .c sources) and `source rehome` refuses
 // qualified C++ names (re-verified 2026-12-14, rebrew 6.154.0), so
 // anchored definitions stay here until rehome works for .cpp TUs.
+// Consolidation re-verified 2026-12-14 (rebrew per-file
+// --no-promote: 4/4 EXACT): stock STT_FILE FileHandle.cpp block
+// is this file's 4 VAs interleaved with ~FileHandle @0x002a2d14
+// (anchored in ff_batch8_ffsdk.cpp, same -O0 flags — merging
+// that body here would need a toml rehome, out of scope; the
+// -O0 ffsdk TU is NOT merged with any -O2 Qt TU). Bodies in
+// strict VA order, no VA moved, no duplicate VA.
 
 namespace ffsdk {
 
