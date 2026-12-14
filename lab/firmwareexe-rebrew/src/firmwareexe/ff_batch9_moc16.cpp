@@ -114,15 +114,26 @@ class QList {
 public:
     void *d; // Qt4 QList: single Data* (4B on arm32)
 };
-// Canonical QMutex head (Qt 4.8.6 qmutex.h: single QMutexPrivate* d,
-// 4B; ff_batch8_ui_dialogs.cpp/ff_batch10_serial_free.cpp spelling).
+// Canonical QMutex head (Qt 4.8.6 qmutex.h:66-68: enum
+// RecursionMode { NonRecursive, Recursive }, explicit
+// QMutex(RecursionMode = NonRecursive), QMutexData *d 4B;
+// ff_batch10_serial_free.cpp/ff_batch7_ui2.cpp spelling, which
+// cite this TU). Was plain QMutex() here, contradicting the
+// stock ctor symbol _ZN6QMutexC1ENS_13RecursionModeE (UND) and
+// DrawWidget ctor @0x245b8a calling it on this+0x2c with r1=0
+// (PLT 0x2e774, see m_mutex evidence below). Declared-only in
+// this TU (metacall bodies never construct QMutex), so the
+// signature fix is codegen-neutral; d stays first/only member
+// (4B), layout unchanged.
 class QMutex {
-    void *d;
 public:
-    QMutex();
+    enum RecursionMode { NonRecursive, Recursive };
+    explicit QMutex(RecursionMode mode = NonRecursive);
     ~QMutex();
     void lock();
     void unlock();
+private:
+    void *d; // QMutexData* (4B ARM32)
 };
 
 class DrawWidget : public QDialog {

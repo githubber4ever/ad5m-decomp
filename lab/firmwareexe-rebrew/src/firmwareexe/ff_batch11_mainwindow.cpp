@@ -61,6 +61,19 @@
 
 // QToolButton/QLabel/QPushButton/QWidget/QGridLayout below are real
 // Qt 4.8.6 headers (see includes); Ui_MainWindow uses them.
+//
+// QDebug below is a deliberate stock-faithful local stub, NOT the
+// staged qt-4.8.6 qdebug.h: stock bodies insert QLatin1String
+// operands via QString::fromAscii with NO surrounding quotes
+// (readyKlipper @0x49674: fromAscii PLT @0x496d0 r1=addr,r2=-1,
+// then __func__ via _ZN6QDebuglsEPKc @0x49704 -- no '"' stores),
+// whereas qdebug.h:114 wraps QLatin1String in '"'...'"'. Swapping
+// to the real header grows every qDebug chain in this TU.
+// Stream layout/+0x08 buffer/+0x0c ref/+0x10 type/+0x14 space/
+// +0x15 message_output matches qdebug.h Stream and stock stores
+// (str [r4,#8] buffer, [r4,#12]=1 ref, [r4,#16] type, strb
+// [r4,#20]/[r4,#21] @0x497a8..0x497b4). Declared-only dtor and
+// const char* insert resolve to stock _ZN6QDebugD1Ev/_lsEPKc PLTs.
 class QDebug {
     struct Stream {
         Stream(QtMsgType t) : ts(&buffer, QIODevice::WriteOnly), ref(1), type(t), space(true), message_output(true) {}
@@ -481,9 +494,24 @@ public:
     void cloudRun();
 };
 
+// PrinterStatusManager: 4B trivially-copyable by-value class.
+// Evidence: setter _ZN10MainWindow23setPrinterStatusManagerE20PrinterStatusManager
+// @0x55d78 takes it in r1 and stores one word (str.w r8,[r7,#468]
+// @0x55e22, +0x1d4 under m_psMutex +0x23c); getter
+// _ZN10MainWindow23getPrinterStatusManagerEv @0x461e8 returns the
+// +0x1d4 word directly in r0 (ldr.w [r4,#468] @0x461f6, no sret).
+// No accessor dereferences a named subfield in either body (whole-
+// word copy only), so no DWARF/meta name is evidenced for the sole
+// 4B slot; `value` is an un-evidenced placeholder name kept only
+// to give the class its proven 4B size -- do not read semantics
+// into it. Distinct from PrinterStatus (large status struct,
+// _Z11status2jsonRK13PrinterStatusRSs), which this is not.
+// main_window.cpp spells the +0x1d4 slot/return as int (ABI-
+// identical 4B, RELOC there); this TU keeps the class spelling
+// its setter mangling requires.
 class PrinterStatusManager {
 public:
-    int value;
+    int value; // +0x00 sole 4B slot (whole-word copy only; name un-evidenced)
 };
 
 // UiLabel4 view per ff_batch7_ui.cpp (canonical OneLableDialog
