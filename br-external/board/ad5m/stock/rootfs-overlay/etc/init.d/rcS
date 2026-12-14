@@ -5,13 +5,19 @@
 # while omitting unused vendor daemons and cloud telemetry.
 
 # 1. Assign per-unit Ethernet MAC address from /etc/MAC if provisioned.
-if [ -r /etc/MAC ]; then
-    MAC="$(tr -d ' \t\r\n' < /etc/MAC)"
-    if [ -n "$MAC" ] && command -v ifconfig >/dev/null 2>&1; then
+# Bring eth0 up even when no usable MAC is provisioned (missing/empty
+# /etc/MAC): the kernel leaves it down, and a failed `hw ether` must
+# not strand it down either.
+if command -v ifconfig >/dev/null 2>&1; then
+    MAC=""
+    if [ -r /etc/MAC ]; then
+        MAC="$(tr -d ' \t\r\n' < /etc/MAC)"
+    fi
+    if [ -n "$MAC" ]; then
         ifconfig eth0 down 2>/dev/null || true
         ifconfig eth0 hw ether "$MAC" 2>/dev/null || true
-        ifconfig eth0 up 2>/dev/null || true
     fi
+    ifconfig eth0 up 2>/dev/null || true
 fi
 
 # 2. Start all init scripts in /etc/init.d executing them in numerical order.

@@ -63,9 +63,13 @@ run_usb_recovery() {
             # USB-supplied archive (busybox tar does not sandbox -C writes).
             # Also reject symlink/hardlink entries: their targets are not
             # shown by `tar -tzf`, and a later entry written through a
-            # symlink would escape "$DATA_MNT/update".
+            # symlink would escape "$DATA_MNT/update". Reject device/fifo
+            # entries too: this script runs as root, so tar would mknod
+            # them verbatim. Check the verbose link target as well as the
+            # type prefix, since busybox tar's hardlink prefix varies.
             if tar -tzf "$pkg" 2>/dev/null | grep -Eq '(^/|(^|/)\.\.(/|$))' || \
-               tar -tvzf "$pkg" 2>/dev/null | grep -Eq '^[lh]'; then
+               tar -tvzf "$pkg" 2>/dev/null | grep -Eq '^[lhpbcs]' || \
+               tar -tvzf "$pkg" 2>/dev/null | grep -Eq ' (link to |-> )'; then
                 echo "auto_run.sh: refusing USB archive with unsafe paths: $pkg" >&2
                 umount "$USB_MNT" 2>/dev/null || true
                 break

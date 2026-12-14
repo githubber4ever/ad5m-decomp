@@ -463,7 +463,7 @@ const QMetaObject *Keyboard::metaObject() const
 // SYMBOL: _ZN8Keyboard8sendDataE7QString
 void Keyboard::sendData(QString _t1)
 {
-    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
+    void *_a[] = { 0, &_t1 };
     QMetaObject::activate(this, &staticMetaObject, 0, _a);
 }
 
