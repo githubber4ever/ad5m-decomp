@@ -687,6 +687,11 @@ public:
 
     static const QMetaObject staticMetaObject;
     static QString tr(const char *s, const char *c = 0) { return staticMetaObject.tr(s, c, 0); }
+    // _ZN8Settings12instSettingsE: OBJECT GLOBAL 4B .bss @0x6a190c
+    // (stock _GLOBAL__sub_I__ZN8Settings12instSettingsE @0x35c21);
+    // declared Settings* here (settings.cpp owner) matching
+    // ff_batch10_ui_core.cpp/ff_batch11_mainwindow.cpp spellings.
+    static Settings *instSettings;
 
     void showNetworkWifi();
     void showNetworkNone();

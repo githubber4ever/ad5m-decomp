@@ -6,9 +6,11 @@
 // _ZTI7QDialog @0x6a17f0 (12B, .bss, R_ARM_COPY from libQtGui);
 // GuiderStart::staticMetaObject @0x3e07f0 (16B) superdata = QDialog
 // staticMetaObject @0x6a14c8; _ZTV11GuiderStart @0x3e08d8 (264B)
-// slots D1/qt_metacast/qt_metacall = 0x26d3a9/0x26d3dd/0x26d408.
+// slots metaObject/qt_metacast/qt_metacall/D1/D0 =
+// 0x26d3a9/0x26d3dd/0x26d409/0x18c609/0x18c7b1 (word dump + .symtab;
+// qt_metacall sym VA 0x26d408 Thumb, word 0x26d409).
 // qt_meta_stringdata_GuiderStart @0x3e0800 (68B) =
-// "GuiderStart\0on_Next_clicked()\0on_back_clicked()\0on_drop_clicked()\0";
+// "GuiderStart\0\0on_Next_clicked()\0on_back_clicked()\0on_drop_clicked()\0\0";
 // qt_meta_data_GuiderStart @0x3e0844 (120B): revision 6, methodCount 3,
 // matching the slot indices 0..2 and _id<3/_id-=3 below. Sibling TUs
 // spelling GuiderStart as QWidget (ff_batch7_ui2.cpp,
