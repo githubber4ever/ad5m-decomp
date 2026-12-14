@@ -177,6 +177,9 @@ SRAM_END = 0x20024000  # 144 KB SRAM on N32G455
 # fails closed instead of exhausting memory (stock MCU blobs are <1 MB).
 _MAX_MEMBER_BYTES = 512 * 1024 * 1024
 _MAX_HEX_SPAN_BYTES = 64 * 1024 * 1024
+# Klipper identify JSON is a few KB; cap zlib output so a crafted ELF
+# cannot exhaust memory via a decompression bomb (cf. _read_capped).
+_MAX_KLIPPER_DICT_BYTES = 4 * 1024 * 1024
 
 
 def _read_capped(fh, label: str = "archive member") -> bytes:
@@ -494,7 +497,10 @@ class FirmwareImage:
         for i in range(start_off, len(self.raw) - 2):
             if self.raw[i] == 0x78 and self.raw[i + 1] in (0x9C, 0xDA, 0x5E, 0x01):
                 try:
-                    dec = zlib.decompress(self.raw[i:])
+                    _obj = zlib.decompressobj()
+                    dec = _obj.decompress(self.raw[i:], _MAX_KLIPPER_DICT_BYTES + 1)
+                    if len(dec) > _MAX_KLIPPER_DICT_BYTES or not _obj.eof:
+                        continue
                     if dec.startswith(b'{"build_versions"'):
                         self.klipper_dict_va = self.base_va + i
                         self.klipper_dict = json.loads(dec)
@@ -506,8 +512,19 @@ class FirmwareImage:
             return
 
         id_to_cmd: dict[int, str] = {}
-        for cmd_fmt, msg_id in self.klipper_dict.get("commands", {}).items():
-            id_to_cmd[int(msg_id)] = cmd_fmt.split()[0]
+        _commands = self.klipper_dict.get("commands", {})
+        if not isinstance(_commands, dict):
+            return
+        for cmd_fmt, msg_id in _commands.items():
+            if not isinstance(cmd_fmt, str) or not cmd_fmt.split():
+                continue
+            try:
+                _mid = int(msg_id)
+            except (TypeError, ValueError):
+                continue
+            if isinstance(msg_id, float) and msg_id != _mid:
+                continue
+            id_to_cmd[_mid] = cmd_fmt.split()[0]
 
         # 2. Scan .rodata for command_index (contiguous 12-byte entries with msg_id 1..N)
         n_cmds = len(id_to_cmd)
