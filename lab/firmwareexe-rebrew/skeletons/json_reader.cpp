@@ -1,5 +1,20 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'json_reader.cpp'
- * Total: 585 funcs (49,006 B), unmatched: 477 funcs */
+ * Total: 585 funcs (49,006 B), unmatched: 477 funcs
+ *
+ * TU boundary (consolidation review): stock json_reader.cpp is
+ * 108/585 matched (44,776/49,006B, tu-coverage.txt) -- the Json::
+ * (not AlibabaCloud::OSS::Json::) reader TU, VA run from
+ * codePointToUTF8 @0x002b63a4. Bound Json::Reader siblings stay
+ * split across the jsoncpp batch TUs where bound (jsoncpp.cpp,
+ * lib_batch7_jsoncpp.cpp, lib_batch8_jsoncpp.cpp; e.g. getNextChar
+ * @0x002b7xxx run, addErrorAndRecover/currentValue in
+ * lib_batch8_jsoncpp.cpp) -- no VA moved. Physical consolidation
+ * into one json_reader.cpp TU needs per-VA `rebrew source rehome`
+ * toml rebinds + destination edits outside this lane's scope, and
+ * must not fold in the OSS twins (AlibabaCloud::OSS::Json::Reader
+ * in lib_batch8_oss_jsoncpp.cpp / jsoncpp_extra.cpp at
+ * 0x0033axxx, -O0 -fPIC) or mix flags. Unmatched below stay
+ * skeleton-only until the matching lane binds them. */
 
 // ADDRESS: 0x002b63a4
 // SYMBOL: _ZN4JsonL15codePointToUTF8Ej

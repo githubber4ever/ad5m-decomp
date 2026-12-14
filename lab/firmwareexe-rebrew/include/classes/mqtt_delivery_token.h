@@ -11,6 +11,13 @@
 // not compile ('mqtt' has not been declared); enclosing namespace
 // fixes it without changing mangled names (_ZN4mqtt14delivery_token...),
 // mirroring mqtt_subscribe_response.h.
+// TU boundary (consolidation review): types-only header for a
+// third-party paho-mqtt token type (LIBRARY); no first-party TU
+// owns it. Bound token bodies stay in lib_batch8_mqttpp.cpp
+// (token getters @0x00375a7c..0x00375a8c run; delivery_token
+// get_message @0x00375d6c / dtors @0x003763dc/0x0037683c per slots
+// below) -- no VA moved; do not rehome into first-party mqtt TUs
+// or merge across the LIBRARY boundary.
 namespace mqtt {
 class delivery_token : public token /* +0x0 */ {
 public:

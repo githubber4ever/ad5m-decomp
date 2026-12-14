@@ -6,6 +6,17 @@
 #include <QtGui/QLabel>
 #include <QtGui/QPushButton>
 
+// TU boundary (consolidation review): types-only header, no
+// ownership. Bound bodies stay in their current TUs (no VA moved;
+// rehome needs a toml rebind + destination edit out of scope):
+// showBigPicture.cpp app bodies split across ff_batch7_ui.cpp
+// (on_back_clicked/copyFinished/copyFail), ff_batch7_dtors.cpp
+// (~ShowBigPicture), flashforge_ui.cpp (copyProcess @0x001760b4,
+// ctor cluster @0x001787f0; tu-coverage.txt 8/19),
+// moc_showBigPicture.cpp (6/7, 148B) qt_static_metacall
+// @0x0026cb64 in ff_batch9_moc22.cpp, metaObject @0x0026cb50 in
+// moc_meta_object.cpp, qt_metacast in moc_metacast.cpp, sig_* in
+// moc_ui_signals.cpp. All -O2; keep moc_* separated by method.
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003dee4c, 12B OBJECT sec15
 // (.rodata)) & vtable (_ZTV @ 0x003dee58, 264B OBJECT sec15 (.rodata)).
 // Qt4 meta-object: staticMetaObject @0x003decc0 (16B, sec15) =

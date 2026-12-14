@@ -1,7 +1,26 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'UpdateManager.cpp'
  * Total: 51 funcs (36,600 B), unmatched: 28 funcs (328 B matched)
  * versionDetail 0x00154824 (328B) matched RELOC
- * (mqtt_update_mgr.cpp) and was removed 2026-12-14. */
+ * (mqtt_update_mgr.cpp) and was removed 2026-12-14.
+ *
+ * TU boundary (consolidation review): stock UpdateManager.cpp is
+ * 21/51 matched (33,410/36,600B, tu-coverage.txt), all -O2.
+ * Bound siblings stay where bound (no VA moved; physical rehome
+ * needs a toml rebind + destination edit out of scope):
+ * mqtt_update_mgr.cpp owns the 0x00152d04..0x00152eec accessor run,
+ * getPackageUpdateInfo @0x00154510, versionDetail @0x00154824,
+ * startInstallUpdatePackets @0x0015a244 and the moc block
+ * 0x0026c270..0x0026c314 (decl-only remainder note there lists
+ * ff_batch9_final_o2.cpp/ff_batch10_net_cloud.cpp/
+ * update_manager.cpp for the rest); dtor @0x001553dc's tail
+ * (~UpdateManager D1/D0) is in ff_batch7_dtors.cpp. Unmatched
+ * bodies below (decompressPacketToTempDir @0x00152f14,
+ * renameTempDirToVersionDir @0x001534e8, upgradeFirewareToPrinter
+ * @0x00153a24, buildUpdateDescription @0x00154554, checkUpdate
+ * @0x0015496c, checkUpdatePthread @0x00154c50, downloadProgressCB
+ * @0x00154d64, startCheckUpdatePthread @0x00154f7c) belong to this
+ * same TU/flags -- consolidate here only via rehome; do not merge
+ * -O0 ffsdk bodies in. */
 
 // ADDRESS: 0x00037950
 // SYMBOL: _GLOBAL__sub_I__ZN13UpdateManagerC2Ev

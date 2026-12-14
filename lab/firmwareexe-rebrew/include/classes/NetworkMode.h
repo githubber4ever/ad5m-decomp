@@ -5,6 +5,17 @@
 #include <QtGui/QLabel>
 #include <QtGui/QPushButton>
 
+// TU boundary (consolidation review): types-only header, no
+// ownership. Bound bodies stay in their current TUs (no VA moved;
+// rehome needs a toml rebind + destination edit out of scope):
+// networkMode.cpp app bodies in ff_batch7_ui.cpp (sole owner of
+// Ui::NetworkMode::switchMode per ff_batch9_moc15.cpp header;
+// tu-coverage.txt networkMode.cpp 5/12), moc_networkMode.cpp
+// (5/6, 148B) qt_static_metacall @0x00270304(.part.1)/0x0027031c +
+// IPA-edge qt_metacall in ff_batch9_moc15.cpp, qt_metacast in
+// moc_metacast.cpp, tracked qt_metacall @0x00270350 in
+// moc_metacall.cpp, metaObject @0x002702f0 in moc_meta_object.cpp.
+// All -O2; keep moc_* separated by method, do not merge -O0 TUs.
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e52f4, 12B OBJECT sec15
 // (.rodata)) & vtable (_ZTV @ 0x003e5300, 264B OBJECT sec15 (.rodata)).
 // Qt4 meta-object: staticMetaObject @0x003e5210 (16B, sec15) =

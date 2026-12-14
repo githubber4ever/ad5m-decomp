@@ -1,5 +1,19 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'CloudClient.cpp'
- * Total: 46 funcs (14,654 B), unmatched: 5 funcs */
+ * Total: 46 funcs (14,654 B), unmatched: 5 funcs
+ *
+ * TU boundary (consolidation review): stock CloudClient.cpp is
+ * 40/46 matched (8,654/14,654B, tu-coverage.txt). The 5 unmatched
+ * below (registerPrinter @0x002c7534, status2json @0x002c875c,
+ * parseRsp @0x002c930c, threadStatus @0x002c9cb4, _GLOBAL__sub_I
+ * @0x002c9fe0) are -O0 ffsdk bodies: bound CloudClient siblings
+ * stay class-grouped in the -O0 TUs where bound (ffupserver.cpp
+ * ctor @0x002c7070/doNotify @0x002c7fdc/doConnectionStatusNotify
+ * @0x002c80bc/reportStatus @0x002c80e8/updateSnapshot
+ * @0x002c855c; ff_batch8_final_o0.cpp 0x002c72c0..0x2c73c8 run,
+ * header there flags -O0 vs -O2 explicitly). No VA moved --
+ * rehoming into a clean cloudclient.cpp needs new files +
+ * `rebrew source rehome` toml rebinds outside this lane's scope.
+ * Do NOT merge these -O0 bodies with -O2 Qt TUs. */
 
 // ADDRESS: 0x002c7534
 // SYMBOL: _ZN11CloudClient15registerPrinterER11PrinterInfo

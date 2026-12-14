@@ -1,5 +1,17 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'confirmDialog.cpp'
- * Total: 9 funcs (4,616 B), unmatched: 5 funcs */
+ * Total: 9 funcs (4,616 B), unmatched: 5 funcs
+ *
+ * TU boundary (consolidation review): stock confirmDialog.cpp is
+ * 4/9 matched (4,554/4,616B, tu-coverage.txt). Bound siblings stay
+ * where bound (no VA moved; rehome needs a toml rebind +
+ * destination edit out of scope): ~ConfirmDialog in
+ * ff_batch7_dtors.cpp, on_close_clicked in ff_batch7_ui2.cpp,
+ * qt_static_metacall in ff_batch7_moc.cpp, sigClose in
+ * moc_ui_signals.cpp, qt_metacast @0x00269978 in
+ * moc_metacast.cpp. Unmatched below (setLabelText @0x000d0294,
+ * ctor @0x000d06ac, Ui_ConfirmDialog::setupUi @0x000d0bd4 +
+ * _GLOBAL__sub_I @0x000362e0) are this TU's -O2 Qt bodies;
+ * consolidate only via rehome. */
 
 // ADDRESS: 0x000362e0
 // SYMBOL: _GLOBAL__sub_I__ZN13ConfirmDialog17instConfirmDialogE

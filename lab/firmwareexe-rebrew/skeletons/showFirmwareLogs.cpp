@@ -1,5 +1,17 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'showFirmwareLogs.cpp'
- * Total: 9 funcs (4,558 B), unmatched: 5 funcs */
+ * Total: 9 funcs (4,558 B), unmatched: 5 funcs
+ *
+ * TU boundary (consolidation review): stock showFirmwareLogs.cpp
+ * is 4/9 matched (4,520/4,558B, tu-coverage.txt). Bound siblings
+ * stay where bound (no VA moved; rehome needs a toml rebind +
+ * destination edit out of scope): ~ShowFirmwareLogs D0
+ * @0x00184d70 in ff_batch7_dtors.cpp, on_back_clicked in
+ * ff_batch7_ui.cpp, qt_static_metacall/qt_metacall in
+ * ff_batch7_moc.cpp, qt_metacast in moc_metacast.cpp.
+ * Unmatched below (ctor @0x00184d8c, setDescription @0x00184fb0,
+ * Ui_ShowFirmwareLogs::setupUi @0x001851c0 + _GLOBAL__sub_I
+ * @0x00037f4c) are this TU's -O2 Qt bodies; consolidate only
+ * via rehome. */
 
 // ADDRESS: 0x00037f4c
 // SYMBOL: _GLOBAL__sub_I__ZN16ShowFirmwareLogs20instShowFirmwareLogsE

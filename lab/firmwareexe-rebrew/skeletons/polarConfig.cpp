@@ -1,5 +1,18 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'polarConfig.cpp'
- * Total: 16 funcs (11,386 B), unmatched: 12 funcs */
+ * Total: 16 funcs (11,386 B), unmatched: 12 funcs
+ *
+ * TU boundary (consolidation review): stock polarConfig.cpp is
+ * 4/16 matched (11,348/11,386B, tu-coverage.txt), incl. the
+ * _M_dispose .part.0 clone below (shared local helper, not a
+ * PolarConfig body). Bound siblings stay where bound (no VA
+ * moved; rehome needs a toml rebind + destination edit out of
+ * scope): ~PolarConfig @0x0015cc20 in ff_batch7_dtors.cpp,
+ * on_polarSelectShowBtn_clicked in ff_batch7_ui.cpp,
+ * qt_static_metacall (moc_polarConfig.cpp @0x0026c358) in
+ * ff_batch11_dialogs.cpp, qt_metacast in moc_metacast.cpp.
+ * Unmatched app bodies below (0x0015c2c0..0x0015e038 run +
+ * Ui_PolarConfig::setupUi @0x0015e038) are this TU's -O2 Qt bodies;
+ * consolidate only via rehome, never into -O0 ffsdk TUs. */
 
 // ADDRESS: 0x000328d0
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0

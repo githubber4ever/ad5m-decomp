@@ -36,6 +36,17 @@ struct WifiInfo {                // sizeof 0x24 (canonical)
 class Wifi;
 }  // namespace WIFINAMESPACE
 
+// TU boundary (consolidation review): types-only header, no
+// ownership. Bound bodies stay in their current class-grouped TUs
+// (no VA moved; rehome needs a toml rebind + destination edit out
+// of scope): guiderWifi.cpp body 0x0023773c..0x0023b348 in
+// printer_dialogs.cpp (tu-coverage.txt 15/38; header there banners
+// the section + warns do-not-merge -O0), moc_guiderWifi.cpp (5/6,
+// 54B) split by method: qt_static_metacall @0x00271890 in
+// ff_batch11_dialogs.cpp, metaObject @0x0027187c in
+// moc_meta_object.cpp, qt_metacast/qt_metacall in
+// moc_metacast.cpp/moc_metacall.cpp (all -O2). Keep moc_*
+// separated by method.
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e6928, 12B OBJECT sec15
 // (.rodata)) & vtable (_ZTV @ 0x003e6938, 264B OBJECT sec15 (.rodata)).
 // Qt4 meta-object: staticMetaObject @0x003e64c0 (16B, sec15) =

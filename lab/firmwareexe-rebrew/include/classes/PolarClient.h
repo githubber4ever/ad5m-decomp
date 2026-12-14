@@ -10,6 +10,16 @@
 
 class DownLoadFile;
 
+// TU boundary (consolidation review): types-only header, no
+// ownership. Bound bodies stay in their current class-grouped TUs
+// (no VA moved; rehome needs a toml rebind + destination edit out
+// of scope): PolarClient.cpp body 0x0015ef00.. + moc_PolarClient
+// 0x0026c43c.. in polar_flash_client.cpp (metaObject @0x0026c43c,
+// qt_metacast/qt_static_metacall/qt_metacall in its moc range;
+// tu-coverage.txt PolarClient.cpp 46/133, moc_PolarClient.cpp
+// 14/16), ~PolarClient @0x0015fbf0 in ff_batch7_dtors.cpp. All -O2;
+// do not merge -O0 ffsdk bodies here. Header comment in
+// polar_flash_client.cpp is the canonical TU map for this class.
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003de8a8, 12B OBJECT sec15
 // (.rodata)) & vtable (_ZTV @ 0x003de8b8, 56B OBJECT sec15 (.rodata)).
 // Qt4 meta-object: staticMetaObject @0x003de320 (16B, sec15) =
