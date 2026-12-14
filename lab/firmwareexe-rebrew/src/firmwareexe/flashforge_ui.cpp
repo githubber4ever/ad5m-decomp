@@ -40,6 +40,12 @@
 class QPaintEvent;
 class QTimer;
 class QMovie;
+// Qt 4.8.6 qmutex.h: QMutex holds single QMutexData* d (4B ARM32);
+// forward-declared so Print::m_mutex below carries the canonical
+// QMutex type (print_ui.cpp/ff_batch11_print_wifi.cpp Print,
+// include/classes/Print.h) instead of uint8_t[4]. Pointer-free
+// member spelling is size-identical; no body here touches it.
+class QMutex;
 class SerialObject;
 class Ui_Filament;
 
@@ -837,7 +843,10 @@ public:
     uint8_t pad1a[0x2c - 0x18];
     Ui_Print *ui;          // +0x2c
     uint8_t pad1[0x50 - 0x30];
-    uint8_t m_mutex[4];    // +0x50 (QMutex there)
+    QMutex *m_mutexSlot;   // +0x50 4B slot (include/classes/Print.h:
+                           // canonical spells QMutex value, 4B;
+                           // pointer slot keeps incomplete type
+                           // complete-enough, offset unchanged)
     uint8_t pad2[0x60 - 0x54];
     SerialObject *m_serial; // +0x60 (SerialObject* there)
     uint8_t pad3[0x65 - 0x64];

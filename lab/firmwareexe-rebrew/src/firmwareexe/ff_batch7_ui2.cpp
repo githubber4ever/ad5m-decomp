@@ -405,7 +405,15 @@ public:
     // only inst.. and e->accept(); spelling ui/m_max (unaccessed
     // here) keeps this TU's layout identical to canonical.
     Ui::CloudDownLoadProgress *ui; // +0x14
-    uint8_t pad_18[0x20 - 0x18];
+    // +0x18/+0x1c are QString (4B Data*) per
+    // include/classes/CloudDownLoadProgress.h: ctor @0x12e366/
+    // @0x12e37a stores QString::shared_null (+refcount), dtor
+    // @0x12e5bc destroys +0x1c then +0x18; ctor title/label args go
+    // to ui->title/ui->label, never here, so no evidenced name.
+    // Real-Qt branch already has QString; stub branch defines it
+    // above (line ~201) before this class. Same 4B slots/offsets.
+    QString field_0x18; // +0x18
+    QString field_0x1c; // +0x1c
     int m_max; // +0x20
     void closeEvent(QCloseEvent *e);
     // _ZN21CloudDownLoadProgress25instCloudDownLoadProgressE @0x6a20e4,
