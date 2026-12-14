@@ -248,26 +248,52 @@ public:
     void writeIndent();
     void indent();
 private:
-    // +0x00..0x0b: base subobject (StreamWriter vptr + pendingComment/pre/post fields in upstream jsoncpp)
-    uint8_t pad0_[12];
+    // Upstream json.h StyledStreamWriter (no base class):
+    // ChildValues childValues_ (vector 0x0c) +0x00, document_ +0x0c,
+    // indentString_ +0x10, rightMargin_ +0x14, indentation_ +0x18,
+    // bitfields addChildValues_:1/indented_:1 packed in word +0x1c
+    // (writeWithIndent @0x2c4bf0: ldrb [this+0x1c], ubfx #1,#1 =
+    // indented_ bit1, bfc bit1). Former pad0_[12] hid childValues_;
+    // former needIndent_ is the packed bitfield word, not a plain
+    // bool. Typed as uint32_t bits_ (0x04) so indent()/writeIndent()
+    // codegen stays byte-identical (only +0x0c/+0x10/+0x18 touched).
+    struct ChildValues { uint32_t begin_; uint32_t end_; uint32_t capacity_; };
+    ChildValues childValues_;     // +0x00 (vector<JSONCPP_STRING>, 12B)
     std::ostream *document_;      // +0x0c (writeIndent 0x2c4bc8: ldr [this+12])
     std::string indentString_;    // +0x10 (indent 0x2c4c30: this+16)
     uint32_t rightMargin_;        // +0x14
     std::string indentation_;     // +0x18 (indent: this+24)
-    uint8_t needIndent_;          // +0x1c: writeWithIndent 0x2c4bf0 ldrb [this+28], ubfx bit1, bfc bit1
+    uint32_t bits_;               // +0x1c (addChildValues_:1 + indented_:1)
 };
 
 class BuiltStyledStreamWriter {
 public:
     void indent();
 private:
-    // +0x00..0x13: base subobject (StreamWriter vptr + document_/collectionRoot_/commentStyle etc. in upstream jsoncpp)
-    uint8_t pad0_[20];
+    // Upstream jsoncpp.cpp BuiltStyledStreamWriter : StreamWriter
+    // (StreamWriter = vptr +0x00, sout_ +0x04; lib_batch7_jsoncpp.cpp
+    // canonical base): ChildValues childValues_ +0x08 (vector 0x0c),
+    // indentString_ +0x14, rightMargin_ +0x18, indentation_ +0x1c,
+    // cs_ +0x20, colonSymbol_ +0x24, nullSymbol_ +0x28,
+    // endingLineFeedSymbol_ +0x2c, bitfields addChildValues_:1/
+    // indented_:1/useSpecialFloats_:1 + precision_ word packed at
+    // +0x30 (writeWithIndent @0x2c59f8: ldrb [this+0x30], ubfx #1,#1
+    // = indented_ bit1). Former pad0_[20]/pad1_[16] hid those slots;
+    // former needIndent_ is the packed word, not a plain bool.
+    // Kept flat (no StreamWriter base) so indent() (+0x14/+0x1c only)
+    // codegen stays byte-identical; offsets unchanged: sout_ slot
+    // +0x04 inside the 20B prefix, tail words +0x20..+0x30 typed.
+    uint8_t pad0_[8];             // +0x00 (vptr +0x00, sout_ +0x04)
+    struct ChildValues { uint32_t begin_; uint32_t end_; uint32_t capacity_; };
+    ChildValues childValues_;     // +0x08 (vector<JSONCPP_STRING>, 12B)
     std::string indentString_;    // +0x14 (indent 0x2c5a40: this+20)
     uint32_t rightMargin_;        // +0x18
     std::string indentation_;     // +0x1c (indent: this+28)
-    uint8_t pad1_[16];
-    uint8_t needIndent_;          // +0x30: writeWithIndent 0x2c59f8 ldrb [this+48], ubfx bit1, bfc bit1
+    uint32_t cs_;                 // +0x20 (CommentStyle::Enum)
+    std::string colonSymbol_;     // +0x24
+    std::string nullSymbol_;      // +0x28
+    std::string endingLineFeedSymbol_; // +0x2c
+    uint32_t bits_;               // +0x30 (addChildValues_/indented_/useSpecialFloats_ bitfields + precision_)
 };
 
 class CharReader {

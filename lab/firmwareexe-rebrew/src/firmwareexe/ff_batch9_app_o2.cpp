@@ -131,9 +131,14 @@ static __attribute__((used)) int downloadProgress(void *ptr, double totalToDownl
 void *PlayerThreadHandler(void *arg);
 
 // Canonical layout from ff_batch10_ui_core.cpp (ctor/play/stop):
-// +0x00..0x0f four std::string (m_str0/m_devPath/m_str2/m_str3),
+// +0x00..0x0f four std::string (m_exportPath "…/export",
+// m_devPath "…/enable", m_periodPath "…/period",
+// m_dutyCyclePath "…/duty_cycle" -- ctor @0x1a919c assigns those
+// sysfs suffixes per pwmchip, ff_batch10_ui_core.cpp:1598),
 // +0x10 m_isPlaying (start() tests/sets it), +0x14 std::queue
 // (0x28B) -> pthread_t at +0x3c, +0x40 pthread_mutex_t.
+// Names m_str0/m_str2/m_str3 kept in ff_batch10_ui_core.cpp twin
+// (outside this lane); renames here are layout-neutral.
 class buzzerPlay {
 public:
     enum TuneId {
@@ -141,15 +146,17 @@ public:
     };
 
     // Canonical layout per ff_batch10_ui_core.cpp (ctor/play/stop):
-    // four std::string (m_str0/m_devPath/m_str2/m_str3) +0x00..0x0f,
-    // m_isPlaying +0x10, pad 0x03, std::queue +0x14 (0x28B) -> thread
-    // +0x3c, mutex +0x40. Typed queue replaces the former 0x2b pad;
-    // start() touches only +0x10/+0x3c, so its codegen is unchanged
-    // (verified: queue is 0x28B, thread lands at +0x3c).
-    std::string m_str0;    // +0x00
-    std::string m_devPath; // +0x04
-    std::string m_str2;    // +0x08
-    std::string m_str3;    // +0x0c
+    // four std::string (m_exportPath/m_devPath/m_periodPath/
+    // m_dutyCyclePath) +0x00..0x0f, m_isPlaying +0x10, pad 0x03,
+    // std::queue +0x14 (0x28B) -> thread +0x3c, mutex +0x40. Typed
+    // queue replaces the former 0x2b pad; start() touches only
+    // +0x10/+0x3c, so its codegen is unchanged (verified: queue is
+    // 0x28B, thread lands at +0x3c). PWM sysfs suffixes evidenced by
+    // ctor assignments in ff_batch10_ui_core.cpp:1598-1614.
+    std::string m_exportPath;    // +0x00 (was m_str0; "…/export")
+    std::string m_devPath;       // +0x04 ("…/enable")
+    std::string m_periodPath;    // +0x08 (was m_str2; "…/period")
+    std::string m_dutyCyclePath; // +0x0c (was m_str3; "…/duty_cycle")
     bool m_isPlaying;      // +0x10 (start @0x1a8f06 ldrb [r0,#0x10],
                            // @0x1a8f2a strb [r4,#0x10])
     uint8_t pad11[0x03];   // +0x11..0x13 (align m_queue; ff_batch10_ui_core.cpp bp_pad2)
