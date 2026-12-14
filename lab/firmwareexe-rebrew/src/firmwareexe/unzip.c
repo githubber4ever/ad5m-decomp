@@ -374,10 +374,20 @@ extern int inflateEnd(z_stream *strm);
 extern void free(void *ptr);
 extern int strcmp(const char *s1, const char *s2);
 extern int unzCloseCurrentFile(unzFile file);
-extern int unz64local_GetCurrentFileInfoInternal(unzFile file, unz_file_info64 *pfile_info64, unz_file_info64_internal *pfile_info64_internal, void *pszVar, void *arg5, unsigned long arg6, void *arg7, unsigned long arg8, tm_unz *arg9);
+int unz64local_GetCurrentFileInfoInternal(unzFile file, unz_file_info64 *pfile_info64, unz_file_info64_internal *pfile_info64_internal, void *pszVar, void *arg5, void *arg6, void *arg7, void *arg8, tm_unz *arg9);
 extern int unzGoToFilePos64(unzFile file, unz64_file_pos *file_pos);
 extern unsigned long strlen(const char *s);
 extern void *memcpy(void *dest, const void *src, unsigned long n);
+extern void *call_zopen64(const unz_filefunc64_32_def *pfilefunc, const char *path, int mode);
+extern void fill_zlib_filefunc64_32_def_from_filefunc32(unz_filefunc64_32_def *p_filefunc64_32, void *p_filefunc32);
+extern ZPOS64_T unz64local_SearchCentralDir(const unz_filefunc64_32_def *pzlib_filefunc_def, void *filestream);
+extern ZPOS64_T unz64local_SearchCentralDir64(const unz_filefunc64_32_def *pzlib_filefunc_def, void *filestream);
+extern unsigned long *get_crc_table(void);
+extern int inflateInit2_(z_stream *strm, int windowBits, const char *version, int stream_size);
+extern unsigned long crc32(unsigned long crc, const unsigned char *buf, unsigned int len);
+extern int inflate(z_stream *strm, int flush);
+// Upstream minizip locals; defined below.
+#define UNZ_BADZIPFILE (-103)
 
 /* Stock FILE-local helpers below are LOCAL in .symtab (sec 13, unzip.c FILE block); static matches. GLOBAL funcs stay external. */
 // ADDRESS: FIRMWAREEXE 0x002a6fd0
@@ -882,6 +892,270 @@ ZPOS64_T unzGetOffset64(unzFile file)
     }
     return s->pos_in_central_dir;
 }
+
+
+// ADDRESS: FIRMWAREEXE 0x002a8164
+// SYMBOL: unz64local_GetCurrentFileInfoInternal
+int unz64local_GetCurrentFileInfoInternal(unzFile file, unz_file_info64 *pfile_info64, unz_file_info64_internal *pfile_info64_internal, void *pszVar, void *arg5, void *arg6, void *arg7, void *arg8, tm_unz *arg9)
+{
+    int err = 0;
+    long read_size = 0;
+    unsigned long filename_read_size;
+    ZPOS64_T extra_read_size;
+    unsigned long offset_central_dir;
+    unsigned long comment_read_size;
+    unz64_s *s;
+    unz_file_info64 file_info64;
+    unz_file_info64_internal file_info64_internal;
+    unsigned long sig;
+    unsigned long tmp;
+    unsigned long tag;
+    unsigned long size;
+    unsigned long disk_number_tmp;
+
+    if (file == NULL)
+        return UNZ_PARAMERROR;
+    s = (unz64_s *)file;
+
+    if (call_zseek64(&s->zfile_func64, s->filestream, s->pos_in_central_dir + s->byte_before_the_zipfile, 0) != 0)
+        err = -1;
+
+    if (err == 0) {
+        if (unz64local_getLong(&s->zfile_func64, s->filestream, &sig) != 0)
+            err = -1;
+        else if (sig != 0x02014b50)
+            err = UNZ_BADZIPFILE;
+    }
+
+    if (unz64local_getShort(&s->zfile_func64, s->filestream, &file_info64.version_made_by) != 0)
+        err = -1;
+    if (unz64local_getShort(&s->zfile_func64, s->filestream, &file_info64.version_needed) != 0)
+        err = -1;
+    if (unz64local_getShort(&s->zfile_func64, s->filestream, &file_info64.flag_bits) != 0)
+        err = -1;
+    if (unz64local_getShort(&s->zfile_func64, s->filestream, &file_info64.compression_method) != 0)
+        err = -1;
+    if (unz64local_getLong(&s->zfile_func64, s->filestream, &file_info64.dos_date) != 0)
+        err = -1;
+    unz64local_DosDateToTmuDate(file_info64.dos_date, &file_info64.modified_date);
+    if (unz64local_getLong(&s->zfile_func64, s->filestream, &file_info64.crc) != 0)
+        err = -1;
+    if (unz64local_getLong(&s->zfile_func64, s->filestream, &tmp) != 0)
+        err = -1;
+    file_info64.compressed_size = tmp;
+    if (unz64local_getLong(&s->zfile_func64, s->filestream, &tmp) != 0)
+        err = -1;
+    file_info64.uncompressed_size = tmp;
+    if (unz64local_getShort(&s->zfile_func64, s->filestream, &file_info64.size_filename) != 0)
+        err = -1;
+    if (unz64local_getShort(&s->zfile_func64, s->filestream, &file_info64.size_extrafield) != 0)
+        err = -1;
+    if (unz64local_getShort(&s->zfile_func64, s->filestream, &file_info64.size_comment) != 0)
+        err = -1;
+    if (unz64local_getShort(&s->zfile_func64, s->filestream, &file_info64.disk_number_start) != 0)
+        err = -1;
+    if (unz64local_getShort(&s->zfile_func64, s->filestream, &file_info64.internal_fa) != 0)
+        err = -1;
+    if (unz64local_getLong(&s->zfile_func64, s->filestream, &file_info64.external_fa) != 0)
+        err = -1;
+    if (unz64local_getLong(&s->zfile_func64, s->filestream, &tmp) != 0)
+        err = -1;
+    file_info64_internal_offset = tmp;
+
+    read_size = file_info64.size_filename + read_size;
+
+    if ((err == 0) && ((char *)pszVar != NULL)) {
+        if (file_info64.size_filename < (unsigned long)arg5) {
+            ((char *)pszVar)[file_info64.size_filename] = 0;
+            filename_read_size = file_info64.size_filename;
+        }
+        else
+            filename_read_size = (unsigned long)arg5;
+
+        if ((file_info64.size_filename != 0) && ((unsigned long)arg5 != 0)) {
+            if (s->zfile_func64.zfile_func64.zread_file(s->zfile_func64.zfile_func64.opaque, s->filestream, (char *)pszVar, filename_read_size) != filename_read_size)
+                err = -1;
+        }
+        read_size -= filename_read_size;
+    }
+
+    if ((err == 0) && ((char *)arg6 != NULL)) {
+        if (file_info64.size_extrafield < (unsigned long)arg7)
+            extra_read_size = file_info64.size_extrafield;
+        else
+            extra_read_size = (unsigned long)arg7;
+
+        if (read_size != 0) {
+            if (call_zseek64(&s->zfile_func64, s->filestream, read_size, 1) == 0)
+                read_size = 0;
+            else
+                err = -1;
+        }
+
+        if ((file_info64.size_extrafield != 0) && ((unsigned long)arg7 != 0)) {
+            if (s->zfile_func64.zfile_func64.zread_file(s->zfile_func64.zfile_func64.opaque, s->filestream, (char *)arg6, (unsigned long)extra_read_size) != extra_read_size)
+                err = -1;
+        }
+        read_size += file_info64.size_extrafield - extra_read_size;
+    }
+    else
+        read_size += file_info64.size_extrafield;
+
+    if ((err == 0) && (file_info64.size_extrafield != 0)) {
+        offset_central_dir = 0;
+        read_size -= file_info64.size_extrafield;
+        if (read_size != 0) {
+            if (call_zseek64(&s->zfile_func64, s->filestream, read_size, 1) == 0)
+                read_size = 0;
+            else
+                err = -1;
+        }
+
+        while (offset_central_dir < file_info64.size_extrafield) {
+            if (unz64local_getShort(&s->zfile_func64, s->filestream, &tag) != 0)
+                err = -1;
+            if (unz64local_getShort(&s->zfile_func64, s->filestream, &size) != 0)
+                err = -1;
+
+            if (tag == 1) {
+                if (file_info64.uncompressed_size == 0xffffffffULL) {
+                    if (unz64local_getLong64(&s->zfile_func64, s->filestream, &file_info64.uncompressed_size) != 0)
+                        err = -1;
+                }
+                if (file_info64.compressed_size == 0xffffffffULL) {
+                    if (unz64local_getLong64(&s->zfile_func64, s->filestream, &file_info64.compressed_size) != 0)
+                        err = -1;
+                }
+                if (file_info64_internal.offset_curfile == 0xffffffffULL) {
+                    if (unz64local_getLong64(&s->zfile_func64, s->filestream, &file_info64_internal.offset_curfile) != 0)
+                        err = -1;
+                }
+                if ((int)file_info64.disk_number_start == -1) {
+                    if (unz64local_getLong(&s->zfile_func64, s->filestream, &disk_number_tmp) != 0)
+                        err = -1;
+                }
+                goto after_tag;
+            }
+            else {
+                if (call_zseek64(&s->zfile_func64, s->filestream, size, 1) != 0)
+                    err = -1;
+            }
+          after_tag:
+            offset_central_dir += size + 4;
+        }
+    }
+
+    if ((err == 0) && ((char *)arg8 != NULL)) {
+        if (file_info64.size_comment < (unsigned long)arg9) {
+            ((char *)arg8)[file_info64.size_comment] = 0;
+            comment_read_size = file_info64.size_comment;
+        }
+        else
+            comment_read_size = (unsigned long)arg9;
+
+        if (read_size != 0) {
+            if (call_zseek64(&s->zfile_func64, s->filestream, read_size, 1) == 0)
+                read_size = 0;
+            else
+                err = -1;
+        }
+
+        if ((file_info64.size_comment != 0) && ((unsigned long)arg9 != 0)) {
+            if (s->zfile_func64.zfile_func64.zread_file(s->zfile_func64.zfile_func64.opaque, s->filestream, (char *)arg8, comment_read_size) != comment_read_size)
+                err = -1;
+        }
+        read_size += file_info64.size_comment - comment_read_size;
+    }
+    else
+        read_size += file_info64.size_comment;
+
+    if ((err == 0) && (pfile_info64 != NULL))
+        memcpy(pfile_info64, &file_info64, sizeof(file_info64));
+
+    if ((err == 0) && (pfile_info64_internal != NULL))
+        *pfile_info64_internal = file_info64_internal;
+
+    return err;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002a8d90
+// SYMBOL: unz64local_CheckCurrentFileCoherencyHeader
+static int unz64local_CheckCurrentFileCoherencyHeader(unz64_s *s, unsigned long *size_filename_local, ZPOS64_T *compressed_size, unsigned long *size_extrafield_local)
+{
+    int err = 0;
+    unsigned long sig;
+    unsigned long tmp;
+    unsigned long gpflag;
+    unsigned long size_filename;
+    unsigned long size_extrafield;
+
+    *size_filename_local = 0;
+    *compressed_size = 0;
+    *size_extrafield_local = 0;
+
+    if (call_zseek64(&s->zfile_func64, s->filestream, s->cur_file_info_internal.offset_curfile + s->byte_before_the_zipfile, 0) != 0)
+        return -1;
+
+    if (err == 0) {
+        if (unz64local_getLong(&s->zfile_func64, s->filestream, &sig) != 0)
+            err = -1;
+        else if (sig != 0x04034b50)
+            err = UNZ_BADZIPFILE;
+    }
+
+    if (unz64local_getShort(&s->zfile_func64, s->filestream, &tmp) != 0)
+        err = -1;
+    if (unz64local_getShort(&s->zfile_func64, s->filestream, &gpflag) != 0)
+        err = -1;
+    if (unz64local_getShort(&s->zfile_func64, s->filestream, &tmp) != 0)
+        err = -1;
+    else {
+        if ((err == 0) && (s->cur_file_info.compression_method != tmp))
+            err = UNZ_BADZIPFILE;
+    }
+    if ((err == 0) && (s->cur_file_info.compression_method != 0) &&
+        (s->cur_file_info.compression_method != 12) && (s->cur_file_info.compression_method != 8))
+        err = UNZ_BADZIPFILE;
+
+    if (unz64local_getLong(&s->zfile_func64, s->filestream, &tmp) != 0)
+        err = -1;
+    if (unz64local_getLong(&s->zfile_func64, s->filestream, &tmp) != 0)
+        err = -1;
+    else {
+        if ((err == 0) && (s->cur_file_info.crc != tmp) && ((gpflag & 8) == 0))
+            err = UNZ_BADZIPFILE;
+    }
+    if (unz64local_getLong(&s->zfile_func64, s->filestream, &tmp) != 0)
+        err = -1;
+    else {
+        if (tmp != 0xffffffff) {
+            if ((err == 0) && (tmp != s->cur_file_info.compressed_size) && ((gpflag & 8) == 0))
+                err = UNZ_BADZIPFILE;
+        }
+    }
+    if (unz64local_getLong(&s->zfile_func64, s->filestream, &tmp) != 0)
+        err = -1;
+    else {
+        if (tmp != 0xffffffff) {
+            if ((err == 0) && (tmp != s->cur_file_info.uncompressed_size) && ((gpflag & 8) == 0))
+                err = UNZ_BADZIPFILE;
+        }
+    }
+    if (unz64local_getShort(&s->zfile_func64, s->filestream, &size_filename) != 0)
+        err = -1;
+    else {
+        if ((err == 0) && (s->cur_file_info.size_filename != size_filename))
+            err = UNZ_BADZIPFILE;
+    }
+    *size_filename_local += size_filename;
+    if (unz64local_getShort(&s->zfile_func64, s->filestream, &size_extrafield) != 0)
+        err = -1;
+    *compressed_size = s->cur_file_info_internal.offset_curfile + size_filename + 30;
+    *size_extrafield_local = size_extrafield;
+    *size_filename_local += size_extrafield;
+    return err;
+}
+
 
 // ADDRESS: FIRMWAREEXE 0x002a9ce0
 // SYMBOL: decrypt_byte
