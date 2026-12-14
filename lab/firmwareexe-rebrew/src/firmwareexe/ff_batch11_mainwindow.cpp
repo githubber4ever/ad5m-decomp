@@ -85,7 +85,10 @@ namespace ffsdk {
 
 class Mutex {
 public:
-    uint8_t pad[0x18];
+    // Canonical per main_window.cpp / ff_batch8_ffsdk.cpp
+    // (pthread_mutex_t sole member, 0x18). Unaccessed as a member
+    // in this TU; size/offsets unchanged.
+    pthread_mutex_t m_mutex;
     void lock();
     void unlock();
 };
@@ -158,6 +161,16 @@ enum NetworkType {
     NETWORK_TYPE_0 = 0
 };
 
+// Canonical names per main_window.cpp (only value 0 evidenced
+// there; mangling uses the tag, not enumerators).
+enum ExtruderType {
+    EXTRUDER_TYPE_0 = 0
+};
+
+enum Language_Type {
+    LANG_ENGLISH = 0
+};
+
 class Config {
 public:
     void setGuideStatus(bool status);
@@ -213,8 +226,13 @@ public:
     uint8_t pad0[0x08];
     bool m_isCnt;                       // +0x08
     uint8_t pad1[0x2f3];
-    GlobalDomainManager *m_domainMgr;   // +0x2fc
-    unsigned long m_tid;                // +0x300
+    GlobalDomainManager *m_domainMgr;   // +0x2fc (canonical app_client.cpp)
+    // +0x300 was `unsigned long m_tid`: app_client.cpp canonical
+    // names this slot pad3[0x04] ahead of m_regMutex +0x304
+    // (getAppRegInfo locks +0x304); no tid use evidenced at +0x300
+    // in either TU (no access here). Keep as pad, do not rename
+    // without binary evidence.
+    uint8_t pad2[0x04];                 // +0x300 (app_client.cpp pad3)
 
     bool getAppConnection();
     void appStartRegister();
@@ -465,7 +483,19 @@ struct Ui_MainWindow {
 
 class FanRunInfo {
 public:
-    uint8_t pad[0x24];
+    // Canonical layout per main_window.cpp / ff_batch10_o0_sdk_o2.cpp
+    // (12-bool block, ctor clears all but +0x04/+0x0a; chamberFan
+    // +0x02, light +0x04, tvocFanOn +0x0a). Unaccessed in this TU
+    // (no Singleton<FanRunInfo> use here), so spelling the bools is
+    // codegen-neutral; sizeof stays 0x24.
+    bool b0, b1;
+    bool chamberFan; // +0x02
+    bool b3;
+    bool light; // +0x04
+    bool b5, b6, b7, b8, b9;
+    bool tvocFanOn; // +0x0a
+    bool b11;
+    ffsdk::Mutex m_mutex; // +0x0c (size 0x18 -> 0x24)
     FanRunInfo();
     void initFanInfo();
 };
@@ -571,7 +601,16 @@ public:
     pthread_mutex_t m_ipMutex;      // +0x224 (size 0x18 -> 0x23c)
     pthread_mutex_t m_psMutex;      // +0x23c (size 0x18 -> 0x254; main_window.cpp)
     pthread_mutex_t m_extMutex;     // +0x254 (size 0x18 -> 0x26c)
-    pthread_mutex_t m_pageMutex;    // +0x26c
+    pthread_mutex_t m_pageMutex;    // +0x26c (size 0x18 -> 0x284)
+    // Tail per canonical main_window.cpp (setExtruderType
+    // _ZN10MainWindow15setExtruderTypeE12ExtruderType; setters there).
+    // No access in this TU; offsets unchanged.
+    ExtruderType m_extruderType;   // +0x284 (main_window.cpp)
+    pthread_mutex_t m_homeMutex;   // +0x288 (size 0x18 -> 0x2a0)
+    pthread_mutex_t m_ledMutex;    // +0x2a0 (size 0x18 -> 0x2b8)
+    bool m_openLed;                // +0x2b8
+    uint8_t pad9b[0x2f];           // +0x2b9..+0x2e8
+    Language_Type m_language;      // +0x2e8 (main_window.cpp)
 
     static void *ntpSyncThread(void *arg);
 

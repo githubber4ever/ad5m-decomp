@@ -44,7 +44,10 @@ namespace ffsdk {
 
 class Mutex {
 public:
-    uint8_t pad[0x18];
+    // Canonical per ff_batch8_ffsdk.cpp / ffsdk.cpp
+    // (pthread_mutex_t sole member, 0x18). Unaccessed as a member
+    // in this TU (CommServer ctor news it only); size unchanged.
+    pthread_mutex_t m_mutex;
     Mutex();
     ~Mutex();
 };
@@ -401,12 +404,18 @@ void *ffupserver::downloadThreadFunc(void *arg)
     pthread_exit(0);
 }
 
+// Canonical alias of ffupserver::NetworkManager (ffupserver.cpp /
+// ff_batch10_o0_sdk2.cpp: this ctx is the NetworkManager passed as
+// curl userdata; ctor @0x2d2604 zeroes +0x00/+0x08, sets +0x10=1,
+// zeroes +0x14/+0x18; progressCB reads +0x08/+0x14/+0x18 only).
+// Names below keep this TU's progressCB spelling; +0x10 stays
+// m_field10 (no evidenced name -- ffupserver.cpp canonical).
 struct ProgressCtx {
-    double baseOffset;                      // +0x00
-    double lastNow;                         // +0x08
-    uint32_t pad10;                         // +0x10
-    int (*cb)(void *, double, double);      // +0x14
-    void *ctx;                              // +0x18
+    double baseOffset;                      // +0x00 (NetworkManager m_resumeFrom)
+    double lastNow;                         // +0x08 (m_lastNow)
+    int m_field10;                          // +0x10 (ctor str #1; was pad10)
+    int (*cb)(void *, double, double);      // +0x14 (m_progressCb)
+    void *ctx;                              // +0x18 (m_progressCtx)
 };
 
 // ADDRESS: FIRMWAREEXE 0x002d2fb8
