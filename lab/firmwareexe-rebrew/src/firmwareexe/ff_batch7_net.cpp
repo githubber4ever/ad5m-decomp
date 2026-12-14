@@ -240,9 +240,11 @@ public:
     bool m_forceRefresh;            // +0x3c
     bool m_accelerate;              // +0x3d (setAccelerate @0x1e0068)
     bool m_keepAlive;               // +0x3e (setKeepAlive @0x1e0334)
-    uint8_t pad_fail[0x01];         // +0x3f (align m_failCount)
+    // +0x3f / +0x44..+0x47 alignment implicit (align m_failCount
+    // +0x40 / m_nextRefreshMs +0x48; canonical global_domain_manager.cpp
+    // / ff_batch10_net_cloud.cpp spell no explicit pad -- offsets
+    // identical, matches prior explicit-pad spelling).
     uint32_t m_failCount;           // +0x40
-    uint8_t pad_next[0x04];         // +0x44..+0x47 (align m_nextRefreshMs)
     uint64_t m_nextRefreshMs;       // +0x48
     uint64_t m_rngState;            // +0x50 (advanced by nextRandom; ctor zeroes it)
     // Canonical trailing members per global_domain_manager.cpp /
@@ -357,14 +359,17 @@ public:
     std::string s1;               // +0x04
     std::string s2;               // +0x08
     std::string s3;               // +0x0c
-    uint16_t u16_0x10;            // +0x10
-    uint16_t u16_0x12;            // +0x12
-    uint16_t u16_0x14;            // +0x14
-    uint16_t u16_0x16;            // +0x16
-    uint16_t u16_0x18;            // +0x18
-    uint16_t u16_0x1a;            // +0x1a
-    uint16_t u16_0x1c;            // +0x1c
-    uint16_t u16_0x1e;            // +0x1e
+    // Canonical names/types per ff_batch9_dtors_extra.cpp OrcaMulticast
+    // (mcastSock ldrh @0x215c60, bcastSock ldrh @0x212a66; other slots
+    // ctor strh only, offset-named there too -- not guessed here).
+    uint16_t m_u16_10;            // +0x10 (ctor strh @0x210ddc)
+    uint16_t m_mcastSock;         // +0x12 (mcastSock ldrh @0x215c60)
+    uint16_t m_bcastSock;         // +0x14 (bcastSock ldrh @0x212a66)
+    uint16_t m_u16_16;            // +0x16 (ctor strh @0x210df4)
+    uint16_t m_u16_18;            // +0x18 (ctor strh @0x210df8)
+    uint16_t m_u16_1a;            // +0x1a (ctor strh @0x210dfc)
+    uint16_t m_u16_1c;            // +0x1c (ctor strh @0x210dfe, dup arg)
+    uint16_t m_u16_1e;            // +0x1e (ctor strh @0x210e00, dup arg)
     uint8_t m_connectMode;        // +0x20 (getConnectMode: ldrb [r4,#0x20] @0x0020fe64)
     uint8_t m_bindStatus;         // +0x21 (getBindStatus ldrb @0x20fe84; setBindStatusEh strb.w raw @0x210266, no bool normalization)
     uint8_t m_pad1[2];              // +0x22..+0x23

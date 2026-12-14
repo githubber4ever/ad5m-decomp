@@ -152,9 +152,9 @@ ffsdk::FileInfo::~FileInfo() {}
 
 namespace WIFINAMESPACE {
 struct wifi_ap_t {
-    std::string ssid;  // +0x0 (ff_batch11_print_wifi.cpp: wifi_ap_t{ssid})
-    uint8_t pad_4[0x8];
-    std::string s_1; // +0xc
+    std::string ssid;  // +0x00 (ff_batch11_print_wifi.cpp: wifi_ap_t{ssid})
+    uint8_t m_reserved04_[0x08]; // +0x04..+0x0b alignment gap (s_1@+0x0c; canonical siblings spell pad_04/pad_4)
+    std::string s_1; // +0x0c
     std::string s_2; // +0x10
     ~wifi_ap_t();
 };
@@ -187,7 +187,7 @@ general_config::~general_config() {}
 // @+0xcc/+0xd0/+0xd4 via setFlashCloudAccount @0xf3bd1 etc.).
 struct flash_cloud_config {
     bool status;              // +0x00 (Config+0xc8 m_flashCloudStatus)
-    uint8_t pad_1[0x3];       // +0x01..+0x03
+    uint8_t m_reserved01_[0x3]; // +0x01..+0x03 alignment gap (canonical ff_batch8_config_set.cpp m_reservedC9_)
     std::string account;      // +0x04 (m_flashCloudAccount)
     std::string regCode;      // +0x08 (m_flashCloudRegCode)
     std::string serverUrl;    // +0x0c (m_flashCloudServerUrl)
@@ -202,7 +202,7 @@ flash_cloud_config::~flash_cloud_config() {}
 // account/PINCode/serialNo @+0xf4/+0xf8/+0xfc).
 struct polar_cloud_config {
     bool status;              // +0x00 (Config+0xf0 m_polarCloudStatus)
-    uint8_t pad_1[0x3];       // +0x01..+0x03
+    uint8_t m_reserved01_[0x3]; // +0x01..+0x03 alignment gap (canonical ff_batch8_config_set.cpp m_reservedF1_)
     std::string account;      // +0x04 (m_polarCloudAccount)
     std::string pinCode;      // +0x08 (m_polarCloudPINCode)
     std::string serialNo;     // +0x0c (m_polarCloudSerialNo)
@@ -216,7 +216,7 @@ polar_cloud_config::~polar_cloud_config() {}
 // code/token @+0x11c/+0x120).
 struct printeros_cloud_config {
     bool status;              // +0x00 (Config+0x118 m_printerOsStatus)
-    uint8_t pad_1[0x3];       // +0x01..+0x03
+    uint8_t m_reserved01_[0x3]; // +0x01..+0x03 alignment gap (canonical ff_batch8_config_set.cpp m_reserved119_)
     std::string code;         // +0x04 (m_printerOsCode)
     std::string token;        // +0x08 (m_printerOsToken)
     ~printeros_cloud_config();
@@ -235,7 +235,7 @@ struct network_config {
     bool lanModeStatus;       // +0x03
     bool networkUdhcpcStatus; // +0x04
     bool networkManualStatus; // +0x05
-    uint8_t pad_6[0x2];       // +0x06..+0x07
+    uint8_t m_reserved06_[0x2]; // +0x06..+0x07 alignment gap (canonical ff_batch8_config_set.cpp m_reserved166_)
     std::string ip;           // +0x08 (m_networkIp)
     std::string gateway;      // +0x0c (m_networkGateway)
     std::string netmask;      // +0x10 (m_networkNetmask)
@@ -250,7 +250,7 @@ network_config::~network_config() {}
 // user/pass strings @+0x1bc/+0x1c0).
 struct web_console_config {
     bool first;               // +0x00 (Config+0x1b8 m_webConsoleFirst)
-    uint8_t pad_1[0x3];       // +0x01..+0x03
+    uint8_t m_reserved01_[0x3]; // +0x01..+0x03 alignment gap (canonical ff_batch8_config_set.cpp m_reserved1B9_)
     std::string user;         // +0x04 (m_webConsoleUser)
     std::string pass;         // +0x08 (m_webConsolePass)
     ~web_console_config();
