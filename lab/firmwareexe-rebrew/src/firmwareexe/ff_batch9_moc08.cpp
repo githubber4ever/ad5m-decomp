@@ -7,6 +7,15 @@
 // dispatcher TU (moc_metacall.cpp, whose MaintenanceDialog
 // qt_metacall @0x0026df98 is a distinct VA) and from the
 // metaObject/metacast units (moc_meta_object.cpp/moc_metacast.cpp).
+// Consolidation re-verified 2026-12-14 (rebrew --no-promote = pass):
+// already class-owned moc_MaintenanceDialog.cpp unit (2 anchored
+// bodies, .symtab-adjacent 0x0026df4c/0x0026df64, -O2). Keep moc
+// separated: qt_metacall @0x0026df98 stays in moc_metacall.cpp
+// (distinct VA, dispatcher TU) and metaObject/metacast stay in
+// moc_meta_object.cpp/moc_metacast.cpp -- folding them in would
+// move bound VAs across TUs. Renaming to moc_maintenanceDialog.cpp
+// would need a rebrew rehome per VA (never hand-edited toml) +
+// file out of writable scope this run; bodies stay put.
 // Rows: -O2 (rebrew-functions.toml). .part.0 is LOCAL in
 // moc_maintenanceDialog.cpp (.symtab FILE segment); the non-.part
 // qt_static_metacall symbol is GLOBAL/HIDDEN at 0x0026df64.

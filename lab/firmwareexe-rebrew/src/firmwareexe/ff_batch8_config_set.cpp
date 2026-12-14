@@ -16,6 +16,16 @@
 // ff_batch8_config_get.cpp (e.g. logLevel int @+0x18, logSaveDir
 // string @+0x1c, leftExtruder offsets float @+0x190..), and retyping
 // would change codegen without rebrew test. m_mutex @+0x2f0 only.
+// Consolidation re-verified 2026-12-14 (rebrew --no-promote = pass):
+// already class-owned Config.cpp setter half (69 anchored bodies,
+// .symtab VA-contiguous interleaved 0x000ed010-0x000f4928 with the
+// getter half in ff_batch8_config_get.cpp, all -O2 -std=gnu++11).
+// Not merged here: getter half has a different raw-union layout
+// spelling and per-row flags, and ff_batch9_config_str.cpp carries
+// -ffunction-sections rows -- merging would mix flag families.
+// Renaming to config.cpp / folding getter+setter would need a
+// rebrew rehome per VA (never hand-edited toml) + files out of
+// writable scope this run; bodies stay put, no VA moved.
 
 namespace ffsdk {
 class Mutex {
