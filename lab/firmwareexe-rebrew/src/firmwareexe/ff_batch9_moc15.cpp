@@ -132,23 +132,35 @@ namespace Ui { class NetworkMode; }
 // stores the switchMode widget at [ui,#16], 0x1e73cc); enableSwitch
 // 0x1e68a0 loads [this,#20] then [ui,#16] (switchMode setEnabled).
 // Same +0x14 as ff_batch7_ui.cpp
-// NetworkMode (`UiNetworkMode *ui; // +0x14`); stub QDialog base
-// here is 8B (vptr+d_ptr via QObject), so pad_08[0x0c] places
-// ui at +0x14. Declaration-only in this TU (no use), so the
-// anchored qt_static_metacall bytes are unaffected.
+// NetworkMode (`UiNetworkMode *ui; // +0x14`, sizeof 0x18 per
+// settings_ui.cpp NetworkMode pad note). Pad sized from
+// sizeof(QDialog) (moc_guider_print_state.cpp /
+// language_filament_ui.cpp canonical pattern) so ui stays at
+// +0x14 and sizeof(NetworkMode)==0x18 under both views: stub
+// QDialog 8B (vptr+d_ptr via QObject) -> pad 0x0c, real Qt
+// QDialog 0x14 -> pad 0 (zero-size array, GNU extension in
+// C++11); fixed pad_08[0x0c] put ui at +0x20/sizeof 0x24 under
+// real Qt, breaking the static_assert below. Declaration-only
+// in this TU (no use), so anchored qt_static_metacall bytes
+// are unaffected (stub pad size unchanged at 0x0c).
 class NetworkMode : public QDialog {
 public:
-    uint8_t pad_08[0x0c]; // +0x08..+0x13 stub-base/QWidget storage before ui
+    uint8_t pad_08[0x14 - sizeof(QDialog)]; // stub-base/QWidget storage before ui
     Ui::NetworkMode *ui;  // +0x14 (ctor 0x1e6a9a store, enableSwitch 0x1e68a0 load)
     void on_switchMode_clicked();
     void on_reflash_clicked();
     void enableSwitch();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
-#if __cplusplus >= 201103L
-    static_assert(offsetof(NetworkMode, ui) == 0x14, "NetworkMode ui +0x14");
-#endif
 };
+// Offset pin outside the class (in-class offsetof on incomplete
+// type is ill-formed; cf. language_filament_ui.cpp /
+// ff_batch9_moc16.cpp sibling guards). 32-bit only: on 64-bit
+// hosts pointer alignment shifts ui; stock target is ARM32.
+#if __cplusplus >= 201103L && __SIZEOF_POINTER__ == 4
+static_assert(offsetof(NetworkMode, ui) == 0x14, "NetworkMode ui +0x14");
+static_assert(sizeof(NetworkMode) == 0x18, "NetworkMode sizeof 0x18");
+#endif
 // ADDRESS: FIRMWAREEXE 0x00270304
 // SYMBOL: _ZN11NetworkMode18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.1
 // ADDRESS: FIRMWAREEXE 0x0027031c
