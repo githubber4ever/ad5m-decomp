@@ -77,7 +77,6 @@ AlibabaCloud::OSS::ObjectMetaData::ObjectMetaData(const AlibabaCloud::OSS::Objec
 class TransferProgress {
 public:
     TransferProgress(const TransferProgress&);
-private:
     _MC<16> Handler;   // upstream Types.h:202 Handler (std::function 16B, public)
     uint32_t UserData; // upstream Types.h UserData (void* 4B, public; was f1_)
 };
@@ -296,7 +295,6 @@ AlibabaCloud::OSS::DeletedObject::DeletedObject(const AlibabaCloud::OSS::Deleted
 class MultipartUpload {
 public:
     MultipartUpload(const MultipartUpload&);
-private:
     _MC<4> Key;       // upstream model/ListMultipartUploadsResult.h (public)
     _MC<4> UploadId;  // upstream
     _MC<4> Initiated; // upstream
@@ -308,7 +306,6 @@ AlibabaCloud::OSS::MultipartUpload::MultipartUpload(const AlibabaCloud::OSS::Mul
 class LiveChannelInfo {
 public:
     LiveChannelInfo(const LiveChannelInfo&);
-private:
     _MC<4> name;        // upstream model/ListLiveChannelResult.h (public)
     _MC<4> description; // upstream
     _MC<4> status;      // upstream
@@ -323,7 +320,6 @@ AlibabaCloud::OSS::LiveChannelInfo::LiveChannelInfo(const AlibabaCloud::OSS::Liv
 class LiveRecord {
 public:
     LiveRecord(const LiveRecord&);
-private:
     _MC<4> startTime;  // upstream model/GetLiveChannelHistoryResult.h (public)
     _MC<4> endTime;    // upstream
     _MC<4> remoteAddr; // upstream
