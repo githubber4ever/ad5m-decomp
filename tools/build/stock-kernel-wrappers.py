@@ -112,14 +112,22 @@ def compare(reference, candidate, output):
         # stream that reaches EOF.
         start = payload.find(b'\x1f\x8b\x08')
         raw = decoder = None
+        # Bound decompressed output: a crafted candidate uImage must
+        # not expand without limit here (verification tool, not a
+        # kernel). Stock raw Image is ~15 MiB; 256 MiB never rejects a
+        # legitimate image. The scan variable must not shadow the
+        # `candidate` path parameter.
+        max_raw = 256 << 20
         while start >= 0:
-            candidate = zlib.decompressobj(31)
+            stream_obj = zlib.decompressobj(31)
             try:
-                decoded = candidate.decompress(payload[start:])
+                decoded = stream_obj.decompress(payload[start:], max_raw + 1)
             except zlib.error:
                 decoded = None
-            if decoded is not None and candidate.eof:
-                raw, decoder = decoded, candidate
+            if decoded is not None and len(decoded) > max_raw:
+                decoded = None
+            if decoded is not None and stream_obj.eof:
+                raw, decoder = decoded, stream_obj
                 break
             start = payload.find(b'\x1f\x8b\x08', start + 1)
         if decoder is None:
