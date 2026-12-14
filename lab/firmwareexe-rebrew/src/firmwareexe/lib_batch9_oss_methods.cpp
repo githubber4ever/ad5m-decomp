@@ -721,14 +721,12 @@ private:
 class InventorySSEOSS {
 public:
     InventorySSEOSS &operator=(const InventorySSEOSS &other);
-private:
     // InventorySSEOSS C1 @0x360ee4 is empty (no members init'd);
     // assign body @0x3583ac (setSSEOSS) evidences no uint32 store,
-    // so the subobject is empty. Sized via InventoryEncryption C1
-    // @0x360f34: SSEOSS ctor at +0x00, bool at +0x01. The 1B
-    // residence is the hasSSEOSS padding gap before the +0x04
-    // SSEKMS string (see InventoryEncryption), not a member.
-    uint8_t m_reserved[1]; // +0x00 residence, see InventoryEncryption
+    // so the subobject is empty. The 1B residence in
+    // InventoryEncryption below is that class's explicit pad
+    // before m_hasSSEOSS (+0x01), not a member here (empty class
+    // is 1B by the Itanium empty-base/rule, same residence).
 };
 
 // InventorySSEKMS (lib_batch7_oss_sdk.cpp setKeyId): one string.
@@ -750,7 +748,7 @@ class InventoryEncryption {
 public:
     InventoryEncryption &operator=(const InventoryEncryption &other);
 private:
-    InventorySSEOSS m_sseOSS;      // +0x00 (1B residence per C1 above)
+    InventorySSEOSS m_sseOSS;      // +0x00 (empty subobject, 1B residence per C1 @0x360f34)
     bool m_hasSSEOSS;              // +0x01 (strb @0x360f48)
     uint8_t m_reserved02[2];       // +0x02..+0x03 alignment to string @+0x04
     InventorySSEKMS m_sseKMS;      // +0x04 (4B string)

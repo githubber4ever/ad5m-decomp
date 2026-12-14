@@ -103,8 +103,10 @@ namespace ffsdk {
 // _ZN5ffsdk10CommServer12CommListener11deviceEventERKNS_11DeviceEventE
 // demangles to ffsdk::DeviceEvent const&. Nesting it in CommServer
 // here mangled this TU's vtable reloc as CommServer::DeviceEvent.
-struct DeviceEvent {
-};
+// Forward-only (canonical ffsdk.cpp/polar_flash_client.cpp): no
+// field of DeviceEvent is evidenced in any TU, so defining an
+// empty struct here invented a 1B type.
+struct DeviceEvent;
 class CommServer {
 public:
     class CommListener {
@@ -128,16 +130,6 @@ public:
 };
 }
 
-class ServerListener : public QObject, public ffsdk::CommServer::CommListener {
-public:
-    virtual ~ServerListener();
-    virtual const QMetaObject *metaObject() const;
-    virtual void *qt_metacast(const char *);
-    virtual int qt_metacall(QMetaObject::Call, int, void **);
-    virtual void cmdReceived(const std::string &cmd, int id, const std::string &arg, std::string &resp, bool &ok);
-    virtual void dataReceived(const char *data, int len, bool &ok);
-};
-
 namespace ffsdk {
 // Canonical layout per ffsdk.cpp:162: one pthread_mutex_t (24B on
 // ARM32). Replaces opaque pad[0x18] (same size/offsets).
@@ -146,54 +138,6 @@ public:
     pthread_mutex_t m_mutex;
     void lock();
     void unlock();
-};
-}
-
-namespace Json {
-// Canonical jsoncpp Value layout (jsoncpp.cpp:160 /
-// ff_batch9_config_str.cpp:237): ValueHolder union +0x00 (8B),
-// bits_ +0x08, comments_ +0x0c, start_ +0x10, limit_ +0x14;
-// sizeof 0x18 ARM32 (was opaque pad[0x18], same size/offsets).
-// Assignment is by-value copy-and-swap upstream
-// (Value& operator=(Value other)), not const&/&& overloads; spell
-// it that way so relocs name the stock symbol. No body here
-// accesses the typed members (only operator[]/assign/isMember
-// calls), so codegen is unchanged.
-class Value {
-public:
-    class CZString {
-    public:
-        const char *cstr_;
-        unsigned int storage_;
-        bool operator<(const CZString &other) const;
-    };
-    typedef std::map<CZString, Value> ObjectValues;
-    struct CommentInfo {
-        char *comment_;
-        ~CommentInfo();
-    };
-    union ValueHolder {
-        int64_t int_;
-        uint64_t uint_;
-        double real_;
-        bool bool_;
-        char *string_;
-        ObjectValues *map_; // canonical (jsoncpp.cpp); same 4B union slot
-    } value_; // +0x00
-    struct {
-        unsigned int value_type_ : 8; // +0x08
-        unsigned int allocated_ : 1;
-    } bits_;
-    CommentInfo *comments_; // +0x0c
-    ptrdiff_t start_;       // +0x10
-    ptrdiff_t limit_;       // +0x14 (sizeof(Value)==0x18)
-    Value(const std::string &s);
-    ~Value();
-    Value &operator=(Value other);
-    Value &operator[](const char *key);
-    Value(bool v);
-    Value(const Value &other);
-    bool isMember(const char *key) const;
 };
 }
 
@@ -308,6 +252,113 @@ public:
     int toInt(bool *ok = 0, int base = 10) const;
 };
 
+class QTimer;
+class OrcaMulticast;
+class QFile {
+public:
+    QFile();
+    ~QFile();
+    uint8_t opaque[12];
+    void close();
+};
+
+class ServerListener : public QObject, public ffsdk::CommServer::CommListener {
+public:
+    static const QMetaObject staticMetaObject;
+    // Canonical layout recovered from ServerListener ctor
+    // @0xfa7e4 (polar_flash_client.cpp ServerListener, same
+    // spelling): bases QObject 8B + CommListener vptr @+0x08,
+    // members @+0x0c. This TU defines only the empty ~ServerListener
+    // (thunks @0x000ffc40/0x000ffc5c); spelling the full layout
+    // keeps sizeof(ServerListener) and member offsets identical to
+    // the canonical TU instead of an 12B empty shell. No body here
+    // touches a member (empty dtor), so codegen is unchanged.
+    uint32_t m_listenerWord0c;      // +0x0c
+    uint32_t m_listenerWord10;      // +0x10
+    const char *m_statusNames[26];  // +0x14..+0x7b
+    bool m_multicastCntStatus;      // +0x7c (set/getMulticaseCntStatus strb/ldrb @0xfa770/@0xfa78e)
+    uint8_t pad1[0x03];             // +0x7d..+0x7f
+    OrcaMulticast *m_multicast;     // +0x80
+    std::string m_printerName;      // +0x84
+    std::string m_string88;         // +0x88
+    uint32_t m_word8c;              // +0x8c
+    void *m_pair90[2];              // +0x90..+0x97
+    void *m_pair98[2];              // +0x98..+0x9f
+    void *m_pairA0[2];              // +0xa0..+0xa7
+    QFile m_file;                   // +0xa8..+0xb3
+    QTimer *m_timerA;               // +0xb4
+    QTimer *m_timerB;               // +0xb8
+    int m_heatBeatValue;            // +0xbc
+    uint32_t m_wordC0;              // +0xc0
+    uint32_t m_wordC4;              // +0xc4
+    ffsdk::Mutex m_heatBeatMutex;   // +0xc8 (24B -> +0xe0)
+    ffsdk::Mutex m_multicastMutex;  // +0xe0 (24B -> +0xf8)
+    uint8_t padF8[0x18];            // +0xf8..+0x10f
+    bool m_flag110;                 // +0x110
+    uint8_t pad111[0x03];           // +0x111..+0x113
+    uint32_t m_word114;             // +0x114
+    QString m_qstring118;           // +0x118 (QString, single Data* on ARM32)
+
+    virtual ~ServerListener();
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *);
+    virtual int qt_metacall(QMetaObject::Call, int, void **);
+    virtual void cmdReceived(const std::string &cmd, int id, const std::string &arg, std::string &resp, bool &ok);
+    virtual void dataReceived(const char *data, int len, bool &ok);
+};
+typedef char ServerListener_size_must_be_0x11c[sizeof(ServerListener) == 0x11c ? 1 : -1];
+typedef char ServerListener_m_multicast_at_0x80[__builtin_offsetof(ServerListener, m_multicast) == 0x80 ? 1 : -1];
+typedef char ServerListener_m_heatBeatValue_at_0xbc[__builtin_offsetof(ServerListener, m_heatBeatValue) == 0xbc ? 1 : -1];
+typedef char ServerListener_m_heatBeatMutex_at_0xc8[__builtin_offsetof(ServerListener, m_heatBeatMutex) == 0xc8 ? 1 : -1];
+
+namespace Json {
+// Canonical jsoncpp Value layout (jsoncpp.cpp:160 /
+// ff_batch9_config_str.cpp:237): ValueHolder union +0x00 (8B),
+// bits_ +0x08, comments_ +0x0c, start_ +0x10, limit_ +0x14;
+// sizeof 0x18 ARM32 (was opaque pad[0x18], same size/offsets).
+// Assignment is by-value copy-and-swap upstream
+// (Value& operator=(Value other)), not const&/&& overloads; spell
+// it that way so relocs name the stock symbol. No body here
+// accesses the typed members (only operator[]/assign/isMember
+// calls), so codegen is unchanged.
+class Value {
+public:
+    class CZString {
+    public:
+        const char *cstr_;
+        unsigned int storage_;
+        bool operator<(const CZString &other) const;
+    };
+    typedef std::map<CZString, Value> ObjectValues;
+    struct CommentInfo {
+        char *comment_;
+        ~CommentInfo();
+    };
+    union ValueHolder {
+        int64_t int_;
+        uint64_t uint_;
+        double real_;
+        bool bool_;
+        char *string_;
+        ObjectValues *map_; // canonical (jsoncpp.cpp); same 4B union slot
+    } value_; // +0x00
+    struct {
+        unsigned int value_type_ : 8; // +0x08
+        unsigned int allocated_ : 1;
+    } bits_;
+    CommentInfo *comments_; // +0x0c
+    ptrdiff_t start_;       // +0x10
+    ptrdiff_t limit_;       // +0x14 (sizeof(Value)==0x18)
+    Value(const std::string &s);
+    ~Value();
+    Value &operator=(Value other);
+    Value &operator[](const char *key);
+    Value(bool v);
+    Value(const Value &other);
+    bool isMember(const char *key) const;
+};
+}
+
 class QTextStreamPrivate;
 class QTextStream {
     // Qt 4.8.6 qtextstream.h: virtual ~QTextStream() + sole private
@@ -406,11 +457,11 @@ public:
     std::string m_fileModifyTime; // +0x070
     int m_brightness;           // +0x074
     bool m_fanStatus;           // +0x078
-    uint8_t pad_79[0x3];        // +0x079..0x07b
+    uint8_t m_reserved79_[0x3];        // +0x079..0x07b
     int m_fanSpeed;             // +0x07c
     bool m_guideStatus;         // +0x080
     bool m_firstBuild;          // +0x081
-    uint8_t pad_82[0x2];        // +0x082..0x083
+    uint8_t m_reserved82_[0x2];        // +0x082..0x083
     int m_extruderLight;        // +0x084
     int m_keepTempTime;         // +0x088
     int m_offsetBuild;          // +0x08c
@@ -425,33 +476,33 @@ public:
     bool m_externalFilter;      // +0x09b
     bool m_checkZFrist;         // +0x09c
     bool m_checkAppFrist;       // +0x09d
-    uint8_t pad_9e[0x2];        // +0x09e..0x09f
+    uint8_t m_reserved9e_[0x2];        // +0x09e..0x09f
     float m_levelPrintPointZ;   // +0x0a0
-    uint8_t pad_a4[0x4];        // +0x0a4..0x0a7
+    uint8_t m_reservedA4_[0x4];        // +0x0a4..0x0a7
     unsigned long long m_cmdLastMsgId; // +0x0a8
     Json::Value m_generalJson;  // +0x0b0
     bool m_flashCloudStatus;    // +0x0c8
-    uint8_t pad_c9[0x3];        // +0x0c9..0x0cb
+    uint8_t m_reservedC9_[0x3];        // +0x0c9..0x0cb
     std::string m_flashCloudAccount; // +0x0cc
     std::string m_flashCloudRegCode; // +0x0d0
     std::string m_flashCloudServerUrl; // +0x0d4
     Json::Value m_flashCloudJson; // +0x0d8
     bool m_polarCloudStatus;    // +0x0f0
-    uint8_t pad_f1[0x3];        // +0x0f1..0x0f3
+    uint8_t m_reservedF1_[0x3];        // +0x0f1..0x0f3
     std::string m_polarCloudAccount; // +0x0f4
     std::string m_polarCloudPINCode; // +0x0f8
     std::string m_polarCloudSerialNo; // +0x0fc
     Json::Value m_polarCloudJson; // +0x100
     bool m_printerOsStatus;     // +0x118
-    uint8_t pad_119[0x3];       // +0x119..0x11b
+    uint8_t m_reserved119_[0x3];       // +0x119..0x11b
     std::string m_printerOsCode; // +0x11c
     std::string m_printerOsToken; // +0x120
-    uint8_t pad_124[0x4];       // +0x124..0x127
+    uint8_t m_reserved124_[0x4];       // +0x124..0x127
     Json::Value m_printerOsJson; // +0x128
     float m_cameraDelay;        // +0x140
     bool m_cameraStatus;        // +0x144
     bool m_cameraVideoStatus;   // +0x145
-    uint8_t pad_146[0x2];       // +0x146..0x147
+    uint8_t m_reserved146_[0x2];       // +0x146..0x147
     Json::Value m_cameraJson;   // +0x148
     bool m_wifiHotspotStatus;   // +0x160
     bool m_wifiStationStatus;   // +0x161
@@ -459,7 +510,7 @@ public:
     bool m_lanModeStatus;       // +0x163
     bool m_networkUdhcpcStatus; // +0x164
     bool m_networkManualStatus; // +0x165
-    uint8_t pad_166[0x2];       // +0x166..0x167
+    uint8_t m_reserved166_[0x2];       // +0x166..0x167
     std::string m_networkIp;    // +0x168
     std::string m_networkGateway; // +0x16c
     std::string m_networkNetmask; // +0x170
@@ -471,10 +522,10 @@ public:
     float m_zProbeOffset;       // +0x19c
     Json::Value m_leftExtruderOffsetJson; // +0x1a0
     bool m_webConsoleFirst;     // +0x1b8
-    uint8_t pad_1b9[0x3];       // +0x1b9..0x1bb
+    uint8_t m_reserved1B9_[0x3];       // +0x1b9..0x1bb
     std::string m_webConsoleUser; // +0x1bc
     std::string m_webConsolePass; // +0x1c0
-    uint8_t pad_1c4[0x4];       // +0x1c4..0x1c7
+    uint8_t m_reserved1C4_[0x4];       // +0x1c4..0x1c7
     Json::Value m_webConsoleJson; // +0x1c8
     // +0x1e0..0x267: canonical typed view per ff_batch8_config_set.cpp
     // (initWebConsoleInfo @0xec878 string assigns @0xec88a-8b8, int
@@ -512,9 +563,9 @@ public:
     Json::Value m_platformJson; // +0x290 (was m_json)
     bool m_updateTestEnv;       // +0x2a8 (was m_useDefault)
     bool m_manualEnvLock;       // +0x2a9
-    uint8_t pad2aa[0x16];       // +0x2aa..+0x2bf
+    uint8_t m_reserved2aa_[0x16];       // +0x2aa..+0x2bf
     Json::Value m_updateJson;   // +0x2c0 (setUpdateTestEnv Json::operator[] base)
-    uint8_t pad2d8[0x18];       // +0x2d8..+0x2ef
+    uint8_t m_reserved2d8_[0x18];       // +0x2d8..+0x2ef
     ffsdk::Mutex m_mutex;       // +0x2f0
 
     static std::string TEST_BOOTSTRAP_URL;
