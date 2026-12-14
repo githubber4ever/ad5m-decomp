@@ -9,9 +9,13 @@
 // slot12 = own xsputn @0x36752c, rest inherited proxy slots).
 // Ctor _ZN21SelectObjectStreamBufC1ERSdi @0x3671bc (96B):
 // SelectObjectStreamBuf(std::basic_iostream<char,...>&, int).
-// Scaffold only: base type is not declared in this header, so it
-// does not parse standalone; include the OSS streambuf header first.
-class SelectObjectStreamBuf : public AlibabaCloud::OSS::basic_streambuf_proxy<char, std::char_traits<char> > /* +0x0 */ {
+// Scaffold only: no OSS streambuf header exists in this lab, so
+// no valid base-class definition can be spelled here (forward-
+// declaring the base still leaves it incomplete for derivation).
+// Keep the RTTI-derived base in this comment only; the class is
+// declared without the base until an OSS header is reconstructed.
+// Former code derived from the undeclared base and did not parse.
+class SelectObjectStreamBuf /* : public AlibabaCloud::OSS::basic_streambuf_proxy<char, std::char_traits<char> > */ {
 public:
     // --- Virtual table slots ---
     // slot[ 0] @ 0x0036802c: SelectObjectStreamBuf::~SelectObjectStreamBuf()
