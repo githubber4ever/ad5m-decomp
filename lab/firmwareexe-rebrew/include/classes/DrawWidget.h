@@ -4,6 +4,7 @@
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e6e2c) & vtable (_ZTV @ 0x003e6e38)
 class DrawWidget : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e6c90, super=QDialog)
+    // static DrawWidget *instDrawWidget @ 0x006a250c (4B .bss, _ZN10DrawWidget14instDrawWidgetE)
 public:
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   on_close_clicked()

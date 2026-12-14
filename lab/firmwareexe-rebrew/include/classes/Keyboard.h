@@ -4,6 +4,7 @@
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d9e98) & vtable (_ZTV @ 0x003d9ea8)
 class Keyboard : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d9770, super=QDialog)
+    // static Keyboard *instKeyboard @ 0x006a1f78 (4B .bss, _ZN8Keyboard12instKeyboardE)
 public:
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sendData(QString)

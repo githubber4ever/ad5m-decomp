@@ -44,11 +44,14 @@
 // bare "qt_metacall", bound in moc_metacall.cpp) DOES rehome
 // here -- the bridging body below defines it -- while
 // qt_metacast 0x002679ec refuses "does not define
-// Home::qt_metacast" (no qt_metacast body in this TU).
+// Home::qt_metacast": the body below NOW exists but is
+// unanchored (40B movw/movt vs stock 44B ldr-pool; see
+// qt_metacast note below), so the rehome scan still cannot
+// bind it here.
 // Executing that one rehome writes rebrew-functions.toml
 // (outside this lane's writable scope), so no bind was executed
-// here; do it with metaObject/qt_metacast bodies added, in one
-// bind, or the cluster stays split.
+// here; do it only once the pool codegen matches, in one bind
+// with metaObject, or the cluster stays split.
 // Groundwork added: metaObject body below (stub-arm typed
 // QObjectData) reloc-matches stock @0x267974 (20B) via
 // `--va 0x267974 --symbol _ZNK4Home10metaObjectEv`, and the

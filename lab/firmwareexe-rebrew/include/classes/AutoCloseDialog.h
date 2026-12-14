@@ -4,6 +4,7 @@
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e16b4) & vtable (_ZTV @ 0x003e16c0)
 class AutoCloseDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e1620, super=QDialog)
+    // static AutoCloseDialog *instAutoCloseDialog @ 0x006a226c (4B .bss, _ZN15AutoCloseDialog19instAutoCloseDialogE)
 public:
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   autoClose()

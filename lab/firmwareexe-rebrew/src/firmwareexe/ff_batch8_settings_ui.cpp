@@ -61,6 +61,16 @@
 // Settings::showNetwork* already consolidated in settings_ui.cpp.
 
 struct QMetaObject {
+    // Binary staticMetaObject objects are 16B .rodata (e.g.
+    // _ZN10OrcaServer16staticMetaObjectE @0x3e5410 sz16,
+    // _ZN10MainWindow16staticMetaObjectE @0x3d2c20 sz16 =
+    // {superdata, stringdata, data, extradata}); empty stub was 1B.
+    // Same 4-word shape as ff_batch9_moc17.cpp; codegen-neutral
+    // here (only QMetaObject::Call + pointers are used).
+    const QMetaObject *d_superdata;
+    const char *d_stringdata;
+    const uint32_t *d_data;
+    const void *d_extradata;
     enum Call { InvokeMetaMethod = 0 };
 };
 
