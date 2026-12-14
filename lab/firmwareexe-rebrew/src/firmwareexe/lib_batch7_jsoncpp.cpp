@@ -243,6 +243,15 @@ private:
 
 class Path {
 public:
+    // Static here, unlike pinned upstream jsoncpp (non-static
+    // Path::invalidPath, json.h) and unlike the OSS-scope Path
+    // below: stock Json invalidPath @0x2b214c is 18B (symtab)
+    // framing 2 args (path& + int, str [r7,#4/#0], sub sp,#12);
+    // its only caller, Path::makePath @0x2b1fcc, sets r1=location,
+    // r0=path with no `this`. Mangling
+    // _ZN4Json4Path11invalidPathERKSsi is identical either way;
+    // the non-static spelling compiles to the 20B OSS shape
+    // (SIZE_MISMATCH 20/18B in rebrew test).
     static void invalidPath(const std::string &path, int location);
 };
 

@@ -104,12 +104,21 @@ extern void fill_zlib_filefunc64_32_def_from_filefunc32(unz_filefunc64_32_def *p
  * getShort x4 +0x00..0x0c, dos_date +0x10, crc +0x14, compressed/
  * uncompressed strd +0x18/+0x20, sizes +0x28..+0x30, disk/internal/
  * external +0x34..+0x3c, modified_date tm_zip +0x40 (6x uInt, 0x18;
- * tm_unz in unzip.c twin, identical layout)). Only the first 0x08 of
- * cur_file_info_internal precede pfile_in_zip_read at +0xe0
- * (unzClose ldr [this,#224]) and isOpen at +0xe8 (unzOpenInternal
- * str.w [this,#232]); sizeof 0xf0. Previous 0x40 tail made
- * sizeof 0x118. This TU's bodies only pass &cur_file_info (+0x80)
- * and &cur_file_info_internal (+0xd8), unchanged either way. */
+ * tm_unz in unzip.c twin, identical layout)). cur_file_info_internal
+ * at +0xd8 is upstream unz_file_info64_internal (single ZPOS64_T
+ * offset_curfile, 0x08), then pfile_in_zip_read at +0xe0
+ * (unzClose ldr [this,#224]), encrypted +0xe4 (zeroed by
+ * unzOpenInternal, set 1 after crypt-header read in
+ * unzOpenCurrentFile3, checked in unzReadCurrentFile), isZip64
+ * +0xe8 (unzOpenInternal str.w [this,#232] is64bitOpenFunction
+ * spill); sizeof 0x100. Previous 0x40 tail made sizeof 0x118.
+ * This TU's bodies only pass &cur_file_info (+0x80)
+ * and &cur_file_info_internal (+0xd8), unchanged either way.
+ * Field names encrypted/isZip64/offset_curfile and the
+ * central-dir span below follow pinned upstream unzip.c
+ * (third_party/zlib/contrib/minizip/unzip.c unz64_s); the
+ * unzip.c twin in this repo still spells +0xe4/+0xe8
+ * is_started/isOpen from stock store shapes -- same offsets. */
 typedef struct unz_file_info64_s {
     uInt version_made_by;      /* +0x00 */
     uInt version_needed;       /* +0x04 */
@@ -139,7 +148,7 @@ _Static_assert(offsetof(unz_file_info64, size_comment) == 0x30, "size_comment +0
 _Static_assert(offsetof(unz_file_info64, modified_date) == 0x40, "modified_date +0x40");
 #endif
 typedef struct unz_file_info64_internal_s {
-    uint8_t reserved[0x08]; /* +0xd8..0xdf in unz64_s; rest lives past isOpen in stock alloc */
+    ZPOS64_T offset_curfile; /* +0xd8 in unz64_s (upstream unz_file_info64_internal, 0x08) */
 } unz_file_info64_internal;
 extern int unz64local_GetCurrentFileInfoInternal(unzFile file, unz_file_info64 *pfile_info, unz_file_info64_internal *pfile_info_internal, char *szFileName, unsigned long fileNameBufferSize, void *extraField, unsigned long extraFieldBufferSize, char *szComment, unsigned long commentBufferSize);
 
@@ -150,8 +159,11 @@ typedef struct file_in_zip64_read_info_s file_in_zip64_read_info_s;
  * +0x2c (str [s+44] @0x2a79fe), filestream +0x30 (str [s+48]
  * @0x2a7a16), gi +0x38 (16B copy in unzGetGlobalInfo64 @0x2a803a),
  * byte_before_the_zipfile +0x48, num_file +0x50, pos +0x58,
- * current_file_ok +0x60, cur_file_info +0x80, internal +0xd8,
- * pfile_in_zip_read +0xe0, is_started +0xe4, isOpen +0xe8,
+ * current_file_ok +0x60, central_pos +0x68, size_central_dir
+ * +0x70, offset_central_dir +0x78 (upstream unz64_s,
+ * strd stores in unzOpenInternal 0x002a7db0/0x002a7de4/0x002a7e9e),
+ * cur_file_info +0x80, internal +0xd8,
+ * pfile_in_zip_read +0xe0, encrypted +0xe4, isZip64 +0xe8,
  * keys +0xec, pcrc_32_tab +0xf8; sizeof 0x100. Previous head
  * reserved 0x38 + gi + 0x08 pad collapsed is64bit/filestream/
  * byte_before_the_zipfile into opaque reserved spans. */
@@ -165,12 +177,14 @@ typedef struct unz64_s {
     ZPOS64_T num_file;                  /* +0x50 */
     ZPOS64_T pos_in_central_dir;        /* +0x58 */
     ZPOS64_T current_file_ok;           /* +0x60 */
-    uint8_t reserved_after_current_file_ok[0x18]; /* +0x68..0x7f */
+    ZPOS64_T central_pos;               /* +0x68 (upstream unz64_s) */
+    ZPOS64_T size_central_dir;          /* +0x70 (upstream unz64_s) */
+    ZPOS64_T offset_central_dir;        /* +0x78 (upstream unz64_s) */
     unz_file_info64 cur_file_info;      /* +0x80 (0x58) */
-    unz_file_info64_internal cur_file_info_internal; /* +0xd8 (0x08 here) */
+    unz_file_info64_internal cur_file_info_internal; /* +0xd8 (0x08) */
     file_in_zip64_read_info_s *pfile_in_zip_read;    /* +0xe0 */
-    int is_started;                     /* +0xe4 */
-    int isOpen;                         /* +0xe8 */
+    int encrypted;                      /* +0xe4 */
+    int isZip64;                        /* +0xe8 */
     unsigned long keys[3];              /* +0xec */
     const unsigned long *pcrc_32_tab;   /* +0xf8 */
 } unz64_s;
@@ -186,8 +200,8 @@ _Static_assert(offsetof(unz64_s, pos_in_central_dir) == 0x58, "pos_in_central_di
 _Static_assert(offsetof(unz64_s, cur_file_info) == 0x80, "cur_file_info +0x80");
 _Static_assert(offsetof(unz64_s, cur_file_info_internal) == 0xd8, "cur_file_info_internal +0xd8");
 _Static_assert(offsetof(unz64_s, pfile_in_zip_read) == 0xe0, "pfile_in_zip_read +0xe0");
-_Static_assert(offsetof(unz64_s, is_started) == 0xe4, "is_started +0xe4");
-_Static_assert(offsetof(unz64_s, isOpen) == 0xe8, "isOpen +0xe8");
+_Static_assert(offsetof(unz64_s, encrypted) == 0xe4, "encrypted +0xe4");
+_Static_assert(offsetof(unz64_s, isZip64) == 0xe8, "isZip64 +0xe8");
 _Static_assert(offsetof(unz64_s, keys) == 0xec, "keys +0xec");
 _Static_assert(offsetof(unz64_s, pcrc_32_tab) == 0xf8, "pcrc_32_tab +0xf8");
 _Static_assert(sizeof(unz64_s) == 0x100, "unz64_s size (malloc 0x100 in unzOpenInternal)");
@@ -256,7 +270,7 @@ int unzSetOffset64(unzFile file, ZPOS64_T offset)
 
 // ADDRESS: FIRMWAREEXE 0x002a9d14
 // SYMBOL: update_keys
-int update_keys(unsigned long *pkeys, const unsigned long *pcrc_32_tab, int c)
+static int update_keys(unsigned long *pkeys, const unsigned long *pcrc_32_tab, int c)
 {
     (*(pkeys + 0)) = (*(pcrc_32_tab + (((int)(*(pkeys + 0)) ^ c) & 0xff))) ^ ((*(pkeys + 0)) >> 8);
     (*(pkeys + 1)) += (*(pkeys + 0)) & 0xff;
@@ -270,7 +284,7 @@ int update_keys(unsigned long *pkeys, const unsigned long *pcrc_32_tab, int c)
 
 // ADDRESS: FIRMWAREEXE 0x002a9da8
 // SYMBOL: init_keys
-void init_keys(const char *password, unsigned long *keys, const unsigned long *pcrc_32_tab)
+static void init_keys(const char *password, unsigned long *keys, const unsigned long *pcrc_32_tab)
 {
     keys[0] = 0x12345678UL;
     keys[1] = 0x23456789UL;
@@ -283,14 +297,14 @@ void init_keys(const char *password, unsigned long *keys, const unsigned long *p
 
 // ADDRESS: FIRMWAREEXE 0x002a9fe8
 // SYMBOL: init_linkedlist
-void init_linkedlist(linkedlist_data *ll)
+static void init_linkedlist(linkedlist_data *ll)
 {
     ll->first_block = ll->last_block = NULL;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002aa128
 // SYMBOL: zip64local_putValue
-int zip64local_putValue(const zip_filefunc64_32_def *pzlib_filefunc_def, void *filestream, ZPOS64_T x, int nbByte)
+static int zip64local_putValue(const zip_filefunc64_32_def *pzlib_filefunc_def, void *filestream, ZPOS64_T x, int nbByte)
 {
     unsigned char buf[8];
     int n;
@@ -311,7 +325,7 @@ int zip64local_putValue(const zip_filefunc64_32_def *pzlib_filefunc_def, void *f
 
 // ADDRESS: FIRMWAREEXE 0x002aa1bc
 // SYMBOL: zip64local_putValue_inmemory
-void zip64local_putValue_inmemory(void *dest, ZPOS64_T x, int nbByte)
+static void zip64local_putValue_inmemory(void *dest, ZPOS64_T x, int nbByte)
 {
     unsigned char *buf = (unsigned char *)dest;
     int n;
@@ -329,7 +343,7 @@ void zip64local_putValue_inmemory(void *dest, ZPOS64_T x, int nbByte)
 
 // ADDRESS: FIRMWAREEXE 0x002aa228
 // SYMBOL: zip64local_TmzDateToDosDate
-unsigned long zip64local_TmzDateToDosDate(const tm_zip *ptm)
+static unsigned long zip64local_TmzDateToDosDate(const tm_zip *ptm)
 {
     unsigned long year = (unsigned long)ptm->tm_year;
     if (year >= 1980)
@@ -343,7 +357,7 @@ unsigned long zip64local_TmzDateToDosDate(const tm_zip *ptm)
 
 // ADDRESS: FIRMWAREEXE 0x002aa290
 // SYMBOL: zip64local_getByte
-int zip64local_getByte(const zip_filefunc64_32_def *pzlib_filefunc_def, void *filestream, int *pi)
+static int zip64local_getByte(const zip_filefunc64_32_def *pzlib_filefunc_def, void *filestream, int *pi)
 {
     unsigned char c;
     int err = (int)(*(pzlib_filefunc_def->zfile_func64.zread_file))(pzlib_filefunc_def->zfile_func64.opaque, filestream, &c, 1);
@@ -361,7 +375,7 @@ int zip64local_getByte(const zip_filefunc64_32_def *pzlib_filefunc_def, void *fi
 
 // ADDRESS: FIRMWAREEXE 0x002aa2e8
 // SYMBOL: zip64local_getShort
-int zip64local_getShort(const zip_filefunc64_32_def *pzlib_filefunc_def, void *filestream, unsigned long *pX)
+static int zip64local_getShort(const zip_filefunc64_32_def *pzlib_filefunc_def, void *filestream, unsigned long *pX)
 {
     unsigned long x;
     int i = 0;
@@ -380,7 +394,7 @@ int zip64local_getShort(const zip_filefunc64_32_def *pzlib_filefunc_def, void *f
 
 // ADDRESS: FIRMWAREEXE 0x002aa34c
 // SYMBOL: zip64local_getLong
-int zip64local_getLong(const zip_filefunc64_32_def *pzlib_filefunc_def, void *filestream, unsigned long *pX)
+static int zip64local_getLong(const zip_filefunc64_32_def *pzlib_filefunc_def, void *filestream, unsigned long *pX)
 {
     unsigned long x;
     int i = 0;
@@ -405,7 +419,7 @@ int zip64local_getLong(const zip_filefunc64_32_def *pzlib_filefunc_def, void *fi
 
 // ADDRESS: FIRMWAREEXE 0x002aa3f0
 // SYMBOL: zip64local_getLong64
-int zip64local_getLong64(const zip_filefunc64_32_def *pzlib_filefunc_def, void *filestream, ZPOS64_T *pX)
+static int zip64local_getLong64(const zip_filefunc64_32_def *pzlib_filefunc_def, void *filestream, ZPOS64_T *pX)
 {
     ZPOS64_T x;
     int i = 0;
