@@ -244,11 +244,13 @@ static const char qt_meta_stringdata_OrcaServer[] =
     "\0"
 ;
 
-// Stock _ZTV10OrcaServer @0x3e5bb8 (56B, .rodata): offset-to-top 0,
-// _ZTI10OrcaServer @0x3e5bac (12B, base _ZTI7QObject), then slots
-// metaObject/qt_metacast/qt_metacall/D1/D0. This TU's QObject stub
-// (~QObject declared last) emits the same slot order (_ZTV10OrcaServer
-// 0x1c incl header, _ZTI10OrcaServer 0xc); do not reorder virtuals.
+// Stock _ZTV10OrcaServer @0x3e5bb8 (56B = 0x38, 12 slots + 2 header,
+// .rodata): offset-to-top 0, _ZTI10OrcaServer @0x3e5bac (12B, base
+// _ZTI7QObject), then slots metaObject/qt_metacast/qt_metacall/D1/D0
+// followed by the inherited QObject event/eventFilter/... slots.
+// This TU's QObject stub (~QObject declared last) emits only the
+// first 5 slots in the same order (local vtable 0x1c incl header,
+// _ZTI10OrcaServer 0xc); do not reorder virtuals.
 // staticMetaObject @0x3e5410 (16B) = {&QObject::staticMetaObject
 // 0x6a14b8, stringdata 0x3e5420 (1255B), data 0x3e5908 (660B, 30
 // methods/19 signals), extradata 0x3e5bf0}; activate indices 0-18

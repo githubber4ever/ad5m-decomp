@@ -209,7 +209,10 @@ void Filament::on_load_clicked() { initLoadWidget(); }
 void Filament::on_clear_clicked() { initClearWidget(); }
 
 // Sole-owner decls for MoreInfo cluster (decl-only, codegen-neutral):
-class SerialObject {
+// Binary base: _ZTI12SerialObject @0x3d820c (12B) base _ZTI7QObject
+// @0x6a14d8; SMO @0x3d81e0 super _ZN7QObject16staticMetaObjectE
+// (16B). Pointer-only use here, so the base adds no member/codegen.
+class SerialObject : public QObject {
 public:
     void setNozzleHeat(int temp);
     void homeManager(bool x, bool y, bool z);
@@ -635,7 +638,14 @@ void MaintenanceDialog::on_previous_clicked()
     setMaintenanceText(MAINT_PAGE_0);
 }
 
-class MainWindow {
+// Binary base: _ZTI10MainWindow @0x3d47fc (12B) word2=_ZTI11QMainWindow
+// @0x6a12f8; SMO @0x3d474c super _ZN11QMainWindow16staticMetaObjectE
+// (16B). Pointer-only use here (onTimeOut loads the singleton then
+// direct-calls lowerLcdDisplay), so modelling the QMainWindow chain
+// adds no member/codegen and matches ff_batch8_singletons.cpp.
+class QMainWindow : public QWidget {
+};
+class MainWindow : public QMainWindow {
 public:
     void lowerLcdDisplay();
     // _ZN10MainWindow14instMainWindowE @0x006a1878 size 4 .bss (symtab);
