@@ -1,6 +1,15 @@
 #ifndef REBREW_SCAFFOLD_SETTINGS_H
 #define REBREW_SCAFFOLD_SETTINGS_H
 
+#include <QtCore/QMutex>
+#include <QtCore/QString>
+#include <QtCore/QTimer>
+#include <QtGui/QLabel>
+#include <QtGui/QDialog>
+
+class SerialObject;
+namespace Ui { class Settings; }
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d5f00) & vtable (_ZTV @ 0x003d5f10)
 class Settings : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d5370, super=QDialog)
@@ -17,6 +26,54 @@ public:
     // GLOBAL sec26 (.bss) = Settings* (.symtab-verified; zero-init,
     // decl-only in this header).
     static Settings *instSettings;
+    // Verified layout (real Qt 4.8.6: QDialog ends +0x14, sizeof 0x1f8
+    // per ctor _ZN8SettingsC1EP7QWidget @0x8090c movw r0,#504 @0x80924):
+    // +0x14 SerialObject* (ctor str @0x80d26 sibling rtol; canonical
+    // settings_ui.cpp/ff_batch11_kb_temp.cpp m_serial),
+    // +0x18 Ui_Settings* (ctor new(504)->ui alloc str [r4,#24] @0x80938;
+    // Ui_Settings::setupUi @0x834c4 widgets tabWidget@ui+0x00..hideCamera
+    // @ui+0x1f4 per settings_ui.cpp pins),
+    // +0x1c QTimer* (ctor new(24) @0x80d5e, QTimerC1 @0x80d68, str
+    // [r4,#28] @0x80d6c, connect timeout->doRemainTime; pads in
+    // settings_ui.cpp were pad1[0x04] here),
+    // +0x20 int m_moveStep, +0x24 bool m_cameraStatus, +0x28..+0x44
+    // floats x/y/z pos+limits+recommend, +0x48 int m_remainSeconds
+    // (doRemainTime @0x7935c), +0x4c MeshPoint[25] (12B each, ctor loop
+    // @0x80d44..0x80d52), +0x178 QLabel*[25], +0x1dc.. bools,
+    // +0x1f4 QMutex (ctor add.w r8,r4,#500 @0x80934 -> QMutexC1
+    // RecursionMode @0x8093e; dtor QMutexD1). interior names/offsets
+    // canonical per settings_ui.cpp/ff_batch11_kb_temp.cpp; pad bytes
+    // only where no member is evidenced in ctor/init*Widget.
+    SerialObject *m_serial;          // +0x14
+    Ui::Settings *ui;                // +0x18
+    QTimer *m_timer;                 // +0x1c (was pad1; doRemainTime timer)
+    int m_moveStep;                  // +0x20
+    bool m_cameraStatus;             // +0x24
+    bool m_cameraVideoStatus;        // +0x25
+    unsigned char pad_26[2];         // +0x26..+0x28
+    float m_xPos;                    // +0x28
+    float m_yPos;                    // +0x2c
+    float m_zPos;                    // +0x30
+    float m_xLimit;                  // +0x34
+    float m_yLimit;                  // +0x38
+    float m_zLimit;                  // +0x3c
+    float m_recommendX;              // +0x40
+    float m_recommendY;              // +0x44
+    int m_remainSeconds;             // +0x48
+    struct MeshPoint { float x; float y; float z; };
+    MeshPoint m_mesh[25];            // +0x4c..+0x178
+    QLabel *m_meshLabels[25];        // +0x178..+0x1dc
+    bool m_levelChecked;             // +0x1dc
+    bool m_vitrationChecked;         // +0x1dd (stock spelling)
+    bool m_pidChecked;               // +0x1de
+    unsigned char pad_1df[0x1e8 - 0x1df];
+    bool m_calibrating;              // +0x1e8
+    unsigned char pad_1e9[0x1f0 - 0x1e9];
+    bool m_cameraWidgetInited;       // +0x1f0
+    bool m_isCameraInit;             // +0x1f1
+    bool m_cameraOpenRequested;      // +0x1f2
+    unsigned char pad_1f3;           // +0x1f3 align to QMutex
+    QMutex m_cameraMutex;            // +0x1f4 (4B d-pointer)
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_homeFinished()
     //   signal: sig_doAutoCalibrationMesh(QString)
@@ -372,5 +429,16 @@ public:
     // 0x00268150 (48 B) _ZN8Settings11qt_metacallEN11QMetaObject4CallEiPPv
     //   Settings::qt_metacall(QMetaObject::Call, int, void**);
 };
+// Offset-verified pins (real Qt bases; fail compile on drift).
+typedef char settings_assert_qdialog_end[(sizeof(QDialog) == 0x14) ? 1 : -1];
+typedef char settings_assert_serial[( __builtin_offsetof(Settings, m_serial) == 0x14) ? 1 : -1];
+typedef char settings_assert_ui[( __builtin_offsetof(Settings, ui) == 0x18) ? 1 : -1];
+typedef char settings_assert_timer[( __builtin_offsetof(Settings, m_timer) == 0x1c) ? 1 : -1];
+typedef char settings_assert_movestep[( __builtin_offsetof(Settings, m_moveStep) == 0x20) ? 1 : -1];
+typedef char settings_assert_remain[( __builtin_offsetof(Settings, m_remainSeconds) == 0x48) ? 1 : -1];
+typedef char settings_assert_mesh[( __builtin_offsetof(Settings, m_mesh) == 0x4c) ? 1 : -1];
+typedef char settings_assert_meshlabels[( __builtin_offsetof(Settings, m_meshLabels) == 0x178) ? 1 : -1];
+typedef char settings_assert_mutex[( __builtin_offsetof(Settings, m_cameraMutex) == 0x1f4) ? 1 : -1];
+typedef char settings_assert_size[(sizeof(Settings) == 0x1f8) ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_SETTINGS_H

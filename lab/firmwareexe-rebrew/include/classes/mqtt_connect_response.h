@@ -1,9 +1,20 @@
 #ifndef REBREW_SCAFFOLD_MQTT_CONNECT_RESPONSE_H
 #define REBREW_SCAFFOLD_MQTT_CONNECT_RESPONSE_H
 
+#include "mqtt_server_response.h"
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x0069e90c) & vtable (_ZTV @ 0x0069e958)
-class mqtt::connect_response : public mqtt::server_response /* +0x0 */ {
+// Former spelling `class mqtt::connect_response` at namespace scope did
+// not compile ('mqtt' has not been declared); enclosing namespace fixes
+// it without changing mangled names (_ZN4mqtt16connect_response...),
+// mirroring mqtt_server_response.h / mqtt_subscribe_response.h.
+// RTTI _ZTI @0x69e90c is __si_class_type_info (12B) with base
+// _ZTIN4mqtt15server_responseE @0x69e904 at +0x0; vtable is dtor-only
+// (16B: header + D1/D2@0x37e5a8 + D0@0x37e6a8), so no data members.
+namespace mqtt {
+class connect_response : public server_response /* +0x0 */ {
 public:
+    virtual ~connect_response();
     // --- Virtual table slots ---
     // _ZTVN4mqtt16connect_responseE @0x0069e958, 16B OBJECT WEAK
     // sec22 (.data.rel.ro) = {0, _ZTI... @0x0069e90c, D1, D0}.
@@ -23,5 +34,6 @@ public:
     // 0x0037e6a8 (140 B) _ZN4mqtt16connect_responseD0Ev
     //   mqtt::connect_response::~connect_response();
 };
+} // namespace mqtt
 
 #endif // REBREW_SCAFFOLD_MQTT_CONNECT_RESPONSE_H

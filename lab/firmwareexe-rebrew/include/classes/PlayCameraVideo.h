@@ -1,6 +1,11 @@
 #ifndef REBREW_SCAFFOLD_PLAYCAMERAVIDEO_H
 #define REBREW_SCAFFOLD_PLAYCAMERAVIDEO_H
 
+#include <QtCore/QString>
+#include <QtGui/QDialog>
+
+namespace Ui { class PlayCameraVideo; }
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003df118) & vtable (_ZTV @ 0x003df128)
 class PlayCameraVideo : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003def68, super=QDialog)
@@ -18,6 +23,19 @@ public:
     // @0x006a2188, 4B OBJECT GLOBAL sec26 (.bss) = PlayCameraVideo*
     // (.symtab-verified; zero-init, decl-only in this header).
     static PlayCameraVideo *instPlayCameraVideo;
+    // Verified layout (real Qt 4.8.6: QDialog ends +0x14):
+    // ctor _ZN15PlayCameraVideoC1E7QStringP7QWidget @0x17986c stores
+    // arg QString rep ptr at [this,#20] @0x179890 (refcount++ @0x179894)
+    // and passes add.w r5,r4,#20 @0x179a16/0x179fd6/0x17a074 (QString
+    // copy/dtor), so m_filePath is QString at +0x14 (4B). Next new(28)
+    // Ui_PlayCameraVideo alloc stored at [this,#24] @0x1798ac is ui*
+    // at +0x18 (setupUi widgets dataWidget/playBtn/exportBtn/back/
+    // label/fileName/delectBtn per camera_ui.cpp); sizeof 0x1c.
+    // Name m_filePath: ctor arg is the video file path consumed by
+    // playVideo/on_exportBtn_clicked via this+0x14; no qt_meta
+    // member string exists (private, unexposed), label is evidentiary.
+    QString m_filePath;              // +0x14 (ctor @0x179890)
+    Ui::PlayCameraVideo *ui;         // +0x18 (ctor @0x1798ac, new 28)
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_copyFinished()
     //   signal: sig_copyFail()
@@ -153,5 +171,10 @@ public:
     // 0x0026ccdc (38 B) _ZN15PlayCameraVideo11qt_metacallEN11QMetaObject4CallEiPPv
     //   PlayCameraVideo::qt_metacall(QMetaObject::Call, int, void**);
 };
+// Offset-verified pins (real Qt bases; fail compile on drift).
+typedef char pcv_assert_qdialog_end[(sizeof(QDialog) == 0x14) ? 1 : -1];
+typedef char pcv_assert_filepath[( __builtin_offsetof(PlayCameraVideo, m_filePath) == 0x14) ? 1 : -1];
+typedef char pcv_assert_ui[( __builtin_offsetof(PlayCameraVideo, ui) == 0x18) ? 1 : -1];
+typedef char pcv_assert_size[(sizeof(PlayCameraVideo) == 0x1c) ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_PLAYCAMERAVIDEO_H

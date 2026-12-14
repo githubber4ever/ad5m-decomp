@@ -243,9 +243,22 @@ public:
 };
 
 // --- class PlayCameraVideo : public QDialog (moc signal emitters) ---
+// Verified layout (include/classes/PlayCameraVideo.h canonical):
+// real QDialog ends +0x14; ctor @0x17986c stores QString arg rep
+// at [this,#20] @0x179890 as m_filePath +0x14, new(28) Ui alloc at
+// [this,#24] @0x1798ac as ui* +0x18, sizeof 0x1c. Declared-only
+// data members here (emitters access no field, so codegen-neutral
+// under both stub and real-Qt arms); unaligned stub head would put
+// them at +0x08/+0x0c, hence conditional declaration so the stub
+// arm does not misstate offsets (cf. GuiderPrintState pad idiom).
 class PlayCameraVideo : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+#if defined(__has_include) && __has_include(<QtCore/QString>) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>) && __has_include(<QtGui/QWidget>) && __has_include(<QtGui/QDialog>)
+    QString m_filePath;          // +0x14 (ctor @0x179890)
+    struct UiPlayCameraVideo;
+    UiPlayCameraVideo *ui;       // +0x18 (ctor @0x1798ac)
+#endif
     void sig_copyFinished();
     void sig_copyFail();
 };
@@ -321,11 +334,17 @@ public:
 };
 
 // --- class CompletePrintDialog : public QDialog (moc signal emitters) ---
+// Singleton _ZN19CompletePrintDialog23instCompletePrintDialogE
+// @0x6a24c8 .bss (include/classes/CompletePrintDialog.h canonical);
+// slots on_close_clicked/on_next_clicked bodies in printer_dialogs.cpp.
 class CompletePrintDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static CompletePrintDialog *instCompletePrintDialog;
     void sig_next();
     void sig_close();
+    void on_close_clicked();
+    void on_next_clicked();
 };
 
 // --- class ErrorDialog : public QDialog (moc signal emitters) ---
