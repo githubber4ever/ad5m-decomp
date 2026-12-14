@@ -16,6 +16,8 @@
 #include <vector>
 #include <memory>
 #include <iostream>
+#include <fstream>
+#include <functional>
 
 namespace AlibabaCloud {
 namespace OSS {
@@ -51,10 +53,14 @@ class CopyObjectRequest;
 // Bases here are non-polymorphic size placeholders
 // (dtors_pic/methods TUs own the stock vtables); do not add
 // virtuals here without re-verifying every OssClient body.
-class ServiceRequestBase {
+typedef std::function<std::shared_ptr<std::iostream>()> IOStreamFactory;
+class ServiceRequest {
+public:
+    void setResponseStreamFactory(const IOStreamFactory &factory);
 protected:
     uint32_t srv_pad0_[12]; // 0x00..0x2f ServiceRequest span
 };
+typedef ServiceRequest ServiceRequestBase;
 class OssRequestBase : public ServiceRequestBase {
 protected:
     std::string m_bucket; // +0x30
@@ -118,7 +124,18 @@ class DeleteObjectVersionsRequest;
 class DeleteObjectsRequest;
 class DownloadObjectRequest;
 class ExtendBucketWormRequest;
-class GeneratePresignedUrlRequest;
+class GeneratePresignedUrlRequest {
+public:
+    GeneratePresignedUrlRequest(std::string const&, std::string const&);
+    GeneratePresignedUrlRequest(std::string const&, std::string const&, Http::Method);
+    ~GeneratePresignedUrlRequest();
+    void setExpires(int64_t expires);
+private:
+    std::string m_bucket; // +0x00 (lib_batch9_oss_methods.cpp)
+    std::string m_key;    // +0x04
+    Http::Method m_method; // +0x08
+    uint32_t pad_[18];    // +0x0c..0x53 ObjectMetaData+parameters (0x54 total)
+};
 class GenerateRTMPSignedUrlRequest;
 class GetBucketAclRequest : public OssBucketRequestBase {
 public:
@@ -194,7 +211,7 @@ public:
     GetObjectMetaRequest(std::string const&, std::string const&);
     ~GetObjectMetaRequest();
 };
-class GetObjectRequest : public OssObjectRequestBase {
+class alignas(8) GetObjectRequest : public OssObjectRequestBase {
 public:
     GetObjectRequest(std::string const&, std::string const&);
     ~GetObjectRequest();
@@ -517,6 +534,8 @@ public:
     DummyOutcome ListObjectVersions(std::string const& a0) const;
     DummyOutcome ListObjectVersions(const ListObjectVersionsRequest &request) const;
     DummyOutcome GetObject(std::string const& a0, std::string const& a1) const;
+    DummyOutcome GetObject(std::string const& a0, std::string const& a1, std::shared_ptr<std::iostream > const& a2) const;
+    DummyOutcome GetObject(std::string const& a0, std::string const& a1, std::string const& a2) const;
     DummyOutcome GetObject(const GetObjectRequest &request) const;
     DummyOutcome PutObject(std::string const& a0, std::string const& a1, std::shared_ptr<std::iostream > const& a2) const;
     DummyOutcome PutObject(const PutObjectRequest &request) const;
@@ -543,8 +562,12 @@ public:
     DummyOutcome DeleteObjectTagging(const DeleteObjectTaggingRequest &request) const;
     DummyOutcome GetObjectTagging(const GetObjectTaggingRequest &request) const;
     DummyOutcome GeneratePresignedUrl(const GeneratePresignedUrlRequest &request) const;
+    DummyOutcome GeneratePresignedUrl(std::string const& a0, std::string const& a1) const;
+    DummyOutcome GeneratePresignedUrl(std::string const& a0, std::string const& a1, int64_t a2) const;
+    DummyOutcome GeneratePresignedUrl(std::string const& a0, std::string const& a1, int64_t a2, Http::Method a3) const;
     DummyOutcome GetObjectByUrl(const GetObjectByUrlRequest &request) const;
     DummyOutcome GetObjectByUrl(std::string const& a0) const;
+    DummyOutcome GetObjectByUrl(std::string const& a0, std::string const& a1) const;
     DummyOutcome PutObjectByUrl(const PutObjectByUrlRequest &request) const;
     DummyOutcome PutObjectByUrl(std::string const& a0, std::shared_ptr<std::iostream > const& a1) const;
     DummyOutcome PutObjectByUrl(std::string const& a0, std::shared_ptr<std::iostream > const& a1, ObjectMetaData const& a2) const;
@@ -1045,6 +1068,22 @@ AlibabaCloud::OSS::DummyOutcome AlibabaCloud::OSS::OssClient::GetObject(std::str
     return client_->GetObject(GetObjectRequest(a0, a1));
 }
 
+// ADDRESS: FIRMWAREEXE 0x002df3e0
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient9GetObjectERKSsS3_RKSt10shared_ptrISdE
+AlibabaCloud::OSS::DummyOutcome AlibabaCloud::OSS::OssClient::GetObject(std::string const& bucket, std::string const& key, std::shared_ptr<std::iostream > const& content) const {
+    GetObjectRequest request(bucket, key);
+    request.setResponseStreamFactory([=]() { return content; });
+    return client_->GetObject(request);
+}
+
+// ADDRESS: FIRMWAREEXE 0x002df4e0
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient9GetObjectERKSsS3_S3_
+AlibabaCloud::OSS::DummyOutcome AlibabaCloud::OSS::OssClient::GetObject(std::string const& bucket, std::string const& key, std::string const& fileToSave) const {
+    GetObjectRequest request(bucket, key);
+    request.setResponseStreamFactory([=]() { return std::make_shared<std::fstream>(fileToSave, std::ios_base::out | std::ios_base::trunc | std::ios::binary); });
+    return client_->GetObject(request);
+}
+
 // ADDRESS: FIRMWAREEXE 0x002df56c
 // SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient9GetObjectERKNS0_16GetObjectRequestE
 AlibabaCloud::OSS::DummyOutcome AlibabaCloud::OSS::OssClient::GetObject(const AlibabaCloud::OSS::GetObjectRequest &request) const {
@@ -1201,6 +1240,28 @@ AlibabaCloud::OSS::DummyOutcome AlibabaCloud::OSS::OssClient::GeneratePresignedU
     return client_->GeneratePresignedUrl(request);
 }
 
+// ADDRESS: FIRMWAREEXE 0x002dfc94
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient20GeneratePresignedUrlERKSsS3_
+AlibabaCloud::OSS::DummyOutcome AlibabaCloud::OSS::OssClient::GeneratePresignedUrl(std::string const& bucket, std::string const& key) const {
+    return GeneratePresignedUrl(GeneratePresignedUrlRequest(bucket, key));
+}
+
+// ADDRESS: FIRMWAREEXE 0x002dfcd0
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient20GeneratePresignedUrlERKSsS3_x
+AlibabaCloud::OSS::DummyOutcome AlibabaCloud::OSS::OssClient::GeneratePresignedUrl(std::string const& bucket, std::string const& key, int64_t expires) const {
+    GeneratePresignedUrlRequest request(bucket, key);
+    request.setExpires(expires);
+    return GeneratePresignedUrl(request);
+}
+
+// ADDRESS: FIRMWAREEXE 0x002dfd1c
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient20GeneratePresignedUrlERKSsS3_xNS0_4Http6MethodE
+AlibabaCloud::OSS::DummyOutcome AlibabaCloud::OSS::OssClient::GeneratePresignedUrl(std::string const& bucket, std::string const& key, int64_t expires, Http::Method method) const {
+    GeneratePresignedUrlRequest request(bucket, key, method);
+    request.setExpires(expires);
+    return GeneratePresignedUrl(request);
+}
+
 // ADDRESS: FIRMWAREEXE 0x002dfd68
 // SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient14GetObjectByUrlERKNS0_21GetObjectByUrlRequestE
 AlibabaCloud::OSS::DummyOutcome AlibabaCloud::OSS::OssClient::GetObjectByUrl(const AlibabaCloud::OSS::GetObjectByUrlRequest &request) const {
@@ -1211,6 +1272,14 @@ AlibabaCloud::OSS::DummyOutcome AlibabaCloud::OSS::OssClient::GetObjectByUrl(con
 // SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient14GetObjectByUrlERKSs
 AlibabaCloud::OSS::DummyOutcome AlibabaCloud::OSS::OssClient::GetObjectByUrl(std::string const& a0) const {
     return client_->GetObjectByUrl(GetObjectByUrlRequest(a0));
+}
+
+// ADDRESS: FIRMWAREEXE 0x002dfe4c
+// SYMBOL: _ZNK12AlibabaCloud3OSS9OssClient14GetObjectByUrlERKSsS3_
+AlibabaCloud::OSS::DummyOutcome AlibabaCloud::OSS::OssClient::GetObjectByUrl(std::string const& url, std::string const& file) const {
+    GetObjectByUrlRequest request(url);
+    request.setResponseStreamFactory([=]() { return std::make_shared<std::fstream>(file, std::ios_base::out | std::ios_base::in | std::ios_base::trunc); });
+    return client_->GetObjectByUrl(request);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002dfed4
