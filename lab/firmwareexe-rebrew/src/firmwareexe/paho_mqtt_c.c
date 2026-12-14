@@ -48,13 +48,17 @@
  * (1,454 B, all MQTTAsyncUtils.c); seven bodies now live at the
  * end of this TU (freeCommand1, writeContinue, emptyMessageQueue,
  * NULLPublishResponses/Commands, setRetryLoopInterval,
- * disconnect1) and verify RELOC per-VA (emptyMessageQueue needs
- * per-function -fno-merge-constants -ffunction-sections); toml
- * binding still needs a match-lib --apply run. Still absent:
- * MQTTAsync_freeCommand1
- * @0x3822b0 (254 B), MQTTAsync_unpersistCommand.isra.1 @0x382744
- * (172 B), MQTTAsync_unpersistCommandsAndMessages @0x382de0
- * (336 B), MQTTAsync_writeContinue @0x38363c (60 B),
+ * disconnect1) and verify RELOC per-VA with stock .symtab sizes
+ * (emptyMessageQueue needs per-function -fno-merge-constants
+ * -ffunction-sections; plain -O2 yields 144B vs stock 136B).
+ * They carry no toml row, so a full-file test SKIPs them (no
+ * SIZE); toml binding still needs a match-lib --apply run.
+ * Still absent from this TU and the toml:
+ * MQTTAsync_unpersistCommand.isra.1 @0x382744 (172 B),
+ * MQTTAsync_unpersistCommandsAndMessages @0x382de0 (336 B).
+ * Present below but unbound in the toml (stock sizes):
+ * MQTTAsync_freeCommand1 @0x3822b0 (254 B),
+ * MQTTAsync_writeContinue @0x38363c (60 B),
  * MQTTAsync_emptyMessageQueue @0x38396c (136 B),
  * MQTTAsync_NULLPublishResponses @0x3857f8 (88 B),
  * MQTTAsync_NULLPublishCommands @0x385850 (120 B),
@@ -72,17 +76,26 @@
  * tail-call to TreeRemoveKeyIndex (movs r2,#0; b.w in object,
  * linker-relaxed to b.n @3974ec) so it needs a RELOC rebind, not a
  * hand-added row here (full-file test would SKIP it for no SIZE).
- * This TU's 28+15 rows are unaffected (43 anchors: 35 EXACT +
- * 8 RELOC; 26 rows carry no recorded cflags override (plain -O2),
- * 2 original rows carry -O2 -fPIC, 15 bound rows keep their
- * sourceless -O3 -DNDEBUG -fPIC -DOPENSSL record).
+ * This TU's 28+15 bound rows are unaffected (43 bound anchors:
+ * 35 EXACT + 8 RELOC, 1,542 B; 26 rows carry no recorded cflags
+ * override (plain -O2), 2 original rows carry -O2 -fPIC, 15 bound
+ * rows keep their sourceless -O3 -DNDEBUG -fPIC -DOPENSSL record).
+ * Eight further anchors below (the seven MQTTAsyncUtils bodies
+ * above plus TreeRemoveKey) are unbound and SKIP in a full-file
+ * test for no SIZE; 7 verify RELOC per-VA at stock size, and
+ * TreeRemoveKey's 6B object tail-call relaxes to the stock 4B
+ * only at link time, so the full-file verdict is bounded.
  * Consolidation: already library-owned single TU (28 EXACT rows + 7 EXACT + 8 RELOC bound rows incl. TreeSuccessor);
  * no merge with lib_batch7/8 fragments without a rebrew rebind.
- * Bodies below are in firmwareExe VA order (0x382284..0x396f3c,
- * .symtab contiguity per upstream TU cluster); the 15 bound rows
- * were formerly appended after the original 28 out of VA order.
+ * Bound bodies below are in firmwareExe VA order
+ * (0x382284..0x396f3c, .symtab contiguity per upstream TU
+ * cluster); the 15 bound rows were formerly appended after the
+ * original 28 out of VA order. The eight unbound bodies are
+ * appended after TreeNextElement out of VA order (their recorded
+ * verdicts do not exist yet, so interleaving buys nothing).
  * Order does not affect per-function codegen (each anchor compiles
- * standalone at its recorded cflags); verified 43/43 unchanged.
+ * standalone at its recorded cflags); verified 43/43 bound
+ * unchanged, 8 unbound anchors SKIP as above.
  * Consolidation review 2026-12-14 (STT_FILE + .symtab, rebrew
  * 6.154.0): companion fragments stay split, not merged here --
  * lib_batch7_paho_mqtt.c (21 anchors: 13 bound rows + 8 unbound
@@ -97,7 +110,8 @@
  * keeping its -O2 -fPIC rows distinct from this TU's 26 plain -O2
  * rows; the fragment files are outside this lane's writable scope
  * and cannot be deleted here, so no definition is duplicated.
- * This TU verified unchanged: 43/43 (35 EXACT + 8 RELOC). */
+ * This TU verified unchanged: 43/43 bound (35 EXACT + 8 RELOC);
+ * 8 unbound anchors below SKIP full-file (no SIZE). */
 
 /* Layouts are upstream paho-mqtt-c 1.3.13 (third_party/paho.mqtt.c/src)
  * at the stock build's configuration, verified in firmwareExe:
@@ -973,6 +987,9 @@ exit:
     StackTrace_exit(__func__, 2695, &rc, 3);
     return rc;
 }
+// Unbound anchor: stock 4B is the linker-relaxed tail branch;
+// object is 6B (movs r2,#0; b.w), so size-verifying it here
+// would SIZE_MISMATCH. Needs a RELOC rebind, not a hand row.
 // ADDRESS: FIRMWAREEXE 0x0039759c
 void *TreeRemoveKey(Tree *aTree, void *key)
 {
