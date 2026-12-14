@@ -1,6 +1,13 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'moc_print.cpp'
- * Total: 17 funcs (2,414 B), unmatched: 3 funcs
- * Canonical header: include/classes/Print.h. */
+ * Total: 17 funcs (2,414 B), unmatched: 2 funcs
+ * Canonical header: include/classes/Print.h.
+ * Consolidation note (2026-12-14): Print::qt_static_metacall
+ * @0x0026ba1c (1774 B) removed from this unmatched list: it tests
+ * RELOC from ff_batch11_print_wifi.cpp (1774/1774 B, verified
+ * `rebrew test --no-promote`), so listing it here as unmatched
+ * would double-claim the VA. Its toml row is a file-less RELOC
+ * verdict pending the toml owner's rebind to that TU; no body
+ * moved. Remaining entries are genuinely unmatched. */
 
 // ADDRESS: 0x00032fa4
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0
@@ -9,7 +16,3 @@
 // ADDRESS: 0x00039ef4
 // SYMBOL: _GLOBAL__sub_I__ZN5Print18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 // DEMANGLED: _GLOBAL__sub_I__ZN5Print18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv  (148 B)
-
-// ADDRESS: 0x0026ba1c
-// SYMBOL: _ZN5Print18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
-// DEMANGLED: Print::qt_static_metacall(QObject*, QMetaObject::Call, int, void**)  (1774 B)
