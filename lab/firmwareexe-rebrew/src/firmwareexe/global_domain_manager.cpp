@@ -22,7 +22,13 @@ struct QMetaObject {
 
 class QObject {
 public:
-    void *d_ptr;
+    // Real Qt 4.8.6 qobject.h:320: QScopedPointer<QObjectData> d_ptr
+    // at +0x04 (4B ptr-sized wrapper). Spelled as the real type
+    // (was void*); d_ptr is untouched by this TU, so codegen is
+    // unchanged and +0x08 derived offsets are type-derived.
+    struct QObjectData;
+    struct QScopedPointer { QObjectData *d; };
+    QScopedPointer d_ptr; // +0x04
     explicit QObject(QObject *parent = 0);
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *);
@@ -38,7 +44,10 @@ public:
     ~QMutex();
     void lock();
     void unlock();
-    void *d;
+    // Real Qt 4.8.6 qmutex.h:98 `QMutexData *d;` (4B). Spelled as
+    // the real pointer type (was void*); same size/codegen.
+    struct QMutexData;
+    QMutexData *d;
 };
 class QMutexLocker {
 public:
@@ -119,9 +128,9 @@ public:
     bool m_forceRefresh;       // +0x3c
     bool m_accelerate;         // +0x3d (setAccelerate @0x1e0068)
     bool m_keepAlive;          // +0x3e (setKeepAlive @0x1e0334)
-    uint8_t pad_fail[0x01];    // +0x3f (align m_failCount)
+    uint8_t m_keepAlive_pad[0x01]; // +0x3f (align m_failCount)
     uint32_t m_failCount;      // +0x40
-    uint8_t pad_next[0x04];    // +0x44..+0x47 (align m_nextRefreshMs)
+    uint8_t m_failCount_pad[0x04]; // +0x44..+0x47 (align m_nextRefreshMs)
     uint64_t m_nextRefreshMs;  // +0x48, written by calcNextRefreshMs()
     uint64_t m_rngState;       // +0x50, advanced by nextRandom()
     // Trailing members per canonical ff_batch10_net_cloud.cpp

@@ -148,6 +148,11 @@ std::vector<std::string> Utils::split(const std::string &str)
         while (start < str.size() && isspace((unsigned char)str[start])) {
             start++;
         }
+        // No start>=size guard: stock split has none (0x216f88
+        // cmp fp,r5; bls return only before the skip loop, then
+        // 0x216fa4 reads str[end] unguarded) -- adding one broke
+        // the RELOC match (72% sim). Trailing-space OOB read is
+        // stock behaviour; do not "fix" here.
         end = start + 1;
         while (end < str.size() && !isspace((unsigned char)str[end])) {
             end++;

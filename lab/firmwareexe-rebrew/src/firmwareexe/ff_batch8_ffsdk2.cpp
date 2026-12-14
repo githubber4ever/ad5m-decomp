@@ -152,7 +152,7 @@ bool ffsdk::FileManager::exists(const std::string &path)
 class NetworkServer : public CommServer {
 public:
     bool m_flag;                       // +0x10
-    uint8_t pad11[0x03];
+    uint8_t m_flag_pad[0x03];          // +0x11..+0x13 (align m_bufSize)
     // +0x14 canonical m_bufSize (ff_batch9_o0_sdk2.cpp: ctor arg
     // stored @0x278f7c used as receive bufSize @0x279666, never a
     // timeout). Renamed from m_timeout; offset/size unchanged.
@@ -338,7 +338,7 @@ public:
     void *m_notifyCtx;                            // +0x118
     pthread_mutex_t m_notifyMutex;                // +0x11c (0x18 -> +0x134)
     bool m_connStatus;                            // +0x134
-    uint8_t pad_135[3];
+    uint8_t m_connStatus_pad[3]; // +0x135..+0x137 (align m_connCb)
     void (*m_connCb)(void *);                     // +0x138
     void *m_connCtx;                              // +0x13c
     pthread_mutex_t m_connMutex;                  // +0x140 (0x18 -> +0x158)
@@ -507,7 +507,7 @@ public:
     bool m_stopDownload;                                                 // +0xe0
     bool m_checking;                                                   // +0xe1
     bool m_isTestServer;                                               // +0xe2
-    uint8_t pad_e3;                                                      // +0xe3 (alignment to +0xe4)
+    uint8_t m_stopDownload_pad;                                        // +0xe3 (align m_threadAttr)
     pthread_attr_t m_threadAttr;                                         // +0xe4 (36B; ctor @0x2cb752 adds #228, checkUpdate pthread_create attr @0x2cba06)
 
     // .bss 0x6a2cc8, 12B _ZN10ffupserver16UpdateServerImpl11httpHeadersE

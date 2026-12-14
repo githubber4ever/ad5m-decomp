@@ -44,6 +44,14 @@ struct QMetaObject {
 
 class QObject {
 public:
+    // Real Qt 4.8.6 QObject: vptr +0x00, QScopedPointer<QObjectData>
+    // d_ptr +0x04 (qobject.h:320; 4B ptr-sized struct wrapper, same
+    // offset/size as void*). Declared so derived offsets below are
+    // type-derived from the base, not hand-padded. Declared-only:
+    // no code in this TU touches d_ptr, so codegen is unchanged.
+    struct QObjectData;
+    struct QScopedPointer { QObjectData *d; };
+    QScopedPointer d_ptr; // +0x04
     // Stock Qt vtable order (firmwareExe _ZTV12SetFanDialog @0x3e1b18,
     // 264B .rodata sec15): word2=metaObject@0x26d985, word3=
     // qt_metacast@0x26d9c1, word4=qt_metacall@0x26d9ed, word5=
@@ -62,8 +70,25 @@ public:
     virtual ~QObject();
 };
 
-class QWidget : public QObject {
+// Real Qt 4.8.6 QPaintDevice (second base of QWidget, qpaintdevice.h):
+// vptr +0x08 (primary vptr shared with QObject subobject), ushort
+// painters +0x0c; QWidgetData *data is last QWidget member at +0x10
+// (qwidget.h:815). QObject subobject is 8B (vptr+d_ptr), so QDialog
+// derived members start at +0x14. Declared-only stubs matching those
+// offsets; no code in this TU touches them.
+class QPaintDevice {
 public:
+    virtual ~QPaintDevice();
+    virtual int devType() const;
+    virtual void *paintEngine() const;
+protected:
+    unsigned short painters; // +0x0c (4B slot incl. alignment pad)
+    unsigned int painters_pad_;
+};
+
+class QWidget : public QObject, public QPaintDevice {
+public:
+    void *data; // +0x10 QWidgetData* (ptr-sized stub)
     virtual ~QWidget();
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
@@ -95,10 +120,14 @@ public:
 // label_04, dec/inc m_chamberSpeed, send via m_serial @0x19a3d8/
 // 0x19a5e0). Declared here (moc TU touches none of them) so the
 // class shape matches the canonical TU; no codegen change.
+class QLabel;
 namespace Ui {
 struct SetFanDialog {
     uint8_t pad_00[0x04];
-    void *label_04; // +0x04 QLabel slot (4B ptr-sized stub)
+    QLabel *label_04; // +0x04 QLabel* per ff_batch11_dialogs.cpp Ui::SetFanDialog (fwd-declared)
+    // (was void*: ptr-sized stub; chamber slots in that TU call
+    // ui->label_04->setText() -- see on_chamberDec/Inc @0x19a3d8+.
+    // This TU touches no Ui member, so codegen is unchanged.)
 };
 }
 class SerialObject;
