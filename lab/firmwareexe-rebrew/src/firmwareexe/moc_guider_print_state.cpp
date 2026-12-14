@@ -1,20 +1,21 @@
-// moc_guiderPrintState.cpp: GuiderPrintState meta-object TU (qt_static_metacall +
-// qt_metacall for on_home_clicked/on_again_clicked). Renamed from
-// ff_batch9_moc01.cpp; code unchanged. Original .symtab: .part.0 @0x26d79c
-// (16B, LOCAL) + HIDDEN wrapper @0x26d7ac (8B); qt_metacall @0x26d7e0 is
-// anchored in moc_metacast.cpp (sibling anchor, not duplicated here).
-// Consolidation verdict (verified by rebrew test, probed): already the
+// moc_guider_print_state.cpp: GuiderPrintState meta-object TU
+// (qt_static_metacall + qt_metacall bridge for
+// on_home_clicked/on_again_clicked). Original .symtab:
+// .part.0 @0x26d79c (16B, LOCAL) + HIDDEN wrapper @0x26d7ac (8B);
+// qt_metacall @0x26d7e0 is file= bound in moc_metacast.cpp (outside
+// this lane's writable scope), not anchored here.
+// Consolidation verdict (verified by rebrew test on this TU):
 // class-owned moc unit; the unanchored qt_metacall body below is
-// load-bearing despite duplicating the anchored copy in
+// load-bearing despite duplicating the bound copy in
 // moc_metacast.cpp — removing it makes qt_static_metacall unused, so
 // GCC drops/.part.0-clones it and both anchors fail EXTRACT_ERROR/
-// SIZE_MISMATCH. Keep as-is until rehome moves both anchors together.
+// SIZE_MISMATCH. Keep as-is until both anchors rehome together.
 // Attribution: both anchored rows (qt_static_metacall.part.0
 // 0x26d79c RELOC + qt_static_metacall 0x26d7ac EXACT) are
 // first-party moc FUNCTION (Qt 4.8.6-generated code for the
 // FlashForge GuiderPrintState class), never LIBRARY; the
 // unanchored qt_metacall bridge below is not a separate row.
-// Sibling moc20 (GuiderFilament) likewise stays separate.
+// Sibling ff_batch9_moc20.cpp (GuiderFilament) likewise stays separate.
 #include <stdint.h>
 struct QMetaObject {
     // Binary evidence (firmwareExe .symtab/.rodata sec15):

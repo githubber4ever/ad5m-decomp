@@ -8,15 +8,17 @@
 
 // TU boundary (consolidation review): third-party librtmp fragment
 // (AMF @0x248be0.. + RTMP_* @0x24a768.., 19 RELOC rows, LIBRARY kind).
-// Canonical home is rtmp.c/amf.c (out of scope here); rows are bound
-// to this file in rebrew-functions.toml, so merging needs a
-// `rebrew source rehome` update in one change verified by
+// Canonical home is rtmp.c/amf.c (outside this lane's writable
+// scope); rows are file= bound to this file in
+// rebrew-functions.toml (19 rows), so merging needs a
+// `rebrew source rehome` update in one verified change.
 // Attribution: all 19 bodies are LIBRARY (librtmp 2.4,
 // third_party/rtmpdump, notes "librtmp (amf.c|log.c|rtmp.c)"), never
 // first-party FUNCTION; upstream homes amf.c/log.c/rtmp.c (see
 // rtmp.c/amf.c). No Qt/Alibaba/Paho/zlib rows are bound here.
-// `rebrew test src/firmwareexe/rtmp.c`. Keep as-is until then; do not
-// merge with first-party -O2/-O0 TUs (different provenance/cflags).
+// Keep as-is until then; do not merge with first-party -O2/-O0 TUs
+// (different provenance/cflags). Verify with
+// `rebrew test src/firmwareexe/lib_batch7_rtmp.c`.
 typedef struct AVal {
     char *av_val;
     int av_len;

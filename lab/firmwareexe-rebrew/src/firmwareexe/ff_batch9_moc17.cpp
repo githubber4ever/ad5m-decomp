@@ -5,11 +5,13 @@
 // qt_static_metacall.part.0 0x267988 (0x54 B, local t),
 // qt_static_metacall 0x2679dc (0x10 B), qt_metacast 0x2679ec
 // (0x2c B), qt_metacall 0x267a18 (0x2a B).
-// Currently split across moc_meta_object/moc_metacast/
-// moc_metacall.cpp + this file. Rejoining needs rebinding those
-// file= entries in rebrew-functions.toml (outside this lane's
-// writable scope). Keep separated from Home app bodies (moc/app
-// stub vtables differ).
+// Currently split: metaObject @0x267974 file= in
+// moc_meta_object.cpp, qt_metacast @0x2679ec in moc_metacast.cpp,
+// qt_metacall @0x267a18 in moc_metacall.cpp, qt_static_metacall
+// (.part.0 @0x267988 + wrapper @0x2679dc) in this file. Rejoining
+// needs rebinding those file= entries in rebrew-functions.toml
+// (outside this lane's writable scope, never hand-edited here).
+// Keep separated from Home app bodies (moc/app stub vtables differ).
 // Real Qt 4.8.6 headers when built with the Qt include path (same
 // __has_include pattern as ff_batch9_moc02.cpp/ff_batch9_moc10.cpp/
 // moc_serial_object.cpp); stub fallback preserves EXACT/RELOC
@@ -19,12 +21,12 @@
 // QDialog (qobjectdefs.h), so the stub signatures match.
 // NOTE (corrected 2026-12-14): a staged Qt tree DOES exist in
 // this worktree (build/upstream-libs/qt-4.8.6/include); the stub
-// arm is selected because recorded cflags carry no Qt -I.
-// Consolidation re-verified 2026-12-14: file= rows
-// 0x267974->moc_meta_object.cpp, 0x2679ec->moc_metacast.cpp,
-// 0x267a18->moc_metacall.cpp, 0x267988/0x2679dc->this file;
-// VAs contiguous in .symtab as above. Renaming this file to
-// moc_home.cpp needs file= rebinding (outside writable scope).
+// arm is selected at verify time because the recorded cflags for
+// 0x267988/0x2679dc (-O2, no Qt -I) do not resolve <QtCore/...>,
+// so __has_include falls through to the stub. Do not add a Qt -I
+// to the recorded cflags without re-verifying both anchors.
+// Renaming this file to moc_home.cpp needs file= rebinding
+// (outside writable scope); keep the ff_batch9_moc17.cpp name.
 #if defined(__has_include) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>) && __has_include(<QtGui/QWidget>) && __has_include(<QtGui/QDialog>)
 #include <QtCore/QMetaObject>
 #include <QtCore/QObject>

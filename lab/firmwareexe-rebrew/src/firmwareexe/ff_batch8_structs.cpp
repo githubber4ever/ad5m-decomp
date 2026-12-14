@@ -8,32 +8,27 @@
 // dtor TU; rebrew-functions.toml binds every VA below at -O0
 // (-O0 -std=gnu++11, one flag set). Two clusters, kept together only
 // because both are -O0 plain-struct TUs with no Qt dependency;
-// bodies below the struct definitions are in VA order (verified in
-// firmwareExe .symtab, nm -S):
+// all struct definitions precede all bodies, bodies in VA order
+// (verified in firmwareExe .symtab, nm -S):
 //   PrinterInfo/PrinterStatus/StatusRspData/StatusRsp (+StatusDetail)
 //     VA 0x002ca00c-0x002ca918, contiguous except interleaved
-//     StatusDetail weak ctors (0x002ca0f0/0x002ca4cc/0x002ca7b4,
-//     tracked in ff_batch9_struct_dtors.cpp)
+//     StatusDetail ctors (0x002ca0f0/0x002ca4cc/0x002ca7b4,
+//     file= bound in ff_batch9_o0_sdk.cpp; declared here only
+//     as a PrinterStatus member, bodies not duplicated here)
 //   ffupserver::RequestParam/CheckParam/DownloadParam/PackageInfo/
 //     PackageUpdateInfo/PkgDownloadInfo   VA 0x002cefa8-0x002d2508,
 //     sparse (weak vector instantiations interleaved, elsewhere)
 // Do not merge with -O2 Qt TUs, and do not split without rebinding
 // the file= entries in rebrew-functions.toml (outside this lane's
 // writable scope). Canonical layouts are cross-checked in
-// ff_batch9_struct_dtors.cpp / ff_batch10_o0_sdk2.cpp (see below).
-// Consolidation (2026-12-14, verified vs firmwareExe .symtab
-// (nm -S) + per-file `rebrew test`): definitions precede bodies
-// per class cluster; bodies strictly VA-ordered.
-// Printer cluster: 0x2ca00c PrinterInfo ctor, 0x2ca200
-// PrinterStatus ctor, 0x2ca2b8 PrinterInfo assign, 0x2ca388/
-// 0x2ca3fc StatusRspData ctor/dtor, 0x2ca440 StatusRsp ctor,
-// 0x2ca6b8 PrinterStatus copy-ctor (skipped binding, see
-// below), 0x2ca918 PrinterStatus assign. Interleaved
-// StatusDetail weak bodies (0x2ca0f0/0x2ca4cc/0x2ca7b4) stay
-// in ff_batch9_struct_dtors.cpp (file= bound there; not
-// duplicated here). ffupserver bodies VA-ordered
-// 0x2cefa8..0x2d2508. Splitting either cluster needs rebinding
-// file= rows in rebrew-functions.toml (outside writable scope).
+// ff_batch9_o0_sdk.cpp / ff_batch10_o0_sdk2.cpp (see below).
+// Printer cluster bodies VA-ordered: 0x2ca00c PrinterInfo ctor,
+// 0x2ca200 PrinterStatus ctor, 0x2ca2b8 PrinterInfo assign,
+// 0x2ca388/0x2ca3fc StatusRspData ctor/dtor, 0x2ca440 StatusRsp
+// ctor, 0x2ca6b8 PrinterStatus copy-ctor (skipped binding, see
+// below), 0x2ca918 PrinterStatus assign. ffupserver bodies
+// VA-ordered 0x2cefa8..0x2d2508. Splitting either cluster needs
+// rebinding file= rows in rebrew-functions.toml (outside scope).
 // Binding caveat for the (copy)/(move) ctor rows below (0x002ca6b8,
 // 0x002cf360, 0x002d0eec, 0x002d2508) - rebrew binding skips them
 // because stored names carry a "(copy)"/"(move)" suffix no anchor
@@ -72,10 +67,6 @@ struct PrinterInfo {
     PrinterInfo &operator=(const PrinterInfo &other);
 };
 typedef char PrinterInfo_size_must_be_0x30[sizeof(PrinterInfo) == 0x30 ? 1 : -1];
-
-// ADDRESS: FIRMWAREEXE 0x002ca00c
-// SYMBOL: _ZN11PrinterInfoC1Ev
-PrinterInfo::PrinterInfo() {}
 
 // Canonical layout per ff_batch9_o0_sdk.cpp (same 0x70 size; the old
 // opaque pad hid the string/int members the defaulted copy ops touch).
@@ -157,15 +148,6 @@ struct PrinterStatus {
     PrinterStatus &operator=(const PrinterStatus &other);
 };
 
-// Printer cluster bodies follow all definitions below, VA-ordered.
-// ADDRESS: FIRMWAREEXE 0x002ca200
-// SYMBOL: _ZN13PrinterStatusC1Ev
-PrinterStatus::PrinterStatus() {}
-
-// ADDRESS: FIRMWAREEXE 0x002ca2b8
-// SYMBOL: _ZN11PrinterInfoaSERKS_
-PrinterInfo &PrinterInfo::operator=(const PrinterInfo &other) { registrationCode=other.registrationCode; printerName=other.printerName; vid=other.vid; pid=other.pid; sn=other.sn; mac=other.mac; printerType=other.printerType; measure=other.measure; extruderCount=other.extruderCount; extruderSepCount=other.extruderSepCount; version=other.version; authToken=other.authToken; return *this; }
-
 // Names from parseRsp (0x002c930c): Data object keys JobId/
 // GcodePath/GcodeName/TmpModel/Support at +0x00/+0x04/+0x08/+0x0c/
 // +0x10 (absolute rsp +24/+28/+32/+36/+40). Types unchanged.
@@ -179,14 +161,6 @@ struct StatusRspData {
     StatusRspData();
     ~StatusRspData();
 };
-
-// ADDRESS: FIRMWAREEXE 0x002ca388
-// SYMBOL: _ZN13StatusRspDataC1Ev
-StatusRspData::StatusRspData() {}
-
-// ADDRESS: FIRMWAREEXE 0x002ca3fc
-// SYMBOL: _ZN13StatusRspDataD1Ev
-StatusRspData::~StatusRspData() {}
 
 // Names from parseRsp (0x002c930c): +0x00 RegistrationCode, +0x04
 // AuthToken, +0x08 PrinterName, +0x0c ErrorCode int, +0x10 Message,
@@ -206,6 +180,27 @@ typedef char StatusDetail_size_must_be_0x70[sizeof(StatusDetail) == 0x70 ? 1 : -
 typedef char PrinterStatus_size_must_be_0x90[sizeof(PrinterStatus) == 0x90 ? 1 : -1];
 typedef char StatusRspData_size_must_be_0x14[sizeof(StatusRspData) == 0x14 ? 1 : -1];
 typedef char StatusRsp_size_must_be_0x2c[sizeof(StatusRsp) == 0x2c ? 1 : -1];
+
+// Printer cluster bodies follow all definitions above, VA-ordered.
+// ADDRESS: FIRMWAREEXE 0x002ca00c
+// SYMBOL: _ZN11PrinterInfoC1Ev
+PrinterInfo::PrinterInfo() {}
+
+// ADDRESS: FIRMWAREEXE 0x002ca200
+// SYMBOL: _ZN13PrinterStatusC1Ev
+PrinterStatus::PrinterStatus() {}
+
+// ADDRESS: FIRMWAREEXE 0x002ca2b8
+// SYMBOL: _ZN11PrinterInfoaSERKS_
+PrinterInfo &PrinterInfo::operator=(const PrinterInfo &other) { registrationCode=other.registrationCode; printerName=other.printerName; vid=other.vid; pid=other.pid; sn=other.sn; mac=other.mac; printerType=other.printerType; measure=other.measure; extruderCount=other.extruderCount; extruderSepCount=other.extruderSepCount; version=other.version; authToken=other.authToken; return *this; }
+
+// ADDRESS: FIRMWAREEXE 0x002ca388
+// SYMBOL: _ZN13StatusRspDataC1Ev
+StatusRspData::StatusRspData() {}
+
+// ADDRESS: FIRMWAREEXE 0x002ca3fc
+// SYMBOL: _ZN13StatusRspDataD1Ev
+StatusRspData::~StatusRspData() {}
 
 // ADDRESS: FIRMWAREEXE 0x002ca440
 // SYMBOL: _ZN9StatusRspC1Ev
