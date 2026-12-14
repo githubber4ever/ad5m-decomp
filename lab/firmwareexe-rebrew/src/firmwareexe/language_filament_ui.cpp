@@ -67,14 +67,25 @@ public:
 // (rebrew source rehome), so bodies stay grouped class-owned here;
 // no VA move is possible here without touching forbidden files.
 
+namespace Ui {
+class Language;
+class SelectFilament;
+}
+
 // Verified by RTTI (_ZTI8Language base == _ZTI7QDialog).
-// Head per ff_batch8_ui_dialogs.cpp canonical decl: ui at +0x14
-// (Ui::Language * in stock; unnamed void* here, no body in this TU
-// accesses it, so codegen is unchanged).
+// Head per ff_batch8_ui_dialogs.cpp canonical decl: ui at +0x14.
+// Ctor @0x00127154: `movs r0,#24; _Znwj` (sizeof 0x18) and
+// `str r0,[r4,#20]` stores the `new Ui::Language` at +0x14 before
+// Ui_Language::setupUi. Typed Ui::Language* (incomplete, pointer-only;
+// no body in this TU accesses it, so codegen is unchanged).
 class Language : public QDialog {
 public:
     uint8_t pad0[0x14 - sizeof(QDialog)];
-    void *ui; // +0x14
+    Ui::Language *ui; // +0x14
+    // _ZN8Language12instLanguageE @0x006a20c4 (.bss, 4B); storage
+    // owned elsewhere, declaration-only here (ff_batch8_ui_dialogs.cpp
+    // canonical decl).
+    static Language *instLanguage;
     void confirmLanguage(Language_Type lang);
 
     void on_btnPortuguese_clicked();
@@ -94,14 +105,27 @@ public:
 };
 
 // Verified by RTTI (_ZTI14SelectFilament base == _ZTI7QDialog).
+// Ctor @0x001198ac: `movs r0,#44; _Znwj`, `str r0,[r4,#20]` stores
+// the `new Ui::SelectFilament` at +0x14, then
+// Ui_SelectFilament::setupUi(@0x00119af8) is called with
+// `ldr r0,[r4,#20]` -- ui at +0x14 proven, typed pointer-only here.
 class SelectFilament : public QDialog {
 public:
-    uint8_t reserved_head[0x18 - sizeof(QDialog)]; /* +0x04..0x17 stub-QDialog-relative; stock Qt fields unmodelled */
+    uint8_t pad0[0x14 - sizeof(QDialog)]; /* +0x04..0x13 stub-QDialog-relative; stock Qt fields unmodelled */
+    Ui::SelectFilament *ui; // +0x14 (ctor str @0x1198d0, setupUi arg @0x1199c6)
     int m_temp;            // +0x18 (str [this+0x18] in on_btn*_clicked, e.g. 220 @0x1195f0)
     Filament_Type m_type;  // +0x1c (str [this+0x1c], e.g. 1 @0x1195f2); sizeof 0x20 (printer_dialogs.cpp _Znwj 0x20 @0x11f6c4)
+    // _ZN14SelectFilament18instSelectFilamentE @0x006a2068 (.bss, 4B);
+    // declaration-only here (printer_dialogs.cpp canonical decl).
+    static SelectFilament *instSelectFilament;
 
     void confirmType(Filament_Type type, int temp);
     void chooseFilamentFinished(Filament_Type type);
+    // Declared-only (bodies in ff_batch7_extra.cpp; mangled
+    // _ZN14SelectFilament12getTempValueEi @0x001196b0 stores
+    // [this,#24]/[this,#28] == m_temp/m_type, confirming offsets).
+    void getTempValue(int temp);
+    void on_defineType_clicked();
 
     void on_btnPLA_clicked();
     void on_btnPLA_CF_clicked();
@@ -124,6 +148,7 @@ public:
 #if __cplusplus >= 201103L
 #if __SIZEOF_POINTER__ == 4
 static_assert(offsetof(Language, ui) == 0x14, "Language::ui");
+static_assert(sizeof(Language) == 0x18, "Language size (_Znwj 0x18 @0x19d672)");
 #endif
 /* SelectFilament inherits virtual QWidget: offsetof is
  * conditionally-supported (-Winvalid-offsetof) though layout is
@@ -136,6 +161,7 @@ static_assert(offsetof(Language, ui) == 0x14, "Language::ui");
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
+static_assert(offsetof(SelectFilament, ui) == 0x14, "SelectFilament::ui");
 static_assert(offsetof(SelectFilament, m_temp) == 0x18, "SelectFilament::m_temp");
 static_assert(offsetof(SelectFilament, m_type) == 0x1c, "SelectFilament::m_type");
 #if defined(__clang__)

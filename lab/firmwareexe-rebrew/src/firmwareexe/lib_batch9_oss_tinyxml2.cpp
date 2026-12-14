@@ -259,21 +259,27 @@ public:
     virtual bool Visit(const XMLDeclaration& declaration);
     virtual bool Visit(const XMLUnknown& unknown);
 private:
-    // Canonical XMLPrinter tail (lib_batch7_tinyxml2.cpp:
-    // _compactMode +0x4d, CompactMode @0x34ea9c `ldrb [this+0x4d]`;
-    // lib_batch8_tinyxml2.cpp: _elementJustOpened +0x04,
-    // SealElementIfJustOpened @0x34db2c `ldrb/strb [this+4]`).
-    // 0x49B pad + bool == prior 64B pad in size/offsets; no member
-    // here is accessed by this TU's Visit*/Write bodies, so codegen
-    // is unchanged. Intermediate upstream members between +0x04 and
+    // Canonical XMLPrinter head/tail (lib_batch7_tinyxml2.cpp /
+    // lib_batch8_tinyxml2.cpp): _elementJustOpened +0x04
+    // (SealElementIfJustOpened @0x34db2c `ldrb/strb [this+4]`),
+    // _compactMode +0x4d (CompactMode @0x34ea9c `ldrb [this+0x4d]`).
+    // Plain bool members only: lib_batch7's regressed form typed
+    // _stack DynArray (ctor/dtor cleanup emission); a trivial bool
+    // emits none. Intermediate upstream members between +0x05 and
     // +0x4d (_stack DynArray, _firstElement/_fp/_depth, ...) are not
     // evidenced by any body in this TU and stay unmodelled pad.
-    uint8_t reserved_head[0x49]; /* upstream DynArray<const char*,10> _stack etc. unmodelled; see above */
+    // No member here is accessed by this TU's Visit*/Write bodies.
+    bool _elementJustOpened; // +0x04 (see lib_batch8_tinyxml2.cpp)
+    uint8_t reserved_after_elementJustOpened[0x48]; /* +0x05..0x4c: _stack/_fp/_depth etc. unmodelled; see above */
     bool _compactMode; // +0x4d
 #if __SIZEOF_POINTER__ == 4
-    static_assert(sizeof(XMLVisitor) + sizeof(reserved_head) == 0x4d, "XMLPrinter::_compactMode at +0x4d");
+    static_assert(sizeof(XMLVisitor) + sizeof(_elementJustOpened) + sizeof(reserved_after_elementJustOpened) == 0x4d, "XMLPrinter::_compactMode at +0x4d");
 #endif
 };
+
+#if __SIZEOF_POINTER__ == 4
+static_assert(sizeof(XMLPrinter) == 0x50, "XMLPrinter size (bool head + pad + _compactMode, 4-aligned)");
+#endif
 
 // ADDRESS: FIRMWAREEXE 0x00349ff0
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27StrPair5ResetEv

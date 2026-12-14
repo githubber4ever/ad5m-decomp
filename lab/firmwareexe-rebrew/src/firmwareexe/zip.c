@@ -39,6 +39,8 @@ typedef struct tm_zip_s {
     unsigned int tm_year;
 } tm_zip;
 
+typedef unsigned int uInt;
+
 typedef void *unzFile;
 typedef unsigned long uLong;
 
@@ -92,20 +94,42 @@ extern void fill_zlib_filefunc64_32_def_from_filefunc32(unz_filefunc64_32_def *p
  * +0x2c (stack base+0x58/+0x5c); previous layout put them at
  * +0x18/+0x70 and made sizeof 0x74, shifting the embedded
  * cur_file_info_internal in unzSetOffset64 from stock +0xd8 to +0xf4. */
-/* Canonical twin layout per unzip.c (same FILE block): reserved_*
- * names, cur_file_info at +0x80 (0x58), only the first 0x08 of
+/* Canonical twin layout per unzip.c (same FILE block): cur_file_info
+ * at +0x80 (0x58; fields below per unzip.c unz_file_info64 -- head
+ * getShort x4 +0x00..0x0c, dos_date +0x10, crc +0x14, compressed/
+ * uncompressed strd +0x18/+0x20, sizes +0x28..+0x30, disk/internal/
+ * external +0x34..+0x3c, modified_date tm_zip +0x40 (6x uInt, 0x18;
+ * tm_unz in unzip.c twin, identical layout)). Only the first 0x08 of
  * cur_file_info_internal precede pfile_in_zip_read at +0xe0
  * (unzClose ldr [this,#224]) and isOpen at +0xe8 (unzOpenInternal
  * str.w [this,#232]); sizeof 0xf0. Previous 0x40 tail made
  * sizeof 0x118. This TU's bodies only pass &cur_file_info (+0x80)
  * and &cur_file_info_internal (+0xd8), unchanged either way. */
 typedef struct unz_file_info64_s {
-    uint8_t reserved_head[0x28];
-    unsigned long size_filename;    /* +0x28 */
-    unsigned long size_extrafield;  /* +0x2c */
-    unsigned long size_comment;     /* +0x30 */
-    uint8_t reserved_tail[0x24];
+    uInt version_made_by;      /* +0x00 */
+    uInt version_needed;       /* +0x04 */
+    uInt flag_bits;            /* +0x08 */
+    uInt compression_method;   /* +0x0c */
+    uInt dos_date;             /* +0x10 */
+    uLong crc;                 /* +0x14 */
+    ZPOS64_T compressed_size;  /* +0x18 */
+    ZPOS64_T uncompressed_size;/* +0x20 */
+    uLong size_filename;       /* +0x28 */
+    uLong size_extrafield;     /* +0x2c */
+    uLong size_comment;        /* +0x30 */
+    uInt disk_number_start;    /* +0x34 */
+    uInt internal_fa;          /* +0x38 */
+    uLong external_fa;         /* +0x3c */
+    tm_zip modified_date;      /* +0x40 (0x18) */
 } unz_file_info64;
+
+/* Offset pins (ARM32: uLong 4B, ZPOS64_T 8-aligned members at
+ * +0x18/+0x20 as in unzip.c twin). Guards emit no code. */
+_Static_assert(sizeof(unz_file_info64) == 0x58, "unz_file_info64 size");
+_Static_assert(offsetof(unz_file_info64, size_filename) == 0x28, "size_filename +0x28");
+_Static_assert(offsetof(unz_file_info64, size_extrafield) == 0x2c, "size_extrafield +0x2c");
+_Static_assert(offsetof(unz_file_info64, size_comment) == 0x30, "size_comment +0x30");
+_Static_assert(offsetof(unz_file_info64, modified_date) == 0x40, "modified_date +0x40");
 typedef struct unz_file_info64_internal_s {
     uint8_t reserved[0x08]; /* +0xd8..0xdf in unz64_s; rest lives past isOpen in stock alloc */
 } unz_file_info64_internal;
@@ -123,9 +147,18 @@ typedef struct unz64_s {
     unz_file_info64 cur_file_info;     /* +0x80 (0x58) */
     unz_file_info64_internal cur_file_info_internal; /* +0xd8 (0x08 here) */
     file_in_zip64_read_info_s *pfile_in_zip_read;    /* +0xe0 */
-    uint8_t reserved_after_curfile[0x04];            /* +0xe4..0xe7 */
+    int is_started;                        /* +0xe4 (unzip.c twin: zeroed
+                                              unzOpenInternal 0x002a7eb2, set in
+                                              unzOpenCurrentFile3 0x002a93c8) */
     int isOpen;                        /* +0xe8 */
 } unz64_s;
+
+_Static_assert(offsetof(unz64_s, cur_file_info) == 0x80, "cur_file_info +0x80");
+_Static_assert(offsetof(unz64_s, cur_file_info_internal) == 0xd8, "cur_file_info_internal +0xd8");
+_Static_assert(offsetof(unz64_s, pfile_in_zip_read) == 0xe0, "pfile_in_zip_read +0xe0");
+_Static_assert(offsetof(unz64_s, is_started) == 0xe4, "is_started +0xe4");
+_Static_assert(offsetof(unz64_s, isOpen) == 0xe8, "isOpen +0xe8");
+_Static_assert(sizeof(unz64_s) == 0xf0, "unz64_s size (truncated at isOpen in this twin)");
 
 /* TU layout: minizip zip.c+unzip.c fragments, -O0 (toml rows). Bodies in binary
  * VA order (unzip.c FILE block 0x002a7ef8..0x002a9c38 first, then zip.c FILE
