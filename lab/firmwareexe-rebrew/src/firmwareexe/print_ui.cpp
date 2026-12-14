@@ -53,51 +53,119 @@ public:
 class QEvent;
 class QTimerEvent;
 class QChildEvent;
+class QMouseEvent;
+class QWheelEvent;
+class QKeyEvent;
+class QFocusEvent;
+class QPaintEvent;
+class QMoveEvent;
+class QResizeEvent;
+class QCloseEvent;
+class QContextMenuEvent;
+class QTabletEvent;
+class QActionEvent;
+class QDragEnterEvent;
+class QDragMoveEvent;
+class QDragLeaveEvent;
+class QDropEvent;
+class QShowEvent;
+class QHideEvent;
+class QWSEvent;
+class QInputMethodEvent;
+class QStyle;
+class QPalette;
+class QFont;
+class QSize;
+namespace Qt { enum InputMethodQuery { }; }
+class QPaintEngine;
+class QPaintDevice {
+public:
+    enum PaintDeviceMetric { };
+    virtual ~QPaintDevice();
+    virtual int devType() const;
+    virtual QPaintEngine *paintEngine() const;
+    virtual int metric(PaintDeviceMetric metric) const;
+};
 class QObject {
 public:
-    // Stock slot order (_ZTV5Print @0x3ddd38, _ZTV10NetworkEth):
-    // metaObject/qt_metacast/qt_metacall/~QObject D1/D0, then
-    // QObject events (slots 5..12) live on QWidget in Qt4.8.6 --
-    // declaring them here (prior v1..v8/setVisible) made this TU
-    // emit a 64B _ZTV5Print (stock 264B) with _ZN7QObject10setVisibleEb
-    // at +0x34 instead of _ZN7QDialog10setVisibleEb, and truncated
-    // every QWidget/QDialog slot after +0x34.
+    // Stock slot order (_ZTV5Print @0x3ddd38 (264B), _ZTV10NetworkEth):
+    // metaObject/qt_metacast/qt_metacall/~QObject D1/D0, then the
+    // QObject event slots. In stock Qt 4.8.6 those slots after
+    // disconnectNotify are QWidget/QDialog overrides (see QWidget
+    // below); the prior spelling declared event..setVisible plus
+    // invented w1..w50 on QWidget, so slots 8..58 named
+    // _ZN7QWidget11eventFilterE.../_ZN7QWidget3w1Ev...
+    // instead of the stock _ZNDialog/QObject/QWidget symbols
+    // (verified against _ZTV5Print PLT entries). Names are mangled
+    // into the vtable relocs only; no Print member offset moves.
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~QObject();
-    QObjectData *d_ptr; // +0x04
-};
-
-class QWidget : public QObject {
-public:
-    // Slots 5..13+ (_ZTV5Print): event/eventFilter/timerEvent/
-    // childEvent/customEvent/connectNotify/disconnectNotify/devType/
-    // setVisible... QWidget size incl. d_ptr pad stays 0x14
-    // (this+0x00 vptr, +0x04 d_ptr, +0x08..+0x13 pad).
-    virtual bool event(QEvent *);
-    virtual bool eventFilter(QObject *, QEvent *);
+    // QObject event slots (stock slots 7..13 of _ZTV5Print are the
+    // QWidget/QDialog/QObject overrides below).
     virtual void timerEvent(QTimerEvent *);
     virtual void childEvent(QChildEvent *);
     virtual void customEvent(QEvent *);
     virtual void connectNotify(const char *);
     virtual void disconnectNotify(const char *);
+    QObjectData *d_ptr; // +0x04
+};
+
+class QWidget : public QObject, public QPaintDevice {
+public:
+    // Stock _ZTV5Print slots 7..58 (264B total, secondary QPaintDevice
+    // vtable at +8 with _ZThn8_ devType/paintEngine/metric thunks)
+    // and _ZTI7QWidget @0x6a1188 (32B __vmi_class_type_info: QObject
+    // @+0, QPaintDevice @+8). QWidget size incl. d_ptr pad stays
+    // 0x14 (this+0x00 vptr, +0x04 d_ptr, +0x08 QPaintDevice vptr,
+    // +0x0c..+0x13 pad) -- the QPaintDevice vptr replaces 4B of the
+    // former widget_pad, so Print member offsets are unchanged.
+    virtual bool event(QEvent *);
+    virtual bool eventFilter(QObject *, QEvent *);
     virtual int devType() const;
     virtual void setVisible(bool visible);
-    virtual void w1(); virtual void w2(); virtual void w3(); virtual void w4();
-    virtual void w5(); virtual void w6(); virtual void w7(); virtual void w8();
-    virtual void w9(); virtual void w10(); virtual void w11(); virtual void w12();
-    virtual void w13(); virtual void w14(); virtual void w15(); virtual void w16();
-    virtual void w17(); virtual void w18(); virtual void w19(); virtual void w20();
-    virtual void w21(); virtual void w22(); virtual void w23(); virtual void w24();
-    virtual void w25(); virtual void w26(); virtual void w27(); virtual void w28();
-    virtual void w29(); virtual void w30(); virtual void w31(); virtual void w32();
-    virtual void w33(); virtual void w34(); virtual void w35(); virtual void w36();
-    virtual void w37(); virtual void w38(); virtual void w39(); virtual void w40();
-    virtual void w41(); virtual void w42(); virtual void w43(); virtual void w44();
-    virtual void w45(); virtual void w46(); virtual void w47(); virtual void w48();
-    virtual void w49(); virtual void w50();
-    uint8_t widget_pad[0x0c]; // +0x08..+0x13 (QWidget total 0x14)
+    virtual const QSize *sizeHint() const;
+    virtual const QSize *minimumSizeHint() const;
+    virtual int heightForWidth(int) const;
+    virtual QPaintEngine *paintEngine() const;
+    virtual void mousePressEvent(QMouseEvent *);
+    virtual void mouseReleaseEvent(QMouseEvent *);
+    virtual void mouseDoubleClickEvent(QMouseEvent *);
+    virtual void mouseMoveEvent(QMouseEvent *);
+    virtual void wheelEvent(QWheelEvent *);
+    virtual void keyPressEvent(QKeyEvent *);
+    virtual void keyReleaseEvent(QKeyEvent *);
+    virtual void focusInEvent(QFocusEvent *);
+    virtual void focusOutEvent(QFocusEvent *);
+    virtual void enterEvent(QEvent *);
+    virtual void leaveEvent(QEvent *);
+    virtual void paintEvent(QPaintEvent *);
+    virtual void moveEvent(QMoveEvent *);
+    virtual void resizeEvent(QResizeEvent *);
+    virtual void closeEvent(QCloseEvent *);
+    virtual void contextMenuEvent(QContextMenuEvent *);
+    virtual void tabletEvent(QTabletEvent *);
+    virtual void actionEvent(QActionEvent *);
+    virtual void dragEnterEvent(QDragEnterEvent *);
+    virtual void dragMoveEvent(QDragMoveEvent *);
+    virtual void dragLeaveEvent(QDragLeaveEvent *);
+    virtual void dropEvent(QDropEvent *);
+    virtual void showEvent(QShowEvent *);
+    virtual void hideEvent(QHideEvent *);
+    virtual void qwsEvent(QWSEvent *);
+    virtual void changeEvent(QEvent *);
+    virtual int metric(PaintDeviceMetric metric) const;
+    virtual void inputMethodEvent(QInputMethodEvent *);
+    virtual Qt::InputMethodQuery inputMethodQuery(Qt::InputMethodQuery) const;
+    virtual bool focusNextPrevChild(bool);
+    virtual void styleChange(QStyle &);
+    virtual void enabledChange(bool);
+    virtual void paletteChange(const QPalette &);
+    virtual void fontChange(const QFont &);
+    virtual void windowActivationChange(bool);
+    virtual void languageChange();
+    uint8_t widget_pad[0x08]; // +0x0c..+0x13 (QWidget total 0x14)
     bool close();
     void update();
     // initPrintStep (0x12f334, consolidated from ff_batch10_ui_core.cpp)
@@ -112,7 +180,18 @@ class QDialog : public QWidget {
 public:
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
-    virtual void setVisible(bool visible); // _ZN7QDialog10setVisibleEb @0x31c1c slot 13
+    virtual bool eventFilter(QObject *, QEvent *); // _ZN7QDialog11eventFilterE... slot 8
+    virtual void setVisible(bool visible); // _ZN7QDialog10setVisibleEb @0x31c1c slot 15
+    virtual const QSize *sizeHint() const; // _ZNK7QDialog8sizeHintEv slot 16
+    virtual const QSize *minimumSizeHint() const; // _ZNK7QDialog15minimumSizeHintEv slot 17
+    virtual void keyPressEvent(QKeyEvent *); // _ZN7QDialog13keyPressEventE... slot 25
+    virtual void resizeEvent(QResizeEvent *); // _ZN7QDialog11resizeEventE... slot 33
+    virtual void closeEvent(QCloseEvent *); // _ZN7QDialog10closeEventE... slot 34
+    virtual void contextMenuEvent(QContextMenuEvent *); // _ZN7QDialog16contextMenuEventE... slot 35
+    virtual void showEvent(QShowEvent *); // _ZN7QDialog9showEventE... slot 42
+    virtual void done(int); // _ZN7QDialog4doneEi slot 56
+    virtual void accept(); // _ZN7QDialog6acceptEv slot 57
+    virtual void reject(); // _ZN7QDialog6rejectEv slot 58
 };
 
 #ifdef PRINT_QT_STUBS

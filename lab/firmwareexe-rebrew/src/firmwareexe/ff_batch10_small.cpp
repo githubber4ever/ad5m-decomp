@@ -82,10 +82,15 @@ public:
 };
 
 namespace ffsdk {
+// Stock DeviceEvent is ffsdk::DeviceEvent (canonical in ffsdk.cpp:21
+// and polar_flash_client.cpp:291), not nested in CommServer:
+// _ZN5ffsdk10CommServer12CommListener11deviceEventERKNS_11DeviceEventE
+// demangles to ffsdk::DeviceEvent const&. Nesting it in CommServer
+// here mangled this TU's vtable reloc as CommServer::DeviceEvent.
+struct DeviceEvent {
+};
 class CommServer {
 public:
-    struct DeviceEvent {
-    };
     class CommListener {
     public:
         virtual ~CommListener();
@@ -95,6 +100,9 @@ public:
         // deviceEvent, cmd_default]; non-pure here emitted a concrete
         // dataReceived slot in the ServerListener secondary vtable.
         virtual void dataReceived(const char *data, int len, bool &ok) = 0;
+        // Stock secondary slot is _ZN5ffsdk10CommServer12CommListener11deviceEventERKNS_11DeviceEventE
+        // @0x27242c (ffsdk::DeviceEvent, moved above); the prior
+        // CommServer-nested spelling mangled it as ...ERKNS0_11DeviceEventE.
         virtual void deviceEvent(const DeviceEvent &e);
         // int return per symtab _ZN5ffsdk10CommServer12CommListener11cmd_defaultERKSsiS3_RSs
         // @0x272440 (ffsdk.cpp def); void here mangled the same symbol
