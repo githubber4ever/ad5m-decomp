@@ -274,6 +274,22 @@ public:
 
     void on_btnLcd_clicked();
     void on_btnLcdSwitch_clicked();
+    // Remaining qt_meta slots (include/classes/MachineInfo.h:
+    // on_btnReset/on_btnAdmReset _pressed/_released, on_btnLicense/
+    // on_btnLogs/on_btnUpload/on_btnSale/on_btnMaintain/on_btnWeight
+    // _pressed/_released/_clicked, on_btnAccount_*, updatePowerOff,
+    // on_left/on_right_clicked, receiveData(QString),
+    // receiveLocal(QString), chooseLanguage, chooseExtruderInfo,
+    // slot_copySuccessful/slot_copyFailed/slot_uploadSuccessful/
+    // slot_uploadFailed, doTranslationLabel, slot_debug) are
+    // declared-only in canonical TUs (ff_batch11_moreinfo.cpp /
+    // ff_batch7_extra.cpp / ff_batch10_ui_core.cpp); bodies in
+    // those TUs at their flags -- not redeclared here, this TU
+    // binds only the 26 thin wrappers below (see header note).
+    // Translator type pin (header note): translator is
+    // QTranslator* (_ZN11MachineInfo10translatorE @0x6a229c;
+    // initTranslator @0x3c2c0 allocs 8B, QTranslator ctor PLT,
+    // stores here -- ff_batch11_moreinfo.cpp canonical), above.
 };
 
 // Offset guards (arm32, 4B pointers): ui/m_backTimer offsets are the

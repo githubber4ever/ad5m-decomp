@@ -184,6 +184,8 @@ class QFrame : public QWidget {
 };
 class QTabWidget : public QWidget {
 };
+class QTableWidget : public QWidget {
+};
 
 // Ui_ShowFileList field names are setupUi @0x72d24 objectNames
 // (ff_batch11_print_wifi.cpp canonical): +0x7c groupBox,
@@ -432,16 +434,16 @@ public:
         QPushButton *btnBoxPid;         // +0xd4 "btnBoxPid"
         QWidget *calibrateWidget;   // +0xd8 "calibrateWidget"
         QLabel *stepTip;           // +0xdc "stepTip"
-        QWidget *framePrePrint;  // +0xe0 "framePrePrint" (QFrame canonical)
+        QFrame *framePrePrint;  // +0xe0 "framePrePrint" (QFrame canonical, settings_ui.cpp setupUi @0x834c4)
         QLabel *step2_tip;         // +0xe4 "step2_tip"
         QToolButton *step1;             // +0xe8 "step1"
         QToolButton *step3;             // +0xec "step3"
         QLabel *step3_tip;         // +0xf0 "step3_tip"
         QToolButton *step2;             // +0xf4 "step2"
         QLabel *step1_tip;         // +0xf8 "step1_tip"
-        QWidget *line;           // +0xfc "line" (QLabel canonical)
-        QWidget *step4;          // +0x100 "step4" (QToolButton canonical)
-        QWidget *step4_tip;      // +0x104 "step4_tip" (QLabel canonical)
+        QLabel *line;           // +0xfc "line" (QLabel canonical, settings_ui.cpp)
+        QToolButton *step4;          // +0x100 "step4" (QToolButton canonical, settings_ui.cpp)
+        QLabel *step4_tip;      // +0x104 "step4_tip" (QLabel canonical, settings_ui.cpp)
     };
     uint8_t pad0[0x14];      // stub-QObject head (real Qt: m_serial +0x14)
     SerialObject *m_serial;  // +0x14 (canonical settings_ui.cpp)
@@ -722,6 +724,10 @@ public:
     // first derived member m_mutex0 at +0x08 (camera_ui.cpp canonical
     // name; +0x08/+0x50 have no locker naming them, same m_mutex0/
     // m_mutex3 spellings there -- renamed from pad_mtx0/pad_mtx3).
+    // _ZN12CameraFacade16staticMetaObjectE @0x3e5e20 (16B .rodata,
+    // super QObject @0x6a14b8; include/classes/CameraFacade.h).
+    // Declared-only here: no tr()/metaObject use in this TU.
+    static const QMetaObject staticMetaObject;
     ffsdk::Mutex m_mutex0;          // +0x08 (unnamed Mutex slot; camera_ui.cpp)
     ffsdk::Mutex m_openMutex;       // +0x20 (camera_ui.cpp; locks +0x98 byte)
     ffsdk::Mutex m_shotMutex;       // +0x38 (ff_batch8_singletons.cpp: doShotPicture MutexLocker @0x231f1e)
@@ -815,6 +821,11 @@ class Wifi { public: void wifiStaStart(); };
 } // namespace WIFINAMESPACE
 class GuiderWifi {
 public:
+    // _ZN10GuiderWifi16staticMetaObjectE @0x3e64c0 (16B .rodata,
+    // qt_meta_data_GuiderWifi @0x3e66fc: 24 methods, 1 signal;
+    // include/classes/GuiderWifi.h). Declared-only (non-derived
+    // here for vtable reasons below); no code emitted.
+    static const QMetaObject staticMetaObject;
     struct Ui {
         // Ui_GuiderWifi::setupUi @0x23e188 store+setObjectName
         // pairs (str r5,[r4,#off] after movw/movt string VA, e.g.
@@ -822,19 +833,19 @@ public:
         // "widgetPage" @0x3abe3c store @0x23e7b8, +0x34
         // "switchWifi"); was pad[4]/pad_18[7] void*.
         QWidget *heatWidget;    // +0x00 "heatWidget"
-        QWidget *label_2;       // +0x04 "label_2"
-        QWidget *tableWidget;   // +0x08 "tableWidget"
-        QWidget *chooseTip;     // +0x0c "chooseTip"
-        QWidget *showIp;        // +0x10 "showIp"
+        QLabel *label_2;       // +0x04 "label_2" (QLabelC1, ff_batch10_ui_core.cpp Ui::GuiderWifi)
+        QTableWidget *tableWidget;   // +0x08 "tableWidget" (QTableWidgetC1 PLT, setupUi @0x23e188)
+        QLabel *chooseTip;     // +0x0c "chooseTip" (QLabelC1 @0x23e442)
+        QLabel *showIp;        // +0x10 "showIp" (QLabelC1 @0x23e62a)
         QWidget *widgetPage;    // +0x14 "widgetPage"
-        QWidget *labelPage;     // +0x18 "labelPage"
-        QWidget *up;            // +0x1c "up"
-        QWidget *down;          // +0x20 "down"
-        QWidget *network_wifi_icon; // +0x24 "network_wifi_icon"
-        QWidget *network_wifi;  // +0x28 "network_wifi"
-        QWidget *title_2;       // +0x2c "title_2"
-        QWidget *drop;          // +0x30 "drop"
-        QWidget *switchWifi;    // +0x34 "switchWifi"
+        QToolButton *labelPage;     // +0x18 "labelPage" (QToolButtonC1 @0x23e854)
+        QToolButton *up;            // +0x1c "up" (QToolButtonC1 @0x23e8fe)
+        QToolButton *down;          // +0x20 "down" (QToolButtonC1 @0x23e9ac)
+        QLabel *network_wifi_icon; // +0x24 "network_wifi_icon" (QLabelC1 @0x23ea7c)
+        QToolButton *network_wifi;  // +0x28 "network_wifi" (QToolButtonC1 @0x23eb12)
+        QLabel *title_2;       // +0x2c "title_2" (QLabelC1 @0x23ec18)
+        QPushButton *drop;          // +0x30 "drop" (QPushButtonC1 @0x23ecb8)
+        QToolButton *switchWifi;    // +0x34 "switchWifi" (QToolButtonC1, setEnabled target @0x237830)
     };
     uint8_t pad0[0x14];
     Ui *ui;              // +0x14
@@ -864,6 +875,14 @@ public:
     // Signal per qt_meta_data_GuiderWifi (methodCount 24,
     // signalCount 1, index 0; ff_batch11_dialogs.cpp/printer_dialogs.cpp).
     void sig_hideOneLableDialog(); // signal, index 0
+    // Remaining qt_meta slots (include/classes/GuiderWifi.h:
+    // closeMovieDialog, changeUIForWIFIConnected/Failed/Connecting,
+    // getInitWIFIList, itemClicked/Do/Double, on_down/on_up_pressed,
+    // on_switchWifi_clicked, receiveData, closeKeyboard,
+    // handleReceiveData, timerOut, connectedEapWifi, enableSwitch,
+    // startSearchWifi, slot_connected, doInitWifi, on_drop_clicked)
+    // are declared-only in canonical TUs (printer_dialogs.cpp);
+    // not redeclared here -- this TU binds only hideOneLableDialog.
     void showList();
     void hideOneLableDialog();
 };

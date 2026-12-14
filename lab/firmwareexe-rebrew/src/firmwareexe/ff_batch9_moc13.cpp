@@ -87,10 +87,22 @@ public:
 // 4.9.4) and drops the EXACT row's symbol name.
 static void _b9_seed(int c, int id) { (void)c; (void)id; }
 struct Ui_SelectDialog;
+// Canonical Ui is Ui::SelectDialog (ff_batch11_mainwindow.cpp /
+// ff_batch11_dialogs.cpp: Ui::SelectDialog *ui +0x14, new 20B Ui
+// in ctor @0xcf34c); stub-view ::Ui_SelectDialog above is
+// codegen-only for this moc TU (no ui access here).
 class SelectDialog : public QDialog {
 public:
     uint8_t stubGapToUi14[0x10]; // stub QDialog 4B -> ui at +0x14 (binary ctor @0xcf34c)
     Ui_SelectDialog *ui; // +0x14 (ctor @0xcf34c str [r4,#20])
+    // _ZN12SelectDialog16staticMetaObjectE @0x3d83c0 (16B .rodata;
+    // include/classes/SelectDialog.h, ff_batch11_dialogs.cpp
+    // canonical). Declared-only here: this TU emits none of the
+    // SMO/TI/TV objects (see header note), no code emitted.
+    static const QMetaObject staticMetaObject;
+    // _ZN12SelectDialog17instSelectDialogE (.bss 4B; canonical
+    // ff_batch11_dialogs.cpp spelling). Declared-only here.
+    static SelectDialog *instSelectDialog;
     void on_close_clicked();
     void on_confirm_clicked();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
