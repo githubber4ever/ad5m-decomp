@@ -31,8 +31,7 @@
 // (0x26fe50, file= here); metaObject 0x26e190->moc_meta_object,
 // qt_metacast 0x26fe70->moc_metacast, qt_metacall
 // 0x26fe9c->moc_metacall. qt_static_metacall 0x26e750 (0x16feB)
-// has NO file= row in rebrew-functions.toml; definition below
-// (unanchored, see its header) awaits a metadata-lane binding.
+// anchored below; SIZE/status persisted by `rebrew test`.
 #if defined(__has_include) && __has_include(<QtCore/QString>) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>)
 #include <QtCore/QString>
 #include <QtCore/QMetaObject>
@@ -63,26 +62,53 @@ struct QMetaObject {
 // last ref) so qt_static_metacall QString cases inline like stock
 // (verified asm 0x26eeda: ldrex/add/strex ref, deref+free on exit)
 // instead of external ctor/dtor calls.
+struct QBasicAtomicInt {
+    volatile int _q_value;
+    bool ref() __attribute__((always_inline)) {
+        register int newValue;
+        register int result;
+        asm volatile("0:\n"
+                     "ldrex %[newValue], [%[_q_value]]\n"
+                     "add %[newValue], %[newValue], #1\n"
+                     "strex %[result], %[newValue], [%[_q_value]]\n"
+                     "teq %[result], #0\n"
+                     "bne 0b\n"
+                     : [newValue] "=&r" (newValue),
+                       [result] "=&r" (result),
+                       "+m" (_q_value)
+                     : [_q_value] "r" (&_q_value)
+                     : "cc", "memory");
+        return newValue != 0;
+    }
+    int deref() __attribute__((always_inline)) {
+        register int newValue;
+        register int result;
+        asm volatile("0:\n"
+                     "ldrex %[newValue], [%[_q_value]]\n"
+                     "sub %[newValue], %[newValue], #1\n"
+                     "strex %[result], %[newValue], [%[_q_value]]\n"
+                     "teq %[result], #0\n"
+                     "bne 0b\n"
+                     : [newValue] "=&r" (newValue),
+                       [result] "=&r" (result),
+                       "+m" (_q_value)
+                     : [_q_value] "r" (&_q_value)
+                     : "cc", "memory");
+        return newValue;
+    }
+};
 class QString {
 public:
-    struct Data { int ref; int alloc; int size; void *data; };
+    struct Data {
+        QBasicAtomicInt ref;
+        int alloc, size;
+        void *data;
+    };
     Data *d;
-    QString(const QString &other) : d(other.d) {
-        register int o, v, r;
-        asm volatile("0:\n ldrex %[o],[%[p]]\n add %[n],%[o],#1\n strex %[r],%[n],[%[p]]\n teq %[r],#0\n bne 0b\n"
-                     : [o] "=&r"(o), [n] "=&r"(v), [r] "=&r"(r), "+m"(d->ref)
-                     : [p] "r"(&d->ref) : "cc");
-        (void)o;
-    }
-    ~QString() {
-        register int o, v, r;
-        asm volatile("0:\n ldrex %[o],[%[p]]\n sub %[n],%[o],#1\n strex %[r],%[n],[%[p]]\n teq %[r],#0\n bne 0b\n"
-                     : [o] "=&r"(o), [n] "=&r"(v), [r] "=&r"(r), "+m"(d->ref)
-                     : [p] "r"(&d->ref) : "cc");
-        if (o - 1 == 0) free(d);
-    }
+    QString(const QString &other) : d(other.d) { d->ref.ref(); }
+    ~QString() { if (!d->ref.deref()) free(d); }
 private:
-    static void free(Data *);
+    static void free(Data *data) __attribute__((nothrow));
 };
 #endif
 // ff_batch11_print_wifi.cpp/orca_server.cpp: Icon_Type_Error=1,
@@ -186,7 +212,7 @@ public:
     void doPowerOff(std::string off, int timeout);
     void doCircleFanControl(std::string internal, std::string external);
     void doTemperatureControl(int bed, int right, int left, int chamber);
-    void doNewjob(std::string id, std::string filepath, std::string filename, std::string thumbPath, std::string md5, bool printNow, bool leveling);
+    int doNewjob(std::string id, std::string filepath, std::string filename, std::string thumbPath, std::string md5, bool printNow, bool leveling);
     void doPrintAction(std::string id, std::string action);
     void doPrintSetControl(float zoffset, int speed, int chamber, int coolling);
     void doCameraControl(std::string video);
@@ -556,14 +582,8 @@ void AppClient::sig_excludeObjectsCmd(std::string _t1)
     QMetaObject::activate(this, &staticMetaObject, 53, _a);
 }
 
-// AppClient qt_static_metacall 0x26e750 (5886B): reconstructed
-// here from meta data (96 methods) but deliberately NOT
-// ADDRESS-anchored: no rebrew-functions.toml row exists for it
-// (row creation is outside this lane's writable scope), and an
-// anchor without a SIZE row makes `rebrew test` report
-// "Invalid SIZE: 0" + SKIP. Bind with `rebrew source register`
-// + SIZE backfill in the metadata-owning lane once the
-// remaining 28B fp/regalloc delta (see header) is resolved.
+// ADDRESS: FIRMWAREEXE 0x0026e750
+// SYMBOL: _ZN9AppClient18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void AppClient::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
@@ -652,7 +672,7 @@ void AppClient::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, v
         case 80: _t->doPowerOff((*reinterpret_cast< std::string(*)>(_a[1])), (*reinterpret_cast< int(*)>(_a[2]))); break;
         case 81: _t->doCircleFanControl((*reinterpret_cast< std::string(*)>(_a[1])), (*reinterpret_cast< std::string(*)>(_a[2]))); break;
         case 82: _t->doTemperatureControl((*reinterpret_cast< int(*)>(_a[1])), (*reinterpret_cast< int(*)>(_a[2])), (*reinterpret_cast< int(*)>(_a[3])), (*reinterpret_cast< int(*)>(_a[4]))); break;
-        case 83: _t->doNewjob((*reinterpret_cast< std::string(*)>(_a[1])), (*reinterpret_cast< std::string(*)>(_a[2])), (*reinterpret_cast< std::string(*)>(_a[3])), (*reinterpret_cast< std::string(*)>(_a[4])), (*reinterpret_cast< std::string(*)>(_a[5])), (*reinterpret_cast< bool(*)>(_a[6])), (*reinterpret_cast< bool(*)>(_a[7]))); break;
+        case 83: { int _r = _t->doNewjob((*reinterpret_cast< std::string(*)>(_a[1])), (*reinterpret_cast< std::string(*)>(_a[2])), (*reinterpret_cast< std::string(*)>(_a[3])), (*reinterpret_cast< std::string(*)>(_a[4])), (*reinterpret_cast< std::string(*)>(_a[5])), (*reinterpret_cast< bool(*)>(_a[6])), (*reinterpret_cast< bool(*)>(_a[7]))); if (_a[0]) *reinterpret_cast<int*>(_a[0]) = _r; } break;
         case 84: _t->doPrintAction((*reinterpret_cast< std::string(*)>(_a[1])), (*reinterpret_cast< std::string(*)>(_a[2]))); break;
         case 85: _t->doPrintSetControl((*reinterpret_cast< float(*)>(_a[1])), (*reinterpret_cast< int(*)>(_a[2])), (*reinterpret_cast< int(*)>(_a[3])), (*reinterpret_cast< int(*)>(_a[4]))); break;
         case 86: _t->doCameraControl((*reinterpret_cast< std::string(*)>(_a[1]))); break;
