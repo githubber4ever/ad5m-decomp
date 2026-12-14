@@ -13,6 +13,7 @@
 #include <sstream>
 #include <iomanip>
 #include <string>
+#include <utility>
 #include <vector>
 
 // TU cluster (all -O2 -std=gnu++11 per rebrew-functions.toml; do not
@@ -24,9 +25,9 @@
 // WIFINAMESPACE::Wifi::exec_cmd_get_output, QrencodeApp::
 // convertToGrayImage, base64Encode / UrlSaveBase64::base64Encode,
 // joinHeaders, IsPointOnLine, AliLiveUrlGenerator (VA-contiguous
-// 0x262308..0x263820 span; ctor @0x2622e0 in ff_batch9_app_o2.cpp at
-// identical -O2 flags — moving it here needs a rebrew source rehome
-// plus canonical member layout, out of scope for this TU).
+// 0x2622e0..0x263820 span incl. ctor consolidated here from
+// ff_batch9_app_o2.cpp, identical -O2 -std=gnu++11 flags; toml row
+// for 0x2622e0 still binds the old file until a rebrew rehome).
 // Bodies below are in ascending VA order.
 
 // ============================================================
@@ -487,21 +488,21 @@ bool IsPointOnLine(double px0, double py0, double px1, double py1, double px2, d
 }
 
 // ============================================================
-// AliLiveUrlGenerator: md5_hash, generateAuthKey, generateHLSAuthKey, generateHLSPlayUrl — VA-contiguous 0x00262308-0x00263820, single class TU in original
+// AliLiveUrlGenerator: ctor, md5_hash, generateAuthKey, generateHLSAuthKey, generateHLSPlayUrl — VA-contiguous 0x002622e0-0x00263820, single class TU in original
 // ============================================================
 
 extern "C" unsigned char *MD5(const unsigned char *d, size_t n, unsigned char *md);
 
 class AliLiveUrlGenerator {
 public:
-    // Canonical ctor in ff_batch9_app_o2.cpp @0x002622e0
-    // (_ZN19AliLiveUrlGeneratorC1ESsSsSsSs): a/b/c/d moved into
-    // pushDomain/playDomain/pushKey/playKey in this order.
     std::string m_pushDomain; // +0x00
     std::string m_playDomain; // +0x04
     std::string m_pushKey;    // +0x08
     std::string m_playKey;    // +0x0c
 
+    // a/b/c/d moved into pushDomain/playDomain/pushKey/playKey in
+    // this order (canonicalised from ff_batch9_app_o2.cpp).
+    AliLiveUrlGenerator(std::string a, std::string b, std::string c, std::string d);
     static std::string md5_hash(const std::string &input);
     static std::string generateAuthKey(const std::string &appName, const std::string &streamName, long timestamp, const std::string &key);
     static std::string generateHLSAuthKey(const std::string &appName, const std::string &streamName, long timestamp, const std::string &key);
@@ -509,6 +510,17 @@ public:
     std::string generateRTMPPushUrl(const std::string &appName, const std::string &streamName, unsigned int expireSeconds) const;
     std::string generateRTMPPlayUrl(const std::string &appName, const std::string &streamName, unsigned int expireSeconds) const;
 };
+
+// _ZN19AliLiveUrlGeneratorC1ESsSsSsSs @0x002622e0: consolidated here
+// from ff_batch9_app_o2.cpp (VA-contiguous AliLiveUrlGenerator.cpp
+// TU, identical -O2 -std=gnu++11, byte-identical 40B). No ADDRESS
+// anchor here until `rebrew source rehome 0x2622e0=...` retargets
+// the toml row (out of scope for this TU); anchoring now conflicts
+// with the stored binding and fails `rebrew test` on this file.
+AliLiveUrlGenerator::AliLiveUrlGenerator(std::string a, std::string b, std::string c, std::string d)
+    : m_pushDomain(std::move(a)), m_playDomain(std::move(b)), m_pushKey(std::move(c)), m_playKey(std::move(d))
+{
+}
 
 // ADDRESS: FIRMWAREEXE 0x00262308
 // SYMBOL: _ZN19AliLiveUrlGenerator8md5_hashERKSs
