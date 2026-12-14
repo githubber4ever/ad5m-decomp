@@ -32,7 +32,10 @@
 // (no kind/file/symbol) -- same pattern as the zip-crypto twins in
 // ff_batch10_serial_free.cpp. Bodies stay here; retagging those
 // sourceless rows to LIBRARY needs match-lib/adopt proof against a
-// pinned upstream build, not a hand edit. TU needs -O0
+// pinned upstream build, not a hand edit. Every ADDRESS below now
+// carries its SYMBOL (verified vs firmwareExe .symtab + toml symbol
+// where C1/C2/D1/D2 aliases share a VA, e.g. CredentialsC2/D2).
+// TU needs -O0
 // -fno-exceptions -std=gnu++11 (stored toml cflags, tested via
 // per-function pins); project-default -O2 without -std=gnu++11
 // drops std::function/shared_ptr in Linaro 4.9.4 headers.
@@ -301,18 +304,21 @@ AlibabaCloud::OSS::OssResult::~OssResult() {}
 AlibabaCloud::OSS::OssError::~OssError() {}
 
 // ADDRESS: FIRMWAREEXE 0x002d6834
+// SYMBOL: _ZNK12AlibabaCloud3OSS5Error6StatusEv
 long AlibabaCloud::OSS::Error::Status() const
 {
     return status_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002d684c
+// SYMBOL: _ZNK12AlibabaCloud3OSS5Error7MessageEv
 const std::string &AlibabaCloud::OSS::Error::Message() const
 {
     return message_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002f47c4
+// SYMBOL: _ZN12AlibabaCloud3OSS11CredentialsC2ERKSsS3_S3_
 AlibabaCloud::OSS::Credentials::Credentials(const std::string &accessKeyId, const std::string &accessKeySecret, const std::string &sessionToken)
     : accessKeyId_(accessKeyId),
       accessKeySecret_(accessKeySecret),
@@ -321,364 +327,425 @@ AlibabaCloud::OSS::Credentials::Credentials(const std::string &accessKeyId, cons
 }
 
 // ADDRESS: FIRMWAREEXE 0x002f4800
+// SYMBOL: _ZN12AlibabaCloud3OSS11CredentialsD2Ev
 AlibabaCloud::OSS::Credentials::~Credentials()
 {
 }
 
 // ADDRESS: FIRMWAREEXE 0x002f4830
+// SYMBOL: _ZNK12AlibabaCloud3OSS11Credentials11AccessKeyIdEv
 const std::string &AlibabaCloud::OSS::Credentials::AccessKeyId() const
 {
     return accessKeyId_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002f4844
+// SYMBOL: _ZNK12AlibabaCloud3OSS11Credentials15AccessKeySecretEv
 const std::string &AlibabaCloud::OSS::Credentials::AccessKeySecret() const
 {
     return accessKeySecret_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002f485c
+// SYMBOL: _ZNK12AlibabaCloud3OSS11Credentials12SessionTokenEv
 const std::string &AlibabaCloud::OSS::Credentials::SessionToken() const
 {
     return sessionToken_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002f4874
+// SYMBOL: _ZN12AlibabaCloud3OSS11Credentials14setAccessKeyIdERKSs
 void AlibabaCloud::OSS::Credentials::setAccessKeyId(const std::string &accessKeyId)
 {
     accessKeyId_ = accessKeyId;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002f4890
+// SYMBOL: _ZN12AlibabaCloud3OSS11Credentials18setAccessKeySecretERKSs
 void AlibabaCloud::OSS::Credentials::setAccessKeySecret(const std::string &accessKeySecret)
 {
     accessKeySecret_ = accessKeySecret;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002f48ac
+// SYMBOL: _ZN12AlibabaCloud3OSS11Credentials15setSessionTokenERKSs
 void AlibabaCloud::OSS::Credentials::setSessionToken(const std::string &sessionToken)
 {
     sessionToken_ = sessionToken;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002f6410
+// SYMBOL: _ZNK12AlibabaCloud3OSS11HttpRequest13hasCheckCrc64Ev
 bool AlibabaCloud::OSS::HttpRequest::hasCheckCrc64() const
 {
     return hasCheckCrc64_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002f6428
+// SYMBOL: _ZN12AlibabaCloud3OSS11HttpRequest14setCrc64ResultEy
 void AlibabaCloud::OSS::HttpRequest::setCrc64Result(uint64_t crc)
 {
     crc64Result_ = crc;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002f6448
+// SYMBOL: _ZN12AlibabaCloud3OSS11HttpRequest18setTransferedBytesEx
 void AlibabaCloud::OSS::HttpRequest::setTransferedBytes(int64_t value)
 {
     transferedBytes_ = value;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002f8630
+// SYMBOL: _ZNK12AlibabaCloud3OSS11HttpRequest6methodEv
 Http::Method AlibabaCloud::OSS::HttpRequest::method() const
 {
     return method_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002f8648
+// SYMBOL: _ZN12AlibabaCloud3OSS11HttpRequest9setMethodENS0_4Http6MethodE
 void AlibabaCloud::OSS::HttpRequest::setMethod(Http::Method method)
 {
     method_ = method;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002f8660
+// SYMBOL: _ZN12AlibabaCloud3OSS11HttpRequest6setUrlERKNS0_3UrlE
 void AlibabaCloud::OSS::HttpRequest::setUrl(const Url &url)
 {
     url_ = url;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002f867c
+// SYMBOL: _ZNK12AlibabaCloud3OSS11HttpRequest3urlEv
 Url AlibabaCloud::OSS::HttpRequest::url() const
 {
     return url_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002f8a58
+// SYMBOL: _ZNK12AlibabaCloud3OSS12HttpResponse7requestEv
 const HttpRequest &AlibabaCloud::OSS::HttpResponse::request() const
 {
     return *request_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002f8a74
+// SYMBOL: _ZN12AlibabaCloud3OSS12HttpResponse13setStatusCodeEi
 void AlibabaCloud::OSS::HttpResponse::setStatusCode(int code)
 {
     statusCode_ = code;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002f8a8c
+// SYMBOL: _ZNK12AlibabaCloud3OSS12HttpResponse10statusCodeEv
 int AlibabaCloud::OSS::HttpResponse::statusCode() const
 {
     return statusCode_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002f8aa4
+// SYMBOL: _ZN12AlibabaCloud3OSS12HttpResponse12setStatusMsgERSs
 void AlibabaCloud::OSS::HttpResponse::setStatusMsg(std::string &msg)
 {
     statusMsg_ = msg;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002f8ac0
+// SYMBOL: _ZN12AlibabaCloud3OSS12HttpResponse12setStatusMsgEPKc
 void AlibabaCloud::OSS::HttpResponse::setStatusMsg(const char *msg)
 {
     statusMsg_ = msg;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002f8adc
+// SYMBOL: _ZNK12AlibabaCloud3OSS12HttpResponse9statusMsgEv
 std::string AlibabaCloud::OSS::HttpResponse::statusMsg() const
 {
     return statusMsg_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002f8d80
+// SYMBOL: _ZNK12AlibabaCloud3OSS3UrlneERKS1_
 bool AlibabaCloud::OSS::Url::operator!=(const Url &url) const
 {
     return !(*this == url);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002f8edc
+// SYMBOL: _ZNK12AlibabaCloud3OSS3Url8fragmentEv
 std::string AlibabaCloud::OSS::Url::fragment() const
 {
     return fragment_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002f9158
+// SYMBOL: _ZNK12AlibabaCloud3OSS3Url11hasFragmentEv
 bool AlibabaCloud::OSS::Url::hasFragment() const
 {
     return !fragment_.empty();
 }
 
 // ADDRESS: FIRMWAREEXE 0x002f917c
+// SYMBOL: _ZNK12AlibabaCloud3OSS3Url8hasQueryEv
 bool AlibabaCloud::OSS::Url::hasQuery() const
 {
     return !query_.empty();
 }
 
 // ADDRESS: FIRMWAREEXE 0x002f91a0
+// SYMBOL: _ZNK12AlibabaCloud3OSS3Url4hostEv
 std::string AlibabaCloud::OSS::Url::host() const
 {
     return host_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002f92a8
+// SYMBOL: _ZNK12AlibabaCloud3OSS3Url4portEv
 int AlibabaCloud::OSS::Url::port() const
 {
     return port_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002f92c0
+// SYMBOL: _ZNK12AlibabaCloud3OSS3Url8passwordEv
 std::string AlibabaCloud::OSS::Url::password() const
 {
     return password_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002f92e0
+// SYMBOL: _ZNK12AlibabaCloud3OSS3Url4pathEv
 std::string AlibabaCloud::OSS::Url::path() const
 {
     return path_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002f9300
+// SYMBOL: _ZNK12AlibabaCloud3OSS3Url5queryEv
 std::string AlibabaCloud::OSS::Url::query() const
 {
     return query_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002f9320
+// SYMBOL: _ZNK12AlibabaCloud3OSS3Url6schemeEv
 std::string AlibabaCloud::OSS::Url::scheme() const
 {
     return scheme_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002f9558
+// SYMBOL: _ZN12AlibabaCloud3OSS3Url11setFragmentERKSs
 void AlibabaCloud::OSS::Url::setFragment(const std::string &fragment)
 {
     fragment_ = fragment;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002f95e4
+// SYMBOL: _ZN12AlibabaCloud3OSS3Url11setPasswordERKSs
 void AlibabaCloud::OSS::Url::setPassword(const std::string &password)
 {
     password_ = password;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002f9600
+// SYMBOL: _ZN12AlibabaCloud3OSS3Url7setPathERKSs
 void AlibabaCloud::OSS::Url::setPath(const std::string &path)
 {
     path_ = path;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002f961c
+// SYMBOL: _ZN12AlibabaCloud3OSS3Url7setPortEi
 void AlibabaCloud::OSS::Url::setPort(int port)
 {
     port_ = port;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002f9634
+// SYMBOL: _ZN12AlibabaCloud3OSS3Url8setQueryERKSs
 void AlibabaCloud::OSS::Url::setQuery(const std::string &query)
 {
     query_ = query;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002f9764
+// SYMBOL: _ZN12AlibabaCloud3OSS3Url11setUserNameERKSs
 void AlibabaCloud::OSS::Url::setUserName(const std::string &userName)
 {
     userName_ = userName;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002f9984
+// SYMBOL: _ZNK12AlibabaCloud3OSS3Url8userNameEv
 std::string AlibabaCloud::OSS::Url::userName() const
 {
     return userName_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00315abc
+// SYMBOL: _ZN12AlibabaCloud3OSS11HttpRequest13setCheckCrc64Eb
 void AlibabaCloud::OSS::HttpRequest::setCheckCrc64(bool enable)
 {
     hasCheckCrc64_ = enable;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00315ad8
+// SYMBOL: _ZNK12AlibabaCloud3OSS11HttpRequest11Crc64ResultEv
 uint64_t AlibabaCloud::OSS::HttpRequest::Crc64Result() const
 {
     return crc64Result_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00315af4
+// SYMBOL: _ZNK12AlibabaCloud3OSS11HttpRequest15TransferedBytesEv
 uint64_t AlibabaCloud::OSS::HttpRequest::TransferedBytes() const
 {
     return transferedBytes_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00315ba4
+// SYMBOL: _ZNK12AlibabaCloud3OSS8OssError9RequestIdEv
 const std::string &AlibabaCloud::OSS::OssError::RequestId() const
 {
     return requestId_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00315bbc
+// SYMBOL: _ZN12AlibabaCloud3OSS8OssError7setCodeERKSs
 void AlibabaCloud::OSS::OssError::setCode(const std::string &code)
 {
     code_ = code;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00315bd8
+// SYMBOL: _ZN12AlibabaCloud3OSS8OssError7setCodeEPKc
 void AlibabaCloud::OSS::OssError::setCode(const char *code)
 {
     code_ = code;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00315bf4
+// SYMBOL: _ZN12AlibabaCloud3OSS8OssError10setMessageERKSs
 void AlibabaCloud::OSS::OssError::setMessage(const std::string &message)
 {
     message_ = message;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00315c10
+// SYMBOL: _ZN12AlibabaCloud3OSS8OssError10setMessageEPKc
 void AlibabaCloud::OSS::OssError::setMessage(const char *message)
 {
     message_ = message;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00315c2c
+// SYMBOL: _ZN12AlibabaCloud3OSS8OssError12setRequestIdERKSs
 void AlibabaCloud::OSS::OssError::setRequestId(const std::string &requestId)
 {
     requestId_ = requestId;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00315c48
+// SYMBOL: _ZN12AlibabaCloud3OSS8OssError12setRequestIdEPKc
 void AlibabaCloud::OSS::OssError::setRequestId(const char *requestId)
 {
     requestId_ = requestId;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00315c64
+// SYMBOL: _ZN12AlibabaCloud3OSS8OssError7setHostEPKc
 void AlibabaCloud::OSS::OssError::setHost(const char *host)
 {
     host_ = host;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0031623c
+// SYMBOL: _ZNK12AlibabaCloud3OSS5Error4CodeEv
 const std::string &AlibabaCloud::OSS::Error::Code() const
 {
     return code_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00316254
+// SYMBOL: _ZNK12AlibabaCloud3OSS5Error7HeadersEv
 const HeaderCollection &AlibabaCloud::OSS::Error::Headers() const
 {
     return headers_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0031e640
+// SYMBOL: _ZN12AlibabaCloud3OSS4PartD1Ev
 AlibabaCloud::OSS::Part::~Part()
 {
 }
 
 // ADDRESS: FIRMWAREEXE 0x00325368
+// SYMBOL: _ZNK12AlibabaCloud3OSS4Part10PartNumberEv
 int32_t AlibabaCloud::OSS::Part::PartNumber() const
 {
     return partNumber_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00325380
+// SYMBOL: _ZNK12AlibabaCloud3OSS4Part4SizeEv
 int64_t AlibabaCloud::OSS::Part::Size() const
 {
     return size_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0032539c
+// SYMBOL: _ZNK12AlibabaCloud3OSS4Part5CRC64Ev
 uint64_t AlibabaCloud::OSS::Part::CRC64() const
 {
     return cRC64_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00350d60
+// SYMBOL: _ZN12AlibabaCloud3OSS5Error9setStatusEl
 void AlibabaCloud::OSS::Error::setStatus(long status)
 {
     status_ = status;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00350d78
+// SYMBOL: _ZN12AlibabaCloud3OSS5Error7setCodeERKSs
 void AlibabaCloud::OSS::Error::setCode(const std::string &code)
 {
     code_ = code;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00350d94
+// SYMBOL: _ZN12AlibabaCloud3OSS5Error10setMessageERKSs
 void AlibabaCloud::OSS::Error::setMessage(const std::string &message)
 {
     message_ = message;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00350db0
+// SYMBOL: _ZN12AlibabaCloud3OSS5Error10setHeadersERKSt3mapISsSsNS0_19caseInsensitiveLessESaISt4pairIKSsSsEEE
 void AlibabaCloud::OSS::Error::setHeaders(const HeaderCollection &headers)
 {
     headers_ = headers;
 }
 
 // ADDRESS: FIRMWAREEXE 0x003529c4
+// SYMBOL: _ZN12AlibabaCloud3OSS11HttpMessage12removeHeaderERKSs
 void AlibabaCloud::OSS::HttpMessage::removeHeader(const std::string &name)
 {
     headers_.erase(name);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00352a8c
+// SYMBOL: _ZNK12AlibabaCloud3OSS11HttpMessage7HeadersEv
 const HeaderCollection &AlibabaCloud::OSS::HttpMessage::Headers() const
 {
     return headers_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0036d8cc
+// SYMBOL: _ZNK12AlibabaCloud3OSS4Part4ETagEv
 const std::string &AlibabaCloud::OSS::Part::ETag() const
 {
     return eTag_;

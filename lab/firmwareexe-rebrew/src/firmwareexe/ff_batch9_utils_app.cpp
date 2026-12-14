@@ -314,6 +314,7 @@ void QrencodeApp::changePrinterName()
 extern "C" {
 
 // ADDRESS: FIRMWAREEXE 0x00251dec
+// SYMBOL: PRINTFLOG
 void PRINTFLOG()
 {
 }
