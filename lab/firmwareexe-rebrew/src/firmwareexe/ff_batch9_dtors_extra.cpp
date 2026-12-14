@@ -1,3 +1,12 @@
+#define QT_NO_EXCEPTIONS 1
+#if defined(__has_include) && __has_include(<QtCore/QDebug>)
+#define FF_HAVE_REAL_QT 1
+#include <QtCore/QDebug>
+#include <QtCore/QString>
+#include <QtCore/QTextStream>
+#else
+#define FF_HAVE_REAL_QT 0
+#endif
 #include <stdint.h>
 #include <stddef.h>
 #include <unistd.h>
@@ -6,7 +15,20 @@
 #include <time.h>
 #include <vector>
 #include <pthread.h>
+#include <cerrno>
+#include <string.h>
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
 
+// OrcaMulticast sockopt bodies below emit qCritical() chains
+// ("../source/httplib/orcaMulticast.cpp", function, message,
+// strerror(errno)): real Qt 4.8.6 headers (QT_NO_EXCEPTIONS,
+// stock qdebug.h try/catch compiled out) at top; the stub
+// QMetaObject/QObject below (needed for the D1Ev/moc bodies)
+// is guarded by QOBJECT_H so the Qt build uses real QObject.
+// New rows carry -O2 -std=gnu++11 + Qt -I (see toml); D1Ev rows
+// keep their plain -O2/-std rows (rebrew compiles per-VA).
 // TU layout (consolidated): D1Ev owning-destructor cluster
 // 0x000b30c8..0x000ccb18 (Serial/QtLog), 0x0015a3a8..0x0015aac0
 // (ffupserver CheckParam/DownloadParam), 0x0020ffd4 OrcaMulticast,
@@ -30,6 +52,7 @@
 // (toml + destination TUs out of this run's scope; companions in
 // ff_batch10_serial_qtlog.cpp are -ffunction-sections, in
 // ff_batch8_structs.cpp are -O0, in ff_batch7_*.cpp plain -O2).
+#if !FF_HAVE_REAL_QT
 struct QMetaObject {
     // Qt 4.8.6 QMetaObject is 16B in stock (every
     // _ZN<Class>16staticMetaObjectE in firmwareExe .symtab is OBJECT
@@ -79,7 +102,7 @@ public:
     virtual void disconnectNotify(const char *);
     void *d_ptr;
 };
-
+#endif
 // Canonical Serial layout per ff_batch10_serial_qtlog.cpp (ctor
 // Serial(dev,s2,s3)): m_fd +0x08, m_dev/m_s2/m_s3 +0x0c/+0x10/+0x14,
 // m_oldTermios/m_newTermios 60B each +0x18/+0x54, m_buf +0x90.
@@ -213,6 +236,18 @@ public:
     pthread_mutex_t m_mutex; // +0x00 (0x18 -> ends +0x18)
     ~Mutex();
 };
+
+// ffsdk::MutexLocker (ff_batch7_net.cpp precedent: sole Mutex*
+// word; ctor/dtor UND _ZN5ffsdk11MutexLockerC1E/D1E @0x278ea0/
+// 0x278ee8). Declared here so the OrcaMulticast setters below
+// emit the stock locker guard (add.w r1,this,#0x24; bl C1E ...;
+// bl D1E at exit @0x210126/0x21026c in setBindStatus).
+class MutexLocker {
+public:
+    Mutex *m_mutex;
+    MutexLocker(Mutex *m);
+    ~MutexLocker();
+};
 }
 
 // Canonical per ff_batch7_app.cpp/ff_batch7_net.cpp (evidenced
@@ -245,7 +280,7 @@ public:
     uint16_t m_u16_1c;            // +0x1c (ctor strh @0x210dfe, dup arg)
     uint16_t m_u16_1e;            // +0x1e (ctor strh @0x210e00, dup arg)
     uint8_t m_connectMode;        // +0x20 (getConnectMode ldrb @0x20fe64)
-    bool m_bindStatus;            // +0x21 (getBindStatus ldrb @0x20fe84)
+    uint8_t m_bindStatus;         // +0x21 (getBindStatus ldrb @0x20fe84; setBindStatusEh strb.w raw @0x210266, no bool normalization)
     uint8_t pad11[2];             // +0x22..+0x23
     // mutable per canonical ff_batch7_app.cpp/ff_batch7_net.cpp
     // (MutexLocker(this+0x24) in const accessors); this TU's dtor
@@ -260,6 +295,21 @@ public:
 
     void stop();
     ~OrcaMulticast();
+    // Sockopt accessors (bodies below, VA order 0x210118..
+    // 0x216920; signedness/size per .symtab mangling:
+    // setBindStatus/setConnectMode take unsigned char (Eh),
+    // getTTL/getLoop/setTTL/setLoop take int (Ei/Eii/Eib),
+    // leave takes (int, const std::string&)). Three strings
+    // at +0x04/+0x08/+0x0c above (s1..s3) are the join/leave
+    // group and interface strings (leave: inet_addr(s3.c_str())
+    // via ldr r0,[r2] @0x216768; join @0x212578 same pattern).
+    void setBindStatus(unsigned char mode);
+    void setConnectMode(unsigned char mode);
+    int setTTL(int fd, int ttl);
+    int getTTL(int fd);
+    int getLoop(int fd);
+    int setLoop(int fd, bool loop);
+    int leave(int fd, const std::string &group);
 };
 
 // ADDRESS: FIRMWAREEXE 0x0020ffd4
@@ -267,6 +317,100 @@ public:
 OrcaMulticast::~OrcaMulticast()
 {
     stop();
+}
+
+// OrcaMulticast sockopt accessors. Bodies in VA order; flag
+// split: recorded cflags for these rows are plain -O2 (no
+// -ffunction-sections, no -std=gnu++11) plus the Qt include
+// path (see header). The D1Ev body above keeps its own
+// -O2 -std=gnu++11 row; rebrew compiles per-VA with that VA's
+// cflags, so sharing this TU is codegen-neutral for the dtor.
+
+// ADDRESS: FIRMWAREEXE 0x00210118
+// SYMBOL: _ZN13OrcaMulticast13setBindStatusEh
+void OrcaMulticast::setBindStatus(unsigned char mode)
+{
+    ffsdk::MutexLocker locker(&m_mutex);
+    qDebug() << "../source/httplib/orcaMulticast.cpp" << "setBindStatus" << "mode: " << (int)mode;
+    m_bindStatus = mode;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0021032c
+// SYMBOL: _ZN13OrcaMulticast14setConnectModeEh
+void OrcaMulticast::setConnectMode(unsigned char mode)
+{
+    ffsdk::MutexLocker locker(&m_mutex);
+    qDebug() << "../source/httplib/orcaMulticast.cpp" << __FUNCTION__ << "mode: " << (int)mode;
+    m_connectMode = mode;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00210ab8
+// SYMBOL: _ZN13OrcaMulticast6setTTLEii
+int OrcaMulticast::setTTL(int fd, int ttl)
+{
+    if (setsockopt(fd, IPPROTO_IP, IP_MULTICAST_TTL, &ttl, sizeof(ttl)) < 0) {
+        qDebug() << "setsockopt IP_MULTICAST_TTL error: " << QString(strerror(errno));
+        return -1;
+    }
+    qDebug() << "TTL: " << ttl;
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0021337c
+// SYMBOL: _ZN13OrcaMulticast6getTTLEi
+int OrcaMulticast::getTTL(int fd)
+{
+    int ttl;
+    socklen_t len = sizeof(ttl);
+    if (getsockopt(fd, IPPROTO_IP, IP_MULTICAST_TTL, &ttl, &len) < 0) {
+        qDebug() << "getsockopt IP_MULTICAST_TTL error: " << QString(strerror(errno));
+        return -1;
+    }
+    return ttl;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00216920
+// SYMBOL: _ZN13OrcaMulticast7getLoopEi
+int OrcaMulticast::getLoop(int fd)
+{
+    int loop;
+    socklen_t len = sizeof(loop);
+    if (getsockopt(fd, IPPROTO_IP, IP_MULTICAST_LOOP, &loop, &len) < 0) {
+        qDebug() << "getsockopt IP_MULTICAST_LOOP error:" << QString(strerror(errno));
+        return -1;
+    }
+    return loop;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00215a4c
+// SYMBOL: _ZN13OrcaMulticast7setLoopEib
+int OrcaMulticast::setLoop(int fd, bool loop)
+{
+    int value = loop ? 1 : 0;
+    if (setsockopt(fd, IPPROTO_IP, IP_MULTICAST_LOOP, &value, sizeof(value)) < 0) {
+        qDebug() << "setsockopt IP_MULTICAST_LOOP error:" << QString(strerror(errno));
+        return -1;
+    }
+    if (loop) {
+        qDebug("enable loop");
+        return 0;
+    }
+    qDebug("disable loop");
+    return loop;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00216764
+// SYMBOL: _ZN13OrcaMulticast5leaveEiRKSs
+int OrcaMulticast::leave(int fd, const std::string &group)
+{
+    struct ip_mreq mreq;
+    mreq.imr_multiaddr.s_addr = inet_addr(group.c_str());
+    mreq.imr_interface.s_addr = INADDR_ANY;
+    if (setsockopt(fd, IPPROTO_IP, IP_DROP_MEMBERSHIP, &mreq, sizeof(mreq)) < 0) {
+        qDebug() << "setsockopt IPPROTO_IP, IP_DROP_MEMBERSHIP error: " << QString(strerror(errno));
+        return -1;
+    }
+    return 0;
 }
 
 // GlobalDomainManager qt_static_metacall (moc TU in stock layout;
