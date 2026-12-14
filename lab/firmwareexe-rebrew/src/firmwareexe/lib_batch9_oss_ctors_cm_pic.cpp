@@ -6,6 +6,8 @@
 // lib_batch9_oss_ctors_cm.cpp is the non-PIC variant (out of scope
 // this run) and PIC/non-PIC must stay separate; merging would mix
 // flag families. Bodies stay put, no VA moved, no duplicate VA.
+// VA gap 0x002eb7c8..0x0031658c is other OSS TUs in .symtab, not a
+// missing cluster in this PIC copy/move-ctor TU.
 #include <stdint.h>
 #include <stddef.h>
 #include <utility>

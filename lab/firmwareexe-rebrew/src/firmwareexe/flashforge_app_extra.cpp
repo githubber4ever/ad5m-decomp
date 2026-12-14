@@ -363,15 +363,20 @@ struct NetworkWifiUi {
     QToolButton *switchWifi; // +0x24
 };
 
-class Keyboard; // pointer-only slot below; canonical class in ff_batch11_kb_temp.cpp
-
 class NetworkWifi : public QDialog { // _ZTI11NetworkWifi base _ZTI7QDialog
 public:
     static NetworkWifi *instNetworkWifi; // _ZN11NetworkWifi15instNetworkWifiE @0x6a1e2c
     uint8_t pad0[0x10];
     NetworkWifiUi *ui; // +0x14 (target closeKeyboard ldr [r0,#0x14], then [ui,#0x24])
     uint8_t pad1[0x6c];
-    Keyboard *m_keyboard;  // +0x84 Keyboard* slot (str.w r2,[r0,#0x84] @0xdc754; stored 0-null here, _ZN8KeyboardC1E... in firmwareExe)
+    // +0x84 is the integer connect-state mode, not a Keyboard*:
+    // closeKeyboard zeroes it (str.w r2,[r0,#0x84] @0xdc754),
+    // handleReceiveData loads/compares it against 1/2 @0xe2106,
+    // and canonical ff_batch11_print_wifi.cpp spells it
+    // int m_connectState +0x84 (ctor 0 @0xdd2f8). Former
+    // Keyboard* m_keyboard here was a same-size guess with no
+    // Keyboard ctor/read evidence; renames no emitted code (0 store).
+    int m_connectState; // +0x84
 
     void closeKeyboard();
     void enableSwitch();
@@ -381,7 +386,7 @@ public:
 // SYMBOL: _ZN11NetworkWifi13closeKeyboardEv
 void NetworkWifi::closeKeyboard()
 {
-    m_keyboard = 0;
+    m_connectState = 0;
     ui->switchWifi->setEnabled(true);
 }
 

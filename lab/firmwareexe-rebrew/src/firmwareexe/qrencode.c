@@ -3,6 +3,10 @@
 // QRinput_Struct_setParity in VA order (0x002d30cc-0x002d4634).
 // -O2 C flags (see rebrew-functions.toml); remaining qrencode.c
 // functions live in lib_batch7_qrencode.c. Do not merge -O0 TUs here.
+// Consolidation note: qrinput getters/estimators here sit between
+// lib_batch7_qrencode.c's QRinput_new/setVersion/free in VA order;
+// moving them would need a rebrew rehome per VA (never hand-edited
+// toml) to an out-of-scope target. Bodies stay put, VA-ordered.
 #include <stddef.h>
 
 typedef struct _QRcode QRcode;
