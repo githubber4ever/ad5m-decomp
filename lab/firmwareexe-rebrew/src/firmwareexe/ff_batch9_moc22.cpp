@@ -23,7 +23,10 @@
 
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
-    // 16B per .symtab: every staticMetaObject is sec15 OBJECT 16B;
+    // 16B per .symtab: first-party moc staticMetaObject symbols are
+    // sec15 (.rodata) OBJECT 16B (e.g. PlayCameraVideo @0x3def68);
+    // Qt-core bases are sec26 (.bss) OBJECT 16B COPY relocs instead
+    // (QObject @0x6a14b8, QDialog @0x6a14c8, QWidget @0x6a1820);
     // fields per moc_meta_object.cpp canonical stub.
     const QMetaObject *superdata;
     const char *stringdata;
