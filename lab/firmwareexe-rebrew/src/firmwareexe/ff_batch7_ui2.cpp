@@ -146,8 +146,17 @@ public:
 // virtuals over QWidget, so hide()/close()/setVisible/accept slot
 // offsets (+0x10/+0x34/+0xdc) are unchanged; spelled QDialog (not
 // QWidget, as ff_batch11_dialogs.cpp:294) so TI base matches stock.
+struct UiWaitMovieDialog;
 class WaitMovieDialog : public QDialog {
 public:
+    // ui@+0x14 per canonical ff_batch11_moreinfo.cpp
+    // (WaitMovieDialog ctor @0xd2320 str [r4,#0x14], new 12B Ui
+    // @0xd233c; stub QDialog/QWidget head ends +0x14). Forward-
+    // declared UiWaitMovieDialog* keeps this TU's slot-only bodies
+    // (hide/close via stub slots) codegen-identical; tail
+    // m_movie@+0x18/m_msg@+0x1c/bools@+0x20.. left opaque here
+    // (unaccessed in this TU, canonical in ff_batch11_moreinfo.cpp).
+    UiWaitMovieDialog *ui; // +0x14
     // _ZN15WaitMovieDialog19instWaitMovieDialogE @0x6a1dfc, size 4, .bss.
     // NetworkWifi/NetworkStatic load 0x6a1dfc (0xdc678/0x11273a).
     static WaitMovieDialog *instWaitMovieDialog;
@@ -286,12 +295,27 @@ public:
 // order; definitions below stay VA-ordered (.symtab ascending).
 // ============================================================
 
+namespace Ui {
+class SelectDialog;
+class ConfirmDialog;
+class GuiderStart;
+class GuiderPrintState;
+}
 class SelectDialog : public QDialog {
 public:
+    // ui@+0x14 + inst.. per canonical ff_batch11_dialogs.cpp
+    // (ctor @0xcf34c str [r4,#20] after new 20B Ui; sizeof 0x18).
+    // Body here uses only accept()/close() stub slots.
+    Ui::SelectDialog *ui; // +0x14
+    static SelectDialog *instSelectDialog;
     void on_confirm_clicked();
 };
 class ConfirmDialog : public QDialog {
 public:
+    // ui@+0x14 + inst.. per canonical ff_batch11_dialogs.cpp
+    // (ctor @0xd06ac new Ui str [r4,#20]; sizeof 0x18).
+    Ui::ConfirmDialog *ui; // +0x14
+    static ConfirmDialog *instConfirmDialog;
     void sigClose();
     void on_close_clicked();
 };
@@ -326,8 +350,8 @@ enum Filament_Type {
 
 // Canonical layout per ff_batch11_dialogs.cpp LoadFilament
 // (_ZTI12LoadFilament base _ZTI7QWidget @0x3db8f0): ui@+0x14,
-// m_timer@+0x18, m_serial@+0x1c, m_targetTemp@+0x20, m_field24@+0x24,
-// m_field28@+0x28, m_isIdle@+0x2c, m_state@+0x34, m_filType@+0x40.
+// m_timer@+0x18, m_serial@+0x1c, m_targetTemp@+0x20, m_retryCount@+0x24,
+// m_elapsedSec@+0x28, m_isIdle@+0x2c, m_state@+0x34, m_filType@+0x40.
 // LoadFilament::on_again_clicked @0x11b944 stores [this+0x34],
 // loads [this+0x18] (timer stop) and [this+0x40] (showFilamentType).
 class SerialObject;
@@ -338,6 +362,9 @@ class ChangeFilament;
 class License;
 class CloudSliceQueueDialog;
 class CloudSliceProgressDialog;
+class CloudDownLoadProgress;
+class GuiderQrencode;
+class QrencodeApp;
 }
 
 class LoadFilament : public QWidget {
@@ -347,17 +374,18 @@ public:
     QTimer *m_timer;      // +0x18
     SerialObject *m_serial; // +0x1c (canonical SerialObject*)
     int m_targetTemp;   // +0x20
-    // +0x24/+0x28/+0x38/+0x3c keep offset names: canonical
-    // ff_batch11_dialogs.cpp initWidget assigns 0/+0/40/300 there
-    // (lines 1089-1094) with no meta/UI name evidence; renaming
-    // without binary evidence would violate the layout rule.
-    int m_field24;      // +0x24 (initWidget =0, dialogs:1091)
-    int m_field28;      // +0x28 (initWidget =0, dialogs:1092)
+    // Names/offsets per canonical ff_batch11_dialogs.cpp
+    // LoadFilament (doLoadProgress @0x11ad54: ++,[+0x24]>2 and
+    // ++/s,[+0x28]>0x190/>0x258; showFilamentType @0x11a638
+    // =0x12c at +0x3c). +0x38 keeps m_field38: canonical TU
+    // spells initWidget =40 there with no reader/name evidence.
+    int m_retryCount;   // +0x24 (doLoadProgress @0x11ad54)
+    int m_elapsedSec;   // +0x28 (doLoadProgress @0x11ad54)
     bool m_isIdle;      // +0x2c
     uint8_t pad_2d[0x34 - 0x2d];
     int m_state;        // +0x34 (ff_batch11_dialogs.cpp: LoadFilament::m_state)
-    int m_field38;      // +0x38 (initWidget =40, dialogs:1089)
-    int m_field3c;      // +0x3c (initWidget =300, dialogs:1094)
+    int m_field38;      // +0x38 (initWidget =40, dialogs canonical)
+    int m_extrudeAmount; // +0x3c (showFilamentType @0x11a638 =0x12c)
     Filament_Type m_filType; // +0x40 (ff_batch11_dialogs.cpp: LoadFilament::m_filType)
 
     void showFilamentType(Filament_Type t, bool flag);
@@ -368,6 +396,13 @@ public:
 // cf. ff_batch11_dialogs.cpp CloudDownLoadProgress:public QDialog).
 class CloudDownLoadProgress : public QDialog {
 public:
+    // Canonical per ff_batch11_dialogs.cpp: Ui::* ui@+0x14,
+    // pad_18[0x20-0x18], int m_max@+0x20. closeEvent here touches
+    // only inst.. and e->accept(); spelling ui/m_max (unaccessed
+    // here) keeps this TU's layout identical to canonical.
+    Ui::CloudDownLoadProgress *ui; // +0x14
+    uint8_t pad_18[0x20 - 0x18];
+    int m_max; // +0x20
     void closeEvent(QCloseEvent *e);
     // _ZN21CloudDownLoadProgress25instCloudDownLoadProgressE @0x6a20e4,
     // size 4, .bss; closeEvent stores 0 there (0x12dea4: str 0,[0x6a20e4]).
@@ -385,12 +420,20 @@ public:
 // _ZTI11GuiderStart base _ZTI7QDialog (binary TI).
 class GuiderStart : public QDialog {
 public:
+    // ui@+0x14 + inst.. per canonical ff_batch9_moc07.cpp /
+    // ff_batch7_app.cpp (Ui_GuiderStart* ui@+0x14).
+    Ui::GuiderStart *ui; // +0x14
+    static GuiderStart *instGuiderStart;
     void on_back_clicked();
     void on_drop_clicked();
 };
 // _ZTI16GuiderPrintState base _ZTI7QDialog (binary TI).
 class GuiderPrintState : public QDialog {
 public:
+    // ui@+0x14 + inst.. per canonical ff_batch7_ui.cpp /
+    // ff_batch8_ui_extra.cpp (UiGuiderPrintState* ui@+0x14).
+    Ui::GuiderPrintState *ui; // +0x14
+    static GuiderPrintState *instGuiderPrintState;
     void on_home_clicked();
     void on_again_clicked();
 };
@@ -443,9 +486,9 @@ public:
 };
 // Canonical layout per ff_batch11_dialogs.cpp ChangeFilament
 // (_ZTI14ChangeFilament base _ZTI7QWidget @0x3e2dc0): ui@+0x14,
-// m_timer@+0x18, m_serial@+0x1c, m_targetTemp@+0x20, m_field24@+0x24,
-// m_field28@+0x28, m_isIdle@+0x2c, m_filType@+0x34, m_state@+0x38,
-// m_field3c@+0x3c, m_field40@+0x40 (showFilamentType @0x1a5800
+// m_timer@+0x18, m_serial@+0x1c, m_targetTemp@+0x20, m_retryCount@+0x24,
+// m_elapsedSec@+0x28, m_isIdle@+0x2c, m_filType@+0x34, m_state@+0x38,
+// m_extrudeAmount@+0x3c, m_feedRate@+0x40 (showFilamentType @0x1a5800
 // stores #0x28/#0x12c to +0x3c/+0x40 per Filament_Type; same trailing
 // pair as LoadFilament in ff_batch11_dialogs.cpp).
 // on_again_clicked @0x1a6a90 stores [this+0x38], loads [this+0x34].
@@ -455,14 +498,18 @@ public:
     QTimer *m_timer;      // +0x18
     SerialObject *m_serial; // +0x1c (canonical SerialObject*)
     int m_targetTemp;     // +0x20
-    int m_field24;        // +0x24
-    int m_field28;        // +0x28
+    // Names/offsets per canonical ff_batch11_dialogs.cpp
+    // ChangeFilament (doLoadProgress @0x1a5ee4: ++,[+0x24]>2,
+    // ++/s,[+0x28]>0x190/>0x258; showFilamentType @0x1a5940
+    // per-type at +0x3c, @0x1a5930 =0x12c at +0x40).
+    int m_retryCount;     // +0x24 (doLoadProgress @0x1a5ee4)
+    int m_elapsedSec;     // +0x28 (doLoadProgress @0x1a5ee4)
     bool m_isIdle;        // +0x2c
     uint8_t pad_2d[0x34 - 0x2d];
     Filament_Type m_filType; // +0x34 (ff_batch11_dialogs.cpp: ChangeFilament::m_filType)
     int m_state;          // +0x38 (ff_batch11_dialogs.cpp: ChangeFilament::m_state)
-    int m_field3c;        // +0x3c (showFilamentType @0x1a584a stores r3)
-    int m_field40;        // +0x40 (showFilamentType @0x1a5930 stores #0x12c)
+    int m_extrudeAmount;  // +0x3c (showFilamentType @0x1a5940 per-type)
+    int m_feedRate;       // +0x40 (showFilamentType @0x1a5930 =0x12c)
 
     void showFilamentType(Filament_Type t, bool flag);
     void on_start_clicked();
@@ -470,6 +517,10 @@ public:
 };
 class QrencodeApp : public QWidget {
 public:
+    // ui@+0x14 per canonical flashforge_ui.cpp / ff_batch9_utils_app.cpp
+    // (Ui_QrencodeApp*). Bodies here call MainWindow/createQrencode
+    // only; spelling ui keeps layout canonical (unaccessed here).
+    Ui::QrencodeApp *ui; // +0x14
     void createQrencode();
     void updateUserInfo();
     void on_refresh_clicked();
@@ -481,8 +532,15 @@ public:
 };
 class GuiderQrencode : public QWidget {
 public:
+    // ui@+0x14 per canonical ff_batch9_moc11.cpp (ctor @0x242701:
+    // new 0x38 -> str [this,#0x14]) / flashforge_ui.cpp.
+    Ui::GuiderQrencode *ui; // +0x14
     void createQrencode();
     void on_refresh_clicked();
+    // Singleton _ZN14GuiderQrencode18instGuiderQrencodeE @0x6a24f8,
+    // 4B .bss (canonical ff_batch9_moc11.cpp; declared only here
+    // in this TU -- defined there, not duplicated).
+    static GuiderQrencode *instGuiderQrencode;
 };
 // _ZTI10DrawWidget @0x3e6e2c base _ZTI7QDialog (binary TI).
 // Ui_DrawWidget::setupUi @0x246ea8 takes QDialog* (_ZN13Ui_DrawWidget7setupUiEP7QDialog).

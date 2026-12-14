@@ -95,7 +95,7 @@ public:
 // here are layout-only above (all pointer-sized, same offsets).
 class QToolButton;
 class QLabel;
-struct QrencodeAppUi {
+struct Ui_QrencodeApp {
     QToolButton *back;          // +0x00 "back" (setupUi @0x1af65a)
     QWidgetStub *qrcodeWidget;  // +0x04 "qrcodeWidget" (changePrinterName @0x1af01e)
     QLabel *qrcodeTip;          // +0x08 "qrcodeTip" (QLabel parent qrcodeWidget)
@@ -116,7 +116,8 @@ public:
     // (vptr/d_ptr/paintDev_vptr/painters/pad_0e/data at same
     // offsets; QWidgetStub is non-polymorphic, so no vtable added
     // and ui stays +0x14, codegen unchanged).
-    QrencodeAppUi *ui;   // +0x14
+    Ui_QrencodeApp *ui;   // +0x14 (canonical Ui_QrencodeApp per
+                            // flashforge_ui.cpp/moc_metacall.cpp)
 
     void createQrencode();
     void changePrinterName();
