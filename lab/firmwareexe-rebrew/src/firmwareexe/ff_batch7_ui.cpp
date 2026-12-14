@@ -351,7 +351,7 @@ public:
 // SYMBOL: _ZN14OneLableDialog12setLabelTextE7QString
 void OneLableDialog::setLabelText(QString text) { ui->label->setText(text); }
 
-class LoadFilament : public QWidget {
+class LoadFilament : public QWidget { // _ZTI12LoadFilament @0x3db8f0 base _ZTI7QWidget; SMO @0x3db738 super QWidget
 public:
     void closeWidget();
     void on_close_clicked();
@@ -517,7 +517,7 @@ public:
 // SYMBOL: _ZN12SetFanDialog21on_toolButton_clickedEv
 void SetFanDialog::on_toolButton_clicked() { close(); }
 
-class ChangeFilament : public QWidget {
+class ChangeFilament : public QWidget { // _ZTI14ChangeFilament @0x3e2dc0 base _ZTI7QWidget; SMO @0x3e2c00 super QWidget
 public:
     void closeWidget();
     void on_close_clicked();
@@ -617,7 +617,7 @@ public:
 // SYMBOL: _ZN17GlobalApplication9onTimeOutEv
 void GlobalApplication::onTimeOut() { MainWindow::instMainWindow->lowerLcdDisplay(); }
 
-class QrencodeApp : public QWidget {
+class QrencodeApp : public QWidget { // _ZTI11QrencodeApp @0x3e365c base _ZTI7QWidget; SMO @0x3e3500 super QWidget
 public:
     void on_back_clicked();
 };
