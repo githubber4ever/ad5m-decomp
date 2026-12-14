@@ -406,9 +406,15 @@ public:
     virtual ~PreBuild();
     static PreBuild *instPreBuild;
     Ui_PreBuild *ui;                 // +0x14
-    uint8_t pad_18[4];               // +0x18
+    uint8_t pad_18[4];               // +0x18 (unattested slot)
     QString m_filePath;              // +0x1c
-    uint8_t pad_20[0x7c - 0x20];     // +0x20
+    uint8_t pad_20[0x28 - 0x20];     // +0x20 (unattested slots)
+    int m_count;                     // +0x28 (ff_batch7_extra.cpp
+                                     // PreBuild::doEndUncompress
+                                     // @0x9f494: m_count>1 gates
+                                     // ui->up/down; getFileInfo
+                                     // _ZN8PreBuild11getFileInfoEv)
+    uint8_t pad_2c[0x7c - 0x2c];     // +0x2c (unattested slots)
     bool m_bLevel;                   // +0x7c
 
     void sig_remove(QString file);
@@ -420,6 +426,7 @@ public:
 // Offset pins (real QDialog base ends +0x14).
 typedef char PreBuild_ui_at_0x14[__builtin_offsetof(PreBuild, ui) == 0x14 ? 1 : -1];
 typedef char PreBuild_path_at_0x1c[__builtin_offsetof(PreBuild, m_filePath) == 0x1c ? 1 : -1];
+typedef char PreBuild_count_at_0x28[__builtin_offsetof(PreBuild, m_count) == 0x28 ? 1 : -1];
 typedef char PreBuild_level_at_0x7c[__builtin_offsetof(PreBuild, m_bLevel) == 0x7c ? 1 : -1];
 
 // ADDRESS: FIRMWAREEXE 0x00099a18
@@ -462,12 +469,21 @@ enum Icon_Type {
     Icon_Type_Success = 2
 };
 
+namespace Ui {
+struct ConfirmDialog; // canonical Ui::ConfirmDialog* member type
+                      // (ff_batch11_kb_temp.cpp; never dereferenced here)
+}
+
 class ConfirmDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     static inline QString tr(const char *s, const char *c = 0) { return staticMetaObject.tr(s, c); }
     static ConfirmDialog *instConfirmDialog;
-    uint8_t pad_14[0x18 - 0x14];
+    // ui +0x14, sizeof 0x18 per ff_batch10_ui_core.cpp/
+    // ff_batch11_dialogs.cpp (ctor @0xd06ac new Ui str [r4,#20]);
+    // replaces the unattributed pad_14 (same 4B slot, no body in
+    // this TU touches it, codegen unchanged).
+    Ui::ConfirmDialog *ui; // +0x14
     ConfirmDialog(Icon_Type icon, QString msg, QString btnText, QWidget *parent = 0);
     void setLabelText(Icon_Type icon, QString msg);
 };
@@ -490,19 +506,66 @@ static QString ICON_PATH;
 // listCharaBtn/selectBar/selectBtn/localBtn/usbBtn) had the first
 // two button names swapped vs setupUi; on_listTime/on_listChara
 // loads (+0x84/+0x88 in binary) follow the binary, not the slot name.
+// Head/gap slots +0x00..+0x78/+0x80/+0x90/+0xa0 typed as QWidget*
+// per ff_batch8_final_o2.cpp Ui_ShowFileList (setupUi @0x72d24
+// store+setObjectName pairs, e.g. +0x00 "widget" store @0x72db0,
+// +0x18 "back" store @0x73060, +0xa4 "local" store @0x74178): every
+// slot is a 4B widget pointer, offset/size identical (sizeof 0xac);
+// only groupBox/groupBox2/selectAllBtn/local/usb are dereferenced
+// in this TU, so codegen is unchanged.
 struct Ui_ShowFileList {
-    uint8_t pad_00[0x7c];
+    QWidget *widget;         // +0x00 "widget"
+    QWidget *widgetFile;     // +0x04 "widgetFile"
+    QWidget *label2;         // +0x08 "label2"
+    QWidget *box2;           // +0x0c "box2"
+    QWidget *tbtn2;          // +0x10 "tbtn2"
+    QWidget *box5;           // +0x14 "box5"
+    QWidget *back;           // +0x18 "back"
+    QWidget *tbtn3;          // +0x1c "tbtn3"
+    QWidget *tbtn4;          // +0x20 "tbtn4"
+    QWidget *tbtn5;          // +0x24 "tbtn5"
+    QWidget *printed2;       // +0x28 "printed2"
+    QWidget *label3;         // +0x2c "label3"
+    QWidget *label6;         // +0x30 "label6"
+    QWidget *box3;           // +0x34 "box3"
+    QWidget *printed4;       // +0x38 "printed4"
+    QWidget *tbtn1;          // +0x3c "tbtn1"
+    QWidget *printed3;       // +0x40 "printed3"
+    QWidget *box6;           // +0x44 "box6"
+    QWidget *label4;         // +0x48 "label4"
+    QWidget *label5;         // +0x4c "label5"
+    QWidget *printed6;       // +0x50 "printed6"
+    QWidget *label1;         // +0x54 "label1"
+    QWidget *box1;           // +0x58 "box1"
+    QWidget *box4;           // +0x5c "box4"
+    QWidget *tbtn6;          // +0x60 "tbtn6"
+    QWidget *printed1;       // +0x64 "printed1"
+    QWidget *printed5;       // +0x68 "printed5"
+    QWidget *pageWidget;     // +0x6c "pageWidget"
+    QWidget *label;          // +0x70 "label"
+    QWidget *up;             // +0x74 "up"
+    QWidget *down;           // +0x78 "down"
     QWidget *groupBox;       // +0x7c (was pageBar)
-    uint8_t pad_80[4];
+    QWidget *select;         // +0x80 "select"
     QPushButton *listChara;  // +0x84 (was listTimeBtn)
     QPushButton *listTime;   // +0x88 (was listCharaBtn)
     QWidget *groupBox2;      // +0x8c (was selectBar)
-    uint8_t pad_90[0x0c];
+    QWidget *selectCancel;   // +0x90 "selectCancel"
+    QWidget *deleteBtn;      // +0x94 "deleteBtn"
+    QWidget *copyBtn;        // +0x98 "copyBtn"
     QWidget *selectAllBtn;   // +0x9c (was selectBtn)
-    uint8_t pad_a0[4];
+    QWidget *widget_2;       // +0xa0 "widget_2"
     QWidget *local;          // +0xa4 (was localBtn)
     QWidget *usb;            // +0xa8 (was usbBtn)
 };
+// Offset pins (sizeof 0xac; head slots per ff_batch8_final_o2.cpp).
+typedef char UiShowFileListPW_widget_at_0x00[__builtin_offsetof(Ui_ShowFileList, widget) == 0x00 ? 1 : -1];
+typedef char UiShowFileListPW_back_at_0x18[__builtin_offsetof(Ui_ShowFileList, back) == 0x18 ? 1 : -1];
+typedef char UiShowFileListPW_select_at_0x80[__builtin_offsetof(Ui_ShowFileList, select) == 0x80 ? 1 : -1];
+typedef char UiShowFileListPW_selectCancel_at_0x90[__builtin_offsetof(Ui_ShowFileList, selectCancel) == 0x90 ? 1 : -1];
+typedef char UiShowFileListPW_selectAll_at_0x9c[__builtin_offsetof(Ui_ShowFileList, selectAllBtn) == 0x9c ? 1 : -1];
+typedef char UiShowFileListPW_usb_at_0xa8[__builtin_offsetof(Ui_ShowFileList, usb) == 0xa8 ? 1 : -1];
+typedef char UiShowFileListPW_size_0xac[(sizeof(Ui_ShowFileList) == 0xac) ? 1 : -1];
 
 class ShowFileList : public QDialog {
 public:

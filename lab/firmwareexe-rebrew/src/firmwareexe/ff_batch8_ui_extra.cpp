@@ -408,11 +408,13 @@ class PolarConfig : public QDialog { public: static PolarConfig *instPolarConfig
 class ShowCameraPicture : public QDialog { public: static ShowCameraPicture *instShowCameraPicture; };
 
 // Settings derives QDialog in the binary (_ZTI8Settings base
-// _ZTI7QDialog; settings_ui.cpp) but is declared non-polymorphic here:
-// the stub QWidget above carries a vptr, and deriving would shift every
-// member by 4B. closeAllWidget() touches no member, so the bare
-// declaration emits identical code.
-class Settings {
+// _ZTI7QDialog; settings_ui.cpp): declared with the stock base here.
+// closeAllWidget() touches no member (only the eight singleton
+// globals above), so deriving emits identical code -- this class
+// has no data members in this TU to shift (verified RELOC by
+// rebrew test; the canonical memberful Settings in settings_ui.cpp
+// keeps its real-Qt base there).
+class Settings : public QDialog {
 public:
     void closeAllWidget();
 };
