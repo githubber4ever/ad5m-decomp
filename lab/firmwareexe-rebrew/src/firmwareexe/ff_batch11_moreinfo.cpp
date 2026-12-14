@@ -118,16 +118,30 @@ struct UiWaitMovieDialog {
     QLabel *label;          // ui+0x04 "label" (ff_batch7_ui.cpp)
     QLabel *showMessage;    // ui+0x08 "showMessage"
 };
-// ui/pads below are load-bearing for on_Home_clicked codegen
-// (removing them drops it to NEAR_MATCHING 259/260B, movs #0x24 for
-// new(0x28) — verified): keep exactly as-is. The ctor-evident tail
-// (m_movie QMovie* @+0x18 loading.gif setMovie/start @0xd2866-0xd28ac,
-// strb-0 bools +0x20..+0x25 @0xd28d0-0xd28e6) cannot be spelled here
-// without shrinking sizeof to 0x24 in this TU's QDialog view.
+class QMovie;
+// Tail below is the ctor-evident layout of ff_batch11_qt_core.cpp
+// (WaitMovieDialog ctor @0xd2320: ui str [r4,#0x14]; m_movie
+// QMovie* str [r4,#0x18] @0xd2866, then QLabel::setMovie([ui,#4],
+// m_movie) @0xd28a6 + QMovie::start(m_movie) @0xd28ac; m_msg
+// QString str shared_null [r4,#0x1c] @0xd2354; six strb-0 bools
+// [r4,#0x20..0x25] @0xd28d0-0xd28e6; WaitMovieDialog D1 @0xd2130
+// does atomic dec on [this,#0x1c] @0xd2258 = QString refcount).
+// QString is 1 word here (QtCore/QString), so the tail totals
+// 0x28 exactly as on_Home_clicked @0x8fc5e movs #0x28 requires
+// (verified by rebrew test on this TU; the former pad_18 view
+// hid m_movie/m_msg and the six bool slots).
 class WaitMovieDialog : public QDialog {
 public:
     UiWaitMovieDialog *ui; // +0x14
-    uint8_t pad_18[0x28 - 0x18];
+    QMovie *m_movie;       // +0x18
+    QString m_msg;         // +0x1c
+    bool field_0x20;       // +0x20 (ctor strb 0 @0xd28d0; unnamed)
+    bool field_0x21;       // +0x21 (ctor strb 0 @0xd28d6; unnamed)
+    bool field_0x22;       // +0x22 (ctor strb 0 @0xd28de; unnamed)
+    bool field_0x23;       // +0x23 (ctor strb 0 @0xd28da; unnamed)
+    bool field_0x24;       // +0x24 (ctor strb 0 @0xd28e2; unnamed)
+    bool field_0x25;       // +0x25 (ctor strb 0 @0xd28e6; unnamed)
+    uint8_t pad_26[0x28 - 0x26]; // +0x26..+0x27
     static WaitMovieDialog *instWaitMovieDialog;
     WaitMovieDialog(QString msg, QWidget *parent = 0);
 };
