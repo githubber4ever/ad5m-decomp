@@ -312,7 +312,7 @@ const std::map<std::string, ssio::message::ptr> &ssio::object_message::get_map()
 // emission of each instantiation's vtable slots. Stock VAs
 // (.symtab, W): _M_dispose 12B, _M_get_deleter 4B, _M_destroy
 // 8B, D0 12B per derived class (object D0 @0x16b018, D1/D2
-// @0x16af94-adjacent already registered STUB: left alone).
+// @0x16af94-adjacent already registered stub, left alone).
 
 // Layout pins (ARM32, -O2): base message 8B (vptr+_flag), derived
 // sizes per create/alloc evidence in header; _v at +0x08 in each
