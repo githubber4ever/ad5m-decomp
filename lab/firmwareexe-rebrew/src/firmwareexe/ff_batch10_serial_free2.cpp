@@ -17,10 +17,10 @@
 
 // TU cluster (all -O2 -std=gnu++11 per rebrew-functions.toml; do not
 // merge -O0 ffsdk bodies here): CrashBacktrace (writeCrashToFd +
-// registerCrashHandlers, VA-contiguous 0xcd1c4..0xcd328; crashHandler
-// @0xcd284 in ff_batch9_app_o2.cpp, unwindCallback @0xcd2e8 in
-// ff_batch9_free_funcs.cpp, setCrashLogPath @0xcd3b4 in
-// ff_batch9_utils_app.cpp),
+// registerCrashHandlers + setCrashLogPath, VA-contiguous
+// 0xcd1c4..0xcd3b4 — one original CrashBacktrace.cpp TU per
+// .symtab STT_FILE; crashHandler @0xcd284 in ff_batch9_app_o2.cpp,
+// unwindCallback @0xcd2e8 in ff_batch9_free_funcs.cpp),
 // WIFINAMESPACE::Wifi::exec_cmd_get_output, QrencodeApp::
 // convertToGrayImage, base64Encode / UrlSaveBase64::base64Encode,
 // joinHeaders, IsPointOnLine, AliLiveUrlGenerator (VA-contiguous
@@ -108,6 +108,25 @@ extern "C" void registerCrashHandlers()
             write(2, "registerCrashHandlers: sigaction failed\n", 40);
         }
     }
+}
+
+// _ZL9s_logPath @0x6a1bbc, size 512, .bss LOCAL (setCrashLogPath
+// literal pool 0x6a1bbb+1, bound 511).
+static char s_logPath[512];
+
+// ADDRESS: FIRMWAREEXE 0x000cd3b4
+extern "C" void setCrashLogPath(const char *path)
+{
+    if (!path)
+        return;
+    int i = 0;
+    while (path[i] != '\0') {
+        s_logPath[i] = path[i];
+        ++i;
+        if (i == 511)
+            break;
+    }
+    s_logPath[i] = '\0';
 }
 
 // WIFINAMESPACE::Wifi::exec_cmd_get_output (0x000d7200, 364B)

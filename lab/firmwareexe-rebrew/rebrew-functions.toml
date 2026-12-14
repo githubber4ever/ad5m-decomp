@@ -96339,28 +96339,30 @@ writer = "test"
 measured_at = "2026-12-13T20:09:30+00:00"
 ["FIRMWAREEXE.0x000cd3b4"]
 size = 56
-file = "src/firmwareexe/ff_batch9_utils_app.cpp"
+file = "src/firmwareexe/ff_batch10_serial_free2.cpp"
 name = "setCrashLogPath"
 kind = "FUNCTION"
 symbol = "setCrashLogPath"
 status = "RELOC"
 similarity = 86.363636
-updated_by = "verify"
-updated_at = "2026-12-13T06:57:00+00:00"
+updated_by = "test"
+updated_at = "2026-12-14T00:38:53+00:00"
+moved_from = "src/firmwareexe/ff_batch9_utils_app.cpp"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11"
 
 ["FIRMWAREEXE.0x000cd3b4".verification]
-source_hash = "a6e855206939ca6f8be6abfb98e035b23b00375da2ccb6b57c7ced4a0a24d5fd"
+source_hash = "7d46838e3fbd85cfa52a4b82db3ac1d5c9670dde8e957b1c8478175934fb4f3e"
 reference_hash = "e2d498a69f15cc30cc8bcd0e49e790841dde4d98519974fa1d6c6dc6ba535343"
 reference_size = "56"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11"
 module = "FIRMWAREEXE"
 va = "0xcd3b4"
 context_hash = ""
 defines = "(none)"
-input_hash = "deebc42ad87c7396725bce895a3544ac6ec2381c9301f2871b0863a736205423"
+input_hash = "efe9b3259a6d9589eaa249d7b641155d838ebedf353e44cb69578b0c396c309e"
 aligned_pairs = 19
 target_instructions = 23
 candidate_instructions = 21
@@ -96368,7 +96370,7 @@ hunks = 3
 similarity = 86.363636
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T19:29:04+00:00"
+measured_at = "2026-12-14T00:38:53+00:00"
 ["FIRMWAREEXE.0x000cf328"]
 size = 8
 file = "src/firmwareexe/ff_batch9_qwidget_thunks.cpp"
@@ -102022,8 +102024,8 @@ kind = "FUNCTION"
 symbol = "_ZN11QrencodeApp17changePrinterNameEv"
 status = "RELOC"
 similarity = 100.0
-updated_by = "verify"
-updated_at = "2026-12-13T06:57:01+00:00"
+updated_by = "test"
+updated_at = "2026-12-14T00:39:54+00:00"
 
 ["FIRMWAREEXE.0x001af01c".verification]
 source_hash = "a6e855206939ca6f8be6abfb98e035b23b00375da2ccb6b57c7ced4a0a24d5fd"

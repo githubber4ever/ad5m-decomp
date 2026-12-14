@@ -8,9 +8,10 @@
 #include <sys/stat.h>
 #include <string>
 
-// TU layout (plain -O2 utils/app cluster, 10 anchored rows):
+// TU layout (plain -O2 utils/app cluster, 9 anchored rows):
 // QtLog openLog/closeLog/getFileSize @0x000ccc10..0x000ccc80,
-// setCrashLogPath @0x000cd3b4 + PRINTFLOG @0x00251dec (EXACT, 2B),
+// PRINTFLOG @0x00251dec (EXACT, 2B; setCrashLogPath @0x000cd3b4
+// consolidated into CrashBacktrace cluster ff_batch10_serial_free2.cpp),
 // QrencodeApp::changePrinterName @0x001af01c, PrintList::PrintList
 // @0x000aa764, resource init/cleanup @0x002722fc..0x0027233c.
 // QtLog ctor/shiftFiles @0x000cc98c/@0x000cccd0 live in
@@ -88,24 +89,6 @@ int QtLog::getFileSize()
 
 extern "C" {
 
-// _ZL9s_logPath @0x6a1bbc, size 512, .bss LOCAL (setCrashLogPath literal pool 0x6a1bbb+1, bound 511).
-static char s_logPath[512];
-
-// ADDRESS: FIRMWAREEXE 0x000cd3b4
-void setCrashLogPath(const char *path)
-{
-    if (!path)
-        return;
-    int i = 0;
-    while (path[i] != '\0') {
-        s_logPath[i] = path[i];
-        ++i;
-        if (i == 511)
-            break;
-    }
-    s_logPath[i] = '\0';
-}
-
 // ADDRESS: FIRMWAREEXE 0x00251dec
 void PRINTFLOG()
 {
@@ -118,6 +101,12 @@ void PRINTFLOG()
 // (Print::on_coolRightFanDec_clicked consolidated into class-owned
 //  print_ui.cpp with its sibling Print slots, contiguously between
 //  on_chamberInc_clicked and on_coolRightFanInc_clicked there.)
+// QrencodeApp::changePrinterName @0x001af01c is VA-contiguous with
+// convertToGrayImage @0x001ac584 in ff_batch10_serial_free2.cpp (one
+// original qrencodeApp.cpp TU), but staying here: `source rehome`
+// refuses C++ method names without renaming the row and
+// `source binding rebind` refuses .cpp targets (see header above),
+// so a move cannot be bound without breaking the anchor.
 // ============================================================
 
 // Qt 4.8.6 qwidget.h QWidgetData: winid (WId) at +0x00,
