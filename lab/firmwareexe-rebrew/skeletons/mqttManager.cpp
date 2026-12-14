@@ -1,5 +1,13 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'mqttManager.cpp'
- * Total: 70 funcs (30,456 B), unmatched: 40 funcs */
+ * Total: 70 funcs (30,456 B), unmatched: 40 funcs
+ * LIBRARY attribution note (2026-12-14): entries below with
+ * mqtt::/Json::/std::/QList weak symbols (e.g. mqtt::exception,
+ * mqtt::connect_options D2 @0x00043e50, QList<QPair<string,int>>
+ * append/dtor, Json::Reader dtor, _Sp_counted_ptr_inplace helpers)
+ * are third-party LIBRARY (paho-mqtt-cpp 1.2.0 / jsoncpp / libstdc++
+ * weak templates), not first-party MqttManager FUNCTIONs; register
+ * via `rebrew match-lib --apply` (toml outside scope). Only
+ * MqttManager:: members are first-party. */
 
 // ADDRESS: 0x0003585c
 // SYMBOL: _GLOBAL__sub_I__ZN11MqttManagerC2EP7QObject

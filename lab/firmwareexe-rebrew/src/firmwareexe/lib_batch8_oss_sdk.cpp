@@ -28,6 +28,11 @@
 // no file=) — correctly not first-party FUNCTION; do not anchor
 // them here. Archive cross-check: libstdc++.a dry-run matched 5
 // (see ff_batch9_final_o2.cpp); libgcc.a matched 0.
+// LIBRARY re-probe 2026-12-14 (rebrew 6.154.0): upstream
+// libstdc++.a 5/170B all already LIBRARY (ctype rows mis-noted
+// "Qt 4.8.6" in toml, out of scope); the 4 verdict-only rows
+// above still lack kind/note/file in toml — bind via
+// `rebrew match-lib --apply` on this TU (toml outside scope).
 // Cohesive single-namespace TU; definitions in firmwareExe .symtab VA order
 // (0x002d7828..0x00371950), grouped under per-class section headers below;
 // class declarations above stay grouped by owner.

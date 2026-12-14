@@ -1,6 +1,14 @@
 // TU layout (final -O2 batch): 8 first-party FUNCTION rows
 // (-O2 -std=gnu++11 over project-default cflags; no LIBRARY rows bound
 // here — ffsdk/QObject/QTimer stubs below are decl-only).
+// LIBRARY attribution (re-probed 2026-12-14, rebrew 6.154.0):
+// toolchain libstdc++.a dry-run matches 5 rows incl. std::ctype
+// do_widen/do_narrow @0x0005dbd0/0x001f3370, still toml-noted
+// "Qt 4.8.6" (belongs to libstdc++ (GCC 4.9.4); toml outside scope,
+// fix via `rebrew match-lib --archive libstdc++.a --apply`).
+// libgcc.a matches 0. <functional> below requires -std=gnu++11
+// (toml cflags carry it; bare project cflags lack it and fail on
+// std::function/std::bind in UpdateManager cluster).
 // Note: compiling this TU also emits one weak libstdc++ template,
 // _ZNSt14_Function_base13_Base_managerISt5_BindIFSt7_Mem_fnIM13UpdateManagerFvN10ffupserver17PackageUpdateInfoEEEPS3_St12_PlaceholderILi1EEEEE10_M_managerERSt9_Any_dataRKSF_St18_Manager_operation
 // @0x0015a2ac (72B, RELOC under -O2 -std=gnu++11; verified by
