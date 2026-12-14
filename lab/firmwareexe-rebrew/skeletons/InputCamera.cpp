@@ -1,5 +1,5 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'InputCamera.cpp'
- * Total: 45 funcs (35,346 B), unmatched: 26 funcs */
+ * Total: 45 funcs (35,346 B), unmatched: 23 funcs */
 
 // ADDRESS: 0x00032cfc
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.1
@@ -8,18 +8,6 @@
 // ADDRESS: 0x00038cf4
 // SYMBOL: _GLOBAL__sub_I__ZN11InputCameraC2EP21global_control_cameraP7QObject
 // DEMANGLED: _GLOBAL__sub_I__ZN11InputCameraC2EP21global_control_cameraP7QObject  (150 B)
-
-// ADDRESS: 0x0021e0d0
-// SYMBOL: _ZN11InputCamera17getUserBufferInfoER16user_buffer_info
-// DEMANGLED: InputCamera::getUserBufferInfo(user_buffer_info&)  (420 B)
-
-// ADDRESS: 0x0021e274
-// SYMBOL: _ZN11InputCamera16stopCameraThreadEv
-// DEMANGLED: InputCamera::stopCameraThread()  (504 B)
-
-// ADDRESS: 0x0021e46c
-// SYMBOL: _ZN11InputCamera18transforImageErrorEb
-// DEMANGLED: InputCamera::transforImageError(bool)  (548 B)
 
 // ADDRESS: 0x0021e690
 // SYMBOL: _ZN11InputCamera20sendVideoStreamErrorEv
