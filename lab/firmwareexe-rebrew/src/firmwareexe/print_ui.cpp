@@ -148,8 +148,13 @@ public:
 
 class QWidget : public QObject, public QPaintDevice {
 public:
-    // Stock _ZTV5Print slots 7..58 (264B total, secondary QPaintDevice
-    // vtable at +8 with _ZThn8_ devType/paintEngine/metric thunks)
+    // Stock _ZTV5Print primary slots 12..53 are the QWidget-declared
+    // virtuals below (QDialog overrides keep slots 13/14/15/23/31/32/
+    // 33/40 and add done/accept/reject at 54/55/56; 264B total =
+    // 66 words: 2 header + 57 primary slots 0..56 + 2 header +
+    // 5 secondary slots). Secondary QPaintDevice vtable (object
+    // offset +8, vtable words 59..65) holds _ZThn8_ thunks for
+    // ~Print D1/D0, devType, paintEngine, metric.
     // and _ZTI7QWidget @0x6a1188 (32B __vmi_class_type_info: QObject
     // @+0, QPaintDevice @+8). QWidget size incl. d_ptr pad stays
     // 0x14 (this+0x00 vptr, +0x04 d_ptr, +0x08 QPaintDevice vptr,
@@ -356,6 +361,7 @@ public:
 };
 
 typedef char MainWindow_m_polarClient_at_0x2d8[__builtin_offsetof(MainWindow, m_polarClient) == 0x2d8 ? 1 : -1];
+typedef char MainWindow_m_polarThread_at_0x2dc[__builtin_offsetof(MainWindow, m_polarThread) == 0x2dc ? 1 : -1];
 typedef char MainWindow_m_flashClient_at_0x2e0[__builtin_offsetof(MainWindow, m_flashClient) == 0x2e0 ? 1 : -1];
 
 class SerialObject {
@@ -652,6 +658,13 @@ public:
     void completeDialogNext();
 
     const QMetaObject *metaObject() const;
+    // Stock _ZTV5Print slot 1: _ZN5Print11qt_metacastEPKc @0x26c10c
+    // (body anchored in moc_metacast.cpp; slot 0 metaObject and
+    // slot 2 qt_metacall bodies are anchored below). Declared here
+    // (override, like metaObject/qt_metacall) so this TU's Print
+    // vtable view names slot 1 Print::qt_metacast, not the
+    // inherited QDialog::qt_metacast.
+    void *qt_metacast(const char *_clname);
     void beforeM114(QString _t1);
     void endM114(QString _t1);
     void setM114(QString _t1);
