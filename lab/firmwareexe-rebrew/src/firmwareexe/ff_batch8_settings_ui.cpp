@@ -91,6 +91,10 @@ public:
     QFlags(const QFlags &f) : i(f.i) {}
 };
 
+class QEvent;
+class QTimerEvent;
+class QChildEvent;
+
 class QObject {
 public:
     // Binary _ZTV10NetworkEth/_ZTV24CloudDecompressingDialog first slots
@@ -102,10 +106,25 @@ public:
     // showGuiderWidget @0x46b7e). Declaring ~QObject first (previous
     // stub) put qt_metacall/setVisible callers at the right offsets
     // by luck (13 slots either way) but with wrong slot identities.
+    // Slots 5..11 are QObject virtuals in binary (e.g. _ZTV10OrcaServer
+    // @0x3e5bb8, 56B, AP5 _ZN7QObject5eventEP6QEvent @0x317e4, AP6
+    // _ZN7QObject11eventFilterEPS_P6QEvent @0x313c4, AP7..11
+    // timerEvent/childEvent/customEvent/connectNotify/disconnectNotify);
+    // declaring them here (not on QWidget) keeps their manglings and
+    // the QObject-derived stub vtables (SerialObject/OrcaServer/
+    // NimManager below) faithful. QWidget only overrides event and
+    // adds devType (AP12) / setVisible (AP13).
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~QObject();
+    virtual bool event(QEvent *e);
+    virtual bool eventFilter(QObject *watched, QEvent *event);
+    virtual void timerEvent(QTimerEvent *e);
+    virtual void childEvent(QChildEvent *e);
+    virtual void customEvent(QEvent *e);
+    virtual void connectNotify(const char *signal);
+    virtual void disconnectNotify(const char *signal);
     static bool connect(const QObject *sender, const char *signal,
                         const QObject *receiver, const char *member,
                         Qt::ConnectionType type = Qt::AutoConnection);
@@ -141,10 +160,6 @@ public:
     ~QString();
 };
 
-class QEvent;
-class QTimerEvent;
-class QChildEvent;
-
 class QWidget : public QObject {
 public:
     // Slots 5..12 in the binary tables above (PLT-resolvable in
@@ -161,13 +176,11 @@ public:
     // Signatures carry the binary manglings (void* spellings above
     // mangled to nonexistent _ZN7QWidget5eventEPv etc.); slot order
     // unchanged, declaration-only here (no vtable emitted in TU).
+    // eventFilter/timerEvent/childEvent/customEvent/connectNotify/
+    // disconnectNotify are declared on QObject above (binary slots
+    // 6..11; QWidget does not override them, QDialog overrides
+    // eventFilter); only the QWidget overrides/new slots remain here.
     virtual bool event(QEvent *e);
-    virtual bool eventFilter(QObject *watched, QEvent *event);
-    virtual void timerEvent(QTimerEvent *e);
-    virtual void childEvent(QChildEvent *e);
-    virtual void customEvent(QEvent *e);
-    virtual void connectNotify(const char *signal);
-    virtual void disconnectNotify(const char *signal);
     virtual int devType() const;
     virtual void setVisible(bool visible); // AP slot 13, vptr+0x34 (_ZTV+0x3c)
     bool close();
