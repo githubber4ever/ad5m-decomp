@@ -8,6 +8,7 @@ from pathlib import Path
 import shutil
 import struct
 import subprocess
+import tempfile
 import zlib
 
 SOURCE = Path(__file__).resolve().parents[2] / 'br-external/board/ad5m/stock'
@@ -46,8 +47,9 @@ def build(output):
         raise ValueError('dtc is required')
     # Build in a sibling temp dir: a failed dtc/hash check must not leave a
     # partial output dir that permanently blocks retry (FileExistsError above).
-    staging = output.with_name(output.name + '.tmp-' + str(os.getpid()))
-    staging.mkdir(parents=True)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    # mkdtemp: a pid-reused/crashed prior build must not block retry.
+    staging = Path(tempfile.mkdtemp(prefix=output.name + '.tmp-', dir=output.parent))
     try:
         return _build_into(staging, output, dtc)
     except BaseException:
