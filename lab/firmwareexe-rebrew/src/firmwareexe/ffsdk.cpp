@@ -132,7 +132,13 @@ void ffsdk::CommServer::notifyListener(const std::string &ip, int port,
 
 class FileManager {
 public:
+    // Canonical per ff_batch8_ffsdk.cpp / ff_batch9_o0_sdk.cpp:
+    // m_fileName +0x00 (ctor @0x273c20), m_thread +0x04 (ctor
+    // str 0 @0x273c14, dtor ldr [this+4] @0x273c4e). This TU's
+    // bodies touch only m_fileName; the thread slot keeps
+    // sizeof(FileManager) identical to the defining TUs.
     std::string m_fileName; // +0x00
+    pthread_t m_thread;     // +0x04
 
     const std::string &fileName() const;
     void setFileName(const std::string &fileName);
@@ -303,7 +309,11 @@ void *ffsdk::Mutex::threadMutex()
 
 class MutexLocker {
 public:
-    Mutex *m_mutex;
+    // Canonical per ff_batch8_ffsdk.cpp MutexLocker (ctor @0x278ea0
+    // init-list m_mutex(mutex), relock() locks it): sole member
+    // Mutex* at +0x00. This TU evidences only mutex() @0x278f00
+    // (ldr [this]); ctor/dtor/relock/unlock stay with defining TU.
+    Mutex *m_mutex; // +0x00
 
     Mutex *mutex() const;
 };
@@ -343,8 +353,12 @@ public:
     // +0x14 is m_bufSize per ff_batch9_o0_sdk2.cpp (ctor arg stored
     // at 0x278f7c used as receive buffer size at 0x279660, never as
     // timeout; was misnamed m_timeout here, rename is offset-safe).
-    bool m_flag;     // +0x10
-    uint8_t pad10[0x03];
+    // Canonical per ff_batch9_o0_sdk2.cpp/ff_batch8_ffsdk2.cpp/
+    // ff_batch11_o0_socket.cpp: m_flag +0x10 with implicit
+    // alignment pad to m_bufSize +0x14 (no explicit pad10);
+    // m_fd/m_thread/m_conns follow m_backlog in defining TUs and
+    // are omitted here (this TU touches only +0x20).
+    bool m_flag;     // +0x10 (+0x11..+0x13 implicit alignment gap)
     int m_bufSize;   // +0x14
     std::string m_ip; // +0x18
     unsigned int m_port; // +0x1c
@@ -385,8 +399,9 @@ class NetworkSocket {
 public:
     // Canonical per ff_batch8_ffsdk.cpp/ff_batch10_o0_sdk.cpp:
     // ctor @0x27aab0 stores 1@+0x00, fd@+0x04, new Mutex@+0x08.
+    // +0x01..+0x03 is m_valid's implicit alignment gap before
+    // m_socketFd (no explicit pad0, as in ff_batch8_ffsdk.cpp).
     bool m_valid;      // +0x00
-    uint8_t pad0[0x03];
     int m_socketFd;    // +0x04
     Mutex *m_mutex;    // +0x08 (not accessed in this TU)
 
@@ -410,6 +425,9 @@ bool ffsdk::NetworkSocket::isValid() const
 
 class ZipImpl {
 public:
+    // No data member attested in any TU (ctor here is empty;
+    // ff_batch8_ffsdk.cpp ZipImpl likewise memberless, methods
+    // only). Keep empty-class spelling, not a guessed field.
     ZipImpl();
 };
 

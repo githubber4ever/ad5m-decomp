@@ -316,18 +316,28 @@ static inline int qRound(float d)
 // i.e. QWidget-derived, not standalone. convertToGrayImage does not
 // touch `this`, so the base cannot alter its codegen. The 0x14 head
 // is spelled as the Qt 4.8.6 QObject (vptr + QObjectData *d_ptr,
-// 8B) + QWidget head to first derived member +0x14 (where
+// 8B) + QWidgetData *d_ptr at +0x08 (qwidget.h QWidgetData) +
+// QPaintDevice painters (ushort) at +0x0c behind the second vptr
+// (QWidget : QObject, QPaintDevice multiple inheritance), +0x0e
+// alignment gap to first derived member +0x14 (where
 // ff_batch7_ui2.cpp/ff_batch11_mainwindow.cpp spell ui/members);
-// named vptr/d_ptr replaces the anonymous pad at identical offsets.
+// named upstream members replace the anonymous pad at identical
+// offsets. The QPaintDevice subobject vptr at +0x08 shares the
+// primary QObject vptr slot spelling here (single inheritance
+// projection): convertToGrayImage accesses no `this` member, so
+// the secondary-vptr slot cannot alter its codegen.
 class QObjectData;
+class QWidgetData;
 class QObject {
 public:
     void *vptr;          // +0x00
-    QObjectData *d_ptr;  // +0x04
+    QObjectData *d_ptr;  // +0x04 (QScopedPointer<QObjectData> upstream qobject.h:320)
 };
 class QWidget : public QObject {
 public:
-    uint8_t pad[0x14 - sizeof(QObject)]; // -> first derived member +0x14
+    QWidgetData *d_ptr;  // +0x08 (QScopedPointer<QWidgetData> upstream qwidget.h)
+    uint16_t painters;   // +0x0c (QPaintDevice::painters ushort, qpaintdevice.h)
+    uint8_t pad_0e[0x14 - 0x0e]; // +0x0e..+0x13 alignment gap -> first derived member +0x14
 };
 
 class QrencodeApp : public QWidget {

@@ -309,16 +309,28 @@ struct FileInfo {
 
 class QTimer;
 
+class QString; // forward only: layout-4B QList d-ptr below, see note
+
+template <typename T>
+class QList {
+    struct Data *d; // +0x00 (4B upstream qlist.h Data* sole member)
+public:
+    void clear();
+};
+
 class ShowFileList {
 public:
     // Canonical per ff_batch11_print_wifi.cpp ShowFileList: QDialog
     // head 0x14 (stock _ZTI12ShowFileList -> _ZTI7QDialog,
     // ff_batch9_qwidget_thunks.cpp), QList<QString> m_selectedList
-    // +0x14 (4B), pad +0x18 (8B), vector m_queue +0x20. Kept as flat
-    // bytes here (this TU has no QString/QList types); +0x20 vector
-    // is the only member getQueueListFile @0x00068688 touches.
+    // +0x14 (4B), pad +0x18 (8B), vector m_queue +0x20. The QList
+    // stub above spells the canonical member type at identical
+    // offset/size (was void*); +0x20 vector is the only member
+    // getQueueListFile @0x00068688 touches. QDialog head kept flat
+    // (this TU's QWidget stub layout is not the stock QWidget head;
+    // see License note below) so ui/m_queue offsets cannot shift.
     uint8_t pad_head[0x14];        // +0x00..0x13 QDialog head
-    void *m_selectedList;          // +0x14 QList<QString> d-ptr (4B)
+    QList<QString> m_selectedList; // +0x14 QList<QString> (4B)
     uint8_t pad_18[0x08];          // +0x18..0x1f
     std::vector<ffsdk::FileInfo> m_queue; // +0x20 (canonical name per ff_batch11_print_wifi.cpp)
     void getQueueListFile(std::vector<ffsdk::FileInfo> &out);
@@ -494,7 +506,11 @@ public:
     // GLOBAL OBJECT @0x6a25c8, .bss idx26, size 4. showDialog loads
     // 0x6a25c8 via MOVW/MOVT. No symbol "...10s_instanceE" exists.
     static CloudDecompressingDialog *instCloudDecompressingDialog;
-    uint8_t pad[0x14];
+    // No instance member is evidenced in any TU (canonical
+    // ff_batch8_settings_ui.cpp / ff_batch11_mainwindow.cpp declare
+    // only the singleton + closeDialog); keep the QDialog-head
+    // gap unnamed rather than inventing a field at +0x14.
+    uint8_t pad_head[0x14]; // +0x00..+0x13 QDialog head (first derived member would be +0x14)
 
     CloudDecompressingDialog(QWidget *parent = 0);
     static void showDialog();
