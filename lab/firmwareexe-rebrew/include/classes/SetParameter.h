@@ -8,12 +8,19 @@ namespace Ui { class SetParameter; }
 
 // SetTempType enumerators attested in ff_batch8_settings_ui.cpp
 // (TEMP_EXTRUDER_L=2/TEMP_PLATFORM=3, Home::on_extruderL/
-// on_platform stores); ctor symbol _ZN12SetParameterC1E11SetTempType...
-// @0x0012859c mangles the unscoped enum name. 0/1 are not
-// evidenced and are not invented here.
+// on_platform stores) and in this ctor @0x0012859c: cmp.w r9,#5
+// @0x128726 selects the print-speed branch (label
+// tr("Print speed") @0x1287ae, m_max=200/m_min=30 stores
+// [r5,#24]/[r5,#28] @0x1287ee/@0x1287f0); the else branch never
+// stores m_max/m_min (reads m_cur @+0x20 for the value label).
+// Ctor symbol _ZN12SetParameterC1E11SetTempType... @0x0012859c
+// mangles the unscoped enum name. 0/1/4 are not evidenced
+// for SetParameter and are not invented here (SetTempDialog
+// ctor @0x1178f8 compares 1/2/3/4, a different consumer).
 enum SetTempType {
     TEMP_EXTRUDER_L = 2,
-    TEMP_PLATFORM = 3
+    TEMP_PLATFORM = 3,
+    TEMP_PRINT_SPEED = 5
 };
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003dc9a0) & vtable (_ZTV @ 0x003dc9b0)
@@ -29,11 +36,17 @@ public:
     // Verified layout (real Qt 4.8.6: QDialog ends +0x14):
     // ui +0x14, m_max +0x18, m_min +0x1c, m_cur +0x20 (canonical
     // ff_batch11_dialogs.cpp SetParameter; ctor @0x0012859c
-    // (SetTempType,int,QWidget*) stores the int arg at +0x20 as
-    // the current value consumed by on_ok_clicked->sig_sendValue
-    // (ff_batch11_dialogs.cpp on_decrease/on_increase clamp
-    // m_cur to [m_min,m_max]); sizeof 0x24. The SetTempType arg
-    // is not stored (no +0x24 slot evidenced in ctor/dtor).
+    // (SetTempType,int,QWidget*): only the type==5 branch stores
+    // m_max=200 [r5,#24] @0x1287ee and m_min=30 [r5,#28]
+    // @0x1287f0, and m_cur=(arg2?arg2:100) (cmp r8,#0
+    // @0x1287f2; str r8,[r5,#32] @0x12884a else str #100
+    // [r5,#32] @0x1287fa); the else branch reads m_cur for
+    // QString::number(m_cur,10) @0x128746 without storing it --
+    // m_cur is the current value consumed by
+    // on_ok_clicked->sig_sendValue (ff_batch11_dialogs.cpp
+    // on_decrease/on_increase clamp m_cur to [m_min,m_max]);
+    // sizeof 0x24. The SetTempType arg is not stored (no +0x24
+    // slot evidenced in ctor/dtor).
     Ui::SetParameter *ui; // +0x14
     int m_max;            // +0x18
     int m_min;            // +0x1c
