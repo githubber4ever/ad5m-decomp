@@ -27,10 +27,11 @@ def _find_cross() -> str:
     env = os.environ.get('CROSS_COMPILE', '')
     if env and shutil.which(env + 'gcc'):
         return env
+    toolchain = 'gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'
     candidates = [
         env,
-        str(ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'),
-        str(ROOT / 'build/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'),
+        str(ROOT / 'vendor/toolchains' / toolchain),
+        str(ROOT / 'build/toolchains' / toolchain),
     ]
     try:
         common = subprocess.check_output(['git', 'rev-parse', '--git-common-dir'],
@@ -42,8 +43,8 @@ def _find_cross() -> str:
         if not common_path.is_absolute():
             common_path = ROOT / common_path
         primary = common_path.resolve().parent
-        candidates.append(str(primary / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'))
-        candidates.append(str(primary / 'build/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'))
+        candidates.append(str(primary / 'vendor/toolchains' / toolchain))
+        candidates.append(str(primary / 'build/toolchains' / toolchain))
     for prefix in candidates:
         if prefix and Path(prefix + 'gcc').is_file():
             return prefix
@@ -58,8 +59,10 @@ class StandbyWrapperTests(unittest.TestCase):
     def test_source_payload_nop_zero_alignment_and_symbols(self):
         with tempfile.TemporaryDirectory() as folder:
             out = Path(folder)
-            subprocess.run([ROOT / 'tools/build/build-stock-optee-standby.sh', out / 'payload'],
-                           check=True, capture_output=True, text=True, env=dict(os.environ, CROSS_COMPILE=CROSS))
+            subprocess.run(
+                [ROOT / 'tools/build/build-stock-optee-standby.sh', out / 'payload'],
+                check=True, capture_output=True, text=True,
+                env=dict(os.environ, CROSS_COMPILE=CROSS))
             patch = PATCH.read_text()
             marker = '+++ b/core/arch/arm/plat-sun8iw20p1/standby_blob.S\n'
             self.assertIn(marker, patch)
@@ -94,7 +97,8 @@ class StandbyWrapperTests(unittest.TestCase):
                              if entry.endswith(' ' + name)), None)
                 self.assertIsNotNone(line, f'missing symbol {name}')
                 self.assertIn(address, line)
-            self.assertFalse(subprocess.check_output([CROSS + 'nm', '-u', out / 'wrapper.o']).strip())
+            self.assertFalse(
+                subprocess.check_output([CROSS + 'nm', '-u', out / 'wrapper.o']).strip())
             self.assertIn('There are no relocations', subprocess.check_output(
                 [CROSS + 'readelf', '-rW', out / 'wrapper.o'], text=True))
 

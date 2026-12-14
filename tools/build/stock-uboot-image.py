@@ -29,7 +29,8 @@ def checksum(image):
 def validate_dtb(data):
     if len(data) < 56 or data[:4] != FDT_MAGIC:
         raise ValueError('invalid control-DTB header')
-    _, total, structure, strings, reserve, version, compatible, _, names, tokens = struct.unpack_from('>10I', data)
+    (_, total, structure, strings, reserve, version, compatible, _,
+     names, tokens) = struct.unpack_from('>10I', data)
     if (total != len(data) or version != 17 or compatible != 16
             or reserve != 40 or structure != 56 or tokens < 16 or tokens % 4
             or strings != structure + tokens or strings + names != total
@@ -73,7 +74,8 @@ def pack_standalone(core, dtb):
     content_size = len(core) + len(dtb)
     packed_size = (content_size + alignment - 1) // alignment * alignment
     if packed_size > BOOT_SLOT_SIZE:
-        raise ValueError(f'source payload needs {packed_size} bytes; exceeds the {BOOT_SLOT_SIZE}-byte boot slot')
+        raise ValueError(f'source payload needs {packed_size} bytes; exceeds the '
+                         f'{BOOT_SLOT_SIZE}-byte boot slot')
     image = bytearray(core + dtb + b'\xff' * (packed_size - content_size))
     struct.pack_into('<II', image, 20, packed_size, packed_size)
     struct.pack_into('<I', image, 12, checksum(image))
@@ -89,7 +91,8 @@ def pack(core, dtb, reference):
     content_size = len(core) + len(dtb)
     packed_size = (content_size + alignment - 1) // alignment * alignment
     if packed_size != len(reference):
-        raise ValueError(f'source payload needs {packed_size} bytes; stock span is {len(reference)}; refusing to truncate or force the size')
+        raise ValueError(f'source payload needs {packed_size} bytes; stock span is '
+                         f'{len(reference)}; refusing to truncate or force the size')
     image = bytearray(core + dtb + b'\xff' * (packed_size - content_size))
     struct.pack_into('<II', image, 20, packed_size, packed_size)
     struct.pack_into('<I', image, 12, checksum(image))
@@ -112,7 +115,10 @@ if __name__ == '__main__':
         elif operation == 'pack-standalone' and len(sys.argv) == 5:
             result = pack_standalone(*(read(Path(p)) for p in sys.argv[2:4]))
         else:
-            raise ValueError('usage: stock-uboot-image.py extract-dtb REFERENCE OUTPUT | pack CORE COMPILED_DTB REFERENCE OUTPUT | pack-standalone CORE COMPILED_DTB OUTPUT')
+            raise ValueError(
+                'usage: stock-uboot-image.py extract-dtb REFERENCE OUTPUT | '
+                'pack CORE COMPILED_DTB REFERENCE OUTPUT | '
+                'pack-standalone CORE COMPILED_DTB OUTPUT')
         with Path(sys.argv[-1]).open('xb') as stream:
             stream.write(result)
             stream.flush()
