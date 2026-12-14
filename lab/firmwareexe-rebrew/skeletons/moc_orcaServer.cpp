@@ -1,6 +1,9 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'moc_orcaServer.cpp'
  * Total: 25 funcs (4,552 B), unmatched: 2 funcs */
-// Canonical: include/classes/OrcaServer.h (+ lambda #7 tag header).
+// Canonical: include/classes/OrcaServer.h. moc bodies consolidated
+// in orca_server.cpp (qt_static_metacall @0x00270660 anchored there,
+// moc_orcaServer.cpp STT_FILE); remaining rows are _GLOBAL__sub_I
+// init (80B) + STL clone, no free-standing definition here.
 #include "classes/OrcaServer.h"
 
 // ADDRESS: 0x0003a8a4

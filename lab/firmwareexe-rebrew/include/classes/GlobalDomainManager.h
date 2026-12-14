@@ -27,7 +27,9 @@ public:
     // .rodata; qt_meta_data @0x003e4e04: 2 signals
     // sigDomainChanged(0)/sigAccountCleared(1). Declared-only here.
     static const QMetaObject staticMetaObject;
-    // Canonical layout (ff_batch10_net_cloud.cpp, verified vs
+    // Canonical layout (global_domain_manager.cpp, sole ctor def;
+    // ff_batch10_net_cloud.cpp keeps only a duplicate decl + Config
+    // fields, no GlobalDomainManager bodies -- verified vs
     // ctor/doPullOnce/setAccelerate disassembly; real Qt QObject
     // base ends +0x08): m_stop+0x08, m_thread+0x0c, m_threadStarted
     // +0x10, m_mutex+0x14, strings +0x18..+0x24 (m_deviceId via
@@ -57,7 +59,7 @@ public:
     explicit GlobalDomainManager(QObject *parent = 0);
     // Stock slots 0-2 are moc virtuals (@0x27002c/@0x270158/@0x270184);
     // declaring overrides keeps this the key-function TU spelling
-    // (ff_batch10_net_cloud.cpp). Declared-only in this header.
+    // (global_domain_manager.cpp). Declared-only in this header.
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
