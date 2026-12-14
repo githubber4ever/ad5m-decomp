@@ -48,6 +48,13 @@
 #include <stdint.h>
 #include <stdlib.h>
 
+#if defined(__has_include) && __has_include(<QtCore/QBasicAtomicInt>)
+#include <QtCore/QBasicAtomicInt>
+#define MOC22_QT_ATOMIC 1
+#else
+#define MOC22_QT_ATOMIC 0
+#endif
+
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
     // 16B per .symtab: first-party moc staticMetaObject symbols are
@@ -274,13 +281,17 @@ void QrencodeApp::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id,
 // QString stub (moc_settings.cpp TU @0x00267d6c): refcount copy +
 // inline dtor shapes per slot cases at 0x267eda/0x267f1c
 // (ldrex/add.w/strex inc loop; sub.w dec loop + free). Same stub
-// form as ff_batch9_app_o2b.cpp (preAutoCalibration RELOC there),
-// minus its Qt-atomic branch (this TU is plain -O2).
+// form as ff_batch9_app_o2b.cpp (preAutoCalibration RELOC there);
+// Qt path uses real QBasicAtomicInt ref/deref when include present,
+// inline ldrex loop is the no-Qt fallback under plain -O2 cflags.
 class QString {
 public:
     struct Data {
         int ref;
         inline bool deref() {
+#if MOC22_QT_ATOMIC
+            return reinterpret_cast<QBasicAtomicInt *>(&ref)->deref();
+#else
             register int newValue;
             register int result;
             asm volatile("0:\n"
@@ -295,10 +306,14 @@ public:
                          : [_q_value] "r" (&ref)
                          : "cc", "memory");
             return newValue != 0;
+#endif
         }
     };
     Data *d;
     QString(const QString &other) : d(other.d) {
+#if MOC22_QT_ATOMIC
+        reinterpret_cast<QBasicAtomicInt *>(&d->ref)->ref();
+#else
         register int newValue;
         register int result;
         asm volatile("0:\n"
@@ -312,6 +327,8 @@ public:
                        "+m" (d->ref)
                      : [_q_value] "r" (&d->ref)
                      : "cc", "memory");
+        (void)newValue;
+#endif
     }
     __attribute__((optimize("-fkeep-inline-functions"))) inline ~QString() { if (__builtin_expect(d->deref(), 0)) return; free(d); }
 private:
