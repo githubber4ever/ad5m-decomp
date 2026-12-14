@@ -1372,6 +1372,9 @@ public:
     bool m_xyStop;               // +0x23
     bool m_zStop;                // +0x24 (ff_batch11_moreinfo.cpp/flashforge_ui.cpp m_zStop)
 
+    // Stock singleton _ZN8MoreInfo12instMoreInfoE @0x6a1934,
+    // .bss sec26, 4B OBJECT (ff_batch7_extra.cpp canonical access).
+    static MoreInfo *instMoreInfo;
     static const QMetaObject staticMetaObject;
     static inline QString tr(const char *s, const char *c = 0) {
         return staticMetaObject.tr(s, c);
@@ -1691,6 +1694,9 @@ public:
     uint8_t gw_pad0[0x4c];
     WIFINAMESPACE::Wifi *m_wifi; // +0x64
 
+    // Stock singleton _ZN10GuiderWifi14instGuiderWifiE @0x6a24e4,
+    // .bss sec26, 4B OBJECT (ff_batch7_app.cpp canonical access).
+    static GuiderWifi *instGuiderWifi;
     void doInitWifi();
 };
 
