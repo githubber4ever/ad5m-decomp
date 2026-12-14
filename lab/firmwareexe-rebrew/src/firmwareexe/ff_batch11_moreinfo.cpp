@@ -815,6 +815,19 @@ void MoreInfo::on_xyDec_clicked()
     ui->xy_val->setText(QString().number(val - 100));
 }
 
+// ADDRESS: FIRMWAREEXE 0x0008f530
+// SYMBOL: _ZN8MoreInfo11slot_xyTestEv
+void MoreInfo::slot_xyTest()
+{
+    if (m_xyStop)
+        return;
+    m_serial->sendGcodeCmd("M400", true, APIType_0, false, false);
+    int val = ui->xyCount->text().toInt();
+    ui->xyCount->setText(QString().number(val + 1));
+    QTimer::singleShot(100, this, "1on_xyStart_clicked()");
+    update();
+}
+
 // ADDRESS: FIRMWAREEXE 0x0008f608
 // SYMBOL: _ZN8MoreInfo15on_zInc_clickedEv
 void MoreInfo::on_zInc_clicked()
@@ -829,6 +842,19 @@ void MoreInfo::on_zDec_clicked()
 {
     int val = ui->z_val->text().toInt();
     ui->z_val->setText(QString().number(val - 50));
+}
+
+// ADDRESS: FIRMWAREEXE 0x0008f878
+// SYMBOL: _ZN8MoreInfo10slot_zTestEv
+void MoreInfo::slot_zTest()
+{
+    if (m_zStop)
+        return;
+    m_serial->sendGcodeCmd("M400", true, APIType_0, false, false);
+    int val = ui->zCount->text().toInt();
+    ui->zCount->setText(QString().number(val + 1));
+    QTimer::singleShot(100, this, "1on_zStart_clicked()");
+    update();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0008f950
