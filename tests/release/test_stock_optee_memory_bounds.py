@@ -82,10 +82,17 @@ class MemoryBoundsTests(unittest.TestCase):
         with (BUILD / 'build/core/arch/arm/mm/core_mmu.o').open('rb') as stream:
             elf = ELFFile(stream)
             section = elf.get_section_by_name('.text.core_pbuf_is')
+            self.assertIsNotNone(section, 'core_mmu.o lacks .text.core_pbuf_is')
             source = bytearray(section.data())
             self.assertEqual(len(source), 228)
-            stock = bytearray(STOCK.read_bytes()[0xd4cc:0xd5b0])
-            rels = list(elf.get_section_by_name('.rel' + section.name).iter_relocations())
+            stock_bytes = STOCK.read_bytes()
+            self.assertGreaterEqual(len(stock_bytes), 0xd5b0,
+                                    'stock optee.reference.bin truncated before 0xd5b0')
+            stock = bytearray(stock_bytes[0xd4cc:0xd5b0])
+            self.assertEqual(len(stock), 228)
+            rel_section = elf.get_section_by_name('.rel' + section.name)
+            self.assertIsNotNone(rel_section, 'core_mmu.o lacks relocations for core_pbuf_is')
+            rels = list(rel_section.iter_relocations())
             self.assertEqual(sorted(r['r_offset'] for r in rels),
                              [32,38,72,120,126,142,178,188,192,196,200,208,212,216,220,224])
             for rel in rels:
@@ -96,7 +103,9 @@ class MemoryBoundsTests(unittest.TestCase):
             self.assertEqual(source, stock)
             self.assertEqual(hashlib.sha256(source).hexdigest(), '131bc81eb3e71dabb3dfae46fdb79f94ee22188fba08807a4fde538a6fadc45d')
         header = (BUILD / 'source-tree/core/arch/arm/include/mm/core_memprot.h').read_text()
-        enum = re.search(r'enum buf_is_attr\s*\{[^}]+\};', header).group()
+        enum_match = re.search(r'enum buf_is_attr\s*\{[^}]+\};', header)
+        self.assertIsNotNone(enum_match, 'core_memprot.h lacks enum buf_is_attr')
+        enum = enum_match.group()
         with tempfile.TemporaryDirectory() as folder:
             out = Path(folder)
             (out / 'memory-bounds-attributes.h').write_text(enum + '\n')

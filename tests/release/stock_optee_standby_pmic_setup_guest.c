@@ -28,7 +28,7 @@ int standby_twi_transfer(unsigned write, unsigned address, unsigned reg, uint8_t
 }
 int standby_twi_init(unsigned index) {
     ++init_calls;
-    if (index != init_index || *init_slot != init_value) init_bad = 1;
+    if (index != init_index || !init_slot || *init_slot != init_value) init_bad = 1;
     return init_error;
 }
 static void reset(unsigned byte, unsigned reg) {

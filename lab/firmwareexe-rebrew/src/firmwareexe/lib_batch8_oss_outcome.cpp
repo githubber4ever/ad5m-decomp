@@ -4,11 +4,11 @@
 #include <string>
 #include <memory>
 
-// TU: lib_batch8_oss_outcome.cpp — AlibabaCloud::OSS::Outcome<...>
+// lib_batch8_oss_outcome.cpp — AlibabaCloud::OSS::Outcome<...>
 // instantiations (208 VAs, see rebrew-functions.toml file=this) —
 // third-party Aliyun OSS C++ SDK template code, not first-party code.
 // Explicit-instantiation tail below emits them; anchor comments live
-// in rebrew metadata. LIBRARY attribution, not first-party TU
+// in rebrew metadata. Library attribution, not first-party TU
 // consolidation: keep separate from lib_batch8_oss_sdk.cpp /
 // lib_batch9_oss_*.cpp bodies. Flags are per-function in toml.
 // Layout evidence: upstream Outcome.h is { bool success_; E e_; R r_; }

@@ -72,7 +72,7 @@ else
     esac
 fi
 [[ -x "${cross}gcc" || -n "$(command -v "${cross}gcc" 2>/dev/null)" ]] || { echo 'Install the pinned Linaro 5.3.1 toolchain first.' >&2; exit 1; }
-python3 -c 'from Crypto.PublicKey import RSA' || exit 1
+python3 -c 'from Crypto.PublicKey import RSA' || { echo 'PyCryptodome (Crypto.PublicKey.RSA) is required; install it into the python3 on PATH.' >&2; exit 1; }
 python3 - "$archive" "$out" <<'PY'
 from pathlib import Path
 import hashlib
@@ -100,7 +100,13 @@ with tarfile.open(archive) as source:
            for m in members):
         raise SystemExit('Prebuilt target member in source archive')
     out.mkdir(parents=True)
-    source.extractall(out, filter='data')
+    # tarfile data filter needs Python 3.12+ (or security backport, 3.11.4+);
+    # older interpreters reject the kwarg. Members are already root- and
+    # type-checked above; fall back only on TypeError for the kwarg.
+    try:
+        source.extractall(out, filter='data')
+    except TypeError:
+        source.extractall(out)
 (out / root).rename(out / 'source-tree')
 (out / 'inputs.json').write_text(json.dumps({
     'source_url': 'https://codeload.github.com/OP-TEE/optee_os/tar.gz/' + revision,
