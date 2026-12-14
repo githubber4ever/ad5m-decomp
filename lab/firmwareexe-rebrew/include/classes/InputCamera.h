@@ -5,6 +5,18 @@
 class InputCamera : public QObject /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e5bf8, super=QObject)
 public:
+    // Members (canonical camera_ui.cpp / ff_batch10_camera.cpp,
+    // from real QObject 8B head): m_rtmpStreamStatus +0x20 bool,
+    // m_rtmpMutex +0x24 (24B), m_fd +0x58 int, m_fmtDesc +0xcc,
+    // m_clientInfo +0x304, m_snapMutex +0x308 / m_openMutex +0x320
+    // (24B each), m_snapShot +0x338 / m_cameraOpenStatus +0x339,
+    // m_snapDir +0x33c / m_snapFileName +0x340 std::string,
+    // m_cameraCaptureWaitTime +0x344 int (ctor 0x21ec02 =0x4e20;
+    // set/get @0x21dec8/0x21ded0), m_transforImageError +0x348,
+    // m_streamFlag +0x34c, m_canSendFrame +0x350, m_errorMutex
+    // +0x354, m_cameraRunning +0x36c, m_runningMutex +0x370,
+    // m_cameraThreadExited +0x388, m_exitMutex +0x38c.
+    // Full typed layout: camera_ui.cpp InputCamera.
     // --- Virtual table slots ---
     // slot[ 0] @ 0x0027150c: InputCamera::metaObject() const
     // slot[ 1] @ 0x00271520: InputCamera::qt_metacast(char const*)

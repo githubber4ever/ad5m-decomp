@@ -530,6 +530,23 @@ public:
     //   AppClient::qt_metacast(char const*);
     // 0x0026fe9c (48 B) _ZN9AppClient11qt_metacallEN11QMetaObject4CallEiPPv
     //   AppClient::qt_metacall(QMetaObject::Call, int, void**);
+    // Members (canonical app_client.cpp AppClient, same offsets in
+    // ff_batch8_ui_dialogs.cpp/ff_batch11_serial_app.cpp; QObject
+    // head 8B): m_isCnt +0x08 bool, m_delayVideoInfo +0x204 (0x14),
+    // m_nimBind +0x268 / m_nimOnline +0x269 bool, m_nimManager
+    // +0x270, m_mqttManager +0x298, m_httpCmdManager +0x29c,
+    // m_strUploadStatus +0x2c8 / m_str2cc +0x2cc std::string,
+    // m_downloadProgress +0x2d4 int, m_quickPost +0x2dc bool,
+    // m_baseUrl +0x2e0 std::string, m_baseUrlMutex +0x2e4 (0x18),
+    // m_domainMgr +0x2fc, m_regMutex +0x304 (0x18),
+    // m_quickPostMutex +0x334, m_downloadMutex +0x380,
+    // m_jobMutex +0x3b0, m_jobId +0x3c8, m_sliceTaskId +0x3d0,
+    // m_retryTimes +0x400 int, m_postStatusThreadExit +0x404 bool,
+    // m_postStatusMutex +0x408, m_connected +0x440 /
+    // m_getUserInfoRunning +0x441 bool (tail, sizeof 0x442+pad).
+    // Full typed layout: app_client.cpp (non-polymorphic carve);
+    // this header's QObject-derived spelling keeps _ZTI/_ZTV
+    // mangling (super _ZTI7QObject, SMO @0x3e3770).
 };
 
 #endif // REBREW_SCAFFOLD_APPCLIENT_H

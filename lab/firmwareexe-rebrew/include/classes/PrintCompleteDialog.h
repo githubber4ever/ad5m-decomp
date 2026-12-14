@@ -1,6 +1,9 @@
 #ifndef REBREW_SCAFFOLD_PRINTCOMPLETEDIALOG_H
 #define REBREW_SCAFFOLD_PRINTCOMPLETEDIALOG_H
 
+class QLabel;
+class QWidget;
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d88bc) & vtable (_ZTV @ 0x003d88c8)
 class PrintCompleteDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d8768, super=QDialog)
@@ -8,6 +11,24 @@ public:
     // firmwareExe .symtab: _ZN19PrintCompleteDialog23instPrintCompleteDialogE
     // @0x006a1de8 4B OBJECT GLOBAL .bss sec26.
     static PrintCompleteDialog *instPrintCompleteDialog;
+    // Members: QDialog base 0x14B; ctor @0xd1684 new(24) then
+    // str [this,#20] -> ui at +0x14; setupUi @0xd18dc stores six
+    // pointers at ui+0/+4/+8/+0xc/+0x10/+0x14 (widget@+0, QLabel@+4,
+    // next@+8, confirm@+0xc, close@+0x10, label@+0x14 by slot use
+    // in setupUi/retranslate paths; exact names for +8..+0x14 are
+    // not separately evidenced, so keep ui_N slot spellings).
+    struct Ui {
+        QWidget *widget; // +0x00 (setupUi @0xd18dc str [r4,#0])
+        QLabel *label;   // +0x04 (QLabel ctor PLT, str [r4,#4])
+        void *ui_08;     // +0x08 (str [r4,#8])
+        void *ui_0c;     // +0x0c (str [r4,#12])
+        void *ui_10;     // +0x10 (str [r4,#16])
+        void *ui_14;     // +0x14 (str [r4,#20])
+    };
+    Ui *ui; // +0x14
+    void on_confirm_clicked();
+    void on_next_clicked();
+    void on_close_clicked();
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_confirm()
     //   signal: sig_next()

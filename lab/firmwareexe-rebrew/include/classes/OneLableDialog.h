@@ -1,6 +1,10 @@
 #ifndef REBREW_SCAFFOLD_ONELABLEDIALOG_H
 #define REBREW_SCAFFOLD_ONELABLEDIALOG_H
 
+class QLabel;
+class QWidget;
+class QString;
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d9650) & vtable (_ZTV @ 0x003d9660)
 class OneLableDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d95e0, super=QDialog)
@@ -8,6 +12,16 @@ public:
     // firmwareExe .symtab: _ZN14OneLableDialog18instOneLableDialogE
     // @0x006a1e34 4B OBJECT GLOBAL .bss sec26.
     static OneLableDialog *instOneLableDialog;
+    // Members: QDialog base 0x14B; ctor @0xe4acc new(8) then
+    // str [this,#20] -> ui at +0x14. Ui slots (inlined setupUi in
+    // ctor @0xe4acc; ff_batch7_ui.cpp UiLabel4): widget@+0, label@+4
+    // (setLabelText @0xe48e0 ldr [ui,#4]).
+    struct Ui {
+        QWidget *widget; // +0x00 "widget"
+        QLabel *label;   // +0x04 "label"
+    };
+    Ui *ui; // +0x14
+    void setLabelText(QString text);
     // --- Virtual table slots ---
     // slot[ 0] @ 0x0026a244: OneLableDialog::metaObject() const
     // slot[ 1] @ 0x0026a258: OneLableDialog::qt_metacast(char const*)

@@ -1,6 +1,9 @@
 #ifndef REBREW_SCAFFOLD_TESTQRENCODE_H
 #define REBREW_SCAFFOLD_TESTQRENCODE_H
 
+class QLabel;
+class QWidget;
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e5fac) & vtable (_ZTV @ 0x003e5fb8)
 class TestQrencode : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e5f40, super=QDialog)
@@ -8,6 +11,15 @@ public:
     // firmwareExe .symtab: _ZN12TestQrencode16instTestQrencodeE
     // @0x006a24c0 4B OBJECT GLOBAL .bss sec26.
     static TestQrencode *instTestQrencode;
+    // Members: QDialog base 0x14B; ctor @0x2348c0 new(8) then
+    // str [this,#20] -> ui at +0x14 (str r0,[r5,#20] @0x2348e6).
+    // Ui::TestQrencode::setupUi @0x234ea0 stores widget@+0
+    // (QWidget ctor) and QLabel@+4 (QLabel ctor PLT 0x30cd8).
+    struct Ui {
+        QWidget *widget; // +0x00 "widget" (setupUi @0x234ea0)
+        QLabel *label;   // +0x04 (QLabel)
+    };
+    Ui *ui; // +0x14
     // --- Virtual table slots ---
     // slot[ 0] @ 0x002716d0: TestQrencode::metaObject() const
     // slot[ 1] @ 0x002716e4: TestQrencode::qt_metacast(char const*)

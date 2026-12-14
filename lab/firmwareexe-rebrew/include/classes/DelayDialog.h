@@ -1,6 +1,11 @@
 #ifndef REBREW_SCAFFOLD_DELAYDIALOG_H
 #define REBREW_SCAFFOLD_DELAYDIALOG_H
 
+class QLabel;
+class QToolButton;
+class QWidget;
+class QString;
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e06d4) & vtable (_ZTV @ 0x003e06e0)
 class DelayDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e05f8, super=QDialog)
@@ -9,6 +14,22 @@ public:
     // @0x006a2200 4B OBJECT GLOBAL .bss sec26 (def in
     // ff_batch9_moc06.cpp DelayDialog::instDelayDialog).
     static DelayDialog *instDelayDialog;
+    // Members: QDialog base is 0x14B; ctor @0x18bce0 new(16) then
+    // str [this,#20] -> ui at +0x14. Ui::DelayDialog::setupUi
+    // @0x18bf3c stores widget@+0/QToolButton close@+4/confirm@+8/
+    // QLabel label@+0xc (setLabelText @0x18b8b0 ldr [ui,#0xc]);
+    // ff_batch9_moc06.cpp UiDelayDialog / ff_batch7_ui.cpp UiLabel12.
+    struct Ui {
+        QWidget *widget;      // +0x00 "widget"
+        QToolButton *close;   // +0x04 "close"
+        QToolButton *confirm; // +0x08 "confirm"
+        QLabel *label;        // +0x0c "label"
+    };
+    Ui *ui; // +0x14
+    void setLabelText(QString text);
+    void on_close_clicked();
+    void on_confirm_clicked();
+    void slot_delay();
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   on_close_clicked()
     //   slot:   on_confirm_clicked()
