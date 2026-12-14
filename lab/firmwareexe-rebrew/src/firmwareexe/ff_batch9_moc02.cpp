@@ -52,6 +52,11 @@ struct QMetaObject {
 
 class QObject {
 public:
+    // d_ptr at +0x04 (QObject 8B on ARM32: vptr + d_ptr, moc05
+    // canonical stub): the former vptr-only 4B stub understated
+    // sizeof(QObject); bodies here touch no members, so
+    // qt_static_metacall/qt_metacall codegen is unchanged.
+    void *d_ptr; // +0x04
     // Binary slot order per _ZTV8Filament @0x3d6108 (264B .rodata):
     // metaObject @0x268181, qt_metacast @0x2681b5, qt_metacall
     // @0x2681e1, D1 @0x8b495, D0 @0x8b63d, ... (same first slots as

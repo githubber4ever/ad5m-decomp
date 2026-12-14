@@ -122,14 +122,16 @@ struct QMetaObject {
 
 class QObject {
 public:
-    // Slot order per _ZTV10NimManager (0x3e7958, 56B .rodata) +
-    // _ZTV7QObject/Qt 4.8.6 qobject.h: D1, D0, metaObject,
-    // qt_metacast, qt_metacall (funcslots 0..4 = 0x255369/0x2556d1/
-    // 0x271e25/0x272015/0x272041).
-    virtual ~QObject();
+    // Slot order per raw _ZTV10NimManager words (0x3e7958, 56B
+    // .rodata sec15; header {0,_ZTI10NimManager@0x3e7948}):
+    // funcslots 0..4 = metaObject@0x271e25, qt_metacast@0x272015,
+    // qt_metacall@0x272041, D1@0x255369, D0@0x2556d1 (moc18
+    // precedent: ~QObject after the moc trio puts D1/D0 at
+    // slots 3/4 and qt_metacall at slot 2, not D1-first).
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual ~QObject();
     void *d_ptr; // +0x04 (QObject size 0x08)
 };
 #endif
