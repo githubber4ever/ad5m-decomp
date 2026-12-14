@@ -762,11 +762,12 @@ public:
     Ui::MainWindow *ui;            // +0x198
     MainWidget m_mainWidget;       // +0x19c (ff_batch11_mainwindow.cpp)
     uint8_t mw_pad0c[0x09];
-    bool m_b1a9;                   // +0x1a9 (bool b1a9; MoreInfo::on_getCfg_clicked
-                                   // @0x8edc4 / on_putCfg_clicked ldrb [mw,#0x1a9],
-                                   // gated before /media cp; canonical
-                                   // main_window/ff_batch11 pads leave it
-                                   // unnamed pad4a[0x01], no name attested)
+    // +0x1a9 USB-inserted bool per stock slot_usbNotifyEvent
+    // @0x557d4 ([this,#0x1a9] clear on remove / set on add);
+    // read by MoreInfo::on_getCfg_clicked @0x8edc4 /
+    // on_putCfg_clicked before /media cp. Canonical
+    // main_window/ff_batch11 leave it as pad4a[0x01].
+    bool m_usbInserted;            // +0x1a9 (MoreInfo /media-cp gate)
     uint8_t mw_pad1[0x26];
     bool m_fanRunInit;           // +0x1d0 (main_window.cpp m_fanRunInit; initFanRunInfo sets it)
     uint8_t mw_pad4[0x01];       // +0x1d1
@@ -1414,7 +1415,7 @@ public:
 // SYMBOL: _ZN8MoreInfo17on_getCfg_clickedEv
 void MoreInfo::on_getCfg_clicked()
 {
-    if (!MainWindow::instMainWindow->m_b1a9) {
+    if (!MainWindow::instMainWindow->m_usbInserted) {
         ConfirmDialog::instConfirmDialog = new ConfirmDialog(ICON_TYPE_1, tr("Please insert USB Disk !"), tr("Ok"), 0);
         ConfirmDialog::instConfirmDialog->show();
         return;
@@ -1444,7 +1445,7 @@ void MoreInfo::on_getCfg_clicked()
 // SYMBOL: _ZN8MoreInfo17on_putCfg_clickedEv
 void MoreInfo::on_putCfg_clicked()
 {
-    if (!MainWindow::instMainWindow->m_b1a9) {
+    if (!MainWindow::instMainWindow->m_usbInserted) {
         ConfirmDialog::instConfirmDialog = new ConfirmDialog(ICON_TYPE_1, tr("Please insert USB Disk !"), tr("Ok"), 0);
         ConfirmDialog::instConfirmDialog->show();
         return;
