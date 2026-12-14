@@ -137,19 +137,23 @@ namespace Ui {
 class SelectFilament;
 // Ui::Language layout per Ui_Language::setupUi @0x00127384:
 // str r6,[r4,#off] after each QPushButton/QToolButton ctor +
-// setObjectName: off+0x00 is the dialog background widget ("btnPo"
-// truncated name), then btnChinese +0x04, btnEnglish +0x08,
-// btnJapanese +0x0c, btnGerman +0x10, btnFrence +0x14,
-// btnSpanish +0x18, btnKorean +0x1c, btnItaliano +0x20,
-// btnPortuguese +0x24, btnTurkish +0x28, btnRussian +0x2c,
-// btnChineseTra +0x30, btnPolish +0x34, toolButton +0x38
-// (all QToolButton in setupUi). Language::on_btn*_pressed load
-// ui->btn* at these offsets (ldr [ui,#off]); slot +0x00 never
-// loaded there. Class definition (not forward decl) so pressed
-// bodies in this TU can access members.
+// setObjectName: off+0x00 is the dialog background widget, object
+// name "btnPo" @0x3b1a90 (setupUi @0x127442 movw/movt, str r6,[r4]
+// @0x12744c; .rodata entry is the truncated "btnPo" literal, cf.
+// ../source/dialog/language.cpp in qt_meta_stringdata) -- no other
+// name is evidenced for +0x00, then btnChinese +0x04 ("btnChinese"
+// @0x3997f4, str @0x1274e6), btnEnglish +0x08 ("btnEnglish"
+// @0x399940, str @0x127582), btnJapanese +0x0c, btnGerman +0x10,
+// btnFrence +0x14, btnSpanish +0x18, btnKorean +0x1c,
+// btnItaliano +0x20, btnPortuguese +0x24, btnTurkish +0x28,
+// btnRussian +0x2c, btnChineseTra +0x30, btnPolish +0x34,
+// toolButton +0x38 (all QToolButton in setupUi).
+// Language::on_btn*_pressed load ui->btn* at these offsets
+// (ldr [ui,#off]); slot +0x00 never loaded there. Class definition
+// (not forward decl) so pressed bodies in this TU can access members.
 class Language {
 public:
-    QToolButton *btn00; // +0x00 (setupUi background widget)
+    QToolButton *btnPo; // +0x00 (setObjectName "btnPo" @0x3b1a90)
     QToolButton *btnChinese; // +0x04
     QToolButton *btnEnglish; // +0x08
     QToolButton *btnJapanese; // +0x0c

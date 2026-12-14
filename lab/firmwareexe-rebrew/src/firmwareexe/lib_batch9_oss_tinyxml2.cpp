@@ -274,15 +274,23 @@ public:
     virtual bool Visit(const XMLUnknown& unknown);
 private:
     // Canonical XMLPrinter head/tail (lib_batch7_tinyxml2.cpp /
-    // lib_batch8_tinyxml2.cpp): _elementJustOpened +0x04
-    // (SealElementIfJustOpened @0x34db2c `ldrb/strb [this+4]`),
-    // _compactMode +0x4d (CompactMode @0x34ea9c `ldrb [this+0x4d]`).
-    // Plain bool members only: lib_batch7's regressed form typed
-    // _stack DynArray (ctor/dtor cleanup emission); a trivial bool
-    // emits none. Intermediate upstream members between +0x05 and
-    // +0x4d (_stack DynArray, _firstElement/_fp/_depth, ...) are not
-    // evidenced by any body in this TU and stay unmodelled pad.
-    // No member here is accessed by this TU's Visit*/Write bodies.
+    // lib_batch8_tinyxml2.cpp; upstream tinyxml2.h in
+    // third_party/aliyun-oss-cpp-sdk/sdk/src/external/tinyxml2/):
+    // _elementJustOpened +0x04 (SealElementIfJustOpened @0x34db2c
+    // `ldrb/strb [this+4]`), _compactMode +0x4d (CompactMode
+    // @0x34ea9c `ldrb [this+0x4d]`, verified live). Upstream
+    // tinyxml2.h places _stack DynArray<const char*,10>, _firstElement,
+    // _fp, _depth, _textDepth, _processEntities between them, but
+    // that order puts _compactMode at +0x51 (ptr+10 ptrs+2 ints _stack
+    // ends +0x40, _firstElement +0x40, _fp +0x44, _depth +0x48,
+    // _textDepth +0x4c, _processEntities +0x50), contradicting the
+    // stock +0x4d load; the shipped SDK layout therefore differs in
+    // the tail (e.g. _textDepth/_processEntities packing) and cannot
+    // be recovered from upstream alone. Intermediate members are not
+    // accessed by this TU's Visit*/Write bodies and stay unmodelled
+    // pad (a non-trivial DynArray member here would also add ctor/
+    // dtor cleanup emission sibling TUs document as regressing EXACT,
+    // lib_batch7_tinyxml2.cpp:465). No member here is accessed in this TU.
     bool _elementJustOpened; // +0x04 (see lib_batch8_tinyxml2.cpp)
     uint8_t reserved_after_elementJustOpened[0x48]; /* +0x05..0x4c: _stack/_fp/_depth etc. unmodelled; see above */
     bool _compactMode; // +0x4d
