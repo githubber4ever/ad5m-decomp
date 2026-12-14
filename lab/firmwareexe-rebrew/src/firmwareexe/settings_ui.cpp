@@ -5,8 +5,13 @@
 // Settings TU (settings.cpp + moc_settings.cpp consolidated): body slots
 // at 0x00075xxx-0x0007bxxx followed by moc-generated meta-object methods
 // (signals/qt_metacall) at 0x00267xxx-0x00268150, in .symtab VA order.
-// Both groups share the -O2 Qt flags recorded in
-// rebrew-functions.toml, so they stay in this one class-owned TU.
+// The CustomTemp qt_static_metacall block (0x0026cd18/0x0026cdc8) sits
+// first in this TU for the IPA .part.0 reason documented at its
+// definition below; it is not part of the Settings VA run. Settings
+// rows share the -O2 -ffunction-sections Qt flags recorded in
+// rebrew-functions.toml; the two CustomTemp rows carry plain -O2
+// there, so the groups are flag-distinct even though they compile
+// from this one TU.
 // showNetwork* bodies (0x00075ef0/0x00075f88/0x0007601c/0x000760b0/
 // 0x000781d4) were rebound here from ff_batch8_settings_ui.cpp
 // (moved_from in rebrew-functions.toml, RELOC preserved); that file
@@ -39,10 +44,12 @@
 // and keeps every other Settings function RELOC/EXACT at its
 // recorded size. The real-Qt include block is therefore disabled;
 // re-enable only with a header change that restores those sizes.
-// Attribution: all 32 bound rows are first-party FUNCTION in
-// rebrew-functions.toml (28 RELOC + 4 EXACT, 1384B), never
+// Attribution: all 34 bound rows are first-party FUNCTION in
+// rebrew-functions.toml (29 RELOC + 5 EXACT, 1574B), never
 // LIBRARY; Qt 4.8.6 is DT_NEEDED and its stub surface below is
-// declaration-only. 32 of 35 ADDRESS anchors are file-bound here;
+// declaration-only. 34 of 37 ADDRESS anchors are file-bound here
+// (32 Settings rows, 1384B, plus the 2 CustomTemp qt_static_metacall
+// rows, 190B, with plain -O2 flags);
 // initSettingCalibrationWidget 0x756d8 (404B RELOC),
 // initSettingFilterWidget 0x7586c (680B RELOC) and
 // initSettingCameraWidget 0x75b14 (986B RELOC) are anchored here

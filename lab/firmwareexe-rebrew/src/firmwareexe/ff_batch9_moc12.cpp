@@ -1,6 +1,6 @@
 // TU layout: moc_WeightAdjust.cpp (meta-object dispatch) -O2
-// -ffunction-sections (same flags as moc_meta_object/moc_metacall/
-// moc_metacast.cpp). Only qt_static_metacall 0x26d28c/0x26d2c4 are
+// (plain project -O2 per rebrew-functions.toml, same flags as
+// moc_meta_object/moc_metacall.cpp). Only qt_static_metacall 0x26d28c/0x26d2c4 are
 // bound here (ADDRESS annotations below); qt_metacall/qt_metacast
 // bodies below are unbound helpers delegating to it. WeightAdjust
 // slot bodies live in ff_batch7_ui.cpp (on_close_clicked) /
