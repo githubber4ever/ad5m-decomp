@@ -158,7 +158,7 @@ def main(argv: list[str]) -> int:
 
         # Print header summary
         sys.stderr.write(
-            f"[unpack] magic={magic.decode()} ver={header_version} "
+            f"[unpack] magic={magic.decode('ascii', 'replace')} ver={header_version} "
             f"page={page_size} kernel={kernel_size} ramdisk={ramdisk_size} "
             f"second={second_size} tags=0x{tags_addr:x}\n"
         )
@@ -167,26 +167,36 @@ def main(argv: list[str]) -> int:
         if extra_cmdline:
             sys.stderr.write(f"[unpack] extra_cmdline={extra_cmdline!r}\n")
 
-        def slice_to(path: Path, off: int, size: int) -> bool:
+        # Read every slice fully before writing any output, so a short
+        # read or unwritable later slice cannot leave earlier outputs
+        # (e.g. kernel) clobbered with no bootimg.cfg beside them.
+        slices: list[tuple[Path, bytes]] = []
+        for out_name, off, size in (
+            ("kernel", kernel_off, kernel_size),
+            ("ramdisk", ramdisk_off, ramdisk_size),
+            ("second", second_off, second_size),
+        ):
             f.seek(off)
             data = f.read(size) if size else b""
             if len(data) != size:
-                sys.stderr.write(f"ERROR: short read on {path.name}: expected {size} bytes at {off}, got {len(data)}\n")
-                return False
+                sys.stderr.write(f"ERROR: short read on {out_name}: expected {size} bytes at {off}, got {len(data)}\n")
+                return 1
+            slices.append((outdir / out_name, data))
+
+        # Refuse to overwrite any output that is not a regular file
+        # (e.g. a directory) before writing the earlier slices.
+        for path, _data in slices:
+            if path.exists() and not path.is_file():
+                sys.stderr.write(f"ERROR: cannot write {path}: not a regular file\n")
+                return 1
+
+        for path, data in slices:
             try:
                 path.write_bytes(data)
             except OSError as exc:
                 sys.stderr.write(f"ERROR: cannot write {path}: {exc.strerror or exc}\n")
-                return False
+                return 1
             sys.stderr.write(f"[unpack] wrote {path}  ({len(data)} bytes)\n")
-            return True
-
-        if not slice_to(outdir / "kernel",  kernel_off,  kernel_size):
-            return 1
-        if not slice_to(outdir / "ramdisk", ramdisk_off, ramdisk_size):
-            return 1
-        if not slice_to(outdir / "second",  second_off,  second_size):
-            return 1
 
         cfg = outdir / "bootimg.cfg"
         try:

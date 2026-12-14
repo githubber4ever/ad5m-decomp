@@ -72,12 +72,15 @@ class KernelWrappersTest(unittest.TestCase):
         output = self.root / 'build'
         for value, message in [('', 'STOCK_UIMAGE must name'),
                                (str(dummy), 'STOCK_UIMAGE SHA-256')]:
-            # Pin KERNEL_BUILD_ID_MODE: the builder validates it before
-            # STOCK_UIMAGE, so a polluted caller env would mask the message
-            # this test asserts (reproduced with KERNEL_BUILD_ID_MODE=bogus).
+            # Pin every builder-validated env var: the builder validates
+            # KERNEL_BUILD_ID_MODE, then KERNEL_BUILD_ID, before
+            # STOCK_UIMAGE, so a polluted caller env would mask the
+            # message this test asserts (reproduced with
+            # KERNEL_BUILD_ID_MODE=bogus / KERNEL_BUILD_ID=zz).
             result = subprocess.run(['bash', str(script), *([str(dummy)] * 4), str(output)],
                                     env={**os.environ, 'STOCK_UIMAGE': value,
-                                         'KERNEL_BUILD_ID_MODE': 'link'},
+                                         'KERNEL_BUILD_ID_MODE': 'link',
+                                         'KERNEL_BUILD_ID': '07002ca89d308edcf17b1bdca56d38bc46972263'},
                                     capture_output=True, text=True, timeout=30)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn(message, result.stderr)

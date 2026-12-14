@@ -96,7 +96,9 @@ static long  sunxi_pwm_unlocked_ioctl(struct file *filp, unsigned int cmd,
 	switch (cmd) {
 	case GROUP_PWM_CONFIG:
 		size = _IOC_SIZE(cmd);
-		if (size < sizeof(*code_group)) {
+		/* Only the fixed struct is ever read below; a larger
+		 * _IOC_SIZE would over-read user memory into the tail. */
+		if (size != sizeof(*code_group)) {
 			PWM_ERR("config size err\n");
 			return -EINVAL;
 		}
@@ -157,7 +159,7 @@ static long  sunxi_pwm_unlocked_ioctl(struct file *filp, unsigned int cmd,
 
 //			pwm_disable(pwm[i]);  /* first disabled then enable */
 
-			ret = pwm_config(pwm[i], 0, 1); /* the argument can’t be same as the first */
+			ret = pwm_config(pwm[i], 0, 1); /* the argument cannot be same as the first */
 			if (ret < 0) {
 				PWM_ERR("pwm ioctl err0\n");
 				sunxi_pwm_release_range(pwm, 4*(group-1), i);
@@ -180,7 +182,7 @@ static long  sunxi_pwm_unlocked_ioctl(struct file *filp, unsigned int cmd,
 		break;
 	case GROUP_PWM_DISABLE:
 		size = _IOC_SIZE(cmd);
-		if (size < sizeof(*code_group)) {
+		if (size != sizeof(*code_group)) {
 			PWM_ERR("config size err\n");
 			return -EINVAL;
 		}
