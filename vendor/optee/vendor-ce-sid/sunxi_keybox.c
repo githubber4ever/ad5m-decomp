@@ -147,8 +147,17 @@ found:
 	 * appended to the new name (strcmp then never matches). */
 	memset(keybox_table[i].name, 0, sizeof(keybox_table[i].name));
 	memcpy(keybox_table[i].name, lower_name, strlen(lower_name));
+	/* Slot reuse (overwrite of a write-protected item) reaches here
+	 * with the previous payload still allocated; free it first or
+	 * every overwrite leaks in->len bytes. free(NULL) covers fresh
+	 * slots. On failure the slot must not stay valid: data is NULL
+	 * but valid/name would otherwise describe the failed store. */
+	free(keybox_table[i].data);
 	keybox_table[i].data = malloc(in->len);
 	if (!keybox_table[i].data) {
+		keybox_table[i].valid = 0;
+		keybox_table[i].name[0] = '\0';
+		keybox_table[i].len = 0;
 		trace_printf(__func__, 213, TRACE_ERROR, true,
 			     "sunxi keybox fail to malloc memory\n");
 		return -1;
@@ -158,6 +167,7 @@ found:
 	if (!tmp_buf) {
 		free(keybox_table[i].data);
 		keybox_table[i].data = NULL;
+		keybox_table[i].valid = 0;
 		keybox_table[i].name[0] = '\0';
 		keybox_table[i].len = 0;
 		return -1;
@@ -183,6 +193,7 @@ found:
 					free(tmp_buf);
 					free(keybox_table[i].data);
 					keybox_table[i].data = NULL;
+					keybox_table[i].valid = 0;
 					keybox_table[i].name[0] = '\0';
 					keybox_table[i].len = 0;
 					return -1;
@@ -197,6 +208,7 @@ found:
 			free(tmp_buf);
 			free(keybox_table[i].data);
 			keybox_table[i].data = NULL;
+			keybox_table[i].valid = 0;
 			keybox_table[i].name[0] = '\0';
 			keybox_table[i].len = 0;
 			return -1;
@@ -219,6 +231,7 @@ found:
 				free(tmp_buf);
 				free(keybox_table[i].data);
 				keybox_table[i].data = NULL;
+				keybox_table[i].valid = 0;
 				keybox_table[i].name[0] = '\0';
 				keybox_table[i].len = 0;
 				return -1;
