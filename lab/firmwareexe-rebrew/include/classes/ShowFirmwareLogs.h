@@ -15,6 +15,15 @@ public:
     // Singleton _ZN16ShowFirmwareLogs20instShowFirmwareLogsE @0x006a21d0,
     // 4B OBJECT GLOBAL (.bss) = ShowFirmwareLogs* (.symtab-verified).
     static ShowFirmwareLogs *instShowFirmwareLogs;
+    // --- Canonical member layout (QDialog head 0x14B in canonical
+    // TUs: Ui* ui at +0x14, per ff_batch10_ui_core.cpp DelayDialog
+    // UiLabel12* ui +0x14 and siblings). setDescription
+    // @0x00184fb0 asm: ldr r7,[r4,#0x14] (ui), ldr r7,[r7] (label@+0),
+    // calls QLabel::setText -- Ui struct first slot is the label.
+    // Declaration-only here (Ui type is a per-TU stub elsewhere; no
+    // TU odr-uses this member through this header) ---
+    struct Ui { void *label; }; // +0x00 first slot (setDescription target)
+    Ui *ui; // +0x14 (QDialog 20B head: QObject 8B + QWidget/QDialog pad)
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   on_back_clicked()
 

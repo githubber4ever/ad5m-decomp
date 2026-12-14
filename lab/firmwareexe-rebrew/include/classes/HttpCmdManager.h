@@ -2,6 +2,15 @@
 #define REBREW_SCAFFOLD_HTTPCMDMANAGER_H
 
 #include <QtCore/QObject>
+#include <string>
+#include <vector>
+#include <pthread.h>
+
+// QMutex is 4B on ARM32 (single pointer slot at +0x14 below, per
+// canonical ff_batch10_net_cloud.cpp). Forward-declared only: this
+// scaffold header is declaration/documentation and no TU odr-uses
+// these members through it, so offsets are spelled with a 4B slot.
+class QMutex;
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e4d50) & vtable (_ZTV @ 0x003e4d60)
 class HttpCmdManager : public QObject /* +0x0 */ {
@@ -12,6 +21,28 @@ public:
     // stringdata @0x003e4cc0 (44B), data @0x003e4cec (rev6, methodCount 1,
     // signalCount 1), extradata @0x003e4d98 (8B)}. Declared-only here.
     static const QMetaObject staticMetaObject;
+    // --- Canonical member layout (QObject 8B head; offsets per
+    // ff_batch10_net_cloud.cpp HttpCmdManager, cross-checked vs
+    // ctor @0x001d5a40 / start @0x001dada4 / isMqttOnline
+    // @0x001d58e0; declaration-only here, no TU odr-uses these
+    // members through this header, so spelling them emits no code) ---
+    struct AckItem { // 5x std::string (4B each), ackMsg args
+        std::string a; std::string b; std::string c; std::string d; std::string e;
+    };
+    bool m_stop;                  // +0x08
+    volatile bool m_mqttOnline;   // +0x09 (isMqttOnline ldrb+uxtb)
+    pthread_t m_thread;           // +0x0c
+    bool m_threadStarted;         // +0x10
+    uint32_t m_mutexSlot;         // +0x14 QMutex (4B slot; see fwd decl)
+    std::vector<AckItem> m_acks;  // +0x18 (12B -> +0x24)
+    std::string m_baseUrl;        // +0x24 (start arg1 store)
+    std::string m_authToken;      // +0x28 (start arg2; updateAuthToken store)
+    std::string m_clientId;       // +0x2c (start arg3)
+    uint64_t m_cmdLastMsgId;      // +0x30 (start 4th arg)
+    uint32_t m_u38;               // +0x38 (name not evidenced)
+    uint64_t m_u40;               // +0x40 (name not evidenced)
+    uint64_t m_u48;               // +0x48 (name not evidenced)
+    void *m_net;                  // +0x50 AppNetworkManager* canonical (void* here)
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sigCmdMsg(std::string)
 

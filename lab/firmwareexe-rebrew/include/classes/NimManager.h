@@ -2,6 +2,8 @@
 #define REBREW_SCAFFOLD_NIMMANAGER_H
 
 #include <QtCore/QObject>
+#include <string>
+#include <stdint.h>
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e7948) & vtable (_ZTV @ 0x003e7958)
 class NimManager : public QObject /* +0x0 */ {
@@ -15,6 +17,33 @@ public:
     // Singleton _ZN10NimManager14instNimManagerE @0x006a2574, 4B OBJECT
     // GLOBAL (.bss) = NimManager* (.symtab-verified; decl-only here).
     static NimManager *instNimManager;
+    // --- Canonical member layout (QObject 8B head; offsets per
+    // nim_manager.cpp NimManager, ctor @0x00255cc0 asm-verified:
+    // string-inits at abs +0x08/+0x0c/+0x18/+0x1c/+0x20, strb 0 at
+    // +0x28/+0x29/+0x30..+0x33, strb 1 at +0x34; declaration-only
+    // here, flat head matches nim_manager.cpp -- typing the head as
+    // NimRegInfo (int64_t id, 8-aligned) regresses accessors there,
+    // so the a/b/id/c span stays flat storage as canonical) ---
+    struct NimRegInfo { // m_regInfo subobject, 0x1cB at +0x08
+        std::string a; // +0x08
+        std::string b; // +0x0c
+        int64_t id;    // +0x10
+        std::string c; // +0x18
+        std::string d; // +0x1c (sendP2PDataMsg target)
+        std::string e; // +0x20 (sendP2PDataMsg target)
+    };
+    uint8_t m_regInfo_ab_id_c[0x14]; // +0x08..+0x1b flat head (canonical spelling; NimRegInfo above documents sub-fields)
+    std::string m_regInfo_d;   // +0x1c m_regInfo.d
+    std::string m_regInfo_e;   // +0x20 m_regInfo.e
+    uint8_t pad24[0x04];       // +0x24..+0x27
+    bool m_connectStatus;      // +0x28 (getNimCntStatus/setConnectStatus)
+    bool m_kickout;            // +0x29
+    uint8_t pad2a[0x06];       // +0x2a..+0x2f
+    bool m_b30;                // +0x30 (sendP2PDataMsg toggle)
+    bool m_b31;                // +0x31 (ctor strb 0; name not evidenced)
+    bool m_b32;                // +0x32 (ctor strb 0; name not evidenced)
+    bool m_b33;                // +0x33 (ctor strb 0; name not evidenced)
+    bool m_delayLogin;         // +0x34
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sigNimConnected()
     //   signal: sigNimLoginFailed()

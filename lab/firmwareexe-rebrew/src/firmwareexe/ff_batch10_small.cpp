@@ -420,13 +420,22 @@ inline QDebug qDebug() { return QDebug(QtDebugMsg); }
 
 
 struct region_domains {
-    // setRegionDomains @0xf47e0 copies in order to cloud/mqtt/oss/cdn/api
-    // (Config +0x274..+0x288 and JSON keys below); names from that evidence.
-    std::string cloud_domain; // +0x00
-    std::string mqtt_domain;  // +0x04
-    std::string oss_domain;   // +0x08
-    std::string cdn_domain;   // +0x0c
-    std::string api_domain;   // +0x10
+    // setRegionDomains @0xf47e0: sources r5/r5+4/r5+8/r5+0xc/r5+0x10
+    // copy in order to Config +0x274..+0x284 and m_platformAppUrl
+    // +0x268 (first source), then JSON keys loaded by movw/movt in
+    // the same order: "appUrl" @0x3adde0, "sliceWeb" @0x3ade04,
+    // "web" @0x3ade10, "version" @0x39792c, "report" @0x3ade14
+    // (.rodata-verified; cf. ff_batch10_net_cloud.cpp /
+    // ff_batch9_struct_dtors.cpp canonical region_domains). The
+    // former cloud_domain/mqtt_domain/... spellings occur nowhere
+    // in firmwareExe .rodata (strings-verified) and disagreed with
+    // those loads; Config +0x274..+0x284 below are renamed to the
+    // same evidenced keys (offsets/types unchanged).
+    std::string appUrl;    // +0x00 (JSON key "appUrl" @0x3adde0)
+    std::string sliceWeb;  // +0x04 (JSON key "sliceWeb" @0x3ade04)
+    std::string web;       // +0x08 (JSON key "web" @0x3ade10)
+    std::string version;   // +0x0c (JSON key "version" @0x39792c)
+    std::string report;    // +0x10 (JSON key "report" @0x3ade14)
 };
 
 // _ZN6Config18TEST_BOOTSTRAP_URLE @0x6a1f7c (4B .bss) and
@@ -448,8 +457,8 @@ public:
     // offset below is pinned by the offsetof asserts after the
     // class and by this TU's bodies (+0x268/+0x274/+0x290/+0x2a8).
     // +0x268 is m_platformAppUrl (setPlatformAppUrl copies v to
-    // raw+0x268 and raw+0x274 there); setRegionDomains writes d.cloud_domain
-    // to both.
+    // raw+0x268 and raw+0x274 there); setRegionDomains writes d.appUrl
+    // to both (asm @0xf4836: r5+0 -> this+0x268, then -> this+0x274).
     Json::Value m_rootJson;     // +0x00
     int m_logLevel;             // +0x18 (get/setLogLevel, this TU decls)
     std::string m_logSaveDir;   // +0x1c (get/setLogSaveDir, this TU decls)
@@ -570,11 +579,11 @@ public:
     std::string m_platformAppUrl; // +0x268 (was m_s0_copy)
     std::string m_platformHealthxUrl; // +0x26c
     std::string m_bootstrapUrl; // +0x270
-    std::string m_cloudDomain;  // +0x274 (region_domains s0, was m_s0)
-    std::string m_mqttDomain;   // +0x278 (region_domains s1, was m_s1)
-    std::string m_ossDomain;    // +0x27c (region_domains s2, was m_s2)
-    std::string m_cdnDomain;    // +0x280 (region_domains s3, was m_s3)
-    std::string m_apiDomain;    // +0x284 (region_domains s4, was m_s4)
+    std::string m_appUrl;    // +0x274 (region_domains appUrl s0; setRegionDomains asm @0xf47fe + JSON key @0x3adde0)
+    std::string m_sliceWeb;  // +0x278 (region_domains sliceWeb s1; @0xf4808 + key @0x3ade04)
+    std::string m_web;       // +0x27c (region_domains web s2; @0xf4816 + key @0x3ade10)
+    std::string m_version;   // +0x280 (region_domains version s3; @0xf4824 + key @0x39792c)
+    std::string m_report;    // +0x284 (region_domains report s4; @0xf482e + key @0x3ade14)
     long long m_lastDomainSyncMs; // +0x288 (8B; was pad288[0x08])
     Json::Value m_platformJson; // +0x290 (was m_json)
     bool m_updateTestEnv;       // +0x2a8 (was m_useDefault)
@@ -697,17 +706,17 @@ void Config::setFlashCloudAccount(const std::string &v)
 void Config::setRegionDomains(const region_domains &d)
 {
     m_mutex.lock();
-    m_cloudDomain = d.cloud_domain;
-    m_mqttDomain = d.mqtt_domain;
-    m_ossDomain = d.oss_domain;
-    m_cdnDomain = d.cdn_domain;
-    m_apiDomain = d.api_domain;
-    m_platformAppUrl = d.cloud_domain;
-    m_platformJson["cloud_domain"] = d.cloud_domain;
-    m_platformJson["mqtt_domain"] = d.mqtt_domain;
-    m_platformJson["oss_domain"] = d.oss_domain;
-    m_platformJson["cdn_domain"] = d.cdn_domain;
-    m_platformJson["api_domain"] = d.api_domain;
+    m_appUrl = d.appUrl;
+    m_sliceWeb = d.sliceWeb;
+    m_web = d.web;
+    m_version = d.version;
+    m_report = d.report;
+    m_platformAppUrl = d.appUrl;
+    m_platformJson["appUrl"] = d.appUrl;
+    m_platformJson["sliceWeb"] = d.sliceWeb;
+    m_platformJson["web"] = d.web;
+    m_platformJson["version"] = d.version;
+    m_platformJson["report"] = d.report;
     savePlatformConfig();
     m_mutex.unlock();
 }
@@ -729,7 +738,7 @@ void Config::setUpdateTestEnv(bool v)
     m_updateJson["testEnv"] = Json::Value(v);
     saveUpdateConfig();
     m_platformAppUrl = v ? TEST_PLATFORM_APP_URL : DEFAULT_PLATFORM_APP_URL;
-    m_cloudDomain = m_platformAppUrl;
+    m_appUrl = m_platformAppUrl; // +0x274 slot (setUpdateTestEnv; asm writes appUrl source to +0x274)
     m_platformJson["appUrl"] = Json::Value(m_platformAppUrl);
     savePlatformConfig();
     std::string bootstrapUrl = m_bootstrapUrl;

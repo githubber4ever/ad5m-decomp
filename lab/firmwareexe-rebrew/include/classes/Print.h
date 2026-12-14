@@ -4,6 +4,24 @@
 #include <QtGui/QDialog>
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003ddd2c) & vtable (_ZTV @ 0x003ddd38)
+
+// Forward declarations for canonical member types (declaration-only
+// header: no TU odr-uses these members through it, so spelling the
+// table emits no code and cannot regress bound bodies in
+// ff_batch11_print_wifi.cpp / print_ui.cpp).
+class QTimer;
+class QMutex;
+class QMovie;
+class QString;
+class SerialObject;
+class SettingButton;
+class PrintTemp;
+
+// Ui::Print is the per-TU nested Ui struct in canonical TUs
+// (ff_batch10_ui_core.cpp, ff_batch11_print_wifi.cpp); forward
+// declared here as the ui member type pointee.
+namespace Ui { class Print; }
+
 class Print : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6: staticMetaObject @ 0x003dcca8, qt_meta_data @ 0x003dd5a4, qt_meta_stringdata @ 0x003dccb8, super=QDialog)
 public:
@@ -15,6 +33,51 @@ public:
     // Singleton _ZN5Print9instPrintE @0x006a20fc, 4B OBJECT GLOBAL (.bss)
     // = Print* (.symtab-verified; decl-only here).
     static Print *instPrint;
+    // --- Canonical member layout (QDialog 20B head; offsets per
+    // ff_batch11_print_wifi.cpp Print / print_ui.cpp Print, spelling
+    // the pad spans 1:1 at identical offsets/types so codegen parity
+    // is preserved; declaration-only in this scaffold header) ---
+    QTimer *m_recoveryTimer;         // +0x14
+    uint8_t pad_18[0x2c - 0x18];     // +0x18..+0x2b (unnamed in canonical TUs)
+    Ui::Print *ui;                   // +0x2c
+    uint8_t pad_30[0x50 - 0x30];     // +0x30..+0x4f
+    QMutex *m_mutexSlot;             // +0x50 4B slot (canonical spells QMutex value, 4B)
+    uint8_t pad_54[0x60 - 0x54];     // +0x54..+0x5f
+    SerialObject *m_serial;          // +0x60
+    uint8_t pad_64[0x65 - 0x64];     // +0x64
+    bool m_bPrepared;                // +0x65
+    uint8_t pad_66[0x98 - 0x66];     // +0x66..+0x97
+    bool m_autoCalibEveryPrint;      // +0x98
+    bool m_detailShown;              // +0x99
+    uint8_t pad_9a[0xa5 - 0x9a];     // +0x9a..+0xa4
+    bool m_dataReply;                // +0xa5
+    bool m_autoCalibClose_a6;        // +0xa6
+    bool m_autoCalibClose_a7;        // +0xa7
+    bool m_autoCalibClose_a8;        // +0xa8
+    uint8_t pad_a9[0xb0 - 0xa9];     // +0xa9..+0xaf
+    QMovie *m_tvocMovie;             // +0xb0
+    bool m_tvocOrangeShown;          // +0xb4
+    bool m_tvocGreenShown;           // +0xb5
+    uint8_t pad_b6[0xb8 - 0xb6];     // +0xb6..+0xb7
+    int m_speed;                     // +0xb8
+    float m_zOffset;                 // +0xbc
+    float m_zOffsetBase;             // +0xc0
+    uint8_t pad_c4[0x100 - 0xc4];    // +0xc4..+0xff
+    int m_progressValue;             // +0x100
+    uint8_t pad_104[0x110 - 0x104];  // +0x104..+0x10f
+    int m_printStatus;               // +0x110
+    uint8_t pad_114[0x3dc - 0x114];  // +0x114..+0x3db
+    float m_coolFan;                 // +0x3dc
+    uint8_t pad_3e0[0x01];           // +0x3e0
+    bool m_coolFanFlag;              // +0x3e1
+    uint8_t pad_3e2[0x02];           // +0x3e2..+0x3e3
+    float m_chamberFan;              // +0x3e4
+    bool m_chamberFanFlag;           // +0x3e8
+    uint8_t pad_3e9[0x3ec - 0x3e9];  // +0x3e9..+0x3eb
+    // m_printSetInfo +0x3ec (PrintSetInfo 0x38B) and m_exclude +0x424
+    // (QList<EXCLUDE_OBJECT>) are spelled in canonical TUs only;
+    // omitted here to avoid pulling PrintSetInfo/QList into this
+    // scaffold (no TU odr-uses them through this header).
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: beforeM114(QString)
     //   signal: endM114(QString)
