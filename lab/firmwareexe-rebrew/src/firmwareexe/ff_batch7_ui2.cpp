@@ -568,6 +568,15 @@ void ChangeFilament::on_again_clicked()
     on_start_clicked();
 }
 
+// QrencodeApp trio (updateUserInfo @0x001aa538 + on_refresh_clicked
+// @0x001af578 here, changePrinterName @0x001af01c in
+// ff_batch9_utils_app.cpp) is one original qrencodeApp.cpp STT_FILE
+// TU at identical plain -O2 cflags (rebrew-functions.toml), verified
+// 2026-12-14. Consolidating was attempted and reverted: `source
+// rehome VA=file.cpp:updateUserInfo` rewrites the toml symbol to
+// "_updateUserInfo" (corrupting the mangled name), after which
+// rebrew skips both rows; `source binding rebind` refuses .cpp
+// targets. Keep split bindings until rehome handles C++ methods.
 class QrencodeApp : public QWidget {
 public:
     void createQrencode();
@@ -728,8 +737,8 @@ void CancelDialog::on_close_clicked()
 // ============================================================
 
 // Canonical per ff_batch11_dialogs.cpp CloudSliceQueueDialog:
-// Ui::CloudSliceQueueDialog* ui@+0x14 (pad1 here owns that word),
-// bool m_closed@+0x18 (set in closeEvent below). Layout unchanged.
+// Ui::CloudSliceQueueDialog* ui@+0x14, bool m_closed@+0x18 (set in
+// closeEvent below). Layout unchanged.
 class CloudSliceQueueDialog : public QDialog {
 public:
     Ui::CloudSliceQueueDialog *ui; // +0x14 (canonical Ui::*)
@@ -748,9 +757,8 @@ void CloudSliceQueueDialog::closeEvent(QCloseEvent *e)
 }
 
 // Canonical per ff_batch11_dialogs.cpp CloudSliceProgressDialog:
-// Ui::CloudSliceProgressDialog* ui@+0x14 (pad1 here owns that word),
-// bool m_closed@+0x18 (Ui::* spelling above owns the ui word;
-// no pad1 member exists in this class). Layout unchanged.
+// Ui::CloudSliceProgressDialog* ui@+0x14, bool m_closed@+0x18.
+// Layout unchanged.
 class CloudSliceProgressDialog : public QDialog {
 public:
     Ui::CloudSliceProgressDialog *ui; // +0x14 (canonical Ui::*)

@@ -27,6 +27,11 @@
 // -ffunction-sections cflags, but `source rehome` refuses C++ method
 // names and `source binding rebind` refuses .cpp targets (see
 // ff_batch8_singletons.cpp header), so keep bindings split.
+// QrencodeApp is the same shape: changePrinterName here +
+// updateUserInfo/on_refresh_clicked in ff_batch7_ui2.cpp are one
+// original qrencodeApp.cpp STT_FILE TU (plain -O2 throughout);
+// a rehome attempt (2026-12-14) corrupted the toml symbols via
+// the :NAME form and was reverted. Keep split (see that TU).
 
 // ============================================================
 // Layouts hoisted (QtLog / QrencodeApp / PrintList / resource)
