@@ -103,8 +103,10 @@ public:
     pthread_t m_downloadThread;                                             // +0xdc
     bool m_stopDownload;                                                    // +0xe0
     bool m_checking;                                                        // +0xe1 (strb.w 0,[this,#0xe1] @0x2cb5c6)
-    bool m_isTestServer;                                                    // +0xe2 (strb.w ctor bool arg2,[this,#0xe2] @0x2cb5ce; tested @0x2cb5d2)
-    uint8_t pad_threadAttr[0xe4 - 0xe3];                                    // +0xe3: 1B pad to m_threadAttr alignment (explicit, canonical spelling)
+    bool m_isTestServer; // +0xe2 (strb.w ctor bool arg2,[this,#0xe2]
+                         // @0x2cb5ce; tested @0x2cb5d2)
+    uint8_t pad_threadAttr[0xe4 - 0xe3]; // +0xe3: 1B pad to m_threadAttr
+                                         // alignment (explicit, canonical)
     pthread_attr_t m_threadAttr;                                            // +0xe4 (canonical ff_batch10_o0_sdk2.cpp)
 
     // .bss sec26 @0x6a2cc8, 12B OBJECT GLOBAL
@@ -156,7 +158,9 @@ static_assert(offsetof(UpdateServerImpl, m_downloadThread) == 0xdc, "UpdateServe
 static_assert(sizeof(CheckParam) == 0x3c && sizeof(DownloadParam) == 0x18, "param sizes");
 static_assert(offsetof(CheckParam, sn) == 0x00 && offsetof(CheckParam, oemName) == 0x10, "CheckParam strs");
 static_assert(offsetof(DownloadParam, vid) == 0x00 && offsetof(DownloadParam, sessionId) == 0x08, "DownloadParam strs");
-static_assert(offsetof(PkgVersionInfo, type) == 0x00 && offsetof(PkgVersionInfo, appId) == 0x10 && offsetof(PkgVersionInfo, platform) == 0x14, "PkgVersionInfo words");
+static_assert(offsetof(PkgVersionInfo, type) == 0x00 &&
+              offsetof(PkgVersionInfo, appId) == 0x10 &&
+              offsetof(PkgVersionInfo, platform) == 0x14, "PkgVersionInfo words");
 static_assert(offsetof(PkgDownloadInfo, ver) == 0x04 && sizeof(PkgDownloadInfo) == 0x10, "PkgDownloadInfo 0x10");
 static_assert(sizeof(UpdateServerImpl::httpHeaders) == 12, "UpdateServerImpl httpHeaders 12B .bss @0x6a2cc8");
 

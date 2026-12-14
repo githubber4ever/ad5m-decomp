@@ -19,7 +19,9 @@
 // rebrew-functions.toml. Real Q_OBJECT declares metaObject/
 // qt_metacast/qt_metacall in stock slot order on QObject/QWidget,
 // so the stub signatures match.
-#if defined(__has_include) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>) && __has_include(<QtGui/QWidget>) && __has_include(<QtGui/QDialog>)
+#if defined(__has_include) && __has_include(<QtCore/QMetaObject>) && \
+    __has_include(<QtCore/QObject>) && __has_include(<QtGui/QWidget>) && \
+    __has_include(<QtGui/QDialog>)
 #include <QtCore/QMetaObject>
 #include <QtCore/QObject>
 #include <QtGui/QWidget>

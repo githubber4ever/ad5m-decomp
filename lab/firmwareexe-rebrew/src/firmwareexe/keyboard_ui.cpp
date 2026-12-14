@@ -171,8 +171,12 @@ public:
     QPushButton *special_digital;    // +0x108 "special_digital" (setupUi @0xeb462)
     QPushButton *specialSpace;       // +0x10c "specialSpace" (setupUi @0xeb504)
     QWidget *widget;                 // +0x110 "widget" (setupUi @0xeb5ec; container parent)
-    QToolButton *hidePasswd;         // +0x114 "hidePasswd" (setupUi @0xeb688 name, @0xeb684 QToolButton ctor PLT 0x2efc8; canonical ff_batch11_kb_temp.cpp)
-    QLineEdit *lineEdit;             // +0x118 (setupUi objname "pinyin" @0xeb796; Enter text() @0xe5af8 -- canonical cross-TU name, see above)
+    QToolButton *hidePasswd; // +0x114 "hidePasswd" (setupUi @0xeb688 name,
+                             // @0xeb684 QToolButton ctor PLT 0x2efc8;
+                             // canonical ff_batch11_kb_temp.cpp)
+    QLineEdit *lineEdit;     // +0x118 (setupUi objname "pinyin" @0xeb796;
+                             // Enter text() @0xe5af8 -- canonical cross-TU
+                             // name, see above)
     QPushButton *back2;              // +0x11c "back2" (setupUi @0xeb840)
     QPushButton *pushButton_Enter;   // +0x120 "pushButton_Enter" (setupUi @0xeb908)
     QLabel *tip;                     // +0x124 "tip" (setupUi @0xeb9b2 name, @0xeb9ae QLabel ctor PLT 0x30cd8)
@@ -237,8 +241,14 @@ public:
     // display: m_initText. No ui->/meta name evidenced; dialogs-TU
     // param names title/content stay unproven (arg3 use unproven).
     QString m_initText;         // +0xb0 (ctor QString arg2; kb_temp alias m_unkB0)
-    uint32_t m_unkB4;           // +0xb4 (str.w 0 @0xe6f7a; SEALED: ctor-only zero-init, no read/write in any Keyboard body in firmwareExe -- name intentionally unk*, same in ff_batch11_kb_temp.cpp)
-    bool m_unkB8;               // +0xb8 (strb.w 0 @0xe70be; SEALED: ctor-only zero-init, no other access in any Keyboard body -- name intentionally unk*, same in ff_batch11_kb_temp.cpp)
+    uint32_t m_unkB4; // +0xb4 (str.w 0 @0xe6f7a; SEALED: ctor-only
+                      // zero-init, no read/write in any Keyboard body
+                      // in firmwareExe -- name intentionally unk*, same
+                      // in ff_batch11_kb_temp.cpp)
+    bool m_unkB8;     // +0xb8 (strb.w 0 @0xe70be; SEALED: ctor-only
+                      // zero-init, no other access in any Keyboard body
+                      // -- name intentionally unk*, same in
+                      // ff_batch11_kb_temp.cpp)
     bool m_hidePasswd;          // +0xb9
     bool m_hidePasswdVisible;   // +0xba (ff_batch11_kb_temp.cpp canonical)
     bool m_notEmpty;            // +0xbb (ctor bool: reject-empty gate)

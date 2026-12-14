@@ -98,7 +98,8 @@ def _link_dir(repo_root: Path, primary_root: Path, name: str, hint: str) -> int:
         # Scaffold exists but primary missing: do not claim the dir is
         # usable (empty scaffold masks missing toolchains/Qt/original).
         print(
-            f"SKIP: primary checkout {name}/ not found at {primary_dir} ({hint}); local scaffold at {local_dir} left untouched",
+            f"SKIP: primary checkout {name}/ not found at {primary_dir} ({hint}); "
+            f"local scaffold at {local_dir} left untouched",
             file=sys.stderr,
         )
         return 0

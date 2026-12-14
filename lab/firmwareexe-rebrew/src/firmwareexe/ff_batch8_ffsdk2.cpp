@@ -535,7 +535,8 @@ public:
     bool m_checking;                                                   // +0xe1
     bool m_isTestServer;                                               // +0xe2
     // +0xe3 implicit pad (align m_threadAttr; canonical ff_batch8_cloud_upserver.cpp spells no explicit pad)
-    pthread_attr_t m_threadAttr;                                         // +0xe4 (36B; ctor @0x2cb752 adds #228, checkUpdate pthread_create attr @0x2cba06)
+    pthread_attr_t m_threadAttr; // +0xe4 (36B; ctor @0x2cb752 adds #228,
+                                 // checkUpdate pthread_create attr @0x2cba06)
 
     // .bss 0x6a2cc8, 12B _ZN10ffupserver16UpdateServerImpl11httpHeadersE
     // (vector<string>; definition lives in ff_batch10_o0_sdk2.cpp).
