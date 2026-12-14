@@ -29,6 +29,16 @@
 // blindness as ff_batch9_app_o2c.cpp: even a self-rehome of an
 // anchored body fails). Keep this TU as the moc_updateMainDialog.cpp
 // home until source_ext=".cpp" lands.
+// Re-probed again 2026-12-14 (AUTO_FIX consolidation run, rebrew
+// 6.154.0, scratch copies): with the body duplicated unanchored
+// into moc_metacast.cpp, `--from ff_batch9_moc23.cpp --to
+// moc_metacast.cpp` still fails with the same message; the
+// short-name form (`0x26cf78=...:qt_static_metacall`) is accepted
+// but rewrites the row to name="qt_static_metacall"/
+// symbol="_qt_static_metacall", after which `test` skips it;
+// `source organize review` on the pair stays
+// safe_to_reorganize=false. No rebrew path moves these two rows
+// without corrupting their qualified names, so keep this TU.
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
     // Stock _ZN16UpdateMainDialog16staticMetaObjectE @0x3dfaf0, 16B (.rodata).

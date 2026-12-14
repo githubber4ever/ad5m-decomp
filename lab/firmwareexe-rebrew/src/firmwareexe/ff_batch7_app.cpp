@@ -19,10 +19,10 @@
 // LcdDisplay/QrencodeApp/AppNetworkManager/VideoNetwork/OrcaMulticast/
 // NimManager. The moc qt_static_metacall bodies for
 // PrintCompleteDialog/ShowBigPicture/QrencodeApp were rehomed to
-// ff_batch9_moc22.cpp; ShowCameraPicture moc21 body
-// (@0x0026ca6c/@0x0026cad4) belongs here by VA but stays in
-// ff_batch9_moc21.cpp per stored rebrew bindings (same rehome
-// blocker below); qt_metacall stays in moc_metacall.cpp.
+// ff_batch9_moc22.cpp; ShowCameraPicture moc body
+// (@0x0026ca6c/@0x0026cad4, ex ff_batch9_moc21.cpp renamed
+// moc_show_camera_picture.cpp by rehome in 4ef003b3) is already
+// class-owned there; qt_metacall stays in moc_metacall.cpp.
 // TU boundary (consolidation review): mixed-class -O2 leftover TU, NOT
 // a single original TU -- VAs span 0x0003b87c..0x00254ed8 across many
 // original class TUs. Shared stubs (QObject::disconnect, Config camera
@@ -42,7 +42,7 @@
 // target/shared source discovery roots" for every path spelling
 // tried (project cwd, src/ cwd, absolute). So bindings stay in
 // ff_batch9_app_o2c.cpp until rehome preserves qualified C++ names
-// (same blocker as ff_batch9_moc21.cpp/ff_batch9_app_o2b.cpp).
+// (same blocker as ff_batch9_app_o2b.cpp).
 // Duplicating the bodies here fails test with anchor/binding conflict.
 // Do not merge with -O0 ffsdk TUs.
 // STT_FILE provenance (firmwareExe .symtab): the o2c bodies are not
@@ -66,6 +66,23 @@
 // toml/config owner (add source_ext=".cpp" to the target, then
 // rehome preserving qualified names); do not hand-edit the toml
 // or duplicate bodies here.
+// Re-probed again 2026-12-14 (AUTO_FIX consolidation run, rebrew
+// 6.154.0, scratch copies): with bodies duplicated unanchored
+// here, `--from ff_batch9_app_o2c.cpp --to <this file>` still
+// fails ("does not define ShowFileList::preBuildCopy"); the
+// short-name rehome rewrites the row to name="preBuildCopy"/
+// symbol="_preBuildCopy" and `test` then skips/conflicts it;
+// `source rename` to the qualified name is refused (not a valid
+// C identifier) and steers back to the same refused `rebind`;
+// `source merge -o ...` refuses ("QObject in
+// ff_batch9_app_o2c.cpp has no function row"); `source organize
+// review` stays safe_to_reorganize=false (C-only parser binds
+// every C++ member as unqualified preBuildCopy with no native
+// binding). Adding source_ext=".cpp" in a scratch project only
+// swaps the rebind refusal for "must compile one unambiguous
+// definition" and merge include-closure errors, so the fix needs
+// the rebrew tool itself (C++-aware definition binding), not
+// just config. Keep o2c intact; no body here is anchored.
 
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };

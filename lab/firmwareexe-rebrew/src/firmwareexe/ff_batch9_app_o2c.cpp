@@ -21,7 +21,7 @@
 // "replacement is outside the target/shared source discovery
 // roots". Not a plain file move here (anchor/binding conflict
 // otherwise). Keep this 3-fn TU intact until rehome preserves
-// qualified C++ names (same blocker as ff_batch9_moc21.cpp).
+// qualified C++ names.
 // Root cause (re-probed 2026-12-14): rebrew-project.toml sets no
 // source_ext, so discovery is .c-only -- rebind refuses even a
 // self-rebind of 0x6a2fc and merge skips .cpp inputs. The clean
@@ -44,6 +44,18 @@
 // conflicts with the stored source binding ...ff_batch9_app_o2c.cpp").
 // No TU move is available until the toml/config owner adds
 // source_ext=".cpp" (plus C++-aware definition binding).
+// Re-probed again 2026-12-14 (AUTO_FIX consolidation run, rebrew
+// 6.154.0, scratch copies): short-name rehome into
+// ff_batch7_app.cpp rewrites all three rows to unqualified
+// name/symbol ("_preBuildCopy" etc.) and `test` skips them;
+// `source rename` to a qualified name is refused (not a valid
+// C identifier), then steers to `rebind`, which still refuses
+// .cpp ("outside the target/shared source discovery roots";
+// with source_ext=".cpp" in a scratch project: "must compile
+// one unambiguous definition"); `source merge -o ...` refuses
+// ("QObject in ff_batch9_app_o2c.cpp has no function row").
+// So config alone is insufficient: rebrew needs C++-aware
+// member binding before any row here can move.
 // Do not merge with -O0 ffsdk TUs.
 // Original ownership (firmwareExe .symtab STT_FILE): the two
 // ShowFileList bodies belong to showFileList.cpp (group idx 5047+,

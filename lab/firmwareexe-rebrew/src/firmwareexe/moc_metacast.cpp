@@ -1062,7 +1062,11 @@ static const char qt_meta_stringdata_UpdateMainDialog[] = "UpdateMainDialog";
 // --to moc_metacast.cpp` also fails ("does not define
 // UpdateMainDialog::qt_static_metacall"); `source organize
 // review` returns safe_to_reorganize=false on .cpp pairs
-// (C-only parser, no bounded C++ member definitions). No _b9_seed here: it pins
+// (C-only parser, no bounded C++ member definitions). Re-probed
+// again 2026-12-14 (AUTO_FIX consolidation run, scratch copies):
+// duplicating the body unanchored here does not help --
+// `--from/--to` still refuses, short-name rehome truncates the
+// row and `test` skips it. No _b9_seed here: it pins
 // moc23's .part.1 clone only, never this TU's codegen.
 class UpdateMainDialog : public QDialog {
 public:
