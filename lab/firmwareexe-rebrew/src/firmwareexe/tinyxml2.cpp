@@ -186,8 +186,13 @@ private:
 };
 
 // Stock StrPair layout pin (tinyxml2_extra.cpp ASSERT_STATIC):
-// sizeof(StrPair)==12 (int + 2 pointers on ARM32).
+// sizeof(StrPair)==12 (int + 2 pointers on ARM32), offsets claimed
+// on the members above. No polymorphic base here, so plain sizeof
+// pins suffice (no invalid-offsetof diagnostic to silence).
 typedef char StrPairSizePin[sizeof(StrPair) == 12 ? 1 : -1];
+typedef char StrPairFlagsPin[__builtin_offsetof(StrPair, _flags) == 0 ? 1 : -1];
+typedef char StrPairStartPin[__builtin_offsetof(StrPair, _start) == 4 ? 1 : -1];
+typedef char StrPairEndPin[__builtin_offsetof(StrPair, _end) == 8 ? 1 : -1];
 
 // ADDRESS: FIRMWAREEXE 0x0034e018
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27StrPairC2Ev
@@ -813,17 +818,81 @@ public:
 // sizes/offsets in the comment above must compile, not merely read
 // true -- a drift here fails the build instead of silently changing
 // MemPoolT<sizeof(T)> pool stride or sizeof(XMLDocument). Typedefs
-// only: no object emitted, anchored codegen unchanged.
+// only: no object emitted, anchored codegen unchanged. Offset pins
+// use __builtin_offsetof (cf. include/classes/NetworkWifi.h: __GNUC__
+// diagnostic push around the invalid-offsetof warning for
+// polymorphic classes); they pin every ctor-proven offset claimed
+// above, not just sizeof, so a member reorder that preserves size
+// still fails here. StrPair offsets are pinned beside its size pin
+// above; DynArray/MemPoolT internal offsets are pinned here because
+// those layouts decide the XMLDocument pool strides at +0x90/+0xdc/
+// +0x128/+0x174.
+#if defined(__clang__)
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Winvalid-offsetof"
+#elif defined(__GNUC__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
 typedef char XMLNodeSizePin[sizeof(XMLNode) == 52 ? 1 : -1];
+typedef char XMLNodeDocumentPin[__builtin_offsetof(XMLNode, _document) == 0x04 ? 1 : -1];
+typedef char XMLNodeParentPin[__builtin_offsetof(XMLNode, _parent) == 0x08 ? 1 : -1];
+typedef char XMLNodeValuePin[__builtin_offsetof(XMLNode, _value) == 0x0c ? 1 : -1];
+typedef char XMLNodeParseLineNumPin[__builtin_offsetof(XMLNode, _parseLineNum) == 0x18 ? 1 : -1];
+typedef char XMLNodeFirstChildPin[__builtin_offsetof(XMLNode, _firstChild) == 0x1c ? 1 : -1];
+typedef char XMLNodeLastChildPin[__builtin_offsetof(XMLNode, _lastChild) == 0x20 ? 1 : -1];
+typedef char XMLNodePrevPin[__builtin_offsetof(XMLNode, _prev) == 0x24 ? 1 : -1];
+typedef char XMLNodeNextPin[__builtin_offsetof(XMLNode, _next) == 0x28 ? 1 : -1];
+typedef char XMLNodeUserDataPin[__builtin_offsetof(XMLNode, _userData) == 0x2c ? 1 : -1];
+typedef char XMLNodeMemPoolPin[__builtin_offsetof(XMLNode, _memPool) == 0x30 ? 1 : -1];
 typedef char XMLTextSizePin[sizeof(XMLText) == 56 ? 1 : -1];
+typedef char XMLTextIsCDataPin[__builtin_offsetof(XMLText, _isCData) == 0x34 ? 1 : -1];
 typedef char XMLCommentSizePin[sizeof(XMLComment) == 52 ? 1 : -1];
 typedef char XMLDeclarationSizePin[sizeof(XMLDeclaration) == 52 ? 1 : -1];
 typedef char XMLUnknownSizePin[sizeof(XMLUnknown) == 52 ? 1 : -1];
 typedef char XMLAttributeSizePin[sizeof(XMLAttribute) == 40 ? 1 : -1];
+typedef char XMLAttributeNamePin[__builtin_offsetof(XMLAttribute, _name) == 0x04 ? 1 : -1];
+typedef char XMLAttributeValuePin[__builtin_offsetof(XMLAttribute, _value) == 0x10 ? 1 : -1];
+typedef char XMLAttributeParseLineNumPin[__builtin_offsetof(XMLAttribute, _parseLineNum) == 0x1c ? 1 : -1];
+typedef char XMLAttributeNextPin[__builtin_offsetof(XMLAttribute, _next) == 0x20 ? 1 : -1];
+typedef char XMLAttributeMemPoolPin[__builtin_offsetof(XMLAttribute, _memPool) == 0x24 ? 1 : -1];
 typedef char XMLElementSizePin[sizeof(XMLElement) == 60 ? 1 : -1];
+typedef char XMLElementClosingTypePin[__builtin_offsetof(XMLElement, _closingType) == 0x34 ? 1 : -1];
+typedef char XMLElementRootAttributePin[__builtin_offsetof(XMLElement, _rootAttribute) == 0x38 ? 1 : -1];
 typedef char XMLDocumentSizePin[sizeof(XMLDocument) == 448 ? 1 : -1];
+typedef char XMLDocumentWriteBOMPin[__builtin_offsetof(XMLDocument, _writeBOM) == 0x34 ? 1 : -1];
+typedef char XMLDocumentProcessEntitiesPin[__builtin_offsetof(XMLDocument, _processEntities) == 0x35 ? 1 : -1];
+typedef char XMLDocumentErrorIDPin[__builtin_offsetof(XMLDocument, _errorID) == 0x38 ? 1 : -1];
+typedef char XMLDocumentWhitespaceModePin[__builtin_offsetof(XMLDocument, _whitespaceMode) == 0x3c ? 1 : -1];
+typedef char XMLDocumentErrorStrPin[__builtin_offsetof(XMLDocument, _errorStr) == 0x40 ? 1 : -1];
+typedef char XMLDocumentErrorLineNumPin[__builtin_offsetof(XMLDocument, _errorLineNum) == 0x4c ? 1 : -1];
+typedef char XMLDocumentCharBufferPin[__builtin_offsetof(XMLDocument, _charBuffer) == 0x50 ? 1 : -1];
+typedef char XMLDocumentParseCurLineNumPin[__builtin_offsetof(XMLDocument, _parseCurLineNum) == 0x54 ? 1 : -1];
+typedef char XMLDocumentParsingDepthPin[__builtin_offsetof(XMLDocument, _parsingDepth) == 0x58 ? 1 : -1];
+typedef char XMLDocumentUnlinkedPin[__builtin_offsetof(XMLDocument, _unlinked) == 0x5c ? 1 : -1];
+typedef char XMLDocumentElementPoolPin[__builtin_offsetof(XMLDocument, _elementPool) == 0x90 ? 1 : -1];
+typedef char XMLDocumentAttributePoolPin[__builtin_offsetof(XMLDocument, _attributePool) == 0xdc ? 1 : -1];
+typedef char XMLDocumentTextPoolPin[__builtin_offsetof(XMLDocument, _textPool) == 0x128 ? 1 : -1];
+typedef char XMLDocumentCommentPoolPin[__builtin_offsetof(XMLDocument, _commentPool) == 0x174 ? 1 : -1];
 typedef char MemPoolTSizePin[sizeof(MemPoolT<60>) == 76 ? 1 : -1];
+// MemPoolT internal members stay private (upstream tinyxml2.h
+// private: _blockPtrs/_root/_currentAllocs/_nAllocs/_maxAllocs/
+// _nUntracked), so __builtin_offsetof cannot pin them from TU
+// scope without widening access (which would diverge from the
+// upstream declaration this TU mirrors). Their layout is pinned
+// transitively: sizeof(MemPoolT<60>)==76 above plus the four
+// XMLDocument pool offsets (+0x90/+0xdc/+0x128/+0x174, stride 76)
+// leave no room for an internal reorder that keeps those strides.
 typedef char DynArraySizePin[sizeof(DynArray<XMLNode *, 10>) == 52 ? 1 : -1];
+typedef char DynArrayMemPin[__builtin_offsetof(DynArray<XMLNode *, 10>, _mem) == 0 ? 1 : -1];
+typedef char DynArrayPoolPin[__builtin_offsetof(DynArray<XMLNode *, 10>, _pool) == 4 ? 1 : -1];
+typedef char DynArrayAllocatedPin[__builtin_offsetof(DynArray<XMLNode *, 10>, _allocated) == 44 ? 1 : -1];
+typedef char DynArraySizeFieldPin[__builtin_offsetof(DynArray<XMLNode *, 10>, _size) == 48 ? 1 : -1];
+#if defined(__clang__)
+#pragma clang diagnostic pop
+#elif defined(__GNUC__)
+#pragma GCC diagnostic pop
+#endif
 
 // ADDRESS: FIRMWAREEXE 0x0034e904
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml211XMLDocument10ToDocumentEv

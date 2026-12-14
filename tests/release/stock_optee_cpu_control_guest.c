@@ -10,6 +10,13 @@ static volatile uint32_t control[33], entry_regs[128];
 volatile uint32_t *cpucfg_base = control;
 volatile uint32_t *rtc_base = entry_regs;
 unsigned char tee_spare_head[4];
+/* cpu-control.S stores &tee_spare_head at rtc_base+0x1c8 (str.w
+ * [r3,#0x1c8]); entry_regs models the rtc bank word-for-word, so
+ * the word index is that byte offset / 4. Named once here so a
+ * drift in the 0x1c8 immediate fails to compile/compare instead
+ * of silently passing against a divergent index. */
+#define TEE_SPARE_HEAD_WORD (0x1c8u / 4u)
+_Static_assert(TEE_SPARE_HEAD_WORD < 128, "tee_spare_head word index inside rtc bank");
 static uint32_t initial_control[33], initial_entry[128];
 static uint32_t affinity, entry, context, current_core, exception_mask = 2;
 static unsigned mode, stage, assert_logs;
@@ -59,7 +66,7 @@ void udelay(unsigned delay) {
     unsigned i;
     require(mode == 0 && stage == 2 && delay == 20);
     for (i=0;i<33;++i) require(control[i] == ((i==0 || i==4) ? initial_control[i] & ~2u : initial_control[i]));
-    for (i=0;i<128;++i) require(entry_regs[i] == (i==0x1c8/4 ? (uintptr_t)tee_spare_head : initial_entry[i]));
+    for (i=0;i<128;++i) require(entry_regs[i] == (i==TEE_SPARE_HEAD_WORD ? (uintptr_t)tee_spare_head : initial_entry[i]));
     stage = 3;
 }
 static uint32_t arm_one_shift(uint32_t amount) {
@@ -86,7 +93,7 @@ int main(void) {
             if (i == 4) expected &= ~2u;
             require(control[i] == expected);
         }
-        for (i=0;i<128;++i) require(entry_regs[i] == (i==0x1c8/4 ? (uintptr_t)tee_spare_head : initial_entry[i]));
+        for (i=0;i<128;++i) require(entry_regs[i] == (i==TEE_SPARE_HEAD_WORD ? (uintptr_t)tee_spare_head : initial_entry[i]));
     }
     mode = 1;
     for (current_core=0;current_core<2;++current_core) for (s=0;s<4;++s)

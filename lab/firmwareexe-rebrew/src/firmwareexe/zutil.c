@@ -1,9 +1,12 @@
 #include <stddef.h>
 
 // zlib 1.2.11 type spellings (third_party/zlib/zconf.h:403-404
-// uInt/uLong, :419 voidpf under STDC, :540-542 z_off_t defaults to
-// long; upstream zutil.c uses uInt/uLong/voidpf/z_off_t). On this
-// ARM32 target all four are 4 bytes, so zlibCompileFlags returns
+// uInt/uLong, :419 voidpf under STDC with FAR empty on this target,
+// :540-541 z_off_t defaults to long when neither off_t nor a 64-bit
+// file-offset type is selected -- cf. :513 off_t path and :558
+// z_off64_t path, neither taken here; upstream zutil.c uses
+// uInt/uLong/voidpf/z_off_t). On this ARM32 target all four are
+// 4 bytes, so zlibCompileFlags returns
 // 1 | 1<<2 | 1<<4 | 1<<6 = 0x55 (stock: movs r0,#85; bx lr at
 // 0x002a61fc). Local typedefs only: including zlib.h here would
 // pull in the full z_stream surface this TU does not need.

@@ -10,6 +10,29 @@
 
 #define BASE 0x02502000u
 #define LIMIT 0x4ffffu
+/* TWI register word indices in the modeled bank, named once from the
+ * production accesses (vendor/optee/standby-src/twi-transfer.S and
+ * twi.c): [r3,#8]=TX/RX data, [r3,#12]=control, [r2,#16]=status,
+ * [r2,#28]=level/reset control, [r3,#32]=SCL pin/line state;
+ * twi.c r[5]=divider, r[6]=reset. The guest below used raw indices
+ * (r[2]/r[3]/r[4]/r[8], offsets 0x08/0x0c/0x10/0x18/0x1c/0x20)
+ * interchangeably; naming them keeps a drift in the production
+ * immediates from passing against a divergent local index. */
+#define TWI_DATA_WORD 2u
+#define TWI_CTRL_WORD 3u
+#define TWI_STAT_WORD 4u
+#define TWI_DIV_WORD 5u
+#define TWI_RST_WORD 6u
+#define TWI_LINE_WORD 8u
+#define TWI_DATA_OFF 0x08u
+#define TWI_CTRL_OFF 0x0cu
+#define TWI_STAT_OFF 0x10u
+#define TWI_RST_OFF 0x18u
+#define TWI_LVL_OFF 0x1cu
+#define TWI_LINE_OFF 0x20u
+_Static_assert(TWI_CTRL_WORD * 4u == TWI_CTRL_OFF && TWI_STAT_WORD * 4u == TWI_STAT_OFF &&
+               TWI_RST_OFF == TWI_RST_WORD * 4u,
+               "TWI word/offset spellings must agree");
 static volatile uint32_t bank[5][9];
 static volatile unsigned mode, phase, stops, bad, bad_phase, timeout_phase, stop_failure;
 static volatile unsigned control_reads, status_reads, line_reads, sent_count, reset_writes;
@@ -28,46 +51,46 @@ static uint32_t peripheral(unsigned controller, unsigned offset, int write, uint
     if (index >= 9) _exit(90);
     if (write) {
         r[index] = value;
-        if (offset == 0x18) {
+        if (offset == TWI_RST_OFF) {
             ++reset_writes;
             reset_pending = 3; /* Two busy reads before the reset-complete read. */
-        } else if (active && offset == 0x08) {
+        } else if (active && offset == TWI_DATA_OFF) {
             if (sent_count == 8) _exit(91);
             sent[sent_count++] = value;
-        } else if (active && offset == 0x1c) {
+        } else if (active && offset == TWI_LVL_OFF) {
             if (value) bad = 1;
-            if (bad_phase == 0) r[4] = 0xee;
-        } else if (active && offset == 0x0c) {
+            if (bad_phase == 0) r[TWI_STAT_WORD] = 0xee;
+        } else if (active && offset == TWI_CTRL_OFF) {
             if (value & 0x10) {
                 phase = 0; ++stops;
                 control_reads = status_reads = line_reads = 0;
-                if (stop_failure != 1) r[3] &= ~0x10u;
-                r[4] = stop_failure == 2 ? 0x1f8 : 0xf8;
-                r[8] = stop_failure == 3 ? 0x13a : 0x3a;
+                if (stop_failure != 1) r[TWI_CTRL_WORD] &= ~0x10u;
+                r[TWI_STAT_WORD] = stop_failure == 2 ? 0x1f8 : 0xf8;
+                r[TWI_LINE_WORD] = stop_failure == 3 ? 0x13a : 0x3a;
             } else {
                 ++phase;
                 if (phase > 6) _exit(92);
                 if (phase == 4) {
                     mode = value & 0x20 ? 0 : 1;
-                    if (mode == 1) received = r[2];
+                    if (mode == 1) received = r[TWI_DATA_WORD];
                 }
-                r[3] = (value & ~0x20u) | 8;
-                if (timeout_phase == phase) r[3] &= ~8u;
-                r[4] = bad_phase == phase ? 0xee : expected_status(phase) | status_high_bits;
-                if (phase == 6) r[2] = received;
+                r[TWI_CTRL_WORD] = (value & ~0x20u) | 8;
+                if (timeout_phase == phase) r[TWI_CTRL_WORD] &= ~8u;
+                r[TWI_STAT_WORD] = bad_phase == phase ? 0xee : expected_status(phase) | status_high_bits;
+                if (phase == 6) r[TWI_DATA_WORD] = received;
             }
         }
         return value;
     }
-    if (offset == 0x18) {
+    if (offset == TWI_RST_OFF) {
         ++reset_reads;
         if (reset_pending && !--reset_pending) r[index] &= ~1u;
     }
-    if (active && offset == 0x0c) ++polls[phase];
+    if (active && offset == TWI_CTRL_OFF) ++polls[phase];
     if (active && phase == 0) {
-        if (offset == 0x0c) ++control_reads;
-        if (offset == 0x10) ++status_reads;
-        if (offset == 0x20) ++line_reads;
+        if (offset == TWI_CTRL_OFF) ++control_reads;
+        if (offset == TWI_STAT_OFF) ++status_reads;
+        if (offset == TWI_LINE_OFF) ++line_reads;
     }
     return r[index];
 }
@@ -96,9 +119,9 @@ static void reset(unsigned operation) {
     active = 1; status_high_bits = reset_pending = reset_reads = 0; received = 0xab;
     for (i = 0; i < 7; ++i) polls[i] = 0;
     standby_twi_state.base = (void *)BASE;
-    bank[0][3] = 0xc0;
-    bank[0][4] = 0xf8;
-    bank[0][8] = 0x3a;
+    bank[0][TWI_CTRL_WORD] = 0xc0;
+    bank[0][TWI_STAT_WORD] = 0xf8;
+    bank[0][TWI_LINE_WORD] = 0x3a;
 }
 static int transaction(unsigned operation, unsigned fail_status, unsigned fail_timeout, unsigned expected) {
     uint8_t value = 0x56;
@@ -127,17 +150,17 @@ int main(void) {
     if (sigaction(SIGSEGV, &action, 0)) return 2;
     for (i = 0; i < 5; ++i) {
         reset(0); active = 0;
-        bank[i][5] = 0x51 + i; bank[i][3] = 0xa7;
+        bank[i][TWI_DIV_WORD] = 0x51 + i; bank[i][TWI_CTRL_WORD] = 0xa7;
         if (standby_twi_init(i) || standby_twi_state.base != standby_twi_bases[i] ||
             standby_twi_state.divider != 0x51 + i || standby_twi_state.control != 0x80 ||
-            bank[i][5] != 0x28 || reset_writes != 1 || reset_reads != 4) return 3;
-        bank[i][5] = 0; standby_twi_set_divider();
-        if (bank[i][5] != 0x28) return 4;
-        bank[i][3] = 0x42;
-        if (standby_twi_restore() || bank[i][5] != 0x51 + i || bank[i][3] != 0xc2 || reset_writes != 2 || !(bank[i][6] & 1)) return 5;
+            bank[i][TWI_DIV_WORD] != 0x28 || reset_writes != 1 || reset_reads != 4) return 3;
+        bank[i][TWI_DIV_WORD] = 0; standby_twi_set_divider();
+        if (bank[i][TWI_DIV_WORD] != 0x28) return 4;
+        bank[i][TWI_CTRL_WORD] = 0x42;
+        if (standby_twi_restore() || bank[i][TWI_DIV_WORD] != 0x51 + i || bank[i][TWI_CTRL_WORD] != 0xc2 || reset_writes != 2 || !(bank[i][TWI_RST_WORD] & 1)) return 5;
     }
     reset(0);
-    if (standby_twi_stop() || stops != 1 || bank[0][3] != 0xc8) return 6;
+    if (standby_twi_stop() || stops != 1 || bank[0][TWI_CTRL_WORD] != 0xc8) return 6;
     for (stage = 1; stage <= 3; ++stage) {
         reset(0); stop_failure = stage;
         if (standby_twi_stop() != -1 || stops != 1) return 7;

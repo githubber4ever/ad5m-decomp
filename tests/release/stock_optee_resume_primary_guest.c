@@ -8,6 +8,12 @@
 #include <unistd.h>
 extern void generic_boot_resume_primary(void);
 extern uint32_t standby_ns_resume_entry;
+/* CP15 traps in generic_boot_resume_primary (resume-primary.S:
+ * mrc p15,0,r3,c1,c1,2 then mcr p15,0,r3,c1,c1,2 for NSACR,
+ * encoded ee11/ee01 with the trailing 0x3f51 halfword): exactly
+ * two, read-then-write, before trace_printf. Named once so the
+ * guest's stage/trap sequencing cannot drift from that count. */
+#define RESUME_CP15_TRAPS 2u
 static unsigned stage, traps, logs;
 static uint32_t initial_nsacr, modeled_nsacr;
 static void require(int value) { if (!value) _exit(90); }
@@ -33,7 +39,7 @@ void init_sec_mon(unsigned address) { require(stage == 2 && address == standby_n
 void main_init_gic(void) { require(stage == 3); stage = 4; }
 void trace_printf(const char *name, int line, int level, int prefix, const char *format, ...) {
     va_list args;
-    require(stage == 4 && traps == 2 && modeled_nsacr == (initial_nsacr | 0xc00));
+    require(stage == 4 && traps == RESUME_CP15_TRAPS && modeled_nsacr == (initial_nsacr | 0xc00));
     require(!strcmp(name,"generic_boot_resume_primary") && line == 1248 && level == 3 && prefix == 1);
     require(!strcmp(format,"Primary CPU switching to normal world boot, cpu_resume:0x%x\n"));
     va_start(args, format); require(va_arg(args, uint32_t) == standby_ns_resume_entry); va_end(args);
@@ -50,7 +56,7 @@ int main(void) {
         standby_ns_resume_entry = entries[a]; initial_nsacr = modeled_nsacr = registers[b];
         stage = traps = logs = 0;
         generic_boot_resume_primary();
-        require(stage == 5 && traps == 2 && logs == 1 && standby_ns_resume_entry == entries[a]);
+        require(stage == 5 && traps == RESUME_CP15_TRAPS && logs == 1 && standby_ns_resume_entry == entries[a]);
     }
     return 0;
 }
