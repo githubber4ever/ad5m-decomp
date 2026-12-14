@@ -1,5 +1,6 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'networkWifi.cpp'
- * Total: 42 funcs (33,706 B), unmatched: 30 funcs */
+ * Total: 42 funcs (33,706 B), unmatched: 30 funcs
+ * Canonical layout/signals: lab/firmwareexe-rebrew/include/classes/NetworkWifi.h */
 
 // ADDRESS: 0x000364b0
 // SYMBOL: _GLOBAL__sub_I__ZN11NetworkWifi15instNetworkWifiE

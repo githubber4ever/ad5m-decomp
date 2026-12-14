@@ -1,5 +1,6 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'moc_ServerListener.cpp'
- * Total: 16 funcs (1,256 B), unmatched: 2 funcs */
+ * Total: 16 funcs (1,256 B), unmatched: 2 funcs
+ * Canonical layout/signals: lab/firmwareexe-rebrew/include/classes/ServerListener.h */
 
 // ADDRESS: 0x00039b60
 // SYMBOL: _GLOBAL__sub_I__ZN14ServerListener18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv

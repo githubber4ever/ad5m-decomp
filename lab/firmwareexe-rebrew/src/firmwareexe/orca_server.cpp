@@ -291,24 +291,28 @@ public:
     // int zeroed (@0x1e86fe). SerialObject* from getInstance
     // store @0x1e86b6. Three std::string at +0x1ac/+0x1b0/+0x1b4:
     // ctor stores empty-rep-minus-12 @0x6a12ac (@0x1e865a..62),
-    // assigns getPrinterSerialNumber()/getEtcMacAddress results
-    // to this+0x1ac (@0x1e8728) and this+0x1b0 (@0x1e87b8), and
+    // assigns getPrinterSerialNumber() result (Config::
+    // getPrinterSerialNumber @0xeec7c via getConfigFile()
+    // @0xf8300/configFile() @0xf8374) to this+0x1ac (@0x1e8728),
+    // a formatted literal-pair string to this+0x1b0 (@0x1e87b8),
+    // and getEtcMacAddress() result (@0xa21ec) to this+0x1b4
+    // (@0x1e8828), and
     // dtor _M_dispose's each @0x1e8bd0..ec. Five ffsdk::Mutex
     // contiguous at 0x18 spacing (24B pthread_mutex_t): ctor
     // @0x278e00 inits at +0x1b8/@0x1e8672/+0x1e8/+0x200/+0x21c,
     // dtor destroys in reverse @0x1e8ba8..bcc -- no inter-mutex
     // pad exists. Progress pair pinned at +0x218/+0x21c.
     HttplibServerBytes m_httpServer; // +0x08..0x198 (httplib::Server)
-    QString m_qs_198;                // +0x198 (initIPAddress target)
+    QString m_ipAddress;             // +0x198 (initIPAddress target @0x1e99cc/@0x1e9a50)
     QString m_qs_19c;                // +0x19c (ctor assign @0x1e86ee)
     bool m_bool_1a0;                 // +0x1a0 (ctor zero @0x1e86fa)
     bool m_lanMode;                  // +0x1a1 (setLanMode @0x1e8c8e)
     uint8_t pad_1a2[2];              // +0x1a2..0x1a4
     int m_int_1a4;                   // +0x1a4 (ctor zero @0x1e86fe)
     SerialObject *m_serial;          // +0x1a8 (getInstance store @0x1e86b6)
-    std::string m_str_1ac;           // +0x1ac
-    std::string m_str_1b0;           // +0x1b0
-    std::string m_str_1b4;           // +0x1b4
+    std::string m_printerSerialNumber; // +0x1ac (getPrinterSerialNumber assign @0x1e8728)
+    std::string m_str_1b0;           // +0x1b0 (formatted literal-pair assign @0x1e87b8)
+    std::string m_etcMacAddress;     // +0x1b4 (getEtcMacAddress assign @0x1e8828)
     ffsdk::Mutex m_mutex_1b8;        // +0x1b8
     ffsdk::Mutex m_mutex_1d0;        // +0x1d0
     ffsdk::Mutex m_mutex_1e8;        // +0x1e8
