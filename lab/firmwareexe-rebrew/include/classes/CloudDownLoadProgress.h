@@ -1,6 +1,8 @@
 #ifndef REBREW_SCAFFOLD_CLOUDDOWNLOADPROGRESS_H
 #define REBREW_SCAFFOLD_CLOUDDOWNLOADPROGRESS_H
 
+#include <stdint.h>
+
 #include <QtCore/QMetaObject>
 #include <QtCore/QString>
 #include <QtGui/QDialog>

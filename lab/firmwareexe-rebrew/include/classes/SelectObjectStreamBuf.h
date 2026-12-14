@@ -3,6 +3,11 @@
 
 #include <iosfwd>
 
+// Forward-declared for selectObject* signatures below (.symtab
+// _ZN21SelectObjectStreamBuf23selectObjectDepackFrameE...P17SelectObjectFrame);
+// layout not recovered in this lab, pointer-only use here.
+struct SelectObjectFrame;
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x0069e424) & vtable (_ZTV @ 0x0069e350)
 // _ZTI21SelectObjectStreamBuf @0x69e424 12B OBJECT WEAK .data.rel.ro
 // sec22 (single-inheritance -> basic_streambuf_proxy<char,...> @+0x0);
@@ -28,6 +33,9 @@ public:
     // non-virtual helpers listed in Discovered below.
     SelectObjectStreamBuf(std::basic_iostream<char, std::char_traits<char> > &stream, int flag);
     ~SelectObjectStreamBuf();
+    int LastStatus();
+    int selectObjectDepackFrame(const char *buf, int len, int *p1, int *p2, char **out, SelectObjectFrame *frame);
+    int selectObjectTransferContent(SelectObjectFrame *frame, const char *buf, int len);
     std::streamsize xsputn(const char *s, std::streamsize n);
     // --- Virtual table slots ---
     // slot[ 0] @ 0x0036802c: SelectObjectStreamBuf::~SelectObjectStreamBuf()
