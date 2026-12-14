@@ -41,10 +41,21 @@
  * no merge with lib_batch7/8 fragments without a rebrew rebind. */
 
 /* Leading bytes are upstream members not traversed by these compare
- * callbacks; only the proven offsets below are evidenced here. */
+ * callbacks; only the proven offsets below are evidenced here.
+ * Field names/types are upstream 1.3.13 (Clients.h/MQTTAsyncUtils.h/
+ * MQTTProtocolClient.c); offsets verified in firmwareExe disassembly:
+ * clientSockCompare @0x382284 ldr [r0,#0xc]; ldr [r2,#0x1c],
+ * cmdMessageIDCompare @0x3822a0 ldr [r0,#0x14],
+ * messageIDCompare @0x386d30 ldr [r0,#8], ptrCompare @0x396260
+ * ldr [r0,#8]/[r1,#8].
+ * Clients.net is by value (Clients.h networkHandles); its socket is
+ * load-proven at Clients+0x1c, wrapper c proven at +0x0c
+ * (MQTTAsyncs/MQTTClients). MQTTAsync_command.token at +0x14 follows
+ * type + 4 callback ptrs. Messages.msgid at +0x08 follows
+ * qos/retain. storageElement.ptr at +0x08 follows file/line (Heap.c). */
 typedef struct {
     unsigned char opaque0[0x1c];
-    int socket; /* +0x1c (clientSockCompare @0x382284 ldr [net,#0x1c]) */
+    int socket; /* +0x1c from Clients base (net.socket) */
 } MQTTNetwork;
 
 typedef struct {
@@ -54,12 +65,13 @@ typedef struct {
 
 typedef struct {
     unsigned char opaque0[0x14];
-    int msgid; /* +0x14 (cmdMessageIDCompare @0x3822a0) */
+    int token; /* +0x14 (MQTTAsync_command.token) */
 } MQTTCommand;
 
 typedef struct {
-    unsigned char opaque0[0x08];
-    int msgid; /* +0x08 (messageIDCompare @0x386d30) */
+    int qos;
+    int retain;
+    int msgid; /* +0x08 (Messages.msgid, Clients.h) */
 } MQTTMessageObj;
 
 typedef struct {
@@ -82,7 +94,8 @@ typedef struct {
 } List;
 
 typedef struct {
-    unsigned char opaque0[0x08];
+    char *file; /* +0x00 (storageElement.file, Heap.c) */
+    int line; /* +0x04 (storageElement.line) */
     void *ptr; /* +0x08 (ptrCompare @0x396260) */
 } HeapItem;
 
@@ -121,7 +134,7 @@ int clientStructCompare(void *a, void *b)
 int cmdMessageIDCompare(void *a, void *b)
 {
     MQTTCommand *cmd = (MQTTCommand *)a;
-    return cmd->msgid == *(int *)b;
+    return cmd->token == *(int *)b;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00386c7c
