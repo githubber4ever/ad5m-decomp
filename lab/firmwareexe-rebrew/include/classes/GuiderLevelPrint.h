@@ -28,7 +28,7 @@ public:
     int m_cnt2;                    // +0x14c
     QTimer *m_timer;               // +0x150
     int m_remainTime;              // +0x154
-    int m_word_158;                // +0x158 (str.w in ctor)
+    int m_levelingFlag158;         // +0x158 (str.w in ctor; zeroed in doStartLeveling @0x1904d4, canonical ff_batch11_dialogs.cpp)
     bool m_bool_15c;               // +0x15c (strb in ctor)
     bool m_bool_15d;               // +0x15d (strb in ctor)
     unsigned char m_pad_15e[2];    // +0x15e..+0x160
@@ -241,5 +241,15 @@ public:
     // 0x0026d758 (48 B) _ZN16GuiderLevelPrint11qt_metacallEN11QMetaObject4CallEiPPv
     //   GuiderLevelPrint::qt_metacall(QMetaObject::Call, int, void**);
 };
+// Offset-verified pins (real Qt bases; fail compile on drift).
+// ILP32-only: LP64 hosts widen pointers/strings and shift offsets.
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
+typedef char glp_assert_qdialog_end[(sizeof(QDialog) == 0x14) ? 1 : -1];
+typedef char glp_assert_ui[( __builtin_offsetof(GuiderLevelPrint, ui) == 0x14) ? 1 : -1];
+typedef char glp_assert_points[( __builtin_offsetof(GuiderLevelPrint, m_points) == 0x1c) ? 1 : -1];
+typedef char glp_assert_cnt1[( __builtin_offsetof(GuiderLevelPrint, m_cnt1) == 0x148) ? 1 : -1];
+typedef char glp_assert_timer[( __builtin_offsetof(GuiderLevelPrint, m_timer) == 0x150) ? 1 : -1];
+typedef char glp_assert_size[(sizeof(GuiderLevelPrint) == 0x168) ? 1 : -1];
+#endif
 
 #endif // REBREW_SCAFFOLD_GUIDERLEVELPRINT_H

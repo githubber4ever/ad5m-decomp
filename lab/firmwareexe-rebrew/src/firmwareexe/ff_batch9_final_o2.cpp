@@ -478,10 +478,10 @@ public:
     // @0x231a0e in startShotPictureThread @0x231a08, then ldrb +0x9b
     // @0x231a18), m_shotThreadStarted +0x9b. +0x08/+0x50 have no
     // locker in any CameraFacade method; kept as pads, not renames.
-    ffsdk::Mutex pad_mtx0;      // +0x08 (unnamed in any TU)
+    ffsdk::Mutex m_mutex0;      // +0x08 (unnamed Mutex slot; canonical camera_ui.cpp m_mutex0)
     ffsdk::Mutex m_openMutex;   // +0x20 (camera_ui.cpp openCamera)
     ffsdk::Mutex m_shotMutex;   // +0x38 (doShotPicture locker @0x231f1e)
-    ffsdk::Mutex pad_mtx3;      // +0x50 (unnamed in any TU)
+    ffsdk::Mutex m_mutex3;      // +0x50 (unnamed Mutex slot; canonical camera_ui.cpp m_mutex3)
     ffsdk::Mutex m_runningMutex; // +0x68 (camera_ui.cpp set/getCameraRunning)
     ffsdk::Mutex m_shotThreadMutex; // +0x80 (startShotPictureThread @0x231a0e)
     bool m_cameraRunning;   // +0x98 (camera_ui.cpp m_cameraRunning)
@@ -633,7 +633,7 @@ GlobalApplication::GlobalApplication(int &argc, char **argv)
 // ADDRESS: FIRMWAREEXE 0x00230e60
 // SYMBOL: _ZN12CameraFacadeC1Ev
 CameraFacade::CameraFacade()
-    : QObject(0), pad_mtx0(), m_openMutex(), m_shotMutex(), pad_mtx3(), m_runningMutex(), m_shotThreadMutex()
+    : QObject(0), m_mutex0(), m_openMutex(), m_shotMutex(), m_mutex3(), m_runningMutex(), m_shotThreadMutex()
 {
     m_shotThreadStarted = false;
     m_control = new CameraControl();

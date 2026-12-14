@@ -130,5 +130,12 @@ public:
     // 0x0027219c (46 B) _ZN21CloudSliceQueueDialog11qt_metacallEN11QMetaObject4CallEiPPv
     //   CloudSliceQueueDialog::qt_metacall(QMetaObject::Call, int, void**);
 };
+// Offset-verified pins (real Qt bases; fail compile on drift).
+// ILP32-only: LP64 hosts widen pointers/strings and shift offsets.
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
+typedef char csq_assert_qdialog_end[(sizeof(QDialog) == 0x14) ? 1 : -1];
+typedef char csq_assert_ui[( __builtin_offsetof(CloudSliceQueueDialog, ui) == 0x14) ? 1 : -1];
+typedef char csq_assert_size[(sizeof(CloudSliceQueueDialog) == 0x1c) ? 1 : -1];
+#endif
 
 #endif // REBREW_SCAFFOLD_CLOUDSLICEQUEUEDIALOG_H

@@ -74,8 +74,19 @@ struct _QRinput_Struct {
 /* __pthread_internal_slist/__pthread_mutex_s/timespec/stat/stat64:
    libc (sys/types.h, time.h, sys/stat.h above) definitions,
    sizeof 4/24/8/88/104 -- identical to the former local DWARF
-   spellings (verified by static_assert in consumers); not
-   redefined here to avoid redefinition/conflict errors. */
+   spellings (pinned below); not redefined here to avoid
+   redefinition/conflict errors. */
+
+/* Offset-verified pins (fail compile on drift).
+   ILP32-only: LP64 hosts widen pointers and shift offsets. */
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
+typedef char dwarf_assert_qrcode_list[(sizeof(struct _QRcode_List) == 8) ? 1 : -1];
+typedef char dwarf_assert_qrinput[(sizeof(struct _QRinput) == 28) ? 1 : -1];
+typedef char dwarf_assert_qrinput_list[(sizeof(struct _QRinput_List) == 20) ? 1 : -1];
+typedef char dwarf_assert_qrinput_struct[(sizeof(struct _QRinput_Struct) == 16) ? 1 : -1];
+typedef char dwarf_assert_pthread_mutex[(sizeof(pthread_mutex_t) == 24) ? 1 : -1];
+typedef char dwarf_assert_timespec[(sizeof(struct timespec) == 8) ? 1 : -1];
+#endif
 
 
 #endif /* REBREW_DWARF_TYPES_H */

@@ -572,5 +572,12 @@ public:
     // 0x002696f8 (48 B) _ZN12SerialObject11qt_metacallEN11QMetaObject4CallEiPPv
     //   SerialObject::qt_metacall(QMetaObject::Call, int, void**);
 };
+// Offset-verified pins (real Qt bases; fail compile on drift).
+// ILP32-only: LP64 hosts widen pointers/strings and shift offsets.
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
+typedef char so_assert_qobject_end[(sizeof(QObject) == 0x08) ? 1 : -1];
+typedef char so_assert_recovery[( __builtin_offsetof(SerialObject, m_recoveryMutex) == 0x08) ? 1 : -1];
+typedef char so_assert_size[(sizeof(SerialObject) == 0x1e4) ? 1 : -1];
+#endif
 
 #endif // REBREW_SCAFFOLD_SERIALOBJECT_H

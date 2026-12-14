@@ -153,7 +153,7 @@ ffsdk::FileInfo::~FileInfo() {}
 namespace WIFINAMESPACE {
 struct wifi_ap_t {
     std::string ssid;  // +0x00 (ff_batch11_print_wifi.cpp: wifi_ap_t{ssid})
-    uint8_t m_reserved04_[0x08]; // +0x04..+0x0b alignment gap (s_1@+0x0c; canonical siblings spell pad_04/pad_4)
+    uint8_t pad_04[0x08]; // +0x04..+0x0b alignment gap (s_1@+0x0c; canonical printer_dialogs.cpp/ff_batch11_print_wifi.cpp pad_04)
     std::string s_1; // +0x0c
     std::string s_2; // +0x10
     ~wifi_ap_t();

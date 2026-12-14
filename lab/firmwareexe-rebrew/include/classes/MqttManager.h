@@ -173,5 +173,13 @@ public:
     // 0x002689e0 (48 B) _ZN11MqttManager11qt_metacallEN11QMetaObject4CallEiPPv
     //   MqttManager::qt_metacall(QMetaObject::Call, int, void**);
 };
+// Offset-verified pins (real Qt bases; fail compile on drift).
+// ILP32-only: LP64 hosts widen pointers/strings and shift offsets.
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
+typedef char mqtt_assert_qobject_end[(sizeof(QObject) == 0x08) ? 1 : -1];
+typedef char mqtt_assert_client[( __builtin_offsetof(MqttManager, m_client) == 0x08) ? 1 : -1];
+typedef char mqtt_assert_server[( __builtin_offsetof(MqttManager, m_server) == 0x14) ? 1 : -1];
+typedef char mqtt_assert_size[(sizeof(MqttManager) == 0x44) ? 1 : -1];
+#endif
 
 #endif // REBREW_SCAFFOLD_MQTTMANAGER_H
