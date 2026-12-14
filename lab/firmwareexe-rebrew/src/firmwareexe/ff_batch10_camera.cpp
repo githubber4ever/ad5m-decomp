@@ -136,13 +136,53 @@ struct V4l2FmtDesc {
     uint32_t reserved[4];    // +0x30 (64B total)
 };
 
+// v4l2_format head at InputCamera +0x10c (20B evidenced prefix):
+// setCameraFrameFormat 0x21fb14 stores type=1@+0x10c,
+// m_frameWidth@+0x110, m_frameHeight@+0x114, 'MJPG'@+0x118,
+// field=4@+0x11c; getCameraFrameFormat 0x21f748 logs fmt.type/
+// pix.width/pix.height/pix.field from the same words. Only the
+// five touched words are spelled; the kernel pix tail stays pad.
+struct V4l2Format {
+    uint32_t type;        // +0x00 (VIDIOC_G_FMT ioctl 0xc0cc5604)
+    uint32_t width;       // +0x04 (pix.width)
+    uint32_t height;      // +0x08 (pix.height)
+    uint32_t pixelformat; // +0x0c ('MJPG')
+    uint32_t field;       // +0x10 (pix.field)
+};
+
+// v4l2_requestbuffers at InputCamera +0x2a4 (20B, ioctl
+// 0xc0145608 in requestVideoBufferFromTheKernel 0x223e74:
+// count=2@+0x2a4, type=1@+0x2a8, memory=1@+0x2ac).
+struct V4l2RequestBuffers {
+    uint32_t count;    // +0x00
+    uint32_t type;     // +0x04
+    uint32_t memory;   // +0x08
+    uint32_t reserved[2]; // +0x0c (20B total)
+};
+
+// v4l2_buffer at InputCamera +0x2b8 (68B, ioctl 0xc0445609 in
+// mapVideoBufferToUserSpace 0x224204: index=0@+0x2b8, type=1@
+// +0x2bc, memory=1@+0x2e8, offset@+0x2ec, length@+0x2f0 fed to
+// mmap). Untouched middle/tail words stay pad.
+struct V4l2Buffer {
+    uint32_t index;    // +0x00
+    uint32_t type;     // +0x04
+    uint8_t pad0[0x28]; // +0x08..+0x2f (bytesused/flags/field/timestamp/...)
+    uint32_t memory;   // +0x30
+    uint32_t offset;   // +0x34
+    uint32_t length;   // +0x38
+    uint8_t pad1[0x08]; // +0x3c..+0x43 (68B total)
+};
+
 struct CameraClientInfo;
 
 // user_buffer_info (getUserBufferInfo 0x21e0d0: str this+0x2b8@[out+0],
-// this+0x2fc@[out+4], m_fd@[out+8], m_clientInfo@[out+12]).
+// this+0x2fc@[out+4], m_fd@[out+8], m_clientInfo@[out+12]). The +0x04
+// word is the mmap starts array: mapVideoBufferToUserSpace 0x224314
+// stores calloc(count,8) there, the loop fills starts[i].start/length.
 struct user_buffer_info {
-    void *mmap;                   // +0x00
-    int field4;                   // +0x04
+    void *mmap;                   // +0x00 (&m_v4l2Buffer)
+    void *mmapStarts;             // +0x04 (was field4)
     int fd;                       // +0x08
     CameraClientInfo *clientInfo; // +0x0c
 };
@@ -188,16 +228,35 @@ public:
     bool m_rtmpStreamStatus;        // +0x20
     uint8_t pad21[3];               // +0x21..+0x23
     ffsdk::Mutex m_rtmpMutex;       // +0x24 (24B -> 0x3c)
-    uint8_t pad3c[0x1c];            // +0x3c..+0x57
+    uint8_t pad3c[0x18];            // +0x3c..+0x53
+    // Device path string at +0x54: ctor 0x21eb84 add.w r0,r4,#84 +
+    // bl string-ctor("/dev/video0" @0x3ae128), D2 disposes [this+84],
+    // openCameraDevice 0x2204e8/0x2204f6 loads [r7,#84] and passes
+    // the data pointer to open(...,0x80002) storing the fd at +0x58.
+    std::string m_devPath;          // +0x54 (4B COW, "/dev/video0")
     int m_fd;                       // +0x58
-    uint8_t pad5c[0x70];            // +0x5c..+0xcb
+    // Frame size at +0x5c/+0x60: ctor 0x21ebd6/0x21ebd8 stores
+    // 480/640; setCameraFrameFormat copies them into the
+    // v4l2_format pix.width/pix.height words (+0x110/+0x114).
+    int m_frameWidth;               // +0x5c (480)
+    int m_frameHeight;              // +0x60 (640)
+    uint8_t pad64[0xcc - 0x64];     // +0x64..+0xcb
     V4l2FmtDesc m_fmtDesc;          // +0xcc (64B -> 0x10c)
-    uint8_t pad10c[0xcc];           // +0x10c..+0x1d7
+    V4l2Format m_fmt;               // +0x10c (20B evidenced head)
+    uint8_t pad120[0x1d8 - 0x120];  // +0x120..+0x1d7
     V4l2StreamParm m_streamParm;    // +0x1d8 (getCameraCaptureFps ioctl target)
-    uint8_t pad1ec[0xcc];           // +0x1ec..0x2b7 (V4l2StreamParm is 20B)
-    uint8_t m_mmap[0x44];           // +0x2b8 (getUserBufferInfo: add.w #0x2b8)
-    int m_field2fc;                 // +0x2fc (getUserBufferInfo ldr [r6,#0x2fc])
-    int m_field300;                 // +0x300 (ctor str.w 0 @0x21ed30)
+    uint8_t pad1ec[0x2a4 - 0x1ec];  // +0x1ec..+0x2a3
+    V4l2RequestBuffers m_reqBufs;   // +0x2a4 (20B -> 0x2b8)
+    V4l2Buffer m_v4l2Buffer;        // +0x2b8 (68B -> 0x2fc; was m_mmap)
+    // mmap starts array at +0x2fc: calloc(count,8) 0x224314, filled
+    // with {start,length} pairs by the mmap loop, handed out via
+    // user_buffer_info.mmapStarts and freed at +0x2fc in
+    // startCaptureImageError 0x21f4cc (munmap per element, then 0).
+    void *m_mmapStarts;             // +0x2fc (was m_field2fc)
+    // Capture thread handle at +0x300: ctor zeroes it 0x21ed30,
+    // stopCameraThreadAndWait 0x221754 tests it and pthread_joins
+    // [this+0x300] via 0x314c4, clearing it after the D2 wait.
+    pthread_t m_thread;             // +0x300 (was m_field300)
     CameraClientInfo *m_clientInfo; // +0x304
     pthread_mutex_t m_snapMutex;    // +0x308 (24B -> 0x320)
     pthread_mutex_t m_openMutex;    // +0x320 (24B -> 0x338)
@@ -283,8 +342,8 @@ void InputCamera::getUserBufferInfo(user_buffer_info &info)
     qCritical() << "../source/videoStreamer/InputCamera.cpp" << __func__;
     info.fd = m_fd;
     info.clientInfo = m_clientInfo;
-    info.field4 = m_field2fc;
-    info.mmap = m_mmap;
+    info.mmapStarts = m_mmapStarts;
+    info.mmap = &m_v4l2Buffer;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0021e274

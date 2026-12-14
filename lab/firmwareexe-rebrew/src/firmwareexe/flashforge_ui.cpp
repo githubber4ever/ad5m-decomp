@@ -1439,10 +1439,13 @@ struct Ui_GuiderQrencode {
     QWidgetBase *accountIcon;     // +0x20 "accountIcon"
     QWidgetBase *accountName;     // +0x24 "accountName"
     QWidgetBase *out;             // +0x28 "out"
-    // +0x30..+0x34: style-string slot @+0x2c (@0x3bfde0) plus one
-    // further unnamed word; drop at +0x34 pins both (former pad2
-    // spanned +0x20..+0x34).
-    uint8_t pad_2c[0x08];         // +0x2c..+0x34 (unnamed in setupUi evidence)
+    // +0x2c/+0x30 stores in setupUi: new widget -> str [r4,#44]/
+    // [r4,#48] then QString::fromUtf8 + setObjectName ("Next"
+    // @0x399630 @0x243504, "title" @0x398a84 @0x2435b0), follow-up
+    // setGeometry/setStyleSheet on each. The @0x3bfde0 out.png
+    // style string belongs to +0x28 out above, not a +0x2c slot.
+    QWidgetBase *next;            // +0x2c "Next"
+    QWidgetBase *title;           // +0x30 "title"
     // +0x34 "drop" (setupUi @0x243650, VA 0x3999d8; was w_34)
     QWidgetBase *drop;            // +0x34
 };
