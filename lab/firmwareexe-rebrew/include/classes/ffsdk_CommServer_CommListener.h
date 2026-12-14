@@ -13,11 +13,14 @@ public:
         // zero-init std::string on ARM32): MachineStatusMsg
         // _ZN5ffsdk10CommServer12CommListener16MachineStatusMsgE
         // @0x6a07c0, MotionModeMsg ...13MotionModeMsgE @0x6a07e0.
-        // No ctor/dtor body in any TU touches derived members:
-        // CommListener is vptr-only (sizeof 4B on ARM32).
+        // Instance layout (canonical ff_batch9_o0_sdk.cpp, offsets
+        // pinned there by static asserts; ctor @0x2723c4
+        // objdump-verified): vptr +0x00, m_a +0x04 and m_b +0x08
+        // (ctor zero-stores both; semantic names unattested, kept
+        // opaque per no-guess rule), sizeof 0x0c on ARM32. Prior
+        // "vptr-only (sizeof 4B)" claim contradicted ctor stores.
         static std::string MachineStatusMsg;
         static std::string MotionModeMsg;
-        CommListener();
         virtual ~CommListener();
         virtual void cmdReceived(const std::string &ip, int port,
                                  const std::string &cmd, std::string &rsp,
@@ -26,6 +29,9 @@ public:
         virtual void deviceEvent(const DeviceEvent &event);
         virtual int cmd_default(const std::string &ip, int port,
                                 const std::string &cmd, std::string &rsp);
+        CommListener();
+        void *m_a; // +0x04 (ctor @0x2723c4 zero-store; name unattested)
+        void *m_b; // +0x08 (ctor @0x2723c4 zero-store; name unattested)
     };
 }; // class CommServer
 } // namespace ffsdk

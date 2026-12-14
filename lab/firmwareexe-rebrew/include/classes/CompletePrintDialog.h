@@ -10,11 +10,14 @@
 // Icon_Type (ctor 2nd arg _ZN19CompletePrintDialogC1E9Icon_Type7QStringS1_P7QWidget
 // @0x2356a4; enumerators canonically named in ff_batch11_dialogs.cpp).
 // Sole derived member is `ui` below: ctor @0x2356a4 stores the
-// 24B (0x18) Ui_CompletePrintDialog allocation at [this+0x18]
-// (str r0,[r4,#24] @0x2356d2) and calls setupUi(this) @0x235860;
-// D1 @0x2354e0 reads ui at +0x18 (ldr r4,[r6,#24]) and deletes it.
-// QDialog head is 0x18 (QObject 8B + QPaintDevice head + data at
-// +0x10), so ui is the first derived member; no pad/field beyond.
+// 24B (0x18) Ui_CompletePrintDialog allocation at [this+0x14]
+// (str r0,[r4,#20] @0x2356d2) and calls setupUi(this) @0x235860;
+// D1 @0x2354e0 reads ui at +0x14 (ldr r0,[r6,#20] @0x2355f0) and
+// deletes it. QDialog head is 0x14 (QObject 8B + QPaintDevice
+// head + data at +0x10), so ui is the first derived member; no
+// pad/field beyond. Verified vs stock .text (objdump-verified
+// 2026-12-14) and ff_batch9_moc02/flashforge_ui QDialog-head
+// 0x14 consensus; prior +0x18 claim contradicted both stores.
 // Canonical layout/dtor pattern per ff_batch11_dialogs.cpp /
 // flashforge_ui.cpp CompletePrintDialog projections.
 enum Icon_Type {
@@ -58,7 +61,7 @@ public:
     // @0x006a24c8, 4B OBJECT GLOBAL sec26 (.bss) = CompletePrintDialog*
     // (.symtab-verified; zero-init, decl-only in this header).
     static CompletePrintDialog *instCompletePrintDialog;
-    Ui_CompletePrintDialog *ui; // +0x18 (ctor @0x2356a4 str [this,#24]; sole derived member)
+    Ui_CompletePrintDialog *ui; // +0x14 (ctor @0x2356a4 str [this,#20] @0x2356d2; sole derived member)
     CompletePrintDialog(Icon_Type type, QString title, QString text, QWidget *parent = 0);
     ~CompletePrintDialog();
     void setLabelText(Icon_Type type, QString text); // _ZN19CompletePrintDialog12setLabelTextE9Icon_Type7QString @0x2352dc
