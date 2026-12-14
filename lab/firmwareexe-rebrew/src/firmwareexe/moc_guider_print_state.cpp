@@ -70,11 +70,22 @@ public:
 
 class QWidget : public QObject {
 public:
+    // Q_OBJECT (Qt 4.8.6 qobjectdefs.h:157-168) redeclares all three
+    // moc virtuals on every QObject-derived class; declaring only
+    // qt_metacall here left metaObject/qt_metacast inherited-only.
+    // Slots stay 0/1/2 (first declared on QObject), so this is
+    // codegen-identical; it matches ff_batch9_moc17.cpp's stub chain
+    // and _ZTV16GuiderPrintState @0x3e1358 slot0 metaObject 0x26d788,
+    // slot1 qt_metacast 0x26d7b4, slot2 qt_metacall 0x26d7e0.
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
 class QDialog : public QWidget {
 public:
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 

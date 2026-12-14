@@ -113,6 +113,13 @@ public:
     // missing dtor pair (inconsistent with the documented vtable).
     virtual ~Home();
     virtual const QMetaObject *metaObject() const;
+    // Q_OBJECT redeclaration (Qt 4.8.6 qobjectdefs.h:157-168):
+    // Home::qt_metacast @0x2679ec is _ZTV4Home slot1; declaring it
+    // here (as moc_guider_print_state.cpp does for GuiderPrintState)
+    // keeps slot1 explicit instead of inherited-only. Slot order is
+    // fixed by QObject's first declarations (metaObject 0,
+    // qt_metacast 1, qt_metacall 2, D1/D0 3/4), so codegen-identical.
+    virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 // ADDRESS: FIRMWAREEXE 0x00267988

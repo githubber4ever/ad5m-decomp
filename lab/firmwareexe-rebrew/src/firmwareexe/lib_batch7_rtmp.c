@@ -170,18 +170,31 @@ static FILE *fmsg;
 /* neednl/clk_tck above are documented binary slots only; no function
  * in this TU accesses them, so they are not declared here. */
 RTMP_LogLevel RTMP_debuglevel = RTMP_LOGERROR; /* =1, log.c initializer */
-extern void rtmp_log_default(int level, const char *fmt, va_list args);
+/* Upstream log.c: `static void rtmp_log_default(...)` (LOCAL
+ * @0x24a6c0 168B .text sec13 in firmwareExe .symtab). Declared
+ * static (not extern) here to match that bind; defined in log.c's
+ * TU (unbound row), same pattern as RTMP_Log below. Reloc-identical
+ * to the extern spelling (verified: same .o relocs/symbols). */
+static void rtmp_log_default(int level, const char *fmt, va_list args);
 static RTMP_LogCallback *cb = rtmp_log_default;
 int RTMP_ctrlC;
 
 extern void SSL_CTX_free(void *ctx);
 extern int SSL_write(void *ssl, const char *buf, int len);
 extern int RTMP_SendCtrl(RTMP *r, short nType, unsigned int nObject, unsigned int nTime);
-extern void AV_erase(void *vals, int *num, int i, int freeit);
+/* Upstream rtmp.c: `static void AV_erase(...)` (LOCAL @0x24b03c
+ * 104B .text sec13); first arg is RTMP_METHOD* upstream
+ * (rtmp.h:231 {AVal name; int num;}, 12B) -- void* here is
+ * codegen-identical (pointer), name kept for DropRequest call. */
+static void AV_erase(void *vals, int *num, int i, int freeit);
 extern int RTMP_SendCreateStream(RTMP *r);
 extern int RTMP_ConnectStream(RTMP *r, int seekTime);
 extern int RTMP_SendPause(RTMP *r, int DoPause, int dTime);
-extern int SendDeleteStream(RTMP *r, double dStreamId);
+/* Upstream rtmp.c:119 `static int SendDeleteStream(RTMP*, double)`
+ * (LOCAL @0x24d800 128B .text sec13); was extern here, RTMP_Delete-
+ * Stream passes m_stream_id (int) converted to double -- matches
+ * upstream `SendDeleteStream(r, r->m_stream_id)` @rtmp.c:1175. */
+static int SendDeleteStream(RTMP *r, double dStreamId);
 extern char *AMF_EncodeInt32(char *output, char *outend, int nVal);
 extern int RTMP_SendPacket(RTMP *r, RTMPPacket *packet, int queue);
 extern void AMFProp_Dump(AMFObjectProperty *prop);
@@ -371,7 +384,9 @@ _Static_assert(offsetof(RTMPLinkTail, socksport) == 0x4194, "Link_socksport");
 _Static_assert(offsetof(RTMPLinkTail, port) == 0x4196, "Link_port");
 _Static_assert(sizeof(RTMPLinkTail) == 0x41f8, "RTMP size (Link tail view)");
 
-extern int add_addr_info(struct sockaddr_in *service, AVal *host, int port);
+/* Upstream rtmp.c:871 `static int add_addr_info(...)`
+ * (LOCAL @0x24b0a4 144B .text sec13). */
+static int add_addr_info(struct sockaddr_in *service, AVal *host, int port);
 extern int RTMP_Connect0(RTMP *r, struct sockaddr *addr);
 extern int RTMP_Connect1(RTMP *r, RTMPPacket *cp);
 
