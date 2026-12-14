@@ -323,6 +323,7 @@ public:
 // of a TU-local QMutexStorage shadow. No method of QMutex is
 // called in this TU (ctor/D1 sites are in the unanchored ctor
 // TU), so lock/unlock decls are inert.
+class QMutexData;
 class QMutex {
 public:
     enum RecursionMode { NonRecursive, Recursive };
@@ -331,7 +332,7 @@ public:
     void lock();
     void unlock();
 private:
-    void *d; // QMutexData *d (qmutex.h)
+    QMutexData *d; // qmutex.h:98 QMutexData *d (4B; was void*)
 };
 
 class QTimer : public QObject {
@@ -507,16 +508,23 @@ static const uint32_t qt_meta_data_ServerListener[] = {
     15, 10, 420, 15, 15, 15, 10, 0,
 };
 
-// TU-local 12B QFile slot spelling: stock ctor calls
-// QFile::QFile() on this+0xa8 (@0xfa820, PLT 0x2e9b4) and D1 calls
-// QFile::close()/QFile::~QFile() on the same slot (@0xffbb0 region).
-// Non-polymorphic stub only sizes the slot here; the real Qt 4.8.6
-// QFile layout lives in ff_batch* TUs that define the ctor/dtor.
-class QFile {
+// Canonical Qt 4.8.6 QFile head: QFile : QIODevice : QObject
+// (qfile.h) is 8B on ARM32 (vptr +0x00, d_ptr +0x04 inherited from
+// QObject; cf. License m_file@+0x18 with m_flag@+0x20 in
+// ff_batch7_ui2.cpp/ff_batch9_moc09.cpp). Stock ServerListener
+// ctor calls QFile::QFile() on this+0xa8 (@0xfa820) and D1 calls
+// QFile::close()/~QFile() on the same slot; the following QTimer*
+// stores land at +0xb4, so the 4B tail word after the 8B QFile
+// head is a ServerListener member (pad_after_file below), not
+// part of QFile -- the former opaque[12] folded it into QFile.
+// QIODevice intermediate is omitted here (TU-local enum stub
+// above only supplies OpenModeFlag); deriving QObject directly
+// keeps the 8B head identical. No QFile member is accessed in
+// this TU, so codegen is unchanged.
+class QFile : public QObject {
 public:
     QFile();
     ~QFile();
-    uint8_t opaque[12]; // +0xa8..+0xb3
     void close();
 };
 
@@ -551,7 +559,8 @@ public:
     void *m_pair90[2];              // +0x90..+0x97 (strd 0,0 @fa806)
     void *m_pair98[2];              // +0x98..+0x9f (strd 0,0 @fa81c)
     void *m_pairA0[2];              // +0xa0..+0xa7 (strd 0,0 @faa1a)
-    QFile m_file;                   // +0xa8..+0xb3 (QFile ctor/close/dtor)
+    QFile m_file;                   // +0xa8..+0xaf (8B QObject head; ctor/close/dtor)
+    uint32_t pad_after_file;        // +0xb0..+0xb3 (unnamed ServerListener word before timers; was inside QFile opaque[12])
     QTimer *m_timerA;               // +0xb4 (new QTimer + connect @faa44)
     QTimer *m_timerB;               // +0xb8 (new QTimer, setInterval 1000 @faaa2)
     int m_heatBeatValue;            // +0xbc

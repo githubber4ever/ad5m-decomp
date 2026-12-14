@@ -560,8 +560,23 @@ typedef char us_assert_req_headers[(offsetof(RequestParam, headers) == 0x0c) ? 1
 typedef char us_assert_req_size[(sizeof(RequestParam) == 0x24) ? 1 : -1];
 typedef char us_assert_resp_size[(sizeof(ResponseResult) == 0x08) ? 1 : -1];
 
+// Canonical layout per ff_batch10_o0_sdk2.cpp ffupserver::NetworkManager
+// (ctor @0x2d2604: m_resumeFrom/m_lastNow doubles, +0x10=1, progress
+// cb/ctx zeroed; progressCB reads +0x08/+0x14/+0x18). Was a static-only
+// 1B shell; only write_func_download is defined in this TU, so spelling
+// the members is codegen-neutral here (no member access/allocation).
 class NetworkManager {
 public:
+    double m_resumeFrom;                         // +0x00
+    double m_lastNow;                            // +0x08
+    int m_field10;                               // +0x10 (ctor str #1; name unevidenced, canonical spelling kept)
+    int (*m_progressCb)(void *, double, double); // +0x14
+    void *m_progressCtx;                         // +0x18
+    NetworkManager();
+    int get(const std::string &url, const RequestParam &param, ResponseResult &result);
+    int post(const std::string &url, const std::string &data, const RequestParam &param, ResponseResult &result);
+    int download(const std::string &url, const std::string &savePath, const RequestParam &param, ResponseResult &result);
+    static size_t write_func_common(void *ptr, size_t size, size_t nmemb, void *stream);
     static size_t write_func_download(void *ptr, size_t size, size_t nmemb, void *stream);
 };
 

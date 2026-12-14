@@ -195,6 +195,7 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
+class QMutexData;
 class QMutex {
 public:
     enum RecursionMode { NonRecursive, Recursive };
@@ -202,7 +203,7 @@ public:
     ~QMutex();
     void lock();
     void unlock();
-    void *d; // Qt 4.8.6 QMutexPrivate* (4B, sole member)
+    QMutexData *d; // Qt 4.8.6 qmutex.h:98 QMutexData *d (4B, sole member)
 };
 
 // Qt 4.8.6 qtimer.h:61 QTimer : public QObject (sizeof 0x18: QObject
@@ -891,7 +892,11 @@ public:
     ];
     SerialObject *m_serial; // +0x14
     Ui_Settings *ui;        // +0x18
-    uint8_t pad1[0x04];     // +0x1c
+    // +0x1c QTimer* per include/classes/Settings.h canonical
+    // (ctor new(24) @0x80d5e, QTimerC1 @0x80d68, store [r4,#28]
+    // @0x80d6c, connect timeout->doRemainTime): was pad1[4],
+    // same 4B slot, no access in this TU so codegen unchanged.
+    QTimer *m_timer;        // +0x1c (was pad1)
     int m_moveStep;         // +0x20 (on_move_1_clicked @0x76568)
     // +0x24: getCameraRunning() result cached here in
     // initSettingCameraWidget @0x75b2c, cleared (false) before
