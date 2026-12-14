@@ -89,22 +89,22 @@ public:
 // PLA/PLA-CF/ABS/PETG/PETG-CF/PA/TPU/PC/PAHT/PA-CF/PET-CF/Custom
 // per case 1..12). Only the type identity matters in this moc TU
 // (confirmType dispatch loads _a[1] as Filament_Type); values
-// unchanged. Enumerator names here (FILAMENT_*) are this TU's
-// local spelling of the same 0..12 values; they do not mangle.
+// unchanged. Enumerator names canonical per printer_dialogs.cpp /
+// language_filament_ui.cpp (Filament_None=0..Filament_Custom=12).
 enum Filament_Type {
-    FILAMENT_TYPE_0 = 0,
-    FILAMENT_PLA = 1,
-    FILAMENT_PLA_CF = 2,
-    FILAMENT_ABS = 3,
-    FILAMENT_PETG = 4,
-    FILAMENT_PETG_CF = 5,
-    FILAMENT_PA = 6,
-    FILAMENT_TPU = 7,
-    FILAMENT_PC = 8,
-    FILAMENT_PAHT = 9,
-    FILAMENT_PA_CF = 10,
-    FILAMENT_PET_CF = 11,
-    FILAMENT_CUSTOM = 12
+    Filament_None = 0,
+    Filament_PLA = 1,
+    Filament_PLA_CF = 2,
+    Filament_ABS = 3,
+    Filament_PETG = 4,
+    Filament_PETG_CF = 5,
+    Filament_PA = 6,
+    Filament_TPU = 7,
+    Filament_PC = 8,
+    Filament_PAHT = 9,
+    Filament_PA_CF = 10,
+    Filament_PET_CF = 11,
+    Filament_Custom = 12
 };
 
 /* No qt_static_metacall_part0 extern here: no such symbol exists in

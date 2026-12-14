@@ -403,11 +403,23 @@ class UpdateManager : public QObject {
 public:
     static const QMetaObject staticMetaObject;
 
-    // Head @+0x08..+0x13 (QObject base +0x00..+0x07): ctor
-    // @0x155a88 zeroes [+0x08],[+0x0c]; +0x08 is
-    // m_packets vector<UpdatePacket> (ff_batch10_net_cloud.cpp:427,
-    // 12B storage), +0x0c unaccessed here. Offsets preserved.
-    std::vector<ffupserver::PackageInfo> m_packetsHead; // +0x08 (12B)
+    // Nested packet type per firmwareExe .symtab
+    // _ZN13UpdateManager20download_packet_infoD1Ev @0x15ada0 +
+    // vector<download_packet_info> instantiations (ff_batch9_struct_dtors.cpp
+    // download_packet_infoD1Ev body traces string members at +0x04/+0x08/+0x0c).
+    // Head @+0x08..+0x13 (QObject base +0x00..+0x07): ctor @0x155a88 zeroes
+    // [+0x08],[+0x0c]; +0x08 is m_packets vector<download_packet_info> (12B
+    // storage; ff_batch10_net_cloud.cpp:427 spells element UpdatePacket, same
+    // 16B type/path/url/md5 layout), +0x0c unaccessed here. Renamed from
+    // m_packetsHead / vector<PackageInfo> (32B element, absent as UpdateManager
+    // member in .symtab); member names do not mangle, layout unchanged.
+    struct download_packet_info {
+        int type;         // +0x00
+        std::string path; // +0x04
+        std::string url;  // +0x08
+        std::string md5;  // +0x0c
+    };
+    std::vector<download_packet_info> m_packets; // +0x08 (12B)
     ffupserver::PackageUpdateInfo m_pkgUpdateInfo; // +0x14 (size 0x18 -> 0x2c)
     ffupserver::PackageType m_pkgType;             // +0x2c
     // +0x30 ffupserver::CheckParam m_checkParam (0x3c): checkUpdateFromUpdateSever @0x152de0

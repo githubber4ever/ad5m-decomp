@@ -103,11 +103,13 @@ qCleanupResources_language__dest_class__::~qCleanupResources_language__dest_clas
 // pthreadM105
 // ============================================================
 
-// Stock Qt 4.8.6 qglobal.h:1881 enum QtMsgType { QtDebugMsg=0,
-// QtWarningMsg=1, QtCriticalMsg=2, QtFatalMsg=3 }; fake spelling
-// below keeps mangling of QDebug(int) unchanged (out-of-line).
-enum QtMsgTypeFake { QtDebugMsgFake = 0, QtWarningMsgFake = 1, QtCriticalMsgFake = 2 };
-// pthreadM105 uses this fake QDebug (68B orig); real Qt QDebug inlines to 140B.
+// Stock Qt 4.8.6 qglobal.h enum QtMsgType { QtDebugMsg=0,
+// QtWarningMsg=1, QtCriticalMsg=2, QtFatalMsg=3 } is the real param
+// type of _ZN6QDebugC1E9QtMsgType @0x3cb6c in firmwareExe .symtab;
+// QDebug(int) here mangles to a phantom absent from .symtab. The
+// call site QDebug(2) below passes QtCriticalMsg (=2) unchanged.
+// pthreadM105 uses this QDebug (68B orig); real Qt QDebug inlines to 140B.
+enum QtMsgType { QtDebugMsg = 0, QtWarningMsg = 1, QtCriticalMsg = 2, QtFatalMsg = 3 };
 // Stock Qt 4.8.6 QDebug (qdebug.h:62-74) is a single `Stream *stream`
 // (Stream{ QTextStream ts; QString buffer; int ref; QtMsgType type;
 // bool space/message_output; }). Only the pointer is touched via
@@ -117,7 +119,7 @@ class QDebug {
 public:
     struct Stream;
     Stream *stream; // +0x00 (only member, Qt 4.8.6 qdebug.h)
-    QDebug(int t);
+    QDebug(QtMsgType t);
     ~QDebug();
     QDebug &operator<<(const char *s);
 };
@@ -166,7 +168,7 @@ public:
 void *pthreadM105(void *arg)
 {
     SerialObject *obj = static_cast<SerialObject *>(arg);
-    QDebug(2) << "pthreadM105" << __FUNCTION__;
+    QDebug(QtCriticalMsg) << "pthreadM105" << __FUNCTION__;
     while (true) {
         obj->hostHeartCheckTemperature();
         sleep(1);

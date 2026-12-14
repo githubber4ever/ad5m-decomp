@@ -275,12 +275,15 @@ public:
     // send @0x27ab50 / recv @0x27ad2c: fd selected at this+0x04,
     // valid flag cleared at this+0x00 on disconnect; ctor
     // @0x27aab0 stores 1@+0x00, fd@+0x04, new Mutex(0x18B,
-    // _ZN5ffsdk5MutexC2Ev @0x278e00)@+0x08. Canonical member types
-    // per ffsdk.cpp NetworkSocket / ff_batch8_ffsdk2.cpp CommServer
-    // (Mutex* at +0x08 was void* here; offset-identical).
-    bool m_valid;  // +0x00
-    int m_fd;      // +0x04
-    Mutex *m_mutex; // +0x08
+    // _ZN5ffsdk5MutexC2Ev @0x278e00)@+0x08. Canonical member names
+    // per ffsdk.cpp NetworkSocket (`socketFd()` _ZNK5ffsdk13NetworkSocket8socketFdEv
+    // @0x27ab20 returns the +0x04 slot; isValid() @0x27ab38 the +0x00
+    // slot) / ff_batch8_ffsdk.cpp (m_socketFd +0x04; Mutex* at +0x08
+    // was void* here). Renamed m_fd -> m_socketFd (member names do
+    // not mangle; offsets/codegen unchanged).
+    bool m_valid;      // +0x00
+    int m_socketFd;    // +0x04
+    Mutex *m_mutex;    // +0x08
 
     NetworkSocket(int fd);
     ~NetworkSocket();
@@ -722,11 +725,11 @@ int ffsdk::NetworkSocket::send(const char *buf, int len)
     while (left > 0) {
         fd_set fds;
         FD_ZERO(&fds);
-        FD_SET(m_fd, &fds);
+        FD_SET(m_socketFd, &fds);
         struct timeval tv;
         tv.tv_sec = 5;
         tv.tv_usec = 0;
-        int ret = select(m_fd + 1, NULL, &fds, NULL, &tv);
+        int ret = select(m_socketFd + 1, NULL, &fds, NULL, &tv);
         if (ret < 0) {
             fprintf(stderr, "src/NetworkSocket.cpp[%d]: NetworkSocket: select fail, %s\n", 59, strerror(errno));
             return -errno;
@@ -734,7 +737,7 @@ int ffsdk::NetworkSocket::send(const char *buf, int len)
         if (ret == 0) {
             return len - bytes;
         }
-        bytes = ::send(m_fd, ptr, left, 0);
+        bytes = ::send(m_socketFd, ptr, left, 0);
         if (bytes < 0) {
             if (errno == EINTR) {
                 bytes = 0;
@@ -758,11 +761,11 @@ int ffsdk::NetworkSocket::recv(char *buf, int len, int timeout)
 {
     fd_set fds;
     FD_ZERO(&fds);
-    FD_SET(m_fd, &fds);
+    FD_SET(m_socketFd, &fds);
     struct timeval tv;
     tv.tv_sec = timeout;
     tv.tv_usec = 0;
-    int ret = select(m_fd + 1, &fds, NULL, NULL, &tv);
+    int ret = select(m_socketFd + 1, &fds, NULL, NULL, &tv);
     if (ret < 0) {
         fprintf(stderr, "src/NetworkSocket.cpp[%d]: NetworkSocket: select fail, %s\n", 93, strerror(errno));
         return -errno;
@@ -770,7 +773,7 @@ int ffsdk::NetworkSocket::recv(char *buf, int len, int timeout)
     if (ret == 0) {
         return 0;
     }
-    int bytes = ::recv(m_fd, buf, len, 0);
+    int bytes = ::recv(m_socketFd, buf, len, 0);
     if (bytes < 0) {
         if (errno == EINTR) {
             bytes = 0;
