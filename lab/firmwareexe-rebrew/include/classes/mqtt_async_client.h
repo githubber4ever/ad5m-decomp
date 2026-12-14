@@ -2,6 +2,9 @@
 #define REBREW_SCAFFOLD_MQTT_ASYNC_CLIENT_H
 
 #include "mqtt_iasync_client.h"
+#include <string>
+#include <vector>
+#include <memory>
 
 // Auto-scaffolded from ELF RTTI (_ZTIN4mqtt12async_clientE @ 0x0069e788,
 // 24B .data.rel.ro sec22, __si_class_type_info virt-base variant) &
@@ -10,6 +13,17 @@
 // @0x0069e680 164B). Qualified-id class-head (`class mqtt::async_client`)
 // is ill-formed C++; namespace form below names the same class.
 namespace mqtt {
+class token;
+class delivery_token;
+class message;
+class callback;
+class connect_options;
+class disconnect_options;
+class subscribe_options;
+class properties;
+class string_collection;
+class iaction_listener;
+template <typename T> class buffer_ref;
 // Base mqtt::iasync_client defined in mqtt_iasync_client.h (sibling
 // scaffold, _ZTVN4mqtt13iasync_clientE @0x0069e680 164B), included
 // above so this header is self-contained standalone (cf.
@@ -17,6 +31,59 @@ namespace mqtt {
 // formerly the includer had to provide the complete base first.
 class async_client : virtual public iasync_client /* -0xa4 (164B) */ {
 public:
+    // Virtual spine verified against stock _ZTVN4mqtt12async_clientE
+    // primary subtable @0x69e84c (332B total, readelf -sW firmwareExe):
+    // slot0 remove_token(token*) precedes D1/D0 (slots 1/2), then
+    // connect/reconnect/disconnect/get_*/is_connected/publish/
+    // set_callback/disable_callbacks/subscribe/unsubscribe/
+    // start/stop_consuming/consume/try_consume (slots 3..38), then
+    // async-only add_token x2 + remove_token(shared_ptr<token>) at
+    // slots 39..41. Declared here (not inherited) because the
+    // iasync_client scaffold header declares no virtuals; any TU
+    // including this header previously emitted a 0-slot vtable for
+    // async_client, so virtual calls through it took wrong offsets.
+    // Signatures are the demangled _ZTV slot targets (paho 1.2).
+    virtual void remove_token(token *);
+    virtual ~async_client();
+    virtual void connect();
+    virtual void connect(connect_options);
+    virtual void connect(connect_options, void *, iaction_listener &);
+    virtual void connect(void *, iaction_listener &);
+    virtual void reconnect();
+    virtual void disconnect();
+    virtual void disconnect(disconnect_options);
+    virtual void disconnect(int);
+    virtual void disconnect(int, void *, iaction_listener &);
+    virtual void disconnect(void *, iaction_listener &);
+    virtual token *get_pending_delivery_token(int) const;
+    virtual std::vector<delivery_token> get_pending_delivery_tokens() const;
+    virtual std::string get_client_id() const;
+    virtual std::string get_server_uri() const;
+    virtual bool is_connected() const;
+    virtual void publish(buffer_ref<char>, const void *, unsigned int, int, bool);
+    virtual void publish(buffer_ref<char>, const void *, unsigned int);
+    virtual void publish(buffer_ref<char>, const void *, unsigned int, int, bool, void *, iaction_listener &);
+    virtual void publish(buffer_ref<char>, buffer_ref<char>, int, bool);
+    virtual void publish(buffer_ref<char>, buffer_ref<char>);
+    virtual void publish(std::shared_ptr<const message>);
+    virtual void publish(std::shared_ptr<const message>, void *, iaction_listener &);
+    virtual void set_callback(callback &);
+    virtual void disable_callbacks();
+    virtual void subscribe(const std::string &, int, const subscribe_options &, const properties &);
+    virtual void subscribe(const std::string &, int, void *, iaction_listener &, const subscribe_options &, const properties &);
+    virtual void subscribe(std::shared_ptr<const string_collection>, const std::vector<int> &, std::shared_ptr<const std::vector<subscribe_options>>, const properties &);
+    virtual void subscribe(std::shared_ptr<const string_collection>, const std::vector<int> &, void *, iaction_listener &, std::shared_ptr<const std::vector<subscribe_options>>, const properties &);
+    virtual void unsubscribe(const std::string &, const properties &);
+    virtual void unsubscribe(std::shared_ptr<const string_collection>, const properties &);
+    virtual void unsubscribe(std::shared_ptr<const string_collection>, void *, iaction_listener &, const properties &);
+    virtual void unsubscribe(const std::string &, void *, iaction_listener &, const properties &);
+    virtual void start_consuming();
+    virtual void stop_consuming();
+    virtual void consume_message();
+    virtual void try_consume_message(std::shared_ptr<const message> *);
+    virtual void add_token(std::shared_ptr<token>);
+    virtual void add_token(std::shared_ptr<delivery_token>);
+    virtual void remove_token(std::shared_ptr<token>);
     // --- Discovered methods (.symtab) ---
     // 0x0004303c (16 B) _ZNK4mqtt12async_client12is_connectedEv
     //   mqtt::async_client::is_connected() const;
