@@ -74,9 +74,8 @@ static __attribute__((used)) void Json::releasePrefixedStringValue(char *value)
 
 // ADDRESS: FIRMWAREEXE 0x002ad730
 // SYMBOL: _ZN4JsonL18releaseStringValueEPcj
-static __attribute__((used)) void Json::releaseStringValue(char *value, unsigned int length)
+static __attribute__((used)) void Json::releaseStringValue(char *value, unsigned int)
 {
-    (void)length;
     free(value);
 }
 
@@ -486,10 +485,8 @@ bool Json::Value::isObject() const
 
 // ADDRESS: FIRMWAREEXE 0x002b214c
 // SYMBOL: _ZN4Json4Path11invalidPathERKSsi
-void Json::Path::invalidPath(const std::string &path, int location)
+void Json::Path::invalidPath(const std::string &, int)
 {
-    (void)path;
-    (void)location;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b269c
@@ -571,9 +568,8 @@ static __attribute__((used)) void AlibabaCloud::OSS::Json::releasePrefixedString
 
 // ADDRESS: FIRMWAREEXE 0x0033a0cc
 // SYMBOL: _ZN12AlibabaCloud3OSS4JsonL18releaseStringValueEPcj
-static __attribute__((used)) void AlibabaCloud::OSS::Json::releaseStringValue(char *value, unsigned int length)
+static __attribute__((used)) void AlibabaCloud::OSS::Json::releaseStringValue(char *value, unsigned int)
 {
-    (void)length;
     free(value);
 }
 
@@ -887,10 +883,8 @@ AlibabaCloud::OSS::Json::ValueIterator::ValueIterator()
 
 // ADDRESS: FIRMWAREEXE 0x0033ddfc
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json4Path11invalidPathERKSsi
-void AlibabaCloud::OSS::Json::Path::invalidPath(const std::string &path, int location)
+void AlibabaCloud::OSS::Json::Path::invalidPath(const std::string &, int)
 {
-    (void)path;
-    (void)location;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0033ea68
