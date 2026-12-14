@@ -56,76 +56,38 @@ typedef struct unz64_file_pos_s {
     ZPOS64_T num_of_file;
 } unz64_file_pos;
 
-/* file_in_zip64_read_info: stream (z_stream) at +0x00, inflate
-   state-pointer layout per zlib z_stream (next_in +0x00 ..
-   state +0x34); total_out word at +0x18 is read by unztell
-   (0x002a9890). Fields below keep every binary-verified offset:
-   pos_in_zipfile +0x40 (unzGetCurrentFileZStreamPos64 sum),
-   total_out_64 +0x68 (unztell64), rest_read_uncompressed +0x80
-   (unzeof), byte_before_the_zipfile +0xc0. Unused spans between
-   them are evidenced only as spacing in this TU's accesses, so
-   they stay as named reserved spans, not guessed upstream names. */
-typedef struct file_in_zip64_read_info_s {
-    uint8_t reserved_stream_prefix[0x18]; /* +0x00..0x17: z_stream head */
-    uLong total_out_32; /* stream.total_out at +0x18 */
-    uint8_t reserved_stream_tail[0x24]; /* +0x1c..0x3f */
-    ZPOS64_T pos_in_zipfile; /* +0x40 */
-    uint8_t reserved_after_pos[0x20]; /* +0x48..0x67 */
-    ZPOS64_T total_out_64; /* +0x68 */
-    uint8_t reserved_after_total64[0x10]; /* +0x70..0x7f */
-    ZPOS64_T rest_read_uncompressed; /* +0x80 */
-    uint8_t reserved_after_rest[0x38]; /* +0x88..0xbf */
-    ZPOS64_T byte_before_the_zipfile; /* +0xc0 */
-} file_in_zip64_read_info_s;
+/* z_stream shape per inflate.c twin (EXACT): next_in +0x00,
+   avail_in +0x04, total_in +0x08, next_out +0x0c, avail_out +0x10,
+   total_out +0x14, msg +0x18, state +0x1c, zalloc +0x20,
+   zfree +0x24, opaque +0x28, data_type +0x2c, adler +0x30,
+   reserved +0x34 (sizeof 0x38). */
+typedef unsigned char Bytef;
+typedef unsigned int uInt;
+typedef void *voidpf;
+typedef voidpf (*alloc_func)(voidpf opaque, uInt items, uInt size);
+typedef void (*free_func)(voidpf opaque, voidpf address);
+struct inflate_state;
+typedef struct z_stream_s {
+    const Bytef *next_in; /* +0x00 */
+    uInt avail_in; /* +0x04 */
+    uLong total_in; /* +0x08 */
+    Bytef *next_out; /* +0x0c */
+    uInt avail_out; /* +0x10 */
+    uLong total_out; /* +0x14 */
+    const char *msg; /* +0x18 */
+    struct inflate_state *state; /* +0x1c */
+    alloc_func zalloc; /* +0x20 */
+    free_func zfree; /* +0x24 */
+    voidpf opaque; /* +0x28 */
+    int data_type; /* +0x2c */
+    uLong adler; /* +0x30 */
+    uLong reserved; /* +0x34 */
+} z_stream;
 
-/* unz_file_info64: embedded cur_file_info at unz64_s +0x80.
-   Offset evidence (same FILE block): unzSetOffset64 (0x002a9c38)
-   add.w #128 / #216 passes +0x80 (cur_file_info) and +0xd8
-   (cur_file_info_internal) to unz64local_GetCurrentFileInfoInternal
-   (0x002a8164), which memcpy's 0x58B to the first out-param;
-   unzGoToNextFile (0x002a89f0) at 0x002a8a56 loads uLong words at
-   +0xa8/+0xac/+0xb0, adds 46, adds pos_in_central_dir (+0x58) and
-   stores back to +0x58 -- i.e. size_filename/size_extrafield/
-   size_comment (central-header fixed part 46 + the three sizes),
-   matching the canonical zip.c twin layout (sizeof 0x58). The
-   former central_dir_offset ZPOS64 at +0xa8 overlapped
-   central_dir_size at +0xac; replaced by this embedded type. */
-typedef struct unz_file_info64_s {
-    uint8_t reserved_head[0x28]; /* +0x00..0x27 vs cur_file_info */
-    uLong size_filename; /* +0x28 (abs +0xa8) */
-    uLong size_extrafield; /* +0x2c (abs +0xac) */
-    uLong size_comment; /* +0x30 (abs +0xb0) */
-    uint8_t reserved_tail[0x24]; /* +0x34..0x57 */
-} unz_file_info64;
-
-/* unz64_s: zfile_func +0x00 (0x38, copied by fill_fopen64_filefunc
-   in unzOpenInternal 0x002a798c), gi at +0x38 (unzGetGlobalInfo64
-   ldmia 16B at +0x38), num_file +0x50 / pos_in_central_dir +0x58
-   (unzGetFilePos64), current_file_ok +0x60, cur_file_info +0x80
-   (0x58; see unz_file_info64), cur_file_info_internal passed at
-   +0xd8 (unzSetOffset64 0x002a9c72, unzGoToNextFile 0x002a8a96;
-   only its first word precedes pfile_in_zip_read in this binary),
-   pfile_in_zip_read at +0xe0 (unzClose ldr [this,#224]),
-   isOpen at +0xe8 (unzOpenInternal str.w [this,#232]). */
-typedef struct unz64_s {
-    uint8_t reserved_zfile_func[0x38]; /* +0x00: unz_filefunc64_def */
-    unz_global_info64 gi; /* +0x38: number_entry (8B), +0x40: size_comment (4B) */
-    uint8_t reserved_after_gi[0x08]; /* +0x48..0x4f */
-    ZPOS64_T num_file; /* +0x50 */
-    ZPOS64_T pos_in_central_dir; /* +0x58 */
-    ZPOS64_T current_file_ok; /* +0x60 */
-    uint8_t reserved_after_current_file_ok[0x18]; /* +0x68..0x7f */
-    unz_file_info64 cur_file_info; /* +0x80 (0x58) */
-    uint8_t reserved_cur_file_info_internal[0x08]; /* +0xd8..0xdf */
-    file_in_zip64_read_info_s *pfile_in_zip_read; /* +0xe0 */
-    uint8_t reserved_after_curfile[0x04]; /* +0xe4..0xe7 (str.w in unzOpenInternal 0x002a7eb2) */
-    int isOpen; /* +0xe8 */
-} unz64_s;
-
-/* Upstream minizip 1.01 filefunc64 signatures (zip.c twin layout;
-   call_zopen64 @0x002acfe0 passes opaque/path/mode, getByte passes
-   opaque/stream/buf/size + testerror opaque/stream). Typed slots
-   replace void* stubs; offsets unchanged (all 4B slots). */
+/* Upstream minizip 1.01 filefunc64 signatures (zip.c/ioapi.c twin
+   layouts; call_zopen64 @0x002acfe0 passes opaque/path/mode,
+   getByte passes opaque/stream/buf/size + testerror
+   opaque/stream). Typed slots; offsets unchanged (all 4B slots). */
 typedef void *(*unz_open_file_func)(void *opaque, const char *filename, int mode);
 typedef unsigned long (*unz_read_file_func)(void *opaque, void *stream, void *buf, unsigned long size);
 typedef unsigned long (*unz_write_file_func)(void *opaque, void *stream, const void *buf, unsigned long size);
@@ -133,7 +95,6 @@ typedef ZPOS64_T (*unz_tell_file_func)(void *opaque, void *stream);
 typedef long (*unz_seek_file_func)(void *opaque, void *stream, ZPOS64_T offset, int origin);
 typedef int (*unz_close_file_func)(void *opaque, void *stream);
 typedef int (*unz_testerror_file_func)(void *opaque, void *stream);
-
 typedef struct {
     unz_open_file_func zopen64_file;   /* +0x00 */
     unz_read_file_func zread_file;     /* +0x04 */
@@ -161,6 +122,135 @@ typedef struct {
     unz_tell32_file_func ztell32_file;
     unz_seek32_file_func zseek32_file;
 } unz_filefunc64_32_def;
+
+/* file_in_zip64_read_info (sizeof 0xd0: malloc(0xd0) in
+   unzOpenCurrentFile3 0x002a90b8). Offset evidence (same FILE
+   block, pfile base = malloc result): read_buffer +0x00
+   (malloc(0x4000) stored 0x002a90dc, freed in unzCloseCurrentFile,
+   null-checked in unzReadCurrentFile); stream at +0x04
+   (inflateInit2_ arg pfile+4 at 0x002a9240, inflate arg pfile+4 at
+   0x002a97d4, unztell loads stream.total_out at +0x18);
+   pos_in_zipfile +0x40 (unzGetCurrentFileZStreamPos64 sum, strd
+   in unzOpenCurrentFile3 0x002a92a6); inflate_init +0x48 (zeroed
+   0x002a9122, set 8 on inflateInit2_ success 0x002a9260, gated
+   cmp #8 before inflateEnd in unzCloseCurrentFile);
+   compressed_size +0x50 (strd from coherency out-param
+   0x002a90e4); total_out_64 +0x68 (unztell64 ldrd, += read in
+   unzReadCurrentFile); crc32 +0x70 (crc32() result stored
+   0x002a9752, init loaded 0x002a9740); rest_read_compressed +0x78
+   (ldrd/strd -= read in unzReadCurrentFile); zfile_func +0x88
+   (44B ldm/stm copy from unz64_s+0x00 in unzOpenCurrentFile3
+   0x002a91d4..0x002a91e0, zread_file at +0x8c); filestream +0xb4
+   (stored from unz64_s+0x30 at 0x002a91c6); compression_method
+   +0xb8 (stored from cur_file_info+0x0c at 0x002a91bc, cmp 12/0
+   in unzReadCurrentFile); byte_before_the_zipfile +0xc0 (strd
+   from unz64_s+0x48 at 0x002a91ec); raw +0xc8 (arg stored
+   0x002a9100, set 1 for bzip2-without-password 0x002a920a).
+   Spans with no naming evidence stay reserved. */
+typedef struct file_in_zip64_read_info_s {
+    Bytef *read_buffer; /* +0x00 */
+    z_stream stream; /* +0x04 (0x38) */
+    uint8_t reserved_after_stream[0x04]; /* +0x3c..0x3f */
+    ZPOS64_T pos_in_zipfile; /* +0x40 */
+    int inflate_init; /* +0x48 */
+    uint8_t reserved_after_inflate_init[0x04]; /* +0x4c..0x4f */
+    ZPOS64_T compressed_size; /* +0x50 */
+    uint8_t reserved_after_compressed_size[0x10]; /* +0x58..0x67 */
+    ZPOS64_T total_out_64; /* +0x68 */
+    uLong crc32; /* +0x70 */
+    uint8_t reserved_after_crc32[0x04]; /* +0x74..0x77 */
+    ZPOS64_T rest_read_compressed; /* +0x78 */
+    ZPOS64_T rest_read_uncompressed; /* +0x80 */
+    unz_filefunc64_32_def zfile_func; /* +0x88 (0x2c) */
+    void *filestream; /* +0xb4 */
+    int compression_method; /* +0xb8 */
+    uint8_t reserved_after_compression_method[0x04]; /* +0xbc..0xbf */
+    ZPOS64_T byte_before_the_zipfile; /* +0xc0 */
+    int raw; /* +0xc8 */
+} file_in_zip64_read_info_s;
+
+/* unz_file_info64: embedded cur_file_info at unz64_s +0x80.
+   Offset evidence (same FILE block): unzSetOffset64 (0x002a9c38)
+   add.w #128 / #216 passes +0x80 (cur_file_info) and +0xd8
+   (cur_file_info_internal) to unz64local_GetCurrentFileInfoInternal
+   (0x002a8164), which memcpy's 0x58B to the first out-param;
+   unzGoToNextFile (0x002a89f0) at 0x002a8a56 loads uLong words at
+   +0xa8/+0xac/+0xb0, adds 46, adds pos_in_central_dir (+0x58) and
+   stores back to +0x58 -- i.e. size_filename/size_extrafield/
+   size_comment (central-header fixed part 46 + the three sizes),
+   matching the canonical zip.c twin layout (sizeof 0x58). The
+   former central_dir_offset ZPOS64 at +0xa8 overlapped
+   central_dir_size at +0xac; replaced by this embedded type.
+   Head/tail field names follow the central-header parse order in
+   unz64local_GetCurrentFileInfoInternal (stack copy, same layout):
+   getShort x4 at +0x00/+0x04/+0x08/+0x0c, getLong (dos_date) at
+   +0x10, getLong (crc) at +0x14, strd (compressed_size) at +0x18,
+   strd (uncompressed_size) at +0x20, getShort sizes/disk/internal
+   at +0x28..+0x38, getLong (external_fa) at +0x3c,
+   DosDateToTmuDate out tm_unz at +0x40. */
+typedef struct unz_file_info64_s {
+    uInt version_made_by; /* +0x00 */
+    uInt version_needed; /* +0x04 */
+    uInt flag_bits; /* +0x08 */
+    uInt compression_method; /* +0x0c */
+    uInt dos_date; /* +0x10 */
+    uLong crc; /* +0x14 */
+    ZPOS64_T compressed_size; /* +0x18 */
+    ZPOS64_T uncompressed_size; /* +0x20 */
+    uLong size_filename; /* +0x28 (abs +0xa8) */
+    uLong size_extrafield; /* +0x2c (abs +0xac) */
+    uLong size_comment; /* +0x30 (abs +0xb0) */
+    uInt disk_number_start; /* +0x34 */
+    uInt internal_fa; /* +0x38 */
+    uLong external_fa; /* +0x3c */
+    tm_unz modified_date; /* +0x40 (0x18) */
+} unz_file_info64;
+
+/* unz64_s (sizeof 0x100: malloc(0x100) in unzOpenInternal
+   0x002a7eb6). Evidence (same FILE block): zfile_func64 +0x00
+   (0x2c copied in unzOpenInternal 0x002a79e6..0x002a79f2,
+   zclose_file at +0x14 / opaque at +0x1c in unzClose);
+   is64bitOpenFunction +0x2c (arg stored 0x002a79fe);
+   filestream +0x30 (zopen64 result stored 0x002a7a16, passed as
+   stream arg throughout); gi at +0x38 (unzGetGlobalInfo64 ldmia
+   16B at +0x38); byte_before_the_zipfile +0x48 (strd computed in
+   unzOpenInternal 0x002a7e8e, seek base added to pos_in_central_dir
+   in unz64local_GetCurrentFileInfoInternal / coherency check);
+   num_file +0x50 / pos_in_central_dir +0x58 (unzGetFilePos64),
+   current_file_ok +0x60; reserved span +0x68..0x7f (strd stores in
+   unzOpenInternal 0x002a7db0/0x002a7de4/0x002a7e9e, no symbolic
+   naming evidence in this TU, kept reserved); cur_file_info
+   +0x80 (0x58; see unz_file_info64); cur_file_info_internal at
+   +0xd8 (unzSetOffset64 0x002a9c72, unzGoToNextFile 0x002a8a96;
+   only its first 8B precede pfile_in_zip_read in this binary);
+   pfile_in_zip_read at +0xe0 (unzClose ldr [this,#224]);
+   is_started +0xe4 (zeroed in unzOpenInternal 0x002a7eb2, set 1
+   after crypt-header read in unzOpenCurrentFile3 0x002a93c8,
+   checked per-block in unzReadCurrentFile); isOpen at +0xe8
+   (unzOpenInternal str.w [this,#232]); keys +0xec and
+   pcrc_32_tab +0xf8 (init_keys(&keys, get_crc_table()) at
+   0x002a92d6 with tab stored at +0xf8; decrypt_byte/update_keys
+   called with &keys + tab in unzOpenCurrentFile3 /
+   unzReadCurrentFile). */
+typedef struct unz64_s {
+    unz_filefunc64_32_def zfile_func64; /* +0x00 (0x2c) */
+    int is64bitOpenFunction; /* +0x2c */
+    void *filestream; /* +0x30 */
+    void *reserved_after_filestream; /* +0x34 */
+    unz_global_info64 gi; /* +0x38: number_entry (8B), +0x40: size_comment (4B) */
+    ZPOS64_T byte_before_the_zipfile; /* +0x48 */
+    ZPOS64_T num_file; /* +0x50 */
+    ZPOS64_T pos_in_central_dir; /* +0x58 */
+    ZPOS64_T current_file_ok; /* +0x60 */
+    uint8_t reserved_after_current_file_ok[0x18]; /* +0x68..0x7f */
+    unz_file_info64 cur_file_info; /* +0x80 (0x58) */
+    uint8_t cur_file_info_internal[0x08]; /* +0xd8..0xdf */
+    file_in_zip64_read_info_s *pfile_in_zip_read; /* +0xe0 */
+    int is_started; /* +0xe4 */
+    int isOpen; /* +0xe8 */
+    unsigned long keys[3]; /* +0xec */
+    const unsigned long *pcrc_32_tab; /* +0xf8 */
+} unz64_s;
 
 // ADDRESS: FIRMWAREEXE 0x002a6fd0
 int update_keys(unsigned long *pkeys, const unsigned long *pcrc_32_tab, int c)
@@ -291,7 +381,7 @@ long unztell(unzFile file)
     if (pfile_in_zip_read_info == NULL)
         return UNZ_PARAMERROR;
 
-    return (long)pfile_in_zip_read_info->total_out_32;
+    return (long)pfile_in_zip_read_info->stream.total_out;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002a98cc
