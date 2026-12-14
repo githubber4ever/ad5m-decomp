@@ -53,6 +53,20 @@ struct Language {
 };
 }
 
+// TU provenance (lane-17 consolidation): class TU language.cpp
+// (30/35 matched) -- pressed/clicked bodies in
+// language_filament_ui.cpp (e.g. on_btnPortuguese_clicked
+// @0x126e88 / on_toolButton_clicked @0x126f8c file-bound there;
+// pressed rows RELOC without file= bind), D0 @0x127138 in
+// ff_batch7_dtors.cpp; initWidget @0x124024, D1/D2 @0x126f90,
+// ctor @0x127154 have no toml row. Moc TU moc_language.cpp (6/7):
+// qt_static_metacall @0x26b5d4/.part.0 + @0x26b6c0 in
+// moc_language.cpp (the one moc_* TU already class-owned),
+// metaObject @0x26b5c0 (moc_meta_object.cpp), confirmLanguage
+// @0x26b6d0 (moc_ui_signals.cpp), qt_metacast @0x26b6f4
+// (moc_metacast.cpp), qt_metacall @0x26b720 (moc_metacall.cpp)
+// -- keep split; rejoining needs toml rehome writes to those
+// four sibling TUs, outside this lane's scope.
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003dc748) & vtable (_ZTV @ 0x003dc758)
 class Language : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003dc200, super=QDialog)

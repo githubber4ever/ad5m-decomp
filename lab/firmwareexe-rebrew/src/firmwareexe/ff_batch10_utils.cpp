@@ -7,14 +7,20 @@
 // split(boost::regex,bool) 0x00217060 (1160B),
 // createThread 0x002174e8, killall 0x002177d8, system 0x00217f28
 // (0x00216ad4 _Rep dispose precedes the block, not Utils).
-// Bodies here (9 ADDRESS-anchored, -O2 -std=gnu++11; `rebrew test`
-// verifies all 9 RELOC): 7 rows are file-bound (leftTrim/rightTrim/
-// trim/toUpper/toLower/startWith/endWith, kind=FUNCTION);
-// combine (0x00216ce4, 382B) and split(std::string) (0x00216f20,
-// 320B) have RELOC toml rows with no file/kind/symbol bind yet
-// (rows hold only size/cflags/status) -- binding them needs
-// `rebrew source register`/`source binding` (toml is not
-// hand-edited here), do not claim them bound.
+// Bodies here (11 ADDRESS-anchored; `rebrew test` verifies all 11
+// RELOC under this TU's two cflags sets, rebrew 6.154.0): 9 Utils
+// bodies (-O2 -std=gnu++11) + setMax/on_btnClose_clicked in the
+// Qt-gated section below (-O2 -std=gnu++11 -ffunction-sections
+// -IQt include per their toml rows). 7 Utils rows are file-bound
+// (leftTrim/rightTrim/trim/toUpper/toLower/startWith/endWith,
+// kind=FUNCTION); combine (0x00216ce4, 382B), split(std::string)
+// (0x00216f20, 320B), setMax (0x000d2ab4, 428B) and
+// on_btnClose_clicked (0x001a9d58, 412B) have RELOC toml rows with
+// no file/kind/symbol bind yet (rows hold only size/cflags/
+// status) -- rehome refuses them ("no function row"); binding
+// them needs `rebrew source register` (dry-run: 11 functions
+// here), which writes rebrew-functions.toml (not hand-edited
+// here), do not claim them bound.
 // isThreadExists body @0x00216f0c (20B, -O2 no -std pin in its
 // ff_batch7_controllers.cpp row) stays bound there (decl-only
 // below emits no code, do not add a second body); consolidating
@@ -23,14 +29,15 @@
 // must define it first) + deleting the body from the
 // out-of-scope ff_batch7_controllers.cpp -- not a plain move.
 // Consolidation re-verified 2026-12-14 lane-17 (rebrew 6.154.0):
-// `source rehome 0x00216f0c=src/firmwareexe/ff_batch10_utils.cpp
+// `source rehome 0x216f0c=src/firmwareexe/ff_batch10_utils.cpp
 // --dry-run` still refuses "does not define
-// Utils::isThreadExists"; applying writes rebrew-functions.toml +
-// ff_batch7_controllers.cpp, both outside this lane's scope.
-// `rebrew test` on this TU: 9/9 RELOC. Register-pending rows
-// combine 0x00216ce4 / split 0x00216f20 toml-verified likewise:
-// size/cflags/status only, no file=/kind=/symbol= -- stay
-// unbound; do not claim a clean utils.cpp rename.
+// Utils::isThreadExists"; rehome of the four unbound rows above
+// (0x216ce4/0x216f20/0xd2ab4/0x1a9d58) refuses "no function row";
+// applying any rebind writes rebrew-functions.toml (+
+// ff_batch7_controllers.cpp for isThreadExists), both outside
+// this lane's scope. `rebrew test` on this TU: 11/11 RELOC
+// (9 Utils + 2 Qt-gated). Register-pending rows stay unbound;
+// do not claim a clean utils.cpp rename.
 // Boost split @0x00217060, createThread @0x002174e8,
 // killall @0x002177d8, system @0x00217f28 are skeleton-only
 // (skeletons/Utils.cpp, no toml row) and need boost::basic_regex
@@ -210,13 +217,14 @@ std::vector<std::string> Utils::split(const std::string &str)
 // @0x001a9d58 (412B). Both stock bodies are
 // `qCritical() << "../source/dialog/<file>.cpp" << __func__`
 // (+ `<< max` for setMax) then one action (m_max=max /
-// close()). Sibling bodies setValue/setButtonText/setLabelText/
-// on_ok_clicked stay bound in ff_batch7_ui.cpp; D0 in
-// ff_batch7_dtors.cpp -- this section is the VA-ordered
-// complement for the two unbound rows, same precedent as
-// ff_batch8_singletons.cpp hosting MainWindow slots. Gated on
-// the Qt include path so the 9 Utils rows above (default
-// cflags, no -I) are unaffected; QDebug stub mirrors
+// close()). Sibling bodies setButtonText/setLabelText/
+// on_ok_clicked stay anchored in ff_batch7_ui.cpp (setValue
+// likewise anchored there, toml row without file= bind); D0 in
+// ff_batch7_dtors.cpp -- this section is the complement for the
+// two unbound rows, same precedent as ff_batch8_singletons.cpp
+// hosting MainWindow slots. Gated on the Qt include path so the
+// 9 Utils rows above (-O2 -std=gnu++11, no -I/-ffunction-sections)
+// are unaffected; QDebug stub mirrors
 // camera_ui.cpp (stock-faithful: const char* insert inlines
 // to QString::fromAscii + QTextStream::operator<<(QString),
 // no quote wrapping; "setMax" literal spells __func__ --

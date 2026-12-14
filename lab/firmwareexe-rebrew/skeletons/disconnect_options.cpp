@@ -1,10 +1,12 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'disconnect_options.cpp'
  * Total: 12 funcs (1,438 B), unmatched: 10 funcs
- * Consolidation (lane-17): mqtt::disconnect_options (+ _builder) is
- * paho-mqtt-cpp third-party (LIBRARY, cf. include/classes/mqtt_token.h
- * scaffold). No src/firmwareexe body yet; only a decl-only forward
- * decl in mqtt_update_mgr.cpp. Library-attribution lane owns matches;
- * keep skeleton separate from first-party Qt TUs.
+ * Consolidation (lane-17, re-verified 2026-12-14): mqtt::disconnect_options
+ * (+ _builder) is paho-mqtt-cpp third-party (LIBRARY, cf.
+ * include/classes/mqtt_token.h scaffold). No src/firmwareexe body
+ * yet and no toml row for any func below (nm -S: update_c_struct
+ * @0x379324 26B .. v5 @0x37984c 68B, D1/D2 weak @0x43304); only a
+ * decl-only forward decl in mqtt_update_mgr.cpp. Library-attribution
+ * lane owns matches; keep skeleton separate from first-party Qt TUs.
  * .rodata globals (.symtab OBJECT GLOBAL sec15, 52B each):
  * _ZN4mqtt18disconnect_options13DFLT_C_STRUCTE @0x6284c8 and
  * _ZN4mqtt18disconnect_options14DFLT_C_STRUCT5E @0x628494 (v5 variant);

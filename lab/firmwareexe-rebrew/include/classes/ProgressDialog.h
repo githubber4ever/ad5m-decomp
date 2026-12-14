@@ -19,12 +19,16 @@ struct ProgressDialog {
 }
 
 // TU provenance (lane-17 consolidation): class TU progressdialog.cpp
-// (7/12 matched) -- bound setButtonText/setLabelText/setValue/
-// on_ok_clicked @0xd2a4c..0xd2ab0 in ff_batch7_ui.cpp, D0 @0xd2e44 in
-// ff_batch7_dtors.cpp; setMax/D1/ctor/setupUi unmatched (see
+// (7/12 matched) -- setButtonText @0xd2a4c / setLabelText @0xd2a54 /
+// on_ok_clicked @0xd2ab0 file-bound in ff_batch7_ui.cpp; setValue
+// @0xd2a5c anchored there (toml RELOC row, no file= bind); setMax
+// @0xd2ab4 body in ff_batch10_utils.cpp Qt-gated section (toml
+// unbound row, -ffunction-sections -IQt cflags); D0 @0xd2e44 in
+// ff_batch7_dtors.cpp; D1/ctor/setupUi have no toml row (see
 // skeletons/progressdialog.cpp). Moc TU moc_progressdialog.cpp (4/4)
-// metaObject/qt_static_metacall/qt_metacast/qt_metacall @0x269b0c..
-// 0x269b58 split across moc_* TUs -- keep separate.
+// metaObject @0x269b0c (moc_meta_object.cpp), qt_static_metacall
+// @0x269b20 + qt_metacall @0x269b58 (ff_batch7_moc.cpp), qt_metacast
+// @0x269b2c (moc_metacast.cpp) -- keep moc_* split separate.
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d8c00) & vtable (_ZTV @ 0x003d8c10)
 class ProgressDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d8b68, super=QDialog)

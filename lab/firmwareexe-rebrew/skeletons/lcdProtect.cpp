@@ -1,15 +1,23 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'lcdProtect.cpp'
  * Total: 7 funcs (2,066 B), unmatched: 4 funcs (tu-coverage 3/7)
  * Consolidation (lane-17, re-verified 2026-12-14): ctor @0x1aa0d4 /
- * D1-D2 @0x1a9ef4 / on_btnClose_clicked @0x1a9d58 (RELOC, ff_batch10_utils.cpp Qt-gated section, lane-17) / have no src/ body
- * yet (showLcdProtect caller + D0 stub live in
- * ff_batch11_mainwindow.cpp / ff_batch7_dtors.cpp). _GLOBAL__sub_I
- * below is static-init glue. First-party-matching lane owns bodies;
+ * D1-D2 @0x1a9ef4 have no toml row and no src/ body yet;
+ * on_btnClose_clicked @0x1a9d58 body lives in ff_batch10_utils.cpp
+ * Qt-gated section (RELOC 412B/31) but its toml row has no
+ * file=/kind=/symbol= bind (cflags -O2 -std=gnu++11
+ * -ffunction-sections -IQt include), so `source rehome
+ * 0x1a9d58=...` refuses "no function row" and `source register`
+ * (dry-run 11 functions) writes rebrew-functions.toml, outside
+ * this lane's scope. D0 @0x1aa0b8 is file-bound in
+ * ff_batch7_dtors.cpp; showLcdProtect caller lives in
+ * ff_batch11_mainwindow.cpp. _GLOBAL__sub_I below is static-init
+ * glue. First-party-matching lane owns the missing bodies;
  * moc_lcdProtect.cpp TU (4/5 matched) methods -- metaObject
- * @0x26e07c, qt_static_metacall @0x26e090, qt_metacast @0x26e09c,
- * qt_metacall @0x26e0c8 per .symtab -- live in moc_meta_object/
- * moc_metacall/moc_metacast/ff_batch7_moc split TUs; keep separate
- * from this class TU. */
+ * @0x26e07c (moc_meta_object.cpp), qt_static_metacall @0x26e090
+ * (ff_batch7_moc.cpp), qt_metacast @0x26e09c
+ * (moc_metacast.cpp), qt_metacall @0x26e0c8 (ff_batch7_moc.cpp,
+ * not moc_metacall.cpp) per toml -- keep the moc_* split TUs
+ * separate from this class TU. */
 
 // ADDRESS: 0x00038738
 // SYMBOL: _GLOBAL__sub_I__ZN10LcdProtect14instLcdProtectE

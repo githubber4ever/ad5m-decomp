@@ -21,14 +21,19 @@ class subscribe_response;
 class unsubscribe_response;
 }
 
-// Canonical layout (lib_batch8_mqttpp.cpp token, RELOC-verified
-// there): vptr +0x00, lock_ +0x04 (24B), cond_ +0x1c (48B), type_
-// +0x50, cli_ +0x54, rc_ +0x58, reasonCode_ +0x5c, errMsg_ +0x60,
-// msgId_ +0x64, topics_ +0x68, userContext_ +0x70, listener_ +0x74,
+// Canonical layout (lib_batch8_mqttpp.cpp token, LIBRARY/RELOC
+// there, kind=LIBRARY "paho-mqtt-cpp 1.2" -- library-attribution
+// lane owns this spelling, not a first-party TU): vptr +0x00,
+// lock_ +0x04 (24B), cond_ +0x1c (48B), type_ +0x50, cli_ +0x54,
+// rc_ +0x58, reasonCode_ +0x5c, errMsg_ +0x60, msgId_ +0x64,
+// topics_ +0x68, userContext_ +0x70, listener_ +0x74,
 // nExpected_ +0x78, complete_ +0x7c. Offsets forced by getters
 // (cli_ +0x54, rc_ +0x58, msgId_ +0x64, complete_ +0x7c); interior
-// spelled per pinned paho token.h member order. Library-attribution
-// lane owns this spelling -- kept in sync with lib_batch8_mqttpp.cpp.
+// spelled per pinned paho token.h member order. Kept in sync with
+// lib_batch8_mqttpp.cpp; TU consolidation (lane-17): do not merge
+// token bodies into first-party Qt TUs, and do not confuse with
+// disconnect_options (skeletons/disconnect_options.cpp, paho TU,
+// no toml rows yet).
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x0069e988) & vtable (_ZTV @ 0x0069e990)
 // Former spelling `class mqtt::token` at namespace scope did not

@@ -10,6 +10,19 @@ namespace ffsdk { class Mutex; }
 class InputCamera;
 class OutputHttp;
 
+// TU provenance (lane-17 consolidation): class TU CameraControl.cpp
+// (10/20 matched per tu-coverage) -- small accessors/setters +
+// clearCameraStreamer/closeCamera/setRtmpStreamStatus bodies in
+// camera_ui.cpp (those three toml RELOC rows carry no file= bind,
+// bodies anchored there); destroyInputAndOutputClass @0x22f964,
+// D1 @0x22fcc0, createInputAndOutputClass @0x2300c4,
+// suspendForEncode @0x2302b4, ctor @0x230500, openCamera
+// @0x230798, syncCreateSnapShot @0x230b64 have no toml row (see
+// skeletons/CameraControl.cpp). Moc TU moc_CameraControl.cpp
+// (4/4): qt_static_metacall @0x271598 (ff_batch7_moc.cpp),
+// metaObject @0x27159c (moc_meta_object.cpp), qt_metacast
+// @0x2715b0 (moc_metacast.cpp), qt_metacall @0x2715dc
+// (moc_metacall.cpp) -- keep separate from this class TU.
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e5dd4) & vtable (_ZTV @ 0x003e5de0)
 class CameraControl : public QObject /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e5d68, super=QObject)

@@ -34,6 +34,16 @@ struct ErrorDialog {
 };
 }
 
+// TU provenance (lane-17 consolidation): class TU errorDialog.cpp
+// (4/9 matched) -- on_close_clicked @0x2366d4 file-bound in
+// ff_batch7_ui2.cpp, D0 @0x236890 in ff_batch7_dtors.cpp;
+// setLabelText @0x23650c, D1/D2 @0x2366e8, ctor @0x2368ac have no
+// toml row (see skeletons/errorDialog.cpp). Moc TU
+// moc_errorDialog.cpp (5/6): metaObject @0x2717dc
+// (moc_meta_object.cpp), qt_static_metacall @0x2717f0
+// (ff_batch7_moc.cpp), sigClose @0x271810 (moc_ui_signals.cpp),
+// qt_metacast @0x271820 (moc_metacast.cpp), qt_metacall @0x27184c
+// (moc_metacall.cpp) -- keep split separate from this class TU.
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e63a0) & vtable (_ZTV @ 0x003e63b0)
 class ErrorDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e62f0, super=QDialog)

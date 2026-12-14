@@ -15,6 +15,16 @@ struct UncompressPrint {
 };
 }
 
+// TU provenance (lane-17 consolidation): class TU uncompressPrint.cpp
+// -- setLabelText @0x252714 file-bound in ff_batch7_ui.cpp, D0
+// @0x2528f0 in ff_batch7_dtors.cpp; D1/D2 @0x25271c and ctor
+// @0x25290c have no toml row. Moc TU moc_uncompressPrint.cpp (4/5):
+// qt_static_metacall @0x271cf4 (ff_batch7_moc.cpp, EXACT),
+// metaObject @0x271cf8 (moc_meta_object.cpp), qt_metacast
+// @0x271d0c (moc_metacast.cpp), qt_metacall @0x271d38
+// (moc_metacall.cpp) -- keep split; distinct from UncompressDialog
+// TU (uncompressDialog.cpp @0x251xxx, moc_uncompressDialog.cpp
+// @0x271cac..), do not merge the VA-adjacent clusters.
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e72fc) & vtable (_ZTV @ 0x003e7308)
 class UncompressPrint : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e7288, super=QDialog)
