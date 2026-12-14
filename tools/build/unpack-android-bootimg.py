@@ -114,15 +114,25 @@ def main(argv: list[str]) -> int:
                 return 1
 
         # Reject slices extending past EOF before allocating/reading them.
-        # Last present slice needs no trailing page padding, matching slice_to.
+        # Middle slices must be followed by their page padding bytes in the
+        # image (offsets are page-aligned), so a truncated middle slice is
+        # rejected even when raw slice bytes happen to fit: total_size must
+        # cover the aligned end of every slice except the last present one,
+        # whose trailing padding may be absent (slice_to reads raw sizes).
         kernel_off = page_size
         ramdisk_off = kernel_off + align_up(kernel_size, page_size)
         second_off = ramdisk_off + align_up(ramdisk_size, page_size)
         total_size = (
             second_off + second_size
             if second_size
-            else ramdisk_off + ramdisk_size
+            else (kernel_off + kernel_size
+                  if ramdisk_size == 0
+                  else ramdisk_off + ramdisk_size)
         )
+        # A present ramdisk with a zero second slice still needs its own
+        # data bytes present (covered above); absent ramdisk+second needs
+        # only kernel bytes. An image ending inside kernel padding (but
+        # after kernel data) is accepted only when no later slice exists.
         if total_size > img_size:
             sys.stderr.write(
                 f"ERROR: image truncated: slices need {total_size} bytes, "

@@ -272,8 +272,10 @@ static int __init sunxi_pwm_init(void)
 	}
 
 	sunxi_pwm_class = class_create(THIS_MODULE, "sunxi_pwm_char_class");
-	if (IS_ERR(sunxi_pwm_class)) {
-		err = PTR_ERR(sunxi_pwm_class);
+	/* class_create returns NULL on failure in some kernel versions
+	 * and ERR_PTR in others; both must be treated as failure. */
+	if (!sunxi_pwm_class || IS_ERR(sunxi_pwm_class)) {
+		err = sunxi_pwm_class ? PTR_ERR(sunxi_pwm_class) : -ENOMEM;
 		PWM_ERR("class_create failed!\n");
 		goto class_err;
 	}
@@ -289,7 +291,10 @@ static int __init sunxi_pwm_init(void)
 	return 0;
 
 device_err:
-	device_destroy(sunxi_pwm_class, sunxi_pwm_dev->chrdev);
+	/* device_create failed: no device exists to destroy. The class
+	 * was created successfully, so it must be destroyed here;
+	 * falling through to class_err without it leaks the class. */
+	class_destroy(sunxi_pwm_class);
 class_err:
 	cdev_del(&(sunxi_pwm_dev->cdev));
 cdev_add_err:
