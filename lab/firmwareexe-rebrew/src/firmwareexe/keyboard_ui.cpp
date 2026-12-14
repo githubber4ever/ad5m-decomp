@@ -13,8 +13,8 @@
 // 17 of the 19 anchors carry file= rows bound to this TU in
 // rebrew-functions.toml; on_specialUp_clicked @0x000e5708 and
 // on_specialDown_clicked @0x000e57a8 are anchored here but their
-// toml rows carry no file= binding yet (no other TU defines them;
-// rebrew test on this file resolves all 19 to RELOC).
+// toml rows carry no file=/kind= binding (no other TU defines
+// them; rebrew test on this file resolves all 19 to RELOC).
 // Sibling Keyboard bodies
 // (displayMode, on_toolButton_del_pressed, slot_*,
 // on_toolButton_*_clicked, ctor/dtor/Enter/get_key_letter)
@@ -190,7 +190,8 @@ public:
 // (full member list there; this TU's stub QDialog base is 8B, so
 // bytes 0x08..0x13 stay pad and ui lands at +0x14 as in the real Qt
 // hierarchy). Consolidation boundary: qt_metacast 0x0026a450 stays in
-// moc_metacast.cpp, qt_static_metacall 0x0026a29c is unbound in
+// moc_metacast.cpp, qt_static_metacall 0x0026a29c carries a
+// sourceless toml row (no file=/kind=) in
 // rebrew-functions.toml, and displayMode/slot_*/ctor/dtor siblings
 // stay in ff_batch11_kb_temp.cpp (real Qt headers).
 //   +0x14 Ui::Keyboard *ui  (ui->lineEdit there)
