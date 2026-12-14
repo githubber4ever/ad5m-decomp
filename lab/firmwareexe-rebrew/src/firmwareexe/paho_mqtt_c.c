@@ -251,6 +251,30 @@ typedef struct ClientsObjStruct {
     char *httpsProxy; /* +0xa4; sizeof(Clients)==168 (0xa8) */
 } ClientsObj;
 
+/* Layout pins (ARM32, verified against upstream headers above and
+ * firmwareExe malloc/str immediates: Clients 168, MQTTCommand.token
+ * +0x14, Messages.msgid +8/nextMessageType +0x2c, HeapItem.ptr +8,
+ * Tree 32). Guard against silent layout drift. */
+_Static_assert(sizeof(ClientsObj) == 168, "Clients size");
+_Static_assert(sizeof(MQTTNetwork) == 48, "MQTTNetwork size");
+_Static_assert(sizeof(MQTTCommand) == 80, "MQTTCommand size");
+_Static_assert(sizeof(MQTTQueuedCommand) == 96, "MQTTQueuedCommand size");
+_Static_assert(sizeof(MessagesObj) == 52, "Messages size");
+_Static_assert(sizeof(MQTTLenString) == 8, "MQTTLenString size");
+_Static_assert(sizeof(List) == 20, "List size");
+_Static_assert(sizeof(HeapItem) == 16, "HeapItem size");
+_Static_assert(sizeof(Node) == 24, "Node size");
+_Static_assert(sizeof(TreeIndex) == 8, "TreeIndex size");
+_Static_assert(sizeof(Tree) == 32, "Tree size");
+_Static_assert(offsetof(MQTTCommand, token) == 0x14, "command token");
+_Static_assert(offsetof(MessagesObj, msgid) == 8, "Messages msgid");
+_Static_assert(offsetof(MessagesObj, nextMessageType) == 0x2c, "Messages next");
+_Static_assert(offsetof(MessagesObj, len) == 0x30, "Messages len");
+_Static_assert(offsetof(HeapItem, ptr) == 8, "HeapItem ptr");
+_Static_assert(offsetof(Tree, indexes) == 16, "Tree indexes");
+_Static_assert(offsetof(ClientsObj, net.socket) == 0x1c, "Clients net.socket");
+_Static_assert(offsetof(ClientsObj, inboundMsgs) == 96, "Clients inbound");
+_Static_assert(offsetof(ClientsObj, context) == 148, "Clients context");
 
 // ADDRESS: FIRMWAREEXE 0x00382284
 int clientSockCompare(void *a, void *b)

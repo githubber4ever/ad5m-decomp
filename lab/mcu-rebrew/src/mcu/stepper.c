@@ -48,6 +48,18 @@ struct stepper {
     uint8_t flags;              /* 0x44 */
 };
 
+/* Layout pins vs upstream Klipper stepper.c (oid_alloc sizeof(*s),
+ * move_queue_setup sizeof(stepper_move)): stepper is 72B with flags
+ * at +0x44, stepper_move is 16B with flags at +0x0c. */
+_Static_assert(sizeof(struct stepper_move) == 16, "stepper_move size");
+_Static_assert(offsetof(struct stepper_move, flags) == 0x0c,
+               "stepper_move flags offset");
+_Static_assert(sizeof(struct stepper) == 72, "stepper size");
+_Static_assert(offsetof(struct stepper, flags) == 0x44, "stepper flags offset");
+_Static_assert(offsetof(struct stepper, step_pin) == 0x20, "stepper step_pin");
+_Static_assert(offsetof(struct stepper, stop_signal) == 0x3c,
+               "stepper stop_signal offset");
+
 enum {
     SF_LAST_DIR = 1 << 0,
     SF_NEXT_DIR = 1 << 1,
