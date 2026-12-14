@@ -164,19 +164,26 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: output must differ from input: {args.output}", file=sys.stderr)
         return 2
 
-    # Bound the read before loading: build_arm32_elf only rejects
-    # oversize input after read_bytes() has already loaded it, so a
+    # Bound the read before loading: build_arm32_elf rejects oversize
+    # input only after read_bytes() has already loaded it, so a
     # multi-GiB input would exhaust memory before any size check.
-    # The ELF32-offset bound (0x1000 header + raw + shstrtab/headers)
-    # plus the 32-bit VA wrap bound both land below 2**32; capping
-    # the read at that ceiling keeps valid inputs working while
-    # refusing absurd files without loading them whole.
+    # Cap at build_arm32_elf's own ELF32 ceiling (0x1000 header +
+    # raw + shstrtab/headers must fit in u32) and read at most
+    # cap+1 bytes: that refuses absurd files without loading them
+    # whole, and a file that grows between stat and read still
+    # trips the length check below instead of wrapping silently.
+    _MAX_INPUT = 0xFFFFFFFF - 0x1000 - 120
     try:
-        if args.optee_bin.stat().st_size > 0xFFFFFFFF:
+        if args.optee_bin.stat().st_size > _MAX_INPUT:
             print(f"error: input file too large for ELF32 image: {args.optee_bin}",
                   file=sys.stderr)
             return 2
-        raw = args.optee_bin.read_bytes()
+        with args.optee_bin.open("rb") as fh:
+            raw = fh.read(_MAX_INPUT + 1)
+        if len(raw) > _MAX_INPUT:
+            print(f"error: input file too large for ELF32 image: {args.optee_bin}",
+                  file=sys.stderr)
+            return 2
     except OSError as exc:
         print(f"error: cannot read input {args.optee_bin}: {exc.strerror or exc}", file=sys.stderr)
         return 2
