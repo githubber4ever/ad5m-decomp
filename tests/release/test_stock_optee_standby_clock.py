@@ -12,6 +12,13 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / 'vendor/optee/standby-src'
 
 
+def _has_binutils(prefix):
+    # This gate runs gcc/ld/nm/objcopy/readelf; gcc alone is not
+    # sufficient (a partial toolchain would fail mid-test instead of
+    # skipping, cf. test_stock_optee_standby_runtime).
+    return all(shutil.which(prefix + t) for t in ('gcc', 'ld', 'nm', 'objcopy', 'readelf'))
+
+
 def _find_cross():
     # Honour $VAR/~ in CROSS_COMPILE like the build scripts and sibling
     # tests (e.g. "$TC/arm-", "~/tc/arm-"); a literal "$TC/..." prefix
@@ -21,7 +28,7 @@ def _find_cross():
     # PATH-relative CROSS_COMPILE (e.g. "arm-linux-gnueabi-") must win
     # verbatim; Path(prefix+'gcc').is_file() alone would miss it and
     # silently fall through to the in-tree pinned path.
-    if env and shutil.which(env + 'gcc') and shutil.which(env + 'readelf'):
+    if env and _has_binutils(env):
         return env
     candidates = [env,
                   str(ROOT / 'vendor/toolchains/'
@@ -48,7 +55,7 @@ def _find_cross():
                               'gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/'
                               'arm-linux-gnueabi-'))
     for prefix in candidates:
-        if prefix and Path(prefix + 'gcc').is_file() and Path(prefix + 'readelf').is_file():
+        if prefix and _has_binutils(prefix):
             return prefix
     # PATH-relative CROSS_COMPILE (e.g. "arm-linux-gnueabi-") must survive
     # verbatim so skipUnless(shutil.which(...)) can find it on PATH; only
@@ -63,7 +70,7 @@ FLAGS = ['-O2', '-marm', '-march=armv7-a', '-mtune=cortex-a9', '-ffreestanding',
          '-fno-builtin', '-fno-unwind-tables', '-ffunction-sections', '-fno-section-anchors']
 
 
-@unittest.skipUnless(shutil.which(CROSS + 'gcc') and shutil.which('qemu-arm'),
+@unittest.skipUnless(_has_binutils(CROSS) and shutil.which('qemu-arm'),
                      'pinned Linaro 5.3.1 and qemu-arm required')
 class StandbyClockTests(unittest.TestCase):
     def test_connected_suffix_relocations_and_ordered_clock_registers(self):

@@ -13,18 +13,26 @@ SOURCE = ROOT / 'vendor/optee/standby-src'
 BUILD = ROOT / 'tools/build/build-stock-optee-standby.sh'
 
 
+def _has_binutils(prefix):
+    # build-stock-optee-standby.sh requires gcc/ld/nm/objcopy and
+    # this gate also runs nm/gcc directly; gcc alone is not
+    # sufficient (a partial toolchain would fail mid-test instead
+    # of skipping).
+    return all(shutil.which(prefix + t) for t in ('gcc', 'ld', 'nm', 'objcopy'))
+
+
 def _resolve_cross():
     # Mirror build-stock-optee-standby.sh: honour CROSS_COMPILE, then the
     # vendor/ and build/ toolchain locations. Previously only vendor/ was
     # checked here, so a build/-only toolchain (make setup-toolchains
     # layout) was a false skip even though the build script would find it.
-    env = os.environ.get('CROSS_COMPILE')
+    env = os.path.expandvars(os.path.expanduser(os.environ.get('CROSS_COMPILE', '')))
     if env:
         return env
     suffix = 'gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'
     for cand in (ROOT / 'vendor/toolchains' / suffix,
                  ROOT / 'build/toolchains' / suffix):
-        if Path(str(cand) + 'gcc').exists():
+        if _has_binutils(str(cand)):
             return str(cand)
     # Mirror the build script's git-common-dir fallback so linked
     # worktrees (toolchain installed only in the primary checkout)
@@ -42,7 +50,7 @@ def _resolve_cross():
         primary = primary.parent
         for cand in (primary / 'vendor/toolchains' / suffix,
                      primary / 'build/toolchains' / suffix):
-            if Path(str(cand) + 'gcc').exists():
+            if _has_binutils(str(cand)):
                 return str(cand)
     return str(ROOT / 'vendor/toolchains' / suffix)
 
@@ -50,7 +58,7 @@ def _resolve_cross():
 CROSS = _resolve_cross()
 
 
-@unittest.skipUnless(shutil.which(CROSS + 'gcc') and shutil.which('qemu-arm'),
+@unittest.skipUnless(_has_binutils(CROSS) and shutil.which('qemu-arm'),
                      'pinned Linaro 5.3.1 and qemu-arm required')
 class FullStandbyTests(unittest.TestCase):
     def test_source_build_strict_gate_and_dram_snapshot(self):

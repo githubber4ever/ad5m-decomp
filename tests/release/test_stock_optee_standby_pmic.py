@@ -12,12 +12,18 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / 'vendor/optee/standby-src'
 
 
+def _has_binutils(prefix):
+    # This gate runs gcc/objcopy/readelf; gcc alone is not sufficient
+    # (a partial toolchain would fail mid-test instead of skipping).
+    return all(shutil.which(prefix + t) for t in ('gcc', 'objcopy', 'readelf'))
+
+
 def _find_cross():
-    env = os.environ.get('CROSS_COMPILE', '')
+    env = os.path.expandvars(os.path.expanduser(os.environ.get('CROSS_COMPILE', '')))
     # PATH-relative CROSS_COMPILE (e.g. "arm-linux-gnueabi-") must win
     # verbatim; Path(prefix+'gcc').is_file() alone would miss it and
     # silently fall through to the in-tree pinned path.
-    if env and shutil.which(env + 'gcc'):
+    if env and _has_binutils(env):
         return env
     candidates = [env,
                   str(ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-')]
@@ -28,7 +34,7 @@ def _find_cross():
         common = subprocess.check_output(['git', 'rev-parse', '--git-common-dir'],
                                          cwd=ROOT, text=True, stderr=subprocess.DEVNULL,
                                          timeout=10).strip()
-    except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired):
+    except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired, OSError):
         common = ''
     if common:
         # git-common-dir is relative to cwd (ROOT) in a worktree; resolve
@@ -40,7 +46,7 @@ def _find_cross():
         primary = common_path.resolve().parent
         candidates.append(str(primary / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'))
     for prefix in candidates:
-        if prefix and Path(prefix + 'gcc').is_file():
+        if prefix and _has_binutils(prefix):
             return prefix
     return candidates[0] or candidates[1]
 
@@ -50,7 +56,7 @@ FLAGS = ['-O2', '-marm', '-march=armv7-a', '-mtune=cortex-a9', '-ffreestanding',
          '-fno-builtin', '-fno-unwind-tables', '-ffunction-sections']
 
 
-@unittest.skipUnless(shutil.which(CROSS + 'gcc') and shutil.which('qemu-arm'),
+@unittest.skipUnless(_has_binutils(CROSS) and shutil.which('qemu-arm'),
                      'pinned Linaro 5.3.1 and qemu-arm required')
 class StandbyPmicTests(unittest.TestCase):
     def test_original_tables_and_linked_descriptor_pointers(self):

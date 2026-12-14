@@ -12,6 +12,13 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / 'vendor/optee/standby-src'
 
 
+def _has_binutils(prefix):
+    # This gate runs gcc/ld/nm/objcopy/readelf; gcc alone is not
+    # sufficient (a partial toolchain would fail mid-test instead of
+    # skipping, cf. test_stock_optee_standby_twi).
+    return all(shutil.which(prefix + t) for t in ('gcc', 'ld', 'nm', 'objcopy', 'readelf'))
+
+
 def _find_cross():
     # Honour $VAR/~ in CROSS_COMPILE like the build scripts: an
     # unexpanded literal prefix never resolves to a compiler and
@@ -25,14 +32,14 @@ def _find_cross():
     try:
         common = subprocess.check_output(['git', 'rev-parse', '--git-common-dir'],
                                          cwd=ROOT, text=True, stderr=subprocess.DEVNULL, timeout=10).strip()
-    except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired):
+    except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired, OSError):
         common = ''
     if common:
         primary = (ROOT / common).resolve().parent if not Path(common).is_absolute() else Path(common).resolve().parent
         candidates.append(str(primary / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'))
         candidates.append(str(primary / 'build/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'))
     for prefix in candidates:
-        if prefix and (Path(prefix + 'gcc').is_file() or shutil.which(prefix + 'gcc')):
+        if prefix and _has_binutils(prefix):
             return prefix
     return candidates[0] or candidates[1]
 
@@ -42,7 +49,7 @@ FLAGS = ['-O2', '-marm', '-march=armv7-a', '-mtune=cortex-a9', '-ffreestanding',
          '-fno-builtin', '-fno-unwind-tables', '-ffunction-sections', '-fno-section-anchors']
 
 
-@unittest.skipUnless(shutil.which(CROSS + 'gcc') and shutil.which('qemu-arm'),
+@unittest.skipUnless(_has_binutils(CROSS) and shutil.which('qemu-arm'),
                      'pinned Linaro 5.3.1 and qemu-arm required')
 class StandbyRegulatorTests(unittest.TestCase):
     def test_connected_block_tables_voltage_enable_and_stack(self):

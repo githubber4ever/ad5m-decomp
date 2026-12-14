@@ -11,6 +11,14 @@ ROOT = Path(__file__).resolve().parents[2]
 PATCH = ROOT / 'vendor/optee/stock-patches/0008-source-standby-wrapper.patch'
 
 
+def _has_binutils(prefix):
+    # This gate and build-stock-optee-standby.sh run
+    # gcc/ld/nm/objcopy; the test itself also runs readelf. gcc alone
+    # is not sufficient (a partial toolchain would fail mid-test
+    # instead of skipping).
+    return all(shutil.which(prefix + t) for t in ('gcc', 'ld', 'nm', 'objcopy', 'readelf'))
+
+
 def _find_cross() -> str:
     """Pinned Linaro 5.3.1 prefix, honouring CROSS_COMPILE like the build scripts.
 
@@ -24,8 +32,8 @@ def _find_cross() -> str:
     test_stock_optee_standby_memory._find_cross); ``Path(prefix + 'gcc')``
     would miss it and silently skip despite a working PATH toolchain.
     """
-    env = os.environ.get('CROSS_COMPILE', '')
-    if env and shutil.which(env + 'gcc'):
+    env = os.path.expandvars(os.path.expanduser(os.environ.get('CROSS_COMPILE', '')))
+    if env and _has_binutils(env):
         return env
     toolchain = 'gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'
     candidates = [
@@ -48,7 +56,7 @@ def _find_cross() -> str:
         candidates.append(str(primary / 'vendor/toolchains' / toolchain))
         candidates.append(str(primary / 'build/toolchains' / toolchain))
     for prefix in candidates:
-        if prefix and Path(prefix + 'gcc').is_file():
+        if prefix and _has_binutils(prefix):
             return prefix
     return candidates[0] or candidates[1]
 
@@ -56,7 +64,7 @@ def _find_cross() -> str:
 CROSS = _find_cross()
 
 
-@unittest.skipUnless(shutil.which(CROSS + 'gcc'), 'pinned Linaro 5.3.1 required')
+@unittest.skipUnless(_has_binutils(CROSS), 'pinned Linaro 5.3.1 required')
 class StandbyWrapperTests(unittest.TestCase):
     def test_source_payload_nop_zero_alignment_and_symbols(self):
         with tempfile.TemporaryDirectory() as folder:

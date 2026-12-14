@@ -11,6 +11,12 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def _has_binutils(prefix):
+    # This gate runs gcc/objcopy/readelf; gcc alone is not sufficient
+    # (a partial toolchain would fail mid-test instead of skipping).
+    return all(shutil.which(prefix + t) for t in ('gcc', 'objcopy', 'readelf'))
+
+
 def _find_cross() -> str:
     """Pinned Linaro 5.3.1 prefix, honouring CROSS_COMPILE like the build scripts.
 
@@ -21,7 +27,7 @@ def _find_cross() -> str:
     via shutil.which, not only Path(...).is_file().
     """
     candidates = [
-        os.environ.get('CROSS_COMPILE', ''),
+        os.path.expandvars(os.path.expanduser(os.environ.get('CROSS_COMPILE', ''))),
         str(ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'),
         str(ROOT / 'build/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'),
     ]
@@ -29,7 +35,7 @@ def _find_cross() -> str:
         common = subprocess.check_output(
             ['git', 'rev-parse', '--git-common-dir'], cwd=ROOT, text=True,
             stderr=subprocess.DEVNULL, timeout=10).strip()
-    except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired):
+    except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired, OSError):
         common = ''
     if common:
         # git-common-dir is relative to cwd (ROOT) in a worktree; resolve
@@ -41,7 +47,7 @@ def _find_cross() -> str:
         candidates.append(str(primary / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'))
         candidates.append(str(primary / 'build/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'))
     for prefix in candidates:
-        if prefix and (Path(prefix + 'gcc').is_file() or shutil.which(prefix + 'gcc')):
+        if prefix and _has_binutils(prefix):
             return prefix
     return candidates[1]
 
@@ -50,7 +56,7 @@ CROSS = _find_cross()
 SOURCE = ROOT / 'vendor/optee/standby-host-src/suspend.S'
 
 
-@unittest.skipUnless(shutil.which(CROSS + 'gcc') and shutil.which('qemu-arm'),
+@unittest.skipUnless(_has_binutils(CROSS) and shutil.which('qemu-arm'),
                      'pinned Linaro 5.3.1 and qemu-arm required')
 class HostSuspendTests(unittest.TestCase):
     def test_source_bytes_relocations_and_parameter_transfer(self):
