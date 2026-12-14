@@ -650,6 +650,15 @@ void SerialObject::setSpeedPrinting(int speed)
 
 // ADDRESS: FIRMWAREEXE 0x000bbc28
 // SYMBOL: _ZN12SerialObject19openExternalLoopFanEv
+// NOTE (batch --all EXTRACT_ERROR): rebrew-functions.toml rows for
+// 0xbbc28/0xbbdd4/0xbbf80 carry demangled-style symbol=
+// "_SerialObject::openExternalLoopFan" etc., which no compiled .obj
+// emits; `rebrew test <file>`/`test 0xVA` resolve via the SYMBOL
+// anchor above (RELOC 426/426B), but `rebrew test --all` uses the
+// toml symbol verbatim and reports EXTRACT_ERROR. Repair belongs to
+// the toml-owning lane: set symbol= to the mangled SYMBOL names
+// here via rebrew CLI (never hand-edit toml); do not rename these
+// C++ definitions or add asm aliases (assembler rejects `::`).
 void SerialObject::openExternalLoopFan()
 {
     sendGcodeCmd("SET_SERVO SERVO=my_servo ANGLE=165", true, APIType_Default, false, false);
@@ -662,6 +671,7 @@ void SerialObject::openExternalLoopFan()
 
 // ADDRESS: FIRMWAREEXE 0x000bbdd4
 // SYMBOL: _ZN12SerialObject19openInternalLoopFanEv
+// See toml-drift note on openExternalLoopFan above (same repair).
 void SerialObject::openInternalLoopFan()
 {
     sendGcodeCmd("SET_SERVO SERVO=my_servo ANGLE=115", true, APIType_Default, false, false);
@@ -674,6 +684,7 @@ void SerialObject::openInternalLoopFan()
 
 // ADDRESS: FIRMWAREEXE 0x000bbf80
 // SYMBOL: _ZN12SerialObject12closeLoopFanEv
+// See toml-drift note on openExternalLoopFan above (same repair).
 void SerialObject::closeLoopFan()
 {
     sendGcodeCmd("SET_SERVO SERVO=my_servo ANGLE=115", true, APIType_Default, false, false);
