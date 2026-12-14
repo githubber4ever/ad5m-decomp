@@ -18,7 +18,15 @@
 // Consolidation blocked by file scope: merging this moc fragment into
 // moc_metacall.cpp (qt_metacall 0x00270350 owner) requires editing
 // that out-of-scope file, so the split is kept. NetworkMode siblings
-// live in ff_batch8_settings_ui.cpp (settings.cpp origin, -O2).
+// (enableSwitch 0x001e68a0, on_reflash_clicked 0x001e68ac) bind in
+// ff_batch7_ui.cpp (-O2 project-default); ff_batch8_settings_ui.cpp
+// only lists NetworkMode:QDialog in its header -- no NetworkMode
+// declaration or body there. Consolidation re-verified 2026-12-14:
+// the moc fragment cannot merge into moc_metacall.cpp, and the
+// sibling methods cannot move here, without editing those
+// out-of-scope files and rebinding in rebrew-functions.toml
+// (rehome refuses C++ methods; rebind refuses .cpp -- see
+// ff_batch8_singletons.cpp header), so the split is retained.
 //
 // Qt meta-object evidence (.symtab): _ZTI11NetworkMode @0x3e52f4
 // (12B, .rodata) base pointer == _ZTI7QDialog @0x6a17f0, and
@@ -115,8 +123,10 @@ namespace Ui { class NetworkMode; }
 // header); ff_batch8_settings_ui already declares QDialog here.
 // ui at +0x14: ctor 0x1e6a74 stores Ui_NetworkMode allocation at
 // [this,#20] (0x1e6a9a) and passes it to Ui_NetworkMode::setupUi
-// (0x1e6b94); enableSwitch 0x1e68a0 loads [this,#20] then
-// [ui,#16] (btn_10 setEnabled). Same +0x14 as ff_batch7_ui.cpp
+// (call site 0x1e6b94; Ui_NetworkMode::setupUi @0x001e6f34, which
+// stores the switchMode widget at [ui,#16], 0x1e73cc); enableSwitch
+// 0x1e68a0 loads [this,#20] then [ui,#16] (switchMode setEnabled).
+// Same +0x14 as ff_batch7_ui.cpp
 // NetworkMode (`UiNetworkMode *ui; // +0x14`); stub QDialog base
 // here is 8B (vptr+d_ptr via QObject), so pad_08[0x0c] places
 // ui at +0x14. Declaration-only in this TU (no use), so the
