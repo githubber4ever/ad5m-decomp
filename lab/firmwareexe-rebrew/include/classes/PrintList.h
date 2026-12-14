@@ -19,6 +19,9 @@ public:
     // QString words at +0x30/+0x34/+0x38. Element type (60B) is
     // not spelled in sibling TUs either; triple words keep
     // verified offsets/types (void** = _M_* heads, as canonical).
+// LIBRARY attribution: PrintList members are first-party
+// FUNCTION; std::vector<_Vector_base> weak instantiations in
+// using TUs are libstdc++ (GCC 4.9.4) LIBRARY, not FUNCTION.
     static const QMetaObject staticMetaObject;
     QReadWriteLock m_lock; // +0x08
     struct StrVec {

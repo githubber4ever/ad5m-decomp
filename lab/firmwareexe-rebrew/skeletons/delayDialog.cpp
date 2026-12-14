@@ -1,6 +1,10 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'delayDialog.cpp'
  * Total: 11 funcs (3,348 B), unmatched: 5 funcs */
 // Canonical layout: include/classes/DelayDialog.h.
+// LIBRARY attribution: no third-party LIBRARY rows in this
+// skeleton; DelayDialog/Ui_DelayDialog rows are first-party
+// FUNCTION (Qt moc/setupUi glue excepted). _GLOBAL__sub_I is
+// TU-init glue, not a DelayDialog FUNCTION.
 
 // ADDRESS: 0x000380ac
 // SYMBOL: _GLOBAL__sub_I__ZN11DelayDialog15instDelayDialogE

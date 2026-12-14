@@ -12,6 +12,10 @@
 // _ZTIN4mqtt15server_responseE @0x69e904; vtable is dtor-only
 // (16B: header + D1/D2@0x37e444 + D0@0x37e4f4), so no data
 // members. Virtual dtor declared here (was missing vs sibling
+// LIBRARY attribution (2026-12-14): mqtt::subscribe_response is
+// third-party LIBRARY (paho-mqtt-cpp 1.2.0, toml kind=LIBRARY
+// RELOC D1/D2 @0x0037e444 56B + D0 @0x0037e4f4 64B), not
+// first-party FUNCTION. D1/D2 share one VA/body (alias pair).
 // mqtt_connect_response.h, which declares its own).
 namespace mqtt {
 class subscribe_response : public server_response /* +0x0 */ {

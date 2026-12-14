@@ -8,6 +8,12 @@
 // rows) is VA-ascending (0x37fe10..0x3975cc); second block (8
 // further rows below at 0x382020..0x3829cc, RELOC-verified,
 // `library bind-source` (non-dry-run) verified 2026-12-14 with
+// Attribution check (2026-12-14): toml rows @0x382020..0x3829cc
+// carry status/size only (no kind/note/file) at audit time;
+// they are LIBRARY (paho-mqtt-c 1.3.13) by upstream symbol, and
+// must be written kind=LIBRARY note='paho-mqtt-c 1.3.13' via
+// `rebrew match-lib --apply` / metadata lane, never hand-edited
+// or retagged FUNCTION.
 // native _MQTTAsync_* symbols; toml write outside TU scope,
 // rows stay size/cflags-only there until metadata lane applies) is
 // VA-ascending within itself but kept after the first block:
