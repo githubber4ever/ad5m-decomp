@@ -24,8 +24,8 @@
 // InventoryConfiguration 0x00315f80. The last three rows are recorded
 // under the D2 alias (stock .symtab aliases D1/D2 at the same THUMB
 // VA+1); the SYMBOL anchors below keep the D1 name the compiled TU
-// emits. Bind the rows only via rebrew promote/match-lib, never by
-// hand-editing rebrew-functions.toml (cf. tinyxml2.cpp header).
+// emits. Bind via toml-lane rebrew promote only, never by hand
+// edit; `library bind-source` is C-only (2026-12-14 audit).
 
 namespace AlibabaCloud {
 namespace OSS {

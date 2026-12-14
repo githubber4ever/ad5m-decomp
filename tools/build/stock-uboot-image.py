@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Recover control-DTB configuration and pack a source-built AD5M U-Boot image."""
-from pathlib import Path
+import os
 import struct
 import sys
+from pathlib import Path
 
 STAMP = 0x5F0A6C39
 FDT_MAGIC = b'\xd0\x0d\xfe\xed'
@@ -114,5 +115,7 @@ if __name__ == '__main__':
             raise ValueError('usage: stock-uboot-image.py extract-dtb REFERENCE OUTPUT | pack CORE COMPILED_DTB REFERENCE OUTPUT | pack-standalone CORE COMPILED_DTB OUTPUT')
         with Path(sys.argv[-1]).open('xb') as stream:
             stream.write(result)
+            stream.flush()
+            os.fsync(stream.fileno())
     except (IndexError, OSError, ValueError) as exc:
         raise SystemExit(str(exc))

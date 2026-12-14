@@ -44,6 +44,7 @@ typedef struct zlib_filefunc64_def_s {
 
 typedef struct zlib_filefunc64_32_def_s {
     zlib_filefunc64_def zfile_func64;
+    /* minizip 1.2.11 (contrib/minizip/ioapi.h): 32-bit fallbacks. */
     open_file_func zopen32_file;
     tell_file_func ztell32_file;
     seek_file_func zseek32_file;

@@ -24,8 +24,9 @@
 // 55 ADDRESS anchors here. Correction 2026-12-14: VA audit confirms
 // that count -- 54 of 55 anchors bound LIBRARY in this file, only
 // 0x0034e23c unbound (kind=LIBRARY, -fPIC match-lib row, no file);
-// binding it needs `rebrew library bind-source` (toml not in
-// writable scope this run), not a hand edit.
+// binding it needs a toml-lane promote/rebind (2026-12-14 audit:
+// `library bind-source` is C-only and rejects this C++ symbol),
+// never a hand edit.
 
 namespace AlibabaCloud {
 namespace OSS {
