@@ -1407,6 +1407,12 @@ AlibabaCloud::OSS::OutputFormat::~OutputFormat() {}
 class JSONOutputFormat : public OutputFormat {
 public:
     virtual ~JSONOutputFormat();
+    // Stock _ZTV...16JSONOutputFormatE 0x69e450 28B: concrete
+    // toXML/Type in slots 5-6 (not __cxa_pure_virtual); declaring
+    // the overrides keeps those slots concrete. Bodies are
+    // undefined here (defined in the JSONOutputFormat TU).
+    virtual const _M &toXML() const;
+    virtual const _M &Type() const;
 private:
     uint8_t p0_[4];
     _M m0_;
@@ -1418,6 +1424,10 @@ AlibabaCloud::OSS::JSONOutputFormat::~JSONOutputFormat() {}
 class CSVOutputFormat : public OutputFormat {
 public:
     virtual ~CSVOutputFormat();
+    // Stock _ZTV...15CSVOutputFormatE 0x69e470 28B: concrete
+    // toXML/Type in slots 5-6 (not __cxa_pure_virtual); see JSON.
+    virtual const _M &toXML() const;
+    virtual const _M &Type() const;
 private:
     uint8_t p0_[4];
     _M m0_;
