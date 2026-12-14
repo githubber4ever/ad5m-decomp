@@ -89,7 +89,7 @@ public:
     void setPlatformHeat(int temp);
     void setNozzleHeat(int temp);
     void setSaveConfig(bool v);
-    void apiClientOpen(); // _ZN12SerialObject13apiClientOpenEv (void, 6B .text; serial_object.cpp canonical)
+    int apiClientOpen(); // _ZN12SerialObject13apiClientOpenEv
     QString getTemperatureStr();
     QString sendGcodeCmd(QString cmd, bool wait = true, APIType type = APIType_0, bool a = false, bool b = false);
 };
