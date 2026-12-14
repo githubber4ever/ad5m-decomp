@@ -7,8 +7,8 @@
 // moc_metacast.cpp), qt_metacall 0x271b6c (0x26 B, moc_metacall.cpp
 // canonical; TU-local bridge below). metaObject lives in
 // moc_meta_object.cpp. Rejoining needs rebinding those file=
-// entries in rebrew-functions.toml (outside this lane's writable
-// scope); keep separated from GuiderQrencode app bodies.
+// entries in rebrew-functions.toml; keep separated from
+// GuiderQrencode app bodies.
 #include <stdint.h>
 #include <stddef.h>
 

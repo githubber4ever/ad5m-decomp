@@ -6,14 +6,13 @@
 #include <map>
 #include <memory>
 
-// Consolidation re-verified 2026-12-14 (rebrew --no-promote = pass):
-// this TU is already the single class-owned home for the whole
+// This TU is the single class-owned home for the whole
 // ssio::message hierarchy (sio_message.h, 26 anchored bodies,
 // VA-contiguous 0x0016af70-0x0016b754 in firmwareExe .symtab, all
 // -O2 -std=gnu++11, no other TU defines these ssio:: symbols).
 // Renaming to sio_message.cpp would need a rebrew rehome per VA
-// (never hand-edited toml) + file out of writable scope this run;
-// bodies stay put, no VA moved, no duplicate VA created.
+// (rebrew-functions.toml is never hand-edited); bodies stay put,
+// no VA moved, no duplicate VA created.
 // sio_message.h (class-owned TU): ssio::message hierarchy (message +
 // int/double/string/object_message). All 26 functions share -O2
 // -std=gnu++11; VA range is contiguous 0x0016af70-0x0016b754.

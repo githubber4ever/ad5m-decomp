@@ -9,19 +9,19 @@
 // ff_batch8_cloud_upserver.cpp; they are kept here VA-sorted after the ffsdk
 // blocks because rebrew-functions.toml binds these VAs to this file and must
 // not be hand-edited. Bodies unchanged. Do not merge with -O2 Qt TUs.
-// Consolidation audit 2026-12-13: residual blocks below are already
-// grouped by original .o in VA order (CloudClient.cpp run
-// @0x002c7e74; NetworkManager.cpp ::NetworkManager
-// write_func_common @0x002caa80 between setTimeout @0x2caa50 and
-// write_func_download @0x2cab1c; UpdateServerImpl.cpp checkUpdate
-// @0x002cb94c + checkThreadFunc @0x002cde2c; second
-// NetworkManager.cpp ffupserver::NetworkManager write_func_common
-// @0x002d2648 between C1 @0x2d2604 and write_func_download
-// @0x2d26e4), all -O0 -std=gnu++11. Absorbing them into the
-// canonical ffupserver.cpp / ff_batch8_cloud_upserver.cpp needs
-// rebinding file= entries in rebrew-functions.toml (outside this
-// lane's writable scope); the ffupserver namespace must NOT be
-// merged across checkThreadFunc here because rebrew's anchor
+// Residual blocks below are grouped by original .o in VA order
+// (CloudClient.cpp run @0x002c7e74; NetworkManager.cpp
+// ::NetworkManager write_func_common @0x002caa80 between
+// setTimeout @0x2caa50 and write_func_download @0x2cab1c;
+// UpdateServerImpl.cpp checkUpdate @0x002cb94c + checkThreadFunc
+// @0x002cde2c; second NetworkManager.cpp
+// ffupserver::NetworkManager write_func_common @0x002d2648 between
+// C1 @0x2d2604 and write_func_download @0x2d26e4), all -O0
+// -std=gnu++11. Absorbing them into the canonical
+// ffupserver.cpp / ff_batch8_cloud_upserver.cpp needs rebinding
+// file= entries in rebrew-functions.toml; the ffupserver
+// namespace must NOT be merged across checkThreadFunc here
+// because rebrew's anchor
 // binding matches the qualified definition form (verified:
 // in-namespace form drops 0x002cde2c/0x002d2648 with
 // anchor-names-another-function warnings).

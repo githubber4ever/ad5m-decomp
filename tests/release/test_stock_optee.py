@@ -1,11 +1,15 @@
 """Check reconstruction input rejection without compiling target code."""
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / 'tools/build/build-stock-optee.sh'
+BASH = shutil.which('bash')
+if BASH is None:
+    raise unittest.SkipTest('bash not found on PATH; cannot run build-stock-optee.sh checks')
 
 
 class OpteeBuildTest(unittest.TestCase):
@@ -18,7 +22,7 @@ class OpteeBuildTest(unittest.TestCase):
             output.mkdir()
             sentinel = output / 'keep'
             sentinel.write_text('existing output')
-            result = subprocess.run(['bash', str(SCRIPT), str(archive), str(output)],
+            result = subprocess.run([BASH, str(SCRIPT), str(archive), str(output)],
                                     capture_output=True, text=True)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn('Output directory must be new', result.stderr)
@@ -31,7 +35,7 @@ class OpteeBuildTest(unittest.TestCase):
             archive = root / 'source.tar.gz'
             archive.write_bytes(b'not the pinned source')
             output = root / 'output'
-            result = subprocess.run(['bash', str(SCRIPT), str(archive), str(output)],
+            result = subprocess.run([BASH, str(SCRIPT), str(archive), str(output)],
                                     capture_output=True, text=True)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn('OP-TEE source archive SHA-256 mismatch', result.stderr)
