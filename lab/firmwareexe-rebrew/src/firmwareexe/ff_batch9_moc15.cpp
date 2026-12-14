@@ -61,13 +61,18 @@
 // superdata/stringdata/data/extradata layout is qobjectdefs.h:468-473
 // (binary _ZN11NetworkMode16staticMetaObjectE @0x3e5210, 16B).
 // Stubs mirror sibling moc TUs' QObject (metaObject, qt_metacast,
-// qt_metacall; no ~QObject -- declaring ~QObject here made GCC 4.9
-// IPA emit qt_metacall between .part.1 and the wrapper, breaking
-// the 8B wrapper's branch offset) plus the QWidget/QDialog
-// qt_metacall overrides the stock qt_metacall dispatches to.
-// Declaration-only: this TU defines only qt_static_metacall, and
-// NetworkMode's key function (qt_metacall) is defined in
-// moc_metacall.cpp, so no NetworkMode vtable is emitted here.
+// qt_metacall; no ~QObject -- declaring ~QObject here, inline or
+// declared-only, made GCC 4.9 IPA emit qt_metacall between .part.1
+// and the wrapper: wrapper->.part.1 distance 0x40 vs stock 0x18,
+// wrapper byte 4 f0->dc, EXACT->NEAR_MATCHING; re-verified
+// 2026-12-14) plus the QWidget/QDialog qt_metacall overrides the
+// stock qt_metacall dispatches to. This TU defines only
+// qt_static_metacall (+ untracked qt_metacall below); key
+// function qt_metacall is defined in moc_metacall.cpp, but GCC
+// still emits a truncated 20B stub _ZTV11NetworkMode here
+// (slots metaObject/qt_metacast/qt_metacall only, vs stock
+// 264B @0x3e5300 with D1/D0 at +0x14/+0x18) -- load-bearing
+// tradeoff: adding the D1/D0 slots breaks the 8B wrapper.
 #if defined(__has_include) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>) && __has_include(<QtGui/QWidget>) && __has_include(<QtGui/QDialog>)
 #include <QtCore/QMetaObject>
 #include <QtCore/QObject>
