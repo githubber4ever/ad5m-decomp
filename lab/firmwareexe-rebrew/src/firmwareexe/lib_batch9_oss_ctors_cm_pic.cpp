@@ -3,6 +3,8 @@
 #include <utility>
 
 // PIC copy/move-ctor layout stubs for AlibabaCloud::OSS (aliyun-oss-cpp-sdk).
+// All 47 anchored bodies in this TU are third-party LIBRARY symbols
+// (AlibabaCloud::OSS copy/move ctors), not first-party FlashForge code.
 // _MC<N> = N-byte copyable member, _MM<N> = N-byte movable member,
 // _VBaseC<N>/_VBaseM<N> = polymorphic base with N bytes payload after vptr,
 // _VBaseC0/_VBaseM0 = empty polymorphic base (vptr only). Field splits are
