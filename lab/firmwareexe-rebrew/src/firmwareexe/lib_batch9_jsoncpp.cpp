@@ -618,6 +618,7 @@ Json::PathArgument::PathArgument(const PathArgument &other) : key_(other.key_), 
 // SYMBOL: _ZN4Json12PathArgumentC1EOS0_
 Json::PathArgument::PathArgument(PathArgument &&other) : key_(other.key_), index_(other.index_), kind_(other.kind_) {}
 
+// --- json_reader.cpp cluster @0x2bc2d0..0x2bcc18 (STT_FILE; VA-ordered) ---
 // ADDRESS: FIRMWAREEXE 0x002bc2d0
 // SYMBOL: _ZN4Json17CharReaderBuilderixERKSs
 Value &Json::CharReaderBuilder::operator[](const std::string &key) {
@@ -636,6 +637,7 @@ Json::CharReader::~CharReader() {}
 // SYMBOL: _ZN4Json10CharReader7FactoryC1Ev
 Json::CharReader::Factory::Factory() {}
 
+// --- json_writer.cpp cluster @0x2c304c..0x2c6a78 (STT_FILE; VA-ordered) ---
 // ADDRESS: FIRMWAREEXE 0x002c304c
 // SYMBOL: _ZN4Json6WriterD1Ev
 Json::Writer::~Writer() {}

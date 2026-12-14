@@ -293,6 +293,8 @@ private:
 
 // VA-ordered definitions (.symtab ascending; class decls hoisted above)
 
+
+// --- appClient.cpp cluster @0x1d0a04..0x2d6834 (STT_FILE; VA-ordered, -O0 LIBRARY) ---
 // ADDRESS: FIRMWAREEXE 0x001d0a04
 // SYMBOL: _ZN12AlibabaCloud3OSS9OssResultD1Ev
 // ADDRESS: FIRMWAREEXE 0x001d0d70
@@ -303,6 +305,8 @@ AlibabaCloud::OSS::OssResult::~OssResult() {}
 // SYMBOL: _ZN12AlibabaCloud3OSS8OssErrorD1Ev
 AlibabaCloud::OSS::OssError::~OssError() {}
 
+
+// --- ClientConfiguration.cc cluster @0x2d6834..0x2f47c4 (STT_FILE; VA-ordered, -O0 LIBRARY) ---
 // ADDRESS: FIRMWAREEXE 0x002d6834
 // SYMBOL: _ZNK12AlibabaCloud3OSS5Error6StatusEv
 long AlibabaCloud::OSS::Error::Status() const
@@ -317,6 +321,8 @@ const std::string &AlibabaCloud::OSS::Error::Message() const
     return message_;
 }
 
+
+// --- Credentials.cc cluster @0x2f47c4..0x2f6410 (STT_FILE; VA-ordered, -O0 LIBRARY) ---
 // ADDRESS: FIRMWAREEXE 0x002f47c4
 // SYMBOL: _ZN12AlibabaCloud3OSS11CredentialsC2ERKSsS3_S3_
 AlibabaCloud::OSS::Credentials::Credentials(const std::string &accessKeyId, const std::string &accessKeySecret, const std::string &sessionToken)
@@ -374,6 +380,8 @@ void AlibabaCloud::OSS::Credentials::setSessionToken(const std::string &sessionT
     sessionToken_ = sessionToken;
 }
 
+
+// --- CurlHttpClient.cc cluster @0x2f6410..0x2f8630 (STT_FILE; VA-ordered, -O0 LIBRARY) ---
 // ADDRESS: FIRMWAREEXE 0x002f6410
 // SYMBOL: _ZNK12AlibabaCloud3OSS11HttpRequest13hasCheckCrc64Ev
 bool AlibabaCloud::OSS::HttpRequest::hasCheckCrc64() const
@@ -395,6 +403,8 @@ void AlibabaCloud::OSS::HttpRequest::setTransferedBytes(int64_t value)
     transferedBytes_ = value;
 }
 
+
+// --- HttpRequest.cc cluster @0x2f8630..0x2f8a58 (STT_FILE; VA-ordered, -O0 LIBRARY) ---
 // ADDRESS: FIRMWAREEXE 0x002f8630
 // SYMBOL: _ZNK12AlibabaCloud3OSS11HttpRequest6methodEv
 Http::Method AlibabaCloud::OSS::HttpRequest::method() const
@@ -423,6 +433,8 @@ Url AlibabaCloud::OSS::HttpRequest::url() const
     return url_;
 }
 
+
+// --- HttpResponse.cc cluster @0x2f8a58..0x2f8d80 (STT_FILE; VA-ordered, -O0 LIBRARY) ---
 // ADDRESS: FIRMWAREEXE 0x002f8a58
 // SYMBOL: _ZNK12AlibabaCloud3OSS12HttpResponse7requestEv
 const HttpRequest &AlibabaCloud::OSS::HttpResponse::request() const
@@ -465,6 +477,8 @@ std::string AlibabaCloud::OSS::HttpResponse::statusMsg() const
     return statusMsg_;
 }
 
+
+// --- Url.cc cluster @0x2f8d80..0x315abc (STT_FILE; VA-ordered, -O0 LIBRARY) ---
 // ADDRESS: FIRMWAREEXE 0x002f8d80
 // SYMBOL: _ZNK12AlibabaCloud3OSS3UrlneERKS1_
 bool AlibabaCloud::OSS::Url::operator!=(const Url &url) const
@@ -584,6 +598,8 @@ std::string AlibabaCloud::OSS::Url::userName() const
     return userName_;
 }
 
+
+// --- OssClientImpl.cc cluster @0x315abc..0x325368 (STT_FILE; VA-ordered, -O0 LIBRARY) ---
 // ADDRESS: FIRMWAREEXE 0x00315abc
 // SYMBOL: _ZN12AlibabaCloud3OSS11HttpRequest13setCheckCrc64Eb
 void AlibabaCloud::OSS::HttpRequest::setCheckCrc64(bool enable)
@@ -681,6 +697,8 @@ AlibabaCloud::OSS::Part::~Part()
 {
 }
 
+
+// --- ResumableUploader.cc cluster @0x325368..0x350d60 (STT_FILE; VA-ordered, -O0 LIBRARY) ---
 // ADDRESS: FIRMWAREEXE 0x00325368
 // SYMBOL: _ZNK12AlibabaCloud3OSS4Part10PartNumberEv
 int32_t AlibabaCloud::OSS::Part::PartNumber() const
@@ -702,6 +720,8 @@ uint64_t AlibabaCloud::OSS::Part::CRC64() const
     return cRC64_;
 }
 
+
+// --- Client.cc cluster @0x350d60..0x3529c4 (STT_FILE; VA-ordered, -O0 LIBRARY) ---
 // ADDRESS: FIRMWAREEXE 0x00350d60
 // SYMBOL: _ZN12AlibabaCloud3OSS5Error9setStatusEl
 void AlibabaCloud::OSS::Error::setStatus(long status)
@@ -730,6 +750,8 @@ void AlibabaCloud::OSS::Error::setHeaders(const HeaderCollection &headers)
     headers_ = headers;
 }
 
+
+// --- HttpMessage.cc cluster @0x3529c4..0x36d8cc (STT_FILE; VA-ordered, -O0 LIBRARY) ---
 // ADDRESS: FIRMWAREEXE 0x003529c4
 // SYMBOL: _ZN12AlibabaCloud3OSS11HttpMessage12removeHeaderERKSs
 void AlibabaCloud::OSS::HttpMessage::removeHeader(const std::string &name)
@@ -744,6 +766,8 @@ const HeaderCollection &AlibabaCloud::OSS::HttpMessage::Headers() const
     return headers_;
 }
 
+
+// --- CompleteMultipartUploadRequest.cc cluster @0x36d8cc (STT_FILE; VA-ordered, -O0 LIBRARY) ---
 // ADDRESS: FIRMWAREEXE 0x0036d8cc
 // SYMBOL: _ZNK12AlibabaCloud3OSS4Part4ETagEv
 const std::string &AlibabaCloud::OSS::Part::ETag() const

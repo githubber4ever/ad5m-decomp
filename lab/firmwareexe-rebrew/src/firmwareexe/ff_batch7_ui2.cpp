@@ -162,8 +162,6 @@ public:
     static WaitMovieDialog *instWaitMovieDialog;
 };
 
-class CloudDownLoadProgress;
-
 class ShowFileList {
 public:
     void copyProcess(int a, int b);
@@ -295,11 +293,25 @@ public:
 // order; definitions below stay VA-ordered (.symtab ascending).
 // ============================================================
 
+// Ui::* forward decls consolidated in one block (was two split
+// Ui namespaces at SelectDialog and LoadFilament): SelectDialog,
+// ConfirmDialog, GuiderStart, GuiderPrintState, LoadFilament,
+// ChangeFilament, License, CloudSliceQueueDialog,
+// CloudSliceProgressDialog, CloudDownLoadProgress, GuiderQrencode,
+// QrencodeApp. Declaration-only; no codegen change.
 namespace Ui {
 class SelectDialog;
 class ConfirmDialog;
 class GuiderStart;
 class GuiderPrintState;
+class LoadFilament;
+class ChangeFilament;
+class License;
+class CloudSliceQueueDialog;
+class CloudSliceProgressDialog;
+class CloudDownLoadProgress;
+class GuiderQrencode;
+class QrencodeApp;
 }
 class SelectDialog : public QDialog {
 public:
@@ -356,17 +368,6 @@ enum Filament_Type {
 // LoadFilament::on_again_clicked @0x11b944 stores [this+0x34],
 // loads [this+0x18] (timer stop) and [this+0x40] (showFilamentType).
 class SerialObject;
-
-namespace Ui {
-class LoadFilament;
-class ChangeFilament;
-class License;
-class CloudSliceQueueDialog;
-class CloudSliceProgressDialog;
-class CloudDownLoadProgress;
-class GuiderQrencode;
-class QrencodeApp;
-}
 
 class LoadFilament : public QWidget {
 public:
