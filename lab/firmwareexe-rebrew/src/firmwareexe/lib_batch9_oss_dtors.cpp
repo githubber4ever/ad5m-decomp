@@ -14,12 +14,13 @@
 // -O0 -std=gnu++11 -fno-exceptions (non-PIC), class-grouped in VA
 // order (0x002d7bc4..0x0035f120, 25 bound VAs = 25 ADDRESS anchors);
 // each class definition travels with its dtor body so member-dtor
-// calls keep stock offsets. Stock provenance (.symtab STT_FILE,
-// readelf-verified 2026-12-14): the 25 D1 bodies span 8 upstream
-// TUs (OssClientImpl.cc 13, OssClient.cc 5, PutObjectRequest.cc 2,
-// CurlHttpClient.cc/Url.cc/ThreadExecutor.cc/SignUtils.cc/
-// Bucket.cc 1 each) sharing
+// calls keep stock offsets. Upstream grouping: the 25 D1 bodies
+// span 8 upstream TUs (OssClientImpl.cc 13, OssClient.cc 5,
+// PutObjectRequest.cc 2, CurlHttpClient.cc/Url.cc/
+// ThreadExecutor.cc/SignUtils.cc/Bucket.cc 1 each) sharing
 // these -O0 non-PIC flags; grouped here by class, not stock TU.
+// (WEAK globals carry no STT_FILE/DWARF CU in firmwareExe, so
+// this split is not readelf-verifiable from the binary alone.)
 // Flag split stays separate:
 // lib_batch9_oss_dtors_pic.cpp holds the -fPIC subset (103 VAs) and
 // lib_batch8_oss_dtors.cpp the deleting-destructor (D0) subset
@@ -27,9 +28,10 @@
 // D0/D1 splits, and do not merge with -O2 Qt TUs (imcompatible flags).
 
 // Qt 4.8.6 qMetaTypeDeleteHelper / qMetaTypeConstructHelper
-// instantiations (0x0005dbe8..0x0005dc4c, stock mainWindow.cpp TU,
-// WEAK) are bound in rebrew-functions.toml to
-// ff_batch8_app_helpers.cpp (-O2); their byte-identical bodies stay
+// instantiations (0x0005dbe8..0x0005dc4c last start, ends
+// 0x0005dc66, stock mainWindow.cpp TU, WEAK) are bound in
+// rebrew-functions.toml to ff_batch8_app_helpers.cpp (-O2);
+// their byte-identical bodies stay
 // only there. This TU is AlibabaCloud::OSS dtors at
 // -O0 -fno-exceptions, so duplicating them here would emit the
 // same weak symbols from an incompatible-flag TU.

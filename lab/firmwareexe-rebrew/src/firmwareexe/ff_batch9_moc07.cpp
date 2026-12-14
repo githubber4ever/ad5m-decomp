@@ -13,11 +13,11 @@
 // "GuiderStart\0\0on_Next_clicked()\0on_back_clicked()\0on_drop_clicked()\0\0";
 // qt_meta_data_GuiderStart @0x3e0844 (120B): revision 6, methodCount 3,
 // matching the slot indices 0..2 and _id<3/_id-=3 below. Sibling TUs
-// spelling GuiderStart as QWidget (ff_batch7_ui2.cpp,
-// printer_dialogs.cpp) contradict this evidence; do not "unify"
-// them to QWidget or this chain away from QDialog without re-running
-// rebrew test (moc07 qt_static_metacall is EXACT/.part.0 RELOC here;
-// qt_metacall 0x26d408 lives in moc_metacall.cpp as RELOC).
+// (ff_batch7_ui2.cpp:423, printer_dialogs.cpp:694) now agree on
+// QDialog; do not respell any of them as QWidget or this chain away
+// from QDialog without re-running rebrew test (moc07
+// qt_static_metacall is EXACT/.part.0 RELOC here; qt_metacall
+// 0x26d408 lives in moc_metacall.cpp as RELOC).
 // Consolidation note: both halves plain -O2. Folding this TU into
 // moc_metacall.cpp needs a rebrew rebind of the two anchored rows
 // (moc_metacall.cpp outside this pass's owned files), so keep split.

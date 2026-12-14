@@ -12,7 +12,10 @@
 // Cross-TU layouts: ff_batch8_structs.cpp (PrinterInfo/StatusDetail/PrinterStatus),
 // ffupserver.cpp (CloudClient::doNotify/doConnectionStatusNotify), update_server.cpp.
 // Consolidation re-verified 2026-12-13, re-verified 2026-12-14: remainder
-// members of both classes (CloudClient ctor in ffupserver.cpp,
+// members of both classes (CloudClient ctor anchored in
+// ffupserver.cpp @0x002c7070 but sourceless in the toml: no
+// file/kind/name row, verification-only -- not a bound row like
+// the others listed here;
 // dtor/readRegistrationCodeFromLocal in ff_batch8_final_o0.cpp, run in
 // ff_batch8_ffsdk2.cpp, doNotify/doConnectionStatusNotify in ffupserver.cpp,
 // generateSnapshot in ff_batch9_o0_sdk2.cpp,
@@ -31,8 +34,9 @@
 // CloudClient::getTimeout"), so keep bindings here; do not merge -O2 rows in.
 // Consolidation re-verified 2026-12-14: CameraFacade::
 // qt_static_metacall @0x002715f4 binds in ff_batch8_app_helpers.cpp
-// (VA sits in the ffsdk -O0 cluster 0x002723f0-, not 0x002c738c-;
-// its .verification block renders under this file's heading in the
+// (VA sits in the moc cluster just before the ffsdk -O0 cluster
+// starting 0x002723f0-, not 0x002c738c-; its .verification block
+// renders under this file's heading in the
 // toml, but the row's `file` binding is ff_batch8_app_helpers.cpp),
 // and ffupserver namespace reopen
 // at 0x002cdfc4 is load-bearing: rebrew anchor parser requires
