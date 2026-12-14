@@ -144,8 +144,10 @@ class QTextEdit : public QAbstractScrollArea {
 // sourceless LIBRARY rows (note "Qt 4.8.6", 52B/100B) whose bodies
 // now also live here (scratch-compiled Ss sizes match stock
 // exactly). Retagging is blocked in rebrew 6.154.0 (verified
-// 2026-12-14): `library bind-source` refuses .cpp ("requires a
-// supported C symbol and .c source") and an active FUNCTION claim;
+// 2026-12-14, re-verified dry-run): `library bind-source` refuses
+// .cpp ("requires a supported C symbol and .c source") and an
+// active FUNCTION claim ("has an active non-library source
+// claim; retire or rebind it before binding");
 // `source binding retire` succeeds but then `match-lib --apply` on
 // this file errors "a retired source binding cannot receive a
 // comparison verdict", `source binding rebind` errors "outside the
