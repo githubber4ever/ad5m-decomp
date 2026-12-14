@@ -365,6 +365,13 @@ void MQTTAsync_sleep(int seconds)
 extern int Paho_thread_lock_mutex(void *mutex);
 extern int Paho_thread_unlock_mutex(void *mutex);
 
+// MQTTAsync_lock_mutex/unlock_mutex (0x003829a8/0x003829cc, 36B each
+// in binary): bodies below verified RELOC 36/36B (9/12 aligned,
+// 5 reloc) via `rebrew test --va <VA> --size 36` on this TU.
+// Intentionally no toml SIZE row here: without one, plain TU test
+// reports them SKIPPED/no-SIZE (same convention as
+// ProgressDialog::setValue in ff_batch7_ui.cpp) rather than
+// claiming a persisted row from this lane's scope.
 // ADDRESS: FIRMWAREEXE 0x003829a8
 void MQTTAsync_lock_mutex(void *mutex)
 {

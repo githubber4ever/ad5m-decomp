@@ -210,12 +210,12 @@ def get_elf_sections(readelf: str, elf_path: Path) -> dict[str, tuple[int, int]]
     sections: dict[str, tuple[int, int]] = {}
     for line in res.stdout.splitlines():
         parts = line.split()
-        # Format: [Nr] Name Type Addr Off Size ...
+        # Format: [Nr] Name Type Addr Off Size ... ; single-digit Nr
+        # splits as ["[", "1]", ...] while wider indices stay "[10]".
+        if parts and parts[0] == "[" and len(parts) > 1 and parts[1].endswith("]"):
+            parts = [parts[0] + parts[1], *parts[2:]]
         if len(parts) >= 7 and parts[0].startswith("["):
-            if parts[0] == "[" and len(parts) >= 8:
-                name, addr_s, size_s = parts[2], parts[4], parts[6]
-            else:
-                name, addr_s, size_s = parts[1], parts[3], parts[5]
+            name, addr_s, size_s = parts[1], parts[3], parts[5]
             if name.startswith("."):
                 try:
                     sections[name] = (int(addr_s, 16), int(size_s, 16))
