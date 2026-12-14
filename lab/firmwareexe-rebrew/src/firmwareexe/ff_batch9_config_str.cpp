@@ -438,6 +438,23 @@ public:
 
 Config *Config::m_singletonConfig;
 
+// Stock Config.cpp .bss (symtab): file-local _ZL9ICON_PATH (4B) and
+// _ZStL8__ioinit (1B) precede the getInstance guard; the five
+// static-member URL strings (TEST_BOOTSTRAP_URL @0x6a1f7c et al.,
+// defined in ff_batch10_small.cpp) place the .LANCHOR0 base 0x1c
+// below the guard in the linked image. GCC anchors getInstance's
+// guard/mutex/singleton at .LANCHOR0, so with only those three
+// objects the offsets collapse to 0/4/8 and Thumb-2 picks narrow
+// adds/mov encodings (148B vs stock 156B). This 0x1c TU-local pad
+// (same pattern as ff_batch10_serial_free.cpp's
+// psm_bss_pad_before_guard) restores the stock anchor offsets
+// (guard +0x1c, mutex +0x20, singleton +0x24) and wide encodings.
+static char config_bss_pad_before_guard[0x1c];
+static void __attribute__((used)) touch_config_bss_pad()
+{
+    config_bss_pad_before_guard[0] = 1;
+}
+
 // ADDRESS: FIRMWAREEXE 0x000ec934
 void Config::initRootConfig()
 {
