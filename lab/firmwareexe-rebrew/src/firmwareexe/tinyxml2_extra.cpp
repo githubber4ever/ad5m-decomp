@@ -118,8 +118,12 @@ public:
     // Stock _ZTVN12AlibabaCloud3OSS8tinyxml27MemPoolE (0x0069e0f0, 36B,
     // .data.rel.ro): D1/D0 NULL, ItemSize/Alloc/Free/SetTracked/Clear
     // all __cxa_pure_virtual; no _ZN...7MemPool4FreeEPv symbol exists
-    // (only MemPoolT<N>::Free). Free must be pure like the other slots.
-    virtual ~MemPool();
+    // (only MemPoolT<N>::Free). Free must be pure like the other slots,
+    // and so must the dtor: stock D slots are NULL (pure), while a
+    // non-pure decl here emits D1/D0 entries if this TU ever emits
+    // the vtable. Stock ~MemPool D1/D0 are WEAK FUNC (defined in
+    // lib_batch7_tinyxml2.cpp, pure dtor defined out of line).
+    virtual ~MemPool() = 0;
     virtual int ItemSize() const = 0;
     virtual void *Alloc() = 0;
     virtual void Free(void *) = 0;

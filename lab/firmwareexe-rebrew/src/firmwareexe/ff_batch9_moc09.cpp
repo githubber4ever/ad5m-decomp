@@ -114,6 +114,17 @@ public:
     void on_down_pressed();
     void showLicenses();
     void on_close_clicked();
+    // Stock _ZN7License16staticMetaObjectE @0x3e17d0 (16B .rodata
+    // GLOBAL OBJECT): {super _ZN7QDialog16staticMetaObjectE
+    // @0x6a14c8, stringdata _ZL26qt_meta_stringdata_License
+    // @0x3e17e0 (78B), data _ZL20qt_meta_data_License @0x3e1830
+    // (140B: header revision 6, methodCount 4, signalCount 0 -- all
+    // four methods are slots, qt_static_metacall cases 0-3 in order),
+    // extradata _ZN7License25staticMetaObjectExtraDataE @0x3e19e0}.
+    // Declared only here (definition in the moc TU owning
+    // License::metaObject), matching sibling moc TUs (moc10/moc19);
+    // was undeclared, unlike Serial in ff_batch10_serial_qtlog.cpp.
+    static const QMetaObject staticMetaObject;
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };

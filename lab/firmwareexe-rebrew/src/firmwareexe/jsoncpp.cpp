@@ -200,6 +200,28 @@ public:
 
     static const Value &nullSingleton();
 
+    // Stock static members (.symtab sec15 .rodata GLOBAL unless
+    // noted): minInt @0x6155a4 4B, maxInt @0x6155a8 4B, maxUInt
+    // @0x6155ac 4B, minInt64 @0x6155b0 8B, maxInt64 @0x6155b8 8B,
+    // maxUInt64 @0x6155c0 8B, minLargestInt @0x6155c8 8B,
+    // maxLargestInt @0x6155d0 8B, maxLargestUInt @0x6155d8 8B,
+    // defaultRealPrecision @0x6155e0 4B; null @0x6a2c98 4B and
+    // nullRef @0x6a2c9c 4B in sec26 .bss, both initialized to
+    // &nullSingleton() by _GLOBAL__sub_I (stores at 0x2b255c/
+    // 0x2b256c). Was undeclared here (no TU defined them).
+    static const int minInt;
+    static const int maxInt;
+    static const unsigned int maxUInt;
+    static const Int64 minInt64;
+    static const Int64 maxInt64;
+    static const UInt64 maxUInt64;
+    static const Int64 minLargestInt;
+    static const Int64 maxLargestInt;
+    static const UInt64 maxLargestUInt;
+    static const unsigned int defaultRealPrecision;
+    static const Value *null;
+    static const Value *nullRef;
+
     ValueType type() const;
     bool hasComment(CommentPlacement placement) const;
     std::string getComment(CommentPlacement placement) const;
@@ -919,6 +941,25 @@ const Json::Value &Json::Value::nullSingleton()
     static Value nullStatic(nullValue);
     return nullStatic;
 }
+
+// Stock .rodata values read from firmwareExe sec15 (see decls
+// above): minInt INT_MIN, maxInt INT_MAX, maxUInt UINT_MAX,
+// minInt64/minLargestInt INT64_MIN, maxInt64/maxLargestInt
+// INT64_MAX, maxUInt64/maxLargestUInt UINT64_MAX,
+// defaultRealPrecision 17. null/nullRef are 4B .bss pointers
+// initialized to &nullSingleton() (static-init stores, above).
+const int Json::Value::minInt = -2147483647 - 1;
+const int Json::Value::maxInt = 2147483647;
+const unsigned int Json::Value::maxUInt = 4294967295u;
+const Json::Value::Int64 Json::Value::minInt64 = -9223372036854775807LL - 1;
+const Json::Value::Int64 Json::Value::maxInt64 = 9223372036854775807LL;
+const Json::Value::UInt64 Json::Value::maxUInt64 = 18446744073709551615ULL;
+const Json::Value::Int64 Json::Value::minLargestInt = -9223372036854775807LL - 1;
+const Json::Value::Int64 Json::Value::maxLargestInt = 9223372036854775807LL;
+const Json::Value::UInt64 Json::Value::maxLargestUInt = 18446744073709551615ULL;
+const unsigned int Json::Value::defaultRealPrecision = 17;
+const Json::Value *Json::Value::null = &Json::Value::nullSingleton();
+const Json::Value *Json::Value::nullRef = &Json::Value::nullSingleton();
 
 Json::ValueConstIterator::ValueConstIterator(const Value::ObjectValues::const_iterator &it)
     : ValueIteratorBase()
