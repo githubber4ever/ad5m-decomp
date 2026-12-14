@@ -9,8 +9,15 @@
 // Consolidation (done): GuiderFilament metaObject @0x0026d430 moved
 // to ff_batch9_moc20.cpp (contiguous VA run 0x26d430/0x26d444/
 // 0x26d488, plain -O2, STT_FILE moc_guiderFilament.cpp) via
-// `rebrew source rehome`; 84 rows stay bound here. No other row in
-// this TU has a VA-contiguous sibling in a scoped moc TU.
+// `rebrew source rehome`; 84 rows stay bound here. Nearest VA
+// neighbours GuiderStart @0x0026d3a8 and GuiderLevelPrint
+// @0x0026d4f0 flank that run but are NOT merged: readelf STT_FILE
+// moc_guiderStart.cpp / moc_guiderLevelPrint.cpp separate them into
+// distinct original moc TUs, and their qt_static_metacall homes
+// (ff_batch9_moc07.cpp @0x0026d3bc/0x0026d3d4, ff_batch11_dialogs.cpp
+// @0x0026d504) are outside this lane's writable scope — moving only
+// metaObject would strand them split from their class TU. Keep here
+// until those destinations are in scope for a `source rehome`.
 // First-party FlashForge FUNCTIONs: moc-generated metaObject()
 // accessors (moc_*.cpp counts as first-party per DEPENDENCIES.md),
 // not LIBRARY -- every row bound here is kind="FUNCTION" (84 RELOC).

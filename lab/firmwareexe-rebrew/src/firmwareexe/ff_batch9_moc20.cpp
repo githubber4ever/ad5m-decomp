@@ -17,6 +17,10 @@
 // `GuiderFilament::metaObject` anchors mismatch and are skipped).
 // Rename to moc_guiderFilament.cpp (STT_FILE camelCase) still needs
 // a bulk rehome of all three rows; filename stays until then.
+// Neighbours GuiderStart @0x0026d3a8 (moc_meta_object.cpp) and
+// GuiderLevelPrint @0x0026d4f0 (moc_meta_object.cpp) must not merge
+// here despite VA contiguity: STT_FILE moc_guiderStart.cpp /
+// moc_guiderLevelPrint.cpp mark separate original moc TUs.
 
 struct QMetaObject {
     // Stock _ZN14GuiderFilament16staticMetaObjectE @0x3e09e8, 16B
