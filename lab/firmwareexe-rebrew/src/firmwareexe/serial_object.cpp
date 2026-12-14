@@ -411,6 +411,11 @@ public:
     // ff_batch7_app.cpp, and rebrew anchor binding refuses the same VA
     // in two files); anchored relocation needs a binding-owned
     // follow-up editing those batch files + rebrew-functions.toml.
+    // Re-verified 2026-12-14 (rebrew 6.154.0): `source rehome
+    // VA=serial_object.cpp:<method>` previews OK but rewrites the row
+    // symbol to _<method> (EXTRACT_ERROR), and a SYMBOL anchor here
+    // conflicts with the stored binding -- so the unanchored copies
+    // stay until a rehome verb preserves the mangled symbol.
     void setVSInfoFilament(bool b1, bool b2, float f1, int i1, int i2, std::string s);
     void getVSInfoFilament(VirtualSdcardInfo &out);
     void setHomedStatus(std::string status);
