@@ -79,6 +79,9 @@ namespace OSS {
 // GetLiveChannelHistoryResult.h (LiveRecord public
 // startTime/endTime/remoteAddr);
 // DeleteObjectVersionsRequest.h (ObjectIdentifier key_/versionId_);
+// DeleteObjectVersionsResult.h (DeletedObject bool deleteMarker_
+// +0x0c, ldrb/strb @0x365372/@0x365376; ctor siblings
+// lib_batch9_oss_ctors_def.cpp/lib_batch9_oss_dtors.cpp spell bool);
 // client/Error.h (Error status_/code_/message_/headers_). Classes with no header in this SDK
 // snapshot keep offset-indexed names; never guess.
 // Renames are name-only (same _MC/_MM sizes/types), so codegen is
@@ -346,7 +349,7 @@ private:
     _MC<4> key_;                    // upstream model/DeleteObjectVersionsResult.h
     _MC<4> versionId_;              // upstream
     _MC<4> deleteMarkerVersionId_;  // upstream
-    uint8_t deleteMarker_;          // upstream bool
+    bool deleteMarker_;             // upstream bool +0x0c (copy @0x365338 ldrb/strb [r3,#0xc] @0x365372/@0x365376; ctors_def/dtors siblings spell bool)
 };
 // ADDRESS: FIRMWAREEXE 0x00365338
 // SYMBOL: _ZN12AlibabaCloud3OSS13DeletedObjectC1ERKS1_

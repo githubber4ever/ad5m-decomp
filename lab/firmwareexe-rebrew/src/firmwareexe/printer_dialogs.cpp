@@ -714,14 +714,16 @@ public:
     // Canonical head (ff_batch11_dialogs.cpp GuiderFilament): ui
     // +0x14, m_timer +0x18, m_serial +0x1c, m_targetTemp +0x20,
     // m_retryCount/m_elapsedSec +0x24/+0x28, m_isIdle +0x2c, pad to
-    // m_state +0x34, m_field38/m_extrudeAmount +0x38/+0x3c -- total
-    // 0x40 matches pad. Names from canonical TU, verified vs stock
-    // disasm: doLoadProgress @0x18dfd8 ++[+0x28] (>0x190/>0x258
+    // m_state +0x34, m_stateCountdown/m_extrudeAmount +0x38/+0x3c --
+    // total 0x40 matches pad. Names from canonical TU, verified vs
+    // stock disasm: doLoadProgress @0x18dfd8 ++[+0x28] (>0x190/>0x258
     // branches) and ++[+0x24] capped >2 @0x18dfe8; ctor @0x18e870
     // str 300,[+0x3c], showFilamentType stores 300,[+0x3c] per type
-    // @0x18d4e0 (extrude amount, cf. LoadFilament "G1 E..").
-    // m_field38 (+0x38, per-type 40 etc. @0x18d4ee) has no meta/UI
-    // name evidence, kept offset-named as in canonical TU.
+    // @0x18d4e0 (extrude amount, cf. LoadFilament "G1 E..") and
+    // 40 (0x28),[+0x38] @0x18d4ee (0x3c=300 @0x18d4e0, 0x38=40
+    // @0x18d4ee in PLA case). m_stateCountdown +0x38 canonical in
+    // ff_batch11_dialogs.cpp:786 (showFilamentType @0x18d6e2 40/70;
+    // doLoadProgress @0x18e4dc decrements to 0/state=5).
     uint8_t pad0[0x14 - sizeof(QDialog)];
     Ui::GuiderFilament *ui; // +0x14 (ff_batch11_dialogs.cpp Ui::GuiderFilament*, opaque here)
     QTimer *m_timer;    // +0x18
@@ -732,7 +734,7 @@ public:
     bool m_isIdle;      // +0x2c
     uint8_t pad_2d[0x34 - 0x2d];
     int m_state;        // +0x34
-    int m_field38;      // +0x38 (showFilamentType per-type; no evidenced rename)
+    int m_stateCountdown; // +0x38 (canonical ff_batch11_dialogs.cpp:786; showFilamentType str 40 @0x18d4ee)
     int m_extrudeAmount; // +0x3c (ctor/str 300 @0x18e870, showFilamentType @0x18d4e0)
     GuiderFilament(QWidget *parent = 0);
 };
@@ -760,7 +762,7 @@ public:
     int m_cnt2;         // +0x14c
     QTimer *m_timer;    // +0x150 (ctor new QTimer stored @0x193dc6)
     int m_remainTime;        // +0x154 (ff_batch11_dialogs.cpp)
-    int m_field158;           // +0x158 (ff_batch11_dialogs.cpp: zeroed in doStartLeveling @0x1904d4)
+    int m_levelingFlag158;    // +0x158 (canonical ff_batch11_dialogs.cpp:670; zeroed in doStartLeveling @0x1904d4)
     // Trailing pad to stock sizeof 0x168 (mov.w r0,#0x168 before
     // _Znwj in GuiderWifi::on_drop_clicked); 0x15c..0x167 reserved.
     uint8_t pad2[0x168 - 0x15c];

@@ -428,6 +428,10 @@ struct PackageInfo {
     std::string changelistEn;      // +0x1c
     PackageInfo();
     PackageInfo(const PackageInfo &);
+    // NOTE: canonical ff_batch10_o0_sdk2.cpp:262 also declares
+    // PackageInfo(PackageInfo&&), but this TU's recorded cflags
+    // have no -std=gnu++11 (see file header), so rvalue-ref syntax
+    // is unavailable here; declared-only there, omitted here.
     ~PackageInfo();
     PackageInfo &operator=(const PackageInfo &);
 }; // 0x20 (ff_batch10_o0_sdk2.cpp canonical head)
@@ -480,6 +484,13 @@ public:
     bool m_isTestServer;                                                 // +0xe2
     uint8_t pad_e3[0x01];                                                // +0xe3 (align m_threadAttr; canonical ff_batch8_o0_extra.cpp)
     pthread_attr_t m_threadAttr;                                         // +0xe4 (pthread_attr_init/setstacksize, UpdateServerImpl ctor @0x2cb548; canonical ff_batch10_o0_sdk2.cpp/ff_batch8_cloud_upserver.cpp)
+
+    // .bss 0x6a2cc8, 12B OBJECT GLOBAL
+    // _ZN10ffupserver16UpdateServerImpl11httpHeadersE (canonical
+    // decl ff_batch10_o0_sdk2.cpp:354-359/update_server.cpp:112-118;
+    // sole definition lives in ff_batch10_o0_sdk2.cpp -- declare-only
+    // here, never define, to avoid duplicate symbol).
+    static std::vector<std::string> httpHeaders;
 
     int stopDownload();
     bool threadExist(unsigned long tid);
