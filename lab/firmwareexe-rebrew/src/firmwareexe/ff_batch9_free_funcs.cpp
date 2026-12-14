@@ -44,12 +44,21 @@
 // libstdc++.a 5 (3 EXACT, 2 RELOC, 170B: _Rep_M_dispose part.2/.3,
 // _Sp_counted_base _M_destroy, ctype do_widen/do_narrow);
 // libc_nonshared.a 5 (1 EXACT, 4 RELOC, 96B: __libc_csu_init/fini,
-// __stat/__fstat/stat64 -- matches above bind firmwareExe names
-// stat/__fstat/stat64, verified in .symtab). No libgcc.a exists in
-// the pinned Linaro 4.9.4 tree (libgcc_eh.a/libsupc++.a are the
-// shipped helpers). All are sourceless candidates not yet recorded
-// as LIBRARY rows; `match-lib --apply` writes rebrew-functions.toml
-// (toml owner's scope, not this TU). No binding change here.
+// __stat/__fstat/stat64 -- the above bind firmwareExe names
+// stat/__fstat/stat64, verified in .symtab; __stat target name is
+// stat). libgcc.a, libgcc_eh.a and libsupc++.a all exist in the
+// pinned Linaro 4.9.4 tree but match 0 (dry-run, recheck): there is
+// no libgcc match to record via `match-lib --apply`.
+// Toml state (verified): the three _Rep/_Sp rows are already
+// sourceless LIBRARY rows noted "libstdc++ (GCC 4.9.4)"; the two
+// ctype rows are sourceless LIBRARY but mis-noted "Qt 4.8.6" (the
+// libstdc++.a dry-run above is the correct attribution; retag is
+// the toml owner's via `match-lib --apply`, which refuses to
+// clobber existing rows, so it needs a toml-capable CLI verb).
+// The five libc_nonshared rows are still absent from the toml
+// (sourceless candidates); `match-lib --apply` writes
+// rebrew-functions.toml (toml owner's scope, not this TU). No
+// binding change here; byte matching of this TU is unaffected.
 // ============================================================
 
 extern bool qRegisterResourceData(int version, const unsigned char *tree,
