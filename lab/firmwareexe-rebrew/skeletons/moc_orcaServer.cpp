@@ -4,6 +4,8 @@
 // in orca_server.cpp (qt_static_metacall @0x00270660 anchored there,
 // moc_orcaServer.cpp STT_FILE); remaining rows are _GLOBAL__sub_I
 // init (80B) + STL clone, no free-standing definition here.
+// The STL clone (_M_dispose .part.0 @0x0027038c) is libstdc++
+// (GCC 4.9.4) LIBRARY, not an OrcaServer FUNCTION; cf. flashConfig.cpp.
 #include "classes/OrcaServer.h"
 
 // ADDRESS: 0x0003a8a4

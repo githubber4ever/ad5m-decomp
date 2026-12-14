@@ -1,6 +1,11 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'flashConfig.cpp'
  * Total: 11 funcs (8,138 B), unmatched: 6 funcs */
 // Canonical: include/classes/FlashConfig.h.
+// Note: _M_dispose .part.0 below is libstdc++ (GCC 4.9.4) LIBRARY,
+// not FlashConfig FUNCTION; same-named clones .part.2/.part.3
+// (@0x33054/@0x33184) are already LIBRARY rows via match-lib
+// --archive libstdc++.a, but this .part.0 clone matched no archive
+// member in the dry-run, so it stays unmatched here.
 #include "classes/FlashConfig.h"
 
 // ADDRESS: 0x00032804
