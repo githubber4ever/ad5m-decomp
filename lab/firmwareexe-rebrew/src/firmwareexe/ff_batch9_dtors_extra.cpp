@@ -442,6 +442,14 @@ public:
     }
     inline void sigAccountCleared() { QMetaObject::activate(this, &staticMetaObject, 1, 0); }
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+    // Stock overrides (slots 0-2 of _ZTV19GlobalDomainManager
+    // @0x3e4e90: metaObject @0x27002d, qt_metacast @0x270159,
+    // qt_metacall @0x270185). Declared (not defined) so this TU's
+    // emitted vtable carries the stock slot targets.
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual ~GlobalDomainManager();
 };
 
 // ADDRESS: FIRMWAREEXE 0x00270040

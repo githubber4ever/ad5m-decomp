@@ -4,6 +4,7 @@
 #include <string>
 #include <memory>
 #include <map>
+#include <istream>
 
 // lib_batch8_oss_outcome.cpp — AlibabaCloud::OSS::Outcome<...>
 // instantiations (208 VAs, see rebrew-functions.toml file=this) —
@@ -608,7 +609,15 @@ public:
     ObjectMetaData(ObjectMetaData &&);
     ~ObjectMetaData();
 private:
-    uint32_t pad_;
+    // Upstream ObjectMetaData.h: MetaData userMetaData_, metaData_;
+    // (MetaData is HeaderCollection, std::map 24B). C1 @0x2d7dac:
+    // map C1 at this+0, map C1 at this+24 (0x18) -> sizeof 48B.
+    // No vtable/_ZTI for ObjectMetaData in .symtab (D1 only
+    // @0x2d7dd0, 36B), so the non-virtual dtor here is correct;
+    // former 4B pad_ understated sizeof by 44B. Outcome r_ offset
+    // (+20) is from OssError end, so Outcome codegen is unchanged.
+    HeaderCollection userMetaData_; // +0x00 (24B)
+    HeaderCollection metaData_;     // +0x18 (24B -> sizeof 48B)
 };
 
 class PutLiveChannelResult : public OssResult {
@@ -646,9 +655,20 @@ public:
     ServiceResult();
     ServiceResult(const ServiceResult &);
     ServiceResult(ServiceResult &&);
-    ~ServiceResult();
+    // Upstream ServiceResult.h: virtual ~ServiceResult();
+    // _ZTVN12AlibabaCloud3OSS13ServiceResultE @0x69d9d0 OBJECT 16
+    // .data.rel.ro (sec22) = [0, _ZTI @0x69dc44, D1 @0x315d09,
+    // D0 @0x315d5d]; _ZTI OBJECT 8 (base __class_type_info).
+    // C1 @0x315cc0 stores vptr, then string C1 @+0x04, shared_ptr
+    // C1 @+0x08, map C1 @+0x10 (0x10=16); D1 destroys map@+0x10,
+    // shared_ptr@+0x08, string@+0x04. Former non-virtual 4B pad_
+    // omitted the vtable and understated sizeof (44B).
+    virtual ~ServiceResult();
 private:
-    uint32_t pad_;
+    std::string requestId_;                                  // +0x04
+    std::shared_ptr<std::istream> payload_;                  // +0x08 (8B)
+    HeaderCollection headerCollection_;                      // +0x10 (24B)
+    int responseCode_;                                       // +0x28 (sizeof 44B)
 };
 
 class SetObjectAclResult : public OssObjectResult {
