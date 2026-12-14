@@ -42,6 +42,8 @@ namespace mqtt {
 class message;
 class delivery_token;
 class iasync_client;
+class string_collection;
+class iaction_listener;
 
 class callback {
 public:
@@ -86,10 +88,10 @@ public:
     // set_action_callback, set_user_context, wait, try_wait, wait_for.
     // Only the four anchored getters below have recovered bodies here;
     // the rest are declared (undefined) to keep vtable slot order exact.
-    virtual void *get_action_callback() const;
+    virtual std::shared_ptr<iaction_listener> get_action_callback() const;
     virtual iasync_client *get_client() const;
     virtual int get_message_id() const;
-    virtual void *get_topics() const;
+    virtual std::shared_ptr<const string_collection> get_topics() const;
     virtual void *get_user_context() const;
     virtual bool is_complete() const;
     virtual int get_return_code() const;
