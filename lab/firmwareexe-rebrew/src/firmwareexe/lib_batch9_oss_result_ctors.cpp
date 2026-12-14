@@ -423,6 +423,8 @@ typedef char oss_assert_uploadpartcopy_size[(sizeof(UploadPartCopyResult) == 0x1
 // Default ctors + operator=(string) stay declared-only here
 // (def_pic / dtors_pic TUs, -fPIC -- do not merge across flag sets).
 
+// --- OssResult-derived (bucket results et al.), VA order ---
+
 // ADDRESS: FIRMWAREEXE 0x00356828
 // SYMBOL: _ZN12AlibabaCloud3OSS17ListBucketsResultC1ERKSs
 AlibabaCloud::OSS::ListBucketsResult::ListBucketsResult(const std::string &data) : ListBucketsResult() {
@@ -753,6 +755,8 @@ AlibabaCloud::OSS::ListObjectVersionsResult::ListObjectVersionsResult(const std:
     *this = str;
 }
 
+// --- OssObjectResult-derived (GetObjectAcl/GetObjectTagging), VA order ---
+
 // ADDRESS: FIRMWAREEXE 0x00363150
 // SYMBOL: _ZN12AlibabaCloud3OSS18GetObjectAclResultC1ERKSs
 AlibabaCloud::OSS::GetObjectAclResult::GetObjectAclResult(const std::string &data) : GetObjectAclResult() {
@@ -782,6 +786,8 @@ AlibabaCloud::OSS::GetObjectTaggingResult::GetObjectTaggingResult(const std::sha
     std::string str(isb, end);
     *this = str;
 }
+
+// --- OssResult-derived (ListObjectsV2/DeleteObjectVersions/DeleteObjects), VA order ---
 
 // ADDRESS: FIRMWAREEXE 0x00363a14
 // SYMBOL: _ZN12AlibabaCloud3OSS19ListObjectsV2ResultC1ERKSs
@@ -828,6 +834,8 @@ AlibabaCloud::OSS::DeleteObjectsResult::DeleteObjectsResult(const std::shared_pt
     *this = str;
 }
 
+// --- OssObjectResult-derived (CopyObject), VA order ---
+
 // ADDRESS: FIRMWAREEXE 0x003684a8
 // SYMBOL: _ZN12AlibabaCloud3OSS16CopyObjectResultC1ERKSs
 AlibabaCloud::OSS::CopyObjectResult::CopyObjectResult(const std::string &data) : CopyObjectResult() {
@@ -842,6 +850,8 @@ AlibabaCloud::OSS::CopyObjectResult::CopyObjectResult(const std::shared_ptr<std:
     std::string str(isb, end);
     *this = str;
 }
+
+// --- OssResult-derived (ListObjects/ListMultipartUploads), VA order ---
 
 // ADDRESS: FIRMWAREEXE 0x00369158
 // SYMBOL: _ZN12AlibabaCloud3OSS17ListObjectsResultC1ERKSs
@@ -873,11 +883,15 @@ AlibabaCloud::OSS::ListMultipartUploadsResult::ListMultipartUploadsResult(const 
     *this = str;
 }
 
+// --- OssObjectResult-derived (CompleteMultipartUpload), VA order ---
+
 // ADDRESS: FIRMWAREEXE 0x0036bed8
 // SYMBOL: _ZN12AlibabaCloud3OSS29CompleteMultipartUploadResultC1ERKSs
 AlibabaCloud::OSS::CompleteMultipartUploadResult::CompleteMultipartUploadResult(const std::string &data) : CompleteMultipartUploadResult() {
     *this = data;
 }
+
+// --- OssResult-derived (InitiateMultipartUpload), VA order ---
 
 // ADDRESS: FIRMWAREEXE 0x0036cdb8
 // SYMBOL: _ZN12AlibabaCloud3OSS29InitiateMultipartUploadResultC1ERKSs
@@ -894,11 +908,15 @@ AlibabaCloud::OSS::InitiateMultipartUploadResult::InitiateMultipartUploadResult(
     *this = str;
 }
 
+// --- OssObjectResult-derived (UploadPartCopy), VA order ---
+
 // ADDRESS: FIRMWAREEXE 0x0036dfb8
 // SYMBOL: _ZN12AlibabaCloud3OSS20UploadPartCopyResultC1ERKSs
 AlibabaCloud::OSS::UploadPartCopyResult::UploadPartCopyResult(const std::string &data) : UploadPartCopyResult() {
     *this = data;
 }
+
+// --- OssResult-derived (ListParts/PutLiveChannel/et al.), VA order ---
 
 // ADDRESS: FIRMWAREEXE 0x0036e404
 // SYMBOL: _ZN12AlibabaCloud3OSS15ListPartsResultC1ERKSs
