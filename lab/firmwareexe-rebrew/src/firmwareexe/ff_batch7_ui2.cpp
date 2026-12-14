@@ -680,8 +680,13 @@ public:
     void on_yUp_clicked();
     void on_yDown_clicked();
 };
+// 32-bit only (cf. ff_batch9_moc15.cpp guards): on 64-bit hosts
+// void* members are 8B, so the arm32 sizes (one Data* each) fail by
+// design; stock target is ARM32.
+#if __SIZEOF_POINTER__ == 4
 typedef char DrawWidgetListSizeCheck[sizeof(QList<EXCLUDE_OBJECT>) == 4 ? 1 : -1];
 typedef char DrawWidgetMutexSizeCheck[sizeof(QMutex) == 4 ? 1 : -1];
+#endif
 
 // ADDRESS: FIRMWAREEXE 0x002444c4
 // SYMBOL: _ZN10DrawWidget16on_xLeft_clickedEv
