@@ -754,6 +754,21 @@ void InputCamera::sendFrame(unsigned char *data, int len)
 }
 
 #if defined(__has_include) && __has_include(<QtCore/QString>)
+// ADDRESS: FIRMWAREEXE 0x0021e690
+// SYMBOL: _ZN11InputCamera20sendVideoStreamErrorEv
+void InputCamera::sendVideoStreamError()
+{
+    m_rtmpMutex.lock();
+    bool status = m_rtmpStreamStatus;
+    m_rtmpMutex.unlock();
+    qDebug() << "../source/videoStreamer/InputCamera.cpp" << __func__ << "cnt status: " << status;
+    if (status) {
+        transforImageError(true);
+    } else {
+        transforImageError(false);
+    }
+}
+
 // ADDRESS: FIRMWAREEXE 0x0021e930
 // SYMBOL: _ZN11InputCamera19setRtmpStreamStatusEb
 int InputCamera::setRtmpStreamStatus(bool status)
