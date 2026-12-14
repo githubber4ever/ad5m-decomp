@@ -61,6 +61,12 @@ namespace OSS {
 // snapshot keep offset-indexed names; never guess.
 // Renames are name-only (same _MC/_MM sizes/types), so codegen is
 // unchanged; verify with rebrew test after any edit.
+// Upstream enum spellings (pinned SDK Types.h: StorageClass plain
+// enum, InventoryFormat enum class; both 4B on ARM32, trivially
+// copyable) for the scalar words below. Type-fidelity only: copy
+// init-lists still emit the same 4B word copies, verified per-file.
+enum StorageClass { Standard, IA, Archive, ColdArchive };
+enum class InventoryFormat { NotSet, CSV };
 template<size_t N> struct _MC { uint8_t d_[N]; _MC(); _MC(const _MC&); };
 template<size_t N> struct _MM { uint8_t d_[N]; _MM(); _MM(const _MM&); _MM(_MM&&); };
 template<size_t N> class _VBaseC { public: _VBaseC(); _VBaseC(const _VBaseC&); virtual ~_VBaseC(); private: uint8_t d_[N]; };
@@ -86,7 +92,7 @@ class TransferProgress {
 public:
     TransferProgress(const TransferProgress&);
     _MC<16> Handler;   // upstream Types.h:202 Handler (std::function 16B, public)
-    uint32_t UserData; // upstream Types.h UserData (void* 4B, public; was f1_)
+    void *UserData; // upstream Types.h UserData (void* 4B, public; was f1_)
 };
 // ADDRESS: FIRMWAREEXE 0x002ea358
 // SYMBOL: _ZN12AlibabaCloud3OSS16TransferProgressC1ERKS1_
@@ -113,7 +119,7 @@ private:
     _MC<4> password_;
     _MC<4> host_;
     _MC<4> path_;
-    uint32_t port_;   // +0x14 (was f5_)
+    int port_;        // +0x14 upstream http/Url.h int port_ (was f5_)
     _MC<4> query_;
     _MC<4> fragment_;
 };
@@ -129,7 +135,7 @@ private:
     _MC<8> allowedMethods_;
     _MC<8> allowedHeaders_;
     _MC<8> exposeHeaders_;
-    uint32_t maxAgeSeconds_; // upstream int (was f4_)
+    int maxAgeSeconds_; // upstream model/CORSRule.h int (was f4_)
 };
 // ADDRESS: FIRMWAREEXE 0x00305ec0
 // SYMBOL: _ZN12AlibabaCloud3OSS8CORSRuleC1ERKS1_
@@ -179,7 +185,7 @@ private:
     _MC<4> creationDate_;
     _MC<4> intranetEndpoint_;
     _MC<4> extranetEndpoint_;
-    uint32_t storageClass_;   // upstream enum StorageClass (was f5_, +0x14)
+    StorageClass storageClass_; // upstream Types.h StorageClass (+0x14, was f5_)
     _MC<4> owner_;            // upstream Owner (was f6_)
 };
 // ADDRESS: FIRMWAREEXE 0x00317448
@@ -220,7 +226,7 @@ class InventoryOSSBucketDestination {
 public:
     InventoryOSSBucketDestination(InventoryOSSBucketDestination&&);
 private:
-    uint32_t format_;        // upstream model/InventoryConfiguration.h (enum)
+    InventoryFormat format_; // upstream Types.h enum class InventoryFormat (+0x00)
     _MM<4> accountId_;       // upstream
     _MM<4> roleArn_;         // upstream
     _MM<4> bucket_;          // upstream
@@ -245,7 +251,7 @@ class Error {
 public:
     Error(const Error&);
 private:
-    uint32_t status_; // upstream client/Error.h (long)
+    long status_;     // upstream client/Error.h long status_ (4B LP32)
     _MC<4> code_;     // upstream
     _MC<4> message_;  // upstream
     _MC<4> headers_;  // upstream HeaderCollection (sized stub)
@@ -281,7 +287,7 @@ public:
     LifeCycleTransition(const LifeCycleTransition&);
 private:
     _MC<8> expiration_;     // upstream model/LifecycleRule.h (sized stub)
-    uint32_t storageClass_; // upstream (enum)
+    StorageClass storageClass_; // upstream Types.h StorageClass (+0x08)
 };
 // ADDRESS: FIRMWAREEXE 0x0035be94
 // SYMBOL: _ZN12AlibabaCloud3OSS19LifeCycleTransitionC1ERKS1_

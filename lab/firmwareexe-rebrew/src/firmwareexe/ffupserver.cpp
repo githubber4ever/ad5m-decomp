@@ -27,6 +27,7 @@
 #include <pthread.h>
 #include <string>
 #include <vector>
+#include <time.h> // time_t buildTime (canonical ff_batch10_o0_sdk2.cpp; 4B ARM32)
 // No <functional>: this TU's recorded cflags have no -std=gnu++11, so
 // std::function is unavailable (canonical siblings ff_batch8_ffsdk2 /
 // ff_batch10_o0_sdk2 carry -std=gnu++11). Callback members below are
@@ -181,7 +182,7 @@ struct PkgVersionInfo {
     int patch;        // +0x0c
     int appId;        // +0x10
     int platform;     // +0x14
-    int buildTime;    // +0x18 time_t (4B ARM32)
+    time_t buildTime; // +0x18 (canonical ff_batch10_o0_sdk2.cpp; 4B ARM32)
 }; // 0x1c (ff_batch10_o0_sdk2.cpp canonical)
 
 struct PkgDownloadInfo {
@@ -210,7 +211,7 @@ struct CheckParam {
 struct PackageInfo {
     PackageType type;              // +0x00
     int forceUpdate;               // +0x04
-    int buildTime;                 // +0x08 time_t
+    time_t buildTime;              // +0x08 (canonical ff_batch10_o0_sdk2.cpp)
     std::string ver;               // +0x0c
     std::string md5;               // +0x10
     std::string url;               // +0x14
@@ -241,6 +242,14 @@ struct DownloadParam {
     ~DownloadParam();
     DownloadParam &operator=(const DownloadParam &other);
 }; // 0x18
+
+// Size pins for the spelled heads above (canonical ff_batch10_o0_sdk2.cpp
+// sizes; fail compile if a member type change drifts them).
+typedef char PkgVersionInfo_size_must_be_0x1c[sizeof(PkgVersionInfo) == 0x1c ? 1 : -1];
+typedef char CheckParam_size_must_be_0x3c[sizeof(CheckParam) == 0x3c ? 1 : -1];
+typedef char PackageInfo_size_must_be_0x20[sizeof(PackageInfo) == 0x20 ? 1 : -1];
+typedef char PackageUpdateInfo_size_must_be_0x18[sizeof(PackageUpdateInfo) == 0x18 ? 1 : -1];
+typedef char DownloadParam_size_must_be_0x18[sizeof(DownloadParam) == 0x18 ? 1 : -1];
 
 class UpdateServerImpl {
 public:
