@@ -1,8 +1,9 @@
 // Dialogs TU (class-grouped consolidation): bodies grouped by owning
 // class in VA order (section headers below give each class VA range);
 // VA contiguity per class verified in firmwareExe .symtab. moc
-// qt_static_metacall bodies grouped at end of TU in VA order
-// (0x0026b038..0x00271890). All 53
+// qt_static_metacall bodies (0x0026b038..0x00271890) also sit in VA
+// order at the end of the TU, after the last app body (0x0026494c),
+// so the whole TU reads in ascending VA order. All 53
 // functions share -O2 Qt flags (-ffunction-sections + Qt 4.8.6
 // headers, see rebrew-functions.toml); do not merge -O0 TUs here
 // (-O0 ffsdk/ffupserver/OSS TUs keep their own files). SerialObject
@@ -988,7 +989,7 @@ public:
 };
 
 // ================================================================
-// Home (0x00060c3c-0x00060c3c, 1 functions)
+// Home (0x00060c3c-0x00060c3c, 1 function)
 // ================================================================
 
 // ADDRESS: FIRMWAREEXE 0x00060c3c
@@ -1081,7 +1082,7 @@ void NetworkEth::on_switchEth_clicked()
 }
 
 // ================================================================
-// NetworkStatic (0x0011185c-0x00112664, 4 functions; moc at 0x0026b038 below)
+// NetworkStatic (0x0011185c-0x00112664, 4 functions; moc 0x0026b038 at TU end)
 // ================================================================
 
 // ADDRESS: FIRMWAREEXE 0x0011185c
@@ -1350,7 +1351,7 @@ void SetParameter::on_increase_clicked()
 }
 
 // ================================================================
-// CloudDownLoadProgress (0x0012decc-0x0012decc, 1 functions)
+// CloudDownLoadProgress (0x0012decc-0x0012decc, 1 function)
 // ================================================================
 
 // ADDRESS: FIRMWAREEXE 0x0012decc
@@ -1627,7 +1628,7 @@ void GuiderFilament::on_print_clicked()
 }
 
 // ================================================================
-// GuiderLevelPrint (0x001901a8-0x00191ba0, 7 functions; moc at 0x0026d504 below)
+// GuiderLevelPrint (0x001901a8-0x00191ba0, 7 functions; moc 0x0026d504 at TU end)
 // ================================================================
 
 // ADDRESS: FIRMWAREEXE 0x001901a8
@@ -1747,7 +1748,7 @@ void GuiderLevelPrint::doStartShaper()
 }
 
 // ================================================================
-// License (0x00199418-0x00199418, 1 functions)
+// License (0x00199418-0x00199418, 1 function)
 // ================================================================
 
 // ADDRESS: FIRMWAREEXE 0x00199418
@@ -1864,7 +1865,7 @@ void ChangeFilament::moveCenter()
 }
 
 // ================================================================
-// GuiderWifi (0x00237754-0x00237754, 1 function; moc at 0x00271890 below)
+// GuiderWifi (0x00237754-0x00237754, 1 function; moc 0x00271890 at TU end)
 // ================================================================
 
 // ADDRESS: FIRMWAREEXE 0x00237754
@@ -1932,7 +1933,7 @@ void CloudSliceProgressDialog::on_btn_cancel_clicked()
 }
 
 // ================================================================
-// NetworkStatic moc (0x0026b038, 1 functions, incl. moc)
+// NetworkStatic moc (0x0026b038, 1 function, moc)
 // ================================================================
 
 // --- moc: qt_static_metacall ---
@@ -1954,7 +1955,7 @@ void NetworkStatic::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _i
 }
 
 // ================================================================
-// PolarConfig (moc only, 1 functions, incl. moc)
+// PolarConfig (moc only, 1 function, moc)
 // ================================================================
 
 // --- moc: qt_static_metacall ---
@@ -1979,7 +1980,7 @@ void PolarConfig::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id,
 }
 
 // ================================================================
-// Scanner (moc only, 1 functions, incl. moc)
+// Scanner (moc only, 1 function, moc)
 // ================================================================
 
 // --- moc: qt_static_metacall ---
@@ -2006,7 +2007,7 @@ void Scanner::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, voi
 }
 
 // ================================================================
-// GuiderLevelPrint moc (0x0026d504, 1 functions, incl. moc)
+// GuiderLevelPrint moc (0x0026d504, 1 function, moc)
 // ================================================================
 
 // --- moc: qt_static_metacall ---
@@ -2053,7 +2054,7 @@ void GuiderLevelPrint::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int
 }
 
 // ================================================================
-// GuiderWifi moc (0x00271890, 1 functions, incl. moc)
+// GuiderWifi moc (0x00271890, 1 function, moc)
 // ================================================================
 
 // --- moc: qt_static_metacall ---

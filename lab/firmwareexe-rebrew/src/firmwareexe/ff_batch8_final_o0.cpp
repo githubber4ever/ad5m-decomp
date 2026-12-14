@@ -274,7 +274,7 @@ public:
 };
 
 // ================================================================
-// ffupserver::UpdateServerImpl (0x002cb870-0x002ce560, 2 functions; download bound by VA+file in toml, see below)
+// ffupserver::UpdateServerImpl (0x002cb870-0x002ce560, 2 functions; download bound by VA+file in toml, see note on download)
 // ================================================================
 
 // ADDRESS: FIRMWAREEXE 0x002cb870

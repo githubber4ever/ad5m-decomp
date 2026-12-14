@@ -379,17 +379,16 @@ public:
     void setRightNozzleTemp(int temp);
     void setNozzleHeat(int temp);
     // Consolidated from batch7/batch8 (same default -O2 flags as this TU;
-    // see consolidation note below). Bodies for getVSInfoFilament /
-    // setHomedStatus are defined below without ADDRESS anchors (their
-    // TOML rows still bind ff_batch7_extra.cpp / ff_batch7_app.cpp, and
-    // rebrew anchor binding refuses the same VA in two files); anchored
-    // relocation needs a binding-owned follow-up editing those batch
-    // files + rebrew-functions.toml. setVSInfoFilament stays declared
-    // only: its batch body in ff_batch8_settings_ui.cpp is the sole
-    // bound definition and duplicating it here would duplicate symbols.
-    void setHomedStatus(std::string status);
+    // see consolidation note below). Bodies for setVSInfoFilament /
+    // getVSInfoFilament / setHomedStatus are defined below in VA order
+    // (0xb6628, 0xb6670, 0xb66ec) without ADDRESS anchors (their TOML
+    // rows still bind ff_batch8_settings_ui.cpp / ff_batch7_extra.cpp /
+    // ff_batch7_app.cpp, and rebrew anchor binding refuses the same VA
+    // in two files); anchored relocation needs a binding-owned
+    // follow-up editing those batch files + rebrew-functions.toml.
     void setVSInfoFilament(bool b1, bool b2, float f1, int i1, int i2, std::string s);
     void getVSInfoFilament(VirtualSdcardInfo &out);
+    void setHomedStatus(std::string status);
 
     QString sendGcodeCmd(QString cmd, bool b1, APIType api, bool b2, bool b3);
     void openExternalLoopFan();
@@ -504,6 +503,21 @@ bool SerialObject::isPrinting()
 void SerialObject::setCanPoweroff(bool enable)
 {
     m_canPoweroff = enable;
+}
+
+// 0x000b6628 setVSInfoFilament (anchored bound body in
+// ff_batch8_settings_ui.cpp, same default -O2 flags; unanchored copy
+// here until rehome lands -- see class note above).
+void SerialObject::setVSInfoFilament(bool b1, bool b2, float f1, int i1, int i2, std::string s)
+{
+    m_vsMutex.lock();
+    m_vsInfo.b1 = b2;
+    m_vsInfo.f8 = f1;
+    m_vsInfo.i12 = i1;
+    m_vsInfo.i16 = i2;
+    m_vsInfo.b0 = b1;
+    m_vsInfo.name = s;
+    m_vsMutex.unlock();
 }
 
 // 0x000b6670 getVSInfoFilament (anchored bound body in
@@ -711,9 +725,11 @@ void SerialObject::setNozzleHeat(int temp)
 //      0xb66ec setHomedStatus         ff_batch7_app.cpp
 //      Layout unified above (m_vsInfo/m_vsMutex at +0x1b4/+0x1c8,
 //      m_homedStatus at +0x1b0). Unanchored cleanup copies of
-//      getVSInfoFilament/setHomedStatus now live in this TU (VA order,
-//      between setCanPoweroff 0xb6624 and setCurrentPrintFilamentLength
-//      0xb66b4); anchored bodies stay in batch files until their rows
+//      setVSInfoFilament/getVSInfoFilament/setHomedStatus now live in
+//      this TU in VA order (0xb6628, 0xb6670, 0xb66ec, between
+//      setCanPoweroff 0xb6624 and setCurrentPrintFilamentLength
+//      0xb66b4), bodies copied verbatim from their bound batch TUs;
+//      anchored bodies stay in batch files until their rows
 //      are rehomed (rebrew source rehome) in a run scoped to edit
 //      those files + rebrew-functions.toml. Duplicating ADDRESS bodies
 //      here now would duplicate VAs / definitions and rebrew refuses
