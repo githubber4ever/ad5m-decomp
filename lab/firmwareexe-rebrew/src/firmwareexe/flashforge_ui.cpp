@@ -341,16 +341,21 @@ void Keyboard::on_hidePasswd_released()
 
 class Config {
 public:
+    // Canonical +0x2a8 is bool m_updateTestEnv (ff_batch7_controllers.cpp
+    // Config, ff_batch8_config_set.cpp/ff_batch9_config_str.cpp same
+    // offset/name). getUpdateConfig @0xecba0 is `add.w r0,r0,#0x2a8; bx lr`
+    // (return &member), mangling carries no return type, so typed
+    // bool* return is codegen-identical; former uint8_t[4] hid it.
     uint8_t pad0[0x2a8];
-    uint8_t m_updateConfig[4]; // +0x2a8
+    bool m_updateTestEnv; // +0x2a8
 
-    void *getUpdateConfig();
+    bool *getUpdateConfig();
 };
 
 // ADDRESS: FIRMWAREEXE 0x000ecba0
-void *Config::getUpdateConfig()
+bool *Config::getUpdateConfig()
 {
-    return &m_updateConfig;
+    return &m_updateTestEnv;
 }
 
 // ================================================================
@@ -542,16 +547,25 @@ void UpdateFirmwareDialog::setForeUpgrade(bool fore)
     ui->w_20->setVisible(fore);
 }
 
-// Canonical Ui::UpdateMainDialog offsets per ff_batch11_dialogs.cpp
-// (progressBar_08 +0x08, w_20 +0x20, w_34 +0x34); show/hideProgressBar
-// (0x181a94/0x181acc) touch exactly +0x08/+0x34/+0x20/+0x00.
+// Canonical Ui::UpdateMainDialog offsets/types per
+// ff_batch11_dialogs.cpp: w_00(QWidget*)+0x00, label_04(QLabel*)+0x04,
+// progressBar_08(QProgressBar*)+0x08, w_0c/w_10/w_14/w_18/w_1c/w_20
+// (QWidget*), w_34(QWidget*). show/hideProgressBar
+// (0x181a94/0x181acc) touch exactly +0x08/+0x34/+0x20/+0x00 via
+// [vptr+0x34] setVisible; QWidgetBase here carries setVisible at
+// slot13/+0x34 so all pointer types emit identical loads. Typed
+// slots replace pad0/pad1/pad2 (label_04 +0x04 was inside pad0).
 struct Ui_UpdateMainDialog {
-    QWidgetBase *w_00;          // +0x00
-    uint8_t pad0[0x04];
-    QWidgetBase *progressBar_08; // +0x08
-    uint8_t pad1[0x14];
+    QWidgetBase *w_00;          // +0x00 QWidget*
+    QWidgetBase *label_04;      // +0x04 QLabel*
+    QWidgetBase *progressBar_08; // +0x08 QProgressBar*
+    QWidgetBase *w_0c;          // +0x0c
+    QWidgetBase *w_10;          // +0x10
+    QWidgetBase *w_14;          // +0x14
+    QWidgetBase *w_18;          // +0x18
+    QWidgetBase *w_1c;          // +0x1c
     QWidgetBase *w_20;          // +0x20
-    uint8_t pad2[0x10];
+    uint8_t pad_24[0x34 - 0x24];
     QWidgetBase *w_34;          // +0x34
 };
 

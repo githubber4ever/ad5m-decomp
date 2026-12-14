@@ -42,11 +42,18 @@ private:
 AlibabaCloud::OSS::ObjectMetaData::ObjectMetaData() {}
 
 // TransferProgress (0x002dd9fc, 1 functions)
+// Canonical (lib_batch9_oss_dtors.cpp/lib_batch9_oss_methods.cpp):
+// std::function<void(size_t,int64_t,int64_t,void*)> handler 16B
+// @+0x00 (_M placeholder) + void* userData @+0x10. Default ctor
+// @0x2dd9fc bls only the +0x00 handler ctor (0x2dda68); userData
+// left untouched, so trailing word stays uint32_t filler spelling
+// (size/offset identical, no codegen change).
 class TransferProgress {
 public:
     TransferProgress();
 private:
-    _M f0_;
+    _M m_handler_;
+    uint32_t m_userData_;
 };
 // ADDRESS: FIRMWAREEXE 0x002dd9fc
 // SYMBOL: _ZN12AlibabaCloud3OSS16TransferProgressC1Ev
@@ -138,17 +145,18 @@ class Bucket {
 public:
     Bucket();
 private:
-    // m0_..m4_ per lib_batch9_oss_dtors.cpp Bucket (same offsets).
-    _S m0_;
-    _S m1_;
-    _S m2_;
-    _S m3_;
-    _S m4_;
-    uint8_t p0_[4];
-    // Upstream Bucket.h: Owner owner_ at +24 (8 bytes: id_ +
-    // displayName_); binary 0x316a48 calls Owner C1 at +24, not a
-    // map C1, so _M placeholder was wrong size/type.
-    Owner owner_;
+    // Upstream model/Bucket.h order (location_/name_/creationDate_/
+    // intranetEndpoint_/extranetEndpoint_/storageClass_/owner_);
+    // ctor @0x316a48 string-C1s at +0/+4/+8/+0xc/+0x10 then Owner
+    // C1 at +0x18. storageClass_ is the +0x14 enum word (p0_).
+    // lib_batch9_oss_dtors.cpp Bucket keeps m0_..m4_ at same offsets.
+    _S m_location_;
+    _S m_name_;
+    _S m_creationDate_;
+    _S m_intranetEndpoint_;
+    _S m_extranetEndpoint_;
+    uint32_t m_storageClass_; // +0x14
+    Owner owner_;             // +0x18
 };
 // ADDRESS: FIRMWAREEXE 0x00316a48
 // SYMBOL: _ZN12AlibabaCloud3OSS6BucketC1Ev
@@ -382,9 +390,15 @@ class MultipartUpload {
 public:
     MultipartUpload();
 private:
-    _S m0_;
-    _S m1_;
-    _S m2_;
+    // Upstream ListMultipartUploadsResult.h MultipartUpload order
+    // key_/uploadId_/initiatedDate_/initiatedBy_/storageClass_
+    // (+Owner in dtors TU); ctor @0x36b67c here inits only first
+    // three strings (+0/+4/+8, 38B) -- adding m_initiatedBy_ grows
+    // to 46B SIZE_MISMATCH (verified), so it stays unspelled here.
+    // lib_batch9_oss_dtors MultipartUpload: m0_..m3_ at same offsets.
+    _S m_key_;
+    _S m_uploadId_;
+    _S m_initiatedDate_;
 };
 // ADDRESS: FIRMWAREEXE 0x0036b67c
 // SYMBOL: _ZN12AlibabaCloud3OSS15MultipartUploadC1Ev
@@ -411,9 +425,13 @@ class LiveRecord {
 public:
     LiveRecord();
 private:
-    _S m0_;
-    _S m1_;
-    _S m2_;
+    // Upstream GetLiveChannelHistoryResult.h struct order
+    // startTime/endTime/remoteAddr (+0/+4/+8); ctor @0x37100c
+    // string-C1s at +0/+4/+8. lib_batch9_oss_dtors LiveRecord
+    // keeps m0_..m2_ at same offsets.
+    _S m_startTime_;
+    _S m_endTime_;
+    _S m_remoteAddr_;
 };
 // ADDRESS: FIRMWAREEXE 0x0037100c
 // SYMBOL: _ZN12AlibabaCloud3OSS10LiveRecordC1Ev

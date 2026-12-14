@@ -530,50 +530,70 @@ public:
 
 class MachineInfo {
 public:
-    // Offsets/types as previously declared; widget names below are the
-    // Ui::MachineInfo names at identical offsets in
-    // ff_batch11_moreinfo.cpp (doTranslationLabel sets text on the
-    // old names, so names are kept here where they differ).
-    // btnSound +0x0c has no ff_batch11 counterpart (gap before
-    // btnSoundSwitch +0x10); kept as-is.
+    // Canonical Ui::MachineInfo offsets (ff_batch11_moreinfo.cpp
+    // setupUi @0x1a2f70: ctor + setObjectName string per slot, types
+    // QWidget*/QPushButton*/QToolButton*/QLabel* there). This TU's
+    // doTranslationLabel @0x19c134 loads ui+0x6c/0xf0/0x5c/... then
+    // setText(tr(...)) each; it keeps its evidenced handler names
+    // where they differ from the canonical objectName at the same
+    // offset (btnFirmwareUpdate==btnUpdate +0x6c "Firmware update",
+    // btnCopyLogs==btnLogs +0xf0 "Copy logs", btnLcdProtect +0x40 ==
+    // canonical btnLcd, btnFactoryReset2==btnAdmReset +0x4c,
+    // btnMyAccount==btnAccount +0x7c, btnPrinterPos==btnLocal +0x88,
+    // btnNozzleModel==btnExtruderType +0x98, btnAutoShutdown+0x24 ==
+    // canonical btnPower, btnFilamentDetect+0x18 == btnFilament,
+    // btnFactoryReset==btnReset +0xc0, btnAfterSales==btnSale +0xcc,
+    // btnMaintenance==btnMaintain +0xd8, btnLevelSensor==btnWeight
+    // +0x100). QPushButton* here (QAbstractButton stub above has the
+    // same setText mangling target via QWidget-derived stub; pointer
+    // size/offsets unchanged, RELOC-verified). +0xa4: setupUi
+    // constructs QToolButton "back" there (canonical back+0xa4) but
+    // doTranslationLabel @0x19c224 loads [ui+0xa4] and setTexts
+    // "Machine Info" -- the title button slot, kept as
+    // btnMachineInfo (no handler in this TU loads canonical back).
+    // +0x10c is canonical btnUploadLogs (no ff_batch11 handler load;
+    // doTranslationLabel setText "Upload logs" @+0x10c; its +0x108
+    // btnUpload slot is covered by pad_104 tail below is 8B incl
+    // +0x108/+0x10c? no: pad_104[0x08] = +0x104..+0x10b, so +0x10c
+    // follows directly).
     uint8_t pad_00[0x0c];
-    QAbstractButton *btnSound;          // +0x0c
+    QPushButton *btnSound;          // +0x0c (= canonical btnSound)
     uint8_t pad_10[0x08];
-    QAbstractButton *btnFilamentDetect; // +0x18
+    QPushButton *btnFilamentDetect; // +0x18 (= canonical btnFilament)
     uint8_t pad_1c[0x08];
-    QAbstractButton *btnAutoShutdown;   // +0x24
+    QPushButton *btnAutoShutdown;   // +0x24 (= canonical btnPower)
     uint8_t pad_28[0x08];
-    QAbstractButton *btnLanguage;       // +0x30 (= ff_batch11 btnLanguage)
+    QPushButton *btnLanguage;       // +0x30 (= canonical btnLanguage)
     uint8_t pad_34[0x0c];
-    QAbstractButton *btnLcdProtect;     // +0x40 (cf. btnLcdSwitch +0x44 there)
+    QPushButton *btnLcdProtect;     // +0x40 (= canonical btnLcd)
     uint8_t pad_44[0x08];
-    QAbstractButton *btnFactoryReset2;  // +0x4c (cf. btnAdmReset +0x4c there)
+    QPushButton *btnFactoryReset2;  // +0x4c (= canonical btnAdmReset)
     uint8_t pad_50[0x0c];
-    QAbstractButton *btnName;           // +0x5c (= ff_batch11 btnName)
+    QPushButton *btnName;           // +0x5c (= canonical btnName)
     uint8_t pad_60[0x0c];
-    QAbstractButton *btnFirmwareUpdate; // +0x6c (cf. btnUpdate +0x6c there)
+    QPushButton *btnFirmwareUpdate; // +0x6c (= canonical btnUpdate)
     uint8_t pad_70[0x0c];
-    QAbstractButton *btnMyAccount;      // +0x7c (cf. btnAccount +0x7c there)
+    QPushButton *btnMyAccount;      // +0x7c (= canonical btnAccount)
     uint8_t pad_80[0x08];
-    QAbstractButton *btnPrinterPos;     // +0x88 (cf. btnLocal +0x88 there)
+    QPushButton *btnPrinterPos;     // +0x88 (= canonical btnLocal)
     uint8_t pad_8c[0x0c];
-    QAbstractButton *btnNozzleModel;    // +0x98 (cf. btnExtruderType +0x98 there)
+    QPushButton *btnNozzleModel;    // +0x98 (= canonical btnExtruderType)
     uint8_t pad_9c[0x08];
-    QAbstractButton *btnMachineInfo;    // +0xa4
+    QPushButton *btnMachineInfo;    // +0xa4 (canonical "back" QToolButton slot; doTranslationLabel title)
     uint8_t pad_a8[0x18];
-    QAbstractButton *btnFactoryReset;   // +0xc0 (cf. btnReset +0xc0 there)
+    QPushButton *btnFactoryReset;   // +0xc0 (= canonical btnReset)
     uint8_t pad_c4[0x08];
-    QAbstractButton *btnAfterSales;     // +0xcc (cf. btnSale +0xcc there)
+    QPushButton *btnAfterSales;     // +0xcc (= canonical btnSale)
     uint8_t pad_d0[0x08];
-    QAbstractButton *btnMaintenance;    // +0xd8 (cf. btnMaintain +0xd8 there)
+    QPushButton *btnMaintenance;    // +0xd8 (= canonical btnMaintain)
     uint8_t pad_dc[0x08];
-    QAbstractButton *btnLicense;        // +0xe4 (= ff_batch11 btnLicense)
+    QPushButton *btnLicense;        // +0xe4 (= canonical btnLicense)
     uint8_t pad_e8[0x08];
-    QAbstractButton *btnCopyLogs;       // +0xf0 (cf. btnLogs +0xf0 there)
+    QPushButton *btnCopyLogs;       // +0xf0 (= canonical btnLogs)
     uint8_t pad_f4[0x0c];
-    QAbstractButton *btnLevelSensor;    // +0x100 (cf. btnWeight +0x100 there)
+    QPushButton *btnLevelSensor;    // +0x100 (= canonical btnWeight)
     uint8_t pad_104[0x08];
-    QAbstractButton *btnUploadLogs;     // +0x10c (cf. btnUpload +0x108 there)
+    QPushButton *btnUploadLogs;     // +0x10c (= canonical btnUploadLogs)
 };
 
 class GuiderWifi {
