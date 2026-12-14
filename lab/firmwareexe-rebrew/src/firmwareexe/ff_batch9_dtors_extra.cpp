@@ -31,21 +31,23 @@
 // keep their plain -O2/-std rows (rebrew compiles per-VA).
 // TU layout (consolidated): D1Ev owning-destructor cluster
 // 0x000b30c8..0x000ccb18 (Serial/QtLog), 0x0015a3a8..0x0015aac0
-// (ffupserver CheckParam/DownloadParam), 0x0020ffd4 OrcaMulticast,
+// (ffupserver CheckParam/DownloadParam), 0x0020ffd4..0x00216920
+// OrcaMulticast (dtor + 7 sockopt accessors, stock VA order),
 // plus the moc_GlobalDomainManager.cpp qt_static_metacall
 // 0x00270040 (VA-adjacent to HttpCmdManager qt_metacall 0x00270000
-// in moc_metacall.cpp). Flag split per rebrew-functions.toml: the
-// five D1Ev rows are -O2 -std=gnu++11 (no -ffunction-sections);
-// 0x00270040 alone adds -ffunction-sections. Bodies
-// unchanged, VA order preserved. GDM qt_static stays here: its toml
-// row (0x00270040, -O2 -std=gnu++11 -ffunction-sections) has no
+// in moc_metacall.cpp). Flag split per rebrew-functions.toml
+// verification cflags: 12 rows are -O2 -std=gnu++11 + Qt -I (no
+// -ffunction-sections); 0x00270040 alone adds -ffunction-sections.
+// Bodies in strict stock VA order (0x000b30c8..0x00270040, no
+// inversions). GDM qt_static stays here: its toml row
+// (0x00270040, -O2 -std=gnu++11 -ffunction-sections + Qt -I) has no
 // file=/name= binding (rebrew source rehome: no function row), so it
 // cannot be rehomed by VA, and moc_metacall.cpp rows are plain -O2
-// (flag-incompatible). Verified: rebrew test --no-promote here 6/6
+// (flag-incompatible). Verified: rebrew test --no-promote here 13/13
 // RELOC. See ff_batch10_net_cloud.cpp header. Do not merge -O0 TUs.
 // TU boundary (consolidation review): cohesive D1Ev owning-dtor TU
-// (5 toml file= rows + 0x00270040 verified via ADDRESS below;
-// flags per split above, VA order per comment above). Sections:
+// (5 toml file= rows + 8 ADDRESS-only rows verified below; flags per
+// split above, VA order per comment above). Sections:
 // Serial/QtLog, ffupserver CheckParam/DownloadParam, OrcaMulticast,
 // GlobalDomainManager qt_static_metacall. Do not split per-class or
 // merge -O0 SDK TUs; cross-file rehome needs rebrew source rehome
@@ -319,12 +321,12 @@ OrcaMulticast::~OrcaMulticast()
     stop();
 }
 
-// OrcaMulticast sockopt accessors. Bodies in VA order; flag
-// split: recorded cflags for these rows are plain -O2 (no
-// -ffunction-sections, no -std=gnu++11) plus the Qt include
-// path (see header). The D1Ev body above keeps its own
-// -O2 -std=gnu++11 row; rebrew compiles per-VA with that VA's
-// cflags, so sharing this TU is codegen-neutral for the dtor.
+// OrcaMulticast sockopt accessors. Bodies in strict VA order
+// (0x210118, 0x21032c, 0x210ab8, 0x21337c, 0x215a4c, 0x216764,
+// 0x216920); recorded cflags for these rows are -O2 -std=gnu++11
+// plus the Qt include path, no -ffunction-sections (same as the
+// D1Ev row above; see header). rebrew compiles per-VA with that
+// VA's cflags, so sharing this TU is codegen-neutral for the dtor.
 
 // ADDRESS: FIRMWAREEXE 0x00210118
 // SYMBOL: _ZN13OrcaMulticast13setBindStatusEh
@@ -369,19 +371,6 @@ int OrcaMulticast::getTTL(int fd)
     return ttl;
 }
 
-// ADDRESS: FIRMWAREEXE 0x00216920
-// SYMBOL: _ZN13OrcaMulticast7getLoopEi
-int OrcaMulticast::getLoop(int fd)
-{
-    int loop;
-    socklen_t len = sizeof(loop);
-    if (getsockopt(fd, IPPROTO_IP, IP_MULTICAST_LOOP, &loop, &len) < 0) {
-        qDebug() << "getsockopt IP_MULTICAST_LOOP error:" << QString(strerror(errno));
-        return -1;
-    }
-    return loop;
-}
-
 // ADDRESS: FIRMWAREEXE 0x00215a4c
 // SYMBOL: _ZN13OrcaMulticast7setLoopEib
 int OrcaMulticast::setLoop(int fd, bool loop)
@@ -411,6 +400,19 @@ int OrcaMulticast::leave(int fd, const std::string &group)
         return -1;
     }
     return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00216920
+// SYMBOL: _ZN13OrcaMulticast7getLoopEi
+int OrcaMulticast::getLoop(int fd)
+{
+    int loop;
+    socklen_t len = sizeof(loop);
+    if (getsockopt(fd, IPPROTO_IP, IP_MULTICAST_LOOP, &loop, &len) < 0) {
+        qDebug() << "getsockopt IP_MULTICAST_LOOP error:" << QString(strerror(errno));
+        return -1;
+    }
+    return loop;
 }
 
 // GlobalDomainManager qt_static_metacall (moc TU in stock layout;
