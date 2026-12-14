@@ -3,6 +3,7 @@
 
 #include <QtCore/QMetaObject>
 #include <QtGui/QDialog>
+#include <QtGui/QToolButton>
 #include <QtGui/QWidget>
 
 enum Language_Type {
@@ -21,8 +22,35 @@ enum Language_Type {
     LANG_POLISH = 13
 };
 
+// Ui_Language::setupUi @0x127384 stores fifteen QToolButton*
+// at +0x00..+0x38 (str r6,[r4,#off] after each ctor +
+// setObjectName; language_filament_ui.cpp canonical Ui::Language):
+// btnPo +0x00 ("btnPo" @0x3b1a90, truncated stock literal),
+// btnChinese +0x04, btnEnglish +0x08, btnJapanese +0x0c,
+// btnGerman +0x10, btnFrence +0x14, btnSpanish +0x18,
+// btnKorean +0x1c, btnItaliano +0x20, btnPortuguese +0x24,
+// btnTurkish +0x28, btnRussian +0x2c, btnChineseTra +0x30,
+// btnPolish +0x34, toolButton +0x38. No langComboBox slot exists
+// in setupUi (initWidget spells it at this+0x14 in that TU's
+// shadow view, not a Ui member).
 namespace Ui {
-struct Language;
+struct Language {
+    QToolButton *btnPo;         // +0x00 "btnPo"
+    QToolButton *btnChinese;    // +0x04 "btnChinese"
+    QToolButton *btnEnglish;    // +0x08 "btnEnglish"
+    QToolButton *btnJapanese;   // +0x0c "btnJapanese"
+    QToolButton *btnGerman;     // +0x10 "btnGerman"
+    QToolButton *btnFrence;     // +0x14 "btnFrence"
+    QToolButton *btnSpanish;    // +0x18 "btnSpanish"
+    QToolButton *btnKorean;     // +0x1c "btnKorean"
+    QToolButton *btnItaliano;   // +0x20 "btnItaliano"
+    QToolButton *btnPortuguese; // +0x24 "btnPortuguese"
+    QToolButton *btnTurkish;    // +0x28 "btnTurkish"
+    QToolButton *btnRussian;    // +0x2c "btnRussian"
+    QToolButton *btnChineseTra; // +0x30 "btnChineseTra"
+    QToolButton *btnPolish;     // +0x34 "btnPolish"
+    QToolButton *toolButton;    // +0x38 "toolButton"
+};
 }
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003dc748) & vtable (_ZTV @ 0x003dc758)

@@ -77,6 +77,26 @@ private:
     iaction_listener *listener_; // +0x74
     size_t nExpected_;      // +0x78
     bool complete_;         // +0x7c
+    // Tail slots connRsp_ +0x80 / subRsp_ +0x84 / unsubRsp_ +0x88
+    // (4B unique_ptr each in stock): binary evidence is
+    // mqtt_delivery_token.h (token base ends +0x8c; three
+    // unique_ptr response members at +0x80/+0x84/+0x88) plus
+    // get_connect_response @0x37d810 loading [this,#0x80]
+    // (@0x37d86c); sibling getters dispatch on type_ +0x50
+    // (0/1/3, @0x37d820/@0x37d9e4/@0x37dbe8). std::unique_ptr<T> is
+    // 4B on arm32 libstdc++ (single pointer), so sizeof(token) is
+    // 0x8c -- matches the delivery_token base extent (its msg_
+    // shared_ptr then sits at +0x8c/+0x90, get_message @0x375d6c
+    // ldr [r1,#0x90]/[r1,#0x8c]). Spelled as raw pointers here
+    // (same 4B slots, no ownership invention): this header
+    // forward-declares the response classes only, so
+    // std::unique_ptr<incomplete> members would be ill-formed in
+    // includers without complete types; lib_batch8_mqttpp.cpp's
+    // local token spelling omits the tail (its getters touch
+    // cli_/rc_/msgId_/complete_ only).
+    connect_response *connRsp_;       // +0x80
+    subscribe_response *subRsp_;      // +0x84
+    unsubscribe_response *unsubRsp_;  // +0x88
     // --- Virtual table slots ---
     // slot[ 0] @ 0x00376350: mqtt::token::~token()
     // slot[ 1] @ 0x003763c8: mqtt::token::~token()

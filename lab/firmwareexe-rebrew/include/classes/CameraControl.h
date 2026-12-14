@@ -37,19 +37,27 @@ public:
     void suspendForEncode(bool suspend);
     void createInputAndOutputClass();
     void destroyInputAndOutputClass();
-    void openCamera();
-    void closeCamera();
+    // Seven setters/open/close return int (canonical camera_ui.cpp
+    // spellings, RELOC-verified there): bodies end `movs r0,#0`
+    // (e.g. setSnapshotDir @0x22f774, setSnapShotFileName
+    // @0x22f788, getSnapShotFilePathName @0x22f79c) and
+    // CameraFacade::openCamera @0x231324 consumes openCamera's
+    // return (`ret = m_control->openCamera(); if (ret < 0)`).
+    // Return type is not mangled (non-template members), so this
+    // corrects the header without changing any symbol.
+    int openCamera();
+    int closeCamera();
     void clearCameraStreamer();
     void syncCreateSnapShot();
-    void setRtmpStreamStatus(bool status);
+    int setRtmpStreamStatus(bool status);
     void stopShotnapPicture(bool stop);
     bool getStopShotnapPicture();
     bool getCameraOpenStatus();
     bool getCameraErrorStatus();
-    void setSnapshotDir(const std::string &dir);
-    void setSnapShotFileName(const std::string &name);
-    void getSnapShotFilePathName(std::string &path);
-    void setCameraCaptureWaitTime(int waitTime);
+    int setSnapshotDir(const std::string &dir);
+    int setSnapShotFileName(const std::string &name);
+    int getSnapShotFilePathName(std::string &path);
+    int setCameraCaptureWaitTime(int waitTime);
     const QMetaObject *metaObject() const;
     void *qt_metacast(const char *);
     int qt_metacall(QMetaObject::Call, int, void **);

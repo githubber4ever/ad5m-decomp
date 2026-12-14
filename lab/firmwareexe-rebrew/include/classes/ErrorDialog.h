@@ -4,6 +4,8 @@
 #include <QtCore/QMetaObject>
 #include <QtCore/QString>
 #include <QtGui/QDialog>
+#include <QtGui/QLabel>
+#include <QtGui/QToolButton>
 #include <QtGui/QWidget>
 
 enum Icon_Type {
@@ -12,8 +14,24 @@ enum Icon_Type {
     Icon_Type_2 = 2
 };
 
+// Ui_ErrorDialog::setupUi @0x236d60 allocates 20B and stores
+// widget/title/close/label/icon at +0x00..+0x10 (str [r4,#0/4/8/0xc/0x10]
+// before each setObjectName "widget" @0x39e884 / "title" @0x398a84 /
+// "close" @0x39c19c / "label" @0x39ed8c / "icon" @0x3c7928); ctors:
+// widget QWidget PLT 0x313e8, title/label/icon QLabel 0x30cd8,
+// close QToolButton 0x2efc8 (same ctor letters as
+// Ui_CancelDialog::setupUi @0x254470, whose setLabelText loads
+// [ui,#0x10] icon / [ui,#0xc] label -- cf. CancelDialog.h). Here
+// setLabelText @0x23650c loads [ui,#16]/#12; on_close_clicked
+// @0x2366d4 (18B) touches no ui slot.
 namespace Ui {
-struct ErrorDialog;
+struct ErrorDialog {
+    QWidget *widget;     // +0x00 "widget"
+    QLabel *title;       // +0x04 "title"
+    QToolButton *close;  // +0x08 "close"
+    QLabel *label;       // +0x0c "label"
+    QLabel *icon;        // +0x10 "icon"
+};
 }
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e63a0) & vtable (_ZTV @ 0x003e63b0)
