@@ -38,6 +38,7 @@ Review and execute:
 
 Strict rules:
 - Never commit untracked upstream tarballs, object files, or `build/` artifacts.
+- Never run `git submodule update --remote`, check out different commits inside `third_party/*`, or modify/commit `third_party/*` submodule gitlinks (all pins in `third_party/README.md` are fixed to FlashForge's stock versions, e.g. `third_party/qt` = `v4.8.6` `343df131`).
 - Never hand-edit `rebrew-functions.toml`; use `rebrew match-lib --apply` or `rebrew metadata` CLI commands.
 - Keep `lab/firmwareexe-rebrew/DEPENDENCIES.md` accurate if new library versions or compiler flags are discovered.
 

@@ -18,6 +18,7 @@ Review and enforce:
    - Zero inline raw opcode `.word`/byte blobs or `__attribute__((naked))` fakes in C/C++ reconstructions (standard CMSIS ARM instructions like `cpsid`/`dsb`/`mrs`/`msr` in `lab/mcu-rebrew/src/mcu/armcm_boot.c` and `ff_gpio_write.c` are permitted).
    - Zero hardcoded `/home/...` paths in tracked `lab/*/toolchains/*.toml`, `rebrew-project.toml`, or `tools/` scripts (must use portable relative paths).
    - Zero proprietary binaries (`firmwareExe`, `Mainboard-20230831.bin`, `Eboard-20231012.hex`, `optee.bin`, `dsp0.elf`) or `build/` artifacts staged or tracked in git.
+   - Zero drifted `third_party/*` submodule gitlinks (must stay pinned to the exact stock versions in `third_party/README.md`, e.g. `third_party/qt` = `v4.8.6` `343df131`, `third_party/zlib` = `v1.2.11` `cacf7f1d`).
 2. `lab/firmwareexe-rebrew/` verification gate
    - When `original/firmwareexe-rebrew/firmwareExe`, Linaro 4.9.4, and staged Qt 4.8.6 headers are available:
      - Run `make test-firmwareexe` (`rebrew test --all --no-promote`) — must exit 0 with `No status changes.` and zero regressions.
