@@ -77,27 +77,43 @@ typedef struct RTMPSockBuf {
 // RTMP_Alloc's calloc size. RTMP_UpdateBufferMS (0x24dd5c) loads
 // [r0,#0x14] as the SendCtrl arg and [r0,#0x18] as the stream id, so
 // +0x14 here is the buffer-ms value (rtmp.c m_nBufferMS; RTMP_Init
-// stores 30000 there, rtmp.c:196) -- renamed from m_nClientBW2 to the
-// canonical rtmp.c name. +0x30 (m_nClientBW, 2500000 in RTMP_Init)
-// was implicit pad here and is now named; no function in this TU
-// accesses it yet, so its name carries no codegen change.
+// stores 30000 there @0x24bc1a str.w [r4,#20]; upstream rtmp.c:343).
+// Field names/types/offsets below are upstream librtmp
+// third_party/rtmpdump/librtmp/rtmp.h RTMP in order (m_inChunkSize
+// @+0x00 .. m_channelTimestamp @+0x54); former padN ranges are those
+// upstream fields, now named (only m_bPlaying/m_stream_id/
+// m_pauseStamp/m_mediaChannel/m_nServerBW/m_nBufferMS/m_numCalls/
+// m_methodCalls/m_channelsAllocatedIn/m_channelTimestamp are
+// accessed in this TU). Correction: the uint8_t at +0x34 is upstream
+// m_nClientBW2, not "m_bSendCtrl" (RTMP_Init stores 2 there
+// @0x24bc1e strb.w [r4,#52]; upstream rtmp.c `r->m_nClientBW2 = 2;`).
+// rtmp.c (out of scope) still spells +0x34 m_bSendCtrl; do not sync
+// this TU back without upstream evidence.
 typedef struct RTMP {
-    uint8_t pad0[0x14];
+    int m_inChunkSize;          // +0x00 (RTMP_Init stores 128 @0x24bc16)
+    int m_outChunkSize;         // +0x04 (RTMP_Init stores 128 @0x24bc18)
+    int m_nBWCheckCounter;      // +0x08
+    int m_nBytesIn;             // +0x0c
+    int m_nBytesInSent;         // +0x10
     int m_nBufferMS;            // +0x14 (rtmp.c: m_nBufferMS)
     int m_stream_id;            // +0x18
     int m_mediaChannel;         // +0x1c
-    uint8_t pad1[0x04];
+    uint32_t m_mediaStamp;      // +0x20
     uint32_t m_pauseStamp;      // +0x24
-    uint8_t pad2[0x04];
+    int m_pausing;              // +0x28
     int m_nServerBW;            // +0x2c
     int m_nClientBW;            // +0x30 (rtmp.c: RTMP_Init stores 2500000)
-    uint8_t m_bSendCtrl;        // +0x34 (rtmp.c: RTMP_Init stores 2)
+    uint8_t m_nClientBW2;       // +0x34 (upstream: RTMP_Init stores 2 @0x24bc1e)
     uint8_t m_bPlaying;         // +0x35
-    uint8_t pad4[0x06];
+    uint8_t m_bSendEncoding;    // +0x36
+    uint8_t m_bSendCounter;     // +0x37
+    int m_numInvokes;           // +0x38
     int m_numCalls;             // +0x3c
-    void *m_methodCalls;        // +0x40
+    void *m_methodCalls;        // +0x40 (upstream RTMP_METHOD*)
     int m_channelsAllocatedIn;  // +0x44
-    uint8_t pad5[0x0c];
+    int m_channelsAllocatedOut; // +0x48
+    RTMPPacket **m_vecChannelsIn;  // +0x4c
+    RTMPPacket **m_vecChannelsOut; // +0x50
     int *m_channelTimestamp;    // +0x54
     uint8_t pad6[0x41f8 - 0x58];
 } RTMP;
@@ -110,7 +126,10 @@ _Static_assert(offsetof(RTMP, m_nBufferMS) == 0x14, "RTMP_m_nBufferMS");
 _Static_assert(offsetof(RTMP, m_stream_id) == 0x18, "RTMP_m_stream_id");
 _Static_assert(offsetof(RTMP, m_nServerBW) == 0x2c, "RTMP_m_nServerBW");
 _Static_assert(offsetof(RTMP, m_nClientBW) == 0x30, "RTMP_m_nClientBW");
-_Static_assert(offsetof(RTMP, m_bSendCtrl) == 0x34, "RTMP_m_bSendCtrl");
+_Static_assert(offsetof(RTMP, m_nClientBW2) == 0x34, "RTMP_m_nClientBW2");
+_Static_assert(offsetof(RTMP, m_bSendCounter) == 0x37, "RTMP_m_bSendCounter");
+_Static_assert(offsetof(RTMP, m_numInvokes) == 0x38, "RTMP_m_numInvokes");
+_Static_assert(offsetof(RTMP, m_vecChannelsOut) == 0x50, "RTMP_m_vecChannelsOut");
 _Static_assert(offsetof(RTMP, m_channelTimestamp) == 0x54, "RTMP_m_channelTimestamp");
 
 typedef void (RTMP_LogCallback)(int level, const char *fmt, va_list);

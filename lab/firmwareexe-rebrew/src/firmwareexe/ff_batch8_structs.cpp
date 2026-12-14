@@ -113,7 +113,18 @@ struct StatusDetail {
     std::string support;           // +0x3c
     int printProgress;             // +0x40
     int duration;                  // +0x44
-    struct Pair { int a; int b; };
+    // CurTemps/TargetTemps int[2] per status2json @0x002c875c:
+    // "CurTemps" (0x6171d8) assigned from stack+0x60 array built
+    // from PrinterStatus+0x64/+0x68 (= detail +0x48/+0x4c) @0x2c877c/
+    // 0x2c87a8, "TargetTemps" (0x6171e4) from stack+0x48 from
+    // +0x6c/+0x70 (= detail +0x50/+0x54) @0x2c87e0/0x2c880c; both
+    // arrays are the JSON append loops of this function, serialized
+    // @0x2c8e46 ("CurTemps") / 0x2c8e66 ("TargetTemps"). Component
+    // names follow ff_batch8_final_o0.cpp's canonical Pair spelling
+    // (curTemp/targetTemp): curTemps.{curTemp,targetTemp} are the
+    // two current temps, targetTemps likewise. int[2] shape only;
+    // copy ops in this TU touch Pair as ints (codegen-neutral rename).
+    struct Pair { int curTemp; int targetTemp; };
     Pair curTemps;                 // +0x48 (CurTemps int array)
     Pair targetTemps;              // +0x50 (TargetTemps int array)
     int platformCurTemp;           // +0x58

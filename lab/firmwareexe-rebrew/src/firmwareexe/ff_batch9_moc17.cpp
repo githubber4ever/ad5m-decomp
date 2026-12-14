@@ -39,6 +39,13 @@ struct QMetaObject {
     // stringdata, data, extradata}); empty stub was 1B. Same 4-word
     // shape as moc_app_client.cpp/moc_metacall.cpp stubs; codegen-
     // neutral here (only QMetaObject::Call + pointers are used).
+    // Field names follow Qt 4.8.6 qobjectdefs.h QMetaObject::d
+    // {superdata,stringdata,data,extradata}
+    // (third_party/qt/.../qobjectdefs.h:469; ff_batch9_moc02.cpp
+    // spells the last word "extraData" -- same slot, codegen-neutral).
+    // Home data layout (not declared here: moc TU touches no member):
+    // Ui_Home *ui @+0x14 (Home ctor @0x646f0 allocs 184B Ui_Home,
+    // stores [r4,#20] @0x64716; ff_batch7_ui2.cpp canonical Ui_Home *ui).
     const QMetaObject *superdata;
     const char *stringdata;
     const unsigned int *data;

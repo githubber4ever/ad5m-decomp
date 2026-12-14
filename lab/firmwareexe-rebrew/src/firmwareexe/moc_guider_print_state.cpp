@@ -26,7 +26,9 @@ struct QMetaObject {
     // Same 4-word/16B shape as ff_batch9_moc17.cpp stub arm; the old
     // enum-only stub was 1B, a size/type mismatch vs every
     // staticMetaObject in firmwareExe (all 16B .rodata). Codegen-neutral
-    // here: only QMetaObject::Call + pointers are used.
+    // here: only QMetaObject::Call + pointers are used. Field spelling
+    // matches Qt 4.8.6 qobjectdefs.h QMetaObject::d
+    // {superdata,stringdata,data,extradata} (third_party/qt/.../qobjectdefs.h:469).
     const QMetaObject *superdata;
     const char *stringdata;
     const unsigned int *data;
@@ -76,6 +78,14 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
+// Canonical GuiderPrintState::ui type per ff_batch7_ui.cpp
+// (UiGuiderPrintState { pad_00[0x20]; QLabel *showMessage @+0x20 }
+// "showMessage" setupUi @0x1977a8; setLabelText @0x19736c loads
+// [ui,#0x20]). Forward-declared here only: no member is accessed in
+// this moc TU, and a complete definition would duplicate
+// ff_batch7_ui.cpp/ff_batch8_ui_extra.cpp's struct (out of scope).
+struct UiGuiderPrintState;
+
 class GuiderPrintState : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
@@ -86,7 +96,7 @@ public:
     // here is vptr-only (4B), so pad keeps ui at stock +0x14 and
     // sizeof at 24B (0x18; ctor stores ui at [r4,#20] @0x197598).
     uint8_t pad[0x14 - sizeof(QDialog)];
-    void *ui; // +0x14 UiGuiderPrintState* in ff_batch7_ui.cpp
+    UiGuiderPrintState *ui; // +0x14 (was void*; complete type in ff_batch7_ui.cpp)
     void on_home_clicked();
     void on_again_clicked();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
