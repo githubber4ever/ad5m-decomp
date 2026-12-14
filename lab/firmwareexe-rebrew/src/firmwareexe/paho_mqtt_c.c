@@ -16,12 +16,15 @@
  * Rows below the original 28 (clientID/SocketCompare, writeUTF/
  * writeData/writeMQTTLenString, MQTTTime_start_clock/now/elapsed,
  * TreeRotate/TreeAdd/TreeFindIndex1/FindIndex/FindContentIndex,
- * Base64_decodeLength: 14 rows, 734B, 6 EXACT + 8 RELOC at plain
- * -O2) were sourceless LIBRARY in the toml (match-lib -O3 record,
- * no file binding) but match-lib --dry-run at plain -O2 against
- * third_party/paho.mqtt.c/src reproduces them (sizes from stock
+ * Base64_decodeLength, TreeSuccessor: 15 rows, 786B, 7 EXACT +
+ * 8 RELOC at plain -O2) were sourceless LIBRARY in the toml (match-lib
+ * -O3 record, no file binding) but match-lib --dry-run at plain -O2
+ * against third_party/paho.mqtt.c/src reproduces them (sizes from stock
  * .symtab); binding here gives them source without changing their
- * recorded verdict cflags. TreeSuccessor excluded, see tail note.
+ * recorded verdict cflags. TreeSuccessor is the upstream Tree.c body
+ * (no null guard) with its TreeMinimum walk inlined via a static
+ * helper: an extern TreeMinimum call tail-calls (b.w, 48B object)
+ * vs stock 52B inline loop.
  * Socket_addPendingWrite/Socket_clearPendingWrite are empty in the
  * binary: upstream Socket.c guards their FD_SET/FD_CLR bodies with
  * #if defined(USE_SELECT) (Socket.h pending_wset), and this build
@@ -47,8 +50,8 @@
  * tail-call to TreeRemoveKeyIndex (movs r2,#0; b.w in object,
  * linker-relaxed to b.n @3974ec) so it needs a RELOC rebind, not a
  * hand-added row here (full-file test would SKIP it for no SIZE).
- * This TU's 28 rows are unaffected (all plain -O2, 26 EXACT + 2 -O2 -fPIC).
- * Consolidation: already library-owned single TU (28 EXACT rows);
+ * This TU's 28+14 rows are unaffected (all plain -O2, 26 EXACT + 2 -O2 -fPIC).
+ * Consolidation: already library-owned single TU (28 EXACT rows + TreeSuccessor);
  * no merge with lib_batch7/8 fragments without a rebrew rebind. */
 
 /* Leading bytes are upstream members not traversed by these compare
@@ -556,9 +559,26 @@ Node *TreeFindContentIndex(Tree *aTree, void *key, int index)
     return TreeFindIndex1(aTree, key, index, 1);
 }
 
-/* TreeSuccessor @0x396ec0 (52B, sourceless LIBRARY RELOC in toml)
- * deliberately not bound here: upstream calls TreeMinimum, bound
- * in lib_batch7_paho_mqtt.c; a local extern call is inlined by GCC
- * -O2 to 44B b.w tail-call shape (SIZE_MISMATCH, verified via
- * rebrew test --va 0x396ec0) vs stock 52B loop. Needs the same-TU
- * TreeMinimum body or -fno-inline-functions for that row. */
+static Node *TreeMinimumForSuccessor(Node *curnode)
+{
+    if (curnode)
+        while (curnode->child[0])
+            curnode = curnode->child[0];
+    return curnode;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00396ec0
+Node *TreeSuccessor(Node *curnode)
+{
+    if (curnode->child[1])
+        curnode = TreeMinimumForSuccessor(curnode->child[1]);
+    else {
+        Node *curparent = curnode->parent;
+        while (curparent && curnode == curparent->child[1]) {
+            curnode = curparent;
+            curparent = curparent->parent;
+        }
+        curnode = curparent;
+    }
+    return curnode;
+}
