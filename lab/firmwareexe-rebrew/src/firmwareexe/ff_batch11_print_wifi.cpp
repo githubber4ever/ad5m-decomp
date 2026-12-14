@@ -455,9 +455,14 @@ public:
 };
 
 // Stock ShowFileList TU owns a file-local copy (_ZL9ICON_PATH, 4B LOCAL
-// .bss, e.g. 0x6a18e8 referenced by on_listTime_clicked); no GLOBAL
-// _Z9ICON_PATH exists in .symtab (173 local copies). Keep file-local,
-// as in ff_batch11_moreinfo.cpp.
+// .bss sec26, e.g. 0x6a18e8 referenced by on_listTime_clicked); no
+// GLOBAL _Z9ICON_PATH exists in .symtab (173 local copies). This TU's
+// copy is the NetworkWifi TU's: _ZL9ICON_PATH @0x6a1e1c, 4B LOCAL .bss
+// (sec26), referenced by hideOneLableDialog @0xdfa08 as [ICON_PATH,#16]
+// to reach instNetworkWifi @0x6a1e2c. Kept `static` (internal linkage
+// mangles _ZL9ICON_PATH); untyped `void*` extern here emitted phantom
+// GLOBAL _Z9ICON_PATH absent from .symtab. Keep file-local, as in
+// ff_batch11_moreinfo.cpp.
 static QString ICON_PATH;
 
 // Field names are Ui_ShowFileList::setupUi (0x72d24) objectNames
@@ -777,13 +782,15 @@ std::string NetworkWifi::trim(const std::string &str)
 void NetworkWifi::hideOneLableDialog()
 {
     // Stock networkWifi.cpp TU: instNetworkWifi (_ZN11NetworkWifi15instNetworkWifiE
-    // @0x6a1e2c, 4B GLOBAL .bss sec26) sits 16B after the file-local
-    // ICON_PATH QString (_ZL9ICON_PATH @0x6a1e1c, 4B LOCAL .bss);
-    // reference encodes the load as [ICON_PATH,#16]. Load-bearing:
-    // spelling via the typed static emits [inst,#0] (93/94B NEAR,
-    // verified rebrew test --instructions) vs stock relocation;
-    // keep the ICON_PATH-relative form until rebrew can prove the
-    // two symbols adjacent (they are, per .symtab above).
+    // @0x6a1e2c, 4B GLOBAL OBJECT .bss sec26) sits 16B after the TU's
+    // file-local ICON_PATH QString (_ZL9ICON_PATH @0x6a1e1c, 4B LOCAL
+    // OBJECT .bss sec26; `static QString` above -- internal linkage,
+    // no GLOBAL _Z9ICON_PATH exists in .symtab); reference encodes
+    // the load as [ICON_PATH,#16]. Load-bearing: spelling via the
+    // typed static emits [inst,#0] (93/94B NEAR, verified rebrew
+    // test --instructions) vs stock relocation; keep the
+    // ICON_PATH-relative form until rebrew can prove the two symbols
+    // adjacent (they are, per .symtab above).
     NetworkWifi **instSlot = reinterpret_cast<NetworkWifi **>(reinterpret_cast<char *>(&ICON_PATH) + 16);
     if (*instSlot == 0)
         return;
