@@ -521,6 +521,10 @@ def main() -> int:
     out_sha = _sha256_bytes(out_raw)
     print(f"[firmwareExe] Linked -> {args.output} ({len(out_raw):,} B, sha256:{out_sha[:16]}...)")
 
+    if args.verify and compile_errors:
+        print(f"error: {len(compile_errors)} TU(s) failed to compile (see WARN above)", file=sys.stderr)
+        return 1
+
     if args.verify:
         diffs = sum(1 for a, b in zip(out_raw, stock_raw) if a != b)
         sha_match = out_sha == stock_sha

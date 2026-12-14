@@ -1,5 +1,5 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'json_writer.cpp'
- * Total: 115 funcs (19,212 B), unmatched: 89 funcs */
+ * Total: 115 funcs (19,212 B), unmatched: 88 funcs */
 
 // ADDRESS: 0x002c24f4
 // SYMBOL: _ZN4JsonL12uintToStringEyRPc
@@ -192,10 +192,6 @@
 // ADDRESS: 0x002c5d14
 // SYMBOL: _ZN4Json23BuiltStyledStreamWriter18hasCommentForValueERKNS_5ValueE
 // DEMANGLED: Json::BuiltStyledStreamWriter::hasCommentForValue(Json::Value const&)  (64 B)
-
-// ADDRESS: 0x002c5d54
-// SYMBOL: _ZN4Json12StreamWriterC1Ev
-// DEMANGLED: Json::StreamWriter::StreamWriter()  (36 B)
 
 // ADDRESS: 0x002c5e08
 // SYMBOL: _ZN4Json19StreamWriterBuilderC2Ev

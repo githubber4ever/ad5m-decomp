@@ -75,7 +75,7 @@ public:
 };
 #endif
 
-static void _b9_seed(int c, int id) { (void)c; (void)id; }
+static void _b9_seed(int c, int id) {}
 namespace Ui {
 struct NetworkEth;
 } // namespace Ui
