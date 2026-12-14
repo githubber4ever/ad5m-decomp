@@ -18,10 +18,11 @@ print_usage() {
     cat <<EOF
 usage: $0 [--commit-label LABEL] PINNED_SOURCE_TAR_GZ GCC72_PREFIX GCC46_PREFIX [STOCK_BOOT0_BIN] NEW_OUTPUT_DIR
 
-Optional environment variable:
+Optional environment variables:
   BOOT0_COMMIT_LABEL  Explicit ASCII build-version/commit label (1..15 chars) to place
                       in the 16-byte header field at 0x2f8 before checksum generation.
                       Defaults to empty (natural archive build). --commit-label overrides it.
+  JOBS                Parallel make jobs (positive integer, default 4).
 EOF
 }
 usage() {
@@ -200,7 +201,12 @@ for unit in udivsi3 divsi3 dvmd_lnx; do
 done
 "${cross}ar" rcsD "$runtime/libgcc-source.a" \
     "$runtime/_udivsi3.o" "$runtime/_divsi3.o" "$runtime/_dvmd_lnx.o"
-GIT_CEILING_DIRECTORIES="$out" make -C "$src" p=sun8iw20p1 CROSS_COMPILE="$cross" CHIP_ID_CC="${oldcross}gcc" PLATFORM_LIBGCC="$runtime/libgcc-source.a" -j"${JOBS:-4}" V=1 mmc > "$out/build.log" 2>&1
+jobs=${JOBS:-4}
+if ! [[ $jobs =~ ^[0-9]+$ ]] || (( jobs < 1 )); then
+    echo "invalid JOBS (positive integer expected): $jobs" >&2
+    exit 2
+fi
+GIT_CEILING_DIRECTORIES="$out" make -C "$src" p=sun8iw20p1 CROSS_COMPILE="$cross" CHIP_ID_CC="${oldcross}gcc" PLATFORM_LIBGCC="$runtime/libgcc-source.a" -j"$jobs" V=1 mmc > "$out/build.log" 2>&1
 mkdir "$out/artifacts"
 cp "$src/nboot/boot0_sdcard.elf" "$src/nboot/boot0_sdcard.bin" "$src/nboot/boot0_sdcard.map" "$out/artifacts/"
 pack_args=("$out/artifacts/boot0_sdcard.bin" "$out/artifacts/boot0.bin")
