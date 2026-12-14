@@ -610,6 +610,54 @@ public:
     void hideOneLableDialog();
 };
 
+// Offset-verified layout pins (stub-Qt bases above; offsets are the
+// binary-proven canonical ones): fail compile if any evidenced
+// offset drifts. Evidence: ShowFileList refreshCheckBox @0x684c4
+// (m_checkBox/m_selectedList) + setupUi @0x72d24 objectNames;
+// Settings showStepDetail @0x79b20 + Ui setupUi @0x834c4;
+// CameraFacade ctor @0x230e60 / D1 @0x23153c (mutex ctors/dtors,
+// +0x98/+0x9b strb, +0x9c new); GuiderWifi hideOneLableDialog
+// @0x23c80c (+0x74 count) + setupUi @0x23e188 objectNames.
+typedef char f8_assert_sfl_groupBox[(offsetof(Ui_ShowFileList, groupBox) == 0x7c) ? 1 : -1];
+typedef char f8_assert_sfl_listTime[(offsetof(Ui_ShowFileList, listTime) == 0x88) ? 1 : -1];
+typedef char f8_assert_sfl_usb[(offsetof(Ui_ShowFileList, usb) == 0xa8) ? 1 : -1];
+typedef char f8_assert_sfl_selected[(offsetof(ShowFileList, m_selectedList) == 0x14) ? 1 : -1];
+typedef char f8_assert_sfl_curPath[(offsetof(ShowFileList, m_curPath) == 0x38) ? 1 : -1];
+typedef char f8_assert_sfl_ui[(offsetof(ShowFileList, ui) == 0x40) ? 1 : -1];
+typedef char f8_assert_sfl_checkBox[(offsetof(ShowFileList, m_checkBox) == 0x74) ? 1 : -1];
+typedef char f8_assert_sfl_sortType[(offsetof(ShowFileList, m_sortType) == 0xbc) ? 1 : -1];
+typedef char f8_assert_sfl_diskPath[(offsetof(ShowFileList, m_diskPath) == 0xc0) ? 1 : -1];
+typedef char f8_assert_sfl_selectMode[(offsetof(ShowFileList, m_bSelectMode) == 0xd8) ? 1 : -1];
+typedef char f8_assert_set_frame[(offsetof(Settings::Ui, framePrePrint) == 0xe0) ? 1 : -1];
+typedef char f8_assert_set_line[(offsetof(Settings::Ui, line) == 0xfc) ? 1 : -1];
+typedef char f8_assert_set_step4[(offsetof(Settings::Ui, step4) == 0x100) ? 1 : -1];
+typedef char f8_assert_set_step4tip[(offsetof(Settings::Ui, step4_tip) == 0x104) ? 1 : -1];
+typedef char f8_assert_set_serial[(offsetof(Settings, m_serial) == 0x14) ? 1 : -1];
+typedef char f8_assert_set_ui[(offsetof(Settings, ui) == 0x18) ? 1 : -1];
+typedef char f8_assert_set_moveStep[(offsetof(Settings, m_moveStep) == 0x20) ? 1 : -1];
+typedef char f8_assert_set_camStatus[(offsetof(Settings, m_cameraStatus) == 0x24) ? 1 : -1];
+typedef char f8_assert_set_xPos[(offsetof(Settings, m_xPos) == 0x28) ? 1 : -1];
+typedef char f8_assert_set_recommendX[(offsetof(Settings, m_recommendX) == 0x40) ? 1 : -1];
+typedef char f8_assert_set_remain[(offsetof(Settings, m_remainSeconds) == 0x48) ? 1 : -1];
+typedef char f8_assert_set_level[(offsetof(Settings, m_levelChecked) == 0x1dc) ? 1 : -1];
+typedef char f8_assert_set_pid[(offsetof(Settings, m_pidChecked) == 0x1de) ? 1 : -1];
+typedef char f8_assert_cf_mtx0[(offsetof(CameraFacade, pad_mtx0) == 0x08) ? 1 : -1];
+typedef char f8_assert_cf_open[(offsetof(CameraFacade, m_openMutex) == 0x20) ? 1 : -1];
+typedef char f8_assert_cf_running[(offsetof(CameraFacade, m_runningMutex) == 0x68) ? 1 : -1];
+typedef char f8_assert_cf_camRunning[(offsetof(CameraFacade, m_cameraRunning) == 0x98) ? 1 : -1];
+typedef char f8_assert_cf_flag9b[(offsetof(CameraFacade, m_flag9b) == 0x9b) ? 1 : -1];
+typedef char f8_assert_cf_control[(offsetof(CameraFacade, m_control) == 0x9c) ? 1 : -1];
+typedef char f8_assert_cf_size[(sizeof(CameraFacade) == 0xa0) ? 1 : -1];
+typedef char f8_assert_gw_heat[(offsetof(GuiderWifi::Ui, heatWidget) == 0x00) ? 1 : -1];
+typedef char f8_assert_gw_page[(offsetof(GuiderWifi::Ui, widgetPage) == 0x14) ? 1 : -1];
+typedef char f8_assert_gw_w34[(offsetof(GuiderWifi::Ui, w34) == 0x34) ? 1 : -1];
+typedef char f8_assert_gw_ui[(offsetof(GuiderWifi, ui) == 0x14) ? 1 : -1];
+typedef char f8_assert_gw_ssid[(offsetof(GuiderWifi, m_connectedSsid) == 0x38) ? 1 : -1];
+typedef char f8_assert_gw_wifiInfo[(offsetof(GuiderWifi, m_wifiInfo) == 0x3c) ? 1 : -1];
+typedef char f8_assert_gw_wifi[(offsetof(GuiderWifi, m_wifi) == 0x64) ? 1 : -1];
+typedef char f8_assert_gw_pageIndex[(offsetof(GuiderWifi, m_pageIndex) == 0x6c) ? 1 : -1];
+typedef char f8_assert_gw_showCount[(offsetof(GuiderWifi, m_showListCount) == 0x74) ? 1 : -1];
+
 // ADDRESS: FIRMWAREEXE 0x0023c80c
 // SYMBOL: _ZN10GuiderWifi18hideOneLableDialogEv
 void GuiderWifi::hideOneLableDialog()

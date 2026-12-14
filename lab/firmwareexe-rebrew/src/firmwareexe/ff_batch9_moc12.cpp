@@ -23,6 +23,8 @@
 // LIBRARY rows here. The unanchored qt_metacall bridge below
 // delegates to QDialog and is not a separate row.
 
+#include <stddef.h>
+
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };
@@ -71,6 +73,13 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
+
+// Offset-verified layout pin (ARM32 stub bases above): WeightAdjust
+// adds no data members in this TU (see class comment), so sizeof is
+// exactly the QDialog stub base (vptr + d_ptr). Fail compile if a
+// future member/base change silently shifts the derived layout.
+typedef char wa_assert_size[(sizeof(WeightAdjust) == sizeof(QDialog)) ? 1 : -1];
+
 // ADDRESS: FIRMWAREEXE 0x0026d28c
 // SYMBOL: _ZN12WeightAdjust18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0
 // ADDRESS: FIRMWAREEXE 0x0026d2c4

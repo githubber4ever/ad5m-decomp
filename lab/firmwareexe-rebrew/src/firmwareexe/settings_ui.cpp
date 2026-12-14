@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include <stddef.h>
 #include <memory>
 
 // Settings TU (settings.cpp + moc_settings.cpp consolidated): body slots
@@ -732,6 +733,33 @@ public:
     int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
+
+// Offset-verified layout pins (stub-Qt bases above; offsets are
+// the binary-proven canonical ones, identical under real Qt by
+// the pad0 shrink above): fail compile if any evidenced offset
+// drifts. Evidence: Ui_Settings::setupUi @0x834c4 ctor/setObjectName
+// stores; Settings init*Widget stores @0x756d8/0x7586c/0x75b14.
+typedef char sui_assert_ui_tabWidget[(offsetof(Ui_Settings, tabWidget) == 0x00) ? 1 : -1];
+typedef char sui_assert_ui_framePrePrint[(offsetof(Ui_Settings, framePrePrint) == 0xe0) ? 1 : -1];
+typedef char sui_assert_ui_step4[(offsetof(Ui_Settings, step4) == 0x100) ? 1 : -1];
+typedef char sui_assert_ui_remain[(offsetof(Ui_Settings, remain) == 0x108) ? 1 : -1];
+typedef char sui_assert_ui_tabCamera[(offsetof(Ui_Settings, tabCamera) == 0x1a4) ? 1 : -1];
+typedef char sui_assert_ui_external[(offsetof(Ui_Settings, external) == 0x1e8) ? 1 : -1];
+typedef char sui_assert_ui_hideCamera[(offsetof(Ui_Settings, hideCamera) == 0x1f4) ? 1 : -1];
+typedef char sui_assert_set_serial[(offsetof(Settings, m_serial) == 0x14) ? 1 : -1];
+typedef char sui_assert_set_ui[(offsetof(Settings, ui) == 0x18) ? 1 : -1];
+typedef char sui_assert_set_moveStep[(offsetof(Settings, m_moveStep) == 0x20) ? 1 : -1];
+typedef char sui_assert_set_camStatus[(offsetof(Settings, m_cameraStatus) == 0x24) ? 1 : -1];
+typedef char sui_assert_set_xPos[(offsetof(Settings, m_xPos) == 0x28) ? 1 : -1];
+typedef char sui_assert_set_recommendY[(offsetof(Settings, m_recommendY) == 0x44) ? 1 : -1];
+typedef char sui_assert_set_remain[(offsetof(Settings, m_remainSeconds) == 0x48) ? 1 : -1];
+typedef char sui_assert_set_mesh[(offsetof(Settings, m_mesh) == 0x4c) ? 1 : -1];
+typedef char sui_assert_set_meshLabels[(offsetof(Settings, m_meshLabels) == 0x178) ? 1 : -1];
+typedef char sui_assert_set_level[(offsetof(Settings, m_levelChecked) == 0x1dc) ? 1 : -1];
+typedef char sui_assert_set_calibrating[(offsetof(Settings, m_calibrating) == 0x1e8) ? 1 : -1];
+typedef char sui_assert_set_camInited[(offsetof(Settings, m_cameraWidgetInited) == 0x1f0) ? 1 : -1];
+typedef char sui_assert_set_isCamInit[(offsetof(Settings, m_isCameraInit) == 0x1f1) ? 1 : -1];
+typedef char sui_assert_set_camOpen[(offsetof(Settings, m_cameraOpenRequested) == 0x1f2) ? 1 : -1];
 
 // ADDRESS: FIRMWAREEXE 0x000756c8
 void Settings::initSettingMaualWidget()

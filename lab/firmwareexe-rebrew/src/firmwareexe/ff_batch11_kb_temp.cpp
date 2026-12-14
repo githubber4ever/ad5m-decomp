@@ -925,6 +925,39 @@ public:
     void on_point_clicked();
 };
 
+// Offset-verified layout pins (real Qt 4.8.6 bases): fail compile
+// if any evidenced offset drifts. Evidence: Settings stores
+// @0x75b2c (m_cameraStatus)/0x7ac32-0x7ac34/0x7935e and Ui loads;
+// Keyboard ctor @0xe6e04-0xe6e30, Enter @0xe5c64-0xe60b0, Ui loads
+// [ui,#0xfc/#0x100/#0x118] (canonical: keyboard_ui.cpp pins).
+typedef char kb11_assert_set_ui[(offsetof(Settings, ui) == 0x18) ? 1 : -1];
+typedef char kb11_assert_set_moveStep[(offsetof(Settings, m_moveStep) == 0x20) ? 1 : -1];
+typedef char kb11_assert_set_camStatus[(offsetof(Settings, m_cameraStatus) == 0x24) ? 1 : -1];
+typedef char kb11_assert_set_xPos[(offsetof(Settings, m_xPos) == 0x28) ? 1 : -1];
+typedef char kb11_assert_set_recommendY[(offsetof(Settings, m_recommendY) == 0x44) ? 1 : -1];
+typedef char kb11_assert_set_remain[(offsetof(Settings, m_remainSeconds) == 0x48) ? 1 : -1];
+typedef char kb11_assert_set_mesh[(offsetof(Settings, m_mesh) == 0x4c) ? 1 : -1];
+typedef char kb11_assert_set_meshLabels[(offsetof(Settings, m_meshLabels) == 0x178) ? 1 : -1];
+typedef char kb11_assert_set_level[(offsetof(Settings, m_levelChecked) == 0x1dc) ? 1 : -1];
+typedef char kb11_assert_set_calibrating[(offsetof(Settings, m_calibrating) == 0x1e8) ? 1 : -1];
+typedef char kb11_assert_set_camInited[(offsetof(Settings, m_cameraWidgetInited) == 0x1f0) ? 1 : -1];
+typedef char kb11_assert_ui_specialUp[(offsetof(Ui::Keyboard, specialUp) == 0xfc) ? 1 : -1];
+typedef char kb11_assert_ui_lineEdit[(offsetof(Ui::Keyboard, lineEdit) == 0x118) ? 1 : -1];
+typedef char kb11_assert_kb_ui[(offsetof(Keyboard, ui) == 0x14) ? 1 : -1];
+typedef char kb11_assert_kb_displayMode[(offsetof(Keyboard, m_displayMode) == 0x18) ? 1 : -1];
+typedef char kb11_assert_kb_letterBtns[(offsetof(Keyboard, m_letterBtns) == 0x20) ? 1 : -1];
+typedef char kb11_assert_kb_specialBtns[(offsetof(Keyboard, m_specialBtns) == 0x88) ? 1 : -1];
+typedef char kb11_assert_kb_text[(offsetof(Keyboard, m_text) == 0xac) ? 1 : -1];
+typedef char kb11_assert_kb_unkB0[(offsetof(Keyboard, m_unkB0) == 0xb0) ? 1 : -1];
+typedef char kb11_assert_kb_unkB4[(offsetof(Keyboard, m_unkB4) == 0xb4) ? 1 : -1];
+typedef char kb11_assert_kb_unkB8[(offsetof(Keyboard, m_unkB8) == 0xb8) ? 1 : -1];
+typedef char kb11_assert_kb_hidePasswd[(offsetof(Keyboard, m_hidePasswd) == 0xb9) ? 1 : -1];
+typedef char kb11_assert_kb_notEmpty[(offsetof(Keyboard, m_notEmpty) == 0xbb) ? 1 : -1];
+typedef char kb11_assert_kb_checkLength[(offsetof(Keyboard, m_checkLength) == 0xbc) ? 1 : -1];
+typedef char kb11_assert_kb_minLength[(offsetof(Keyboard, m_minLength) == 0xc0) ? 1 : -1];
+typedef char kb11_assert_kb_maxLength[(offsetof(Keyboard, m_maxLength) == 0xc4) ? 1 : -1];
+typedef char kb11_assert_kb_size[(sizeof(Keyboard) == 0xc8) ? 1 : -1];
+
 // ADDRESS: FIRMWAREEXE 0x000e53c0
 // SYMBOL: _ZN8Keyboard25on_toolButton_del_pressedEv
 void Keyboard::on_toolButton_del_pressed()
