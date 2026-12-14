@@ -1,16 +1,27 @@
 #include <stdint.h>
 #include <stddef.h>
+#include <string.h>
+#include <time.h>
 #include <sys/time.h>
 
-/* paho-mqtt-c 1.3.13 (LIBRARY, -O2): 28 EXACT helpers scattered
+/* paho-mqtt-c 1.3.13 (LIBRARY, -O2): helpers scattered
  * 0x00382284-0x00396f3c across MQTTClient/MQTTPacket/Socket/List/
  * TreeIndex TUs (compare callbacks, packet encode/decode, list/tree
  * walks). Kept in one library-owned TU; do not merge with -O0/-fPIC
  * fragments in lib_batch7_paho_mqtt.c / lib_batch8_paho_mqtt.c
  * (different recorded cflags) or first-party -O2 Qt TUs.
  * Two rows (MQTTTime_difftime, MQTTPacket_VBIdecode) carry recorded
- * -O2 -fPIC cflags vs plain -O2 for the other 26 in
+ * -O2 -fPIC cflags vs plain -O2 for the other rows in
  * rebrew-functions.toml; do not "unify" flags without a rebind.
+ * Rows below the original 28 (clientID/SocketCompare, writeUTF/
+ * writeData/writeMQTTLenString, MQTTTime_start_clock/now/elapsed,
+ * TreeRotate/TreeAdd/TreeFindIndex1/FindIndex/FindContentIndex,
+ * Base64_decodeLength: 14 rows, 734B, 6 EXACT + 8 RELOC at plain
+ * -O2) were sourceless LIBRARY in the toml (match-lib -O3 record,
+ * no file binding) but match-lib --dry-run at plain -O2 against
+ * third_party/paho.mqtt.c/src reproduces them (sizes from stock
+ * .symtab); binding here gives them source without changing their
+ * recorded verdict cflags. TreeSuccessor excluded, see tail note.
  * Socket_addPendingWrite/Socket_clearPendingWrite are empty in the
  * binary: upstream Socket.c guards their FD_SET/FD_CLR bodies with
  * #if defined(USE_SELECT) (Socket.h pending_wset), and this build
@@ -114,7 +125,23 @@ typedef struct {
 
 typedef struct {
     TreeIndex index[2];
+    int indexes;
+    int count;
+    size_t size;
 } Tree;
+
+/* clientIDCompare @0x388954 reads clientID at +0x00
+ * (ldr r0,[r0,#0] then strcmp with b). clientSocketCompare
+ * @0x388964 is Clients.c's direct form: socket at Clients+0x1c
+ * (ldr [r0,#28]), whereas the 0x382284 clientSockCompare reaches
+ * the same socket via the +0x0c net pointer (wrapper struct).
+ * Both bodies below keep their proven offsets distinct. */
+typedef struct {
+    char *clientID; /* +0x00 (Clients.clientID, Clients.h) */
+    unsigned char opaque0[0x18];
+    int socket; /* +0x1c (Clients.net.socket, Clients.h networkHandles) */
+} ClientsObj;
+
 
 // ADDRESS: FIRMWAREEXE 0x00382284
 int clientSockCompare(void *a, void *b)
@@ -393,3 +420,145 @@ Node *TreeNextElement(Tree *aTree, Node *curnode)
     }
     return curnode;
 }
+
+// ADDRESS: FIRMWAREEXE 0x00388954
+int clientIDCompare(void *a, void *b)
+{
+    ClientsObj *client = (ClientsObj *)a;
+    return strcmp(client->clientID, (char *)b) == 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00388964
+int clientSocketCompare(void *a, void *b)
+{
+    ClientsObj *client = (ClientsObj *)a;
+    return client->socket == *(int *)b;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00386c1c
+struct timeval MQTTTime_start_clock(void)
+{
+    struct timeval start;
+    struct timespec start_ts;
+
+    clock_gettime(CLOCK_MONOTONIC, &start_ts);
+    start.tv_sec = start_ts.tv_sec;
+    start.tv_usec = start_ts.tv_nsec / 1000;
+    return start;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00386c4c
+struct timeval MQTTTime_now(void)
+{
+    return MQTTTime_start_clock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00386cd0
+int64_t MQTTTime_elapsed(struct timeval milliseconds)
+{
+    return MQTTTime_difftime(MQTTTime_now(), milliseconds);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0038bc64
+void writeUTF(char **pptr, const char *string)
+{
+    size_t len = strlen(string);
+    writeInt(pptr, (int)len);
+    memcpy(*pptr, string, len);
+    *pptr += len;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0038bca4
+void writeData(char **pptr, const void *data, int datalen)
+{
+    writeInt(pptr, datalen);
+    memcpy(*pptr, data, datalen);
+    *pptr += datalen;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0038c6f4
+void writeMQTTLenString(char **pptr, MQTTLenString lenstring)
+{
+    writeInt(pptr, lenstring.len);
+    memcpy(*pptr, lenstring.data, lenstring.len);
+    *pptr += lenstring.len;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00394610
+size_t Base64_decodeLength(const char *in, size_t in_len)
+{
+    size_t pad = 0;
+
+    if (in && in_len > 1)
+        pad += (in[in_len - 2] == '=' ? 1 : 0);
+    if (in && in_len > 0)
+        pad += (in[in_len - 1] == '=' ? 1 : 0);
+    return (in_len / 4 * 3) - pad;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00396a48
+void TreeRotate(Tree *aTree, Node *curnode, int direction, int index)
+{
+    Node *other = curnode->child[!direction];
+
+    curnode->child[!direction] = other->child[direction];
+    if (other->child[direction] != NULL)
+        other->child[direction]->parent = curnode;
+    other->parent = curnode->parent;
+    if (curnode->parent == NULL)
+        aTree->index[index].root = other;
+    else if (curnode == curnode->parent->child[direction])
+        curnode->parent->child[direction] = other;
+    else
+        curnode->parent->child[!direction] = other;
+    other->child[direction] = curnode;
+    curnode->parent = other;
+}
+
+extern void *TreeAddByIndex(Tree *aTree, void *content, size_t size, int index);
+
+// ADDRESS: FIRMWAREEXE 0x00396da8
+void *TreeAdd(Tree *aTree, void *content, size_t size)
+{
+    void *rc = NULL;
+    int i;
+
+    for (i = 0; i < aTree->indexes; ++i)
+        rc = TreeAddByIndex(aTree, content, size, i);
+
+    return rc;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00396dd4
+Node *TreeFindIndex1(Tree *aTree, void *key, int index, int value)
+{
+    int result = 0;
+    Node *curnode = aTree->index[index].root;
+
+    while (curnode) {
+        result = aTree->index[index].compare(curnode->content, key, value);
+        if (result == 0)
+            break;
+        curnode = curnode->child[result > 0];
+    }
+    return curnode;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00396e0c
+Node *TreeFindIndex(Tree *aTree, void *key, int index)
+{
+    return TreeFindIndex1(aTree, key, index, 0);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00396e44
+Node *TreeFindContentIndex(Tree *aTree, void *key, int index)
+{
+    return TreeFindIndex1(aTree, key, index, 1);
+}
+
+/* TreeSuccessor @0x396ec0 (52B, sourceless LIBRARY RELOC in toml)
+ * deliberately not bound here: upstream calls TreeMinimum, bound
+ * in lib_batch7_paho_mqtt.c; a local extern call is inlined by GCC
+ * -O2 to 44B b.w tail-call shape (SIZE_MISMATCH, verified via
+ * rebrew test --va 0x396ec0) vs stock 52B loop. Needs the same-TU
+ * TreeMinimum body or -fno-inline-functions for that row. */
