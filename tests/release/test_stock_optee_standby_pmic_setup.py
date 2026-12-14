@@ -42,19 +42,19 @@ class StandbyPmicSetupTests(unittest.TestCase):
             objects = []
             for name in ('pmic-setup', 'pmic', 'pmic-data', 'twi'):
                 obj = out / (name + '.o')
-                subprocess.run([CROSS + 'gcc', '-c', *FLAGS, SOURCE / (name + '.c'), '-o', obj], check=True)
+                subprocess.run([CROSS + 'gcc', '-c', *FLAGS, SOURCE / (name + '.c'), '-o', obj], check=True, timeout=60)
                 objects.append(obj)
             for name in ('power', 'pmic-group', 'descriptor', 'regulator', 'twi-transfer', 'stack', 'spin'):
                 obj = out / (name + '.o')
                 subprocess.run([CROSS + 'gcc', '-c', '-marm', '-march=armv7-a', SOURCE / (name + '.S'),
-                                '-o', obj], check=True)
+                                '-o', obj], check=True, timeout=60)
                 objects.append(obj)
             shutil.copy2(SOURCE / 'runtime/lib1funcs.S', out / 'lib1funcs.S')
             subprocess.run(['patch', '--batch', '--fuzz=0', '-p1', '-i', SOURCE / 'runtime/standby-div0.patch'],
-                           cwd=out, check=True, capture_output=True)
+                           cwd=out, check=True, capture_output=True, timeout=60)
             subprocess.run([CROSS + 'gcc', '-c', '-marm', '-march=armv7-a', '-D__ASSEMBLY__',
                             '-D__UBOOT__', '-D__LINUX_ARM_ARCH__=7', '-I' + str(SOURCE / 'runtime/abi'),
-                            out / 'lib1funcs.S', '-o', out / 'runtime.o'], check=True)
+                            out / 'lib1funcs.S', '-o', out / 'runtime.o'], check=True, timeout=60)
             objects.append(out / 'runtime.o')
             movw, movt = 'R_ARM_MOVW_ABS_NC', 'R_ARM_MOVT_ABS'
             device = 'standby_pmic_device'
@@ -73,16 +73,16 @@ class StandbyPmicSetupTests(unittest.TestCase):
                 },
             }
             for obj, functions in expected.items():
-                relocations = subprocess.check_output([CROSS + 'readelf', '-rW', out / (obj + '.o')], text=True)
+                relocations = subprocess.check_output([CROSS + 'readelf', '-rW', out / (obj + '.o')], text=True, timeout=60)
                 for name, wanted in functions.items():
                     entries = relocations.split("'.rel.text.standby_pmic_" + name + "'", 1)[1].split('Relocation section', 1)[0]
                     found = re.findall(r'^([0-9a-f]{8})\s+\S+\s+(R_ARM_\w+)\s+\S+\s+(\S+)', entries, re.M)
                     self.assertEqual([(int(a, 16), kind, target) for a, kind, target in found], wanted)
             subprocess.run([CROSS + 'ld', '-T', SOURCE / 'pmic-control-runtime.lds', *objects,
-                            '-o', out / 'connected.elf'], check=True)
-            self.assertFalse(subprocess.check_output([CROSS + 'nm', '-u', out / 'connected.elf']).strip())
+                            '-o', out / 'connected.elf'], check=True, timeout=60)
+            self.assertFalse(subprocess.check_output([CROSS + 'nm', '-u', out / 'connected.elf'], timeout=60).strip())
             subprocess.run([CROSS + 'objcopy', '-O', 'binary', '-j', '.text', out / 'connected.elf',
-                            out / 'connected.bin'], check=True)
+                            out / 'connected.bin'], check=True, timeout=60)
             body = bytearray((out / 'connected.bin').read_bytes())
             self.assertEqual(len(body), 3076)
             fields = [100, 116, 212, 228, 308, 324] + [1648 + field for field in
@@ -94,7 +94,7 @@ class StandbyPmicSetupTests(unittest.TestCase):
             subprocess.run([CROSS + 'gcc', '-static', *FLAGS, '-Wall', '-Wextra', '-I' + str(SOURCE),
                             ROOT / 'tests/release/stock_optee_standby_pmic_setup_guest.c',
                             *[out / (name + '.o') for name in ('pmic-setup', 'pmic-group', 'pmic', 'pmic-data', 'descriptor')],
-                            '-o', out / 'guest'], check=True)
+                            '-o', out / 'guest'], check=True, timeout=60)
             subprocess.run(['qemu-arm', out / 'guest'], check=True, timeout=60)
 
 

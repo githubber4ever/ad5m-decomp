@@ -216,6 +216,7 @@ class StockExt4PartsTest(unittest.TestCase):
                     capture_output=True,
                     text=True,
                     check=True,
+                    timeout=60,
                 )
                 self.assertIn("Type: directory", res.stdout, f"Missing skeleton dir /{rel}")
 
@@ -225,6 +226,7 @@ class StockExt4PartsTest(unittest.TestCase):
                 capture_output=True,
                 text=True,
                 check=True,
+                timeout=60,
             )
             self.assertIn(f"ctime: 0x{fake_time:08x}:00000000", stat_res.stdout)
 
@@ -390,6 +392,7 @@ class StockWholeDiskAssemblyTest(unittest.TestCase):
                 capture_output=True,
                 text=True,
                 check=False,
+                timeout=60,
             )
             self.assertEqual(cli.returncode, 0, cli.stdout + cli.stderr)
             self.assertIn("PASS:", cli.stdout)
