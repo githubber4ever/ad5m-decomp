@@ -27,13 +27,29 @@
 // aliyun-oss-cpp-sdk (master), all RELOC in
 // rebrew-functions.toml, file-bound to this TU); zero are tagged
 // FUNCTION and no VA here collides with a first-party TU.
-// Dry-run toolchain match-lib (libstdc++.a 5 matches/170B
-// already recorded, libgcc.a 0; libc_nonshared.a 5 eglibc
-// matches/96B at 0x003975d0..0x0039762c pending toml-owner
-// --apply, toml outside this run's writable scope) touches no
-// VA in this TU. Source-dir dry-runs add nothing new (zlib 29
-// matched/0 new, libqrencode 32/0, librtmp 56/0, paho-mqtt-c
-// 156/0 -- every VA already recorded as LIBRARY).
+// Dry-run toolchain match-lib (re-verified 2026-12-14, rebrew
+// 6.154.0): libstdc++.a (<toolchain>/arm-linux-gnueabi/lib/
+// libstdc++.a) 5 matches/170B (0x00033054, 0x00033184,
+// 0x00042fec, 0x0005dbd0, 0x001f3370) already recorded as
+// LIBRARY; libgcc.a 0; libc_nonshared.a is under
+// <toolchain>/arm-linux-gnueabi/libc/usr/lib/libc_nonshared.a
+// (not .../lib/) and matches 5 eglibc CRT rows/96B with no
+// toml row yet: __libc_csu_init 0x003975d0/64B RELOC,
+// __libc_csu_fini 0x00397610/2B EXACT, __stat 0x00397614/10B
+// RELOC, __fstat 0x00397620/10B RELOC, stat64 0x0039762c/10B
+// RELOC. Those rows are pending toml-owner --apply
+// (`rebrew match-lib --archive <toolchain>/arm-linux-gnueabi/
+// libc/usr/lib/libc_nonshared.a --note 'eglibc 2.19' --apply`
+// from lab/firmwareexe-rebrew/ with
+// REBREW_TOOLCHAIN_OVERLAY_DIR=$PWD/toolchains); the toml is
+// outside this lane's writable scope, so record, do not
+// hand-write rows here. None touches a VA in this TU.
+// Source-dir dry-runs add nothing new (zlib 29 matched/0 new
+// -O3, libqrencode 32/0 -O2, librtmp 56/0 -O2, paho-mqtt-c
+// 156/0 -O3 -fPIC -- every VA already recorded as LIBRARY;
+// paho-mqtt-cpp and aliyun source-dir need their C/include
+// paths, bare --flag-grid dry-runs match 0 -- do not --apply
+// those bare runs).
 // Class-owned sectioning (2026-12-14): one ctor per OSS class, each decl
 // grouped with its anchored body under a == <Class> @<VA> == banner,
 // VA-sorted 0x002d7df4..0x003711f8. Upstream OSS TUs interleave these
