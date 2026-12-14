@@ -179,8 +179,8 @@ typedef struct file_in_zip64_read_info_s {
     /* +0x4c: 8B-alignment pad before compressed_size ZPOS64_T. Never a named field. */
     uint8_t alignment_pad_after_inflate_init[0x04]; /* +0x4c..0x4f */
     ZPOS64_T compressed_size; /* +0x50 */
-    /* +0x58..0x67: 8B-alignment pad before total_out_64 ZPOS64_T. Never a named field. */
-    uint8_t alignment_pad_after_compressed_size[0x10]; /* +0x58..0x67 */
+    uLong field_at_58; /* +0x58 unzGetLocalExtrafield evidence (ldr word, zero-extended) */
+    ZPOS64_T field_at_60; /* +0x60 unzGetLocalExtrafield evidence (ldrd) */
     ZPOS64_T total_out_64; /* +0x68 */
     uLong crc32; /* +0x70 running crc */
     uLong crc32_expected; /* +0x74 expected crc copied from cur_file_info.crc at unzOpenCurrentFile3 */
@@ -201,6 +201,8 @@ _Static_assert(offsetof(file_in_zip64_read_info_s, pos_in_zipfile) == 0x40, "pos
 _Static_assert(offsetof(file_in_zip64_read_info_s, inflate_init) == 0x48, "inflate_init +0x48");
 _Static_assert(offsetof(file_in_zip64_read_info_s, compressed_size) == 0x50, "compressed_size +0x50");
 _Static_assert(offsetof(file_in_zip64_read_info_s, total_out_64) == 0x68, "total_out_64 +0x68");
+_Static_assert(offsetof(file_in_zip64_read_info_s, field_at_58) == 0x58, "field_at_58 +0x58");
+_Static_assert(offsetof(file_in_zip64_read_info_s, field_at_60) == 0x60, "field_at_60 +0x60");
 _Static_assert(offsetof(file_in_zip64_read_info_s, crc32) == 0x70, "crc32 +0x70");
 _Static_assert(offsetof(file_in_zip64_read_info_s, rest_read_compressed) == 0x78, "rest_read_compressed +0x78");
 _Static_assert(offsetof(file_in_zip64_read_info_s, zfile_func) == 0x88, "zfile_func +0x88");
@@ -366,12 +368,16 @@ typedef struct unz64_file_pos32_s {
 
 /* External helpers bound elsewhere (ioapi.c / inflate.c / libc). */
 extern long call_zseek64(const unz_filefunc64_32_def *pfilefunc, void *filestream, ZPOS64_T offset, int origin);
+extern ZPOS64_T call_ztell64(const unz_filefunc64_32_def *pfilefunc, void *filestream);
+extern void *malloc(unsigned long size);
 extern int inflateEnd(z_stream *strm);
 extern void free(void *ptr);
 extern int strcmp(const char *s1, const char *s2);
 extern int unzCloseCurrentFile(unzFile file);
 extern int unz64local_GetCurrentFileInfoInternal(unzFile file, unz_file_info64 *pfile_info64, unz_file_info64_internal *pfile_info64_internal, void *pszVar, void *arg5, unsigned long arg6, void *arg7, unsigned long arg8, tm_unz *arg9);
 extern int unzGoToFilePos64(unzFile file, unz64_file_pos *file_pos);
+extern unsigned long strlen(const char *s);
+extern void *memcpy(void *dest, const void *src, unsigned long n);
 
 /* Stock FILE-local helpers below are LOCAL in .symtab (sec 13, unzip.c FILE block); static matches. GLOBAL funcs stay external. */
 // ADDRESS: FIRMWAREEXE 0x002a6fd0
@@ -526,6 +532,36 @@ int unzStringFileNameCompare(const char *fileName1, const char *fileName2, int i
     if (iCaseSensitivity == 1)
         return strcmp(fileName1, fileName2);
     return strcmpcasenosensitive_internal(fileName1, fileName2);
+}
+
+// ADDRESS: FIRMWAREEXE 0x002a995c
+unsigned long unzGetLocalExtrafield(unzFile file, void *buf, unsigned long size)
+{
+    unz64_s *s;
+    file_in_zip64_read_info_s *pfile_in_zip_read_info;
+    ZPOS64_T readSize;
+    unsigned long buf_size;
+
+    if (file == NULL)
+        return (unsigned long)UNZ_PARAMERROR;
+    s = (unz64_s *)file;
+    pfile_in_zip_read_info = s->pfile_in_zip_read;
+    if (pfile_in_zip_read_info == NULL)
+        return (unsigned long)UNZ_PARAMERROR;
+    readSize = (ZPOS64_T)pfile_in_zip_read_info->field_at_58 - pfile_in_zip_read_info->field_at_60;
+    if (buf == NULL)
+        return (unsigned long)readSize;
+    if (readSize < (ZPOS64_T)size)
+        buf_size = (unsigned long)readSize;
+    else
+        buf_size = size;
+    if (buf_size == 0)
+        return 0;
+    if (call_zseek64(&pfile_in_zip_read_info->zfile_func, pfile_in_zip_read_info->filestream, pfile_in_zip_read_info->compressed_size + pfile_in_zip_read_info->field_at_60, 0) != 0)
+        return (unsigned long)-1;
+    if ((*(pfile_in_zip_read_info->zfile_func.zfile_func64.zread_file))(pfile_in_zip_read_info->zfile_func.zfile_func64.opaque, pfile_in_zip_read_info->filestream, buf, buf_size) != buf_size)
+        return (unsigned long)-1;
+    return buf_size;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002a7fc8
