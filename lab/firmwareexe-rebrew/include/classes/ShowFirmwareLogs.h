@@ -1,10 +1,20 @@
 #ifndef REBREW_SCAFFOLD_SHOWFIRMWARELOGS_H
 #define REBREW_SCAFFOLD_SHOWFIRMWARELOGS_H
 
+#include <QtGui/QDialog>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003dffac) & vtable (_ZTV @ 0x003dffb8)
 class ShowFirmwareLogs : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6: staticMetaObject @ 0x003dff10, qt_meta_data @ 0x003dff48, qt_meta_stringdata @ 0x003dff20, super=QDialog)
 public:
+    // _ZN16ShowFirmwareLogs16staticMetaObjectE @0x003dff10, 16B OBJECT
+    // (.rodata) = {super _ZN7QDialog16staticMetaObjectE @0x006a14c8,
+    // stringdata @0x003dff20 (37B), data @0x003dff48 (rev6, methodCount 1,
+    // signalCount 0), extradata @0x003e00c0 (8B)}. Declared-only here.
+    static const QMetaObject staticMetaObject;
+    // Singleton _ZN16ShowFirmwareLogs20instShowFirmwareLogsE @0x006a21d0,
+    // 4B OBJECT GLOBAL (.bss) = ShowFirmwareLogs* (.symtab-verified).
+    static ShowFirmwareLogs *instShowFirmwareLogs;
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   on_back_clicked()
 

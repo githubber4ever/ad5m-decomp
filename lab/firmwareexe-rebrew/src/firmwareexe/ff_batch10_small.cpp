@@ -420,11 +420,13 @@ inline QDebug qDebug() { return QDebug(QtDebugMsg); }
 
 
 struct region_domains {
-    std::string s0;
-    std::string s1;
-    std::string s2;
-    std::string s3;
-    std::string s4;
+    // setRegionDomains @0xf47e0 copies in order to cloud/mqtt/oss/cdn/api
+    // (Config +0x274..+0x288 and JSON keys below); names from that evidence.
+    std::string cloud_domain; // +0x00
+    std::string mqtt_domain;  // +0x04
+    std::string oss_domain;   // +0x08
+    std::string cdn_domain;   // +0x0c
+    std::string api_domain;   // +0x10
 };
 
 // _ZN6Config18TEST_BOOTSTRAP_URLE @0x6a1f7c (4B .bss) and
@@ -446,7 +448,7 @@ public:
     // offset below is pinned by the offsetof asserts after the
     // class and by this TU's bodies (+0x268/+0x274/+0x290/+0x2a8).
     // +0x268 is m_platformAppUrl (setPlatformAppUrl copies v to
-    // raw+0x268 and raw+0x274 there); setRegionDomains writes d.s0
+    // raw+0x268 and raw+0x274 there); setRegionDomains writes d.cloud_domain
     // to both.
     Json::Value m_rootJson;     // +0x00
     int m_logLevel;             // +0x18 (get/setLogLevel, this TU decls)
@@ -695,17 +697,17 @@ void Config::setFlashCloudAccount(const std::string &v)
 void Config::setRegionDomains(const region_domains &d)
 {
     m_mutex.lock();
-    m_cloudDomain = d.s0;
-    m_mqttDomain = d.s1;
-    m_ossDomain = d.s2;
-    m_cdnDomain = d.s3;
-    m_apiDomain = d.s4;
-    m_platformAppUrl = d.s0;
-    m_platformJson["cloud_domain"] = d.s0;
-    m_platformJson["mqtt_domain"] = d.s1;
-    m_platformJson["oss_domain"] = d.s2;
-    m_platformJson["cdn_domain"] = d.s3;
-    m_platformJson["api_domain"] = d.s4;
+    m_cloudDomain = d.cloud_domain;
+    m_mqttDomain = d.mqtt_domain;
+    m_ossDomain = d.oss_domain;
+    m_cdnDomain = d.cdn_domain;
+    m_apiDomain = d.api_domain;
+    m_platformAppUrl = d.cloud_domain;
+    m_platformJson["cloud_domain"] = d.cloud_domain;
+    m_platformJson["mqtt_domain"] = d.mqtt_domain;
+    m_platformJson["oss_domain"] = d.oss_domain;
+    m_platformJson["cdn_domain"] = d.cdn_domain;
+    m_platformJson["api_domain"] = d.api_domain;
     savePlatformConfig();
     m_mutex.unlock();
 }

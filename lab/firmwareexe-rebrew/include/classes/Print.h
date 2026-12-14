@@ -1,10 +1,20 @@
 #ifndef REBREW_SCAFFOLD_PRINT_H
 #define REBREW_SCAFFOLD_PRINT_H
 
+#include <QtGui/QDialog>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003ddd2c) & vtable (_ZTV @ 0x003ddd38)
 class Print : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6: staticMetaObject @ 0x003dcca8, qt_meta_data @ 0x003dd5a4, qt_meta_stringdata @ 0x003dccb8, super=QDialog)
 public:
+    // _ZN5Print16staticMetaObjectE @0x003dcca8, 16B OBJECT (.rodata) =
+    // {super _ZN7QDialog16staticMetaObjectE @0x006a14c8, stringdata
+    // @0x003dccb8 (2281B), data @0x003dd5a4 (rev6, methodCount 93,
+    // signalCount 11), extradata @0x003dde40 (8B)}. Declared-only here.
+    static const QMetaObject staticMetaObject;
+    // Singleton _ZN5Print9instPrintE @0x006a20fc, 4B OBJECT GLOBAL (.bss)
+    // = Print* (.symtab-verified; decl-only here).
+    static Print *instPrint;
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: beforeM114(QString)
     //   signal: endM114(QString)

@@ -2,8 +2,15 @@
 #define REBREW_SCAFFOLD_DEFAULTRETRYSTRATEGY_H
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x0069c590) & vtable (_ZTV @ 0x0069c578)
+// _ZTI base _ZTIN12AlibabaCloud3OSS13RetryStrategyE @ 0x0069c5c4; base is
+// 4B (single vptr) per RetryStrategy ctor @0x002d68b8 (stores vptr only).
 class DefaultRetryStrategy : public AlibabaCloud::OSS::RetryStrategy /* +0x0 */ {
 public:
+    // C1Ell @0x002d68e4 stores ctor args r1/r2 at +0x04/+0x08 (str [r3,#4] /
+    // [r3,#8]); shouldRetry @0x002d655c loads +0x08 then +0x04. Both long
+    // (4B each); names not evidenced in binary (no DWARF for this TU).
+    long field_0x04; // +0x04
+    long field_0x08; // +0x08
     // --- Virtual table slots ---
     // slot[ 0] @ 0x002d6fd8: DefaultRetryStrategy::~DefaultRetryStrategy()
     // slot[ 1] @ 0x002d7014: DefaultRetryStrategy::~DefaultRetryStrategy()

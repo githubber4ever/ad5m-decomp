@@ -1,10 +1,20 @@
 #ifndef REBREW_SCAFFOLD_NIMMANAGER_H
 #define REBREW_SCAFFOLD_NIMMANAGER_H
 
+#include <QtCore/QObject>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e7948) & vtable (_ZTV @ 0x003e7958)
 class NimManager : public QObject /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6: staticMetaObject @ 0x003e7788, qt_meta_data @ 0x003e7848, qt_meta_stringdata @ 0x003e7798, super=QObject)
 public:
+    // _ZN10NimManager16staticMetaObjectE @0x003e7788, 16B OBJECT (.rodata)
+    // = {super _ZN7QObject16staticMetaObjectE @0x006a14b8, stringdata
+    // @0x003e7798 (173B), data @0x003e7848 (rev6, methodCount 9,
+    // signalCount 7), extradata @0x003e7990 (8B)}. Declared-only here.
+    static const QMetaObject staticMetaObject;
+    // Singleton _ZN10NimManager14instNimManagerE @0x006a2574, 4B OBJECT
+    // GLOBAL (.bss) = NimManager* (.symtab-verified; decl-only here).
+    static NimManager *instNimManager;
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sigNimConnected()
     //   signal: sigNimLoginFailed()
