@@ -1027,18 +1027,17 @@ static int __attribute__((used)) MQTTAsync_unpersistCommand_isra(void *clientp_,
     int chars = 0;
     void **clientp = (void **)clientp_;
     unsigned int *seqno = (unsigned int *)seqno_;
-    ClientsObj *c = ((MQTTAsyncsObj *)*clientp)->c;
     StackTrace_entry(__func__, 232, 3);
-    if (c->MQTTVersion >= 5)
+    if (((MQTTAsyncsObj *)*clientp)->c->MQTTVersion >= 5)
         chars = snprintf(key, sizeof(key), "%s%u", "c5-", *seqno);
     else
         chars = snprintf(key, sizeof(key), "%s%u", "c-", *seqno);
-    if (chars >= (int)sizeof(key))
+    if (chars >= sizeof(key))
     {
         rc = -2;
         Log(5, 0, "Error writing %d chars with snprintf", chars);
     }
-    else if ((rc = ((PersistenceObj *)c->persistence)->premove(c->phandle, key)) != 0)
+    else if ((rc = ((PersistenceObj *)(((MQTTAsyncsObj *)*clientp)->c)->persistence)->premove(((MQTTAsyncsObj *)*clientp)->c->phandle, key)) != 0)
         Log(5, 0, "Error %d removing command from persistence", rc);
     StackTrace_exit(__func__, 244, &rc, 3);
     return rc;
