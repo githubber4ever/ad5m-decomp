@@ -64,7 +64,7 @@ public:
         unsigned short reserved : 11;
         unsigned short array[1];
         inline void ref_atomic_ref() {
-#if defined(__has_include) && __has_include(<QtCore/QBasicAtomicInt>)
+#if defined(__has_include) && __has_include(<QtCore/QBasicAtomicInt>) && defined(POLAR_QT_ATOMIC_INCLUDE_OK)
             // QBasicAtomicInt::ref() on the same 4B word; int<->atomic
             // cast keeps the ldrex/add.w/strex/teq.w shape stock.
             reinterpret_cast<QBasicAtomicInt *>(&ref)->ref();
@@ -85,11 +85,38 @@ public:
             (void)newValue;
 #endif
         }
+        inline bool deref_atomic() {
+#if defined(__has_include) && __has_include(<QtCore/QBasicAtomicInt>) && defined(POLAR_QT_ATOMIC_INCLUDE_OK)
+            return reinterpret_cast<QBasicAtomicInt *>(&ref)->deref();
+#else
+            register int newValue;
+            register int result;
+            asm volatile("0:\n"
+                         "ldrex %[newValue], [%[_q_value]]\n"
+                         "sub %[newValue], %[newValue], #1\n"
+                         "strex %[result], %[newValue], [%[_q_value]]\n"
+                         "teq %[result], #0\n"
+                         "bne 0b\n"
+                         : [newValue] "=&r" (newValue),
+                           [result] "=&r" (result),
+                           "+m" (ref)
+                         : [_q_value] "r" (&ref)
+                         : "cc", "memory");
+            return newValue != 0;
+#endif
+        }
     };
     static Data shared_null;
-    void *d;
-    QString(const QString &other);
-    ~QString();
+    Data *d;
+    // Real Qt 4.8.6 qstring.h:725,880 inline copy/dtor (ldrex/add.w
+    // ref, ldrex/sub.w deref + free(Data*) @0x31c44 PLT). Stock
+    // metacall bodies inline both (cf. GuiderLevelPrint @0x26d504);
+    // out-of-line decls emitted bl _ZN7QStringC1Ev/_ZN7QStringD1Ev
+    // instead, sizing every qt_static_metacall ~40% short. d typed
+    // Data* (was void*): all d uses in this TU are Data casts.
+    QString(const QString &other) : d(other.d) { d->ref_atomic_ref(); }
+    __attribute__((always_inline)) ~QString() { if (!d->deref_atomic()) free(d); }
+    static void free(Data *data);
 };
 
 // PolarClient.cpp TU qDebug stub (stock evidence: operator new(24),
