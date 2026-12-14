@@ -178,6 +178,17 @@ void QrencodeApp::changePrinterName()
 }
 
 struct QMetaObject {
+    // Stock Qt 4.8.6 QMetaObject is 16B: _ZN9PrintList16staticMetaObjectE
+    // @0x3d7a38 (16B .rodata) = {super _ZN7QObject16staticMetaObjectE
+    // @0x6a14b8 (.bss, 16B), stringdata _ZL28qt_meta_stringdata_PrintList
+    // @0x3d7a48 (11B), data _ZL22qt_meta_data_PrintList @0x3d7a54 (60B,
+    // 0 methods), extra @0x3d7ae0 (8B)}; cf. ff_batch8_app_helpers.cpp /
+    // ff_batch9_moc05.cpp stubs. The former empty stub understated
+    // sizeof(QMetaObject) (0 vs 16B) for the staticMetaObject decl below.
+    const QMetaObject *superdata;   // +0x00
+    const char *stringdata;         // +0x04
+    const uint32_t *data;           // +0x08
+    const void *extraData;          // +0x0c
     enum Call { InvokeMetaMethod = 0 };
 };
 
@@ -200,8 +211,9 @@ private:
     QReadWriteLockPrivate *d; // +0x00 (4B; Qt 4.8.6 qreadwritelock.h)
 };
 
-// PrintList (vtable 0x3d7ab0: metaObject/qt_metacast/qt_metacall/D1/D0 +
-// QObject slots): QObject() -> vptr store, QReadWriteLock() at +0x08,
+// PrintList (_ZTV9PrintList @0x3d7aa8, 56B; vptr slots at +8:
+// metaObject/qt_metacast/qt_metacall/D1/D0 + QObject slots):
+// QObject() -> vptr store, QReadWriteLock() at +0x08,
 // vector-like member at +0x0c whose _M_{start,finish,end} words ctor
 // zeroes (+0x0c/+0x10/+0x14; D1 0xaa510 runs QString dtors over
 // [+0x0c..+0x10) then frees via +0x0c). D1 fields typed minimally here:
