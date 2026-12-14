@@ -17,8 +17,11 @@
 // rebrew-functions.toml (no file=/kind=/symbol= binding yet):
 // `rebrew test` without --no-promote refreshes its verification
 // hashes without binding it, and `rebrew source rehome` refuses
-// it (no function row). Binding it needs a metadata CLI outside
-// this TU's writable scope; do not retag as LIBRARY -- symbol
+// it (no function row); `rebrew source binding rebind` refuses
+// a .cpp replacement because rebrew-project.toml sets no
+// source_ext (defaults .c, so discovery misses .cpp) -- fixing
+// that toml is outside this TU's writable scope; do not retag
+// as LIBRARY -- symbol
 // _ZN10OrcaServer18qt_static_metacallE... is first-party moc
 // output (GLOBAL HIDDEN FUNC, moc_orcaServer.cpp), not a Qt
 // 4.8.6 template (Qt is DT_NEEDED).

@@ -74,8 +74,11 @@ class QDialog : public QWidget {
 // rebrew-functions.toml (no file=/kind=/symbol= binding yet):
 // `rebrew test` without --no-promote refreshes their verification
 // hashes without binding them, and `rebrew source rehome` refuses
-// them (no function row). Binding them needs a metadata CLI
-// outside this TU's writable scope; do not retag as LIBRARY --
+// them (no function row); `rebrew source binding rebind` refuses
+// a .cpp replacement because rebrew-project.toml sets no
+// source_ext (defaults .c, so discovery misses .cpp) -- fixing
+// that toml is outside this TU's writable scope; do not retag
+// as LIBRARY --
 // symbols _ZN14ProgressDialog8setValueEi /
 // _ZN22RecoveryProgressDialog8setValueEi are first-party
 // (GLOBAL FUNC in .symtab, progressdialog/recovery TUs).
