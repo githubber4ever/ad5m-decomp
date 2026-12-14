@@ -48,7 +48,9 @@ def _find_cross():
     # PATH-relative CROSS_COMPILE (e.g. "arm-linux-gnueabi-") must survive
     # verbatim so skipUnless(shutil.which(...)) can find it on PATH; only
     # fall back to the in-tree pinned path when no env override was given.
-    return candidates[0] or candidates[1]
+    # candidates[0] may be unreachable via .is_file() (PATH lookup needed),
+    # so preserve it verbatim instead of discarding it for candidates[1].
+    return env or candidates[1]
 
 
 CROSS = _find_cross()

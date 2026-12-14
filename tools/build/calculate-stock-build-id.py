@@ -116,7 +116,7 @@ if __name__ == '__main__':
         raise SystemExit(f'usage: {sys.argv[0]} PRE_SORT_ELF [--headers]')
     try:
         result = calculate(Path(sys.argv[1]).read_bytes(), include_headers=len(sys.argv) == 3)
-    except (OSError, ValueError, ELFError) as error:
+    except (OSError, ValueError, ELFError, ModuleNotFoundError) as error:
         print(f'calculate-stock-build-id: {error}', file=sys.stderr)
         raise SystemExit(1)
     print(json.dumps(result, indent=2))
