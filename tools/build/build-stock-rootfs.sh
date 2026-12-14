@@ -36,6 +36,9 @@ BR_OUT_DIR="$REPO_ROOT/build/stock-rootfs-br"
 BUILDROOT_DIR="${BUILDROOT_DIR:-$REPO_ROOT/vendor/buildroot}"
 TOOLCHAIN_PATH="${BR2_TOOLCHAIN_EXTERNAL_PATH:-$REPO_ROOT/vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi}"
 SPLASHES_DIR=""
+# Distinguish '--splashes-dir=' (explicit empty, must fail) from unset.
+SPLASHES_DIR_SET=0
+ROOTFS_TAR_SET=0
 GENERATE_SPLASHES=0
 BR_TARGETS=""
 SKIP_BUILDROOT=0
@@ -117,11 +120,11 @@ while (( $# > 0 )); do
             ;;
         --splashes-dir)
             (( $# >= 2 )) || { usage; exit 2; }
-            SPLASHES_DIR="$2"
+            SPLASHES_DIR="$2"; SPLASHES_DIR_SET=1
             shift 2
             ;;
         --splashes-dir=*)
-            SPLASHES_DIR="${1#*=}"
+            SPLASHES_DIR="${1#*=}"; SPLASHES_DIR_SET=1
             shift
             ;;
         --generate-splashes)
@@ -143,11 +146,11 @@ while (( $# > 0 )); do
             ;;
         --rootfs-tar)
             (( $# >= 2 )) || { usage; exit 2; }
-            ROOTFS_TAR="$2"
+            ROOTFS_TAR="$2"; ROOTFS_TAR_SET=1
             shift 2
             ;;
         --rootfs-tar=*)
-            ROOTFS_TAR="${1#*=}"
+            ROOTFS_TAR="${1#*=}"; ROOTFS_TAR_SET=1
             shift
             ;;
         --fake-time)
@@ -194,9 +197,29 @@ fi
 
 # Empty path options (--output-dir= etc.) would resolve via abs_path to the
 # cwd/repo root; a later rm -rf on a derived dir must never target it.
+# SPLASHES_DIR/ROOTFS_TAR default to empty (unset), so track explicit use:
+# passing either as '' (or '--opt=') must fail like the others, not silently
+# fall back to the defaults below / $BR_OUT_DIR/images/rootfs.tar.
 for _opt_name in OUT_DIR BR_OUT_DIR BUILDROOT_DIR TOOLCHAIN_PATH; do
     if [[ -z "${!_opt_name}" ]]; then
         echo "ERROR: empty value for ${_opt_name}" >&2
+        exit 2
+    fi
+done
+unset _opt_name
+if (( SPLASHES_DIR_SET )) && [[ -z "$SPLASHES_DIR" ]]; then
+    echo "ERROR: empty value for --splashes-dir option" >&2
+    exit 2
+fi
+if (( ROOTFS_TAR_SET )) && [[ -z "$ROOTFS_TAR" ]]; then
+    echo "ERROR: empty value for --rootfs-tar option" >&2
+    exit 2
+fi
+# '/' (or any root) as --output-dir would make STAGED_ROOTFS_DIR='/staged-...'
+# and rm -rf it; OUT_DIR/BR_OUT_DIR must not be the filesystem root.
+for _opt_name in OUT_DIR BR_OUT_DIR; do
+    if [[ "${!_opt_name}" == "/" ]]; then
+        echo "ERROR: ${_opt_name} must not be '/'" >&2
         exit 2
     fi
 done
