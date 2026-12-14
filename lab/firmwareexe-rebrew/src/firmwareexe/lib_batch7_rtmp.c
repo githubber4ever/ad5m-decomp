@@ -113,6 +113,15 @@ _Static_assert(offsetof(RTMP, m_channelTimestamp) == 0x54, "RTMP_m_channelTimest
 
 typedef void (RTMP_LogCallback)(int level, const char *fmt, va_list);
 
+/* log.h RTMP_LogLevel (upstream enum; RTMP_debuglevel has enum type,
+ * stored as a 4B .data word): named here so the LogSetLevel/GetLevel
+ * signatures below match log.h exactly. */
+typedef enum {
+    RTMP_LOGCRIT = 0, RTMP_LOGERROR, RTMP_LOGWARNING, RTMP_LOGINFO,
+    RTMP_LOGDEBUG, RTMP_LOGDEBUG2, RTMP_LOGALL
+} RTMP_LogLevel;
+#define RTMP_MAX_HEADER_SIZE 18 /* rtmp.h; RTMPPacket_Free's m_body bias */
+
 /* Log state adjacency (firmwareExe .symtab/.data): RTMP_LogSetOutput
  * stores FILE* at 0x6a2520 (fmsg, .bss sec26, 4B); rtmp_log_default
  * (0x24a6c0) reads [0x6a2520+4]=neednl then, when set, clears it and
@@ -123,7 +132,10 @@ typedef void (RTMP_LogCallback)(int level, const char *fmt, va_list);
  * separate static (2 relocs, RELOC): the access offset is the same,
  * but the initializer must match stock .data (was zero-init .bss here:
  * a zero cb would fault in RTMP_Log's blx r3 @0x24a7c0 before any
- * RTMP_LogSetCallback call). Upstream log.c: `*cb = rtmp_log_default`;
+ * RTMP_LogSetCallback call). Upstream log.c declares the pair on one
+ * line: `static RTMP_LogCallback rtmp_log_default, *cb =
+ * rtmp_log_default;` (pointer-copy init, not a deref-copy); this TU
+ * keeps the same init via the extern declaration below.
  * rtmp_log_default (LOCAL @0x24a6c0 168B) is defined by the unbound
  * log.c row, same extern pattern as RTMP_Log below.
  * clk_tck (0x6a2528, .bss) sits between neednl and the next TU block;
@@ -131,7 +143,7 @@ typedef void (RTMP_LogCallback)(int level, const char *fmt, va_list);
 static FILE *fmsg;
 /* neednl/clk_tck above are documented binary slots only; no function
  * in this TU accesses them, so they are not declared here. */
-unsigned int RTMP_debuglevel = 1;
+RTMP_LogLevel RTMP_debuglevel = RTMP_LOGERROR; /* =1, log.c initializer */
 extern void rtmp_log_default(int level, const char *fmt, va_list args);
 static RTMP_LogCallback *cb = rtmp_log_default;
 int RTMP_ctrlC;
@@ -148,7 +160,12 @@ extern int SendDeleteStream(RTMP *r, double dStreamId);
 extern char *AMF_EncodeInt32(char *output, char *outend, int nVal);
 extern int RTMP_SendPacket(RTMP *r, RTMPPacket *packet, int queue);
 extern void AMFProp_Dump(AMFObjectProperty *prop);
-extern void RTMP_Log(unsigned int level, const char *format, ...);
+#ifdef __GNUC__
+extern void RTMP_Log(int level, const char *format, ...)
+    __attribute__((__format__(__printf__, 2, 3)));
+#else
+extern void RTMP_Log(int level, const char *format, ...);
+#endif
 
 // ADDRESS: FIRMWAREEXE 0x00248be0
 int AMFProp_GetBoolean(AMFObjectProperty *prop)
@@ -182,7 +199,7 @@ void RTMP_LogSetOutput(FILE *file)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0024a774
-void RTMP_LogSetLevel(unsigned int level)
+void RTMP_LogSetLevel(RTMP_LogLevel level)
 {
     RTMP_debuglevel = level;
 }
@@ -194,7 +211,7 @@ void RTMP_LogSetCallback(RTMP_LogCallback *cbp)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0024a78c
-unsigned int RTMP_LogGetLevel(void)
+RTMP_LogLevel RTMP_LogGetLevel(void)
 {
     return RTMP_debuglevel;
 }
@@ -209,7 +226,7 @@ void RTMP_UserInterrupt(void)
 void RTMPPacket_Free(RTMPPacket *p)
 {
     if (p->m_body) {
-        free(p->m_body - 18);
+        free(p->m_body - RTMP_MAX_HEADER_SIZE);
         p->m_body = NULL;
     }
 }
