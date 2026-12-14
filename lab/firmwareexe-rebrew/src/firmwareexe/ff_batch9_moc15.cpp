@@ -201,6 +201,14 @@ struct NetworkMode {
 // size unchanged at 0x0c).
 class NetworkMode : public QDialog {
 public:
+    // _ZN11NetworkMode16staticMetaObjectE @0x3e5210 (16B .rodata
+    // sec15): {super _ZN7QDialog16staticMetaObjectE @0x6a14c8 (.bss),
+    // qt_meta_stringdata_NetworkMode @0x3e5220 (74B),
+    // qt_meta_data_NetworkMode @0x3e526c (120B),
+    // _ZN11NetworkMode25staticMetaObjectExtraDataE @0x3e5408 (8B)}.
+    // Declared-only here (qt_metacall below dispatches via
+    // qt_static_metacall; no odr-use of the SMO in this TU).
+    static const QMetaObject staticMetaObject;
     uint8_t pad0[0x14 - sizeof(QDialog)]; // +0x08..+0x13 QWidget/QPaintDevice storage (see above); 0x0c stub / 0 real Qt
     // Stock singleton: _ZN11NetworkMode15instNetworkModeE @0x6a239c
     // (4B OBJECT GLOBAL sec26, .bss; settings_ui.cpp/ff_batch11_mainwindow.cpp

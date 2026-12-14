@@ -270,6 +270,11 @@ public:
 
 class ServerListener : public QObject, public ffsdk::CommServer::CommListener {
 public:
+    // _ZN14ServerListener16staticMetaObjectE @0x3d9fb8 (16B .rodata
+    // sec15): {super _ZN7QObject16staticMetaObjectE @0x6a14b8 (.bss),
+    // qt_meta_stringdata_ServerListener @0x3d9fc8 (443B),
+    // qt_meta_data_ServerListener @0x3da184 (320B),
+    // _ZN14ServerListener25staticMetaObjectExtraDataE @0x3da358 (8B)}.
     static const QMetaObject staticMetaObject;
     // Canonical layout recovered from ServerListener ctor
     // @0xfa7e4 (polar_flash_client.cpp ServerListener, same

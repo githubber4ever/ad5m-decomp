@@ -734,7 +734,11 @@ public:
     // name; +0x08/+0x50 have no locker naming them, same m_mutex0/
     // m_mutex3 spellings there -- renamed from pad_mtx0/pad_mtx3).
     // _ZN12CameraFacade16staticMetaObjectE @0x3e5e20 (16B .rodata,
-    // super QObject @0x6a14b8; include/classes/CameraFacade.h).
+    // {super QObject @0x6a14b8 (.bss),
+    // qt_meta_stringdata_CameraFacade @0x3e5e30 (74B),
+    // qt_meta_data_CameraFacade @0x3e5e7c (100B);
+    // _ZN12CameraFacade25staticMetaObjectExtraDataE @0x3e5f38 (8B)};
+    // include/classes/CameraFacade.h).
     // Declared-only here: no tr()/metaObject use in this TU.
     static const QMetaObject staticMetaObject;
     ffsdk::Mutex m_mutex0;          // +0x08 (unnamed Mutex slot; camera_ui.cpp)
@@ -831,7 +835,11 @@ class Wifi { public: void wifiStaStart(); };
 class GuiderWifi {
 public:
     // _ZN10GuiderWifi16staticMetaObjectE @0x3e64c0 (16B .rodata,
-    // qt_meta_data_GuiderWifi @0x3e66fc: 24 methods, 1 signal;
+    // {super _ZN7QDialog16staticMetaObjectE @0x6a14c8 (.bss),
+    // qt_meta_stringdata_GuiderWifi @0x3e64d0 (555B),
+    // qt_meta_data_GuiderWifi @0x3e66fc (540B): 24 methods, 1 signal;
+    // _ZN10GuiderWifi25staticMetaObjectExtraDataE @0x3e6a40 (8B)};
+    // _ZTI10GuiderWifi @0x3e6928 (12B) base _ZTI7QDialog @0x6a17f0;
     // include/classes/GuiderWifi.h). Declared-only (non-derived
     // here for vtable reasons below); no code emitted.
     static const QMetaObject staticMetaObject;

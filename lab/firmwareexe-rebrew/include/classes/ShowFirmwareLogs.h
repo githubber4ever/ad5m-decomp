@@ -66,12 +66,14 @@ public:
     // slot[54] @ 0x00030754: QDialog::done(int)
     // slot[55] @ 0x0002f3a8: QDialog::accept()
     // slot[56] @ 0x0002f8fc: QDialog::reject()
-    // Secondary QPaintDevice vtable @ _ZTV16ShowFirmwareLogs+0xec (word57 offset-to-top=-8, word58 ZTI; 264B total):
-    // slot[57] @ 0x00184d68: non-virtual thunk to ShowFirmwareLogs::~ShowFirmwareLogs() (_ZThn8_N16ShowFirmwareLogsD1Ev)
-    // slot[58] @ 0x00184d84: non-virtual thunk to ShowFirmwareLogs::~ShowFirmwareLogs() (_ZThn8_N16ShowFirmwareLogsD0Ev)
-    // slot[59] @ 0x0002e6e4: non-virtual thunk to QWidget::devType() const (_ZThn8_NK7QWidget7devTypeEv)
-    // slot[60] @ 0x0002ebb8: non-virtual thunk to QWidget::paintEngine() const (_ZThn8_NK7QWidget11paintEngineEv)
-    // slot[61] @ 0x000303e8: non-virtual thunk to QWidget::metric(QPaintDevice::PaintDeviceMetric) const (_ZThn8_NK7QWidget6metricEN12QPaintDevice17PaintDeviceMetricE)
+    // Secondary QPaintDevice vtable @ _ZTV16ShowFirmwareLogs+0xec (word59 offset-to-top=-8, word60 ZTI; 264B total):
+    // slot[57] @ 0xfffffff8: <QPaintDevice secondary vtable: offset-to-top -8>
+    // slot[58] @ 0x003dffac: _ZTI16ShowFirmwareLogs
+    // slot[59] @ 0x00184d68: non-virtual thunk to ShowFirmwareLogs::~ShowFirmwareLogs() (_ZThn8_N16ShowFirmwareLogsD1Ev)
+    // slot[60] @ 0x00184d84: non-virtual thunk to ShowFirmwareLogs::~ShowFirmwareLogs() (_ZThn8_N16ShowFirmwareLogsD0Ev)
+    // slot[61] @ 0x0002e6e4: non-virtual thunk to QWidget::devType() const (_ZThn8_NK7QWidget7devTypeEv)
+    // slot[62] @ 0x0002ebb8: non-virtual thunk to QWidget::paintEngine() const (_ZThn8_NK7QWidget11paintEngineEv)
+    // slot[63] @ 0x000303e8: non-virtual thunk to QWidget::metric(QPaintDevice::PaintDeviceMetric) const (_ZThn8_NK7QWidget6metricEN12QPaintDevice17PaintDeviceMetricE)
 
     // --- Discovered methods (.symtab) ---
     // 0x00184ba4 (4 B) _ZN16ShowFirmwareLogs15on_back_clickedEv
