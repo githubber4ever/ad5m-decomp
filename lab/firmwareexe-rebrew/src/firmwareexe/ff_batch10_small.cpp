@@ -134,13 +134,15 @@ public:
 }
 
 namespace Json {
+// 24B storage (bundled jsoncpp Value, third_party json.h:795). Assignment
+// is by-value copy-and-swap upstream (Value& operator=(Value other)), not
+// const&/&& overloads; spell it that way so relocs name the stock symbol.
 class Value {
 public:
     uint8_t pad[0x18];
     Value(const std::string &s);
     ~Value();
-    Value &operator=(Value &&other);
-    Value &operator=(const Value &other);
+    Value &operator=(Value other);
     Value &operator[](const char *key);
     bool isMember(const char *key) const;
 };

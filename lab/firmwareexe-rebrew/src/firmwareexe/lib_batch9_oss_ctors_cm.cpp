@@ -78,12 +78,12 @@ class TransferProgress {
 public:
     TransferProgress(const TransferProgress&);
 private:
-    _MC<16> handler_;   // upstream Types.h Handler (std::function 16B)
-    uint32_t userData_; // upstream UserData (void* 4B; was f1_)
+    _MC<16> Handler;   // upstream Types.h:202 Handler (std::function 16B, public)
+    uint32_t UserData; // upstream Types.h UserData (void* 4B, public; was f1_)
 };
 // ADDRESS: FIRMWAREEXE 0x002ea358
 // SYMBOL: _ZN12AlibabaCloud3OSS16TransferProgressC1ERKS1_
-AlibabaCloud::OSS::TransferProgress::TransferProgress(const AlibabaCloud::OSS::TransferProgress &other) : handler_(other.handler_), userData_(other.userData_) {}
+AlibabaCloud::OSS::TransferProgress::TransferProgress(const AlibabaCloud::OSS::TransferProgress &other) : Handler(other.Handler), UserData(other.UserData) {}
 
 class Credentials {
 public:
