@@ -18,7 +18,11 @@ def _has_binutils(prefix):
 
 
 def _find_cross():
-    env = os.environ.get('CROSS_COMPILE', '')
+    # Honour $VAR/~ in CROSS_COMPILE like the build scripts and
+    # canonical helpers (test_stock_optee_cpu_off._find_cross); an
+    # unexpanded literal would silently fall through to the in-tree
+    # toolchain and run the gate against the wrong prefix.
+    env = os.path.expandvars(os.path.expanduser(os.environ.get('CROSS_COMPILE', '')))
     if env and _has_binutils(env):
         return env
     # Pinned 5.3.1 is preferred for byte-identical hashes in environments

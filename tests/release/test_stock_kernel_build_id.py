@@ -48,7 +48,11 @@ if CALC is not None and getattr(CALC, 'ELFFile', None) is None:
 
 def _find_linaro_cross():
     candidates = [
-        os.environ.get('CROSS_COMPILE', ''),
+        # Honour $VAR/~ in CROSS_COMPILE like the build scripts and
+        # canonical helpers (test_stock_optee_cpu_off._find_cross);
+        # an unexpanded literal would silently fall through to the
+        # in-tree toolchain and run the gate against the wrong prefix.
+        os.path.expandvars(os.path.expanduser(os.environ.get('CROSS_COMPILE', ''))),
         str(ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'),
         str(ROOT / 'build/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'),
         str(ROOT / 'build/toolchains/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'),

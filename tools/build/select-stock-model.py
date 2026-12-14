@@ -206,33 +206,82 @@ def stage_model_overlay(
 
     spec = MODEL_SPECS[model]
     cfg_dir = dst / "opt" / "config"
+    # copytree(symlinks=True) preserves overlay symlinks. A symlinked
+    # opt/config (or opt) would make every path below resolve and
+    # mutate outside dst (template deletion, descriptor unlink, include
+    # validation) while the returned paths claim opt/config/... inside
+    # dst. Reject symlink components on the staged config path itself;
+    # links strictly inside a real config dir are materialized below.
+    for _part in (dst / "opt", cfg_dir):
+        if _part.is_symlink():
+            raise ValueError(f"Staged config path must not be a symbolic link: {_part}")
     if not cfg_dir.is_dir():
         raise FileNotFoundError(f"Missing opt/config directory in staged overlay: {cfg_dir}")
+
+    def _materialize_file(path: Path) -> Path:
+        """Replace a staged symlink/dir with a regular file copy of its target.
+
+        copytree(symlinks=True) preserves overlay symlinks: copy2/unlink
+        through one would overwrite or delete the link target (possibly
+        outside dst, possibly the source printer template deleted below).
+        Reading the target bytes first, then replacing the link itself,
+        keeps staging inside dst. A missing/dangling target or a
+        directory is a hard error, never a silently dangling printer.cfg.
+        """
+        if path.is_dir() and not path.is_symlink():
+            raise ValueError(f"Expected a file, found a directory: {path}")
+        if path.is_symlink():
+            try:
+                data = path.read_bytes()
+            except OSError as exc:
+                raise ValueError(f"Symbolic link target is missing or unreadable: {path}") from exc
+            path.unlink()
+            path.write_bytes(data)
+            return path
+        if not path.is_file():
+            raise FileNotFoundError(f"Missing file in staged overlay: {path}")
+        return path
 
     printer_src = cfg_dir / spec["printer_src"]
     printer_dst = cfg_dir / "printer.cfg"
     if not printer_src.is_file():
         raise FileNotFoundError(f"Missing source printer config for {model}: {printer_src}")
-
+    # Materialize the source before any template deletion: printer.cfg
+    # may itself be a symlink to printer-pro.cfg (deleted below), and
+    # printer_src may be a symlink to a sibling that template cleanup
+    # would otherwise dangle. copy2 onto a regular printer_dst when
+    # src != dst; when src == dst the materialize above already left a
+    # regular file, so no copy is needed (and copy2 onto itself is UB).
+    _materialize_file(printer_src)
     if printer_src != printer_dst:
-        # copytree(symlinks=True) preserves overlay symlinks: copy2 onto a
-        # symlinked printer.cfg would overwrite the link target outside dst
-        # before include validation rejects it. Replace the link itself.
+        if printer_dst.is_dir() and not printer_dst.is_symlink():
+            raise ValueError(f"Expected a file, found a directory: {printer_dst}")
         if printer_dst.is_symlink():
+            printer_dst.unlink()
+        elif printer_dst.exists():
             printer_dst.unlink()
         shutil.copy2(printer_src, printer_dst)
 
     # Remove model-variant template file so staged /opt/config has only active printer.cfg + includes.
+    # unlink() on a symlink removes the link, not its target; a real
+    # directory here is an overlay error, not a file to silently drop.
     pro_template = cfg_dir / "printer-pro.cfg"
-    if pro_template.exists():
+    if pro_template.is_dir() and not pro_template.is_symlink():
+        raise ValueError(f"Model template must not be a directory: {pro_template}")
+    if pro_template.is_symlink() or pro_template.exists():
         pro_template.unlink()
 
-    # Keep only the selected model's JSON descriptor.
+    # Keep only the selected model's JSON descriptor. Materialize a
+    # symlinked keep-file so the staged descriptor is a regular file
+    # whose bytes were validated, not a link out of dst.
     json_keep = cfg_dir / spec["json_keep"]
     json_drop = cfg_dir / spec["json_drop"]
     if not json_keep.is_file():
         raise FileNotFoundError(f"Missing model JSON descriptor: {json_keep}")
-    if json_drop.exists():
+    _materialize_file(json_keep)
+    if json_drop.is_dir() and not json_drop.is_symlink():
+        raise ValueError(f"Model JSON descriptor must not be a directory: {json_drop}")
+    if json_drop.is_symlink() or json_drop.exists():
         json_drop.unlink()
 
     # Validate selected model JSON descriptor.
