@@ -7,7 +7,7 @@
  * moc dispatch @0x272140.. in ff_batch7_moc.cpp/moc_ui_signals.cpp/
  * moc_metacast.cpp/moc_metacall.cpp, Ui setupUi already at
  * ff_batch9_moc03.cpp cluster. Remaining 4 (ctor @0x263eb4, dtor
- * @0x263cf0 UNIQUE copy + @0x264250 thunk, _GLOBAL__sub_I @0x39464) have
+ * @0x263cf0 UNIQUE copy + @0x264250 setupUi, _GLOBAL__sub_I @0x39464) have
  * no toml row/anchor; do not fold into ff_batch11_dialogs (-O2 same
  * family but different original TU) until bodies exist. */
 

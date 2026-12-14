@@ -7,6 +7,9 @@
 class NetworkHot : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003daa40, super=QDialog)
 public:
+    // .symtab: instNetworkHot @0x6a2038 4B .bss sec26; staticMetaObject @0x3daa40 16B .rodata; qt_meta_stringdata @0x3daa50 116B, qt_meta_data @0x3daac4 160B.
+    static NetworkHot *instNetworkHot;
+    static const QMetaObject staticMetaObject;
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: apThreadEnd()
 

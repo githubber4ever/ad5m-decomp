@@ -7,6 +7,9 @@
 class SetParameter : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003dc868, super=QDialog)
 public:
+    // .symtab: instSetParameter @0x6a20cc 4B .bss sec26; staticMetaObject @0x3dc868 16B .rodata; qt_meta_stringdata @0x3dc878 120B, qt_meta_data @0x3dc8f0 160B.
+    static SetParameter *instSetParameter;
+    static const QMetaObject staticMetaObject;
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_sendValue(int)
 

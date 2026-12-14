@@ -7,6 +7,9 @@
 class ConfirmDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d8598, super=QDialog)
 public:
+    // .symtab: instConfirmDialog @0x6a1de0 4B .bss sec26; staticMetaObject @0x3d8598 16B .rodata; qt_meta_stringdata @0x3d85a8 46B, qt_meta_data @0x3d85d8 100B.
+    static ConfirmDialog *instConfirmDialog;
+    static const QMetaObject staticMetaObject;
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sigClose()
 

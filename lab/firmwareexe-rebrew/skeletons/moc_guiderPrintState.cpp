@@ -1,7 +1,7 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'moc_guiderPrintState.cpp'
  * Total: 6 funcs (184 B), unmatched: 1 funcs
  * Consolidation (2026-12-14): sole entry below is only the
- * _GLOBAL__sub_I @0x0003a504 (36B, local TU initializer), not a
+ * _GLOBAL__sub_I @0x0003a504 (54B, local TU initializer), not a
  * qt_static_metacall body. Anchored bodies already live class-owned in
  * src/firmwareexe/moc_guider_print_state.cpp (qt_static_metacall
  * @0x26d79c/.part.0 + @0x26d7ac, metaObject/qt_metacast/qt_metacall

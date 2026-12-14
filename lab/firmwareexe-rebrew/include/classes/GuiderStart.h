@@ -7,6 +7,9 @@
 class GuiderStart : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e07f0, super=QDialog)
 public:
+    // .symtab: instGuiderStart @0x6a2214 4B .bss sec26; staticMetaObject @0x3e07f0 16B .rodata; qt_meta_stringdata @0x3e0800 68B, qt_meta_data @0x3e0844 120B.
+    static GuiderStart *instGuiderStart;
+    static const QMetaObject staticMetaObject;
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   on_Next_clicked()
     //   slot:   on_back_clicked()
