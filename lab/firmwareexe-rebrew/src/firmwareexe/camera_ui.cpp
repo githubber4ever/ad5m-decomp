@@ -223,6 +223,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0016cc14
+// SYMBOL: _ZN17ShowCameraPicture10disableBoxEv
 void ShowCameraPicture::disableBox()
 {
     for (int i = 0; i < 4; ++i) {
@@ -231,6 +232,7 @@ void ShowCameraPicture::disableBox()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0016cc30
+// SYMBOL: _ZN17ShowCameraPicture9selectBoxEb
 void ShowCameraPicture::selectBox(bool checked)
 {
     for (int i = 0; i < 4; ++i) {
@@ -239,6 +241,7 @@ void ShowCameraPicture::selectBox(bool checked)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0016cc4c
+// SYMBOL: _ZN17ShowCameraPicture15currentRootPathEv
 QString ShowCameraPicture::currentRootPath()
 {
     if (m_mode == 1) {
@@ -248,18 +251,21 @@ QString ShowCameraPicture::currentRootPath()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0016cca4
+// SYMBOL: _ZN17ShowCameraPicture8copyFailEv
 void ShowCameraPicture::copyFail()
 {
     sig_copyFailed();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0016cca8
+// SYMBOL: _ZN17ShowCameraPicture14copySuccessfulEv
 void ShowCameraPicture::copySuccessful()
 {
     sig_copySuccessful();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0016cfe0
+// SYMBOL: _ZN17ShowCameraPicture14initWidgetShowE20ShowCameraImageVideo
 void ShowCameraPicture::initWidgetShow(ShowCameraImageVideo)
 {
     ui->groupBox->setVisible(true);
@@ -275,6 +281,7 @@ void ShowCameraPicture::initWidgetShow(ShowCameraImageVideo)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0016d0a8
+// SYMBOL: _ZN17ShowCameraPicture15refreshCheckBoxEiRK7QString
 void ShowCameraPicture::refreshCheckBox(int index, const QString &path)
 {
     if (index < 0 || index > 3) {
@@ -289,12 +296,14 @@ void ShowCameraPicture::refreshCheckBox(int index, const QString &path)
 }
 
 // ADDRESS: FIRMWAREEXE 0x001725e0
+// SYMBOL: _ZN17ShowCameraPicture13showVideoPageEv
 void ShowCameraPicture::showVideoPage()
 {
     showVideoInfo();
 }
 
 // ADDRESS: FIRMWAREEXE 0x001726a8
+// SYMBOL: _ZN17ShowCameraPicture15showPicturePageEv
 void ShowCameraPicture::showPicturePage()
 {
     showAlbumInfo();
@@ -336,24 +345,28 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x001785e8
+// SYMBOL: _ZN15PlayCameraVideo15on_back_clickedEv
 void PlayCameraVideo::on_back_clicked()
 {
     close();
 }
 
 // ADDRESS: FIRMWAREEXE 0x00178718
+// SYMBOL: _ZN15PlayCameraVideo12copyFinishedEv
 void PlayCameraVideo::copyFinished()
 {
     sig_copyFinished();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0017871c
+// SYMBOL: _ZN15PlayCameraVideo8copyFailEv
 void PlayCameraVideo::copyFail()
 {
     sig_copyFail();
 }
 
 // ADDRESS: FIRMWAREEXE 0x001787f4
+// SYMBOL: _ZN15PlayCameraVideo9delayTimeEi
 void PlayCameraVideo::delayTime(int msec)
 {
     QTime dieTime = QTime::currentTime().addMSecs(msec);
@@ -363,6 +376,7 @@ void PlayCameraVideo::delayTime(int msec)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0017882c
+// SYMBOL: _ZN15PlayCameraVideo12setEnableBtnEb
 void PlayCameraVideo::setEnableBtn(bool enable)
 {
     ui->delectBtn->setEnabled(enable);
@@ -435,6 +449,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0021dc44
+// SYMBOL: _ZN11InputCamera24checkCameraSupportFormatEv
 int InputCamera::checkCameraSupportFormat()
 {
     if (m_fd < 0) {
@@ -450,6 +465,7 @@ int InputCamera::checkCameraSupportFormat()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0021dca0
+// SYMBOL: _ZN11InputCamera24getConnectedClientNumberEv
 int InputCamera::getConnectedClientNumber()
 {
     pthread_mutex_lock(&m_clientInfo->mutex);
@@ -459,6 +475,7 @@ int InputCamera::getConnectedClientNumber()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0021dcc0
+// SYMBOL: _ZN11InputCamera11setSnapShotEb
 void InputCamera::setSnapShot(bool snap)
 {
     pthread_mutex_lock(&m_snapMutex);
@@ -467,6 +484,7 @@ void InputCamera::setSnapShot(bool snap)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0021dce0
+// SYMBOL: _ZN11InputCamera11getSnapShotEv
 bool InputCamera::getSnapShot()
 {
     pthread_mutex_lock(&m_snapMutex);
@@ -476,6 +494,7 @@ bool InputCamera::getSnapShot()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0021ded8
+// SYMBOL: _ZN11InputCamera19setCameraOpenStatusEb
 void InputCamera::setCameraOpenStatus(bool status)
 {
     pthread_mutex_lock(&m_openMutex);
@@ -484,6 +503,7 @@ void InputCamera::setCameraOpenStatus(bool status)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0021def8
+// SYMBOL: _ZN11InputCamera19getCameraOpenStatusEv
 __attribute__((noinline))
 bool InputCamera::getCameraOpenStatus()
 {
@@ -494,6 +514,7 @@ bool InputCamera::getCameraOpenStatus()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0021df14
+// SYMBOL: _ZN11InputCamera21getTransforImageErrorEv
 __attribute__((noinline))
 bool InputCamera::getTransforImageError()
 {
@@ -504,6 +525,7 @@ bool InputCamera::getTransforImageError()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0021df30
+// SYMBOL: _ZN11InputCamera19getRtmpStreamStatusEv
 bool InputCamera::getRtmpStreamStatus()
 {
     m_rtmpMutex.lock();
@@ -513,6 +535,7 @@ bool InputCamera::getRtmpStreamStatus()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0021df4c
+// SYMBOL: _ZN11InputCamera16getCameraRunningEv
 bool InputCamera::getCameraRunning()
 {
     m_runningMutex.lock();
@@ -522,6 +545,7 @@ bool InputCamera::getCameraRunning()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0021df68
+// SYMBOL: _ZN11InputCamera21setCameraThreadExitedEb
 void InputCamera::setCameraThreadExited(bool exited)
 {
     m_exitMutex.lock();
@@ -530,6 +554,7 @@ void InputCamera::setCameraThreadExited(bool exited)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0021df88
+// SYMBOL: _ZN11InputCamera21getCameraThreadExitedEv
 bool InputCamera::getCameraThreadExited()
 {
     m_exitMutex.lock();
@@ -539,6 +564,7 @@ bool InputCamera::getCameraThreadExited()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0021e8c8
+// SYMBOL: _ZN11InputCamera9sendFrameEPhi
 void InputCamera::sendFrame(unsigned char *data, int len)
 {
     if (getCameraRunning()) {
@@ -579,6 +605,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0022f720
+// SYMBOL: _ZN13CameraControl18stopShotnapPictureEb
 __attribute__((noinline))
 void CameraControl::stopShotnapPicture(bool stop)
 {
@@ -588,6 +615,7 @@ void CameraControl::stopShotnapPicture(bool stop)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0022f740
+// SYMBOL: _ZN13CameraControl21getStopShotnapPictureEv
 bool CameraControl::getStopShotnapPicture()
 {
     m_stopMutex.lock();
@@ -597,6 +625,7 @@ bool CameraControl::getStopShotnapPicture()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0022f75c
+// SYMBOL: _ZN13CameraControl19getCameraOpenStatusEv
 bool CameraControl::getCameraOpenStatus()
 {
     if (m_inputCamera) {
@@ -606,6 +635,7 @@ bool CameraControl::getCameraOpenStatus()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0022f768
+// SYMBOL: _ZN13CameraControl20getCameraErrorStatusEv
 __attribute__((noinline))
 bool CameraControl::getCameraErrorStatus()
 {
@@ -616,6 +646,7 @@ bool CameraControl::getCameraErrorStatus()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0022f774
+// SYMBOL: _ZN13CameraControl14setSnapshotDirERKSs
 int CameraControl::setSnapshotDir(const std::string &dir)
 {
     if (m_inputCamera) {
@@ -625,6 +656,7 @@ int CameraControl::setSnapshotDir(const std::string &dir)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0022f788
+// SYMBOL: _ZN13CameraControl19setSnapShotFileNameERKSs
 int CameraControl::setSnapShotFileName(const std::string &name)
 {
     if (m_inputCamera) {
@@ -634,6 +666,7 @@ int CameraControl::setSnapShotFileName(const std::string &name)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0022f79c
+// SYMBOL: _ZN13CameraControl23getSnapShotFilePathNameERSs
 int CameraControl::getSnapShotFilePathName(std::string &path)
 {
     if (m_inputCamera) {
@@ -643,6 +676,7 @@ int CameraControl::getSnapShotFilePathName(std::string &path)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0022f7b0
+// SYMBOL: _ZN13CameraControl24setCameraCaptureWaitTimeEi
 int CameraControl::setCameraCaptureWaitTime(int waitTime)
 {
     if (m_inputCamera) {
@@ -679,6 +713,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00230f20
+// SYMBOL: _ZN12CameraFacade16emitSigOpenErrorEv
 void CameraFacade::emitSigOpenError()
 {
     setCameraRunning(false);
@@ -687,6 +722,7 @@ void CameraFacade::emitSigOpenError()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00230f50
+// SYMBOL: _ZN12CameraFacade19clearCameraStreamerEv
 void CameraFacade::clearCameraStreamer()
 {
     if (m_control) {
@@ -695,6 +731,7 @@ void CameraFacade::clearCameraStreamer()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00230f5c
+// SYMBOL: _ZN12CameraFacade16setCameraRunningEb
 void CameraFacade::setCameraRunning(bool running)
 {
     m_runningMutex.lock();
@@ -703,6 +740,7 @@ void CameraFacade::setCameraRunning(bool running)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00230f7c
+// SYMBOL: _ZN12CameraFacade16getCameraRunningEv
 bool CameraFacade::getCameraRunning()
 {
     m_runningMutex.lock();
@@ -712,6 +750,7 @@ bool CameraFacade::getCameraRunning()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00230f98
+// SYMBOL: _ZN12CameraFacade19setRtmpStreamStatusEb
 void CameraFacade::setRtmpStreamStatus(bool status)
 {
     if (m_control) {
@@ -720,6 +759,7 @@ void CameraFacade::setRtmpStreamStatus(bool status)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00230fa4
+// SYMBOL: _ZN12CameraFacade20getCameraErrorStatusEv
 bool CameraFacade::getCameraErrorStatus()
 {
     if (m_control) {
@@ -729,12 +769,14 @@ bool CameraFacade::getCameraErrorStatus()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00230fb0
+// SYMBOL: _ZN12CameraFacade18cameraHappendErrorEv
 void CameraFacade::cameraHappendError()
 {
     sig_cameraHappendError();
 }
 
 // ADDRESS: FIRMWAREEXE 0x00231324
+// SYMBOL: _ZN12CameraFacade10openCameraEv
 int CameraFacade::openCamera()
 {
     m_openMutex.lock();
