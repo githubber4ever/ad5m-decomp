@@ -99,7 +99,7 @@ struct FlashConfig;
 } // namespace Ui
 
 // _ZTI11FlashConfig @0x3dc0e8: base _ZTI7QWidget (binary TI word2
-// @0x6a1188 = _ZTI7QWidget reloc; cf. ff_batch11_dialogs.cpp
+// @0x6a1188 = _ZTI7QWidget VA; cf. ff_batch11_dialogs.cpp
 // FlashConfig:public QWidget, Ui::FlashConfig* ui@+0x14). Was
 // QDialog here; with the 0x14 QWidget head above, slot offsets and
 // metacall codegen are unchanged (no member access in this TU).
