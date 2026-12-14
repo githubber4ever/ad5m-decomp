@@ -1,5 +1,8 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'regex.cpp'
  * Total: 37 funcs (2,080 B), unmatched: 36 funcs */
+// Third-party boost::regex (LIBRARY TU, cf. lib_batch8_oss_dtors.cpp):
+// use upstream boost headers, do not redeclare mem_block_cache ad-hoc.
+// mem_block_cache layout (upstream): void* m_next @+0x00, void* m_block @+0x04, void* m_end @+0x08.
 
 // ADDRESS: 0x002a1fcc
 // SYMBOL: _ZN5boost11regex_errorC1ERKSsNS_15regex_constants10error_typeEi

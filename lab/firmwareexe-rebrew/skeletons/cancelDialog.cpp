@@ -1,5 +1,7 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'cancelDialog.cpp'
  * Total: 10 funcs (4,404 B), unmatched: 5 funcs */
+// Canonical: include/classes/CancelDialog.h (TU ff_batch7_ui.cpp CancelDialog).
+#include "classes/CancelDialog.h"
 
 // ADDRESS: 0x0003928c
 // SYMBOL: _GLOBAL__sub_I__ZN12CancelDialog16instCancelDialogE

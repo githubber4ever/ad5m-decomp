@@ -1,5 +1,6 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'NetworkManager.cpp'
  * Total: 22 funcs (4,474 B), unmatched: 8 funcs */
+// Canonical: no NetworkManager.h scaffold yet; TU ff_batch10_net_cloud.cpp ffupserver::NetworkManager (AppNetworkManager). Do not redeclare ad-hoc here.
 
 // ADDRESS: 0x002cac6c
 // SYMBOL: _ZN14NetworkManager4postERKSsRKSt6vectorISsSaISsEES1_RSs

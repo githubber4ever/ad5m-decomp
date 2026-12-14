@@ -1,10 +1,40 @@
 #ifndef REBREW_SCAFFOLD_WAITMOVIEBTN_H
 #define REBREW_SCAFFOLD_WAITMOVIEBTN_H
 
+#include <QtCore/QString>
+#include <QtGui/QDialog>
+#include <QtGui/QLabel>
+#include <QtGui/QToolButton>
+#include <QtGui/QWidget>
+
+// Ui_WaitMovieBtn::setupUi @0x25ccf8 stores "widget"@+0 (QWidget PLT
+// 0x313e8), "label"@+4 (QLabel PLT 0x30cd8), "showMessage"@+8 (QLabel
+// PLT 0x30cd8, name @0x3aa39c), "close"@+12 (QToolButton PLT 0x2efc8,
+// name @0x39c19c). setLabelText reads [ui,#8] (ff_batch7_ui.cpp).
+struct UiWaitMovieBtn {
+    QWidget *widget;       // +0x00 "widget"
+    QLabel *label;         // +0x04 "label"
+    QLabel *showMessage;   // +0x08 "showMessage"
+    QToolButton *close;    // +0x0c "close" (QToolButton ctor PLT 0x2efc8 in setupUi)
+};
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e7a2c) & vtable (_ZTV @ 0x003e7a38)
 class WaitMovieBtn : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e7998, super=QDialog)
 public:
+    // _ZN12WaitMovieBtn16staticMetaObjectE @0x003e7998, 16B .rodata
+    // (super _ZN7QDialog16staticMetaObjectE); declared-only.
+    static const QMetaObject staticMetaObject;
+    // Canonical layout: ctor @0x25c994 stores new(16) Ui* at +0x14
+    // (str [r4,#20] @0x25c9c2) and QString arg null-rep/data at +0x18
+    // (str [r4,#28] @0x25c9c8, ref-increment @0x6a1598); ~WaitMovieBtn
+    // @0x25c7a4 derefs [this,#24]/[this,#28] (ui delete + QString dtor)
+    // and loads ui+0x14 @0x25c8c4. Real Qt QDialog ends +0x14.
+    UiWaitMovieBtn *ui; // +0x14
+    QString m_text;     // +0x18 (ctor arg QString; name unevidenced, slot evidenced)
+    WaitMovieBtn(QString text, QWidget *parent = 0);
+    void setLabelText(QString text);
+    void on_close_clicked();
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   on_close_clicked()
 

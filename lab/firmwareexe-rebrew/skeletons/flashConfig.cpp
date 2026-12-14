@@ -1,5 +1,7 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'flashConfig.cpp'
  * Total: 11 funcs (8,138 B), unmatched: 6 funcs */
+// Canonical: include/classes/FlashConfig.h.
+#include "classes/FlashConfig.h"
 
 // ADDRESS: 0x00032804
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0

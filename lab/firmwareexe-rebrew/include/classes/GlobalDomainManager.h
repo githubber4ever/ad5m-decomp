@@ -1,10 +1,93 @@
 #ifndef REBREW_SCAFFOLD_GLOBALDOMAINMANAGER_H
 #define REBREW_SCAFFOLD_GLOBALDOMAINMANAGER_H
 
+#include <QtCore/QMutex>
+#include <QtCore/QObject>
+#include <pthread.h>
+#include <stdint.h>
+#include <string>
+
+// Field JSON keys per Config::setRegionDomains @0xf47e0 (ff_batch10_net_cloud.cpp):
+// appUrl/sliceWeb/web/version/report at +0x00..+0x10 (5 std::string, 0x14B).
+struct region_domains {
+    std::string appUrl;    // +0x00
+    std::string sliceWeb;  // +0x04
+    std::string web;       // +0x08
+    std::string version;   // +0x0c
+    std::string report;    // +0x10
+};
+
+class AppNetworkManager;
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e4e80) & vtable (_ZTV @ 0x003e4e90)
 class GlobalDomainManager : public QObject /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e4da0, super=QObject)
 public:
+    // _ZN19GlobalDomainManager16staticMetaObjectE @0x003e4da0, 16B
+    // .rodata; qt_meta_data @0x003e4e04: 2 signals
+    // sigDomainChanged(0)/sigAccountCleared(1). Declared-only here.
+    static const QMetaObject staticMetaObject;
+    // Canonical layout (ff_batch10_net_cloud.cpp, verified vs
+    // ctor/doPullOnce/setAccelerate disassembly; real Qt QObject
+    // base ends +0x08): m_stop+0x08, m_thread+0x0c, m_threadStarted
+    // +0x10, m_mutex+0x14, strings +0x18..+0x24 (m_deviceId via
+    // "sn=" @0x1e3116, m_model via "model=" @0x1e2b7e, m_fwVersion
+    // via "fw_version=" @0x1e2bda; +0x18 name unevidenced, slot kept
+    // as m_s18 per canonical TU), region_domains+0x28 (0x14B),
+    // flags +0x3c/+0x3d/+0x3e, m_failCount+0x40, m_nextRefreshMs
+    // +0x48, m_rngState+0x50, m_emptyDataCount+0x58, m_net+0x5c
+    // (AppNetworkManager* new(32) in ctor @0x1dec6a).
+    volatile bool m_stop;         // +0x08
+    volatile pthread_t m_thread;  // +0x0c
+    bool m_threadStarted;         // +0x10
+    QMutex m_mutex;               // +0x14
+    std::string m_s18;            // +0x18 (name not evidenced)
+    std::string m_deviceId;       // +0x1c
+    std::string m_model;          // +0x20
+    std::string m_fwVersion;      // +0x24
+    region_domains m_domains;     // +0x28
+    bool m_forceRefresh;          // +0x3c
+    bool m_accelerate;            // +0x3d
+    bool m_keepAlive;             // +0x3e
+    uint32_t m_failCount;         // +0x40
+    uint64_t m_nextRefreshMs;     // +0x48
+    uint64_t m_rngState;          // +0x50
+    uint32_t m_emptyDataCount;  // +0x58
+    AppNetworkManager *m_net;     // +0x5c
+    explicit GlobalDomainManager(QObject *parent = 0);
+    // Stock slots 0-2 are moc virtuals (@0x27002c/@0x270158/@0x270184);
+    // declaring overrides keeps this the key-function TU spelling
+    // (ff_batch10_net_cloud.cpp). Declared-only in this header.
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual ~GlobalDomainManager();
+    void stop();
+    void setDeviceInfo(const std::string &a, const std::string &b, const std::string &c);
+    bool isLanded();
+    void getDomains(std::string &out);
+    std::string getApiDomain();
+    bool isPullDue();
+    void sleepUntilDue();
+    uint64_t nextRandom();
+    uint64_t calcNextRefreshMs();
+    uint64_t nextFailBackoffMs();
+    void resetEmptyDataCount();
+    void parseDomainResponse(const std::string &resp, region_domains &out, bool &ok);
+    void requestRefreshNow();
+    void setAccelerate(bool v);
+    void setKeepAlive(bool v);
+    void onPullFailed(bool v);
+    void clearCachedAccountInfo();
+    void onEmptyDomainsData();
+    void applyExternalDomain(const region_domains &d);
+    void start();
+    void doPullOnce();
+    void threadLoop();
+    static void *domainThread(void *arg);
+    void sigDomainChanged(std::string _t1);
+    void sigAccountCleared();
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sigDomainChanged(std::string)
     //   signal: sigAccountCleared()

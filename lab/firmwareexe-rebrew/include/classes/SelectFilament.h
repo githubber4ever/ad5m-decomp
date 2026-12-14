@@ -1,10 +1,78 @@
 #ifndef REBREW_SCAFFOLD_SELECTFILAMENT_H
 #define REBREW_SCAFFOLD_SELECTFILAMENT_H
 
+#include <QtGui/QDialog>
+#include <QtGui/QToolButton>
+#include <QtGui/QWidget>
+
+// Canonical Filament_Type (ff_batch7_extra.cpp/language_filament_ui.cpp:
+// on_btn*_clicked stores to [this+0x1c], PLA=1/220C @0x1195ec etc.).
+enum Filament_Type {
+    Filament_None = 0,
+    Filament_PLA = 1,
+    Filament_PLA_CF = 2,
+    Filament_ABS = 3,
+    Filament_PETG = 4,
+    Filament_PETG_CF = 5,
+    Filament_PA = 6,
+    Filament_TPU = 7,
+    Filament_PC = 8,
+    Filament_PAHT = 9,
+    Filament_PA_CF = 10,
+    Filament_PET_CF = 11,
+    Filament_Custom = 12
+};
+
+// Ui_SelectFilament::setupUi @0x119af8 stores "onePagewidget"@+0
+// (QWidget PLT 0x313e8, name @0x3a6278) then QToolButton PLT 0x2efc8
+// slots "btnPLA"@+4 (@0x3b04e0), "btnABS"@+8, "btnPETG"@+12,
+// "btnTPU"@+16, "btnPETG_CF"@+20, "btnPLA_CF"@+24, "defineType"@+28,
+// "btnPC"@+32, "btnPA"@+36 (consecutive .rodata names @0x3b0628..).
+struct UiSelectFilament {
+    QWidget *onePagewidget; // +0x00 "onePagewidget"
+    QToolButton *btnPLA;    // +0x04 "btnPLA"
+    QToolButton *btnABS;    // +0x08 "btnABS"
+    QToolButton *btnPETG;   // +0x0c "btnPETG"
+    QToolButton *btnTPU;    // +0x10 "btnTPU"
+    QToolButton *btnPETG_CF;// +0x14 "btnPETG_CF"
+    QToolButton *btnPLA_CF; // +0x18 "btnPLA_CF"
+    QToolButton *defineType;// +0x1c "defineType"
+    QToolButton *btnPC;     // +0x20 "btnPC"
+    QToolButton *btnPA;     // +0x24 "btnPA"
+};
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003db618) & vtable (_ZTV @ 0x003db628)
 class SelectFilament : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003db3a0, super=QDialog)
 public:
+    // _ZN14SelectFilament16staticMetaObjectE @0x003db3a0, 16B
+    // .rodata (super _ZN7QDialog16staticMetaObjectE); declared-only.
+    static const QMetaObject staticMetaObject;
+    // _ZN14SelectFilament18instSelectFilamentE @0x6a2068, 4B OBJECT
+    // GLOBAL .bss (canonical ff_batch7_extra.cpp).
+    static SelectFilament *instSelectFilament;
+    // Canonical layout (language_filament_ui.cpp/ff_batch7_extra.cpp):
+    // ctor @0x1198ac new(44) Ui* str [r4,#20] @0x1198d0, setupUi arg
+    // [r4,#20] @0x1199c6; m_temp str [this,#24], m_type [this,#28]
+    // (getTempValue @0x1196b0 stores both). sizeof 0x20 (alloc
+    // `movs r0,#32` in LoadFilament path). Real Qt QDialog ends +0x14.
+    UiSelectFilament *ui; // +0x14
+    int m_temp;           // +0x18
+    Filament_Type m_type; // +0x1c
+    SelectFilament(QWidget *parent = 0);
+    void confirmType(Filament_Type type, int temp);
+    void chooseFilamentFinished(Filament_Type t);
+    void on_btnPLA_clicked();
+    void on_btnPLA_CF_clicked();
+    void on_btnABS_clicked();
+    void on_btnPETG_clicked();
+    void on_btnPETG_CF_clicked();
+    void on_btnTPU_clicked();
+    void on_btnPC_clicked();
+    void on_btnPA_clicked();
+    void on_defineType_clicked();
+    void getTempValue(int temp);
+    void on_toolButton_clicked();
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: confirmType(Filament_Type,int)
 

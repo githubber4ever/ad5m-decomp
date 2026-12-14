@@ -1,5 +1,7 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'moc_orcaServer.cpp'
  * Total: 25 funcs (4,552 B), unmatched: 2 funcs */
+// Canonical: include/classes/OrcaServer.h (+ lambda #7 tag header).
+#include "classes/OrcaServer.h"
 
 // ADDRESS: 0x0003a8a4
 // SYMBOL: _GLOBAL__sub_I__ZN10OrcaServer18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv

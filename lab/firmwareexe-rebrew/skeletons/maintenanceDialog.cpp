@@ -1,5 +1,7 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'maintenanceDialog.cpp'
  * Total: 10 funcs (2,908 B), unmatched: 4 funcs */
+// Canonical: include/classes/MaintenanceDialog.h (ui @+0x14, QString @+0x18, page @+0x1c; TU ff_batch7_ui.cpp).
+#include "classes/MaintenanceDialog.h"
 
 // ADDRESS: 0x001a7d9c
 // SYMBOL: _ZN17MaintenanceDialog18setMaintenanceTextE21Enum_Maintenance_Page

@@ -22,8 +22,21 @@
 namespace ssio {
 class message {
 public:
+    // Canonical ff_batch10_ssio.cpp (nested, order-only except
+    // flag_string==2 pinned by create @0x16b4dc stores 2 at +0x04).
+    enum flag {
+        flag_integer,
+        flag_double,
+        flag_string = 2,
+        flag_binary,
+        flag_array,
+        flag_object,
+        flag_boolean,
+        flag_null
+    };
     typedef std::shared_ptr<message> ptr;
     typedef std::vector<ptr> list; // canonical ff_batch10_ssio.cpp alias
+    flag _flag; // +0x04 (vptr @+0x00; base size 8B)
     virtual ~message();
     virtual bool get_bool() const;
     virtual int64_t get_int() const;
@@ -37,7 +50,9 @@ public:
 };
 class string_message : public message /* +0x0 */ {
 public:
-    std::string _v; // +0x08 (canonical ff_batch10_ssio.cpp; 12B total)
+    // Base message: vptr @+0x00 + _flag @+0x04 (8B); _v @+0x08,
+    // 12B total (create allocs 12 @0x16b4d0).
+    std::string _v;       // +0x08 (canonical ff_batch10_ssio.cpp; 12B total)
     virtual ~string_message();
     virtual const std::string &get_string() const;
     static message::ptr create(const std::string &v);

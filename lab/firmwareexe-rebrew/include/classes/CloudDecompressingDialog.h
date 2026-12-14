@@ -1,10 +1,40 @@
 #ifndef REBREW_SCAFFOLD_CLOUDDECOMPRESSINGDIALOG_H
 #define REBREW_SCAFFOLD_CLOUDDECOMPRESSINGDIALOG_H
 
+#include <QtGui/QDialog>
+#include <QtGui/QLabel>
+#include <QtGui/QWidget>
+
+// Ui setup inlined in ctor @0x265f28: new(12) Ui at +0x14
+// (str [r5,#20] @0x265f4e); stores "widget"@+0 (QWidget PLT 0x313e8,
+// name @0x39e884 via movw @0x26610e), "label_title"@+4 (QLabel PLT
+// 0x30cd8, name @0x3d24a8), "label_loading"@+8 (QLabel PLT 0x30cd8,
+// name @0x3d2bc4). No typed Ui_* setupUi symbol exists (inlined).
+struct UiCloudDecompressingDialog {
+    QWidget *widget;       // +0x00 "widget"
+    QLabel *label_title;   // +0x04 "label_title"
+    QLabel *label_loading; // +0x08 "label_loading"
+};
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e8214) & vtable (_ZTV @ 0x003e8220)
 class CloudDecompressingDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e8190, super=QDialog)
 public:
+    // _ZN24CloudDecompressingDialog16staticMetaObjectE @0x003e8190,
+    // 16B .rodata (super _ZN7QDialog16staticMetaObjectE); declared-only.
+    static const QMetaObject staticMetaObject;
+    // _ZN24CloudDecompressingDialog28instCloudDecompressingDialogE
+    // @0x6a25c8, 4B OBJECT GLOBAL .bss (ctor/showDialog MOVW/MOVT;
+    // canonical ff_batch8_app_helpers.cpp/ff_batch8_settings_ui.cpp).
+    static CloudDecompressingDialog *instCloudDecompressingDialog;
+    // +0x14 Ui* (only derived member evidenced; sizeof 0x18 per
+    // showDialog alloc `movs r0,#24` @0x26666c). Real Qt QDialog
+    // ends +0x14, so no pad precedes ui. (Stub-QDialog TUs keep
+    // their 0x14 pad spelling; offsets identical.)
+    UiCloudDecompressingDialog *ui; // +0x14
+    CloudDecompressingDialog(QWidget *parent = 0);
+    static void showDialog();
+    static void closeDialog();
     // --- Virtual table slots ---
     // slot[ 0] @ 0x002722b8: CloudDecompressingDialog::metaObject() const
     // slot[ 1] @ 0x002722cc: CloudDecompressingDialog::qt_metacast(char const*)
