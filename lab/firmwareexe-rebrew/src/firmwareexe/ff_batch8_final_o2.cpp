@@ -14,11 +14,15 @@
 // 0x20ff48, CameraFacade 0x23153c, GuiderWifi 0x23c80c). Shared
 // stub prelude above; no class body here owns sibling batch TUs.
 // Settings::showStepDetail 0x79b20 is VA-interior to the Settings
-// block in ff_batch11_kb_temp.cpp (0x75674-0x7bcb4, same -O2 flags);
-// kept here only because its toml binding is owned outside this
-// lane (see ff_batch11_kb_temp.cpp consolidation audit) -- the
-// non-derived Settings stub below is load-bearing for the match
-// (deriving from QDialog regresses NEAR_MATCHING).
+// block in ff_batch11_kb_temp.cpp (0x75674-0x7bcb4). Flags differ,
+// so do not merge: this TU uses stub Qt + project -O2 (no
+// -ffunction-sections/Qt includes; see rebrew-functions.toml
+// verification cflags), kb_temp uses real Qt 4.8.6 headers +
+// -ffunction-sections -- and its non-derived Settings stub below
+// is load-bearing here (deriving from QDialog regresses
+// NEAR_MATCHING; under real Qt / kb_temp layout this body was
+// not re-verified RELOC). Keep here until a rebind re-earns
+// RELOC at the target TU (see ff_batch11_kb_temp.cpp audit).
 // Attribution: all 7 bound rows are first-party FUNCTION in
 // rebrew-functions.toml (RELOC, 762B), never LIBRARY. QList/QString/
 // QWidget stubs above are declaration-only DT_NEEDED Qt surface;
