@@ -11,6 +11,7 @@
 
 #include <stdint.h>
 #include <stddef.h>
+#include <time.h>
 #include <memory>
 #include <functional>
 #include <string>
@@ -30,6 +31,9 @@ enum PackageType {
 // declared-only here (complete type stays in Impl TUs); forward
 // declaration suffices -- this TU only forwards references through
 // shared_ptr<UpdateServerImpl>, so no UpdateServer codegen changes.
+// PackageInfo (element of pkgs +0x0c) likewise forward-only here;
+// its canonical layout lives in ff_batch10_o0_sdk2.cpp only.
+struct PackageInfo;
 struct PackageUpdateInfo;
 struct PkgVersionInfo {
     PackageType type;   // +0x00 (CheckParam C1 @0x2cf008: no ctor call
@@ -100,7 +104,8 @@ public:
     bool m_stopDownload;                                                    // +0xe0
     bool m_checking;                                                        // +0xe1 (ctor @0x2cb548)
     bool m_isTestServer;                                                    // +0xe2 (ctor @0x2cb548)
-    pthread_attr_t m_threadAttr;                                            // +0xe4 (implicit 1B pad @+0xe3 to 4B alignment, as canonical ff_batch10_o0_sdk2.cpp)
+    uint8_t pad_threadAttr[0xe4 - 0xe3];                                    // +0xe3: 1B pad to m_threadAttr alignment (explicit, canonical spelling)
+    pthread_attr_t m_threadAttr;                                            // +0xe4 (canonical ff_batch10_o0_sdk2.cpp)
 
     UpdateServerImpl(int a, bool b);
     void setErrorCB(const std::function<void(int, const std::string &)> &cb);
@@ -128,7 +133,23 @@ static_assert(sizeof(DownloadParam) == 0x18, "DownloadParam 0x18");
 static_assert(offsetof(UpdateServerImpl, m_checkParam) == 0x24, "UpdateServerImpl m_checkParam +0x24");
 static_assert(offsetof(UpdateServerImpl, m_downloadParam) == 0x8c, "UpdateServerImpl m_downloadParam +0x8c");
 static_assert(offsetof(UpdateServerImpl, m_stopDownload) == 0xe0, "UpdateServerImpl m_stopDownload +0xe0");
+static_assert(offsetof(UpdateServerImpl, m_checking) == 0xe1, "UpdateServerImpl m_checking +0xe1");
+static_assert(offsetof(UpdateServerImpl, m_isTestServer) == 0xe2, "UpdateServerImpl m_isTestServer +0xe2");
+static_assert(offsetof(UpdateServerImpl, pad_threadAttr) == 0xe3, "UpdateServerImpl pad_threadAttr +0xe3");
 static_assert(offsetof(UpdateServerImpl, m_threadAttr) == 0xe4, "UpdateServerImpl m_threadAttr +0xe4");
+static_assert(offsetof(UpdateServerImpl, m_errorCb) == 0x14, "UpdateServerImpl m_errorCb +0x14");
+static_assert(offsetof(UpdateServerImpl, m_checkMutex) == 0x60, "UpdateServerImpl m_checkMutex +0x60");
+static_assert(offsetof(UpdateServerImpl, m_checkThread) == 0x78, "UpdateServerImpl m_checkThread +0x78");
+static_assert(offsetof(UpdateServerImpl, m_checkCb) == 0x7c, "UpdateServerImpl m_checkCb +0x7c");
+static_assert(offsetof(UpdateServerImpl, m_downloadCb) == 0xa4, "UpdateServerImpl m_downloadCb +0xa4");
+static_assert(offsetof(UpdateServerImpl, m_downloadProgressCb) == 0xb4, "UpdateServerImpl m_downloadProgressCb +0xb4");
+static_assert(offsetof(UpdateServerImpl, m_downloadMutex) == 0xc4, "UpdateServerImpl m_downloadMutex +0xc4");
+static_assert(offsetof(UpdateServerImpl, m_downloadThread) == 0xdc, "UpdateServerImpl m_downloadThread +0xdc");
+static_assert(sizeof(CheckParam) == 0x3c && sizeof(DownloadParam) == 0x18, "param sizes");
+static_assert(offsetof(CheckParam, sn) == 0x00 && offsetof(CheckParam, oemName) == 0x10, "CheckParam strs");
+static_assert(offsetof(DownloadParam, vid) == 0x00 && offsetof(DownloadParam, sessionId) == 0x08, "DownloadParam strs");
+static_assert(offsetof(PkgVersionInfo, type) == 0x00 && offsetof(PkgVersionInfo, appId) == 0x10 && offsetof(PkgVersionInfo, platform) == 0x14, "PkgVersionInfo words");
+static_assert(offsetof(PkgDownloadInfo, ver) == 0x04 && sizeof(PkgDownloadInfo) == 0x10, "PkgDownloadInfo 0x10");
 
 class UpdateServer {
 public:
@@ -147,6 +168,9 @@ public:
                  const std::function<void(PackageType, double, double)> &progressCb);
     int stopDownload();
 };
+
+static_assert(sizeof(UpdateServer) == 0x08, "UpdateServer shared_ptr 0x08");
+static_assert(offsetof(UpdateServer, m_impl) == 0x00, "UpdateServer m_impl +0x00");
 
 // ADDRESS: FIRMWAREEXE 0x002cb160
 // SYMBOL: _ZN10ffupserver12UpdateServerC1Eib

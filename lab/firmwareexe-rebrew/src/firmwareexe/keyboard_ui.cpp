@@ -135,9 +135,10 @@ class QToolButton : public QAbstractButton {
 //   +0xac m_text            (on_toolButton_del_pressed edits it)
 //   +0xb0.. tail cross-checked against ctor _ZN8KeyboardC1Eb7QString
 //   S0_bbiiS0_P7QWidget 0xe6da8 / dtor 0xe5858 / Enter 0xe5a68:
-//   +0xb0 QString ctor arg2->m_text trimmed source (0xe6e04,0xe597c)
-//   +0xb4 zeroed 0xe6f7a, never read in ctor/dtor/Enter/get_key_letter
-//   +0xb8 zeroed 0xe70be, never read in those functions
+//   +0xb0 m_initText QString ctor arg2 (0xe6e04,0xe597c): trimmed
+//     source for m_text @0xe6f84; no meta/UI semantic name (see below)
+//   +0xb4 m_unkB4 zeroed 0xe6f7a, never read in ctor/dtor/Enter/get_key_letter
+//   +0xb8 m_unkB8 zeroed 0xe70be, never read in those functions
 //   +0xb9 m_hidePasswd ctor arg1 (0xe6e1e), read del 0xe53e4/get_key
 //   +0xba m_hidePasswdVisible (ff_batch11_kb_temp.cpp canonical name):
 //     inverse of m_hidePasswd toggled together in
@@ -161,14 +162,16 @@ public:
     QToolButton *m_letterBtns[26];  // +0x20
     QToolButton *m_specialBtns[9];  // +0x88
     QString m_text;             // +0xac
-    // +0xb0 QString ctor arg2 (slot _ZN8KeyboardC1Eb7QStringS0_...:
-    // b,QString,QString,...; str.w [r4,#0xb0] @0xe6e04, released in
-    // ~Keyboard @0xe597c ldr.w [r5,#0xb0] + decref; trimmed source for
-    // m_text @0xe6f84 (QString::trimmed on [this+0xb0]). No evidenced
-    // semantic name in meta/UI strings: keep offset-descriptive name,
-    // do not invent title/content/hint (dialogs-TU ctor param names
-    // title/content are unverified guesses there).
-    QString m_unkB0;            // +0xb0 (ctor QString arg; name kept canonical-identical to ff_batch11_kb_temp.cpp -- no evidenced semantic name in meta/UI strings, do not invent title/content)
+    // +0xb0 m_initText: QString ctor arg2 (mangled
+    // _ZN8KeyboardC1Eb7QStringS0_bbiiS0_P7QWidget @0xe6da8; ldr.w
+    // [sl] + str.w [r4,#0xb0] @0xe6e04, released in ~Keyboard
+    // @0xe597c; trimmed source for m_text @0xe6f84). Ctor arg order
+    // arg1(bool)->+0xb9, arg2->+0xb0 (trimmed into m_text),
+    // arg4->+0xbb, arg5->+0xbc, arg6->+0xc0, arg7->+0xc4 proves arg2
+    // is the initial-text storage, not a title/hint kept for
+    // display: m_initText. No ui->/meta name evidenced; dialogs-TU
+    // param names title/content stay unproven (arg3 use unproven).
+    QString m_initText;         // +0xb0 (ctor QString arg2; kb_temp alias m_unkB0)
     uint32_t m_unkB4;           // +0xb4 (zeroed in ctor, unread)
     bool m_unkB8;               // +0xb8 (zeroed in ctor, unread)
     bool m_hidePasswd;          // +0xb9
@@ -209,6 +212,13 @@ public:
     // QObject/QDialog virtual order declared above.
     static const QMetaObject staticMetaObject;
 
+    // Stock ctor _ZN8KeyboardC1Eb7QStringS0_bbiiS0_P7QWidget
+    // @0xe6da8 (declared-only here; body in ff_batch11_kb_temp.cpp
+    // cluster). Arg order evidenced above: (bool,QString,QString,
+    // bool,bool,int,int,QString,QWidget*).
+    Keyboard(bool hidePasswd, QString initText, QString text, bool notEmpty, bool checkLength,
+             int minLength, int maxLength, QString hint, QWidget *parent = 0);
+
     void displayMode(Table_Diaplay_Mode mode);
     void on_toolButton_del_pressed();
 
@@ -248,7 +258,7 @@ typedef char kb_assert_specialPage[(offsetof(Keyboard, m_specialPage) == 0x1c) ?
 typedef char kb_assert_letterBtns[(offsetof(Keyboard, m_letterBtns) == 0x20) ? 1 : -1];
 typedef char kb_assert_specialBtns[(offsetof(Keyboard, m_specialBtns) == 0x88) ? 1 : -1];
 typedef char kb_assert_text[(offsetof(Keyboard, m_text) == 0xac) ? 1 : -1];
-typedef char kb_assert_unkB0[(offsetof(Keyboard, m_unkB0) == 0xb0) ? 1 : -1];
+typedef char kb_assert_initText[(offsetof(Keyboard, m_initText) == 0xb0) ? 1 : -1];
 typedef char kb_assert_unkB4[(offsetof(Keyboard, m_unkB4) == 0xb4) ? 1 : -1];
 typedef char kb_assert_unkB8[(offsetof(Keyboard, m_unkB8) == 0xb8) ? 1 : -1];
 typedef char kb_assert_hidePasswd[(offsetof(Keyboard, m_hidePasswd) == 0xb9) ? 1 : -1];

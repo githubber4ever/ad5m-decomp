@@ -403,9 +403,17 @@ public:
 // OssObjectResult 0x10 (m_versionId+0x0c adds @0x32542e).
 // Member offsets (+0x04/+0x08/+0x0c) pinned by asm cited in header;
 // private-member offsetof is ill-formed here, so sizeof pins only.
-// C-array typedef; no code emitted.
+// C-array typedef; no code emitted. Derived Result classes add no
+// members in this TU (canonical members live in def_pic/dtors_pic
+// TUs under -fPIC; do not merge flag sets): every derived sizeof
+// equals its base here, pinning that this TU adds no layout drift.
 typedef char oss_assert_ossresult_size[(sizeof(OssResult) == 0x0c) ? 1 : -1];
 typedef char oss_assert_ossobjectresult_size[(sizeof(OssObjectResult) == 0x10) ? 1 : -1];
+typedef char oss_assert_listbuckets_size[(sizeof(ListBucketsResult) == 0x0c) ? 1 : -1];
+typedef char oss_assert_getobjectacl_size[(sizeof(GetObjectAclResult) == 0x10) ? 1 : -1];
+typedef char oss_assert_copyobject_size[(sizeof(CopyObjectResult) == 0x10) ? 1 : -1];
+typedef char oss_assert_completemultipart_size[(sizeof(CompleteMultipartUploadResult) == 0x10) ? 1 : -1];
+typedef char oss_assert_uploadpartcopy_size[(sizeof(UploadPartCopyResult) == 0x10) ? 1 : -1];
 
 // --- bodies: string + shared_ptr<string> delegating ctors, VA order ---
 // 78 ADDRESS anchors = 40 derived classes with bodies here
