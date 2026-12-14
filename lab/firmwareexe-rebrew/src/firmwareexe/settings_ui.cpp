@@ -154,8 +154,8 @@ class QTabWidget : public QWidget {
 
 class QDialog : public QWidget {
 public:
-    void *qt_metacast(const char *_clname);
-    int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
 class QTimer {
