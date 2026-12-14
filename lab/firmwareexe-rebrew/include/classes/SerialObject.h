@@ -3,6 +3,12 @@
 
 #include <QtCore/QObject>
 #include <QtCore/QString>
+#include <QtCore/QMutex>
+#include <pthread.h>
+#include <stdint.h>
+
+class ClientAPI;
+struct VirtualSdcardInfo { unsigned int words[5]; }; // 20B (serial_object.cpp m_vsInfo +0x1b4..0x1c8)
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d820c) & vtable (_ZTV @ 0x003d8218)
 class SerialObject : public QObject /* +0x0 */ {
@@ -13,6 +19,83 @@ public:
     // (serial_object.cpp/ff_batch11_moreinfo.cpp canonical).
     static QString m_dev;
     static const QMetaObject staticMetaObject; // _ZN12SerialObject16staticMetaObjectE @0x3d7bc0 16B .rodata
+    // Verified layout (canonical serial_object.cpp; offsets
+    // evidenced per-member there, sizeof 0x1e4):
+    QMutex m_recoveryMutex;         // +0x08
+    uint8_t pad0b[0x0d];
+    bool m_canPoweroff;             // +0x19
+    uint8_t pad1a[0x0e];            // +0x1a..0x28
+    QMutex m_temperatureMutex;      // +0x28
+    QMutex m_mutex;                 // +0x2c
+    uint8_t pad1b2[0x04];           // +0x30..0x34
+    QMutex m_e0Mutex;               // +0x34
+    QMutex m_homedMutex;            // +0x38
+    QMutex m_printingMutex;         // +0x3c
+    QMutex m_filamentLenMutex;      // +0x40
+    QString m_temperatureStr;       // +0x44
+    uint8_t pad1c2[0x04];
+    int m_recoveryPrintSize;        // +0x4c
+    uint8_t pad1c[0x04];
+    float m_currentPrintFilamentLength; // +0x54
+    uint8_t pad1d[0x08];
+    pthread_t m_realPthread;        // +0x60
+    int m_recvId;                   // +0x64
+    QMutex m_recvIdMutex;           // +0x68
+    ClientAPI *m_clientApi;         // +0x6c
+    bool m_hostHappendError;        // +0x70
+    bool m_stopBuild;               // +0x71
+    bool m_buildPaused;             // +0x72
+    uint8_t pad2[0x01];
+    bool m_sendG28Status;           // +0x74
+    bool m_saveConfig;              // +0x75
+    bool m_connectFlashPrint;       // +0x76
+    bool m_isPrinting;              // +0x77
+    uint8_t pad3[0x01];
+    bool m_e0Filament;              // +0x79
+    bool m_rightFilamentDetect;     // +0x7a
+    uint8_t pad3b[0x01];
+    bool m_coolLeftFanEnabled;      // +0x7c
+    bool m_coolRightFanEnabled;     // +0x7d
+    bool m_chamberFanEnabled;       // +0x7e
+    bool m_clearFanEnabled;         // +0x7f
+    float m_coolRightFanValue;      // +0x80
+    QMutex m_coolRightFanMutex;     // +0x84
+    int m_realPrintSpeed;           // +0x88
+    QMutex m_realPrintSpeedMutex;   // +0x8c
+    uint8_t pad3c[0x24];            // +0x90..0xb4
+    uint8_t padPower0a[0x1c];       // +0xb4..0xd0
+    int m_speedPrinting;            // +0xd0
+    uint8_t padPower0b[0x18];       // +0xd4..0xec
+    QString m_powerCfgCoolLeftFan;  // +0xec
+    QString m_coolRightFan;         // +0xf0
+    QString m_chamberFan;           // +0xf4
+    QString m_powerCfgClearFan;     // +0xf8
+    QString m_zAdjustPrinting;      // +0xfc
+    uint8_t padPower1[0x1c];        // +0x100..0x11c
+    QString m_powerCfgStr;          // +0x11c
+    QMutex m_powerCfgMutex;         // +0x120
+    QString m_powerStr;             // +0x124
+    uint8_t pad4[0x18];             // +0x128..0x140
+    int m_printFileTemperature;     // +0x140
+    uint8_t pad5a[0x30];            // +0x144..0x174
+    bool m_flagSpeed;               // +0x174
+    bool m_flagZ;                   // +0x175
+    bool m_pad176;                  // +0x176
+    bool m_flagRightCoolFan;        // +0x177
+    bool m_flagChamberFan;          // +0x178
+    uint8_t pad5b2[0x1f];           // +0x179..0x198
+    int m_nozzleRightRealTemp;      // +0x198
+    int m_nozzleRightTargetTemp;    // +0x19c
+    int m_bedRealTemp;              // +0x1a0
+    int m_bedTargetTemp;            // +0x1a4
+    int m_weightValue;              // +0x1a8
+    int m_tvocValue;                // +0x1ac
+    bool m_homedStatus;             // +0x1b0
+    uint8_t pad5b[0x03];
+    VirtualSdcardInfo m_vsInfo;     // +0x1b4 (20B)
+    QMutex m_vsMutex;               // +0x1c8
+    uint8_t pad5c[0x14];            // +0x1cc..0x1e0
+    float m_layerHeight;            // +0x1e0
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sendPrintPersent(float,bool)
     //   signal: showSerialError(QString,QString,bool)

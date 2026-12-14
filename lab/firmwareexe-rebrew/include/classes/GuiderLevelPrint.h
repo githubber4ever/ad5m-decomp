@@ -2,6 +2,10 @@
 #define REBREW_SCAFFOLD_GUIDERLEVELPRINT_H
 
 #include <QtGui/QDialog>
+#include <QtCore/QTimer>
+
+class SerialObject;
+namespace Ui { class GuiderLevelPrint; }
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e1168) & vtable (_ZTV @ 0x003e1178)
 class GuiderLevelPrint : public QDialog /* +0x0 */ {
@@ -10,6 +14,27 @@ public:
     // _ZN16GuiderLevelPrint20instGuiderLevelPrintE @0x6a223c 4B .bss sec26
     static GuiderLevelPrint *instGuiderLevelPrint;
     static const QMetaObject staticMetaObject; // _ZN16GuiderLevelPrint16staticMetaObjectE @0x3e0d10 16B .rodata
+    // Verified layout (ctor 0x00193afc; canonical
+    // ff_batch11_dialogs.cpp/printer_dialogs.cpp/ff_batch8_ui_dialogs.cpp):
+    // ui +0x14, m_serial +0x18, m_points[25] +0x1c..0x148,
+    // m_cnt1 +0x148, m_cnt2 +0x14c, m_timer +0x150, m_remainTime +0x154,
+    // word +0x158, bytes +0x15c/+0x15d, word +0x160, byte +0x164,
+    // sizeof 0x168.
+    struct Point { float x, y, z; };
+    Ui::GuiderLevelPrint *ui;      // +0x14
+    SerialObject *m_serial;        // +0x18
+    Point m_points[25];            // +0x1c..+0x148
+    int m_cnt1;                    // +0x148
+    int m_cnt2;                    // +0x14c
+    QTimer *m_timer;               // +0x150
+    int m_remainTime;              // +0x154
+    int m_word_158;                // +0x158 (str.w in ctor)
+    bool m_bool_15c;               // +0x15c (strb in ctor)
+    bool m_bool_15d;               // +0x15d (strb in ctor)
+    unsigned char m_pad_15e[2];    // +0x15e..+0x160
+    int m_word_160;                // +0x160 (str.w in ctor)
+    bool m_bool_164;               // +0x164 (strb in ctor)
+    unsigned char m_pad_165[3];    // +0x165..+0x168
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_doAutoCalibrationMesh(QString)
     //   signal: sig_recommendX()

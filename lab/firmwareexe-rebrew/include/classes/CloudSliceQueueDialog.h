@@ -3,6 +3,9 @@
 
 #include <QtGui/QDialog>
 
+class QCloseEvent;
+namespace Ui { class CloudSliceQueueDialog; }
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e7cd8) & vtable (_ZTV @ 0x003e7ce8)
 class CloudSliceQueueDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e7c08, super=QDialog)
@@ -12,6 +15,15 @@ public:
     // ff_batch11_mainwindow.cpp; _GLOBAL__sub_I_ initializer @0x0039464).
     static CloudSliceQueueDialog *instCloudSliceQueueDialog;
     static const QMetaObject staticMetaObject; // _ZN21CloudSliceQueueDialog16staticMetaObjectE @0x3e7c08 16B .rodata
+    // Verified layout (ctor 0x00263eb4, closeEvent 0x00264230;
+    // canonical ff_batch11_dialogs.cpp/ff_batch7_ui2.cpp):
+    // QDialog base 0x14, ui +0x14, m_closed +0x18, sizeof 0x1c.
+    Ui::CloudSliceQueueDialog *ui; // +0x14
+    bool m_closed;                 // +0x18 (strb in closeEvent)
+    virtual void closeEvent(QCloseEvent *e);
+    void sig_cancelQueue();
+    void setQueueNumber(int num);
+    void on_btn_cancel_clicked();
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_cancelQueue()
 

@@ -2,12 +2,42 @@
 #define REBREW_SCAFFOLD_MQTTMANAGER_H
 
 #include <QtCore/QObject>
+#include <QtCore/QMutex>
+#include <string>
+
+namespace mqtt { class async_client; }
+struct MqttMgrRegInfo;
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d75fc) & vtable (_ZTV @ 0x003d7608)
 class MqttManager : public QObject /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d7398, super=QObject)
 public:
     static const QMetaObject staticMetaObject; // _ZN11MqttManager16staticMetaObjectE @0x3d7398 16B .rodata
+    // Verified layout (ctor 0x0003dcc4; setRegInfo 0x0003e488;
+    // getInstance .bss 68B @0x6a2324): m_client +0x08 (str in ctor,
+    // ldr in getMqttCntStatus), word +0x0c, bools +0x10/+0x11/+0x12,
+    // 10 std::string +0x14..+0x3c (7 named per setRegInfo log,
+    // canonical ff_batch9_struct_dtors.cpp MqttMgrRegInfo),
+    // QMutex +0x3c/+0x40 (lock/unlock ldrex/strex in setRegInfo),
+    // sizeof 0x44=68.
+    mqtt::async_client *m_client; // +0x08
+    unsigned int m_word_0c;        // +0x0c (zeroed in ctor; name unevidenced)
+    bool m_bool_10;                // +0x10 (strbeq 0 in setRegInfo)
+    bool m_bool_11;                // +0x11
+    bool m_bool_12;                // +0x12
+    unsigned char m_pad_13;        // +0x13
+    std::string m_server;          // +0x14 "Server: "
+    std::string m_sn;              // +0x18 "SN: "
+    std::string m_mqttPassword;    // +0x1c "MqttPassword: "
+    std::string m_mqttName;        // +0x20 "MqttName: "
+    std::string m_gTopic;          // +0x24 "gTopic: "
+    std::string m_pTopic;          // +0x28 "pTopic: "
+    std::string m_deviceId;        // +0x2c "DeviceID: "
+    std::string m_str_30;          // +0x30 (copied, never logged)
+    std::string m_str_34;          // +0x34 (copied, never logged)
+    std::string m_str_38;          // +0x38 (copied, never logged)
+    QMutex m_mutex_3c;             // +0x3c (4B lock object)
+    QMutex m_mutex_40;             // +0x40 (4B lock object)
     // Local-static singleton: _ZZN11MqttManager11getInstanceEvE8instance
     // @0x6a2324 68B .bss sec26 (guard _ZGVZN11MqttManager11getInstanceEvE8instance
     // @0x6a2368 4B); no _ZN11MqttManager11getInstanceEv FUNC in .symtab.

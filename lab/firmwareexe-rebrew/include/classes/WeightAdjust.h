@@ -2,6 +2,10 @@
 #define REBREW_SCAFFOLD_WEIGHTADJUST_H
 
 #include <QtGui/QDialog>
+#include <QtCore/QTimer>
+
+class SerialObject;
+namespace Ui { class WeightAdjust; }
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e04dc) & vtable (_ZTV @ 0x003e04e8)
 class WeightAdjust : public QDialog /* +0x0 */ {
@@ -10,6 +14,13 @@ public:
     // _ZN12WeightAdjust16instWeightAdjustE @0x6a21f8 4B .bss sec26
     static WeightAdjust *instWeightAdjust;
     static const QMetaObject staticMetaObject; // _ZN12WeightAdjust16staticMetaObjectE @0x3e0318 16B .rodata
+    // Verified layout (ctor 0x0018a798: ui str +0x14, m_serial
+    // str +0x18 from SerialObject::getInstance, word str +0x1c,
+    // QTimer new/ctor/connect/start stored +0x20; sizeof 0x24):
+    Ui::WeightAdjust *ui;   // +0x14
+    SerialObject *m_serial; // +0x18
+    int m_word_1c;          // +0x1c (zeroed in ctor; name unevidenced)
+    QTimer *m_timer;        // +0x20
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   on_close_clicked()
     //   slot:   getWeightValue()
