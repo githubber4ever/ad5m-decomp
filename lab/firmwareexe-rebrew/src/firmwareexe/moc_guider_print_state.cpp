@@ -31,7 +31,18 @@
 // qt_metacall row carries the qualified stored name, hence the
 // refusal. Either rebind writes rebrew-functions.toml (outside
 // this lane's writable scope), so none was executed here.
+// Groundwork added: metaObject + qt_metacast bodies below
+// (typed QObjectData stub arm, proven moc_meta_object/
+// moc_metacast shapes) so bare-name rehome dry-runs pass:
+// metaObject (@0x26d788, bare) and qt_metacall (@0x26d7e0 via
+// :qt_metacall bind, bridge below) rehome here; qt_metacast
+// (@0x26d7b4 via :qt_metacast) scans but, as in
+// ff_batch9_moc17.cpp, compiles 40B movw vs stock 44B pool in
+// this single-string TU, so it stays unanchored. HAND OFF
+// after rehome: delete duplicate metaObject in
+// moc_meta_object.cpp and qt_metacall in moc_metacast.cpp.
 #include <stdint.h>
+#include <string.h>
 // Real Qt 4.8.6 headers when built with the Qt include path (same
 // __has_include pattern as ff_batch9_moc02.cpp/ff_batch9_moc17.cpp);
 // stub fallback preserves RELOC/EXACT matches under the default
@@ -77,6 +88,16 @@ struct QMetaObject {
     };
 };
 
+class QObject;
+struct QObjectData {
+    void *vptr;              // +0x00
+    QObject *q_ptr;          // +0x04
+    QObject *parent;         // +0x08
+    void *children;          // +0x0c
+    unsigned int flags;      // +0x10
+    int postedEvents;        // +0x14
+    QMetaObject *metaObject; // +0x18
+};
 class QObject {
 public:
     virtual const QMetaObject *metaObject() const;
@@ -84,10 +105,9 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~QObject();
     // Real Qt 4.8.6 QObject (qobject.h:320): QScopedPointer<
-    // QObjectData> d_ptr @+0x04. Incomplete type here (1 word);
-    // moc_meta_object.cpp accesses d_ptr->metaObject via its own
-    // complete QObjectData. Codegen-neutral in this TU (no access).
-    void *d_ptr; // +0x04 QObjectData* (real type in qobject.h)
+    // QObjectData> d_ptr @+0x04, typed per moc_meta_object.cpp
+    // above (metaObject body below dereferences it; same 4B slot).
+    QObjectData *d_ptr; // +0x04
 };
 // Stock slot order (_ZTV16GuiderPrintState @0x3e1358 264B .rodata:
 // slot0 metaObject 0x26d788, slot1 qt_metacast 0x26d7b4, slot2
@@ -184,6 +204,27 @@ void GuiderPrintState::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int
         }
     }
     (void)_a;
+}
+// Unanchored consolidation bodies (VA order: metaObject
+// @0x26d788 precedes anchored qt_static_metacall; qt_metacast
+// @0x26d7b4 + qt_metacall @0x26d7e0 follow it). metaObject is
+// the moc_meta_object.cpp shape; qt_metacast is the
+// moc_metacast.cpp shape (see header for its 40B-vs-44B pool
+// mismatch here). ForceMetaObject emission pattern per
+// ff_batch9_moc20.cpp.
+static const char qt_meta_stringdata_GuiderPrintState[] = "GuiderPrintState";
+template <typename T>
+struct ForceMetaObject {
+    static const QMetaObject *emit(const T *self) { return self->metaObject(); }
+};
+template struct ForceMetaObject<GuiderPrintState>;
+const QMetaObject *GuiderPrintState::metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
+void *GuiderPrintState::qt_metacast(const char *_clname)
+{
+    if (!_clname) return 0;
+    if (!strcmp(_clname, qt_meta_stringdata_GuiderPrintState))
+        return static_cast<void*>(const_cast<GuiderPrintState*>(this));
+    return QObject::qt_metacast(_clname);
 }
 int GuiderPrintState::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {

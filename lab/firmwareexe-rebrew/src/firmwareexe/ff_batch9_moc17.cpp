@@ -49,7 +49,22 @@
 // (outside this lane's writable scope), so no bind was executed
 // here; do it with metaObject/qt_metacast bodies added, in one
 // bind, or the cluster stays split.
+// Groundwork added: metaObject body below (stub-arm typed
+// QObjectData) reloc-matches stock @0x267974 (20B) via
+// `--va 0x267974 --symbol _ZNK4Home10metaObjectEv`, and the
+// bare-name rehome dry-runs for metaObject/qt_metacall pass.
+// qt_metacast body below does NOT match: candidate is 40B
+// movw/movt .LANCHOR0 vs stock 44B ldr-pool (moc_metacast.cpp
+// gets pool via multi-string anchor offsets; this single-string
+// TU stays at anchor+0 -> movw). Anchoring it here would fail
+// SIZE_MISMATCH, so it stays unanchored (load-bearing for the
+// rehome scan only). HAND OFF after rehome of 0x267974 +
+// 0x267a18 here: delete duplicate Home metaObject in
+// moc_meta_object.cpp and qt_metacall in moc_metacall.cpp;
+// qt_metacast @0x2679ec stays in moc_metacast.cpp until its
+// pool codegen can be reproduced in this TU.
 #include <stdint.h>
+#include <string.h>
 #if defined(__has_include) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>) && __has_include(<QtGui/QWidget>) && __has_include(<QtGui/QDialog>)
 #include <QtCore/QMetaObject>
 #include <QtCore/QObject>
@@ -87,6 +102,20 @@ struct QMetaObject {
         CreateInstance
     };
 };
+// Typed QObjectData (moc_meta_object.cpp canonical layout, +0x18
+// metaObject) so Home::metaObject below dereferences d_ptr+0x18
+// exactly as stock @0x267974 (ldr r2,[r0,#4]; ldr r0,[r2,#24]).
+// Stub-arm only; real-Qt arm uses qobject.h's QObjectData.
+class QObject;
+struct QObjectData {
+    void *vptr;              // +0x00
+    QObject *q_ptr;          // +0x04
+    QObject *parent;         // +0x08
+    void *children;          // +0x0c
+    unsigned int flags;      // +0x10
+    int postedEvents;        // +0x14
+    QMetaObject *metaObject; // +0x18
+};
 // Real chain (Qt 4.8.6): _ZTI4Home base == _ZTI7QDialog (0x006a17f0, COPY);
 // _ZTV4Home (264B) slots after header: metaObject, qt_metacast,
 // qt_metacall, D1, D0, ... Stub previously skipped QWidget, putting
@@ -98,10 +127,11 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~QObject();
     // Real Qt 4.8.6 QObject (qobject.h:320): QScopedPointer<
-    // QObjectData> d_ptr @+0x04. Incomplete type here (1 word);
-    // moc_meta_object.cpp accesses d_ptr->metaObject via its own
-    // complete QObjectData. Codegen-neutral in this TU (no access).
-    void *d_ptr; // +0x04 QObjectData* (real type in qobject.h)
+    // QObjectData> d_ptr @+0x04, typed per moc_meta_object.cpp
+    // (was void* while this TU accessed no member; metaObject
+    // body below now dereferences it -- same 4B slot, codegen
+    // for anchored rows unchanged, verified by rebrew test).
+    QObjectData *d_ptr; // +0x04
 };
 class QWidgetData;
 class QWidget : public QObject {
@@ -175,6 +205,25 @@ public:
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
+// Unanchored consolidation bodies (unconditional so rebrew's
+// textual definition scan sees them; harmless in real-Qt arm;
+// qt_metacast codegen mismatch documented in header):
+// moc_home.cpp cluster mates of the anchored qt_static_metacall
+// below (@0x267974 metaObject precedes it, @0x2679ec qt_metacast
+// follows it). Shapes copied verbatim from moc_meta_object.cpp /
+// moc_metacast.cpp (their bound homes); metaObject matches
+// stock @0x267974 (20B), qt_metacast does not (see header); verify with
+// `rebrew test --va 0x267974 --size 20 --symbol _ZNK4Home10metaObjectEv`
+// (and 0x2679ec/_ZN4Home11qt_metacastEPKc) after adding.
+// qt_meta_stringdata_Home here is the moc_metacast.cpp spelling
+// ("Home" only; stock 301B stringdata @0x3d4920, same first word).
+static const char qt_meta_stringdata_Home[] = "Home";
+template <typename T>
+struct ForceMetaObject {
+    static const QMetaObject *emit(const T *self) { return self->metaObject(); }
+};
+template struct ForceMetaObject<Home>;
+const QMetaObject *Home::metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
 // ADDRESS: FIRMWAREEXE 0x00267988
 // SYMBOL: _ZN4Home18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0
 // ADDRESS: FIRMWAREEXE 0x002679dc
@@ -227,6 +276,13 @@ void Home::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void *
 // offset -8, _ZTI4Home, _ZThn8_N4HomeD1Ev, _ZThn8_N4HomeD0Ev,
 // _ZThn8_NK7QWidget7devTypeEv, _ZThn8_NK7QWidget11paintEngineEv,
 // _ZThn8_NK7QWidget6metricE... (QWidget secondary vtable).
+void *Home::qt_metacast(const char *_clname)
+{
+    if (!_clname) return 0;
+    if (!strcmp(_clname, qt_meta_stringdata_Home))
+        return static_cast<void*>(const_cast<Home*>(this));
+    return QObject::qt_metacast(_clname);
+}
 __attribute__((section(".text.caller"))) int Home::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
