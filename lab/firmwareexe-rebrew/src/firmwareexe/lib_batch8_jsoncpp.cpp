@@ -271,8 +271,10 @@ public:
     // document_/indentString_ offsets coincidentally survived.
     // C1 @0x2c34e0: WriterC1, vptr@0, vectorC1@4, stringC1@16
     // (document_), stringC1@20 (indentString_), 74@24
-    // (rightMargin_), 3@28 (indentation_ bitfield word), 0@32
-    // (addChildValues_/indented_ bits). Former flat prefix put
+    // (rightMargin_), 3@28 (indentSize_), 0@32 (addChildValues_).
+    // Upstream json.h StyledWriter tail: rightMargin_/indentSize_/
+    // addChildValues_ (bool, pinned sdk json.h:2050-2052); int-sized
+    // slots keep C1 stores identical. Former flat prefix put
     // childValues_@0/rightMargin_@12/document_@16/indent@20.
     std::string write(const Value &root);
     void writeIndent();
@@ -283,8 +285,8 @@ private:
     std::string document_;    // +0x10
     std::string indentString_; // +0x14 (writeIndent appends to this)
     uint32_t rightMargin_; // +0x18 (74 in C1)
-    uint32_t tail_;        // +0x1c (3 in C1; bits word)
-    uint32_t bitsByte_;    // +0x20 (0 byte in C1; packed bits)
+    uint32_t indentSize_;  // +0x1c (3 in C1; upstream indentSize_)
+    uint32_t addChildValues_; // +0x20 (0 in C1; upstream bool word)
 };
 
 class StyledStreamWriter {

@@ -143,16 +143,34 @@ public:
 
 // Canonical superclass QDialog (_ZTI15WaitMovieDialog base _ZTI7QDialog,
 // ff_batch7_ui.cpp/settings_ui.cpp); show() slot unchanged via QWidget.
-// ui/pads below are load-bearing for doStartCheckMd5 codegen
+// ui/members below are load-bearing for doStartCheckMd5 codegen
 // (removing them drops it to NEAR_MATCHING 187/188B — verified):
-// keep exactly as-is. setLabelText body lives in ff_batch7_ui.cpp
+// keep sizes/offsets as-is. setLabelText body lives in ff_batch7_ui.cpp
 // (ui is UiShowMessage8* @+0x14 there, showMessage @ui+0x08).
+// Members +0x18..+0x27 carved from the former pad_18 per ctor
+// WaitMovieDialog(QString,QWidget*) @0xd2320: str [this+0x14]=ui,
+// str [this+0x1c]=QString::shared_null (0x6a1598) -> m_msg QString,
+// new QMovie(QString,0,this) stored [this+0x18] @0xd2866 then
+// QLabel::setMovie(ui->label@ui+4, [this+0x18]) @0xd28a6 +
+// QMovie::start [this+0x18] @0xd28ac, strb 0 [this+0x20..0x25]
+// @0xd28d0..0xd28e6 (six bool slots, QWidget private-area bytes
+// in this stub layout; names by offset only, no semantic string).
 struct UiShowMessage8;
+class QMovie;
 class WaitMovieDialog : public QDialog {
 public:
     UiShowMessage8 *ui; // +0x14 (Ui::WaitMovieDialog*; ff_batch7_ui.cpp:151
               // UiShowMessage8{widget,label,showMessage}, setLabelText @0xd2128)
-    uint8_t pad_18[0x28 - 0x18];
+    QMovie *m_movie;            // +0x18 (ctor @0xd2866 str [r4,#0x18];
+                                // QLabel::setMovie/QMovie::start PLT)
+    QString m_msg;              // +0x1c (ctor @0xd2354 str shared_null)
+    bool field_0x20;            // +0x20 (ctor strb.w 0 @0xd28d0)
+    bool field_0x21;            // +0x21 (ctor strb.w 0 @0xd28d6)
+    bool field_0x22;            // +0x22 (ctor strb.w 0 @0xd28de)
+    bool field_0x23;            // +0x23 (ctor strb.w 0 @0xd28da)
+    bool field_0x24;            // +0x24 (ctor strb.w 0 @0xd28e2)
+    bool field_0x25;            // +0x25 (ctor strb.w 0 @0xd28e6)
+    uint8_t pad_26[0x28 - 0x26]; // +0x26..+0x27
     static WaitMovieDialog *instWaitMovieDialog;
     WaitMovieDialog(QString msg, QWidget *parent = 0);
     void setLabelText(QString text);

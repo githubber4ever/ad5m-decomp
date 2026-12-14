@@ -87,17 +87,22 @@ static __attribute__((used)) void crashHandler(int sig, siginfo_t *info, void *u
 // Full ctor-typed head (polar_flash_client.cpp: field_0x08/0x0c,
 // strings_0x10[3], field_0x20/0x24/0x25, field_0x2c, strings_0x30[3])
 // was tried here and regressed downloadProgress to NEAR_MATCHING
-// (76/78B); keep the pad head below, but name m_videoMutex (typed,
-// 0x18B, at +0x44) so the span is not opaque pad. This TU touches
-// only +0x28/+0x5c (asm @0x15ee82 add.w r7,r6,#0x5c; @0x15eeaa
-// str [r6,#0x28]), so typing +0x44 cannot change its codegen
-// (verified: downloadProgress stays 78/78B RELOC).
+// (76/78B); keep the pad head below. The +0x30 span is now carved to
+// the canonical polar_flash_client.cpp types (strings_0x30[3] +
+// field_0x3c + m_statusTimer): this TU touches only +0x28/+0x5c
+// (asm @0x15ee82 add.w r7,r6,#0x5c; @0x15eeaa str [r6,#0x28]), so
+// typing +0x30..+0x43 cannot change its codegen (verified below).
+class QTimer;
 struct PolarDownloadCtx {
     uint8_t pad0[0x28];
     int m_downloadProgress;          // +0x28 (was m_progress)
     int field_0x2c;                  // +0x2c (PolarClient ctor str 0 @0x15f486,
                                      // polar_flash_client.cpp canonical)
-    uint8_t pad30[0x44 - 0x30];      // +0x30..+0x43
+    std::string strings_0x30[3];     // +0x30/+0x34/+0x38 (ctor empty-rep
+                                     // stores; polar_flash_client.cpp canonical)
+    int field_0x3c;                  // +0x3c (polar_flash_client.cpp canonical)
+    QTimer *m_statusTimer;           // +0x40 (cancelStatusUpdate @0x160e48:
+                                     // ldr [r0,#0x40], stop/new QTimer+start)
     pthread_mutex_t m_videoMutex;    // +0x44 (PolarClient::m_videoMutex,
                                      // pthread_mutex_init @0x15f41a,
                                      // 0x18B -> +0x5c)
