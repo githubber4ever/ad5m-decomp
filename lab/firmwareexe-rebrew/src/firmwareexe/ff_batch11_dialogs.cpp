@@ -238,10 +238,15 @@ public:
     // (.rodata), size 16 @0x3d2c20; superdata QMainWindow SMO.
     static const QMetaObject staticMetaObject;
     static MainWindow *instMainWindow;
+    // Sparse head per canonical main_window.cpp/ff_batch11_mainwindow.cpp
+    // MainWindow (+0x14 m_serial .. +0x26c m_pageMutex, +0x284..+0x2e8);
+    // this TU accesses only m_wifi/m_updateManager, so interior stays pad
+    // to preserve -O2 Qt codegen (typed interior would be layout-identical
+    // but unused here). m_updateMgr +0x2e4 per ff_batch8_ui_dialogs.cpp.
     uint8_t pad_14[0x1b0 - 0x14];
     WIFINAMESPACE::Wifi *m_wifi;    // 0x1b0
     uint8_t pad_1b4[0x2e4 - 0x1b4];
-    UpdateManager *m_updateManager; // 0x2e4
+    UpdateManager *m_updateManager; // 0x2e4 (m_updateMgr in ff_batch8_ui_dialogs.cpp)
 
     QString getMainNetworkIp();
     void setMainNetworkIp(std::string ip);
@@ -338,34 +343,34 @@ struct ProgressDialog {
 
 struct SetParameter {
     uint8_t pad_00[0x1c];
-    QLabel *label_1c; // 0x1c
+    QLabel *value; // 0x1c
 };
 
 struct CloudSliceProgressDialog {
     uint8_t pad_00[0x08];
-    QLabel *label_08;          // 0x08
+    QLabel *label_progress;          // 0x08
     QProgressBar *progressBar; // 0x0c
 };
 
 struct GuiderFilament {
-    QLabel *label_00;      // 0x00
-    QWidget *w_04;         // 0x04
-    QWidget *w_08;         // 0x08
-    QWidget *w_0c;         // 0x0c
-    QLabel *label_10;      // 0x10
-    QPushButton *btn_14;   // 0x14
-    QWidget *w_18;         // 0x18
-    QWidget *w_1c;         // 0x1c
+    QLabel *title;      // 0x00
+    QWidget *drop;         // 0x04
+    QWidget *heatWidget;         // 0x08
+    QWidget *cancel;         // 0x0c
+    QLabel *stepMsg;      // 0x10
+    QPushButton *filamentType;   // 0x14
+    QWidget *load;         // 0x18
+    QWidget *labelImage;         // 0x1c
     uint8_t pad_20[0x2c - 0x20];
-    QWidget *w_2c;         // 0x2c
-    QWidget *w_30;         // 0x30
+    QWidget *back;         // 0x2c
+    QWidget *completeWidget;         // 0x30
     uint8_t pad_34[0x38 - 0x34];
-    QPushButton *btn_38;   // 0x38
+    QPushButton *filamentType2;   // 0x38
 };
 
 struct License {
     uint8_t pad_00[0x04];
-    QTextEdit *textEdit; // 0x04
+    QTextEdit *plainTextEdit; // 0x04
 };
 
 struct CloudDownLoadProgress {
@@ -377,134 +382,134 @@ struct CloudDownLoadProgress {
 
 struct FlashConfig {
     uint8_t pad_00[0x14];
-    QLabel *label_14; // 0x14
-    QLabel *label_18; // 0x18
+    QLabel *password; // 0x14
+    QLabel *name; // 0x18
 };
 
 struct UpdateMainDialog {
-    QWidget *w_00; // 0x00
-    QLabel *label_04; // 0x04
-    QProgressBar *progressBar_08; // 0x08
-    QWidget *w_0c; // 0x0c
-    QWidget *w_10; // 0x10
-    QWidget *w_14; // 0x14
-    QWidget *w_18; // 0x18
-    QWidget *w_1c; // 0x1c
+    QWidget *widgetMain; // 0x00
+    QLabel *labelMessage; // 0x04
+    QProgressBar *progressBar; // 0x08
+    QWidget *btnRecord; // 0x0c
+    QWidget *btnNo; // 0x10
+    QWidget *btnUpdate; // 0x14
+    QWidget *btnUpdateForce; // 0x18
+    QWidget *btnLogs; // 0x1c
     QWidget *w_20; // 0x20
     uint8_t pad_24[0x34 - 0x24];
-    QWidget *w_34; // 0x34
+    QWidget *widgetSearch; // 0x34
     uint8_t pad_38[0x3c - 0x38];
-    QLabel *label_3c; // 0x3c
+    QLabel *searchTip; // 0x3c
 };
 
 struct NetworkStatic {
     uint8_t pad_00[0x04];
-    QLabel *label_04;    // 0x04
-    QLabel *label_08;    // 0x08
+    QLabel *labelIp;    // 0x04
+    QLabel *labelDns;    // 0x08
     QLabel *label_0c;    // 0x0c
-    QLabel *label_10;    // 0x10
-    QLabel *label_14;    // 0x14
-    QLabel *label_18;    // 0x18
-    QLabel *label_1c;    // 0x1c
+    QLabel *label_10; // +0x10 editDns slot (QLabel spelling kept, see body)    // 0x10
+    QLabel *labelNetmask;    // 0x14
+    QLabel *label_18; // +0x18 editGateway slot    // 0x18
+    QLabel *label_1c; // +0x1c editNetmask slot    // 0x1c
     QLabel *label_20;    // 0x20
     uint8_t pad_24[0x28 - 0x24];
-    QPushButton *btn_28; // 0x28
+    QPushButton *switchStatic; // 0x28
 };
 
 struct NetworkEth {
     uint8_t pad_00[0x04];
-    QLabel *label_04;    // 0x04
+    QLabel *description;    // 0x04
     uint8_t pad_08[0x10 - 0x08];
-    QPushButton *btn_10; // 0x10
-    QPushButton *btn_14; // 0x14
+    QPushButton *connectStatus; // 0x10
+    QPushButton *switchEth; // 0x14
 };
 
 struct GuiderLevelPrint {
     uint8_t pad_00[0x08];
-    QWidget *w_08;    // 0x08
+    QWidget *warnWidget;    // 0x08
     uint8_t pad_0c[0x20 - 0x0c];
-    QWidget *w_20;    // 0x20
-    QLabel *label_24; // 0x24
-    QLabel *label_28; // 0x28
+    QWidget *calibrateWidget;    // 0x20
+    QLabel *remain; // 0x24
+    QLabel *stepTip; // 0x28
     uint8_t pad_2c[0x30 - 0x2c];
-    QLabel *w_30;     // 0x30
-    QWidget *w_34;    // 0x34
-    QWidget *w_38;    // 0x38
-    QLabel *w_3c;     // 0x3c
-    QWidget *w_40;    // 0x40
-    QLabel *w_44;     // 0x44
+    QLabel *step2_tip;     // 0x30
+    QWidget *step1;    // 0x34
+    QWidget *step3;    // 0x38
+    QLabel *step3_tip;     // 0x3c
+    QWidget *step2;    // 0x40
+    QLabel *step1_tip;     // 0x44
     uint8_t pad_48[0x4c - 0x48];
-    QWidget *w_4c;    // 0x4c
-    QLabel *w_50;     // 0x50
+    QWidget *step4;    // 0x4c
+    QLabel *step4_tip;     // 0x50
 };
 
 struct LoadFilament {
     uint8_t pad_00[0x08];
-    QWidget *w_08;       // 0x08
-    QLabel *label_0c;    // 0x0c
-    QPushButton *w_10;   // 0x10
-    QPushButton *btn_14; // 0x14
-    QWidget *w_18;       // 0x18
+    QWidget *close;       // 0x08
+    QLabel *description;    // 0x0c
+    QPushButton *showFilamentType;   // 0x10
+    QPushButton *start; // 0x14
+    QWidget *labelImage;       // 0x18
     uint8_t pad_1c[0x28 - 0x1c];
-    QWidget *w_28;       // 0x28
+    QWidget *again;       // 0x28
 };
 
 struct UnloadFilament {
     uint8_t pad_00[0x08];
-    QWidget *w_08;       // 0x08
-    QLabel *label_0c;    // 0x0c
-    QWidget *w_10;       // 0x10
-    QPushButton *btn_14; // 0x14
-    QWidget *w_18;       // 0x18
-    QWidget *w_1c;       // 0x1c
-    QWidget *w_20;       // 0x20
+    QWidget *close;       // 0x08
+    QLabel *description;    // 0x0c
+    QWidget *showFilamentType;       // 0x10
+    QPushButton *start; // 0x14
+    QWidget *labelImage;       // 0x18
+    QWidget *tipFilament;       // 0x1c
+    QWidget *filamentWidget;       // 0x20
     uint8_t pad_24[0x4c - 0x24];
-    QWidget *w_4c;       // 0x4c
+    QWidget *step;       // 0x4c
 };
 
 struct ChangeFilament {
     uint8_t pad_00[0x08];
-    QWidget *w_08;       // 0x08
-    QLabel *label_0c;    // 0x0c
-    QPushButton *w_10;   // 0x10
-    QPushButton *btn_14; // 0x14
-    QWidget *w_18;       // 0x18
+    QWidget *close;       // 0x08
+    QLabel *description;    // 0x0c
+    QPushButton *showFilamentType;   // 0x10
+    QPushButton *start; // 0x14
+    QWidget *labelImage;       // 0x18
     uint8_t pad_1c[0x28 - 0x1c];
-    QWidget *w_28;       // 0x28
+    QWidget *again;       // 0x28
 };
 
 struct SetFanDialog {
     uint8_t pad_00[0x04];
-    QLabel *label_04; // 0x04
+    QLabel *labelChamberFan; // 0x04
 };
 
 struct WaitTempArrive {
     uint8_t pad_00[0x0c];
-    QLabel *label_0c; // 0x0c
+    QLabel *label; // 0x0c
 };
 
-struct Home {
+struct Home { // Ui_Home::setupUi @0x65780 objectNames; pads are unaccessed widget slots
     uint8_t pad_00[0x5c];
-    QPushButton *btn_5c; // 0x5c
-    QLabel *label_60;    // 0x60
+    QPushButton *back; // 0x5c
+    QLabel *label_3;    // 0x60
     uint8_t pad_64[0x6c - 0x64];
-    QLabel *label_6c;    // 0x6c
-    QLabel *label_70;    // 0x70
-    QLabel *label_74;    // 0x74
+    QLabel *label_15;    // 0x6c
+    QLabel *label_7;    // 0x70
+    QLabel *label_5;    // 0x74
     uint8_t pad_78[0x7c - 0x78];
-    QLabel *label_7c;    // 0x7c
+    QLabel *label_14;    // 0x7c
     uint8_t pad_80[0x84 - 0x80];
-    QLabel *label_84;    // 0x84
+    QLabel *label_9;    // 0x84
     uint8_t pad_88[0x90 - 0x88];
-    QLabel *label_90;    // 0x90
+    QLabel *label_16;    // 0x90
     uint8_t pad_94[0x98 - 0x94];
-    QLabel *label_98;    // 0x98
+    QLabel *label_17;    // 0x98
     uint8_t pad_9c[0xa0 - 0x9c];
-    QLabel *label_a0;    // 0xa0
+    QLabel *label_18;    // 0xa0
     uint8_t pad_a4[0xac - 0xa4];
-    QLabel *label_ac;    // 0xac
+    QLabel *label_19;    // 0xac
     uint8_t pad_b0[0xb4 - 0xb0];
-    QLabel *label_b4;    // 0xb4
+    QLabel *label_20;    // 0xb4
 };
 
 } // namespace Ui
@@ -538,7 +543,7 @@ public:
     int m_cnt2;               // 0x14c
     QTimer *m_timer;          // 0x150
     int m_remainTime;         // 0x154
-    int m_field158;           // 0x158
+    int m_field158;           // 0x158 (zeroed in preAutoCalibration; no meta/UI name evidence, kept offset-named)
 
     // Signals per qt_meta_data_GuiderLevelPrint @0x3e0f24 (560B,
     // methodCount 25, signalCount 5): indices 0-4 match
@@ -975,19 +980,19 @@ public:
 // SYMBOL: _ZN4Home18doTranslationLabelEv
 void Home::doTranslationLabel()
 {
-    ui->label_a0->setText(tr("Filament Usage:"));
-    ui->label_98->setText(tr("Printing Time:"));
-    ui->label_70->setText(tr("IP-Address:"));
-    ui->label_84->setText(tr("MAC:"));
-    ui->label_90->setText(tr("Serial No:"));
-    ui->label_60->setText(tr("Printer Model:"));
-    ui->label_74->setText(tr("Build Volume:"));
-    ui->label_70->setText(tr("Printer Name:"));
-    ui->label_6c->setText(tr("Firmware Version:"));
-    ui->label_7c->setText(tr("Remaining RAM:"));
-    ui->label_ac->setText(tr("Polar Code:"));
-    ui->label_b4->setText(tr("Flash Code:"));
-    ui->btn_5c->setText(tr("Printer Info"));
+    ui->label_18->setText(tr("Filament Usage:"));
+    ui->label_17->setText(tr("Printing Time:"));
+    ui->label_7->setText(tr("IP-Address:"));
+    ui->label_9->setText(tr("MAC:"));
+    ui->label_16->setText(tr("Serial No:"));
+    ui->label_3->setText(tr("Printer Model:"));
+    ui->label_5->setText(tr("Build Volume:"));
+    ui->label_7->setText(tr("Printer Name:"));
+    ui->label_15->setText(tr("Firmware Version:"));
+    ui->label_14->setText(tr("Remaining RAM:"));
+    ui->label_19->setText(tr("Polar Code:"));
+    ui->label_20->setText(tr("Flash Code:"));
+    ui->back->setText(tr("Printer Info"));
 }
 
 // ================================================================
@@ -998,22 +1003,22 @@ void Home::doTranslationLabel()
 // SYMBOL: _ZN10NetworkEth14connectedStyleE7QString
 void NetworkEth::connectedStyle(QString ip)
 {
-    ui->btn_10->setStyleSheet("border:0px;color:#FFFFFF;font:20px;");
-    ui->btn_10->setIcon(QIcon(ICON_PATH + "settings/network/cicrle_green.png"));
-    ui->label_04->setStyleSheet("color: #FFFFFF;font: 18px;");
-    ui->btn_10->setText(tr("Connected"));
-    ui->label_04->setText(tr("IP Address: ") + ip);
+    ui->connectStatus->setStyleSheet("border:0px;color:#FFFFFF;font:20px;");
+    ui->connectStatus->setIcon(QIcon(ICON_PATH + "settings/network/cicrle_green.png"));
+    ui->description->setStyleSheet("color: #FFFFFF;font: 18px;");
+    ui->connectStatus->setText(tr("Connected"));
+    ui->description->setText(tr("IP Address: ") + ip);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0010b7b8
 // SYMBOL: _ZN10NetworkEth17notConnectedStyleEv
 void NetworkEth::notConnectedStyle()
 {
-    ui->btn_10->setStyleSheet("border:0px;color:#BBBBBB;font:20px;");
-    ui->btn_10->setIcon(QIcon(ICON_PATH + "settings/network/cicrle.png"));
-    ui->label_04->setStyleSheet("color: #8EA2BF;font: 18px;");
-    ui->btn_10->setText(tr("No connection"));
-    ui->label_04->setText(tr("Please plug the network cable into the\nethernet socket on the back of the printer."));
+    ui->connectStatus->setStyleSheet("border:0px;color:#BBBBBB;font:20px;");
+    ui->connectStatus->setIcon(QIcon(ICON_PATH + "settings/network/cicrle.png"));
+    ui->description->setStyleSheet("color: #8EA2BF;font: 18px;");
+    ui->connectStatus->setText(tr("No connection"));
+    ui->description->setText(tr("Please plug the network cable into the\nethernet socket on the back of the printer."));
 }
 
 // ADDRESS: FIRMWAREEXE 0x0010b974
@@ -1041,7 +1046,7 @@ void NetworkEth::on_switchEth_clicked()
         m_timer->stop();
         notConnectedStyle();
         MainWindow::instMainWindow->setMainNetworkIp("");
-        ui->btn_14->setIcon(QIcon(ICON_PATH + "settings/network/off.png"));
+        ui->switchEth->setIcon(QIcon(ICON_PATH + "settings/network/off.png"));
     } else {
         system("ipaddr flush dev wlan0");
         system("ipaddr flush dev eth0");
@@ -1056,7 +1061,7 @@ void NetworkEth::on_switchEth_clicked()
         if (!m_timer->isActive()) {
             m_timer->start();
         }
-        ui->btn_14->setIcon(QIcon(ICON_PATH + "settings/network/on.png"));
+        ui->switchEth->setIcon(QIcon(ICON_PATH + "settings/network/on.png"));
     }
 }
 
@@ -1107,10 +1112,10 @@ void NetworkStatic::setEnableInput()
 void NetworkStatic::setConnectStatus(bool status)
 {
     if (status) {
-        ui->btn_28->setIcon(QIcon(ICON_PATH + "settings/network/on.png"));
+        ui->switchStatic->setIcon(QIcon(ICON_PATH + "settings/network/on.png"));
         setDisableInput();
     } else {
-        ui->btn_28->setIcon(QIcon(ICON_PATH + "settings/network/off.png"));
+        ui->switchStatic->setIcon(QIcon(ICON_PATH + "settings/network/off.png"));
         setEnableInput();
     }
 }
@@ -1138,8 +1143,8 @@ void NetworkStatic::openStaticSetting()
 // SYMBOL: _ZN12LoadFilament10initWidgetEv
 void LoadFilament::initWidget()
 {
-    ui->w_10->setStyleSheet("color:#FFFFFF;font:20px;border:none;background-color:#3993FA;font-weight:bold;border-radius:10px;");
-    ui->w_10->setEnabled(true);
+    ui->showFilamentType->setStyleSheet("color:#FFFFFF;font:20px;border:none;background-color:#3993FA;font-weight:bold;border-radius:10px;");
+    ui->showFilamentType->setEnabled(true);
     m_targetTemp = 220;
     m_field38 = 40;
     m_isIdle = false;
@@ -1150,14 +1155,14 @@ void LoadFilament::initWidget()
     m_timer->stop();
     m_state = 0;
     showFilamentType(m_filType, false);
-    ui->w_08->hide();
-    ui->btn_14->show();
-    ui->w_28->hide();
-    ui->label_0c->setStyleSheet("color: #FFFFFF;font: 18px;");
-    ui->label_0c->setText(tr("Please load the filament according to the instructions \nbelow.  Click [Load]"));
+    ui->close->hide();
+    ui->start->show();
+    ui->again->hide();
+    ui->description->setStyleSheet("color: #FFFFFF;font: 18px;");
+    ui->description->setText(tr("Please load the filament according to the instructions \nbelow.  Click [Load]"));
     m_serial->setNozzleHeat(0);
     m_serial->sendGcodeCmd("M82", true, APIType_0, false, false);
-    ui->w_18->setStyleSheet("background-image: url(:/res/icon/filament/loadStepPro.png);background-repeat: no-repeat;color:#FFFFFF");
+    ui->labelImage->setStyleSheet("background-image: url(:/res/icon/filament/loadStepPro.png);background-repeat: no-repeat;color:#FFFFFF");
 }
 
 // ADDRESS: FIRMWAREEXE 0x0011b55c
@@ -1165,16 +1170,16 @@ void LoadFilament::initWidget()
 void LoadFilament::on_start_clicked()
 {
     if (m_state == 0) {
-        ui->w_10->setStyleSheet("color:#FFFFFF;font:20px;border:none;background-color:#3E3E3E;font-weight:bold;border-radius:10px;");
-        ui->w_10->setEnabled(false);
-        ui->w_08->show();
-        ui->btn_14->hide();
-        ui->btn_14->setText(tr("Start"));
-        ui->w_28->hide();
+        ui->showFilamentType->setStyleSheet("color:#FFFFFF;font:20px;border:none;background-color:#3E3E3E;font-weight:bold;border-radius:10px;");
+        ui->showFilamentType->setEnabled(false);
+        ui->close->show();
+        ui->start->hide();
+        ui->start->setText(tr("Start"));
+        ui->again->hide();
         m_serial->setNozzleHeat(m_targetTemp);
         m_state = 1;
-        ui->label_0c->setStyleSheet("color: #FFFFFF;font: 18px;");
-        ui->label_0c->setText(tr("Heating, please wait..."));
+        ui->description->setStyleSheet("color: #FFFFFF;font: 18px;");
+        ui->description->setText(tr("Heating, please wait..."));
         if (!m_timer->isActive()) {
             m_timer->start(1000);
         }
@@ -1182,10 +1187,10 @@ void LoadFilament::on_start_clicked()
         QTimer::singleShot(50, this, "1moveCenter()");
     } else if (m_state == 2) {
         m_state = 3;
-        ui->w_08->hide();
-        ui->btn_14->hide();
-        ui->label_0c->setStyleSheet("color: #FFFFFF;font: 18px;");
-        ui->label_0c->setText(tr("Loading, please wait..."));
+        ui->close->hide();
+        ui->start->hide();
+        ui->description->setStyleSheet("color: #FFFFFF;font: 18px;");
+        ui->description->setText(tr("Loading, please wait..."));
     } else if (m_state == 5) {
         closeWidget();
     }
@@ -1237,30 +1242,30 @@ void UnloadFilament::closeWidget()
 void UnloadFilament::on_start_clicked()
 {
     if (m_state == 0) {
-        ui->w_10->setEnabled(false);
-        ui->w_08->show();
-        ui->btn_14->hide();
-        ui->btn_14->setText(tr("Start"));
-        ui->w_1c->hide();
-        ui->label_0c->show();
-        ui->w_10->show();
-        ui->w_20->hide();
-        ui->w_18->show();
-        ui->w_4c->show();
+        ui->showFilamentType->setEnabled(false);
+        ui->close->show();
+        ui->start->hide();
+        ui->start->setText(tr("Start"));
+        ui->tipFilament->hide();
+        ui->description->show();
+        ui->showFilamentType->show();
+        ui->filamentWidget->hide();
+        ui->labelImage->show();
+        ui->step->show();
         m_serial->setNozzleHeat(m_targetTemp);
         m_state = 1;
-        ui->label_0c->setStyleSheet("color: #ED516D;font: 20px;");
-        ui->label_0c->setText(tr("Heating, please wait..."));
+        ui->description->setStyleSheet("color: #ED516D;font: 20px;");
+        ui->description->setText(tr("Heating, please wait..."));
         if (!m_timer->isActive()) {
             m_timer->start(1000);
         }
         QTimer::singleShot(50, this, "1moveCenter()");
     } else if (m_state == 2) {
         m_state = 3;
-        ui->w_08->hide();
-        ui->btn_14->hide();
-        ui->label_0c->setStyleSheet("color: #FFFFFF;font: 20px;");
-        ui->label_0c->setText(tr("Please press the extruder \nand put out fast."));
+        ui->close->hide();
+        ui->start->hide();
+        ui->description->setStyleSheet("color: #FFFFFF;font: 20px;");
+        ui->description->setText(tr("Please press the extruder \nand put out fast."));
     } else if (m_state == 5) {
         closeWidget();
     }
@@ -1288,9 +1293,9 @@ void UnloadFilament::moveCenter()
 // SYMBOL: _ZN11FlashConfig17printerNameChangeEv
 void FlashConfig::printerNameChange()
 {
-    ui->label_18->setText(
+    ui->name->setText(
         QString::fromStdString(getConfigFile()->configFile()->getFlashCloudAccount()).trimmed());
-    ui->label_14->setText(
+    ui->password->setText(
         QString::fromStdString(getConfigFile()->configFile()->getFlashCloudRegCode()).trimmed());
 }
 
@@ -1298,7 +1303,7 @@ void FlashConfig::printerNameChange()
 // SYMBOL: _ZN11FlashConfig15setRegisterCodeEv
 void FlashConfig::setRegisterCode()
 {
-    ui->label_14->setText(
+    ui->password->setText(
         QString::fromStdString(getConfigFile()->configFile()->getFlashCloudRegCode()).trimmed());
     update();
 }
@@ -1315,7 +1320,7 @@ void SetParameter::on_decrease_clicked()
     if (m_cur <= m_min) {
         m_cur = m_min;
     }
-    ui->label_1c->setText(QString().number(m_cur));
+    ui->value->setText(QString().number(m_cur));
 }
 
 // ADDRESS: FIRMWAREEXE 0x0012832c
@@ -1326,7 +1331,7 @@ void SetParameter::on_increase_clicked()
     if (m_cur >= m_max) {
         m_cur = m_max;
     }
-    ui->label_1c->setText(QString().number(m_cur));
+    ui->value->setText(QString().number(m_cur));
 }
 
 // ================================================================
@@ -1385,45 +1390,45 @@ void UpdateMainDialog::updateProgress()
     MainWindow::instMainWindow->m_updateManager->getCurrentPacketDownloadProgress(type, progress);
     switch (type) {
     case ffupserver::PackageType_0:
-        ui->label_04->setText(tr("kernel downloading..."));
+        ui->labelMessage->setText(tr("kernel downloading..."));
         break;
     case ffupserver::PackageType_1:
-        ui->label_04->setText(tr("control downloading..."));
+        ui->labelMessage->setText(tr("control downloading..."));
         break;
     case ffupserver::PackageType_2:
-        ui->label_04->setText(tr("library downloading..."));
+        ui->labelMessage->setText(tr("library downloading..."));
         break;
     case ffupserver::PackageType_3:
-        ui->label_04->setText(tr("software downloading..."));
+        ui->labelMessage->setText(tr("software downloading..."));
         break;
     default:
         break;
     }
-    ui->progressBar_08->setValue(progress);
+    ui->progressBar->setValue(progress);
     QCoreApplication::processEvents();
-    ui->w_10->hide();
-    ui->w_0c->hide();
-    ui->w_14->hide();
-    ui->w_1c->hide();
-    ui->w_18->hide();
-    ui->w_34->hide();
+    ui->btnNo->hide();
+    ui->btnRecord->hide();
+    ui->btnUpdate->hide();
+    ui->btnLogs->hide();
+    ui->btnUpdateForce->hide();
+    ui->widgetSearch->hide();
     ui->w_20->hide();
-    ui->w_00->show();
+    ui->widgetMain->show();
 }
 
 // ADDRESS: FIRMWAREEXE 0x00181b04
 // SYMBOL: _ZN16UpdateMainDialog9updateBtnEb
 void UpdateMainDialog::updateBtn(bool show)
 {
-    ui->w_14->setVisible(show & !m_isForce);
-    ui->w_10->setVisible(show & !m_isForce);
-    ui->w_0c->setVisible(show & !m_isForce);
-    ui->w_1c->setVisible(show & m_isForce);
-    ui->w_18->setVisible(show & m_isForce);
+    ui->btnUpdate->setVisible(show & !m_isForce);
+    ui->btnNo->setVisible(show & !m_isForce);
+    ui->btnRecord->setVisible(show & !m_isForce);
+    ui->btnLogs->setVisible(show & m_isForce);
+    ui->btnUpdateForce->setVisible(show & m_isForce);
     if (m_isForce) {
-        ui->label_04->setText(tr("There is a new firmware version.\nUpdate it"));
+        ui->labelMessage->setText(tr("There is a new firmware version.\nUpdate it"));
     } else {
-        ui->label_04->setText(tr("There is a new firmware version.\nUpdate it ?"));
+        ui->labelMessage->setText(tr("There is a new firmware version.\nUpdate it ?"));
     }
 }
 
@@ -1431,15 +1436,15 @@ void UpdateMainDialog::updateBtn(bool show)
 // SYMBOL: _ZN16UpdateMainDialog20on_btnUpdate_clickedEv
 void UpdateMainDialog::on_btnUpdate_clicked()
 {
-    ui->w_00->hide();
-    ui->w_34->show();
+    ui->widgetMain->hide();
+    ui->widgetSearch->show();
     ui->w_20->hide();
-    ui->label_3c->setText(tr("Installing..."));
-    ui->w_10->hide();
-    ui->w_14->hide();
-    ui->w_0c->hide();
-    ui->w_1c->hide();
-    ui->w_18->hide();
+    ui->searchTip->setText(tr("Installing..."));
+    ui->btnNo->hide();
+    ui->btnUpdate->hide();
+    ui->btnRecord->hide();
+    ui->btnLogs->hide();
+    ui->btnUpdateForce->hide();
     update();
     repaint();
     QCoreApplication::processEvents();
@@ -1455,13 +1460,13 @@ void UpdateMainDialog::on_btnUpdate_clicked()
 // SYMBOL: _ZN14GuiderFilament10initWidgetEv
 void GuiderFilament::initWidget()
 {
-    ui->w_30->hide();
-    ui->w_08->show();
-    ui->btn_14->setStyleSheet("color:#FFFFFF;font:20px;border:none;background-color:#000000;font-weight:bold;border-radius:10px;");
-    ui->btn_14->setEnabled(false);
-    ui->label_00->setText(tr("Load the filament"));
-    ui->label_10->setText(tr("Please load the filament according to the instructions below. \nClick [Load]"));
-    ui->label_10->setStyleSheet("color: #FFFFFF;font: 20px;");
+    ui->completeWidget->hide();
+    ui->heatWidget->show();
+    ui->filamentType->setStyleSheet("color:#FFFFFF;font:20px;border:none;background-color:#000000;font-weight:bold;border-radius:10px;");
+    ui->filamentType->setEnabled(false);
+    ui->title->setText(tr("Load the filament"));
+    ui->stepMsg->setText(tr("Please load the filament according to the instructions below. \nClick [Load]"));
+    ui->stepMsg->setStyleSheet("color: #FFFFFF;font: 20px;");
     m_isIdle = false;
     m_field24 = 0;
     m_field28 = 0;
@@ -1469,12 +1474,12 @@ void GuiderFilament::initWidget()
     m_field38 = 40;
     m_timer->stop();
     m_state = 0;
-    ui->btn_14->setText("PLA");
-    ui->btn_38->setText("PLA");
-    ui->w_18->show();
-    ui->w_0c->hide();
-    ui->w_04->show();
-    ui->w_1c->setStyleSheet("background-image: url(:/res/icon/filament/loadStepPro.png);background-repeat: no-repeat;color:#FFFFFF");
+    ui->filamentType->setText("PLA");
+    ui->filamentType2->setText("PLA");
+    ui->load->show();
+    ui->cancel->hide();
+    ui->drop->show();
+    ui->labelImage->setStyleSheet("background-image: url(:/res/icon/filament/loadStepPro.png);background-repeat: no-repeat;color:#FFFFFF");
 }
 
 // ADDRESS: FIRMWAREEXE 0x0018d4ac
@@ -1485,60 +1490,60 @@ void GuiderFilament::showFilamentType(Filament_Type type)
     case Filament_Type_1:
         m_field3c = 300;
         m_field38 = 40;
-        ui->btn_14->setText("PLA");
+        ui->filamentType->setText("PLA");
         break;
     case Filament_Type_2:
         m_field3c = 300;
         m_field38 = 40;
-        ui->btn_14->setText("PLA-CF");
+        ui->filamentType->setText("PLA-CF");
         break;
     case Filament_Type_3:
         m_field3c = 300;
         m_field38 = 40;
-        ui->btn_14->setText("ABS");
+        ui->filamentType->setText("ABS");
         break;
     case Filament_Type_4:
         m_field3c = 300;
         m_field38 = 40;
-        ui->btn_14->setText("PETG");
+        ui->filamentType->setText("PETG");
         break;
     case Filament_Type_5:
         m_field3c = 300;
         m_field38 = 40;
-        ui->btn_14->setText("PETG-CF");
+        ui->filamentType->setText("PETG-CF");
         break;
     case Filament_Type_6:
         m_field3c = 300;
         m_field38 = 40;
-        ui->btn_14->setText("PA");
+        ui->filamentType->setText("PA");
         break;
     case Filament_Type_7:
         m_field3c = 120;
         m_field38 = 70;
-        ui->btn_14->setText("TPU");
+        ui->filamentType->setText("TPU");
         break;
     case Filament_Type_8:
         m_field3c = 300;
         m_field38 = 40;
-        ui->btn_14->setText("PC");
+        ui->filamentType->setText("PC");
         break;
     case Filament_Type_9:
-        ui->btn_14->setText("PAHT");
+        ui->filamentType->setText("PAHT");
         break;
     case Filament_Type_11:
         m_field3c = 300;
         m_field38 = 40;
-        ui->btn_14->setText("PET-CF");
+        ui->filamentType->setText("PET-CF");
         break;
     case Filament_Type_10:
         m_field3c = 300;
         m_field38 = 40;
-        ui->btn_14->setText("PA-CF");
+        ui->filamentType->setText("PA-CF");
         break;
     case Filament_Type_12:
         m_field3c = 300;
         m_field38 = 40;
-        ui->btn_14->setText(tr("Custom"));
+        ui->filamentType->setText(tr("Custom"));
         break;
     default:
         break;
@@ -1552,20 +1557,20 @@ void GuiderFilament::on_load_clicked()
     if (m_state != 0) {
         return;
     }
-    ui->w_18->hide();
-    ui->w_0c->show();
+    ui->load->hide();
+    ui->cancel->show();
     m_serial->setNozzleHeat(m_targetTemp);
     if (!m_timer->isActive()) {
         m_timer->start(1000);
     }
     m_state = 1;
-    ui->w_2c->hide();
-    ui->w_04->hide();
-    ui->btn_14->setStyleSheet("color:#FFFFFF;font:20px;border:none;background-color:#000000;font-weight:bold;border-radius:10px;");
-    ui->btn_14->setEnabled(false);
+    ui->back->hide(); // +0x2c "back" (Ui_GuiderFilament::setupUi @0x18ef14)
+    ui->drop->hide();
+    ui->filamentType->setStyleSheet("color:#FFFFFF;font:20px;border:none;background-color:#000000;font-weight:bold;border-radius:10px;");
+    ui->filamentType->setEnabled(false);
     int temp = (int)MainWindow::instMainWindow->getNozzleRightRealTemp();
-    ui->label_10->setStyleSheet("color: #FFFFFF;font: 20px;");
-    ui->label_10->setText(tr("Preheating...   ") + QString::number(temp) + "/" + QString::number(m_targetTemp) + "\xe2\x84\x83");
+    ui->stepMsg->setStyleSheet("color: #FFFFFF;font: 20px;");
+    ui->stepMsg->setText(tr("Preheating...   ") + QString::number(temp) + "/" + QString::number(m_targetTemp) + "\xe2\x84\x83");
 }
 
 // ADDRESS: FIRMWAREEXE 0x0018dc00
@@ -1573,8 +1578,8 @@ void GuiderFilament::on_load_clicked()
 void GuiderFilament::on_cancel_clicked()
 {
     m_state = 0;
-    ui->label_10->setText(tr(""));
-    ui->label_10->setStyleSheet("color: #FFFFFF;font: 20px;");
+    ui->stepMsg->setText(tr(""));
+    ui->stepMsg->setStyleSheet("color: #FFFFFF;font: 20px;");
     m_serial->setNozzleHeat(0);
     m_timer->stop();
     initWidget();
@@ -1615,25 +1620,25 @@ void GuiderFilament::on_print_clicked()
 void GuiderLevelPrint::doStartLeveling()
 {
     m_serial->setCanPoweroff(false);
-    ui->w_20->show();
-    ui->w_08->hide();
-    ui->w_34->setStyleSheet("background-image: url(:/res/icon/home/step1.png);");
-    ui->w_40->setStyleSheet("background-image: url(:/res/icon/home/step2.png);");
-    ui->w_38->setStyleSheet("background-image: url(:/res/icon/home/step3.png);");
-    ui->w_4c->setStyleSheet("background-image: url(:/res/icon/home/step4.png);");
-    ui->w_44->setStyleSheet("font:20px;border:0px;color:#FFFFFF;");
-    ui->w_30->setStyleSheet("font:20px;border:0px;color:rgba(255,255,255,95);");
-    ui->w_3c->setStyleSheet("font:20px;border:0px;color:rgba(255,255,255,95);");
-    ui->w_50->setStyleSheet("font:20px;border:0px;color:rgba(255,255,255,95);");
-    ui->w_44->setText(tr("Homing"));
-    ui->w_30->setText(tr("Leveling"));
-    ui->w_3c->setText(tr("Vibration"));
-    ui->w_50->setText(tr("Completed"));
-    ui->w_4c->show();
-    ui->w_50->show();
+    ui->calibrateWidget->show();
+    ui->warnWidget->hide();
+    ui->step1->setStyleSheet("background-image: url(:/res/icon/home/step1.png);");
+    ui->step2->setStyleSheet("background-image: url(:/res/icon/home/step2.png);");
+    ui->step3->setStyleSheet("background-image: url(:/res/icon/home/step3.png);");
+    ui->step4->setStyleSheet("background-image: url(:/res/icon/home/step4.png);");
+    ui->step1_tip->setStyleSheet("font:20px;border:0px;color:#FFFFFF;");
+    ui->step2_tip->setStyleSheet("font:20px;border:0px;color:rgba(255,255,255,95);");
+    ui->step3_tip->setStyleSheet("font:20px;border:0px;color:rgba(255,255,255,95);");
+    ui->step4_tip->setStyleSheet("font:20px;border:0px;color:rgba(255,255,255,95);");
+    ui->step1_tip->setText(tr("Homing"));
+    ui->step2_tip->setText(tr("Leveling"));
+    ui->step3_tip->setText(tr("Vibration"));
+    ui->step4_tip->setText(tr("Completed"));
+    ui->step4->show();
+    ui->step4_tip->show();
     m_remainTime = 490;
     m_field158 = 0;
-    ui->label_24->setText("");
+    ui->remain->setText("");
     QTimer::singleShot(100, this, "1homeFirst()");
 }
 
@@ -1658,15 +1663,15 @@ void GuiderLevelPrint::doSaveCfg()
     } else {
         m_serial->sendGcodeCmd("SET_LED LED=chamber_led WHITE=0", true, APIType_0, false, false);
     }
-    ui->w_34->setStyleSheet("background-image: url(:/res/icon/home/levelF.png);");
-    ui->w_40->setStyleSheet("background-image: url(:/res/icon/home/levelF.png);");
-    ui->w_38->setStyleSheet("background-image: url(:/res/icon/home/levelF.png);");
-    ui->w_4c->setStyleSheet("background-image: url(:/res/icon/home/levelF.png);");
-    ui->w_44->setStyleSheet("font:20px;border:0px;color:#288C5D");
-    ui->w_30->setStyleSheet("font:20px;border:0px;color:#288C5D");
-    ui->w_3c->setStyleSheet("font:20px;border:0px;color:#288C5D");
-    ui->w_50->setStyleSheet("font:20px;border:0px;color:#288C5D");
-    ui->label_28->setText(tr("Completed") + " !");
+    ui->step1->setStyleSheet("background-image: url(:/res/icon/home/levelF.png);");
+    ui->step2->setStyleSheet("background-image: url(:/res/icon/home/levelF.png);");
+    ui->step3->setStyleSheet("background-image: url(:/res/icon/home/levelF.png);");
+    ui->step4->setStyleSheet("background-image: url(:/res/icon/home/levelF.png);");
+    ui->step1_tip->setStyleSheet("font:20px;border:0px;color:#288C5D");
+    ui->step2_tip->setStyleSheet("font:20px;border:0px;color:#288C5D");
+    ui->step3_tip->setStyleSheet("font:20px;border:0px;color:#288C5D");
+    ui->step4_tip->setStyleSheet("font:20px;border:0px;color:#288C5D");
+    ui->stepTip->setText(tr("Completed") + " !");
     m_serial->setCanPoweroff(true);
     QTimer::singleShot(3000, this, "1goLoadFilament()");
 }
@@ -1692,14 +1697,14 @@ void GuiderLevelPrint::saveCfg()
 // SYMBOL: _ZN16GuiderLevelPrint13preTestShaperEv
 void GuiderLevelPrint::preTestShaper()
 {
-    ui->w_34->setStyleSheet("background-image: url(:/res/icon/home/levelF.png);");
-    ui->w_40->setStyleSheet("background-image: url(:/res/icon/home/levelF.png);");
-    ui->w_38->setStyleSheet("background-image: url(:/res/icon/home/step3.png);");
-    ui->w_4c->setStyleSheet("background-image: url(:/res/icon/home/step4.png);");
-    ui->w_44->setStyleSheet("font:20px;border:0px;color:#288C5D");
-    ui->w_30->setStyleSheet("font:20px;border:0px;color:#288C5D");
-    ui->w_3c->setStyleSheet("font:20px;border:0px;color:#FFFFFF;");
-    ui->w_50->setStyleSheet("font:20px;border:0px;color:rgba(255,255,255,95);");
+    ui->step1->setStyleSheet("background-image: url(:/res/icon/home/levelF.png);");
+    ui->step2->setStyleSheet("background-image: url(:/res/icon/home/levelF.png);");
+    ui->step3->setStyleSheet("background-image: url(:/res/icon/home/step3.png);");
+    ui->step4->setStyleSheet("background-image: url(:/res/icon/home/step4.png);");
+    ui->step1_tip->setStyleSheet("font:20px;border:0px;color:#288C5D");
+    ui->step2_tip->setStyleSheet("font:20px;border:0px;color:#288C5D");
+    ui->step3_tip->setStyleSheet("font:20px;border:0px;color:#FFFFFF;");
+    ui->step4_tip->setStyleSheet("font:20px;border:0px;color:rgba(255,255,255,95);");
     QTimer::singleShot(50, this, "1startTestShaper()");
 }
 
@@ -1707,14 +1712,14 @@ void GuiderLevelPrint::preTestShaper()
 // SYMBOL: _ZN16GuiderLevelPrint18completeTestShaperEv
 void GuiderLevelPrint::completeTestShaper()
 {
-    ui->w_34->setStyleSheet("background-image: url(:/res/icon/home/levelF.png);");
-    ui->w_40->setStyleSheet("background-image: url(:/res/icon/home/levelF.png);");
-    ui->w_38->setStyleSheet("background-image: url(:/res/icon/home/levelF.png);");
-    ui->w_4c->setStyleSheet("background-image: url(:/res/icon/home/step4.png);");
-    ui->w_44->setStyleSheet("font:20px;border:0px;color:#288C5D");
-    ui->w_30->setStyleSheet("font:20px;border:0px;color:#288C5D");
-    ui->w_3c->setStyleSheet("font:20px;border:0px;color:#288C5D");
-    ui->w_50->setStyleSheet("font:20px;border:0px;color:#FFFFFF;");
+    ui->step1->setStyleSheet("background-image: url(:/res/icon/home/levelF.png);");
+    ui->step2->setStyleSheet("background-image: url(:/res/icon/home/levelF.png);");
+    ui->step3->setStyleSheet("background-image: url(:/res/icon/home/levelF.png);");
+    ui->step4->setStyleSheet("background-image: url(:/res/icon/home/step4.png);");
+    ui->step1_tip->setStyleSheet("font:20px;border:0px;color:#288C5D");
+    ui->step2_tip->setStyleSheet("font:20px;border:0px;color:#288C5D");
+    ui->step3_tip->setStyleSheet("font:20px;border:0px;color:#288C5D");
+    ui->step4_tip->setStyleSheet("font:20px;border:0px;color:#FFFFFF;");
     QTimer::singleShot(500, this, "1startSavePrinter()");
 }
 
@@ -1734,10 +1739,10 @@ void GuiderLevelPrint::doStartShaper()
 // SYMBOL: _ZN7License10initWidgetEv
 void License::initWidget()
 {
-    QFont font = ui->textEdit->font();
+    QFont font = ui->plainTextEdit->font();
     font.setPointSize(15);
-    ui->textEdit->setFont(font);
-    ui->textEdit->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    ui->plainTextEdit->setFont(font);
+    ui->plainTextEdit->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     m_flag = true;
     m_file.setFileName(":/res/icon/info/licenses.txt");
     if (m_file.exists()) {
@@ -1755,7 +1760,7 @@ void License::initWidget()
 void SetFanDialog::on_chamberDec_clicked()
 {
     m_chamberSpeed -= 0.1;
-    ui->label_04->setText(QString().number((int)(m_chamberSpeed * 100.0f)) + "%");
+    ui->labelChamberFan->setText(QString().number((int)(m_chamberSpeed * 100.0f)) + "%");
     m_serial->sendGcodeCmd("SET_FAN_SPEED FAN=chamber_fan SPEED=" + QString().number(m_chamberSpeed),
                            true, APIType_0, false, false);
 }
@@ -1765,7 +1770,7 @@ void SetFanDialog::on_chamberDec_clicked()
 void SetFanDialog::on_chamberInc_clicked()
 {
     m_chamberSpeed += 0.1;
-    ui->label_04->setText(QString().number((int)(m_chamberSpeed * 100.0f)) + "%");
+    ui->labelChamberFan->setText(QString().number((int)(m_chamberSpeed * 100.0f)) + "%");
     m_serial->sendGcodeCmd("SET_FAN_SPEED FAN=chamber_fan SPEED=" + QString().number(m_chamberSpeed),
                            true, APIType_0, false, false);
 }
@@ -1778,8 +1783,8 @@ void SetFanDialog::on_chamberInc_clicked()
 // SYMBOL: _ZN14ChangeFilament10initWidgetEv
 void ChangeFilament::initWidget()
 {
-    ui->w_10->setStyleSheet("color:#FFFFFF;font:20px;border:none;background-color:#3993FA;font-weight:bold;border-radius:10px;");
-    ui->w_10->setEnabled(true);
+    ui->showFilamentType->setStyleSheet("color:#FFFFFF;font:20px;border:none;background-color:#3993FA;font-weight:bold;border-radius:10px;");
+    ui->showFilamentType->setEnabled(true);
     m_targetTemp = 220;
     m_field3c = 40;
     m_isIdle = false;
@@ -1790,13 +1795,13 @@ void ChangeFilament::initWidget()
     m_timer->stop();
     m_state = 0;
     showFilamentType(m_filType, false);
-    ui->w_08->hide();
-    ui->btn_14->show();
-    ui->w_28->hide();
-    ui->label_0c->setStyleSheet("color: #FFFFFF;font: 18px;");
-    ui->label_0c->setText(tr("Select the filament and load it according to the \ninstructions below.  Click [Start]"));
+    ui->close->hide();
+    ui->start->show();
+    ui->again->hide();
+    ui->description->setStyleSheet("color: #FFFFFF;font: 18px;");
+    ui->description->setText(tr("Select the filament and load it according to the \ninstructions below.  Click [Start]"));
     m_serial->setNozzleHeat(0);
-    ui->w_18->setStyleSheet("background-image: url(:/res/icon/filament/changeFilamentPro.png);background-repeat: no-repeat;color:#FFFFFF");
+    ui->labelImage->setStyleSheet("background-image: url(:/res/icon/filament/changeFilamentPro.png);background-repeat: no-repeat;color:#FFFFFF");
 }
 
 // ADDRESS: FIRMWAREEXE 0x001a66ec
@@ -1804,15 +1809,15 @@ void ChangeFilament::initWidget()
 void ChangeFilament::on_start_clicked()
 {
     if (m_state == 0) {
-        ui->w_10->setEnabled(false);
-        ui->w_08->show();
-        ui->btn_14->hide();
-        ui->btn_14->setText(tr("Start"));
-        ui->w_28->hide();
+        ui->showFilamentType->setEnabled(false);
+        ui->close->show();
+        ui->start->hide();
+        ui->start->setText(tr("Start"));
+        ui->again->hide();
         m_serial->setNozzleHeat(m_targetTemp);
         m_state = 1;
-        ui->label_0c->setStyleSheet("color: #FFFFFF;font: 18px;");
-        ui->label_0c->setText(tr("Heating, please wait..."));
+        ui->description->setStyleSheet("color: #FFFFFF;font: 18px;");
+        ui->description->setText(tr("Heating, please wait..."));
         if (!m_timer->isActive()) {
             m_timer->start(1000);
         }
@@ -1820,10 +1825,10 @@ void ChangeFilament::on_start_clicked()
         QTimer::singleShot(50, this, "1moveCenter()");
     } else if (m_state == 2) {
         m_state = 3;
-        ui->w_08->hide();
-        ui->btn_14->hide();
-        ui->label_0c->setStyleSheet("color: #FFFFFF;font: 20px;");
-        ui->label_0c->setText(tr("Loading, please wait..."));
+        ui->close->hide();
+        ui->start->hide();
+        ui->description->setStyleSheet("color: #FFFFFF;font: 20px;");
+        ui->description->setText(tr("Loading, please wait..."));
     } else if (m_state == 5) {
         closeWidget();
     }
@@ -1895,7 +1900,7 @@ void CloudSliceProgressDialog::setProgressValue(int value)
 {
     value = qBound(0, value, 100);
     ui->progressBar->setValue(value);
-    ui->label_08->setText(QString("%1%").arg(value));
+    ui->label_progress->setText(QString("%1%").arg(value));
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026494c
