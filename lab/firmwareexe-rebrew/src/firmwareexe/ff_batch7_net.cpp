@@ -334,7 +334,7 @@ public:
     std::string m_printerName;    // +0x00 (printerName/setPrinterName pass this as the string object)
     uint8_t m_pad0[0x1c];           // +0x04..+0x1f
     uint8_t m_connectMode;        // +0x20 (getConnectMode: ldrb [r4,#0x20] @0x0020fe64)
-    bool m_bindStatus;            // +0x21 (getBindStatus: ldrb [r4,#0x21] @0x0020fe84)
+    uint8_t m_bindStatus;         // +0x21 (getBindStatus ldrb @0x20fe84; setBindStatusEh strb.w raw @0x210266, no bool normalization)
     uint8_t m_pad1[2];              // +0x22..+0x23
     mutable ffsdk::Mutex m_mutex; // +0x24 (MutexLocker(this+0x24) in every accessor; 0x18 -> ends +0x3c)
     pthread_t m_tid;              // +0x3c (stop: ldr [r0,#0x3c] @0x0020ff48)
@@ -345,7 +345,7 @@ public:
     ConnectStatus m_status;       // +0x50 (status: ldr [r4,#0x50] @0x0020fed4; statusCode: ldr [r4,#0x50])
 
     uint8_t getConnectMode();
-    bool getBindStatus();
+    uint8_t getBindStatus();
     ConnectStatus status() const;
     void setStatus(ConnectStatus s);
     void setConnectMode(unsigned char mode);
@@ -690,7 +690,7 @@ uint8_t OrcaMulticast::getConnectMode()
 
 // ADDRESS: FIRMWAREEXE 0x0020fe84
 // SYMBOL: _ZN13OrcaMulticast13getBindStatusEv
-bool OrcaMulticast::getBindStatus()
+uint8_t OrcaMulticast::getBindStatus()
 {
     ffsdk::MutexLocker locker(&m_mutex);
     return m_bindStatus;
@@ -712,13 +712,13 @@ void OrcaMulticast::setStatus(OrcaMulticast::ConnectStatus s)
     m_status = s;
 }
 
-// setBindStatus @0x210118 (530B) / setConnectMode @0x21032c (528B)
-// have no toml rows yet (toml-owning lane binds SIZE + Qt CFLAGS;
-// verified with explicit --va/--size/--symbol/--cflags: setConnectMode
-// RELOC 528/528, setBindStatus SIZE_MISMATCH 540 vs 530 -- stock
-// allocates this->r6/mode->r7 vs rebuilt r7/r5 (callee-saved
-// assignment flip) plus 7 extra instructions in the second/third
-// fromAscii sequences; left for firmwareexe-near-miss-and-exact).
+// setBindStatus @0x210118 (530B) / setConnectMode @0x21032c (528B):
+// both RELOC under the Qt cflags in rebrew-functions.toml.
+// setBindStatus differs from setConnectMode only in the field
+// type: m_bindStatus is uint8_t (strb.w raw @0x210266, no bool
+// normalization), matching ff_batch9_dtors_extra.cpp; a bool
+// field made GCC 4.9 emit the normalization sequence
+// (adds r5,#0 / it ne / movne r5,#1, +10B SIZE_MISMATCH).
 // Stock pattern (asm): MutexLocker(this+0x24) at sp+4, qDebug() <<
 // "../source/httplib/orcaMulticast.cpp" << __FUNCTION__ << "mode: "
 // << (int)mode, then strb mode to +0x21/+0x20 after ~QDebug,
@@ -740,7 +740,7 @@ void OrcaMulticast::setConnectMode(unsigned char mode)
 void OrcaMulticast::setBindStatus(unsigned char bindStatus)
 {
     ffsdk::MutexLocker locker(&m_mutex);
-    qDebug() << "../source/httplib/orcaMulticast.cpp" << __FUNCTION__ << "mode: " << (int)bindStatus;
+    qDebug() << "../source/httplib/orcaMulticast.cpp" << "setBindStatus" << "mode: " << (int)bindStatus;
     m_bindStatus = bindStatus;
 }
 
