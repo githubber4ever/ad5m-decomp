@@ -89,7 +89,6 @@ class QTimerEvent;
 class QChildEvent;
 class QObject {
 public:
-    void *d_ptr;
     explicit QObject(QObject *parent = 0);
     // Qt4.8.6 QObject virtual order per stock 56B vtables
     // (_ZTV14HttpCmdManager/_ZTV19GlobalDomainManager, 12 slots):
@@ -110,7 +109,14 @@ public:
     virtual void customEvent(QEvent *);
     virtual void connectNotify(const char *);
     virtual void disconnectNotify(const char *);
+    // d_ptr at +0x04 (after vptr at +0x00); declared after the
+    // virtuals so it does not precede the vptr in source order.
+    // Stock QObject is 8B (vptr + d_ptr); derived members start +0x08.
+    void *d_ptr;
 };
+
+typedef char netcloud_qobject_size[(sizeof(QObject) == 0x08) ? 1 : -1];
+typedef char netcloud_qobject_dptr_off[(offsetof(QObject, d_ptr) == 0x04) ? 1 : -1];
 
 // Real Qt 4.8.6 QMutex (single QMutexData* d, 4B on ARM32; qmutex.h)
 // when built with the Qt include path; stub fallback preserves RELOC
