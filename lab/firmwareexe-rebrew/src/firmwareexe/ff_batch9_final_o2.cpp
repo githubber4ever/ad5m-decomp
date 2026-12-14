@@ -73,7 +73,10 @@ class Config {
 public:
     // Head/tail typed per canonical ff_batch8_config_set.cpp Config
     // (Json::Value m_root +0x00 .. m_cloudSliceProgressDialogClosed
-    // +0x2ec, sizeof 0x2f0). This TU only calls Config methods through
+    // +0x2ec, raw[0x2f0] .. +0x2ef, then ffsdk::Mutex m_mutex
+    // +0x2f0, sizeof 0x308). Stock evidence: getInstance @0xf74ea
+    // `movw #776` (0x308) for `new Config`; getManualEnvLock
+    // @0xecb86 locks mutex at this+0x2f0. This TU only calls Config methods through
     // GetConfigFile::configFile(), so the verified +0x1e0 block map
     // from initWebConsoleInfo @0xec878 is recorded here without
     // respelling members (respelling is codegen-neutral but churns
@@ -90,6 +93,7 @@ public:
     // user/pass are at +0x1bc/+0x1c0 per getWebConsoleUser
     // @0xeee08 add.w #444), so no names are invented here.
     uint8_t raw[0x2f0];
+    ffsdk::Mutex m_mutex; // +0x2f0 (sizeof(Config)==0x308, see above)
     void initWebConsoleInfo();
     bool getUpdateTestEnv();
     bool getManualEnvLock(); // _ZN6Config16getManualEnvLockEv @0x000ecb84 (no getEnvLock symbol)
