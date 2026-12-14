@@ -37,6 +37,49 @@ struct StatusRsp;
 
 class QString {
 public:
+    // _ZN7QString11shared_nullE: OBJECT GLOBAL @0x6a1598, .bss sec26,
+    // 20B (qstring.h Data: ref/alloc/size/data/bitfields/array[1]).
+    // mustStopConnect/OnOpened/OnFailed load 0x6a1598 via MOVW/MOVT
+    // (@0x15fe1c/@0x164b44/@0x164bec) for QDebug Buffer init -- the
+    // stock COPY-reloc target, not a TU-local static. Decl only
+    // here: definition (QtCore) owns the storage, cf.
+    // ff_batch9_config_str.cpp `static Data shared_null`.
+    struct Data {
+        int ref; // QBasicAtomicInt (4B); int spelling matches ff_batch9_config_str.cpp
+        int alloc;
+        int size;
+        unsigned short *data;
+        unsigned short clean : 1;
+        unsigned short simpletext : 1;
+        unsigned short righttoleft : 1;
+        unsigned short asciiCache : 1;
+        unsigned short capacity : 1;
+        unsigned short reserved : 11;
+        unsigned short array[1];
+        inline void ref_atomic_ref() {
+#if defined(__has_include) && __has_include(<QtCore/QBasicAtomicInt>)
+            // QBasicAtomicInt::ref() on the same 4B word; int<->atomic
+            // cast keeps the ldrex/add.w/strex/teq.w shape stock.
+            reinterpret_cast<QBasicAtomicInt *>(&ref)->ref();
+#else
+            register int newValue;
+            register int result;
+            asm volatile("0:\n"
+                         "ldrex %[newValue], [%[_q_value]]\n"
+                         "add %[newValue], %[newValue], #1\n"
+                         "strex %[result], %[newValue], [%[_q_value]]\n"
+                         "teq %[result], #0\n"
+                         "bne 0b\n"
+                         : [newValue] "=&r" (newValue),
+                           [result] "=&r" (result),
+                           "+m" (ref)
+                         : [_q_value] "r" (&ref)
+                         : "cc", "memory");
+            (void)newValue;
+#endif
+        }
+    };
+    static Data shared_null;
     void *d;
     QString(const QString &other);
     ~QString();
@@ -88,30 +131,17 @@ public:
     QTextStream &operator<<(char c);
     QTextStream &operator<<(int i);
 };
-struct PolarSharedNullData {
-#if POLAR_QT_ATOMIC
-    QBasicAtomicInt ref;
-#else
-    int ref;
-#endif
-    int alloc;
-    int size;
-    void *data;
-    unsigned short flags;
-    unsigned short array[1];
-};
-static PolarSharedNullData polar_shared_null;
 class QDebug {
     struct Buffer {
         void *d;
-        Buffer() : d(&polar_shared_null) {
+        Buffer() : d(&QString::shared_null) {
 #if POLAR_QT_ATOMIC
-            static_cast<PolarSharedNullData *>(d)->ref.ref();
+            static_cast<QString::Data *>(d)->ref_atomic_ref();
 #else
             {
                 register int newValue;
                 register int result;
-                int *refp = &static_cast<PolarSharedNullData *>(d)->ref;
+                int *refp = &static_cast<QString::Data *>(d)->ref;
                 asm volatile("0:\n"
                              "ldrex %[newValue], [%[_q_value]]\n"
                              "add %[newValue], %[newValue], #1\n"
