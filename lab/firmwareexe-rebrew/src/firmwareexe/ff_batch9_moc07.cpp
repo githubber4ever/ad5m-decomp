@@ -116,8 +116,11 @@ public:
     // real Qt 4.8.6 QDialog ends @+0x14, stub QDialog is vptr-only.
     // Pad keeps ui at +0x14 and sizeof 0x18 under either arm
     // (moc_guider_print_state.cpp precedent); no member is accessed
-    // in this moc TU, so anchored bodies cannot move.
-    uint8_t pad_qdialog[0x14 - sizeof(QDialog)];
+    // in this moc TU, so anchored bodies cannot move. Guarded size:
+    // LP64 hosts widen real-Qt QDialog past 0x14, where the bare
+    // subtraction underflows; the ternary keeps the host parseable
+    // while the ARM32 (ILP32) size stays byte-identical.
+    uint8_t pad_qdialog[(sizeof(QDialog) < 0x14) ? (0x14 - sizeof(QDialog)) : 0];
     Ui_GuiderStart *ui; // +0x14
     // firmwareExe .symtab sec26 (.bss) 4B OBJECT
     // _ZN11GuiderStart15instGuiderStartE @0x6a2214 (canonical

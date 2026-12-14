@@ -35,6 +35,10 @@ Clean-room C reconstruction of the missing Allwinner vendor services for G02 OP-
 
 ## Verification
 
-```sh
-python3 build/optee-ce-sid/verify_all.py
-```
+These sources are copied into the OP-TEE source tree and built by
+`tools/build/build-stock-optee.sh SOURCE_TAR OUTPUT_DIR [STOCK_OPTEE_COMPARISON_REFERENCE]`,
+which applies `vendor/optee/stock-patches/` (including
+`0026-source-vendor-ce-sid-and-sunxi-utils-wiring.patch`), records their
+SHA-256 hashes in `OUTPUT_DIR/host-sources.sha256`, builds the full image
+with the pinned Linaro 5.3.1 toolchain, and compares against the stock
+reference when one is supplied. There is no standalone `verify_all.py`.
