@@ -478,6 +478,7 @@ Json::ValueIterator::ValueIterator(const ValueIterator &other)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002adde8
+// SYMBOL: _ZN4Json5Value11CommentInfoC2Ev
 Json::Value::CommentInfo::CommentInfo()
     : comment_(0)
 {
@@ -505,30 +506,35 @@ Json::Value::CZString &Json::Value::CZString::operator=(CZString &&other)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002ae2a4
+// SYMBOL: _ZNK4Json5Value8CZString5indexEv
 unsigned int Json::Value::CZString::index() const
 {
     return index_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002ae2bc
+// SYMBOL: _ZNK4Json5Value8CZString4dataEv
 const char *Json::Value::CZString::data() const
 {
     return cstr_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002ae2d4
+// SYMBOL: _ZNK4Json5Value8CZString6lengthEv
 unsigned int Json::Value::CZString::length() const
 {
     return storage_.length_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002ae2f0
+// SYMBOL: _ZNK4Json5Value8CZString14isStaticStringEv
 bool Json::Value::CZString::isStaticString() const
 {
     return storage_.policy_ == noDuplication;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002ae800
+// SYMBOL: _ZNK4Json5Value4typeEv
 Json::ValueType Json::Value::type() const
 {
     return static_cast<ValueType>(bits_.value_type_);
@@ -546,60 +552,70 @@ void Json::Value::initBasic(ValueType type, bool allocated)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b19e8
+// SYMBOL: _ZNK4Json5Value10hasCommentENS_16CommentPlacementE
 bool Json::Value::hasComment(CommentPlacement placement) const
 {
     return comments_ != 0 && comments_[placement].comment_ != 0;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b1ab4
+// SYMBOL: _ZN4Json5Value14setOffsetStartEi
 void Json::Value::setOffsetStart(int start)
 {
     start_ = start;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b1acc
+// SYMBOL: _ZN4Json5Value14setOffsetLimitEi
 void Json::Value::setOffsetLimit(int limit)
 {
     limit_ = limit;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b1ae4
+// SYMBOL: _ZNK4Json5Value14getOffsetStartEv
 int Json::Value::getOffsetStart() const
 {
     return start_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b1afc
+// SYMBOL: _ZNK4Json5Value14getOffsetLimitEv
 int Json::Value::getOffsetLimit() const
 {
     return limit_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b25fc
+// SYMBOL: _ZN4Json12StaticStringC2EPKc
 Json::StaticString::StaticString(const char *czstring)
     : c_str_(czstring)
 {
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b2618
+// SYMBOL: _ZNK4Json12StaticString5c_strEv
 const char *Json::StaticString::c_str() const
 {
     return c_str_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b2630
+// SYMBOL: _ZN4Json5Value7setTypeENS_9ValueTypeE
 void Json::Value::setType(ValueType v)
 {
     bits_.value_type_ = static_cast<unsigned char>(v);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b264c
+// SYMBOL: _ZNK4Json5Value11isAllocatedEv
 bool Json::Value::isAllocated() const
 {
     return bits_.allocated_;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b2674
+// SYMBOL: _ZN4Json5Value14setIsAllocatedEb
 void Json::Value::setIsAllocated(bool v)
 {
     bits_.allocated_ = v;
@@ -610,11 +626,21 @@ void Json::Value::setIsAllocated(bool v)
 // order (0x002ae318 Value(ValueType) .. 0x002b5680 PathArgument(&&)),
 // grouped with the anchored json_value cluster above instead of
 // sitting between the FastWriter declaration and its definitions.
+// VA order (symtab): begin() const 0x2b1bdc, end() const 0x2b1c2c,
+// begin() 0x2b1c7c, end() 0x2b1ccc.
 // SYMBOL: _ZNK4Json5Value5beginEv
 Json::ValueConstIterator Json::Value::begin() const
 {
     if (type() == arrayValue || type() == objectValue)
         return ValueConstIterator(value_.map_->begin());
+    return ValueConstIterator(value_.map_->begin(), true);
+}
+
+// SYMBOL: _ZNK4Json5Value3endEv
+Json::ValueConstIterator Json::Value::end() const
+{
+    if (type() == arrayValue || type() == objectValue)
+        return ValueConstIterator(value_.map_->end());
     return ValueConstIterator(value_.map_->begin(), true);
 }
 
@@ -966,6 +992,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002b6524
+// SYMBOL: _ZN4Json8FeaturesC2Ev
 Json::Features::Features()
     : allowComments_(true),
       strictRoot_(false),
@@ -1048,6 +1075,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002b65c8
+// SYMBOL: _ZN4Json6Reader15containsNewLineEPKcS2_
 bool Json::Reader::containsNewLine(Location begin, Location end)
 {
     for (; begin < end; ++begin)
@@ -1057,6 +1085,7 @@ bool Json::Reader::containsNewLine(Location begin, Location end)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b7128
+// SYMBOL: _ZN4Json6Reader10skipSpacesEv
 void Json::Reader::skipSpaces()
 {
     while (current_ != end_) {
@@ -1069,6 +1098,7 @@ void Json::Reader::skipSpaces()
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b7170
+// SYMBOL: _ZN4Json6Reader5matchEPKci
 bool Json::Reader::match(Location pattern, int patternLength)
 {
     if (end_ - current_ < patternLength)
@@ -1082,6 +1112,7 @@ bool Json::Reader::match(Location pattern, int patternLength)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b8990
+// SYMBOL: _ZN4Json6Reader11getNextCharEv
 Json::Reader::Char Json::Reader::getNextChar()
 {
     if (current_ == end_)
@@ -1090,6 +1121,7 @@ Json::Reader::Char Json::Reader::getNextChar()
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b89c0
+// SYMBOL: _ZNK4Json6Reader24getLocationLineAndColumnEPKcRiS3_
 void Json::Reader::getLocationLineAndColumn(Location location, int &line, int &column) const
 {
     Location current = begin_;
@@ -1182,6 +1214,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002b8f94
+// SYMBOL: _ZN4Json9OurReader15containsNewLineEPKcS2_
 bool Json::OurReader::containsNewLine(Location begin, Location end)
 {
     for (; begin < end; ++begin)
@@ -1191,6 +1224,7 @@ bool Json::OurReader::containsNewLine(Location begin, Location end)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b9c14
+// SYMBOL: _ZN4Json9OurReader10skipSpacesEv
 void Json::OurReader::skipSpaces()
 {
     while (current_ != end_) {
@@ -1203,6 +1237,7 @@ void Json::OurReader::skipSpaces()
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b9c5c
+// SYMBOL: _ZN4Json9OurReader5matchEPKci
 bool Json::OurReader::match(Location pattern, int patternLength)
 {
     if (end_ - current_ < patternLength)
@@ -1216,6 +1251,7 @@ bool Json::OurReader::match(Location pattern, int patternLength)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002bb608
+// SYMBOL: _ZN4Json9OurReader11getNextCharEv
 Json::OurReader::Char Json::OurReader::getNextChar()
 {
     if (current_ == end_)
@@ -1224,6 +1260,7 @@ Json::OurReader::Char Json::OurReader::getNextChar()
 }
 
 // ADDRESS: FIRMWAREEXE 0x002bb638
+// SYMBOL: _ZNK4Json9OurReader24getLocationLineAndColumnEPKcRiS3_
 void Json::OurReader::getLocationLineAndColumn(Location location, int &line, int &column) const
 {
     Location current = begin_;
@@ -1304,18 +1341,21 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x002c30e4
+// SYMBOL: _ZN4Json10FastWriter23enableYAMLCompatibilityEv
 void Json::FastWriter::enableYAMLCompatibility()
 {
     yamlCompatibilityEnabled_ = true;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002c30fc
+// SYMBOL: _ZN4Json10FastWriter20dropNullPlaceholdersEv
 void Json::FastWriter::dropNullPlaceholders()
 {
     dropNullPlaceholders_ = true;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002c3114
+// SYMBOL: _ZN4Json10FastWriter18omitEndingLineFeedEv
 void Json::FastWriter::omitEndingLineFeed()
 {
     omitEndingLineFeed_ = true;
