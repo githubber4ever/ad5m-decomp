@@ -29,6 +29,17 @@ public:
     // m_closed bool@+0x18 (closeEvent @0x264f28 sets it); sizeof 0x1c.
     Ui::CloudSliceProgressDialog *ui; // +0x14
     bool m_closed;                    // +0x18
+    // Ctor/dtor/metaObject/qt_metacast/qt_metacall in .symtab
+    // (_ZN24CloudSliceProgressDialogC1EP7QWidget @0x264c28,
+    // D1Ev/D0Ev @0x264a5c/0x264c0c, metaObject @0x2721cc,
+    // qt_metacast @0x272210, qt_metacall @0x27223c); decl-only
+    // here (bodies in canonical TUs), declared so this header is
+    // a usable canonical declaration, not a data-only fragment.
+    CloudSliceProgressDialog(QWidget *parent = 0);
+    virtual ~CloudSliceProgressDialog();
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual void closeEvent(QCloseEvent *e); // stock _ZTV slot32 override
     void sig_cancelSlice();
     void setProgressValue(int value);

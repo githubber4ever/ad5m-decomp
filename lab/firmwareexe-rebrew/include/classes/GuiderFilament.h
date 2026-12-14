@@ -51,6 +51,16 @@ public:
     int m_state;                // +0x34
     int m_stateCountdown;       // +0x38
     int m_extrudeAmount;        // +0x3c
+    // Ctor/dtor/metaObject/qt_metacast/qt_metacall in .symtab
+    // (_ZN14GuiderFilamentC1EP7QWidget @0x18e694,
+    // D1Ev/D0Ev @0x18dcd8/0x18dea0, metaObject @0x26d430,
+    // qt_metacast @0x26d498, qt_metacall @0x26d4c4); decl-only
+    // here (bodies in canonical TUs).
+    GuiderFilament(QWidget *parent = 0);
+    virtual ~GuiderFilament();
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     void initWidget();
     void on_cancel_clicked();
     void on_print_clicked();

@@ -29,6 +29,16 @@ public:
     // (slot_move @0x17f57c homeManager/sendGcodeCmd); sizeof 0x1c.
     Ui::WaitTempArrive *ui; // +0x14
     SerialObject *m_serial; // +0x18
+    // Ctor/dtor/metaObject/qt_metacast/qt_metacall in .symtab
+    // (_ZN14WaitTempArriveC1EP7QWidget @0x17fbe8,
+    // D1Ev/D0Ev @0x17fa24/0x17fbcc, metaObject @0x26ce54,
+    // qt_metacast @0x26ce88, qt_metacall @0x26ceb4); decl-only
+    // here (bodies in canonical TUs).
+    WaitTempArrive(QWidget *parent = 0);
+    virtual ~WaitTempArrive();
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     void on_close_clicked();
     void slot_move();
     void slot_timer();

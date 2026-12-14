@@ -44,6 +44,16 @@ public:
     bool m_zStop;                  // +0x24
     uint8_t pad_25[3];             // +0x25..+0x27
     int m_servoAngle;              // +0x28
+    // Ctor/dtor/metaObject/qt_metacast/qt_metacall in .symtab
+    // (_ZN8MoreInfoC1EP7QWidget @0x92e30, D1Ev/D0Ev
+    // @0x923dc/0x92538, metaObject @0x268208, qt_metacast
+    // @0x2685b4, qt_metacall @0x2685e0); decl-only here
+    // (bodies in canonical TUs ff_batch11_moreinfo.cpp et al.).
+    MoreInfo(QWidget *parent = 0);
+    virtual ~MoreInfo();
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     // Qt4 meta-object declarations (qt_meta_data_MoreInfo @0x3d6a64:
     // methodCount 100 = 1 signal + 99 slots, signalCount 1;
     // qt_meta_stringdata_MoreInfo @0x3d6228 2108B). All void(); sole
