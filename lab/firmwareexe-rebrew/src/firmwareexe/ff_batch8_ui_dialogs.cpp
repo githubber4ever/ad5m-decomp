@@ -3,6 +3,7 @@
 #include <unistd.h>
 #include <pthread.h>
 #include <string>
+#include <vector>
 
 // Local Qt stubs (this TU predates the Qt-header batch-11 pattern and its
 // recorded cflags carry no Qt -I path; stub layouts match the disassembly).
@@ -295,6 +296,42 @@ public:
 // Hoisted decls: UpdateMainDialog/AppClient bodies dereference
 // MainWindow/UpdateManager (bodies in VA order below).
 
+// Canonical Filament_Type (language_filament_ui.cpp values proven by
+// on_btn*_clicked stores to [this+0x1c]: PLA=1/220C @0x1195ec, etc.;
+// moc confirmType(Filament_Type,int) _ZN14SelectFilament11confirmTypeE13Filament_Typei).
+enum Filament_Type {
+    Filament_None = 0,
+    Filament_PLA = 1,
+    Filament_PLA_CF = 2,
+    Filament_ABS = 3,
+    Filament_PETG = 4,
+    Filament_PETG_CF = 5,
+    Filament_PA = 6,
+    Filament_TPU = 7,
+    Filament_PC = 8,
+    Filament_PAHT = 9,
+    Filament_PA_CF = 10,
+    Filament_PET_CF = 11,
+    Filament_Custom = 12
+};
+// Canonical Language_Type (language_filament_ui.cpp/moc_language.cpp:
+// LANG_* = 7 skipped in all TUs, no evidenced enumerator; do not invent).
+enum Language_Type {
+    LANG_ENGLISH = 0,
+    LANG_CHINESE = 1,
+    LANG_GERMAN = 2,
+    LANG_KOREAN = 3,
+    LANG_JAPANESE = 4,
+    LANG_FRENCH = 5,
+    LANG_SPANISH = 6,
+    LANG_ITALIANO = 8,
+    LANG_PORTUGUESE = 9,
+    LANG_TURKISH = 10,
+    LANG_RUSSIAN = 11,
+    LANG_CHINESE_TRA = 12,
+    LANG_POLISH = 13
+};
+
 class ServerListener {
 public:
     void setBindStatus(unsigned char status);
@@ -345,6 +382,7 @@ namespace Ui {
 struct UpdateMainDialog;
 struct GuiderFilament;
 struct ExtruderTypeInfo;
+struct SelectFilament;
 }
 class MainWindow {
 public:
@@ -582,14 +620,16 @@ public:
 
 class GuiderLevelPrint : public QDialog {
 public:
-    // Ui head: waitWidget +0x24 (ldr [r3,#0x24] in preAutoCalibration
+    // Ui head: label_24 +0x24 (ldr [r3,#0x24] in preAutoCalibration
     // 0x001906e4/goLoadFilament 0x001916a8); stock type is QLabel*
     // label_24 (ff_batch11_dialogs.cpp Ui::GuiderLevelPrint +0x24,
     // setObjectName slot); stub QWidget keeps setVisible slot +0x34
     // codegen-identical, other slots unnamed.
     struct Ui {
         void *pad[9];
-        QWidget *waitWidget; // +0x24 QLabel* label_24 in stock Ui
+        QWidget *label_24; // +0x24 QLabel* label_24 in stock Ui
+                           // (ff_batch11_dialogs.cpp Ui::GuiderLevelPrint
+                           // +0x24; ldr [ui,#0x24] @0x190714)
     };
     struct Point {
         float x, y, z;
@@ -627,7 +667,7 @@ void GuiderLevelPrint::preAutoCalibration()
     if (!m_timer->isActive()) {
         m_timer->start(1000);
     }
-    ui->waitWidget->setVisible(true);
+    ui->label_24->setVisible(true);
     QTimer::singleShot(100, this, "1doAutoCalibration()");
 }
 
@@ -635,7 +675,7 @@ void GuiderLevelPrint::preAutoCalibration()
 void GuiderLevelPrint::goLoadFilament()
 {
     m_timer->stop();
-    ui->waitWidget->setVisible(false);
+    ui->label_24->setVisible(false);
     m_remainTime = 0;
     if (!GuiderFilament::instGuiderFilament) {
         GuiderFilament::instGuiderFilament = new GuiderFilament(0);
@@ -648,19 +688,32 @@ void GuiderLevelPrint::goLoadFilament()
 // MachineInfo & ChangeFilament modal launchers
 // ============================================================
 
+namespace Ui { class Language; }
+
 class Language : public QDialog {
 public:
-    // Canonical ui +0x14 (ff_batch11_kb_temp.cpp ExtruderTypeInfo
-    // pattern; printer_dialogs.cpp GuiderLevelPrint ui +0x14).
+    // Canonical ui +0x14 (language_filament_ui.cpp Language: Ui::Language
+    // *ui, ctor new Ui::Language str [this,#20] @0x127178; sizeof 0x18
+    // proven by new(0x18) @0x19d672 in on_btnLanguage_clicked below).
     uint8_t pad0[0x14 - sizeof(QDialog)];
-    void *ui; // +0x14 (type unnamed in this TU)
+    Ui::Language *ui; // +0x14
     Language(QWidget *parent = 0);
     // _ZN8Language12instLanguageE @0x006a20c4 size 4 .bss (no g_language in .symtab)
     static Language *instLanguage;
 };
 
+namespace Ui { class MachineInfo; }
+
 class MachineInfo : public QDialog {
 public:
+    // Canonical head (machine_info.cpp MachineInfo: Ui::MachineInfo *ui
+    // +0x14 per ff_batch11_moreinfo.cpp; SerialObject *m_serial +0x18
+    // ctor 0x19ff0c getInstance store; QTimer *m_backTimer +0x1c).
+    // Only signals/slots used here; offsets unchanged.
+    uint8_t pad0[0x14 - sizeof(QDialog)];
+    Ui::MachineInfo *ui;    // +0x14
+    SerialObject *m_serial; // +0x18
+    QTimer *m_backTimer;    // +0x1c
     void on_btnLanguage_clicked();
     void on_btnExtruderType_clicked();
 };
@@ -698,13 +751,13 @@ void MachineInfo::on_btnExtruderType_clicked()
 
 class SelectFilament : public QDialog {
 public:
-    // Canonical head (language_filament_ui.cpp SelectFilament + binary
-    // on_btnPLA_clicked 0x001195ec: str [this+0x18]=temp, [this+0x1c]=type;
-    // Filament_Type in language_filament_ui.cpp, int here, no enum in
-    // this TU). Singleton only used here.
-    uint8_t pad0[0x18 - sizeof(QDialog)];
+    // Canonical head (language_filament_ui.cpp SelectFilament: Ui::
+    // SelectFilament *ui +0x14 ctor str @0x1198d0; binary
+    // on_btnPLA_clicked 0x001195ec: str [this+0x18]=temp, [this+0x1c]=type).
+    uint8_t pad0[0x14 - sizeof(QDialog)];
+    Ui::SelectFilament *ui; // +0x14
     int m_temp; // +0x18
-    int m_type; // +0x1c (Filament_Type)
+    Filament_Type m_type; // +0x1c (sizeof 0x20, new(32) @0x11f6be)
     SelectFilament(QWidget *parent = 0);
     // _ZTI14SelectFilament base == _ZTI7QDialog (not QWidget); singleton
     // _ZN14SelectFilament18instSelectFilamentE @0x006a2068 size 4 .bss
@@ -789,10 +842,18 @@ public:
 
 class HttpCmdManager {
 public:
-    // Canonical head per ff_batch11_serial_app.cpp/ff_batch10_net_cloud.cpp
-    // HttpCmdManager (QObject): m_stop +0x08, m_mqttOnline +0x09,
-    // m_thread +0x0c, m_threadStarted +0x10, m_mutex +0x14,
-    // m_acks +0x18; only stop() used here, offsets unchanged.
+    // Canonical layout (ff_batch10_net_cloud.cpp HttpCmdManager):
+    // AckItem (5 std::string ackMsg args) m_acks +0x18, m_s24/m_s28/
+    // m_s2c strings +0x24..+0x2c, trailing m_u30/m_u38/m_u40/m_u48/
+    // m_net +0x30..+0x50 (widths canonical; no evidenced names).
+    // Only stop() used here; decltype-only tail keeps sizeof canonical.
+    struct AckItem {
+        std::string a;
+        std::string b;
+        std::string c;
+        std::string d;
+        std::string e;
+    };
     uint8_t pad0[0x08];
     bool m_stop;            // +0x08
     bool m_mqttOnline;      // +0x09
@@ -800,6 +861,15 @@ public:
     bool m_threadStarted;   // +0x10
     uint8_t pad1[0x14 - 0x11];
     QMutex m_mutex;         // +0x14 (4B stub QMutex)
+    std::vector<AckItem> m_acks; // +0x18 (size 0x0c -> 0x24)
+    std::string m_s24; // +0x24
+    std::string m_s28; // +0x28
+    std::string m_s2c; // +0x2c
+    uint64_t m_u30;    // +0x30
+    uint32_t m_u38;    // +0x38
+    uint64_t m_u40;    // +0x40
+    uint64_t m_u48;    // +0x48
+    void *m_net;       // +0x50 (AppNetworkManager* canonical, pointer-only here)
     void stop();
 };
 
@@ -848,10 +918,23 @@ public:
     GlobalDomainManager *m_domainMgr; // +0x2fc
     uint8_t pad3[0x04];
     pthread_mutex_t m_regMutex; // +0x304 (size 0x18 -> 0x31c; app_client.cpp)
-    uint8_t pad4[0x400 - 0x31c];
-    int m_retryTimes;    // +0x400
-    uint8_t pad5[0x440 - 0x404];
+    uint8_t pad4[0x334 - 0x31c];
+    pthread_mutex_t m_quickPostMutex; // +0x334 (size 0x18 -> 0x34c; app_client.cpp)
+    uint8_t pad5[0x380 - 0x34c];
+    pthread_mutex_t m_downloadMutex;  // +0x380 (size 0x18 -> 0x398)
+    uint8_t pad5d[0x3b0 - 0x398];
+    ffsdk::Mutex m_jobMutex; // +0x3b0 (size 0x18 -> 0x3c8; app_client.cpp)
+    std::string m_jobId;     // +0x3c8
+    uint8_t pad5c[0x04];
+    std::string m_sliceTaskId; // +0x3d0
+    uint8_t pad6[0x400 - 0x3d4];
+    int m_retryTimes;    // +0x400 (emitRetryTimes arg; doNimDisconnected ++)
+    bool m_postStatusThreadExit; // +0x404 (app_client.cpp)
+    uint8_t pad7[0x408 - 0x405];
+    ffsdk::Mutex m_postStatusMutex; // +0x408 (size 0x18 -> 0x420; app_client.cpp)
+    uint8_t pad8b[0x440 - 0x420];
     bool m_connected;    // +0x440
+    bool m_getUserInfoRunning; // +0x441 (app_client.cpp; appended tail, no pad after)
 
     std::string getInternalStatus();
     std::string getExternalStatus();

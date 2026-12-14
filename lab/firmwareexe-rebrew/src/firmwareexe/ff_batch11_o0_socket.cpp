@@ -44,11 +44,12 @@ public:
 
 class Utils {
 public:
-    // Stock mangling uses unsigned long (m = _ZN5ffsdk5Utils14isThreadExistsEm
-    // @0x27b62c, _ZN5ffsdk5Utils12createThreadEPmPFPvS2_ES2_j @0x27ba64);
-    // pthread_t is unsigned long on ARM32, offset-identical.
-    static bool isThreadExists(unsigned long tid);
-    static int createThread(unsigned long *tid, void *(*func)(void *), void *arg, unsigned int stackSize);
+    // Canonical pthread_t spelling (ff_batch10_o0_sdk.cpp Utils):
+    // pthread_t is unsigned long on ARM32, so mangling is m =
+    // _ZN5ffsdk5Utils14isThreadExistsEm @0x27b62c,
+    // _ZN5ffsdk5Utils12createThreadEPmPFPvS2_ES2_j @0x27ba64 (identical).
+    static bool isThreadExists(pthread_t tid);
+    static int createThread(pthread_t *tid, void *(*func)(void *), void *arg, unsigned int stackSize);
 };
 
 class Mutex;

@@ -457,16 +457,25 @@ private:
     // _stack DynArray<const char*,10> +
     // _firstElement/_fp/_depth/_textDepth/_processEntities = 0x4d;
     // only _compactMode is touched by recovered bodies here
-    // (CompactMode ldrb [r3,#0x4d] @0x34ea9c). A prior typed-head
-    // attempt regressed CompactMode to NEAR_MATCHING (25/26B); this
-    // form keeps _compactMode at +0x4d (bool + 0x48 pad) so CompactMode
+    // (CompactMode ldrb [r3,#0x4d] @0x34ea9c). A prior DynArray-typed
+    // attempt regressed CompactMode to NEAR_MATCHING (25/26B); the
+    // trivial tail below keeps _compactMode at +0x4d so CompactMode
     // stays EXACT 26/26B (verified by rebrew test).
-    bool _elementJustOpened; // +0x04
-    // Typed _stack/_fp regress CompactMode EXACT->NEAR 25/26B (verified
-    // rebrew test --all; DynArray member changes XMLPrinter ctor/dtor
-    // cleanup emission even though no body here touches it), so the
-    // prior byte pad is load-bearing. Keep pad; see lib_batch8 comment.
-    uint8_t pad05_[0x48];
+    bool _elementJustOpened; // +0x04 (SealElementIfJustOpened ldrb/strb [this+4] @0x34db36)
+    // _stack DynArray<const char*,10> @+0x08 (52B: _mem/_pool[10]/
+    // _allocated/_size, lib_batch8_tinyxml2.cpp DynArray def) modelled
+    // as trivial bytes: a DynArray member regressed CompactMode
+    // EXACT->NEAR 25/26B (ctor/dtor cleanup emission, verified).
+    // Trivial tail fields at upstream offsets (lib_batch8 comment):
+    // _firstElement +0x3c, _fp +0x40, _depth +0x44, _textDepth +0x48,
+    // _processEntities +0x4c, _compactMode +0x4d (ldrb @0x34eaa8).
+    uint8_t pad05_[0x3c - 0x05];          // +0x05..0x3b (_stack blob + align)
+    bool _firstElement;                   // +0x3c
+    uint8_t pad3d_[0x40 - 0x3d];          // +0x3d..0x3f (align _fp)
+    FILE *_fp;                            // +0x40
+    int _depth;                           // +0x44
+    int _textDepth;                       // +0x48
+    bool _processEntities;                // +0x4c
     bool _compactMode; // +0x4d
 };
 

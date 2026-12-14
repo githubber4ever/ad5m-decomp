@@ -50,14 +50,19 @@ public:
 
 // SelectFilament derives from QDialog (printer_dialogs.cpp /
 // language_filament_ui.cpp siblings).
+namespace Ui { class SelectFilament; }
+
 class SelectFilament : public QDialog {
 public:
-    // Canonical layout (ff_batch8_ui_dialogs.cpp SelectFilament,
-    // language_filament_ui.cpp): stub QDialog is vptr-only (no
-    // <stdint.h> here), so pad sized from sizeof(QDialog) keeps
-    // m_temp/m_type at stock +0x18/+0x1c; sizeof 0x20 (new(0x20)
-    // @0x11f6c4). No member accessed in this TU.
-    char pad0[0x18 - sizeof(QDialog)];
+    // Canonical layout (language_filament_ui.cpp SelectFilament /
+    // ff_batch8_ui_dialogs.cpp): Ui::SelectFilament *ui +0x14
+    // (ctor str @0x1198d0), then m_temp/m_type. Stub QDialog is
+    // vptr-only (no <stdint.h> here), so pad sized from
+    // sizeof(QDialog) keeps ui/m_temp/m_type at stock
+    // +0x14/+0x18/+0x1c; sizeof 0x20 (new(0x20) @0x11f6c4).
+    // No member accessed in this TU.
+    char pad0[0x14 - sizeof(QDialog)];
+    Ui::SelectFilament *ui; // +0x14
     int m_temp;            // +0x18
     Filament_Type m_type;  // +0x1c
     void confirmType(Filament_Type, int);
