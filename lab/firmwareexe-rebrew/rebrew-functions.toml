@@ -135607,7 +135607,7 @@ measured_at = "2026-12-14T11:09:42+00:00"
 ["FIRMWAREEXE.0x002a9e04"]
 name = "crypthead"
 kind = "LIBRARY"
-symbol = "crypthead"
+symbol = "_crypthead"
 status = "RELOC"
 size = 382
 note = "minizip (zlib 1.2.11)"
@@ -135615,6 +135615,7 @@ cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthu
 updated_by = "match"
 updated_at = "2026-12-13T08:48:30+00:00"
 similarity = 94.610778
+file = "src/firmwareexe/zip.c"
 
 ["FIRMWAREEXE.0x002a9e04".verification]
 source_hash = "5bfdd93b70c522108c033dfc0254aeb4e86c4ccd4895525c15d371a3b4066a62"
@@ -135640,7 +135641,7 @@ measured_at = "2026-12-14T03:56:21+00:00"
 ["FIRMWAREEXE.0x002a9f84"]
 name = "allocate_new_datablock"
 kind = "LIBRARY"
-symbol = "allocate_new_datablock"
+symbol = "_allocate_new_datablock"
 status = "RELOC"
 size = 54
 note = "minizip (zlib 1.2.11)"
@@ -135648,6 +135649,7 @@ cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthu
 updated_by = "match"
 updated_at = "2026-12-13T08:48:30+00:00"
 similarity = 95.833333
+file = "src/firmwareexe/zip.c"
 
 ["FIRMWAREEXE.0x002a9f84".verification]
 source_hash = "5bfdd93b70c522108c033dfc0254aeb4e86c4ccd4895525c15d371a3b4066a62"
@@ -135673,7 +135675,7 @@ measured_at = "2026-12-14T03:56:21+00:00"
 ["FIRMWAREEXE.0x002a9fbc"]
 name = "free_datablock"
 kind = "LIBRARY"
-symbol = "free_datablock"
+symbol = "_free_datablock"
 status = "RELOC"
 size = 44
 note = "minizip (zlib 1.2.11)"
@@ -135681,6 +135683,7 @@ cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthu
 updated_by = "match"
 updated_at = "2026-12-13T08:48:30+00:00"
 similarity = 95.238095
+file = "src/firmwareexe/zip.c"
 
 ["FIRMWAREEXE.0x002a9fbc".verification]
 source_hash = "5bfdd93b70c522108c033dfc0254aeb4e86c4ccd4895525c15d371a3b4066a62"
@@ -135706,7 +135709,7 @@ measured_at = "2026-12-14T03:56:21+00:00"
 ["FIRMWAREEXE.0x002aa008"]
 name = "free_linkedlist"
 kind = "LIBRARY"
-symbol = "free_linkedlist"
+symbol = "_free_linkedlist"
 status = "EXACT"
 size = 38
 note = "minizip (zlib 1.2.11)"
@@ -135714,6 +135717,7 @@ cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthu
 updated_by = "match"
 updated_at = "2026-12-13T08:48:30+00:00"
 similarity = 100.0
+file = "src/firmwareexe/zip.c"
 
 ["FIRMWAREEXE.0x002aa008".verification]
 source_hash = "5bfdd93b70c522108c033dfc0254aeb4e86c4ccd4895525c15d371a3b4066a62"
@@ -135739,7 +135743,7 @@ measured_at = "2026-12-14T03:56:21+00:00"
 ["FIRMWAREEXE.0x002aa030"]
 name = "add_data_in_datablock"
 kind = "LIBRARY"
-symbol = "add_data_in_datablock"
+symbol = "_add_data_in_datablock"
 status = "EXACT"
 size = 246
 note = "minizip (zlib 1.2.11)"
@@ -135747,6 +135751,7 @@ cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthu
 updated_by = "match"
 updated_at = "2026-12-13T08:48:30+00:00"
 similarity = 100.0
+file = "src/firmwareexe/zip.c"
 
 ["FIRMWAREEXE.0x002aa030".verification]
 source_hash = "5bfdd93b70c522108c033dfc0254aeb4e86c4ccd4895525c15d371a3b4066a62"
@@ -135772,7 +135777,7 @@ measured_at = "2026-12-14T03:56:21+00:00"
 ["FIRMWAREEXE.0x002aa290"]
 name = "zip64local_getByte"
 kind = "LIBRARY"
-symbol = "zip64local_getByte"
+symbol = "_zip64local_getByte"
 status = "EXACT"
 size = 88
 note = "minizip (zlib 1.2.11)"
@@ -135780,6 +135785,7 @@ cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthu
 updated_by = "match"
 updated_at = "2026-12-13T08:48:30+00:00"
 similarity = 100.0
+file = "src/firmwareexe/zip.c"
 
 ["FIRMWAREEXE.0x002aa290".verification]
 source_hash = "5bfdd93b70c522108c033dfc0254aeb4e86c4ccd4895525c15d371a3b4066a62"
@@ -135805,7 +135811,7 @@ measured_at = "2026-12-14T03:56:21+00:00"
 ["FIRMWAREEXE.0x002aa2e8"]
 name = "zip64local_getShort"
 kind = "LIBRARY"
-symbol = "zip64local_getShort"
+symbol = "_zip64local_getShort"
 status = "EXACT"
 size = 98
 note = "minizip (zlib 1.2.11)"
@@ -135813,6 +135819,7 @@ cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthu
 updated_by = "test"
 updated_at = "2026-12-14T03:56:21+00:00"
 similarity = 100.0
+file = "src/firmwareexe/zip.c"
 
 [["FIRMWAREEXE.0x002aa2e8".status_history]]
 old_status = "EXACT"
@@ -135849,7 +135856,7 @@ measured_at = "2026-12-14T03:56:21+00:00"
 ["FIRMWAREEXE.0x002aa34c"]
 name = "zip64local_getLong"
 kind = "LIBRARY"
-symbol = "zip64local_getLong"
+symbol = "_zip64local_getLong"
 status = "EXACT"
 size = 162
 note = "minizip (zlib 1.2.11)"
@@ -135857,6 +135864,7 @@ cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthu
 updated_by = "test"
 updated_at = "2026-12-14T03:56:21+00:00"
 similarity = 100.0
+file = "src/firmwareexe/zip.c"
 
 [["FIRMWAREEXE.0x002aa34c".status_history]]
 old_status = "EXACT"
@@ -135893,7 +135901,7 @@ measured_at = "2026-12-14T03:56:21+00:00"
 ["FIRMWAREEXE.0x002aa3f0"]
 name = "zip64local_getLong64"
 kind = "LIBRARY"
-symbol = "zip64local_getLong64"
+symbol = "_zip64local_getLong64"
 status = "EXACT"
 size = 482
 note = "minizip (zlib 1.2.11)"
@@ -135901,6 +135909,7 @@ cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthu
 updated_by = "test"
 updated_at = "2026-12-14T03:56:21+00:00"
 similarity = 100.0
+file = "src/firmwareexe/zip.c"
 
 [["FIRMWAREEXE.0x002aa3f0".status_history]]
 old_status = "EXACT"
@@ -135937,7 +135946,7 @@ measured_at = "2026-12-14T03:56:21+00:00"
 ["FIRMWAREEXE.0x002aa5d4"]
 name = "zip64local_SearchCentralDir"
 kind = "LIBRARY"
-symbol = "zip64local_SearchCentralDir"
+symbol = "_zip64local_SearchCentralDir"
 status = "RELOC"
 size = 460
 note = "minizip (zlib 1.2.11)"
@@ -135945,6 +135954,7 @@ cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthu
 updated_by = "match"
 updated_at = "2026-12-13T08:48:30+00:00"
 similarity = 98.850574
+file = "src/firmwareexe/zip.c"
 
 ["FIRMWAREEXE.0x002aa5d4".verification]
 source_hash = "5bfdd93b70c522108c033dfc0254aeb4e86c4ccd4895525c15d371a3b4066a62"
@@ -135970,7 +135980,7 @@ measured_at = "2026-12-14T03:56:21+00:00"
 ["FIRMWAREEXE.0x002aa7a0"]
 name = "zip64local_SearchCentralDir64"
 kind = "LIBRARY"
-symbol = "zip64local_SearchCentralDir64"
+symbol = "_zip64local_SearchCentralDir64"
 status = "RELOC"
 size = 752
 note = "minizip (zlib 1.2.11)"
@@ -135978,6 +135988,7 @@ cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthu
 updated_by = "match"
 updated_at = "2026-12-13T08:48:30+00:00"
 similarity = 99.288256
+file = "src/firmwareexe/zip.c"
 
 ["FIRMWAREEXE.0x002aa7a0".verification]
 source_hash = "5bfdd93b70c522108c033dfc0254aeb4e86c4ccd4895525c15d371a3b4066a62"
@@ -230726,6 +230737,9 @@ updated_by = "test"
 updated_at = "2026-12-13T17:18:31+00:00"
 source = "src/firmwareexe/zip.c"
 note = "minizip (unzip.c)"
+file = "src/firmwareexe/zip.c"
+symbol = "_unzOpen2"
+kind = "LIBRARY"
 
 ["FIRMWAREEXE.0x002a7ef8".verification]
 source_hash = "5bfdd93b70c522108c033dfc0254aeb4e86c4ccd4895525c15d371a3b4066a62"
@@ -230757,6 +230771,9 @@ updated_by = "test"
 updated_at = "2026-12-13T17:18:31+00:00"
 source = "src/firmwareexe/zip.c"
 note = "minizip (unzip.c)"
+file = "src/firmwareexe/zip.c"
+symbol = "_unzOpen2_64"
+kind = "LIBRARY"
 
 ["FIRMWAREEXE.0x002a7f3c".verification]
 source_hash = "5bfdd93b70c522108c033dfc0254aeb4e86c4ccd4895525c15d371a3b4066a62"
@@ -230788,6 +230805,9 @@ updated_by = "test"
 updated_at = "2026-12-13T17:18:31+00:00"
 source = "src/firmwareexe/zip.c"
 note = "minizip (unzip.c)"
+file = "src/firmwareexe/zip.c"
+symbol = "_unzSetOffset64"
+kind = "LIBRARY"
 
 ["FIRMWAREEXE.0x002a9c38".verification]
 source_hash = "5bfdd93b70c522108c033dfc0254aeb4e86c4ccd4895525c15d371a3b4066a62"
@@ -231762,6 +231782,9 @@ status = "EXACT"
 similarity = 100.0
 updated_by = "test"
 updated_at = "2026-12-14T03:56:21+00:00"
+file = "src/firmwareexe/zip.c"
+symbol = "_init_keys"
+kind = "LIBRARY"
 
 ["FIRMWAREEXE.0x002a9da8".verification]
 source_hash = "5bfdd93b70c522108c033dfc0254aeb4e86c4ccd4895525c15d371a3b4066a62"
