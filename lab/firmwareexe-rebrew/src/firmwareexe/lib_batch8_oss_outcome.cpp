@@ -69,14 +69,20 @@ private:
     HeaderCollection headers_;  // +0x0c (24B -> sizeof 0x24)
 };
 
-// Upstream OssResult.h: OssResult { virtual ~OssResult(); bool
-// parseDone_; std::string requestId_; } and OssObjectResult :
-// OssResult { std::string versionId_; } (stock VoidResult C1
-// @0x316a94 calls OssResultC1Ev then stores vptr; ListObjectsResult
-// C1 @0x3690c8 calls OssResultC1Ev at +0x00). Every Result stub
-// below derives accordingly (ObjectMetaData/ServiceResult do not
-// per upstream headers); bases keep single-word pad_ so Outcome
-// codegen (r_ offset +0x14) is unchanged -- verified by rebrew test.
+// Canonical per upstream OssResult.h/OssObjectResult (third_party/
+// aliyun-oss-cpp-sdk sdk/include/alibabacloud/oss/OssResult.h:
+// protected bool parseDone_; std::string requestId_; OssObjectResult
+// adds std::string versionId_; stock VoidResult C1 @0x316a94 calls
+// OssResultC1Ev then stores vptr; ListObjectsResult C1 @0x3690c8
+// calls OssResultC1Ev at +0x00). Layout identical to oss_sdk.cpp /
+// lib_batch9_oss_result_ctors.cpp siblings (vptr+0x00, parseDone_
+// +0x04, requestId_+0x08, sizeof 0x0c; OssObjectResult versionId_
+// +0x0c, sizeof 0x10) -- former single-word pad_ understated both
+// bases by 8B and contradicted the upstream comment above. Every
+// Result stub below derives accordingly (ObjectMetaData/
+// ServiceResult do not per upstream headers); Outcome codegen
+// (r_ offset) is unchanged because derived pads below are never
+// accessed by name here -- verified by rebrew test.
 class OssResult {
 public:
     OssResult();
@@ -84,7 +90,9 @@ public:
     OssResult(OssResult &&);
     virtual ~OssResult();
 private:
-    uint32_t pad_;
+    bool parseDone_;            // +0x04 (after vptr; upstream parseDone_)
+    uint8_t pad_0x05[3];        // +0x05..0x07 alignment to requestId_
+    std::string requestId_;     // +0x08 (upstream requestId_)
 };
 
 class OssObjectResult : public OssResult {
@@ -94,7 +102,7 @@ public:
     OssObjectResult(OssObjectResult &&);
     virtual ~OssObjectResult();
 private:
-    uint32_t pad_;
+    std::string versionId_;     // +0x0c (upstream versionId_)
 };
 
 class AppendObjectResult : public OssObjectResult {
