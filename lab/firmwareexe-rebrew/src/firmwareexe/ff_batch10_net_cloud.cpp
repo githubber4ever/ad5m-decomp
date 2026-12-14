@@ -427,7 +427,12 @@ struct MemoryStruct {
 class VideoNetwork {
 public:
     long m_timeout;
-    static size_t write_func(void *ptr, size_t size, size_t nmemb, void *userdata);
+    // Stock callback is write_func_common (@0x20f875,
+    // _ZN12VideoNetwork17write_func_commonEPvjjS0_, defined in
+    // ff_batch7_app.cpp): post materializes 0x20f875 (movw 0xf875 /
+    // movt 0x20) for CURLOPT_WRITEFUNCTION (20011), so the former
+    // write_func spelling mangled to a phantom absent from .symtab.
+    static size_t write_func_common(void *ptr, size_t size, size_t nmemb, void *userdata);
     int post(const std::string &url, const std::vector<std::string> &headers, const std::string &body, std::string &out);
 };
 
@@ -828,7 +833,7 @@ int VideoNetwork::post(const std::string &url, const std::vector<std::string> &h
         if (m_timeout > 0) {
             curl_easy_setopt(curl, 13, m_timeout);
         }
-        curl_easy_setopt(curl, 20011, write_func);
+        curl_easy_setopt(curl, 20011, write_func_common);
         curl_easy_setopt(curl, 10015, body.c_str());
         curl_easy_setopt(curl, 60, static_cast<int64_t>(body.size()));
         curl_easy_setopt(curl, 10001, &mem);

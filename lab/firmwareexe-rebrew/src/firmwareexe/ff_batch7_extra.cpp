@@ -26,20 +26,27 @@
 // identical -O2 cflags (rebrew-functions.toml); bodies unchanged.
 // Do not merge with -O0 ffsdk/OSS library TUs.
 
+namespace Qt { enum ConnectionType { AutoConnection = 0 }; }
 class QObject {
 public:
     QObject(QObject *parent = 0);
     virtual ~QObject();
-    static bool connect(const QObject *sender, const char *signal, const QObject *receiver, const char *member, int type = 0);
+    // Real Qt 4.8.6: connect(..., Qt::ConnectionType) UND
+    // _ZN7QObject7connectEPKS_PKcS1_S3_N2Qt14ConnectionTypeE; int
+    // mangled to a phantom. Enum passes as int (default 0=Auto).
+    static bool connect(const QObject *sender, const char *signal, const QObject *receiver, const char *member, Qt::ConnectionType type = Qt::AutoConnection);
     static bool disconnect(const QObject *sender, const char *signal, const QObject *receiver, const char *member);
     void moveToThread(class QThread *thread);
 };
 
 class QThread : public QObject {
 public:
+    enum Priority { IdlePriority = 0, NormalPriority = 7 };
     void *m_d;
     QThread(QObject *parent = 0);
-    void start(int priority = 7);
+    // Real Qt 4.8.6: start(QThread::Priority) UND
+    // _ZN7QThread5startENS_8PriorityE; int mangled to a phantom.
+    void start(Priority priority = NormalPriority);
 };
 
 class QTimer : public QObject {
@@ -529,7 +536,7 @@ void MainWindow::startPolarCloud()
     m_polarClient = new PolarClient();
     m_polarThread = new QThread(0);
     m_polarClient->moveToThread(m_polarThread);
-    m_polarThread->start(7);
+    m_polarThread->start(QThread::NormalPriority);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0004878c

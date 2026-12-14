@@ -43,6 +43,7 @@ public:
     void *d_ptr; // +0x04 QObjectData* (qobject.h)
 };
 struct QMetaObject {
+    enum Call { InvokeMetaMethod = 0 };
     const QMetaObject *superdata;
     const char *stringdata;
     const unsigned int *data;
@@ -56,13 +57,20 @@ struct QMetaObject {
 // base _ZTI7QObject@0x6a14d8 (Serial, HotPlug, ClientAPI,
 // GlobalDomainManager, CameraFacade, NimManager, WIFINAMESPACE::Wifi).
 // Mirrors ff_batch9_qwidget_thunks.cpp / moc_metacall.cpp.
+// Real Qt 4.8.6 signatures are qt_metacall(QMetaObject::Call,int,void**)
+// (UND _ZN7QWidget11qt_metacallEN11QMetaObject4CallEiPPv /
+// _ZN7QDialog11qt_metacallEN11QMetaObject4CallEiPPv in firmwareExe
+// .dynsym); the former void* spelling mangled to a phantom
+// _ZN7QWidget11qt_metacallEPviPPv absent from the binary. No vtable
+// is emitted from this TU (no key function defined here), so only
+// the declared type changes; emitter codegen is unchanged.
 class QWidget : public QObject {
 public:
-    virtual int qt_metacall(void *_c, int _id, void **_a);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 class QDialog : public QWidget {
 public:
-    virtual int qt_metacall(void *_c, int _id, void **_a);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 class QString {
 public:
