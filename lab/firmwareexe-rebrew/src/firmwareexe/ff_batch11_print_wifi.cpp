@@ -2,26 +2,30 @@
 // TU boundary (consolidation review): mixed-class -O2 Qt-include
 // fragment; definitions within each class block are VA-ordered
 // (WifiInfo operator= 0xdc54c after connect getter 0xdc534,
-// ShowFileList copyFail 0x6a4a4 before copySuccessful 0x6a5ec,
+// ShowFileList 0x67988..0x6fd5c ascending -- copyFail 0x6a4a4 +
+// copySuccessful 0x6a5ec moved before on_listChara 0x6fd5c,
 // NetworkWifi trim 0xdc78c before hideOneLableDialog 0xdf9fc;
 // -ffunction-sections makes order codegen-neutral, verified by
 // rebrew test: 42 anchored, 4 EXACT + 38 RELOC, 0 failures).
+// Class-split consolidation remains blocked: re-probed 2026-12-14
+// with rebrew 6.154.0, bare `rehome 0xVA=<path>` still refuses every
+// C++ method here ("does not define <Class>::<method>", even for
+// this owning file, e.g. WifiInfo::ssid 0xdc4ec, Print::
+// doTranslationLabel 0x12f0b4) and `binding rebind` refuses paths
+// outside its discovery roots, so no VA can move to wifi_info.cpp/
+// print_ui.cpp/settings_ui.cpp without corrupting symbol rows.
+// Keep this mixed TU until rebrew binds .cpp methods by mangled
+// symbol; do not merge -O0 ffsdk or stub-Qt TUs here (different
+// cflags).
 // (WifiInfo/Wifi 0xdc23c.., HotPlug 0xcd434.., PreBuild
 // 0x99a18.., ShowFileList 0x67988.., NetworkWifi 0xdc690..,
 // ShowCameraPicture 0x16cdcc.., PlayCameraVideo 0x178720/0x178788,
 // Print 0x12f0b4.., HttpCmdManager 0x1d58e0), all rows
 // -O2 -ffunction-sections with real Qt 4.8.6 headers per
-// rebrew-functions.toml. Splitting per class into wifi_info.cpp/
-// print_ui.cpp/settings_ui.cpp needs a rebrew rehome. Re-probed
-// with rebrew 6.154.0: bare `0xVA=<path>` still fails on C++
-// methods ("does not define <Class>::<method>", even for the
-// current file); `:NAME` works only for plain names (mangled /
-// `Class::method` NAMEs rejected). The six formerly scaffold-only
-// rows here (operator= 0xdc54c, copyFail/copySuccessful, trim/
+// rebrew-functions.toml. The six formerly scaffold-only rows here
+// (operator= 0xdc54c, copyFail/copySuccessful, trim/
 // hideOneLableDialog, slot_beforeM114) now have full toml entries
-// and test RELOC via this file. Keep as-is
-// until rehome binds .cpp methods; do not merge -O0 ffsdk or stub-Qt TUs here
-// (different cflags). Print::mainDoPrintSetControl (0x13b028) is
+// and test RELOC via this file. Print::mainDoPrintSetControl (0x13b028) is
 // defined once, anchored in ff_batch8_ui_extra.cpp; see Print block.
 #include <QtCore/QList>
 #include <QtCore/QMutex>
@@ -574,19 +578,6 @@ void ShowFileList::on_listTime_clicked()
     update();
 }
 
-// ADDRESS: FIRMWAREEXE 0x0006fd5c
-// SYMBOL: _ZN12ShowFileList20on_listChara_clickedEv
-void ShowFileList::on_listChara_clicked()
-{
-    if (m_sortType == 0)
-        m_sortType = 1;
-    else
-        m_sortType = 0;
-    ui->listTime->setIcon(QIcon(ICON_PATH + "build/timeA.png"));
-    getDiskFileList(m_diskPath);
-    update();
-}
-
 // ADDRESS: FIRMWAREEXE 0x0006a4a4
 // SYMBOL: _ZN12ShowFileList8copyFailEv
 void ShowFileList::copyFail()
@@ -606,6 +597,20 @@ void ShowFileList::copySuccessful()
     m_bPreBuildCopy = false;
     sig_copySuccessful();
 }
+
+// ADDRESS: FIRMWAREEXE 0x0006fd5c
+// SYMBOL: _ZN12ShowFileList20on_listChara_clickedEv
+void ShowFileList::on_listChara_clicked()
+{
+    if (m_sortType == 0)
+        m_sortType = 1;
+    else
+        m_sortType = 0;
+    ui->listTime->setIcon(QIcon(ICON_PATH + "build/timeA.png"));
+    getDiskFileList(m_diskPath);
+    update();
+}
+
 
 
 // ============================================================

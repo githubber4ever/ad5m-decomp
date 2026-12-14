@@ -4,27 +4,31 @@
 // Minimal QWidget/QObject stubs: only the members used by the
 // functions below (Settings::closeAllWidget, MainWindow::*,
 // Print::mainDoPrintSetControl).
-// TU boundary: this file owns Settings::closeAllWidget (0x7c1b4,
-// original settings.cpp, -O2; .symtab Settings block
-// 0x75xxx-0x78xxx, settings_ui.cpp), MainWindow::guiderPrintResult
+// TU boundary: this file owns MainWindow::guiderPrintResult
 // (0x449e0), MainWindow::showCloudDownloadProgress (0x460a0),
-// MainWindow::setPrinterStatus (0x4bd98) and
-// Print::mainDoPrintSetControl (0x13b028). The rebrew-functions.toml
+// MainWindow::setPrinterStatus (0x4bd98),
+// Print::mainDoPrintSetControl (0x13b028) and
+// Settings::closeAllWidget (0x7c1b4, original settings.cpp, -O2;
+// .symtab Settings block 0x75xxx-0x78xxx, settings_ui.cpp);
+// definitions VA-ordered 0x449e0..0x13b028 above with
+// closeAllWidget last (no -ffunction-sections here: per-function
+// compile makes order codegen-neutral). The rebrew-functions.toml
 // bindings for those five VAs name this file, so they are defined
 // here with anchors. The former unanchored duplicate bodies in
 // ff_batch10_ui_core.cpp / ff_batch11_print_wifi.cpp have been
 // removed (verified: no other definition of these symbols in
 // those TUs); the single anchored copies here are canonical.
-// Consolidation blocked (re-probed with rebrew 6.154.0): bare
-// `rebrew source rehome 0x449e0=<dest>.cpp --dry-run` refuses
-// C++ methods ("does not define MainWindow::guiderPrintResult",
-// even for this owning file); the `:NAME` escape hatch accepts
-// only plain names and rejects mangled/`Class::method` names.
-// So these five -O2 stub-Qt bodies cannot move to
-// ff_batch11_mainwindow.cpp (Qt-include TU, different cflags)
-// or ff_batch11_print_wifi.cpp (-ffunction-sections Qt) until
-// rehome binds .cpp methods and rebrew-functions.toml
-// rebinding is in scope.
+// Consolidation blocked (re-probed 2026-12-14 with rebrew
+// 6.154.0): bare `rebrew source rehome 0x449e0=<dest>.cpp
+// --dry-run` refuses C++ methods ("does not define
+// MainWindow::guiderPrintResult", even for this owning file);
+// the `:NAME` escape hatch accepts only plain names and rejects
+// mangled/`Class::method` names; `binding rebind` additionally
+// refuses paths outside its discovery roots. So these five -O2
+// stub-Qt bodies cannot move to ff_batch11_mainwindow.cpp
+// (Qt-include TU, different cflags) or ff_batch11_print_wifi.cpp
+// (-ffunction-sections Qt) until rebrew binds .cpp methods by
+// mangled symbol and rebinding is in scope.
 struct QMetaObject {
     // Real Qt 4.8.6 qobjectdefs.h Call (10 values); stock symbol is
     // _ZN7QObject11qt_metacallEN11QMetaObject4CallEiPPv (UND,
@@ -78,64 +82,10 @@ public:
     inline void move(int x, int y) { move(QPoint(x, y)); }
 };
 
-// ============================================================
-// Settings::closeAllWidget
-// ============================================================
-
-// Target Settings::closeAllWidget (0x7c1b4) loads eight 4B GLOBAL
-// .bss singletons (sec 26), in order: NetworkEth::instNetworkEth
-// (0x6a2024), NetworkWifi::instNetworkWifi (0x6a1e2c),
-// NetworkHot::instNetworkHot (0x6a2038), NetworkMode::instNetworkMode
-// (0x6a239c), NetworkStatic::instNetworkStatic (0x6a204c),
-// FlashConfig::instFlashConfig (0x6a20b0), PolarConfig::instPolarConfig
-// (0x6a2128), ShowCameraPicture::instShowCameraPicture (0x6a2160,
-// _ZN17ShowCameraPicture21instShowCameraPictureE -- 21-char member
-// name in the mangling). Adjacent .bss singleton not touched here:
-// DrawWidget::instDrawWidget (0x6a250c,
-// _ZN10DrawWidget14instDrawWidgetE, 4B GLOBAL sec 26).
-// No g_sw* symbols exist in .symtab; the prior externs were phantom.
-// Binary TI evidence: Settings/NetworkWifi/NetworkHot/NetworkMode/
-// NetworkStatic/PolarConfig/ShowCameraPicture derive QDialog
-// (_ZTI* base _ZTI7QDialog in ff_batch9_qwidget_thunks.cpp,
-// ff_batch7_ui.cpp, ff_batch9_moc21.cpp); FlashConfig derives QWidget
-// (_ZTI11FlashConfig base _ZTI7QWidget, ff_batch9_moc03.cpp/
-// ff_batch9_qwidget_thunks.cpp); NetworkEth derives QDialog
-// (ff_batch9_moc14.cpp, ff_batch8_settings_ui.cpp). close() is
-// QWidget::close() either way, so definitions below emit same code;
-// bases recorded for canonical layout fidelity.
+// Hoisted stub (was in the Settings block, now after Print):
+// MainWindow/Print blocks above Settings derive QDialog, so the
+// empty stub must precede them; definitions below unchanged.
 class QDialog : public QWidget {};
-class NetworkEth : public QDialog { public: static NetworkEth *instNetworkEth; };
-class NetworkWifi : public QDialog { public: static NetworkWifi *instNetworkWifi; };
-class NetworkHot : public QDialog { public: static NetworkHot *instNetworkHot; };
-class NetworkMode : public QDialog { public: static NetworkMode *instNetworkMode; };
-class NetworkStatic : public QDialog { public: static NetworkStatic *instNetworkStatic; };
-class FlashConfig : public QWidget { public: static FlashConfig *instFlashConfig; };
-class PolarConfig : public QDialog { public: static PolarConfig *instPolarConfig; };
-class ShowCameraPicture : public QDialog { public: static ShowCameraPicture *instShowCameraPicture; };
-
-// Settings derives QDialog in the binary (_ZTI8Settings base
-// _ZTI7QDialog; settings_ui.cpp) but is declared non-polymorphic here:
-// the stub QWidget above carries a vptr, and deriving would shift every
-// member by 4B. closeAllWidget() touches no member, so the bare
-// declaration emits identical code.
-class Settings {
-public:
-    void closeAllWidget();
-};
-
-// ADDRESS: FIRMWAREEXE 0x0007c1b4
-// SYMBOL: _ZN8Settings14closeAllWidgetEv
-void Settings::closeAllWidget()
-{
-    if (NetworkEth::instNetworkEth) { NetworkEth::instNetworkEth->close(); NetworkEth::instNetworkEth = 0; }
-    if (NetworkWifi::instNetworkWifi) { NetworkWifi::instNetworkWifi->close(); NetworkWifi::instNetworkWifi = 0; }
-    if (NetworkHot::instNetworkHot) { NetworkHot::instNetworkHot->close(); NetworkHot::instNetworkHot = 0; }
-    if (NetworkMode::instNetworkMode) { NetworkMode::instNetworkMode->close(); NetworkMode::instNetworkMode = 0; }
-    if (NetworkStatic::instNetworkStatic) { NetworkStatic::instNetworkStatic->close(); NetworkStatic::instNetworkStatic = 0; }
-    if (FlashConfig::instFlashConfig) { FlashConfig::instFlashConfig->close(); FlashConfig::instFlashConfig = 0; }
-    if (PolarConfig::instPolarConfig) { PolarConfig::instPolarConfig->close(); PolarConfig::instPolarConfig = 0; }
-    if (ShowCameraPicture::instShowCameraPicture) { ShowCameraPicture::instShowCameraPicture->close(); ShowCameraPicture::instShowCameraPicture = 0; }
-}
 
 // ============================================================
 // MainWindow
@@ -480,4 +430,63 @@ void Print::mainDoPrintSetControl(float zOff, int speed, int chamberFan, int coo
         m_coolFan = (float)coolFan / 100.0f;
         resetCoollingFan();
     }
+}
+
+// ============================================================
+// Settings::closeAllWidget
+// ============================================================
+
+// Target Settings::closeAllWidget (0x7c1b4) loads eight 4B GLOBAL
+// .bss singletons (sec 26), in order: NetworkEth::instNetworkEth
+// (0x6a2024), NetworkWifi::instNetworkWifi (0x6a1e2c),
+// NetworkHot::instNetworkHot (0x6a2038), NetworkMode::instNetworkMode
+// (0x6a239c), NetworkStatic::instNetworkStatic (0x6a204c),
+// FlashConfig::instFlashConfig (0x6a20b0), PolarConfig::instPolarConfig
+// (0x6a2128), ShowCameraPicture::instShowCameraPicture (0x6a2160,
+// _ZN17ShowCameraPicture21instShowCameraPictureE -- 21-char member
+// name in the mangling). Adjacent .bss singleton not touched here:
+// DrawWidget::instDrawWidget (0x6a250c,
+// _ZN10DrawWidget14instDrawWidgetE, 4B GLOBAL sec 26).
+// No g_sw* symbols exist in .symtab; the prior externs were phantom.
+// Binary TI evidence: Settings/NetworkWifi/NetworkHot/NetworkMode/
+// NetworkStatic/PolarConfig/ShowCameraPicture derive QDialog
+// (_ZTI* base _ZTI7QDialog in ff_batch9_qwidget_thunks.cpp,
+// ff_batch7_ui.cpp, ff_batch9_moc21.cpp); FlashConfig derives QWidget
+// (_ZTI11FlashConfig base _ZTI7QWidget, ff_batch9_moc03.cpp/
+// ff_batch9_qwidget_thunks.cpp); NetworkEth derives QDialog
+// (ff_batch9_moc14.cpp, ff_batch8_settings_ui.cpp). close() is
+// QWidget::close() either way, so definitions below emit same code;
+// bases recorded for canonical layout fidelity.
+// (QDialog stub hoisted above MainWindow; see there.)
+class NetworkEth : public QDialog { public: static NetworkEth *instNetworkEth; };
+class NetworkWifi : public QDialog { public: static NetworkWifi *instNetworkWifi; };
+class NetworkHot : public QDialog { public: static NetworkHot *instNetworkHot; };
+class NetworkMode : public QDialog { public: static NetworkMode *instNetworkMode; };
+class NetworkStatic : public QDialog { public: static NetworkStatic *instNetworkStatic; };
+class FlashConfig : public QWidget { public: static FlashConfig *instFlashConfig; };
+class PolarConfig : public QDialog { public: static PolarConfig *instPolarConfig; };
+class ShowCameraPicture : public QDialog { public: static ShowCameraPicture *instShowCameraPicture; };
+
+// Settings derives QDialog in the binary (_ZTI8Settings base
+// _ZTI7QDialog; settings_ui.cpp) but is declared non-polymorphic here:
+// the stub QWidget above carries a vptr, and deriving would shift every
+// member by 4B. closeAllWidget() touches no member, so the bare
+// declaration emits identical code.
+class Settings {
+public:
+    void closeAllWidget();
+};
+
+// ADDRESS: FIRMWAREEXE 0x0007c1b4
+// SYMBOL: _ZN8Settings14closeAllWidgetEv
+void Settings::closeAllWidget()
+{
+    if (NetworkEth::instNetworkEth) { NetworkEth::instNetworkEth->close(); NetworkEth::instNetworkEth = 0; }
+    if (NetworkWifi::instNetworkWifi) { NetworkWifi::instNetworkWifi->close(); NetworkWifi::instNetworkWifi = 0; }
+    if (NetworkHot::instNetworkHot) { NetworkHot::instNetworkHot->close(); NetworkHot::instNetworkHot = 0; }
+    if (NetworkMode::instNetworkMode) { NetworkMode::instNetworkMode->close(); NetworkMode::instNetworkMode = 0; }
+    if (NetworkStatic::instNetworkStatic) { NetworkStatic::instNetworkStatic->close(); NetworkStatic::instNetworkStatic = 0; }
+    if (FlashConfig::instFlashConfig) { FlashConfig::instFlashConfig->close(); FlashConfig::instFlashConfig = 0; }
+    if (PolarConfig::instPolarConfig) { PolarConfig::instPolarConfig->close(); PolarConfig::instPolarConfig = 0; }
+    if (ShowCameraPicture::instShowCameraPicture) { ShowCameraPicture::instShowCameraPicture->close(); ShowCameraPicture::instShowCameraPicture = 0; }
 }
