@@ -38,8 +38,8 @@
 // -fno-exceptions> --dry-run` = 333 hits (208 bound here + 125:
 // std::move/std::forward helpers, libstdc++ __shared_count/
 // _Sp_counted_base/__gthread helpers, shared_ptr<HttpResponse>).
-// They stay sourceless LIBRARY: do not claim them for this file
-// without a toml rehome (out of scope here), and do not suppress
+// They stay sourceless (library-attributed): do not claim them for
+// this file without a toml rehome (out of scope here), and do not suppress
 // them -- suppressing would change Outcome codegen. The other
 // weak definitions this TU emits have no firmwareExe counterpart
 // (explicit-instantiation tail instantiates the full Outcome
