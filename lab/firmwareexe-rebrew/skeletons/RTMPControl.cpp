@@ -1,70 +1,70 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'RTMPControl.cpp'
  * Total: 21 funcs (22,720 B), unmatched: 17 funcs */
 
-// STUB: FIRMWAREEXE 0x00038d8c
+// ADDRESS: 0x00038d8c
 // SYMBOL: _GLOBAL__sub_I__ZN11RTMPControlC2Ev
 // DEMANGLED: _GLOBAL__sub_I__ZN11RTMPControlC2Ev  (54 B)
 
-// STUB: FIRMWAREEXE 0x0022666c
+// ADDRESS: 0x0022666c
 // SYMBOL: _ZN11RTMPControl4stopEv
 // DEMANGLED: RTMPControl::stop()  (406 B)
 
-// STUB: FIRMWAREEXE 0x00226804
+// ADDRESS: 0x00226804
 // SYMBOL: _ZN11RTMPControl12setStreamUrlE7QString
 // DEMANGLED: RTMPControl::setStreamUrl(QString)  (408 B)
 
-// STUB: FIRMWAREEXE 0x0022699c
+// ADDRESS: 0x0022699c
 // SYMBOL: _ZN11RTMPControl7releaseEv
 // DEMANGLED: RTMPControl::release()  (432 B)
 
-// STUB: FIRMWAREEXE 0x00226b4c
+// ADDRESS: 0x00226b4c
 // SYMBOL: _ZN11RTMPControlC1Ev
 // DEMANGLED: RTMPControl::RTMPControl()  (616 B)
 
-// STUB: FIRMWAREEXE 0x00226db4
+// ADDRESS: 0x00226db4
 // SYMBOL: _ZN11RTMPControl12mjpegReleaseEv
 // DEMANGLED: RTMPControl::mjpegRelease()  (936 B)
 
-// STUB: FIRMWAREEXE 0x0022715c
+// ADDRESS: 0x0022715c
 // SYMBOL: _ZL15rtmpLogCallbackiPKcSt9__va_list
 // DEMANGLED: rtmpLogCallback(int, char const*, std::__va_list)  (1170 B)
 
-// STUB: FIRMWAREEXE 0x002275f0
+// ADDRESS: 0x002275f0
 // SYMBOL: _ZN11RTMPControl11X264ReleaseEv
 // DEMANGLED: RTMPControl::X264Release()  (1070 B)
 
-// STUB: FIRMWAREEXE 0x00227a20
+// ADDRESS: 0x00227a20
 // SYMBOL: _ZN11RTMPControlD1Ev
 // DEMANGLED: RTMPControl::~RTMPControl()  (484 B)
 
-// STUB: FIRMWAREEXE 0x00227c18
+// ADDRESS: 0x00227c18
 // SYMBOL: _ZN11RTMPControl14RTMPSendPacketEP4RTMPP10RTMPPacketi
 // DEMANGLED: RTMPControl::RTMPSendPacket(RTMP*, RTMPPacket*, int)  (1492 B)
 
-// STUB: FIRMWAREEXE 0x002281ec
+// ADDRESS: 0x002281ec
 // SYMBOL: _ZN11RTMPControl13sendSpsPacketEP7sps_pps
 // DEMANGLED: RTMPControl::sendSpsPacket(sps_pps*)  (1338 B)
 
-// STUB: FIRMWAREEXE 0x00228728
+// ADDRESS: 0x00228728
 // SYMBOL: _ZN11RTMPControl16sendSetChunkSizeEj
 // DEMANGLED: RTMPControl::sendSetChunkSize(unsigned int)  (1344 B)
 
-// STUB: FIRMWAREEXE 0x00228c68
+// ADDRESS: 0x00228c68
 // SYMBOL: _ZN11RTMPControl14sendH264PacketEPhjii
 // DEMANGLED: RTMPControl::sendH264Packet(unsigned char*, unsigned int, int, int)  (1324 B)
 
-// STUB: FIRMWAREEXE 0x00229194
+// ADDRESS: 0x00229194
 // SYMBOL: _ZN11RTMPControl15sendVideoByRtmpEPhii
 // DEMANGLED: RTMPControl::sendVideoByRtmp(unsigned char*, int, int)  (1396 B)
 
-// STUB: FIRMWAREEXE 0x00229708
+// ADDRESS: 0x00229708
 // SYMBOL: _ZN11RTMPControl9initMjpegEv
 // DEMANGLED: RTMPControl::initMjpeg()  (1952 B)
 
-// STUB: FIRMWAREEXE 0x00229ea8
+// ADDRESS: 0x00229ea8
 // SYMBOL: _ZN11RTMPControl8X264InitEv
 // DEMANGLED: RTMPControl::X264Init()  (3240 B)
 
-// STUB: FIRMWAREEXE 0x0022ab50
+// ADDRESS: 0x0022ab50
 // SYMBOL: _ZN11RTMPControl11connectRtmpEv
 // DEMANGLED: RTMPControl::connectRtmp()  (4828 B)

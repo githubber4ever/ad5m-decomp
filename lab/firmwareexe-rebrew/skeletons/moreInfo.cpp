@@ -1,102 +1,102 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'moreInfo.cpp'
  * Total: 117 funcs (53,350 B), unmatched: 25 funcs */
 
-// STUB: FIRMWAREEXE 0x000325e4
+// ADDRESS: 0x000325e4
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0
 // DEMANGLED: std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Rep::_M_dispose(std::allocator<char> const&) [clone .part.0]  (68 B)
 
-// STUB: FIRMWAREEXE 0x00035dc8
+// ADDRESS: 0x00035dc8
 // SYMBOL: _GLOBAL__sub_I__ZN8MoreInfo12instMoreInfoE
 // DEMANGLED: _GLOBAL__sub_I__ZN8MoreInfo12instMoreInfoE  (274 B)
 
-// STUB: FIRMWAREEXE 0x0008ca24
+// ADDRESS: 0x0008ca24
 // SYMBOL: _ZNKSt14default_deleteI10FanRunInfoEclEPS0_.isra.7
 // DEMANGLED: std::default_delete<FanRunInfo>::operator()(FanRunInfo*) const [clone .isra.7]  (22 B)
 
-// STUB: FIRMWAREEXE 0x0008cca0
+// ADDRESS: 0x0008cca0
 // SYMBOL: _ZN8MoreInfo18on_restart_clickedEv
 // DEMANGLED: MoreInfo::on_restart_clicked()  (380 B)
 
-// STUB: FIRMWAREEXE 0x0008df14
+// ADDRESS: 0x0008df14
 // SYMBOL: _ZN8MoreInfo15on_send_clickedEv
 // DEMANGLED: MoreInfo::on_send_clicked()  (248 B)
 
-// STUB: FIRMWAREEXE 0x0008e0d8
+// ADDRESS: 0x0008e0d8
 // SYMBOL: _ZN8MoreInfo19on_restart2_clickedEv
 // DEMANGLED: MoreInfo::on_restart2_clicked()  (272 B)
 
-// STUB: FIRMWAREEXE 0x0008e1e8
+// ADDRESS: 0x0008e1e8
 // SYMBOL: _ZN8MoreInfo21on_chamberFan_clickedEv
 // DEMANGLED: MoreInfo::on_chamberFan_clicked()  (458 B)
 
-// STUB: FIRMWAREEXE 0x0008e3bc
+// ADDRESS: 0x0008e3bc
 // SYMBOL: _ZN8MoreInfo28on_extruderHeaterFan_clickedEv
 // DEMANGLED: MoreInfo::on_extruderHeaterFan_clicked()  (494 B)
 
-// STUB: FIRMWAREEXE 0x0008fd48
+// ADDRESS: 0x0008fd48
 // SYMBOL: _ZN8MoreInfo21on_saveconfig_clickedEv
 // DEMANGLED: MoreInfo::on_saveconfig_clicked()  (354 B)
 
-// STUB: FIRMWAREEXE 0x000902f0
+// ADDRESS: 0x000902f0
 // SYMBOL: _ZN8MoreInfo16on_servo_clickedEv
 // DEMANGLED: MoreInfo::on_servo_clicked()  (268 B)
 
-// STUB: FIRMWAREEXE 0x0009058c
+// ADDRESS: 0x0009058c
 // SYMBOL: _ZN8MoreInfo22on_internelFan_clickedEv
 // DEMANGLED: MoreInfo::on_internelFan_clicked()  (264 B)
 
-// STUB: FIRMWAREEXE 0x00090694
+// ADDRESS: 0x00090694
 // SYMBOL: _ZN8MoreInfo19on_external_clickedEv
 // DEMANGLED: MoreInfo::on_external_clicked()  (264 B)
 
-// STUB: FIRMWAREEXE 0x0009135c
+// ADDRESS: 0x0009135c
 // SYMBOL: _ZN8MoreInfo20on_switchEnv_clickedEv
 // DEMANGLED: MoreInfo::on_switchEnv_clicked()  (782 B)
 
-// STUB: FIRMWAREEXE 0x0009166c
+// ADDRESS: 0x0009166c
 // SYMBOL: _ZN8MoreInfo18on_envLock_clickedEv
 // DEMANGLED: MoreInfo::on_envLock_clicked()  (780 B)
 
-// STUB: FIRMWAREEXE 0x00091978
+// ADDRESS: 0x00091978
 // SYMBOL: _ZN8MoreInfo24slot_checkBedTemperatureEv
 // DEMANGLED: MoreInfo::slot_checkBedTemperature()  (612 B)
 
-// STUB: FIRMWAREEXE 0x00091bdc
+// ADDRESS: 0x00091bdc
 // SYMBOL: _ZN8MoreInfo27slot_checkNozzleTemperatureEv
 // DEMANGLED: MoreInfo::slot_checkNozzleTemperature()  (608 B)
 
-// STUB: FIRMWAREEXE 0x00091e3c
+// ADDRESS: 0x00091e3c
 // SYMBOL: _ZN8MoreInfo19showInputShaperInfoE7QString
 // DEMANGLED: MoreInfo::showInputShaperInfo(QString)  (1440 B)
 
-// STUB: FIRMWAREEXE 0x000923dc
+// ADDRESS: 0x000923dc
 // SYMBOL: _ZN8MoreInfoD2Ev
 // DEMANGLED: MoreInfo::~MoreInfo()  (340 B)
 
-// STUB: FIRMWAREEXE 0x00092554
+// ADDRESS: 0x00092554
 // SYMBOL: _ZN8MoreInfo10doPidStartEv
 // DEMANGLED: MoreInfo::doPidStart()  (748 B)
 
-// STUB: FIRMWAREEXE 0x00092840
+// ADDRESS: 0x00092840
 // SYMBOL: _ZN8MoreInfo17on_startX_clickedEv
 // DEMANGLED: MoreInfo::on_startX_clicked()  (760 B)
 
-// STUB: FIRMWAREEXE 0x00092b38
+// ADDRESS: 0x00092b38
 // SYMBOL: _ZN8MoreInfo17on_startY_clickedEv
 // DEMANGLED: MoreInfo::on_startY_clicked()  (760 B)
 
-// STUB: FIRMWAREEXE 0x00092e30
+// ADDRESS: 0x00092e30
 // SYMBOL: _ZN8MoreInfoC1EP7QWidget
 // DEMANGLED: MoreInfo::MoreInfo(QWidget*)  (696 B)
 
-// STUB: FIRMWAREEXE 0x000930e8
+// ADDRESS: 0x000930e8
 // SYMBOL: _ZN8MoreInfo18on_zOffset_clickedEv
 // DEMANGLED: MoreInfo::on_zOffset_clicked()  (660 B)
 
-// STUB: FIRMWAREEXE 0x0009337c
+// ADDRESS: 0x0009337c
 // SYMBOL: _ZN11Ui_MoreInfo13retranslateUiEP7QDialog
 // DEMANGLED: Ui_MoreInfo::retranslateUi(QDialog*)  (7532 B)
 
-// STUB: FIRMWAREEXE 0x000950e8
+// ADDRESS: 0x000950e8
 // SYMBOL: _ZN11Ui_MoreInfo7setupUiEP7QDialog
 // DEMANGLED: Ui_MoreInfo::setupUi(QDialog*)  (18604 B)

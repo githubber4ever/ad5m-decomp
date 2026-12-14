@@ -1,50 +1,50 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'keyboard.cpp'
  * Total: 50 funcs (31,124 B), unmatched: 12 funcs */
 
-// STUB: FIRMWAREEXE 0x000365fc
+// ADDRESS: 0x000365fc
 // SYMBOL: _GLOBAL__sub_I__ZN8Keyboard12LowerKeyCodeE
 // DEMANGLED: _GLOBAL__sub_I__ZN8Keyboard12LowerKeyCodeE  (2032 B)
 
-// STUB: FIRMWAREEXE 0x000e5024
+// ADDRESS: 0x000e5024
 // SYMBOL: __tcf_0
 // DEMANGLED: __tcf_0  (48 B)
 
-// STUB: FIRMWAREEXE 0x000e5054
+// ADDRESS: 0x000e5054
 // SYMBOL: __tcf_1
 // DEMANGLED: __tcf_1  (48 B)
 
-// STUB: FIRMWAREEXE 0x000e5084
+// ADDRESS: 0x000e5084
 // SYMBOL: __tcf_2
 // DEMANGLED: __tcf_2  (48 B)
 
-// STUB: FIRMWAREEXE 0x000e50b4
+// ADDRESS: 0x000e50b4
 // SYMBOL: _ZN8Keyboard11displayModeE18Table_Diaplay_Mode
 // DEMANGLED: Keyboard::displayMode(Table_Diaplay_Mode)  (728 B)
 
-// STUB: FIRMWAREEXE 0x000e5498
+// ADDRESS: 0x000e5498
 // SYMBOL: _ZN8Keyboard21on_hidePasswd_clickedEv
 // DEMANGLED: Keyboard::on_hidePasswd_clicked()  (544 B)
 
-// STUB: FIRMWAREEXE 0x000e5858
+// ADDRESS: 0x000e5858
 // SYMBOL: _ZN8KeyboardD2Ev
 // DEMANGLED: Keyboard::~Keyboard()  (492 B)
 
-// STUB: FIRMWAREEXE 0x000e5a68
+// ADDRESS: 0x000e5a68
 // SYMBOL: _ZN8Keyboard27on_pushButton_Enter_clickedEv
 // DEMANGLED: Keyboard::on_pushButton_Enter_clicked()  (2232 B)
 
-// STUB: FIRMWAREEXE 0x000e6320
+// ADDRESS: 0x000e6320
 // SYMBOL: _ZN8Keyboard14get_key_letterE7QString
 // DEMANGLED: Keyboard::get_key_letter(QString)  (804 B)
 
-// STUB: FIRMWAREEXE 0x000e6da8
+// ADDRESS: 0x000e6da8
 // SYMBOL: _ZN8KeyboardC1Eb7QStringS0_bbiiS0_P7QWidget
 // DEMANGLED: Keyboard::Keyboard(bool, QString, QString, bool, bool, int, int, QString, QWidget*)  (1468 B)
 
-// STUB: FIRMWAREEXE 0x000e7364
+// ADDRESS: 0x000e7364
 // SYMBOL: _ZN11Ui_Keyboard13retranslateUiEP7QDialog
 // DEMANGLED: Ui_Keyboard::retranslateUi(QDialog*)  (4662 B)
 
-// STUB: FIRMWAREEXE 0x000e859c
+// ADDRESS: 0x000e859c
 // SYMBOL: _ZN11Ui_Keyboard7setupUiEP7QDialog
 // DEMANGLED: Ui_Keyboard::setupUi(QDialog*)  (15454 B)

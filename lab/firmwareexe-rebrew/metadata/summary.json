@@ -2,7 +2,7 @@
   "elf": "original/firmwareexe-rebrew/firmwareExe",
   "tus": 431,
   "functions": 18989,
-  "matched_functions": 12967,
+  "matched_functions": 12968,
   "classes": 557,
   "vtables": 406,
   "rtti": 527,

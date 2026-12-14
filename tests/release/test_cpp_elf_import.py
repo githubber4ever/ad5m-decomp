@@ -236,7 +236,7 @@ def test_tus_and_skeletons(synthetic_elf: Path, tmp_path: Path) -> None:
     skel_file = skel_dir / "sample_widget.cpp"
     assert skel_file.is_file()
     content = skel_file.read_text(encoding="utf-8")
-    assert "// STUB: SAMPLE 0x" in content
+    assert "// ADDRESS: 0x" in content
     assert f"0x{first_va:08x}" not in content
 
 

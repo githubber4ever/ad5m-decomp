@@ -1,6 +1,6 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'moc_polarConfig.cpp'
  * Total: 5 funcs (300 B), unmatched: 1 funcs */
 
-// STUB: FIRMWAREEXE 0x00039fec
+// ADDRESS: 0x00039fec
 // SYMBOL: _GLOBAL__sub_I__ZN11PolarConfig18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 // DEMANGLED: _GLOBAL__sub_I__ZN11PolarConfig18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv  (54 B)

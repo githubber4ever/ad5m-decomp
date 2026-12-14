@@ -1,66 +1,66 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'guiderQrencode.cpp'
  * Total: 22 funcs (18,654 B), unmatched: 16 funcs */
 
-// STUB: FIRMWAREEXE 0x00032dc8
+// ADDRESS: 0x00032dc8
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0
 // DEMANGLED: std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Rep::_M_dispose(std::allocator<char> const&) [clone .part.0]  (68 B)
 
-// STUB: FIRMWAREEXE 0x00038fcc
+// ADDRESS: 0x00038fcc
 // SYMBOL: _GLOBAL__sub_I__ZN14GuiderQrencode18instGuiderQrencodeE
 // DEMANGLED: _GLOBAL__sub_I__ZN14GuiderQrencode18instGuiderQrencodeE  (148 B)
 
-// STUB: FIRMWAREEXE 0x0023f36c
+// ADDRESS: 0x0023f36c
 // SYMBOL: _ZN14GuiderQrencode15on_back_clickedEv
 // DEMANGLED: GuiderQrencode::on_back_clicked()  (412 B)
 
-// STUB: FIRMWAREEXE 0x0023f508
+// ADDRESS: 0x0023f508
 // SYMBOL: _ZN14GuiderQrencodeD2Ev
 // DEMANGLED: GuiderQrencode::~GuiderQrencode()  (416 B)
 
-// STUB: FIRMWAREEXE 0x0023f6cc
+// ADDRESS: 0x0023f6cc
 // SYMBOL: _ZN14GuiderQrencode15on_drop_clickedEv
 // DEMANGLED: GuiderQrencode::on_drop_clicked()  (460 B)
 
-// STUB: FIRMWAREEXE 0x0023f898
+// ADDRESS: 0x0023f898
 // SYMBOL: _ZN14GuiderQrencode15on_Next_clickedEv
 // DEMANGLED: GuiderQrencode::on_Next_clicked()  (460 B)
 
-// STUB: FIRMWAREEXE 0x0023fa64
+// ADDRESS: 0x0023fa64
 // SYMBOL: _ZN14GuiderQrencode14on_out_clickedEv
 // DEMANGLED: GuiderQrencode::on_out_clicked()  (660 B)
 
-// STUB: FIRMWAREEXE 0x0023fcf8
+// ADDRESS: 0x0023fcf8
 // SYMBOL: _ZN14GuiderQrencode12base64EncodeEPKhj
 // DEMANGLED: GuiderQrencode::base64Encode(unsigned char const*, unsigned int)  (880 B)
 
-// STUB: FIRMWAREEXE 0x00240068
+// ADDRESS: 0x00240068
 // SYMBOL: _ZN14GuiderQrencode12showUserNameEb
 // DEMANGLED: GuiderQrencode::showUserName(bool)  (1538 B)
 
-// STUB: FIRMWAREEXE 0x0024066c
+// ADDRESS: 0x0024066c
 // SYMBOL: _ZN14GuiderQrencode18convertToGrayImageERK6QImage
 // DEMANGLED: GuiderQrencode::convertToGrayImage(QImage const&)  (348 B)
 
-// STUB: FIRMWAREEXE 0x002407c8
+// ADDRESS: 0x002407c8
 // SYMBOL: _ZN14GuiderQrencode12showUserThumEb
 // DEMANGLED: GuiderQrencode::showUserThum(bool)  (3226 B)
 
-// STUB: FIRMWAREEXE 0x00241464
+// ADDRESS: 0x00241464
 // SYMBOL: _ZN14GuiderQrencode10rsaEncryptESsRSs
 // DEMANGLED: GuiderQrencode::rsaEncrypt(std::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::basic_string<char, std::char_traits<char>, std::allocator<char> >&)  (2688 B)
 
-// STUB: FIRMWAREEXE 0x00241ee4
+// ADDRESS: 0x00241ee4
 // SYMBOL: _ZN14GuiderQrencode14createQrencodeEv
 // DEMANGLED: GuiderQrencode::createQrencode()  (2074 B)
 
-// STUB: FIRMWAREEXE 0x00242700
+// ADDRESS: 0x00242700
 // SYMBOL: _ZN14GuiderQrencodeC2EP7QWidget
 // DEMANGLED: GuiderQrencode::GuiderQrencode(QWidget*)  (732 B)
 
-// STUB: FIRMWAREEXE 0x002429dc
+// ADDRESS: 0x002429dc
 // SYMBOL: _ZN14GuiderQrencode12showExistOutEv
 // DEMANGLED: GuiderQrencode::showExistOut()  (408 B)
 
-// STUB: FIRMWAREEXE 0x00242b90
+// ADDRESS: 0x00242b90
 // SYMBOL: _ZN17Ui_GuiderQrencode7setupUiEP7QWidget
 // DEMANGLED: Ui_GuiderQrencode::setupUi(QWidget*)  (4006 B)

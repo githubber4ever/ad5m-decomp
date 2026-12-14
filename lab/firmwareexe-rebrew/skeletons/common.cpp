@@ -1,110 +1,110 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'common.cpp'
  * Total: 30 funcs (33,810 B), unmatched: 27 funcs */
 
-// STUB: FIRMWAREEXE 0x00032628
+// ADDRESS: 0x00032628
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0
 // DEMANGLED: std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Rep::_M_dispose(std::allocator<char> const&) [clone .part.0]  (68 B)
 
-// STUB: FIRMWAREEXE 0x00035f70
+// ADDRESS: 0x00035f70
 // SYMBOL: _GLOBAL__sub_I_g_file_thum_mutex
 // DEMANGLED: _GLOBAL__sub_I_g_file_thum_mutex  (80 B)
 
-// STUB: FIRMWAREEXE 0x000a20e4
+// ADDRESS: 0x000a20e4
 // SYMBOL: _ZN5QListI7QStringE4freeEPN9QListData4DataE.isra.9
 // DEMANGLED: QList<QString>::free(QListData::Data*) [clone .isra.9]  (70 B)
 
-// STUB: FIRMWAREEXE 0x000a212c
+// ADDRESS: 0x000a212c
 // SYMBOL: _ZN4QMapIi8MFConfigE8freeDataEP8QMapData.isra.13
 // DEMANGLED: QMap<int, MFConfig>::freeData(QMapData*) [clone .isra.13]  (94 B)
 
-// STUB: FIRMWAREEXE 0x000a21ec
+// ADDRESS: 0x000a21ec
 // SYMBOL: _Z16getEtcMacAddressv
 // DEMANGLED: getEtcMacAddress()  (208 B)
 
-// STUB: FIRMWAREEXE 0x000a2360
+// ADDRESS: 0x000a2360
 // SYMBOL: _Z10strToUtf_8RK7QString
 // DEMANGLED: strToUtf_8(QString const&)  (172 B)
 
-// STUB: FIRMWAREEXE 0x000a2414
+// ADDRESS: 0x000a2414
 // SYMBOL: _Z10shellQuoteRK7QString
 // DEMANGLED: shellQuote(QString const&)  (356 B)
 
-// STUB: FIRMWAREEXE 0x000a2578
+// ADDRESS: 0x000a2578
 // SYMBOL: _Z8gxPixmapRK7QStringiib
 // DEMANGLED: gxPixmap(QString const&, int, int, bool)  (864 B)
 
-// STUB: FIRMWAREEXE 0x000a28d8
+// ADDRESS: 0x000a28d8
 // SYMBOL: _Z7gxImageRK7QStringiib
 // DEMANGLED: gxImage(QString const&, int, int, bool)  (662 B)
 
-// STUB: FIRMWAREEXE 0x000a2b70
+// ADDRESS: 0x000a2b70
 // SYMBOL: _Z15ParseXYZEFField7QStringS_
 // DEMANGLED: ParseXYZEFField(QString, QString)  (714 B)
 
-// STUB: FIRMWAREEXE 0x000a2e3c
+// ADDRESS: 0x000a2e3c
 // SYMBOL: _Z12getNetworkIpSsRSs
 // DEMANGLED: getNetworkIp(std::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::basic_string<char, std::char_traits<char>, std::allocator<char> >&)  (566 B)
 
-// STUB: FIRMWAREEXE 0x000a3074
+// ADDRESS: 0x000a3074
 // SYMBOL: _Z13getNetworkMacSsRSs
 // DEMANGLED: getNetworkMac(std::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::basic_string<char, std::char_traits<char>, std::allocator<char> >&)  (884 B)
 
-// STUB: FIRMWAREEXE 0x000a33e8
+// ADDRESS: 0x000a33e8
 // SYMBOL: _Z16check_free_spacePKc
 // DEMANGLED: check_free_space(char const*)  (734 B)
 
-// STUB: FIRMWAREEXE 0x000a36c8
+// ADDRESS: 0x000a36c8
 // SYMBOL: _Z15ethInsertStatusv
 // DEMANGLED: ethInsertStatus()  (1378 B)
 
-// STUB: FIRMWAREEXE 0x000a3c2c
+// ADDRESS: 0x000a3c2c
 // SYMBOL: _Z14createQrenCode7QStringi
 // DEMANGLED: createQrenCode(QString, int)  (890 B)
 
-// STUB: FIRMWAREEXE 0x000a3fa8
+// ADDRESS: 0x000a3fa8
 // SYMBOL: _Z11gcodePixmapRK7QStringiib
 // DEMANGLED: gcodePixmap(QString const&, int, int, bool)  (3048 B)
 
-// STUB: FIRMWAREEXE 0x000a4b90
+// ADDRESS: 0x000a4b90
 // SYMBOL: _Z17readFileGetPixmapRK7QStringiib
 // DEMANGLED: readFileGetPixmap(QString const&, int, int, bool)  (544 B)
 
-// STUB: FIRMWAREEXE 0x000a4db0
+// ADDRESS: 0x000a4db0
 // SYMBOL: _Z10gcodeImageRK7QStringiib
 // DEMANGLED: gcodeImage(QString const&, int, int, bool)  (2882 B)
 
-// STUB: FIRMWAREEXE 0x000a58f4
+// ADDRESS: 0x000a58f4
 // SYMBOL: _Z16readFileGetImageRK7QStringiib
 // DEMANGLED: readFileGetImage(QString const&, int, int, bool)  (480 B)
 
-// STUB: FIRMWAREEXE 0x000a5ad4
+// ADDRESS: 0x000a5ad4
 // SYMBOL: _Z14recoverCfgFileRK7QStringS1_S1_
 // DEMANGLED: recoverCfgFile(QString const&, QString const&, QString const&)  (2992 B)
 
-// STUB: FIRMWAREEXE 0x000a6684
+// ADDRESS: 0x000a6684
 // SYMBOL: _Z18setNetworkStaticIp7QString
 // DEMANGLED: setNetworkStaticIp(QString)  (4982 B)
 
-// STUB: FIRMWAREEXE 0x000a79fc
+// ADDRESS: 0x000a79fc
 // SYMBOL: _Z14savePrinterCfgv
 // DEMANGLED: savePrinterCfg()  (612 B)
 
-// STUB: FIRMWAREEXE 0x000a7c60
+// ADDRESS: 0x000a7c60
 // SYMBOL: _Z20deleteLevelPrintDatav
 // DEMANGLED: deleteLevelPrintData()  (3128 B)
 
-// STUB: FIRMWAREEXE 0x000a8898
+// ADDRESS: 0x000a8898
 // SYMBOL: _Z17addLevelPrintDatav
 // DEMANGLED: addLevelPrintData()  (2348 B)
 
-// STUB: FIRMWAREEXE 0x000a91c4
+// ADDRESS: 0x000a91c4
 // SYMBOL: _Z13read3mfConfig7QStringR4QMapIi8MFConfigE
 // DEMANGLED: read3mfConfig(QString, QMap<int, MFConfig>&)  (3218 B)
 
-// STUB: FIRMWAREEXE 0x000a9e58
+// ADDRESS: 0x000a9e58
 // SYMBOL: _Z17resetInitialAnglev
 // DEMANGLED: resetInitialAngle()  (1384 B)
 
-// STUB: FIRMWAREEXE 0x000aa3c0
+// ADDRESS: 0x000aa3c0
 // SYMBOL: _ZN4QMapIi8MFConfigE13detach_helperEv
 // DEMANGLED: QMap<int, MFConfig>::detach_helper()  (188 B)

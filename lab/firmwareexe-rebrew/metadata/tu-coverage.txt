@@ -63,8 +63,8 @@
     8/35          8,848       9,486  MQTTAsync.c
     4/16          8,762       8,800  weightAdjust.cpp
    40/46          8,654      14,654  CloudClient.cpp
-    9/20          8,602       9,508  Serial.cpp
    10/17          8,392       9,764  changeFilament.cpp
+   10/20          8,170       9,508  Serial.cpp
    10/17          8,128       9,684  loadFilament.cpp
     4/12          7,874       8,044  AppNetworkManager.cpp
    22/27          7,860      12,252  setTempDialog.cpp

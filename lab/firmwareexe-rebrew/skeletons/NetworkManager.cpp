@@ -1,34 +1,34 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'NetworkManager.cpp'
  * Total: 22 funcs (4,474 B), unmatched: 8 funcs */
 
-// STUB: FIRMWAREEXE 0x002cac6c
+// ADDRESS: 0x002cac6c
 // SYMBOL: _ZN14NetworkManager4postERKSsRKSt6vectorISsSaISsEES1_RSs
 // DEMANGLED: NetworkManager::post(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::vector<std::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::basic_string<char, std::char_traits<char>, std::allocator<char> > > > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> >&)  (442 B)
 
-// STUB: FIRMWAREEXE 0x002cae28
+// ADDRESS: 0x002cae28
 // SYMBOL: _ZN14NetworkManager8downloadERKSsS1_PFiPvddddES2_
 // DEMANGLED: NetworkManager::download(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, int (*)(void*, double, double, double, double), void*)  (476 B)
 
-// STUB: FIRMWAREEXE 0x002cb004
+// ADDRESS: 0x002cb004
 // SYMBOL: _Z41__static_initialization_and_destruction_0ii
 // DEMANGLED: __static_initialization_and_destruction_0(int, int)  (72 B)
 
-// STUB: FIRMWAREEXE 0x002cb04c
+// ADDRESS: 0x002cb04c
 // SYMBOL: _GLOBAL__sub_I__ZN14NetworkManagerC2El
 // DEMANGLED: _GLOBAL__sub_I__ZN14NetworkManagerC2El  (16 B)
 
-// STUB: FIRMWAREEXE 0x002cb05c
+// ADDRESS: 0x002cb05c
 // SYMBOL: _ZN9__gnu_cxx17__normal_iteratorIPKSsSt6vectorISsSaISsEEEppEi
 // DEMANGLED: __gnu_cxx::__normal_iterator<std::basic_string<char, std::char_traits<char>, std::allocator<char> > const*, std::vector<std::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::basic_string<char, std::char_traits<char>, std::allocator<char> > > > >::operator++(int)  (48 B)
 
-// STUB: FIRMWAREEXE 0x002cb08c
+// ADDRESS: 0x002cb08c
 // SYMBOL: _ZNK9__gnu_cxx17__normal_iteratorIPKSsSt6vectorISsSaISsEEEptEv
 // DEMANGLED: __gnu_cxx::__normal_iterator<std::basic_string<char, std::char_traits<char>, std::allocator<char> > const*, std::vector<std::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::basic_string<char, std::char_traits<char>, std::allocator<char> > > > >::operator->() const  (22 B)
 
-// STUB: FIRMWAREEXE 0x002d3074
+// ADDRESS: 0x002d3074
 // SYMBOL: _Z41__static_initialization_and_destruction_0ii
 // DEMANGLED: __static_initialization_and_destruction_0(int, int)  (72 B)
 
-// STUB: FIRMWAREEXE 0x002d30bc
+// ADDRESS: 0x002d30bc
 // SYMBOL: _GLOBAL__sub_I__ZN10ffupserver14NetworkManagerC2Ev
 // DEMANGLED: _GLOBAL__sub_I__ZN10ffupserver14NetworkManagerC2Ev  (16 B)

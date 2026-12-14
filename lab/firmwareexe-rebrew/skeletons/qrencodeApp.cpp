@@ -1,78 +1,78 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'qrencodeApp.cpp'
  * Total: 30 funcs (24,816 B), unmatched: 19 funcs */
 
-// STUB: FIRMWAREEXE 0x00032a24
+// ADDRESS: 0x00032a24
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.1
 // DEMANGLED: std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Rep::_M_dispose(std::allocator<char> const&) [clone .part.1]  (68 B)
 
-// STUB: FIRMWAREEXE 0x00038770
+// ADDRESS: 0x00038770
 // SYMBOL: _GLOBAL__sub_I__ZN11QrencodeApp15instQrencodeAppE
 // DEMANGLED: _GLOBAL__sub_I__ZN11QrencodeApp15instQrencodeAppE  (148 B)
 
-// STUB: FIRMWAREEXE 0x001aa5bc
+// ADDRESS: 0x001aa5bc
 // SYMBOL: _ZN11QrencodeApp14on_out_clickedEv
 // DEMANGLED: QrencodeApp::on_out_clicked()  (576 B)
 
-// STUB: FIRMWAREEXE 0x001aa808
+// ADDRESS: 0x001aa808
 // SYMBOL: _ZN11QrencodeApp13clearUserThumEv
 // DEMANGLED: QrencodeApp::clearUserThum()  (350 B)
 
-// STUB: FIRMWAREEXE 0x001aa968
+// ADDRESS: 0x001aa968
 // SYMBOL: _ZN11QrencodeApp18showExistOutFailedEv
 // DEMANGLED: QrencodeApp::showExistOutFailed()  (424 B)
 
-// STUB: FIRMWAREEXE 0x001aab10
+// ADDRESS: 0x001aab10
 // SYMBOL: _ZN11QrencodeApp13showNoNetworkEv
 // DEMANGLED: QrencodeApp::showNoNetwork()  (392 B)
 
-// STUB: FIRMWAREEXE 0x001aac98
+// ADDRESS: 0x001aac98
 // SYMBOL: _ZN11QrencodeApp18setDomainKeepAliveEb
 // DEMANGLED: QrencodeApp::setDomainKeepAlive(bool)  (572 B)
 
-// STUB: FIRMWAREEXE 0x001aaed4
+// ADDRESS: 0x001aaed4
 // SYMBOL: _ZN11QrencodeAppD1Ev
 // DEMANGLED: QrencodeApp::~QrencodeApp()  (436 B)
 
-// STUB: FIRMWAREEXE 0x001ab0ac
+// ADDRESS: 0x001ab0ac
 // SYMBOL: _ZN11QrencodeApp12base64EncodeEPKhj
 // DEMANGLED: QrencodeApp::base64Encode(unsigned char const*, unsigned int)  (880 B)
 
-// STUB: FIRMWAREEXE 0x001ab41c
+// ADDRESS: 0x001ab41c
 // SYMBOL: _ZN11QrencodeApp12showUserNameEb
 // DEMANGLED: QrencodeApp::showUserName(bool)  (1594 B)
 
-// STUB: FIRMWAREEXE 0x001aba58
+// ADDRESS: 0x001aba58
 // SYMBOL: _ZN11QrencodeApp15loadAvatarImageERK7QStringRK5QSize
 // DEMANGLED: QrencodeApp::loadAvatarImage(QString const&, QSize const&)  (2858 B)
 
-// STUB: FIRMWAREEXE 0x001ac760
+// ADDRESS: 0x001ac760
 // SYMBOL: _ZN11QrencodeApp12showUserThumEb
 // DEMANGLED: QrencodeApp::showUserThum(bool)  (3674 B)
 
-// STUB: FIRMWAREEXE 0x001ad5f0
+// ADDRESS: 0x001ad5f0
 // SYMBOL: _ZN11QrencodeApp10rsaEncryptESsRSs
 // DEMANGLED: QrencodeApp::rsaEncrypt(std::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::basic_string<char, std::char_traits<char>, std::allocator<char> >&)  (2688 B)
 
-// STUB: FIRMWAREEXE 0x001ae070
+// ADDRESS: 0x001ae070
 // SYMBOL: _ZN11QrencodeApp14createQrencodeEv
 // DEMANGLED: QrencodeApp::createQrencode()  (2536 B)
 
-// STUB: FIRMWAREEXE 0x001aea58
+// ADDRESS: 0x001aea58
 // SYMBOL: _ZN11QrencodeAppC1EP7QWidget
 // DEMANGLED: QrencodeApp::QrencodeApp(QWidget*)  (998 B)
 
-// STUB: FIRMWAREEXE 0x001aee40
+// ADDRESS: 0x001aee40
 // SYMBOL: _ZN11QrencodeApp19onGetUserInfoResultEi
 // DEMANGLED: QrencodeApp::onGetUserInfoResult(int)  (476 B)
 
-// STUB: FIRMWAREEXE 0x001af030
+// ADDRESS: 0x001af030
 // SYMBOL: _ZN11QrencodeApp15onQrAutoRefreshEv
 // DEMANGLED: QrencodeApp::onQrAutoRefresh()  (924 B)
 
-// STUB: FIRMWAREEXE 0x001af3cc
+// ADDRESS: 0x001af3cc
 // SYMBOL: _ZN11QrencodeApp12showExistOutEv
 // DEMANGLED: QrencodeApp::showExistOut()  (428 B)
 
-// STUB: FIRMWAREEXE 0x001af598
+// ADDRESS: 0x001af598
 // SYMBOL: _ZN14Ui_QrencodeApp7setupUiEP7QWidget
 // DEMANGLED: Ui_QrencodeApp::setupUi(QWidget*)  (4048 B)

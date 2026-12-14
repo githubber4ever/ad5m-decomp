@@ -408,7 +408,7 @@ def emit_tu_skeletons(tus: list[TranslationUnit], out_dir: Path, module: str) ->
             "",
         ]
         for fn in unmatched:
-            lines.append(f"// STUB: {module} 0x{fn.va:08x}")
+            lines.append(f"// ADDRESS: 0x{fn.va:08x}")
             lines.append(f"// SYMBOL: {fn.symbol}")
             lines.append(f"// DEMANGLED: {fn.demangled}  ({fn.size} B)")
             lines.append("")

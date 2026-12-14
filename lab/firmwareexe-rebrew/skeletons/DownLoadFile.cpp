@@ -1,30 +1,30 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'DownLoadFile.cpp'
  * Total: 14 funcs (3,556 B), unmatched: 7 funcs */
 
-// STUB: FIRMWAREEXE 0x00032914
+// ADDRESS: 0x00032914
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0
 // DEMANGLED: std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Rep::_M_dispose(std::allocator<char> const&) [clone .part.0]  (68 B)
 
-// STUB: FIRMWAREEXE 0x00037ae8
+// ADDRESS: 0x00037ae8
 // SYMBOL: _GLOBAL__sub_I__ZN12DownLoadFileC2Ell
 // DEMANGLED: _GLOBAL__sub_I__ZN12DownLoadFileC2Ell  (80 B)
 
-// STUB: FIRMWAREEXE 0x0016c088
+// ADDRESS: 0x0016c088
 // SYMBOL: _ZN12DownLoadFileD1Ev
 // DEMANGLED: DownLoadFile::~DownLoadFile()  (402 B)
 
-// STUB: FIRMWAREEXE 0x0016c21c
+// ADDRESS: 0x0016c21c
 // SYMBOL: _ZN12DownLoadFileC1Ell
 // DEMANGLED: DownLoadFile::DownLoadFile(long, long)  (440 B)
 
-// STUB: FIRMWAREEXE 0x0016c3d4
+// ADDRESS: 0x0016c3d4
 // SYMBOL: _ZN12DownLoadFile17abortDownloadFileEb
 // DEMANGLED: DownLoadFile::abortDownloadFile(bool)  (464 B)
 
-// STUB: FIRMWAREEXE 0x0016c5a4
+// ADDRESS: 0x0016c5a4
 // SYMBOL: _ZN12DownLoadFile15write_func_fileEPvjjS0_
 // DEMANGLED: DownLoadFile::write_func_file(void*, unsigned int, unsigned int, void*)  (512 B)
 
-// STUB: FIRMWAREEXE 0x0016c7a4
+// ADDRESS: 0x0016c7a4
 // SYMBOL: _ZN12DownLoadFile18downloadSaveToFileERKSsS1_PFiPvddddES2_
 // DEMANGLED: DownLoadFile::downloadSaveToFile(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, int (*)(void*, double, double, double, double), void*)  (852 B)
