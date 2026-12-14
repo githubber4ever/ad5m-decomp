@@ -4,7 +4,28 @@
 #include <QtCore/QString>
 #include <QtGui/QDialog>
 
-namespace Ui { class PlayCameraVideo; }
+#include <QtGui/QToolButton>
+#include <QtGui/QWidget>
+
+// Stock Ui_PlayCameraVideo (_ZN18Ui_PlayCameraVideo7setupUiEP7QDialog
+// @0x17c7d8, 28B alloc in ctor @0x1798a6): setupUi stores widget
+// pointers at +0x00 dataWidget, +0x04 playBtn, +0x08 exportBtn,
+// +0x0c back, +0x10 label, +0x14 fileName, +0x18 delectBtn (str
+// [r4,#N] @0x17c8a0..0x17cd70, each followed by setObjectName of
+// same string), canonical per camera_ui.cpp. Global-scope spelling
+// matches the stock mangled Ui class name; Ui::PlayCameraVideo is
+// the generated namespace alias only, never the storage type.
+struct Ui_PlayCameraVideo {
+    QWidget *dataWidget;      // +0x00 "dataWidget"
+    QToolButton *playBtn;     // +0x04 "playBtn"
+    QToolButton *exportBtn;   // +0x08 "exportBtn"
+    QToolButton *back;        // +0x0c "back"
+    QWidget *label;           // +0x10 "label" (QWidget*, @0x17cb1e)
+    QWidget *fileName;        // +0x14 "fileName" (QWidget*, @0x17cb86)
+    QToolButton *delectBtn;   // +0x18 "delectBtn" (stock spelling)
+    void setupUi(QDialog *);
+};
+namespace Ui { typedef ::Ui_PlayCameraVideo PlayCameraVideo; }
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003df118) & vtable (_ZTV @ 0x003df128)
 class PlayCameraVideo : public QDialog /* +0x0 */ {
@@ -35,7 +56,7 @@ public:
     // playVideo/on_exportBtn_clicked via this+0x14; no qt_meta
     // member string exists (private, unexposed), label is evidentiary.
     QString m_filePath;              // +0x14 (ctor @0x179890)
-    Ui::PlayCameraVideo *ui;         // +0x18 (ctor @0x1798ac, new 28)
+    Ui_PlayCameraVideo *ui;          // +0x18 (ctor @0x1798ac, new 28)
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_copyFinished()
     //   signal: sig_copyFail()

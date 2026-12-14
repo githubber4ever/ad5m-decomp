@@ -31,12 +31,17 @@
 #include <vector>
 #include <string>
 
+// Canonical layout: Tool has no data members (all three methods
+// static; ctor _ZN4ToolC1Ev @0x15bb90 is bare `bx lr`, 2B).
+// Declared explicitly so the empty-ctor evidence is not lost.
 class Tool {
 public:
+    Tool();
     static QString strToUtf_8(const QString &str);
     static bool isDigitStr(QString str);
     static int system(const char *cmd, std::vector<std::string> &result);
 };
+inline Tool::Tool() {}
 
 // ADDRESS: FIRMWAREEXE 0x0015bb94
 // SYMBOL: _ZN4Tool10strToUtf_8ERK7QString
@@ -76,6 +81,11 @@ bool Tool::isDigitStr(QString str)
 
 // vpopen file-statics (LOCAL .bss, declaration order; same block
 // bound open_max/vpclose TUs read via _ZL7openmax).
+// Symbol-verified (_ZL7openmax @0x6a210c, _ZL8childpid @0x6a2110,
+// _ZL5maxfd @0x6a2114; open_max @0x15bce8, vpclose @0x15be60 bound
+// in ff_batch8_app_helpers.cpp/ff_batch9_free_funcs.cpp).
+// vpclose declared before vpopen's sibling bodies that use it
+// only via Tool::system below; keep declaration order stable.
 static long openmax = 0;
 static pid_t *childpid = 0;
 static int maxfd = 0;

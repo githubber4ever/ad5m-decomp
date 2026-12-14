@@ -246,19 +246,21 @@ public:
 // Verified layout (include/classes/PlayCameraVideo.h canonical):
 // real QDialog ends +0x14; ctor @0x17986c stores QString arg rep
 // at [this,#20] @0x179890 as m_filePath +0x14, new(28) Ui alloc at
-// [this,#24] @0x1798ac as ui* +0x18, sizeof 0x1c. Declared-only
-// data members here (emitters access no field, so codegen-neutral
-// under both stub and real-Qt arms); unaligned stub head would put
-// them at +0x08/+0x0c, hence conditional declaration so the stub
-// arm does not misstate offsets (cf. GuiderPrintState pad idiom).
+// [this,#24] @0x1798ac as ui* +0x18, sizeof 0x1c. Ui type is the
+// stock global Ui_PlayCameraVideo (setupUi @0x17c7d8 stores
+// dataWidget/playBtn/exportBtn/back/label/fileName/delectBtn at
+// +0x00..+0x18; canonical in PlayCameraVideo.h, not re-spelled
+// here). Data members spelled unconditionally: sized-pad idiom
+// (cf. GuiderPrintState in moc_guider_print_state.cpp) keeps
+// m_filePath/ui at +0x14/+0x18 under both stub (QDialog 0x10) and
+// real-Qt (0x14) arms; emitters access no field, codegen-neutral.
 class PlayCameraVideo : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
-#if defined(__has_include) && __has_include(<QtCore/QString>) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>) && __has_include(<QtGui/QWidget>) && __has_include(<QtGui/QDialog>)
+    unsigned char qpaintdevice_vptr2[0x14 - sizeof(QDialog)];
     QString m_filePath;          // +0x14 (ctor @0x179890)
-    struct UiPlayCameraVideo;
-    UiPlayCameraVideo *ui;       // +0x18 (ctor @0x1798ac)
-#endif
+    struct Ui_PlayCameraVideo;
+    Ui_PlayCameraVideo *ui;      // +0x18 (ctor @0x1798ac)
     void sig_copyFinished();
     void sig_copyFail();
 };
@@ -326,9 +328,23 @@ public:
 };
 
 // --- class CameraFacade : public QObject (moc signal emitters) ---
+// Verified layout (camera_ui.cpp canonical, ctor @0x230e60):
+// QObject head 8B, six 24B ffsdk::Mutex slots at
+// +0x08/+0x20/+0x38/+0x50/+0x68/+0x80 (only +0x68 m_runningMutex
+// locks m_cameraRunning at +0x98; +0x80 guards +0x9b
+// m_shotThreadStarted), m_control CameraControl* at +0x9c
+// (new 200 @0x230eb4). Full typed layout canonical in
+// camera_ui.cpp; here only the evidenced tail slots are spelled
+// (emitters access no field, codegen-neutral).
 class CameraFacade : public QObject {
 public:
     static const QMetaObject staticMetaObject;
+    unsigned char pad_08[0x98 - sizeof(QObject)]; // six-Mutex span +0x08..+0x97 (camera_ui.cpp)
+    bool m_cameraRunning;          // +0x98 (set/getCameraRunning @0x230f5c/0x230f7c)
+    unsigned char pad_99[2];       // +0x99..+0x9a
+    bool m_shotThreadStarted;      // +0x9b (ctor strb 0 @0x230eb0)
+    struct CameraControl;
+    CameraControl *m_control;    // +0x9c (ctor new CameraControl @0x230eba)
     void sig_mainCameraStatus(bool _t1);
     void sig_cameraHappendError();
 };

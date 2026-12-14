@@ -8,7 +8,42 @@
 #include <QtGui/QDialog>
 
 class SerialObject;
-namespace Ui { class Settings; }
+
+// Stock Ui_Settings (_ZN11Ui_Settings7setupUiEP7QDialog @0x834c4,
+// 504B alloc == Settings sizeof): widget pointer slots proven by
+// setupUi ctor/setObjectName pairs; canonical partial map per
+// settings_ui.cpp (tabWidget@+0x00..hideCamera@+0x1f4) and
+// ff_batch11_kb_temp.cpp Ui::Settings pins. Only evidenced head/
+// tail slots spelled; interior gaps stay opaque storage so no
+// unevidenced name is invented. Global spelling matches stock
+// mangling; Ui::Settings is the uic namespace alias only.
+struct Ui_Settings {
+    unsigned char pad_00[0xc0]; // +0x00..+0xbf head slots (tabWidget@+0x00 per settings_ui.cpp; unnamed here)
+    void *btnBoxLevel;          // +0xC0 "btnBoxLevel" (kb_temp pin)
+    void *btnBoxVitration;      // +0xC4 "btnBoxVitration" (settings_ui pin; stock spelling)
+    void *boxLevel;             // +0xC8 "boxLevel" (kb_temp pin)
+    unsigned char pad_cc[0xe0 - 0xcc];
+    void *framePrePrint;        // +0xe0 (settings_ui pin)
+    unsigned char pad_e4[0x100 - 0xe4];
+    void *step4;                // +0x100 (settings_ui pin)
+    unsigned char pad_104[4];   // +0x104 gap to remain
+    void *remain;               // +0x108 (settings_ui pin)
+    unsigned char pad_10c[0x1a4 - 0x10c];
+    void *tabCamera;            // +0x1a4 (kb_temp/settings_ui pin)
+    unsigned char pad_1a8[0x1b0 - 0x1a8];
+    void *cameraSwitch;         // +0x1b0 (kb_temp pin)
+    void *videoSwitch;          // +0x1b4 (kb_temp pin)
+    unsigned char pad_1b8[0x1c4 - 0x1b8];
+    void *pictureIcon;          // +0x1c4 (kb_temp pin)
+    unsigned char pad_1c8[0x1d8 - 0x1c8];
+    void *internal;             // +0x1d8 (kb_temp pin)
+    unsigned char pad_1dc[0x1e8 - 0x1dc];
+    void *external;             // +0x1e8 (settings_ui pin)
+    unsigned char pad_1ec[0x1f4 - 0x1ec];
+    void *hideCamera;           // +0x1f4 (kb_temp/settings_ui pin; sizeof 0x1f8)
+    void setupUi(QDialog *);
+};
+namespace Ui { typedef ::Ui_Settings Settings; }
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d5f00) & vtable (_ZTV @ 0x003d5f10)
 class Settings : public QDialog /* +0x0 */ {
@@ -45,7 +80,7 @@ public:
     // canonical per settings_ui.cpp/ff_batch11_kb_temp.cpp; pad bytes
     // only where no member is evidenced in ctor/init*Widget.
     SerialObject *m_serial;          // +0x14
-    Ui::Settings *ui;                // +0x18
+    Ui_Settings *ui;                 // +0x18
     QTimer *m_timer;                 // +0x1c (was pad1; doRemainTime timer)
     int m_moveStep;                  // +0x20
     bool m_cameraStatus;             // +0x24
