@@ -558,7 +558,7 @@ public:
     // .data.rel.ro @0x69e7a8; primary address point @+0xa4 (vptr
     // 0x69e84c): slot0 remove_token(token*) @0x3737b0,
     // slot1 D1 @0x3753b4, slot2 D0 @0x3754ac, slot3 connect(),
-    // ... slot17 is_connected @0x0004303c (+0x4c from vptr),
+    // ... slot17 is_connected @0x0004303c (+0x44 from vptr),
     // _ZTTN4mqtt12async_clientE @0x69e7a0 both entries 0x69e84c;
     // secondary iasync_client subtable occupies +0x00..+0x9f).
     // No virtual call in this TU goes through async_client
