@@ -69,34 +69,36 @@ class StandbyDescriptorTests(unittest.TestCase):
                 [CROSS + 'nm', '-u', out / 'descriptor.o'], timeout=30).strip())
             (out / 'test.c').write_text(r'''
 #include <stdint.h>
-extern uint32_t standby_find_descriptor(const uint32_t *, uint32_t);
-static int check(uint32_t count, uint32_t flags, uint32_t expected) {
-    const uint32_t descriptor[] = {0, 0, count, 0x10000000};
-    return standby_find_descriptor(descriptor, flags) != expected;
+#include "pmic-data.h"
+static const struct standby_pmic_entry entries[34];
+static int check(uint32_t count, uint32_t flags, const struct standby_pmic_entry *expected) {
+    struct standby_pmic_device descriptor = {0, 0, count, entries};
+    return standby_find_descriptor(&descriptor, flags) != expected;
 }
 int main(void) {
     unsigned count, bit;
     for (count = 0; count <= 33; ++count) {
-        if (check(count, 0, 0)) return 1;
-        if (check(count, 1, 0x10000000)) return 2;
+        if (check(count, 0, (const struct standby_pmic_entry *)0)) return 1;
+        if (check(count, 1, entries)) return 2;
         for (bit = 1; bit < 32; ++bit) {
             unsigned flag = 1u << bit;
-            unsigned expected = bit <= count ? 0x10000000 + 48 * bit : 0;
+            const struct standby_pmic_entry *expected = bit <= count ? entries + bit : (const struct standby_pmic_entry *)0;
             if (check(count, flag, expected)) return 3;
-            if (check(count, flag | 1, 0x10000000)) return 4;
+            if (check(count, flag | 1, entries)) return 4;
         }
     }
-    if (check(31, 0x80000088, 0x10000000 + 48 * 3)) return 5;
-    if (check(255, 0, 0)) return 6;
+    if (check(31, 0x80000088, entries + 3)) return 5;
+    if (check(255, 0, (const struct standby_pmic_entry *)0)) return 6;
     /* ARM register shifts use the low byte of the shift count. */
-    if (check(256, 0, 0)) return 7;
+    if (check(256, 0, (const struct standby_pmic_entry *)0)) return 7;
     return 0;
 }
 ''')
             (out / 'entry.S').write_text(
                 '.text\n.arm\n.global _start\n_start:\nbl main\nmov r7,#1\nsvc #0\n')
             subprocess.run([CROSS + 'gcc', '-nostdlib', '-static', '-marm', '-march=armv7-a',
-                            '-O2', '-fno-builtin', '-Wl,-e,_start', out / 'test.c',
+                            '-O2', '-fno-builtin', '-I' + str(ROOT / 'vendor/optee/standby-src'),
+                            '-Wl,-e,_start', out / 'test.c',
                             out / 'entry.S', out / 'descriptor.o', '-o', out / 'test'],
                            check=True, timeout=30)
             subprocess.run(['qemu-arm', out / 'test'], check=True, timeout=10)
