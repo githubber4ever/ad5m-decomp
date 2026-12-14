@@ -142,7 +142,7 @@ public:
 
 class QTextStreamPrivate;
 class QTextStream {
-    QTextStreamPrivate *d_ptr; // +0x00 (4B, qtextstream.h; canonical per ff_batch10_camera.cpp; was void* d)
+    char storage[8]; // 8B: stock QDebug::Stream alloc 24B (buffer +8, ref +12, type +16, space +20) proves ts is 8B; cf. ff_batch7_net.cpp storage[8]
 public:
     QTextStream(QString *string, QFlags<QIODevice::OpenModeFlag> openMode);
     ~QTextStream();
@@ -163,7 +163,7 @@ class QDebug {
 public:
     __attribute__((always_inline)) inline QDebug(QtMsgType t) : stream(new Stream(t)) {}
     ~QDebug();
-    __attribute__((always_inline)) inline QDebug &maybeSpace() { if (stream->space) stream->ts << ' '; return *this; }
+    __attribute__((always_inline)) inline QDebug &maybeSpace() { if (__builtin_expect(stream->space, 0)) stream->ts << ' '; return *this; }
     __attribute__((always_inline)) inline QDebug &operator<<(const char *t) { stream->ts << QString::fromAscii(t); return maybeSpace(); }
 };
 __attribute__((always_inline)) inline QDebug qDebug() { return QDebug(QtDebugMsg); }
