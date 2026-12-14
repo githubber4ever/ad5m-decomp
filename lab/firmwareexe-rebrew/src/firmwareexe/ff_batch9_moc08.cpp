@@ -16,8 +16,10 @@
 // move bound VAs across TUs. Renaming to moc_maintenanceDialog.cpp
 // would need a rebrew rehome per VA (never hand-edited toml) +
 // file out of writable scope this run; bodies stay put.
-// Rows: -O2 (rebrew-functions.toml). .part.0 is LOCAL in
-// moc_maintenanceDialog.cpp (.symtab FILE segment); the non-.part
+// Re-verified 2026-12-14: already class-owned moc unit; no fold-in
+// (above), no VA moved. Rows: -O2 (rebrew-functions.toml).
+// .part.0 is LOCAL in moc_maintenanceDialog.cpp (.symtab FILE
+// segment); the non-.part
 // qt_static_metacall symbol is GLOBAL/HIDDEN at 0x0026df64.
 
 #include <stdint.h>

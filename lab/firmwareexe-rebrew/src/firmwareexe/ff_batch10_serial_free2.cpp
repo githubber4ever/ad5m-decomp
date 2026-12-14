@@ -17,21 +17,33 @@
 #include <vector>
 
 // TU cluster (all -O2 -std=gnu++11 per rebrew-functions.toml; do not
-// merge -O0 ffsdk bodies here): CrashBacktrace (writeCrashToFd +
-// registerCrashHandlers + setCrashLogPath, VA-contiguous
-// 0xcd1c4..0xcd3b4 — one original CrashBacktrace.cpp TU per
-// .symtab STT_FILE; crashHandler @0xcd284 in ff_batch9_app_o2.cpp,
-// unwindCallback @0xcd2e8 in ff_batch9_free_funcs.cpp),
-// WIFINAMESPACE::Wifi::exec_cmd_get_output, QrencodeApp::
-// convertToGrayImage, base64Encode / UrlSaveBase64::base64Encode,
-// joinHeaders, IsPointOnLine, AliLiveUrlGenerator (VA-contiguous
-// 0x2622e0..0x263820 span incl. ctor consolidated here from
-// ff_batch9_app_o2.cpp, identical -O2 -std=gnu++11 flags; toml row
-// for 0x2622e0 still binds the old file until a rebrew rehome).
-// Bodies below are in ascending VA order.
+// merge -O0 ffsdk bodies here), class-owned sections in VA order:
+//   1. CrashBacktrace.cpp TU: writeCrashToFd + registerCrashHandlers
+//      + setCrashLogPath, VA-contiguous 0xcd1c4..0xcd3b4 (one original
+//      TU per .symtab STT_FILE; crashHandler @0xcd284 in
+//      ff_batch9_app_o2.cpp, unwindCallback @0xcd2e8 in
+//      ff_batch9_free_funcs.cpp).
+//   2. WIFINAMESPACE::Wifi TU: exec_cmd_get_output @0xd7200 (own
+//      QDebug/QTextStream/QString stub section below).
+//   3. QrencodeApp TU: convertToGrayImage @0x1ac584 (own QImage/Qt
+//      stub section; its QString/QObject/QWidget spellings are
+//      TU-local duplicates of section 2's, never shared across TUs).
+//   4. base64 / joinHeaders / IsPointOnLine free-function TU:
+//      @0x1b0568, @0x1d56a4, @0x20f478, @0x243dd4.
+//   5. AliLiveUrlGenerator TU: VA-contiguous 0x2622e0..0x263820 incl.
+//      ctor (bound in ff_batch9_app_o2.cpp, identical flags; toml row
+//      for 0x2622e0 still binds the old file until a rebrew rehome —
+//      see ctor note below, no definition here).
+// Consolidation 2026-12-14: sections 1-5 are the cohesive class-owned
+// units of this file; stub types stay per-section (merging the two
+// QString/QObject spellings would couple sections 2 and 3 and risk
+// codegen drift, so they are deliberately not unified). No VA moved
+// across files this run (rehome needs toml writes out of scope).
 
 // ============================================================
-// Crash handling: writeCrashToFd (0x000cd1c4, 190B) + registerCrashHandlers (0x000cd328, 140B) — VA-contiguous, shared sigaction/backtrace helpers
+// Section 1: CrashBacktrace TU — writeCrashToFd (0x000cd1c4, 190B) +
+// registerCrashHandlers (0x000cd328, 140B) + setCrashLogPath
+// (0x000cd3b4): VA-contiguous, shared sigaction/backtrace helpers
 // ============================================================
 
 struct UnwindState {
@@ -130,7 +142,9 @@ extern "C" void setCrashLogPath(const char *path)
     s_logPath[i] = '\0';
 }
 
-// WIFINAMESPACE::Wifi::exec_cmd_get_output (0x000d7200, 364B)
+// ============================================================
+// Section 2: WIFINAMESPACE::Wifi TU — exec_cmd_get_output (0x000d7200, 364B)
+// ============================================================
 
 enum QtMsgType {
     QtDebugMsg = 0,
@@ -208,7 +222,9 @@ int WIFINAMESPACE::Wifi::exec_cmd_get_output(const std::string &cmd, std::string
     return 0;
 }
 
-// QrencodeApp::convertToGrayImage (0x001ac584, 476B) — aligned to 4 mod 8
+// ============================================================
+// Section 3: QrencodeApp TU — convertToGrayImage (0x001ac584, 476B)
+// ============================================================
 
 // Qt 4.8.6 qnamespace.h ImageConversionFlag (subset used here) +
 // Q_DECLARE_FLAGS (QFlags<ImageConversionFlag> typedef
@@ -383,7 +399,9 @@ QImage QrencodeApp::convertToGrayImage(const QImage &src)
     return gray;
 }
 
-// base64Encode (0x001b0568, 528B)
+// ============================================================
+// Section 4: free-function TU — base64Encode (0x001b0568, 528B)
+// ============================================================
 
 // _ZL13g_Base64Chars: LOCAL OBJECT @0x6a230c, .bss idx26, size 4
 // (std::string rep ptr; initialized by _GLOBAL__sub_I_... to
@@ -518,7 +536,9 @@ bool IsPointOnLine(double px0, double py0, double px1, double py1, double px2, d
 }
 
 // ============================================================
-// AliLiveUrlGenerator: ctor, md5_hash, generateAuthKey, generateHLSAuthKey, generateHLSPlayUrl — VA-contiguous 0x002622e0-0x00263820, single class TU in original
+// Section 5: AliLiveUrlGenerator TU — ctor, md5_hash, generateAuthKey,
+// generateHLSAuthKey, generateHLSPlayUrl: VA-contiguous
+// 0x002622e0-0x00263820, single class TU in original
 // ============================================================
 
 extern "C" unsigned char *MD5(const unsigned char *d, size_t n, unsigned char *md);

@@ -9,9 +9,12 @@
 #include <condition_variable>
 #include <atomic>
 
-// Consolidated TU: OSS PIC (-O0 -fPIC) destructors in VA order
-// (0x002d6864..0x00371a18); class defs travel with their dtors except
-// HttpMessage/Signer pinned above (derived VA precedes base VA).
+// Consolidated TU: OSS PIC (-O0 -fPIC -std=gnu++11 -fno-exceptions)
+// destructors in VA order (0x002d6864..0x00371a18), all rows sharing
+// those flags — do not merge -O2/-O0 non-PIC bodies here. Class defs
+// travel with their dtors except HttpMessage/Signer pinned above
+// (derived VA precedes base VA). Re-verified 2026-12-14: already the
+// single class-owned OSS dtor TU; no VA moved, bodies unchanged.
 // Seven dtors in this TU verify RELOC from here but their toml rows
 // are sourceless match-lib library rows without a file binding
 // (103 bound of 110 anchors): ObjectIdentifier 0x002f453c,

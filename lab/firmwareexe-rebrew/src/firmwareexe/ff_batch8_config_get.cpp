@@ -1,5 +1,7 @@
 // TU layout (getter half of Config.cpp, plain -O2, 49 anchored rows):
 // getPlatformAppUrl @0xecba8 .. getLcdProtect @0xf20a8 in VA order.
+// Already single class-owned TU (one Config def, 49 getters in VA
+// order); setter/typed siblings stay separate by flag/layout (below).
 // Pair with ff_batch8_config_set.cpp (setter half, -O2 -std=gnu++11,
 // VA-contiguous interleaved 0xed010..0xf4928) and typed-layout
 // offshoots getBootstrapUrl/setRegionDomains in ff_batch10_small.cpp
