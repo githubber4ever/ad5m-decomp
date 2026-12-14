@@ -66,7 +66,14 @@ public:
     void *vptr;
     QObject *q_ptr;   // +0x04
     QObject *parent;  // +0x08
-    uint8_t pad[0x0c]; // +0x0c..+0x17: children/flags/postedEvents
+    // Qt 4.8.6 qobject.h QObjectData: children (QObjectList, 4B
+    // QList d-ptr) +0x0c, flag bitfield word +0x10
+    // (isWidget/pendTimer/blockSig/.../hasGuards/unused:22),
+    // postedEvents int +0x14, metaObject +0x18. Word-sized splits
+    // keep every offset identical to the former opaque pad.
+    void *children;   // +0x0c QObjectList (QList<QObject*> d-ptr)
+    uint32_t flags;   // +0x10 flag bitfield word (isWidget etc.)
+    int postedEvents; // +0x14
     QMetaObject *metaObject; // +0x18
 };
 
@@ -191,7 +198,13 @@ public:
     virtual void fontChange(const QFont &);
     virtual void windowActivationChange(bool);
     virtual void languageChange();
-    uint8_t widget_pad[0x08]; // +0x0c..+0x13 (QWidget total 0x14)
+    // Qt 4.8.6 QWidget: QPaintDevice vptr (secondary base) @+0x08,
+    // then Q_DECLARE_PRIVATE d_ptr tail to +0x14. The two words are
+    // the QWidgetData* private pointer pair spelled as opaque words
+    // here (stock QWidgetPrivate layout is private-API, not in the
+    // public qwidget.h); offsets/total unchanged.
+    uint32_t m_widgetData0; // +0x0c (QWidgetData private word 0)
+    uint32_t m_widgetData1; // +0x10 (QWidgetData private word 1)
     bool close();
     void update();
     // initPrintStep (0x12f334, consolidated from ff_batch10_ui_core.cpp)

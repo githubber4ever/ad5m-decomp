@@ -128,13 +128,20 @@ protected:
     uint32_t m_requestPayer; // +0x38
     std::string m_versionId; // +0x3c
 };
-class CreateBucketRequest {
+class CreateBucketRequest : public OssBucketRequestBase {
 public:
     CreateBucketRequest(std::string const&, StorageClass);
     CreateBucketRequest(std::string const&, StorageClass, CannedAccessControlList);
     ~CreateBucketRequest();
 private:
-    uint32_t pad_[17];
+    // Ctor @0x303400 (bucket base-call 0x2e9674): StorageClass arg
+    // ->[this+0x38], acl arg ->[this+0x3c], 0->[this+0x40]. Rebased
+    // on OssBucketRequestBase (dtors_pic OssBucketRequest base) with
+    // the 3-word evidenced tail; former standalone 17-word pad was
+    // 0x44 = 0x38 base span + this tail, total unchanged.
+    StorageClass m_storageClass; // +0x38
+    CannedAccessControlList m_acl; // +0x3c
+    uint32_t m_reserved40; // +0x40 (ctor-zeroed tail word)
 };
 class CreateSelectObjectMetaRequest;
 class CreateSymlinkRequest;
@@ -278,7 +285,32 @@ public:
     GetObjectRequest(std::string const&, std::string const&);
     ~GetObjectRequest();
 private:
-    uint32_t pad_[24];
+    // Ctor @0x307dec (OssObjectRequest base-call 0x2d7cc4): strb
+    // 0->[this+0x50]; string ctors +0x54/+0x58; vector<string>
+    // default ctors +0x5c/+0x68 (0x27571c); string copy ctor
+    // +0x74 (PLT 0x2e8ac, 4th-arg string); map<string,string>
+    // default ctor +0x78 (0x29be89, 24B); strd 0->[this+0x90]
+    // (trafficLimit u64); strb 0->[this+0x98]; string ctor +0x9c.
+    // D1 @0x2f1d80 confirms: string dtors at +0x9c/+0x74/+0x58/
+    // +0x54, vector dtors at +0x68/+0x5c (0x608f5), map dtor at
+    // +0x78 (0x299bb1). Typed size-identically to former 24w pad.
+    // Names per dtors_pic/lib_batch7 upstream spelling where the
+    // member ctor/dtor kind matches; +0x5c vector is unnamed
+    // upstream (process_ string in dtors_pic is a 4B _M stub).
+    int64_t m_rangeStart; // +0x40 (range_[0])
+    int64_t m_rangeEnd;   // +0x48 (range_[1])
+    bool m_hasRange;      // +0x50
+    uint8_t m_reserved51[3];
+    std::string m_modifiedSince; // +0x54
+    std::string m_unmodifiedSince; // +0x58
+    std::vector<std::string> m_reserved5c; // +0x5c (12B, ctor/dtor-proven vector)
+    std::vector<std::string> m_matchingETags; // +0x68 (12B)
+    std::string m_process; // +0x74 (string copy-ctor/dtor-proven)
+    std::map<std::string, std::string> m_responseHeaderParameters; // +0x78 (24B)
+    uint64_t m_trafficLimit; // +0x90 (strd-zeroed in ctor)
+    bool m_rangeIsStandardMode; // +0x98
+    uint8_t m_reserved99[3];
+    std::string m_userAgent; // +0x9c
 };
 class GetObjectTaggingRequest;
 class GetSymlinkRequest;
@@ -395,7 +427,14 @@ public:
     RestoreObjectRequest(std::string const&, std::string const&);
     ~RestoreObjectRequest();
 private:
-    uint32_t pad_[3];
+    // Ctor @0x308c20 (OssObjectRequest base-call 0x2d7cc4):
+    // str 1->[this+0x40] (days=1), strb 0->[this+0x48]. lib_batch7:
+    // m_days@+0x40 (setDays); lib_batch8_oss_sdk: m_tierType@+0x44
+    // + m_hasTierType@+0x48 (setTierType inits has=false). 3 words.
+    uint32_t m_days; // +0x40
+    uint32_t m_tierType; // +0x44 (TierType enum word; unnamed enum here)
+    bool m_hasTierType; // +0x48
+    uint8_t m_reserved49[3];
 };
 class SelectObjectRequest;
 class SetBucketAclRequest : public OssBucketRequestBase {
@@ -403,7 +442,9 @@ public:
     SetBucketAclRequest(std::string const&, CannedAccessControlList);
     ~SetBucketAclRequest();
 private:
-    uint32_t pad_[1];
+    // Ctor @0x30392c: acl arg ->[this+0x38] (lib_batch8_oss_sdk
+    // setAcl @0x303968 same slot). Former 1-word pad.
+    CannedAccessControlList m_acl; // +0x38
 };
 class SetBucketCorsRequest;
 class SetBucketEncryptionRequest;
@@ -414,7 +455,10 @@ public:
     SetBucketLoggingRequest(std::string const&, std::string const&, std::string const&);
     ~SetBucketLoggingRequest();
 private:
-    uint32_t pad_[2];
+    // Ctor @0x303d68: string ctors at +0x38 (arg2) and +0x3c
+    // (arg3) (dtors_pic logging-config _M pair). Former 2-word pad.
+    std::string m_targetBucket; // +0x38
+    std::string m_loggingConfig; // +0x3c (nested config head word)
 };
 class SetBucketPolicyRequest;
 class SetBucketQosInfoRequest;
@@ -423,7 +467,12 @@ public:
     SetBucketRefererRequest(std::string const&, std::vector<std::string, std::allocator<std::string > > const&, bool);
     ~SetBucketRefererRequest();
 private:
-    uint32_t pad_[4];
+    // Ctor @0x306e54: bool arg ->[this+0x38], vector copy-ctor at
+    // +0x3c (PLT 0x2e8ac, 12B -> +0x48). dtors_pic m_blockReferer_/
+    // m_refererList_. Former 4-word pad.
+    bool m_blockReferer; // +0x38
+    uint8_t m_reserved39[3];
+    std::vector<std::string> m_refererList; // +0x3c (12B)
 };
 class SetBucketRequestPaymentRequest;
 class SetBucketStorageCapacityRequest : public OssBucketRequestBase {
@@ -431,7 +480,8 @@ public:
     SetBucketStorageCapacityRequest(std::string const&, long long);
     ~SetBucketStorageCapacityRequest();
 private:
-    uint32_t pad_[2];
+    // Ctor @0x302910: strd (i64 arg) ->[this+0x38]. Former 2-word pad.
+    int64_t m_storageCapacity; // +0x38
 };
 class SetBucketTaggingRequest;
 class SetBucketVersioningRequest;
