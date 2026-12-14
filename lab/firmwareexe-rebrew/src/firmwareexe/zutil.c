@@ -11,6 +11,13 @@ typedef unsigned long uLong;
 typedef void *voidpf;
 typedef long z_off_t;
 
+// Compile-time pins for the 0x55 claim above (ARM32: all 4B).
+// Typedefs only: no object emitted, anchored codegen unchanged.
+typedef char UIntSizePin[sizeof(uInt) == 4 ? 1 : -1];
+typedef char ULongSizePin[sizeof(uLong) == 4 ? 1 : -1];
+typedef char VoidpfSizePin[sizeof(voidpf) == 4 ? 1 : -1];
+typedef char ZOffTSizePin[sizeof(z_off_t) == 4 ? 1 : -1];
+
 // TU layout: original zutil.c (STT_FILE in firmwareExe, zlib 1.2.11,
 // -O2 project-default cflags; bound LIBRARY row, EXACT 4B). No body
 // can move in from a sibling fragment within this run's scope

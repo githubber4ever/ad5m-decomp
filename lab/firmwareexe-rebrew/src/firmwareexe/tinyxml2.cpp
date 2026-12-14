@@ -808,6 +808,22 @@ public:
     bool HasBOM() const;
 };
 
+// Stock layout pins (ARM32, cf. StrPairSizePin above): ctor-proven
+// sizes/offsets in the comment above must compile, not merely read
+// true -- a drift here fails the build instead of silently changing
+// MemPoolT<sizeof(T)> pool stride or sizeof(XMLDocument). Typedefs
+// only: no object emitted, anchored codegen unchanged.
+typedef char XMLNodeSizePin[sizeof(XMLNode) == 52 ? 1 : -1];
+typedef char XMLTextSizePin[sizeof(XMLText) == 56 ? 1 : -1];
+typedef char XMLCommentSizePin[sizeof(XMLComment) == 52 ? 1 : -1];
+typedef char XMLDeclarationSizePin[sizeof(XMLDeclaration) == 52 ? 1 : -1];
+typedef char XMLUnknownSizePin[sizeof(XMLUnknown) == 52 ? 1 : -1];
+typedef char XMLAttributeSizePin[sizeof(XMLAttribute) == 40 ? 1 : -1];
+typedef char XMLElementSizePin[sizeof(XMLElement) == 60 ? 1 : -1];
+typedef char XMLDocumentSizePin[sizeof(XMLDocument) == 448 ? 1 : -1];
+typedef char MemPoolTSizePin[sizeof(MemPoolT<60>) == 76 ? 1 : -1];
+typedef char DynArraySizePin[sizeof(DynArray<XMLNode *, 10>) == 52 ? 1 : -1];
+
 // ADDRESS: FIRMWAREEXE 0x0034e904
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml211XMLDocument10ToDocumentEv
 XMLDocument *AlibabaCloud::OSS::tinyxml2::XMLDocument::ToDocument()
