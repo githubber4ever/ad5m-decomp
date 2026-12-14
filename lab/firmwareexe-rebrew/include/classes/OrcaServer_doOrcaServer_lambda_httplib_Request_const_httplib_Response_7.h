@@ -2,16 +2,19 @@
 #define REBREW_SCAFFOLD_ORCASERVER_DOORCASERVER_LAMBDA_HTTPLIB_REQUEST_CONST_HTTPLIB_RESPONSE_7_H
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003c64d0, 8B OBJECT LOCAL
-// .rodata sec15, classes-rtti.json: lambda #7 rtti_va=0x3c64d0/
-// vtable_va=0: typeinfo for the closure type
+// .rodata sec15, vtable_va=0): typeinfo for the closure type whose
+// _ZTS...EE7_ @0x3c72f0 (73B) demangles to
 // OrcaServer::doOrcaServer()::{lambda(httplib::Request const&,
-// httplib::Response&)#7} — NOT the #5 closure at 0x3c64c0 whose
-// _ZTS name spells ...ResponseEE5_); _ZTS...EE7_ @0x3c72f0 (73B).
-// Lambda closure types get no _ZTV (vtable_va=0 in classes-rtti.json).
+// httplib::Response&)#9} (the #9 closure; cf. sibling _9 header
+// citing the same _ZTI). Filename suffix _7 follows the EE7_
+// mangling digit, not the demangled #9 ordinal; the true #7
+// closure is EE5_ @0x3c64c0 (cf. sibling _5 header). Lambda
+// closure types get no _ZTV (vtable_va=0 in classes-rtti.json).
 // Former scaffold emitted the demangled closure name as a class
-// name, which does not parse (stray '#'/'::'/'()'). The closure is
-// only describable inside OrcaServer::doOrcaServer(); no
-// declaration is emitted here (cf. sibling #8/#11 headers).
+// name, which does not parse (stray '#'/'::'/'()'), and labelled
+// this EE7_ closure "#7". The closure is only describable inside
+// OrcaServer::doOrcaServer(); no declaration is emitted here
+// (cf. sibling #8/#11 headers).
 struct OrcaServer_doOrcaServer_lambda7_tag {
 };
 

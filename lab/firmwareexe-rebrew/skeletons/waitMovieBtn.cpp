@@ -1,6 +1,6 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'waitMovieBtn.cpp'
  * Total: 9 funcs (2,750 B), unmatched: 4 funcs */
-// Canonical: include/classes/WaitMovieBtn.h (UiWaitMovieBtn widget/label/showMessage/close, ui @+0x14, QString @+0x18; TU ff_batch7_ui.cpp).
+// Canonical: include/classes/WaitMovieBtn.h (UiWaitMovieBtn widget/label/showMessage/close, ui @+0x14, QMovie* @+0x18, QString @+0x1c; TU ff_batch7_ui.cpp).
 #include "classes/WaitMovieBtn.h"
 
 // ADDRESS: 0x00039358

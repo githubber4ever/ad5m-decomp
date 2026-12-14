@@ -4,8 +4,10 @@
 #include <QtCore/QString>
 #include <QtGui/QDialog>
 #include <QtGui/QLabel>
+#include <QtGui/QMovie>
 #include <QtGui/QToolButton>
 #include <QtGui/QWidget>
+#include <stdint.h>
 
 // Ui_WaitMovieBtn::setupUi @0x25ccf8 stores "widget"@+0 (QWidget PLT
 // 0x313e8), "label"@+4 (QLabel PLT 0x30cd8), "showMessage"@+8 (QLabel
@@ -29,12 +31,23 @@ public:
     // GLOBAL .bss (skeleton waitMovieBtn.cpp _GLOBAL__sub_I).
     static WaitMovieBtn *instWaitMovieBtn;
     // Canonical layout: ctor @0x25c994 stores new(16) Ui* at +0x14
-    // (str [r4,#20] @0x25c9c2) and QString arg null-rep/data at +0x18
-    // (str [r4,#28] @0x25c9c8, ref-increment @0x6a1598); ~WaitMovieBtn
-    // @0x25c7a4 derefs [this,#24]/[this,#28] (ui delete + QString dtor)
-    // and loads ui+0x14 @0x25c8c4. Real Qt QDialog ends +0x14.
+    // (str [r4,#20] @0x25c9c2) and QString shared_null
+    // (_ZN7QString11shared_nullE @0x6a1598, ref-increment) at +0x1c
+    // (str [r4,#28] @0x25c9c8); new(8) QMovie(":/res/icon/loading.gif"
+    // @0x3aa3d8; ctor PLT 0x3172c = _ZN6QMovieC1ERK7QStringRK10QByteArrayP7QObject)
+    // stored at +0x18 (str [r4,#24] @0x25cb7a), then
+    // QLabel::setMovie (PLT 0x31ef8) with [ui,#4] label and
+    // QMovie::start (PLT 0x320f8) on it; ctor zeroes 6 bytes at
+    // +0x20..+0x25 (strb [r4,#32..37] @0x25cbe4..). ~WaitMovieBtn
+    // @0x25c7a4 deletes [this,#24] QMovie* and ref-decrements
+    // [this,#28] QString. setLabelText acts on the ctor QString arg
+    // directly (inlined @0x25cbd0), not via a member. Real Qt
+    // QDialog ends +0x14. sizeof 0x28 (6 trailing bytes unevidenced;
+    // kept as sized pad, no name guessed).
     UiWaitMovieBtn *ui; // +0x14
-    QString m_text;     // +0x18 (ctor arg QString; name unevidenced, slot evidenced)
+    QMovie *m_movie;    // +0x18 (name unevidenced, slot evidenced)
+    QString m_text;     // +0x1c (ctor-arg member; refcounted in ctor/dtor)
+    uint8_t m_pad20[6]; // +0x20..+0x25 (zeroed in ctor; types unevidenced)
     WaitMovieBtn(QString text, QWidget *parent = 0);
     void setLabelText(QString text);
     void on_close_clicked();

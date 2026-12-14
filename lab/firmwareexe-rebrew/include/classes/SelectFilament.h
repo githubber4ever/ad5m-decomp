@@ -25,9 +25,12 @@ enum Filament_Type {
 
 // Ui_SelectFilament::setupUi @0x119af8 stores "onePagewidget"@+0
 // (QWidget PLT 0x313e8, name @0x3a6278) then QToolButton PLT 0x2efc8
-// slots "btnPLA"@+4 (@0x3b04e0), "btnABS"@+8, "btnPETG"@+12,
-// "btnTPU"@+16, "btnPETG_CF"@+20, "btnPLA_CF"@+24, "defineType"@+28,
-// "btnPC"@+32, "btnPA"@+36 (consecutive .rodata names @0x3b0628..).
+// (_ZN11QToolButtonC1EP7QWidget) slots "btnPLA"@+4 (@0x3b04e0),
+// "btnABS"@+8, "btnPETG"@+12, "btnTPU"@+16, "btnPETG_CF"@+20,
+// "btnPLA_CF"@+24, "defineType"@+28, "btnPC"@+32, "btnPA"@+36
+// (consecutive .rodata names @0x3b0628..), "toolButton"@+40
+// (QToolButton ctor @0x11a202, str [r4,#40] @0x11a210, name
+// @0x3b0674). 11 slots == 44B ctor alloc (movs r0,#44 @0x1198c2).
 struct UiSelectFilament {
     QWidget *onePagewidget; // +0x00 "onePagewidget"
     QToolButton *btnPLA;    // +0x04 "btnPLA"
@@ -39,6 +42,7 @@ struct UiSelectFilament {
     QToolButton *defineType;// +0x1c "defineType"
     QToolButton *btnPC;     // +0x20 "btnPC"
     QToolButton *btnPA;     // +0x24 "btnPA"
+    QToolButton *toolButton;// +0x28 "toolButton" (on_toolButton_clicked slot)
 };
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003db618) & vtable (_ZTV @ 0x003db628)
