@@ -548,30 +548,28 @@ void Keyboard::on_back2_clicked()
     close();
 }
 
-// --- moc: Keyboard meta-object methods (VA 0x0026a288..0x0026a47c) ---
+// --- moc: Keyboard meta-object methods (moc_keyboard.cpp,
+// VA 0x0026a288..0x0026a47c) ---
 // Grouped here so this class-owned TU reads as slots + moc; VA order
 // preserved (qt_metacast 0x0026a450 stays in moc_metacast.cpp).
+// Original moc_keyboard.cpp emission order (stock .symtab): metaObject
+// @0x0026a288, qt_static_metacall @0x0026a29c (386B, HIDDEN; body below
+// between metaObject and sendData), sendData @0x0026a420, backDialog
+// @0x0026a440, qt_metacast @0x0026a450 (moc_metacast.cpp), qt_metacall
+// @0x0026a47c. qt_static_metacall has no rebrew-functions.toml row
+// (unbound; no other TU defines it), so its body carries no ADDRESS
+// anchor here -- anchoring an unbound VA would create a duplicate-VA
+// annotation. Cases 0/1 keep the QString-copy / null-_a spellings that
+// existed before this consolidation: forwarding _a directly shrinks
+// this body but lets GCC inline qt_static_metacall into qt_metacall
+// (@0x0026a47c regresses 48B RELOC -> 24/42B SIZE_MISMATCH, verified),
+// so the near-miss body is left for the near-miss pass, not here.
 
 // ADDRESS: FIRMWAREEXE 0x0026a288
 // SYMBOL: _ZNK8Keyboard10metaObjectEv
 const QMetaObject *Keyboard::metaObject() const
 {
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0026a420
-// SYMBOL: _ZN8Keyboard8sendDataE7QString
-void Keyboard::sendData(QString _t1)
-{
-    void *_a[] = { 0, &_t1 };
-    QMetaObject::activate(this, &staticMetaObject, 0, _a);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0026a440
-// SYMBOL: _ZN8Keyboard10backDialogEv
-void Keyboard::backDialog()
-{
-    QMetaObject::activate(this, &staticMetaObject, 1, 0);
 }
 
 void Keyboard::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
@@ -625,6 +623,21 @@ void Keyboard::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, vo
         default: ;
         }
     }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a420
+// SYMBOL: _ZN8Keyboard8sendDataE7QString
+void Keyboard::sendData(QString _t1)
+{
+    void *_a[] = { 0, &_t1 };
+    QMetaObject::activate(this, &staticMetaObject, 0, _a);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026a440
+// SYMBOL: _ZN8Keyboard10backDialogEv
+void Keyboard::backDialog()
+{
+    QMetaObject::activate(this, &staticMetaObject, 1, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026a47c

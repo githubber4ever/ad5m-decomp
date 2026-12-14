@@ -243,10 +243,24 @@ int ffsdk::Utils::createThread(unsigned long *tid, void *(*fn)(void *), void *ar
 } // namespace ffsdk
 
 // ============================================================
-// CloudClient.cpp / NetworkManager.cpp (0x002c7e74, 0x002caa80)
-// ffupserver UpdateServerImpl.cpp (0x002cb94c, 0x002cde2c, 0x002d2648)
-// -O0 -std=gnu++11; canonical homes ffupserver.cpp /
-// ff_batch8_cloud_upserver.cpp. Kept VA-sorted here (see header).
+// Residual ffupserver/cloud blocks, grouped by original .o in VA
+// order (all -O0 -std=gnu++11; do not merge with the ffsdk -O0
+// blocks above into -O2 Qt TUs, and do not merge across the two
+// NetworkManager.cpp runs -- they are distinct original TUs):
+//   CloudClient.cpp       run @0x002c7e74
+//   NetworkManager.cpp    ::NetworkManager write_func_common
+//                         @0x002caa80 (between setTimeout @0x2caa50
+//                         and write_func_download @0x2cab1c)
+//   UpdateServerImpl.cpp  checkUpdate @0x002cb94c +
+//                         checkThreadFunc @0x002cde2c
+//   NetworkManager.cpp    ffupserver::NetworkManager
+//                         write_func_common @0x002d2648 (between
+//                         C1 @0x2d2604 and write_func_download
+//                         @0x2d26e4)
+// Canonical fuller homes are ffupserver.cpp /
+// ff_batch8_cloud_upserver.cpp; absorbing these residual bodies
+// there needs rebinding file= entries in rebrew-functions.toml
+// (never hand-edited). Kept VA-sorted here (see header).
 // ============================================================
 
 // Stock pthread entry is threadStatus (@0x2c9cb4, _Z12threadStatusPv):
@@ -549,6 +563,9 @@ void *checkThreadFunc(void *arg);
 
 } // namespace ffupserver
 
+// UpdateServerImpl.cpp (continued; checkThreadFunc @0x002cde2c is a
+// free ffupserver function, hence defined out-of-namespace -- the
+// in-namespace spelling drops its anchor, verified; see header).
 // ADDRESS: FIRMWAREEXE 0x002cde2c
 // SYMBOL: _ZN10ffupserver15checkThreadFuncEPv
 void *ffupserver::checkThreadFunc(void *arg)
@@ -568,6 +585,9 @@ void *ffupserver::checkThreadFunc(void *arg)
 
 namespace ffupserver {
 
+// NetworkManager.cpp (second run; distinct original TU from the
+// ::NetworkManager write_func_common @0x002caa80 above -- do not
+// merge the two NetworkManager spellings).
 class NetworkManager {
 public:
     static size_t write_func_common(void *ptr, size_t size, size_t nmemb, void *userdata);
