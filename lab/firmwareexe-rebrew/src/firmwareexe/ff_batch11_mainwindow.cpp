@@ -128,19 +128,34 @@ enum dev_action_t {
 class CameraControl;
 class CameraFacade : public QObject {
 public:
-    // Canonical layout per camera_ui.cpp (real-Qt QObject is 8B,
-    // so pad0 is 0x18 here vs 0x1c in the stub-Qt TU): m_openMutex
-    // +0x20, m_runningMutex +0x68, m_cameraRunning +0x98, m_control
-    // +0x9c, total 0xa0. No member dereferenced in this TU beyond
-    // the declared methods below; offsets/sizes unchanged.
-    uint8_t pad0[0x20 - sizeof(QObject)];
-    ffsdk::Mutex m_openMutex;    // +0x20 (size 0x18 -> 0x38)
-    uint8_t pad1[0x30];
-    ffsdk::Mutex m_runningMutex; // +0x68 (size 0x18 -> 0x80)
-    uint8_t pad2[0x18];
-    bool m_cameraRunning;        // +0x98
-    uint8_t pad3[3];
-    CameraControl *m_control;    // +0x9c
+    // Six-Mutex canonical layout per camera_ui.cpp /
+    // ff_batch8_singletons.cpp (real-Qt QObject is 8B, so pad0 is
+    // 0x18 here vs 0x1c in the stub-Qt TU): ctor @0x230e60 runs
+    // ffsdk::Mutex ctors at +0x08/+0x20/+0x38/+0x50/+0x68/+0x80
+    // (verified asm), D1 @0x23153c reverse dtors; m_shotMutex
+    // +0x38 locks doShotPicture, m_shotThreadMutex +0x80 guards
+    // m_shotThreadStarted +0x9b (ctor strb 0 @0x230eb0). The
+    // +0x08/+0x50 slots have no locker in any CameraFacade method,
+    // so they stay pad_mtx0/pad_mtx3 per the no-guess rule (24B
+    // Mutex type/offset is the verified part). m_cameraRunning
+    // +0x98, m_control +0x9c, total 0xa0. No member dereferenced
+    // in this TU beyond the declared methods; offsets/sizes
+    // unchanged (pad1/pad2/tail bytes became typed Mutex/bool;
+    // +0x08 slot stays inside pad0: splitting it into its own
+    // named member inflates Singleton<CameraFacade>::instance
+    // new-size 0xa0->0xb8 in the three singleton-calling bodies
+    // here, verified 2026-12-14 -- ceiling: typed +0x08 slot
+    // needs that codegen quirk fixed first).
+    uint8_t pad0[0x20 - sizeof(QObject)]; // +0x08..+0x20 (incl. unnamed +0x08 Mutex slot, raw pad)
+    ffsdk::Mutex m_openMutex;       // +0x20 (size 0x18 -> 0x38)
+    ffsdk::Mutex m_shotMutex;       // +0x38 (doShotPicture MutexLocker)
+    ffsdk::Mutex pad_mtx3;          // +0x50 (unnamed Mutex slot)
+    ffsdk::Mutex m_runningMutex;    // +0x68 (size 0x18 -> 0x80)
+    ffsdk::Mutex m_shotThreadMutex; // +0x80 (startShotPictureThread guard)
+    bool m_cameraRunning;           // +0x98
+    uint8_t pad_99[0x02];           // +0x99..+0x9a
+    bool m_shotThreadStarted;       // +0x9b (ctor strb 0 @0x230eb0)
+    CameraControl *m_control;       // +0x9c
     CameraFacade();
     bool getCameraRunning();
     void setRtmpStreamStatus(bool enable);
@@ -281,6 +296,14 @@ public:
     void setDelayVideoInfo();
     void doDeviceSliceCancel();
 };
+
+// Pointer-only forward decls for MainWindow tail slots below
+// (canonical main_window.cpp spellings; never dereferenced here).
+class ServerListener;
+class UpdateManager;
+namespace WIFINAMESPACE {
+class Wifi;
+} // namespace WIFINAMESPACE
 
 class OrcaServer : public QObject { // qt_meta_data_OrcaServer @0x3e5908; delete in startOrcaServerAlwayOpen dispatches via vtable
 public:
@@ -558,7 +581,7 @@ struct Ui_MainWindow {
     QToolButton *top_usb;                // +0x6c
     QToolButton *top_cloud;              // +0x70
     QToolButton *top_camera;             // +0x74
-    QToolButton *labelIp;                // +0x78 (canonical name paValue in main_window.cpp)
+    QToolButton *paValue;                // +0x78 "paValue" (setupUi @0x5f270 store, setObjectName @0x399c0c; main_window.cpp)
     // +0x7c/+0x80 QPushButton (ctor PLT 0x322c8 -> GOT 0x69ff7c):
     // doRetryTimes/doDebugMemInfo call QAbstractButton::setText
     // PLT 0x316b0 on these (QLabel::setText is PLT 0x300f8 instead).
@@ -636,7 +659,13 @@ public:
     bool m_videoOpen;               // +0x158
     uint8_t pad2e[0x03];
     QString m_pushUrl;              // +0x15c
-    uint8_t pad2f[0x08];
+    // +0x160/+0x164 stream addresses per main_window.cpp:
+    // AppClient::getStreamAddress @0x1b1d3c ldr [r3,#0x160] and
+    // getHlsStreamAddress @0x1b1dcc ldr [r3,#0x164] (QString
+    // refcount copy) prove 4B QString slots; they split former
+    // pad2f[0x08] at identical offsets, unaccessed in this TU.
+    QString m_streamAddr;           // +0x160
+    QString m_hlsStreamAddr;        // +0x164
     QMutex m_ailiMutex;             // +0x168
     RTMPControl *m_rtmpControl;     // +0x16c
     QMutex m_rtmpMutex;             // +0x170
@@ -657,7 +686,11 @@ public:
     bool m_cameraExist;             // +0x1aa
     uint8_t pad4a[0x01];
     HotPlug *m_hotPlug;             // +0x1ac
-    uint8_t pad4b[0x04];
+    // +0x1b0 m_wifi per main_window.cpp / ff_batch11_dialogs.cpp
+    // (WIFINAMESPACE::Wifi*, wifiApStop/wifiStaStop call sites):
+    // 4B pointer splits former pad4b at identical offset,
+    // unaccessed in this TU.
+    WIFINAMESPACE::Wifi *m_wifi;       // +0x1b0
     NetworkType m_networkType;      // +0x1b4
     int m_printBuildTime;           // +0x1b8 (main_window.cpp setPrintBuildTime)
     int m_printTimeUsed;            // +0x1bc
@@ -702,7 +735,16 @@ public:
     pthread_mutex_t m_homeMutex;   // +0x288 (size 0x18 -> 0x2a0)
     pthread_mutex_t m_ledMutex;    // +0x2a0 (size 0x18 -> 0x2b8)
     bool m_openLed;                // +0x2b8
-    uint8_t pad9b[0x2f];           // +0x2b9..+0x2e8
+    // Tail per main_window.cpp: m_serverListener +0x2d0
+    // (ff_batch8_ui_dialogs.cpp MainWindow; AppClient::
+    // doNimLogouted @0x1b99fc setBindStatus(0) on it) and
+    // m_updateManager +0x2e4 (ff_batch11_dialogs.cpp): 4B
+    // pointers split former pad9b at identical offsets,
+    // unaccessed in this TU.
+    uint8_t pad9b[0x17];           // +0x2b9..+0x2d0
+    ServerListener *m_serverListener; // +0x2d0
+    uint8_t pad9c[0x10];           // +0x2d4..+0x2e4
+    UpdateManager *m_updateManager;   // +0x2e4
     Language_Type m_language;      // +0x2e8 (main_window.cpp)
 
     static void *ntpSyncThread(void *arg);
@@ -825,7 +867,7 @@ void MainWindow::mainClostHostpod()
     pthread_mutex_lock(&m_ipMutex);
     m_networkIp = "";
     m_networkType = NETWORK_TYPE_0;
-    ui->labelIp->setText(m_networkIp);
+    ui->paValue->setText(m_networkIp);
     pthread_mutex_unlock(&m_ipMutex);
 }
 
