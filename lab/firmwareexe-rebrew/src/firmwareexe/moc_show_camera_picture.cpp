@@ -85,12 +85,19 @@ class QPushButton;
 class QCheckBox;
 class QString {
 public:
-    struct Data *d; // +0x00 (4B, qstring.h)
+    struct Data *d; // +0x00 (4B, qstring.h Data *d)
 };
 template <typename T>
 class QList {
 public:
-    void *d; // +0x00 (4B, qlist.h sole Data*)
+    // Qt 4.8.6 qlist.h: union { QListData p; QListData::Data *d; }
+    // sole member (4B); named Data* per upstream (was void*).
+    struct Data;
+    struct QListData { Data *d; };
+    union {
+        QListData p;
+        Data *d;
+    };
 };
 struct Ui_ShowCameraPicture;
 struct CameraFileItem {

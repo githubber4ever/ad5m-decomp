@@ -69,7 +69,35 @@ private:
     HeaderCollection headers_;  // +0x0c (24B -> sizeof 0x24)
 };
 
-class AppendObjectResult {
+// Upstream OssResult.h: OssResult { virtual ~OssResult(); bool
+// parseDone_; std::string requestId_; } and OssObjectResult :
+// OssResult { std::string versionId_; } (stock VoidResult C1
+// @0x316a94 calls OssResultC1Ev then stores vptr; ListObjectsResult
+// C1 @0x3690c8 calls OssResultC1Ev at +0x00). Every Result stub
+// below derives accordingly (ObjectMetaData/ServiceResult do not
+// per upstream headers); bases keep single-word pad_ so Outcome
+// codegen (r_ offset +0x14) is unchanged -- verified by rebrew test.
+class OssResult {
+public:
+    OssResult();
+    OssResult(const OssResult &);
+    OssResult(OssResult &&);
+    virtual ~OssResult();
+private:
+    uint32_t pad_;
+};
+
+class OssObjectResult : public OssResult {
+public:
+    OssObjectResult();
+    OssObjectResult(const OssObjectResult &);
+    OssObjectResult(OssObjectResult &&);
+    virtual ~OssObjectResult();
+private:
+    uint32_t pad_;
+};
+
+class AppendObjectResult : public OssObjectResult {
 public:
     AppendObjectResult();
     AppendObjectResult(const AppendObjectResult &);
@@ -114,7 +142,7 @@ private:
     Owner owner_;                 // +0x18 (8B -> sizeof 0x20)
 };
 
-class CompleteMultipartUploadResult {
+class CompleteMultipartUploadResult : public OssObjectResult {
 public:
     CompleteMultipartUploadResult();
     CompleteMultipartUploadResult(const CompleteMultipartUploadResult &);
@@ -124,7 +152,7 @@ private:
     uint64_t pad_;
 };
 
-class CopyObjectResult {
+class CopyObjectResult : public OssObjectResult {
 public:
     CopyObjectResult();
     CopyObjectResult(const CopyObjectResult &);
@@ -134,7 +162,7 @@ private:
     uint32_t pad_;
 };
 
-class CreateSelectObjectMetaResult {
+class CreateSelectObjectMetaResult : public OssResult {
 public:
     CreateSelectObjectMetaResult();
     CreateSelectObjectMetaResult(const CreateSelectObjectMetaResult &);
@@ -144,7 +172,7 @@ private:
     uint64_t pad_;
 };
 
-class CreateSymlinkResult {
+class CreateSymlinkResult : public OssObjectResult {
 public:
     CreateSymlinkResult();
     CreateSymlinkResult(const CreateSymlinkResult &);
@@ -154,7 +182,7 @@ private:
     uint32_t pad_;
 };
 
-class DeleteObjectResult {
+class DeleteObjectResult : public OssObjectResult {
 public:
     DeleteObjectResult();
     DeleteObjectResult(const DeleteObjectResult &);
@@ -164,7 +192,7 @@ private:
     uint32_t pad_;
 };
 
-class DeleteObjectTaggingResult {
+class DeleteObjectTaggingResult : public OssObjectResult {
 public:
     DeleteObjectTaggingResult();
     DeleteObjectTaggingResult(const DeleteObjectTaggingResult &);
@@ -174,7 +202,7 @@ private:
     uint32_t pad_;
 };
 
-class DeleteObjectVersionsResult {
+class DeleteObjectVersionsResult : public OssResult {
 public:
     DeleteObjectVersionsResult();
     DeleteObjectVersionsResult(const DeleteObjectVersionsResult &);
@@ -184,7 +212,7 @@ private:
     uint32_t pad_;
 };
 
-class DeleteObjectsResult {
+class DeleteObjectsResult : public OssResult {
 public:
     DeleteObjectsResult();
     DeleteObjectsResult(const DeleteObjectsResult &);
@@ -194,7 +222,7 @@ private:
     uint32_t pad_;
 };
 
-class GetBucketAclResult {
+class GetBucketAclResult : public OssResult {
 public:
     GetBucketAclResult();
     GetBucketAclResult(const GetBucketAclResult &);
@@ -204,7 +232,7 @@ private:
     uint32_t pad_;
 };
 
-class GetBucketCorsResult {
+class GetBucketCorsResult : public OssResult {
 public:
     GetBucketCorsResult();
     GetBucketCorsResult(const GetBucketCorsResult &);
@@ -214,7 +242,7 @@ private:
     uint32_t pad_;
 };
 
-class GetBucketEncryptionResult {
+class GetBucketEncryptionResult : public OssResult {
 public:
     GetBucketEncryptionResult();
     GetBucketEncryptionResult(const GetBucketEncryptionResult &);
@@ -224,7 +252,7 @@ private:
     uint32_t pad_;
 };
 
-class GetBucketInfoResult {
+class GetBucketInfoResult : public OssResult {
 public:
     GetBucketInfoResult();
     GetBucketInfoResult(const GetBucketInfoResult &);
@@ -234,7 +262,7 @@ private:
     uint32_t pad_;
 };
 
-class GetBucketInventoryConfigurationResult {
+class GetBucketInventoryConfigurationResult : public OssResult {
 public:
     GetBucketInventoryConfigurationResult();
     GetBucketInventoryConfigurationResult(const GetBucketInventoryConfigurationResult &);
@@ -244,7 +272,7 @@ private:
     uint32_t pad_;
 };
 
-class GetBucketLifecycleResult {
+class GetBucketLifecycleResult : public OssResult {
 public:
     GetBucketLifecycleResult();
     GetBucketLifecycleResult(const GetBucketLifecycleResult &);
@@ -254,7 +282,7 @@ private:
     uint32_t pad_;
 };
 
-class GetBucketLocationResult {
+class GetBucketLocationResult : public OssResult {
 public:
     GetBucketLocationResult();
     GetBucketLocationResult(const GetBucketLocationResult &);
@@ -264,7 +292,7 @@ private:
     uint32_t pad_;
 };
 
-class GetBucketLoggingResult {
+class GetBucketLoggingResult : public OssResult {
 public:
     GetBucketLoggingResult();
     GetBucketLoggingResult(const GetBucketLoggingResult &);
@@ -274,7 +302,7 @@ private:
     uint32_t pad_;
 };
 
-class GetBucketPaymentResult {
+class GetBucketPaymentResult : public OssResult {
 public:
     GetBucketPaymentResult();
     GetBucketPaymentResult(const GetBucketPaymentResult &);
@@ -284,7 +312,7 @@ private:
     uint32_t pad_;
 };
 
-class GetBucketPolicyResult {
+class GetBucketPolicyResult : public OssResult {
 public:
     GetBucketPolicyResult();
     GetBucketPolicyResult(const GetBucketPolicyResult &);
@@ -294,7 +322,7 @@ private:
     uint32_t pad_;
 };
 
-class GetBucketQosInfoResult {
+class GetBucketQosInfoResult : public OssResult {
 public:
     GetBucketQosInfoResult();
     GetBucketQosInfoResult(const GetBucketQosInfoResult &);
@@ -304,7 +332,7 @@ private:
     uint64_t pad_;
 };
 
-class GetBucketRefererResult {
+class GetBucketRefererResult : public OssResult {
 public:
     GetBucketRefererResult();
     GetBucketRefererResult(const GetBucketRefererResult &);
@@ -314,7 +342,7 @@ private:
     uint32_t pad_;
 };
 
-class GetBucketStatResult {
+class GetBucketStatResult : public OssResult {
 public:
     GetBucketStatResult();
     GetBucketStatResult(const GetBucketStatResult &);
@@ -324,7 +352,7 @@ private:
     uint64_t pad_;
 };
 
-class GetBucketStorageCapacityResult {
+class GetBucketStorageCapacityResult : public OssResult {
 public:
     GetBucketStorageCapacityResult();
     GetBucketStorageCapacityResult(const GetBucketStorageCapacityResult &);
@@ -334,7 +362,7 @@ private:
     uint64_t pad_;
 };
 
-class GetBucketTaggingResult {
+class GetBucketTaggingResult : public OssResult {
 public:
     GetBucketTaggingResult();
     GetBucketTaggingResult(const GetBucketTaggingResult &);
@@ -344,7 +372,7 @@ private:
     uint32_t pad_;
 };
 
-class GetBucketVersioningResult {
+class GetBucketVersioningResult : public OssResult {
 public:
     GetBucketVersioningResult();
     GetBucketVersioningResult(const GetBucketVersioningResult &);
@@ -354,7 +382,7 @@ private:
     uint32_t pad_;
 };
 
-class GetBucketWebsiteResult {
+class GetBucketWebsiteResult : public OssResult {
 public:
     GetBucketWebsiteResult();
     GetBucketWebsiteResult(const GetBucketWebsiteResult &);
@@ -364,7 +392,7 @@ private:
     uint32_t pad_;
 };
 
-class GetBucketWormResult {
+class GetBucketWormResult : public OssResult {
 public:
     GetBucketWormResult();
     GetBucketWormResult(const GetBucketWormResult &);
@@ -374,7 +402,7 @@ private:
     uint32_t pad_;
 };
 
-class GetLiveChannelHistoryResult {
+class GetLiveChannelHistoryResult : public OssResult {
 public:
     GetLiveChannelHistoryResult();
     GetLiveChannelHistoryResult(const GetLiveChannelHistoryResult &);
@@ -384,7 +412,7 @@ private:
     uint32_t pad_;
 };
 
-class GetLiveChannelInfoResult {
+class GetLiveChannelInfoResult : public OssResult {
 public:
     GetLiveChannelInfoResult();
     GetLiveChannelInfoResult(const GetLiveChannelInfoResult &);
@@ -394,7 +422,7 @@ private:
     uint64_t pad_;
 };
 
-class GetLiveChannelStatResult {
+class GetLiveChannelStatResult : public OssResult {
 public:
     GetLiveChannelStatResult();
     GetLiveChannelStatResult(const GetLiveChannelStatResult &);
@@ -404,7 +432,7 @@ private:
     uint64_t pad_;
 };
 
-class GetObjectAclResult {
+class GetObjectAclResult : public OssObjectResult {
 public:
     GetObjectAclResult();
     GetObjectAclResult(const GetObjectAclResult &);
@@ -414,7 +442,7 @@ private:
     uint32_t pad_;
 };
 
-class GetObjectResult {
+class GetObjectResult : public OssObjectResult {
 public:
     GetObjectResult();
     GetObjectResult(const GetObjectResult &);
@@ -424,7 +452,7 @@ private:
     uint32_t pad_;
 };
 
-class GetObjectTaggingResult {
+class GetObjectTaggingResult : public OssObjectResult {
 public:
     GetObjectTaggingResult();
     GetObjectTaggingResult(const GetObjectTaggingResult &);
@@ -434,7 +462,7 @@ private:
     uint32_t pad_;
 };
 
-class GetSymlinkResult {
+class GetSymlinkResult : public OssObjectResult {
 public:
     GetSymlinkResult();
     GetSymlinkResult(const GetSymlinkResult &);
@@ -444,7 +472,7 @@ private:
     uint32_t pad_;
 };
 
-class GetUserQosInfoResult {
+class GetUserQosInfoResult : public OssResult {
 public:
     GetUserQosInfoResult();
     GetUserQosInfoResult(const GetUserQosInfoResult &);
@@ -454,7 +482,7 @@ private:
     uint64_t pad_;
 };
 
-class GetVodPlaylistResult {
+class GetVodPlaylistResult : public OssResult {
 public:
     GetVodPlaylistResult();
     GetVodPlaylistResult(const GetVodPlaylistResult &);
@@ -465,7 +493,7 @@ private:
 };
 
 class HttpResponse;
-class InitiateBucketWormResult {
+class InitiateBucketWormResult : public OssResult {
 public:
     InitiateBucketWormResult();
     InitiateBucketWormResult(const InitiateBucketWormResult &);
@@ -475,7 +503,7 @@ private:
     uint32_t pad_;
 };
 
-class InitiateMultipartUploadResult {
+class InitiateMultipartUploadResult : public OssResult {
 public:
     InitiateMultipartUploadResult();
     InitiateMultipartUploadResult(const InitiateMultipartUploadResult &);
@@ -485,7 +513,7 @@ private:
     uint32_t pad_;
 };
 
-class ListBucketInventoryConfigurationsResult {
+class ListBucketInventoryConfigurationsResult : public OssResult {
 public:
     ListBucketInventoryConfigurationsResult();
     ListBucketInventoryConfigurationsResult(const ListBucketInventoryConfigurationsResult &);
@@ -495,7 +523,7 @@ private:
     uint32_t pad_;
 };
 
-class ListBucketsResult {
+class ListBucketsResult : public OssResult {
 public:
     ListBucketsResult();
     ListBucketsResult(const ListBucketsResult &);
@@ -505,7 +533,7 @@ private:
     uint32_t pad_;
 };
 
-class ListLiveChannelResult {
+class ListLiveChannelResult : public OssResult {
 public:
     ListLiveChannelResult();
     ListLiveChannelResult(const ListLiveChannelResult &);
@@ -515,7 +543,7 @@ private:
     uint32_t pad_;
 };
 
-class ListMultipartUploadsResult {
+class ListMultipartUploadsResult : public OssResult {
 public:
     ListMultipartUploadsResult();
     ListMultipartUploadsResult(const ListMultipartUploadsResult &);
@@ -525,7 +553,7 @@ private:
     uint32_t pad_;
 };
 
-class ListObjectVersionsResult {
+class ListObjectVersionsResult : public OssResult {
 public:
     ListObjectVersionsResult();
     ListObjectVersionsResult(const ListObjectVersionsResult &);
@@ -535,7 +563,7 @@ private:
     uint32_t pad_;
 };
 
-class ListObjectsResult {
+class ListObjectsResult : public OssResult {
 public:
     ListObjectsResult();
     ListObjectsResult(const ListObjectsResult &);
@@ -545,7 +573,7 @@ private:
     uint32_t pad_;
 };
 
-class ListObjectsV2Result {
+class ListObjectsV2Result : public OssResult {
 public:
     ListObjectsV2Result();
     ListObjectsV2Result(const ListObjectsV2Result &);
@@ -555,7 +583,7 @@ private:
     uint32_t pad_;
 };
 
-class ListPartsResult {
+class ListPartsResult : public OssResult {
 public:
     ListPartsResult();
     ListPartsResult(const ListPartsResult &);
@@ -575,7 +603,7 @@ private:
     uint32_t pad_;
 };
 
-class PutLiveChannelResult {
+class PutLiveChannelResult : public OssResult {
 public:
     PutLiveChannelResult();
     PutLiveChannelResult(const PutLiveChannelResult &);
@@ -585,7 +613,7 @@ private:
     uint32_t pad_;
 };
 
-class PutObjectResult {
+class PutObjectResult : public OssObjectResult {
 public:
     PutObjectResult();
     PutObjectResult(const PutObjectResult &);
@@ -595,7 +623,7 @@ private:
     uint64_t pad_;
 };
 
-class RestoreObjectResult {
+class RestoreObjectResult : public OssObjectResult {
 public:
     RestoreObjectResult();
     RestoreObjectResult(const RestoreObjectResult &);
@@ -615,7 +643,7 @@ private:
     uint32_t pad_;
 };
 
-class SetObjectAclResult {
+class SetObjectAclResult : public OssObjectResult {
 public:
     SetObjectAclResult();
     SetObjectAclResult(const SetObjectAclResult &);
@@ -625,7 +653,7 @@ private:
     uint32_t pad_;
 };
 
-class SetObjectTaggingResult {
+class SetObjectTaggingResult : public OssObjectResult {
 public:
     SetObjectTaggingResult();
     SetObjectTaggingResult(const SetObjectTaggingResult &);
@@ -635,7 +663,7 @@ private:
     uint32_t pad_;
 };
 
-class UploadPartCopyResult {
+class UploadPartCopyResult : public OssObjectResult {
 public:
     UploadPartCopyResult();
     UploadPartCopyResult(const UploadPartCopyResult &);
@@ -645,7 +673,7 @@ private:
     uint32_t pad_;
 };
 
-class VoidResult {
+class VoidResult : public OssResult {
 public:
     VoidResult();
     VoidResult(const VoidResult &);
