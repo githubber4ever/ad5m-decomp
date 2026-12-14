@@ -115,6 +115,25 @@ struct region_domains {
     std::string report;
 };
 
+// AppNetworkManager head per ff_batch10_net_cloud.cpp (canonical):
+// sizeof 0x20 (ctor @0x1dec6a `movs r0,#32` before _Znwj for
+// `new AppNetworkManager(10)`). Complete type needed by the ctor
+// moved here from ff_batch10_net_cloud.cpp (verdict-only VA).
+class AppNetworkManager {
+public:
+    long m_timeout;        // +0x00
+    pthread_mutex_t m_mtx; // +0x04 (24B -> +0x1c)
+    uint8_t pad_tail[4];   // +0x1c..0x1f (sizeof 0x20)
+    explicit AppNetworkManager(long timeout);
+    ~AppNetworkManager();
+};
+
+static inline uint64_t nowMs() {
+    struct timeval tv;
+    gettimeofday(&tv, 0);
+    return static_cast<uint64_t>(tv.tv_sec) * 1000 + static_cast<uint64_t>(tv.tv_usec / 1000);
+}
+
 // GlobalDomainManager TU (first-party, -O2): nextFailBackoffMs bound
 // here (full row at 0x001df3b8); isPullDue also tested here (RELOC,
 // 248/248B via the SYMBOL anchor below) although its row at
@@ -209,6 +228,7 @@ public:
     uint32_t m_emptyDataCount; // +0x58, resetEmptyDataCount()
     class AppNetworkManager *m_net; // +0x5c, owned; deleted in ~GlobalDomainManager
 
+    explicit GlobalDomainManager(QObject *parent = 0);
     bool isPullDue();
     uint64_t nextFailBackoffMs();
     region_domains getDomains();
@@ -216,9 +236,27 @@ public:
 };
 
 // ================================================================
-// GlobalDomainManager (0x001dee90 getDomains, 0x001df064 isPullDue,
-// 0x001df3b8 nextFailBackoffMs; VA order)
+// GlobalDomainManager (0x001dec3c ctor, 0x001dee90 getDomains,
+// 0x001df064 isPullDue, 0x001df3b8 nextFailBackoffMs; VA order)
 // ================================================================
+
+// Consolidation 2026-12-14: ctor (verdict-only VA 0x001dec3c, RELOC
+// 260B, -O2 -std=gnu++11 -ffunction-sections) moved here from
+// ff_batch10_net_cloud.cpp, its original GlobalDomainManager.cpp
+// class home. No toml file binding exists for this VA (row carries
+// size/cflags/status only), so anchor move cannot conflict with a
+// stored binding; `rebrew test` in both TUs must pass. Bound
+// siblings calcNextRefreshMs @0x001df2a8 / ~GlobalDomainManager
+// @0x001dfb24 stay in ff_batch10_net_cloud.cpp (toml-bound there;
+// rehome/rebind refuse .cpp) -- do not duplicate them here.
+
+// ADDRESS: FIRMWAREEXE 0x001dec3c
+// SYMBOL: _ZN19GlobalDomainManagerC1EP7QObject
+GlobalDomainManager::GlobalDomainManager(QObject *parent)
+    : QObject(parent), m_stop(false), m_thread(0), m_threadStarted(false), m_forceRefresh(false), m_accelerate(false), m_keepAlive(false), m_failCount(0), m_nextRefreshMs(0), m_rngState(0), m_emptyDataCount(0), m_net(new AppNetworkManager(10))
+{
+    m_rngState = nowMs() ^ reinterpret_cast<unsigned long>(this);
+}
 
 // getDomains @0x001dee90 (306B stock): no rebrew-functions.toml row, so
 // no ADDRESS anchor (anchoring an unbound VA yields invalid size 0 /

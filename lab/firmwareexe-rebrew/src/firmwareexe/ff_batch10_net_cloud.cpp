@@ -30,13 +30,10 @@
 // `source binding rebind` refuses every .cpp (missing source_ext
 // in project config, cf. ff_batch7_app.cpp). Bodies stay grouped
 // by owning class below with shared stubs hoisted once.
-// cluster (rebrew-functions.toml: 19 anchors sharing these cflags and
-// verified RELOC — 18 bound FUNCTION rows + 0x001dec3c verdict-only;
-// `rebrew test` on this TU checks all 19 annotations including
-// 0x001dec3c GlobalDomainManager ctor. Its toml row lacks
-// file/kind/name fields (kept sourceless; binding it needs
-// `rebrew source register` on this file, which writes toml outside
-// this TU's scope) but is counted in `rebrew test --all`).
+// cluster (rebrew-functions.toml: 18 bound anchors sharing these
+// cflags and verified RELOC; `rebrew test` on this TU checks all 18.
+// (Was 19: verdict-only GDM ctor 0x001dec3c consolidated into
+// global_domain_manager.cpp 2026-12-14, its class home.)
 // All class decls hoisted above in body/VA order (support decls
 // FanRunInfo/ffsdk::Singleton<FanRunInfo>, AppNetworkManager/region_domains/nowMs
 // interleaved at first use; decl text unchanged by the reorder).
@@ -44,7 +41,8 @@
 // (UpdateManager
 // 0x156640..0x158ec8, DownLoadFile 0x16beb4, AppClient
 // 0x1b0ccc..0x1c89a0, AppRegInfo 0x001d161c, HttpCmdManager 0x1d7a48,
-// GlobalDomainManager 0x1dec3c..0x1dfb24, VideoNetwork 0x20fa80,
+// GlobalDomainManager 0x1df2a8..0x1dfb24 (ctor 0x1dec3c now in
+// global_domain_manager.cpp), VideoNetwork 0x20fa80,
 // NimManager 0x259fcc, MqttManager::qt_static_metacall 0x2686b8 moc unit).
 // AppClient stays flat-headed per the note at its decl (do not derive
 // from stub QObject here). moc bodies for these classes live in the
@@ -864,13 +862,10 @@ HttpCmdManager::~HttpCmdManager()
 }
 
 // --- GlobalDomainManager ---
-// ADDRESS: FIRMWAREEXE 0x001dec3c
-// SYMBOL: _ZN19GlobalDomainManagerC1EP7QObject
-GlobalDomainManager::GlobalDomainManager(QObject *parent)
-    : QObject(parent), m_stop(false), m_thread(0), m_threadStarted(false), m_forceRefresh(false), m_accelerate(false), m_keepAlive(false), m_failCount(0), m_nextRefreshMs(0), m_rngState(0), m_emptyDataCount(0), m_net(new AppNetworkManager(10))
-{
-    m_rngState = nowMs() ^ reinterpret_cast<unsigned long>(this);
-}
+// Ctor @0x001dec3c (verdict-only, no toml file binding) consolidated
+// 2026-12-14 into global_domain_manager.cpp, its original
+// GlobalDomainManager.cpp class home; bound calcNextRefreshMs /
+// ~GlobalDomainManager below stay here (toml-bound in this TU).
 
 // Sourceless helper (GlobalDomainManager::nextRandom @0x001df264, 68B stock;
 // unanchored, used by calcNextRefreshMs below, lives with its class bodies;
