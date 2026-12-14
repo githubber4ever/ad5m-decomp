@@ -354,6 +354,14 @@ void *MQTTAsync_malloc(size_t size)
     return result;
 }
 
+// ADDRESS: FIRMWAREEXE 0x00382900
+void MQTTAsync_sleep(int seconds)
+{
+    StackTrace_entry(__func__, 105, 3);
+    usleep((useconds_t)seconds * 1000);
+    StackTrace_exit(__func__, 111, 0, 3);
+}
+
 extern int Paho_thread_lock_mutex(void *mutex);
 extern int Paho_thread_unlock_mutex(void *mutex);
 
@@ -371,12 +379,4 @@ void MQTTAsync_unlock_mutex(void *mutex)
     int rc = Paho_thread_unlock_mutex(mutex);
     if (rc != 0)
         Log(5, 0, "Error %s unlocking mutex", strerror(rc));
-}
-
-// ADDRESS: FIRMWAREEXE 0x00382900
-void MQTTAsync_sleep(int seconds)
-{
-    StackTrace_entry(__func__, 105, 3);
-    usleep((useconds_t)seconds * 1000);
-    StackTrace_exit(__func__, 111, 0, 3);
 }
