@@ -26,6 +26,7 @@ namespace tinyxml2 {
 class XMLDocument;
 class XMLNode;
 class XMLElement;
+class XMLAttribute;
 class XMLComment;
 class XMLText;
 class XMLDeclaration;
@@ -250,19 +251,46 @@ private:
     int _nUntracked;
 };
 
-// Upstream tinyxml2.h (aliyun-oss-cpp-sdk): XMLPrinter : public
-// XMLVisitor (virtual dtor only in base, so vptr at +0x00 exactly as
-// modelled below); _elementJustOpened is the first derived member.
+// Upstream tinyxml2.h (aliyun-oss-cpp-sdk): XMLVisitor has virtual
+// dtor + 8 pure Visit/VisitEnter/VisitExit (lib_batch7_tinyxml2.cpp
+// canonical spelling); stock _ZTV...XMLVisitor @0x69c2d8 is 48B
+// .data.rel.ro (offsetToTop/typeinfo/D1/D0 + 8 pure slots
+// @0x34e17d..0x34e225) and _ZTVN...XMLPrinterE @0x69c068 is 60B
+// (D1/D0 + Visit* overrides + CloseElement/CompactMode/PrintSpace
+// @0x34d6a1 at slot 12). The former dtor-only stub understated both
+// vtables and misplaced PrintSpace (non-virtual here vs virtual in
+// stock). vptr still at +0x00, so _elementJustOpened stays +0x04;
+// PrintSpace body (calls Print) is virtual-dispatched in stock but
+// its own codegen (direct Print call) is unchanged.
 class XMLVisitor {
 public:
-    virtual ~XMLVisitor() {}
+    virtual ~XMLVisitor();
+    virtual bool VisitEnter(const XMLDocument &doc) = 0;
+    virtual bool VisitExit(const XMLDocument &doc) = 0;
+    virtual bool VisitEnter(const XMLElement &element, const XMLAttribute *attribute) = 0;
+    virtual bool VisitExit(const XMLElement &element) = 0;
+    virtual bool Visit(const XMLDeclaration &declaration) = 0;
+    virtual bool Visit(const XMLText &text) = 0;
+    virtual bool Visit(const XMLComment &comment) = 0;
+    virtual bool Visit(const XMLUnknown &unknown) = 0;
 };
 
 class XMLPrinter : public XMLVisitor {
 public:
+    virtual ~XMLPrinter();
+    virtual bool VisitEnter(const XMLDocument &doc);
+    virtual bool VisitExit(const XMLDocument &doc);
+    virtual bool VisitEnter(const XMLElement &element, const XMLAttribute *attribute);
+    virtual bool VisitExit(const XMLElement &element);
+    virtual bool Visit(const XMLDeclaration &declaration);
+    virtual bool Visit(const XMLText &text);
+    virtual bool Visit(const XMLComment &comment);
+    virtual bool Visit(const XMLUnknown &unknown);
+    virtual void CloseElement(bool compactMode);
+    virtual bool CompactMode(const XMLElement &element);
+    virtual void PrintSpace(int depth);
     void Putc(char ch);
     void Print(const char *format, ...);
-    void PrintSpace(int depth);
     void SealElementIfJustOpened();
     void PushAttribute(const char *name, const char *value);
     void PushAttribute(const char *name, int v);

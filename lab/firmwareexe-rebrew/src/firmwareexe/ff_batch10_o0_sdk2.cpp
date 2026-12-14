@@ -256,8 +256,11 @@ public:
     bool m_isTestServer;                                                     // +0xe2
     pthread_attr_t m_threadAttr;                                             // +0xe4
 
-    // .bss 0x6a2cc8, 12 B (_ZN10ffupserver16UpdateServerImpl11httpHeadersE):
-    // static vector<string>, populated by UpdateServerImpl ctor.
+    // .bss 0x6a2cc8, 12 B OBJECT GLOBAL (_ZN10ffupserver16UpdateServerImpl11httpHeadersE,
+    // sec 26 .bss): static vector<string> (old-ABI 3 words), populated
+    // by UpdateServerImpl ctor. Sole definition is below this class;
+    // sibling TUs (ff_batch8_cloud_upserver.cpp/ff_batch8_ffsdk2.cpp)
+    // declare-only -- do not add a second definition (duplicate symbol).
     static std::vector<std::string> httpHeaders;
 
     UpdateServerImpl(int timeout, bool isTestServer);

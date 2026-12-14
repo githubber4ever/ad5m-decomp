@@ -221,10 +221,22 @@ typedef struct x264_param_t x264_param_t_stub;
 
 extern "C" void x264_picture_init(x264_picture_t_stub *);
 extern "C" int x264_encoder_encode(void *, x264_nal_t_stub **, int *, x264_picture_t_stub *, x264_picture_t_stub *);
-extern "C" void rtmpX264EncodeFailLog(const char *);
+// Stock X264Encode fail path @0x226658 loads "x264_encoder_encode"
+// @0x3cbb70 (movw/movt r0) and calls PLT 0x2f6e0 = puts
+// (GOT 0x69f124 R_ARM_JUMP_SLOT puts@GLIBC_2.4); there is no
+// rtmpX264EncodeFailLog symbol in .symtab/.dynsym. The former
+// invented extern + longer literal only matched under RELOC by
+// size coincidence; declare the real import instead.
+extern "C" int puts(const char *);
 
-// RTMPControl : QObject (SMO @0x3e5cb0, vtable _ZTV11RTMPControl
-// @0x3e5d28). QObject head (8B) is absorbed in the leading pad;
+// RTMPControl : QObject (SMO _ZN11RTMPControl16staticMetaObjectE
+// @0x3e5cb0 16B .rodata = {superdata _ZN7QObject16staticMetaObjectE
+// @0x6a14b8, stringdata _ZL30qt_meta_stringdata_RTMPControl
+// @0x3e5cc0 13B "RTMPControl", data _ZL24qt_meta_data_RTMPControl
+// @0x3e5cd0 60B: rev6, 0 methods/0 signals -- no QMetaObject::activate
+// in this TU, moc slots none}, vtable _ZTV11RTMPControl @0x3e5d28
+// 56B slots metaObject/qt_metacast/qt_metacall/D1/D0 + QObject tail).
+// QObject head (8B) is absorbed in the leading pad;
 // adding a real base here would shift every offset. Evidenced slots:
 // ctor @0x226b4c stores 0 @+0x10/+0x374/+0x438/+0x440/+0x444/+0x454/
 // +0x455/+0x460..+0x470 and builds QMutex @+0x458; X264Init @0x229ea8
@@ -527,7 +539,7 @@ int RTMPControl::X264Encode(unsigned char *img, int *result)
     x264_picture_init(&pic);
     if (x264_encoder_encode(m_x264Encoder, &m_nal, result, &m_pic, &pic) >= 0)
         return 1;
-    rtmpX264EncodeFailLog("x264_encoder_encode failed");
+    puts("x264_encoder_encode");
     return 0;
 }
 

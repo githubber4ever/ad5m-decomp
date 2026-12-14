@@ -96,6 +96,8 @@ public:
 // qt_metacast @0x2681b4 is defined in moc_metacast.cpp.
 // Stub QObject/QWidget/QDialog add no data members at the offsets used
 // here (this-pointer only), so declared bases do not affect codegen.
+// Singleton _ZN8Filament12instFilamentE @0x6a1920 OBJECT 4B sec26
+// .bss (this TU neither reads nor writes it; owning TU declares it).
 class Filament : public QDialog {
 public:
     void on_load_clicked();

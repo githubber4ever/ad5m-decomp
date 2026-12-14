@@ -65,12 +65,17 @@ struct QMetaObject {
     // Stock Qt 4.8.6 QMetaObject is 16B: _ZN10NimManager16staticMetaObjectE
     // @0x3e7788 OBJECT 16B .rodata = {superdata _ZN7QObject16staticMetaObjectE
     // @0x6a14b8, stringdata _ZL29qt_meta_stringdata_NimManager @0x3e7798
-    // (173B), data _ZL23qt_meta_data_NimManager @0x3e7848 (240B: 9 methods,
-    // 7 signals -- sigNimConnected/sigNimLoginFailed/sigNimRecvMsg(msg)/
-    // sigLogoutPre/sigLogouted/sigNimDisconnected/sigUpdateMsg, then slots
-    // delayLogin/nimCleanup), extraData @0x3e7990} (ff_batch9_moc05.cpp
-    // canonical spelling). The former enum-only stub understated size;
-    // bodies here use only the Call enumerators, so codegen is unchanged.
+    // (173B), data _ZL23qt_meta_data_NimManager @0x3e7848 (240B) header
+    // 9 methods/7 signals (methods[0..6] signal indices 0..6 =
+    // sigNimConnected/sigNimLoginFailed/sigNimRecvMsg(msg)/sigLogoutPre/
+    // sigLogouted/sigNimDisconnected/sigUpdateMsg -- any emit is
+    // QMetaObject::activate(this,&staticMetaObject,idx,...) with idx in
+    // 0..6; no activate call lives in this TU, canonical emit bodies are
+    // in ff_batch9_moc05.cpp -- then slots delayLogin/nimCleanup),
+    // extraData _ZN10NimManager25staticMetaObjectExtraDataE @0x3e7990 8B}
+    // (ff_batch9_moc05.cpp canonical spelling). The former enum-only
+    // stub understated size; bodies here use only the Call enumerators,
+    // so codegen is unchanged.
     const QMetaObject *superdata;   // +0x00
     const char *stringdata;         // +0x04
     const unsigned int *data;       // +0x08
@@ -82,7 +87,8 @@ struct QMetaObject {
 
 class QObject {
 public:
-    // Slot order per _ZTV10NimManager (0x3e7958, 56B): metaObject,
+    // Slot order per _ZTV10NimManager (0x3e7958, 56B .rodata, slots
+    // 2..6 = 0x272015/0x272041/0x255369/0x2556d1): metaObject,
     // qt_metacast, qt_metacall, D1, D0, then inherited QObject slots.
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
@@ -105,6 +111,10 @@ public:
     uint8_t pad31[0x03];       // +0x31..+0x33
     bool m_delayLogin;         // +0x34
 
+    // Singleton _ZN10NimManager14instNimManagerE @0x6a2574 OBJECT 4B
+    // sec26 .bss (ctor _GLOBAL__sub_I__ZN10NimManager14instNimManagerE
+    // @0x392c5 zero-inits it); declared in key/home TU, not defined
+    // here -- this TU neither reads nor writes it.
     bool getNimCntStatus();
     void setConnectStatus(bool status);
     void nimCleanup();
