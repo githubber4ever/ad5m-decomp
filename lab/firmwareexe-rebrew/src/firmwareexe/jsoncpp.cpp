@@ -52,6 +52,13 @@
 // In-file split along the three FILE blocks (json_value /
 // json_reader / json_writer below) is likewise a rehome-per-VA
 // operation; section banners keep the grouping explicit instead.
+// Live recheck 2026-12-14 (rebrew 6.154.0, --dry-run): rehome to
+// self errors "no function row at FIRMWAREEXE.0x2ad7d8" (the 10
+// unbound anchors have no canonical row); `source anchors` errors
+// "existing anchor has no active canonical binding"; rebind errors
+// "replacement is outside the target/shared source discovery
+// roots". 40 anchors strictly VA-ordered 0x002ad7d8..0x002c3114,
+// uniform -O0 -std=gnu++11. No body move.
 
 #include <stdint.h>
 #include <stddef.h>

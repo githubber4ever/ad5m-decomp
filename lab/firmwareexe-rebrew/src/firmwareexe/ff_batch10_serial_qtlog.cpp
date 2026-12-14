@@ -21,6 +21,11 @@
 // binding rebind` still refuses .cpp targets. Cross-file merge
 // into serial.cpp/qtlog.cpp therefore remains blocked; this
 // file stays the single binding home for its 4 VAs, VA-ordered.
+// Live recheck 2026-12-14 (rebrew 6.154.0, --dry-run): rehome to
+// self still errors "does not define Serial::Serial" (moc09 twin:
+// "does not define License::qt_static_metacall"); anchored VAs
+// stay strictly VA-ordered, flags uniform -O2 -std=gnu++11
+// -ffunction-sections. No body move.
 #include <stdint.h>
 #include <stddef.h>
 #include <stdio.h>

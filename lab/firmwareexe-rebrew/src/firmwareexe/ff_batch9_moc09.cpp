@@ -7,6 +7,10 @@
 // License::qt_metacall @0x0026d95c is bound in moc_metacall.cpp
 // (kept unanchored here, see tail note); License body/canon layout
 // live in ff_batch11_dialogs.cpp/ff_batch7_ui2.cpp.
+// Live recheck 2026-12-14 (rebrew 6.154.0, --dry-run): rehome to
+// self errors "does not define License::qt_static_metacall";
+// anchors 0x0026d908 < 0x0026d928 strictly VA-ordered, project-
+// default -O2. Distinct moc unit: not merged with moc08/moc10.
 #include <stdint.h>
 
 struct QMetaObject {

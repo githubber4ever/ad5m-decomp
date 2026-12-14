@@ -31,6 +31,11 @@
 // LIBRARY attribution re-verified 2026-12-14: all 15 rows bound
 // LIBRARY (14 anchored RELOC + 1 unanchored EXACT _Rb_tree_iterator),
 // no FUNCTION mis-tag; merge blocked as above.
+// Live recheck 2026-12-14 (rebrew 6.154.0, --dry-run): rehome to
+// self errors "does not define ...ValueIteratorBase::isEqual";
+// 14 anchors strictly VA-ordered 0x00339ac8..0x00347f94, uniform
+// -O0 -std=gnu++11 -fno-exceptions -fPIC. No body move; PIC
+// boundary with lib_batch7/8 twins stands.
 
 #include <stdint.h>
 #include <stddef.h>

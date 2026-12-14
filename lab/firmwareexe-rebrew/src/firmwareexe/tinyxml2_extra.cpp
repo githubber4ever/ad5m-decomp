@@ -32,6 +32,11 @@
 // splitting per class would need `rebrew source rehome` per VA to
 // new destinations (toml not in writable scope) and would break the
 // documented weak-copy sharing at 0x00315a30/0x00315a4c, so no split.
+// Live recheck 2026-12-14 (rebrew 6.154.0): bind-source still
+// errors "bind-source requires a supported C symbol and .c
+// source"; rebind still errors "replacement is outside the
+// target/shared source discovery roots"; 87 anchors strictly
+// VA-ordered 0x00315a30..0x0034e8b0. No body move.
 
 namespace AlibabaCloud {
 namespace OSS {

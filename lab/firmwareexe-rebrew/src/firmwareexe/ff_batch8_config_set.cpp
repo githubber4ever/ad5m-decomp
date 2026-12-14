@@ -26,6 +26,10 @@
 // Renaming to config.cpp / folding getter+setter would need a
 // rebrew rehome per VA (never hand-edited toml) + files out of
 // writable scope this run; bodies stay put, no VA moved.
+// Live recheck 2026-12-14 (rebrew 6.154.0, --dry-run): rehome to
+// self still errors "does not define Config::setLeftExtruderXOffset"
+// (C++ methods unrecognized); 69 anchored VAs strictly VA-ordered
+// 0x000ed010..0x000f4928, uniform -O2 -std=gnu++11. No body move.
 
 namespace ffsdk {
 class Mutex {
