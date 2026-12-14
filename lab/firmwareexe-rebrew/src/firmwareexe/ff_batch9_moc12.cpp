@@ -122,7 +122,9 @@ void WeightAdjust::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id
 // Unbound helper (no ADDRESS anchor here): anchored qt_metacall
 // @0x0026d2f8 lives in moc_metacall.cpp; this duplicate definition
 // emits the same mangled symbol in this TU only as a local bridge
-// to qt_static_metacall above. Do not anchor it here.
+// to qt_static_metacall above. Do not anchor it here. Without
+// this in-TU caller GCC 4.9 -O2 emits no .part.0 clone
+// (EXTRACT_ERROR, wrapper 1/8B; cf. ff_batch9_moc13.cpp bridge).
 int WeightAdjust::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
