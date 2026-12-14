@@ -693,19 +693,23 @@ static ZPOS64_T unz64local_SearchCentralDir64(const unz_filefunc64_32_def *pzlib
 unzFile unzOpenInternal(const void *path, const unz_filefunc64_32_def *pzlib_filefunc64_32_def, int is64bitOpenFunction)
 {
     unz64_s s;
-    int err = 0;
     ZPOS64_T central_pos;
-    unz64_s *s_alloc = NULL;
     unsigned long uL;
-    unsigned long number_entry;
-    ZPOS64_T number_entry64;
-    ZPOS64_T size_central_dir64;
     unsigned long size_central_dir;
     unsigned long offset_cd;
+    ZPOS64_T size_central_dir64;
+    unsigned long number_entry;
+    ZPOS64_T number_entry64;
+    int err = 0;
 
-    if (sizeof(unz_filefunc64_def) == 32) {
-        s.zfile_func64.ztell32_file = NULL;
+    {
+        register unsigned long sz32 = sizeof(unz_filefunc64_def);
+        if (sz32 != 32)
+            return NULL;
+    }
+    {
         s.zfile_func64.zseek32_file = NULL;
+        s.zfile_func64.ztell32_file = NULL;
         if (pzlib_filefunc64_32_def == NULL)
             fill_fopen64_filefunc(&s.zfile_func64.zfile_func64);
         else
@@ -735,7 +739,7 @@ unzFile unzOpenInternal(const void *path, const unz_filefunc64_32_def *pzlib_fil
                 err = -1;
             if (unz64local_getLong64(&s.zfile_func64, s.filestream, &size_central_dir64) != 0)
                 err = -1;
-            if ((s.gi.number_entry != number_entry64) || (size_central_dir != 0) || (offset_cd != 0))
+            if ((s.gi.number_entry != number_entry64) || (offset_cd != 0) || (size_central_dir != 0))
                 err = UNZ_BADZIPFILE;
             if (unz64local_getLong64(&s.zfile_func64, s.filestream, &s.size_central_dir) != 0)
                 err = -1;
@@ -762,7 +766,7 @@ unzFile unzOpenInternal(const void *path, const unz_filefunc64_32_def *pzlib_fil
             if (unz64local_getShort(&s.zfile_func64, s.filestream, &uL) != 0)
                 err = -1;
             size_central_dir64 = uL;
-            if ((s.gi.number_entry != size_central_dir64) || (offset_cd != 0) || (offset_cd != 0))
+            if ((s.gi.number_entry != size_central_dir64) || (offset_cd != 0) || (size_central_dir != 0))
                 err = UNZ_BADZIPFILE;
             if (unz64local_getLong(&s.zfile_func64, s.filestream, &uL) != 0)
                 err = -1;
@@ -785,14 +789,13 @@ unzFile unzOpenInternal(const void *path, const unz_filefunc64_32_def *pzlib_fil
         s.central_pos = central_pos;
         s.pfile_in_zip_read = NULL;
         s.encrypted = 0;
-        s_alloc = (unz64_s *)malloc(sizeof(unz64_s));
+        unz64_s *s_alloc = (unz64_s *)malloc(sizeof(unz64_s));
         if (s_alloc != NULL) {
-            memcpy(s_alloc, &s, sizeof(s));
+            *s_alloc = s;
             unzGoToFirstFile((unzFile)s_alloc);
         }
         return (unzFile)s_alloc;
     }
-    return NULL;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002a7fc8
