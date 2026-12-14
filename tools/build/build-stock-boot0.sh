@@ -58,6 +58,11 @@ while (( $# > 0 )); do
             ;;
     esac
 done
+jobs=${JOBS:-4}
+if ! [[ $jobs =~ ^[0-9]+$ ]] || (( jobs < 1 )); then
+    echo "invalid JOBS (positive integer expected): $jobs" >&2
+    exit 2
+fi
 if (( $# == 4 )); then
     archive=$(need_file "$1")
     cross=$2
@@ -201,11 +206,6 @@ for unit in udivsi3 divsi3 dvmd_lnx; do
 done
 "${cross}ar" rcsD "$runtime/libgcc-source.a" \
     "$runtime/_udivsi3.o" "$runtime/_divsi3.o" "$runtime/_dvmd_lnx.o"
-jobs=${JOBS:-4}
-if ! [[ $jobs =~ ^[0-9]+$ ]] || (( jobs < 1 )); then
-    echo "invalid JOBS (positive integer expected): $jobs" >&2
-    exit 2
-fi
 GIT_CEILING_DIRECTORIES="$out" make -C "$src" p=sun8iw20p1 CROSS_COMPILE="$cross" CHIP_ID_CC="${oldcross}gcc" PLATFORM_LIBGCC="$runtime/libgcc-source.a" -j"$jobs" V=1 mmc > "$out/build.log" 2>&1
 mkdir "$out/artifacts"
 cp "$src/nboot/boot0_sdcard.elf" "$src/nboot/boot0_sdcard.bin" "$src/nboot/boot0_sdcard.map" "$out/artifacts/"
