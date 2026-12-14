@@ -8,7 +8,7 @@
 // dev_action_t signal parameter type (staticMetaObject strings
 // dev_action_t @0x3d8268+; canonical ff_batch11_mainwindow.cpp:
 // DEV_ADD=0/DEV_REMOVE=1, MainWindow::slot_cameraNotifyEvent
-// @0x?? compares DEV_ADD; connect() SIGNAL strings
+// @0x55618 compares DEV_ADD; connect() SIGNAL strings
 // usbNotifyEvent(QString,dev_action_t,QString) /
 // cameraNotifyEvent(dev_action_t) @0x1166-0x1169 sibling).
 enum dev_action_t {

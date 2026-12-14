@@ -1,9 +1,12 @@
-// Consolidated class TU: two distinct original units, same flags, kept in
-// one file only because rebrew bindings for all 4 rows live here:
+// Consolidated class TU: two distinct original units, kept in
+// one file only because rebrew bindings for these rows live here:
 //   Serial  0x000b2dc8-0x000b3720 (ctor, static open(path,flags)
 //   @0xb3568 defined below, open())
 //   QtLog   0x000cc98c-0x000cccd0
-// Both halves -O2 -std=gnu++11 -ffunction-sections (verified in rebrew-functions.toml);
+// QtLog/ctor/open() rows -O2 -std=gnu++11 -ffunction-sections (verified in
+// rebrew-functions.toml); static open(path,flags) @0xb3568 needs the staged
+// Qt include + -DQT_NO_EXCEPTIONS flags (qWarning EINTR loop); its toml row
+// is absent, so whole-file test SKIPs it (SIZE/cflags registration pending).
 // VA ranges are non-adjacent distinct classes. Splitting to serial.cpp/qtlog.cpp
 // needs `rebrew source rehome` for the 4 VAs; do not hand-edit the toml.
 // _ZTV6Serial 0x3d7b80 56B; QtLog canonical in ff_batch9_dtors_extra.cpp/ff_batch9_utils_app.cpp.

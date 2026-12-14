@@ -1,5 +1,7 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'Config.cpp'
- * Total: 202 funcs (49,422 B), unmatched: 21 funcs */
+ * Total: 202 funcs (49,422 B), unmatched: 19 funcs
+ * (setFlashCloudAccount @0xf3bd0 and setManualEnvLock @0xf609c
+ * pruned: RELOC-bound in src/firmwareexe/ff_batch10_small.cpp). */
 
 // ADDRESS: 0x00036dec
 // SYMBOL: _GLOBAL__sub_I__ZN6Config17m_singletonConfigE
@@ -49,10 +51,6 @@
 // SYMBOL: _ZN6Config17initGeneralConfigEv
 // DEMANGLED: Config::initGeneralConfig()  (952 B)
 
-// ADDRESS: 0x000f3bd0
-// SYMBOL: _ZN6Config20setFlashCloudAccountERKSs
-// DEMANGLED: Config::setFlashCloudAccount(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)  (392 B)
-
 // ADDRESS: 0x000f3f5c
 // SYMBOL: _ZN6Config18savePlatformConfigEv
 // DEMANGLED: Config::savePlatformConfig()  (1884 B)
@@ -68,10 +66,6 @@
 // ADDRESS: 0x000f5940
 // SYMBOL: _ZN6Config16saveUpdateConfigEv
 // DEMANGLED: Config::saveUpdateConfig()  (1884 B)
-
-// ADDRESS: 0x000f609c
-// SYMBOL: _ZN6Config16setManualEnvLockEb
-// DEMANGLED: Config::setManualEnvLock(bool)  (412 B)
 
 // ADDRESS: 0x000f6238
 // SYMBOL: _ZN6Config16setUpdateTestEnvEb
