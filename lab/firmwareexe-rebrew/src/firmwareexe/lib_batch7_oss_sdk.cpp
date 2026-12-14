@@ -30,6 +30,15 @@
 // scope -- and rebind refuses .cpp targets ("replacement is
 // outside the target/shared source discovery roots"), so the split
 // is retained. Do not merge with the -O2 Qt first-party TUs.
+// Bodies below stay in strict VA order (0x002d7810..0x00371938);
+// owners repeat across the range (e.g. Tag, CORSRule, OssResult,
+// DownloadObjectRequest recur -- see run structure in the
+// consolidation audit), so no per-class section banner is added:
+// grouping by class would break VA order. Original upstream TUs
+// are per-type .cc files under
+// third_party/aliyun-oss-cpp-sdk/sdk/src/model/ (one class per
+// file); this TU is their -O0 -fno-exceptions consolidation, and
+// the declaration clusters above are alphabetical by class.
 
 namespace AlibabaCloud {
 namespace OSS {

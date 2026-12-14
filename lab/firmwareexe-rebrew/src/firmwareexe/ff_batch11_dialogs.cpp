@@ -2035,7 +2035,20 @@ void CloudSliceProgressDialog::on_btn_cancel_clicked()
 }
 
 // ================================================================
-// NetworkStatic moc (0x0026b038, 1 function, moc)
+// moc block (0x0026aeb8-0x00271890, 6 bound functions + 1 unanchored
+// NetworkEth consolidated copy; original moc_*.cpp TUs per
+// metadata/tu-coverage.txt: moc_networkEth.cpp @@0x26aeb8,
+// moc_networkStatic.cpp @0x26b038, moc_polarConfig.cpp @0x26c358,
+// moc_scanner.cpp @0x26d128, moc_guiderLevelPrint.cpp @0x26d504,
+// moc_guiderWifi.cpp @0x00271890). Bound anchors below stay in
+// ascending VA order; the unanchored NetworkEth copy is first in
+// VA order (.part.1 @0x26aea8 < this copy @0x26aeb8) but is NOT the
+// bound definition -- its EXACT anchor stays in ff_batch9_moc14.cpp
+// under default -O2 (see its header; this TU's -ffunction-sections
+// flags do not reproduce 0x26aeb8). App bodies for NetworkStatic/
+// GuiderLevelPrint/GuiderWifi are above (single VAs 0x0011185c..
+// 0x00112664 / 0x001901a8..0x00191ba0 / 0x00237754); PolarConfig/
+// Scanner have no app bodies in this TU (moc-only here).
 // ================================================================
 
 // --- moc: NetworkEth qt_static_metacall (consolidated copy;
@@ -2076,7 +2089,7 @@ int NetworkEth::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 static void _b9_seed_eth(int c, int id) { (void)c; (void)id; }
 void _b9_seed_eth_caller(int c, int id) { _b9_seed_eth(c, id); if (c == 1) _b9_seed_eth(0, id); }
 
-// --- moc: qt_static_metacall ---
+// --- moc: NetworkStatic qt_static_metacall (moc_networkStatic.cpp) ---
 
 // ADDRESS: FIRMWAREEXE 0x0026b038
 // SYMBOL: _ZN13NetworkStatic18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
@@ -2095,10 +2108,10 @@ void NetworkStatic::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _i
 }
 
 // ================================================================
-// PolarConfig (moc only, 1 function, moc)
+// PolarConfig moc (0x0026c358, 1 function, moc; moc_polarConfig.cpp)
 // ================================================================
 
-// --- moc: qt_static_metacall ---
+// --- moc: PolarConfig qt_static_metacall ---
 
 // ADDRESS: FIRMWAREEXE 0x0026c358
 // SYMBOL: _ZN11PolarConfig18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
@@ -2120,10 +2133,10 @@ void PolarConfig::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id,
 }
 
 // ================================================================
-// Scanner (moc only, 1 function, moc)
+// Scanner moc (0x0026d128, 1 function, moc; moc_scanner.cpp)
 // ================================================================
 
-// --- moc: qt_static_metacall ---
+// --- moc: Scanner qt_static_metacall ---
 
 // ADDRESS: FIRMWAREEXE 0x0026d128
 // SYMBOL: _ZN7Scanner18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
@@ -2147,10 +2160,10 @@ void Scanner::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, voi
 }
 
 // ================================================================
-// GuiderLevelPrint moc (0x0026d504, 1 function, moc)
+// GuiderLevelPrint moc (0x0026d504, 1 function, moc; moc_guiderLevelPrint.cpp)
 // ================================================================
 
-// --- moc: qt_static_metacall ---
+// --- moc: GuiderLevelPrint qt_static_metacall ---
 
 // ADDRESS: FIRMWAREEXE 0x0026d504
 // SYMBOL: _ZN16GuiderLevelPrint18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
@@ -2194,10 +2207,10 @@ void GuiderLevelPrint::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int
 }
 
 // ================================================================
-// GuiderWifi moc (0x00271890, 1 function, moc)
+// GuiderWifi moc (0x00271890, 1 function, moc; moc_guiderWifi.cpp)
 // ================================================================
 
-// --- moc: qt_static_metacall ---
+// --- moc: GuiderWifi qt_static_metacall ---
 
 // ADDRESS: FIRMWAREEXE 0x00271890
 // SYMBOL: _ZN10GuiderWifi18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv

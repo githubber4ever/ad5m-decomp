@@ -45,6 +45,17 @@
 // UpdateServerImpl.cpp). Bodies stay put; no VA moved. Real rehome
 // (short-name form dry-runs; qualified/mangled forms refuse) writes
 // rebrew-functions.toml, outside this lane's writable scope.
+// Section banners below map each block to its original TU
+// (metadata/tu-coverage.txt): CommServer.cpp / FileManager.cpp /
+// Utils.cpp (ffsdk cluster), CloudClient.cpp / UpdateServerImpl.cpp
+// (ffupserver cluster).
+
+// ============================================================
+// ffsdk cluster (0x002724f0-0x0027af74, 9 bound functions:
+// CommServer 0x2724f0, FileManager/asyncCopy 0x2746b8..0x275644,
+// Utils 0x27aebc..0x27af74; all 12 rows share this TU's single
+// -O0 -std=gnu++11 flag set -- do not merge the -O2 Qt TUs in).
+// ============================================================
 
 namespace ffsdk {
 
@@ -90,6 +101,8 @@ public:
     virtual int stop() = 0;
 };
 
+// --- CommServer (CommServer.cpp) ---
+
 // ADDRESS: FIRMWAREEXE 0x002724f0
 // SYMBOL: _ZN5ffsdk10CommServerC1Ev
 ffsdk::CommServer::CommServer()
@@ -97,6 +110,7 @@ ffsdk::CommServer::CommServer()
 {
 }
 
+// --- FileManager / asyncCopy (FileManager.cpp) ---
 class FileManager {
 public:
     static int rename(const std::string &oldPath, const std::string &newPath);
@@ -195,6 +209,7 @@ ffsdk::AsyncEntryListParam::AsyncEntryListParam(const ffsdk::AsyncEntryListParam
 {
 }
 
+// --- Utils (Utils.cpp) ---
 class Utils {
 public:
     static std::string leftTrim(const std::string &str);
@@ -242,8 +257,15 @@ std::string ffsdk::Utils::trim(const std::string &str)
 } // namespace ffsdk
 
 // ============================================================
-// CloudClient::saveRegistrationCodeToLocal
+// ffupserver/CloudClient cluster (0x002c7498-0x002d2fb8, 3 bound
+// functions + anchorless checkUpdate @0x2cb9b0: CloudClient.cpp
+// (saveRegistrationCodeToLocal), UpdateServerImpl.cpp
+// (checkUpdate/downloadThreadFunc/progressCB). Companions in
+// ffupserver.cpp stay there (plain -O0 rows; see TU header) --
+// keep layouts in sync, do not merge across that flag split.
 // ============================================================
+
+// --- CloudClient (CloudClient.cpp) ---
 
 class CloudClient {
 public:
@@ -265,7 +287,7 @@ int CloudClient::saveRegistrationCodeToLocal(const std::string &path, const std:
 }
 
 // ============================================================
-// ffupserver::UpdateServerImpl & callbacks
+// UpdateServerImpl (UpdateServerImpl.cpp) & callbacks
 // ============================================================
 
 namespace ffupserver {
