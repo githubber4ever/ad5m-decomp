@@ -306,17 +306,22 @@ def build_ext4_image(
     """Create a deterministic, sparse ext4 partition image of exact size_bytes."""
     if not source_dir.is_dir():
         raise FileNotFoundError(f"Source directory does not exist: {source_dir}")
-    if size_bytes <= 0 or size_bytes % SECTOR_SIZE != 0:
-        raise ValueError(f"size_bytes must be a positive multiple of {SECTOR_SIZE}: {size_bytes}")
-    if block_size not in (1024, 2048, 4096):
-        raise ValueError(f"Unsupported ext4 block size: {block_size}")
+    if isinstance(size_bytes, bool) or not isinstance(size_bytes, int) or size_bytes <= 0 or size_bytes % SECTOR_SIZE != 0:
+        raise ValueError(f"size_bytes must be a positive multiple of {SECTOR_SIZE}: {size_bytes!r}")
+    # Strict int: 4096.0 passes `in (1024, 2048, 4096)` (4096.0 == 4096)
+    # then reaches mke2fs as "4096.0"; True/1.0 likewise. Reject non-int
+    # and bool up front with the same ValueError callers already handle.
+    if isinstance(block_size, bool) or not isinstance(block_size, int) or block_size not in (1024, 2048, 4096):
+        raise ValueError(f"Unsupported ext4 block size: {block_size!r}")
     # ext4 volume labels are at most 16 bytes; mke2fs would silently
     # truncate a longer label, so reject it instead of losing data.
     if len(label.encode("utf-8")) > 16:
         raise ValueError(f"ext4 label exceeds 16 bytes: {label!r}")
     # ext4 ctime is a 32-bit epoch; an out-of-range fake_time would wrap
     # in debugfs/mke2fs and silently break byte-identical output.
-    if not 0 <= int(fake_time) <= 0xFFFFFFFF:
+    # bool/float fake_time would pass int() coercion and silently become
+    # 1/"1700000000.0"; require a strict int, matching block_size above.
+    if isinstance(fake_time, bool) or not isinstance(fake_time, int) or not 0 <= fake_time <= 0xFFFFFFFF:
         raise ValueError(f"fake_time out of range (0..4294967295): {fake_time!r}")
 
     # Validate UUID format before mutating the caller's source tree.

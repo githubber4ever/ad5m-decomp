@@ -327,7 +327,7 @@ void *Serial::qt_metacast(const char *_clname)
 
 // VA 0x00268cc8 (no stored row; unanchored body verified RELOC 124/124B
 // via `rebrew test --va 0x00268cc8 --size 124` on this TU). Not anchored:
-// ADDRESS here without a toml SIZE row yields LINT ERROR "Invalid SIZE: 0"
+// ADDRESS here without a toml size row yields LINT ERROR "Invalid size 0"
 // + SKIP; registration needs a toml write (source register), owned
 // outside this lane. First-party moc FUNCTION, not LIBRARY.
 void Serial::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
@@ -811,7 +811,7 @@ void *ClientAPI::qt_metacast(const char *_clname)
 
 // VA 0x0026c17c (no stored row; unanchored body verified RELOC 124/124B
 // via `rebrew test --va 0x0026c17c --size 124` on this TU). Not anchored:
-// ADDRESS here without a toml SIZE row yields LINT ERROR "Invalid SIZE: 0"
+// ADDRESS here without a toml size row yields LINT ERROR "Invalid size 0"
 // + SKIP; registration needs a toml write (source register), owned
 // outside this lane. First-party moc FUNCTION, not LIBRARY.
 void ClientAPI::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
