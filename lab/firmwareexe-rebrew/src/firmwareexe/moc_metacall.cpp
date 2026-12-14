@@ -1132,7 +1132,7 @@ public:
     static const QMetaObject staticMetaObject;
     inline void sigCmdMsg(std::string _t1)
     {
-        void *_a[] = { 0, const_cast<void *>(reinterpret_cast<const void *>(&_t1)) };
+        void *_a[] = { 0, static_cast<void *>(&_t1) };
         QMetaObject::activate(this, &staticMetaObject, 0, _a);
     }
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
