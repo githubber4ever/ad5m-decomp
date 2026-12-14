@@ -1,4 +1,5 @@
-// MainWindow batch TU: 53 bound bodies, VA-ordered in stock
+// MainWindow batch TU: 53 bound bodies + 22 VA-ordered bodies
+// below (75 ADDRESS anchors, strict VA order), all in stock
 // mainWindow.cpp (anchored range 0x00044968..0x0005b82c), -O2 Qt
 // flags in rebrew-functions.toml (same flag family as
 // main_window.cpp, which holds the interleaved VA-interior bodies
@@ -24,6 +25,9 @@
 // ownership -- bodies would need rebrew rehome per VA (duplicating a
 // body here first would create a duplicate-VA definition, and the
 // toml is never hand-edited). Bodies stay put; no VA moved.
+// Bodies re-sorted 2026-12-14 into strict VA order (75 anchors,
+// 0x44968..0x5b82c): tail inversions interleaved at stock VA
+// positions, bodies byte-identical, no VA added/removed/duped.
 #include <QtCore/QCoreApplication>
 #include <QtCore/QMetaObject>
 #include <QtCore/QMutex>
@@ -991,6 +995,14 @@ QString MainWindow::getPrintFileName()
     return name;
 }
 
+// ADDRESS: FIRMWAREEXE 0x00049674
+// SYMBOL: _ZN10MainWindow12readyKlipperEv
+void MainWindow::readyKlipper()
+{
+    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
+    emitReadyKlipper();
+}
+
 // ADDRESS: FIRMWAREEXE 0x00049764
 // SYMBOL: _ZN10MainWindow14doReadyKlipperEv
 void MainWindow::doReadyKlipper()
@@ -999,6 +1011,14 @@ void MainWindow::doReadyKlipper()
     m_readyKlipperFlag = 0;
     m_serial = SerialObject::getInstance("/tmp/printer", 202);
     QTimer::singleShot(1000, this, SLOT(checkSendCmd()));
+}
+
+// ADDRESS: FIRMWAREEXE 0x00049840
+// SYMBOL: _ZN10MainWindow15lowerLcdDisplayEv
+void MainWindow::lowerLcdDisplay()
+{
+    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
+    emitShowLcdProtect();
 }
 
 // ADDRESS: FIRMWAREEXE 0x00049910
@@ -1017,6 +1037,13 @@ void MainWindow::showLcdProtect()
     } else {
         qDebug() << "../source/mainWindow.cpp" << __func__ << "lcd protect close";
     }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00049a4c
+// SYMBOL: _ZN10MainWindow16higherLcdDisplayEv
+void MainWindow::higherLcdDisplay()
+{
+    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0004a774
@@ -1075,6 +1102,16 @@ void MainWindow::startHotPlug()
             this, SLOT(slot_ethNotifyEvent(QString, dev_action_t)));
 }
 
+// ADDRESS: FIRMWAREEXE 0x0004d6d0
+// SYMBOL: _ZN10MainWindow22doMainFlashMachineInfoEv
+void MainWindow::doMainFlashMachineInfo()
+{
+    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
+    if (MachineInfo::instMachineInfo) {
+        MachineInfo::instMachineInfo->updatePowerOff();
+    }
+}
+
 // ADDRESS: FIRMWAREEXE 0x0004d7a8
 // SYMBOL: _ZN10MainWindow16doChangeUserNameEv
 void MainWindow::doChangeUserName()
@@ -1109,6 +1146,34 @@ void MainWindow::doChangeUserThum()
     }
 }
 
+// ADDRESS: FIRMWAREEXE 0x0004d9d0
+// SYMBOL: _ZN10MainWindow15doClearUserThumEv
+void MainWindow::doClearUserThum()
+{
+    // Stock: QDebug << QLatin1String(__func__) << 1672 (Stream.type
+    // +0x10 = 0, alloc +0xc = 1, size +0x10-file slot = 0); the
+    // __func__ conversion via fromAscii is the only QString temp,
+    // with no "../source/mainWindow.cpp" literal in this body.
+    qDebug() << QLatin1String(__func__) << 1672;
+    if (QrencodeApp::instQrencodeApp) {
+        QrencodeApp::instQrencodeApp->clearUserThum();
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0004daa8
+// SYMBOL: _ZN10MainWindow12doRegTimeOutEv
+void MainWindow::doRegTimeOut()
+{
+    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
+    if (GuiderQrencode::instGuiderQrencode) {
+        GuiderQrencode::instGuiderQrencode->registerTimeOut();
+    }
+    if (QrencodeApp::instQrencodeApp) {
+        QrencodeApp::instQrencodeApp->registerTimeOut();
+    }
+    m_appOpen = false;
+}
+
 // ADDRESS: FIRMWAREEXE 0x0004dd30
 // SYMBOL: _ZN10MainWindow24startOrcaServerAlwayOpenEv
 void MainWindow::startOrcaServerAlwayOpen()
@@ -1135,6 +1200,32 @@ void MainWindow::startOrcaServerAlwayOpen()
     }
     m_orcaMutex.unlock();
     QTimer::singleShot(1000, this, SLOT(doStartOrcaServer()));
+}
+
+// ADDRESS: FIRMWAREEXE 0x0004e04c
+// SYMBOL: _ZN10MainWindow18delayNotifyWanBindEv
+void MainWindow::delayNotifyWanBind()
+{
+    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
+    if (!m_appClient->getAppConnection()) {
+        if (m_appClient) {
+            m_appClient->appStartRegister();
+        }
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0004e12c
+// SYMBOL: _ZN10MainWindow20doMainNimLoginFailedEv
+void MainWindow::doMainNimLoginFailed()
+{
+    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
+    if (m_appOpen) {
+        AppClient *client = m_appClient;
+        m_appOpen = false;
+        if (client) {
+            client->appStartRegister();
+        }
+    }
 }
 
 // ADDRESS: FIRMWAREEXE 0x0004e20c
@@ -1327,6 +1418,21 @@ void MainWindow::doCloseCameraSync()
     ffsdk::Singleton<CameraFacade>::instance()->closeCamera();
 }
 
+// ADDRESS: FIRMWAREEXE 0x00052580
+// SYMBOL: _ZN10MainWindow14startPrinterOsEv
+void MainWindow::startPrinterOs()
+{
+    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00052648
+// SYMBOL: _ZN10MainWindow14slot_connectedEv
+void MainWindow::slot_connected()
+{
+    // Stock Stream.type +0x10 = 2 (QtCriticalMsg): qCritical().
+    qCritical() << QLatin1String("../source/mainWindow.cpp") << __func__;
+}
+
 // ADDRESS: FIRMWAREEXE 0x000531b8
 // SYMBOL: _ZN10MainWindow15startConnectEthEv
 void MainWindow::startConnectEth()
@@ -1335,6 +1441,56 @@ void MainWindow::startConnectEth()
     m_wifiFailCount = 0;
     QProcess::startDetached("udhcpc -i eth0 -p /var/run/udhcpc.pid");
     connectEthSuccess();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000536c4
+// SYMBOL: _ZN10MainWindow27printerOSRegisterSuccessfulEv
+void MainWindow::printerOSRegisterSuccessful()
+{
+    // Stock Stream.type +0x10 = 2 (QtCriticalMsg): qCritical().
+    qCritical() << QLatin1String("../source/mainWindow.cpp") << __func__;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0005378c
+// SYMBOL: _ZN10MainWindow24cloudConnectedSuccessfulEv
+void MainWindow::cloudConnectedSuccessful()
+{
+    // Stock Stream.type +0x10 = 2 (QtCriticalMsg): qCritical(),
+    // not qDebug() (type 0). File/func inserts unchanged.
+    qCritical() << QLatin1String("../source/mainWindow.cpp") << __func__;
+    if (getConfigFile()->configFile()->getFlashCloudStatus()) {
+        m_flashClient->cloudRun();
+        m_cloudRunFlag = 1;
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00053bfc
+// SYMBOL: _ZN10MainWindow18cloudProgressCloseEv
+void MainWindow::cloudProgressClose()
+{
+    // Stock Stream.type +0x10 = 2 (QtCriticalMsg): qCritical().
+    qCritical() << QLatin1String("../source/mainWindow.cpp") << __func__;
+    m_cloudProgressFlag = false;
+    m_cloudCloseDelay = false;
+    if (CloudDownLoadProgress::instCloudDownLoadProgress) {
+        if (m_cloudTimer) {
+            m_cloudTimer->stop();
+        }
+        CloudDownLoadProgress::instCloudDownLoadProgress->close();
+        CloudDownLoadProgress::instCloudDownLoadProgress = 0;
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00053cf4
+// SYMBOL: _ZN10MainWindow17slot_disconnectedEv
+void MainWindow::slot_disconnected()
+{
+    // Stock Stream.type +0x10 = 2 (QtCriticalMsg): qCritical().
+    qCritical() << QLatin1String("../source/mainWindow.cpp") << __func__;
+    cloudProgressClose();
+    if (CloudTaskLoadingDialog::instCloudTaskLoadingDialog) {
+        CloudTaskLoadingDialog::instCloudTaskLoadingDialog->close();
+    }
 }
 
 // ADDRESS: FIRMWAREEXE 0x000552a4
@@ -1390,6 +1546,16 @@ void MainWindow::initLed()
     m_serial->sendGcodeCmd("SET_LED LED=chamber_led WHITE=1", true, APIType_0, false, false);
 }
 
+// ADDRESS: FIRMWAREEXE 0x00055d78
+// SYMBOL: _ZN10MainWindow23setPrinterStatusManagerE20PrinterStatusManager
+void MainWindow::setPrinterStatusManager(PrinterStatusManager status)
+{
+    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
+    pthread_mutex_lock(&m_psMutex);
+    m_printerStatusManager = status;
+    pthread_mutex_unlock(&m_psMutex);
+}
+
 // ADDRESS: FIRMWAREEXE 0x00055e5c
 // SYMBOL: _ZN10MainWindow12startPthreadEv
 void MainWindow::startPthread()
@@ -1400,6 +1566,30 @@ void MainWindow::startPthread()
         qCritical() << "../source/mainWindow.cpp" << __func__ << "create pthread error";
     }
     pthread_detach(pid);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000562bc
+// SYMBOL: _ZN10MainWindow12doMemInfoMinEv
+void MainWindow::doMemInfoMin()
+{
+    // Stock QDebug::Stream.type at +0x10 is 1 (QtWarningMsg) and
+    // the flag/alloc slots at +0xc/+0x10 are both stored 1 (unlike
+    // the type-0/type-2 bodies, where +0x10 holds 0/2): the two
+    // const char* inserts (QDebuglsEPKc) precede the QString
+    // temporary built from "../source/mainWindow.cpp" (movw 0xa244/
+    // movt 0x39, fromAscii r2=0xffffffff) that feeds the QTextStream
+    // -- i.e. qWarning() is constructed with the file string as its
+    // first streamed operand via QLatin1String, then __func__ and
+    // the message follow as const char*.
+    qWarning() << QLatin1String("../source/mainWindow.cpp") << __func__ << "memory is limit";
+}
+
+// ADDRESS: FIRMWAREEXE 0x00056390
+// SYMBOL: _ZN10MainWindow10dropCachesEv
+void MainWindow::dropCaches()
+{
+    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
+    system("echo 3 > /proc/sys/vm/drop_caches");
 }
 
 // ADDRESS: FIRMWAREEXE 0x000564ec
@@ -1615,6 +1805,23 @@ void MainWindow::doShowHome()
     pthread_mutex_unlock(&m_pageMutex);
 }
 
+// ADDRESS: FIRMWAREEXE 0x0005993c
+// SYMBOL: _ZN10MainWindow17doPintBuildToMainEv
+void MainWindow::doPintBuildToMain()
+{
+    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
+    m_fanRunInit = false;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00059a0c
+// SYMBOL: _ZN10MainWindow18doPrintPauseToMainEv
+void MainWindow::doPrintPauseToMain()
+{
+    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
+    ui->btnCalibration->setEnabled(false);
+    m_fanRunInit = true;
+}
+
 // ADDRESS: FIRMWAREEXE 0x00059aec
 // SYMBOL: _ZN10MainWindow22setEnableWhenWaitMovieEbbbbbb
 void MainWindow::setEnableWhenWaitMovie(bool b1, bool b2, bool b3, bool b4, bool b5, bool b6)
@@ -1752,206 +1959,3 @@ void MainWindow::doCloudSliceCompleted()
     setMainMachineStatus(Machine_Status_CloudLoading);
 }
 
-
-// ADDRESS: FIRMWAREEXE 0x00049674
-// SYMBOL: _ZN10MainWindow12readyKlipperEv
-void MainWindow::readyKlipper()
-{
-    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
-    emitReadyKlipper();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00049840
-// SYMBOL: _ZN10MainWindow15lowerLcdDisplayEv
-void MainWindow::lowerLcdDisplay()
-{
-    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
-    emitShowLcdProtect();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00049a4c
-// SYMBOL: _ZN10MainWindow16higherLcdDisplayEv
-void MainWindow::higherLcdDisplay()
-{
-    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
-}
-
-// ADDRESS: FIRMWAREEXE 0x000562bc
-// SYMBOL: _ZN10MainWindow12doMemInfoMinEv
-void MainWindow::doMemInfoMin()
-{
-    // Stock QDebug::Stream.type at +0x10 is 1 (QtWarningMsg) and
-    // the flag/alloc slots at +0xc/+0x10 are both stored 1 (unlike
-    // the type-0/type-2 bodies, where +0x10 holds 0/2): the two
-    // const char* inserts (QDebuglsEPKc) precede the QString
-    // temporary built from "../source/mainWindow.cpp" (movw 0xa244/
-    // movt 0x39, fromAscii r2=0xffffffff) that feeds the QTextStream
-    // -- i.e. qWarning() is constructed with the file string as its
-    // first streamed operand via QLatin1String, then __func__ and
-    // the message follow as const char*.
-    qWarning() << QLatin1String("../source/mainWindow.cpp") << __func__ << "memory is limit";
-}
-
-// ADDRESS: FIRMWAREEXE 0x00056390
-// SYMBOL: _ZN10MainWindow10dropCachesEv
-void MainWindow::dropCaches()
-{
-    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
-    system("echo 3 > /proc/sys/vm/drop_caches");
-}
-
-// ADDRESS: FIRMWAREEXE 0x0004d6d0
-// SYMBOL: _ZN10MainWindow22doMainFlashMachineInfoEv
-void MainWindow::doMainFlashMachineInfo()
-{
-    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
-    if (MachineInfo::instMachineInfo) {
-        MachineInfo::instMachineInfo->updatePowerOff();
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x0004d9d0
-// SYMBOL: _ZN10MainWindow15doClearUserThumEv
-void MainWindow::doClearUserThum()
-{
-    // Stock: QDebug << QLatin1String(__func__) << 1672 (Stream.type
-    // +0x10 = 0, alloc +0xc = 1, size +0x10-file slot = 0); the
-    // __func__ conversion via fromAscii is the only QString temp,
-    // with no "../source/mainWindow.cpp" literal in this body.
-    qDebug() << QLatin1String(__func__) << 1672;
-    if (QrencodeApp::instQrencodeApp) {
-        QrencodeApp::instQrencodeApp->clearUserThum();
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x0004e04c
-// SYMBOL: _ZN10MainWindow18delayNotifyWanBindEv
-void MainWindow::delayNotifyWanBind()
-{
-    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
-    if (!m_appClient->getAppConnection()) {
-        if (m_appClient) {
-            m_appClient->appStartRegister();
-        }
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x0004e12c
-// SYMBOL: _ZN10MainWindow20doMainNimLoginFailedEv
-void MainWindow::doMainNimLoginFailed()
-{
-    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
-    if (m_appOpen) {
-        AppClient *client = m_appClient;
-        m_appOpen = false;
-        if (client) {
-            client->appStartRegister();
-        }
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x0004daa8
-// SYMBOL: _ZN10MainWindow12doRegTimeOutEv
-void MainWindow::doRegTimeOut()
-{
-    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
-    if (GuiderQrencode::instGuiderQrencode) {
-        GuiderQrencode::instGuiderQrencode->registerTimeOut();
-    }
-    if (QrencodeApp::instQrencodeApp) {
-        QrencodeApp::instQrencodeApp->registerTimeOut();
-    }
-    m_appOpen = false;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0005993c
-// SYMBOL: _ZN10MainWindow17doPintBuildToMainEv
-void MainWindow::doPintBuildToMain()
-{
-    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
-    m_fanRunInit = false;
-}
-
-// ADDRESS: FIRMWAREEXE 0x00059a0c
-// SYMBOL: _ZN10MainWindow18doPrintPauseToMainEv
-void MainWindow::doPrintPauseToMain()
-{
-    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
-    ui->btnCalibration->setEnabled(false);
-    m_fanRunInit = true;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0005378c
-// SYMBOL: _ZN10MainWindow24cloudConnectedSuccessfulEv
-void MainWindow::cloudConnectedSuccessful()
-{
-    // Stock Stream.type +0x10 = 2 (QtCriticalMsg): qCritical(),
-    // not qDebug() (type 0). File/func inserts unchanged.
-    qCritical() << QLatin1String("../source/mainWindow.cpp") << __func__;
-    if (getConfigFile()->configFile()->getFlashCloudStatus()) {
-        m_flashClient->cloudRun();
-        m_cloudRunFlag = 1;
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x00053bfc
-// SYMBOL: _ZN10MainWindow18cloudProgressCloseEv
-void MainWindow::cloudProgressClose()
-{
-    // Stock Stream.type +0x10 = 2 (QtCriticalMsg): qCritical().
-    qCritical() << QLatin1String("../source/mainWindow.cpp") << __func__;
-    m_cloudProgressFlag = false;
-    m_cloudCloseDelay = false;
-    if (CloudDownLoadProgress::instCloudDownLoadProgress) {
-        if (m_cloudTimer) {
-            m_cloudTimer->stop();
-        }
-        CloudDownLoadProgress::instCloudDownLoadProgress->close();
-        CloudDownLoadProgress::instCloudDownLoadProgress = 0;
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x00053cf4
-// SYMBOL: _ZN10MainWindow17slot_disconnectedEv
-void MainWindow::slot_disconnected()
-{
-    // Stock Stream.type +0x10 = 2 (QtCriticalMsg): qCritical().
-    qCritical() << QLatin1String("../source/mainWindow.cpp") << __func__;
-    cloudProgressClose();
-    if (CloudTaskLoadingDialog::instCloudTaskLoadingDialog) {
-        CloudTaskLoadingDialog::instCloudTaskLoadingDialog->close();
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x00055d78
-// SYMBOL: _ZN10MainWindow23setPrinterStatusManagerE20PrinterStatusManager
-void MainWindow::setPrinterStatusManager(PrinterStatusManager status)
-{
-    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
-    pthread_mutex_lock(&m_psMutex);
-    m_printerStatusManager = status;
-    pthread_mutex_unlock(&m_psMutex);
-}
-
-// ADDRESS: FIRMWAREEXE 0x00052580
-// SYMBOL: _ZN10MainWindow14startPrinterOsEv
-void MainWindow::startPrinterOs()
-{
-    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
-}
-
-// ADDRESS: FIRMWAREEXE 0x000536c4
-// SYMBOL: _ZN10MainWindow27printerOSRegisterSuccessfulEv
-void MainWindow::printerOSRegisterSuccessful()
-{
-    // Stock Stream.type +0x10 = 2 (QtCriticalMsg): qCritical().
-    qCritical() << QLatin1String("../source/mainWindow.cpp") << __func__;
-}
-
-// ADDRESS: FIRMWAREEXE 0x00052648
-// SYMBOL: _ZN10MainWindow14slot_connectedEv
-void MainWindow::slot_connected()
-{
-    // Stock Stream.type +0x10 = 2 (QtCriticalMsg): qCritical().
-    qCritical() << QLatin1String("../source/mainWindow.cpp") << __func__;
-}
