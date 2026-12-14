@@ -180,8 +180,13 @@ int unzGetGlobalInfo(void *file, unz_global_info *pInfo);
 int unzGoToNextFile(void *file);
 }
 
+extern "C" void *zipOpen(const char *pathname, int append);
+extern "C" int zipClose(void *file, const char *comment);
+
 class ZipImpl {
 public:
+    int compress(void *handle, const std::string &src, const std::string &filename, const std::string &zipFileName);
+    int compress(const std::string &src, const std::string &dst, const std::string &pwd);
     int uncompress(void *uf, const std::string &filename, const std::string &unzipDir);
     int uncompressFile(void *uf, const std::string &filename, const std::string &unzipDir);
     int getFileCrc(const std::string &filename, unsigned char *buf, unsigned long size_buf, unsigned long &result_crc);
@@ -859,6 +864,31 @@ int ffsdk::Utils::system(const std::string &cmd)
 }
 
 // --- ZipImpl (ZipImpl.cpp) ---
+
+// ADDRESS: FIRMWAREEXE 0x0027c2c4
+// SYMBOL: _ZN5ffsdk7ZipImpl8compressERKSsS2_S2_
+int ffsdk::ZipImpl::compress(const std::string &src, const std::string &dst, const std::string &pwd)
+{
+    if (src.empty()) {
+        fprintf(stderr, "src/ZipImpl.cpp[%d]: param src is empty\n", 36);
+        return -1;
+    }
+    if (dst.empty()) {
+        return -1;
+    }
+    std::string filename = src;
+    if (*filename.c_str() == '/') {
+        filename = filename.substr(0, filename.size() - 1);
+    }
+    void *handle = zipOpen(dst.c_str(), 0);
+    if (handle == 0) {
+        fprintf(stderr, "src/ZipImpl.cpp[%d]: zipOpen (%s) error\n", 50, dst.c_str());
+        return -1;
+    }
+    int ret = compress(handle, filename, "", pwd);
+    zipClose(handle, 0);
+    return ret;
+}
 
 // ADDRESS: FIRMWAREEXE 0x0027cdac
 // SYMBOL: _ZN5ffsdk7ZipImpl10uncompressEPvRKSsS3_
