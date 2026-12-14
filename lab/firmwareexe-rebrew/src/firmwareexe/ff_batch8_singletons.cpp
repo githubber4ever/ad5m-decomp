@@ -28,6 +28,12 @@
 // writes rebrew-functions.toml and edits main_window.cpp -- both
 // outside this lane's writable scope. Keep both bindings here until a
 // toml-scoped lane rehomes them; do not duplicate bodies.
+// Consolidation re-verified 2026-12-14 lane-17 (rebrew 6.154.0):
+// `source rehome 0x000457d4=src/firmwareexe/ff_batch8_singletons.cpp
+// :startOpenShotPicture --dry-run` = same-file no-op
+// (changed=false); qualified form still refuses ("does not define
+// MainWindow::startOpenShotPicture"). Whole-file test: 3/3 RELOC
+// (104B/13, 128B/17, 96B/11). No move taken in this lane.
 // Library-attribution audit 2026-12-14 lane-16: all 3 bound rows
 // here are FUNCTION/RELOC, zero LIBRARY -- correct. The weak
 // Singleton<CameraFacade>::instance @0x00060998 is a first-party

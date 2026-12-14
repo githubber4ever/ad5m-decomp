@@ -1,5 +1,10 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'disconnect_options.cpp'
- * Total: 12 funcs (1,438 B), unmatched: 10 funcs */
+ * Total: 12 funcs (1,438 B), unmatched: 10 funcs
+ * Consolidation (lane-17): mqtt::disconnect_options (+ _builder) is
+ * paho-mqtt-cpp third-party (LIBRARY, cf. include/classes/mqtt_token.h
+ * scaffold). No src/firmwareexe body yet; only a decl-only forward
+ * decl in mqtt_update_mgr.cpp. Library-attribution lane owns matches;
+ * keep skeleton separate from first-party Qt TUs. */
 
 // ADDRESS: 0x00379324
 // SYMBOL: _ZN4mqtt18disconnect_options15update_c_structEv

@@ -1,5 +1,11 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'ZipImpl.cpp'
- * Total: 13 funcs (5,394 B), unmatched: 3 funcs */
+ * Total: 13 funcs (5,394 B), unmatched: 3 funcs
+ * Consolidation (lane-17): compress/compressFile/uncompressFile below
+ * are the void*-handle overloads (0x27c554/0x27c98c/0x27ce68), distinct
+ * from the string overloads (compress @0x27c2c4, uncompress @0x27cdac)
+ * bound in src/firmwareexe/ff_batch10_o0_sdk.cpp (-O0 ffsdk TU).
+ * These 3 have no src/ body yet -- first-party-matching lane owns
+ * them; do not merge -O0 ffsdk TUs with -O2 Qt TUs. */
 
 // ADDRESS: 0x0027c554
 // SYMBOL: _ZN5ffsdk7ZipImpl8compressEPvRKSsS3_S3_

@@ -22,6 +22,15 @@
 // 0x00216f0c=src/firmwareexe/ff_batch10_utils.cpp (source file
 // must define it first) + deleting the body from the
 // out-of-scope ff_batch7_controllers.cpp -- not a plain move.
+// Consolidation re-verified 2026-12-14 lane-17 (rebrew 6.154.0):
+// `source rehome 0x00216f0c=src/firmwareexe/ff_batch10_utils.cpp
+// --dry-run` still refuses "does not define
+// Utils::isThreadExists"; applying writes rebrew-functions.toml +
+// ff_batch7_controllers.cpp, both outside this lane's scope.
+// `rebrew test` on this TU: 9/9 RELOC. Register-pending rows
+// combine 0x00216ce4 / split 0x00216f20 toml-verified likewise:
+// size/cflags/status only, no file=/kind=/symbol= -- stay
+// unbound; do not claim a clean utils.cpp rename.
 // Boost split @0x00217060, createThread @0x002174e8,
 // killall @0x002177d8, system @0x00217f28 are skeleton-only
 // (skeletons/Utils.cpp, no toml row) and need boost::basic_regex

@@ -1,5 +1,11 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'moc_mqttManager.cpp'
- * Total: 15 funcs (1,196 B), unmatched: 2 funcs */
+ * Total: 15 funcs (1,196 B), unmatched: 2 funcs
+ * Consolidation (lane-17): both unmatched rows are generated glue --
+ * _GLOBAL__sub_I static-init (110 B) and a string _Rep
+ * _M_dispose .part.0 clone (68 B, STL weak, LIBRARY-side). No
+ * hand-written MqttManager body belongs here; bound moc methods
+ * live in src/firmwareexe moc_* TUs. Nested MqttCallback layout
+ * is spelled in ff_batch7_extra.cpp -- do not duplicate. */
 
 // ADDRESS: 0x00032f60
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0

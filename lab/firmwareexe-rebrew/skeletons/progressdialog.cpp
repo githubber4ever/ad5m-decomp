@@ -1,5 +1,11 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'progressdialog.cpp'
- * Total: 12 funcs (3,346 B), unmatched: 5 funcs */
+ * Total: 12 funcs (3,346 B), unmatched: 5 funcs
+ * Consolidation (lane-17): setMax @0xd2ab4 / D1 @0xd2c60 / ctor
+ * @0xd2e60 / Ui_ProgressDialog::setupUi @0xd3128 have no src/ body
+ * yet (setButtonText/setLabelText/setValue/on_ok_clicked bound in
+ * ff_batch7_ui.cpp; D0 stub in ff_batch7_dtors.cpp; Ui spelling in
+ * ff_batch11_dialogs.cpp). _GLOBAL__sub_I below is static-init glue.
+ * Near-miss/first-party lane owns bodies -- no TU move available. */
 
 // ADDRESS: 0x000363e4
 // SYMBOL: _GLOBAL__sub_I__ZN14ProgressDialog18instProgressDialogE

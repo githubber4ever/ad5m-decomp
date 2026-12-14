@@ -158,6 +158,14 @@ void SelectFilament::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _
 // unanchored moc bridge (as in ff_batch9_moc01.cpp): calling
 // qt_static_metacall from this TU makes GCC IPA-split it into
 // .part.0 + the 16B thunk at 0x0026b2f0.
+// Consolidation re-verified 2026-12-14 lane-17 (rebrew 6.154.0):
+// `source rehome 0x0026b260=src/firmwareexe/ff_batch9_moc18.cpp
+// --dry-run` refuses "does not define metaObject" (metaObject/
+// confirmType/qt_metacast/qt_metacall live in moc_meta_object/
+// moc_ui_signals/moc_metacast/moc_metacall.cpp, bound there);
+// short-name same-file form dry-runs no-op; whole-file test is
+// RELOC 82/82 + EXACT 16/16. Rejoining into moc_SelectFilament.cpp
+// needs toml writes + those four out-of-scope TUs.
 int SelectFilament::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
