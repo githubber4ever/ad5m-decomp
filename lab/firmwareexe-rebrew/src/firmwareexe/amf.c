@@ -7,12 +7,11 @@
 
 // TU boundary (consolidation review): single original librtmp amf.c
 // TU (STT_FILE amf.c; verified nm -S VA run 0x2488a8..0x249afc).
-// VA-ordered bodies: 27 ADDRESS-anchored rows (21 file=-bound +
-// EncodeString + match-lib EncodeNamed*/AMF_Reset/AMFProp_Reset);
-// 14 further upstream amf.c bodies below are unanchored LIBRARY
+// VA-ordered bodies: 21 ADDRESS-anchored file=-bound rows;
+// 23 further upstream amf.c bodies below are unanchored LIBRARY
 // twins (sourceless kind="LIBRARY" rows in rebrew-functions.toml,
-// already counted -- `rebrew match-lib --source-dir
-// third_party/rtmpdump/librtmp/amf.c` -O2 matches all 44).
+// already counted RELOC -- `rebrew match-lib --source-dir
+// third_party/rtmpdump/librtmp/amf.c` -O2 -DUSE_OPENSSL matches all 44).
 // AMFProp_GetBoolean/AMF_Dump/AMF3CD_AddProp stay anchored only in
 // lib_batch7_rtmp.c (out of this lane's writable scope).
 // Project-default -O2 C flags, never merge with -O0/-O2 C++ batches.
@@ -202,8 +201,7 @@ char *AMF_EncodeInt32(char *output, char *outend, int nVal)
     return output + 4;
 }
 
-// ADDRESS: FIRMWAREEXE 0x002489b4
-// SYMBOL: AMF_EncodeString
+// LIBRARY twin AMF_EncodeString @0x002489b4: toml row is sourceless match-lib LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below byte-matches RELOC from upstream amf.c -- proven duplicate, not missing binding (qrencode/tinyxml2 twin convention). No ADDRESS anchor: same as other 14 amf twins in this TU.
 char *AMF_EncodeString(char *output, char *outend, const AVal *bv)
 {
     if ((bv->av_len < 65536 && output + 1 + 2 + bv->av_len > outend) ||
@@ -261,8 +259,7 @@ char *AMF_EncodeBoolean(char *output, char *outend, int bVal)
     return output;
 }
 
-// ADDRESS: FIRMWAREEXE 0x00248a9c
-// SYMBOL: AMF_EncodeNamedString
+// LIBRARY twin AMF_EncodeNamedString @0x00248a9c: toml row is sourceless match-lib LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below byte-matches RELOC from upstream amf.c. No ADDRESS anchor: same as other amf twins in this TU.
 char *AMF_EncodeNamedString(char *output, char *outend, const AVal *name, const AVal *value)
 {
     char *p = output;
@@ -273,8 +270,7 @@ char *AMF_EncodeNamedString(char *output, char *outend, const AVal *name, const 
     return AMF_EncodeString(p + name->av_len, outend, value);
 }
 
-// ADDRESS: FIRMWAREEXE 0x00248ae0
-// SYMBOL: AMF_EncodeNamedNumber
+// LIBRARY twin AMF_EncodeNamedNumber @0x00248ae0: toml row is sourceless match-lib LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below byte-matches RELOC from upstream amf.c. No ADDRESS anchor: same as other amf twins in this TU.
 char *AMF_EncodeNamedNumber(char *output, char *outend, const AVal *name, double dVal)
 {
     char *p = output;
@@ -285,8 +281,7 @@ char *AMF_EncodeNamedNumber(char *output, char *outend, const AVal *name, double
     return AMF_EncodeNumber(p + name->av_len, outend, dVal);
 }
 
-// ADDRESS: FIRMWAREEXE 0x00248b70
-// SYMBOL: AMF_EncodeNamedBoolean
+// LIBRARY twin AMF_EncodeNamedBoolean @0x00248b70: toml row is sourceless match-lib LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below byte-matches RELOC from upstream amf.c. No ADDRESS anchor: same as other amf twins in this TU.
 char *AMF_EncodeNamedBoolean(char *output, char *outend, const AVal *name, int bval)
 {
     char *p = output;
@@ -740,8 +735,7 @@ AMFProp_Dump(AMFObjectProperty *prop)
   RTMP_Log(RTMP_LOGDEBUG, "Property: <%s%s>", strRes, str);
 }
 
-// ADDRESS: FIRMWAREEXE 0x0024921c
-// SYMBOL: AMF_Reset
+// LIBRARY twin AMF_Reset @0x0024921c: toml row is sourceless match-lib LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below byte-matches RELOC from upstream amf.c. No ADDRESS anchor: same as other amf twins in this TU.
 void AMF_Reset(AMFObject *obj)
 {
     int n;
@@ -752,8 +746,7 @@ void AMF_Reset(AMFObject *obj)
     obj->o_num = 0;
 }
 
-// ADDRESS: FIRMWAREEXE 0x0024924c
-// SYMBOL: AMFProp_Reset
+// LIBRARY twin AMFProp_Reset @0x0024924c: toml row is sourceless match-lib LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below byte-matches RELOC from upstream amf.c. No ADDRESS anchor: same as other amf twins in this TU.
 void AMFProp_Reset(AMFObjectProperty *prop)
 {
     if (prop->p_type == AMF_OBJECT || prop->p_type == AMF_ECMA_ARRAY || prop->p_type == AMF_STRICT_ARRAY)
