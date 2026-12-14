@@ -12,7 +12,9 @@
 
 // TU boundary (consolidation review): third-party librtmp fragment
 // (AMF @0x248be0.. + RTMP_* @0x24a768.., 19 file=-bound LIBRARY
-// rows + 2 source=-bound sourceless RELOC rows, 21 bodies total).
+// rows + 2 verdict-only rows carrying source= (no file=/kind/name/
+// symbol/note, hence not yet counted as LIBRARY; see below),
+// 21 anchored bodies total).
 // Canonical home is rtmp.c/amf.c (outside this lane's writable
 // scope); rows are bound to this file in
 // rebrew-functions.toml, so merging needs a
@@ -29,9 +31,10 @@
 // cross-file rehome to amf.c/rtmp.c still refuses "does not
 // define AMFProp_GetBoolean" / "does not define AMF_Dump".
 // RTMP_Connect 0x0024f450 + send_with_timeout 0x0024cab0 are
-// source=-bound rows in rebrew-functions.toml (source= plus a
-// RELOC verification block, no file=/kind LIBRARY row); both
-// verify RELOC in this TU and `rebrew library bind-source --dry-run`
+// verdict-only rows in rebrew-functions.toml (source= plus a
+// RELOC verification block, no file=/kind/name/symbol/note row,
+// so `rebrew status` LIBRARY count excludes them); both verify
+// RELOC in this TU and `rebrew library bind-source --dry-run`
 // accepts them under their native symbols (_RTMP_Connect /
 // _send_with_timeout -- the bare libc names are rejected).
 // The file=/kind binding is a rebrew-functions.toml write, done
