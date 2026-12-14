@@ -267,27 +267,28 @@ void ShowFileList::flashUDiskFileList(bool)
 // ============================================================
 
 struct Ui_PreBuild {
-    // Canonical per ff_batch11_print_wifi.cpp Ui_PreBuild (btnBoxLevel
-    // +0x18). Slots +0x00..+0x17 per Ui_PreBuild::setupUi
-    // _ZN11Ui_PreBuild7setupUiEP7QDialog @0xa0c61: stores [ui,#0]
+    // Canonical per ff_batch11_print_wifi.cpp/ff_batch7_extra.cpp
+    // Ui_PreBuild. Slots per Ui_PreBuild::setupUi
+    // _ZN11Ui_PreBuild7setupUiEP7QDialog @0xa0c60: [ui,#0]
     // "dataWidget" @0xa0d14 (QWidgetC1 PLT 0x313e8), [ui,#4]
     // "picture" @0xa0db2 (QLabelC1 PLT 0x30cd8), [ui,#8] "copy"
     // @0xa0e58, [ui,#0xc] "print", [ui,#0x10] "remove",
-    // [ui,#0x14] "close" @0xa1044, [ui,#0x18] "btnBoxLevel"
-    // @0xa113e — button slots via QToolButtonC1 PLT 0x2efc8
-    // (GOT 0x69eecc _ZN11QToolButtonC1EP7QWidget), not QPushButtonC1
-    // (PLT 0x322c8, GOT 0x69ff7c; first used at +0x1c). Canonical
-    // ff_batch11_print_wifi.cpp spells btnBoxLevel QPushButton*;
-    // QToolButton* here matches this TU's setVisible dispatch.
+    // [ui,#0x14] "close" @0xa1044, [ui,#0x18] "boxLevel"
+    // @0xa113e (QToolButtonC1 PLT 0x2efc8, .rodata 0x3a2304),
+    // [ui,#0x1c] "btnBoxLevel" @0xa11d8 (QPushButtonC1 PLT 0x322c8,
+    // str [ui,#0x1c], .rodata 0x3a2260). Former spelling put
+    // btnBoxLevel at +0x18; corrected here (pointer-sized, no
+    // function in this TU touches +0x18/+0x1c, codegen unchanged).
     // flashCopyButton loads ui+8, so +0x08 is `copy`, not btnCopy
     // (no such objectName in setupUi).
-    QWidget *dataWidget; // +0x00
-    QLabel *picture;     // +0x04
-    QToolButton *copy;        // +0x08
-    QToolButton *print;       // +0x0c
-    QToolButton *remove;      // +0x10
-    QToolButton *close;       // +0x14
-    QToolButton *btnBoxLevel; // +0x18
+    QWidget *dataWidget;     // +0x00
+    QLabel *picture;         // +0x04
+    QToolButton *copy;       // +0x08
+    QToolButton *print;      // +0x0c
+    QToolButton *remove;     // +0x10
+    QToolButton *close;      // +0x14
+    QToolButton *boxLevel;   // +0x18 (setupUi "boxLevel")
+    QPushButton *btnBoxLevel; // +0x1c (setupUi "btnBoxLevel")
 };
 
 class PreBuild : public QDialog { // _ZTI8PreBuild base _ZTI7QDialog
@@ -403,6 +404,18 @@ void NetworkWifi::enableSwitch()
 
 class SetTempDialog : public QDialog {
 public:
+    // Canonical head per ff_batch11_kb_temp.cpp SetTempDialog
+    // (ui +0x14, m_maxTemp/m_minTemp/m_curTemp +0x18/+0x1c/+0x20;
+    // Ui::SetTempDialog* opaque here, pointer-sized). Stub QDialog
+    // base is 4B vs 0x14 real, so pad0 is 0x10. None accessed in
+    // this TU (on_cancel/on_stop emit no member load), offsets
+    // unchanged; names/types as in ff_batch11_kb_temp.cpp, not guessed.
+    uint8_t pad0[0x10];
+    void *ui;       // +0x14 Ui::SetTempDialog* (canonical)
+    int m_maxTemp;  // +0x18 (ff_batch11_kb_temp.cpp)
+    int m_minTemp;  // +0x1c
+    int m_curTemp;  // +0x20
+
     void sig_sendValue(int val);
     void on_cancel_clicked();
     void on_stop_clicked();
@@ -469,7 +482,7 @@ public:
     uint8_t pad0[0x10]; // stub QDialog 4B vs 0x14 real (see SetParameter)
     SerialObject *m_serial; // +0x14 (ctor getInstance @0x183300; ff_batch8_ui_dialogs.cpp)
     QMovie *m_movie;        // +0x18 (ctor new(8) @0x183300; ff_batch8_ui_dialogs.cpp)
-    bool m_isForce2;         // +0x1c (ctor bool arg1 @0x183300; ff_batch8_ui_dialogs.cpp)
+    bool m_field1c;          // +0x1c (ctor bool arg1 @0x183300; ff_batch8_ui_dialogs.cpp m_field1c, no meta/UI name attested)
     bool m_isForce;          // +0x1d (ctor bool arg2)
     uint8_t pad1e[2];
     Ui::UpdateMainDialog *ui; // +0x20 (ff_batch8_ui_dialogs.cpp/ff_batch11_dialogs.cpp)
