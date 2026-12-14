@@ -1143,8 +1143,8 @@ void Keyboard::on_toolButton_del_pressed()
 // Keyboard::on_hidePasswd_clicked @0xe5498 (544B, mangled
 // _ZN8Keyboard21on_hidePasswd_clickedEv): body below matches
 // stock at -O2 -fPIC (GOT-relative ICON_PATH loads [r3,#316]);
-// anchor+SIZE registration is toml-owner lane (unregistered VA
-// aborts whole-file lint with Invalid SIZE: 0).
+// anchor+size registration is toml-owner lane (unregistered VA
+// aborts whole-file lint with a zero-size error).
 void Keyboard::on_hidePasswd_clicked()
 {
     if (m_hidePasswdVisible) {
