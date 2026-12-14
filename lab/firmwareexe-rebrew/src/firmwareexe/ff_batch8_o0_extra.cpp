@@ -68,11 +68,16 @@ public:
     CommListener *m_listener; // +0x0c
 
     CommServer();
-    virtual ~CommServer();
     // Stock _ZTVN5ffsdk10CommServerE @0x60aac0 24B in .rodata:
-    // [0, _ZTI, D1=0, D0=0, __cxa_pure_virtual, __cxa_pure_virtual];
-    // slots 2/3 are pure start/stop (NetworkServer overrides
-    // @0x2790c4/0x27917c), canonical per ff_batch8_ffsdk2.cpp.
+    // [0, _ZTI@0x60aaf8, D1=0, D0=0, __cxa_pure_virtual, __cxa_pure_virtual];
+    // slots 4/5 are pure start/stop (NetworkServer overrides
+    // @0x2790c4/0x27917c), canonical per ff_batch8_ffsdk2.cpp (same
+    // slot layout there). Destructor is non-pure in stock
+    // (_ZN5ffsdk10CommServerD1Ev @0x272538/D0 @0x272574, defined in
+    // ff_batch8_ffsdk2.cpp: delete m_mutex + vptr restore 0x60aac8);
+    // was virtual non-pure here too -- consistent, no change to the
+    // decl itself, slots 2/3 are D1/D0 (defined), not pure.
+    virtual ~CommServer();
     virtual int start() = 0;
     virtual int stop() = 0;
 };
@@ -317,7 +322,15 @@ struct PackageUpdateInfo {
     std::vector<PackageInfo> pkgs; // +0x0c (size 0x0c -> ends at 0x18)
 };
 
-extern void *checkThreadFunc(void *arg);
+// FirmwareExe .symtab: checkThreadFunc is
+// _ZN10ffupserver15checkThreadFuncEPv @0x2cde2c (136B FUNC GLOBAL
+// .text), defined in ff_batch8_ffsdk2.cpp inside namespace ffupserver.
+// Declaring it at global scope here emitted _Z15checkThreadFuncPv
+// (no such symbol in firmwareExe) and the pthread_create in
+// checkUpdate below passed that wrong address; stock checkUpdate
+// @0x2cb9b0 loads r2=0x2cde2d (checkThreadFunc|1). Declare inside
+// ffupserver so the reloc is _ZN10ffupserver15checkThreadFuncEPv.
+void *checkThreadFunc(void *arg);
 
 class UpdateServerImpl {
 public:

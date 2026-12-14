@@ -474,6 +474,12 @@ public:
 
 class CloudDecompressingDialog : public QDialog { // _ZTI22CloudDecompressingDialog base _ZTI7QDialog
 public:
+    // FirmwareExe .symtab: _ZN24CloudDecompressingDialog28instCloudDecompressingDialogE
+    // @0x6a25c8 4B OBJECT GLOBAL .bss (same 4B singleton pattern as
+    // sibling instCloudSliceQueueDialog @0x6a25a8 / instCloudTaskLoadingDialog
+    // @0x6a25c4 in this TU); was undeclared here (only closeDialog()).
+    // No member access in this TU, so codegen-neutral until a body reads it.
+    static CloudDecompressingDialog *instCloudDecompressingDialog;
     static void closeDialog();
 };
 
