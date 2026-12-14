@@ -20,10 +20,12 @@
 // setRegInfo @0x254ed8 (ff_batch7_app.cpp), stopConnectNim @0x254f30 /
 // registerNimCallBack @0x254f44 (flashforge_app_extra.cpp /
 // ff_batch8_settings_ui.cpp), nimLoginFailed/nimLogout @0x254fdd/0x254fe9
-// (flashforge_app_extra.cpp), disconnectNim @0x255014 + NIM callback
-// thunks (match-lib remainder). This TU holds only the five VA-
-// contiguous accessor bodies @0x254f20..0x25500c that need no NIM SDK
-// link symbols.
+// (flashforge_app_extra.cpp), disconnectNim @0x255014 (match-lib
+// remainder), NimDisconnectCB @0x2551b0 / NimLogoutCB @0x255360
+// (ff_batch7_net.cpp; same nimManager TU, VA-contiguous, but moving
+// them here needs rebrew-functions.toml rebinding outside this lane).
+// This TU holds only the five VA-contiguous accessor bodies
+// @0x254f20..0x25500c that need no NIM SDK link symbols.
 // TU: nim_manager.cpp — original NimManager class TU (see TU-boundary
 // note above; sendP2PDataMsg also in ff_batch10_net_cloud.cpp).
 // Canonical NimManager member layout (QObject-derived, vptr at +0;
