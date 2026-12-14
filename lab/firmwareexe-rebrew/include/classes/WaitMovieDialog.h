@@ -1,6 +1,8 @@
 #ifndef REBREW_SCAFFOLD_WAITMOVIEDIALOG_H
 #define REBREW_SCAFFOLD_WAITMOVIEDIALOG_H
 
+#include <QtGui/QDialog>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d8a4c) & vtable (_ZTV @ 0x003d8a58)
 class WaitMovieDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d89d8, super=QDialog)

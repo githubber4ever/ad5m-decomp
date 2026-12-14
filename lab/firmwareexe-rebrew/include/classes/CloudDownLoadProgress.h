@@ -1,6 +1,8 @@
 #ifndef REBREW_SCAFFOLD_CLOUDDOWNLOADPROGRESS_H
 #define REBREW_SCAFFOLD_CLOUDDOWNLOADPROGRESS_H
 
+#include <QtGui/QDialog>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003dcb88) & vtable (_ZTV @ 0x003dcb98)
 class CloudDownLoadProgress : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003dcac0, super=QDialog)
