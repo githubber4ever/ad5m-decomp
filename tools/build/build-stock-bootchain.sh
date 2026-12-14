@@ -25,6 +25,18 @@ if [[ "$SCRIPT_PATH" != */* ]]; then
     [[ -n "$SCRIPT_PATH" ]] || { echo "error: cannot locate script '$0' on PATH" >&2; exit 2; }
 fi
 SCRIPT_PATH="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$SCRIPT_PATH")"
+# Portable checksum (cf. build-stock-optee.sh sha256_files): GNU
+# sha256sum is absent on macOS, where shasum -a 256 emits same lines.
+sha256_files() {
+    if command -v sha256sum >/dev/null 2>&1; then
+        LC_ALL=C sha256sum "$@"
+    elif command -v shasum >/dev/null 2>&1; then
+        LC_ALL=C shasum -a 256 "$@"
+    else
+        echo "sha256sum or shasum is required" >&2
+        return 1
+    fi
+}
 REPO_ROOT="$(cd "${SCRIPT_PATH%/*}/../.." && pwd -P)"
 TOOLS_DIR="$REPO_ROOT/tools/build"
 BOARD_STOCK_DIR="$REPO_ROOT/br-external/board/ad5m/stock"
@@ -352,6 +364,6 @@ fi
 echo "[stage:manifest] writing $MANIFEST_OUT"
 (
     cd "$OUT_DIR"
-    LC_ALL=C sha256sum "${ARTIFACTS[@]}" > "$MANIFEST_OUT"
+    sha256_files "${ARTIFACTS[@]}" > "$MANIFEST_OUT"
 )
 echo "Bootchain build complete: $MANIFEST_OUT"

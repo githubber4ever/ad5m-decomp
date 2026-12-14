@@ -6,14 +6,33 @@ if (( $# < 4 || $# > 5 )); then
     exit 2
 fi
 repo=$(cd "$(dirname "$0")/../.." && pwd)
-kernel_archive=$(realpath "$1")
-wifi_archive=$(realpath "$2")
-reference=$(realpath "$3")
-wifi_reference=$(realpath "$4")
+# realpath -m is GNU-only (absent on macOS/BusyBox); resolve via python3
+# like build-stock-optee.sh abs_path. os.path.realpath(strict=False)
+# handles the not-yet-created OUTPUT_DIR; existing inputs still must
+# exist (checked by the hash preflight below).
+abs_path() {
+    python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$1"
+}
+# Portable checksum (cf. build-stock-optee.sh sha256_files): GNU
+# sha256sum is absent on macOS, where shasum -a 256 emits same lines.
+sha256_files() {
+    if command -v sha256sum >/dev/null 2>&1; then
+        LC_ALL=C sha256sum "$@"
+    elif command -v shasum >/dev/null 2>&1; then
+        LC_ALL=C shasum -a 256 "$@"
+    else
+        echo "sha256sum or shasum is required" >&2
+        return 1
+    fi
+}
+kernel_archive=$(abs_path "$1")
+wifi_archive=$(abs_path "$2")
+reference=$(abs_path "$3")
+wifi_reference=$(abs_path "$4")
 out_raw="${5:-${OUT:-$repo/build/bsp-kernel-rebuild-stock}}"
 die() { echo "build-bsp-kernel-stock: $*" >&2; exit 1; }
 [[ ! -e "$out_raw" && ! -L "$out_raw" ]] || die "Output directory must be new: $out_raw"
-out=$(realpath -m "$out_raw")
+out=$(abs_path "$out_raw")
 [[ ! -e "$out" && ! -L "$out" ]] || die "Output directory must be new: $out"
 build_id_mode="${KERNEL_BUILD_ID_MODE:-link}"
 kernel_build_id="${KERNEL_BUILD_ID:-07002ca89d308edcf17b1bdca56d38bc46972263}"
@@ -26,7 +45,7 @@ if [[ "$build_id_mode" == "link" ]]; then
     kernel_build_id="${kernel_build_id,,}"
 fi
 [[ -n "${STOCK_UIMAGE:-}" ]] || die 'STOCK_UIMAGE must name the original uImage reference'
-stock_uimage=$(realpath "$STOCK_UIMAGE")
+stock_uimage=$(abs_path "$STOCK_UIMAGE")
 python3 - "$stock_uimage" <<'PYUREF'
 import hashlib
 from pathlib import Path
@@ -165,11 +184,11 @@ patches=("$patchdir/0001-source-integration.patch" "$patchdir/0002-stock-display
 for source_patch in "${patches[@]}"; do
     patch --batch --forward --fuzz=0 -s -p1 -d "$src" < "$source_patch"
 done
-sha256sum "$patchdir/rtl8821cu.patch" "${patches[@]}" > "$out/source-patches.sha256"
+sha256_files "$patchdir/rtl8821cu.patch" "${patches[@]}" > "$out/source-patches.sha256"
 {
     "${cross}gcc" --version
     "${cross}ld" --version
-    sha256sum "${cross}gcc" "${cross}ld" "$("${cross}gcc" -print-prog-name=cc1)"
+    sha256_files "${cross}gcc" "${cross}ld" "$("${cross}gcc" -print-prog-name=cc1)"
 } > "$out/toolchain.txt"
 : > "$src/.scmversion"
 printf '51\n' > "$obj/.version"
@@ -250,7 +269,7 @@ cp "$obj/arch/arm/boot/compressed/vmlinux" "$out/artifacts/decompressor-vmlinux"
 # The legacy header is non-executable metadata; its original timestamp is fixed here.
 {
     gzip --version
-    sha256sum "$repo/tools/build/stock-kernel-wrappers.py" "$repo/tools/build/patch-stock-kernel-build-id.py"
+    sha256_files "$repo/tools/build/stock-kernel-wrappers.py" "$repo/tools/build/patch-stock-kernel-build-id.py"
 } > "$out/wrapper-tools.txt"
 python3 "$repo/tools/build/stock-kernel-wrappers.py" pack "$out/artifacts/zImage" "$out/artifacts/uImage"
 if [[ "$build_id_mode" == "natural" ]]; then

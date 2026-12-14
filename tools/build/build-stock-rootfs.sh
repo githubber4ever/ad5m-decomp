@@ -17,6 +17,18 @@ set -euo pipefail
 abs_path() {
     python3 -c 'import os,sys,re; p=os.path.normpath(sys.argv[1] if os.path.isabs(sys.argv[1]) else os.path.join(os.getcwd(), sys.argv[1])); print(re.sub(r"^/{2,}", "/", p))' "$1"
 }
+# Portable checksum (cf. build-stock-optee.sh sha256_files): GNU
+# sha256sum is absent on macOS, where shasum -a 256 emits same lines.
+sha256_files() {
+    if command -v sha256sum >/dev/null 2>&1; then
+        LC_ALL=C sha256sum "$@"
+    elif command -v shasum >/dev/null 2>&1; then
+        LC_ALL=C shasum -a 256 "$@"
+    else
+        echo "sha256sum or shasum is required" >&2
+        return 1
+    fi
+}
 
 SCRIPT_PATH="$0"
 if [[ "$SCRIPT_PATH" != */* ]]; then
@@ -361,6 +373,6 @@ fi
 echo "[stage:manifest] writing $MANIFEST_OUT"
 (
     cd "$OUT_DIR"
-    LC_ALL=C sha256sum "${ARTIFACTS[@]}" > "$MANIFEST_OUT"
+    sha256_files "${ARTIFACTS[@]}" > "$MANIFEST_OUT"
 )
 echo "Stock rootfs build complete (${MODEL}): $MANIFEST_OUT"
