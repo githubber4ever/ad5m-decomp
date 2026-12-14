@@ -266,15 +266,18 @@ static __attribute__((used)) size_t onWriteData(void *buffer, size_t size, size_
 // rebrew-functions.toml: decrypt_byte 0x2a9ce0 (50B, LIBRARY EXACT),
 // update_keys 0x2a6fd0/0x2a9d14 (146B, LIBRARY EXACT), init_keys
 // 0x2a7064 (90B, LIBRARY EXACT, note "minizip (zlib 1.2.11)").
-// Only update_keys 0x27c1c0 carries a FUNCTION row (EXACT, this TU);
-// decrypt_byte 0x27c18c and init_keys 0x27c254 carry sourceless rows
-// (50B EXACT / 90B RELOC, no kind/file/symbol) recorded by `rebrew
-// test` (updated_by="test") — similarity 100.0 in both cases, the
-// RELOC being the single update_keys call — none is re-tagged
-// here: `rebrew library adopt` needs a stock-archive proof and
-// `bind-source` needs a .c source with a retired claim, so the
-// C++ TU-local copies stay as-is until the metadata owner promotes
-// them with match-lib proof against a pinned minizip source build.
+// All three are minizip LIBRARY twins, not first-party FUNCTION:
+// update_keys 0x27c1c0 carries a FUNCTION row (EXACT, this TU) --
+// mis-tagged, byte-identical to the LIBRARY C twin; decrypt_byte
+// 0x27c18c and init_keys 0x27c254 carry sourceless rows (50B EXACT /
+// 90B RELOC, no kind/file/symbol) recorded by `rebrew test`
+// (similarity 100.0, RELOC = the single update_keys call). None is
+// re-tagged here: `rebrew library adopt` needs a stock-archive
+// proof and `bind-source` needs a .c source with a retired claim,
+// and a whole-file `match-lib --apply` on this TU would also
+// mis-tag the six first-party rows above (verified dry-run), so
+// the C++ TU-local copies stay until the metadata owner promotes
+// only these three with pinned-minizip match-lib proof.
 // Unsigned-char return in
 // decrypt_byte matches the _ZL12decrypt_bytePmPKj mangling (C twin
 // returns int) while emitting identical -O0 code (uxtb + mov r0).

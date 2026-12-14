@@ -25,9 +25,16 @@
 // rows bound here (64 toml rows) class-by-class rather than mirroring
 // upstream file splits, since rebrew binds by source file and a split
 // would need toml rehomes. OssErrorD1 @0x1d29fc and OssResult D0/D1
-// @0x1d0d70/@0x1d0a04 carry sourceless toml rows (no kind/file/symbol,
-// -O2-similarity rows), same pattern as the zip-crypto twins in
-// ff_batch10_serial_free.cpp; bodies kept here, not re-tagged.
+// @0x1d0d70/@0x1d0a04 are LIBRARY bodies (upstream OssError.h:40
+// defaulted dtor, 4 std::string members; OssResult.h:31 inline
+// virtual dtor + requestId_ string) whose toml rows are sourceless
+// (no kind/file/symbol) -- same pattern as the zip-crypto twins in
+// ff_batch10_serial_free.cpp. Bodies stay here; retagging those
+// sourceless rows to LIBRARY needs match-lib/adopt proof against a
+// pinned upstream build, not a hand edit. TU needs -O0
+// -fno-exceptions -std=gnu++11 (stored toml cflags, tested via
+// per-function pins); project-default -O2 without -std=gnu++11
+// drops std::function/shared_ptr in Linaro 4.9.4 headers.
 
 namespace AlibabaCloud {
 namespace OSS {
