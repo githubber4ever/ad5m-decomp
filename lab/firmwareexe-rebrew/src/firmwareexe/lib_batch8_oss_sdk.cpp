@@ -1,9 +1,16 @@
-// AlibabaCloud::OSS SDK accessors (43 LIBRARY rows: 41 bound to this TU
+// AlibabaCloud::OSS SDK accessors (47 LIBRARY rows: 41 bound to this TU
 // under -O0 -std=gnu++11 -fno-exceptions, note="aliyun-oss-cpp-sdk (master)"
 // + 2 setRange rows at 0x00307f74/0x00307fac also defined here but
 // sourceless in toml — no file= binding, note="aliyun-oss-cpp-sdk", stored
 // cflags -std=c++11 -O0 -fPIC -fno-exceptions; both also EXACT under the
-// bound-TU flags above, rebrew test checks all 43).
+// bound-TU flags above, rebrew test checks all 43 of those) + 4 bodies
+// byte-verified in this TU but intentionally unanchored pending toml
+// registration (Client disable/enable/isEnableRequest
+// 0x00350bc8..0x00350c08 and GeneratePresignedUrlRequest::setExpires
+// 0x0030ade4; instruction streams identical to firmwareExe modulo reloc
+// placeholders under the bound-TU flags above). Anchoring them before
+// `rebrew source register`/`match-lib --apply` adds SIZE rows breaks
+// per-file `rebrew test` (default-flags group compile fails the TU).
 // Cohesive single-namespace TU; definitions in firmwareExe .symtab VA order
 // (0x002d7828..0x00371950); class declarations above stay grouped by owner.
 // oss_sdk.cpp holds the remaining OSS classes at identical flags.
@@ -28,19 +35,38 @@ enum StorageClass { StorageClass_Default = 0 };
 enum TierType { TierType_Default = 0 };
 
 class InputFormat;
+class HttpClient {
+public:
+    bool isEnable();
+    void disable();
+    void enable();
+};
+
+class ObjectMetaData {
+public:
+    void setExpirationTime(const std::string &v);
+};
 
 // Layout per OSS Client accessors in this TU: getRequestDateOffset()
 // @0x350c4c loads [this+8], serviceName() @0x350460 returns the
-// std::string at +0x10. Prefix span name follows the pad0_
-// convention of the sibling request classes below.
+// std::string at +0x10. disable/enable/isEnableRequest
+// @0x350bc8..0x350c08 take the shared_ptr<HttpClient> at +0x78
+// (this+120) ->operator-> then HttpClient::disable/enable/isEnable
+// (upstream Client.cc, httpClient_ member after configuration_). Prefix
+// span name follows the pad0_ convention of sibling classes below.
 class Client {
 public:
+    void disableRequest();
+    void enableRequest();
+    bool isEnableRequest() const;
     std::string serviceName() const;
     uint64_t getRequestDateOffset() const;
 private:
     uint8_t pad0_[0x8]; // +0x00..+0x07
     uint64_t m_requestDateOffset; // +0x08, returned by getRequestDateOffset()
     std::string m_serviceName;     // +0x10, returned by serviceName()
+    uint8_t pad1_[0x64]; // +0x14..+0x77 (configuration_)
+    std::shared_ptr<HttpClient> m_httpClient; // +0x78, ->disable/enable/isEnable
 };
 
 class CompleteMultipartUploadResult {
@@ -76,6 +102,19 @@ private:
     uint8_t pad1_[0x3];
     int64_t m_rangeStart; // +0x70, first setRange() argument
     int64_t m_rangeEnd;   // +0x78, second setRange() argument
+};
+
+// Stock setExpires @0x30ade4: std::to_string(arg) forwarded to
+// ObjectMetaData::setExpirationTime on the subobject at +0x0c
+// (lib_batch9_oss_methods.cpp GeneratePresignedUrlRequest layout:
+// bucket +0x00, key +0x04, Http::Method +0x08, metaData +0x0c).
+// Diverges from pinned upstream (expires_ = unixTime): binary wins.
+class GeneratePresignedUrlRequest {
+public:
+    void setExpires(int64_t v);
+private:
+    uint8_t pad0_[0xc]; // +0x00..+0x0b (bucket_, key_, method_)
+    ObjectMetaData m_metaData; // +0x0c, setExpirationTime target
 };
 
 class GenerateRTMPSignedUrlRequest {
@@ -371,6 +410,12 @@ void AlibabaCloud::OSS::UploadPartRequest::setContentLength(unsigned long long v
 // SYMBOL: _ZNK12AlibabaCloud3OSS17UploadPartRequest4BodyEv
 std::shared_ptr<std::iostream> AlibabaCloud::OSS::UploadPartRequest::Body() const { return m_body; }
 
+// Unanchored pending SIZE registration (stock VA 0x0030ade4,
+// _ZN12AlibabaCloud3OSS27GeneratePresignedUrlRequest10setExpiresEx):
+// anchorless so per-file rebrew test keeps passing on the 43 bound rows;
+// register via source-register/match-lib to anchor.
+void AlibabaCloud::OSS::GeneratePresignedUrlRequest::setExpires(int64_t v) { m_metaData.setExpirationTime(std::to_string(v)); }
+
 // ADDRESS: FIRMWAREEXE 0x00328e24
 // SYMBOL: _ZN12AlibabaCloud3OSS21DownloadObjectRequest8setRangeExx
 void AlibabaCloud::OSS::DownloadObjectRequest::setRange(long long a, long long b) { m_rangeStart = a; m_rangeEnd = b; m_hasRange = true; }
@@ -386,6 +431,18 @@ std::string AlibabaCloud::OSS::Signer::version() const { return m_version; }
 // ADDRESS: FIRMWAREEXE 0x00350460
 // SYMBOL: _ZNK12AlibabaCloud3OSS6Client11serviceNameEv
 std::string AlibabaCloud::OSS::Client::serviceName() const { return m_serviceName; }
+
+// Unanchored pending SIZE registration (stock VA 0x00350bc8,
+// _ZN12AlibabaCloud3OSS6Client14disableRequestEv); see setExpires note.
+void AlibabaCloud::OSS::Client::disableRequest() { m_httpClient->disable(); }
+
+// Unanchored pending SIZE registration (stock VA 0x00350be8,
+// _ZN12AlibabaCloud3OSS6Client13enableRequestEv); see setExpires note.
+void AlibabaCloud::OSS::Client::enableRequest() { m_httpClient->enable(); }
+
+// Unanchored pending SIZE registration (stock VA 0x00350c08,
+// _ZNK12AlibabaCloud3OSS6Client15isEnableRequestEv); see setExpires note.
+bool AlibabaCloud::OSS::Client::isEnableRequest() const { return m_httpClient->isEnable(); }
 
 // ADDRESS: FIRMWAREEXE 0x00350c4c
 // SYMBOL: _ZNK12AlibabaCloud3OSS6Client20getRequestDateOffsetEv
