@@ -133,7 +133,13 @@ class Config;
 // ARM32), so operator+ codegen in on_zStart_clicked is unchanged.
 #if defined(__has_include) && __has_include(<QtCore/QString>)
 #include <QtCore/QString>
+#include <QtCore/QMetaObject>
 #else
+class QString;
+class QMetaObject {
+public:
+    QString tr(const char *s, const char *c) const;
+};
 class QString {
 public:
     void *d;
@@ -142,6 +148,8 @@ public:
     ~QString();
     static QString fromAscii(const char *str, int size = -1);
     QString &append(const QString &s);
+    static QString number(double d, char format, int precision);
+    float toFloat() const;
 };
 #endif
 
@@ -152,6 +160,7 @@ public:
     virtual void v8(); virtual void v9(); virtual void v10();
     virtual void setVisible(bool visible); // +0x34
     void setStyleSheet(const QString &);
+    void close(); // UND _ZN7QWidget5closeEv
 };
 
 // Stock MoreInfo updateEnvButtonText/updateEnvLockButtonText calls:
@@ -177,7 +186,10 @@ public:
 };
 
 class QToolButton : public QWidget {};
-class QLabel : public QWidget {};
+class QLabel : public QWidget {
+public:
+    void setText(const QString &text); // UND _ZN6QLabel7setTextERK7QString
+};
 class QGroupBox : public QWidget {};
 class QTextEdit : public QWidget {};
 
@@ -194,7 +206,24 @@ public:
     // so the int spelling is required for exact codegen here.
     int apiClientOpen();
     QString sendGcodeCmd(QString cmd, bool wait, APIType type, bool a, bool b);
+    void homeManager(bool a, bool b, bool c);
+    bool checkLevelPinStatus();
 };
+
+class MainWindow {
+public:
+    static MainWindow *instMainWindow; // _ZN10MainWindow14instMainWindowE @0x6a1878
+    bool getHomeCompleted();
+    int getWeightValue();
+};
+
+class WaitMovieDialog : public QWidget {
+public:
+    static WaitMovieDialog *instWaitMovieDialog; // _ZN15WaitMovieDialog19instWaitMovieDialogE @0x6a1dfc
+};
+
+// _Z15ParseXYZEFField7QStringS_ (free helper; name len 15)
+QString ParseXYZEFField(QString str, QString field);
 
 struct MoreInfoUi {
     // Canonical per ff_batch11_moreinfo.cpp Ui::MoreInfo, verified
@@ -346,6 +375,48 @@ public:
     void on_pidSave_clicked();
     void on_zStart_clicked();
 };
+
+// --- WeightAdjust (weightAdjust.cpp cluster) ---
+// _ZTI12WeightAdjust @0x3e04dc base _ZTI7QDialog @0x6a17f0;
+// staticMetaObject @0x3e0318 superdata QDialog. Layout per
+// include/classes/WeightAdjust.h (ctor @0x18a798: ui +0x14,
+// m_serial +0x18, word +0x1c, timer +0x20, sizeof 0x24). This TU
+// spells only the members its bodies touch; QDialog stub above
+// adds no data members, so offsets match MoreInfo's spelling.
+// Ui::WeightAdjust pointer slots per setupUi @0x18ab4c (str
+// [r4,#0x24] is the weight label setText'd in on_Point_clicked).
+struct WeightAdjustUi {
+    uint8_t pad0[0x08];
+    QLabel *weightLabel8; // +0x08 (getWeightValue setText target)
+    uint8_t pad_c[0x24 - 0x0c];
+    QLabel *weightLabel; // +0x24 (goMove/on_Point setText target)
+};
+
+class WeightAdjust : public QDialog {
+public:
+    uint8_t pad0[0x0c];
+    WeightAdjustUi *ui;     // +0x14
+    SerialObject *m_serial; // +0x18
+    float m_word_1c;        // +0x1c (goMove/on_Point store parsed Z bits)
+    static const QMetaObject staticMetaObject;
+
+    // Q_OBJECT tr spelling (_ZN12WeightAdjust16staticMetaObjectE
+    // @0x3e0318 passed as r1 to QMetaObject::tr, PLT 0x303f4).
+    static QString tr(const char *s, const char *c = 0)
+    {
+        return staticMetaObject.tr(s, c);
+    }
+    void goMove();
+    void getWeightValue();
+    void on_H1_clicked();
+    void on_H2S500_clicked();
+    void on_H3S200_clicked();
+    void on_Point_clicked();
+};
+
+// QLabel::setText via stock base: UND
+// _ZN6QLabel7setTextERK7QString (PLT 0x300f8 @0x18a1a8); stub
+// QLabel above adds no data members, declaration only here.
 
 // ============================================================
 // Singleton declarations (Config.cpp / UpdateManager.cpp /
@@ -625,6 +696,61 @@ int UpdateManager::checkUpdateFromUpdateSever()
 }
 
 // --- GlobalApplication (GlobalApplication.cpp) ---
+// --- WeightAdjust (weightAdjust.cpp) ---
+// ADDRESS: FIRMWAREEXE 0x001896e0
+// SYMBOL: _ZN12WeightAdjust6goMoveEv
+void WeightAdjust::goMove()
+{
+    if (!MainWindow::instMainWindow->getHomeCompleted()) {
+        m_serial->homeManager(true, true, true);
+    }
+    if (WaitMovieDialog::instWaitMovieDialog) {
+        WaitMovieDialog::instWaitMovieDialog->close();
+        WaitMovieDialog::instWaitMovieDialog = 0;
+    }
+    // .rodata @0x3a3164 "M114", @0x3b4a4c "Z:" (verified).
+    QString resp = m_serial->sendGcodeCmd("M114", true, API_0, false, false);
+    ui->weightLabel->setText(resp);
+    m_word_1c = ParseXYZEFField(resp, "Z:").toFloat();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0018a098
+// SYMBOL: _ZN12WeightAdjust16on_Point_clickedEv
+void WeightAdjust::on_Point_clicked()
+{
+    // .rodata @0x3a3388 "G1 Z5 F3000", @0x3a3394 "M400",
+    // @0x3a3164 "M114", @0x3b4a4c "Z:" (verified).
+    m_serial->sendGcodeCmd("G1 Z5 F3000", true, API_0, false, false);
+    m_serial->sendGcodeCmd("M400", true, API_0, false, false);
+    QString resp = m_serial->sendGcodeCmd("M114", true, API_0, false, false);
+    ui->weightLabel->setText(resp);
+    m_word_1c = ParseXYZEFField(resp, "Z:").toFloat();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00189ae8
+// SYMBOL: _ZN12WeightAdjust17on_H2S500_clickedEv
+void WeightAdjust::on_H2S500_clicked()
+{
+    // .rodata @0x3bafa0/@0x3bafc0 (verified in firmwareExe).
+    m_serial->sendGcodeCmd("SET_PIN PIN=level_h2 VALUE=1", true, API_0, false, false);
+    sleep(1);
+    m_serial->sendGcodeCmd("SET_PIN PIN=level_h2 VALUE=0", true, API_0, false, false);
+    sleep(1);
+    m_serial->sendGcodeCmd("SET_PIN PIN=level_h2 VALUE=1", true, API_0, false, false);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00189c2c
+// SYMBOL: _ZN12WeightAdjust17on_H3S200_clickedEv
+void WeightAdjust::on_H3S200_clicked()
+{
+    // .rodata @0x3bafe0/@0x3bb000 (verified in firmwareExe).
+    m_serial->sendGcodeCmd("SET_PIN PIN=level_h3 VALUE=1", true, API_0, false, false);
+    sleep(1);
+    m_serial->sendGcodeCmd("SET_PIN PIN=level_h3 VALUE=0", true, API_0, false, false);
+    sleep(1);
+    m_serial->sendGcodeCmd("SET_PIN PIN=level_h3 VALUE=1", true, API_0, false, false);
+}
+
 // ADDRESS: FIRMWAREEXE 0x001a9c20
 // SYMBOL: _ZN17GlobalApplicationC1ERiPPc
 GlobalApplication::GlobalApplication(int &argc, char **argv)
