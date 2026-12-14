@@ -107,6 +107,14 @@ public:
     uint8_t pad_threadAttr[0xe4 - 0xe3];                                    // +0xe3: 1B pad to m_threadAttr alignment (explicit, canonical spelling)
     pthread_attr_t m_threadAttr;                                            // +0xe4 (canonical ff_batch10_o0_sdk2.cpp)
 
+    // .bss sec26 @0x6a2cc8, 12B OBJECT GLOBAL
+    // _ZN10ffupserver16UpdateServerImpl11httpHeadersE
+    // (std::vector<std::string>, old-ABI 3 words; ctor pushes
+    // Content-Type/Connection). Canonical decl per
+    // ff_batch10_o0_sdk2.cpp; sole definition lives there --
+    // declaration only here, do not define (duplicate symbol).
+    static std::vector<std::string> httpHeaders;
+
     UpdateServerImpl(int a, bool b);
     void setErrorCB(const std::function<void(int, const std::string &)> &cb);
     int checkUpdate(PackageUpdateInfo &info, const CheckParam &param);
@@ -150,6 +158,7 @@ static_assert(offsetof(CheckParam, sn) == 0x00 && offsetof(CheckParam, oemName) 
 static_assert(offsetof(DownloadParam, vid) == 0x00 && offsetof(DownloadParam, sessionId) == 0x08, "DownloadParam strs");
 static_assert(offsetof(PkgVersionInfo, type) == 0x00 && offsetof(PkgVersionInfo, appId) == 0x10 && offsetof(PkgVersionInfo, platform) == 0x14, "PkgVersionInfo words");
 static_assert(offsetof(PkgDownloadInfo, ver) == 0x04 && sizeof(PkgDownloadInfo) == 0x10, "PkgDownloadInfo 0x10");
+static_assert(sizeof(UpdateServerImpl::httpHeaders) == 12, "UpdateServerImpl httpHeaders 12B .bss @0x6a2cc8");
 
 class UpdateServer {
 public:

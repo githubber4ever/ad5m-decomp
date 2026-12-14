@@ -35,9 +35,15 @@ struct QMetaObject {
 
 class QObjectData {
 public:
+    // Stock Qt 4.8.6 QObjectData (qobject.h): virtual dtor vptr
+    // +0x00, q_ptr +0x04, parent +0x08, children QList +0x0c,
+    // flags/postedEvents, metaObject +0x18 (assert dynamic).
+    // Only metaObject offset is accessed in this TU
+    // (Keyboard::metaObject); q_ptr/parent spell the real slots.
     void *vptr;
-    QObject *parent;
-    uint8_t pad[0x10];
+    QObject *q_ptr;   // +0x04
+    QObject *parent;  // +0x08
+    uint8_t pad[0x10 - 4]; // +0x0c..0x17: children/flags/postedEvents
     QMetaObject *metaObject; // +0x18
 };
 
@@ -277,6 +283,13 @@ typedef char kb_assert_lowerkeycode[(sizeof(Keyboard::LowerKeyCode) == 104) ? 1 
 typedef char kb_assert_capkeycode[(sizeof(Keyboard::CapKeyCode) == 104) ? 1 : -1];
 typedef char kb_assert_specialcode[(sizeof(Keyboard::SpecialCode) == 108) ? 1 : -1];
 typedef char kb_assert_instkeyboard[(sizeof(Keyboard::instKeyboard) == 4) ? 1 : -1];
+// QMetaObject 16B (super/stringdata/data/extradata, qobjectdefs.h
+// private d) = _ZN8Keyboard16staticMetaObjectE 16B @0x3d9770;
+// QObjectData metaObject +0x18 (q_ptr +0x04, parent +0x08).
+typedef char kb_assert_qmetaobject_size[(sizeof(QMetaObject) == 16) ? 1 : -1];
+typedef char kb_assert_qobjectdata_qptr[(offsetof(QObjectData, q_ptr) == 0x04) ? 1 : -1];
+typedef char kb_assert_qobjectdata_parent[(offsetof(QObjectData, parent) == 0x08) ? 1 : -1];
+typedef char kb_assert_qobjectdata_metaobject[(offsetof(QObjectData, metaObject) == 0x18) ? 1 : -1];
 
 // Stock: _ZN8Keyboard11SpecialCodeE @0x6a1f08, 108B OBJECT GLOBAL
 // sec26 (.bss) = 27 x 4B QString, matches [3][9] (27) here and in
