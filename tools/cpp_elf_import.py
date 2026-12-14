@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import bisect
+import hashlib
 import json
 import re
 import shutil
@@ -485,7 +486,12 @@ def _demangled_owner(dm: str) -> str | None:
     (owner became ``std``) and drops every method of template classes.
     The method's ``(`` and its preceding ``::`` must both sit at depth 0;
     a leading return type (template methods) is stripped at depth 0 too.
+    Thunk demanglings (``non-virtual thunk to MainWindow::~MainWindow()``)
+    delegate to the underlying member, skipping the ``thunk to `` prefix.
     """
+    for prefix in ("non-virtual thunk to ", "virtual thunk to ", "thunk to "):
+        if dm.startswith(prefix):
+            return _demangled_owner(dm[len(prefix) :])
     depth = 0
     paren = len(dm)
     for i, ch in enumerate(dm):
@@ -654,6 +660,11 @@ def emit_class_headers(
         safe = re.sub(r"[^A-Za-z0-9_]+", "_", cls.name).strip("_")
         if not safe:
             continue
+        # Long template/lambda names exceed NAME_MAX (255) once ``.h`` is
+        # appended, crashing the whole emit. Truncate with a hash suffix of
+        # the full name so distinct long classes never collide.
+        if len(safe) > 200:
+            safe = safe[:191] + "_" + hashlib.sha256(cls.name.encode()).hexdigest()[:8]
         guard = f"REBREW_SCAFFOLD_{safe.upper()}_H"
         base_clause = ""
         if cls.bases:
