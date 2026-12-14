@@ -398,6 +398,32 @@ public:
     GetVodPlaylistResult &operator=(const std::string &data);
 };
 
+// Symlink results are the exception to the no-member rule below:
+// stock string ctors initialize members directly (etag_ at
+// OssObjectResult+0x10: adds r3,#16 @0x369cae; symlink_/etag_ at
+// #16/#20 @0x369eb6/0x369ec2), upstream CreateSymlinkResult.cc /
+// GetSymlinkResult.cc member-init pattern, -fPIC GOT vptr load.
+std::string TrimQuotes(const char *source);
+
+class CreateSymlinkResult : public OssObjectResult {
+public:
+    CreateSymlinkResult();
+    CreateSymlinkResult(const std::string &etag);
+
+private:
+    std::string etag_; // +0x10
+};
+
+class GetSymlinkResult : public OssObjectResult {
+public:
+    GetSymlinkResult();
+    GetSymlinkResult(const std::string &symlink, const std::string &etag);
+
+private:
+    std::string symlink_; // +0x10
+    std::string etag_;    // +0x14
+};
+
 // Offset-verified sizeof pins (ARM32): OssResult 0x0c
 // (m_parseDone+0x04 ldrb @0x315e3a, m_requestId+0x08 adds @0x325416);
 // OssObjectResult 0x10 (m_versionId+0x0c adds @0x32542e).
@@ -866,6 +892,16 @@ AlibabaCloud::OSS::ListObjectsResult::ListObjectsResult(const std::shared_ptr<st
     std::istreambuf_iterator<char> end;
     std::string str(isb, end);
     *this = str;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00369c84
+// SYMBOL: _ZN12AlibabaCloud3OSS19CreateSymlinkResultC1ERKSs
+AlibabaCloud::OSS::CreateSymlinkResult::CreateSymlinkResult(const std::string &etag) : OssObjectResult(), etag_(TrimQuotes(etag.c_str())) {
+}
+
+// ADDRESS: FIRMWAREEXE 0x00369e94
+// SYMBOL: _ZN12AlibabaCloud3OSS16GetSymlinkResultC1ERKSsS3_
+AlibabaCloud::OSS::GetSymlinkResult::GetSymlinkResult(const std::string &symlink, const std::string &etag) : OssObjectResult(), symlink_(symlink), etag_(etag) {
 }
 
 // ADDRESS: FIRMWAREEXE 0x0036ad5c
