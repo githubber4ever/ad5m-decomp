@@ -182,9 +182,14 @@ def _extract_from_tar_bytes(data: bytes, _depth: int = 0) -> bytes:
             if fh is None:
                 continue
             # Read fully and close before recursing so no reader is held
-            # across the nested call.
-            nested = _read_capped(fh, member.name)
-            fh.close()
+            # across the nested call. A cap/decompress failure on one
+            # candidate must not abort the search: record and try next.
+            try:
+                with fh:
+                    nested = _read_capped(fh, member.name)
+            except Exception as exc:  # noqa: BLE001 - record and try next
+                nested_errors.append(f"{member.name}: {exc}")
+                continue
             try:
                 return _extract_from_tar_bytes(nested, _depth + 1)
             except Exception as exc:  # noqa: BLE001 - record and try next
