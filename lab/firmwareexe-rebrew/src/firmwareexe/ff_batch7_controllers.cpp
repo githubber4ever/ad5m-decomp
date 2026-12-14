@@ -5,6 +5,9 @@
 #include <signal.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include <stddef.h>
+#include <string>
+#include <termios.h>
 
 // TU boundary (consolidation review): shared thread-entrypoint /
 // controller-helper TU -- definitions already in strict VA order
@@ -184,18 +187,49 @@ public:
 
 class Serial : public QObject {
 public:
-    // Canonical per ff_batch10_serial_qtlog.cpp Serial : QObject
-    // (_ZTI6Serial base _ZTI7QObject; _ZTV6Serial @0x3d7b80): vptr@+0x00,
-    // d_ptr@+0x04 (QObject head above) place m_fd at +0x08. This TU
-    // touches only m_fd (tcflush @0xb2eac: ldr r0,[r0,#8], verified
-    // via rebrew asm show 0xb2eac); inheriting the stub QObject
-    // (declaration-only, no bodies here) keeps m_fd@+0x08 identical.
-    int m_fd; // +0x08
+    // Canonical full layout per defining TU ff_batch10_serial_qtlog.cpp
+    // (Serial(dev,s2,s3) @0xb2dc8; _ZTI6Serial base _ZTI7QObject,
+    // _ZTV6Serial @0x3d7b80 56B): QObject head vptr@+0x00/d_ptr@+0x04
+    // place m_fd at +0x08 (tcflush @0xb2eac: ldr r0,[r0,#8]). Tail
+    // spelled identically to ff_batch9_dtors_extra.cpp/ff_batch8_app_helpers.cpp
+    // (m_oldTermios restored by Serial::close() @0xb3080: add.w r2,r4,#0x18,
+    // ldr r3,[r0,#8]; m_buf/+0x94 counters per recv @0xb41f0; m_fdSet
+    // pair per recvLine @0xb3844; m_shutDown @+0xa8 per flashforge_ui.cpp):
+    // sizeof(Serial)==0xac (decl-only tail here; this TU touches only m_fd).
+    int m_fd;                    // +0x08
+    std::string m_dev;           // +0x0c
+    std::string m_s2;            // +0x10
+    std::string m_s3;            // +0x14
+    struct termios m_oldTermios; // +0x18 (60B)
+    struct termios m_newTermios; // +0x54 (60B)
+    char *m_buf;                 // +0x90
+    int m_bufSize;               // +0x94 (ctor init 4096)
+    int m_bufPos;                // +0x98 (recv consumed offset)
+    int m_bufLen;                // +0x9c (recv buffered length)
+    int m_fdSet0;                // +0xa0 (fd_set word 0, init 5)
+    int m_fdSet1;                // +0xa4 (fd_set word 1)
+    int m_shutDown;              // +0xa8
     void tcflush();
-    void close();
-    bool open();
-    bool reopen();
+    // Evidenced int returns per .symtab (_ZN6Serial5closeEv @0xb3080
+    // stores -1 to m_fd/returns 0; _ZN6Serial4openEv @0xb3720 returns
+    // 0 on already-open) and defining TU ff_batch10_serial_qtlog.cpp.
+    // Former void close()/bool open() misstated both; reopen
+    // @0xb3830 tails bl #0xb3080 then b.w #0xb3720 with no bool
+    // conversion (no adds/it/movne on the result), so reopen
+    // returns int verbatim; former bool reopen()/bool open()
+    // forced a conversion that broke the tail call (11B vs 18B).
+    int close();
+    int open();
+    int reopen();
 };
+
+// Offset pins (fail compile on drift; emit no code): tcflush
+// ldr [r0,#8] @0xb2eac, close termios add #0x18 @0xb308a,
+// setShutDown store +0xa8 (flashforge_ui.cpp).
+typedef char serial_assert_m_fd[(offsetof(Serial, m_fd) == 0x08) ? 1 : -1];
+typedef char serial_assert_oldTermios[(offsetof(Serial, m_oldTermios) == 0x18) ? 1 : -1];
+typedef char serial_assert_m_shutDown[(offsetof(Serial, m_shutDown) == 0xa8) ? 1 : -1];
+typedef char serial_assert_size[(sizeof(Serial) == 0xac) ? 1 : -1];
 
 class CameraRun {
 public:
@@ -417,7 +451,7 @@ void Serial::tcflush()
 }
 
 // ADDRESS: FIRMWAREEXE 0x000b3830
-bool Serial::reopen()
+int Serial::reopen()
 {
     close();
     return open();

@@ -343,7 +343,12 @@ private:
     std::string indentString_; // +0x10
     uint32_t rightMargin_;   // +0x14
     std::string indentation_; // +0x18
-    uint32_t bits_;               // +0x1c (addChildValues_:1 + indented_:1)
+    // Typed bitfield word (was opaque uint32_t bits_): allocation
+    // unit still 4B at +0x1c; no body here touches it.
+    struct {
+        unsigned int addChildValues_ : 1; // +0x1c bit0
+        unsigned int indented_ : 1;       // +0x1c bit1
+    } bits_;
 };
 
 // True StreamWriter-derived layout (lib_batch8_jsoncpp.cpp twin):
@@ -399,11 +404,26 @@ private:
     std::string indentString_; // +0x14
     uint32_t rightMargin_;   // +0x18
     std::string indentation_; // +0x1c
-    uint32_t cs_;                 // +0x20 (CommentStyle::Enum)
+    // Upstream jsoncpp CommentStyle (typedef enum None/All/Document);
+    // was opaque uint32_t cs_. Enum is 4B, +0x20 unchanged; decl-only
+    // here (no body in this TU touches +0x20).
+    class CommentStyle {
+    public:
+        typedef enum { None, All, Document } Enum;
+    };
+    CommentStyle::Enum cs_;     // +0x20
     std::string colonSymbol_;     // +0x24
     std::string nullSymbol_;      // +0x28
     std::string endingLineFeedSymbol_; // +0x2c
-    uint32_t bits_;               // +0x30 (addChildValues_/indented_/...)
+    // Typed bitfield word (was opaque uint32_t bits_): write()
+    // @0x340640 ldrb/bfc/orr evidences bits 0/1 (addChildValues_/
+    // indented_); useSpecialFloats_ bit2 per upstream/twin
+    // lib_batch8_jsoncpp.cpp. Allocation unit still 4B at +0x30.
+    struct {
+        unsigned int addChildValues_ : 1;    // +0x30 bit0
+        unsigned int indented_ : 1;          // +0x30 bit1
+        unsigned int useSpecialFloats_ : 1;  // +0x30 bit2
+    } bits_;
     uint32_t precisionType_;     // +0x34
     uint32_t precision_;         // +0x38
 };
