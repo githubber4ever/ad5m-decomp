@@ -363,6 +363,13 @@ public:
 };
 
 
+// ============================================================
+// Bodies in VA order, one block per owning moc_<Class> unit
+// (signal emitters only; qt_metacall/metaObject companions stay
+// in ff_batch9_moc*.cpp / moc_metacall.cpp / moc_meta_object.cpp)
+// ============================================================
+
+// --- ShowFileList (moc signal emitters, 0x00267c50..0x00267c70) ---
 // ADDRESS: FIRMWAREEXE 0x00267c50
 // SYMBOL: _ZN12ShowFileList18sig_copySuccessfulEv
 void ShowFileList::sig_copySuccessful()
@@ -384,6 +391,7 @@ void ShowFileList::sig_endUncompress()
     QMetaObject::activate(this, &staticMetaObject, 2, 0);
 }
 
+// --- MoreInfo (moc signal emitters, 0x002685a4) ---
 // ADDRESS: FIRMWAREEXE 0x002685a4
 // SYMBOL: _ZN8MoreInfo15sig_pidCompleteEv
 void MoreInfo::sig_pidComplete()
@@ -391,6 +399,7 @@ void MoreInfo::sig_pidComplete()
     QMetaObject::activate(this, &staticMetaObject, 0, 0);
 }
 
+// --- PreBuild (moc signal emitters, 0x00268a24..0x00268c00) ---
 // ADDRESS: FIRMWAREEXE 0x00268a24
 // SYMBOL: _ZN8PreBuild9sig_printE7QStringbi
 void PreBuild::sig_print(QString _t1, bool _t2, int _t3)
@@ -422,6 +431,7 @@ void PreBuild::sig_endUncompress()
     QMetaObject::activate(this, &staticMetaObject, 3, 0);
 }
 
+// --- Serial (moc signal emitters, 0x00268d44) ---
 // ADDRESS: FIRMWAREEXE 0x00268d44
 // SYMBOL: _ZN6Serial11sig_bedMeshE7QString
 void Serial::sig_bedMesh(QString _t1)
@@ -430,6 +440,7 @@ void Serial::sig_bedMesh(QString _t1)
     QMetaObject::activate(this, &staticMetaObject, 0, _a);
 }
 
+// --- HotPlug (moc signal emitters, 0x0026973c..0x00269830) ---
 // ADDRESS: FIRMWAREEXE 0x0026973c
 // SYMBOL: _ZN7HotPlug14usbNotifyEventE7QString12dev_action_tS0_
 void HotPlug::usbNotifyEvent(QString _t1, dev_action_t _t2, QString _t3)
@@ -446,6 +457,7 @@ void HotPlug::cameraNotifyEvent(dev_action_t _t1)
     QMetaObject::activate(this, &staticMetaObject, 1, _a);
 }
 
+// --- ConfirmDialog (moc signal emitters, 0x00269968) ---
 // ADDRESS: FIRMWAREEXE 0x00269968
 // SYMBOL: _ZN13ConfirmDialog8sigCloseEv
 void ConfirmDialog::sigClose()
@@ -453,6 +465,7 @@ void ConfirmDialog::sigClose()
     QMetaObject::activate(this, &staticMetaObject, 0, 0);
 }
 
+// --- PrintCompleteDialog (moc signal emitters, 0x00269a38..0x00269a58) ---
 // ADDRESS: FIRMWAREEXE 0x00269a38
 // SYMBOL: _ZN19PrintCompleteDialog11sig_confirmEv
 void PrintCompleteDialog::sig_confirm()
@@ -474,10 +487,7 @@ void PrintCompleteDialog::sig_close()
     QMetaObject::activate(this, &staticMetaObject, 2, 0);
 }
 
-// --- namespace WIFINAMESPACE (moc signal emitters) ---
-namespace WIFINAMESPACE {
-} // namespace WIFINAMESPACE
-
+// --- WIFINAMESPACE::Wifi (moc signal emitters, 0x00269e88..0x00269f3c) ---
 // ADDRESS: FIRMWAREEXE 0x00269e88
 // SYMBOL: _ZN13WIFINAMESPACE4Wifi18evt_wificonnectingE7QString
 void WIFINAMESPACE::Wifi::evt_wificonnecting(QString _t1)
@@ -533,6 +543,7 @@ void WIFINAMESPACE::Wifi::sigWifiNoNet(bool _t1)
     QMetaObject::activate(this, &staticMetaObject, 6, _a);
 }
 
+// --- NetworkWifi (moc signal emitters, 0x0026a1d4) ---
 // ADDRESS: FIRMWAREEXE 0x0026a1d4
 // SYMBOL: _ZN11NetworkWifi22sig_hideOneLableDialogEv
 void NetworkWifi::sig_hideOneLableDialog()
@@ -540,6 +551,7 @@ void NetworkWifi::sig_hideOneLableDialog()
     QMetaObject::activate(this, &staticMetaObject, 0, 0);
 }
 
+// --- NetworkHot (moc signal emitters, 0x0026afb8) ---
 // ADDRESS: FIRMWAREEXE 0x0026afb8
 // SYMBOL: _ZN10NetworkHot11apThreadEndEv
 void NetworkHot::apThreadEnd()
@@ -547,6 +559,7 @@ void NetworkHot::apThreadEnd()
     QMetaObject::activate(this, &staticMetaObject, 0, 0);
 }
 
+// --- SetTempDialog (moc signal emitters, 0x0026b1e4) ---
 // ADDRESS: FIRMWAREEXE 0x0026b1e4
 // SYMBOL: _ZN13SetTempDialog13sig_sendValueEi
 void SetTempDialog::sig_sendValue(int _t1)
@@ -555,6 +568,7 @@ void SetTempDialog::sig_sendValue(int _t1)
     QMetaObject::activate(this, &staticMetaObject, 0, _a);
 }
 
+// --- SelectFilament (moc signal emitters, 0x0026b274) ---
 // ADDRESS: FIRMWAREEXE 0x0026b274
 // SYMBOL: _ZN14SelectFilament11confirmTypeE13Filament_Typei
 void SelectFilament::confirmType(Filament_Type _t1, int _t2)
@@ -563,6 +577,7 @@ void SelectFilament::confirmType(Filament_Type _t1, int _t2)
     QMetaObject::activate(this, &staticMetaObject, 0, _a);
 }
 
+// --- Language (moc signal emitters, 0x0026b6d0) ---
 // ADDRESS: FIRMWAREEXE 0x0026b6d0
 // SYMBOL: _ZN8Language15confirmLanguageE13Language_Type
 void Language::confirmLanguage(Language_Type _t1)
@@ -571,6 +586,7 @@ void Language::confirmLanguage(Language_Type _t1)
     QMetaObject::activate(this, &staticMetaObject, 0, _a);
 }
 
+// --- SetParameter (moc signal emitters, 0x0026b7b8) ---
 // ADDRESS: FIRMWAREEXE 0x0026b7b8
 // SYMBOL: _ZN12SetParameter13sig_sendValueEi
 void SetParameter::sig_sendValue(int _t1)
@@ -579,6 +595,7 @@ void SetParameter::sig_sendValue(int _t1)
     QMetaObject::activate(this, &staticMetaObject, 0, _a);
 }
 
+// --- ClientAPI (moc signal emitters, 0x0026c1f8) ---
 // ADDRESS: FIRMWAREEXE 0x0026c1f8
 // SYMBOL: _ZN9ClientAPI11sig_bedMeshE7QString
 void ClientAPI::sig_bedMesh(QString _t1)
@@ -587,6 +604,7 @@ void ClientAPI::sig_bedMesh(QString _t1)
     QMetaObject::activate(this, &staticMetaObject, 0, _a);
 }
 
+// --- ShowCameraPicture (moc signal emitters, 0x0026cadc..0x0026caec) ---
 // ADDRESS: FIRMWAREEXE 0x0026cadc
 // SYMBOL: _ZN17ShowCameraPicture18sig_copySuccessfulEv
 void ShowCameraPicture::sig_copySuccessful()
@@ -601,6 +619,7 @@ void ShowCameraPicture::sig_copyFailed()
     QMetaObject::activate(this, &staticMetaObject, 1, 0);
 }
 
+// --- ShowBigPicture (moc signal emitters, 0x0026cbac..0x0026cbbc) ---
 // ADDRESS: FIRMWAREEXE 0x0026cbac
 // SYMBOL: _ZN14ShowBigPicture18sig_copySuccessfulEv
 void ShowBigPicture::sig_copySuccessful()
@@ -615,6 +634,7 @@ void ShowBigPicture::sig_copyFailed()
     QMetaObject::activate(this, &staticMetaObject, 1, 0);
 }
 
+// --- PlayCameraVideo (moc signal emitters, 0x0026cc90..0x0026cca0) ---
 // ADDRESS: FIRMWAREEXE 0x0026cc90
 // SYMBOL: _ZN15PlayCameraVideo16sig_copyFinishedEv
 void PlayCameraVideo::sig_copyFinished()
@@ -629,6 +649,7 @@ void PlayCameraVideo::sig_copyFail()
     QMetaObject::activate(this, &staticMetaObject, 1, 0);
 }
 
+// --- CustomTemp (moc signal emitters, 0x0026cdd8) ---
 // ADDRESS: FIRMWAREEXE 0x0026cdd8
 // SYMBOL: _ZN10CustomTemp13sig_sendValueEi
 void CustomTemp::sig_sendValue(int _t1)
@@ -637,6 +658,7 @@ void CustomTemp::sig_sendValue(int _t1)
     QMetaObject::activate(this, &staticMetaObject, 0, _a);
 }
 
+// --- UpdateMainDialog (moc signal emitters, 0x0026d00c..0x0026d03c) ---
 // ADDRESS: FIRMWAREEXE 0x0026d00c
 // SYMBOL: _ZN16UpdateMainDialog18sig_updateProgressEv
 void UpdateMainDialog::sig_updateProgress()
@@ -665,6 +687,7 @@ void UpdateMainDialog::sig_findNewFirmware()
     QMetaObject::activate(this, &staticMetaObject, 3, 0);
 }
 
+// --- Scanner (moc signal emitters, 0x0026d1fc) ---
 // ADDRESS: FIRMWAREEXE 0x0026d1fc
 // SYMBOL: _ZN7Scanner15sig_showScanStrE7QString
 void Scanner::sig_showScanStr(QString _t1)
@@ -673,6 +696,7 @@ void Scanner::sig_showScanStr(QString _t1)
     QMetaObject::activate(this, &staticMetaObject, 0, _a);
 }
 
+// --- GuiderLevelPrint (moc signal emitters, 0x0026d6cc..0x0026d71c) ---
 // ADDRESS: FIRMWAREEXE 0x0026d6cc
 // SYMBOL: _ZN16GuiderLevelPrint25sig_doAutoCalibrationMeshE7QString
 void GuiderLevelPrint::sig_doAutoCalibrationMesh(QString _t1)
@@ -709,6 +733,7 @@ void GuiderLevelPrint::sig_saveCfg()
     QMetaObject::activate(this, &staticMetaObject, 4, 0);
 }
 
+// --- MachineInfo (moc signal emitters, 0x0026dde0..0x0026de20) ---
 // ADDRESS: FIRMWAREEXE 0x0026dde0
 // SYMBOL: _ZN11MachineInfo18sig_copySuccessfulEv
 void MachineInfo::sig_copySuccessful()
@@ -744,6 +769,7 @@ void MachineInfo::translationLabel()
     QMetaObject::activate(this, &staticMetaObject, 4, 0);
 }
 
+// --- GlobalDomainManager (moc signal emitters, 0x00270148) ---
 // ADDRESS: FIRMWAREEXE 0x00270148
 // SYMBOL: _ZN19GlobalDomainManager17sigAccountClearedEv
 void GlobalDomainManager::sigAccountCleared()
@@ -751,6 +777,7 @@ void GlobalDomainManager::sigAccountCleared()
     QMetaObject::activate(this, &staticMetaObject, 1, 0);
 }
 
+// --- ExtruderTypeInfo (moc signal emitters, 0x00270274) ---
 // ADDRESS: FIRMWAREEXE 0x00270274
 // SYMBOL: _ZN16ExtruderTypeInfo15confirmTypeInfoE7QString
 void ExtruderTypeInfo::confirmTypeInfo(QString _t1)
@@ -759,6 +786,7 @@ void ExtruderTypeInfo::confirmTypeInfo(QString _t1)
     QMetaObject::activate(this, &staticMetaObject, 0, _a);
 }
 
+// --- CameraFacade (moc signal emitters, 0x00271638..0x00271660) ---
 // ADDRESS: FIRMWAREEXE 0x00271638
 // SYMBOL: _ZN12CameraFacade20sig_mainCameraStatusEb
 void CameraFacade::sig_mainCameraStatus(bool _t1)
@@ -774,6 +802,7 @@ void CameraFacade::sig_cameraHappendError()
     QMetaObject::activate(this, &staticMetaObject, 1, 0);
 }
 
+// --- CompletePrintDialog (moc signal emitters, 0x00271760..0x00271770) ---
 // ADDRESS: FIRMWAREEXE 0x00271760
 // SYMBOL: _ZN19CompletePrintDialog8sig_nextEv
 void CompletePrintDialog::sig_next()
@@ -788,6 +817,7 @@ void CompletePrintDialog::sig_close()
     QMetaObject::activate(this, &staticMetaObject, 1, 0);
 }
 
+// --- ErrorDialog (moc signal emitters, 0x00271810) ---
 // ADDRESS: FIRMWAREEXE 0x00271810
 // SYMBOL: _ZN11ErrorDialog8sigCloseEv
 void ErrorDialog::sigClose()
@@ -795,6 +825,7 @@ void ErrorDialog::sigClose()
     QMetaObject::activate(this, &staticMetaObject, 0, 0);
 }
 
+// --- GuiderWifi (moc signal emitters, 0x00271a94) ---
 // ADDRESS: FIRMWAREEXE 0x00271a94
 // SYMBOL: _ZN10GuiderWifi22sig_hideOneLableDialogEv
 void GuiderWifi::sig_hideOneLableDialog()
@@ -802,6 +833,7 @@ void GuiderWifi::sig_hideOneLableDialog()
     QMetaObject::activate(this, &staticMetaObject, 0, 0);
 }
 
+// --- CancelDialog (moc signal emitters, 0x00271db8) ---
 // ADDRESS: FIRMWAREEXE 0x00271db8
 // SYMBOL: _ZN12CancelDialog9sig_closeEv
 void CancelDialog::sig_close()
@@ -809,6 +841,7 @@ void CancelDialog::sig_close()
     QMetaObject::activate(this, &staticMetaObject, 0, 0);
 }
 
+// --- NimManager (moc signal emitters, 0x00271f94..0x00272004) ---
 // ADDRESS: FIRMWAREEXE 0x00271f94
 // SYMBOL: _ZN10NimManager15sigNimConnectedEv
 void NimManager::sigNimConnected()
@@ -851,6 +884,7 @@ void NimManager::sigUpdateMsg()
     QMetaObject::activate(this, &staticMetaObject, 6, 0);
 }
 
+// --- CloudSliceQueueDialog (moc signal emitters, 0x00272160) ---
 // ADDRESS: FIRMWAREEXE 0x00272160
 // SYMBOL: _ZN21CloudSliceQueueDialog15sig_cancelQueueEv
 void CloudSliceQueueDialog::sig_cancelQueue()
@@ -858,6 +892,7 @@ void CloudSliceQueueDialog::sig_cancelQueue()
     QMetaObject::activate(this, &staticMetaObject, 0, 0);
 }
 
+// --- CloudSliceProgressDialog (moc signal emitters, 0x00272200) ---
 // ADDRESS: FIRMWAREEXE 0x00272200
 // SYMBOL: _ZN24CloudSliceProgressDialog15sig_cancelSliceEv
 void CloudSliceProgressDialog::sig_cancelSlice()

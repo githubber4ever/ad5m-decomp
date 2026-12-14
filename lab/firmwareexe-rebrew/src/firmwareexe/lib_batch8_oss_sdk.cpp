@@ -5,8 +5,11 @@
 // cflags -std=c++11 -O0 -fPIC -fno-exceptions; both also EXACT under the
 // bound-TU flags above, rebrew test checks all 43 of those) + Client
 // disable/enable/isEnableRequest 0x00350bc8..0x00350c08 and
-// GeneratePresignedUrlRequest::setExpires 0x0030ade4 anchored after
-// SIZE registration at the bound-TU -O0 flags.
+// GeneratePresignedUrlRequest::setExpires 0x0030ade4 at the bound-TU -O0
+// flags (VA-ordered between DeleteObjectVersionsRequest::setRequestPayer
+// 0x00309060 and UploadPartRequest::setContentLength 0x0030b3f4 per
+// firmwareExe .symtab; formerly appended after UploadPartRequest::Body
+// 0x0030b494 out of VA order).
 // Cohesive single-namespace TU; definitions in firmwareExe .symtab VA order
 // (0x002d7828..0x00371950); class declarations above stay grouped by owner.
 // oss_sdk.cpp holds the remaining OSS classes at identical flags.
@@ -398,6 +401,10 @@ void AlibabaCloud::OSS::RestoreObjectRequest::setTierType(TierType v) { m_tierTy
 // SYMBOL: _ZN12AlibabaCloud3OSS27DeleteObjectVersionsRequest15setRequestPayerENS0_12RequestPayerE
 void AlibabaCloud::OSS::DeleteObjectVersionsRequest::setRequestPayer(RequestPayer v) { m_requestPayer = v; }
 
+// ADDRESS: FIRMWAREEXE 0x0030ade4
+// SYMBOL: _ZN12AlibabaCloud3OSS27GeneratePresignedUrlRequest10setExpiresEx
+void AlibabaCloud::OSS::GeneratePresignedUrlRequest::setExpires(int64_t v) { m_metaData.setExpirationTime(std::to_string(v)); }
+
 // ADDRESS: FIRMWAREEXE 0x0030b3f4
 // SYMBOL: _ZN12AlibabaCloud3OSS17UploadPartRequest16setContentLengthEy
 void AlibabaCloud::OSS::UploadPartRequest::setContentLength(unsigned long long v) { m_contentLength = v; m_hasContentLength = true; }
@@ -406,9 +413,6 @@ void AlibabaCloud::OSS::UploadPartRequest::setContentLength(unsigned long long v
 // SYMBOL: _ZNK12AlibabaCloud3OSS17UploadPartRequest4BodyEv
 std::shared_ptr<std::iostream> AlibabaCloud::OSS::UploadPartRequest::Body() const { return m_body; }
 
-// ADDRESS: FIRMWAREEXE 0x0030ade4
-// SYMBOL: _ZN12AlibabaCloud3OSS27GeneratePresignedUrlRequest10setExpiresEx
-void AlibabaCloud::OSS::GeneratePresignedUrlRequest::setExpires(int64_t v) { m_metaData.setExpirationTime(std::to_string(v)); }
 
 // ADDRESS: FIRMWAREEXE 0x00328e24
 // SYMBOL: _ZN12AlibabaCloud3OSS21DownloadObjectRequest8setRangeExx

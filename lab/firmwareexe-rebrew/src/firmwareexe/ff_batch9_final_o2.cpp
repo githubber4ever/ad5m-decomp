@@ -86,44 +86,20 @@ public:
 };
 
 // ============================================================
-// Config decl (hoisted with all decls below): MoreInfo bodies call
-// Config getters via getConfigFile()->configFile(); body in VA
-// order after MoreInfo cluster (0x0008ca3c..0x00090b0c), see below.
+// Config decl (forward; full decl in Remaining section below in
+// VA/body order, Config @0xec878 after MoreInfo cluster): MoreInfo
+// bodies call Config getters via getConfigFile()->configFile().
+// Forward decl only: GetConfigFile below holds Config* (pointer
+// member), so no complete type is needed until the bodies, which
+// follow the full decl. Removing the early full decl (formerly
+// here, before the MoreInfo decls) puts every class decl in
+// body/VA order: MoreInfo (0x8ca3c..), Config (0xec878),
+// UpdateManager (0x152de0), GlobalApplication (0x1a9c20),
+// CameraFacade (0x230e60). Decl text unchanged apart from this
+// hoist; `rebrew test` verified after the move.
 // ============================================================
 
-class Config {
-public:
-    // Head/tail typed per canonical ff_batch8_config_set.cpp Config
-    // (Json::Value m_root +0x00 .. m_cloudSliceProgressDialogClosed
-    // +0x2ec, raw[0x2f0] .. +0x2ef, then ffsdk::Mutex m_mutex
-    // +0x2f0, sizeof 0x308). Stock evidence: getInstance @0xf74ea
-    // `movw #776` (0x308) for `new Config`; getManualEnvLock
-    // @0xecb86 locks mutex at this+0x2f0. This TU only calls Config methods through
-    // GetConfigFile::configFile(), so the verified +0x1e0 block map
-    // from initWebConsoleInfo @0xec878 is recorded here without
-    // respelling members (respelling is codegen-neutral but churns
-    // every Config-using TU; canonical spelling lives in
-    // ff_batch8_config_set.cpp):
-    //   +0x1e0/+0x1e4/+0x1e8 std::string ("Nozzle 0-280" 16B /
-    //     "Bed 0-100" 13B / "50-300 microns" 14B assigns @0xec88a-8b8)
-    //   +0x1ec..+0x204 int[7] zeroed (@0xec8c0-ec8dc)
-    //   +0x208 int zeroed (@0xec918), +0x20c/+0x210/+0x214 std::string
-    //     ("success") @0xec8e8-ec8f8, +0x218 int =200 (@0xec902),
-    //     +0x21c std::string ("idle") @0xec910, +0x220 int zeroed
-    //     (@0xec91c), +0x224 std::string @0xec92e
-    // No .symtab getter/setter names these slots (web-console
-    // user/pass are at +0x1bc/+0x1c0 per getWebConsoleUser
-    // @0xeee08 add.w #444), so no names are invented here.
-    uint8_t raw[0x2f0];
-    ffsdk::Mutex m_mutex; // +0x2f0 (sizeof(Config)==0x308, see above)
-    void initWebConsoleInfo();
-    bool getUpdateTestEnv();
-    bool getManualEnvLock(); // _ZN6Config16getManualEnvLockEv @0x000ecb84 (no getEnvLock symbol)
-    bool getCameraVideoStatus();
-    void setCameraVideoStatus(bool v);
-};
-
-
+class Config;
 
 // ============================================================
 // MoreInfo (moreInfo.cpp cluster)
@@ -344,6 +320,44 @@ public:
 // ff_batch7_extra.cpp / ff_batch9_o0_sdk2.cpp: all decls above,
 // only ADDRESS/SYMBOL bodies follow. Decl text unchanged.)
 // ============================================================
+
+// ============================================================
+// Config decl (hoisted with all decls below): MoreInfo bodies call
+// Config getters via getConfigFile()->configFile(); body in VA
+// order after MoreInfo cluster (0x0008ca3c..0x00090b0c), see below.
+// ============================================================
+
+class Config {
+public:
+    // Head/tail typed per canonical ff_batch8_config_set.cpp Config
+    // (Json::Value m_root +0x00 .. m_cloudSliceProgressDialogClosed
+    // +0x2ec, raw[0x2f0] .. +0x2ef, then ffsdk::Mutex m_mutex
+    // +0x2f0, sizeof 0x308). Stock evidence: getInstance @0xf74ea
+    // `movw #776` (0x308) for `new Config`; getManualEnvLock
+    // @0xecb86 locks mutex at this+0x2f0. This TU only calls Config methods through
+    // GetConfigFile::configFile(), so the verified +0x1e0 block map
+    // from initWebConsoleInfo @0xec878 is recorded here without
+    // respelling members (respelling is codegen-neutral but churns
+    // every Config-using TU; canonical spelling lives in
+    // ff_batch8_config_set.cpp):
+    //   +0x1e0/+0x1e4/+0x1e8 std::string ("Nozzle 0-280" 16B /
+    //     "Bed 0-100" 13B / "50-300 microns" 14B assigns @0xec88a-8b8)
+    //   +0x1ec..+0x204 int[7] zeroed (@0xec8c0-ec8dc)
+    //   +0x208 int zeroed (@0xec918), +0x20c/+0x210/+0x214 std::string
+    //     ("success") @0xec8e8-ec8f8, +0x218 int =200 (@0xec902),
+    //     +0x21c std::string ("idle") @0xec910, +0x220 int zeroed
+    //     (@0xec91c), +0x224 std::string @0xec92e
+    // No .symtab getter/setter names these slots (web-console
+    // user/pass are at +0x1bc/+0x1c0 per getWebConsoleUser
+    // @0xeee08 add.w #444), so no names are invented here.
+    uint8_t raw[0x2f0];
+    ffsdk::Mutex m_mutex; // +0x2f0 (sizeof(Config)==0x308, see above)
+    void initWebConsoleInfo();
+    bool getUpdateTestEnv();
+    bool getManualEnvLock(); // _ZN6Config16getManualEnvLockEv @0x000ecb84 (no getEnvLock symbol)
+    bool getCameraVideoStatus();
+    void setCameraVideoStatus(bool v);
+};
 
 // --- UpdateManager (UpdateManager.cpp) ---
 namespace ffupserver {
