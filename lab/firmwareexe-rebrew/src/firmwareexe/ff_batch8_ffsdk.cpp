@@ -68,8 +68,10 @@ public:
     class CommListener {
     public:
         // Stock _ZTVN5ffsdk10CommServer12CommListenerE @0x60aad8, .rodata,
-        // 32B: [0, _ZTI, D1=0, D0=0, cmdReceived@0x2723f0,
-        // __cxa_pure_virtual, deviceEvent@0x27242c, cmd_default@0x272440].
+        // 32B OBJECT: [0, _ZTI@0x60ab18 (8B), D1=0, D0=0,
+        // cmdReceived@0x2723f0, __cxa_pure_virtual@0x314dc,
+        // deviceEvent@0x27242c, cmd_default@0x272440].
+        // No _D0/_D1/_D2 symbols for CommListener in .symtab.
         // deviceEvent is at vptr+0x10, as notifyDeviceRemoved emits
         // (ldr [vptr+16]); canonical layout in ffsdk.cpp/ff_batch9_o0_sdk.cpp.
         virtual ~CommListener();

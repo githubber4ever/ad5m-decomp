@@ -44,7 +44,8 @@ public:
     // No member accessed in moc dispatch below.
     uint8_t pad0[0x0c];
     Ui::License *ui; // +0x14 Ui::License* (ff_batch11_dialogs.cpp/ff_batch7_ui2.cpp)
-    QFile m_file;    // +0x18 QFile (8B: vptr+d_ptr; _ZN5QFileC1Ev @0x1994cc)
+    QFile m_file;    // +0x18 QFile (8B: vptr+d_ptr; _ZN5QFileC1Ev UND in
+                     // .dynsym, no in-binary VA; 0x1994cc is _ZN7LicenseC1EP7QWidget)
     bool m_flag;    // +0x20
     bool m_closed;  // +0x21
     bool m_canClose; // +0x22

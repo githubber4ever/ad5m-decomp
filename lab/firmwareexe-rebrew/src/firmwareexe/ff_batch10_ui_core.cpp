@@ -437,6 +437,8 @@ struct CameraOpArg {
     class MainWindow *mw;
     bool isOpen; // matches defining TU ff_batch7_extra.cpp cameraOpThread (a->isOpen)
 };
+// _Z14cameraOpThreadPv @0x524ac, .text, 78B (ff_batch7_extra.cpp);
+// declared only, never called in this TU.
 extern void *cameraOpThread(void *arg);
 
 namespace Ui {
