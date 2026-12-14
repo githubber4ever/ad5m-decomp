@@ -1164,11 +1164,18 @@ void Keyboard::on_toolButton_del_pressed()
 // Explicit-VA probe (2026-12-14): SIZE_MISMATCH, candidate 540B
 // vs stock 544B under this TU's bound -O2 -ffunction-sections Qt
 // flags (and 548B with -fPIC); instruction streams align except
-// the GOT-relative ICON_PATH loads ([r3,#316] in stock) vs
-// .LANCHOR0 absolute here. One landing pad short; fixing is the
-// near-miss lane, not TU consolidation. Anchor+size
-// registration is toml-owner lane (unregistered VA aborts
-// whole-file lint with a zero-size error).
+// the GOT-relative ICON_PATH loads ([r3,#316] in stock:
+// movw/movt 0x6a1e38 = _ZN8Keyboard12LowerKeyCodeE anchor,
+// +0x13c = file-local _ZL9ICON_PATH @0x6a1f74) vs .LANCHOR0
+// absolute here (2B `ldr r3,[r3]` vs 4B `ldr.w r3,[r3,#0x13c]`,
+// x2 = -4B). -fPIC overshoots to 548B (extra pc-relative GOT
+// prologue + keeper `ldr r3,[r3,r2]`), so no canonical flag set
+// in this TU reaches 544B without disturbing the 93 RELOC
+// neighbours; block-scope `extern QString ICON_PATH;` probe was
+// identical (540B, .LANCHOR0 still chosen). One landing pad
+// short in the -fPIC variant. Anchor+size registration is
+// toml-owner lane (unregistered VA aborts whole-file lint with
+// a zero-size error).
 void Keyboard::on_hidePasswd_clicked()
 {
     if (m_hidePasswdVisible) {
