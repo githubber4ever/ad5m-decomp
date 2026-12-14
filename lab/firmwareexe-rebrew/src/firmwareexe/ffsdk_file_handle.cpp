@@ -1,10 +1,13 @@
 // FileHandle ctor/handle/autoClose/setAutoClose (-O0 ffsdk TU).
-// Bodies also exist unanchored in ff_batch8_ffsdk.cpp
-// (consolidated there in d701492). The rebrew-functions.toml bindings
-// name this file, and `rebrew source binding rebind` rejects .cpp
-// replacements here (discovery defaults to .c sources), so anchored
-// definitions stay here until rehome works; delete the ff_batch8_ffsdk
-// copies when rebinding lands.
+// Sole anchored definitions of these 4 VAs (0x002a2cec..0x002a2d68,
+// VA-contiguous with ~FileHandle @0x002a2d14 in ff_batch8_ffsdk.cpp,
+// same -O0 flags); unanchored duplicate bodies formerly in
+// ff_batch8_ffsdk.cpp were removed there, so each VA has exactly one
+// definition. The rebrew-functions.toml bindings name this file, and
+// `rebrew source binding rebind` rejects .cpp replacements here
+// (discovery defaults to .c sources) and `source rehome` refuses
+// qualified C++ names (re-verified 2026-12-14, rebrew 6.154.0), so
+// anchored definitions stay here until rehome works for .cpp TUs.
 
 namespace ffsdk {
 

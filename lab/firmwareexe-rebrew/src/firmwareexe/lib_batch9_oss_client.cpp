@@ -4,7 +4,11 @@
 // -std=gnu++11 -fno-exceptions; third-party code, not first-party
 // FlashForge FUNCTION (cf. oss_sdk.cpp/lib_batch7_oss_sdk.cpp headers).
 // TU layout (consolidation anchor): OssClient library TU, 131 rows
-// VA-contiguous 0x002de1fc..0x002e161c (all RELOC); keep whole.
+// VA-ordered 0x002de1fc..0x002e161c (all RELOC); keep whole. Stock
+// TU starts earlier (ctors/dtor @0x002de04c..0x002de1dc are sourceless
+// match-lib LIBRARY rows, no file binding) and interleaved Async
+// lambda bodies (e.g. @0x002e01e4) are likewise sourceless LIBRARY
+// rows, so the 131 bound VAs are ordered but not gap-free.
 // Print initPrintStep/trim in print_ui.cpp stay bound to ff_batch10_ui_core.cpp pending rehome.
 #include <stdint.h>
 #include <stddef.h>

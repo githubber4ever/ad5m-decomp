@@ -58,7 +58,7 @@ public:
 
 class QLabel;
 class QToolButton;
-class QWidget;
+// QWidget defined above (QDialog base); no redundant fwd-decl here.
 // Ui::DelayDialog slots per Ui::DelayDialog::setupUi @0x18bf3c:
 // [ui+0]="widget", [ui+4]="close", [ui+8]="confirm" (QToolButton
 // stylesheet @0x18c158), [ui+0xc]="label" (DelayDialog::setLabelText

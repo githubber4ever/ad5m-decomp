@@ -1,6 +1,6 @@
 // Consolidated class TU: two distinct original units, same flags, kept in
 // one file only because rebrew bindings for all 4 rows live here:
-//   Serial  0x000b2dc8-0x000b3720 (+ open(path,flags) decl 0xb3568, defined elsewhere)
+//   Serial  0x000b2dc8-0x000b3720 (+ open(path,flags) decl 0xb3568, no anchored definition in any TU)
 //   QtLog   0x000cc98c-0x000cccd0
 // Both halves -O2 -std=gnu++11 -ffunction-sections (verified in rebrew-functions.toml);
 // VA ranges are non-adjacent distinct classes. Splitting to serial.cpp/qtlog.cpp
@@ -205,6 +205,7 @@ public:
     QtLog(const char *dir, const char *name, int maxSize, int maxFiles);
     int shiftFiles();
     int openLog();
+    int closeLog();
     int getFileSize();
 };
 
