@@ -178,6 +178,13 @@ public:
     int m_maxLength;            // +0xc4 (ctor int: range upper bound)
 
     static QString SpecialCode[3][9];
+    static QString LowerKeyCode[26];
+    static QString CapKeyCode[26];
+    // Stock _ZN8Keyboard12LowerKeyCodeE @0x6a1e38 / CapKeyCode
+    // @0x6a1ea0, 104B OBJECT GLOBAL (.bss) = 26 x 4B QString;
+    // defined below with SpecialCode (this TU's .bss anchor
+    // layout matches stock, hence pool loads for SpecialCode
+    // rows in on_specialUp/on_specialDown).
 
     // Stock: _ZN8Keyboard16staticMetaObjectE @0x3d9770, 16B OBJECT
     // sec15 (.rodata) = {super _ZN7QDialog16staticMetaObjectE
@@ -249,6 +256,8 @@ typedef char kb_assert_size[(sizeof(Keyboard) == 0xc8) ? 1 : -1];
 // sec26 (.bss) = 27 x 4B QString, matches [3][9] (27) here and in
 // ff_batch11_kb_temp.cpp.
 QString Keyboard::SpecialCode[3][9];
+QString Keyboard::LowerKeyCode[26];
+QString Keyboard::CapKeyCode[26];
 
 // ADDRESS: FIRMWAREEXE 0x000e538c
 // SYMBOL: _ZN8Keyboard18on_digital_pressedEv
@@ -353,22 +362,26 @@ void Keyboard::on_specialDel_clicked()
 // SYMBOL: _ZN8Keyboard20on_specialUp_clickedEv
 void Keyboard::on_specialUp_clicked()
 {
-    if (m_specialPage < 0)
-        return;
-    if (m_specialPage <= 1) {
+    switch (m_specialPage) {
+    case 0:
+    case 1:
         m_specialPage = 0;
         ui->specialDown->setFocusPolicy(Qt::TabFocus);
         ui->specialUp->setFocusPolicy(Qt::NoFocus);
         for (int i = 0; i < 9; i++) {
             m_specialBtns[i]->setText(SpecialCode[0][i]);
         }
-    } else if (m_specialPage == 2) {
+        break;
+    case 2:
         m_specialPage = 1;
         ui->specialDown->setFocusPolicy(Qt::TabFocus);
         ui->specialUp->setFocusPolicy(Qt::TabFocus);
         for (int i = 0; i < 9; i++) {
             m_specialBtns[i]->setText(SpecialCode[1][i]);
         }
+        break;
+    default:
+        break;
     }
 }
 
