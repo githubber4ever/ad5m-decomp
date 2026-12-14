@@ -229181,8 +229181,9 @@ size = 222
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections --param max-inline-insns-single=9"
 status = "SIZE_MISMATCH"
 similarity = 34.108527
-updated_by = "test"
-updated_at = "2026-12-13T16:57:55+00:00"
+updated_by = "blocker"
+updated_at = "2026-12-14T11:15:36+00:00"
+blocker = "EH inlines _M_dispose (atomic loop) vs candidate .part.0 call; needs budget>=12 which regresses 39 sibling rows"
 
 ["FIRMWAREEXE.0x000ed67c".verification]
 source_hash = "d55cb77c8f07127349ac0612da07f361a1f45132af72cc14b729de1edd7a42be"
@@ -229210,8 +229211,9 @@ size = 316
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections --param max-inline-insns-single=9"
 status = "SIZE_MISMATCH"
 similarity = 16.0
-updated_by = "test"
-updated_at = "2026-12-13T16:57:55+00:00"
+updated_by = "blocker"
+updated_at = "2026-12-14T11:15:37+00:00"
+blocker = "named std::string temp + size() arg + no-unlock early path matches mainline at 314B; EH copies inline vs target out-of-line calls"
 
 ["FIRMWAREEXE.0x000ee260".verification]
 source_hash = "d55cb77c8f07127349ac0612da07f361a1f45132af72cc14b729de1edd7a42be"
@@ -229239,8 +229241,9 @@ size = 384
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections --param max-inline-insns-single=9"
 status = "SIZE_MISMATCH"
 similarity = 50.806451
-updated_by = "test"
-updated_at = "2026-12-13T16:57:55+00:00"
+updated_by = "blocker"
+updated_at = "2026-12-14T11:15:38+00:00"
+blocker = "mainline matches except Stream ctor outlined (QDebugC1 call) vs target inlined; EH inlines ~QString vs target calls ~QString/~QDebug; 386 vs 384B"
 
 ["FIRMWAREEXE.0x000f353c".verification]
 source_hash = "d55cb77c8f07127349ac0612da07f361a1f45132af72cc14b729de1edd7a42be"
@@ -229268,8 +229271,9 @@ size = 348
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections --param max-inline-insns-single=9"
 status = "SIZE_MISMATCH"
 similarity = 49.327354
-updated_by = "test"
-updated_at = "2026-12-13T16:57:55+00:00"
+updated_by = "blocker"
+updated_at = "2026-12-14T11:15:39+00:00"
+blocker = "same QDebug/Stream EH inlining delta as setOffsetBuild; 344 vs 348B"
 
 ["FIRMWAREEXE.0x000f36bc".verification]
 source_hash = "d55cb77c8f07127349ac0612da07f361a1f45132af72cc14b729de1edd7a42be"
