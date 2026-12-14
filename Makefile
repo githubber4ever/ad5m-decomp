@@ -7,7 +7,7 @@ PYTEST ?= $(shell ([ -x .venv/bin/pytest ] && echo "$$PWD/.venv/bin/pytest") || 
 PYTHON ?= python3
 
 .PHONY: help setup setup-submodules setup-qt setup-toolchains setup-toolchains-labs setup-tools \
-        check-env test-mcu test-eboard-iap test-firmwareexe test-release diagrams check-diagrams \
+        check-env test-mcu test-eboard-iap test-firmwareexe build-firmwareexe test-release diagrams check-diagrams \
         import-firmwareexe-meta
 
 help:
@@ -26,6 +26,7 @@ help:
 	@echo "  make test-mcu               Run Rebrew tests (mainboard + eboard) & build-stock-mcu.py --verify"
 	@echo "  make test-eboard-iap        Run Rebrew tests (ARMCC 5.06u6) & build-eboard-iap.py --verify"
 	@echo "  make test-firmwareexe       Run Rebrew tests across lab/firmwareexe-rebrew"
+	@echo "  make build-firmwareexe      Compile, link, and verify reconstructed firmwareExe TUs into ELF"
 	@echo "  make import-firmwareexe-meta Regenerate firmwareExe C++/Qt4/DWARF headers, metadata, and TU skeletons"
 	@echo "  make test-release           Run pytest release verification suites"
 	@echo "  make diagrams               Re-render SVG architecture/layout diagrams in docs/assets/"
@@ -68,6 +69,9 @@ test-eboard-iap:
 test-firmwareexe:
 	@cd lab/firmwareexe-rebrew && \
 		REBREW_TOOLCHAIN_OVERLAY_DIR="$$PWD/toolchains" $(REBREW) test --all --no-promote
+
+build-firmwareexe:
+	@$(PYTHON) lab/firmwareexe-rebrew/build-firmwareexe.py --verify
 
 import-firmwareexe-meta:
 	@mkdir -p lab/firmwareexe-rebrew/include/classes lab/firmwareexe-rebrew/metadata lab/firmwareexe-rebrew/skeletons
