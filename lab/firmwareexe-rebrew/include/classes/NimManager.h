@@ -3,7 +3,7 @@
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e7948) & vtable (_ZTV @ 0x003e7958)
 class NimManager : public QObject /* +0x0 */ {
-    // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e7788, super=QObject)
+    // Q_OBJECT (Qt4 QMetaObject rev=6: staticMetaObject @ 0x003e7788, qt_meta_data @ 0x003e7848, qt_meta_stringdata @ 0x003e7798, super=QObject)
 public:
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sigNimConnected()

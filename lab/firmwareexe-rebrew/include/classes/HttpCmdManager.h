@@ -3,7 +3,7 @@
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e4d50) & vtable (_ZTV @ 0x003e4d60)
 class HttpCmdManager : public QObject /* +0x0 */ {
-    // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e4cb0, super=QObject)
+    // Q_OBJECT (Qt4 QMetaObject rev=6: staticMetaObject @ 0x003e4cb0, qt_meta_data @ 0x003e4cec, qt_meta_stringdata @ 0x003e4cc0, super=QObject)
 public:
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sigCmdMsg(std::string)
