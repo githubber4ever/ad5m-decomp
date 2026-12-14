@@ -12,6 +12,26 @@ import sys
 from pathlib import Path
 
 
+def _backfill_missing(local_dir: Path, primary_dir: Path) -> int:
+    # Symlink primary entries missing from a real local dir (scaffold).
+    # Empty scaffold must not mask primary toolchains/Qt/original.
+    linked = 0
+    try:
+        entries = list(primary_dir.iterdir())
+    except OSError:
+        return 0
+    for entry in entries:
+        dest = local_dir / entry.name
+        if dest.exists() or dest.is_symlink():
+            continue
+        try:
+            dest.symlink_to(entry, target_is_directory=entry.is_dir())
+            linked += 1
+        except OSError:
+            pass
+    return linked
+
+
 def _link_dir(repo_root: Path, primary_root: Path, name: str, hint: str) -> int:
     if repo_root == primary_root:
         print(f"OK: {repo_root / name} already present (primary checkout)")
@@ -62,6 +82,11 @@ def _link_dir(repo_root: Path, primary_root: Path, name: str, hint: str) -> int:
         if not local_dir.is_dir():
             print(f"ERR: {local_dir} exists but is not a directory", file=sys.stderr)
             return 1
+        if primary_dir.is_dir():
+            n = _backfill_missing(local_dir, primary_dir)
+            if n:
+                print(f"OK: {local_dir} already present (linked {n} entr{'y' if n == 1 else 'ies'} from {primary_dir})")
+                return 0
         print(f"OK: {local_dir} already present")
         return 0
 
@@ -76,6 +101,7 @@ def _link_dir(repo_root: Path, primary_root: Path, name: str, hint: str) -> int:
         local_dir.symlink_to(primary_dir, target_is_directory=True)
     except FileExistsError:
         if local_dir.is_dir():
+            _backfill_missing(local_dir, primary_dir)
             print(f"OK: {local_dir} already present")
             return 0
         print(f"ERR: {local_dir} appeared while linking to {primary_dir}", file=sys.stderr)
