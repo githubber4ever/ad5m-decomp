@@ -58,9 +58,11 @@
 // unbound anchors have no canonical row); `source anchors` errors
 // "existing anchor has no active canonical binding"; rebind errors
 // "replacement is outside the target/shared source discovery
-// roots". 43 anchors VA-ordered 0x002ad7d8..0x002c5d54 (dtor pair
-// 0x002b62e0/0x002b6330 sits before CommentInfo 0x002adde8),
-// uniform -O0 -std=gnu++11. No body move.
+// roots". 43 anchors strictly VA-ordered 0x002ad7d8..0x002c5d54
+// (CommentInfo 0x002adde8 in json_value VA slot; LogicError/
+// RuntimeError dtors 0x002b62e0/0x002b6330 just before Features
+// 0x002b6524), uniform -O0 -std=gnu++11. In-file VA reorder only;
+// no VA/body/binding change, no cross-file merge (see above).
 
 #include <stdint.h>
 #include <stddef.h>
@@ -425,14 +427,6 @@ Json::RuntimeError::RuntimeError(const std::string &msg)
     : Exception(msg)
 {
 }
-
-// ADDRESS: FIRMWAREEXE 0x002b62e0
-// SYMBOL: _ZN4Json10LogicErrorD2Ev
-Json::LogicError::~LogicError() throw() {}
-
-// ADDRESS: FIRMWAREEXE 0x002b6330
-// SYMBOL: _ZN4Json12RuntimeErrorD2Ev
-Json::RuntimeError::~RuntimeError() throw() {}
 
 // ADDRESS: FIRMWAREEXE 0x002adde8
 // SYMBOL: _ZN4Json5Value11CommentInfoC2Ev
@@ -1049,6 +1043,14 @@ Json::PathArgument::PathArgument(PathArgument &&other)
     : key_(other.key_), index_(other.index_), kind_(other.kind_)
 {
 }
+
+// ADDRESS: FIRMWAREEXE 0x002b62e0
+// SYMBOL: _ZN4Json10LogicErrorD2Ev
+Json::LogicError::~LogicError() throw() {}
+
+// ADDRESS: FIRMWAREEXE 0x002b6330
+// SYMBOL: _ZN4Json12RuntimeErrorD2Ev
+Json::RuntimeError::~RuntimeError() throw() {}
 
 // json_reader.cpp FILE block (0x002b6524..): Features decl grouped
 // with its definitions; the Value/StaticString cluster above
