@@ -31,8 +31,8 @@
 // rebrew-functions.toml (rebrew compiles per-VA; see flag split
 // below for the sole -ffunction-sections row). Only 5 are
 // toml-bound (file=/kind=FUNCTION); the other 7 are size/cflags-only
-// rows pending `rebrew source register` backfill (never LIBRARY:
-// first-party Serial/OrcaMulticast/GlobalDomainManager-moc bodies).
+// rows pending `rebrew source register` backfill (never
+// library-attributed: first-party Serial/OrcaMulticast bodies).
 // TU layout (consolidated): Serial::close(int) 0x000b2ed0 plus
 // D1Ev owning-destructor cluster
 // 0x000b30c8..0x000ccb18 (Serial/QtLog), 0x0015a3a8..0x0015aac0
@@ -467,14 +467,14 @@ int OrcaMulticast::getLoop(int fd)
 // SMO @0x6a14b8 OBJECT 16 .bss, stringdata 82B @0x3e4db0, data 100B
 // @0x3e4e04, extraData OBJECT 8 @0x3e4ec8); qt_meta_data header
 // [6,0,0,0,2,14,...] = revision 6, 2 methods, first-signal-param
-// word 14 — stringdata order sigDomainChanged (index 0) then
+// word 14 -- stringdata order sigDomainChanged (index 0) then
 // sigAccountCleared (index 1) matches activate() indices below and
 // out-of-line defs (sigDomainChanged @0x270128 in ff_batch7_moc.cpp,
 // sigAccountCleared @0x270148 in moc_ui_signals.cpp; inlines here
 // only so qt_static_metacall inlines as in stock). _ZTI19GlobalDomainManager
 // @0x3e4e80 OBJECT 12 (base _ZTI7QObject), _ZTV19GlobalDomainManager
 // @0x3e4e90 OBJECT 56 .rodata slots metaObject/qt_metacast/qt_metacall/
-// D1/D0 then QObject event..disconnectNotify slots 5-11 — matches
+// D1/D0 then QObject event..disconnectNotify slots 5-11 -- matches
 // the full QObject stub above (56B emitted vtable).
 class GlobalDomainManager : public QObject {
 public:

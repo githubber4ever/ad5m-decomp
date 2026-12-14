@@ -7,8 +7,8 @@
 // 0x1e, 0x2a2b80/0x2a2b98 0x18, 0x2a2bb0/0x2a2bd0 0x20, 0x2a2bf0 0x26);
 // get_default_syntax @0x2a294c is h<60 (candidate cmp #59/bhi,
 // target cmp #60/bcs -- same predicate, imm+cond encoding only). no ADDRESS anchors: no rebrew-functions.toml row names
-// these VAs yet and an anchor on an unbound VA yields Invalid SIZE: 0
-// - they stay unanchored until the metadata lane registers SIZE (cf.
+// these VAs yet and an anchor on an unbound VA yields an invalid
+// size of 0 - they stay unanchored until the metadata lane registers it (cf.
 // ff_batch11_dialogs.cpp NetworkEth bodies). Symbols in VA order:
 // 0x002a294c get_default_syntax, 0x002a2994 get_default_error_string,
 // 0x002a29c4 is_combining_implementation,
