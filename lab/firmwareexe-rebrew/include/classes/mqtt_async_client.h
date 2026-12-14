@@ -5,6 +5,12 @@
 #include <string>
 #include <vector>
 #include <memory>
+#include <functional>
+
+struct MQTTAsync_connectData;
+struct MQTTAsync_message;
+struct MQTTProperties;
+struct MQTTReasonCodes;
 
 // Auto-scaffolded from ELF RTTI (_ZTIN4mqtt12async_clientE @ 0x0069e788,
 // 24B .data.rel.ro sec22, __si_class_type_info virt-base variant) &
@@ -23,6 +29,10 @@ class subscribe_options;
 class properties;
 class string_collection;
 class iaction_listener;
+class create_options;
+class iclient_persistence;
+class connect_data;
+enum ReasonCode : int;
 template <typename T> class buffer_ref;
 // Base mqtt::iasync_client defined in mqtt_iasync_client.h (sibling
 // scaffold, _ZTVN4mqtt13iasync_clientE @0x0069e680 164B), included
@@ -84,6 +94,37 @@ public:
     virtual void add_token(std::shared_ptr<token>);
     virtual void add_token(std::shared_ptr<delivery_token>);
     virtual void remove_token(std::shared_ptr<token>);
+    // Constructors (.symtab, decl-only; bodies in paho TU):
+    // _ZN4mqtt12async_clientC1ERKSsS2_iS2_ @0x3749f0,
+    // _ZN4mqtt12async_clientC1ERKSsS2_S2_ @0x374b78,
+    // _ZN4mqtt12async_clientC1ERKSsS2_RKNS_14create_optionsES2_ @0x374d18,
+    // _ZN4mqtt12async_clientC1ERKSsS2_RKNS_14create_optionsEPNS_19iclient_persistenceE @0x3750fc,
+    // _ZN4mqtt12async_clientC1ERKSsS2_iPNS_19iclient_persistenceE @0x375308,
+    // _ZN4mqtt12async_clientC1ERKSsS2_PNS_19iclient_persistenceE @0x375338.
+    async_client(const std::string &, const std::string &, int, const std::string &);
+    async_client(const std::string &, const std::string &, const std::string &);
+    async_client(const std::string &, const std::string &, const create_options &, const std::string &);
+    async_client(const std::string &, const std::string &, const create_options &, iclient_persistence *);
+    async_client(const std::string &, const std::string &, int, iclient_persistence *);
+    async_client(const std::string &, const std::string &, iclient_persistence *);
+    // Non-virtual handler setters (decl-only, not vtable slots):
+    // set_message_callback @0x371b94, set_connection_lost_handler
+    // @0x371c50, set_connected_handler @0x371d08,
+    // set_update_connection_handler @0x371dc0,
+    // set_disconnected_handler @0x371e78.
+    void set_message_callback(std::function<void(std::shared_ptr<const message>)>);
+    void set_connection_lost_handler(std::function<void(const std::string &)>);
+    void set_connected_handler(std::function<void(const std::string &)>);
+    void set_update_connection_handler(std::function<bool(connect_data &)>);
+    void set_disconnected_handler(std::function<void(const properties &, ReasonCode)>);
+    // Non-virtual C callbacks (decl-only): on_connected @0x372184,
+    // on_connection_lost @0x3755c8, on_disconnected @0x375668,
+    // on_message_arrived @0x3756d8, on_update_connection @0x372710.
+    void on_connected(void *, char *);
+    void on_connection_lost(void *, char *);
+    void on_disconnected(void *, MQTTProperties *, MQTTReasonCodes);
+    void on_message_arrived(void *, char *, int, MQTTAsync_message *);
+    void on_update_connection(void *, MQTTAsync_connectData *);
     // --- Discovered methods (.symtab) ---
     // 0x0004303c (16 B) _ZNK4mqtt12async_client12is_connectedEv
     //   mqtt::async_client::is_connected() const;

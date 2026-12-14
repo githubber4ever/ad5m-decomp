@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include <stddef.h>
 #include <string.h>
 #include <unistd.h>
 #include <pthread.h>
@@ -1394,7 +1395,7 @@ public:
     // imply layout knowledge this TU does not have). The +0x10c
     // word is the ctor heap-object store (@0x15f3f8, D1 ldr
     // @0x15f8ce), kept as its own slot so offsets stay stock.
-    struct {
+    struct ClientGroup { // +0x100 sizeof 0x10 (canonical PolarClient.h)
         QMutex m_clientMutex; // +0x100 QMutex (ctor @0x15f3de, D1 @0x15f8f2; 4B, qmutex.h)
         void *sharedPtrObject;  // +0x104 shared_ptr object half (ssio::client*)
         void *sharedPtrControl; // +0x108 shared_ptr control half
@@ -1449,6 +1450,14 @@ public:
     void polarPictureUpdate();
     void slot_reconnect();
 };
+
+// PolarClient offset pins (ctor @0x15f36c stores; ILP32 only).
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
+typedef char cc_assert_polar_m_client_mutex[(offsetof(PolarClient, m_client.m_clientMutex) == 0x100) ? 1 : -1];
+typedef char cc_assert_polar_m_client_object[(offsetof(PolarClient, m_client.m_clientObject) == 0x10c) ? 1 : -1];
+typedef char cc_assert_polar_size[(sizeof(PolarClient) == 0x110) ? 1 : -1];
+typedef char cc_assert_polar_network_timer[(offsetof(PolarClient, m_networkTimer) == 0xf8) ? 1 : -1];
+#endif
 
 // ADDRESS: FIRMWAREEXE 0x0015ef00
 // SYMBOL: _ZN11PolarClient19setSendingVideoFlagEb

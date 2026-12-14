@@ -22843,26 +22843,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x0015ef00".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "177fe0f7566d8818dbc7422aa4c7f962df582ff5567531fa6e198fc4e02b6755"
 reference_size = "30"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x15ef00"
 context_hash = ""
 defines = "(none)"
-input_hash = "5250d3a8060c16987c98143da1b106d6ced60ae49a88bd05115118bafe923ac3"
+input_hash = "7e9953665d02395462f28a54ec1159875cf27439affd67a0fa114173fe33e3c3"
 aligned_pairs = 8
 target_instructions = 10
 candidate_instructions = 10
 hunks = 2
 similarity = 80.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:01+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:53+00:00"
 ["FIRMWAREEXE.0x0015ef20"]
 size = 28
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -22875,26 +22875,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x0015ef20".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "5921f11c8fbf6e304acf146fbb72e0c5007e71099b76ebb2d75e47b8656dc971"
 reference_size = "28"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x15ef20"
 context_hash = ""
 defines = "(none)"
-input_hash = "f8d48d2c729b0edc471b99d8e0c3325d4830900a24b07747ee5c79aa6565580d"
+input_hash = "5534a04fdae3309c82c3c43f8c1e5d5eb80b2d4aec9048bdfe8521b47ddce283"
 aligned_pairs = 8
 target_instructions = 10
 candidate_instructions = 10
 hunks = 2
 similarity = 80.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:01+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:53+00:00"
 ["FIRMWAREEXE.0x0015efc8"]
 size = 28
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -22907,26 +22907,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x0015efc8".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "969531d7af7b42efebce2be2c98b206c301a0f961517c3afe33baa46334abb8f"
 reference_size = "28"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x15efc8"
 context_hash = ""
 defines = "(none)"
-input_hash = "240a6cbf1f1ecf099d0d21a69aa335cc5da7ad6a7de82d822d85f2a4cd53525e"
+input_hash = "49326f2c2aecffed564312f2b7010b79d0caad754dfd6033cdd89c13bd3785a0"
 aligned_pairs = 8
 target_instructions = 10
 candidate_instructions = 10
 hunks = 2
 similarity = 80.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:01+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:53+00:00"
 ["FIRMWAREEXE.0x0015efe4"]
 size = 30
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -22939,26 +22939,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x0015efe4".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "da7c4b7edfd67b7fb270e14e01944a6ed5deaaff8007e757636b582c4c00ea52"
 reference_size = "30"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x15efe4"
 context_hash = ""
 defines = "(none)"
-input_hash = "07334c130849aebbcb8ffbf4b2a6af6baa306a44232a3f8a7f937d37fcb8688e"
+input_hash = "56f0992c6786609d8a91e659e0fb4dbe8b8b9817ecd90d3f5d1ff6e8eb79751a"
 aligned_pairs = 9
 target_instructions = 11
 candidate_instructions = 11
 hunks = 2
 similarity = 81.818181
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:01+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:54+00:00"
 ["FIRMWAREEXE.0x0015f004"]
 size = 16
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -22971,26 +22971,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x0015f004".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "0519f2dc09fc3ca663a8cdbd69217c3308ae7625e1ced9d21bb6c944429c83f8"
 reference_size = "16"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x15f004"
 context_hash = ""
 defines = "(none)"
-input_hash = "8fe12278999e9327baace35d9eb065a316cf4863be555a608530ef76f6e855c8"
+input_hash = "97a78d5b66b27673b38739e7f9ac118f6c833187c0d30b09ef2ff5536456cb89"
 aligned_pairs = 5
 target_instructions = 6
 candidate_instructions = 6
 hunks = 1
 similarity = 83.333333
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:01+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:54+00:00"
 ["FIRMWAREEXE.0x0015f014"]
 size = 4
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -23003,26 +23003,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x0015f014".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "81cbf78becd4bd3930e7ef1ec9455dda0d3d61e67d64ff6dbc8dab98092a1513"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x15f014"
 context_hash = ""
 defines = "(none)"
-input_hash = "f61fadbf29f2dea8bb831f35e612465bdc28ffc6f64072962436c1bf89eceaaa"
+input_hash = "907f141653652bac2b8a4301fee7fd789e4db2f98950cc53f3496ccee247f92a"
 aligned_pairs = 1
 target_instructions = 1
 candidate_instructions = 1
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:01+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:54+00:00"
 ["FIRMWAREEXE.0x00164b40"]
 size = 4
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -23035,26 +23035,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x00164b40".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "66b423e536aa7f982bfed0d0dbd56aab2f4cbc4ff40cb7dc3399cb7de6aa2670"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x164b40"
 context_hash = ""
 defines = "(none)"
-input_hash = "e6bbc1325429c729e45c857652f22247f0fe0889cf3fdae58cb7d6bc481c7766"
+input_hash = "e4fdec4e6cff189c451ff7efd200af072de44f5d197f77d01acdfd832d2cd270"
 aligned_pairs = 1
 target_instructions = 1
 candidate_instructions = 1
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:01+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:54+00:00"
 ["FIRMWAREEXE.0x001688cc"]
 size = 46
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -23067,26 +23067,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x001688cc".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "34e64ef7d2a7501c6cbb3540e35d5a6868a6d90e2856d556141cb083e09b0b17"
 reference_size = "46"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x1688cc"
 context_hash = ""
 defines = "(none)"
-input_hash = "c091d642d1069a7993f4e4f4a7dc10ad8a170d7ca4d4e407d366b390e86f5fa5"
+input_hash = "f5610cc4c3144f4ddf116e7f08212151fc117c4f463bd887d6a6762a18bed11a"
 aligned_pairs = 15
 target_instructions = 17
 candidate_instructions = 17
 hunks = 2
 similarity = 88.235294
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:01+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:54+00:00"
 ["FIRMWAREEXE.0x00168bd4"]
 size = 38
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -23099,26 +23099,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x00168bd4".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "37965994f305ee02e1b8084ca54237b893d678989c4f75816b3d101f140731d8"
 reference_size = "38"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x168bd4"
 context_hash = ""
 defines = "(none)"
-input_hash = "b71a9a22af9dc8b5f4985f8cee6465974e729edafafa36881276096414e84be5"
+input_hash = "4136f7cfaf7fbd630accf438cb87ce83e30c7a22293c300fee123061f33bc85a"
 aligned_pairs = 12
 target_instructions = 14
 candidate_instructions = 14
 hunks = 1
 similarity = 85.714285
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:01+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:54+00:00"
 ["FIRMWAREEXE.0x00168c90"]
 size = 38
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -23131,26 +23131,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x00168c90".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "105e56983a25094aa33bc6598c2d2da05721f80fa0de6236344b695b1ad7737f"
 reference_size = "38"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x168c90"
 context_hash = ""
 defines = "(none)"
-input_hash = "c6e9013dd31a010c2185bf97c1627d7c5df84fa01e7f563a1c074cdf6132f027"
+input_hash = "bbc51e2b035bb79f7b3d0773abb2c17c4b6650bbf8b4fc2d442cd12f656be51d"
 aligned_pairs = 12
 target_instructions = 14
 candidate_instructions = 14
 hunks = 1
 similarity = 85.714285
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:01+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:54+00:00"
 ["FIRMWAREEXE.0x00168cb8"]
 size = 52
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -23163,26 +23163,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x00168cb8".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "60f927d7e639bf00a7f832e5f58521a2c4861fb2d1904deebbf29ba0b7d710d1"
 reference_size = "52"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x168cb8"
 context_hash = ""
 defines = "(none)"
-input_hash = "37a3682fef5a61e8dcfaa779b3177d2b74db3c57b9fee24a7aa2f3852afa70fc"
+input_hash = "186d088a5cb88df5a616dafb98550f7872bdd3bf12bfb24ce04c280d53268066"
 aligned_pairs = 16
 target_instructions = 19
 candidate_instructions = 19
 hunks = 2
 similarity = 84.210526
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:01+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:54+00:00"
 ["FIRMWAREEXE.0x0026c43c"]
 size = 20
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -23195,26 +23195,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026c43c".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "10c5af0aee8f5a508c982ee88d4cb17d0ef9c82a15f1fbd3eb452c648708c25c"
 reference_size = "20"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26c43c"
 context_hash = ""
 defines = "(none)"
-input_hash = "0fbdc0c898422ea47cf58163798f5374bdd07065090b87910d41224b0d0d6a3e"
+input_hash = "c0207ba9dace9daaee3a2d1498e7b0a7733169f07d164c08784fb06629f0d83c"
 aligned_pairs = 6
 target_instructions = 8
 candidate_instructions = 8
 hunks = 1
 similarity = 75.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:54+00:00"
 ["FIRMWAREEXE.0x0026c450"]
 size = 16
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -23227,26 +23227,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026c450".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "cec353d9933b6e7133e2f60a32978dbbdb83e7c4ddb1328f47cb7c3a921bb4e8"
 reference_size = "16"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26c450"
 context_hash = ""
 defines = "(none)"
-input_hash = "ddae6dd26ae03fc06cb04079fa9107592f57ad6a3157a9f2531c1513c7a8977e"
+input_hash = "b28ffb01dc5cd67ae9d8d30db8962eed87c14805413777c6d3cffd22f41ce114"
 aligned_pairs = 2
 target_instructions = 5
 candidate_instructions = 5
 hunks = 2
 similarity = 40.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:54+00:00"
 ["FIRMWAREEXE.0x0026c460"]
 size = 30
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -23259,26 +23259,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026c460".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "a389364be3b3c72524c59a00dc93cc6c13eddbc24025839dc255985d7e8d6267"
 reference_size = "30"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26c460"
 context_hash = ""
 defines = "(none)"
-input_hash = "1e924441d3497c6754ad1d2710d5a83dbd3b47aeba3fea24959c8bcb8eba629f"
+input_hash = "c39e88cb093ec7c7be53ce4ed590520b1fd16b9379d30a2006c1fa63fc1977fa"
 aligned_pairs = 9
 target_instructions = 12
 candidate_instructions = 12
 hunks = 2
 similarity = 75.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:54+00:00"
 ["FIRMWAREEXE.0x0026c480"]
 size = 16
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -23291,26 +23291,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026c480".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "d25e6c05386cc48cdc90450e5c9f1d2ed85f73c26a348e6ce9d6a0bb8326e901"
 reference_size = "16"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26c480"
 context_hash = ""
 defines = "(none)"
-input_hash = "15fe91bcb53baca41846253950a83cc69513765ee71929b85489dcfaaf9f4693"
+input_hash = "6dc9cc7094f750276dc7eb36f7aeffa3c1efb92f70c81f697f01aee28e2a763d"
 aligned_pairs = 2
 target_instructions = 5
 candidate_instructions = 5
 hunks = 3
 similarity = 40.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:54+00:00"
 ["FIRMWAREEXE.0x0026c490"]
 size = 16
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -23323,26 +23323,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026c490".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "5a18b0a92823de7854b9bc1b85fe349c637213cc6b602a766f94de4c388d8a98"
 reference_size = "16"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26c490"
 context_hash = ""
 defines = "(none)"
-input_hash = "ed729ff847cefdeb9543b3efdc33c5fe2885a9f5ca9264df10d9d3346e2953f6"
+input_hash = "d63e2ec4195e9ad443d422723c38ea858d8d1b6b3af2290b40e6e9fa62dabcae"
 aligned_pairs = 2
 target_instructions = 5
 candidate_instructions = 5
 hunks = 3
 similarity = 40.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:54+00:00"
 ["FIRMWAREEXE.0x0026c4a0"]
 size = 54
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -23355,26 +23355,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026c4a0".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "4ff80ca80851506101829dfee024bb6d6a33cc1090b64711ffbdde806d4b424e"
 reference_size = "54"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26c4a0"
 context_hash = ""
 defines = "(none)"
-input_hash = "61582f13a265c6f8278465fc116af33c9c4455699c79fb73bc7e1418fe8868ce"
+input_hash = "1eb98cbe3b2cad3adfae876e308ead0631dce549dbf70b430b2c10e76103e3ee"
 aligned_pairs = 17
 target_instructions = 20
 candidate_instructions = 20
 hunks = 2
 similarity = 85.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:54+00:00"
 ["FIRMWAREEXE.0x0026c4d8"]
 size = 30
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -23387,26 +23387,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026c4d8".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "1457c09544a7539f48ae8f499a02f68dc945bc4689fd9d824e6bc3f60c809637"
 reference_size = "30"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26c4d8"
 context_hash = ""
 defines = "(none)"
-input_hash = "16d233f791c660783bbcb44f4207a6914bc452e8a0be953ad46adb3ce383791f"
+input_hash = "1ceb216261fd7ed6d5f8bc8f7c39d5733eb1e460637aa77454bc96283ffb1d54"
 aligned_pairs = 9
 target_instructions = 12
 candidate_instructions = 12
 hunks = 2
 similarity = 75.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:54+00:00"
 ["FIRMWAREEXE.0x0026c4f8"]
 size = 16
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -23419,26 +23419,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026c4f8".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "28caa759e100058c4a80d585c9ff222ac400508c8e7c2deba1683d0d8505305d"
 reference_size = "16"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26c4f8"
 context_hash = ""
 defines = "(none)"
-input_hash = "6e6168f46e208924c54c228cbd6b7c720badab40b0e1a09758dd41f7a766a0b7"
+input_hash = "307d5171be74de6c4ba5f685077e5dd5f7b2fbf91a1bcbd2cc4ef413746e39f8"
 aligned_pairs = 2
 target_instructions = 5
 candidate_instructions = 5
 hunks = 3
 similarity = 40.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:54+00:00"
 ["FIRMWAREEXE.0x0026c508"]
 size = 42
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -23451,26 +23451,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026c508".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "caaa05b1c8a602b47641fe5a6d7103c701cdb498f2d11649d17cbd2c9a58c8c4"
 reference_size = "42"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26c508"
 context_hash = ""
 defines = "(none)"
-input_hash = "d01031a46ae6fbb4f3f74e7329533b2de347f2772b03943e30ec794d79a80d5b"
+input_hash = "c57d573662ed7c4c01e8345fd33ab5d04b3036a867cbac354d461730a293550a"
 aligned_pairs = 13
 target_instructions = 16
 candidate_instructions = 16
 hunks = 2
 similarity = 81.25
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:54+00:00"
 ["FIRMWAREEXE.0x0026c534"]
 size = 36
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -23483,26 +23483,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026c534".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "a887818d98a85baf677492681d1f2b1be67b59a6587205fe6530c6559fb794cd"
 reference_size = "36"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26c534"
 context_hash = ""
 defines = "(none)"
-input_hash = "1ed2ab8ef99194848fe691fbc93db85f8e420675edd817d57770d8e2d0a080b6"
+input_hash = "b53a970923743d18f580c1eb852dd17c22135e5d6cda2778e260bb5120eb39c8"
 aligned_pairs = 12
 target_instructions = 15
 candidate_instructions = 15
 hunks = 2
 similarity = 80.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:54+00:00"
 ["FIRMWAREEXE.0x0026c9dc"]
 size = 16
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -23515,26 +23515,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026c9dc".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "b820de9d1cff9764f7dd35f6bcc3d62140fe53aaa9cec49e5485147385f244ae"
 reference_size = "16"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26c9dc"
 context_hash = ""
 defines = "(none)"
-input_hash = "ac8cc77a3a1e83a7f0b0bbbefc613aed7803d4dd0b02d7cacd13a3e8119e7999"
+input_hash = "591b52a0d4d5acecda392c1372f823ccd129917f21d8d0208dedf2f9f2507d6a"
 aligned_pairs = 2
 target_instructions = 5
 candidate_instructions = 5
 hunks = 3
 similarity = 40.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:54+00:00"
 ["FIRMWAREEXE.0x0026c9ec"]
 size = 16
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -23547,26 +23547,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026c9ec".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "fc8af054364f5b5fb5b71e2d624970d015323502a718ec218e001c0c55423eb8"
 reference_size = "16"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26c9ec"
 context_hash = ""
 defines = "(none)"
-input_hash = "673e222434ee0914614bb794e44c444599c06621ef0081b9888b219205dad170"
+input_hash = "7d3781f62c7bf62f58a7c7cae6d50332fadc7adad5fd93fb8a5bd594588123eb"
 aligned_pairs = 2
 target_instructions = 5
 candidate_instructions = 5
 hunks = 3
 similarity = 40.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:54+00:00"
 ["FIRMWAREEXE.0x0026c9fc"]
 size = 44
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -23579,26 +23579,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026c9fc".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "1c7b43ad0077c2eecebe9593a2bb443dbddb6cdc4b974dcdbcf522fb18a4c44a"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26c9fc"
 context_hash = ""
 defines = "(none)"
-input_hash = "012756634037c9b268c00d94580e61c74488f05c444faf575a8e0ea88691c4dd"
+input_hash = "dff7e5d9e12ebf7367cd1143cb672eed8e2bff1cfcde1092c0bf3e55af0f3d87"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:54+00:00"
 ["FIRMWAREEXE.0x0026ca28"]
 size = 48
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -23611,26 +23611,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026ca28".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "9e29a55764e4a646455db3ca8293176f962230b19538cbd70e9fe39d93641587"
 reference_size = "48"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26ca28"
 context_hash = ""
 defines = "(none)"
-input_hash = "84d87e04f75b1b38f2ea575199a849ec8f726fe48843750aacb62799ee60b1a2"
+input_hash = "8670a8e844dc464e68899290e20598af13d31cfbf184fe4805c3f91330aae282"
 aligned_pairs = 21
 target_instructions = 22
 candidate_instructions = 22
 hunks = 1
 similarity = 95.454545
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:03+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:54+00:00"
 ["FIRMWAREEXE.0x00102a08"]
 size = 4
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -23643,26 +23643,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x00102a08".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "4c51295bda62f648b11cebb9249d8b9fcdf867c19c8972b12b942f69295a3644"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x102a08"
 context_hash = ""
 defines = "(none)"
-input_hash = "38cb4dc0fa5070350012a12bff8d3381055fbea4fa4e2be23387ae54e2e7114c"
+input_hash = "3919c2735d8cfa1c1e283a99a2e100326d500b476695767af391dc8d045d701a"
 aligned_pairs = 1
 target_instructions = 1
 candidate_instructions = 1
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:53+00:00"
 ["FIRMWAREEXE.0x00102a0c"]
 size = 30
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -23675,26 +23675,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x00102a0c".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "bd8c32ad71ff58d9a769da33f2104c3d40d4bc23d62208d5280565a16bcf7d93"
 reference_size = "30"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x102a0c"
 context_hash = ""
 defines = "(none)"
-input_hash = "880604fe77fa14afab88470dd29da88e90d7b02bc5059ee9ba8120ddb6267060"
+input_hash = "90a726388cb6aac13de3edfe57ed7afe892fba5aa830e5d3eec6804fcc091209"
 aligned_pairs = 7
 target_instructions = 10
 candidate_instructions = 10
 hunks = 3
 similarity = 70.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:53+00:00"
 ["FIRMWAREEXE.0x00102b20"]
 size = 30
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -23707,26 +23707,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x00102b20".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "5e33ae0ad187a81e68ef146bd2a81acdd5f158a5a56700a8c400f415628ce2de"
 reference_size = "30"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x102b20"
 context_hash = ""
 defines = "(none)"
-input_hash = "b0e14cc3ded9ecffee00bf11bd59ad1c5df5e61a93fe34befec37905430ed38f"
+input_hash = "0fb94dce8ceb17bfec9910d6b0736a6de8ca9565068ffbbdc6adeb2bc7f7fbce"
 aligned_pairs = 8
 target_instructions = 10
 candidate_instructions = 10
 hunks = 2
 similarity = 80.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:53+00:00"
 ["FIRMWAREEXE.0x00102b40"]
 size = 32
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -23739,26 +23739,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x00102b40".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "ba799ed745980da3d750f70e88ab8d0966564e9393c93ede04c13e67c9f30f7f"
 reference_size = "32"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x102b40"
 context_hash = ""
 defines = "(none)"
-input_hash = "4ae2ae578a761997be3dc2348c29b7b87377d6510724c5fcfc50eab17645fb19"
+input_hash = "c8e01ab6319721df27a72d1b17c285f4e3c987ad45d0cfb1944316bea2ee9859"
 aligned_pairs = 9
 target_instructions = 11
 candidate_instructions = 11
 hunks = 2
 similarity = 81.818181
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:53+00:00"
 ["FIRMWAREEXE.0x00102b60"]
 size = 4
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -23771,26 +23771,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x00102b60".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "1e96b41d92c6a769edfa68a1886796ac34ebbcac0d5001736d84adb2d2ff532b"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x102b60"
 context_hash = ""
 defines = "(none)"
-input_hash = "09044548bd403c95147f1ab264ea9eeab425217324e9b92d6d3575e2eea832ca"
+input_hash = "c2e8044c0340078383de779ef6ac1ce080db29a7ec0b5ba86f409ffcb088dfb4"
 aligned_pairs = 1
 target_instructions = 1
 candidate_instructions = 1
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:53+00:00"
 ["FIRMWAREEXE.0x0026a950"]
 size = 20
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -23803,26 +23803,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026a950".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "8fa7f703ad4eb51c3c6545d109ec37c1cd0715fcf97ec43e10ee3b1c6d14cd7a"
 reference_size = "20"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26a950"
 context_hash = ""
 defines = "(none)"
-input_hash = "b325a7dfcb5148448e82134c13453146cb84eae085a0bea241327d7674924b15"
+input_hash = "802461ff314c49687604407901cf46a504ef8e36d076fa2efccba0c1a449e835"
 aligned_pairs = 6
 target_instructions = 8
 candidate_instructions = 8
 hunks = 1
 similarity = 75.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:53+00:00"
 ["FIRMWAREEXE.0x0026a964"]
 size = 16
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -23835,26 +23835,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026a964".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "ee62286491d064eee2316c3b75b7e96c2f68ca713359a6a67954a9fa536a2fe5"
 reference_size = "16"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26a964"
 context_hash = ""
 defines = "(none)"
-input_hash = "2928c5a31bef891eea9aff8764591e2f93588d411785a44a6cd4b9fc8aaaaf6e"
+input_hash = "78a6d45b240c425983a0fc9e1265f70f24efd5952da6d1cbe0b6c95abbfc3aa4"
 aligned_pairs = 2
 target_instructions = 5
 candidate_instructions = 5
 hunks = 2
 similarity = 40.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:53+00:00"
 ["FIRMWAREEXE.0x0026a974"]
 size = 42
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -23867,26 +23867,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026a974".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "004ae67ec15626fc747b1eeb41d98e310cc34ebf8ce85129af920888dc0d7305"
 reference_size = "42"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26a974"
 context_hash = ""
 defines = "(none)"
-input_hash = "163afb695bff86a0809a87c4d45c7190d737226f5964b0629a17037a53a80c04"
+input_hash = "e72bf1377bc5adb1754d70aa3de0793430f04c28f6b76190affade87d1c663ed"
 aligned_pairs = 13
 target_instructions = 16
 candidate_instructions = 16
 hunks = 2
 similarity = 81.25
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:53+00:00"
 ["FIRMWAREEXE.0x0026a9a0"]
 size = 36
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -23899,26 +23899,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026a9a0".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "3ed51db3e352a879a28b4d182d232fa39592517013437e764c51b8b8651f6171"
 reference_size = "36"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26a9a0"
 context_hash = ""
 defines = "(none)"
-input_hash = "136d56d0cbc9e8424ee915befa44851d5823625411870b6d9f6208f86dc1a78a"
+input_hash = "046c504c577759e7c7b55cee0a159b162ac61fd07e09380cc950994504485a32"
 aligned_pairs = 12
 target_instructions = 15
 candidate_instructions = 15
 hunks = 2
 similarity = 80.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:53+00:00"
 ["FIRMWAREEXE.0x0026a9c4"]
 size = 16
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -23931,26 +23931,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026a9c4".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "808dda0016139dad97ae74e64fe405057ba0eb4b984ef91b89229d23fc4a2b93"
 reference_size = "16"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26a9c4"
 context_hash = ""
 defines = "(none)"
-input_hash = "1c0699fbe8390e33725b353944603d3e3142a5d366ecf20d9a04876a6e3ce7e6"
+input_hash = "dbb14e323b0b5790d364ad62400c691bd7c781b7bd9b21c08ecce96ac5e5ea2b"
 aligned_pairs = 2
 target_instructions = 5
 candidate_instructions = 5
 hunks = 3
 similarity = 40.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:53+00:00"
 ["FIRMWAREEXE.0x0026a9d4"]
 size = 16
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -23963,26 +23963,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026a9d4".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "386ff304ed3df53d5975b9dadcec1e78cf55be1d9cdd934cb8808f2c4335e442"
 reference_size = "16"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26a9d4"
 context_hash = ""
 defines = "(none)"
-input_hash = "5c606206df3f44df7ab6395686368eb8e70deb3be82d0a57644fd8f544b1585c"
+input_hash = "bc35e4e6bc2754d148329c858e095b826178a6cd6734afc779a6d0c10420d316"
 aligned_pairs = 2
 target_instructions = 5
 candidate_instructions = 5
 hunks = 3
 similarity = 40.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:53+00:00"
 ["FIRMWAREEXE.0x0026a9e4"]
 size = 16
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -23995,26 +23995,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026a9e4".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "cb3128de7ef318062d849f5c9086d11e30b6c11cdee5149b381028f5c17e86f4"
 reference_size = "16"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26a9e4"
 context_hash = ""
 defines = "(none)"
-input_hash = "4d741427d5b3613f5290bfce09bcb49b19b986402846b0f4a6e2001d8198ae83"
+input_hash = "0b0d1d7f7f01493c6a38bfe4408c0c31f0c8433639ea02dfe0bee9fa8378df83"
 aligned_pairs = 2
 target_instructions = 5
 candidate_instructions = 5
 hunks = 3
 similarity = 40.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:53+00:00"
 ["FIRMWAREEXE.0x0026a9f4"]
 size = 54
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -24027,26 +24027,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026a9f4".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "fee28c315dec0013962bfea82df5df8c8a776fa63c36fd91f924ba678610b8b5"
 reference_size = "54"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26a9f4"
 context_hash = ""
 defines = "(none)"
-input_hash = "6e3843c955f07c7bc8c87792fc7e9e76c8a0edbd764ada0cfae14fe643dbb952"
+input_hash = "64597e5a464732c0a36c3b24a037bab04a5a8e9cea910211d71465131900a11b"
 aligned_pairs = 17
 target_instructions = 20
 candidate_instructions = 20
 hunks = 2
 similarity = 85.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:53+00:00"
 ["FIRMWAREEXE.0x0026add4"]
 size = 36
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -24059,26 +24059,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026add4".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "551907f425b54caee6e1604a9dce026b29d30b203661dc84361d738702cc7000"
 reference_size = "36"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26add4"
 context_hash = ""
 defines = "(none)"
-input_hash = "4aaba43b2041af164518400225cddd161e483bdba95c7c36060ee7f6718d18e5"
+input_hash = "db72c0acf6d519919771fe3f93e413257b700bd106f5b8907d5faac6240c7424"
 aligned_pairs = 12
 target_instructions = 15
 candidate_instructions = 15
 hunks = 2
 similarity = 80.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:53+00:00"
 ["FIRMWAREEXE.0x0026adf8"]
 size = 30
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -24091,26 +24091,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026adf8".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "07d31cb55dd8ca3ac5f6b032c05aec0f91f8bda774ce307dc0289f22ab6b81b8"
 reference_size = "30"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26adf8"
 context_hash = ""
 defines = "(none)"
-input_hash = "ff27ff40d1891fad7fc8d90e70d279cab893591f547e1f20c111d20f15dd5cfa"
+input_hash = "d7218f2e7621210ac63ba8d4676e0f0d9f1321ff7bdd9de7c3c7407e24e7c21f"
 aligned_pairs = 9
 target_instructions = 12
 candidate_instructions = 12
 hunks = 2
 similarity = 75.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:53+00:00"
 ["FIRMWAREEXE.0x0026ae18"]
 size = 16
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -24123,26 +24123,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026ae18".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "b1ead26cfb3a4a4592e12c87425f9f79b0b5b93888abe78f6db0e9a664660593"
 reference_size = "16"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26ae18"
 context_hash = ""
 defines = "(none)"
-input_hash = "35a50d1f23e39d56c2ab23abfbc8777cea72783d250131bd9b43da6addde5160"
+input_hash = "6381ec5fdf3604493fc4a82a1196285912b2021932cbabffedf1c035b6f5ce9b"
 aligned_pairs = 2
 target_instructions = 5
 candidate_instructions = 5
 hunks = 3
 similarity = 40.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:53+00:00"
 ["FIRMWAREEXE.0x0026ae28"]
 size = 16
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -24155,26 +24155,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026ae28".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "9fe7609ff824529c4cf9ff6410cafc98aa9e3281ef12bfc7f85f7c4d975309a0"
 reference_size = "16"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26ae28"
 context_hash = ""
 defines = "(none)"
-input_hash = "ed618131b842cc5b6d0b26be3552f0c2d3267bd5c37ca544d75cfd4ecd487c04"
+input_hash = "cf8d2f62fa32b2d06d95cb0dec31cc5ccdc3d50e6e2c41f601101b99e378a190"
 aligned_pairs = 2
 target_instructions = 5
 candidate_instructions = 5
 hunks = 3
 similarity = 40.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:53+00:00"
 ["FIRMWAREEXE.0x0026ae38"]
 size = 44
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -24187,26 +24187,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026ae38".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "95f5bf23dec498a3d3bc250132e709ca0ff412f9589b1e19728876900b8a326f"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26ae38"
 context_hash = ""
 defines = "(none)"
-input_hash = "c1017952de3411df56f0866984a12decd0acf01c6f93a437be313f74502c170a"
+input_hash = "896bd597c9fa2deaba5c0148e833ba29bce25d35240d08390bd0c5e7287071f8"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 3
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:53+00:00"
 ["FIRMWAREEXE.0x0026ae64"]
 size = 48
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -24219,26 +24219,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026ae64".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "fbc02b313928599a994509038bc593fdcceab036b90930465004671b57ae0764"
 reference_size = "48"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26ae64"
 context_hash = ""
 defines = "(none)"
-input_hash = "d5240a6979a3d9e30413ea48edc0f3c86f9f508374f97e146aadb2760fc04ef8"
+input_hash = "4162230eae71704bb898a0f50341e871f213b13c99a013fb685f08f220d269bf"
 aligned_pairs = 21
 target_instructions = 22
 candidate_instructions = 22
 hunks = 1
 similarity = 95.454545
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:53+00:00"
 ["FIRMWAREEXE.0x000f9a48"]
 size = 44
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -24251,26 +24251,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x000f9a48".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "c0b18e4cc4a771fb42bbce1c4443bafcf50fbdd853c3403b4a062d095c2c6a66"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0xf9a48"
 context_hash = ""
 defines = "(none)"
-input_hash = "85dfebb19695a1e679d6fa388908a0a838d7d8cdf517a98b24e81299e26e9f10"
+input_hash = "e2882937fd091ca664bcd5c135ca3ff344a255213fe205f585ce3ce529d6e324"
 aligned_pairs = 13
 target_instructions = 15
 candidate_instructions = 15
 hunks = 2
 similarity = 86.666666
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:53+00:00"
 ["FIRMWAREEXE.0x000f9a74"]
 size = 28
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -24283,26 +24283,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x000f9a74".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "bc287f79e56e91f2dbc2c059a7e68feaba568e4a67021e8f8f79d4862a33b6f3"
 reference_size = "28"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0xf9a74"
 context_hash = ""
 defines = "(none)"
-input_hash = "996c900fd685220b8aefcfe9e4e39421e0ceba74ae454d8570c5114237ab7bfa"
+input_hash = "33738d1b4d45cfbf205634849b6d85dd523dd2fdb0247bf348580088d7af14d6"
 aligned_pairs = 8
 target_instructions = 10
 candidate_instructions = 10
 hunks = 2
 similarity = 80.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:53+00:00"
 ["FIRMWAREEXE.0x000fa760"]
 size = 30
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -24315,26 +24315,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x000fa760".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "196d727060bd6c4a1c30c6adc667898e5848042f1d1438473b0655ca44f16345"
 reference_size = "30"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0xfa760"
 context_hash = ""
 defines = "(none)"
-input_hash = "8ba6a0780bdfb94be69bda9d817cf5f03e296fc4febc9d73d9b3ef2324257a50"
+input_hash = "68d370eb6346363b45ad94d6d420cb86a381f89f26f43e13680d149da6e3a6be"
 aligned_pairs = 8
 target_instructions = 10
 candidate_instructions = 10
 hunks = 2
 similarity = 80.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:53+00:00"
 ["FIRMWAREEXE.0x000fa780"]
 size = 28
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -24347,26 +24347,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x000fa780".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "5947feac8aa5ccb67daf9c666a6003762f59302db66cc0c886bea4ff99cbbaf8"
 reference_size = "28"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0xfa780"
 context_hash = ""
 defines = "(none)"
-input_hash = "2d00fb10b44fa28f1210e1a15a4315e60e261bd34a929b9d3006bd2711c1651a"
+input_hash = "eb25f66d4f31379b1b81354334d29bbaaf0cd4bb73ca435350ad99645942ba6b"
 aligned_pairs = 8
 target_instructions = 10
 candidate_instructions = 10
 hunks = 2
 similarity = 80.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:53+00:00"
 ["FIRMWAREEXE.0x000fa79c"]
 size = 36
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -24379,26 +24379,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x000fa79c".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "c233f7b121b96ec14acc52c842d953f96ac3707c970034ed646fac0a5b2a8cff"
 reference_size = "36"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0xfa79c"
 context_hash = ""
 defines = "(none)"
-input_hash = "a44f15f9500b35ab60e908456bf9bd77ea9067f8dc88495fe1fe5302f93c42c0"
+input_hash = "fbe747bb9fefc2035b5e93de3a0355b0fc9569fade4598ae4c246b4d8459053b"
 aligned_pairs = 10
 target_instructions = 12
 candidate_instructions = 12
 hunks = 2
 similarity = 83.333333
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:53+00:00"
 ["FIRMWAREEXE.0x000fa7c0"]
 size = 12
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -24411,26 +24411,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x000fa7c0".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "3221fcd8a432f01765676b2a3431cc075880c9322eca3fe685c298f00a225cae"
 reference_size = "12"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0xfa7c0"
 context_hash = ""
 defines = "(none)"
-input_hash = "7dbdde684505fa45b4c309982bb04b7f4de3a533e9ca86842830debe671198ec"
+input_hash = "aa0f5acc492e9d4ab2ff0c477cdd43cde748ade8d8f7611e4d47f418d5ac21b6"
 aligned_pairs = 3
 target_instructions = 4
 candidate_instructions = 4
 hunks = 1
 similarity = 75.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:53+00:00"
 ["FIRMWAREEXE.0x000fa7cc"]
 size = 12
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -24443,26 +24443,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x000fa7cc".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "5f241e199ca4028bb55b743e3d37ec91a2be9b6f2288e7cfee50b7b8bd54a8ad"
 reference_size = "12"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0xfa7cc"
 context_hash = ""
 defines = "(none)"
-input_hash = "9aa3451898b2d39973f7395a7e63d120b529d90a1c5b8357f1214209fdf08084"
+input_hash = "be6bbc26ee71b4ecb5b8408a61dbc60779f2cd4d3b3f0be393537dc30adff3ef"
 aligned_pairs = 3
 target_instructions = 4
 candidate_instructions = 4
 hunks = 1
 similarity = 75.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:53+00:00"
 ["FIRMWAREEXE.0x000fa7d8"]
 size = 12
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -24475,26 +24475,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x000fa7d8".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "eb47ad624456f05310f17df03e11c3458707e71207ed419d994439c40d780bee"
 reference_size = "12"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0xfa7d8"
 context_hash = ""
 defines = "(none)"
-input_hash = "5feb391009e7cd13ac87fee019a2f07317bfc65d146f0d90f7c0a77dd36dc809"
+input_hash = "2fc5a51d480343a8c4b76282bd928202a8ba185c5c1306fdf03e6b2f383f13f3"
 aligned_pairs = 3
 target_instructions = 4
 candidate_instructions = 4
 hunks = 1
 similarity = 75.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:00+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:53+00:00"
 ["FIRMWAREEXE.0x0026a4ac"]
 size = 20
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -24507,26 +24507,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026a4ac".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "a0e74295102299358940a8cafbc32a19d86ecd7ff3086cd63ccdcee77e9ed0fc"
 reference_size = "20"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26a4ac"
 context_hash = ""
 defines = "(none)"
-input_hash = "0234edfa602f89bc2c84ebcb1eef9cdf5192bf30218498aad46bb450eddb775e"
+input_hash = "2f40d297bf71bb8cefcdd4625b13a4472a2efc906a1c3cfa0376f043f495d660"
 aligned_pairs = 6
 target_instructions = 8
 candidate_instructions = 8
 hunks = 1
 similarity = 75.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:53+00:00"
 ["FIRMWAREEXE.0x0026a4c0"]
 size = 54
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -24539,26 +24539,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026a4c0".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "c739065b30cbcf212cb89e255ad764cdaa5ca3cd9eb27da6840ebedb78528342"
 reference_size = "54"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26a4c0"
 context_hash = ""
 defines = "(none)"
-input_hash = "b7c997a23360698f5ad1a1d5f16791247a08ac5dd59f174b6789582ae45d6b41"
+input_hash = "0faa2dc39a545ed9e745f2694ee213e564e037e84f3ed45b55b78faa1419f253"
 aligned_pairs = 17
 target_instructions = 20
 candidate_instructions = 20
 hunks = 3
 similarity = 85.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:53+00:00"
 ["FIRMWAREEXE.0x0026a4f8"]
 size = 30
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -24571,26 +24571,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026a4f8".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "aec314b063efbe17c4a47c63ac01e6792199907022421a4ec34eb014e068d681"
 reference_size = "30"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26a4f8"
 context_hash = ""
 defines = "(none)"
-input_hash = "61706dfaad2d996a70833a625e2890342b841e35b4a8c6ea223b7356199afce9"
+input_hash = "0e7f18f22b1d4e602979e11f89c4ea2e3e7fdfecd39b81f149510bf92a91d260"
 aligned_pairs = 9
 target_instructions = 12
 candidate_instructions = 12
 hunks = 2
 similarity = 75.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:53+00:00"
 ["FIRMWAREEXE.0x0026a518"]
 size = 34
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -24603,26 +24603,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026a518".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "2b3888756253d16ced55e23de004c28b0f0185274f098acca18e6664cbe7109f"
 reference_size = "34"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26a518"
 context_hash = ""
 defines = "(none)"
-input_hash = "0f327e8e44d8af839c7910e9286e5a060ac3128c725de0a598a1705e32e2e699"
+input_hash = "7875539ced35a7488314b44062fd1f0679aed3bcba3b80e1790261b8c9af6ddb"
 aligned_pairs = 11
 target_instructions = 14
 candidate_instructions = 14
 hunks = 2
 similarity = 78.571428
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:53+00:00"
 ["FIRMWAREEXE.0x0026a53c"]
 size = 16
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -24635,26 +24635,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026a53c".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "2f862cd43cf50697948dea9c2265aaadd4a9aa8db48291644cdd4ffab7c32e19"
 reference_size = "16"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26a53c"
 context_hash = ""
 defines = "(none)"
-input_hash = "272bbadfc401adef22da8e0f21c592c72924d6dafd13ebb090fb4c46638b6e70"
+input_hash = "39c2e52038cef0cb12a86084f3965a93a66d98dd966c28923bb981e3101cd8ac"
 aligned_pairs = 2
 target_instructions = 5
 candidate_instructions = 5
 hunks = 3
 similarity = 40.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:53+00:00"
 ["FIRMWAREEXE.0x0026a54c"]
 size = 16
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -24667,26 +24667,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026a54c".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "1da53adb3019978f10aa8cd39b18cbdf048b1b6b4694ba286479457ef950966e"
 reference_size = "16"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26a54c"
 context_hash = ""
 defines = "(none)"
-input_hash = "10f82367b99748bfefeabf28a21a5a0ea46c2253c0d2c23c1299abb3309831df"
+input_hash = "4bdf351f1113a8bc820d98ba84710b297c00904ec163ea0c431c1e595f4e8390"
 aligned_pairs = 2
 target_instructions = 5
 candidate_instructions = 5
 hunks = 3
 similarity = 40.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:53+00:00"
 ["FIRMWAREEXE.0x0026a55c"]
 size = 16
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -24699,26 +24699,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026a55c".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "059facf1f4f2cabd79f843675372a4f5acd489649bd17fdb5adfaec68db8ce18"
 reference_size = "16"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26a55c"
 context_hash = ""
 defines = "(none)"
-input_hash = "d962fd2051db6a1b4b7c6f5cb93d09c550a0c81610ff7f5e15d85e2a06385d81"
+input_hash = "a1caa70a5f9057487cf48de32a5ebdf44319285f74c101ca8a4b05d4d53a814c"
 aligned_pairs = 2
 target_instructions = 5
 candidate_instructions = 5
 hunks = 3
 similarity = 40.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:53+00:00"
 ["FIRMWAREEXE.0x0026a56c"]
 size = 42
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -24731,26 +24731,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026a56c".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "76daf1304c0f4f2b67facc7b59ecd38dbf0f5ffc2ce748f3d571e598eb21e9da"
 reference_size = "42"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26a56c"
 context_hash = ""
 defines = "(none)"
-input_hash = "fc1189402eeeb6eba2385e9873632156c5625ef7e1589d384204d1a1e784b285"
+input_hash = "e7b3cbb42a0916f9dd9c43ddf0f139ebe285b29ac8b92919a96b58aaeb3c1f94"
 aligned_pairs = 13
 target_instructions = 16
 candidate_instructions = 16
 hunks = 2
 similarity = 81.25
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:53+00:00"
 ["FIRMWAREEXE.0x0026a598"]
 size = 36
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -24763,26 +24763,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026a598".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "7600c9aaf46c1a4373200c7f453aaad3bc34873ade1e3d1a6ab7681f2e500908"
 reference_size = "36"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26a598"
 context_hash = ""
 defines = "(none)"
-input_hash = "aa78dd82336f4af823b92c100eb3747af8c0ac9d309b46afde5581d53a616a40"
+input_hash = "cfc5005e6837af7fa026f68ab211de0c854d0e48f1c5e10f9c50d406a3f66bb7"
 aligned_pairs = 12
 target_instructions = 15
 candidate_instructions = 15
 hunks = 2
 similarity = 80.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:53+00:00"
 ["FIRMWAREEXE.0x0026a89c"]
 size = 16
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -24795,26 +24795,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026a89c".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "b39a6b3fbfab3058a6810b9d43cd096cd7c5524a1a82879091f9a5652015406e"
 reference_size = "16"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26a89c"
 context_hash = ""
 defines = "(none)"
-input_hash = "8d883b351b0d21c8ea83c853caf951fb4a428854a3428a2e8a52b4c98f7333f9"
+input_hash = "929bd6cf8ac3d00796fa5a175fe54472b0ab5d692dc2e2e52278d3b4076e86f7"
 aligned_pairs = 2
 target_instructions = 5
 candidate_instructions = 5
 hunks = 3
 similarity = 40.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:53+00:00"
 ["FIRMWAREEXE.0x0026a8ac"]
 size = 34
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -24827,26 +24827,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026a8ac".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "79715935bb73e1115c77eca66fc2bcd6f107b2d44e8e33a20bf6c3e3a14e30c1"
 reference_size = "34"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26a8ac"
 context_hash = ""
 defines = "(none)"
-input_hash = "3f36ae50df7bec4ec0c6c0182ba58806ae8c2635d15e59d1e817bc468149a3a0"
+input_hash = "37e20cc4731ad657a8c1ee20553b74fc4768b169cbc3d8dd62181e0f936dd285"
 aligned_pairs = 11
 target_instructions = 14
 candidate_instructions = 14
 hunks = 2
 similarity = 78.571428
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:53+00:00"
 ["FIRMWAREEXE.0x0026a8d0"]
 size = 16
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -24859,26 +24859,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026a8d0".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "0d89effceedfc300aa4cec8197c99a1f5d9b31f6c551ae6d8c024fd10007f753"
 reference_size = "16"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26a8d0"
 context_hash = ""
 defines = "(none)"
-input_hash = "dfc7cf382b726eed26ad760498547be445f33c981ba831a1b862be5fa79f4bdf"
+input_hash = "743ad6b66482876c76ad63432ee5d764da0749c1d74affdae1fb94e0b010a34c"
 aligned_pairs = 2
 target_instructions = 5
 candidate_instructions = 5
 hunks = 3
 similarity = 40.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:53+00:00"
 ["FIRMWAREEXE.0x0026a8e0"]
 size = 64
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -24891,26 +24891,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026a8e0".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "6b1afd22105528faa533d7b92101868864c37d87dbef280656813848a03b8ca6"
 reference_size = "64"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26a8e0"
 context_hash = ""
 defines = "(none)"
-input_hash = "09fad1ec26697ccfda2ad1186b7c1e0f6996b6034460752da5362c9dbf175d70"
+input_hash = "16e3edd9861fd616595910c58549fd923f1fc266f505d0d45369c4ab09a88619"
 aligned_pairs = 18
 target_instructions = 25
 candidate_instructions = 25
 hunks = 5
 similarity = 72.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:53+00:00"
 ["FIRMWAREEXE.0x0026a920"]
 size = 48
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -24923,26 +24923,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0026a920".verification]
-source_hash = "a5d3eb90668d1cf443fb7ec84fa0d5ab98d440975593c3db06fe72fdc6bb599d"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "3a3dc1178e35b9033eaa5e73dc1092a94eb1feea07c05cc9715b3242a9e5b729"
 reference_size = "48"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x26a920"
 context_hash = ""
 defines = "(none)"
-input_hash = "642352b4cd91ff21cd3abe1e5bfb4ddd5fc4df29b8906f309d7bfaed0ef8e8e5"
+input_hash = "b5a0570b85a8bbda9816578b4bb36c971b900b44f8ed8623ae00a566c51c9492"
 aligned_pairs = 21
 target_instructions = 22
 candidate_instructions = 22
 hunks = 1
 similarity = 95.454545
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T23:28:53+00:00"
 ["FIRMWAREEXE.0x0003d660"]
 size = 40
 file = "src/firmwareexe/mqtt_update_mgr.cpp"
@@ -233479,7 +233479,7 @@ updated_by = "test"
 updated_at = "2026-12-14T00:57:10+00:00"
 
 ["FIRMWAREEXE.0x0015fdfc".verification]
-source_hash = "154f1ad5f3bf56c84e1fb8333784673715e19370a17fc36c69ff6657c32532a5"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "2092f7d0a9d3f578754f41d4574b204cfc5e4d22e684b9d4f00df80776cd1d47"
 reference_size = "136"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -233490,7 +233490,7 @@ module = "FIRMWAREEXE"
 va = "0x15fdfc"
 context_hash = ""
 defines = "(none)"
-input_hash = "75d0e1f78498baee08246144ecf76ff448b85a4ae08dd884c191171baca37d1e"
+input_hash = "06ac3d564d2eaadf7e1700ab564d683ce7a4efd7461bc4b9fb72c7df7048a68e"
 aligned_pairs = 33
 target_instructions = 48
 candidate_instructions = 48
@@ -233498,7 +233498,7 @@ hunks = 10
 similarity = 68.75
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T00:57:10+00:00"
+measured_at = "2026-12-14T23:28:54+00:00"
 ["FIRMWAREEXE.0x00164b44"]
 size = 168
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
@@ -233508,7 +233508,7 @@ updated_by = "test"
 updated_at = "2026-12-14T00:57:10+00:00"
 
 ["FIRMWAREEXE.0x00164b44".verification]
-source_hash = "154f1ad5f3bf56c84e1fb8333784673715e19370a17fc36c69ff6657c32532a5"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "4b9f6bbcb582d1e840c1cc192b883db4e5af26d108e76c2e6450508601a47aca"
 reference_size = "168"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -233519,7 +233519,7 @@ module = "FIRMWAREEXE"
 va = "0x164b44"
 context_hash = ""
 defines = "(none)"
-input_hash = "146010b8390c8efddc117e28c5bce8842f92658f1a91353fe8297464c81388c6"
+input_hash = "3c84fa585097653d14144512f7effa9f248f7a7007b49d5847c57ac6974ef771"
 aligned_pairs = 40
 target_instructions = 59
 candidate_instructions = 59
@@ -233527,7 +233527,7 @@ hunks = 12
 similarity = 67.79661
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T00:57:10+00:00"
+measured_at = "2026-12-14T23:28:54+00:00"
 ["FIRMWAREEXE.0x00164bec"]
 size = 160
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
@@ -233537,7 +233537,7 @@ updated_by = "test"
 updated_at = "2026-12-14T00:57:10+00:00"
 
 ["FIRMWAREEXE.0x00164bec".verification]
-source_hash = "154f1ad5f3bf56c84e1fb8333784673715e19370a17fc36c69ff6657c32532a5"
+source_hash = "7d0bc5f25daa56512477cc2a880e7fe792a89124b610354c24fa1a3af65e120a"
 reference_hash = "3492a8bb01cae56043cb7387fff05a19d271450b61a54a4b22d6f5ecf4104505"
 reference_size = "160"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -233548,7 +233548,7 @@ module = "FIRMWAREEXE"
 va = "0x164bec"
 context_hash = ""
 defines = "(none)"
-input_hash = "b7516951ffd12fa4e4dfa3a3a8b298fd5ebc2b4b71b057f2530939ebc5676365"
+input_hash = "40d2abfc46b424c7d4ce5002c15a574a9a4e146546c0f2b4068beccb1f8e9b16"
 aligned_pairs = 39
 target_instructions = 57
 candidate_instructions = 57
@@ -233556,7 +233556,7 @@ hunks = 12
 similarity = 68.421052
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T00:57:10+00:00"
+measured_at = "2026-12-14T23:28:54+00:00"
 ["FIRMWAREEXE.0x0037b1d8"]
 size = 36
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -fno-exceptions"
