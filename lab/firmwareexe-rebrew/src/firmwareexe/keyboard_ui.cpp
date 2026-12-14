@@ -103,6 +103,9 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
+class QLabel : public QWidget {
+};
+
 class QChar {
 public:
     QChar(char c);
@@ -138,6 +141,14 @@ public:
     void setText(const QString &text);
 };
 
+// Ui::Keyboard::hidePasswd is a QToolButton (setupUi QToolButton
+// ctor @0xeb684, canonical ff_batch11_kb_temp.cpp Ui::Keyboard);
+// declared before Ui::Keyboard below so the member type names it.
+class QToolButton : public QAbstractButton {
+public:
+    QString text();
+};
+
 namespace Ui {
 // Ui::Keyboard widget ptrs every 4B (setupUi @0xe859c stores
 // [ui,#off] after new+ctor per widget; names = objectName strings
@@ -160,18 +171,13 @@ public:
     QPushButton *special_digital;    // +0x108 "special_digital" (setupUi @0xeb462)
     QPushButton *specialSpace;       // +0x10c "specialSpace" (setupUi @0xeb504)
     QWidget *widget;                 // +0x110 "widget" (setupUi @0xeb5ec; container parent)
-    QPushButton *hidePasswd;         // +0x114 "hidePasswd" (setupUi @0xeb68c)
+    QToolButton *hidePasswd;         // +0x114 "hidePasswd" (setupUi @0xeb688 name, @0xeb684 QToolButton ctor PLT 0x2efc8; canonical ff_batch11_kb_temp.cpp)
     QLineEdit *lineEdit;             // +0x118 (setupUi objname "pinyin" @0xeb796; Enter text() @0xe5af8 -- canonical cross-TU name, see above)
     QPushButton *back2;              // +0x11c "back2" (setupUi @0xeb840)
     QPushButton *pushButton_Enter;   // +0x120 "pushButton_Enter" (setupUi @0xeb908)
-    QWidget *tip;                    // +0x124 "tip" (setupUi @0xeb9b6)
+    QLabel *tip;                     // +0x124 "tip" (setupUi @0xeb9b2 name, @0xeb9ae QLabel ctor PLT 0x30cd8)
 };
 }
-
-class QToolButton : public QAbstractButton {
-public:
-    QString text();
-};
 
 // Canonical Keyboard layout, cross-checked with ff_batch11_kb_temp.cpp
 // (full member list there; this TU's stub QDialog base is 8B, so
