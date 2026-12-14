@@ -44,7 +44,9 @@ public:
 // .symtab: _ZTI12SelectDialog @0x3d847c (12B, .rodata) base word
 // 0x6a17f0 = _ZTI7QDialog; _ZTV12SelectDialog @0x3d8488 (264B)
 // word2 metaObject @0x2698b0, word3 qt_metacast @0x2698dc, word4
-// qt_metacall @0x269908, word5 D1 @0xcf188, word6 D0 @0xcf330.
+// qt_metacall @0x269908, word5 D1 @0xcf188, word6 D0 @0xcf330
+// (vtable words carry Thumb bit: @0x2698b1/@0x2698dd/@0x269909/
+// @0xcf189/@0xcf331).
 // _ZN12SelectDialog16staticMetaObjectE @0x3d83c0 (16B):
 // [superdata 0x6a14c8, stringdata @0x3d83d0, data @0x3d8408,
 // extraData @0x3d8590 (8B: [0, qt_static_metacall wrapper

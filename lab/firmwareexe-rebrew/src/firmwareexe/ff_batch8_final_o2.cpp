@@ -53,12 +53,16 @@ class QChildEvent;
 // only here (no definitions in this TU, so no competing vtable
 // bodies are emitted); CameraFacade overrides below stay
 // declared-only except its destructor body.
-// TI/meta companions (evidence only, not emitted here):
-// _ZTI12CameraFacade @0x3e5ef0 (12B, .rodata) base 0x6a14d8 =
-// _ZTI7QObject (8B, .bss); _ZN12CameraFacade16staticMetaObjectE
-// @0x3e5e20 (16B): [superdata 0x6a14b8, qt_meta_data @0x3e5e30
-// (2 methods), qt_meta_stringdata @0x3e5e7c, extraData @0x3e5f38
-// (8B: [0, metaObject @0x2715f4])]. metaObject() @0x2715e0 (20B).
+// TI/meta companions (evidence only, not emitted here), verified
+// against .rodata words: _ZTI12CameraFacade @0x3e5ef0 (12B,
+// .rodata) base 0x6a14d8 = _ZTI7QObject (8B, .bss);
+// _ZN12CameraFacade16staticMetaObjectE @0x3e5e20 (16B):
+// [superdata 0x6a14b8, qt_meta_stringdata @0x3e5e30 (74B),
+// qt_meta_data @0x3e5e7c (100B, 2 signal methods), extraData
+// @0x3e5f38 (8B: [0, metaObject @0x2715f4])]. Words are Thumb-
+// tagged (+1): metaObject() @0x2715e1, qt_metacast @0x271671,
+// qt_metacall @0x27169d, D1 @0x23153d, D0 @0x2315a1.
+// metaObject() @0x2715e0 (20B).
 class QObject {
 public:
     virtual const QMetaObject *metaObject() const;
@@ -583,6 +587,16 @@ int OrcaMulticast::stop()
 // CameraFacade::~CameraFacade
 // ============================================================
 
+// No CameraBase symbol exists in firmwareExe .symtab (0 hits)
+// and no CameraControl _ZTV/_ZTI is emitted here (stub-only
+// type, no key function): retyping m_control as the real
+// QObject-derived CameraControl (_ZTI13CameraControl @0x3e5dd4
+// base _ZTI7QObject, _ZTV13CameraControl @0x3e5de0 words2-4
+// meta trio, word5 D1 @0x22fcc0, word6 D0 @0x22fe94) made this
+// TU emit a second D0 clone after D1 (156B rebuilt vs 100B
+// stock, SIZE_MISMATCH verified) -- the v0/v1/v2 filler below
+// is codegen-only: it puts the deleting-dtor slot at vptr+0x10,
+// matching stock delete @0x231556 ldr [r3,#16] (D0 word6).
 class CameraBase {
 public:
     virtual void v0(); virtual void v1(); virtual void v2();
@@ -608,7 +622,7 @@ public:
     bool m_cameraRunning;           // +0x98 (ctor strb 0 under m_runningMutex)
     uint8_t pad_99[0x02];           // +0x99..+0x9a
     bool m_shotThreadStarted;       // +0x9b (ff_batch8_singletons.cpp: startShotPictureThread flag @0x231a18)
-    CameraBase *m_control;          // +0x9c (new CameraControl; CameraBase* view here)
+    CameraBase *m_control;          // +0x9c (new CameraControl; CameraBase* view here, see above)
 
     void closeCamera() throw();
     virtual ~CameraFacade();
@@ -632,8 +646,7 @@ CameraFacade::~CameraFacade()
 
 // firmwareExe .symtab: _ZN15WaitMovieDialog19instWaitMovieDialogE
 // @0x6a1dfc, OBJECT GLOBAL sec26 (.bss), size 4 (4B pointer slot,
-// same shape as _ZN12CameraFacade16staticMetaObjectE companions
-// and _ZN10GuiderWifi14instGuiderWifiE @0x6a24e4 /
+// same shape as _ZN10GuiderWifi14instGuiderWifiE @0x6a24e4 /
 // _ZN12ShowFileList16instShowFileListE @0x6a18f8, all 4B .bss).
 // _ZTI15WaitMovieDialog @0x3d8a4c (12B, .rodata) base
 // _ZTI7QDialog @0x6a17f0; _ZTV15WaitMovieDialog @0x3d8a58 (264B)
