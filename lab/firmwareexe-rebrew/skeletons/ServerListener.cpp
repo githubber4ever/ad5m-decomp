@@ -1,5 +1,10 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'ServerListener.cpp'
- * Total: 66 funcs (35,144 B), unmatched: 53 funcs */
+ * Total: 66 funcs (35,144 B), unmatched: 53 funcs (34,892 B; 252 B matched)
+ * Library cluster (2 clones, route via match-lib, not FUNCTION):
+ *  - std::string::_Rep::_M_dispose .part.0 @0x000f983c (70B) — libstdc++
+ *  - std::default_delete<FanRunInfo> .isra.13 @0x000f9884 (22B) — libstdc++
+ * std::* in ServerListener method signatures is first-party, not LIBRARY.
+ * _GLOBAL__sub_I @0x00036f68 (274B) is first-party TU-startup. */
 
 // ADDRESS: 0x00036f68
 // SYMBOL: _GLOBAL__sub_I__ZN14ServerListenerC2Ev

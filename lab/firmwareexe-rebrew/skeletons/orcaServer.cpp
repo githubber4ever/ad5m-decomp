@@ -1,5 +1,13 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'orcaServer.cpp'
- * Total: 485 funcs (162,454 B), unmatched: 119 funcs */
+ * Total: 485 funcs (162,454 B), unmatched: 119 funcs (87,150 B; 75,304 B matched)
+ * Library clusters inside this TU (route via match-lib, not FUNCTION):
+ *  - cpp-httplib 0.14.3: httplib::* symbols (73 entries in skeleton,
+ *    incl. detail::stream_line_reader .part.105 @0x00032af0)
+ *  - libstdc++: std::default_delete clones (4), std::_Function_handler/
+ *    _Base_manager instantiations (32), _M_set_length_and_sharable
+ *    .part.30 @0x001e79e4 (12B), _M_dispose @0x001e7e1c
+ * OrcaServer::* methods taking httplib/std args are first-party.
+ * _GLOBAL__sub_I @0x00038b2c (274B) is first-party TU-startup. */
 
 // ADDRESS: 0x00032af0
 // SYMBOL: _ZN7httplib6detail18stream_line_reader6appendEc.part.105

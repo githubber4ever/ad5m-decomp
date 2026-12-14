@@ -1,5 +1,10 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'showCameraPicture.cpp'
- * Total: 49 funcs (38,122 B), unmatched: 28 funcs */
+ * Total: 49 funcs (38,122 B), unmatched: 28 funcs (36,692 B; 1,430 B matched)
+ * Library clusters (route via match-lib, not FUNCTION):
+ *  - libstdc++: _M_dispose @0x0016caf8
+ *  - Qt 4.8.6 templates: QList<QString>::free .isra.25 @0x0016cb40 (70B),
+ *    QList<QPair<QString,QString>>::free .isra.28 @0x0016cb88 (108B)
+ * _GLOBAL__sub_I @0x00037b38 (148B) is first-party TU-startup. */
 
 // ADDRESS: 0x00037b38
 // SYMBOL: _GLOBAL__sub_I__Z20CameraCopyProgressCBii

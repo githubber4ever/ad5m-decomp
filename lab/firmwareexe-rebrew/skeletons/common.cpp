@@ -1,5 +1,10 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'common.cpp'
- * Total: 30 funcs (33,810 B), unmatched: 27 funcs
+ * Total: 30 funcs (33,810 B), unmatched: 27 funcs (33,546 B; 264 B matched)
+ * Library clusters (route via match-lib, not FUNCTION):
+ *  - libstdc++: _M_dispose .part.0 @0x00032628 (68B)
+ *  - Qt 4.8.6 templates: QList<QString>::free .isra.9 @0x000a20e4 (70B),
+ *    QMap<int,MFConfig>::freeData .isra.13 @0x000a212c (94B),
+ *    QMap<int,MFConfig>::detach_helper @0x000aa3c0 (188B)
  * Global evidence (.symtab): g_file_thum_mutex @0x006a1950, 24B OBJECT
  * GLOBAL .bss (sec26) -- ffsdk::Mutex (pthread_mutex_t 24B; ctor
  * _ZN5ffsdk5MutexC1Ev @0x00278e00 pthread_mutex_init on sole member).

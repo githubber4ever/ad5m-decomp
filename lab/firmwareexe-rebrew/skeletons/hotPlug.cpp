@@ -1,5 +1,10 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'hotPlug.cpp'
- * Total: 15 funcs (7,500 B), unmatched: 8 funcs */
+ * Total: 15 funcs (7,500 B), unmatched: 8 funcs
+ * Library cluster: QList<QString>::free .isra.13 @0x000cd3ec (70B) is a
+ * Qt 4.8.6 weak template instantiation (clone of
+ * _ZN7QListI7QStringE4freeEPN9QListData4DataE), not first-party HotPlug
+ * code; route via rebrew match-lib against staged Qt headers, do not
+ * hand-match as FUNCTION. Remaining 7 entries are first-party. */
 
 // ADDRESS: 0x00036220
 // SYMBOL: _GLOBAL__sub_I__ZN7HotPlugC2EP7QObject

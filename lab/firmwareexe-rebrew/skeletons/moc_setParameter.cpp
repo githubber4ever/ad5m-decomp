@@ -1,5 +1,8 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'moc_setParameter.cpp'
- * Total: 6 funcs (286 B), unmatched: 1 funcs */
+ * Total: 6 funcs (286 B), unmatched: 1 funcs (54 B)
+ * Sole remainder is the _GLOBAL__sub_I static initializer (54B, STT_FILE
+ * local, no toml row); the 5 matched moc bodies account for the other
+ * 232 B. Not a Qt LIBRARY template: keep as first-party TU-startup. */
 
 // ADDRESS: 0x00039ebc
 // SYMBOL: _GLOBAL__sub_I__ZN12SetParameter18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
