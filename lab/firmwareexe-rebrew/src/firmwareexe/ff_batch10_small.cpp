@@ -329,13 +329,20 @@ typedef char Config_m_updateTestEnv_at_0x2a8[__builtin_offsetof(Config, m_update
 typedef char Config_m_mutex_at_0x2f0[__builtin_offsetof(Config, m_mutex) == 0x2f0 ? 1 : -1];
 typedef char Config_size_must_be_0x308[sizeof(Config) == 0x308 ? 1 : -1];
 
-extern void _may_throw(const std::string &);
-void _force_dispose_cfg_eh(const std::string &x)
+// EH-pressure shim (was `extern _may_throw` + GLOBAL helper: both
+// absent from firmwareExe .symtab, emitting UND `_Z10_may_throwRKSs`).
+// Three potentially-throwing string assigns keep the TU's EH cleanup
+// out-of-line like stock getBootstrapUrl's landing pad (108B, calls
+// _Rep::_M_destroy + __cxa_end_cleanup); deleting the shim inlines
+// the atomic string dtor and shrinks it to 84B. `used`+static keeps
+// the shim LOCAL (`_ZL21_...`) with only real libstdc++ UND symbols
+// (`_ZNSs6assignERKSs`), no phantom extern/global.
+__attribute__((used)) static void _force_dispose_cfg_eh(const std::string &x)
 {
     std::string s1(x), s2(x), s3(x);
-    _may_throw(s1);
-    _may_throw(s2);
-    _may_throw(s3);
+    s1.assign(s2);
+    s2.assign(s3);
+    s3.assign(s1);
 }
 
 std::string Config::TEST_BOOTSTRAP_URL;
