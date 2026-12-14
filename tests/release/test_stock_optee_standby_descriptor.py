@@ -53,7 +53,13 @@ def _find_cross():
 CROSS = _find_cross()
 
 
-@unittest.skipUnless(shutil.which(CROSS + 'gcc') and shutil.which('qemu-arm'),
+def _has_binutils(prefix):
+    # Test runs gcc/objcopy/readelf/nm; gcc alone is not sufficient
+    # (a partial toolchain would fail mid-test instead of skipping).
+    return all(shutil.which(prefix + t) for t in ('gcc', 'objcopy', 'readelf', 'nm'))
+
+
+@unittest.skipUnless(_has_binutils(CROSS) and shutil.which('qemu-arm'),
                      'pinned Linaro 5.3.1 and qemu-arm required')
 class StandbyDescriptorTests(unittest.TestCase):
     def test_complete_body_and_selection_edges(self):

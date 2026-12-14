@@ -105,7 +105,10 @@ class StandbyPmicSetupTests(unittest.TestCase):
             for obj, functions in expected.items():
                 relocations = subprocess.check_output([CROSS + 'readelf', '-rW', out / (obj + '.o')], text=True, timeout=60)
                 for name, wanted in functions.items():
-                    entries = relocations.split("'.rel.text.standby_pmic_" + name + "'", 1)[1].split('Relocation section', 1)[0]
+                    marker = "'.rel.text.standby_pmic_" + name + "'"
+                    self.assertIn(marker, relocations,
+                                  f'missing relocation section for standby_pmic_{name}')
+                    entries = relocations.split(marker, 1)[1].split('Relocation section', 1)[0]
                     found = re.findall(r'^([0-9a-f]{8})\s+\S+\s+(R_ARM_\w+)\s+\S+\s+(\S+)', entries, re.M)
                     self.assertEqual([(int(a, 16), kind, target) for a, kind, target in found], wanted)
             subprocess.run([CROSS + 'ld', '-T', SOURCE / 'pmic-control-runtime.lds', *objects,

@@ -62,7 +62,9 @@ class CpuOffTests(unittest.TestCase):
             code = bytearray((out / 'off.bin').read_bytes())
             self.assertEqual(len(code),60)
             rel = subprocess.check_output([CROSS + 'readelf', '-rW', out / 'off.o'], text=True, timeout=30)
-            text = rel.split("Relocation section '.rel.text.psci_cpu_off'",1)[1].split('Relocation section',1)[0]
+            marker = "Relocation section '.rel.text.psci_cpu_off'"
+            self.assertIn(marker, rel)
+            text = rel.split(marker, 1)[1].split('Relocation section', 1)[0]
             rows = re.findall(r'^([0-9a-f]{8})\s+\S+\s+(R_ARM_\S+)\s+\S+\s+(.+)$',text,re.MULTILINE)
             expected = [(2,'standby_cpu_get_core'),(0x18,'trace_printf'),(0x1c,'psci_armv7_cpu_off'),
                         (0x22,'thread_mask_exceptions'),(0x34,'.rodata.psci_cpu_off'),(0x38,'.rodata.psci_cpu_off')]

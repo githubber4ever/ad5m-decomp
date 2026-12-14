@@ -43,8 +43,9 @@ CROSS = _find_cross()
 SOURCE = ROOT / 'vendor/optee/standby-src/runtime'
 
 
-@unittest.skipUnless(_has_binutils(CROSS) and shutil.which('qemu-arm'),
-                     'pinned Linaro 5.3.1/4.9.4 and qemu-arm required')
+@unittest.skipUnless(_has_binutils(CROSS) and shutil.which('qemu-arm')
+                     and shutil.which('patch'),
+                     'pinned Linaro 5.3.1/4.9.4, qemu-arm, and patch required')
 class StandbyRuntimeTests(unittest.TestCase):
     def test_full_linked_block_and_quotient_remainder_edges(self):
         with tempfile.TemporaryDirectory() as folder:

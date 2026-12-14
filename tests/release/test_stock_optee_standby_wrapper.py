@@ -64,7 +64,8 @@ def _find_cross() -> str:
 CROSS = _find_cross()
 
 
-@unittest.skipUnless(_has_binutils(CROSS), 'pinned Linaro 5.3.1 required')
+@unittest.skipUnless(_has_binutils(CROSS) and shutil.which('patch'),
+                     'pinned Linaro 5.3.1 and patch required')
 class StandbyWrapperTests(unittest.TestCase):
     def test_source_payload_nop_zero_alignment_and_symbols(self):
         with tempfile.TemporaryDirectory() as folder:
