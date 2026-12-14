@@ -2,19 +2,23 @@
 // for PlayCameraVideo (moc_playCameraVideo.cpp STT_FILE unit
 // 0x0026cc3c .part.1 + 0x0026cc88), PrintCompleteDialog
 // (moc_printCompleteDialog.cpp: 0x002699e8), ShowBigPicture
-// (moc_showBigPicture.cpp: 0x0026cb64) and QrencodeApp
-// (moc_qrencodeApp.cpp: 0x0026e104), all -O2 per
+// (moc_showBigPicture.cpp: 0x0026cb64), QrencodeApp
+// (moc_qrencodeApp.cpp: 0x0026e104) and Settings
+// (moc_settings.cpp: 0x00267d6c, tail below), all -O2 per
 // rebrew-functions.toml. Stock STT_FILE df lines: moc_settings 1870,
 // moc_printCompleteDialog 1918, moc_showBigPicture 2051,
-// moc_playCameraVideo 2059, moc_qrencodeApp 2181 -- four distinct
+// moc_playCameraVideo 2059, moc_qrencodeApp 2181 -- five distinct
 // original moc units, kept in one rebrew TU only because the
 // PlayCameraVideo .part.1 pin below is load-bearing (see
 // review-loop note). Splitting QrencodeApp @0x0026e104 to its own
 // moc_qrencodeApp.cpp-shaped TU needs a `rebrew source rehome`
 // (toml-owner lane) plus a new file outside this TU's scope; the
 // body itself is TU-order-independent (18-insn TBB dispatch,
-// 46B, verified identical standalone). The latter three were
-// rehomed from ff_batch7_app.cpp (mixed-class -O2 leftover TU).
+// 46B, verified identical standalone). PrintCompleteDialog/
+// ShowBigPicture/QrencodeApp were rehomed from ff_batch7_app.cpp
+// (mixed-class -O2 leftover TU); Settings @0x00267d6c is bound in
+// this TU (file-less RELOC row, measured 2026-12-14) and must not
+// be reordered before PlayCameraVideo either (same clone pin).
 // qt_metacall
 // dispatcher @0x0026ccdc stays in moc_metacall.cpp; sig_* emitters
 // @0x0026cc90/0x0026cca0 stay in moc_ui_signals.cpp, qt_metacast

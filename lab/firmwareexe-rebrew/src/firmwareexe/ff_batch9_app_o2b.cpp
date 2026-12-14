@@ -15,9 +15,10 @@
 // (setCalibraton .part.1 clone 68B, renumbered from .part.0 here /
 // .part.4 in stock), so the blocker is not codegen but cflags
 // identity: this TU's plain -O2 -ffunction-sections rows vs
-// settings_ui's Qt-include rows, plus 0x0007ac1c still sourceless
-// below. Rehome only via `rebrew source rehome` once the toml
-// binding exists and the lane owning settings_ui.cpp lands it.
+// settings_ui's Qt-include rows, plus 0x0007ac1c is file-less
+// (no file/name/kind/symbol binding; RELOC via ADDRESS anchor).
+// Rehome only via `rebrew source rehome` once a mangled-symbol
+// binding path exists and the lane owning settings_ui.cpp lands it.
 // AppClient::appFastUpdateStatus (0x001b11a0) moved to app_client.cpp
 // (canonical AppClient TU): STT_FILE appClient.cpp groups it with
 // getPostStatusThreadExit (0x1b1184) / getQuickPost (0x1b11ac); the
@@ -27,8 +28,8 @@
 // alone rewrites symbol to _appFastUpdateStatus).
 // preAutoCalibration (0x0007ac1c, 148B): body below carries
 // ADDRESS/SYMBOL annotations and byte-matches RELOC, but its
-// rebrew-functions.toml row is currently sourceless (no
-// file/name/kind/symbol binding); bind it as FUNCTION via the
+// rebrew-functions.toml row is file-less (no file/name/kind/symbol
+// binding, measured RELOC 2026-12-13); bind it as FUNCTION via the
 // rebrew metadata CLI (toml-owner work, never by hand-edit).
 // Register probe: `source register` derives symbol=_Settings::preAutoCalibration
 // (demangled, absent from obj) -> EXTRACT_ERROR under `test --all`;

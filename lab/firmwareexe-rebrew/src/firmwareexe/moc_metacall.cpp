@@ -1196,7 +1196,7 @@ HttpCmdManager::~HttpCmdManager() {}
 // firmwareExe, but the inline body must stay in-class; anchor order
 // here is therefore class-block order, not strict VA order.
 // Body below carries ADDRESS/SYMBOL annotations and byte-matches
-// RELOC, but its rebrew-functions.toml row is currently sourceless
+// RELOC, but its rebrew-functions.toml row is file-less
 // (no file/name/kind/symbol binding); bind it as FUNCTION via the
 // rebrew metadata CLI (toml-owner work, never by hand-edit).
 // Register probe: `source register` derives _HttpCmdManager::qt_static_metacall
