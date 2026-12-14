@@ -7,12 +7,17 @@
  * moc @0x2698c4.. in ff_batch9_moc13.cpp/moc_metacast.cpp. Remaining 6
  * (ctor @0xcf11c-class cluster, dtor @0xcf188 UNIQUE + @0xcf34c/@0xcf9f0/
  * @0xcfa14, _GLOBAL__sub_I @0x3624c) have no toml row/anchor; keep
- * separate until bodies exist. */
+ * separate until bodies exist.
+ * LIBRARY attribution (2026-12-14): @0xcf11c (70B LOCAL .isra.10) QList
+ * free + @0xcf9f0 (36B WEAK QStringList dtor) are Qt 4.8.6 LIBRARY,
+ * never FUNCTION; register via match-lib only (cf. main.cpp .isra.27
+ * sibling @0xd37dc LIBRARY Qt 4.8.6). Remaining rows FUNCTION. */
 
 // ADDRESS: 0x0003624c
 // SYMBOL: _GLOBAL__sub_I__ZN12SelectDialog16instSelectDialogE
 // DEMANGLED: _GLOBAL__sub_I__ZN12SelectDialog16instSelectDialogE  (148 B)
 
+// LIBRARY Qt 4.8.6 QList<QString>::free clone -- never FUNCTION.
 // ADDRESS: 0x000cf11c
 // SYMBOL: _ZN5QListI7QStringE4freeEPN9QListData4DataE.isra.10
 // DEMANGLED: QList<QString>::free(QListData::Data*) [clone .isra.10]  (70 B)
@@ -25,6 +30,7 @@
 // SYMBOL: _ZN12SelectDialogC1E9Icon_Type7QStringS1_S1_P7QWidget
 // DEMANGLED: SelectDialog::SelectDialog(Icon_Type, QString, QString, QString, QWidget*)  (1700 B)
 
+// LIBRARY Qt 4.8.6 QStringList::~QStringList (WEAK D1/D2) -- never FUNCTION.
 // ADDRESS: 0x000cf9f0
 // SYMBOL: _ZN11QStringListD1Ev
 // DEMANGLED: QStringList::~QStringList()  (36 B)

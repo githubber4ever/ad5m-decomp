@@ -11,8 +11,14 @@
  * ff_batch11_* / -O0 ffsdk TUs: AppNetworkManager is -O2 Qt TU. Moving any
  * entry needs `rebrew source rehome` (writes rebrew-functions.toml, never
  * hand-edit) once a body exists; bodies are owned by
- * firmwareexe-firstparty-matching, not this lane. */
+ * firmwareexe-firstparty-matching, not this lane.
+ * LIBRARY attribution (2026-12-14): @0x32a68 (skeleton odd Thumb
+ * 0x32a69, 68B LOCAL .part.1, nm-verified) is libstdc++ (GCC 4.9.4)
+ * LIBRARY, never FUNCTION; register only via `rebrew match-lib
+ * --archive libstdc++.a` in toml-owning lane, never anchor as body.
+ * Remaining 7 rows are first-party FUNCTION, not LIBRARY. */
 
+// LIBRARY libstdc++ (GCC 4.9.4) std::string _Rep dispose clone -- never FUNCTION.
 // ADDRESS: 0x00032a69
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.1
 // DEMANGLED: std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Rep::_M_dispose(std::allocator<char> const&) [clone .part.1]  (68 B)
