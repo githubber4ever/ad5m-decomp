@@ -47,11 +47,18 @@
 // dry-run refuses unless destination already defines the body) --
 // kept as VA-ordered residual TU, per-class headers below.
 struct QMetaObject {
+    // Qt 4.8.6 QMetaObject::Call (qobjectdefs.h) -- this TU's
+    // qt_metacall stubs are only ever invoked with InvokeMetaMethod,
+    // but the enumerator names must match the stock Qt4 spelling so
+    // switch bodies naming ReadProperty etc. compile identically.
+    // (Was the Qt5 spelling ReadOnly/IndexOfMethod, which never
+    // occurs in firmwareExe's Qt 4.8.6 meta-objects.)
     enum Call {
-        InvokeMetaMethod = 0, ReadOnly = 1, Write = 2,
-        QueryPropertyDesignable = 3, QueryPropertyScriptable = 4,
-        QueryPropertyStored = 5, QueryPropertyEditable = 6,
-        QueryPropertyUser = 7, CreateInstance = 8, IndexOfMethod = 9
+        InvokeMetaMethod = 0, ReadProperty = 1, WriteProperty = 2,
+        ResetProperty = 3, QueryPropertyDesignable = 4,
+        QueryPropertyScriptable = 5, QueryPropertyStored = 6,
+        QueryPropertyEditable = 7, QueryPropertyUser = 8,
+        CreateInstance = 9
     };
 };
 class QEvent;

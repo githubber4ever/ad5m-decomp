@@ -13,6 +13,14 @@
 namespace mqtt {
 class missing_response : public exception /* +0x0 */ {
 public:
+    // Stock C1ERKSs @0x0037e735 (948 B, WEAK): builds
+    // "Missing " + rsp + " response" (lengths 8/9 in the ctor body)
+    // and forwards to mqtt::exception(int, std::string const&),
+    // matching upstream paho.mqtt.cpp exception.h. Declared here so
+    // TUs including this header can construct the type; without it
+    // only the implicit copy/move ctors exist and every
+    // missing_response(std::string) throw site fails to compile.
+    explicit missing_response(const std::string &rsp);
     // --- Virtual table slots ---
     // slot[ 0] @ 0x0037e534: mqtt::missing_response::~missing_response()
     // slot[ 1] @ 0x0037e62c: mqtt::missing_response::~missing_response()

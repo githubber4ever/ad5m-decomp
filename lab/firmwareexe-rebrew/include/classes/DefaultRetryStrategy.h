@@ -24,9 +24,13 @@ class DefaultRetryStrategy : public AlibabaCloud::OSS::RetryStrategy /* +0x0 */ 
 public:
     // C1Ell @0x002d68e4 stores ctor args r1/r2 at +0x04/+0x08 (str [r3,#4] /
     // [r3,#8]); shouldRetry @0x002d655c loads +0x08 then +0x04. Both long
-    // (4B each); names not evidenced in binary (no DWARF for this TU).
-    long field_0x04; // +0x04
-    long field_0x08; // +0x08
+    // (4B each). Member names from upstream ClientConfiguration.cc,
+    // whose init-list order (m_scaleFactor, m_maxRetries) fixes
+    // +0x04=m_scaleFactor, +0x08=m_maxRetries; shouldRetry compares
+    // attemptedRetries against +0x08 (m_maxRetries) and calcDelayTimeMs
+    // multiplies by +0x04 (m_scaleFactor), consistent with stock.
+    long m_scaleFactor; // +0x04
+    long m_maxRetries;  // +0x08
     // --- Virtual table slots ---
     // slot[ 0] @ 0x002d6fd8: DefaultRetryStrategy::~DefaultRetryStrategy()
     // slot[ 1] @ 0x002d7014: DefaultRetryStrategy::~DefaultRetryStrategy()
