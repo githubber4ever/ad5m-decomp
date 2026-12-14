@@ -103,10 +103,6 @@ efuse_key_map_new_t *efuse_search_key_by_name(const char *key_name)
 {
 	efuse_key_map_new_t *key_map = efuse_key_map;
 
-	if (!key_name)
-		return key_map + (sizeof(efuse_key_map) /
-				  sizeof(efuse_key_map[0]) - 1);
-
 	for (; key_map->size != 0; key_map++) {
 		if (strlen(key_map->name) != strlen(key_name))
 			continue;
@@ -222,8 +218,8 @@ int sunxi_efuse_read(const char *key_name, void *rd_buf)
 
 	if (rem_bits) {
 		tmp = sid_sram_read(k_src);
-		memcpy(k_dst + ret, &tmp, (unsigned int)(rem_bits + 7) / 8);
-		ret += (int)((unsigned int)(rem_bits + 7) / 8);
+		memcpy(k_dst + ret, &tmp, (rem_bits + 7) & ~7);
+		ret += (rem_bits + 7) & ~7;
 	}
 
 	return ret;
@@ -241,10 +237,10 @@ int sunxi_efuse_write(efuse_key_info_t *key_info)
 		return EFUSE_ERR_PARAM;
 
 	key_map = efuse_search_key_by_name(key_info->name);
-	if (key_map->size == 0)
-		return EFUSE_ERR_KEY_NAME;
 	if (key_info->len > ((uint32_t)key_map->size >> 3))
 		return EFUSE_ERR_KEY_SIZE;
+	if (key_map->size == 0)
+		return EFUSE_ERR_KEY_NAME;
 
 	ret = efuse_check_permit(key_map, 1);
 	if (ret != 0)
@@ -273,11 +269,7 @@ int sunxi_efuse_write(efuse_key_info_t *key_info)
 	}
 
 	if (len != 0) {
-		/* len < 4: read only len bytes; a uint32_t load may overread
-		 * past key_info->key_data. Zero-init then memcpy len bytes. */
-		uint32_t val = 0;
-		memcpy(&val, (void *)k_src, len);
-		val &= ((1U << (len * 8)) - 1U);
+		uint32_t val = *(uint32_t *)k_src & ((1U << (len * 8)) - 1U);
 		if (val != 0) {
 			if (efuse_uni_burn_key(k_dst, val) != 0)
 				return EFUSE_ERR_BURN_FAIL;
@@ -304,13 +296,8 @@ int sunxi_efuse_write(efuse_key_info_t *key_info)
 int tee_otp_get_die_id(uint8_t *buffer, size_t len)
 {
 	uint8_t chipid[16];
-	int ret;
 
-	if (!buffer)
-		return EFUSE_ERR_PARAM;
-	ret = sunxi_efuse_read("chipid", chipid);
-	if (ret < 0)
-		return ret;
+	sunxi_efuse_read("chipid", chipid);
 	memset(buffer, 0, len);
 	memcpy(buffer, chipid, len < sizeof(chipid) ? len : sizeof(chipid));
 	return 0;
@@ -319,24 +306,15 @@ int tee_otp_get_die_id(uint8_t *buffer, size_t len)
 TEE_Result tee_otp_get_hw_unique_key(struct tee_hw_unique_key *hwkey)
 {
 	uint8_t huk[24];
-	int ret;
 
-	if (!hwkey)
-		return TEE_ERROR_BAD_PARAMETERS;
-	ret = sunxi_efuse_read("huk", huk);
-	if (ret < 0)
-		return TEE_ERROR_GENERIC;
+	sunxi_efuse_read("huk", huk);
 	memcpy(&hwkey->data[0], huk, sizeof(hwkey->data));
 	return TEE_SUCCESS;
 }
 
 int sunxi_efuse_read_key(const char *key_name, uint8_t *rd_len, uint8_t *rd_buf)
 {
-	int ret;
-
-	if (!rd_len)
-		return EFUSE_ERR_PARAM;
-	ret = sunxi_efuse_read(key_name, rd_buf);
+	int ret = sunxi_efuse_read(key_name, rd_buf);
 
 	if (ret > 0) {
 		*rd_len = (uint8_t)ret;

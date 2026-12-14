@@ -7,11 +7,8 @@ void can_clk_control(uint32_t can_id, vaddr_t ccu_reg, uint32_t enable)
 {
 	uint32_t val = io_read32(ccu_reg);
 
-	/* can_id is caller-supplied; mask enable so only bit can_id moves. */
-	if (can_id >= 32U)
-		return;
 	val &= ~(1U << can_id);
-	val |= (enable & 1U) << can_id;
+	val |= enable << can_id;
 	io_write32(ccu_reg, val);
 }
 
@@ -20,10 +17,8 @@ void can_reset_control(uint32_t can_id, vaddr_t ccu_reg, uint32_t enable)
 	uint32_t val = io_read32(ccu_reg);
 	uint32_t shift = can_id + 16U;
 
-	if (shift >= 32U)
-		return;
 	val &= ~(1U << shift);
-	val |= (enable & 1U) << shift;
+	val |= enable << shift;
 	io_write32(ccu_reg, val);
 }
 

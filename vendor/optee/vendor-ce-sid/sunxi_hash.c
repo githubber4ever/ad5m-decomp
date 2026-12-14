@@ -1,6 +1,4 @@
 /* SPDX-License-Identifier: BSD-2-Clause */
-#include <stdbool.h>
-#include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -72,11 +70,8 @@ TEE_Result sunxi_hash_get(const char *name, uint8_t *hash_out)
 	for (i = 0; i < sunxi_hash_count; i++) {
 		if (strlen(name) == strlen(sunxi_hash_list[i].name) &&
 		    memcmp(name, sunxi_hash_list[i].name, strlen(name)) == 0) {
-			TEE_Result ret;
-
 			memcpy(hash_out, sunxi_hash_list[i].hash, 32);
-			ret = 0;
-			return ret;
+			return TEE_SUCCESS;
 		}
 	}
 

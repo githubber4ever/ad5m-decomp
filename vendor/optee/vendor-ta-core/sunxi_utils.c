@@ -153,9 +153,7 @@ static TEE_Result efuse_burn(TEE_Param params[TEE_NUM_PARAMS])
 	}
 
 	info = params[0].memref.buffer;
-	/* Overflow-safe: reject len that wraps or exceeds buf.raw/copy src. */
-	if (info->len > sizeof(buf.raw) - 96 ||
-	    params[0].memref.size < info->len + 96) {
+	if (params[0].memref.size < info->len + sizeof(sunxi_efuse_key_info_t)) {
 		EMSG_RAW("buffer too small for efuse data\n");
 		return TEE_ERROR_BAD_PARAMETERS;
 	}
@@ -169,7 +167,7 @@ static TEE_Result efuse_burn(TEE_Param params[TEE_NUM_PARAMS])
 			memcpy(buf.raw, info, info->len + 96);
 			key_info = &buf.info;
 			key_info->key_data = (uint32_t)(vaddr_t)(buf.raw + 96);
-			return sunxi_efuse_write(key_info);
+			return sunxi_efuse_write(&key_info);
 		}
 	}
 

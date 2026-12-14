@@ -59,20 +59,14 @@ int can_check_config(uint32_t can_id, uint32_t gpio_pa, uint32_t can_pa,
 void can_get_addr(uint32_t can_id, uint32_t *gpio_va, uint32_t *can_va,
 		  uint32_t *ccu_va)
 {
-	if (!gpio_va || !can_va || !ccu_va)
-		return;
 	*gpio_va = (uint32_t)can_pin_base;
-	/* can_id is caller-supplied SMC arg a2; index only within bounds. */
-	*can_va = can_id < CAN_MAX_NUM ? (uint32_t)can_ctrl_base[can_id] : 0;
+	*can_va = (uint32_t)can_ctrl_base[can_id];
 	*ccu_va = (uint32_t)can_ccu_base;
 }
 
 void can_set_mode_dummy(vaddr_t base, uint32_t mode)
 {
 	uint32_t val;
-
-	if (!base)
-		return;
 
 	io_write32(base + 0x28, 0x00f10001U);
 	io_write32(base + 0x2c, 0xafaafaafU);

@@ -103,8 +103,6 @@ int sunxi_keybox_store(struct sunxi_keybox_input *in)
 		return -1;
 
 	memset(lower_name, 0, sizeof(lower_name));
-	if (memchr(in->name, '\0', KEYBOX_NAME_LEN) == NULL)
-		return -1;
 	p = in->name;
 	q = lower_name;
 	while (*p) {
@@ -141,15 +139,8 @@ exist:
 	return -1;
 
 found:
-	/* Invalidate slot being overwritten until a success path below
-	 * sets valid=1; otherwise a failed decrypt/malloc after freeing
-	 * the old data left valid=1 with data=NULL, and read() would
-	 * falsely succeed (memcpy from NULL) for that name. */
-	keybox_table[i].valid = 0;
 	keybox_table[i].len = in->len;
-	memset(keybox_table[i].name, 0, sizeof(keybox_table[i].name));
 	memcpy(keybox_table[i].name, lower_name, strlen(lower_name));
-	free(keybox_table[i].data);
 	keybox_table[i].data = malloc(in->len);
 	if (!keybox_table[i].data) {
 		trace_printf(__func__, 213, TRACE_ERROR, true,
@@ -158,12 +149,8 @@ found:
 	}
 
 	tmp_buf = malloc(KEYBOX_TMP_BUF_SIZE);
-	if (!tmp_buf) {
-		free(keybox_table[i].data);
-		keybox_table[i].data = NULL;
-		keybox_table[i].len = 0;
+	if (!tmp_buf)
 		return -1;
-	}
 
 	if (is_drm_key(lower_name)) {
 		memset(tmp_buf, 0, KEYBOX_TMP_BUF_SIZE);
@@ -182,9 +169,6 @@ found:
 									sunxi_keybox_cbc_key) != 0) {
 					trace_printf(__func__, 247, TRACE_ERROR, true,
 						     "sunxi_aes_decrypt_with_hardware run fail\n");
-					free(keybox_table[i].data);
-					keybox_table[i].data = NULL;
-					keybox_table[i].len = 0;
 					free(tmp_buf);
 					return -1;
 				}
@@ -195,9 +179,6 @@ found:
 		} else {
 			trace_printf(__func__, 227, TRACE_ERROR, true,
 				     "sunxi_aes_decrypt_with_hardware_ssk run fail\n");
-			free(keybox_table[i].data);
-			keybox_table[i].data = NULL;
-			keybox_table[i].len = 0;
 			free(tmp_buf);
 			return -1;
 		}
@@ -216,9 +197,6 @@ found:
 			} else {
 				trace_printf(__func__, 268, TRACE_ERROR, true,
 					     "keybox decrytp fail\n");
-				free(keybox_table[i].data);
-				keybox_table[i].data = NULL;
-				keybox_table[i].len = 0;
 				free(tmp_buf);
 				return -1;
 			}
