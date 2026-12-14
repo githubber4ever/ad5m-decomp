@@ -280,6 +280,21 @@ void RTMP_DropRequest(RTMP *r, int i, int freeit)
     AV_erase(r->m_methodCalls, &r->m_numCalls, i, freeit);
 }
 
+// ADDRESS: FIRMWAREEXE 0x0024cab0
+// SYMBOL: send_with_timeout
+int send_with_timeout(int sock, const char *buf, int len, int timeout)
+{
+    fd_set wfds;
+    struct timeval tv;
+    FD_ZERO(&wfds);
+    FD_SET(sock, &wfds);
+    tv.tv_sec = timeout;
+    tv.tv_usec = 0;
+    if (select(sock + 1, NULL, &wfds, NULL, &tv) <= 0)
+        return -1;
+    return send(sock, buf, len, 0);
+}
+
 // ADDRESS: FIRMWAREEXE 0x0024cb30
 int RTMPSockBuf_Send(RTMPSockBuf *sb, const char *buf, int len)
 {
@@ -332,15 +347,6 @@ void RTMP_UpdateBufferMS(RTMP *r)
     RTMP_SendCtrl(r, 3, r->m_stream_id, r->m_nBufferMS);
 }
 
-// ADDRESS: FIRMWAREEXE 0x00251360
-int RTMP_ReconnectStream(RTMP *r, int seekTime)
-{
-    RTMP_DeleteStream(r);
-    RTMP_SendCreateStream(r);
-    return RTMP_ConnectStream(r, seekTime);
-}
-
-
 // Link tail fields accessed by RTMP_Connect below. Binary offsets
 // (firmwareExe .symtab): Link base +0x40f4 (hostname av_val; RTMP_Connect
 // @0x24f450 loads av_len [r0,#0x40f8], passes &hostname +0x40f4 and
@@ -392,17 +398,10 @@ int RTMP_Connect(RTMP *r, RTMPPacket *cp)
     return RTMP_Connect1(r, cp);
 }
 
-// ADDRESS: FIRMWAREEXE 0x0024cab0
-// SYMBOL: send_with_timeout
-int send_with_timeout(int sock, const char *buf, int len, int timeout)
+// ADDRESS: FIRMWAREEXE 0x00251360
+int RTMP_ReconnectStream(RTMP *r, int seekTime)
 {
-    fd_set wfds;
-    struct timeval tv;
-    FD_ZERO(&wfds);
-    FD_SET(sock, &wfds);
-    tv.tv_sec = timeout;
-    tv.tv_usec = 0;
-    if (select(sock + 1, NULL, &wfds, NULL, &tv) <= 0)
-        return -1;
-    return send(sock, buf, len, 0);
+    RTMP_DeleteStream(r);
+    RTMP_SendCreateStream(r);
+    return RTMP_ConnectStream(r, seekTime);
 }
