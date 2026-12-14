@@ -1019,7 +1019,7 @@ int ffsdk::ZipImpl::compress(void *handle, const std::string &src, const std::st
     if (type == TYPE_FILE) {
         std::string file(src);
         std::string name(filename);
-        if (name.empty() == false) {
+        if (!name.empty()) {
             file = FileManager::filePath(src);
             name = FileManager::fileName(src);
         }
@@ -1027,7 +1027,7 @@ int ffsdk::ZipImpl::compress(void *handle, const std::string &src, const std::st
     } else if (type == TYPE_DIR) {
         std::string dirFile(src);
         std::string dirName(filename);
-        if (dirName.empty() == false) {
+        if (!dirName.empty()) {
             dirFile = FileManager::filePath(src);
             dirName = FileManager::fileName(src);
         }
@@ -1045,13 +1045,13 @@ int ffsdk::ZipImpl::compress(void *handle, const std::string &src, const std::st
             isEmptyDir = false;
             std::string entryName(entry->d_name);
             std::string sub = Utils::combine(dirName, entryName);
-            ret = compress(handle, dirName, sub, dirFile);
+            ret = compress(handle, dirFile, sub, zipFileName);
         }
         closedir(dir);
         if (isEmptyDir) {
             std::string emptyDir = dirFile + "/";
             std::string emptyPassword = "";
-            ret = compressFile(handle, emptyDir, dirFile, emptyPassword, true);
+            ret = compressFile(handle, emptyDir, dirName, emptyPassword, true);
         }
         return ret;
     }
@@ -1067,10 +1067,10 @@ int ffsdk::ZipImpl::compressFile(void *handle, const std::string &filepath, cons
         return -1;
     }
     char buf[16384];
+    std::string fullPath = Utils::combine(filepath, filename);
     unsigned long crc = 0;
     int err = 0;
-    std::string fullPath = Utils::combine(filepath, filename);
-    if (!filename.empty()) {
+    if (!password.empty()) {
         err = getFileCrc(fullPath, (unsigned char *)buf, 16384, crc);
     }
     tm_zip_s tmzip;
