@@ -25,6 +25,9 @@ public:
     // _ZN12WaitMovieBtn16staticMetaObjectE @0x003e7998, 16B .rodata
     // (super _ZN7QDialog16staticMetaObjectE); declared-only.
     static const QMetaObject staticMetaObject;
+    // _ZN12WaitMovieBtn16instWaitMovieBtnE @0x6a2588, 4B OBJECT
+    // GLOBAL .bss (skeleton waitMovieBtn.cpp _GLOBAL__sub_I).
+    static WaitMovieBtn *instWaitMovieBtn;
     // Canonical layout: ctor @0x25c994 stores new(16) Ui* at +0x14
     // (str [r4,#20] @0x25c9c2) and QString arg null-rep/data at +0x18
     // (str [r4,#28] @0x25c9c8, ref-increment @0x6a1598); ~WaitMovieBtn

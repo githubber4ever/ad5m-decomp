@@ -65,7 +65,7 @@ public:
     void stop();
     void setDeviceInfo(const std::string &a, const std::string &b, const std::string &c);
     bool isLanded();
-    void getDomains(std::string &out);
+    region_domains getDomains();
     std::string getApiDomain();
     bool isPullDue();
     void sleepUntilDue();

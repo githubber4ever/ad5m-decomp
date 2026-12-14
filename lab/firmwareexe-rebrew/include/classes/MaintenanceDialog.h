@@ -31,6 +31,9 @@ public:
     // _ZN17MaintenanceDialog16staticMetaObjectE @0x003e2ed8, 16B
     // .rodata (super _ZN7QDialog16staticMetaObjectE); declared-only.
     static const QMetaObject staticMetaObject;
+    // _ZN17MaintenanceDialog21instMaintenanceDialogE @0x6a22c4, 4B
+    // OBJECT GLOBAL .bss (canonical ff_batch7_app.cpp).
+    static MaintenanceDialog *instMaintenanceDialog;
     // Canonical layout (ff_batch7_ui.cpp): ctor @0x1a80a4 stores
     // Ui* at +0x14 (str [r5,#20] @0x1a80ce, 20B Ui alloc), QString
     // null-rep at +0x18 (@0x1a80f8, refcounted in ctor/dtor), page
