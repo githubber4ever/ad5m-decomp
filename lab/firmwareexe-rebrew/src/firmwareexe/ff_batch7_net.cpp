@@ -221,6 +221,14 @@ public:
     uint8_t pad_next[0x04];         // +0x44..+0x47 (align m_nextRefreshMs)
     uint64_t m_nextRefreshMs;       // +0x48
     uint64_t m_rngState;            // +0x50 (advanced by nextRandom; ctor zeroes it)
+    // Canonical trailing members per global_domain_manager.cpp /
+    // ff_batch10_net_cloud.cpp (ctor 0x1dec3c: m_emptyDataCount=0,
+    // m_net=new AppNetworkManager(10); dtor 0x1dfb24 deletes m_net).
+    // Declared only (forward-declared pointee): this TU defines only
+    // nextRandom (+0x50) and domainThread, neither touches +0x58/+0x5c,
+    // so codegen is unchanged; they keep sizeof canonical (0x60).
+    uint32_t m_emptyDataCount;      // +0x58 (resetEmptyDataCount)
+    class AppNetworkManager *m_net; // +0x5c, owned; deleted in ~GlobalDomainManager
     void threadLoop();
     uint64_t nextRandom();
     static void *domainThread(void *arg);

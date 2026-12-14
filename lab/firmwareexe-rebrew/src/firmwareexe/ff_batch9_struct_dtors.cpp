@@ -48,14 +48,21 @@
 // bound here.
 
 // --- cluster: app-info @0x434e8..0x60588 (own-class dtors) ---
+// Canonical names per MqttManager::setRegInfo @0x3e488 (binary):
+// copies src+0x00..+0x24 to this+0x14..+0x38, then one qDebug()
+// stream logs label->value pairs Server/SN/MqttPassword/MqttName/
+// gTopic/pTopic/DeviceID (@0x398500/0x39850c/0x398514/0x398528/
+// 0x398538/0x398544/0x398550) against this+0x14/+0x18/+0x1c/+0x20/
+// +0x24/+0x28/+0x2c, i.e. src+0x00/+0x04/+0x08/+0x0c/+0x10/+0x14/+0x18.
+// Remaining three strings are copied but never logged/named there.
 struct MqttMgrRegInfo {
-    std::string s_0; // +0x0
-    std::string s_1; // +0x4
-    std::string s_2; // +0x8
-    std::string s_3; // +0xc
-    std::string s_4; // +0x10
-    std::string s_5; // +0x14
-    std::string s_6; // +0x18
+    std::string server;       // +0x00 ("Server: " @0x398500)
+    std::string sn;           // +0x04 ("SN: " @0x39850c)
+    std::string mqttPassword; // +0x08 ("MqttPassword: " @0x398514)
+    std::string mqttName;     // +0x0c ("MqttName: " @0x398528)
+    std::string gTopic;       // +0x10 ("gTopic: " @0x398538)
+    std::string pTopic;       // +0x14 ("pTopic: " @0x398544)
+    std::string deviceId;     // +0x18 ("DeviceID: " @0x398550)
     std::string s_7; // +0x1c
     std::string s_8; // +0x20
     std::string s_9; // +0x24
