@@ -194,9 +194,9 @@ public:
     bool m_forceRefresh;       // +0x3c
     bool m_accelerate;         // +0x3d (setAccelerate @0x1e0068)
     bool m_keepAlive;          // +0x3e (setKeepAlive @0x1e0334)
-    uint8_t pad_3f;            // +0x3f (aligns m_failCount +0x40)
+    uint8_t m_pad3f;           // +0x3f (aligns m_failCount +0x40)
     uint32_t m_failCount;      // +0x40
-    uint8_t pad_44[4];         // +0x44..+0x47 (aligns m_nextRefreshMs +0x48)
+    uint8_t m_pad44[4];        // +0x44..+0x47 (aligns m_nextRefreshMs +0x48)
     uint64_t m_nextRefreshMs;  // +0x48, written by calcNextRefreshMs()
     uint64_t m_rngState;       // +0x50, advanced by nextRandom()
     // Trailing members per canonical ff_batch10_net_cloud.cpp

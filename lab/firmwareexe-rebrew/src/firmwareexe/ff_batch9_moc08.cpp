@@ -107,8 +107,8 @@ public:
     // members, so codegen is unchanged.
     QObjectData *d_ptr;          // +0x04 (QObjectData* slot space, qobject.h d_ptr)
     void *qpaintdevice_vptr;     // +0x08 (QPaintDevice subobject vptr)
-    uint16_t painters;           // +0x0c (QPaintDevice::painters ushort, qpaintdevice.h)
-    uint16_t pad_0e[1];          // +0x0e..+0x0f alignment gap
+    uint16_t painters;           // +0x0c (QPaintDevice::painters ushort, qpaintdevice.h:109)
+    uint16_t painters_pad;       // +0x0e..+0x0f alignment gap before data@+0x10
     QWidgetData *data;           // +0x10 (QWidgetData* `data`, qwidget.h)
 };
 

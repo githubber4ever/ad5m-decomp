@@ -533,15 +533,15 @@ public:
 };
 
 // _ZTI10NimManager @0x3e7948 base _ZTI7QObject; canonical layout
-// (QObject 8B head, pad_reg +0x08..+0x1b, m_connectStatus/m_kickout
-// +0x28/+0x29, m_delayLogin +0x34) in nim_manager.cpp. Only the
-// +0x1c/+0x20 strings and +0x30 toggle are used by this TU.
+// (QObject 8B head, m_regInfo_ab_id_c +0x08..+0x1b, m_connectStatus/
+// m_kickout +0x28/+0x29, m_delayLogin +0x34) in nim_manager.cpp. Only
+// the +0x1c/+0x20 strings and +0x30 toggle are used by this TU.
 class NimManager : public QObject {
 public:
     // 16B .rodata OBJECT @0x003e7788 (_ZN10NimManager16staticMetaObjectE);
     // qt_meta_data @0x003e7848: signals 0..6 sigNimConnected..sigUpdateMsg.
     static const QMetaObject staticMetaObject;
-    uint8_t pad_reg[0x14]; // +0x08..+0x1b (canonical pad_reg)
+    uint8_t m_regInfo_ab_id_c[0x14]; // +0x08..+0x1b m_regInfo.a/b/id/c flat head (nim_manager.cpp canonical)
     std::string m_regInfo_d; // +0x1c m_regInfo.d (nim_manager.cpp canonical; sendP2PDataMsg target, was m_s1c)
     std::string m_regInfo_e; // +0x20 m_regInfo.e (nim_manager.cpp canonical; sendP2PDataMsg target, was m_s20)
     uint8_t pad24[0x04];  // +0x24..+0x27

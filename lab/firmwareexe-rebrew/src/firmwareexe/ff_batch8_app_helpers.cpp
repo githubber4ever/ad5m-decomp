@@ -461,7 +461,7 @@ public:
     // see License note below) so ui/m_queue offsets cannot shift.
     uint8_t m_dialogHead[0x14];    // +0x00..0x13 QDialog head (opaque span, no derived member evidenced here)
     QList<QString> m_selectedList; // +0x14 QList<QString> (4B)
-    uint8_t pad_18[0x08];          // +0x18..0x1f
+    uint8_t m_pad18[0x08];         // +0x18..0x1f (gap before m_queue +0x20)
     std::vector<ffsdk::FileInfo> m_queue; // +0x20 (canonical name per ff_batch11_print_wifi.cpp)
     // Trailing members per canonical ff_batch11_print_wifi.cpp
     // ShowFileList (m_fromWhere +0x2c .. m_bSelectMode +0xd8);
@@ -469,25 +469,25 @@ public:
     // @+0x20), so sizeof/offsets match the defining TU without
     // changing this TU's codegen.
     int m_fromWhere;      // +0x2c
-    uint8_t pad_30[2];    // +0x30
+    uint8_t m_pad30[2];   // +0x30 (gap before m_bSubDir +0x32)
     bool m_bSubDir;       // +0x32
     bool m_bPreBuildCopy; // +0x33
-    uint8_t pad_34[4];    // +0x34
+    uint8_t m_pad34[4];   // +0x34 (gap before m_curPath +0x38)
     // Canonical QString-by-value members (ff_batch11_print_wifi.cpp
     // m_curPath/m_diskPath QString +0x38/+0xc0) are kept as a plain
     // 4B word here: QString is forward-declared only in this TU
     // (no Qt include path in its recorded cflags), so pointer-sized
     // storage under the canonical-adjacent names preserves layout.
     QString *m_curPathPtr; // +0x38 (canonical QString m_curPath word)
-    uint8_t pad_3c[4];    // +0x3c
+    uint8_t m_pad3c[4];   // +0x3c (gap before ui +0x40)
     Ui_ShowFileList *ui;  // +0x40 (canonical Ui_ShowFileList*)
     QPushButton *m_clickBtns[6]; // +0x44 (canonical QPushButton*[6])
     QWidget *m_bgFrames[6];      // +0x5c (canonical QWidget*[6])
     QCheckBox *m_checkBox[6];    // +0x74 (canonical QCheckBox*[6], ff_batch11_print_wifi.cpp)
-    uint8_t pad_8c[0xbc - 0x8c]; // +0x8c
+    uint8_t m_pad8c[0xbc - 0x8c]; // +0x8c (gap before m_sortType +0xbc)
     int m_sortType;       // +0xbc
     QString *m_diskPathPtr; // +0xc0 (canonical QString m_diskPath word)
-    uint8_t pad_c4[0xd8 - 0xc4]; // +0xc4
+    uint8_t m_padc4[0xd8 - 0xc4]; // +0xc4 (gap before m_bSelectMode +0xd8)
     bool m_bSelectMode;   // +0xd8
     void getQueueListFile(std::vector<ffsdk::FileInfo> &out);
 };
@@ -565,7 +565,7 @@ int Serial::close()
 class License {
 public:
     struct Ui {
-        uint8_t pad_00[0x04]; // +0x00 (Ui::License pad_00[0x04], ff_batch11_dialogs.cpp)
+        uint8_t m_pad00[0x04]; // +0x00 (Ui::License head word, ff_batch11_dialogs.cpp)
         QTextEdit *plainTextEdit; // +0x04 (Ui::License::plainTextEdit)
     };
     uint8_t pad[0x14]; // QDialog head (first derived member ui @+0x14)
@@ -620,7 +620,7 @@ GlobalApplication::~GlobalApplication()
 // offsets unchanged): s00..s24 strings (4B each), i28/i2c ints,
 // s30..s40 strings, u48 uint64 at +0x48 (4B alignment gap before it
 // is implicit in the uint64_t alignment, as in the canonical TU;
-// explicit pad_44 here was raw byte-padding for a proven gap), s50..s7c.
+// implicit alignment gap before u48 here), s50..s7c.
 struct AppRegInfo {
     std::string s00, s04, s08, s0c, s10, s14, s18, s1c, s20, s24;
     int i28, i2c;
