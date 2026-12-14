@@ -20,8 +20,8 @@
 // class sections are VA-ordered within each class (body range
 // then moc range 0x0026a4ac+/0x0026a950+/0x0026c43c+); global VA
 // order would interleave the three distinct -O2 units. Anchors
-// (69 incl. 3 unbound) unique; sole inline asm is the no-Qt
-// fallback ldrex/strex refcount loop below (Qt path uses the
+// (69 incl. 3 unbound) unique; inline asm is only the no-Qt
+// fallback ldrex/strex refcount loops below (Qt path uses the
 // real QBasicAtomicInt::ref()). Cross-file dtor/thunk rehome
 // blocked as above; keep sections split.
 
@@ -592,8 +592,10 @@ void *ServerListener::qt_metacast(const char *_clname)
     return QObject::qt_metacast(_clname);
 }
 
-// qt_static_metacall bodies (stock VAs 0x0026a5bc; unanchored here pending
-// SIZE registration + exact TBH/inline-QString codegen in near-miss lane)
+// qt_static_metacall body (stock _ZN14ServerListener18qt_static_metacall
+// @0x0026a5bc, .symtab size 0x2de): unanchored here (no ADDRESS/SYMBOL
+// row, no rebrew-functions.toml binding); codegen exactness is the
+// near-miss lane's, not verified by this file's test.
 void ServerListener::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
@@ -841,8 +843,10 @@ void *FlashClient::qt_metacast(const char *_clname)
     return QObject::qt_metacast(_clname);
 }
 
-// qt_static_metacall bodies (stock VAs 0x0026aa2c; unanchored here pending
-// SIZE registration + exact TBH/inline-QString codegen in near-miss lane)
+// qt_static_metacall body (stock _ZN11FlashClient18qt_static_metacall
+// @0x0026aa2c, .symtab size 0x3a8): unanchored here (no ADDRESS/SYMBOL
+// row, no rebrew-functions.toml binding); codegen exactness is the
+// near-miss lane's, not verified by this file's test.
 void FlashClient::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
@@ -1296,8 +1300,10 @@ void *PolarClient::qt_metacast(const char *_clname)
     return QObject::qt_metacast(_clname);
 }
 
-// qt_static_metacall bodies (stock VAs 0x0026c558; unanchored here pending
-// SIZE registration + exact TBH/inline-QString codegen in near-miss lane)
+// qt_static_metacall body (stock _ZN11PolarClient18qt_static_metacall
+// @0x0026c558, .symtab size 0x482): unanchored here (no ADDRESS/SYMBOL
+// row, no rebrew-functions.toml binding); codegen exactness is the
+// near-miss lane's, not verified by this file's test.
 void PolarClient::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {

@@ -315,7 +315,8 @@ mqtt::create_options::create_options(int mqttVersion, int maxBufferedMessages) {
 // r6/r4+sp#16 vs stock r4/r5+sp#20, so it stays declared-only.
 // VA-ordered between create_options 0x00379308 and ssl_options
 // 0x0037c10c (consolidation 2026-12-14); file-test picks cflags
-// from first anchor, unchanged. Unbound row: no stored flags.
+// from first anchor, unchanged. Anchor-only toml row (no
+// file/symbol binding); flags below are its stored row flags.
 #if __cplusplus >= 201103L
 // ADDRESS: FIRMWAREEXE 0x0037b1d8
 // SYMBOL: _ZN4mqtt10propertiesaSEOS0_
