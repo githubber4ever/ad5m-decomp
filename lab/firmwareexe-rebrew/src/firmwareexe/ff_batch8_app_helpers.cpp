@@ -108,10 +108,15 @@ class QTextEdit : public QAbstractScrollArea {
 // (note "Qt 4.8.6"). Bodies are emitted only here — lib_batch9_oss_dtors.cpp
 // (-O0 -fno-exceptions OSS dtors) declares but never defines them, so
 // duplicating them there would emit the same weak symbols from an
-// incompatible-flag TU. The 8 anchored VAs below are still bound in
-// rebrew-functions.toml to this file as kind="FUNCTION" (RELOC) — a
-// known mis-tag: they are Qt LIBRARY instantiations (bodies verbatim
-// upstream qmetatype.h above). Retagging needs
+// incompatible-flag TU. The 8 VAs below carry bare //0x comments,
+// not ADDRESS anchors: explicit template instantiations have no
+// single source declaration to anchor, and a stacked ADDRESS line
+// errors "address must precede exactly one declaration" (same
+// pattern as lib_batch7_tinyxml2.cpp MemPoolT instantiations).
+// They are still bound in rebrew-functions.toml to this file as
+// kind="FUNCTION" (RELOC) — a known mis-tag: they are Qt LIBRARY
+// instantiations (bodies verbatim upstream qmetatype.h above).
+// Retagging needs
 // `rebrew source binding retire <va>` then
 // `rebrew library bind-source <va> src/firmwareexe/ff_batch8_app_helpers.cpp --symbol <sym>`
 // (bind-source refuses an active non-library claim; dry-run verified
