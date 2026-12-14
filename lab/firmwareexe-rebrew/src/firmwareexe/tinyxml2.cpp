@@ -3,15 +3,16 @@
 #include <string.h>
 #include <ctype.h>
 
-// Consolidated tinyxml2 TU (upstream tinyxml2.cpp, vendored in
-// aliyun-oss-cpp-sdk): single original TU per stock .symtab STT_FILE
-// tinyxml2.cpp (contiguous symbols 0x0034e018.., interleaved $d
-// literal pools). This file holds the exceptions-on non-PIC subset
-// in VA order (0x34e018..0x34e95c, -O0 -std=gnu++11, no
-// -fno-exceptions/-fPIC per rebrew-functions.toml), class-grouped
-// (StrPair, XMLVisitor, XMLUtil, XMLNode, XMLText, XMLComment,
-// XMLDeclaration, XMLUnknown, XMLAttribute, XMLElement, XMLDocument):
-// 55 ADDRESS anchors, 54 bound LIBRARY rows (48 EXACT + 6 RELOC).
+// Consolidated tinyxml2 TU (upstream tinyxml2.cpp 6.2.0, vendored in
+// aliyun-oss-cpp-sdk sdk/src/external/tinyxml2/): stock .symtab
+// STT_FILE tinyxml2.cpp symbols are split across several reconstructed
+// fragments by flag variant -- this file holds the exceptions-on
+// non-PIC subset in VA order (0x34e018..0x34e95c, rebrew test verified
+// at project-default -O2; no -fno-exceptions/-fPIC in its bound
+// rows), class-grouped (StrPair, XMLVisitor, XMLUtil, XMLNode,
+// XMLText, XMLComment, XMLDeclaration, XMLUnknown, XMLAttribute,
+// XMLElement, XMLDocument): 55 ADDRESS anchors verified EXACT/RELOC
+// by `rebrew test src/firmwareexe/tinyxml2.cpp --no-promote`.
 // Consolidation recheck 2026-12-14 (rebrew 6.154.0): no body can move
 // in without creating a duplicate definition or orphaning a toml row.
 // tinyxml2_extra.cpp / lib_batch7_tinyxml2.cpp share flags

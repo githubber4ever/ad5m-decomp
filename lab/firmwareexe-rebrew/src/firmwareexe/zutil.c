@@ -1,8 +1,9 @@
 #include <stddef.h>
 
-// zlib 1.2.11 type spellings (third_party/zlib/zconf.h:403-404,420;
-// upstream zutil.c uses uInt/uLong/voidpf/z_off_t). On this ARM32
-// target all four are 4 bytes, so zlibCompileFlags returns
+// zlib 1.2.11 type spellings (third_party/zlib/zconf.h:403-404
+// uInt/uLong, :419 voidpf under STDC, :540-542 z_off_t defaults to
+// long; upstream zutil.c uses uInt/uLong/voidpf/z_off_t). On this
+// ARM32 target all four are 4 bytes, so zlibCompileFlags returns
 // 1 | 1<<2 | 1<<4 | 1<<6 = 0x55 (stock: movs r0,#85; bx lr at
 // 0x002a61fc). Local typedefs only: including zlib.h here would
 // pull in the full z_stream surface this TU does not need.
@@ -17,6 +18,14 @@ typedef char UIntSizePin[sizeof(uInt) == 4 ? 1 : -1];
 typedef char ULongSizePin[sizeof(uLong) == 4 ? 1 : -1];
 typedef char VoidpfSizePin[sizeof(voidpf) == 4 ? 1 : -1];
 typedef char ZOffTSizePin[sizeof(z_off_t) == 4 ? 1 : -1];
+
+// Stock zutil.c TU data dependency (not a function in this TU):
+// z_errmsg[10] is a 40B GLOBAL OBJECT in .rodata @0x61542c
+// (upstream zutil.c:34; referenced by zError, whose body stays in
+// lib_batch7_zlib_minizip.c -- see TU layout note below). Declared
+// extern here to pin the TU's data surface without emitting an
+// object or a second definition; no anchored codegen changes.
+extern const char *const z_errmsg[10];
 
 // TU layout: original zutil.c (STT_FILE in firmwareExe, zlib 1.2.11,
 // -O2 project-default cflags; bound LIBRARY row, EXACT 4B). No body
