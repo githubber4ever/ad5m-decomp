@@ -850,6 +850,8 @@ public:
     void notConnectedStyle();
     void changeConnectedStatus();
     void on_switchEth_clicked();
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
 class FlashConfig : public QWidget {
@@ -1968,6 +1970,43 @@ void CloudSliceProgressDialog::on_btn_cancel_clicked()
 // ================================================================
 // NetworkStatic moc (0x0026b038, 1 function, moc)
 // ================================================================
+
+// --- moc: NetworkEth qt_static_metacall (consolidated copy;
+// .symtab: .part.1 @0x26aea8, this @0x26aeb8, qt_metacast
+// @0x26aec0, qt_metacall @0x26aeec, then NetworkStatic moc
+// @0x26b038 below. Bound anchor + EXACT verdict stay in
+// ff_batch9_moc14.cpp under default -O2: verified 2026-12-14
+// that this TU's -ffunction-sections/StagedQt flags do not
+// reproduce 0x26aeb8 bytes via rebrew test --va (different
+// IPA/IPRA clone), and rehome refuses C++ methods, so this
+// unanchored copy is consolidation-in-place only, not the
+// bound definition. Do not add ADDRESS here.) ---
+void NetworkEth::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        NetworkEth *_t = static_cast<NetworkEth *>(_o);
+        switch (_id) {
+        case 0: _t->changeConnectedStatus(); break;
+        case 1: _t->on_switchEth_clicked(); break;
+        default: ;
+        }
+    }
+    (void)_a;
+}
+// Unannotated qt_metacall body + seed below mirror former TU
+// (IPA .part.1 trigger; bound copy races in moc_metacast.cpp).
+int NetworkEth::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
+{
+    _id = QDialog::qt_metacall(_c, _id, _a);
+    if (_id < 0) return _id;
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        if (_id < 2) qt_static_metacall(this, _c, _id, _a);
+        _id -= 2;
+    }
+    return _id;
+}
+static void _b9_seed_eth(int c, int id) { (void)c; (void)id; }
+void _b9_seed_eth_caller(int c, int id) { _b9_seed_eth(c, id); if (c == 1) _b9_seed_eth(0, id); }
 
 // --- moc: qt_static_metacall ---
 
