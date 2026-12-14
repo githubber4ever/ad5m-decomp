@@ -34,6 +34,12 @@ def _backfill_missing(local_dir: Path, primary_dir: Path) -> int:
 
 def _link_dir(repo_root: Path, primary_root: Path, name: str, hint: str) -> int:
     if repo_root == primary_root:
+        if not (repo_root / name).is_dir():
+            print(
+                f"SKIP: primary checkout {name}/ not found at {repo_root / name} ({hint})",
+                file=sys.stderr,
+            )
+            return 0
         print(f"OK: {repo_root / name} already present (primary checkout)")
         return 0
     local_dir = repo_root / name
