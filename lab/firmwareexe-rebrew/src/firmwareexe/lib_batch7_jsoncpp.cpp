@@ -5,6 +5,7 @@
 #include <map>
 #include <ostream>
 #include <stack>
+#include <stdexcept>
 #include <string>
 
 // TU layout: two original jsoncpp TUs consolidated here, both
@@ -81,24 +82,29 @@ static __attribute__((used)) void Json::releaseStringValue(char *value, unsigned
 
 namespace Json {
 
-class Exception {
+// Canonical jsoncpp: Exception derives std::exception (jsoncpp.cpp:
+//205, _ZTISt9exception base; _ZTVN4Json9ExceptionE/_ZTVN4Json12RuntimeErrorE/
+//10LogicErrorE 20B slots D1/D0+what). Prior root class emitted a 16B
+// typeinfo chain with no std::exception base and msg_ at +0x08 (4B
+// object on ARM32) vs stock msg_ after the 8B exception subobject;
+// definitions below only touch msg_ via what(), so bound D0/what
+// bodies stay byte-identical once the base is declared.
+class Exception : public std::exception {
 public:
-    virtual ~Exception();
-    virtual const char *what() const;
+    virtual ~Exception() throw();
+    virtual const char *what() const throw();
 protected:
     std::string msg_;
 };
 
-
-
 class RuntimeError : public Exception {
 public:
-    virtual ~RuntimeError();
+    virtual ~RuntimeError() throw();
 };
 
 class LogicError : public Exception {
 public:
-    virtual ~LogicError();
+    virtual ~LogicError() throw();
 };
 
 class Value {
@@ -397,11 +403,11 @@ Json::ValueIterator::ValueIterator()
 
 // ADDRESS: FIRMWAREEXE 0x002adcac
 // SYMBOL: _ZN4Json9ExceptionD0Ev
-Json::Exception::~Exception() {}
+Json::Exception::~Exception() throw() {}
 
 // ADDRESS: FIRMWAREEXE 0x002adccc
 // SYMBOL: _ZNK4Json9Exception4whatEv
-const char *Json::Exception::what() const
+const char *Json::Exception::what() const throw()
 {
     return msg_.c_str();
 }
@@ -495,11 +501,11 @@ Json::PathArgument::~PathArgument() {}
 
 // ADDRESS: FIRMWAREEXE 0x002b6310
 // SYMBOL: _ZN4Json10LogicErrorD0Ev
-Json::LogicError::~LogicError() {}
+Json::LogicError::~LogicError() throw() {}
 
 // ADDRESS: FIRMWAREEXE 0x002b6360
 // SYMBOL: _ZN4Json12RuntimeErrorD0Ev
-Json::RuntimeError::~RuntimeError() {}
+Json::RuntimeError::~RuntimeError() throw() {}
 
 // ADDRESS: FIRMWAREEXE 0x002b8ac8
 // SYMBOL: _ZNK4Json6Reader24getFormatedErrorMessagesEv
