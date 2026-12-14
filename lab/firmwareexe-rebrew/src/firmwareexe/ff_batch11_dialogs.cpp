@@ -37,6 +37,12 @@
 #include <QtGui/QProgressBar>
 #include <QtGui/QTextEdit>
 #include <QtGui/QWidget>
+#include <QtGui/QApplication>
+#include <QtGui/QPalette>
+#include <QtGui/QBrush>
+#include <QtGui/QColor>
+#include <QtCore/QTextStream>
+#include <QtCore/QDebug>
 #include <list>
 #include <memory>
 #include <pthread.h>
@@ -130,6 +136,27 @@ struct SelectDialog;
 struct ConfirmDialog;
 struct GuiderWifi;
 } // namespace Ui
+
+// Stock Ui_NetworkEth (@0x10c7a4) is a class (not Ui:: struct):
+// _ZN13Ui_NetworkEth7setupUiEP7QDialog. Slots follow setupUi ctor
+// PLT: +0x00 heatWidget QWidget, +0x04 description QLabel,
+// +0x08 title QPushButton, +0x0c label QLabel, +0x10
+// connectStatus QToolButton, +0x14 switchEth QToolButton. The
+// Ui::NetworkEth struct above is the pointer-access stub for the
+// already-matched style bodies; this class owns setupUi.
+class QToolButton;
+class Ui_NetworkEth {
+public:
+    QWidget *heatWidget;        // +0x00
+    QLabel *description;        // +0x04
+    QPushButton *title;         // +0x08
+    QLabel *label;              // +0x0c
+    QToolButton *connectStatus; // +0x10
+    QToolButton *switchEth;     // +0x14
+    void setupUi(QDialog *);
+    inline void retranslateUi(QDialog *);
+};
+
 
 class FanRunInfo {
 public:
@@ -260,6 +287,7 @@ public:
 };
 
 GetConfigFile *getConfigFile();
+void getNetworkIp(std::string eth, std::string &ip);
 
 namespace ffupserver {
 enum PackageType {
@@ -964,13 +992,16 @@ public:
 class NetworkEth : public QDialog { // _ZTI10NetworkEth base _ZTI7QDialog
 public:
     static const QMetaObject staticMetaObject;
+    static NetworkEth *instNetworkEth; // 0x6a2024
     static inline QString tr(const char *s, const char *c = 0)
     {
         return staticMetaObject.tr(s, c);
     }
 
-    Ui::NetworkEth *ui; // 0x14
+    Ui_NetworkEth *ui; // 0x14
     QTimer *m_timer;    // 0x18
+    NetworkEth(QWidget *parent = 0);
+    virtual ~NetworkEth();
 
     void connectedStyle(QString ip);
     void notConnectedStyle();
@@ -1170,6 +1201,147 @@ void Home::doTranslationLabel()
     ui->label_19->setText(tr("Polar Code:"));
     ui->label_20->setText(tr("Flash Code:"));
     ui->back->setText(tr("Printer Info"));
+}
+
+
+// ================================================================
+// NetworkEth (0x0010b5b4-0x0010c7a4 + Ui setupUi 0x0010c7a4)
+// ================================================================
+
+// ADDRESS: FIRMWAREEXE 0x0010bdd8
+// SYMBOL: _ZN10NetworkEthD1Ev
+NetworkEth::~NetworkEth()
+{
+    qDebug() << "../source/UI/networkEth.cpp" << "~NetworkEth";
+    if (m_timer) {
+        delete m_timer;
+        m_timer = 0;
+    }
+    instNetworkEth = 0;
+    delete ui;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0010bfac
+// SYMBOL: _ZN10NetworkEthC1EP7QWidget
+NetworkEth::NetworkEth(QWidget *parent) : QDialog(parent), ui(new Ui_NetworkEth)
+{
+    qDebug() << "../source/UI/networkEth.cpp" << "NetworkEth";
+    ui->setupUi(this);
+    setAttribute(Qt::WA_DeleteOnClose);
+    setWindowFlags(Qt::FramelessWindowHint);
+    move(250, 2);
+    instNetworkEth = this;
+    m_timer = new QTimer(this);
+    connect(m_timer, SIGNAL(timeout()), this, SLOT(changeConnectedStatus()));
+    m_timer->setInterval(1000);
+    if (getConfigFile()->configFile()->getEthernetStatus()) {
+        std::string ip;
+        getNetworkIp("eth0", ip);
+        qDebug() << "../source/UI/networkEth.cpp" << " getNetworkIp: " << '"' << QString::fromAscii(ip.data(), ip.size()) << '"';
+        if ((int)ip.size() > 6) {
+            connectedStyle(QString::fromAscii(ip.data(), ip.size()));
+        } else {
+            MainWindow::instMainWindow->setMainNetworkIp("");
+            notConnectedStyle();
+        }
+        ui->switchEth->setIcon(QIcon(ICON_PATH + "settings/network/on.png"));
+    } else {
+        notConnectedStyle();
+        ui->switchEth->setIcon(QIcon(ICON_PATH + "settings/network/off.png"));
+    }
+}
+
+void Ui_NetworkEth::retranslateUi(QDialog *NetworkEth)
+{
+    NetworkEth->setWindowTitle(QApplication::translate("NetworkEth", "Dialog", 0, QApplication::UnicodeUTF8));
+    description->setText(QApplication::translate("NetworkEth", "Please plug the network cable into the \nethernet socket on the back of the printer.", 0, QApplication::UnicodeUTF8));
+    title->setText(QApplication::translate("NetworkEth", "Ethernet", 0, QApplication::UnicodeUTF8));
+    label->setText(QString());
+    connectStatus->setText(QApplication::translate("NetworkEth", "  No connection", 0, QApplication::UnicodeUTF8));
+    switchEth->setText(QString());
+}
+
+// ADDRESS: FIRMWAREEXE 0x0010c7a4
+// SYMBOL: _ZN13Ui_NetworkEth7setupUiEP7QDialog
+void Ui_NetworkEth::setupUi(QDialog *NetworkEth)
+{
+    if (NetworkEth->objectName().isEmpty())
+        NetworkEth->setObjectName(QString::fromUtf8("NetworkEth"));
+    NetworkEth->resize(443, 353);
+    NetworkEth->setStyleSheet(QString::fromUtf8("background-color:#303030;"));
+    heatWidget = new QWidget(NetworkEth);
+    heatWidget->setObjectName(QString::fromUtf8("heatWidget"));
+    heatWidget->setGeometry(QRect(3, 3, 435, 353));
+    heatWidget->setStyleSheet(QString::fromUtf8("background-color:#303030;\nborder:none;\nborder-radius:10px;"));
+    description = new QLabel(heatWidget);
+    description->setObjectName(QString::fromUtf8("description"));
+    description->setGeometry(QRect(15, 150, 411, 211));
+    {
+        QPalette palette;
+        QBrush brush1(QColor(142, 162, 191, 255));
+        brush1.setStyle(Qt::SolidPattern);
+        palette.setBrush(QPalette::Active, QPalette::WindowText, brush1);
+        QBrush brush2(QColor(48, 48, 48, 255));
+        brush2.setStyle(Qt::SolidPattern);
+        palette.setBrush(QPalette::Active, QPalette::Button, brush2);
+        palette.setBrush(QPalette::Active, QPalette::Text, brush1);
+        palette.setBrush(QPalette::Active, QPalette::ButtonText, brush1);
+        palette.setBrush(QPalette::Active, QPalette::Base, brush1);
+        palette.setBrush(QPalette::Active, QPalette::Window, brush1);
+        palette.setBrush(QPalette::Inactive, QPalette::WindowText, brush1);
+        palette.setBrush(QPalette::Inactive, QPalette::Button, brush2);
+        palette.setBrush(QPalette::Inactive, QPalette::Text, brush1);
+        palette.setBrush(QPalette::Inactive, QPalette::ButtonText, brush1);
+        palette.setBrush(QPalette::Inactive, QPalette::Base, brush1);
+        palette.setBrush(QPalette::Inactive, QPalette::Window, brush1);
+        palette.setBrush(QPalette::Disabled, QPalette::WindowText, brush1);
+        palette.setBrush(QPalette::Disabled, QPalette::Button, brush2);
+        palette.setBrush(QPalette::Disabled, QPalette::Text, brush1);
+        palette.setBrush(QPalette::Disabled, QPalette::ButtonText, brush1);
+        palette.setBrush(QPalette::Disabled, QPalette::Base, brush1);
+        palette.setBrush(QPalette::Disabled, QPalette::Window, brush1);
+        description->setPalette(palette);
+        QFont font;
+        font.setWeight(50);
+        font.setStyle(QFont::StyleNormal);
+        font.setWeight(50);
+        description->setFont(font);
+    }
+    description->setStyleSheet(QString::fromUtf8("color: #8EA2BF;\nfont: 18px;"));
+    description->setAlignment(Qt::AlignLeading | Qt::AlignLeft | Qt::AlignTop);
+    description->setWordWrap(true);
+    title = new QPushButton(heatWidget);
+    title->setObjectName(QString::fromUtf8("title"));
+    title->setGeometry(QRect(20, 10, 261, 51));
+    title->setStyleSheet(QString::fromUtf8("QPushButton{color:#FFFFFF;\nfont:20px;\nborder:none;\nbackground-color:#303030;\ntext-align:left;\n}\nQPushButton:focus{outline:none;}"));
+    title->setIconSize(QSize(28, 28));
+    label = new QLabel(heatWidget);
+    label->setObjectName(QString::fromUtf8("label"));
+    label->setGeometry(QRect(20, 70, 400, 2));
+    label->setStyleSheet(QString::fromUtf8("background-color: #4B4B4B;"));
+    connectStatus = new QToolButton(heatWidget);
+    connectStatus->setObjectName(QString::fromUtf8("connectStatus"));
+    connectStatus->setGeometry(QRect(14, 80, 290, 51));
+    connectStatus->setStyleSheet(QString::fromUtf8("border:0px;\ncolor:#BBBBBB;\nfont:20px;"));
+    {
+        QIcon icon;
+        icon.addFile(QString::fromUtf8(":/res/icon/settings/network/cicrle.png"), QSize(), QIcon::Normal, QIcon::Off);
+        connectStatus->setIcon(icon);
+    }
+    connectStatus->setIconSize(QSize(28, 28));
+    connectStatus->setToolButtonStyle(Qt::ToolButtonIconOnly);
+    switchEth = new QToolButton(heatWidget);
+    switchEth->setObjectName(QString::fromUtf8("switchEth"));
+    switchEth->setGeometry(QRect(290, 0, 131, 64));
+    switchEth->setStyleSheet(QString::fromUtf8("border:0px;\nborder-radius:0px;"));
+    {
+        QIcon icon;
+        icon.addFile(QString::fromUtf8(":/res/icon/settings/network/on.png"), QSize(), QIcon::Normal, QIcon::Off);
+        switchEth->setIcon(icon);
+    }
+    switchEth->setIconSize(QSize(120, 64));
+    retranslateUi(NetworkEth);
+    QMetaObject::connectSlotsByName(NetworkEth);
 }
 
 // ================================================================
