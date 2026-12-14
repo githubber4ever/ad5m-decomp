@@ -84,16 +84,13 @@ enum APIType {
 // through SerialObject* occur here, so codegen is unchanged.
 class SerialObject : public QObject {
 public:
-    // Stock _ZN12SerialObject5m_devE @0x6a19c0 (4B .bss sec26,
-    // GLOBAL OBJECT): SerialObject.cpp _GLOBAL__sub_I stores
-    // QString::shared_null @0x6a1598 at [0x6a19b0+16] -- a 4B
-    // QString (one rep pointer on ARM32 Qt4), not a pointer.
-    // Declared-only here (no use in this TU).
-    static QString m_dev;
     void setPlatformHeat(int temp);
     void setNozzleHeat(int temp);
     void setSaveConfig(bool v);
-    int apiClientOpen(); // _ZN12SerialObject13apiClientOpenEv
+    // Canonical void _ZN12SerialObject13apiClientOpenEv @0xb6750
+    // (serial_object.cpp); unused in this TU, kept declared-only
+    // for cross-TU spelling parity (was wrong int spelling).
+    void apiClientOpen();
     QString getTemperatureStr();
     QString sendGcodeCmd(QString cmd, bool wait = true, APIType type = APIType_0, bool a = false, bool b = false);
 };
