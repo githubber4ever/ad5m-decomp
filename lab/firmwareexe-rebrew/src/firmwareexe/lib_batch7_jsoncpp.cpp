@@ -45,6 +45,14 @@
 // asm-labelled to the same _ZN4Json5ValueaSEOS0_ symbol. Under
 // -std=gnu++11 the genuine `Value&&` spelling is used unchanged, so
 // pinned rows are byte-identical.
+// Consolidation verdict (2026-12-14): two original TUs, one file is
+// final -- Json (0x002ad71c..0x002c7050) and OSS Json
+// (0x002fe338..0x00349f48) are VA-disjoint, same -O0 -std=gnu++11
+// -fno-exceptions flags, already grouped as Section 1/2 below with
+// release* helpers at each section top (stock FILE-relative order
+// within each section, not global VA order across the two TUs).
+// Do not split without a rebind; do not merge with jsoncpp.cpp
+// (-O0 without -fno-exceptions, interleaving VAs) or -O2/-O3 TUs.
 
 // =====================================================================
 // Section 1: Json (upstream jsoncpp json_value/json_reader/
@@ -1040,6 +1048,19 @@ AlibabaCloud::OSS::Json::BuiltStyledStreamWriter::~BuiltStyledStreamWriter() {}
 // ADDRESS: FIRMWAREEXE 0x00349f48
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json13OurCharReaderD0Ev
 AlibabaCloud::OSS::Json::OurCharReader::~OurCharReader() {}
+
+// OSS-scope layout guards (mirror of Section 1 Json guards above;
+// same canonical Value shape). Emits no code under pinned flags.
+#if !defined(__LP64__) && !defined(_WIN64) && __cplusplus >= 201103L
+static_assert(sizeof(Value::CZString) == 8, "OSS CZString 8B");
+static_assert(offsetof(Value, value_) == 0x00, "OSS Value value_ +0x00");
+static_assert(offsetof(Value, bits_) == 0x08, "OSS Value bits_ +0x08");
+static_assert(offsetof(Value, comments_) == 0x0c, "OSS Value comments_ +0x0c");
+static_assert(offsetof(Value, start_) == 0x10, "OSS Value start_ +0x10");
+static_assert(offsetof(Value, limit_) == 0x14, "OSS Value limit_ +0x14");
+static_assert(sizeof(Value) == 0x18, "OSS Value 0x18");
+static_assert(sizeof(PathArgument) == 0x0c, "OSS PathArgument 0x0c");
+#endif
 
 } // namespace Json
 } // namespace OSS

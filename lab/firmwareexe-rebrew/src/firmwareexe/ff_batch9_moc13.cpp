@@ -3,10 +3,13 @@
 // Companions in the same stock moc_selectDialog.cpp unit (VA-contiguous
 // 0x2698b0..0x269934, all -O2): metaObject @0x2698b0 in
 // moc_meta_object.cpp, qt_metacast @0x2698dc + qt_metacall @0x269908
-// in moc_metacast.cpp; moc_metacall.cpp holds only a decl-only
-// SelectDialog stub, no body. Keep separate from the hand-written
-// SelectDialog class TU (ff_batch11_dialogs.cpp), as in sibling
-// moc TUs -- moc_* generated units stay distinct from class TUs.
+// in moc_metacast.cpp. moc_metacast.cpp also carries a decl-only
+// in-TU qt_static_metacall body (no ADDRESS anchor there -- the
+// bound/anchored copy is this TU; do not add a second anchor).
+// moc_metacall.cpp holds only a decl-only SelectDialog stub, no
+// body. Keep separate from the hand-written SelectDialog class TU
+// (ff_batch11_dialogs.cpp), as in sibling moc TUs -- moc_* generated
+// units stay distinct from class TUs.
 // Consolidation re-verified 2026-12-14: .symtab VA audit confirms
 // one stock moc_selectDialog.cpp unit split by bound-row ownership
 // (qt_static_metacall here vs metaObject/qt_metacast/qt_metacall

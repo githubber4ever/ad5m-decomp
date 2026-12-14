@@ -7,6 +7,7 @@
 #include <pthread.h>
 #include <sys/socket.h>
 #include <string>
+#include <vector>
 #include <list>
 
 // TU layout: residual -O2 first-party functions in firmwareExe
@@ -29,6 +30,13 @@
 // QWidget stubs above are declaration-only DT_NEEDED Qt surface;
 // std::string find/indexOf helpers they call stay LIBRARY in
 // libstdc++ TUs — do not match-lib these VAs.
+// Consolidation verdict (2026-12-14): residual -O2 TU by design --
+// its 7 classes (ShowFileList/Settings/WIFINAMESPACE::isCountryKeyLine/
+// DownLoadFile/OrcaMulticast/CameraFacade/GuiderWifi) are already
+// bound in their canonical class TUs at other flags/layouts, so
+// these bodies stay here until a rebind re-earns RELOC at the
+// target TU (see per-class notes); do not merge with -O0 ffsdk or
+// real-Qt -ffunction-sections TUs.
 struct QMetaObject {
     enum Call {
         InvokeMetaMethod = 0, ReadOnly = 1, Write = 2,
@@ -457,11 +465,19 @@ bool WIFINAMESPACE::isCountryKeyLine(const std::string &line)
 // DownLoadFile::downloadSaveToStr
 // ============================================================
 
+// Canonical libcurl surface per ff_batch10_net_cloud.cpp (CURL
+// typedef + curl_slist/curl_httppost fwd decls, same extern "C").
 extern "C" {
-void *curl_easy_init(void);
-int curl_easy_setopt(void *curl, int opt, ...);
-int curl_easy_perform(void *curl);
-void curl_easy_cleanup(void *curl);
+typedef void CURL;
+struct curl_slist;
+struct curl_httppost;
+CURL *curl_easy_init(void);
+void curl_easy_cleanup(CURL *curl);
+int curl_easy_setopt(CURL *curl, int option, ...);
+int curl_easy_perform(CURL *curl);
+int curl_formadd(struct curl_httppost **httppost, struct curl_httppost **last_post, ...);
+struct curl_slist *curl_slist_append(struct curl_slist *list, const char *string);
+void curl_slist_free_all(struct curl_slist *list);
 void curl_global_cleanup(void);
 int curl_global_init(long flags);
 }
@@ -488,7 +504,7 @@ public:
 int DownLoadFile::downloadSaveToStr(const char *url, char *out)
 {
     int ret = -1;
-    void *curl = curl_easy_init();
+    CURL *curl = curl_easy_init();
     if (curl) {
         curl_easy_setopt(curl, 10002, url);
         if (m_connectTime > 0) {
@@ -517,12 +533,23 @@ int DownLoadFile::downloadSaveToStr(const char *url, char *out)
 // OrcaMulticast::stop
 // ============================================================
 
-// Decl-only ::Utils surface needed only by stop() below (body
-// @0x00216f0c bound in ff_batch7_controllers.cpp; see
-// ff_batch10_utils.cpp). No definition here, so no code emitted.
+// Decl-only ::Utils surface needed only by stop() below: canonical
+// class is ff_batch10_utils.cpp (Utils::*, 9 bound rows + this
+// decl; body @0x00216f0c bound in ff_batch7_controllers.cpp, same
+// -O2 flags). Decl-only here emits no code -- stop() calls it as
+// in stock OrcaMulticast TU (0x0020ff48 precedes Utils 0x00216b18).
 class Utils {
 public:
+    static std::string leftTrim(const std::string &str);
+    static std::string rightTrim(const std::string &str);
+    static std::string trim(const std::string &str);
+    static std::string toUpper(const std::string &str);
+    static std::string toLower(const std::string &str);
+    static std::string combine(const std::string &dir, const std::string &name);
+    static bool startWith(const std::string &str, const std::string &prefix, bool ignoreCase);
+    static bool endWith(const std::string &str, const std::string &suffix, bool ignoreCase);
     static bool isThreadExists(unsigned long tid);
+    static std::vector<std::string> split(const std::string &str);
 };
 
 class OrcaMulticast {

@@ -1,17 +1,23 @@
-// TU layout: global Utils -O2 -std=gnu++11, single original TU Utils.cpp
-// (firmwareExe .symtab: Utils cluster 0x00216b18-0x00216f20; leftTrim
-// 0x216b18 through split 0x216f20 in VA order, all 10 same flags - see
-// rebrew-functions.toml). Distinct from ffsdk::Utils (-O0, ff_batch8_ffsdk2.cpp
-// Utils.cpp block). Utils::isThreadExists @0x00216f0c is the 10th
-// member, interleaved between endWith @0x00216eb8 and split @0x00216f20;
-// its body stays bound in ff_batch7_controllers.cpp (same -O2 flags, its
-// singleton decl there) -- rehoming it here needs a rebrew rebind (see
-// ff_batch7_controllers.cpp TU-boundary note), so only the decl below
-// (no body, no anchor) completes this class; decl-only emits no code.
-// Do not merge with -O0 ffsdk TUs: ::Utils (-O2 std::string helpers) and
-// ffsdk::Utils (-O0, ff_batch8_ffsdk2.cpp) are distinct classes with
-// distinct mangling (_ZN5Utils... vs _ZN5ffsdk5Utils...); neither is a
-// duplicate declaration of the other.
+// TU layout: global Utils.cpp (-O2 -std=gnu++11, single original TU,
+// firmwareExe .symtab FILE block): leftTrim 0x00216b18 through the
+// boost-regex split overload 0x00217060, VA-ascending contiguous
+// (0x216ad4 is OrcaMulticast-preceding _Rep dispose, not Utils).
+// Members in VA order: leftTrim/rightTrim/trim/toUpper/toLower/combine/
+// startWith/endWith/isThreadExists/split(std::string)/
+// split(boost::regex, bool). Bound here (9 rows, -O2 -std=gnu++11 in
+// rebrew-functions.toml): the 8 string helpers + split(std::string).
+// isThreadExists body @0x00216f0c stays bound in
+// ff_batch7_controllers.cpp (same -O2 flags; rehome needs a rebrew
+// rebind there first -- decl-only below emits no code, do not add a
+// second body). Boost split @0x00217060 has no toml row/file bind
+// and needs a boost::basic_regex surface this stub TU lacks --
+// out of scope here, not omitted by accident.
+// Distinct from ffsdk::Utils (-O0, ff_batch8_ffsdk2.cpp Utils.cpp
+// block): ::Utils (-O2) vs ffsdk::Utils (-O0) are distinct classes
+// (_ZN5Utils... vs _ZN5ffsdk5Utils...); do NOT merge -O0 ffsdk TUs
+// with this -O2 Qt/std TU. Consolidation verdict (2026-12-14):
+// class-complete except the two noted members above; no further
+// merge into this file without a rebind + boost surface.
 
 #include <stdint.h>
 #include <stddef.h>
@@ -83,7 +89,8 @@ std::string Utils::trim(const std::string &str)
 std::string Utils::toUpper(const std::string &str)
 {
     std::string res = str;
-    std::transform(str.begin(), str.end(), res.begin(), toupper);
+    std::transform(str.begin(), str.end(), res.begin(),
+                   [](char ch) { return static_cast<char>(::toupper(static_cast<unsigned char>(ch))); });
     return res;
 }
 
@@ -92,7 +99,8 @@ std::string Utils::toUpper(const std::string &str)
 std::string Utils::toLower(const std::string &str)
 {
     std::string res = str;
-    std::transform(str.begin(), str.end(), res.begin(), tolower);
+    std::transform(str.begin(), str.end(), res.begin(),
+                   [](char ch) { return static_cast<char>(::tolower(static_cast<unsigned char>(ch))); });
     return res;
 }
 

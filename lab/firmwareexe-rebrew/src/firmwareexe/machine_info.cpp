@@ -16,6 +16,13 @@
 // only the 26 thin wrappers above are owned here. Consolidating
 // the heavier methods in would need rebinding their file= entries
 // in rebrew-functions.toml (out of scope) -- not a plain move.
+// Consolidation verdict (2026-12-14): class-owned TU is final for
+// the 26 wrappers; sibling MachineInfo bodies stay in their TUs
+// (slot_debug in ff_batch7_extra.cpp, initWidget/receiveData in
+// mainwindow/serial neighbours, moc trio 0x0026da14..0x0026de5c in
+// moc_* TUs) until a rebind re-earns RELOC at this TU -- .symtab
+// cluster is 123 MachineInfo symbols (incl. _GLOBAL__sub_I, TI/TV,
+// translator/inst globals), not a single-file merge.
 
 // Real Qt 4.8.6 headers when built with the Qt include path (same
 // __has_include pattern as moc_ui_signals.cpp/moc_serial_object.cpp);
