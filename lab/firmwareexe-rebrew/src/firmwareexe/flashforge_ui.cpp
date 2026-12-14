@@ -36,6 +36,7 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <string>
+#include <termios.h>
 
 class QPaintEvent;
 class QTimer;
@@ -48,6 +49,20 @@ class QMovie;
 class QMutex;
 class SerialObject;
 class Ui_Filament;
+// Qt 4.8.6 qstring.h/qlist.h: QString holds single Data* d and
+// QList<T> holds single Data* d (4B ARM32 each). Trivial stub
+// spellings (no ctor/dtor declared) so ShowFileList/
+// ShowCameraPicture below carry the canonical QString/QList
+// value types (include/classes/ShowFileList.h m_selectedList
+// +0x14, m_curPath +0x38) instead of uint8_t[4]; same 4B slots,
+// no body in this TU touches them. Cf. ff_batch7_ui2.cpp stub.
+class QString {
+    void *d;
+};
+template <typename T>
+class QList {
+    void *d;
+};
 
 namespace std {
 template <typename T>
@@ -219,15 +234,15 @@ public:
     // still landed right by coincidence. Head now matches canonical
     // ff_batch11_print_wifi.cpp offsets; accessed arrays unchanged.
     uint8_t pad0[0x10];
-    uint8_t m_selectedList[4]; // +0x14 (QList<QString> there)
+    QList<QString> m_selectedList; // +0x14 (QList<QString> value, 4B)
     uint8_t pad18[0x20 - 0x18];
-    uint8_t m_queue[12];       // +0x20 (std::vector there)
+    uint8_t m_queue[12];       // +0x20 (std::vector<ffsdk::FileInfo> there)
     int m_fromWhere;           // +0x2c
     uint8_t pad30[2];          // +0x30..+0x31
     bool m_bSubDir;            // +0x32
     bool m_bPreBuildCopy;      // +0x33
     uint8_t pad34[4];          // +0x34..+0x37
-    uint8_t m_curPath[4];      // +0x38 (QString there)
+    QString m_curPath;         // +0x38 (QString value, 4B)
     uint8_t pad3c[4];          // +0x3c..+0x3f
     uint8_t *ui;               // +0x40 (Ui_ShowFileList* there)
     // Canonical per ff_batch11_print_wifi.cpp / ff_batch7_app.cpp
@@ -613,17 +628,16 @@ public:
     int m_fd;                   // +0x08
     // Carved per canonical ff_batch9_dtors_extra.cpp Serial
     // (ff_batch10_serial_qtlog.cpp ctor): std::string heads
-    // m_dev/m_s2/m_s3 @+0x0c/+0x10/+0x14 (4B stubs here, cf. _S in
-    // oss TUs), termios pair 60B each @+0x18/+0x54, m_buf @+0x90.
-    // Sub-object types not spelled (termios needs <termios.h> +
-    // std::string ctor calls that would change setShutDown codegen);
-    // named byte spans only, offsets identical.
-    uint8_t m_dev[4];   // +0x0c (std::string there)
-    uint8_t m_s2[4];    // +0x10 (std::string there)
-    uint8_t m_s3[4];    // +0x14 (std::string there)
-    uint8_t m_oldTermios[60]; // +0x18 (struct termios there)
-    uint8_t m_newTermios[60]; // +0x54 (struct termios there)
-    uint8_t m_buf_ptr[4];     // +0x90 (char* there)
+    // m_dev/m_s2/m_s3 @+0x0c/+0x10/+0x14 (4B COW strings), termios
+    // pair 60B each @+0x18/+0x54, m_buf @+0x90. Typed spellings
+    // match ff_batch9_dtors_extra.cpp 1:1 (same sizes/offsets);
+    // setShutDown touches only +0xa8, so codegen is unchanged.
+    std::string m_dev;   // +0x0c
+    std::string m_s2;    // +0x10
+    std::string m_s3;    // +0x14
+    struct termios m_oldTermios; // +0x18 (60B)
+    struct termios m_newTermios; // +0x54 (60B)
+    char *m_buf;                 // +0x90
     int m_bufSize;            // +0x94 (ctor init 4096)
     int m_bufPos;             // +0x98 (recv consumed offset)
     int m_bufLen;             // +0x9c (recv buffered length)
@@ -945,9 +959,9 @@ public:
     // the +0x38.. arrays); byte spans only via named pads,
     // offsets/sizes identical.
     uint8_t pad0[0x18];
-    uint8_t m_selectedList[4]; // +0x18 (QList<QString> head there)
+    QList<QString> m_selectedList; // +0x18 (QList<QString> value, 4B)
     uint8_t pad1c[0x24 - 0x1c];
-    uint8_t m_files[12];       // +0x24 (std::vector there)
+    uint8_t m_files[12];       // +0x24 (std::vector<CameraFileItem> there)
     uint8_t m_mode[4];         // +0x30 (ShowCameraImageVideo there)
     uint8_t pad34[0x38 - 0x34];
     // Canonical per ff_batch11_print_wifi.cpp / camera_ui.cpp /
@@ -1376,8 +1390,8 @@ public:
     // Sub-object types are not spelled here (bodies touch only
     // +0x344); byte spans only via named pads, offsets identical.
     uint8_t pad0[0x33c];
-    uint8_t m_snapDir[4];      // +0x33c (std::string there)
-    uint8_t m_snapFileName[4]; // +0x340 (std::string there)
+    std::string m_snapDir;      // +0x33c (std::string value, 4B)
+    std::string m_snapFileName; // +0x340 (std::string value, 4B)
     int m_cameraCaptureWaitTime; // +0x344
 
     int setCameraCaptureWaitTime(int time);
