@@ -1,11 +1,18 @@
 // TU boundary (consolidation review): single library TU
-// (libqrencode mask.c), verified VA-contiguous in firmwareExe
-// .symtab (nm -S): Mask_mask0..7 0x2d57c4..0x2d5a78,
-// Mask_calcN1N3 0x2d5b04, Mask_evaluateSymbol 0x2d5b8c,
-// Mask_writeFormatInformation 0x002d5d38, Mask_makeMask
-// 0x002d5dd0, Mask_mask 0x002d5e24 -- bodies below in VA order. One C flag set;
-// already consolidated (stock libqrencode mask.c CU), do not
-// merge with C++ batch TUs or lib_batch7_paho_mqtt.c.
+// (libqrencode 4.0.2 mask.c, third_party/libqrencode/mask.c),
+// verified VA-contiguous in firmwareExe .symtab (nm -S):
+// Mask_mask0..7 0x2d57c4..0x2d5a78, Mask_calcN1N3 0x2d5b04,
+// Mask_evaluateSymbol 0x2d5b8c, Mask_writeFormatInformation
+// 0x002d5d38, Mask_makeMask 0x002d5dd0, Mask_mask 0x002d5e24 --
+// bodies below in VA order. One C flag set (-O2, per
+// rebrew-functions.toml verification cflags); already
+// consolidated (stock libqrencode mask.c CU), do not merge
+// with C++ batch TUs or lib_batch7_paho_mqtt.c. Local helpers
+// Mask_calcN2/Mask_calcRunLengthH/V (inlined into
+// Mask_evaluateSymbol @0x2d5b8c, no .symtab rows) and the
+// 8-entry maskMakers table @0x6188c8 are part of this TU;
+// the MQR twin table @0x618a7c (MMask_* @0x2d60dc..) is a
+// separate CU and must not be bound here.
 
 #include <stddef.h>
 #include <stdlib.h>

@@ -3,9 +3,20 @@
 // .symtab: helpers span disjoint clusters (MQTTAsync_setTrace*
 // 0x382018/0x38201c, getVersionInfo 0x382020, strerror 0x382074,
 // freeMessage 0x3821a4 .. sleep 0x382900; Tree*/List* 0x3910e4..
-// 0x3975cc) -- collected here only because they share the Paho
-// -O3/-fPIC flag set, not VA contiguity. Already consolidated;
-// do not merge with C++ batch TUs or mask.c.
+// 0x3975cc) -- collected here only because they share one verified
+// flag set, not VA contiguity: stock -O2 (rebrew-functions.toml
+// verification cflags for the 13 bound rows), with per-function
+// -O2 -fno-merge-constants -ffunction-sections at freeMessage
+// (0x3821a4) and sleep (0x382900) only -- see notes at those VAs.
+// (Upstream match-lib dry-run with -O3 -DNDEBUG -fPIC also matches
+// 156 symbols, but the bound rows here verify at -O2; do not
+// retune this TU to -O3/-fPIC.) Bodies are upstream-verbatim
+// (MQTTAsync.c getVersionInfo/strerror/freeMessage/free/malloc,
+// MQTTAsyncUtils.c sleep, Tree.c/LinkedList.c/Base64.c/
+// MQTTProperties.c/MQTTProtocolClient.c helpers) except for the
+// s_asyncGlobals span model and StackTrace line constants pinned
+// to stock __LINE__ (MQTTAsync.c:1821../MQTTAsyncUtils.c:105..).
+// Already consolidated; do not merge with C++ batch TUs or mask.c.
 
 #include <stdint.h>
 #include <stddef.h>
