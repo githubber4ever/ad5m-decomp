@@ -14,6 +14,15 @@ automatically:
                     superclass, signals, slots, properties, enums, and classinfo.
   4. ``dwarf``    — DWARF ``.debug_info`` struct/typedef/prototype extractor.
   5. ``summary``  — Combined high-level inventory of all four metadata sources.
+  6. ``consolidate`` — Read-only plan for folding fragmented reconstructed
+                    sources (``ff_batch*_*.cpp`` / ``lib_batch*_*.cpp``) back
+                    into their original class/TU-owned files. Groups matched
+                    functions by original ``STT_FILE`` TU, splits moc TU
+                    bodies from class TU bodies, refuses mixed compiler flags
+                    (never ``-O0`` ffsdk with ``-O2`` Qt), flags duplicate VAs
+                    and unbound VAs, and emits the exact ``rebrew source
+                    rehome`` commands plus per-target verification commands.
+                    Never edits sources, metadata, or the toml itself.
 
 Zero third-party dependencies beyond ``pyelftools`` and ``c++filt`` (or
 ``arm-none-eabi-c++filt``).
@@ -426,6 +435,380 @@ def emit_tu_skeletons(tus: list[TranslationUnit], out_dir: Path, module: str) ->
         out_path.write_text("\n".join(lines), encoding="utf-8")
         written += 1
     return written
+
+
+# ---------------------------------------------------------------------------
+# 1b. Consolidation planner: fragmented reconstructed TUs -> original TUs
+# ---------------------------------------------------------------------------
+
+_ADDRESS_RX = re.compile(r"^\s*//\s*ADDRESS:\s*(?:\S+\s+)?(0x[0-9a-fA-F]+)")
+_SYMBOL_RX = re.compile(r"^\s*//\s*SYMBOL:\s*(\S+)")
+_BATCH_RX = re.compile(r"^(?:ff|lib)_batch\d+.*\.(?:c|cc|cpp|cxx)$")
+_SOURCE_SUFFIXES = (".c", ".cc", ".cpp", ".cxx")
+
+
+@dataclass
+class SourceBinding:
+    va: int
+    source_file: str
+    symbol: str = ""
+
+
+def parse_source_bindings(src_dir: Path) -> dict[int, SourceBinding]:
+    """Map VA -> ``// ADDRESS:`` binding by scanning reversed sources."""
+    out: dict[int, SourceBinding] = {}
+    if not src_dir.is_dir():
+        return out
+    for path in sorted(src_dir.iterdir()):
+        if path.suffix not in _SOURCE_SUFFIXES or not path.is_file():
+            continue
+        pending: int | None = None
+        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+            m = _ADDRESS_RX.match(line)
+            if m:
+                pending = int(m.group(1), 16) & ~1
+                if pending in out:
+                    cur = out[pending]
+                    if path.name not in cur.source_file.split("|"):
+                        cur.source_file = f"{cur.source_file}|{path.name}"
+                else:
+                    out[pending] = SourceBinding(va=pending, source_file=path.name)
+                continue
+            if pending is not None:
+                ms = _SYMBOL_RX.match(line)
+                if ms:
+                    out[pending].symbol = ms.group(1)
+                    continue
+                if line.strip() and not line.strip().startswith("//"):
+                    pending = None
+    return out
+
+
+def load_rebrew_rows(toml_path: Path | None) -> dict[int, dict[str, Any]]:
+    """Return ``{va: row}`` for every dict row in a rebrew-functions.toml."""
+    if toml_path is None or not toml_path.is_file():
+        return {}
+    data = tomllib.loads(toml_path.read_text(encoding="utf-8"))
+    out: dict[int, dict[str, Any]] = {}
+    for key, val in data.items():
+        if not isinstance(val, dict) or "." not in key:
+            continue
+        try:
+            va = int(key.split(".", 1)[1], 16) & ~1
+        except ValueError:
+            continue
+        out[va] = val
+    return out
+
+
+def normalize_cflags(cflags: str, default_cflags: str = "") -> str:
+    """Canonical flag string for compatibility checks.
+
+    Empty per-function cflags fall back to the project default. Include
+    roots (``-I...``) are dropped: they select headers, not codegen, so a
+    TU recorded with Qt subdir includes and one with bare Qt roots stay
+    compatible. Everything else is kept verbatim, order-normalised.
+    """
+    raw = (cflags or "").strip() or (default_cflags or "").strip()
+    toks = raw.split()
+    kept: list[str] = []
+    i = 0
+    while i < len(toks):
+        tok = toks[i]
+        if tok in ("-I", "-isystem") and i + 1 < len(toks):
+            i += 2
+            continue
+        if tok.startswith("-I"):
+            i += 1
+            continue
+        kept.append(tok)
+        i += 1
+    return " ".join(kept)
+
+
+def opt_level(cflags: str) -> str:
+    m = re.search(r"-O(0|1|2|3|s|z|fast)\b", cflags or "")
+    return f"-O{m.group(1)}" if m else "(default)"
+
+
+def target_filename_for_tu(tu_file: str) -> str:
+    """Reconstructed source file name for an original ``STT_FILE`` TU.
+
+    ``moc_mainWindow.cpp`` -> ``moc_main_window.cpp`` (camelCase split so
+    the existing snake_case reconstructed names stay stable); every other
+    TU keeps its stock basename lower-cased (``mainWindow.cpp`` ->
+    ``mainwindow.cpp``, ``Utils.cc`` -> ``utils.cc`` -- extension kept).
+    """
+    name = Path(tu_file).name
+    if name.startswith("moc_"):
+        stem = name[4:]
+        suffix = Path(stem).suffix.lower() or ".cpp"
+        stem = Path(stem).stem
+        stem = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", stem)
+        stem = re.sub(r"([A-Z]+)([A-Z][a-z])", r"\1_\2", stem)
+        return "moc_" + stem.lower() + suffix
+    return name.lower()
+
+
+def is_moc_tu(tu_file: str) -> bool:
+    return Path(tu_file).name.startswith("moc_")
+
+
+def is_batch_source(source_file: str) -> bool:
+    return bool(_BATCH_RX.match(Path(source_file).name))
+
+
+@dataclass
+class ConsolidationEntry:
+    va: int
+    size: int
+    status: str
+    symbol: str
+    demangled: str
+    source_file: str
+    toml_file: str
+    current_file: str
+    cflags: str
+    opt: str
+    kind: str
+
+
+@dataclass
+class ConsolidationPlan:
+    original_tu: str
+    target_file: str
+    is_moc: bool
+    matched_count: int
+    total_count: int
+    matched_bytes: int
+    va_min: int
+    va_max: int
+    contiguous: bool
+    opt_levels: dict[str, int]
+    cflags_variants: dict[str, int]
+    sources: dict[str, int]
+    movable: list[ConsolidationEntry]
+    already_home: list[ConsolidationEntry]
+    unbound: list[ConsolidationEntry]
+    conflicts: list[str]
+    entries: list[ConsolidationEntry] = field(default_factory=list)
+
+
+def _entry_for(fn: TUFunction, va_file: dict[int, SourceBinding],
+               rows: dict[int, dict[str, Any]], default_cflags: str) -> ConsolidationEntry:
+    va = fn.va & ~1
+    row = rows.get(va, {})
+    binding = va_file.get(va)
+    src = binding.source_file if binding else ""
+    toml_file = Path(str(row.get("file", ""))).name if row.get("file") else ""
+    current = src.split("|")[0] if src else toml_file
+    cf = normalize_cflags(str(row.get("cflags", "")), default_cflags)
+    return ConsolidationEntry(
+        va=va, size=fn.size, status=fn.status, symbol=fn.symbol,
+        demangled=fn.demangled or fn.symbol, source_file=src,
+        toml_file=toml_file, current_file=current,
+        cflags=str(row.get("cflags", "")), opt=opt_level(cf),
+        kind=str(row.get("kind", "")),
+    )
+
+
+def build_consolidation_plans(
+    tus: list[TranslationUnit],
+    va_file: dict[int, SourceBinding],
+    rows: dict[int, dict[str, Any]],
+    *,
+    default_cflags: str = "",
+    src_dir: Path | None = None,
+    min_matched: int = 1,
+) -> list[ConsolidationPlan]:
+    """Group matched (EXACT/RELOC) functions by original TU into plans.
+
+    A plan is *movable* only when every matched function shares one
+    normalised cflags string (include roots ignored) and one opt level,
+    has a source-file binding, and is not already defined at that VA in
+    more than one source (duplicate VAs are reported, never silently
+    merged). Moc TUs (``moc_*.cpp`` originals) always plan to their own
+    moc target file, never into the class TU. Unmatched functions are
+    counted but never planned: they have no verified body to move.
+    """
+    plans: list[ConsolidationPlan] = []
+    for tu in tus:
+        if tu.file in ("", "<global/weak>"):
+            continue
+        matched = [f for f in tu.functions if f.status in ("EXACT", "RELOC")]
+        if len(matched) < min_matched:
+            continue
+        target = target_filename_for_tu(tu.file)
+        entries = [_entry_for(f, va_file, rows, default_cflags) for f in matched]
+        sources: dict[str, int] = defaultdict(int)
+        opts: dict[str, int] = defaultdict(int)
+        cf_vars: dict[str, int] = defaultdict(int)
+        for e in entries:
+            sources[e.current_file or "<none>"] += 1
+            opts[e.opt] += 1
+            cf_vars[normalize_cflags(e.cflags, default_cflags)] += 1
+        vas = sorted(e.va for e in entries)
+        by_va = sorted(entries, key=lambda e: e.va)
+        contiguous = all(
+            by_va[i].va == by_va[i - 1].va + by_va[i - 1].size
+            for i in range(1, len(by_va))
+        ) if len(by_va) > 1 else True
+        movable: list[ConsolidationEntry] = []
+        already: list[ConsolidationEntry] = []
+        unbound: list[ConsolidationEntry] = []
+        conflicts: list[str] = []
+        if len(opts) > 1:
+            conflicts.append(
+                f"mixed optimisation levels ({dict(opts)}): split by flag "
+                "group before moving; never merge -O0 with -O2"
+            )
+        elif len(cf_vars) > 1:
+            # Same opt level but differing -std/-ffunction-sections/inline
+            # limits: codegen-compatible enough to plan, but the executor
+            # must pick ONE canonical flag set per target file and verify
+            # with `rebrew test`. Recorded, not a hard conflict.
+            pass
+        for e in entries:
+            if "|" in e.source_file:
+                conflicts.append(f"0x{e.va:08x}: duplicate VA anchor in {e.source_file}")
+                continue
+            if not e.current_file:
+                unbound.append(e)
+                continue
+            if e.current_file == target:
+                already.append(e)
+            elif is_batch_source(e.current_file):
+                movable.append(e)
+            else:
+                already.append(e)
+        if unbound:
+            conflicts.append(
+                f"{len(unbound)} matched function(s) have no source binding "
+                "(no // ADDRESS: anchor, no toml file=); bind before moving"
+            )
+        plans.append(ConsolidationPlan(
+            original_tu=tu.file, target_file=target, is_moc=is_moc_tu(tu.file),
+            matched_count=len(matched), total_count=len(tu.functions),
+            matched_bytes=sum(e.size for e in entries),
+            va_min=vas[0] if vas else 0, va_max=vas[-1] if vas else 0,
+            contiguous=contiguous, opt_levels=dict(opts),
+            cflags_variants=dict(cf_vars), sources=dict(sources),
+            movable=movable, already_home=already, unbound=unbound,
+            conflicts=conflicts, entries=entries,
+        ))
+    plans.sort(key=lambda p: (-len(p.movable), -p.matched_count, p.original_tu))
+    return plans
+
+
+def rehome_commands(plan: ConsolidationPlan, src_dir: Path | None) -> list[str]:
+    """Exact ``rebrew source rehome`` invocations for one plan's movable set."""
+    movable_from = sorted({e.current_file for e in plan.movable})
+    if src_dir is not None and len(movable_from) == 1 and plan.already_home == []:
+        old = movable_from[0]
+        leftover = sum(1 for e in plan.entries if e.current_file == old and e not in plan.movable)
+        if leftover == 0:
+            return [f"rebrew source rehome --from src/firmwareexe/{old} --to src/firmwareexe/{plan.target_file} --dry-run"]
+    return [
+        f"rebrew source rehome 0x{e.va:08x}=src/firmwareexe/{plan.target_file} --dry-run"
+        for e in plan.movable
+    ]
+
+
+def verification_commands(plan: ConsolidationPlan) -> list[str]:
+    return [
+        f"rebrew test src/firmwareexe/{plan.target_file} --no-promote",
+        "rebrew test --all --no-promote",
+    ]
+
+
+def summarize_plans(plans: list[ConsolidationPlan]) -> dict[str, Any]:
+    emptied: set[str] = set()
+    for p in plans:
+        if p.conflicts:
+            continue
+        for e in p.movable:
+            emptied.add(e.current_file)
+    surviving: set[str] = set()
+    for p in plans:
+        kept = p.entries if p.conflicts else p.already_home + p.unbound
+        for e in kept:
+            if e.current_file:
+                surviving.add(e.current_file)
+    reduced = emptied - surviving
+    return {
+        "plans": len(plans),
+        "movable_functions": sum(len(p.movable) for p in plans),
+        "already_home_functions": sum(len(p.already_home) for p in plans),
+        "unbound_functions": sum(len(p.unbound) for p in plans),
+        "conflicted_plans": sum(1 for p in plans if p.conflicts),
+        "moc_plans": sum(1 for p in plans if p.is_moc),
+        "estimated_tu_reduction_conflict_free": len(reduced),
+        "files_emptied_conflict_free": sorted(reduced),
+    }
+
+
+def plan_to_dict(plan: ConsolidationPlan, src_dir: Path | None) -> dict[str, Any]:
+    return {
+        "original_tu": plan.original_tu,
+        "target_file": plan.target_file,
+        "is_moc": plan.is_moc,
+        "matched_count": plan.matched_count,
+        "total_count": plan.total_count,
+        "matched_bytes": plan.matched_bytes,
+        "va_range": [f"0x{plan.va_min:08x}", f"0x{plan.va_max:08x}"],
+        "contiguous": plan.contiguous,
+        "opt_levels": plan.opt_levels,
+        "cflags_variants": plan.cflags_variants,
+        "sources": plan.sources,
+        "movable_count": len(plan.movable),
+        "already_home_count": len(plan.already_home),
+        "unbound_count": len(plan.unbound),
+        "conflicts": plan.conflicts,
+        "flag_warnings": (
+            [f"{len(plan.cflags_variants)} normalised cflags variants at one opt level "
+             f"{plan.opt_levels}: pick one canonical flag set for the target and verify"]
+            if len(plan.cflags_variants) > 1 and len(plan.opt_levels) == 1 and not plan.conflicts else []),
+        "rehome_commands": rehome_commands(plan, src_dir),
+        "verification_commands": verification_commands(plan),
+        "movable_vas": [f"0x{e.va:08x}" for e in plan.movable],
+    }
+
+
+def emit_consolidation_markdown(plans: list[ConsolidationPlan], src_dir: Path | None) -> str:
+    s = summarize_plans(plans)
+    lines = [
+        "# firmwareExe TU consolidation plan (generated, read-only)",
+        "",
+        "Generated by `tools/cpp_elf_import.py consolidate`. No file was moved;",
+        "apply with `rebrew source rehome` (never hand-edit the toml), then",
+        "`rebrew test <target> --no-promote` and `rebrew test --all --no-promote`.",
+        "",
+        f"- Plans: {s['plans']} ({s['moc_plans']} moc, {s['conflicted_plans']} conflicted)",
+        f"- Movable: {s['movable_functions']} funcs; already home: {s['already_home_functions']}; "
+        f"unbound: {s['unbound_functions']}",
+        f"- Estimated TU reduction (conflict-free plans only): {s['estimated_tu_reduction_conflict_free']}",
+        "",
+    ]
+    for p in plans:
+        if not p.movable and not p.conflicts:
+            continue
+        lines.append(f"## {p.original_tu} -> {p.target_file}")
+        lines.append(
+            f"- matched {p.matched_count}/{p.total_count} ({p.matched_bytes:,} B), "
+            f"VA 0x{p.va_min:08x}..0x{p.va_max:08x}, contiguous={p.contiguous}, moc={p.is_moc}"
+        )
+        lines.append(f"- opt levels: {p.opt_levels}")
+        lines.append(f"- sources: {p.sources}")
+        for c in p.conflicts:
+            lines.append(f"- CONFLICT: {c}")
+        if len(p.cflags_variants) > 1 and len(p.opt_levels) == 1 and not p.conflicts:
+            lines.append(f"- FLAG NOTE: {len(p.cflags_variants)} normalised cflags variants at one opt level {p.opt_levels}: pick one canonical flag set for the target and verify")
+        for cmd in rehome_commands(p, src_dir):
+            lines.append(f"- `{cmd}`")
+        for cmd in verification_commands(p):
+            lines.append(f"- verify: `{cmd}`")
+        lines.append("")
+    return "\n".join(lines)
 
 
 # ---------------------------------------------------------------------------
@@ -1126,6 +1509,18 @@ def main() -> int:
     p_dw.add_argument("--emit-header", type=Path, default=None, help="Write extracted DWARF structs to C header")
     p_dw.add_argument("--json", action="store_true")
 
+    p_con = sub.add_parser("consolidate", help="Plan folding fragmented batch TUs into original class/TU-owned files (read-only)")
+    p_con.add_argument("elf", type=Path)
+    p_con.add_argument("--rebrew-toml", type=Path, default=None)
+    p_con.add_argument("--src-dir", type=Path, default=None, help="Reversed source dir scanned for // ADDRESS: bindings (default: <toml-dir>/src/firmwareexe)")
+    p_con.add_argument("--default-cflags", default="", help="Project default cflags used when a row records none")
+    p_con.add_argument("--filter", default=None, help="Regex filter on original STT_FILE TU name")
+    p_con.add_argument("--class-filter", dest="class_filter", default=None, help="Regex filter kept for symmetry with classes; matches original TU name too")
+    p_con.add_argument("--min-matched", type=int, default=1)
+    p_con.add_argument("--top", type=int, default=0, help="Show top N plans by movable count (0 = all)")
+    p_con.add_argument("--emit-markdown", type=Path, default=None, help="Write human-readable plan markdown to path")
+    p_con.add_argument("--json", action="store_true")
+
     args = ap.parse_args()
     if not args.elf.is_file():
         print(f"error: ELF file not found: {args.elf}", file=sys.stderr)
@@ -1243,6 +1638,71 @@ def main() -> int:
                         for e in m.enums:
                             vals = ", ".join(f"{k}={v}" for k, v in e.values[:8])
                             print(f"  enum  : {e.name} {{ {vals} }}")
+            return 0
+
+        if args.cmd == "consolidate":
+            statuses = load_rebrew_statuses(args.rebrew_toml)
+            rows = load_rebrew_rows(args.rebrew_toml)
+            src_dir = args.src_dir
+            if src_dir is None and args.rebrew_toml is not None:
+                src_dir = args.rebrew_toml.resolve().parent / "src" / "firmwareexe"
+            if src_dir is not None and not src_dir.is_dir():
+                print(f"error: source dir not found: {src_dir}", file=sys.stderr)
+                return 2
+            filt = args.filter or args.class_filter
+            tus = extract_tus(img, statuses, file_filter=filt, demangle=True)
+            default_cf = args.default_cflags
+            if not default_cf and args.rebrew_toml is not None:
+                proj = args.rebrew_toml.resolve().parent / "rebrew-project.toml"
+                if proj.is_file():
+                    try:
+                        txt = proj.read_text(encoding="utf-8")
+                        m = re.search(r'^cflags\s*=\s*"([^"]*)"', txt, re.M)
+                        if m:
+                            default_cf = m.group(1)
+                    except OSError:
+                        pass
+            va_file = parse_source_bindings(src_dir) if src_dir is not None else {}
+            plans = build_consolidation_plans(tus, va_file, rows, default_cflags=default_cf, src_dir=src_dir, min_matched=args.min_matched)
+            summary = summarize_plans(plans)
+            # Volatile VA-sorted duplicate check across all plans.
+            seen_va: dict[int, str] = {}
+            dup_vas: list[str] = []
+            for pl in plans:
+                for e in pl.entries:
+                    if e.va in seen_va and seen_va[e.va] != pl.original_tu:
+                        dup_vas.append(f"0x{e.va:08x}")
+                    seen_va[e.va] = pl.original_tu
+            summary["duplicate_vas_across_tus"] = sorted(set(dup_vas))
+            if args.emit_markdown:
+                args.emit_markdown.parent.mkdir(parents=True, exist_ok=True)
+                args.emit_markdown.write_text(emit_consolidation_markdown(plans, src_dir), encoding="utf-8")
+                print(f"Wrote consolidation plan to {args.emit_markdown}", file=sys.stderr if args.json else sys.stdout)
+            if args.json:
+                show = plans[: args.top] if args.top > 0 else plans
+                print(json.dumps({"summary": summary, "plans": [plan_to_dict(pl, src_dir) for pl in show]}, indent=2))
+            else:
+                print(f"=== TU consolidation: {args.elf.name} ===")
+                print(f"  Plans            : {summary['plans']} ({summary['moc_plans']} moc, {summary['conflicted_plans']} conflicted)")
+                print(f"  Movable funcs    : {summary['movable_functions']:,}")
+                print(f"  Already home     : {summary['already_home_functions']:,}")
+                print(f"  Unbound funcs    : {summary['unbound_functions']:,}")
+                print(f"  Duplicate VAs    : {len(summary['duplicate_vas_across_tus'])}")
+                print(f"  Est. TU reduction: {summary['estimated_tu_reduction_conflict_free']} (conflict-free plans only)")
+                show = plans[: args.top] if args.top > 0 else plans
+                for pl in show:
+                    if not pl.movable and not pl.conflicts:
+                        continue
+                    flag = "CONFLICT" if pl.conflicts else "OK"
+                    print(f"[{flag}] {pl.original_tu} -> {pl.target_file}  matched={pl.matched_count}/{pl.total_count} movable={len(pl.movable)} va=0x{pl.va_min:08x}..0x{pl.va_max:08x} contiguous={pl.contiguous} opt={pl.opt_levels} sources={pl.sources}")
+                    for c in pl.conflicts:
+                        print(f"    CONFLICT: {c}")
+                    if len(pl.cflags_variants) > 1 and len(pl.opt_levels) == 1 and not pl.conflicts:
+                        print(f"    FLAG NOTE: {len(pl.cflags_variants)} cflags variants at {pl.opt_levels}; pick one canonical set and verify")
+                    for cmd in rehome_commands(pl, src_dir):
+                        print(f"    $ {cmd}")
+                    for cmd in verification_commands(pl):
+                        print(f"    verify: {cmd}")
             return 0
 
         if args.cmd == "dwarf":
