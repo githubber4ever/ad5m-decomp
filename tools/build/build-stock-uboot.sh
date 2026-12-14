@@ -217,9 +217,14 @@ mkdir -p "$work/install/bin"
 } > "$out/toolchain.txt"
 make -C "$src" "${common[@]}" sun8iw20p1_auto_defconfig > "$out/configure.log" 2>&1
 # Avoid modern host version.h collisions and the old dtc's -fno-common failure.
+jobs=${JOBS:-8}
+if ! [[ $jobs =~ ^[0-9]+$ ]] || (( jobs < 1 )); then
+    echo "invalid JOBS (positive integer expected): $jobs" >&2
+    exit 2
+fi
 hostflags="-O2 -fcommon -include $work/host-version.h"
 if ! make -C "$src" -f Makefile -f "$work/build-metadata.mk" "${common[@]}" \
-    "HOSTCFLAGS=$hostflags" -j"${JOBS:-8}" > "$out/build.log" 2>&1; then
+    "HOSTCFLAGS=$hostflags" -j"$jobs" > "$out/build.log" 2>&1; then
     tail -40 "$out/build.log" >&2
     exit 1
 fi

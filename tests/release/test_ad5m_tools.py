@@ -227,7 +227,13 @@ class TestFFStartupCompat(unittest.TestCase):
             ) as proc:
                 time.sleep(0.1)
                 proc.send_signal(signal.SIGTERM)
-                rc = proc.wait(timeout=5)
+                try:
+                    rc = proc.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    # Kill so Popen.__exit__ cannot block forever on a
+                    # supervisor that ignored SIGTERM.
+                    proc.kill()
+                    rc = proc.wait(timeout=5)
             self.assertEqual(rc, 0)
 
 
@@ -746,13 +752,13 @@ class TestFormat3Hygiene(unittest.TestCase):
         # pin; other LIBRARY forms stay banned. Spelled without the
         # literal token so this test file itself stays grep-clean.
         forbidden = re.compile(
-            r"//\s*(STATUS|SIZE|CFLAGS|ORIGIN|FUNCTION|STUB)\s*:"
-            r"|//\s*LIBRARY\s*:(?!.*\bFIRMWAREEXE\s+0x[0-9a-fA-F]+)"
+            r"(?://|/\*)\s*(STATUS|SIZE|CFLAGS|ORIGIN|FUNCTION|STUB)\s*:"
+            r"|(?://|/\*)\s*LIBRARY\s*:(?!.*\bFIRMWAREEXE\s+0x[0-9a-fA-F]+)"
         )
         for lab in ("firmwareexe-rebrew", "mcu-rebrew"):
             src = ROOT / "lab" / lab / "src"
             for path in sorted(src.rglob("*")):
-                if path.suffix not in {".c", ".cpp", ".h"}:
+                if path.suffix not in {".c", ".cpp", ".h", ".S", ".s"}:
                     continue
                 for lineno, line in enumerate(
                     path.read_text(encoding="utf-8", errors="ignore").splitlines(), 1
