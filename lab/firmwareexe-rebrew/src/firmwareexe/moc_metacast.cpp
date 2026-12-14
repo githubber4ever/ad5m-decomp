@@ -16,6 +16,11 @@
 // chain. (Previously metacast-only blocks said QObject, which
 // contradicts _ZTI* and other TUs' declarations of the same
 // classes, e.g. ShowFileList:QDialog in ff_batch7_app.cpp.)
+// First-party FlashForge FUNCTIONs: moc-generated dispatchers
+// (kind="FUNCTION" in rebrew-functions.toml), not LIBRARY -- Qt 4.8.6
+// types below are stub declarations only (QBasicAtomicInt asm fallback
+// is verbatim upstream qatomic_armv6.h ref/deref); no Qt
+// template/inline weak symbol is defined as a row in this TU.
 #include <string.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -320,7 +325,11 @@ void *Serial::qt_metacast(const char *_clname)
     return QObject::qt_metacast(_clname);
 }
 
-// VA 0x00268cc8 (no stored row; unanchored body kept for completeness)
+// VA 0x00268cc8 (no stored row; unanchored body verified RELOC 124/124B
+// via `rebrew test --va 0x00268cc8 --size 124` on this TU). Not anchored:
+// ADDRESS here without a toml SIZE row yields LINT ERROR "Invalid SIZE: 0"
+// + SKIP; registration needs a toml write (source register), owned
+// outside this lane. First-party moc FUNCTION, not LIBRARY.
 void Serial::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
@@ -800,7 +809,11 @@ void *ClientAPI::qt_metacast(const char *_clname)
     return QObject::qt_metacast(_clname);
 }
 
-// VA 0x0026c17c (no stored row; unanchored body kept for completeness)
+// VA 0x0026c17c (no stored row; unanchored body verified RELOC 124/124B
+// via `rebrew test --va 0x0026c17c --size 124` on this TU). Not anchored:
+// ADDRESS here without a toml SIZE row yields LINT ERROR "Invalid SIZE: 0"
+// + SKIP; registration needs a toml write (source register), owned
+// outside this lane. First-party moc FUNCTION, not LIBRARY.
 void ClientAPI::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {

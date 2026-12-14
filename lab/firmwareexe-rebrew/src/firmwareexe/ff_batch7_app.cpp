@@ -8,6 +8,10 @@
 #include <unistd.h>
 #include <sys/resource.h>
 
+// First-party FlashForge FUNCTIONs: every row bound to this file in
+// rebrew-functions.toml is kind="FUNCTION" (27 RELOC); Qt 4.8.6 /
+// QList / QString types below are stub declarations only, no
+// third-party LIBRARY row is defined in this TU.
 // -O2 app TU (27 fns, VA-ordered defs below): MainWindow/ShowFileList/
 // MoreInfo/SerialObject/Config/NetworkStatic/Guider*/MachineInfo/
 // LcdDisplay/QrencodeApp/AppNetworkManager/VideoNetwork/OrcaMulticast/

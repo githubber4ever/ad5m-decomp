@@ -2,6 +2,9 @@
 #include <stddef.h>
 #include <string>
 
+// First-party FlashForge FUNCTIONs: every row bound to this file in
+// rebrew-functions.toml is kind="FUNCTION" (3 RELOC); Qt 4.8.6 types
+// below are stub declarations only, no LIBRARY row in this TU.
 // TU boundary (consolidation review): -O2 leftover TU, 3 fns / 2 classes
 // (ShowFileList::preBuildCopy @0x0006a2fc, ShowFileList::preBuildRemove
 // @0x0006fbd4, Settings::updateCameraPage @0x000755ec, VA-ordered below).
