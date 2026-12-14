@@ -62,7 +62,13 @@ def _elf(path):
             # section must lie wholly inside the blob, else slicing
             # below silently truncates it and the audit compares
             # short/garbled bodies instead of rejecting the reference.
-            if _t != 8 and _off + size > len(blob):
+            # NOBITS is zero-filled below, so bound its size too: an
+            # unbounded sh_size (up to 4GiB-1) would allocate gigabytes
+            # of zeros instead of rejecting the reference.
+            if _t == 8:
+                if size > len(blob) + 0x1000000:
+                    raise AssertionError('invalid reference')
+            elif _off + size > len(blob):
                 raise AssertionError('invalid reference')
         if raw[e_shstrndx][4] + raw[e_shstrndx][5] > len(blob):
             raise AssertionError('invalid reference')
@@ -395,6 +401,14 @@ class EmbeddedAuditHelperTests(unittest.TestCase):
             secs, _funcs = _elf(path)
             self.assertEqual(secs['.text'][0], b'\xaa' * 16)
             self.assertEqual(secs['.bss'], (bytes(0x40), 0x2000))
+            # Unbounded NOBITS sh_size must reject, not zero-fill
+            # gigabytes (bytes(0xffffffff) succeeded before the bound).
+            huge, _shstr = build([(1, 1, 0x1000, 52, 16),
+                                  (7, 8, 0x2000, 999999, 0xffffffff),
+                                  (13, 3, 0, 52 + 16, shstr_len)])
+            path.write_bytes(huge)
+            with self.assertRaises(AssertionError):
+                _elf(path)
             for name_off in (0x9999, len(shstr)):
                 bad = bytearray(good)
                 shoff, = struct.unpack_from('<I', bad, 32)

@@ -30,7 +30,7 @@ class StockUbootTest(unittest.TestCase):
             output = root / 'output'
             result = subprocess.run(
                 ['bash', str(SCRIPT), str(source), prefix, str(reference), str(output)],
-                capture_output=True, text=True)
+                capture_output=True, text=True, timeout=30)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn('source archive SHA-256 mismatch', result.stderr)
             self.assertEqual(reference.read_bytes(), b'original reference')
@@ -53,7 +53,7 @@ class StockUbootTest(unittest.TestCase):
             reference.write_bytes(b'original firmware reference')
             result = subprocess.run(
                 ['bash', str(SCRIPT), str(sdk), prefix, str(reference), str(output)],
-                capture_output=True, text=True)
+                capture_output=True, text=True, timeout=30)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn('output directory must be new', result.stderr)
             self.assertEqual(reference.read_bytes(), b'original firmware reference')
