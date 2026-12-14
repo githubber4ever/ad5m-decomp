@@ -48,8 +48,10 @@
 //       there; IsIntersect @0x243ed0 twin in ff_batch10_serial_free.cpp).
 //   5. AliLiveUrlGenerator.cpp TU: VA-contiguous 0x2622e0..0x263820 incl.
 //      ctor (bound in ff_batch9_app_o2.cpp, identical flags; toml rows
-//      for 0x262bc0/0x262f3c carry no file binding until a
-//      rebrew rehome — see ctor note below, no definition here).
+//      for 0x262bc0/0x262f3c carry no file/kind binding until a
+//      rebrew rehome — first-party FUNCTION rows verified RELOC
+//      892/892B from here (80.99%/80.94% similarity), not LIBRARY
+//      match-lib rows — see ctor note below, no definition here).
 // Consolidation 2026-12-14: sections are the cohesive class-owned
 // units of this file, now split above by true STT_FILE TU (was one
 // mislabelled "free-function TU" for 4a-4d); the one shared stub is
@@ -644,8 +646,11 @@ static_assert(sizeof(AliLiveUrlGenerator) == 0x10, "AliLiveUrlGenerator 0x10");
 // fails for mangled/demangled spellings), so keep the single bound
 // definition there until rehome supports C++ TUs. Likewise the
 // generateRTMPPushUrl @0x262bc0 / generateRTMPPlayUrl @0x262f3c toml
-// rows carry no file binding (sourceless RELOC rows, verified from
-// this file by `rebrew test`); bind via the toml lane only.
+// rows carry no file/kind binding (kind-less RELOC 892B rows, not
+// LIBRARY — AliLiveUrlGenerator is first-party; sibling bound rows
+// md5_hash/generateAuthKey/generateHLS* are kind=FUNCTION —
+// verified from this file by `rebrew test` 892/892B RELOC each);
+// bind via the toml lane only, never hand-edit the toml.
 
 // ADDRESS: FIRMWAREEXE 0x00262308
 // SYMBOL: _ZN19AliLiveUrlGenerator8md5_hashERKSs

@@ -5,7 +5,12 @@
 // @0x0026df6d, qt_metacall @0x0026df98, VA-contiguous, all -O2).
 // .part.0 is LOCAL in moc_maintenanceDialog.cpp (.symtab FILE
 // segment); the non-.part qt_static_metacall is GLOBAL/HIDDEN
-// @0x0026df65. Consolidation 2026-12-14: this TU keeps only its
+// (.symtab 0x0026df65, Thumb bit set; toml/anchor VA 0x0026df64).
+// Attribution (verified 2026-12-14): both anchored rows here are
+// kind=FUNCTION (first-party moc TU, not LIBRARY) — .part.0
+// RELOC 24B, non-.part EXACT 8B; Qt 4.8.6 template/weak LIBRARY
+// rows live in the toml match-lib set, never as FUNCTION here.
+// Consolidation 2026-12-14: this TU keeps only its
 // two .part.0/non-.part bodies anchored; qt_metacall below stays
 // unanchored (it forces the .part.0 split, moc05 precedent, VA
 // 0x0026df98 bound in moc_metacall.cpp), and metaObject/metacast

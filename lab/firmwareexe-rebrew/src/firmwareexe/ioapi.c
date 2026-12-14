@@ -3,8 +3,11 @@
 
 // minizip ioapi.c LIBRARY TU (zlib 1.2.11 contrib/minizip, -O0 per
 // rebrew-functions.toml): the four call_*/fill_* bodies below verify
-// EXACT from here (0x002acfe0..0x002ad0e4) and their toml rows are
-// kind=LIBRARY, note="minizip (ioapi.c)". Keep attribution LIBRARY;
+// EXACT from here (0x002acfe0..0x002ad0e4, 62/102/90/108B) and their
+// toml rows are kind=LIBRARY, note="minizip (ioapi.c)". Keep LIBRARY;
+// note call_ztell64 guards on zseek64_file (not ztell64_file) and
+// fill_* assigns zerror_file twice — both verified EXACT as written
+// in stock, do not "fix" to upstream spelling (breaks byte match).
 // bind/rebind rows only via rebrew CLI, never by hand-editing the toml
 // (cf. lib_batch7_zlib_minizip.c wrappers for the *_file_func group).
 

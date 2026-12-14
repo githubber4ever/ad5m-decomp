@@ -30,9 +30,11 @@
 // check 2026-12-14: all seven rows are kind=LIBRARY with note
 // "aliyun-oss-cpp-sdk" (no GAME/FUNCTION mis-tag), and
 // `rebrew test` on this TU reports each as RELOC at full size.
-// Bind via toml-lane rebrew promote only, never by hand
-// edit; `library bind-source` is C-only and rejects these C++
-// symbols (verified: "requires a supported C symbol and .c source").
+// Bind via toml-lane promote only. The 103 bound rows here are
+// likewise LIBRARY (note "aliyun-oss-cpp-sdk (master)", RELOC);
+// toolchain archives re-checked dry-run 2026-12-14: libstdc++.a
+// 5 already-accounted candidates (3 EXACT/2 RELOC, 170B),
+// libgcc.a 0 matched — no new LIBRARY rows from those archives.
 
 namespace AlibabaCloud {
 namespace OSS {

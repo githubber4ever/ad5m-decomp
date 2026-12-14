@@ -1,4 +1,6 @@
-// TU layout (getter half of Config.cpp, plain -O2, 49 anchored rows):
+// TU layout (getter half of Config.cpp, plain -O2, 49 anchored rows,
+// all kind=FUNCTION RELOC — first-party, not LIBRARY; Json::Value
+// slots below are declarations only, never defined here):
 // getPlatformAppUrl @0xecba8 .. getLcdProtect @0xf20a8 in VA order.
 // One original Config.cpp TU (STT_FILE Config.cpp 202 funcs/49422B,
 // metadata/tu-coverage.txt); this file is its getter half (one

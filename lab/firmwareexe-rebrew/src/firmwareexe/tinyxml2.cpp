@@ -24,7 +24,8 @@
 // ADDRESS anchors here. Attribution check 2026-12-14: that row is
 // kind=LIBRARY, note "tinyxml2 (aliyun-oss-cpp-sdk)", status RELOC
 // 68B (no GAME/FUNCTION mis-tag); the other 54 anchors here are
-// bound LIBRARY rows. Binding 0x0034e23c to this file needs a
+// bound LIBRARY rows (48 EXACT + 6 RELOC, same note).
+// Binding 0x0034e23c to this file needs a
 // toml-lane promote/rebind (audit: `library bind-source` is C-only
 // and rejects this C++ symbol), never a hand edit.
 
