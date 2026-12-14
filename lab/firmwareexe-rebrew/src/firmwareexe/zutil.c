@@ -1,5 +1,16 @@
 #include <stddef.h>
 
+// zlib 1.2.11 type spellings (third_party/zlib/zconf.h:403-404,420;
+// upstream zutil.c uses uInt/uLong/voidpf/z_off_t). On this ARM32
+// target all four are 4 bytes, so zlibCompileFlags returns
+// 1 | 1<<2 | 1<<4 | 1<<6 = 0x55 (stock: movs r0,#85; bx lr at
+// 0x002a61fc). Local typedefs only: including zlib.h here would
+// pull in the full z_stream surface this TU does not need.
+typedef unsigned int uInt;
+typedef unsigned long uLong;
+typedef void *voidpf;
+typedef long z_off_t;
+
 // TU layout: original zutil.c (STT_FILE in firmwareExe, zlib 1.2.11,
 // -O2 project-default cflags; bound LIBRARY row, EXACT 4B). No body
 // can move in from a sibling fragment within this run's scope
@@ -19,29 +30,29 @@
 
 // ADDRESS: FIRMWAREEXE 0x002a61fc
 // SYMBOL: zlibCompileFlags
-unsigned long zlibCompileFlags(void)
+uLong zlibCompileFlags(void)
 {
-    unsigned long flags = 0;
+    uLong flags = 0;
 
-    switch ((int)sizeof(unsigned int)) {
+    switch ((int)sizeof(uInt)) {
         case 2: break;
         case 4: flags += 1; break;
         case 8: flags += 2; break;
         default: flags += 3;
     }
-    switch ((int)(sizeof(unsigned long))) {
+    switch ((int)(sizeof(uLong))) {
         case 2: break;
         case 4: flags += 1 << 2; break;
         case 8: flags += 2 << 2; break;
         default: flags += 3 << 2;
     }
-    switch ((int)(sizeof(void *))) {
+    switch ((int)(sizeof(voidpf))) {
         case 2: break;
         case 4: flags += 1 << 4; break;
         case 8: flags += 2 << 4; break;
         default: flags += 3 << 4;
     }
-    switch ((int)(sizeof(long))) {
+    switch ((int)(sizeof(z_off_t))) {
         case 2: break;
         case 4: flags += 1 << 6; break;
         case 8: flags += 2 << 6; break;

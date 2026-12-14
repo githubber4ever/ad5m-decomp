@@ -44,13 +44,61 @@ namespace AlibabaCloud {
 namespace OSS {
 namespace tinyxml2 {
 
-// Forward declaration only: XMLNode/XMLAttribute _memPool below is
-// MemPool* per upstream tinyxml2.h (aliyun-oss-cpp-sdk:965/1243) and
-// tinyxml2_extra.cpp; spelling it void* here was a conflicting
-// untyped-global spelling (same 4B slot, wrong pointee type). No
-// MemPool body/vtable is defined in this TU (18-slot XMLNode and
-// 2-slot XMLAttribute vtables unaffected; sizeof unchanged).
-class MemPool;
+// MemPool/DynArray/MemPoolT layout-only declarations (canonical
+// spelling as in tinyxml2_extra.cpp / upstream tinyxml2.h): no
+// body/vtable is defined in this TU, so the 18-slot XMLNode and
+// 2-slot XMLAttribute vtables are unaffected (sizeof unchanged).
+// XMLNode/XMLAttribute _memPool below is MemPool* per upstream
+// tinyxml2.h (aliyun-oss-cpp-sdk:965/1243) and tinyxml2_extra.cpp;
+// spelling it void* here was a conflicting untyped-global spelling
+// (same 4B slot, wrong pointee type). XMLDocument tail pools use
+// MemPoolT<sizeof(T)> exactly as upstream tinyxml2.h:1897-1900,
+// giving the stock pool sizes 60/40/56/52 proved below.
+class MemPool {
+public:
+    virtual ~MemPool() = 0;
+    virtual int ItemSize() const = 0;
+    virtual void *Alloc() = 0;
+    virtual void Free(void *) = 0;
+    virtual void SetTracked() = 0;
+    virtual void Clear() = 0;
+};
+
+template <class T, int INITIAL_SIZE>
+class DynArray {
+public:
+    T *_mem;
+    T _pool[INITIAL_SIZE];
+    int _allocated;
+    int _size;
+};
+
+template <int ITEM_SIZE>
+class MemPoolT : public MemPool {
+public:
+    enum { ITEMS_PER_BLOCK = (4 * 1024) / ITEM_SIZE };
+    union Item {
+        Item *next;
+        char itemData[ITEM_SIZE];
+    };
+    struct Block {
+        Item items[ITEMS_PER_BLOCK];
+    };
+    virtual ~MemPoolT();
+    virtual int ItemSize() const;
+    virtual void *Alloc();
+    virtual void Free(void *);
+    virtual void SetTracked();
+    virtual void Clear();
+
+private:
+    DynArray<Block *, 10> _blockPtrs;
+    Item *_root;
+    int _currentAllocs;
+    int _nAllocs;
+    int _maxAllocs;
+    int _nUntracked;
+};
 class XMLDocument;
 class XMLElement;
 class XMLAttribute;
@@ -718,17 +766,32 @@ public:
     // this+0x40; mutable so const ErrorStr() can call non-const
     // GetStr, as in tinyxml2_extra.cpp), then _errorLineNum +0x4c,
     // _charBuffer +0x50, _parseCurLineNum +0x54, _parsingDepth +0x58.
-    // Spelled here (this TU previously truncated the tail, leaving
-    // sizeof(XMLDocument) understated vs the canonical sibling
-    // declaration); no method in this TU accesses the tail, so
-    // codegen for the anchored bodies is unchanged. DynArray/
-    // MemPoolT pools at +0x5c onward stay in tinyxml2_extra.cpp --
-    // spelling them here would require those templates in this TU.
+    // DynArray/MemPoolT pools at +0x5c onward proven by ctor
+    // 0x34cb2c (DynArray<XMLNode*,10> at +0x5c, MemPoolT<60> at
+    // +0x90, MemPoolT<40> at +0xdc, MemPoolT<56> at +0x128,
+    // MemPoolT<52> at +0x174) and pool users: NewElement 0x34cd9c
+    // passes this+0x90 to CreateUnlinkedNode<XMLElement,60>,
+    // CreateAttribute 0x34c8a8 uses this+0xdc (MemPoolT<40>),
+    // NewText 0x34cdf8 passes this+0x128 to
+    // CreateUnlinkedNode<XMLText,56>, NewComment 0x34cdc8 passes
+    // this+0x174 to CreateUnlinkedNode<XMLComment,52>. Upstream
+    // names the pools _elementPool/_attributePool/_textPool/
+    // _commentPool (tinyxml2.h:1897-1900, MemPoolT<sizeof(T)>),
+    // and sizeof(XMLElement)==60 / sizeof(XMLAttribute)==40 /
+    // sizeof(XMLText)==56 / sizeof(XMLComment)==52 reproduce the
+    // stock template arguments; tinyxml2_extra.cpp's _nodePool
+    // name for the +0x90 pool is the same slot. No method in this
+    // TU accesses the tail, so anchored codegen is unchanged.
     mutable StrPair _errorStr;  // +0x40 (12B)
     int _errorLineNum;          // +0x4c
     char *_charBuffer;          // +0x50
     int _parseCurLineNum;       // +0x54
     int _parsingDepth;          // +0x58
+    DynArray<XMLNode *, 10> _unlinked;                 // +0x5c (52B)
+    MemPoolT<sizeof(XMLElement)> _elementPool;         // +0x90 MemPoolT<60>
+    MemPoolT<sizeof(XMLAttribute)> _attributePool;     // +0xdc MemPoolT<40>
+    MemPoolT<sizeof(XMLText)> _textPool;               // +0x128 MemPoolT<56>
+    MemPoolT<sizeof(XMLComment)> _commentPool;         // +0x174 MemPoolT<52>
 
     virtual XMLDocument *ToDocument();
     virtual const XMLDocument *ToDocument() const;
