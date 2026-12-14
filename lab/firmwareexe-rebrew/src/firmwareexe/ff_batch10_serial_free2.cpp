@@ -541,16 +541,12 @@ public:
     std::string generateRTMPPlayUrl(const std::string &appName, const std::string &streamName, unsigned int expireSeconds) const;
 };
 
-// _ZN19AliLiveUrlGeneratorC1ESsSsSsSs @0x002622e0: consolidated here
-// from ff_batch9_app_o2.cpp (VA-contiguous AliLiveUrlGenerator.cpp
-// TU, identical -O2 -std=gnu++11, byte-identical 40B). No ADDRESS
-// anchor here until `rebrew source rehome 0x2622e0=...` retargets
-// the toml row (out of scope for this TU); anchoring now conflicts
-// with the stored binding and fails `rebrew test` on this file.
-AliLiveUrlGenerator::AliLiveUrlGenerator(std::string a, std::string b, std::string c, std::string d)
-    : m_pushDomain(std::move(a)), m_playDomain(std::move(b)), m_pushKey(std::move(c)), m_playKey(std::move(d))
-{
-}
+// _ZN19AliLiveUrlGeneratorC1ESsSsSsSs @0x002622e0/40B RELOC is bound
+// in ff_batch9_app_o2.cpp (identical -O2 -std=gnu++11). No definition
+// here: an unanchored copy duplicates that symbol at link time and
+// `rebrew source rehome` cannot retarget the C++ row (name lookup
+// fails for mangled/demangled spellings), so keep the single bound
+// definition there until rehome supports C++ TUs.
 
 // ADDRESS: FIRMWAREEXE 0x00262308
 // SYMBOL: _ZN19AliLiveUrlGenerator8md5_hashERKSs
