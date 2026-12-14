@@ -285,7 +285,8 @@ size_t onReadFileData_alias(void *ptr, size_t size, size_t nmemb, FILE *fp)
 
 
 // ============================================================
-// Destructors: GlobalApplication, OssLogUploader
+// Class bodies in ascending VA order (all -O2; definitions below
+// are grouped by class, VA-sorted within the TU)
 // ============================================================
 
 namespace ffsdk {
@@ -307,49 +308,6 @@ struct FileInfo {
 }
 
 class QTimer;
-
-// Canonical layout per ff_batch9_final_o2.cpp GlobalApplication ctor
-// @0x001a9c20: m_timer = new QTimer(0) at +0x08 (setInterval/connect/
-// start), m_mutex at +0x0c; +0x04 slot is inherited QObject d_ptr
-// (this TU spells it m_dptr, defining TU keeps it implicit -- same
-// offsets either way, cf. ClientAPI in ff_batch8_ui_dialogs.cpp).
-class GlobalApplication : public QApplication {
-public:
-    void *m_dptr;         // +0x04 (QObject::d_ptr)
-    QTimer *m_timer;      // +0x08
-    ffsdk::Mutex m_mutex; // +0x0c
-    virtual ~GlobalApplication();
-};
-
-// ADDRESS: FIRMWAREEXE 0x001a9ca4
-// SYMBOL: _ZN17GlobalApplicationD1Ev
-// D0 @0x001a9cc0 (_ZN17GlobalApplicationD0Ev) is generated from this
-// definition; stacking a second anchor names the same declaration
-// twice and rebrew skips the D0 record (cf. ff_batch8_ffsdk2.cpp).
-GlobalApplication::~GlobalApplication()
-{
-}
-
-class OssLogUploader : public QObject {
-public:
-    void cancel() throw();
-    virtual ~OssLogUploader();
-};
-
-// ADDRESS: FIRMWAREEXE 0x0025d740
-// SYMBOL: _ZN14OssLogUploaderD1Ev
-// D0 @0x0025d75c (_ZN14OssLogUploaderD0Ev) is generated from this
-// definition; stacking a second anchor names the same declaration
-// twice and rebrew skips the D0 record (cf. ff_batch8_ffsdk2.cpp).
-OssLogUploader::~OssLogUploader()
-{
-    cancel();
-}
-
-// Class methods in this TU: ShowFileList, Serial, License,
-// AppRegInfo, CloudDecompressingDialog, CameraFacade, SetParameter.
-// (Settings/Print/GlobalDomainManager bodies live in their own
-// batch8/batch9 TUs, not here.)
 
 class ShowFileList {
 public:
@@ -463,6 +421,28 @@ void License::on_up_pressed()
     }
 }
 
+// Canonical layout per ff_batch9_final_o2.cpp GlobalApplication ctor
+// @0x001a9c20: m_timer = new QTimer(0) at +0x08 (setInterval/connect/
+// start), m_mutex at +0x0c; +0x04 slot is inherited QObject d_ptr
+// (this TU spells it m_dptr, defining TU keeps it implicit -- same
+// offsets either way, cf. ClientAPI in ff_batch8_ui_dialogs.cpp).
+class GlobalApplication : public QApplication {
+public:
+    void *m_dptr;         // +0x04 (QObject::d_ptr)
+    QTimer *m_timer;      // +0x08
+    ffsdk::Mutex m_mutex; // +0x0c
+    virtual ~GlobalApplication();
+};
+
+// ADDRESS: FIRMWAREEXE 0x001a9ca4
+// SYMBOL: _ZN17GlobalApplicationD1Ev
+// D0 @0x001a9cc0 (_ZN17GlobalApplicationD0Ev) is generated from this
+// definition; stacking a second anchor names the same declaration
+// twice and rebrew skips the D0 record (cf. ff_batch8_ffsdk2.cpp).
+GlobalApplication::~GlobalApplication()
+{
+}
+
 // Canonical layout per ff_batch10_net_cloud.cpp AppRegInfo (size 0x80,
 // offsets unchanged): s00..s24 strings (4B each), i28/i2c ints,
 // s30..s40 strings, u48 uint64 at +0x48 (4B alignment gap before it
@@ -481,6 +461,22 @@ struct AppRegInfo {
 // ADDRESS: FIRMWAREEXE 0x001d261c
 // SYMBOL: _ZN10AppRegInfoC1Ev
 AppRegInfo::AppRegInfo() {}
+
+class OssLogUploader : public QObject {
+public:
+    void cancel() throw();
+    virtual ~OssLogUploader();
+};
+
+// ADDRESS: FIRMWAREEXE 0x0025d740
+// SYMBOL: _ZN14OssLogUploaderD1Ev
+// D0 @0x0025d75c (_ZN14OssLogUploaderD0Ev) is generated from this
+// definition; stacking a second anchor names the same declaration
+// twice and rebrew skips the D0 record (cf. ff_batch8_ffsdk2.cpp).
+OssLogUploader::~OssLogUploader()
+{
+    cancel();
+}
 
 // Binary: _ZTI24CloudDecompressingDialog @0x3e8214 base _ZTI7QDialog,
 // staticMetaObject @0x3e8190 superdata _ZN7QDialog16staticMetaObjectE,
