@@ -49,7 +49,48 @@
 #include <QtCore/QBasicAtomicInt>
 #define APPO2B_QT_ATOMIC 1
 #else
+// No Qt include path under this TU's recorded plain -O2
+// -ffunction-sections cflags: QBasicAtomicInt is then unavailable,
+// so deref() below falls back to a TU-local wrapper type with the
+// identical ldrex/sub/strex/teq loop (Qt 4.8.6 qatomic_armv6.h).
 #define APPO2B_QT_ATOMIC 0
+struct QBasicAtomicInt {
+    int _q_value;
+    inline bool ref();
+    inline bool deref();
+};
+inline bool QBasicAtomicInt::ref() {
+    register int newValue;
+    register int result;
+    asm volatile("0:\n"
+                 "ldrex %[newValue], [%[_q_value]]\n"
+                 "add %[newValue], %[newValue], #1\n"
+                 "strex %[result], %[newValue], [%[_q_value]]\n"
+                 "teq %[result], #0\n"
+                 "bne 0b\n"
+                 : [newValue] "=&r" (newValue),
+                   [result] "=&r" (result),
+                   "+m" (_q_value)
+                 : [_q_value] "r" (&_q_value)
+                 : "cc", "memory");
+    return newValue != 0;
+}
+inline bool QBasicAtomicInt::deref() {
+    register int newValue;
+    register int result;
+    asm volatile("0:\n"
+                 "ldrex %[newValue], [%[_q_value]]\n"
+                 "sub %[newValue], %[newValue], #1\n"
+                 "strex %[result], %[newValue], [%[_q_value]]\n"
+                 "teq %[result], #0\n"
+                 "bne 0b\n"
+                 : [newValue] "=&r" (newValue),
+                   [result] "=&r" (result),
+                   "+m" (_q_value)
+                 : [_q_value] "r" (&_q_value)
+                 : "cc", "memory");
+    return newValue != 0;
+}
 #endif
 
 #include <stdint.h>
@@ -124,28 +165,11 @@ public:
         // no-Qt fallback under the recorded plain -O2 cflags.
         // __atomic_* emits 16-bit subs/cmp, absent in target.
         inline bool deref() {
-#if APPO2B_QT_ATOMIC
             return reinterpret_cast<QBasicAtomicInt *>(&ref)->deref();
-#else
-            register int newValue;
-            register int result;
-            asm volatile("0:\n"
-                         "ldrex %[newValue], [%[_q_value]]\n"
-                         "sub %[newValue], %[newValue], #1\n"
-                         "strex %[result], %[newValue], [%[_q_value]]\n"
-                         "teq %[result], #0\n"
-                         "bne 0b\n"
-                         : [newValue] "=&r" (newValue),
-                           [result] "=&r" (result),
-                           "+m" (ref)
-                         : [_q_value] "r" (&ref)
-                         : "cc", "memory");
-            return newValue != 0;
-#endif
         }
     };
     Data *d;
-    QString(const QString &other) : d(other.d) { __atomic_add_fetch(&d->ref, 1, __ATOMIC_RELAXED); }
+    QString(const QString &other) : d(other.d) { reinterpret_cast<QBasicAtomicInt *>(&d->ref)->ref(); }
     QString(const char *str) : d(fromAscii_helper(str, -1)) {}
     // __builtin_expect(...,0): target lays free() fallthrough after
     // the deref loop (cbnz skip), not in a cold block.

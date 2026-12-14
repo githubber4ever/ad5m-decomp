@@ -52,7 +52,47 @@
 #include <QtCore/QBasicAtomicInt>
 #define MOC22_QT_ATOMIC 1
 #else
+// No Qt include path under this TU's recorded plain -O2 cflags:
+// TU-local QBasicAtomicInt with the identical ldrex/sub/add/strex/
+// teq loop (Qt 4.8.6 qatomic_armv6.h QBasicAtomicInt::ref/deref).
 #define MOC22_QT_ATOMIC 0
+struct QBasicAtomicInt {
+    int _q_value;
+    inline bool ref();
+    inline bool deref();
+};
+inline bool QBasicAtomicInt::ref() {
+    register int newValue;
+    register int result;
+    asm volatile("0:\n"
+                 "ldrex %[newValue], [%[_q_value]]\n"
+                 "add %[newValue], %[newValue], #1\n"
+                 "strex %[result], %[newValue], [%[_q_value]]\n"
+                 "teq %[result], #0\n"
+                 "bne 0b\n"
+                 : [newValue] "=&r" (newValue),
+                   [result] "=&r" (result),
+                   "+m" (_q_value)
+                 : [_q_value] "r" (&_q_value)
+                 : "cc", "memory");
+    return newValue != 0;
+}
+inline bool QBasicAtomicInt::deref() {
+    register int newValue;
+    register int result;
+    asm volatile("0:\n"
+                 "ldrex %[newValue], [%[_q_value]]\n"
+                 "sub %[newValue], %[newValue], #1\n"
+                 "strex %[result], %[newValue], [%[_q_value]]\n"
+                 "teq %[result], #0\n"
+                 "bne 0b\n"
+                 : [newValue] "=&r" (newValue),
+                   [result] "=&r" (result),
+                   "+m" (_q_value)
+                 : [_q_value] "r" (&_q_value)
+                 : "cc", "memory");
+    return newValue != 0;
+}
 #endif
 
 struct QMetaObject {
@@ -289,46 +329,12 @@ public:
     struct Data {
         int ref;
         inline bool deref() {
-#if MOC22_QT_ATOMIC
             return reinterpret_cast<QBasicAtomicInt *>(&ref)->deref();
-#else
-            register int newValue;
-            register int result;
-            asm volatile("0:\n"
-                         "ldrex %[newValue], [%[_q_value]]\n"
-                         "sub %[newValue], %[newValue], #1\n"
-                         "strex %[result], %[newValue], [%[_q_value]]\n"
-                         "teq %[result], #0\n"
-                         "bne 0b\n"
-                         : [newValue] "=&r" (newValue),
-                           [result] "=&r" (result),
-                           "+m" (ref)
-                         : [_q_value] "r" (&ref)
-                         : "cc", "memory");
-            return newValue != 0;
-#endif
         }
     };
     Data *d;
     QString(const QString &other) : d(other.d) {
-#if MOC22_QT_ATOMIC
         reinterpret_cast<QBasicAtomicInt *>(&d->ref)->ref();
-#else
-        register int newValue;
-        register int result;
-        asm volatile("0:\n"
-                     "ldrex %[newValue], [%[_q_value]]\n"
-                     "add %[newValue], %[newValue], #1\n"
-                     "strex %[result], %[newValue], [%[_q_value]]\n"
-                     "teq %[result], #0\n"
-                     "bne 0b\n"
-                     : [newValue] "=&r" (newValue),
-                       [result] "=&r" (result),
-                       "+m" (d->ref)
-                     : [_q_value] "r" (&d->ref)
-                     : "cc", "memory");
-        (void)newValue;
-#endif
     }
     __attribute__((optimize("-fkeep-inline-functions"))) inline ~QString() { if (__builtin_expect(d->deref(), 0)) return; free(d); }
 private:
