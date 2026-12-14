@@ -3,14 +3,10 @@
 // + 2 setRange rows at 0x00307f74/0x00307fac also defined here but
 // sourceless in toml — no file= binding, note="aliyun-oss-cpp-sdk", stored
 // cflags -std=c++11 -O0 -fPIC -fno-exceptions; both also EXACT under the
-// bound-TU flags above, rebrew test checks all 43 of those) + 4 bodies
-// byte-verified in this TU but intentionally unanchored pending toml
-// registration (Client disable/enable/isEnableRequest
-// 0x00350bc8..0x00350c08 and GeneratePresignedUrlRequest::setExpires
-// 0x0030ade4; instruction streams identical to firmwareExe modulo reloc
-// placeholders under the bound-TU flags above). Anchoring them before
-// `rebrew source register`/`match-lib --apply` adds SIZE rows breaks
-// per-file `rebrew test` (default-flags group compile fails the TU).
+// bound-TU flags above, rebrew test checks all 43 of those) + Client
+// disable/enable/isEnableRequest 0x00350bc8..0x00350c08 and
+// GeneratePresignedUrlRequest::setExpires 0x0030ade4 anchored after
+// SIZE registration at the bound-TU -O0 flags.
 // Cohesive single-namespace TU; definitions in firmwareExe .symtab VA order
 // (0x002d7828..0x00371950); class declarations above stay grouped by owner.
 // oss_sdk.cpp holds the remaining OSS classes at identical flags.
@@ -410,10 +406,8 @@ void AlibabaCloud::OSS::UploadPartRequest::setContentLength(unsigned long long v
 // SYMBOL: _ZNK12AlibabaCloud3OSS17UploadPartRequest4BodyEv
 std::shared_ptr<std::iostream> AlibabaCloud::OSS::UploadPartRequest::Body() const { return m_body; }
 
-// Unanchored pending SIZE registration (stock VA 0x0030ade4,
-// _ZN12AlibabaCloud3OSS27GeneratePresignedUrlRequest10setExpiresEx):
-// anchorless so per-file rebrew test keeps passing on the 43 bound rows;
-// register via source-register/match-lib to anchor.
+// ADDRESS: FIRMWAREEXE 0x0030ade4
+// SYMBOL: _ZN12AlibabaCloud3OSS27GeneratePresignedUrlRequest10setExpiresEx
 void AlibabaCloud::OSS::GeneratePresignedUrlRequest::setExpires(int64_t v) { m_metaData.setExpirationTime(std::to_string(v)); }
 
 // ADDRESS: FIRMWAREEXE 0x00328e24
@@ -432,16 +426,16 @@ std::string AlibabaCloud::OSS::Signer::version() const { return m_version; }
 // SYMBOL: _ZNK12AlibabaCloud3OSS6Client11serviceNameEv
 std::string AlibabaCloud::OSS::Client::serviceName() const { return m_serviceName; }
 
-// Unanchored pending SIZE registration (stock VA 0x00350bc8,
-// _ZN12AlibabaCloud3OSS6Client14disableRequestEv); see setExpires note.
+// ADDRESS: FIRMWAREEXE 0x00350bc8
+// SYMBOL: _ZN12AlibabaCloud3OSS6Client14disableRequestEv
 void AlibabaCloud::OSS::Client::disableRequest() { m_httpClient->disable(); }
 
-// Unanchored pending SIZE registration (stock VA 0x00350be8,
-// _ZN12AlibabaCloud3OSS6Client13enableRequestEv); see setExpires note.
+// ADDRESS: FIRMWAREEXE 0x00350be8
+// SYMBOL: _ZN12AlibabaCloud3OSS6Client13enableRequestEv
 void AlibabaCloud::OSS::Client::enableRequest() { m_httpClient->enable(); }
 
-// Unanchored pending SIZE registration (stock VA 0x00350c08,
-// _ZNK12AlibabaCloud3OSS6Client15isEnableRequestEv); see setExpires note.
+// ADDRESS: FIRMWAREEXE 0x00350c08
+// SYMBOL: _ZNK12AlibabaCloud3OSS6Client15isEnableRequestEv
 bool AlibabaCloud::OSS::Client::isEnableRequest() const { return m_httpClient->isEnable(); }
 
 // ADDRESS: FIRMWAREEXE 0x00350c4c
