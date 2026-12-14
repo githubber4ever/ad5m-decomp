@@ -1,16 +1,17 @@
 // Consolidation re-verified 2026-12-14 (rebrew per-file --no-promote =
-// pass, 8/8 EXACT/RELOC anchored here: 5 EXACT + 3 RELOC bodies below;
-// 6 of the 8 VAs carry a rebrew-functions.toml file binding, the other
-// 2 resolve from the // SYMBOL: anchors): already class-grouped -O0
-// cluster, bodies in strict VA order (0x002c7fdc..0x002d2604, no VA
+// pass, 9/9 EXACT/RELOC anchored here: 5 EXACT + 4 RELOC bodies below;
+// 6 of the 9 VAs carry a rebrew-functions.toml file binding, the other
+// 3 resolve from the // SYMBOL: anchors): already class-grouped -O0
+// cluster, bodies in strict VA order (0x002c7070..0x002d2604, no VA
 // moved, no duplicate VA).
 // Symtab VA contiguity confirms the three original TUs below; boundary
 // functions (sibling bodies out of writable scope) stay where bound --
 // moving them would need a rebrew rehome per VA (never hand-edited toml)
 // and a destination edit outside this file's scope.
 // TU layout (consolidated): -O0 cluster, blocks VA-sorted by original TU:
-// CloudClient.cpp (doNotify 0x2c7fdc, doConnectionStatusNotify
-// 0x2c80bc, reportStatus 0x2c80e8, updateSnapshot 0x2c855c),
+// CloudClient.cpp (ctor 0x2c7070, doNotify 0x2c7fdc,
+// doConnectionStatusNotify 0x2c80bc, reportStatus 0x2c80e8,
+// updateSnapshot 0x2c855c),
 // UpdateServerImpl.cpp (stopDownload 0x2ce630, threadExist 0x2ceef8,
 // isResponseCodeSuccess 0x2cef2c), NetworkManager.cpp [ffupserver]
 // (NetworkManager ctor 0x2d2604).
@@ -24,14 +25,15 @@
 // ffupserver::UpdateServerImpl::checkUpdate 0x2cb94c, checkThreadFunc
 // 0x2cde2c, ffupserver::NetworkManager::write_func_common 0x2d2648
 // (VAs bound to that file; do not merge with -O2 Qt TUs).
-// Library-attribution audit 2026-12-14: all 8 bodies here are
+// Library-attribution audit 2026-12-14: all 9 bodies here are
 // first-party bodies (CloudClient/UpdateServerImpl/NetworkManager
 // are FlashForge code, not third-party); rebrew status count
-// (10,292) for the third-party kind comes from sourceless match-lib
-// entries, none bound to this file. Dry-run match-lib against toolchain
-// libstdc++.a matched only 5 unrelated weak symbols (170B)
-// project-wide -- no VA in
-// this TU is a libstdc++/libgcc bit.
+// (10,292 LIBRARY, 8,385 sourceless + 1,907 file-bound) comes from
+// match-lib entries, none bound to this file. Dry-run match-lib
+// against toolchain libstdc++.a/libgcc.a matched only the same 5
+// already-recorded LIBRARY symbols (170B; 3 EXACT + 2 RELOC)
+// project-wide -- no VA in this TU is a libstdc++/libgcc bit, and
+// no new entry was applied (all 5 already LIBRARY in toml).
 
 #include <stdint.h>
 #include <signal.h>

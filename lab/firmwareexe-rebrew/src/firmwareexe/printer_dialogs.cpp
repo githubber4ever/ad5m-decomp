@@ -27,7 +27,10 @@
 // QWidget/QDialog/QString below only reproduce stock vtable/member
 // offsets (slot 13 setVisible, QString single Data*). No VA in
 // this TU is a statically-linked third-party bit; project-wide Qt
-// template matches come from sourceless third-party entries, not here.
+// 4.8.6 template matches (32 LIBRARY entries in toml) are
+// sourceless/third-party entries, not file-bound here. Dry-run
+// match-lib only (no --apply: rebrew-functions.toml is outside
+// writable scope this run and already records those entries).
 
 #include <stdint.h>
 #include <pthread.h>
