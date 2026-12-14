@@ -23,7 +23,14 @@
  * into it needs that rehome and flag separation from its
  * 26 plain--O2 rows. No VA-contiguous same-flag destination
  * exists in scope, so the three bodies stay here VA-ordered;
- * re-verified RELOC 3/3 after this note. */
+ * re-verified RELOC 3/3 after this note.
+ * Re-verified 2026-12-14 (`match-lib --dry-run`): default -O2
+ * probe matches 74 (41 EXACT, 33 RELOC, 3580B): 35 already
+ * LIBRARY-tomled, 27 file-less LIBRARY verdicts, 3 file-less
+ * no-kind RELOC verdicts, 9 absent from toml (MQTTAsyncUtils
+ * sourceless candidates for toml owner via match-lib --apply).
+ * --flag-grid winner is -O3 -fPIC (156: 38 EXACT, 118 RELOC,
+ * 22264B) -- upstream flags, not this TU's bound -O2 -fPIC. */
 
 /* Binary Log locals (.bss sec26, from 0x6a76d4; upstream Log.c
  * declaration order differs -- this projection keeps binary slot
@@ -32,8 +39,9 @@
  * trace_destination_name, trace_callback (+16, written by
  * Log_setTraceCallback @0x38f73c). Types per upstream Log.c/Log.h:
  * trace_destination is FILE*, *_name slots are char*, lines_written
- * is int, trace_callback is Log_traceCallback* (Log.h:89 function
- * type `void(enum LOG_LEVELS, const char*)`; level spelled int).
+ * is int, trace_callback is Log_traceCallback* (Log.h:89
+ * `typedef void Log_traceCallback(enum LOG_LEVELS, const char*)`;
+ * enum spelled int here -- same layout/codegen, RELOC-verified).
  * Size/section unchanged (5 words). */
 typedef void Log_traceCallback(int level, const char *message);
 static struct {

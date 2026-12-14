@@ -6,7 +6,8 @@
 #include <vector>
 #include <time.h>
 
-// MqttManager + UpdateManager (33 first-party FUNCTION rows, -O2).
+// MqttManager + UpdateManager (34 first-party FUNCTION rows, -O2;
+// toml file= count verified 2026-12-14).
 // Attribution: mqtt::async_client::is_connected() @0x0004303c is
 // paho-mqtt-cpp 1.2 LIBRARY (bound in lib_batch8_mqttpp.cpp, inlined
 // here as a one-line forwarder to MQTTAsync_isConnected) — not a

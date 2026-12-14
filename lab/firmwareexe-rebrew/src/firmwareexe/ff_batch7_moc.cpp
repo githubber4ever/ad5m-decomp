@@ -3,6 +3,9 @@
 // Attribution: all 47 anchors here are first-party moc FUNCTION
 // (Qt 4.8.6-generated moc code for FlashForge classes); no QtCore/
 // QtGui LIBRARY rows are bound in this TU — Qt itself is DT_NEEDED.
+// 45 are toml-bound to this file; NetworkHot/ExtruderTypeInfo
+// metacalls below (@0x0026af2c/0x002701c8) are file-less RELOC
+// verdicts pending toml-owner rebind (see TU boundary below).
 // Real Qt 4.8.6 headers when built with the Qt include path
 // (__has_include pattern as moc_serial_object.cpp); stub fallback
 // below reproduces the exact moc codegen under the default no-Qt
