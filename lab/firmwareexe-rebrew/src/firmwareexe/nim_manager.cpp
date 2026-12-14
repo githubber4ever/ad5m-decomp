@@ -90,9 +90,10 @@ struct QMetaObject {
     // sigLogouted/sigNimDisconnected/sigUpdateMsg -- any emit is
     // QMetaObject::activate(this,&staticMetaObject,idx,...) with idx in
     // 0..6; no activate call lives in this TU, canonical emit bodies are
-    // in ff_batch9_moc05.cpp -- then slots delayLogin/nimCleanup),
+    // in moc_ui_signals.cpp (sigNimDisconnected idx 5 @0x271ff5) --
+    // then slots delayLogin/nimCleanup),
     // extraData _ZN10NimManager25staticMetaObjectExtraDataE @0x3e7990 8B}
-    // (ff_batch9_moc05.cpp canonical spelling). The former enum-only
+    // (4-word layout as in ff_batch9_moc05.cpp stub). The former enum-only
     // stub understated size; bodies here use only the Call enumerators,
     // so codegen is unchanged.
     const QMetaObject *superdata;   // +0x00
