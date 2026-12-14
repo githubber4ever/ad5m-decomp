@@ -616,11 +616,13 @@ public:
 // Ui_GuiderLevelPrint::setupUi _ZN19Ui_GuiderLevelPrint7setupUiEP7QDialog
 // @0x195f2d: store [ui,#0] after setObjectName "drop" @0x195fee
 // (movw 0x99d8/movt 0x39 -> VA 0x3999d8); on_zAutoAgain @0x19176c
-// loads [ui,#0] setVisible. Canonical TU has pad_00[0x08] there.
+// loads [ui,#0] setVisible. +0x04 "title" (VA 0x398a84) via
+// QLabelC1 PLT 0x30cd8 in setupUi @0x195f2c store [ui,#4]
+// @0x19608e; canonical TU has pad_00[0x08] there.
 namespace Ui {
 struct GuiderLevelPrint {
     QWidget *drop;    // +0x00 "drop"
-    uint8_t pad_04[0x04];
+    QLabel *title;    // +0x04 "title" (setupUi store @0x19608e; QLabelC1 PLT 0x30cd8)
     QWidget *warnWidget;    // +0x08 (ff_batch11_dialogs.cpp Ui::GuiderLevelPrint warnWidget)
     QWidget *warnRed;    // +0x0c "warnRed" (ff_batch11_dialogs.cpp Ui::GuiderLevelPrint, setupUi @0x195f2c)
     QWidget *warn;    // +0x10 "warn" (ff_batch11_dialogs.cpp Ui::GuiderLevelPrint)
@@ -819,11 +821,33 @@ public:
 };
 
 namespace Ui {
+// Ui_GuiderWifi::setupUi @0x23e188 store+setObjectName offsets
+// (cf. ff_batch8_final_o2.cpp Ui): +0x04 "label_2" (QLabelC1
+// 0x30cd8, store @0x23e2f2), +0x08 "tableWidget" (QTableWidgetC1
+// PLT 0x2fed8, store @0x23e396), +0x0c "chooseTip" (QLabelC1,
+// store @0x23e442), +0x10 "showIp" (QLabelC1, store @0x23e62a),
+// +0x18 "labelPage" (QToolButtonC1 0x2efc8, store @0x23e854),
+// +0x1c "up" (QToolButtonC1, store @0x23e8fe), +0x20 "down"
+// (QToolButtonC1, store @0x23e9ac), +0x24 "network_wifi_icon"
+// (QLabelC1, store @0x23ea7c), +0x28 "network_wifi" (QToolButtonC1,
+// store @0x23eb12), +0x2c "title_2" (QLabelC1, store @0x23ec18),
+// +0x30 "drop" (QPushButtonC1 0x322c8, store @0x23ecb8). Pointer
+// types follow the setupUi ctor PLT per slot (canonical
+// ff_batch8_final_o2.cpp spells QWidget* throughout; same size).
 struct GuiderWifi {
     QWidget *heatWidget;  // +0x00 "heatWidget" (Ui_GuiderWifi::setupUi @0x23e188)
-    uint8_t pad_04[0x10];
+    QLabel *label_2;      // +0x04 "label_2"
+    QWidget *tableWidget; // +0x08 "tableWidget"
+    QLabel *chooseTip;    // +0x0c "chooseTip"
+    QLabel *showIp;       // +0x10 "showIp"
     QWidget *widgetPage;  // +0x14 "widgetPage" (ff_batch8_final_o2.cpp Ui)
-    uint8_t pad_18[0x34 - 0x18];
+    QWidget *labelPage;   // +0x18 "labelPage"
+    QWidget *up;          // +0x1c "up"
+    QWidget *down;        // +0x20 "down"
+    QLabel *network_wifi_icon; // +0x24 "network_wifi_icon"
+    QWidget *network_wifi;     // +0x28 "network_wifi"
+    QLabel *title_2;      // +0x2c "title_2"
+    QWidget *drop;        // +0x30 "drop"
     // +0x34 per Ui_GuiderWifi::setupUi @0x23e188: store [ui,#0x34]
     // after setObjectName "switchWifi" @0x23ea80 (VA 0x3a1fac);
     // closeKeyboard/enableSwitch load ui+0x34 @0x237830. Kept
