@@ -32,9 +32,10 @@
 //      VA-adjacent Wifi methods getDisConnect @0xd6e68..setCountry
 //      @0xd74a8 in sibling TUs, same original TU, not moved here).
 //   3. qrencodeApp.cpp TU (QrencodeApp): convertToGrayImage
-//      @0x1ac584 (own QImage/Qt stub section; its QString/QObject/
-//      QWidget spellings are TU-local duplicates of section 2's,
-//      never shared across TUs).
+//      @0x1ac584 (own QImage/Qt stub section; QWidget below derives
+//      from section 2's single QObject spelling - defined once,
+//      not redefined here; QString is section 2's spelling only
+//      and section 3 bodies add no QString use).
 //   4a. Base64.cpp TU: base64Encode @0x1b0568 (skeleton Base64.cpp:
 //       1 unmatched of 3, _GLOBAL__sub_I_ @0x38804).
 //   4b. HttpCmdManager.cpp TU: joinHeaders @0x1d56a4 (LOCAL, sits
@@ -47,14 +48,14 @@
 //       there; IsIntersect @0x243ed0 twin in ff_batch10_serial_free.cpp).
 //   5. AliLiveUrlGenerator.cpp TU: VA-contiguous 0x2622e0..0x263820 incl.
 //      ctor (bound in ff_batch9_app_o2.cpp, identical flags; toml rows
-//      for 0x2622e0/0x262bc0/0x262f3c carry no file binding until a
+//      for 0x262bc0/0x262f3c carry no file binding until a
 //      rebrew rehome — see ctor note below, no definition here).
 // Consolidation 2026-12-14: sections are the cohesive class-owned
 // units of this file, now split above by true STT_FILE TU (was one
-// mislabelled "free-function TU" for 4a-4d); stub types stay
-// per-section (merging the two QString/QObject spellings would
-// couple sections 2 and 3 and risk codegen drift, so they are
-// deliberately not unified). No VA moved across files this run
+// mislabelled "free-function TU" for 4a-4d); the one shared stub is
+// section 2's QObject, reused by section 3's QWidget (single
+// definition above; QString/QDebug/QTextStream stay section 2
+// only, QImage/Qt stay section 3 only). No VA moved across files
 // (rehome needs toml writes out of scope: cli `source rehome` is
 // C-only, `library bind-source` likewise rejects these C++ symbols).
 

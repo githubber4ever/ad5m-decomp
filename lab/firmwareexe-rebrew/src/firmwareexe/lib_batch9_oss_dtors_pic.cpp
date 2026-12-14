@@ -1427,8 +1427,8 @@ AlibabaCloud::OSS::HmacSha1Signer::~HmacSha1Signer() {}
 // SYMBOL: _ZN12AlibabaCloud3OSS6SignerD1Ev
 AlibabaCloud::OSS::Signer::~Signer() {}
 
-class HttpRequest;
-class HttpResponse;
+// HttpRequest/HttpResponse fully defined above (VA order); no
+// forward redeclaration needed here.
 // Client/HttpClient/Executor/OutputFormat slot layout per stock vtables
 // (_ZTV...6ClientE 24B, _ZTV...10HttpClientE 20B, _ZTV...8ExecutorE 20B,
 // _ZTV...12OutputFormatE 28B): pure dtors + one pure virtual each
