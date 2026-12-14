@@ -62,21 +62,44 @@ class QWidget : public QObject {
 };
 class QMainWindow : public QWidget {
 };
-// Local QString stub, deliberately NOT real Qt 4.8.6 header: real
-// QString is 4B (single Data* d in qstring.h), same size as this
-// stub, but including <QtCore/qstring.h> drags inline code into
-// this TU; pinned cflags here have no guards exercised, and every
-// function in this TU is RELOC (activate-only, 3 relocs each).
-// Swapping risks extra inline instantiation changing 16B bodies.
-// Upgrade path: replace stub with #include <QtCore/QString> and
-// verify all functions stay RELOC under rebrew test --all. Until
-// then stub keeps mangling identical (7QString by value).
+// Real Qt 4.8.6 QString when built with the Qt include path
+// (moc_serial_object.cpp/moc_app_client.cpp __has_include pattern);
+// stub fallback preserves RELOC matches under the default no-Qt
+// cflags recorded in rebrew-functions.toml. Real QString is 4B
+// (single Data* d in qstring.h), matching the stub layout, so the
+// by-value 7QString mangling and the 16B activate-only bodies are
+// unchanged in either mode. Stock was built QT_NO_EXCEPTIONS, so
+// define it before the Qt headers (nim_manager.cpp precedent) to
+// keep the inlined ~QString cleanup pads matching in Qt builds.
+#if defined(__has_include) && __has_include(<QtCore/QString>)
+#ifndef QT_NO_EXCEPTIONS
+#define QT_NO_EXCEPTIONS
+#endif
+#include <QtCore/QString>
+#else
 class QString {
 public:
-    void *d;
+    // Canonical moc stub per moc_serial_object.cpp: typed Data*
+    // (4B ARM32, sizeof(Data)==20 = _ZN7QString11shared_nullE);
+    // was void* d. Signal bodies only take &arg (no d access), so
+    // codegen unchanged; type makes pass-by-value ABI explicit.
+    struct Data {
+        int ref;
+        int alloc, size;
+        unsigned short *data;
+        unsigned short clean : 1;
+        unsigned short simpletext : 1;
+        unsigned short righttoleft : 1;
+        unsigned short asciiCache : 1;
+        unsigned short capacity : 1;
+        unsigned short reserved : 11;
+        unsigned short array[1]; // Qt 4.8.6 qstring.h Data tail
+    };
+    Data *d; // +0x00 (4B)
     QString(const QString &);
     ~QString();
 };
+#endif
 // Canonical enumerators (ff_batch11_mainwindow.cpp dev_action_t);
 // third value 2 evidenced by HotPlug emit immediates in
 // ff_batch11_print_wifi.cpp (usbNotifyEvent movs r2,#2); stock

@@ -71,6 +71,7 @@
 #include <fcntl.h>
 #include <cerrno>
 #include <cstddef>
+#include <vector>
 
 // Real Qt 4.8.6 QMutex (single QMutexData* d, 4B on ARM32; qmutex.h)
 // when built with the Qt include path; stub fallback preserves RELOC
@@ -186,19 +187,115 @@ public:
 };
 }
 
+// Canonical AppClient layout per app_client.cpp (sole owner of the
+// +0x204..+0x441 interior; _ZTI9AppClient @0x3e4c60 base
+// _ZTI7QObject @0x6a14d8, staticMetaObject @0x3e3770 super QObject).
+// Flat 8B QObject head kept (this TU's other classes spell it flat;
+// offsets identical to the _public QObject spelling there). This TU
+// touches only m_localFileUpdateStatus +0x3ec (appLocalFileListThread
+// below; setLocalFileUpdateStatus strb [r0,#0x3ec] @0x1b19d4), carved
+// at its canonical offset; the typed members keep sizeof canonical
+// (0x442) without changing either thread body's codegen. NimManager/
+// MqttManager pointees are forward-declared only (app_client.cpp
+// prefixes them the same way); AppDelayVideoInfo is spelled here
+// because it is a by-value member (names from the "m_delayVideoInfo.*"
+// debug strings in setDelayVideoInfo @0x1c21b8, app_client.cpp).
+class NimManager;
+class MqttManager;
+class HttpCmdManager;
+class GlobalDomainManager;
+struct AppDelayVideoInfo {
+    std::string jobID;      // +0x00 (app_client.cpp AppDelayVideoInfo)
+    std::string authToken;  // +0x04
+    std::string deviceId;   // +0x08
+    std::string s_3;        // +0x0c (copied @0x1c2224, never logged)
+    std::string s_4;        // +0x10 (ctor-init only @0x1b558a)
+};
 class AppClient {
 public:
-    uint8_t m_pad0[0x3ec];
-    bool m_localFileUpdateStatus; // +0x3ec (setLocalFileUpdateStatus
-    // _ZN9AppClient24setLocalFileUpdateStatusEb @0x1b19d5 (Thumb VA; cleared 0x1b19d4): strb [r0,#0x3ec];
-    // appLocalFileListThread @0x1cd5b0 clears/sets it around
-    // doLocalFileUpdate; flashforge_ui.cpp canonical spelling)
+    uint8_t pad0[0x08];                 // QObject head (vtable + d_ptr)
+    bool m_isCnt;                       // +0x08 (ff_batch8_ui_dialogs.cpp)
+    uint8_t pad0a[0x204 - 0x09];
+    AppDelayVideoInfo m_delayVideoInfo; // +0x204 (size 0x14 -> 0x218)
+    uint8_t pad0b[0x268 - 0x218];
+    bool m_nimBind;                     // +0x268 (ff_batch8_ui_dialogs.cpp)
+    bool m_nimOnline;                   // +0x269 (ff_batch8_ui_dialogs.cpp)
+    uint8_t pad0c[0x270 - 0x26a];
+    NimManager *m_nimManager;           // +0x270
+    uint8_t pad0d[0x24];
+    MqttManager *m_mqttManager;         // +0x298
+    HttpCmdManager *m_httpCmdManager;   // +0x29c (fwd decl below)
+    uint8_t pad1[0x28];
+    std::string m_strUploadStatus;      // +0x2c8 (checkNeedUploadStatus)
+    std::string m_str2cc;               // +0x2cc
+    uint8_t pad1b[0x04];
+    int m_downloadProgress;             // +0x2d4
+    uint8_t pad2[0x04];
+    bool m_quickPost;                   // +0x2dc
+    uint8_t pad2b[0x03];
+    std::string m_baseUrl;              // +0x2e0
+    pthread_mutex_t m_baseUrlMutex;     // +0x2e4 (size 0x18 -> 0x2fc)
+    GlobalDomainManager *m_domainMgr;   // +0x2fc (fwd decl below)
+    uint8_t pad3[0x04];
+    pthread_mutex_t m_regMutex;         // +0x304 (size 0x18 -> 0x31c)
+    uint8_t pad4[0x18];
+    pthread_mutex_t m_quickPostMutex;   // +0x334 (size 0x18 -> 0x34c)
+    uint8_t pad5[0x34];
+    pthread_mutex_t m_downloadMutex;    // +0x380 (size 0x18 -> 0x398)
+    uint8_t pad5b[0x18];
+    ffsdk::Mutex m_jobMutex;            // +0x3b0 (size 0x18 -> 0x3c8)
+    std::string m_jobId;                // +0x3c8
+    uint8_t pad5c[0x04];
+    std::string m_sliceTaskId;          // +0x3d0
+    uint8_t pad6[0x3ec - 0x3d4];
+    bool m_localFileUpdateStatus;       // +0x3ec (setLocalFileUpdateStatus
+                                        // strb [r0,#0x3ec] @0x1b19d4;
+                                        // appLocalFileListThread below)
+    uint8_t pad6b[0x400 - 0x3ed];
+    int m_retryTimes;                   // +0x400 (ff_batch8_ui_dialogs.cpp)
+    bool m_postStatusThreadExit;        // +0x404
+    uint8_t pad7[0x03];
+    ffsdk::Mutex m_postStatusMutex;     // +0x408 (size 0x18 -> 0x420)
+    uint8_t pad8[0x20];
+    bool m_connected;                   // +0x440 (app_client.cpp)
+    bool m_getUserInfoRunning;          // +0x441 (app_client.cpp)
     void doExistOut();
     void doLocalFileUpdate();
 };
 
 class HttpCmdManager {
 public:
+    // Canonical layout per ff_batch10_net_cloud.cpp HttpCmdManager
+    // (_ZTI14HttpCmdManager @0x3e4d50 base _ZTI7QObject @0x6a14d8;
+    // AckItem = the five std::string ackMsg args; request strings
+    // from start() stores @0x1dada4). Flat 8B QObject head as above;
+    // this TU defines only httpCmdThread (calls threadLoop), so
+    // codegen is unchanged and sizeof stays canonical (0x54).
+    struct AckItem {
+        std::string a;
+        std::string b;
+        std::string c;
+        std::string d;
+        std::string e;
+    };
+    uint8_t pad0[0x08];                 // QObject head (vtable + d_ptr)
+    bool m_stop;                        // +0x08
+    volatile bool m_mqttOnline;         // +0x09 (volatile per
+                                        // ff_batch11_serial_app.cpp)
+    uint8_t pad1[0x02];
+    pthread_t m_thread;                 // +0x0c
+    bool m_threadStarted;               // +0x10
+    uint8_t pad2[0x03];
+    QMutex m_mutex;                     // +0x14 (4B QMutex)
+    std::vector<AckItem> m_acks;        // +0x18 (size 0x0c -> 0x24)
+    std::string m_baseUrl;              // +0x24 (start() arg1)
+    std::string m_authToken;            // +0x28 (start() arg2)
+    std::string m_clientId;             // +0x2c (start() arg3)
+    uint64_t m_cmdLastMsgId;            // +0x30 (start() 4th arg)
+    uint32_t m_u38;                     // +0x38
+    uint64_t m_u40;                     // +0x40
+    uint64_t m_u48;                     // +0x48
+    void *m_net;                        // +0x50 (AppNetworkManager*)
     void threadLoop();
     static void *httpCmdThread(void *arg);
 };

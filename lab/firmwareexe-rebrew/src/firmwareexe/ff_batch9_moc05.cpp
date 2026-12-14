@@ -43,6 +43,13 @@ struct QMetaObject {
 
 class QObject {
 public:
+    // d_ptr at +0x04 (QObject 8B on ARM32: vptr + QScopedPointer<
+    // QObjectData>), canonical moc stub per moc_meta_object.cpp /
+    // ff_batch9_moc03.cpp. The former vptr-only 4B stub misplaced
+    // every QWidget/QDialog head slot (ui at +0x14 below assumed
+    // the real 0x14 head); bodies here touch no members, so
+    // qt_static_metacall/qt_metacall codegen is unchanged.
+    void *d_ptr; // +0x04
     // Binary slot order per _ZTV20UpdateFirmwareDialog (0x3df9e0, 264B):
     // funcslots 0..4 = metaObject @0x26cedd, qt_metacast @0x26cf11,
     // qt_metacall @0x26cf3d, D1 @0x180541, D0 @0x18077d (Qt 4.8.6:
@@ -62,8 +69,27 @@ public:
     // slots (3/4 in the stock 264B vtable) are key-function TU business.
 };
 
-class QWidget : public QObject {
+class QPaintDevice {
 public:
+    // No virtuals here (contrast ff_batch9_moc03.cpp stub): a
+    // virtual ~QPaintDevice makes GCC emit QWidget/UFD vtable
+    // thunks in this TU, shifting qt_static_metacall .part.0 off
+    // its 8B thunk (verified: NEAR_MATCHING 7/8B). Extended below
+    // by explicit storage so sizeof stays true without a vtable.
+    uint16_t painters; // protected ushort painters (qpaintdevice.h:109)
+};
+
+// Real Qt 4.8.6 QWidget head per ff_batch9_moc03.cpp canonical stub
+// (QObject 8B + QPaintDevice 8B at +8 + QWidgetData *data at +0x10,
+// sizeof 0x14): the former QObject-only 8B stub made QDialog-head
+// sizeof 8B, so UpdateFirmwareDialog::ui below landed at +0x08
+// instead of the evidenced +0x14 (setDescription @0x1804e8 loads
+// ui via [this,#0x14] in the sibling TU). No member is accessed in
+// this TU, so qt_static_metacall/qt_metacall codegen is unchanged.
+class QWidget : public QObject, public QPaintDevice {
+public:
+    uint8_t pad_paintdevice[8 - sizeof(QPaintDevice)]; // +0x08..+0x0f
+    void *data; // +0x10 QWidgetData*
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
