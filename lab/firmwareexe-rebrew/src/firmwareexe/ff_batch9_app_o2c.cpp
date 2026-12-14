@@ -154,13 +154,23 @@ public:
 };
 
 // Field names are Ui_ShowFileList::setupUi @0x72d24 objectNames
-// (canonical ff_batch11_print_wifi.cpp): +0x7c groupBox, +0x8c
-// groupBox2. No body in this TU touches ui, so codegen is unchanged.
+// (canonical ff_batch11_print_wifi.cpp): +0x7c groupBox, +0x84
+// listChara, +0x88 listTime, +0x8c groupBox2, +0x9c selectAllBtn,
+// +0xa4 local, +0xa8 usb. No body in this TU touches ui, so codegen
+// is unchanged. QWidget* for button slots (QPushButton* canonical;
+// no button-specific call here).
 struct Ui_ShowFileList {
     uint8_t pad0[0x7c];
     QWidget *groupBox; // +0x7c (was pageBar)
-    uint8_t pad1[0x0c];
+    uint8_t pad1[4];
+    QWidget *listChara;  // +0x84
+    QWidget *listTime;   // +0x88
     QWidget *groupBox2; // +0x8c (was selectBar)
+    uint8_t pad2[0x0c];
+    QWidget *selectAllBtn; // +0x9c
+    uint8_t pad3[4];
+    QWidget *local; // +0xa4
+    QWidget *usb;   // +0xa8
 };
 
 class ShowFileList : public QDialog { // _ZTI12ShowFileList base _ZTI7QDialog

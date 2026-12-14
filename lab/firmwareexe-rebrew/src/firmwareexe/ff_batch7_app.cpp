@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <string>
+#include <vector>
 #include <pthread.h>
 #include <unistd.h>
 #include <sys/resource.h>
@@ -131,6 +132,7 @@ class QMainWindow : public QWidget {
 };
 
 namespace ffsdk {
+struct FileInfo; // canonical ff_batch11_print_wifi.cpp (vector<...> member below, 12B)
 class Mutex {
 public:
     pthread_mutex_t m_mutex; // 0x18B on this glibc (ff_batch7_net.cpp); sized so OrcaMulticast members land at stop/statusCode offsets
@@ -275,14 +277,25 @@ public:
 };
 
 // Field names are Ui_ShowFileList::setupUi @0x72d24 objectNames
-// (canonical ff_batch11_print_wifi.cpp): +0x7c groupBox, +0x8c
-// groupBox2. on_local/on_usb load ui+0x7c (setVisible(1)) then
-// ui+0x8c (setVisible(0)) in binary order.
+// (canonical ff_batch11_print_wifi.cpp): +0x7c groupBox, +0x84
+// listChara, +0x88 listTime, +0x8c groupBox2, +0x9c selectAllBtn,
+// +0xa4 local, +0xa8 usb. on_local/on_usb load ui+0x7c
+// (setVisible(1)) then ui+0x8c (setVisible(0)) in binary order.
+// Intermediate slots named at canonical offsets/types per
+// ff_batch11_print_wifi.cpp (QPushButton* there; QWidget* here, no
+// button-specific call in this TU) -- offsets/codegen unchanged.
 struct Ui_ShowFileList {
     uint8_t pad0[0x7c];
     QWidget *groupBox; // +0x7c (was pageBar)
-    uint8_t pad1[0x0c];
+    uint8_t pad1[4];
+    QWidget *listChara;  // +0x84
+    QWidget *listTime;   // +0x88
     QWidget *groupBox2; // +0x8c (was selectBar)
+    uint8_t pad2[0x0c];
+    QWidget *selectAllBtn; // +0x9c
+    uint8_t pad3[4];
+    QWidget *local; // +0xa4
+    QWidget *usb;   // +0xa8
 };
 
 struct SettingsUi {
@@ -295,11 +308,21 @@ class ShowFileList : public QDialog { // _ZTI12ShowFileList base _ZTI7QDialog
 public:
     // Unified with ff_batch9_app_o2c.cpp (offsets unchanged):
     // preBuild* members from o2c, ui@+0x40 from on_local/usb here.
+    // Intermediate slots named per canonical ff_batch11_print_wifi.cpp
+    // ShowFileList (m_queue std::vector 12B @+0x20, m_fromWhere @+0x2c,
+    // m_bSubDir @+0x32, m_curPath QString-stub 4B @+0x38 -- decl-only
+    // stub, no body here touches them) -- pad sizes/offsets unchanged.
     uint8_t pad0[0x10];
     QList<QString> m_selectedList; // +0x14
-    uint8_t pad18[0x1b];
+    uint8_t pad18[8];              // +0x18..+0x1f
+    std::vector<ffsdk::FileInfo> m_queue; // +0x20 (see below)
+    int m_fromWhere;               // +0x2c
+    uint8_t pad30[2];              // +0x30..+0x31
+    bool m_bSubDir;                // +0x32
     bool m_bPreBuildCopy;           // +0x33
-    uint8_t pad34[0xc]; // +0x34..+0x3f
+    uint8_t pad34[4];              // +0x34..+0x37
+    QString m_curPath;             // +0x38
+    uint8_t pad3c[4];              // +0x3c..+0x3f
     Ui_ShowFileList *ui; // +0x40
     void initLocalFileWidget();
     void initUsbFileWidget();
@@ -326,10 +349,15 @@ public:
 };
 
 // Ui::MoreInfo in ff_batch11_moreinfo.cpp/flashforge_ui.cpp;
-// +0x1b0 via setVisible in on_pidStart (0x909f8).
+// +0x1b0 via setVisible in on_pidStart (0x909f8: ldr.w [r3,#0x1b0]
+// then vtable +0x34). Canonical slot at +0x1b0 is pidSave
+// (ff_batch11_moreinfo.cpp Ui::MoreInfo: pidStart@+0x1ac,
+// pidSave@+0x1b0, both QPushButton*); "pidBtn" was unattested.
+// QWidget* here (no QPushButton stub in this TU; setVisible resolves
+// via QWidget slot 13 either way) -- offset/codegen unchanged.
 struct Ui_MoreInfo {
     uint8_t pad_[0x1b0];
-    QWidget *pidBtn; // +0x1b0
+    QWidget *pidSave; // +0x1b0 (was pidBtn)
 };
 
 class MoreInfo : public QDialog { // _ZTI8MoreInfo base _ZTI7QDialog
@@ -342,14 +370,26 @@ public:
 // _ZTI12SerialObject @0x3d820c 12B si_class (base _ZTI7QObject
 // @0x6a14d8), _ZTV12SerialObject @0x3d8218 56 .rodata, SMO
 // @0x3d7bc0 16B super QObject (moc_metacast.cpp: SerialObject :
-// QObject). Stub-QObject base is vptr-only (4B); pad keeps
-// m_homedMutex at +0x38 / m_homedStatus at +0x1b0.
+// QObject). Stub-QObject base is vptr-only (4B); head slots named
+// per canonical serial_object.cpp (m_recoveryMutex@+0x08,
+// m_canPoweroff@+0x19, m_temperatureMutex@+0x28, m_mutex@+0x2c,
+// m_e0Mutex@+0x34 -- QMutex stub is 4B, same as real Qt4 QMutex).
+// Only m_homedMutex/m_homedStatus are touched by setHomedStatus
+// here; naming the head is layout-only, offsets unchanged.
 class SerialObject : public QObject {
 public:
-    uint8_t pad0[0x34];
-    QMutex m_homedMutex; // +0x38
-    uint8_t pad1[0x174];
-    bool m_homedStatus; // +0x1b0
+    uint8_t pad0[4];               // +0x04..+0x07 (stub d_ptr)
+    QMutex m_recoveryMutex;        // +0x08
+    uint8_t pad1[0x0d];            // +0x0c..+0x18
+    bool m_canPoweroff;            // +0x19
+    uint8_t pad2[0x0e];            // +0x1a..+0x27
+    QMutex m_temperatureMutex;     // +0x28
+    QMutex m_mutex;                // +0x2c
+    uint8_t pad3[4];               // +0x30..+0x33
+    QMutex m_e0Mutex;              // +0x34
+    QMutex m_homedMutex;           // +0x38
+    uint8_t pad4[0x174];
+    bool m_homedStatus;            // +0x1b0
     void setHomedStatus(std::string status);
 };
 
@@ -548,7 +588,7 @@ void ShowFileList::on_usb_clicked()
 // SYMBOL: _ZN8MoreInfo19on_pidStart_clickedEv
 void MoreInfo::on_pidStart_clicked()
 {
-    ui->pidBtn->setVisible(false);
+    ui->pidSave->setVisible(false);
     QTimer::singleShot(50, this, "1doPidStart()");
 }
 
