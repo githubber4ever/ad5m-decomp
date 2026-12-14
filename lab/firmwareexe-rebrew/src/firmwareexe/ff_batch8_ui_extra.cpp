@@ -247,7 +247,10 @@ public:
     AppClient *m_appClient;          // +0x144
     OrcaServer *m_orcaServer;        // +0x148
     bool m_orcaDownloading;          // +0x14c
-    uint8_t pad_14d[0x150 - 0x14d];
+    // +0x14d per canonical main_window.cpp/ff_batch11_mainwindow.cpp
+    // (cameraOpenDelay @0x457cc strb [r0,#0x14d]); layout only here.
+    bool m_cameraOpenDelay;          // +0x14d
+    uint8_t pad_14e[0x150 - 0x14e];
     QTimer *m_facadeTimer;           // +0x150 (main_window.cpp)
     int m_facadeRetryCount;          // +0x154 (main_window.cpp)
     bool m_videoOpen;                // +0x158 (main_window.cpp)
@@ -355,7 +358,14 @@ public:
     uint8_t pad_00[0x98];
     bool m_autoCalibEveryPrint;      // +0x98 (print_ui.cpp)
     bool m_detailShown;              // +0x99 (print_ui.cpp)
-    uint8_t pad_9a[0xb0 - 0x9a];
+    uint8_t pad_9a[0xa5 - 0x9a];
+    // Canonical print_ui.cpp/ff_batch11_print_wifi.cpp Print split
+    // (layout only here; +0xb0 m_tvocMovie accessed below class).
+    bool m_dataReply;                // +0xa5
+    bool m_autoCalibClose_a6;        // +0xa6
+    bool m_autoCalibClose_a7;        // +0xa7
+    bool m_autoCalibClose_a8;        // +0xa8
+    uint8_t pad_a9[0xb0 - 0xa9];
     QMovie *m_tvocMovie;             // +0xb0 (print_ui.cpp)
     bool m_tvocOrangeShown;          // +0xb4 (print_ui.cpp)
     bool m_tvocGreenShown;           // +0xb5 (print_ui.cpp)
@@ -369,8 +379,11 @@ public:
     int m_printStatus;               // +0x110 (print_ui.cpp)
     uint8_t pad_114[0x3dc - 0x114];
     float m_coolFan;                 // +0x3dc
-    uint8_t pad_3e0[0x3e4 - 0x3e0];
+    uint8_t pad_3e0[0x01];
+    bool m_coolFanFlag;              // +0x3e1 (canonical print_ui.cpp)
+    uint8_t pad_3e2[0x02];
     float m_chamberFan;              // +0x3e4
+    bool m_chamberFanFlag;         // +0x3e8 (canonical print_ui.cpp)
 
     void resetZOffset();
     void resetSpeed();

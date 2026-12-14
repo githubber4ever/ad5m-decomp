@@ -54,8 +54,10 @@ public:
     ~QString();
 };
 // Canonical enumerators (ff_batch11_mainwindow.cpp dev_action_t);
-// placeholder DEV_ACTION_0 had no binary evidence and is unused here.
-enum dev_action_t { DEV_ADD = 0, DEV_REMOVE = 1 };
+// third value 2 evidenced by HotPlug emit immediates in
+// ff_batch11_print_wifi.cpp (usbNotifyEvent movs r2,#2); stock
+// name for 2 unattested, kept neutral. Unused here; codegen-neutral.
+enum dev_action_t { DEV_ADD = 0, DEV_REMOVE = 1, DEV_ACTION_2 = 2 };
 
 class MainWindow : public QMainWindow { // _ZTI10MainWindow base _ZTI11QMainWindow
 public:

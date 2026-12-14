@@ -1,3 +1,5 @@
+#include <stdint.h>
+
 struct QMetaObject {
     // Stock OBJECT size 16: {superdata, stringdata, data, extradata}
     // (moc_language.cpp Language precedent; Qt 4.8.6 qobjectdefs.h).
@@ -5,6 +7,9 @@ struct QMetaObject {
     const char *stringdata;
     const unsigned int *data;
     const void *extradata;
+    // Real Qt 4.8.6 qobjectdefs.h:448 Call (10 values); only
+    // InvokeMetaMethod (=0) is compared in qt_static_metacall
+    // @0x26b418, so expanding the stub enum is codegen-neutral.
 // TU boundary (consolidation review): generated moc_UnloadFilament
 // unit, single class (UnloadFilament qt_static_metacall
 // .part.0 @0x26b418 + wrapper @0x26b488, -O2; stock FILE
@@ -20,7 +25,18 @@ struct QMetaObject {
 // anchored copy in moc_metacall.cpp (0x26b4c4) but is load-bearing:
 // removing it makes qt_static_metacall unused, both anchors fail.
 // (verified by rebrew test probe; keep until rehome moves together)
-    enum Call { InvokeMetaMethod = 0 };
+    enum Call {
+        InvokeMetaMethod = 0,
+        ReadProperty,
+        WriteProperty,
+        ResetProperty,
+        QueryPropertyDesignable,
+        QueryPropertyScriptable,
+        QueryPropertyStored,
+        QueryPropertyEditable,
+        QueryPropertyUser,
+        CreateInstance
+    };
 };
 // Enumerator names evidenced by UnloadFilament slot names below
 // (on_btnPLA_clicked etc.) and GuiderFilament::showFilamentType button
@@ -69,6 +85,21 @@ public:
 class UnloadFilament : public QWidget {
 public:
     static const QMetaObject staticMetaObject;
+    // Layout per ff_batch11_dialogs.cpp canonical UnloadFilament
+    // (ui+0x14 under real QWidget base; stub QWidget here is
+    // vptr-only, so pad keeps stock offsets). No member accessed
+    // in this TU; layout-only, codegen unchanged.
+    uint8_t pad_00[0x10];
+    struct Ui;
+    Ui *ui;                        // +0x14
+    void *m_timer;                 // +0x18 QTimer* (dialogs canonical)
+    void *m_serial;                // +0x1c SerialObject*
+    int m_targetTemp;              // +0x20
+    int m_field24;                 // +0x24 (name per dialogs canonical)
+    int m_field28;                 // +0x28
+    bool m_isIdle;                 // +0x2c
+    uint8_t pad_2d[0x34 - 0x2d];
+    int m_state;                   // +0x34
     void closeWidget();
     void doLoadProgress();
     void on_close_clicked();

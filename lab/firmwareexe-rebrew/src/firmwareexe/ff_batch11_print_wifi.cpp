@@ -34,6 +34,7 @@
 #include <QtGui/QLabel>
 #include <QtGui/QMovie>
 #include <QtGui/QPushButton>
+#include <QtGui/QToolButton>
 #include <QtGui/QWidget>
 #include <list>
 #include <memory>
@@ -333,8 +334,17 @@ void HotPlug::slot_mountfailed()
 class SerialObject;
 
 struct Ui_PreBuild {
-    uint8_t pad_00[0x18];
-    QPushButton *btnBoxLevel; // +0x18
+    // btnCopy@+0x08 per flashforge_app_extra.cpp flashCopyButton
+    // (loads ui+8); slots +0x20/+0x24 per ff_batch7_extra.cpp
+    // doEndUncompress @0x9f494 (setVisible/setEnabled, names
+    // unattested). Pointer-sized: offsets/codegen unchanged.
+    uint8_t pad_00[0x08];
+    QPushButton *btnCopy;         // +0x08
+    uint8_t pad_0c[0x0c];
+    QPushButton *btnBoxLevel;     // +0x18
+    uint8_t pad_1c[0x04];
+    QWidget *w20;                 // +0x20
+    QWidget *w24;                 // +0x24
 };
 
 // Binary TI evidence (firmwareExe .symtab/.rodata): _ZTI8PreBuild,
@@ -957,29 +967,31 @@ struct Ui_Print {
     QLabel *before;           // +0x98 (was beforeM114Label)
     uint8_t pad_9c[0xc4 - 0x9c];
     QLabel *status;           // +0xc4 (was statusLabel)
-    // Pad split per canonical print_ui.cpp Ui_Print (same offsets;
-    // no field below is accessed in this TU).
+    // Canonical print_ui.cpp Ui_Print (setupUi @0x148ec0 objectNames +
+    // allocation ctor types: QToolButton/QLabel). Types/names only;
+    // offsets unchanged, no field below accessed in this TU except
+    // back (+0x1b0, doTranslationLabel loads [ui+0x1b0]).
     uint8_t pad_c8[0xd0 - 0xc8];
-    QWidget *btnExclude;      // +0xd0 (print_ui.cpp)
+    QToolButton *exclude;     // +0xd0 (was btnExclude)
     uint8_t pad_d4[0xe8 - 0xd4];
-    QWidget *stepIcon_e8;     // +0xe8 (print_ui.cpp)
-    uint8_t pad_ec[0x04];
-    QLabel *stepLabel1;       // +0xf0 (print_ui.cpp)
-    QLabel *stepLabel2;       // +0xf4 (print_ui.cpp)
-    QLabel *stepLabel3;       // +0xf8 (print_ui.cpp)
-    QLabel *stepLabel4;       // +0xfc (print_ui.cpp)
-    uint8_t pad_100[0x04];
-    QWidget *stepLine_104;    // +0x104 (print_ui.cpp)
+    QToolButton *step4;       // +0xe8 (was stepIcon_e8)
+    QLabel *line;             // +0xec (was pad_ec)
+    QLabel *step1_tip;        // +0xf0 (was stepLabel1)
+    QLabel *step2_tip;        // +0xf4 (was stepLabel2)
+    QLabel *step3_tip;        // +0xf8 (was stepLabel3)
+    QLabel *step4_tip;        // +0xfc (was stepLabel4)
+    QLabel *line2;            // +0x100 (was pad_100)
+    QLabel *line3;            // +0x104 (was stepLine_104)
     uint8_t pad_108[0x0c];
-    QWidget *btnLed;          // +0x114 (print_ui.cpp)
+    QToolButton *led;         // +0x114 (was btnLed)
     uint8_t pad_118[0x04];
-    QLabel *tvocLabel;        // +0x11c (print_ui.cpp)
+    QLabel *fan;              // +0x11c (was tvocLabel)
     uint8_t pad_120[0x140 - 0x120];
     QWidget *widgetTwo;       // +0x140 (was infoPage)
     uint8_t pad_144[0x164 - 0x144];
-    QLabel *labelLayer;       // +0x164 (print_ui.cpp Ui_Print)
+    QLabel *labelLayerTotal;  // +0x164 (was labelLayer)
     uint8_t pad_168[0x1b0 - 0x168];
-    QPushButton *back;        // +0x1b0 (was detailsBtn)
+    QToolButton *back;        // +0x1b0 (was detailsBtn; QPushButton)
 };
 
 class Print : public QDialog {
