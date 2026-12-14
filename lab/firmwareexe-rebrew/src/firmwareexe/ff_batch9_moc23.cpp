@@ -22,6 +22,13 @@
 // default in both TUs; moc_metacast's 4 -ffunction-sections rows
 // are other classes); the move needs source_ext=".cpp" plus
 // qualified-name rehome from the toml/config owner.
+// Re-probed 2026-12-14 (AUTO_FIX consolidation run, rebrew 6.154.0):
+// `source rehome --from ff_batch9_moc23.cpp --to moc_metacast.cpp`
+// and the no-colon VA form still report "does not define
+// UpdateMainDialog::qt_static_metacall" (same C++-member binding
+// blindness as ff_batch9_app_o2c.cpp: even a self-rehome of an
+// anchored body fails). Keep this TU as the moc_updateMainDialog.cpp
+// home until source_ext=".cpp" lands.
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
     // Stock _ZN16UpdateMainDialog16staticMetaObjectE @0x3dfaf0, 16B (.rodata).

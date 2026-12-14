@@ -29,6 +29,21 @@
 // settings TU) needs source_ext=".cpp" plus qualified-name
 // rehome from the toml/config owner; flags are already
 // compatible (-O2 default, same as ff_batch7_app.cpp).
+// Re-probed 2026-12-14 (AUTO_FIX consolidation run, rebrew 6.154.0):
+// untried paths also fail -- `source rehome --from
+// ff_batch9_app_o2c.cpp --to ff_batch7_app.cpp` (also no-colon VA
+// form, and with the three bodies duplicated unanchored into
+// ff_batch7_app.cpp) still reports "does not define
+// ShowFileList::preBuildCopy" even for a self-rehome
+// (0x6a2fc -> this file, body present and anchored); `source
+// organize review` on the pair returns safe_to_reorganize=false
+// (C-parse errors on both .cpp files; every member binding "has
+// no bounded selected definition" -- the .c-only parser cannot
+// bound C++ member definitions). Anchoring the bodies in
+// ff_batch7_app.cpp is refused by `test` ("address anchor
+// conflicts with the stored source binding ...ff_batch9_app_o2c.cpp").
+// No TU move is available until the toml/config owner adds
+// source_ext=".cpp" (plus C++-aware definition binding).
 // Do not merge with -O0 ffsdk TUs.
 // Original ownership (firmwareExe .symtab STT_FILE): the two
 // ShowFileList bodies belong to showFileList.cpp (group idx 5047+,

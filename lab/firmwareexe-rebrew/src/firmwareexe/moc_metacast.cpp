@@ -1049,7 +1049,12 @@ static const char qt_meta_stringdata_UpdateMainDialog[] = "UpdateMainDialog";
 // source_ext=.cpp, discovery is .c-only), and `source merge`
 // rejects .cpp inputs. Original unit is moc_updateMainDialog.cpp
 // (symtab FILE idx 9956, .part.1 @0x26cf79); moc23 stays its home
-// until those paths accept C++ TUs. No _b9_seed here: it pins
+// until those paths accept C++ TUs. Re-probed 2026-12-14
+// (AUTO_FIX run): `source rehome --from ff_batch9_moc23.cpp
+// --to moc_metacast.cpp` also fails ("does not define
+// UpdateMainDialog::qt_static_metacall"); `source organize
+// review` returns safe_to_reorganize=false on .cpp pairs
+// (C-only parser, no bounded C++ member definitions). No _b9_seed here: it pins
 // moc23's .part.1 clone only, never this TU's codegen.
 class UpdateMainDialog : public QDialog {
 public:
