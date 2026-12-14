@@ -89,11 +89,13 @@ int main(void) {
     __aeabi_idiv0(0);
     return raised != 8;
 }
-__asm__(".text\n.arm\n.global _start\n_start:\nbl main\nmov r7,#1\nsvc #0\n");
 ''')
+            (out / 'entry.S').write_text(
+                '.text\n.arm\n.global _start\n_start:\nbl main\nmov r7,#1\nsvc #0\n')
             binary = out / 'test'
             subprocess.run([CROSS + 'gcc', '-nostdlib', '-static', '-marm', '-O2',
-                            '-Wl,-e,_start', source, *objects, '-o', binary],
+                            '-Wl,-e,_start', source, out / 'entry.S', *objects,
+                            '-o', binary],
                            check=True, timeout=30)
             subprocess.run(['qemu-arm', binary], check=True, timeout=10)
 

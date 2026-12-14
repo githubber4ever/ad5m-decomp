@@ -92,11 +92,13 @@ int main(void) {
     if (check(256, 0, 0)) return 7;
     return 0;
 }
-__asm__(".text\n.arm\n.global _start\n_start:\nbl main\nmov r7,#1\nsvc #0\n");
 ''')
+            (out / 'entry.S').write_text(
+                '.text\n.arm\n.global _start\n_start:\nbl main\nmov r7,#1\nsvc #0\n')
             subprocess.run([CROSS + 'gcc', '-nostdlib', '-static', '-marm', '-march=armv7-a',
                             '-O2', '-fno-builtin', '-Wl,-e,_start', out / 'test.c',
-                            out / 'descriptor.o', '-o', out / 'test'], check=True, timeout=30)
+                            out / 'entry.S', out / 'descriptor.o', '-o', out / 'test'],
+                           check=True, timeout=30)
             subprocess.run(['qemu-arm', out / 'test'], check=True, timeout=10)
 
 
