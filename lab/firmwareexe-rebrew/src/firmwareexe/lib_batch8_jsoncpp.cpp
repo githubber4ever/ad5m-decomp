@@ -274,8 +274,12 @@ class CharReader {
 public:
     class Factory {
     public:
-        // _ZTVN4Json10CharReader7FactoryE @0x6165a0 (20B) slots
-        // 0/1 = D1/D0, slot 2 = __cxa_pure_virtual (newCharReader).
+        // _ZTVN4Json10CharReader7FactoryE @0x6165a0 (20B = 2-word
+        // header + 3 slots): header = offset-to-top 0 /
+        // _ZTIN4Json10CharReader7FactoryE @0x616614; slot0 D1
+        // (_ZN4Json10CharReader7FactoryD1Ev @0x2bcc39), slot1 D0
+        // (@0x2bcc61), slot2 __cxa_pure_virtual @0x314dc
+        // (newCharReader, pure).
         virtual ~Factory();
         virtual CharReader *newCharReader() const = 0;
     };
@@ -291,8 +295,11 @@ public:
 };
 class StreamWriterBuilder : public StreamWriter::Factory {
 public:
-    // _ZTVN4Json19StreamWriterBuilderE @0x616908 (20B) slots
-    // 0/1 = D1/D0, slot 2 = newStreamWriter (_ZNK...15newStreamWriterEv).
+    // _ZTVN4Json19StreamWriterBuilderE @0x616908 (20B = 2-word
+    // header + 3 slots): header = offset-to-top 0 /
+    // _ZTIN4Json19StreamWriterBuilderE @0x6169d8; slot0 D1
+    // (@0x2c5e5d), slot1 D0 (@0x2c5e99), slot2 newStreamWriter
+    // (_ZNK4Json19StreamWriterBuilder15newStreamWriterEv @0x2c5eb9).
     // _ZTIN4Json19StreamWriterBuilderE @0x6169d8 base slot =
     // _ZTIN4Json12StreamWriter7FactoryE @0x616a24 (8B); ctor @0x2c5e14
     // calls Factory::C1 and D1 @0x2c5e78 calls Factory::D1 (canonical:

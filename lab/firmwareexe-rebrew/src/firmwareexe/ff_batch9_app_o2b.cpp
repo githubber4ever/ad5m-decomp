@@ -28,12 +28,18 @@ class QTimerEvent;
 class QChildEvent;
 class QObject {
 public:
-    // Stock slot order (_ZTV8Settings @0x3d5f10 slot0..4 = metaObject,
-    // qt_metacast, qt_metacall, D1, D0; setVisible at slot 13/+0x34;
-    // cf. settings_ui.cpp): previous ~QObject-first stub put D1/D0 at
-    // slots 0/1. Identities corrected; no data member added here, so
-    // Settings layout (vptr at +0x00, m_serial at +0x14) is unchanged
-    // and preAutoCalibration still loads setVisible at +0x34.
+    // Stock slot order (_ZTV8Settings @0x3d5f10 size 264, vtable+8 is
+    // the vptr: entry0/1 header = offset-to-top 0 / _ZTI8Settings,
+    // then slot0 metaObject, slot1 qt_metacast, slot2 qt_metacall,
+    // slot3 D1, slot4 D0; slot5 QWidget::event, slot7 timerEvent,
+    // slot11 disconnectNotify (@0x31cc8), slot13 QDialog::setVisible
+    // (@0x31c1c, +0x34 from vptr -- NOT slot13 named setVisible here;
+    // preAutoCalibration dispatches through the v0..v12 stub below at
+    // +0x34), slot14 QDialog::sizeHint; cf. settings_ui.cpp).
+    // Previous ~QObject-first stub put D1/D0 at slots 0/1. Identities
+    // corrected; no data member added here, so Settings layout (vptr
+    // at +0x00, m_serial at +0x14) is unchanged and
+    // preAutoCalibration still loads the +0x34 slot.
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
@@ -46,6 +52,7 @@ public:
     virtual void connectNotify(const char *signal);
     virtual void disconnectNotify(const char *signal);
     virtual int devType() const;
+    virtual void setVisible(bool visible); // slot13 +0x34 (_ZN7QDialog10setVisibleEb @0x31c1c)
 };
 // True Qt chain per _ZTI8Settings @0x3d5f00 base word 0x6a17f0 =
 // _ZTI7QDialog and _ZN8Settings16staticMetaObjectE @0x3d5370
