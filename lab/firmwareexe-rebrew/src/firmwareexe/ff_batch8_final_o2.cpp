@@ -344,31 +344,33 @@ QString ShowFileList::DatetimeToString(long datetime)
     char year[8];
     char result[20];
     tm *t = localtime(&tt);
+    if (!t)
+        return QString("");
     int y = t->tm_year + 1900;
     int mo = t->tm_mon + 1;
     int d = t->tm_mday;
     int h = t->tm_hour;
     int mi = t->tm_min;
     int s = t->tm_sec;
-    sprintf(year, "%d", y);
-    sprintf(month, "%d", mo);
-    sprintf(day, "%d", d);
-    sprintf(hour, "%d", h);
-    sprintf(minute, "%d", mi);
+    snprintf(year, sizeof(year), "%d", y);
+    snprintf(month, sizeof(month), "%d", mo);
+    snprintf(day, sizeof(day), "%d", d);
+    snprintf(hour, sizeof(hour), "%d", h);
+    snprintf(minute, sizeof(minute), "%d", mi);
     if (minute[1] == '\0') {
         char c = minute[0];
         minute[2] = minute[1];
         minute[0] = '0';
         minute[1] = c;
     }
-    sprintf(second, "%d", s);
+    snprintf(second, sizeof(second), "%d", s);
     if (second[1] == '\0') {
         char c = second[0];
         second[2] = second[1];
         second[0] = '0';
         second[1] = c;
     }
-    sprintf(result, "%s-%s-%s %s:%s:%s", year, month, day, hour, minute, second);
+    snprintf(result, sizeof(result), "%s-%s-%s %s:%s:%s", year, month, day, hour, minute, second);
     return QString(result);
 }
 
