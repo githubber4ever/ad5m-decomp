@@ -292,8 +292,13 @@ public:
     Mutex *m_mutex;
     CommListener *m_listener;
     CommServer();
-    // _ZTVN5ffsdk10CommServerE (24B): D1/D0 slots then two __cxa_pure_virtual
-    // slots, overridden by NetworkServer::start/stop (_ZTVN5ffsdk13NetworkServerE).
+    // _ZTVN5ffsdk10CommServerE @0x60aac0 (24B .rodata):
+    // [offset0, _ZTI@0x60aaf8, 0, 0, __cxa_pure_virtual, __cxa_pure_virtual]
+    // -- D1/D0 slots are null in the abstract base (primary
+    // _ZN5ffsdk10CommServerD[01]Ev @0x272538/0x272574 exist but are
+    // not installed here); NetworkServer installs its own D1/D0
+    // @0x279028/0x279074 plus start/stop overrides
+    // (_ZTVN5ffsdk13NetworkServerE @0x60b830).
     virtual ~CommServer();
     virtual int start() = 0;
     virtual int stop() = 0;
