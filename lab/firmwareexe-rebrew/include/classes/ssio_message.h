@@ -9,9 +9,43 @@
 // get_vector-const/get_vector/get_map-const/get_map -- see
 // ssio_int_message.h etc. Base getters are the virtual defaults those
 // slots fall back to; canonical declarations in ff_batch10_ssio.cpp.)
+#include <cstdint>
+#include <map>
+#include <memory>
+#include <string>
+#include <vector>
+
 namespace ssio {
 class message {
 public:
+    enum flag {
+        flag_integer,
+        flag_double,
+        flag_string = 2,
+        flag_binary,
+        flag_array,
+        flag_object,
+        flag_boolean,
+        flag_null
+    };
+
+    typedef std::shared_ptr<message> ptr;
+    typedef std::vector<ptr> list;
+
+    flag _flag; // +0x04 (vptr +0x00; sizeof 8, ff_batch10_ssio.cpp layout)
+
+    message(flag f) : _flag(f) {}
+    virtual ~message();
+
+    virtual bool get_bool() const;
+    virtual int64_t get_int() const;
+    virtual double get_double() const;
+    virtual const std::string &get_string() const;
+    virtual const std::shared_ptr<const std::string> &get_binary() const;
+    virtual const std::vector<ptr> &get_vector() const;
+    virtual std::vector<ptr> &get_vector();
+    virtual const std::map<std::string, ptr> &get_map() const;
+    virtual std::map<std::string, ptr> &get_map();
     // --- Discovered methods (.symtab) ---
     // 0x0016af70 (2 B) _ZN4ssio7messageD1Ev
     //   ssio::message::~message();
@@ -39,5 +73,7 @@ public:
     //   ssio::message::get_map() const;
 };
 } // namespace ssio
+
+typedef char rebrew_assert_ssio_message_sizeof[(sizeof(ssio::message) == 8) ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_SSIO_MESSAGE_H

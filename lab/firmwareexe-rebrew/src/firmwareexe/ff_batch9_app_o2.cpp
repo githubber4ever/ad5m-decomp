@@ -169,7 +169,7 @@ public:
     std::string m_dutyCyclePath; // +0x0c (was m_str3; "…/duty_cycle")
     bool m_isPlaying;      // +0x10 (start @0x1a8f06 ldrb [r0,#0x10],
                            // @0x1a8f2a strb [r4,#0x10])
-    uint8_t pad11[0x03];   // +0x11..0x13 (align m_queue; ff_batch10_ui_core.cpp bp_pad2)
+    uint8_t bp_pad2[0x03]; // +0x11..0x13 (align m_queue; canonical ff_batch10_ui_core.cpp spelling)
     std::queue<TuneId> m_queue; // +0x14
     pthread_t m_thread;    // +0x3c
     pthread_mutex_t m_mutex; // +0x40

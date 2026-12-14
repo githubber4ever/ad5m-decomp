@@ -163,12 +163,17 @@ public:
     UiWaitMovieDialog *ui; // +0x14
     QMovie *m_movie;       // +0x18
     QString m_msg;         // +0x1c
-    bool field_0x20;       // +0x20 (ctor strb 0 @0xd28d0; unnamed)
-    bool field_0x21;       // +0x21 (ctor strb 0 @0xd28d6; unnamed)
-    bool field_0x22;       // +0x22 (ctor strb 0 @0xd28de; unnamed)
-    bool field_0x23;       // +0x23 (ctor strb 0 @0xd28da; unnamed)
-    bool field_0x24;       // +0x24 (ctor strb 0 @0xd28e2; unnamed)
-    bool field_0x25;       // +0x25 (ctor strb 0 @0xd28e6; unnamed)
+    // Six bool flags zeroed by ctor @0xd28d0..0xd28e6 (strb.w r3,#32..37);
+    // no getter/setter/slot or qt_meta entry names them for
+    // WaitMovieDialog (0 signals, 1 slot on_close_clicked), so keep
+    // positional field_0xNN names per review evidence rule (all twin
+    // TUs spell them identically).
+    bool field_0x20;       // +0x20 (ctor strb 0 @0xd28d0; unnamed in binary)
+    bool field_0x21;       // +0x21 (ctor strb 0 @0xd28d6; unnamed in binary)
+    bool field_0x22;       // +0x22 (ctor strb 0 @0xd28de; unnamed in binary)
+    bool field_0x23;       // +0x23 (ctor strb 0 @0xd28da; unnamed in binary)
+    bool field_0x24;       // +0x24 (ctor strb 0 @0xd28e2; unnamed in binary)
+    bool field_0x25;       // +0x25 (ctor strb 0 @0xd28e6; unnamed in binary)
     uint8_t pad_26[0x28 - 0x26]; // +0x26..+0x27
     static WaitMovieDialog *instWaitMovieDialog;
     WaitMovieDialog(QString msg, QWidget *parent = 0);
