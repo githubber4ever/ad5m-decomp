@@ -20,7 +20,7 @@ struct move_queue_head {
 
 struct trsync;
 struct trsync_signal {
-    void *next;
+    struct trsync_signal *next;
     void (*func)(struct trsync_signal *tss, uint8_t reason);
 };
 

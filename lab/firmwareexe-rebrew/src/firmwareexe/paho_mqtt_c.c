@@ -131,7 +131,11 @@ typedef struct {
     int indexes;
     int count;
     size_t size;
+    unsigned int heap_tracking : 1; /* +0x1c (Tree.h; TreeInitializeNoMalloc strb [r4,#28]) */
+    unsigned int allow_duplicates : 1;
 } Tree;
+/* sizeof(Tree)==32 per firmwareExe .symtab TreeInitialize{malloc,memset}
+ * 32 (0x3969d2/0x3969e0); truncated 28B form misdeclared the global. */
 
 /* clientIDCompare @0x388954 reads clientID at +0x00
  * (ldr r0,[r0,#0] then strcmp with b). clientSocketCompare
