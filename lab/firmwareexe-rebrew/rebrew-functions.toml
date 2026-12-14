@@ -242578,3 +242578,36 @@ old_status = "SIZE_MISMATCH"
 new_status = "RELOC"
 changed_at = "2026-12-14T15:09:50.280692+00:00"
 updated_by = "test"
+
+["FIRMWAREEXE.0x002c9f98"]
+name = "_Z41__static_initialization_and_destruction_0ii"
+kind = "LIBRARY"
+symbol = "_Z41__static_initialization_and_destruction_0ii"
+status = "RELOC"
+size = 72
+note = "aliyun-oss-cpp-sdk (master)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O0 -std=gnu++11 -fno-exceptions"
+updated_by = "match"
+updated_at = "2026-12-14T15:37:42+00:00"
+
+["FIRMWAREEXE.0x002cb0a4"]
+name = "_ZL18__gthread_active_pv"
+kind = "LIBRARY"
+symbol = "_ZL18__gthread_active_pv"
+status = "RELOC"
+size = 34
+note = "aliyun-oss-cpp-sdk (master)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O0 -std=gnu++11 -fno-exceptions"
+updated_by = "match"
+updated_at = "2026-12-14T15:37:42+00:00"
+
+["FIRMWAREEXE.0x0015a2ac"]
+name = "_ZNSt14_Function_base13_Base_managerISt5_BindIFSt7_Mem_fnIM13UpdateManagerFvN10ffupserver17PackageUpdateInfoEEEPS3_St12_PlaceholderILi1EEEEE10_M_managerERSt9_Any_dataRKSF_St18_Manager_operation"
+kind = "LIBRARY"
+symbol = "_ZNSt14_Function_base13_Base_managerISt5_BindIFSt7_Mem_fnIM13UpdateManagerFvN10ffupserver17PackageUpdateInfoEEEPS3_St12_PlaceholderILi1EEEEE10_M_managerERSt9_Any_dataRKSF_St18_Manager_operation"
+status = "RELOC"
+size = 72
+note = "libstdc++ 4.9.4"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11"
+updated_by = "match"
+updated_at = "2026-12-14T15:40:39+00:00"

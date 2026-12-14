@@ -5,9 +5,10 @@
 // _ZNSt14_Function_base13_Base_managerISt5_BindIFSt7_Mem_fnIM13UpdateManagerFvN10ffupserver17PackageUpdateInfoEEEPS3_St12_PlaceholderILi1EEEEE10_M_managerERSt9_Any_dataRKSF_St18_Manager_operation
 // @0x0015a2ac (72B, RELOC under -O2 -std=gnu++11; verified by
 // `rebrew match-lib --source-dir <this> --dry-run`, 9 matched incl. the
-// 8 FUNCTION rows above), which has no toml row yet. It is LIBRARY
-// (libstdc++ 4.9.4), not first-party; do not anchor it here — register
-// via match-lib --apply (writes toml, outside this TU's scope).
+// 8 FUNCTION rows above). Now registered LIBRARY (libstdc++ 4.9.4,
+// no file= binding) via `rebrew match-lib --source-dir <this>
+// --note "libstdc++ 4.9.4" --apply` (8 FUNCTION rows skipped as
+// existing); not first-party — do not anchor it here.
 // ADDRESS/SYMBOL annotations in VA order: MoreInfo
 // 0x0008ca3c..0x00090b0c, Config 0x000ec878, UpdateManager 0x00152de0,
 // GlobalApplication 0x001a9c20, CameraFacade 0x00230e60). Do not merge

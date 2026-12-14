@@ -4,16 +4,22 @@
 // 0x00307f74/0x00307fac with no file= binding, note="aliyun-oss-cpp-sdk",
 // stored cflags -std=c++11 -O0 -fPIC -fno-exceptions; both also EXACT
 // under the bound-TU flags above, rebrew test checks all 47 anchors —
-// plus 4 verdict-only rows with no kind/note/file/name in toml:
+// including 4 verdict-only rows with no kind/note/file/name in toml:
 // Client disable/enable/isEnableRequest 0x00350bc8..0x00350c08 (RELOC
 // 100.0) and GeneratePresignedUrlRequest::setExpires 0x0030ade4 (RELOC
 // 95.2 stored, 60/60B under the bound-TU -O0 flags) at the bound-TU -O0
 // flags (VA-ordered between DeleteObjectVersionsRequest::setRequestPayer
 // 0x00309060 and UploadPartRequest::setContentLength 0x0030b3f4 per
 // firmwareExe .symtab; formerly appended after UploadPartRequest::Body
-// 0x0030b494 out of VA order). The 4 verdict-only rows need a
-// `rebrew match-lib --apply` kind/note/file update (toml is not
-// hand-edited) to count as LIBRARY; until then they stay unbound here.
+// 0x0030b494 out of VA order). Re-probed 2026-12-14: `match-lib
+// --apply` on this TU matches all 47 anchors (67 incl. weak helpers)
+// but skips rows that already exist, so these 4 verdict-only rows
+// keep no kind/note/file/name until toml gains the fields; bind-source
+// refuses C++/non-.c and source rebind refuses .cpp (source_ext=.c).
+// The same --apply DID register 2 previously sourceless weak helpers
+// emitted by this TU: _Z41__static_initialization_and_destruction_0ii
+// @0x002c9f98 (72B RELOC) and _ZL18__gthread_active_pv @0x002cb0a4
+// (34B RELOC), note="aliyun-oss-cpp-sdk (master)" (no file= binding).
 // Cohesive single-namespace TU; definitions in firmwareExe .symtab VA order
 // (0x002d7828..0x00371950), grouped under per-class section headers below;
 // class declarations above stay grouped by owner.
