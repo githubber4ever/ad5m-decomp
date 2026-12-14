@@ -341,7 +341,22 @@ public:
     // are deliberately not invented here.
     enum ConnectStatus {};
     std::string m_printerName;    // +0x00 (printerName/setPrinterName pass this as the string object)
-    uint8_t m_pad0[0x1c];           // +0x04..+0x1f
+    // Canonical spells per ff_batch9_dtors_extra.cpp OrcaMulticast
+    // (joinMulticast @0x210398 uses s3 as recvbuf, leaveMulticast
+    // @0x2102a8 compares s1/s2 directly -- this TU's setters do not
+    // touch +0x04..+0x1f, so typing the pad is codegen-neutral here):
+    // strings +0x04/+0x08/+0x0c, eight u16 sockopt words +0x10..+0x1f.
+    std::string s1;               // +0x04
+    std::string s2;               // +0x08
+    std::string s3;               // +0x0c
+    uint16_t u16_0x10;            // +0x10
+    uint16_t u16_0x12;            // +0x12
+    uint16_t u16_0x14;            // +0x14
+    uint16_t u16_0x16;            // +0x16
+    uint16_t u16_0x18;            // +0x18
+    uint16_t u16_0x1a;            // +0x1a
+    uint16_t u16_0x1c;            // +0x1c
+    uint16_t u16_0x1e;            // +0x1e
     uint8_t m_connectMode;        // +0x20 (getConnectMode: ldrb [r4,#0x20] @0x0020fe64)
     uint8_t m_bindStatus;         // +0x21 (getBindStatus ldrb @0x20fe84; setBindStatusEh strb.w raw @0x210266, no bool normalization)
     uint8_t m_pad1[2];              // +0x22..+0x23
@@ -420,10 +435,16 @@ public:
     // QString per mangled _ZN11RTMPControl14setStreamUrlE7QString).
     // Sized 4B (single Data* on ARM32) under both Qt and stub modes.
     QString m_streamUrl;       // +0x08
-    uint32_t m_field_c;        // +0x0c (ctor-adjacent slot; no evidenced name)
+    // +0x0c QByteArray: ctor @0x226805 builds Data (shared_null
+    // @0x6a1654) into [+0x08..] of the heap object then assigns via
+    // this+0x0c; setStreamUrl @0x2268fa assigns QString @+0x08 only,
+    // and @0x2268c4..0x2268d0 derefs Data via [+0x0c] (size @[+0xc],
+    // bitflags @[+0x14]) then [+0x08]. QByteArray Data* is 4B like
+    // QString's, so offsets are unchanged; name kept m_data_c (no
+    // meta-object string evidences a semantic name).
+    QByteArray m_data_c;       // +0x0c (ctor @0x226805; deref @0x2268c4)
     uint32_t m_field_10;       // +0x10 (ctor zeroes @0x226b9e; name not evidenced)
-    // +0x14 is the high 4B of the x264_param_t* return area:
-    // X264Init stores new(24) @+0x14 (str @0x229ea8) then
+    // +0x14: X264Init stores new(24) @+0x14 (str @0x229ea8) then
     // x264_param_default(this+0x18) writes the heap param in place
     // behind it -- pointer slot proven, no semantic name evidenced.
     uint32_t m_field_14;       // +0x14 (X264Init new(24) store; name not evidenced)
@@ -446,7 +467,15 @@ public:
     bool m_isConnect;          // +0x455 (ctor strb 0 @0x226cb0; get/setIsConnect lock @+0x458)
     uint8_t m_pad3[2];
     QMutex m_mutex;            // +0x458 (ctor QMutex(this+0x458) @0x226b98)
-    uint8_t m_pad_tail[0x474 - 0x45c]; // +0x45c..+0x473 (ctor zeroes ptrs @+0x460..+0x470)
+    uint8_t m_pad_tail[0x460 - 0x45c]; // +0x45c..+0x45f
+    // Five pointer slots zeroed by ctor @0x226ccc..0x226cdc
+    // (str.w 0 [r5,#0x460/#0x464/#0x468/#0x46c/#0x470]); no semantic
+    // names evidenced (no body in this TU dereferences them).
+    void *m_ptr460;            // +0x460
+    void *m_ptr464;            // +0x464
+    void *m_ptr468;            // +0x468
+    void *m_ptr46c;            // +0x46c
+    void *m_ptr470;            // +0x470
 
     int X264Encode(unsigned char *img, int *result);
     bool getIsConnect();
