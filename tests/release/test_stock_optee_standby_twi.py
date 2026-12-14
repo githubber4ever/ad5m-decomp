@@ -1,5 +1,6 @@
 """Build the connected TWI engine; verify stock instructions and a reactive MMIO model."""
 import hashlib
+import os
 from pathlib import Path
 import re
 import shutil
@@ -12,22 +13,39 @@ SOURCE = ROOT / 'vendor/optee/standby-src'
 
 
 def _find_cross():
-    candidates = [str(ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-')]
+    # Mirror test_stock_optee_standby_full._resolve_cross /
+    # test_stock_optee_standby_wrapper._find_cross: honour CROSS_COMPILE
+    # (a PATH-relative "arm-linux-gnueabi-" must survive verbatim for
+    # shutil.which), then vendor/ and build/ toolchain layouts, then the
+    # primary checkout in a git worktree. Previously env/build layouts
+    # were ignored, so a PATH-only or build/-only toolchain false-skipped
+    # even though the sibling gates and build scripts would find it.
+    env = os.environ.get('CROSS_COMPILE', '')
+    if env and shutil.which(env + 'gcc'):
+        return env
+    suffix = 'gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'
+    candidates = [env,
+                  str(ROOT / 'vendor/toolchains' / suffix),
+                  str(ROOT / 'build/toolchains' / suffix)]
     # In a git worktree vendor/toolchains lives untracked in the primary
     # checkout (see tools/setup.sh); resolve its parent via the shared
     # git dir so this byte-exact gate runs instead of silently skipping.
     try:
         common = subprocess.check_output(['git', 'rev-parse', '--git-common-dir'],
                                          cwd=ROOT, text=True, stderr=subprocess.DEVNULL, timeout=10).strip()
-    except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired):
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError):
         common = ''
     if common:
-        primary = (ROOT / common).resolve().parent if not Path(common).is_absolute() else Path(common).resolve().parent
-        candidates.append(str(primary / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'))
+        common_path = Path(common)
+        if not common_path.is_absolute():
+            common_path = ROOT / common_path
+        primary = common_path.resolve().parent
+        candidates.append(str(primary / 'vendor/toolchains' / suffix))
+        candidates.append(str(primary / 'build/toolchains' / suffix))
     for prefix in candidates:
         if prefix and Path(prefix + 'gcc').is_file():
             return prefix
-    return candidates[0]
+    return candidates[0] or candidates[1]
 
 
 CROSS = _find_cross()

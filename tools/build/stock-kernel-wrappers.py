@@ -73,8 +73,25 @@ def pack(source, output):
     struct.pack_into('>I', header, 4, zlib.crc32(header))
     data = bytes(header) + payload
     parse(data)
-    with Path(output).open('xb') as stream:
-        stream.write(data)
+    output = Path(output)
+    created = False
+    try:
+        with output.open('xb') as stream:
+            created = True
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
+    except OSError:
+        # Partial write (disk full, interrupt): remove the file this run
+        # created so no truncated uImage survives (mirrors
+        # patch-stock-kernel-build-id.py); a pre-existing output was
+        # already rejected by 'xb' before created was set.
+        if created:
+            try:
+                output.unlink()
+            except OSError:
+                pass
+        raise
 
 
 def compare(reference, candidate, output):
@@ -102,8 +119,21 @@ def compare(reference, candidate, output):
     except (OSError, ValueError, zlib.error) as error:
         report['error'] = str(error)
         report['full_file_equal'] = False
-    with Path(output).open('x') as stream:
-        stream.write(json.dumps(report, indent=2) + '\n')
+    output = Path(output)
+    created = False
+    try:
+        with output.open('x') as stream:
+            created = True
+            stream.write(json.dumps(report, indent=2) + '\n')
+            stream.flush()
+            os.fsync(stream.fileno())
+    except OSError:
+        if created:
+            try:
+                output.unlink()
+            except OSError:
+                pass
+        raise
     return 0 if report['full_file_equal'] else 1
 
 
