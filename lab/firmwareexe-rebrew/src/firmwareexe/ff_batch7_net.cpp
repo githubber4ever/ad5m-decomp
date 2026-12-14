@@ -15,24 +15,17 @@
 // is a third-party LIBRARY symbol (this TU calls librtmp/Qt
 // QMutex/curl only via UND refs, defines no RTMP_*/std::/QList
 // symbols). The Nim*CB callbacks formerly here now live in
-// nim_manager.cpp. 22 of the 27 rows carry file/kind in
-// rebrew-functions.toml. The remaining five have no usable binding
-// there and must not be "fixed" by `rebrew source register`, which
-// writes demangled `_Class::method` symbols (not the mangled
-// _ZN... names the other 22 rows use) and no SIZE for the Qt-gated
-// three, leaving them SKIPPED "Invalid SIZE: 0"/"no SIZE" under
-// the default no-Qt cflags (verified this run; reverted):
-//   nextRandom @0x001df264 and X264Encode @0x002265d0 are size-only
-//   toml rows (68B/154B) that nevertheless byte-match (EXACT/RELOC)
-//   on `rebrew test --no-promote` via their ADDRESS anchors below;
-//   startRead @0x001509d4, startWrite @0x00150b98 and startOpen
-//   @0x00150d58 have no toml row at all and are Qt-gated below
-//   (at -O2 with the Qt include path all three are RELOC-normalized
-//   matches at stock sizes 452/448/516B once startRead/startWrite
-//   are declared static -- stock saves r0/r1/r2 with no
-//   this-pointer, see the declaration below). Bind all five in the
-//   toml-owning lane with correct mangled symbols/SIZEs, never by
-//   hand-editing the toml. Toolchain match-lib (Linaro 4.9.4,
+// nim_manager.cpp. All 27 rows carry file/kind in
+// rebrew-functions.toml: nextRandom @0x001df264 and X264Encode
+// @0x002265d0 are size-only rows (68B/154B) that byte-match
+// (EXACT/RELOC) via their ADDRESS anchors below; startRead
+// @0x001509d4 (452B), startWrite @0x00150b98 (448B) and startOpen
+// @0x00150d58 (516B) are Qt-gated below and bound in the toml
+// with mangled symbols/SIZEs and the Qt-include CFLAGS (-O2 with
+// the Qt include path; RELOC at stock sizes once
+// startRead/startWrite are declared static -- stock saves
+// r0/r1/r2 with no this-pointer, see the declaration below);
+// never hand-edit the toml. Toolchain match-lib (Linaro 4.9.4,
 //   --dry-run and --apply verified this run): libstdc++.a yields
 //   exactly 5 hits (3 EXACT + 2 RELOC, 170B), all already recorded
 //   as LIBRARY, so --apply adds 0 bytes; libgcc.a and libsupc++.a

@@ -180,9 +180,8 @@ void NimManager::doKickout()
     m_kickout = false;
 }
 
-// disconnectNim @0x255014 (410B) has no toml row yet (toml-owning
-// lane binds SIZE 410 + Qt CFLAGS; verified RELOC at stock size
-// with explicit --va/--size/--symbol/--cflags, asm: qDebug() <<
+// disconnectNim @0x255014 (410B) is bound in the toml (SIZE 410
+// + Qt CFLAGS, RELOC; asm: qDebug() <<
 // fromAscii("../source/app/nimManager.cpp") << __FUNCTION__, then
 // strb 0 [this,#0x28], sigNimDisconnected). Gated on the Qt include
 // path like ClientAPI::startRead in ff_batch7_net.cpp: under the
