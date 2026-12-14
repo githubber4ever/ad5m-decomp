@@ -1,7 +1,22 @@
 #ifndef REBREW_SCAFFOLD_PROGRESSDIALOG_H
 #define REBREW_SCAFFOLD_PROGRESSDIALOG_H
 
+#include <QtCore/QMetaObject>
+#include <QtCore/QString>
+#include <QtGui/QAbstractButton>
 #include <QtGui/QDialog>
+#include <QtGui/QLabel>
+#include <QtGui/QProgressBar>
+#include <QtGui/QWidget>
+
+namespace Ui {
+struct ProgressDialog {
+    QWidget *widget;           // +0x00 "widget" (setupUi @0xd3128)
+    QProgressBar *progressBar; // +0x04 "progressBar" (setValue [ui,#4])
+    QLabel *label;             // +0x08 "label" (setLabelText [ui,#8])
+    QAbstractButton *ok;       // +0x0c "ok" (setButtonText [ui,#12])
+};
+}
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d8c00) & vtable (_ZTV @ 0x003d8c10)
 class ProgressDialog : public QDialog /* +0x0 */ {
@@ -10,6 +25,19 @@ class ProgressDialog : public QDialog /* +0x0 */ {
     static ProgressDialog *instProgressDialog;
     static const QMetaObject staticMetaObject;
 public:
+    Ui::ProgressDialog *ui; // +0x14 (ctor @0xd2e60)
+    int m_max;              // +0x18 (setValue [this,#0x18])
+    ProgressDialog(QString text, QWidget *parent = 0);
+    ~ProgressDialog();
+    void setButtonText(QString text);
+    void setLabelText(QString text);
+    void setValue(int value);
+    void setMax(int max);
+    void on_ok_clicked();
+    const QMetaObject *metaObject() const;
+    void *qt_metacast(const char *);
+    int qt_metacall(QMetaObject::Call, int, void **);
+    static void qt_static_metacall(QObject *, QMetaObject::Call, int, void **);
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   on_ok_clicked()
 

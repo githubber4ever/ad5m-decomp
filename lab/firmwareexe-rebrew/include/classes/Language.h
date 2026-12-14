@@ -1,7 +1,29 @@
 #ifndef REBREW_SCAFFOLD_LANGUAGE_H
 #define REBREW_SCAFFOLD_LANGUAGE_H
 
+#include <QtCore/QMetaObject>
 #include <QtGui/QDialog>
+#include <QtGui/QWidget>
+
+enum Language_Type {
+    LANG_ENGLISH = 0,
+    LANG_CHINESE = 1,
+    LANG_GERMAN = 2,
+    LANG_KOREAN = 3,
+    LANG_JAPANESE = 4,
+    LANG_FRENCH = 5,
+    LANG_SPANISH = 6,
+    LANG_ITALIANO = 8,
+    LANG_PORTUGUESE = 9,
+    LANG_TURKISH = 10,
+    LANG_RUSSIAN = 11,
+    LANG_CHINESE_TRA = 12,
+    LANG_POLISH = 13
+};
+
+namespace Ui {
+struct Language;
+}
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003dc748) & vtable (_ZTV @ 0x003dc758)
 class Language : public QDialog /* +0x0 */ {
@@ -10,6 +32,35 @@ class Language : public QDialog /* +0x0 */ {
     static Language *instLanguage;
     static const QMetaObject staticMetaObject;
 public:
+    // Layout (language_filament_ui.cpp canonical): ctor @0x126424
+    // stores Ui_Language* at +0x14 (real QDialog head 0x14);
+    // on_btn*_pressed store sig_arg byte [this,#0x14] (ctor zeroes
+    // it; sig_arg overlaps/spells ui slot region in that TU view --
+    // ctor store is the ui evidence, pressed stores are byte
+    // evidence for the signal-arg shadow; keep ui as sole derived
+    // pointer here per ctor, matching CompletePrintDialog.h sole-ui
+    // pattern, and declare the signal arg type only).
+    Ui::Language *ui; // +0x14
+    Language(QWidget *parent = 0);
+    ~Language();
+    void confirmLanguage(Language_Type lang);
+    void on_btnChinese_pressed();
+    void on_btnEnglish_pressed();
+    void on_btnGerman_pressed();
+    void on_btnKorean_pressed();
+    void on_btnJapanese_pressed();
+    void on_btnFrench_pressed();
+    void on_btnSpanish_pressed();
+    void on_btnItalian_pressed();
+    void on_btnPortugal_pressed();
+    void on_btnTurkey_pressed();
+    void on_btnRussian_pressed();
+    void on_btnChineseTra_pressed();
+    void on_btnPolish_pressed();
+    const QMetaObject *metaObject() const;
+    void *qt_metacast(const char *);
+    int qt_metacall(QMetaObject::Call, int, void **);
+    static void qt_static_metacall(QObject *, QMetaObject::Call, int, void **);
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: confirmLanguage(Language_Type)
 

@@ -1,7 +1,19 @@
 #ifndef REBREW_SCAFFOLD_UNCOMPRESSPRINT_H
 #define REBREW_SCAFFOLD_UNCOMPRESSPRINT_H
 
+#include <QtCore/QMetaObject>
+#include <QtCore/QString>
 #include <QtGui/QDialog>
+#include <QtGui/QLabel>
+#include <QtGui/QWidget>
+
+namespace Ui {
+struct UncompressPrint {
+    QWidget *widget;       // +0x00 "widget"
+    QLabel *label;         // +0x04 "label" (setupUi)
+    QLabel *showMessage;   // +0x08 "showMessage" (setLabelText [ui,#8])
+};
+}
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e72fc) & vtable (_ZTV @ 0x003e7308)
 class UncompressPrint : public QDialog /* +0x0 */ {
@@ -10,6 +22,14 @@ class UncompressPrint : public QDialog /* +0x0 */ {
     static UncompressPrint *instUncompressPrint;
     static const QMetaObject staticMetaObject;
 public:
+    Ui::UncompressPrint *ui; // +0x14 (ff_batch7_ui.cpp; cf. CancelDialog.h)
+    UncompressPrint(QString text, QWidget *parent = 0);
+    ~UncompressPrint();
+    void setLabelText(QString text);
+    const QMetaObject *metaObject() const;
+    void *qt_metacast(const char *);
+    int qt_metacall(QMetaObject::Call, int, void **);
+    static void qt_static_metacall(QObject *, QMetaObject::Call, int, void **);
     // --- Virtual table slots ---
     // slot[ 0] @ 0x00271cf8: UncompressPrint::metaObject() const
     // slot[ 1] @ 0x00271d0c: UncompressPrint::qt_metacast(char const*)

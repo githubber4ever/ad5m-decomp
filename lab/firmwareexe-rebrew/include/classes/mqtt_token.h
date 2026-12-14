@@ -1,6 +1,19 @@
 #ifndef REBREW_SCAFFOLD_MQTT_TOKEN_H
 #define REBREW_SCAFFOLD_MQTT_TOKEN_H
 
+#include <stdint.h>
+
+namespace mqtt {
+class async_client;
+class iaction_listener;
+}
+
+// Canonical member tail (lib_batch8_mqttpp.cpp/lib_batch9_mqttpp.cpp,
+// RELOC-verified there): vptr +0x00, msgId_ int +0x04 (assign_msg),
+// nExpected_ int +0x08 (wait_for_complete), userContext_ void* +0x0c;
+// +0x10 listener_/client_ union is paho-private -- do not invent
+// here (library-attribution lane owns complete token.h spelling).
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x0069e988) & vtable (_ZTV @ 0x0069e990)
 // Former spelling `class mqtt::token` at namespace scope did not
 // compile ('mqtt' has not been declared); enclosing namespace
@@ -9,6 +22,23 @@
 namespace mqtt {
 class token {
 public:
+    // Verified scalar tail before the private +0x10 union word.
+    int msgId_;        // +0x04 (vptr at +0x00)
+    int nExpected_;    // +0x08
+    void *userContext_; // +0x0c (4B on ARM32)
+    void *listener_or_client_; // +0x10 (iaction_listener*/async_client* union, paho-private)
+    token();
+    virtual ~token();
+    virtual iaction_listener *get_action_callback() const;
+    virtual async_client *get_client() const;
+    virtual int get_message_id() const;
+    virtual void wait_for_complete();
+    virtual void wait_for_complete(uint64_t timeout);
+    virtual bool is_complete() const;
+    virtual void assign_msg(int msgId);
+    virtual void set_callback(iaction_listener *listener);
+    virtual void set_user_context(void *context);
+    virtual void *get_user_context() const;
     // --- Virtual table slots ---
     // slot[ 0] @ 0x00376350: mqtt::token::~token()
     // slot[ 1] @ 0x003763c8: mqtt::token::~token()

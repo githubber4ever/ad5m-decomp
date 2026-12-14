@@ -1,7 +1,20 @@
 #ifndef REBREW_SCAFFOLD_ERRORDIALOG_H
 #define REBREW_SCAFFOLD_ERRORDIALOG_H
 
+#include <QtCore/QMetaObject>
+#include <QtCore/QString>
 #include <QtGui/QDialog>
+#include <QtGui/QWidget>
+
+enum Icon_Type {
+    Icon_Type_0 = 0,
+    Icon_Type_1 = 1,
+    Icon_Type_2 = 2
+};
+
+namespace Ui {
+struct ErrorDialog;
+}
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e63a0) & vtable (_ZTV @ 0x003e63b0)
 class ErrorDialog : public QDialog /* +0x0 */ {
@@ -10,6 +23,19 @@ class ErrorDialog : public QDialog /* +0x0 */ {
     static ErrorDialog *instErrorDialog;
     static const QMetaObject staticMetaObject;
 public:
+    // Layout (skeletons/errorDialog.cpp, cf. CancelDialog.h):
+    // ctor @0x2368ac new 20B Ui, str [this,#20] -> ui +0x14
+    // (real QDialog head 0x14); setLabelText @0x23650c [ui,#16/#12].
+    Ui::ErrorDialog *ui; // +0x14
+    ErrorDialog(Icon_Type type, QString title, QString text, QWidget *parent = 0);
+    ~ErrorDialog();
+    void setLabelText(Icon_Type type, QString text);
+    void sigClose();
+    void on_close_clicked();
+    const QMetaObject *metaObject() const;
+    void *qt_metacast(const char *);
+    int qt_metacall(QMetaObject::Call, int, void **);
+    static void qt_static_metacall(QObject *, QMetaObject::Call, int, void **);
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sigClose()
 

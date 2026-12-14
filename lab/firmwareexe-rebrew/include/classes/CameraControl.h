@@ -1,7 +1,14 @@
 #ifndef REBREW_SCAFFOLD_CAMERACONTROL_H
 #define REBREW_SCAFFOLD_CAMERACONTROL_H
 
+#include <QtCore/QMetaObject>
 #include <QtCore/QObject>
+#include <stdint.h>
+#include <string>
+
+namespace ffsdk { class Mutex; }
+class InputCamera;
+class OutputHttp;
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e5dd4) & vtable (_ZTV @ 0x003e5de0)
 class CameraControl : public QObject /* +0x0 */ {
@@ -9,6 +16,42 @@ class CameraControl : public QObject /* +0x0 */ {
     // .symtab: staticMetaObject @0x3e5d68 16B .rodata sec15 (super _ZN7QObject16staticMetaObjectE @0x6a14b8 .bss sec26); qt_meta_stringdata_CameraControl @0x3e5d78 15B, qt_meta_data_CameraControl @0x3e5d88 60B (0 methods); no inst* singleton in .symtab.
     static const QMetaObject staticMetaObject;
 public:
+    // Canonical tail (camera_ui.cpp, RELOC-verified there; real Qt
+    // QObject head 8B): pad0 keeps m_inputCamera at +0x88, sizeof
+    // 0xc8 (ff_batch9_final_o2.cpp pad[0xc8-sizeof(QObject)]).
+    // m_stopMutex at +0xb0 is 24B ffsdk::Mutex (camera_ui.cpp
+    // lock/unlock around m_stopSnapshot) spelled via storage here
+    // because ffsdk::Mutex is only forward-declared above;
+    // includers with bodies must provide complete 24B Mutex first.
+    uint8_t pad0[0x88 - sizeof(QObject)]; // +0x08..+0x87 (head + unaccessed gap)
+    InputCamera *m_inputCamera; // +0x88
+    OutputHttp *m_outputHttp;   // +0x8c (ldr [this,#0x8c])
+    uint8_t pad1[0x1c];         // +0x90..+0xab (unaccessed gap)
+    bool m_stopSnapshot;        // +0xac
+    uint8_t pad2[3];            // +0xad..+0xaf
+    uint8_t m_stopMutex_storage[24]; // +0xb0 ffsdk::Mutex (24B) slot
+    CameraControl();
+    ~CameraControl();
+    void suspendForEncode(bool suspend);
+    void createInputAndOutputClass();
+    void destroyInputAndOutputClass();
+    void openCamera();
+    void closeCamera();
+    void clearCameraStreamer();
+    void syncCreateSnapShot();
+    void setRtmpStreamStatus(bool status);
+    void stopShotnapPicture(bool stop);
+    bool getStopShotnapPicture();
+    bool getCameraOpenStatus();
+    bool getCameraErrorStatus();
+    void setSnapshotDir(const std::string &dir);
+    void setSnapShotFileName(const std::string &name);
+    void getSnapShotFilePathName(std::string &path);
+    void setCameraCaptureWaitTime(int waitTime);
+    const QMetaObject *metaObject() const;
+    void *qt_metacast(const char *);
+    int qt_metacall(QMetaObject::Call, int, void **);
+    static void qt_static_metacall(QObject *, QMetaObject::Call, int, void **);
     // --- Virtual table slots ---
     // slot[ 0] @ 0x0027159c: CameraControl::metaObject() const
     // slot[ 1] @ 0x002715b0: CameraControl::qt_metacast(char const*)

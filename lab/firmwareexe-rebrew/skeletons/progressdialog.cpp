@@ -5,7 +5,10 @@
  * yet (setButtonText/setLabelText/setValue/on_ok_clicked bound in
  * ff_batch7_ui.cpp; D0 stub in ff_batch7_dtors.cpp; Ui spelling in
  * ff_batch11_dialogs.cpp). _GLOBAL__sub_I below is static-init glue.
- * Near-miss/first-party lane owns bodies -- no TU move available. */
+ * Near-miss/first-party lane owns bodies -- no TU move available.
+ * Layout (include/classes/ProgressDialog.h, ff_batch7_ui.cpp):
+ * ui +0x14 (Ui::ProgressDialog widget/progressBar/label/ok at
+ * +0/+4/+8/+12), m_max +0x18 (setValue). */
 
 // ADDRESS: 0x000363e4
 // SYMBOL: _GLOBAL__sub_I__ZN14ProgressDialog18instProgressDialogE
