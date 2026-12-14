@@ -75,7 +75,22 @@
  * .symtab contiguity per upstream TU cluster); the 15 bound rows
  * were formerly appended after the original 28 out of VA order.
  * Order does not affect per-function codegen (each anchor compiles
- * standalone at its recorded cflags); verified 43/43 unchanged. */
+ * standalone at its recorded cflags); verified 43/43 unchanged.
+ * Consolidation review 2026-12-14 (STT_FILE + .symtab, rebrew
+ * 6.154.0): companion fragments stay split, not merged here --
+ * lib_batch7_paho_mqtt.c (21 anchors: 13 bound rows + 8 unbound
+ * RELOC bodies incl. MQTTAsync_sleep/lock/unlock; 19 plain -O2 +
+ * 2x -O2 -fno-merge-constants -ffunction-sections) and
+ * lib_batch8_paho_mqtt.c (3 anchors, all -O2 -fPIC: MQTTPacket_name
+ * @0x0038b3dc MQTTPacket.c, Log_setTraceCallback @0x0038f73c Log.c,
+ * Thread_destroy_cond @0x00391310 Thread.c; tu-coverage.txt
+ * Log.c 9/9, Thread.c 16/16, MQTTPacket.c 34/35). Folding any of
+ * them into this TU needs a `rebrew source rehome` (writes
+ * rebrew-functions.toml, never hand-edit) plus, for lib_batch8,
+ * keeping its -O2 -fPIC rows distinct from this TU's 26 plain -O2
+ * rows; the fragment files are outside this lane's writable scope
+ * and cannot be deleted here, so no definition is duplicated.
+ * This TU verified unchanged: 43/43 (35 EXACT + 8 RELOC). */
 
 /* Layouts are upstream paho-mqtt-c 1.3.13 (third_party/paho.mqtt.c/src)
  * at the stock build's configuration, verified in firmwareExe:
