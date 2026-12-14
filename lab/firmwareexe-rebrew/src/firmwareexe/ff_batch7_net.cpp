@@ -649,9 +649,12 @@ void *HttpCmdManager::httpCmdThread(void *arg)
 
 // 68B stock body = 56B code + 4B pad + 8B pool; GCC 8-aligns the
 // literal pool, so the pad appears only at 4 mod 8 (stock 0x1df264).
-// httpCmdThread above ends 0 mod 8 here, so this directive inserts
-// the 4B pad. Fragile to preceding sizes; recheck via rebrew test.
-__asm__(".balign 4\n.skip 4\n");
+// httpCmdThread above ends 0 mod 8 here, so this TU-local pad
+// anchor (2B body + inter-function alignment, cf. print_ui.cpp
+// print_cool_dec_pad4) inserts the 4B pad; removing it shrinks
+// nextRandom 68B->64B. Fragile to preceding sizes; recheck via
+// rebrew test.
+__attribute__((used, noinline)) static void ff_batch7_net_pad4() {}
 
 // ADDRESS: FIRMWAREEXE 0x001df264
 // SYMBOL: _ZN19GlobalDomainManager10nextRandomEv

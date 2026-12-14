@@ -804,6 +804,12 @@ class TestFormat3Hygiene(unittest.TestCase):
         blob_pat = r"\.(?:wo" + "rd|by" + "te|hwo" + "rd|sh" + r"ort)\s+0x[0-9a-fA-F]+"
         naked = re.compile(naked_attr)
         blob = re.compile(blob_pat)
+        # Top-level asm directives (column-0 asm with a bare directive
+        # string) are raw layout blobs, not instructions: reconstruct
+        # them as C (e.g. a TU-local used pad anchor, cf. print_ui.cpp
+        # print_cool_dec_pad4). Symbol-label asm and CMSIS instruction
+        # asm stay allowed; only column-0 statements are banned.
+        toplevel_asm = re.compile(r"^(?:__as" + r"m__|as" + r"m)\s*\(")
         # CMSIS boot handlers in armcm_boot.c are the sole legitimate
         # naked uses (Reset_Handler/Default_Handler/_init/_fini); the
         # spec permits standard CMSIS instructions there, and
@@ -826,6 +832,10 @@ class TestFormat3Hygiene(unittest.TestCase):
                             naked.search(line),
                             f"naked fake: {path.relative_to(ROOT)}:{lineno}: {line.strip()}",
                         )
+                    self.assertIsNone(
+                        toplevel_asm.search(line),
+                        f"toplevel asm directive: {path.relative_to(ROOT)}:{lineno}: {line.strip()}",
+                    )
 
     def test_no_tracked_proprietary_binaries(self):
         tracked = subprocess.run(
