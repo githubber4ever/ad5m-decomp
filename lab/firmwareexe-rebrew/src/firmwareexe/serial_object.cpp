@@ -18,6 +18,7 @@
 // Do not "fix" this with relative includes into build/ (forbidden).
 #if defined(__has_include) && __has_include(<QtCore/QString>)
 #include <QtCore/QString>
+#include <QtCore/QObject>
 #include <QtCore/QMutex>
 #include <QtCore/QTextStream>
 #include <QtCore/QDebug>
@@ -41,6 +42,13 @@ public:
 };
 class QTextStream;
 class QDebug;
+// 8B non-polymorphic stub base (vptr + d_ptr words): preserves the
+// stock QObject-base layout in the no-Qt-flag rows without emitting
+// a vtable (SerialObject declares no virtuals in this TU).
+class QObject {
+public:
+    void *d[2];
+};
 #endif
 
 // Real Qt 4.8.6 headers (staged, -std=gnu++11 -ffunction-sections flags):
@@ -244,9 +252,12 @@ struct VirtualSdcardInfo {
     int i16;                 // +0x10
 };
 
-class SerialObject {
+// Stock _ZTI12SerialObject @0x3d820c: base slot = _ZTI7QObject
+// @0x6a14d8 (canonical ff_batch11_qt_core.cpp/moc_meta_object.cpp
+// derivation); QObject base is 8B (vptr + d_ptr), so m_recoveryMutex
+// stays at +0x08.
+class SerialObject : public QObject {
 public:
-    uint8_t pad0[0x08];              // QObject base (vptr + d_ptr)
     QMutex m_recoveryMutex;         // +0x08
     uint8_t pad0b[0x0d];
     bool m_canPoweroff;             // +0x19

@@ -343,7 +343,12 @@ struct ProgressDialog {
 };
 
 struct SetParameter {
-    uint8_t pad_00[0x1c];
+    uint8_t pad_00[0x08];
+    QWidget *cancel;       // 0x08 "cancel" (Ui_SetParameter::setupUi @0x1288b0)
+    QWidget *ok;       // 0x0c "ok" (setupUi @0x1288b0)
+    QWidget *label;    // 0x10 "label" (setupUi @0x1288b0)
+    QWidget *decrease;    // 0x14 "decrease" (setupUi @0x1288b0)
+    QWidget *increase;    // 0x18 "increase" (setupUi @0x1288b0)
     QLabel *value; // 0x1c
 };
 
@@ -362,10 +367,12 @@ struct GuiderFilament {
     QPushButton *filamentType;   // 0x14
     QWidget *load;         // 0x18
     QWidget *labelImage;         // 0x1c
-    uint8_t pad_20[0x2c - 0x20];
+    QWidget *step1;         // 0x20 "step1" (Ui_GuiderFilament::setupUi @0x18ef14)
+    QWidget *step2;         // 0x24 "step2" (setupUi @0x18ef14)
+    QWidget *step3;         // 0x28 "step3" (setupUi @0x18ef14)
     QWidget *back;         // 0x2c
     QWidget *completeWidget;         // 0x30
-    uint8_t pad_34[0x38 - 0x34];
+    QWidget *completeMsg;         // 0x34 "completeMsg" (setupUi @0x18ef14)
     QPushButton *filamentType2;   // 0x38
 };
 
@@ -377,12 +384,15 @@ struct License {
 struct CloudDownLoadProgress {
     uint8_t pad_00[0x04];
     QProgressBar *progressBar; // 0x04
-    uint8_t pad_08[0x10 - 0x08];
-    QLabel *label_10; // 0x10
+    QLabel *label; // 0x08 "label" (Ui_CloudDownLoadProgress::setupUi @0x12e5fc)
+    QLabel *title;       // 0x0c "title" (setupUi @0x12e5fc)
+    QLabel *progressNum; // 0x10 "progressNum" (setupUi @0x12e5fc)
 };
 
 struct FlashConfig {
-    uint8_t pad_00[0x14];
+    uint8_t pad_00[0x0c];
+    QLabel *labelName; // 0x0c "labelName" (Ui_FlashConfig::setupUi @0x12308c)
+    QWidget *title;       // 0x10 "title" (setupUi @0x12308c)
     QLabel *password; // 0x14
     QLabel *name; // 0x18
 };
@@ -396,10 +406,13 @@ struct UpdateMainDialog {
     QWidget *btnUpdate; // 0x14
     QWidget *btnUpdateForce; // 0x18
     QWidget *btnLogs; // 0x1c
-    QWidget *w_20; // 0x20
-    uint8_t pad_24[0x34 - 0x24];
+    QWidget *widgetComplete; // 0x20 "widgetComplete" (Ui_UpdateMainDialog::setupUi @0x183844)
+    QWidget *title;       // 0x24 "title" (setupUi @0x183844)
+    QWidget *restart;    // 0x28 "restart" (setupUi @0x183844)
+    QWidget *completeTip; // 0x2c "completeTip" (setupUi @0x183844)
+    QWidget *icon;       // 0x30 "icon" (setupUi @0x183844)
     QWidget *widgetSearch; // 0x34
-    uint8_t pad_38[0x3c - 0x38];
+    QLabel *labelWait; // 0x38 "labelWait" (setupUi @0x183844)
     QLabel *searchTip; // 0x3c
 };
 
@@ -407,20 +420,21 @@ struct NetworkStatic {
     uint8_t pad_00[0x04];
     QLabel *labelIp;    // 0x04
     QLabel *labelDns;    // 0x08
-    QLabel *label_0c;    // 0x0c
-    QLabel *label_10; // +0x10 editDns slot (QLabel spelling kept, see body)    // 0x10
+    QLabel *editIp;    // 0x0c "editIp" (Ui_NetworkStatic::setupUi @0x115400; QLabel spelling kept, see body)
+    QLabel *editDns; // +0x10 "editDns" (QLabel spelling kept, see body)    // 0x10
     QLabel *labelNetmask;    // 0x14
-    QLabel *label_18; // +0x18 editGateway slot    // 0x18
-    QLabel *label_1c; // +0x1c editNetmask slot    // 0x1c
-    QLabel *label_20;    // 0x20
-    uint8_t pad_24[0x28 - 0x24];
+    QLabel *editGateway; // +0x18 "editGateway" slot    // 0x18
+    QLabel *editNetmask; // +0x1c "editNetmask" slot    // 0x1c
+    QLabel *labelGateway;    // 0x20 "labelGateway"
+    QWidget *help;    // 0x24 "help" (setupUi @0x115400)
     QPushButton *switchStatic; // 0x28
 };
 
 struct NetworkEth {
     uint8_t pad_00[0x04];
     QLabel *description;    // 0x04
-    uint8_t pad_08[0x10 - 0x08];
+    QWidget *title;    // 0x08 "title" (Ui_NetworkEth::setupUi @0x10c7a4)
+    QWidget *label;    // 0x0c "label" (setupUi @0x10c7a4)
     QPushButton *connectStatus; // 0x10
     QPushButton *switchEth; // 0x14
 };
@@ -428,18 +442,22 @@ struct NetworkEth {
 struct GuiderLevelPrint {
     uint8_t pad_00[0x08];
     QWidget *warnWidget;    // 0x08
-    uint8_t pad_0c[0x20 - 0x0c];
+    QWidget *warnRed;    // 0x0c "warnRed" (Ui_GuiderLevelPrint::setupUi @0x195f2c)
+    QWidget *warn;    // 0x10 "warn" (setupUi @0x195f2c)
+    QWidget *zAutoStop;    // 0x14 "zAutoStop" (setupUi @0x195f2c)
+    QWidget *zAutoAgain;    // 0x18 "zAutoAgain" (setupUi @0x195f2c)
+    QWidget *back;    // 0x1c "back" (setupUi @0x195f2c)
     QWidget *calibrateWidget;    // 0x20
     QLabel *remain; // 0x24
     QLabel *stepTip; // 0x28
-    uint8_t pad_2c[0x30 - 0x2c];
+    QWidget *framePrePrint;    // 0x2c "framePrePrint" (setupUi @0x195f2c)
     QLabel *step2_tip;     // 0x30
     QWidget *step1;    // 0x34
     QWidget *step3;    // 0x38
     QLabel *step3_tip;     // 0x3c
     QWidget *step2;    // 0x40
     QLabel *step1_tip;     // 0x44
-    uint8_t pad_48[0x4c - 0x48];
+    QWidget *line;    // 0x48 "line" (setupUi @0x195f2c)
     QWidget *step4;    // 0x4c
     QLabel *step4_tip;     // 0x50
 };
@@ -451,7 +469,9 @@ struct LoadFilament {
     QPushButton *showFilamentType;   // 0x10
     QPushButton *start; // 0x14
     QWidget *labelImage;       // 0x18
-    uint8_t pad_1c[0x28 - 0x1c];
+    QWidget *step1;       // 0x1c "step1" (Ui_LoadFilament::setupUi @0x11bdf0)
+    QWidget *step2;       // 0x20 "step2" (setupUi @0x11bdf0)
+    QWidget *step3;       // 0x24 "step3" (setupUi @0x11bdf0)
     QWidget *again;       // 0x28
 };
 
@@ -464,7 +484,16 @@ struct UnloadFilament {
     QWidget *labelImage;       // 0x18
     QWidget *tipFilament;       // 0x1c
     QWidget *filamentWidget;       // 0x20
-    uint8_t pad_24[0x4c - 0x24];
+    QPushButton *btnPA_CF;    // 0x24 "btnPA_CF" (Ui_UnloadFilament::setupUi @0x120768)
+    QPushButton *btnPETG;    // 0x28 "btnPETG" (setupUi @0x120768)
+    QPushButton *btnPA;    // 0x2c "btnPA" (setupUi @0x120768)
+    QPushButton *btnPAHT;    // 0x30 "btnPAHT" (setupUi @0x120768)
+    QPushButton *btnPLA;    // 0x34 "btnPLA" (setupUi @0x120768)
+    QPushButton *btnPET_CF;    // 0x38 "btnPET_CF" (setupUi @0x120768)
+    QPushButton *btnPETG_CF;    // 0x3c "btnPETG_CF" (setupUi @0x120768)
+    QPushButton *btnPLA_CF;    // 0x40 "btnPLA_CF" (setupUi @0x120768)
+    QPushButton *btnABS;    // 0x44 "btnABS" (setupUi @0x120768)
+    QWidget *defineType;    // 0x48 "defineType" (setupUi @0x120768)
     QWidget *step;       // 0x4c
 };
 
@@ -475,7 +504,9 @@ struct ChangeFilament {
     QPushButton *showFilamentType;   // 0x10
     QPushButton *start; // 0x14
     QWidget *labelImage;       // 0x18
-    uint8_t pad_1c[0x28 - 0x1c];
+    QWidget *step1;       // 0x1c "step1" (Ui_ChangeFilament::setupUi @0x1a6f34)
+    QWidget *step2;       // 0x20 "step2" (setupUi @0x1a6f34)
+    QWidget *step3;       // 0x24 "step3" (setupUi @0x1a6f34)
     QWidget *again;       // 0x28
 };
 
@@ -485,7 +516,8 @@ struct SetFanDialog {
 };
 
 struct WaitTempArrive {
-    uint8_t pad_00[0x0c];
+    uint8_t pad_00[0x08];
+    QWidget *close;       // 0x08 "close" (Ui_WaitTempArrive::setupUi @0x17fe68)
     QLabel *label; // 0x0c
 };
 
@@ -493,11 +525,12 @@ struct Home { // Ui_Home::setupUi @0x65780 objectNames; pads are unaccessed widg
     uint8_t pad_00[0x5c];
     QPushButton *back; // 0x5c
     QLabel *label_3;    // 0x60
-    uint8_t pad_64[0x6c - 0x64];
+    QLabel *ipAddress;    // 0x64 "ipAddress" (Ui_Home::setupUi @0x65780)
+    QLabel *firmwareVersion;    // 0x68 "firmwareVersion" (setupUi @0x65780)
     QLabel *label_15;    // 0x6c
     QLabel *label_7;    // 0x70
     QLabel *label_5;    // 0x74
-    uint8_t pad_78[0x7c - 0x78];
+    QLabel *ram;    // 0x78 "ram" (setupUi @0x65780)
     QLabel *label_14;    // 0x7c
     uint8_t pad_80[0x84 - 0x80];
     QLabel *label_9;    // 0x84
@@ -544,7 +577,7 @@ public:
     int m_cnt2;               // 0x14c
     QTimer *m_timer;          // 0x150
     int m_remainTime;         // 0x154
-    int m_field158;           // 0x158 (zeroed in preAutoCalibration; no meta/UI name evidence, kept offset-named)
+    int m_field158;           // 0x158 (zeroed in doStartLeveling @0x1904d4; no meta/UI name evidence, kept offset-named)
 
     // Signals per qt_meta_data_GuiderLevelPrint @0x3e0f24 (560B,
     // methodCount 25, signalCount 5): indices 0-4 match
@@ -1090,18 +1123,18 @@ void NetworkEth::on_switchEth_clicked()
 void NetworkStatic::setDisableInput()
 {
     m_inputEnabled = false;
-    ui->label_10->setEnabled(false);
-    ui->label_18->setEnabled(false);
-    ui->label_0c->setEnabled(false);
-    ui->label_1c->setEnabled(false);
-    ui->label_10->setStyleSheet("QLabel{border:0px solid #FFFFFF;background-color: #2E2E2E;color: #FFFFFF;font: 24px;border-radius:5px;}");
-    ui->label_18->setStyleSheet("QLabel{border:0px solid #FFFFFF;background-color: #2E2E2E;color: #FFFFFF;font: 24px;border-radius:5px;}");
-    ui->label_0c->setStyleSheet("QLabel{border:0px solid #FFFFFF;background-color: #2E2E2E;color: #FFFFFF;font: 24px;border-radius:5px;}");
-    ui->label_1c->setStyleSheet("QLabel{border:0px solid #FFFFFF;background-color: #2E2E2E;color: #FFFFFF;font: 24px;border-radius:5px;}");
-    ui->label_0c->setText(QString().fromStdString(getConfigFile()->configFile()->getNetworkIp()));
-    ui->label_18->setText(QString().fromStdString(getConfigFile()->configFile()->getNetworkGateway()));
-    ui->label_1c->setText(QString().fromStdString(getConfigFile()->configFile()->getNetworkNetmask()));
-    ui->label_10->setText(QString().fromStdString(getConfigFile()->configFile()->getNetworkDns()));
+    ui->editDns->setEnabled(false);
+    ui->editGateway->setEnabled(false);
+    ui->editIp->setEnabled(false);
+    ui->editNetmask->setEnabled(false);
+    ui->editDns->setStyleSheet("QLabel{border:0px solid #FFFFFF;background-color: #2E2E2E;color: #FFFFFF;font: 24px;border-radius:5px;}");
+    ui->editGateway->setStyleSheet("QLabel{border:0px solid #FFFFFF;background-color: #2E2E2E;color: #FFFFFF;font: 24px;border-radius:5px;}");
+    ui->editIp->setStyleSheet("QLabel{border:0px solid #FFFFFF;background-color: #2E2E2E;color: #FFFFFF;font: 24px;border-radius:5px;}");
+    ui->editNetmask->setStyleSheet("QLabel{border:0px solid #FFFFFF;background-color: #2E2E2E;color: #FFFFFF;font: 24px;border-radius:5px;}");
+    ui->editIp->setText(QString().fromStdString(getConfigFile()->configFile()->getNetworkIp()));
+    ui->editGateway->setText(QString().fromStdString(getConfigFile()->configFile()->getNetworkGateway()));
+    ui->editNetmask->setText(QString().fromStdString(getConfigFile()->configFile()->getNetworkNetmask()));
+    ui->editDns->setText(QString().fromStdString(getConfigFile()->configFile()->getNetworkDns()));
 }
 
 // ADDRESS: FIRMWAREEXE 0x00111cf0
@@ -1109,18 +1142,18 @@ void NetworkStatic::setDisableInput()
 void NetworkStatic::setEnableInput()
 {
     m_inputEnabled = true;
-    ui->label_10->setEnabled(true);
-    ui->label_18->setEnabled(true);
-    ui->label_0c->setEnabled(true);
-    ui->label_1c->setEnabled(true);
-    ui->label_10->setStyleSheet("QLabel{border:0px solid #FFFFFF;background-color: #000000;color: #FFFFFF;font: 24px;border-radius:5px;}");
-    ui->label_18->setStyleSheet("QLabel{border:0px solid #FFFFFF;background-color: #000000;color: #FFFFFF;font: 24px;border-radius:5px;}");
-    ui->label_0c->setStyleSheet("QLabel{border:0px solid #FFFFFF;background-color: #000000;color: #FFFFFF;font: 24px;border-radius:5px;}");
-    ui->label_1c->setStyleSheet("QLabel{border:0px solid #FFFFFF;background-color: #000000;color: #FFFFFF;font: 24px;border-radius:5px;}");
-    ui->label_0c->setText(QString().fromStdString(getConfigFile()->configFile()->getNetworkIp()));
-    ui->label_18->setText(QString().fromStdString(getConfigFile()->configFile()->getNetworkGateway()));
-    ui->label_1c->setText(QString().fromStdString(getConfigFile()->configFile()->getNetworkNetmask()));
-    ui->label_10->setText(QString().fromStdString(getConfigFile()->configFile()->getNetworkDns()));
+    ui->editDns->setEnabled(true);
+    ui->editGateway->setEnabled(true);
+    ui->editIp->setEnabled(true);
+    ui->editNetmask->setEnabled(true);
+    ui->editDns->setStyleSheet("QLabel{border:0px solid #FFFFFF;background-color: #000000;color: #FFFFFF;font: 24px;border-radius:5px;}");
+    ui->editGateway->setStyleSheet("QLabel{border:0px solid #FFFFFF;background-color: #000000;color: #FFFFFF;font: 24px;border-radius:5px;}");
+    ui->editIp->setStyleSheet("QLabel{border:0px solid #FFFFFF;background-color: #000000;color: #FFFFFF;font: 24px;border-radius:5px;}");
+    ui->editNetmask->setStyleSheet("QLabel{border:0px solid #FFFFFF;background-color: #000000;color: #FFFFFF;font: 24px;border-radius:5px;}");
+    ui->editIp->setText(QString().fromStdString(getConfigFile()->configFile()->getNetworkIp()));
+    ui->editGateway->setText(QString().fromStdString(getConfigFile()->configFile()->getNetworkGateway()));
+    ui->editNetmask->setText(QString().fromStdString(getConfigFile()->configFile()->getNetworkNetmask()));
+    ui->editDns->setText(QString().fromStdString(getConfigFile()->configFile()->getNetworkDns()));
 }
 
 // ADDRESS: FIRMWAREEXE 0x00112184
@@ -1364,7 +1397,7 @@ void CloudDownLoadProgress::setValue(int value)
         value = 0;
     int percent = (int)((float)value / (float)m_max * 100.0f);
     ui->progressBar->setValue(percent);
-    ui->label_10->setText(QString("%1%").arg(percent));
+    ui->progressNum->setText(QString("%1%").arg(percent));
 }
 
 // ================================================================
@@ -1428,7 +1461,7 @@ void UpdateMainDialog::updateProgress()
     ui->btnLogs->hide();
     ui->btnUpdateForce->hide();
     ui->widgetSearch->hide();
-    ui->w_20->hide();
+    ui->widgetComplete->hide();
     ui->widgetMain->show();
 }
 
@@ -1454,7 +1487,7 @@ void UpdateMainDialog::on_btnUpdate_clicked()
 {
     ui->widgetMain->hide();
     ui->widgetSearch->show();
-    ui->w_20->hide();
+    ui->widgetComplete->hide();
     ui->searchTip->setText(tr("Installing..."));
     ui->btnNo->hide();
     ui->btnUpdate->hide();

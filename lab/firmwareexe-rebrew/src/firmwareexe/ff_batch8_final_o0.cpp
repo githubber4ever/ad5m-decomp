@@ -105,7 +105,7 @@ public:
     void *m_notifyCtx;                       // +0x118
     pthread_mutex_t m_notifyMutex;           // +0x11c
     bool m_connStatus;                       // +0x134
-    uint8_t pad_135[3];
+    uint8_t pad_connStatus135[3]; // +0x135..0x137 align m_connCb (canonical ffupserver.cpp spelling)
     void (*m_connCb)(void *); // +0x138
     void *m_connCtx;          // +0x13c
     pthread_mutex_t m_connMutex; // +0x140
@@ -263,7 +263,7 @@ public:
     bool m_stopDownload;                                                   // +0xe0
     bool m_checking;                                                       // +0xe1
     bool m_isTestServer;                                                   // +0xe2
-    uint8_t pad_e3;                                                        // +0xe3
+    uint8_t pad_threadAttr[0xe4 - 0xe3];                                    // +0xe3: 1B pad to m_threadAttr alignment (explicit, canonical update_server.cpp spelling)
     pthread_attr_t m_threadAttr;                                           // +0xe4
 
     ~UpdateServerImpl();
