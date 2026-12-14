@@ -14,6 +14,19 @@
 // camera_ui.cpp / flashforge_ui.cpp — do not merge -O0 ffsdk TUs.
 // Cross-file rehome to a single inputcamera.cpp needs `rebrew source
 // rehome` + re-test; not done here (no binary/toolchain in worktree).
+// Return types: int here is binary-proven (setSnapshotDir -1 path
+// mov.w r0,#-1 @0x21e098, success movs r0,#0 @0x21e020; same pattern
+// 0x21dd1a/0x21ddfe in the other two). camera_ui.cpp spells these
+// three void — conflicting return type across TUs (mangled symbol
+// identical, so link succeeds with UB); fix belongs in camera_ui.cpp
+// (outside this TU's scope), noted here so the conflict is not
+// mistaken for this TU being wrong. Vtable/meta verified vs symtab:
+// _ZTV11InputCamera @0x3e5c70 OBJECT 56 .rodata, _ZTI11InputCamera
+// @0x3e5c64 OBJECT 12 (base _ZTI7QObject @0x6a1564), SMO
+// _ZN11InputCamera16staticMetaObjectE @0x3e5bf8 OBJECT 16 (super
+// QObject @0x6a14b8, stringdata 13B @0x3e5c08, data 60B @0x3e5c18:
+// revision 6, 0 methods/signals — qt_static_metacall @0x271508 is
+// 2B bx lr, consistent). This TU defines no vtable/meta objects.
 
 enum QtMsgType { QtDebugMsg, QtWarningMsg, QtCriticalMsg, QtFatalMsg };
 

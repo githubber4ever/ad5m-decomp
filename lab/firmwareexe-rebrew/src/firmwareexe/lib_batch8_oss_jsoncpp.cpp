@@ -285,10 +285,17 @@ class CharReader {
 public:
     class Factory {
     public:
+        Factory();
         virtual ~Factory();
         // _ZTVN12AlibabaCloud3OSS4Json10CharReader7FactoryE @0x69df68
-        // (20B .data.rel.ro): D1/D0 then __cxa_pure_virtual;
-        // CharReaderBuilder overrides slot 2 (newCharReader @0x338f2c).
+        // OBJECT 20 .data.rel.ro (symtab): [offset0, TI, 0, 0,
+        // 0x3414dc] — D1/D0 slots null (weak D1/D2 @0x341d64/D0
+        // @0x341d98 exist as symbols but vtable slots are 0, as in
+        // lib_batch9 twin; relocations zeroed in file image), slot2
+        // __cxa_pure_virtual PLT. CharReaderBuilder ZTV @0x69dec8
+        // OBJECT 20: [0, TI, D1 @0x338ec4, D0 @0x338f0c, newCharReader].
+        // This TU owns only CR Factory D0 @0x341d98 (rebrew-functions.toml);
+        // C1 @0x3420a4 + SW Factory D1/D0/C1 owned by lib_batch9.
         virtual CharReader *newCharReader() const = 0;
     };
 };
@@ -299,8 +306,11 @@ public:
     public:
         Factory();
         virtual ~Factory();
-        // _ZTV...12StreamWriter7FactoryE (20B): D1/D0 then pure;
-        // StreamWriterBuilder overrides slot 2.
+        // _ZTVN12AlibabaCloud3OSS4Json12StreamWriter7FactoryE
+        // @0x69deb0 OBJECT 20 .data.rel.ro: [offset0, TI, 0, 0,
+        // __cxa_pure_virtual] (weak-ish D1/D0 @0x3412c0/0x3412f4 in
+        // lib_batch9, slots null here as above); StreamWriterBuilder
+        // ZTV @0x69de80 OBJECT 20 slot2 == newStreamWriter.
         virtual StreamWriter *newStreamWriter() const = 0;
     };
     StreamWriter();

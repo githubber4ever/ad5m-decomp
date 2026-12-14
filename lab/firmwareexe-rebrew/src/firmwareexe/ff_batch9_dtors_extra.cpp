@@ -219,6 +219,20 @@ OrcaMulticast::~OrcaMulticast()
 // defined here alone - see ff_batch10_net_cloud.cpp - so GCC -O2
 // inlines both std::string _M_dispose copies as in stock 232B body).
 // QMetaObject is declared once at the top of this TU (above QObject).
+// Meta/vtable verified vs firmwareExe .symtab/.rodata: SMO
+// _ZN19GlobalDomainManager16staticMetaObjectE @0x3e4da0 OBJECT 16
+// .rodata = {0x6a14b8, 0x3e4db0, 0x3e4e04, 0x3e4ec8} (super QObject
+// SMO @0x6a14b8 OBJECT 16 .bss, stringdata 84B @0x3e4db0, data 100B
+// @0x3e4e04, extraData OBJECT 8 @0x3e4ec8); qt_meta_data header
+// [6,0,0,0,2,14,...] = revision 6, 2 methods, first-signal-param
+// word 14 — stringdata order sigDomainChanged (index 0) then
+// sigAccountCleared (index 1) matches activate() indices below and
+// out-of-line defs (sigDomainChanged @0x270128 in ff_batch7_moc.cpp,
+// sigAccountCleared @0x270148 in moc_ui_signals.cpp; inlines here
+// only so qt_static_metacall inlines as in stock). _ZTI19GlobalDomainManager
+// @0x3e4e80 OBJECT 12 (base _ZTI7QObject), _ZTV19GlobalDomainManager
+// @0x3e4e90 OBJECT 56 .rodata slots metaObject/qt_metacast/qt_metacall/
+// D1/D0 then QObject slots — matches QObject stub above.
 class GlobalDomainManager : public QObject {
 public:
     static const QMetaObject staticMetaObject;

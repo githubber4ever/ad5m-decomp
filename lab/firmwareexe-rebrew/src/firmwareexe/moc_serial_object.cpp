@@ -9,19 +9,25 @@
 #include <QtCore/QObject>
 #else
 class QObject;
-// Stock QMetaObject is 16B (4 words), .rodata: _ZN12SerialObject16staticMetaObjectE
-// @0x3d7bc0 = { superdata _ZN7QObject16staticMetaObjectE @0x6a14b8,
-// stringdata _ZL31qt_meta_stringdata_SerialObject @0x3d7bd0 (840B),
-// data _ZL25qt_meta_data_SerialObject @0x3d7f18 (740B),
-// extraData _ZN12SerialObject25staticMetaObjectExtraDataE @0x3d8250 (8B) }.
-// qt_meta_data header: 34 methods, 29 signals (indices 0..28 below in
-// declaration order match the activate() indices), slots 29..33 elsewhere.
+// Stock QMetaObject is 16B (4 words), .rodata sec15: verified vs
+// firmwareExe .symtab/.rodata dump: _ZN12SerialObject16staticMetaObjectE
+// @0x3d7bc0 OBJECT 16 = {0x6a14b8, 0x3d7bd0, 0x3d7f18, 0x3d8250}
+// (superdata _ZN7QObject16staticMetaObjectE @0x6a14b8 OBJECT 16 .bss,
+// stringdata _ZL31qt_meta_stringdata_SerialObject @0x3d7bd0 OBJECT 840,
+// data _ZL25qt_meta_data_SerialObject @0x3d7f18 OBJECT 740,
+// extraData _ZN12SerialObject25staticMetaObjectExtraDataE @0x3d8250
+// OBJECT 8). qt_meta_data header words @0x3d7f18: [6,0,0,0,34,14,...]
+// = revision 6, 34 methods, first-signal-param word 14, 29 signals
+// (indices 0..28 below in declaration order; slots 29..33 elsewhere).
+// Typed fields per canonical stubs (moc_metacall.cpp/moc_metacast.cpp/
+// ff_batch9_dtors_extra.cpp); former const void* spellings misstated
+// stringdata/data types vs every other TU though size/layout matched.
 struct QMetaObject {
+    const QMetaObject *superdata;
+    const char *stringdata;
+    const unsigned int *data;
+    void *extraData;
     enum Call { InvokeMetaMethod = 0 };
-    const void *superdata;
-    const void *stringdata;
-    const void *data;
-    const void *extraData;
     static void activate(QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
 };
 // Canonical moc stub per moc_meta_object.cpp/moc_metacast.cpp:
