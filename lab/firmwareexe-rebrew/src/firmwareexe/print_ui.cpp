@@ -27,33 +27,54 @@ public:
     QMetaObject *metaObject; // +0x18
 };
 
+class QEvent;
+class QTimerEvent;
+class QChildEvent;
 class QObject {
 public:
-    // Binary slot order (ff_batch8_settings_ui.cpp _ZTV10NetworkEth/
-    // _ZTV24CloudDecompressingDialog, moc05_PRINT precedent): metaObject,
-    // qt_metacast, qt_metacall, ~QObject D1, D0, event, eventFilter,
-    // timerEvent, childEvent, customEvent, connectNotify,
-    // disconnectNotify, devType, setVisible at vptr+0x34 (slot 13).
-    // Prior spine (~QObject first, then v1..v11) hit +0x34 numerically
-    // but with wrong slot identities; v1..v8/devType are slots 5..12.
+    // Stock slot order (_ZTV5Print @0x3ddd38, _ZTV10NetworkEth):
+    // metaObject/qt_metacast/qt_metacall/~QObject D1/D0, then
+    // QObject events (slots 5..12) live on QWidget in Qt4.8.6 --
+    // declaring them here (prior v1..v8/setVisible) made this TU
+    // emit a 64B _ZTV5Print (stock 264B) with _ZN7QObject10setVisibleEb
+    // at +0x34 instead of _ZN7QDialog10setVisibleEb, and truncated
+    // every QWidget/QDialog slot after +0x34.
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~QObject();
-    virtual void v1(); // slot 5 event
-    virtual void v2(); // slot 6 eventFilter
-    virtual void v3(); // slot 7 timerEvent
-    virtual void v4(); // slot 8 childEvent
-    virtual void v5(); // slot 9 customEvent
-    virtual void v6(); // slot 10 connectNotify
-    virtual void v7(); // slot 11 disconnectNotify
-    virtual int v8() const; // slot 12 devType
-    virtual void setVisible(bool visible); // vtable +0x34 (slot 13)
     QObjectData *d_ptr; // +0x04
 };
 
 class QWidget : public QObject {
 public:
+    // Slots 5..13+ (_ZTV5Print): event/eventFilter/timerEvent/
+    // childEvent/customEvent/connectNotify/disconnectNotify/devType/
+    // setVisible... QWidget size incl. d_ptr pad stays 0x14
+    // (this+0x00 vptr, +0x04 d_ptr, +0x08..+0x13 pad).
+    virtual bool event(QEvent *);
+    virtual bool eventFilter(QObject *, QEvent *);
+    virtual void timerEvent(QTimerEvent *);
+    virtual void childEvent(QChildEvent *);
+    virtual void customEvent(QEvent *);
+    virtual void connectNotify(const char *);
+    virtual void disconnectNotify(const char *);
+    virtual int devType() const;
+    virtual void setVisible(bool visible);
+    virtual void w1(); virtual void w2(); virtual void w3(); virtual void w4();
+    virtual void w5(); virtual void w6(); virtual void w7(); virtual void w8();
+    virtual void w9(); virtual void w10(); virtual void w11(); virtual void w12();
+    virtual void w13(); virtual void w14(); virtual void w15(); virtual void w16();
+    virtual void w17(); virtual void w18(); virtual void w19(); virtual void w20();
+    virtual void w21(); virtual void w22(); virtual void w23(); virtual void w24();
+    virtual void w25(); virtual void w26(); virtual void w27(); virtual void w28();
+    virtual void w29(); virtual void w30(); virtual void w31(); virtual void w32();
+    virtual void w33(); virtual void w34(); virtual void w35(); virtual void w36();
+    virtual void w37(); virtual void w38(); virtual void w39(); virtual void w40();
+    virtual void w41(); virtual void w42(); virtual void w43(); virtual void w44();
+    virtual void w45(); virtual void w46(); virtual void w47(); virtual void w48();
+    virtual void w49(); virtual void w50();
+    uint8_t widget_pad[0x0c]; // +0x08..+0x13 (QWidget total 0x14)
     bool close();
     void update();
     // initPrintStep (0x12f334, consolidated from ff_batch10_ui_core.cpp)
@@ -68,6 +89,7 @@ class QDialog : public QWidget {
 public:
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual void setVisible(bool visible); // _ZN7QDialog10setVisibleEb @0x31c1c slot 13
 };
 
 class QString {
@@ -255,7 +277,7 @@ struct PrintSetInfo {
 
 class Print : public QDialog {
 public:
-    uint8_t pad0[0x0c];
+    uint8_t pad0[0x00]; // QWidget base is 0x14 (vptr+d_ptr+pad); timer at +0x14
     QTimer *m_recoveryTimer;  // +0x14
     uint8_t pad1[0x14];
     Ui_Print *ui;             // +0x2c
