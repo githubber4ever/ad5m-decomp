@@ -378,10 +378,10 @@ StatusDetail::~StatusDetail() {}
 
 
 struct PrintSetInfo {
-    std::string s0; // +0x00 (ff_batch8_settings_ui.cpp PrintSetInfo)
+    std::string s_0; // +0x00 (ff_batch8_settings_ui.cpp PrintSetInfo s0)
     int u0, u1, u2, u3, u4, u5, u6, u7, u8, u9, u10; // +0x04..0x2c
-    std::string s1; // +0x30
-    std::string s2; // +0x34
+    std::string s_1; // +0x30
+    std::string s_2; // +0x34
     ~PrintSetInfo();
 };
 // ADDRESS: FIRMWAREEXE 0x00150254
@@ -467,9 +467,13 @@ AppDownloadInfo::~AppDownloadInfo() {}
 
 
 struct AppDelayVideoInfo {
-    std::string s_0; // +0x0
-    std::string s_1; // +0x4
-    std::string s_2; // +0x8
+    // Canonical names per app_client.cpp setDelayVideoInfo @0x1c21b8
+    // debug strings: jobID @0x3c238c (+0x00), authToken @0x3c23a8
+    // (+0x04), deviceId @0x3c23c8 (+0x08). +0x0c/+0x10 have no logged
+    // name there; stay offset-named, do not guess. Layout unchanged.
+    std::string jobID;      // +0x00
+    std::string authToken;  // +0x04
+    std::string deviceId;   // +0x08
     std::string s_3; // +0xc
     std::string s_4; // +0x10
     ~AppDelayVideoInfo();

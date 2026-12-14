@@ -214,7 +214,9 @@ class OrcaServer : public QObject {
 public:
     static const QMetaObject staticMetaObject;
 
-    uint8_t pad0[0x210];
+    // QObject head is 8B (vptr + d_ptr); pad to m_downloadProgress
+    // at +0x218. Named pad was pad0[0x210] (implicit +8 head).
+    uint8_t pad_08[0x218 - sizeof(QObject)];
     int m_downloadProgress;     // +0x218
     ffsdk::Mutex m_progressMutex; // +0x21c
 

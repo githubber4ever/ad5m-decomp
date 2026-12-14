@@ -70,6 +70,10 @@ public:
 };
 #endif
 
+namespace Ui {
+struct FlashConfig;
+} // namespace Ui
+
 // _ZTI11FlashConfig @0x3dc0e8: base _ZTI7QWidget (binary TI word2
 // @0x6a1188 = _ZTI7QWidget reloc; cf. ff_batch11_dialogs.cpp
 // FlashConfig:public QWidget, Ui::FlashConfig* ui@+0x14). Was
@@ -77,7 +81,7 @@ public:
 // metacall codegen are unchanged (no member access in this TU).
 class FlashConfig : public QWidget {
 public:
-    void *ui; // +0x14 Ui::FlashConfig* (ff_batch11_dialogs.cpp; opaque here)
+    Ui::FlashConfig *ui; // +0x14 (ff_batch11_dialogs.cpp Ui::FlashConfig*)
     void on_switchStatus_clicked();
     void printerNameChange();
     void setRegisterCode();
