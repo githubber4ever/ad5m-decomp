@@ -19,31 +19,32 @@
 // Print residuals 0x0012f334/0x00131960, MachineInfo 0x0019c134,
 // buzzerPlay 0x001a8f30..0x001a97f8, GuiderWifi 0x00237600.
 // All 30 rows: -O2 -std=gnu++11 -ffunction-sections (rebrew-functions.toml).
-// Consolidation (scoped lane): cross-file rehome to e.g.
+// Consolidation boundary: cross-file rehome to e.g.
 // mainwindow.cpp/machineinfo.cpp needs new files + toml rebind
-// outside allowed paths, so class blocks stay in strict VA order
-// in this one TU; each class block below carries a VA-range
-// banner. MachineInfo decl (@465) precedes MainWindow bodies
-// only because changeMainwindow @0x00058778 constructs it
-// (new MachineInfo @1629); its sole body stays at 0x0019c134.
-// Print decl (@942) likewise precedes MainWindow via instPrint
-// @1564; its bodies stay at 0x0012f334/0x00131960. Do not move
-// either decl to its body block: that breaks the earlier use.
+// via `rebrew source rehome` (never hand moves), so class blocks
+// stay in strict VA order in this one TU; each class block below
+// carries a VA-range banner. MachineInfo decl (@592) precedes
+// MainWindow bodies only because changeMainwindow @0x00058778
+// constructs it (new MachineInfo @1757); its sole body stays at
+// 0x0019c134. Print decl (@930) likewise precedes MainWindow via
+// instPrint @1744; its bodies stay at 0x0012f334/0x00131960. Do
+// not move either decl to its body block: that breaks the
+// earlier use.
 // MainWindow::guiderPrintResult / showCloudDownloadProgress /
 // setPrinterStatus are anchored only in ff_batch8_ui_extra.cpp.
-// Class ownership note: the Ui::* widget structs (first Ui
-// fwd @459, Ui::MainWindow @515, namespace Ui @514..~889) are
-// distinct types from the global QDialog-derived classes below
-// (MachineInfo @465, Print @942, MainWindow @986, MoreInfo
-// @1684, GuiderWifi @2019); do not merge the pairs. Global decls
-// sit in the header region (before MainWindow methods that use
-// Print::instPrint @1564 and MachineInfo::instMachineInfo
-// @1628) while definitions stay in strict VA order at the tail; moving
-// either half would break the other. Sibling fragments of these
-// classes bound in main_window.cpp / ff_batch11_*.cpp /
-// print_ui.cpp / flashforge_ui.cpp stay separate: rejoining needs
-// rebinding file= rows in rebrew-functions.toml (outside this
-// lane) and the -O2 flags here must not merge with -O0 ffsdk TUs.
+// Class ownership note: the Ui::* widget structs (namespace Ui
+// @408..~890) are distinct types from the global QDialog-derived
+// classes below (MachineInfo @592, Print @930, MainWindow @1124,
+// MoreInfo @703/@1864, GuiderWifi @905/@2195); do not merge the
+// pairs. Global decls sit in the header region (before
+// MainWindow methods that use Print::instPrint @1744 and
+// MachineInfo::instMachineInfo) while definitions stay in
+// strict VA order at the tail; moving either half would break
+// the other. Sibling fragments of these classes bound in
+// main_window.cpp / ff_batch11_*.cpp / print_ui.cpp /
+// flashforge_ui.cpp stay separate: rejoining needs rebinding
+// file= rows via `rebrew source rehome` and the -O2 flags here
+// must not merge with -O0 ffsdk TUs.
 
 // ============================================================
 // Qt & common stubs
@@ -2040,7 +2041,7 @@ std::string Print::trim(const std::string &str)
 
 
 // ============================================================
-// MachineInfo (0x0019c134; decl @418 above for changeMainwindow)
+// MachineInfo (0x0019c134; decl @592 above for changeMainwindow)
 // ============================================================
 
 // ADDRESS: FIRMWAREEXE 0x0019c134

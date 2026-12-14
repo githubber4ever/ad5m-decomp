@@ -821,5 +821,5 @@ void CloudDecompressingDialog::closeDialog()
 // in settings_ui.cpp. This TU now holds no Settings::* body; the
 // filename is retained only for the toml binding (12 RELOC rows).
 // Splitting per original TU needs one destination per block plus
-// `rebrew source rehome` per VA (toml not in writable scope).
+// `rebrew source rehome` per VA (toml updated only via rebrew).
 

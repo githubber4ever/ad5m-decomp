@@ -11,6 +11,10 @@
 // (.part.0 @0x267988 + wrapper @0x2679dc) in this file. Rejoining
 // needs rebinding those file= entries in rebrew-functions.toml
 // (outside this lane's writable scope, never hand-edited here).
+// A 2026-12-14 trial showed rebinding alone errors both donor
+// TUs on their stale anchors (donor cleanup is their lane), so
+// no bind was kept; qt_metacast also waits for pool codegen
+// (STUB here, re-verified 2026-12-14), see header HAND OFF.
 // Keep separated from Home app bodies (moc/app stub vtables differ).
 // Layout fidelity (this lane): Home carries Ui_Home *ui @+0x14
 // (Home ctor @0x646f0 allocs 184B Ui_Home; ff_batch7_ui2.cpp
@@ -59,6 +63,13 @@
 // duplicate Home metaObject in moc_meta_object.cpp and
 // qt_metacall in moc_metacall.cpp; qt_metacast @0x2679ec may
 // rehome here with metaObject once the bind is in scope.
+// TRIAL 2026-12-14: executing the two rehomes above (bodies
+// temporarily anchored here) made `rebrew test
+// moc_meta_object.cpp`/`moc_metacall.cpp` error on their stale
+// anchors and left the rebound records skipped in this TU
+// ("anchor names another function"); toml was restored. Bind
+// both only together with deleting those donor bodies/anchors
+// in their own files -- do not rebind alone.
 #include <stdint.h>
 #include <string.h>
 #if defined(__has_include) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>) && __has_include(<QtGui/QWidget>) && __has_include(<QtGui/QDialog>)
@@ -240,11 +251,20 @@ typedef char Home_size_must_be_0x28[sizeof(Home) == 0x28 ? 1 : -1];
 // textual definition scan sees them; harmless in real-Qt arm):
 // moc_home.cpp cluster mates of the anchored qt_static_metacall
 // below (@0x267974 metaObject precedes it, @0x2679ec qt_metacast
-// follows it). Shapes copied verbatim from moc_meta_object.cpp /
-// moc_metacast.cpp (their bound homes); metaObject matches
-// stock @0x267974 (20B), qt_metacast matches @0x2679ec; verify with
-// `rebrew test --va 0x267974 --size 20 --symbol _ZNK4Home10metaObjectEv`
-// (and 0x2679ec/_ZN4Home11qt_metacastEPKc) after adding.
+// follows it, qt_metacall @0x267a18 follows qt_metacast in this
+// file). Shapes copied verbatim from moc_meta_object.cpp /
+// moc_metacast.cpp / moc_metacall.cpp (their bound homes);
+// metaObject matches stock @0x267974 (20B), qt_metacast matches
+// @0x2679ec (44B ldr-pool via Padding below), qt_metacall
+// 42/42B RELOC -- all verified 2026-12-14; `source rehome`
+// dry-runs pass for metaObject/qt_metacall. NOT bound here yet:
+// rebinding strands the donor TUs' anchors (rebrew errors on
+// their stale ADDRESS rows), and donor files are outside this
+// lane -- see HAND OFF in header. qt_metacast stays
+// unanchored here (bound in moc_metacast.cpp, outside scope).
+// Verify with `rebrew test --va 0x267974 --size 20 --symbol
+// _ZNK4Home10metaObjectEv` (and
+// 0x2679ec/_ZN4Home11qt_metacastEPKc) after adding.
 // qt_meta_stringdata_Home here is the moc_metacast.cpp spelling
 // ("Home" only; stock 301B stringdata @0x3d4920, same first word).
 // Home::qt_metacast below now reloc-matches stock @0x2679ec
@@ -284,9 +304,10 @@ void Home::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void *
         }
     }
 }
-// Registered Home::qt_metacall VA 0x00267a18 lives in moc_metacall.cpp
-// (all-classes qt_metacall TU); this definition is the moc_<class> bridge
-// called via qt_static_metacall above. Do not add an ADDRESS for it here.
+// Home::qt_metacall VA 0x00267a18: candidate rehome from
+// moc_metacall.cpp (all-classes qt_metacall TU), dry-run clean,
+// RELOC 42/42B here (2026-12-14); not bound yet -- donor anchor
+// cleanup is outside this lane (see HAND OFF in header).
 // Caller in its own section: keeps .part.0/wrapper clones adjacent in
 // .text (stock distance), so the wrapper branch offset stays EXACT (verified).
 // Meta-object evidence (firmwareExe .symtab/.rodata sec15):

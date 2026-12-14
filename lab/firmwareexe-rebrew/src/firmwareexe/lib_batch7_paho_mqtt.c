@@ -7,7 +7,8 @@
 // flag set, not VA contiguity. First block (13 bound LIBRARY
 // rows) is VA-ascending (0x37fe10..0x3975cc); second block (8
 // further rows below at 0x382020..0x3829cc, RELOC-verified,
-// `library bind-source --dry-run` clean, unbound in toml) is
+// `library bind-source` dry-run clean with native
+// _MQTTAsync_* symbols on 2026-12-14, unbound in toml) is
 // VA-ascending within itself but kept after the first block:
 // its bodies depend on the s_asyncGlobals/StackTrace model
 // declared between the blocks, and MQTTAsync_strerror carries
@@ -16,7 +17,7 @@
 // first block and regress its 13 rows. Stock -O2 (rebrew-
 // functions.toml verification cflags for the 13 bound LIBRARY
 // rows; 8 further rows below are RELOC-verified, bind-source
-// dry-run clean), with per-function
+// dry-run clean 2026-12-14, unbound), with per-function
 // -O2 -fno-merge-constants -ffunction-sections at freeMessage
 // (0x3821a4) and sleep (0x382900) only -- see notes at those VAs.
 // (Upstream match-lib dry-run with -O3 -DNDEBUG -fPIC also matches
