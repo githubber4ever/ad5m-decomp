@@ -255,8 +255,8 @@ def main(argv: list[str]) -> int:
             f"header_version={header_version}\n"
             f"os_version=0x{os_version:x}\n"
             )
-            _write_output(cfg, cfg_text.encode("utf-8"), input_id)
-        except OSError as exc:
+            _write_output(cfg, cfg_text.encode("utf-8", "surrogateescape"), input_id)
+        except (OSError, UnicodeEncodeError) as exc:
             sys.stderr.write(f"ERROR: cannot write {cfg}: {exc.strerror or exc}\n")
             return 1
         sys.stderr.write(f"[unpack] wrote {cfg}\n")
