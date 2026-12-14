@@ -113,11 +113,13 @@ public:
 };
 
 class QThread;
-class QLabel;
+// QWidget-derived pointer-only stubs (complete here so inherited
+// setVisible is callable without casts; vtable slot +0x34 inherited).
+class QLabel : public QWidget {};
 class QMovie;
-class QPushButton;
+class QPushButton : public QWidget {};
 class QTimer;
-class QToolButton;
+class QToolButton : public QWidget {};
 
 // Canonical: include/classes/FlashClient.h (QObject-derived,
     // SMO @0x3da380, ctor @0x102b64: m_downloadProgress +0xe0,
@@ -190,8 +192,8 @@ enum Machine_Status {
 // "Next", +0x44 drop QPushButton, +0x48 selectLan QLabel,
 // +0x4c mainWidget QWidget. guiderPrintResult @0x449e0 loads
 // ui+0x4c/0x04/0x44/0x48/0x08 in that order (setVisible/move).
-// Stub QWidget* kept for all: only setVisible/move used here, so
-// codegen (vtable +0x34, move PLT) is unchanged vs QToolButton* etc.
+// QPushButton/QLabel/QToolButton stubs derive QWidget above, so
+// inherited setVisible (+0x34) is called directly (no casts).
 struct Ui_MainWindow {
     QWidget *centralWidget;      // +0x00 (was w_00)
     QWidget *guiderWidget;       // +0x04 (was w04)
@@ -316,9 +318,9 @@ void MainWindow::guiderPrintResult(bool ok)
     ui->guiderWidget->setVisible(true);
     ui->guiderWidget->move(0, 0);
     ui->mainWidget->move(0, 0);
-    static_cast<QWidget *>(reinterpret_cast<void *>(ui->drop))->setVisible(false);
-    static_cast<QWidget *>(reinterpret_cast<void *>(ui->selectLan))->setVisible(false);
-    static_cast<QWidget *>(reinterpret_cast<void *>(ui->btnNext08))->setVisible(false);
+    ui->drop->setVisible(false);
+    ui->selectLan->setVisible(false);
+    ui->btnNext08->setVisible(false);
     if (!GuiderPrintState::instGuiderPrintState) {
         GuiderPrintState::instGuiderPrintState = new GuiderPrintState(reinterpret_cast<QWidget *>(this), ok);
     }
