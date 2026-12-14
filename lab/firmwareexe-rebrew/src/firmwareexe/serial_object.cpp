@@ -172,8 +172,9 @@ inline FanRunInfo *Singleton<FanRunInfo>::instance()
 // No staged Qt headers and no -std=gnu++11 (project-default gnu++98):
 // std::unique_ptr does not exist. Layout-identical stand-ins per
 // firmwareExe .symtab (_ZN5ffsdk9SingletonI10FanRunInfoE7m_mutexE
-// @0x6a189c OBJECT UNIQUE size 24 = pthread_mutex_t;
-// ...10m_instanceE @0x6a18b4 size 4 = unique_ptr sole pointer):
+// @0x6a189c OBJECT STB_GNU_UNIQUE(10) sec26 size 24 = pthread_mutex_t;
+// ...10m_instanceE @0x6a18b4 OBJECT STB_GNU_UNIQUE(10) sec26 size 4
+// = unique_ptr sole pointer):
 // FanRunInfoPtr wraps the same single pointer; instance() keeps the
 // stock double-checked idiom for the loop-fan-free stub functions.
 namespace ffsdk {

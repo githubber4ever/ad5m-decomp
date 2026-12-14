@@ -553,8 +553,12 @@ public:
     // No instance member is evidenced in any TU (canonical
     // ff_batch8_settings_ui.cpp / ff_batch11_mainwindow.cpp declare
     // only the singleton + closeDialog); keep the QDialog-head
-    // gap unnamed rather than inventing a field at +0x14.
-    uint8_t pad_head[0x14]; // +0x00..+0x13 QDialog head (first derived member would be +0x14)
+    // gap unnamed rather than inventing a field at +0x14. The full
+    // 0x14 pad past the vptr-only 4B stub QDialog base gives
+    // sizeof 0x18 (24B), matching stock showDialog's allocation
+    // (`movs r0,#24` @0x26666c) and the ctor's Ui store at +0x14
+    // (@0x265f28); verified by trial (0x10 pad -> NEAR_MATCHING).
+    uint8_t pad_head[0x14]; // +0x04..+0x17 (0x14B QDialog head past stub base)
 
     CloudDecompressingDialog(QWidget *parent = 0);
     static void showDialog();
