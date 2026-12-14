@@ -93,9 +93,10 @@ struct QMetaObject {
     const void *extradata;
 };
 
+struct QObjectData; // Qt 4.8.6 qobject.h: global ::QObjectData (moc16 spelling)
+
 class QObject {
 public:
-    struct QObjectData;
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
@@ -139,13 +140,13 @@ namespace Ui { class NetworkMode; }
 // +0x14 and sizeof(NetworkMode)==0x18 under both views: stub
 // QDialog 8B (vptr+d_ptr via QObject) -> pad 0x0c, real Qt
 // QDialog 0x14 -> pad 0 (zero-size array, GNU extension in
-// C++11); fixed pad_08[0x0c] put ui at +0x20/sizeof 0x24 under
+// C++11); fixed stubGapToUi14[0x0c] put ui at +0x20/sizeof 0x24 under
 // real Qt, breaking the static_assert below. Declaration-only
 // in this TU (no use), so anchored qt_static_metacall bytes
 // are unaffected (stub pad size unchanged at 0x0c).
 class NetworkMode : public QDialog {
 public:
-    uint8_t pad_08[0x14 - sizeof(QDialog)]; // stub-base/QWidget storage before ui
+    uint8_t stubGapToUi14[0x14 - sizeof(QDialog)]; // stub QDialog 8B -> ui at +0x14 (ctor 0x1e6a9a)
     Ui::NetworkMode *ui;  // +0x14 (ctor 0x1e6a9a store, enableSwitch 0x1e68a0 load)
     void on_switchMode_clicked();
     void on_reflash_clicked();
