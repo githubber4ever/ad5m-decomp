@@ -98,9 +98,17 @@ public:
 
 class GetConfigFile {
 public:
+    // Stock singleton _ZZ13getConfigFilevE13getConfigFile @0x6a1fa8
+    // (4B OBJECT GLOBAL sec26, .bss); ctor @0xf8358 stores Config*
+    // at [this+0] (`str r0,[r0]`), configFile() @0xf8374 loads it
+    // (canonical ff_batch11_mainwindow.cpp). Empty class was 1B.
+    Config *m_cfg; // +0x00 (4B; declaration-only here)
     Config *configFile();
 };
 
+// _Z13getConfigFilev @0xf8301 (FUNC GLOBAL sec13), return verified
+// in .symtab; singleton guard _ZGVZ13getConfigFilevE13getConfigFile
+// @0x6a1fa4 (4B OBJECT GLOBAL sec26).
 GetConfigFile *getConfigFile();
 
 // _ZTI10MainWindow @0x3d47fc (12B, .rodata) base word 0x6a12f8 =

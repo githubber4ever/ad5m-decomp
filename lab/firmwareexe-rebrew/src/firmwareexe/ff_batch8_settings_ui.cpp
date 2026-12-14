@@ -110,6 +110,9 @@ public:
 
 class QMutex {
 public:
+    // Qt 4.8.6 qmutex.h: QMutexData *d (4B on ARM32). Empty stub was
+    // 1B, shifting Print::m_mutex's successor by alignment luck only.
+    void *d;
     void lock();
     void unlock();
 };
@@ -128,6 +131,10 @@ public:
     ~QString();
 };
 
+class QEvent;
+class QTimerEvent;
+class QChildEvent;
+
 class QWidget : public QObject {
 public:
     // Slots 5..12 in the binary tables above (PLT-resolvable in
@@ -141,11 +148,14 @@ public:
     // _ZNK7QWidget7devTypeEv @0x2f668); setVisible is AP slot 13
     // at vptr+0x34 (file word 15, _ZTV+0x3c), matching
     // _ZN7QDialog10setVisibleEb @0x31c1c in _ZTV10NetworkEth.
-    virtual bool event(void *e);
-    virtual bool eventFilter(QObject *watched, void *event);
-    virtual void timerEvent(void *e);
-    virtual void childEvent(void *e);
-    virtual void customEvent(void *e);
+    // Signatures carry the binary manglings (void* spellings above
+    // mangled to nonexistent _ZN7QWidget5eventEPv etc.); slot order
+    // unchanged, declaration-only here (no vtable emitted in TU).
+    virtual bool event(QEvent *e);
+    virtual bool eventFilter(QObject *watched, QEvent *event);
+    virtual void timerEvent(QTimerEvent *e);
+    virtual void childEvent(QChildEvent *e);
+    virtual void customEvent(QEvent *e);
     virtual void connectNotify(const char *signal);
     virtual void disconnectNotify(const char *signal);
     virtual int devType() const;

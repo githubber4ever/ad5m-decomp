@@ -64,7 +64,8 @@
 // from slot 5; secondary QPaintDevice AP at +0xec (above):
 // offset-to-top -8, _ZTI, _ZThn8_D1 @0x1e6a50, _ZThn8_D0 @0x1e6a6c.
 // _ZTS11NetworkMode @0x3e52e4 (14B, .rodata) = "11NetworkMode".
-// staticMetaObjectExtraData @0x3e5408 (8B, GLOBAL HIDDEN) = {0,0}.
+// staticMetaObjectExtraData @0x3e5408 (8B, GLOBAL HIDDEN) =
+// {0, qt_static_metacall@0x27031c} (word1 == 0x27031d Thumb).
 
 #include <stdint.h>
 #include <stddef.h>
