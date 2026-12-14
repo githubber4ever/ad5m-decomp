@@ -138,9 +138,26 @@ def main(argv: list[str]) -> int:
 
         # Reject outputs that resolve to the input image itself: writing
         # the first slice would truncate the file later slices read from.
+        # A pre-created output hardlinked to the input has a different
+        # path but the same inode, so compare (st_dev, st_ino) as well:
+        # otherwise the write clobbers the input and bootsize (re-stat'ed
+        # after the writes below) would report the truncated size.
         input_real = os.path.realpath(boot_img)
+        input_stat = os.stat(boot_img)
         for output_name in ("kernel", "ramdisk", "second", "bootimg.cfg"):
-            if os.path.realpath(outdir / output_name) == input_real:
+            output_path = outdir / output_name
+            same_file = os.path.realpath(output_path) == input_real
+            if not same_file and output_path.exists():
+                try:
+                    out_stat = os.stat(output_path)
+                except OSError:
+                    out_stat = None
+                same_file = (
+                    out_stat is not None
+                    and (out_stat.st_dev, out_stat.st_ino)
+                    == (input_stat.st_dev, input_stat.st_ino)
+                )
+            if same_file:
                 sys.stderr.write(
                     f"ERROR: output {output_name} would overwrite input image\n"
                 )
@@ -201,7 +218,7 @@ def main(argv: list[str]) -> int:
         try:
             cfg_text = (
             f"# from {boot_img}\n"
-            f"bootsize=0x{os.path.getsize(boot_img):x}\n"
+            f"bootsize=0x{img_size:x}\n"
             f"pagesize=0x{page_size:x}\n"
             f"kerneladdr=0x{kernel_addr:x}\n"
             f"ramdiskaddr=0x{ramdisk_addr:x}\n"
