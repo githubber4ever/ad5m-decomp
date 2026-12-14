@@ -5,6 +5,11 @@
 // (adding a QObject/QDialog base would append vtable slots and change the
 // D0 codegen). Canonical layouts live in the TUs that recover ctors/bodies
 // (e.g. Serial/QtLog in ff_batch10_serial_qtlog.cpp, Keyboard in
+// TU boundary (consolidation review): single dtor-only TU, 92 rows -O2
+// (rebrew-functions.toml), bodies in strict stock VA order
+// 0x0003e474..0x00265f0c, one stub class per D0Ev. Already the
+// consolidated home for this cluster: do not split per-class (each
+// D0Ev is a 1-symbol stub) and do not merge -O0 ffsdk TUs here.
 // keyboard_ui.cpp); keep these stubs in sync by class name only.
 
 extern void dtor_cleanup(void *);

@@ -11,15 +11,23 @@
 #include <ostream>
 
 // AlibabaCloud::OSS::Json (bundled jsoncpp) TU, -O0 -std=gnu++11
-// -fno-exceptions (42 LIBRARY rows: 2 EXACT, 40 RELOC; see
-// rebrew-functions.toml / DEPENDENCIES.md). Non-PIC twin of
-// lib_batch9_oss_jsoncpp.cpp (-fPIC subset); do not merge across
-// the PIC boundary. No FUNCTION rows in this TU.
-// TU layout (consolidation review): class/free bodies inside the
-// namespace in VA order 0x00336078..0x00341f7c, InRange
+// -fno-exceptions (42 LIBRARY rows in rebrew-functions.toml: 2 EXACT
+// 0x00339a00/0x00339af8, 40 RELOC; 38 ADDRESS: rows here + 4 InRange
+// instantiations bound by bare-VA comment below). Non-PIC twin of
+// lib_batch9_oss_jsoncpp.cpp (-fPIC subset); do not merge across the
+// PIC boundary, and do not merge -O0 with -O2 Qt TUs. No FUNCTION rows.
+// TU layout (consolidation review): class-owned sections inside the
+// namespace in stock VA order — Reader 0x00336078..0x003360a4,
+// OurReader 0x0033890c..0x00338938, ValueIteratorBase/Const/Iterator
+// 0x003399e0..0x00339e70, Value 0x0033a180..0x0033cecc, PathArgument
+// 0x0033da38..0x0033da60, StyledWriter/StreamWriter/Built 0x0033f6e8..
+// 0x00340f64, StreamWriterBuilder/CharReader::Factory + nested
+// ErrorInfo/StructuredError dtors 0x003413a4..0x00341f7c, InRange
 // instantiations 0x00341b50..0x00341c20 after the template def.
-// The five free-function bodies at EOF (0x00333d38..0x0033ea10)
-// stay after the namespace close: their qualified definitions
+// The five free-function bodies at EOF (0x00333d38 getDecimalPoint,
+// 0x0033d248 IsIntegral, 0x0033e218/0x0033e23c valueToString,
+// 0x0033ea10 valueToQuotedString) are deliberately out of VA order
+// and stay after the namespace close: their qualified definitions
 // (AlibabaCloud::OSS::Json::getDecimalPoint etc., required by
 // rebrew's textual anchor-name check) are illegal inside the
 // namespace ("explicit qualification in declaration", verified),
@@ -316,8 +324,9 @@ std::string valueToString(int value);
 std::string valueToString(unsigned int value);
 std::string valueToQuotedString(const char *value);
 
+// --- Reader (0x00336078..0x003360a4) ---
 
-
+// --- Reader (0x00336078..0x003360a4) ---
 // ADDRESS: FIRMWAREEXE 0x00336078
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json6Reader18addErrorAndRecoverERKSsRNS2_5TokenENS2_9TokenTypeE
 bool AlibabaCloud::OSS::Json::Reader::addErrorAndRecover(const std::string &message, Token &token, TokenType skipUntilToken)
@@ -333,6 +342,7 @@ Value &AlibabaCloud::OSS::Json::Reader::currentValue()
     return *(nodes_.top());
 }
 
+// --- OurReader (0x0033890c..0x00338938) ---
 // ADDRESS: FIRMWAREEXE 0x0033890c
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json9OurReader18addErrorAndRecoverERKSsRNS2_5TokenENS2_9TokenTypeE
 bool AlibabaCloud::OSS::Json::OurReader::addErrorAndRecover(const std::string &message, Token &token, TokenType skipUntilToken)
@@ -348,6 +358,7 @@ Value &AlibabaCloud::OSS::Json::OurReader::currentValue()
     return *(nodes_.top());
 }
 
+// --- ValueIteratorBase / ValueConstIterator / ValueIterator (0x003399e0..0x00339e70) ---
 // ADDRESS: FIRMWAREEXE 0x003399e0
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json17ValueIteratorBaseC2Ev
 AlibabaCloud::OSS::Json::ValueIteratorBase::ValueIteratorBase()
@@ -421,6 +432,7 @@ ValueIterator &AlibabaCloud::OSS::Json::ValueIterator::operator=(const ValueIter
     return *this;
 }
 
+// --- Value (0x0033a180..0x0033cecc) ---
 // ADDRESS: FIRMWAREEXE 0x0033a180
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json5Value11CommentInfoD2Ev
 AlibabaCloud::OSS::Json::Value::CommentInfo::~CommentInfo()
@@ -444,8 +456,7 @@ void AlibabaCloud::OSS::Json::Value::removeMember(const std::string &key)
     removeMember(key.c_str());
 }
 
-
-
+// --- PathArgument (0x0033da38..0x0033da60) ---
 // ADDRESS: FIRMWAREEXE 0x0033da38
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json12PathArgumentC2Ev
 AlibabaCloud::OSS::Json::PathArgument::PathArgument()
@@ -460,10 +471,7 @@ AlibabaCloud::OSS::Json::PathArgument::PathArgument(unsigned int index)
 {
 }
 
-
-
-
-
+// --- StyledWriter / StyledStreamWriter / BuiltStyledStreamWriter (0x0033f6e8..0x00340f64) ---
 // ADDRESS: FIRMWAREEXE 0x0033f6e8
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json12StyledWriter15writeWithIndentERKSs
 void AlibabaCloud::OSS::Json::StyledWriter::writeWithIndent(const std::string &value)
@@ -493,6 +501,7 @@ void AlibabaCloud::OSS::Json::BuiltStyledStreamWriter::indent()
     indentString_ += indentation_;
 }
 
+// --- StreamWriterBuilder / CharReader::Factory / nested ErrorInfo (0x003413a4..0x00341f7c) ---
 // ADDRESS: FIRMWAREEXE 0x003413a4
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json19StreamWriterBuilderD0Ev
 AlibabaCloud::OSS::Json::StreamWriterBuilder::~StreamWriterBuilder() {}
@@ -533,6 +542,7 @@ AlibabaCloud::OSS::Json::OurReader::StructuredError::StructuredError() {}
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json9OurReader15StructuredErrorD2Ev
 AlibabaCloud::OSS::Json::OurReader::StructuredError::~StructuredError() {}
 
+// --- InRange instantiations (0x00341b50..0x00341c20) ---
 template <typename T, typename U>
 static bool InRange(double d, T min, U max)
 {
@@ -549,6 +559,7 @@ template bool InRange<int, unsigned long long>(double, int, unsigned long long);
 } // namespace OSS
 } // namespace AlibabaCloud
 
+// --- Free functions at EOF (0x00333d38..0x0033ea10; qualified defs must stay outside namespace, see header) ---
 // ADDRESS: FIRMWAREEXE 0x00333d38
 // SYMBOL: _ZN12AlibabaCloud3OSS4JsonL15getDecimalPointEv
 static __attribute__((used)) char AlibabaCloud::OSS::Json::getDecimalPoint()

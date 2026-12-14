@@ -46,6 +46,11 @@ public:
 #endif
 // Canonical enumerators (moc_main_window.cpp:55, ff_batch11_mainwindow.cpp:87);
 // DEV_ACTION_0 placeholder had no binary evidence and is unused here.
+// TU boundary (consolidation review): moc_SerialObject TU, 29 rows
+// -O2 (rebrew-functions.toml), signal bodies 0x00268dd0..0x002696bc
+// in strict VA order (header comment: 34 methods, signals 0..28).
+// Already the clean moc home for SerialObject: keep moc_* separate
+// from serialobject.cpp bodies; do not merge -O0 TUs here.
 enum dev_action_t { DEV_ADD = 0, DEV_REMOVE = 1 };
 
 class SerialObject : public QObject {

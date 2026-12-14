@@ -5,6 +5,16 @@
 #include <sys/stat.h>
 #include <string>
 
+// InputCamera TU (class-owned consolidation; 3 rows -O2 -std=gnu++11
+// -ffunction-sections per rebrew-functions.toml): single InputCamera
+// cluster 0x0021dcfc..0x0021dfc8. Bodies below in stock VA order
+// (setSnapShotFileName 0x21dcfc, getSnapShotFilePathName 0x21dda0,
+// setSnapshotDir 0x21dfc8); class stub reconciled with camera_ui.cpp
+// (fuller InputCamera). Siblings (ctor/D2/accessors) stay in
+// camera_ui.cpp / flashforge_ui.cpp — do not merge -O0 ffsdk TUs.
+// Cross-file rehome to a single inputcamera.cpp needs `rebrew source
+// rehome` + re-test; not done here (no binary/toolchain in worktree).
+
 enum QtMsgType { QtDebugMsg, QtWarningMsg, QtCriticalMsg, QtFatalMsg };
 
 // Qt 4.8.6 qdebug.h: QDebug::Stream { QTextStream ts; QString buffer;
@@ -142,6 +152,14 @@ int InputCamera::setSnapShotFileName(const std::string &name)
     return 0;
 }
 
+// ADDRESS: FIRMWAREEXE 0x0021dda0
+// SYMBOL: _ZN11InputCamera23getSnapShotFilePathNameERSs
+int InputCamera::getSnapShotFilePathName(std::string &out)
+{
+    out = m_snapDir + "/" + m_snapFileName;
+    return 0;
+}
+
 // ADDRESS: FIRMWAREEXE 0x0021dfc8
 // SYMBOL: _ZN11InputCamera14setSnapshotDirERKSs
 int InputCamera::setSnapshotDir(const std::string &dir)
@@ -156,13 +174,5 @@ int InputCamera::setSnapshotDir(const std::string &dir)
             return -1;
         }
     }
-    return 0;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0021dda0
-// SYMBOL: _ZN11InputCamera23getSnapShotFilePathNameERSs
-int InputCamera::getSnapShotFilePathName(std::string &out)
-{
-    out = m_snapDir + "/" + m_snapFileName;
     return 0;
 }
