@@ -4,6 +4,11 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <unistd.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <string.h>
+#include <sys/time.h>
 #include <sys/times.h>
 
 // TU boundary (consolidation review): third-party librtmp fragment
@@ -173,7 +178,6 @@ extern void SSL_CTX_free(void *ctx);
 extern int SSL_write(void *ssl, const char *buf, int len);
 extern int RTMP_SendCtrl(RTMP *r, short nType, unsigned int nObject, unsigned int nTime);
 extern void AV_erase(void *vals, int *num, int i, int freeit);
-extern int send_with_timeout(int sock, const char *buf, int len, int timeout);
 extern int RTMP_SendCreateStream(RTMP *r);
 extern int RTMP_ConnectStream(RTMP *r, int seekTime);
 extern int RTMP_SendPause(RTMP *r, int DoPause, int dTime);
@@ -336,3 +340,69 @@ int RTMP_ReconnectStream(RTMP *r, int seekTime)
     return RTMP_ConnectStream(r, seekTime);
 }
 
+
+// Link tail fields accessed by RTMP_Connect below. Binary offsets
+// (firmwareExe .symtab): Link base +0x40f4 (hostname av_val; RTMP_Connect
+// @0x24f450 loads av_len [r0,#0x40f8], passes &hostname +0x40f4 and
+// &sockshost +0x40fc to add_addr_info @0x24b0a4, loads socksport (uhalf)
+// @+0x4194 and port @+0x4196, stores m_bSendCounter @+0x37). Upstream
+// rtmp.h RTMP_LNK puts socksport/port 0x10 earlier; the stock tail has
+// 16B more before them, so offsets are pinned to the binary, not
+// upstream header order. AVal hostname/sockshost are the upstream
+// RTMP_LNK first two members ({char *av_val; int av_len}).
+typedef struct RTMPLinkTail {
+    uint8_t pad0[0x40f4];
+    AVal hostname;
+    AVal sockshost;
+    uint8_t pad1[0x4194 - 0x4104];
+    unsigned short socksport;
+    unsigned short port;
+    uint8_t pad2[0x41f8 - 0x4198];
+} RTMPLinkTail;
+_Static_assert(offsetof(RTMPLinkTail, hostname) == 0x40f4, "Link_hostname");
+_Static_assert(offsetof(RTMPLinkTail, sockshost) == 0x40fc, "Link_sockshost");
+_Static_assert(offsetof(RTMPLinkTail, socksport) == 0x4194, "Link_socksport");
+_Static_assert(offsetof(RTMPLinkTail, port) == 0x4196, "Link_port");
+_Static_assert(sizeof(RTMPLinkTail) == 0x41f8, "RTMP size (Link tail view)");
+
+extern int add_addr_info(struct sockaddr_in *service, AVal *host, int port);
+extern int RTMP_Connect0(RTMP *r, struct sockaddr *addr);
+extern int RTMP_Connect1(RTMP *r, RTMPPacket *cp);
+
+// ADDRESS: FIRMWAREEXE 0x0024f450
+// SYMBOL: RTMP_Connect
+int RTMP_Connect(RTMP *r, RTMPPacket *cp)
+{
+    struct sockaddr_in service;
+    RTMPLinkTail *link = (RTMPLinkTail *)r;
+    if (!link->hostname.av_len)
+        return 0;
+    memset(&service, 0, sizeof(service));
+    service.sin_family = 2;
+    if (link->socksport) {
+        if (!add_addr_info(&service, &link->sockshost, link->socksport))
+            return 0;
+    } else {
+        if (!add_addr_info(&service, &link->hostname, link->port))
+            return 0;
+    }
+    if (!RTMP_Connect0(r, (struct sockaddr *)&service))
+        return 0;
+    r->m_bSendCounter = 1;
+    return RTMP_Connect1(r, cp);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0024cab0
+// SYMBOL: send_with_timeout
+int send_with_timeout(int sock, const char *buf, int len, int timeout)
+{
+    fd_set wfds;
+    struct timeval tv;
+    FD_ZERO(&wfds);
+    FD_SET(sock, &wfds);
+    tv.tv_sec = timeout;
+    tv.tv_usec = 0;
+    if (select(sock + 1, NULL, &wfds, NULL, &tv) <= 0)
+        return -1;
+    return send(sock, buf, len, 0);
+}
