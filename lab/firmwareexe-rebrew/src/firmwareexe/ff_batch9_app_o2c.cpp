@@ -72,7 +72,7 @@
 // (not both to ff_batch7_app.cpp). See ff_batch7_app.cpp header for
 // the 2026-12-14 rehome/rebind probe results.
 // ============================================================
-// Settings::updateCameraPage
+// Shared stub declarations (ShowFileList + Settings clusters)
 // ============================================================
 
 struct QMetaObject {

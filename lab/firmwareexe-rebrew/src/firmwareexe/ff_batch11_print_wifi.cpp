@@ -13,7 +13,7 @@
 // on_listChara 0x6fd5c, initLocalFileWidget 0x6e174 before them,
 // NetworkWifi trim 0xdc78c before hideOneLableDialog 0xdf9fc;
 // -ffunction-sections makes order codegen-neutral, verified by
-// rebrew test: 42 anchored, 4 EXACT + 38 RELOC, 0 failures).
+// rebrew test: 44 anchored, 4 EXACT + 40 RELOC, 0 failures).
 // Class-split consolidation remains blocked: re-probed 2026-12-14
 // with rebrew 6.154.0, bare `rehome 0xVA=<path>` still refuses every
 // C++ method here ("does not define <Class>::<method>", even for
@@ -21,6 +21,11 @@
 // doTranslationLabel 0x12f0b4) and `binding rebind` refuses paths
 // outside its discovery roots, so no VA can move to wifi_info.cpp/
 // print_ui.cpp/settings_ui.cpp without corrupting symbol rows.
+// Cross-file consolidation of this TU (or ff_batch9_app_o2c.cpp)
+// also needs a destination file outside this file's binding store:
+// rebrew-functions.toml rows for these VAs still name this batch
+// file, and rehome (above) cannot retarget them, so creating a
+// class-owned .cpp here would leave duplicate/stale bindings.
 // Keep this mixed TU until rebrew binds .cpp methods by mangled
 // symbol; do not merge -O0 ffsdk or stub-Qt TUs here (different
 // cflags).
