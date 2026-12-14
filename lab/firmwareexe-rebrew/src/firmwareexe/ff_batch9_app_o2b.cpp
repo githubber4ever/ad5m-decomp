@@ -135,11 +135,20 @@ private:
 // downloadProgress (0x001020f0)
 // ============================================================
 
+// FlashClient head projection (polar_flash_client.cpp canonical
+// FlashClient: setCurrentDownloadProgress @0x102b20 locks
+// pthread_mutex_t m_dlMutex at +0xfc around int m_downloadProgress
+// at +0xe0; downloadProgress @0x1020f0 here does add.w r7,r6,#0xfc
+// (mutex lock) then str.w r0,[r6,#0xe0] under it). Only the two
+// evidenced slots are named; +0x00..+0xdf / +0xe4..+0xfb keep pad
+// names (no evidenced field names in meta strings for them --
+// FlashClient qt_meta lists only signals/slots). Typed slot names
+// are codegen-neutral (same offsets/types as before).
 struct FlashDownloadCtx {
     uint8_t pad0[0xe0];
-    int m_progress;         // +0xe0
-    uint8_t pade4[0x18];
-    pthread_mutex_t m_mtx;  // +0xfc
+    int m_downloadProgress; // +0xe0 (canonical FlashClient slot)
+    uint8_t pad_e4[0x18];   // +0xe4..+0xfc
+    pthread_mutex_t m_dlMutex;  // +0xfc
 };
 
 // ADDRESS: FIRMWAREEXE 0x001020f0
@@ -151,9 +160,9 @@ int downloadProgress(void *ptr, double totalToDownload, double nowDownloaded,
     (void)nowUploaded;
     if (totalToDownload >= 1.0) {
         FlashDownloadCtx *ctx = static_cast<FlashDownloadCtx *>(ptr);
-        pthread_mutex_lock(&ctx->m_mtx);
-        ctx->m_progress = static_cast<int>(static_cast<float>(nowDownloaded / totalToDownload) * 100.0f);
-        pthread_mutex_unlock(&ctx->m_mtx);
+        pthread_mutex_lock(&ctx->m_dlMutex);
+        ctx->m_downloadProgress = static_cast<int>(static_cast<float>(nowDownloaded / totalToDownload) * 100.0f);
+        pthread_mutex_unlock(&ctx->m_dlMutex);
     }
     return 0;
 }
@@ -286,6 +295,70 @@ struct SettingsUi {
     // typing it QLabel* dropped that dispatch to a direct call
     // (110B vs 146B SIZE_MISMATCH, verified). Pointer slot only.
     QWidget *remain; // +0x108 "remain"
+    // Trailing Ui_Settings slots per canonical settings_ui.cpp
+    // (setupUi @0x834c4 setObjectName order, +0x10c..+0x1f4).
+    // Declared-only here (bodies touch tabWidget/remain only), so
+    // completing the struct is codegen-neutral; formerly the
+    // projection ended at +0x108 (sizeof 0x10c vs canonical 0x1f8).
+    QWidget *dataWidget;     // +0x10c "dataWidget"
+    QLabel *point4;          // +0x110
+    QLabel *point5;          // +0x114
+    QLabel *point1;          // +0x118
+    QLabel *point3;          // +0x11c
+    QLabel *point2;          // +0x120
+    QLabel *point9;          // +0x124
+    QLabel *point6;          // +0x128
+    QLabel *point10;         // +0x12c
+    QLabel *point8;          // +0x130
+    QLabel *point7;          // +0x134
+    QLabel *point11;         // +0x138
+    QLabel *point12;         // +0x13c
+    QLabel *point13;         // +0x140
+    QLabel *point14;         // +0x144
+    QLabel *point15;         // +0x148
+    QLabel *point18;         // +0x14c
+    QLabel *point17;         // +0x150
+    QLabel *point19;         // +0x154
+    QLabel *point16;          // +0x158
+    QLabel *point20;         // +0x15c
+    QLabel *point23;         // +0x160
+    QLabel *point25;         // +0x164
+    QLabel *point24;         // +0x168
+    QLabel *point21;         // +0x16c
+    QLabel *point22;         // +0x170
+    QWidget *errorWidget;    // +0x174
+    QToolButton *zAutoStop;  // +0x178
+    QLabel *warn;            // +0x17c
+    QToolButton *zAutoAgain; // +0x180
+    QLabel *warnRed;         // +0x184
+    QWidget *pidWidget;      // +0x188
+    QWidget *doWidget;       // +0x18c
+    QLabel *pidTip;          // +0x190
+    QLabel *tempTip;         // +0x194
+    QWidget *comWidget;      // +0x198
+    QLabel *comIcon;         // +0x19c
+    QLabel *comTip;          // +0x1a0
+    QWidget *tabCamera;      // +0x1a4
+    QWidget *widget_11;      // +0x1a8
+    QToolButton *cameraVideo;   // +0x1ac
+    QToolButton *cameraSwitch;  // +0x1b0
+    QToolButton *videoSwitch;   // +0x1b4
+    QToolButton *camera;        // +0x1b8
+    QToolButton *cameraPicture; // +0x1bc
+    QToolButton *video;         // +0x1c0
+    QLabel *pictureIcon;        // +0x1c4
+    QLabel *videoIcon;          // +0x1c8
+    QWidget *tabFilter;         // +0x1cc
+    QLabel *levelTip1;          // +0x1d0
+    QWidget *widget;            // +0x1d4
+    QToolButton *internal;      // +0x1d8
+    QLabel *internalTip;        // +0x1dc
+    QWidget *widget_2;          // +0x1e0
+    QLabel *externalTip;        // +0x1e4
+    QToolButton *external;      // +0x1e8
+    QLabel *levelTip1_2;        // +0x1ec
+    QLabel *hideFilter;         // +0x1f0
+    QLabel *hideCamera;         // +0x1f4
 };
 
 class SerialObject {

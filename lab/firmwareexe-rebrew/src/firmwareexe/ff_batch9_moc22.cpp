@@ -89,9 +89,24 @@ public:
 // renumbers the qt_static_metacall IPA clone (.part.1 -> .part.0 in
 // Linaro GCC 4.9.4) and drops the EXACT row's symbol name.
 static void _b9_seed(int c, int id) { (void)c; (void)id; }
+// Canonical members per camera_ui.cpp PlayCameraVideo (same
+// offsets; Ui_* pointer at +0x18). Signals
+// sig_copyFinished/sig_copyFail are meta methods 0/1 (activate
+// cases 0/1 below; camera_ui.cpp bodies call them from
+// copyFinished/copyFail thunks). Declared-only here
+// (qt_static_metacall touches no field), so codegen-neutral.
+// Offsets here: stub chain QDialog:QWidget:QObject carries only
+// the 4B vptr (no d_ptr member in stubs), so pad0 is 0x14 to land
+// ui at +0x18 -- the same absolute offset camera_ui.cpp reaches
+// via its 0x14 pad. Do not "correct" to 0x10.
+struct Ui_PlayCameraVideo;
 class PlayCameraVideo : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    uint8_t pad0[0x14];
+    Ui_PlayCameraVideo *ui; // +0x18 (camera_ui.cpp)
+    void sig_copyFinished();
+    void sig_copyFail();
     void on_back_clicked();
     void on_exportBtn_clicked();
     void on_delectBtn_clicked();

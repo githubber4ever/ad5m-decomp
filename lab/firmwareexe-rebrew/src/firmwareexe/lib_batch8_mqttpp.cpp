@@ -217,11 +217,21 @@ public:
     ssl_options &operator=(const ssl_options &rhs);
     void set_enable_server_cert_auth(bool enable);
 private:
-    // opts_ head per pinned MQTTAsync_SSLOptions (paho-mqtt-c):
-    // struct_id[4] +0x00, struct_version +0x04, trustStore/keyStore/
+    // Full pinned MQTTAsync_SSLOptions (paho-mqtt-c 1.3.13,
+    // struct_version 5, sizeof 0x48): opts_ head struct_id[4]
+    // +0x00, struct_version +0x04, trustStore/keyStore/
     // privateKey/privateKeyPassword/enabledCipherSuites char* slots
-    // +0x08..+0x24 -- the +0x1c int slot is enableServerCertAuth
-    // (pinned C struct order; setter here stores at +0x1c).
+    // +0x08..+0x18, enableServerCertAuth int +0x1c (setter here
+    // stores at +0x1c), sslVersion +0x20, verify +0x24, CApath
+    // +0x28, ssl_error_cb/context +0x2c/+0x30, ssl_psk_cb/context
+    // +0x34/+0x38, disableDefaultTrustStore +0x3c, protos +0x40,
+    // protos_len +0x44. Tail verified against
+    // lib_batch9_mqttpp.cpp ssl_options (same 0x48 total,
+    // trustStore_ string at +0x48) and stock ssl copy
+    // @0x37bdcc (movs r2,#0x48; memcpy from +0x48). Former head-only
+    // projection was 0x20, truncating every connect_options
+    // set_ssl copy; appended tail is unaccessed here, so codegen
+    // for set_enable_server_cert_auth/set_ssl is unchanged.
     char struct_id[4];       // +0x00 "MQTS"
     int struct_version;      // +0x04
     const char *trustStore;  // +0x08
@@ -230,6 +240,16 @@ private:
     const char *privateKeyPassword; // +0x14
     const char *enabledCipherSuites; // +0x18
     int enableServerCertAuth_; // +0x1c
+    int sslVersion;          // +0x20
+    int verify;              // +0x24
+    const char *CApath;      // +0x28
+    void *ssl_error_cb;      // +0x2c (v>=3 ERR_print_errors_cb)
+    void *ssl_error_context; // +0x30 (v>=3)
+    void *ssl_psk_cb;        // +0x34 (v>=4 TLS-PSK callback)
+    void *ssl_psk_context;   // +0x38 (v>=4)
+    int disableDefaultTrustStore; // +0x3c (v>=4)
+    const unsigned char *protos;  // +0x40 (v>=5 ALPN)
+    unsigned int protos_len;      // +0x44 (v>=5)
 };
 
 // ADDRESS: FIRMWAREEXE 0x0037c198
@@ -279,24 +299,46 @@ private:
     int binarypwd_len;      // +0x50
     const void *binarypwd_data; // +0x54
     int cleanstart_;        // +0x58 (set_clean_start strgt [r0,#0x58] @0x00377310)
-    // +0x5c..+0xb7 subdivided per lib_batch9_mqttpp.cpp connect_options
-    // offsets (connectProperties_ +0x5c, willOptionsPtr_ +0x60, will_
-    // +0x78, ssl_ +0xb8), unaccessed in this TU; sizes sum to 0x5c so
-    // ssl_ offset is unchanged.
-    void *connectProperties_; // +0x5c (lib_batch9 MQTTProperties*)
-    void *willOptionsPtr_;    // +0x60 (lib_batch9 set_will conditional str)
-    // +0x64..+0x6f typed per pinned paho-c MQTTAsync_connectOptions
-    // tail order (connectProperties, willProperties, onSuccess5,
-    // onFailure5, httpHeaders, httpProxy, httpsProxy): the former
-    // pad_0x64_[0xc] hid willProperties_/onSuccess5_/onFailure5_.
-    // httpProxy_ at +0x70 anchors the split; unaccessed here, so
-    // codegen unchanged (verified by rebrew test).
-    void *willProperties_;   // +0x64 (MQTTProperties*)
-    void *onSuccess5_;       // +0x68 (MQTTAsync_onSuccess5*)
-    void *onFailure5_;       // +0x6c (MQTTAsync_onFailure5*)
-    const char *httpProxyPtr_;  // +0x70 (lib_batch9 str [r4,#0x70] @0x3775ee)
-    const char *httpsProxyPtr_; // +0x74 (lib_batch9 str [r4,#0x74] @0x37760e)
-    uint8_t will_[0x40];      // +0x78..+0xb7 (will_options bytes)
+    // +0x5c..+0xb7 per canonical lib_batch9_mqttpp.cpp
+    // connect_options / pinned MQTTAsync_connectOptions tail order
+    // (connectProperties, willProperties, onSuccess5, onFailure5,
+    // httpHeaders, httpProxy, httpsProxy): connectProperties_ +0x5c
+    // (&props_.c_struct() str [r4,#0x5c] @0x3775b4), willProperties_
+    // +0x60 (set_will conditional str [r4,#0x60] @0x377152:
+    // ldr.w r3,[r4,#0xa8]; str r3,[r4,#0x60] -- +0xa8 is will_
+    // +0x30 props_ inside the +0x78 will_), onSuccess5_ +0x64,
+    // onFailure5_ +0x68, httpHeadersPtr_ +0x6c, httpProxyPtr_ +0x70
+    // (str [r4,#0x70] @0x3775ee), httpsProxyPtr_ +0x74
+    // (str [r4,#0x74] @0x37760e). Former spellings misplaced
+    // willProperties_ at +0x64 and named +0x60 willOptionsPtr_ (no
+    // such member in pinned connect_options.h); corrected offsets
+    // are codegen-neutral here (unaccessed, anchored slots fixed),
+    // verified by rebrew test. will_ is the nested will_options
+    // projection (lib_batch9: opts_ 0x20 + topic_/payload_ shared_ptr
+    // pairs +0x20..+0x2c + props_ at +0x30, sizeof 0x40), formerly
+    // raw bytes; typed span is identical, so ssl_ stays at +0xb8.
+    MQTTProperties *connectProperties_; // +0x5c
+    MQTTProperties *willProperties_;    // +0x60
+    void *onSuccess5_;       // +0x64 (MQTTAsync_onSuccess5*)
+    void *onFailure5_;       // +0x68 (MQTTAsync_onFailure5*)
+    const void *httpHeadersPtr_;  // +0x6c (MQTTAsync_nameValue* array)
+    const char *httpProxyPtr_;  // +0x70
+    const char *httpsProxyPtr_; // +0x74
+    struct {
+        char struct_id[4];        // +0x78 "MQTW"
+        int struct_version;       // +0x7c
+        const char *topicName;    // +0x80
+        const char *message;      // +0x84
+        int retained;             // +0x88
+        int qos;                  // +0x8c
+        int payload_len;          // +0x90 (payload.len)
+        const void *payload_data; // +0x94 (payload.data)
+        void *topicPtr;           // +0x98 string_ref shared_ptr ptr
+        void *topicCtrl;          // +0x9c
+        void *payloadPtr;         // +0xa0 binary_ref shared_ptr ptr
+        void *payloadCtrl;        // +0xa4
+        MQTTProperties props_;    // +0xa8 (16B -> +0xb8)
+    } will_;                      // +0x78..+0xb7 (sizeof 0x40)
     ssl_options ssl_;         // +0xb8 (set_ssl: add.w r5,r0,#0xb8 @0x003772dc)
 };
 
@@ -461,6 +503,16 @@ private:
     int sendWhileDisconnected; // +0x08
     int maxBufferedMessages;  // +0x0c
     int MQTTVersion_; // +0x10
+    // Trailing pinned fields (MQTTAsync_createOptions v2:
+    // allowDisconnectedSendAtAnyTime +0x14, deleteOldestMessages
+    // +0x18, restoreMessages +0x1c, persistQoS0 +0x20; sizeof 0x24
+    // per lib_batch9_mqttpp.cpp projection + initializer
+    // {MQCO,2,0,100,version,0,0,1,1}). Unaccessed here, so the
+    // delegating-ctor store at +0x10 is unchanged.
+    int allowDisconnectedSendAtAnyTime; // +0x14
+    int deleteOldestMessages;           // +0x18
+    int restoreMessages;                // +0x1c
+    int persistQoS0;                    // +0x20
 };
 
 // ADDRESS: FIRMWAREEXE 0x003792f8

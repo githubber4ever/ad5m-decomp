@@ -1096,8 +1096,31 @@ public:
 };
 
 
+struct Ui_QrencodeApp;
 class QrencodeApp : public QWidget {
 public:
+    // Canonical slots per ff_batch9_moc22.cpp QrencodeApp meta
+    // table (6 methods) + flashforge_ui.cpp (ui @+0x14) +
+    // _GLOBAL__sub_I__ZN11QrencodeApp15instQrencodeAppE
+    // (m_isNetWork, .bss @0x6a1c94, name from symbol). Declared-only
+    // here (qt_metacall touches no field), so codegen-neutral.
+    // Offsets: stub QWidget carries vptr only (4B, no d_ptr/data
+    // members), so pad0 is 0x10 to land ui at +0x14 -- the same
+    // absolute offset the flat-head siblings reach. qt_metacall
+    // (slot count 6) unchanged.
+    uint8_t pad0[0x10];
+    Ui_QrencodeApp *ui; // +0x14 (flashforge_ui.cpp)
+    bool m_isNetWork;   // +0x18 (instQrencodeApp .bss name above)
+    void showUserName(bool show);
+    void showUserThum(bool show);
+    void showNoNetwork();
+    void connectLost();
+    void onQrAutoRefresh();
+    void on_back_clicked();
+    void on_out_clicked();
+    void on_refresh_clicked();
+    void updateUserInfo();
+    void onGetUserInfoResult(int res);
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual ~QrencodeApp();
 // ADDRESS: FIRMWAREEXE 0x0026e160
