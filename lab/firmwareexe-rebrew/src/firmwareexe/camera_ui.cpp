@@ -485,6 +485,11 @@ public:
     void sig_copyFinished();
     void sig_copyFail();
     void on_back_clicked();
+    void on_exportBtn_clicked();
+    void on_delectBtn_clicked();
+    void on_playBtn_clicked();
+    void slot_copyFinished();
+    void slot_copyFail();
     void copyFinished();
     void copyFail();
     void delayTime(int msec);

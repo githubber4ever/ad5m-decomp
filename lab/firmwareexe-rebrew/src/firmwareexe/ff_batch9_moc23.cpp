@@ -78,6 +78,14 @@ static void _b9_seed(int c, int id) { (void)c; (void)id; }
 class UpdateMainDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    // Qt4 signals @moc indices 0..3 (include/classes/UpdateMainDialog.h
+    // staticMetaObject; qt_static_metacall below activates them directly).
+    // Decl-only: definitions live in moc_ui_signals.cpp; defining here
+    // would emit duplicate _ZN16UpdateMainDialog... bodies.
+    void sig_updateProgress();
+    void sig_showProgressBar();
+    void sig_hideProgressBar();
+    void sig_findNewFirmware();
     void updateProgress();
     void showProgressBar();
     void hideProgressBar();

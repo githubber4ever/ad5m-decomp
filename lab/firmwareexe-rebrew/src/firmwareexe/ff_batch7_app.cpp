@@ -5,6 +5,7 @@
 #include <string.h>
 #include <string>
 #include <vector>
+#include <queue>
 #include <pthread.h>
 #include <unistd.h>
 #include <sys/resource.h>
@@ -490,10 +491,22 @@ public:
 
 class buzzerPlay {
 public:
-    uint8_t pad0[0x10];
-    bool m_running;       // +0x10
-    uint8_t pad1[0x2b];
-    pthread_t m_tid;      // +0x3c
+    enum TuneId { TUNE_0 = 0 };
+    // Canonical typed layout per ff_batch10_ui_core.cpp /
+    // ff_batch9_app_o2.cpp (ctor @0x1a919c pwm sysfs paths, play/stop):
+    // four std::string +0x00..0x0f, m_isPlaying +0x10, queue +0x14
+    // (0x28B) -> pthread_t +0x3c. Declaration-only here (start()
+    // body lives in ff_batch9_app_o2.cpp); layout-only, no body in
+    // this TU touches buzzerPlay, so codegen is unchanged.
+    std::string m_exportPath;    // +0x00 (".../export")
+    std::string m_devPath;       // +0x04 (".../enable")
+    std::string m_periodPath;    // +0x08 (".../period")
+    std::string m_dutyCyclePath; // +0x0c (".../duty_cycle")
+    bool m_isPlaying;            // +0x10 (was m_running)
+    uint8_t pad11[0x03];         // +0x11..0x13
+    std::queue<TuneId> m_queue;  // +0x14 (0x28B)
+    pthread_t m_thread;          // +0x3c (was m_tid)
+    pthread_mutex_t m_mutex;     // +0x40
     bool start();
 };
 

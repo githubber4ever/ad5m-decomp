@@ -323,6 +323,11 @@ static const char qt_meta_stringdata_Serial[] = "Serial";
 class Serial : public QObject {
 public:
     static const QMetaObject staticMetaObject;
+    // Qt4 signal @moc index 0 (include/classes/Serial.h staticMetaObject;
+    // qt_static_metacall below activates index 0 directly). Decl-only:
+    // defining it here would emit a duplicate _ZN6Serial11sig_bedMeshE7QString
+    // body (definition lives in moc_ui_signals.cpp family).
+    void sig_bedMesh(QString);
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual void *qt_metacast(const char *_clname);
 };
@@ -812,6 +817,9 @@ static const char qt_meta_stringdata_ClientAPI[] = "ClientAPI";
 class ClientAPI : public QObject {
 public:
     static const QMetaObject staticMetaObject;
+    // Qt4 signal @moc index 0 (include/classes/ClientAPI.h staticMetaObject;
+    // qt_static_metacall below activates index 0 directly). Decl-only, cf. Serial.
+    void sig_bedMesh(QString);
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual void *qt_metacast(const char *_clname);
 };
