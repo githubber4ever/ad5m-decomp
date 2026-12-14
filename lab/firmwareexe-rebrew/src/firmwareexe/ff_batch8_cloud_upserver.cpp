@@ -547,6 +547,7 @@ struct RequestParam {
     int (*progressCb)(void *, double, double); // +0x1c
     void *progressData;                        // +0x20
 
+    RequestParam();
     ~RequestParam();
 };
 
@@ -556,6 +557,7 @@ struct ResponseResult {
 
     ResponseResult();
     ~ResponseResult();
+    ResponseResult &operator=(const ResponseResult &other);
 };
 // ffupserver offset pins (canonical ff_batch10_o0_sdk2.cpp /
 // ff_batch8_final_o0.cpp; fail compile on drift, emit no code).
