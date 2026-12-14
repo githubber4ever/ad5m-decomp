@@ -9,7 +9,42 @@
  * _ZN4mqtt18disconnect_options13DFLT_C_STRUCTE @0x6284c8 and
  * _ZN4mqtt18disconnect_options14DFLT_C_STRUCT5E @0x628494 (v5 variant);
  * 52B == sizeof of the C struct they initialise (update_c_struct
- * @0x379324 touches it) -- do not type as void*/smaller struct. */
+ * @0x379324 touches it) -- do not type as void-star or smaller struct.
+ * Typed decls below: .rodata dump {MQTD, struct_version=0/1, rest 0}
+ * matches paho DisconnectOptionsObj (paho_mqtt_c.c: struct_id[4]
+ * +0, struct_version +4, timeout +8, onSuccess +12, onFailure +16,
+ * context +20, properties(16B) +24, reasonCode +40, onSuccess5 +44,
+ * onFailure5 +48 == 52B). DFLT_C_STRUCT5 carries struct_version=1
+ * (v5), DFLT_C_STRUCT struct_version=0 (v3), rest zero-initialised. */
+
+#include <stdint.h>
+
+namespace mqtt {
+struct MQTTPropertiesObj {
+    int count;
+    int max_count;
+    int length;
+    void *array;
+};
+struct DisconnectOptionsObj {
+    char struct_id[4];
+    int struct_version;
+    int timeout;
+    void *onSuccess;
+    void *onFailure;
+    void *context;
+    MQTTPropertiesObj properties;
+    int reasonCode;
+    void *onSuccess5;
+    void *onFailure5;
+};
+class disconnect_options {
+public:
+    static const DisconnectOptionsObj DFLT_C_STRUCT;
+    static const DisconnectOptionsObj DFLT_C_STRUCT5;
+};
+} // namespace mqtt
+typedef char disconnect_options_DFLT_assert[(sizeof(mqtt::DisconnectOptionsObj) == 52) ? 1 : -1];
 
 // ADDRESS: 0x00379324
 // SYMBOL: _ZN4mqtt18disconnect_options15update_c_structEv

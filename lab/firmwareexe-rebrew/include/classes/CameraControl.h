@@ -15,6 +15,8 @@ class CameraControl : public QObject /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e5d68, super=QObject)
     // .symtab: staticMetaObject @0x3e5d68 16B .rodata sec15 (super _ZN7QObject16staticMetaObjectE @0x6a14b8 .bss sec26); qt_meta_stringdata_CameraControl @0x3e5d78 15B, qt_meta_data_CameraControl @0x3e5d88 60B (0 methods); no inst* singleton in .symtab.
     static const QMetaObject staticMetaObject;
+    // _ZN13CameraControl25staticMetaObjectExtraDataE @0x3e5e18 8B HIDDEN .rodata (SMO word3 extradata={0,qt_static_metacall@0x271599 Thumb}; Qt 4.8.6 moc extra-data block, paired with SMO @0x3e5d68 16B).
+    static const void *staticMetaObjectExtraData;
 public:
     // Canonical tail (camera_ui.cpp, RELOC-verified there; real Qt
     // QObject head 8B): pad0 keeps m_inputCamera at +0x88, sizeof

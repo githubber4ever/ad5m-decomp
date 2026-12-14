@@ -21,6 +21,8 @@ class UncompressPrint : public QDialog /* +0x0 */ {
     // .symtab: instUncompressPrint @0x6a2550 4B .bss sec26; staticMetaObject @0x3e7288 16B .rodata sec15 (super _ZN7QDialog16staticMetaObjectE @0x6a14c8 .bss sec26); qt_meta_stringdata_UncompressPrint @0x3e7298 17B, qt_meta_data_UncompressPrint @0x3e72ac 60B (0 methods).
     static UncompressPrint *instUncompressPrint;
     static const QMetaObject staticMetaObject;
+    // _ZN15UncompressPrint25staticMetaObjectExtraDataE @0x3e7410 8B HIDDEN .rodata (SMO word3; Qt 4.8.6 moc extra-data block, paired with SMO @0x3e7288 16B).
+    static const void *staticMetaObjectExtraData;
 public:
     Ui::UncompressPrint *ui; // +0x14 (ff_batch7_ui.cpp; cf. CancelDialog.h)
     UncompressPrint(QString text, QWidget *parent = 0);

@@ -22,6 +22,8 @@ class ErrorDialog : public QDialog /* +0x0 */ {
     // .symtab: instErrorDialog @0x6a24d0 4B .bss sec26; staticMetaObject @0x3e62f0 16B .rodata sec15 (super _ZN7QDialog16staticMetaObjectE @0x6a14c8 .bss sec26); qt_meta_stringdata_ErrorDialog @0x3e6300 44B, qt_meta_data_ErrorDialog @0x3e632c 100B (signalcount 1: sigClose index 0).
     static ErrorDialog *instErrorDialog;
     static const QMetaObject staticMetaObject;
+    // _ZN11ErrorDialog25staticMetaObjectExtraDataE @0x3e64b8 8B HIDDEN .rodata (SMO word3; Qt 4.8.6 moc extra-data block, paired with SMO @0x3e62f0 16B).
+    static const void *staticMetaObjectExtraData;
 public:
     // Layout (skeletons/errorDialog.cpp, cf. CancelDialog.h):
     // ctor @0x2368ac new 20B Ui, str [this,#20] -> ui +0x14

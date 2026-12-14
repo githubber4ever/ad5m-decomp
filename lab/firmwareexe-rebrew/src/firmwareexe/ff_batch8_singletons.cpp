@@ -190,6 +190,8 @@ public:
     // moc_meta_object.cpp/ff_batch11_dialogs.cpp spelling; declared
     // only here -- no use in this TU, codegen-neutral).
     static const QMetaObject staticMetaObject;
+    // _ZN12CameraFacade25staticMetaObjectExtraDataE @0x3e5f38 8B HIDDEN .rodata (SMO word3; paired with SMO @0x3e5e20 16B).
+    static const void *staticMetaObjectExtraData;
     // Member map verified against the stock ctor
     // _ZN12CameraFacadeC1Ev @0x230e60 (ffsdk::Mutex ctors at
     // +0x08/+0x20/+0x38/+0x50/+0x68/+0x80, `strb 0,[r4,#0x9b]`,
@@ -288,6 +290,8 @@ class QMainWindow : public QWidget {
 class MainWindow : public QMainWindow { // _ZTI10MainWindow @0x3d47fc base _ZTI11QMainWindow @0x6a12f8; _ZTV10MainWindow 256B @0x3d4808; staticMetaObject 16B .rodata @0x3d2c20 {super _ZN11QMainWindow16staticMetaObjectE @0x6a1260, _ZL29qt_meta_stringdata_MainWindow 4060B @0x3d2c30, _ZL23qt_meta_data_MainWindow 3040B @0x3d3c0c, extra _ZN10MainWindow25staticMetaObjectExtraDataE @0x3d4908}; declared-only here (no member access/virtual call/RTTI in this TU)
 public:
     static const QMetaObject staticMetaObject;
+    // _ZN10MainWindow25staticMetaObjectExtraDataE @0x3d4908 8B HIDDEN .rodata (SMO word3 extradata={0,0x266895}; paired with SMO @0x3d2c20 16B).
+    static const void *staticMetaObjectExtraData;
     void openCamera();
     void slot_cameraNotifyEvent(dev_action_t act);
     void startOpenShotPicture();
