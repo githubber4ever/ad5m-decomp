@@ -133,6 +133,90 @@ public:
 };
 }
 
+// =========================================================================
+// Shared declarations (hoisted, types only, no bodies emit here):
+// QObject/QMetaObject stubs + mqtt::async_client above, then
+// ffupserver/enum stubs below; MqttManager/UpdateManager class
+// decls + bodies follow. Decl position does not affect codegen
+// (verified RELOC-identical); keeps both class clusters in one
+// header region instead of splitting UpdateManager's supporting
+// types between its bodies and MqttManager's.
+
+enum update_firmware_process {
+    UPDATE_IDLE = 0
+};
+
+namespace ffupserver {
+
+// Canonical enumerators per ff_batch10_o0_sdk2.cpp ffupserver::PackageType.
+enum PackageType {
+    PKG_KERNEL = 0,
+    PKG_CONTROL = 1,
+    PKG_LIBRARY = 2,
+    PKG_SOFTWARE = 3
+};
+
+struct PkgVersionInfo {
+    PackageType type; // +0x00
+    int major;        // +0x04
+    int minor;        // +0x08
+    int patch;        // +0x0c
+    int appId;        // +0x10
+    int platform;     // +0x14
+    time_t buildTime; // +0x18
+};
+struct CheckParam {
+    std::string sn;                       // +0x00
+    std::string vid;                      // +0x04
+    std::string pid;                      // +0x08
+    std::string name;                     // +0x0c
+    std::string oemName;                  // +0x10
+    PkgVersionInfo hardwareVersion;       // +0x14 (0x1c -> +0x30)
+    std::vector<PkgVersionInfo> versions; // +0x30 (0x3c total)
+    CheckParam();
+    CheckParam &operator=(const CheckParam &other);
+};
+
+// Canonical layout per ff_batch10_o0_sdk2.cpp/ff_batch8_structs.cpp
+// PackageInfo (0x20B): type +0x00, forceUpdate +0x04, buildTime
+// (time_t) +0x08, ver/md5/url/changelistZhCN/changelistEn strings
+// at +0x0c..0x1c (parserPackageInfo str [r3,#8] @0x2cdc5e).
+// Real layout below (0x20B) verified: vector<PackageInfo> copy in
+// getPackageUpdateInfo stays RELOC-identical (66/66B); earlier
+// 0x18B trivial-pad spelling also matched codegen but hid the
+// canonical fields evidenced in ff_batch8_structs.cpp.
+struct PackageInfo {
+    PackageType type;              // +0x00
+    int forceUpdate;               // +0x04 ("force_update" JSON)
+    time_t buildTime;              // +0x08 (parserPackageInfo str [r3,#8] @0x2cdc5e)
+    std::string ver;               // +0x0c
+    std::string md5;               // +0x10
+    std::string url;               // +0x14
+    std::string changelistZhCN;    // +0x18
+    std::string changelistEn;      // +0x1c
+    PackageInfo();
+    PackageInfo(const PackageInfo &other);
+    PackageInfo &operator=(const PackageInfo &other);
+};
+
+// Canonical names per ff_batch8_structs.cpp PackageUpdateInfo.
+struct PackageUpdateInfo {
+    int code;                      // +0x00
+    std::string msg;               // +0x04
+    std::string sessionId;         // +0x08
+    std::vector<PackageInfo> pkgs; // +0x0c
+};
+
+class UpdateServer {
+public:
+    // Canonical member m_impl (update_server.cpp 8B shared_ptr<UpdateServerImpl> at +0x00);
+    // std::shared_ptr unavailable under this TU gnu++98 cflags, spelled as ptr+control pair (8B).
+    struct ImplPtr { void *_ptr; void *_control; } m_impl; // +0x00 (8B)
+    int stopDownload();
+};
+
+} // namespace ffupserver
+
 // _ZL30qt_meta_stringdata_MqttManager @0x3d73a8 (.rodata, 320B) =
 // "MqttManager\0\0sigMqttConnected()\0sigMqttDisconnected()\0
 //  sigMqttLoginFailed()\0sigLogouted()\0sigUpdateMsg()\0
@@ -306,83 +390,6 @@ int MqttManager::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
     }
     return _id;
 }
-
-// =========================================================================
-
-enum update_firmware_process {
-    UPDATE_IDLE = 0
-};
-
-namespace ffupserver {
-
-// Canonical enumerators per ff_batch10_o0_sdk2.cpp ffupserver::PackageType.
-enum PackageType {
-    PKG_KERNEL = 0,
-    PKG_CONTROL = 1,
-    PKG_LIBRARY = 2,
-    PKG_SOFTWARE = 3
-};
-
-struct PkgVersionInfo {
-    PackageType type; // +0x00
-    int major;        // +0x04
-    int minor;        // +0x08
-    int patch;        // +0x0c
-    int appId;        // +0x10
-    int platform;     // +0x14
-    time_t buildTime; // +0x18
-};
-struct CheckParam {
-    std::string sn;                       // +0x00
-    std::string vid;                      // +0x04
-    std::string pid;                      // +0x08
-    std::string name;                     // +0x0c
-    std::string oemName;                  // +0x10
-    PkgVersionInfo hardwareVersion;       // +0x14 (0x1c -> +0x30)
-    std::vector<PkgVersionInfo> versions; // +0x30 (0x3c total)
-    CheckParam();
-    CheckParam &operator=(const CheckParam &other);
-};
-
-// Canonical layout per ff_batch10_o0_sdk2.cpp/ff_batch8_structs.cpp
-// PackageInfo (0x20B): type +0x00, forceUpdate +0x04, buildTime
-// (time_t) +0x08, ver/md5/url/changelistZhCN/changelistEn strings
-// at +0x0c..0x1c (parserPackageInfo str [r3,#8] @0x2cdc5e).
-// Real layout below (0x20B) verified: vector<PackageInfo> copy in
-// getPackageUpdateInfo stays RELOC-identical (66/66B); earlier
-// 0x18B trivial-pad spelling also matched codegen but hid the
-// canonical fields evidenced in ff_batch8_structs.cpp.
-struct PackageInfo {
-    PackageType type;              // +0x00
-    int forceUpdate;               // +0x04 ("force_update" JSON)
-    time_t buildTime;              // +0x08 (parserPackageInfo str [r3,#8] @0x2cdc5e)
-    std::string ver;               // +0x0c
-    std::string md5;               // +0x10
-    std::string url;               // +0x14
-    std::string changelistZhCN;    // +0x18
-    std::string changelistEn;      // +0x1c
-    PackageInfo();
-    PackageInfo(const PackageInfo &other);
-    PackageInfo &operator=(const PackageInfo &other);
-};
-
-// Canonical names per ff_batch8_structs.cpp PackageUpdateInfo.
-struct PackageUpdateInfo {
-    int code;                      // +0x00
-    std::string msg;               // +0x04
-    std::string sessionId;         // +0x08
-    std::vector<PackageInfo> pkgs; // +0x0c
-};
-
-class UpdateServer {
-public:
-    // Canonical member m_impl (update_server.cpp 8B shared_ptr<UpdateServerImpl> at +0x00);
-    // std::shared_ptr unavailable under this TU gnu++98 cflags, spelled as ptr+control pair (8B).
-    struct ImplPtr { void *_ptr; void *_control; } m_impl; // +0x00 (8B)
-    int stopDownload();
-};
-
-} // namespace ffupserver
 
 // _ZL32qt_meta_stringdata_UpdateManager @0x3ddf38 (.rodata, 85B) =
 // "UpdateManager\0\0sig_findNewVersion()\0sig_isTheLatestVersion()\0sig_upgradeCompleted()\0\0"
