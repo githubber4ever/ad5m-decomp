@@ -122,7 +122,13 @@ enum dev_action_t {
 // _ZN7QObject10childEventEP11QChildEvent UND entries; void* here
 // mangled to different names. All declared-only in this TU.
 struct QMetaObject {
-    enum Call { InvokeMetaMethod = 0 };
+    // Full Qt 4.8.6 qobjectdefs.h Call (InvokeMetaMethod=0 ..
+    // CreateInstance; moc_app_client.cpp stub arm spelling) so any
+    // future qt_metacall definition here mangles/compares as stock;
+    // declared-only in this TU, codegen-neutral.
+    enum Call { InvokeMetaMethod = 0, ReadProperty, WriteProperty, ResetProperty,
+                QueryPropertyDesignable, QueryPropertyScriptable, QueryPropertyStored,
+                QueryPropertyEditable, QueryPropertyUser, CreateInstance };
     const QMetaObject *superdata;
     const char *stringdata;
     const uint32_t *data;

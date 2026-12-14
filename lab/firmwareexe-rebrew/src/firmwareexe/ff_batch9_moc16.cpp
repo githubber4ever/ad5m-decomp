@@ -25,7 +25,12 @@
 // methods (same blocker as ff_batch8_singletons.cpp above).
 
 struct QMetaObject {
-    enum Call { InvokeMetaMethod = 0 };
+    // Full Qt 4.8.6 qobjectdefs.h Call (InvokeMetaMethod=0 ..
+    // CreateInstance; moc_app_client.cpp stub-arm spelling);
+    // declared-only values beyond InvokeMetaMethod, codegen-neutral.
+    enum Call { InvokeMetaMethod = 0, ReadProperty, WriteProperty, ResetProperty,
+                QueryPropertyDesignable, QueryPropertyScriptable, QueryPropertyStored,
+                QueryPropertyEditable, QueryPropertyUser, CreateInstance };
     const QMetaObject *superdata;
     const char *stringdata;
     const uint32_t *data;
@@ -48,6 +53,9 @@ struct QObjectData {
     QMetaObject *metaObject; // +0x18
 };
 
+class QEvent;
+class QTimerEvent;
+class QChildEvent;
 class QObject {
 public:
     // Stock Qt4 vtable head (_ZTV10DrawWidget at 0x3e6e38, 264B
@@ -56,11 +64,24 @@ public:
     // slot2 qt_metacall 0x271c11, slot3 D1 0x244821, slot4 D0
     // 0x2449d9, remainder QWidget/QDialog slots via PLT to 264B).
     // Declaring only qt_metacall here put it in slot0 (stock
-    // slot2, 0x271c10).
+    // slot2, 0x271c10). Inherited QObject slots 5-11 below
+    // (ff_batch8_singletons.cpp/moc_meta_object.cpp canonical head;
+    // Qt 4.8.6 qobject.h event/eventFilter/timerEvent/childEvent/
+    // customEvent/connectNotify/disconnectNotify) keep this stub
+    // hierarchy's vtable prefix identical to stock; declarations
+    // only (key function metaObject defined elsewhere, qt_metacall
+    // hop in this TU unchanged), so .part.1 clone numbering holds.
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~QObject();
+    virtual bool event(QEvent *);
+    virtual bool eventFilter(QObject *, QEvent *);
+    virtual void timerEvent(QTimerEvent *);
+    virtual void childEvent(QChildEvent *);
+    virtual void customEvent(QEvent *);
+    virtual void connectNotify(const char *);
+    virtual void disconnectNotify(const char *);
     QObjectData *d_ptr; // +0x04 (QScopedPointer<QObjectData> in Qt 4.8.6)
 };
 
