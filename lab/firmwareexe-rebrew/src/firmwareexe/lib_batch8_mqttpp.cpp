@@ -25,8 +25,12 @@
 // async_client::is_connected @0x0004303c stays with the async_client
 // block (needs its complete layout) though its VA is callback-adjacent.
 // Companion ssl/connect string setters (0x003775a4..0x0037c19c) stay in
-// lib_batch9_mqttpp.cpp until rebind can discover .cpp sources; both
-// TUs share -O2 -std=gnu++11 -fno-exceptions. Bodies unchanged.
+// lib_batch9_mqttpp.cpp: that TU is class-owned (create_options/
+// ssl_options/connect_options sections, 11 LIBRARY rows) and this TU
+// only backs its layouts (connect_options ssl_ @+0xb8, ssl_options
+// enableServerCertAuth_ @+0x1c); folding it in would be a rehome of
+// those 11 rows, not a plain move. Both TUs share
+// -O2 -std=gnu++11 -fno-exceptions. Bodies unchanged.
 struct MQTTAsync_failureData;
 struct MQTTAsync_failureData5;
 struct MQTTAsync_successData;

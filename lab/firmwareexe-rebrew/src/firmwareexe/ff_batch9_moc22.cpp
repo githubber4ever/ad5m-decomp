@@ -7,8 +7,9 @@
 // rebrew-functions.toml. The latter three were rehomed from
 // ff_batch7_app.cpp (mixed-class -O2 leftover TU). qt_metacall
 // dispatcher @0x0026ccdc stays in moc_metacall.cpp; sig_* emitters
-// @0x0026cc90/0x0026cca0, qt_metacast @0x0026ccb0 and app slots stay
-// in their moc_*/camera_ui.cpp units. _b9_seed below pins the
+// @0x0026cc90/0x0026cca0 stay in moc_ui_signals.cpp, qt_metacast
+// @0x0026ccb0 in moc_metacast.cpp, and app slots stay in
+// camera_ui.cpp. _b9_seed below pins the
 // PlayCameraVideo .part.1 clone numbering, so do not inline it.
 // review-loop: keep - body/declaration order here is load-bearing:
 // reordering PlayCameraVideo::qt_static_metacall after the

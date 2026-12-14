@@ -2,8 +2,13 @@
 
 // TU layout: moc qt_metacall dispatchers in VA (0x00267xxx..0x00272xxx)
 // order, one class block each. qt_static_metacall bodies for individual
-// classes live in their ff_batch9_mocNN.cpp units (e.g. GuiderStart moc07,
-// SetTempDialog moc25); do not fold them in here. UpdateMainDialog is the
+// classes live in their ff_batch9_mocNN.cpp / moc_*.cpp units (e.g.
+// GuiderStart ff_batch9_moc07.cpp, PlayCameraVideo ff_batch9_moc22.cpp,
+// AppClient moc_app_client.cpp; SetTempDialog's static body is in
+// ff_batch7_moc.cpp); do not fold them in here. The one exception is
+// HttpCmdManager::qt_static_metacall @0x0026fee0 below, kept with its
+// in-class qt_metacall (see VA-order note at that definition).
+// UpdateMainDialog is the
 // canonical split: qt_metacall @0x0026d078 below (VA-ordered between
 // UpdateFirmwareDialog @0x0026cf3c and Scanner @0x0026d248), while
 // qt_static_metacall @0x0026cf78/.part.1 + 0x0026d004 stays in
