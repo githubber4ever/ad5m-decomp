@@ -1,34 +1,40 @@
 #ifndef REBREW_SCAFFOLD_SSIO_INT_MESSAGE_H
 #define REBREW_SCAFFOLD_SSIO_INT_MESSAGE_H
 
-// Auto-scaffolded from ELF RTTI (_ZTI @ 0x003b60a8) & vtable (_ZTV @ 0x003b6430)
-class ssio::int_message : public ssio::message /* +0x0 */ {
-public:
-    // --- Virtual table slots ---
-    // slot[ 0] @ 0x0016af9c: ssio::int_message::~int_message()
-    // slot[ 1] @ 0x0016b00c: ssio::int_message::~int_message()
-    // slot[ 2] @ 0x0016b128: ssio::message::get_bool() const
-    // slot[ 3] @ 0x0016af74: ssio::int_message::get_int() const
-    // slot[ 4] @ 0x0016af7c: ssio::int_message::get_double() const
-    // slot[ 5] @ 0x0016b0c8: ssio::message::get_string() const
-    // slot[ 6] @ 0x0016b0a8: ssio::message::get_binary() const
-    // slot[ 7] @ 0x0016b088: ssio::message::get_vector() const
-    // slot[ 8] @ 0x0016b068: ssio::message::get_vector()
-    // slot[ 9] @ 0x0016b168: ssio::message::get_map() const
-    // slot[10] @ 0x0016b148: ssio::message::get_map()
+#include <stdint.h>
 
-    // --- Discovered methods (.symtab) ---
-    // 0x0016af74 (6 B) _ZNK4ssio11int_message7get_intEv
-    //   ssio::int_message::get_int() const;
-    // 0x0016af7c (12 B) _ZNK4ssio11int_message10get_doubleEv
-    //   ssio::int_message::get_double() const;
-    // 0x0016af9c (2 B) _ZN4ssio11int_messageD2Ev
-    //   ssio::int_message::~int_message();
-    // 0x0016af9c (2 B) _ZN4ssio11int_messageD1Ev
-    //   ssio::int_message::~int_message();
-    // 0x0016b00c (12 B) _ZN4ssio11int_messageD0Ev
-    //   ssio::int_message::~int_message();
-};
+// Auto-scaffolded from ELF RTTI (_ZTI @ 0x003b60a8) & vtable (_ZTV @ 0x003b6430)
+// Header body stays comment-only (no includer): the canonical
+// ssio::message hierarchy is defined in ff_batch10_ssio.cpp
+// (namespace ssio, class message + int_message @+0x08). A prior
+// qualified-id spelling for int_message here was not
+// valid C++ outside namespace ssio; fixing it to a nested
+// definition would duplicate/conflict with ff_batch10_ssio.cpp
+// when included, so only the scaffold evidence below is kept.
+// --- Virtual table slots ---
+// slot[ 0] @ 0x0016af9c: ssio::int_message::~int_message()
+// slot[ 1] @ 0x0016b00c: ssio::int_message::~int_message()
+// slot[ 2] @ 0x0016b128: ssio::message::get_bool() const
+// slot[ 3] @ 0x0016af74: ssio::int_message::get_int() const
+// slot[ 4] @ 0x0016af7c: ssio::int_message::get_double() const
+// slot[ 5] @ 0x0016b0c8: ssio::message::get_string() const
+// slot[ 6] @ 0x0016b0a8: ssio::message::get_binary() const
+// slot[ 7] @ 0x0016b088: ssio::message::get_vector() const
+// slot[ 8] @ 0x0016b068: ssio::message::get_vector()
+// slot[ 9] @ 0x0016b168: ssio::message::get_map() const
+// slot[10] @ 0x0016b148: ssio::message::get_map()
+
+// --- Discovered methods (.symtab) ---
+// 0x0016af74 (6 B) _ZNK4ssio11int_message7get_intEv
+//   ssio::int_message::get_int() const;
+// 0x0016af7c (12 B) _ZNK4ssio11int_message10get_doubleEv
+//   ssio::int_message::get_double() const;
+// 0x0016af9c (2 B) _ZN4ssio11int_messageD2Ev
+//   ssio::int_message::~int_message();
+// 0x0016af9c (2 B) _ZN4ssio11int_messageD1Ev
+//   ssio::int_message::~int_message();
+// 0x0016b00c (12 B) _ZN4ssio11int_messageD0Ev
+//   ssio::int_message::~int_message();
 
 // Canonical layout (ff_batch10_ssio.cpp ssio::message hierarchy,
 // sio_message.h): base message vptr +0x00, _flag +0x04 (8B);

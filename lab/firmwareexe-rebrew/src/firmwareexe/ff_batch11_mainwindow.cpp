@@ -42,7 +42,7 @@
 // size> --cflags <stored Qt cflags>`; readyKlipper 0x49674 208B
 // verified lane-16 before unanchoring; bodies unchanged since).
 // They now carry no ADDRESS anchor (d1b2dfe2 pattern): an anchor
-// on an unbound VA yields Invalid SIZE: 0 and drags the
+// on an unbound VA yields an invalid zero size and drags the
 // whole-file compile group into project-default cflags (no Qt
 // -I), failing `#include <QtCore/QCoreApplication>` before any
 // comparison. With anchors removed, whole-file `rebrew test
