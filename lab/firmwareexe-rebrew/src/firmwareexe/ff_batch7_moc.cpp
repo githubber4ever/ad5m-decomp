@@ -106,6 +106,7 @@ enum Filament_Type {
 // to trigger that split; the 0x0026b234 binding stays in
 // moc_metacall.cpp, so the caller carries no ADDRESS anchor here.
 
+// --- SetTempDialog (moc) ---
 class SetTempDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
@@ -181,6 +182,7 @@ __attribute__((section(".text.caller"))) int SetTempDialog::qt_metacall(QMetaObj
     return _id;
 }
 
+// --- PrintList (moc) ---
 class PrintList : public QObject {
 public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
@@ -188,6 +190,7 @@ public:
 // ADDRESS: FIRMWAREEXE 0x00268c6c
 void PrintList::qt_static_metacall(QObject *, QMetaObject::Call, int, void **) {}
 
+// --- ConfirmDialog (moc) ---
 class ConfirmDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
@@ -209,6 +212,7 @@ void ConfirmDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _i
     (void)_a;
 }
 
+// --- WaitMovieDialog (moc) ---
 class WaitMovieDialog : public QDialog { // _ZTI15WaitMovieDialog base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE (ff_batch9_qwidget_thunks.cpp)
 public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
@@ -216,6 +220,7 @@ public:
 // ADDRESS: FIRMWAREEXE 0x00269ac4
 void WaitMovieDialog::qt_static_metacall(QObject *, QMetaObject::Call, int, void **) {}
 
+// --- ProgressDialog (moc) ---
 class ProgressDialog : public QDialog {
 public:
     void on_ok_clicked();
@@ -250,6 +255,7 @@ int ProgressDialog::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
     return _id;
 }
 
+// --- OneLableDialog (moc) ---
 class OneLableDialog : public QDialog { // _ZTI14OneLableDialog base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE (ff_batch9_qwidget_thunks.cpp)
 public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
@@ -257,6 +263,7 @@ public:
 // ADDRESS: FIRMWAREEXE 0x0026a240
 void OneLableDialog::qt_static_metacall(QObject *, QMetaObject::Call, int, void **) {}
 
+// --- LoadFilament (moc) ---
 class LoadFilament : public QWidget { // _ZTI12LoadFilament base _ZTI7QWidget (ff_batch9_qwidget_thunks.cpp; kept QWidget there)
 public:
     void doLoadProgress();
@@ -289,6 +296,7 @@ void LoadFilament::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id
     }
 }
 
+// --- ClearFilament (moc) ---
 class ClearFilament : public QWidget { // _ZTI13ClearFilament base _ZTI7QWidget (ff_batch9_qwidget_thunks.cpp; kept QWidget there)
 public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
@@ -296,6 +304,7 @@ public:
 // ADDRESS: FIRMWAREEXE 0x0026b4f0
 void ClearFilament::qt_static_metacall(QObject *, QMetaObject::Call, int, void **) {}
 
+// --- CloudDownLoadProgress (moc) ---
 class CloudDownLoadProgress : public QDialog {
 public:
     void setMax(int v);
@@ -316,6 +325,7 @@ void CloudDownLoadProgress::qt_static_metacall(QObject *_o, QMetaObject::Call _c
     }
 }
 
+// --- ShowFirmwareLogs (moc) ---
 class ShowFirmwareLogs : public QDialog {
 public:
     void on_back_clicked();
@@ -350,6 +360,7 @@ int ShowFirmwareLogs::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
     return _id;
 }
 
+// --- GuiderComplete (moc) ---
 class GuiderComplete : public QDialog {
 public:
     void on_home_clicked();
@@ -384,6 +395,7 @@ int GuiderComplete::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
     return _id;
 }
 
+// --- AutoCloseDialog (moc) ---
 class AutoCloseDialog : public QDialog {
 public:
     void autoClose();
@@ -418,6 +430,7 @@ int AutoCloseDialog::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
     return _id;
 }
 
+// --- ChangeFilament (moc) ---
 class ChangeFilament : public QWidget { // _ZTI14ChangeFilament base _ZTI7QWidget (ff_batch9_qwidget_thunks.cpp; kept QWidget there)
 public:
     void doLoadProgress();
@@ -450,6 +463,7 @@ void ChangeFilament::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _
     }
 }
 
+// --- MakeImg (moc) ---
 class MakeImg : public QDialog { // _ZTI7MakeImg base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE (ff_batch9_qwidget_thunks.cpp)
 public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
@@ -457,6 +471,7 @@ public:
 // ADDRESS: FIRMWAREEXE 0x0026dfc0
 void MakeImg::qt_static_metacall(QObject *, QMetaObject::Call, int, void **) {}
 
+// --- GlobalApplication (moc) ---
 class GlobalApplication : public QApplication {
 public:
     void onTimeOut();
@@ -491,6 +506,7 @@ int GlobalApplication::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
     return _id;
 }
 
+// --- LcdProtect (moc) ---
 class LcdProtect : public QDialog {
 public:
     void on_btnClose_clicked();
@@ -525,6 +541,7 @@ int LcdProtect::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
     return _id;
 }
 
+// --- HttpCmdManager (moc) ---
 class HttpCmdManager : public QObject {
 public:
     static const QMetaObject staticMetaObject;
@@ -538,6 +555,7 @@ void HttpCmdManager::sigCmdMsg(std::string _t1)
     QMetaObject::activate(this, &staticMetaObject, 0, _a);
 }
 
+// --- GlobalDomainManager (moc) ---
 class GlobalDomainManager : public QObject {
 public:
     static const QMetaObject staticMetaObject;
@@ -551,6 +569,7 @@ void GlobalDomainManager::sigDomainChanged(std::string _t1)
     QMetaObject::activate(this, &staticMetaObject, 0, _a);
 }
 
+// --- InputCamera (moc) ---
 class InputCamera : public QObject {
 public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
@@ -558,6 +577,7 @@ public:
 // ADDRESS: FIRMWAREEXE 0x00271508
 void InputCamera::qt_static_metacall(QObject *, QMetaObject::Call, int, void **) {}
 
+// --- RTMPControl (moc) ---
 class RTMPControl : public QObject {
 public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
@@ -565,6 +585,7 @@ public:
 // ADDRESS: FIRMWAREEXE 0x00271550
 void RTMPControl::qt_static_metacall(QObject *, QMetaObject::Call, int, void **) {}
 
+// --- CameraControl (moc) ---
 class CameraControl : public QObject {
 public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
@@ -572,6 +593,7 @@ public:
 // ADDRESS: FIRMWAREEXE 0x00271598
 void CameraControl::qt_static_metacall(QObject *, QMetaObject::Call, int, void **) {}
 
+// --- TestQrencode (moc) ---
 class TestQrencode : public QDialog { // _ZTI12TestQrencode base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE (ff_batch9_qwidget_thunks.cpp)
 public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
@@ -579,6 +601,7 @@ public:
 // ADDRESS: FIRMWAREEXE 0x002716cc
 void TestQrencode::qt_static_metacall(QObject *, QMetaObject::Call, int, void **) {}
 
+// --- CompletePrintDialog (moc) ---
 class CompletePrintDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
@@ -603,6 +626,7 @@ void CompletePrintDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c, 
     (void)_a;
 }
 
+// --- ErrorDialog (moc) ---
 class ErrorDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
@@ -624,6 +648,7 @@ void ErrorDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id,
     (void)_a;
 }
 
+// --- ResumeDialog (moc) ---
 class ResumeDialog : public QDialog {
 public:
     void on_close_clicked();
@@ -658,6 +683,7 @@ int ResumeDialog::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
     return _id;
 }
 
+// --- UncompressDialog (moc) ---
 class UncompressDialog : public QDialog { // _ZTI16UncompressDialog base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE (ff_batch9_qwidget_thunks.cpp)
 public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
@@ -665,6 +691,7 @@ public:
 // ADDRESS: FIRMWAREEXE 0x00271cac
 void UncompressDialog::qt_static_metacall(QObject *, QMetaObject::Call, int, void **) {}
 
+// --- UncompressPrint (moc) ---
 class UncompressPrint : public QDialog { // _ZTI15UncompressPrint base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE (ff_batch9_qwidget_thunks.cpp)
 public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
@@ -672,6 +699,7 @@ public:
 // ADDRESS: FIRMWAREEXE 0x00271cf4
 void UncompressPrint::qt_static_metacall(QObject *, QMetaObject::Call, int, void **) {}
 
+// --- RecoveryProgressDialog (moc) ---
 class RecoveryProgressDialog : public QDialog { // _ZTI22RecoveryProgressDialog base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE (ff_batch9_qwidget_thunks.cpp)
 public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
@@ -679,6 +707,7 @@ public:
 // ADDRESS: FIRMWAREEXE 0x00271d3c
 void RecoveryProgressDialog::qt_static_metacall(QObject *, QMetaObject::Call, int, void **) {}
 
+// --- CancelDialog (moc) ---
 class CancelDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
@@ -700,6 +729,7 @@ void CancelDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id
     (void)_a;
 }
 
+// --- NimManager (moc) ---
 class NimManager : public QObject {
 public:
     static const QMetaObject staticMetaObject;
@@ -713,6 +743,7 @@ void NimManager::sigNimRecvMsg(std::string _t1)
     QMetaObject::activate(this, &staticMetaObject, 2, _a);
 }
 
+// --- WaitMovieBtn (moc) ---
 class WaitMovieBtn : public QDialog {
 public:
     void on_close_clicked();
@@ -747,6 +778,7 @@ int WaitMovieBtn::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
     return _id;
 }
 
+// --- OssLogUploader (moc) ---
 class OssLogUploader : public QObject {
 public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
@@ -754,6 +786,7 @@ public:
 // ADDRESS: FIRMWAREEXE 0x002720e4
 void OssLogUploader::qt_static_metacall(QObject *, QMetaObject::Call, int, void **) {}
 
+// --- CloudSliceQueueDialog (moc) ---
 class CloudSliceQueueDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
@@ -775,6 +808,7 @@ void CloudSliceQueueDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c
     (void)_a;
 }
 
+// --- CloudSliceProgressDialog (moc) ---
 class CloudSliceProgressDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
@@ -796,6 +830,7 @@ void CloudSliceProgressDialog::qt_static_metacall(QObject *_o, QMetaObject::Call
     (void)_a;
 }
 
+// --- CloudTaskLoadingDialog (moc) ---
 class CloudTaskLoadingDialog : public QDialog { // _ZTI22CloudTaskLoadingDialog base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE (ff_batch9_qwidget_thunks.cpp)
 public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
@@ -803,6 +838,7 @@ public:
 // ADDRESS: FIRMWAREEXE 0x0027226c
 void CloudTaskLoadingDialog::qt_static_metacall(QObject *, QMetaObject::Call, int, void **) {}
 
+// --- CloudDecompressingDialog (moc) ---
 class CloudDecompressingDialog : public QDialog { // _ZTI24CloudDecompressingDialog base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE (ff_batch9_qwidget_thunks.cpp)
 public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);

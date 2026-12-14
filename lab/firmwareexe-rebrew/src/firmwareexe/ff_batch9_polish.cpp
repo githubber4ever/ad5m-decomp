@@ -244,7 +244,6 @@ std::string AppClient::timeToString(long t)
 // (QObject head +0x00..+0x07, m_regInfo +0x08, m_connectStatus
 // +0x28, m_kickout +0x29, m_b30 +0x30, m_delayLogin +0x34); only
 // the called method is declared here, so offsets are unaffected.
-class QObject; // fwd (defined above as the TU stub; kept explicit for the base spelling)
 class NimManager : public QObject {
 public:
     void doNimSendMsgCB(std::string s);
