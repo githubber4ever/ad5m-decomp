@@ -88,13 +88,18 @@ GetConfigFile *getConfigFile();
 // _ZN15WaitMovieDialog16staticMetaObjectE @0x3d89d8 (16B, .rodata)
 // superdata -> _ZN7QDialog16staticMetaObjectE @0x6a14c8 (.bss).
 // QWidget was wrong.
+// Ui::WaitMovieDialog view (ff_batch7_ui.cpp UiShowMessage8:
+// pad_00[0x08], QLabel *showMessage @ui+0x08 "showMessage" from
+// ctor-inlined setupUi @0xd2320, setLabelText @0xd2128 ldr [ui,#8]).
+// Typed here (was void*): no member dereferenced in this TU, so
+// codegen unchanged; sizeof/offset identical (one pointer).
+struct UiWaitMovieDialog {
+    uint8_t pad_00[0x08];
+    QLabel *showMessage; // ui+0x08 "showMessage"
+};
 class WaitMovieDialog : public QDialog {
 public:
-    // Ui::WaitMovieDialog* ui @+0x14 (ff_batch7_ui.cpp UiShowMessage8
-    // *ui, setLabelText @0xd2128 dereferences ui->showMessage @+0x08;
-    // ff_batch11_qt_core.cpp same void* @+0x14); opaque void* here as
-    // no member is dereferenced in this TU, offset unchanged.
-    void *ui; // +0x14
+    UiWaitMovieDialog *ui; // +0x14
     uint8_t pad_18[0x28 - 0x18];
     static WaitMovieDialog *instWaitMovieDialog;
     WaitMovieDialog(QString msg, QWidget *parent = 0);
@@ -471,12 +476,13 @@ struct MachineInfo {
     // uploadWidget/btnUpload slot, kept as named pad so the
     // handler layout is not shifted.
     QPushButton *btnUpload;          // 0x108 (handlers; setupUi: uploadWidget)
-    // +0x10c setupUi btnUpload slot; handler layout keeps it opaque
-    // (ff_batch10_ui_core.cpp Ui::MachineInfo btnUploadLogs +0x10c,
-    // QAbstractButton* there, on_btnUploadLogs_clicked @+0x10c).
-    // Binary @0x19c930 on_btnUpload_pressed: ldr ui,[this+0x14];
-    // ldr [ui+0x108]; [ui+0x110] below -- no +0x10c load in handlers.
-    void *btnUpload_setupUi;         // 0x10c (setupUi: btnUpload)
+    // +0x10c: ff_batch10_ui_core.cpp Ui::MachineInfo spells this
+    // slot btnUploadLogs (QAbstractButton*, doTranslationLabel
+    // setText "Upload logs" @+0x10c there). No handler in this TU
+    // loads +0x10c (on_btnUpload_pressed @0x19c930 loads +0x108/+0x110);
+    // typed QPushButton* (same size) with the sibling-evidenced
+    // name instead of the opaque setupUi spelling.
+    QPushButton *btnUploadLogs;      // 0x10c
     QPushButton *btnUploadIcon;      // 0x110
 };
 } // namespace Ui

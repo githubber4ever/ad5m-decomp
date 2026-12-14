@@ -173,6 +173,15 @@ public:
     void addTab(QWidget *page, const QString &label);
 };
 
+// Canonical Ui::MainWindow widget types (ff_batch11_mainwindow.cpp
+// Ui_MainWindow setupUi @0x5e304 ctor PLTs). Forward stubs only:
+// Ui members below are pointers, never dereferenced through these
+// types in this TU (only QWidget::setVisible/move are called), so
+// mangling/codegen is unchanged.
+class QLabel : public QWidget {};
+class QPushButton : public QWidget {};
+class QToolButton : public QWidget {};
+
 
 // TU layout (class-owned clusters): CloudDecompressingDialog, NetworkWifi,
 // SerialObject, ShowFileList, MainWindow/Print, Home, Settings
@@ -207,7 +216,7 @@ public:
     struct Ui {
         QWidget *centralWidget; // +0x00 "centralWidget" (setupUi @0x5e390)
         QWidget *guiderWidget;  // +0x04 "guiderWidget" (setupUi @0x5e305)
-        QWidget *btnNext08;     // +0x08 btnNext08 "Next" (doGuiderTranlate setText)
+        QToolButton *btnNext08; // +0x08 "Next" QToolButton C1 @0x5e436 (ff_batch11_mainwindow.cpp)
         // +0x0c..+0x40 canonical Ui::MainWindow per ff_batch11_mainwindow.cpp
         // (setupUi @0x5e304 ctor/setObjectName): languageWidget QWidget*
         // +0x0c, language QToolButton* +0x10..+0x40 btnChinese..btnPolish
@@ -215,21 +224,24 @@ public:
         // Named here (not void* pad) so offsets are evidenced in-TU; only
         // +0x44/+0x48/+0x4c are dereferenced in this TU.
         QWidget *languageWidget; // +0x0c "languageWidget"
-        void *btnChinese;        // +0x10
-        void *btnEnglish;        // +0x14
-        void *btnJapanese;       // +0x18
-        void *btnGerman;         // +0x1c
-        void *btnFrence;         // +0x20 (stock spelling)
-        void *btnSpanish;        // +0x24
-        void *btnKorean;         // +0x28
-        void *btnItaliano;       // +0x2c
-        void *btnPortuguese;     // +0x30
-        void *btnTurkish;        // +0x34
-        void *btnRussian;        // +0x38
-        void *btnChineseTra;     // +0x3c
-        void *btnPolish;         // +0x40 "btnPolish"
-        QWidget *btnSkip44;     // +0x44 btnSkip44 "Skip" (doGuiderTranlate setText)
-        QWidget *selectLan;     // +0x48 "selectLan" (setupUi QLabel ctor; "Select the language")
+        // Language buttons: QPushButton C1 PLT per ff_batch11_mainwindow.cpp
+        // Ui_MainWindow (ff_batch10_ui_core QAbstractButton* spelling
+        // agrees on pointer size); canonical QPushButton* here.
+        QPushButton *btnChinese;        // +0x10
+        QPushButton *btnEnglish;        // +0x14
+        QPushButton *btnJapanese;       // +0x18
+        QPushButton *btnGerman;         // +0x1c
+        QPushButton *btnFrence;         // +0x20 (stock spelling)
+        QPushButton *btnSpanish;        // +0x24
+        QPushButton *btnKorean;         // +0x28
+        QPushButton *btnItaliano;       // +0x2c
+        QPushButton *btnPortuguese;     // +0x30
+        QPushButton *btnTurkish;        // +0x34
+        QPushButton *btnRussian;        // +0x38
+        QPushButton *btnChineseTra;     // +0x3c
+        QPushButton *btnPolish;         // +0x40 "btnPolish"
+        QPushButton *btnSkip44;   // +0x44 "drop" QPushButton C1 @0x5eb2e (ff_batch11_mainwindow; handler-local spelling btnSkip44 kept: setText "Skip" there)
+        QLabel *selectLan;        // +0x48 "selectLan" QLabel C1 @0x5eba2
         QWidget *mainWidget;    // +0x4c "mainWidget" (setupUi QWidget ctor)
     };
     uint8_t pad0[0x144];
@@ -274,7 +286,16 @@ enum SetTempType {
 
 class SetTempDialog : public QDialog {
 public:
-    uint8_t pad[0x20];
+    // ff_batch11_kb_temp.cpp SetTempDialog: Ui::SetTempDialog* ui
+    // (real QDialog base 0x14), int m_maxTemp/m_minTemp/m_curTemp
+    // consecutive after it. Stub QDialog base here is vptr-only
+    // (4B), so the same members sit pad+0x10/+0x14/+0x18/+0x1c;
+    // total pad size unchanged (0x20), offsets preserved.
+    uint8_t pad_ui[0x10];
+    void *ui;       // stub+0x14 (real +0x14)
+    int m_maxTemp;  // stub+0x18 (real +0x18)
+    int m_minTemp;  // stub+0x1c (real +0x1c)
+    int m_curTemp;  // stub+0x20 (real +0x20); pad ends here
     // firmwareExe .symtab: _ZN13SetTempDialog17instSetTempDialogE @0x6a2054,
     // 4B OBJECT GLOBAL sec26 (.bss); ctor _ZN13SetTempDialogC1E11SetTempTypeiP7QWidget.
     static SetTempDialog *instSetTempDialog;
@@ -476,7 +497,14 @@ void NetworkWifi::connectedEapWifi()
 
 class Print : public QDialog {
 public:
-    uint8_t pad0[0x4c];
+    // Splits per canonical ff_batch11_print_wifi.cpp Print
+    // (m_recoveryTimer +0x14, Ui_Print* ui +0x2c, QMutex +0x50;
+    // stub-base pads above keep absolute offsets identical).
+    uint8_t pad_head[0x10];
+    void *m_recoveryTimer;        // +0x14 (QTimer* in print_wifi)
+    uint8_t pad_18[0x14];
+    void *ui;                     // +0x2c (Ui_Print* in print_wifi)
+    uint8_t pad_30[0x20];
     QMutex m_mutex;               // +0x50
     uint8_t pad1[0x398];
     PrintSetInfo m_printSetInfo;  // +0x3ec
