@@ -761,6 +761,87 @@ typedef char sui_assert_set_camInited[(offsetof(Settings, m_cameraWidgetInited) 
 typedef char sui_assert_set_isCamInit[(offsetof(Settings, m_isCameraInit) == 0x1f1) ? 1 : -1];
 typedef char sui_assert_set_camOpen[(offsetof(Settings, m_cameraOpenRequested) == 0x1f2) ? 1 : -1];
 
+// CustomTemp moc dispatch (moc_customTemp.cpp cluster): the two
+// anchored rows below were bound to deleted ff_batch9_moc24.cpp
+// (toml file=, status RELOC/EXACT); same body also lives
+// unanchored in moc_metacast.cpp where it is load-bearing for
+// the .part.0 clone -- do not re-anchor there. Placed first in
+// this TU: the IPA .part.0 clone + 16B wrapper (short b.n tail
+// branch) only reproduce at the plain -O2 cflags stored for
+// these rows when no preceding function in the TU has consumed
+// a partial-inline clone number and wrapper/clone stay within
+// short-branch range (moc24-verified; in ff_batch9_moc12.cpp
+// WeightAdjust consumes .part.0, leaving .part.1 here).
+// The unanchored seed caller below is load-bearing: without an
+// in-TU caller, -O2 no longer emits the .part.0 clone and the
+// wrapper becomes a 176B SIZE_MISMATCH (moc24-verified).
+class CustomTemp : public QDialog {
+public:
+    static const QMetaObject staticMetaObject;
+    inline void sig_sendValue(int _t1) { void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) }; QMetaObject::activate(this, &staticMetaObject, 0, _a); }
+    void on_decrease_clicked();
+    void on_increase_clicked();
+    void on_ok_clicked();
+    void on_number0_clicked();
+    void on_number1_clicked();
+    void on_number2_clicked();
+    void on_number3_clicked();
+    void on_number4_clicked();
+    void on_number5_clicked();
+    void on_number6_clicked();
+    void on_number7_clicked();
+    void on_number8_clicked();
+    void on_number9_clicked();
+    void on_numberDelete_clicked();
+    void on_numberClear_clicked();
+    void on_cancel_clicked();
+    void on_numberClear_pressed();
+    void on_numberClear_released();
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+};
+
+// ADDRESS: FIRMWAREEXE 0x0026cd18
+// SYMBOL: _ZN10CustomTemp18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0
+// ADDRESS: FIRMWAREEXE 0x0026cdc8
+// SYMBOL: _ZN10CustomTemp18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+void CustomTemp::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        CustomTemp *_t = static_cast<CustomTemp *>(_o);
+        switch (_id) {
+        case 0: _t->sig_sendValue((*reinterpret_cast< int(*)>(_a[1]))); break;
+        case 1: _t->on_decrease_clicked(); break;
+        case 2: _t->on_increase_clicked(); break;
+        case 3: _t->on_ok_clicked(); break;
+        case 4: _t->on_number0_clicked(); break;
+        case 5: _t->on_number1_clicked(); break;
+        case 6: _t->on_number2_clicked(); break;
+        case 7: _t->on_number3_clicked(); break;
+        case 8: _t->on_number4_clicked(); break;
+        case 9: _t->on_number5_clicked(); break;
+        case 10: _t->on_number6_clicked(); break;
+        case 11: _t->on_number7_clicked(); break;
+        case 12: _t->on_number8_clicked(); break;
+        case 13: _t->on_number9_clicked(); break;
+        case 14: _t->on_numberDelete_clicked(); break;
+        case 15: _t->on_numberClear_clicked(); break;
+        case 16: _t->on_cancel_clicked(); break;
+        case 17: _t->on_numberClear_pressed(); break;
+        case 18: _t->on_numberClear_released(); break;
+        default: ;
+        }
+    }
+}
+
+// Seed caller (moc13 _b9_seed_caller precedent): drives the
+// .part.0 IPA split without defining CustomTemp::qt_metacall
+// here (anchored in moc_metacall.cpp). Defining qt_metacall in
+// this TU emits it between the .part.0 clone and the wrapper,
+// widening the wrapper's b.n back-branch by 44B (NEAR_MATCHING
+// 15/16B); with only this caller the wrapper bytes are exact.
+void _ct_seed_caller(QObject *_o, QMetaObject::Call _c, int _id, void **_a) { CustomTemp::qt_static_metacall(_o, _c, _id, _a); }
+
 // ADDRESS: FIRMWAREEXE 0x000756c8
 void Settings::initSettingMaualWidget()
 {
