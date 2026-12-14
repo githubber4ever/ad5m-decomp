@@ -132,7 +132,7 @@ class _Extractor:
                 # pack() refuses empty payloads; an empty member range is
                 # indistinguishable from a missing payload downstream.
                 raise ValueError(f'toc1: member {expected} has empty payload')
-            if encrypt != 0 or run_addr != 0 or rec[6] != 0:
+            if encrypt != 0 or mtype != 3 or run_addr != 0 or rec[6] != 0:
                 raise ValueError(f'toc1: member {expected} not a plain unencrypted item')
             if rec[-1] != ITEM_END_MAGIC:
                 raise ValueError(f'toc1: member {expected} bad end magic')
@@ -254,6 +254,15 @@ class StockBootExtractTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'boot0: invalid length'):
                     EXTRACTOR.extract(self.source, output)
                 self.assertFalse(output.exists())
+
+    def test_bad_member_type_rejected(self):
+        # type word (4th uint after the name) must be 3 per pack-stock-toc1.py.
+        struct.pack_into('<I', self.toc, 64 + 64 + 12, 9)
+        checksum(self.toc, 20)
+        self.write()
+        with self.assertRaisesRegex(ValueError, 'not a plain unencrypted item'):
+            EXTRACTOR.extract(self.source, self.output)
+        self.assertFalse(self.output.exists())
 
     def test_empty_member_rejected(self):
         struct.pack_into('<I', self.toc, 64 + 64 + 4, 0)
