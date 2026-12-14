@@ -45,8 +45,15 @@ enum Whitespace {
     COLLAPSE_WHITESPACE
 };
 
-// Upstream tinyxml2 XMLError (identical enum in lib_batch7_tinyxml2.cpp /
-// tinyxml2_extra.cpp; XMLDocument ctor 0x34cb2c stores it at +0x38).
+// Upstream tinyxml2 XMLError (must match XMLDocument::_errorNames[]
+// 0x6a0ee0, 84B/.data: 21 entries incl. both UNUSED_* strings and
+// XML_ELEMENT_DEPTH_EXCEEDED at index 20; tinyxml2_extra.cpp /
+// lib_batch9_oss_tinyxml2.cpp spell it identically -- the earlier
+// spelling here omitted UNUSED_XML_ERROR_ELEMENT_MISMATCH (index 6),
+// UNUSED_XML_ERROR_IDENTIFYING_TAG (index 9) and
+// XML_ELEMENT_DEPTH_EXCEEDED, shifting every later value by 1-3 vs
+// ErrorIDToName's _errorNames[errorID] indexing. XMLDocument ctor
+// 0x34cb2c stores it at +0x38.)
 enum XMLError {
     XML_SUCCESS = 0,
     XML_NO_ATTRIBUTE,
@@ -54,8 +61,10 @@ enum XMLError {
     XML_ERROR_FILE_NOT_FOUND,
     XML_ERROR_FILE_COULD_NOT_BE_OPENED,
     XML_ERROR_FILE_READ_ERROR,
+    UNUSED_XML_ERROR_ELEMENT_MISMATCH,
     XML_ERROR_PARSING_ELEMENT,
     XML_ERROR_PARSING_ATTRIBUTE,
+    UNUSED_XML_ERROR_IDENTIFYING_TAG,
     XML_ERROR_PARSING_TEXT,
     XML_ERROR_PARSING_CDATA,
     XML_ERROR_PARSING_COMMENT,
@@ -66,6 +75,7 @@ enum XMLError {
     XML_ERROR_PARSING,
     XML_CAN_NOT_CONVERT_TEXT,
     XML_NO_TEXT_NODE,
+    XML_ELEMENT_DEPTH_EXCEEDED,
     XML_ERROR_COUNT
 };
 
