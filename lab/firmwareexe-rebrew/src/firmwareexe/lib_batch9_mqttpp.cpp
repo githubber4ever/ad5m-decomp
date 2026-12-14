@@ -23,10 +23,21 @@
 // trustStore @+0x48): folding this TU into lib_batch8_mqttpp.cpp is a
 // rehome of the 11 rows, not a plain move (destination out of scope
 // here), so keep split and do not duplicate definitions.
+// Whole-file test compiles this TU once per stored-cflags group; the
+// unbound move-assignment anchor (0x0037b1d8) has no stored flags, so
+// its group falls back to project defaults (gnu++98). C++11-only
+// syntax below is guarded: under canonical -std=gnu++11 every bound
+// row takes the C++11 branch unchanged, while the default-std compile
+// still parses (unbound row is SKIP there: no SIZE). Do not remove
+// the guards without binding 0x0037b1d8 in rebrew-functions.toml.
 namespace mqtt {
 
 static inline const char* c_str_opt(const std::string& s) {
+#if __cplusplus >= 201103L
     return s.empty() ? nullptr : s.c_str();
+#else
+    return s.empty() ? (const char*)0 : s.c_str();
+#endif
 }
 
 struct MQTTProperties {
@@ -39,7 +50,9 @@ struct MQTTProperties {
 class properties {
 public:
     properties& operator=(const properties& rhs);
+#if __cplusplus >= 201103L
     properties& operator=(properties&& rhs);
+#endif
     MQTTProperties& c_struct() { return props_; }
 private:
     MQTTProperties props_;
@@ -142,7 +155,9 @@ private:
 class connect_options {
 public:
     void set_properties(const properties& props);
+#if __cplusplus >= 201103L
     void set_properties(properties&& props);
+#endif
     void set_http_proxy(const std::string& httpProxy);
     void set_https_proxy(const std::string& httpsProxy);
 private:
@@ -196,6 +211,7 @@ void mqtt::connect_options::set_properties(const properties& props) {
     mqttVersion_ = 5;
 }
 
+#if __cplusplus >= 201103L
 // ADDRESS: FIRMWAREEXE 0x003775bc
 // SYMBOL: _ZN4mqtt15connect_options14set_propertiesEONS_10propertiesE
 void mqtt::connect_options::set_properties(properties&& props) {
@@ -203,6 +219,7 @@ void mqtt::connect_options::set_properties(properties&& props) {
     connectProperties_ = &props_.c_struct();
     mqttVersion_ = 5;
 }
+#endif
 
 // ADDRESS: FIRMWAREEXE 0x003775d4
 // SYMBOL: _ZN4mqtt15connect_options14set_http_proxyERKSs
@@ -218,6 +235,7 @@ void mqtt::connect_options::set_https_proxy(const std::string& httpsProxy) {
     httpsProxyPtr_ = c_str_opt(httpsProxy_);
 }
 
+#if __cplusplus >= 201103L
 // ADDRESS: FIRMWAREEXE 0x00379308
 // SYMBOL: _ZN4mqtt14create_optionsC1Eii
 mqtt::create_options::create_options(int mqttVersion, int maxBufferedMessages)
@@ -228,6 +246,29 @@ mqtt::create_options::create_options(int mqttVersion, int maxBufferedMessages)
         this->maxBufferedMessages = maxBufferedMessages;
     }
 }
+#else
+// ADDRESS: FIRMWAREEXE 0x00379308
+// SYMBOL: _ZN4mqtt14create_optionsC1Eii
+mqtt::create_options::create_options(int mqttVersion, int maxBufferedMessages) {
+    // Parse-only fallback for the default-std group (see header note):
+    // the default ctor is declared-only in this TU, so there is no
+    // C++98 body to delegate to; canonical gnu++11 delegates above.
+    struct_id[0] = 0; struct_id[1] = 0; struct_id[2] = 0; struct_id[3] = 0;
+    struct_version = 0;
+    sendWhileDisconnected = 0;
+    this->maxBufferedMessages = 0;
+    MQTTVersion = 0;
+    allowDisconnectedSendAtAnyTime = 0;
+    deleteOldestMessages = 0;
+    restoreMessages = 0;
+    persistQoS0 = 0;
+    MQTTVersion = mqttVersion;
+    if (maxBufferedMessages != 0) {
+        sendWhileDisconnected = 1;
+        this->maxBufferedMessages = maxBufferedMessages;
+    }
+}
+#endif
 
 // ADDRESS: FIRMWAREEXE 0x0037c10c
 // SYMBOL: _ZN4mqtt11ssl_options15set_trust_storeERKSs
@@ -278,6 +319,7 @@ void mqtt::ssl_options::set_ca_path(const std::string& caPath) {
 // (free + MQTTProperties_copy) but Linaro 4.9.4 here allocates
 // r6/r4+sp#16 vs stock r4/r5+sp#20, so it stays declared-only.
 // Placed after bound rows: file-test picks cflags from first anchor.
+#if __cplusplus >= 201103L
 // ADDRESS: FIRMWAREEXE 0x0037b1d8
 // SYMBOL: _ZN4mqtt10propertiesaSEOS0_
 properties& properties::operator=(properties&& rhs) {
@@ -291,6 +333,7 @@ properties& properties::operator=(properties&& rhs) {
     }
     return *this;
 }
+#endif
 
 } // namespace mqtt
 
