@@ -326,9 +326,9 @@ enum Filament_Type {
 class SelectFilament : public QDialog {
 public:
     // firmwareExe .symtab: _ZN14SelectFilament18instSelectFilamentE
-    // @0x6a2068, OBJECT GLOBAL sec26 (.bss), size 4. No SelectFilament::instSelectFilament
-    // symbol exists; UnloadFilament::on_showFilamentType_clicked loads
-    // 0x6a2068 (0x11f6aa).
+    // @0x6a2068, OBJECT GLOBAL sec26 (.bss), size 4 (declared here via
+    // the static member; defined in the owning TU, never here);
+    // UnloadFilament::on_showFilamentType_clicked loads 0x6a2068 (0x11f6aa).
     static SelectFilament *instSelectFilament;
     // Stock sizeof 0x20 (movs r0,#0x20 before _Znwj @0x11f6c4 in
     // UnloadFilament::on_showFilamentType_clicked); pad sized from
@@ -586,7 +586,8 @@ void UnloadFilament::getTempValue(int temp)
 // Address-anchored body here, in VA order between UnloadFilament
 // (0x0011f800) and GuiderLevelPrint (0x00191704).
 // firmwareExe .symtab: _ZN10CustomTemp14instCustomTempE @0x6a2190,
-// OBJECT GLOBAL sec26 (.bss), size 4. No CustomTemp::instCustomTemp symbol exists;
+// OBJECT GLOBAL sec26 (.bss), size 4 (declared above via the static
+// member; defined in the owning TU, never here);
 // UnloadFilament::on_defineType_clicked loads 0x6a2190 (0x11f7a6).
 
 // ADDRESS: FIRMWAREEXE 0x0017d7d8
@@ -690,8 +691,9 @@ typedef char Ui_GuiderLevelPrint_step4_tip_at_0x50[__builtin_offsetof(Ui::Guider
 // ff_batch7_app.cpp/ff_batch9_qwidget_thunks.cpp).
 class GuiderStart : public QDialog {
 public:
-    // firmwareExe .symtab sec26 (.bss) 4B OBJECT _ZN11GuiderStart15instGuiderStartE @0x6a2214.
-    // No GuiderStart::instGuiderStart symbol exists; GuiderLevelPrint::on_back_clicked loads 0x6a2214 (0x191be2).
+    // firmwareExe .symtab sec26 (.bss) 4B OBJECT _ZN11GuiderStart15instGuiderStartE @0x6a2214
+    // (declared here via the static member; defined in the owning TU,
+    // never here); GuiderLevelPrint::on_back_clicked loads 0x6a2214 (0x191be2).
     static GuiderStart *instGuiderStart;
     // Stock sizeof 0x18 (movs r0,#0x18 before _Znwj in
     // GuiderLevelPrint::on_back_clicked).
@@ -703,8 +705,9 @@ public:
 // ff_batch11_dialogs.cpp/ff_batch8_ui_dialogs.cpp).
 class GuiderFilament : public QDialog {
 public:
-    // _ZN14GuiderFilament18instGuiderFilamentE @0x6a2228, 4B .bss.
-    // No GuiderFilament::instGuiderFilament symbol exists; GuiderLevelPrint::on_zAutoStop_clicked loads 0x6a2228 (0x191706).
+    // _ZN14GuiderFilament18instGuiderFilamentE @0x6a2228, 4B .bss
+    // (declared here via the static member; defined in the owning TU,
+    // never here); GuiderLevelPrint::on_zAutoStop_clicked loads 0x6a2228 (0x191706).
     static GuiderFilament *instGuiderFilament;
     // Canonical head (ff_batch11_dialogs.cpp GuiderFilament): ui
     // +0x14, m_timer +0x18, m_serial +0x1c, m_targetTemp +0x20,
@@ -739,8 +742,9 @@ public:
 class GuiderLevelPrint : public QDialog {
 public:
     // firmwareExe .symtab: _ZN16GuiderLevelPrint20instGuiderLevelPrintE
-    // @0x6a223c, OBJECT GLOBAL sec26 (.bss), size 4. No GuiderLevelPrint::instGuiderLevelPrint
-    // symbol exists; GuiderWifi::on_drop_clicked loads 0x6a223c (0x237baa).
+    // @0x6a223c, OBJECT GLOBAL sec26 (.bss), size 4 (declared here via
+    // the static member; defined in the owning TU, never here);
+    // GuiderWifi::on_drop_clicked loads 0x6a223c (0x237baa).
     static GuiderLevelPrint *instGuiderLevelPrint;
     uint8_t pad0[0x14 - sizeof(QDialog)];
     Ui::GuiderLevelPrint *ui; // +0x14
@@ -846,8 +850,9 @@ void CompletePrintDialog::on_next_clicked()
 }
 
 // firmwareExe .symtab: _ZN15WaitMovieDialog19instWaitMovieDialogE
-// @0x6a1dfc, OBJECT GLOBAL sec26 (.bss), size 4. No WaitMovieDialog::instWaitMovieDialog
-// symbol exists; GuiderWifi::closeOneLabelDialog @0x23773c loads 0x6a1dfc
+// @0x6a1dfc, OBJECT GLOBAL sec26 (.bss), size 4 (declared below via
+// the static member; defined in the owning TU, never here);
+// GuiderWifi::closeOneLabelDialog @0x23773c loads 0x6a1dfc
 // (movw 0x1dfc / movt 0x6a). Declared via WaitMovieDialog so the
 // reference emits the same anchor as sibling TUs (ff_batch8_final_o2.cpp).
 // Stock base is QDialog (_ZTI15WaitMovieDialog base _ZTI7QDialog).
@@ -895,7 +900,8 @@ struct GuiderWifi {
 // Stock base is QDialog (_ZTI10GuiderWifi base _ZTI7QDialog,
 // ff_batch11_dialogs.cpp; ff_batch7_app.cpp notes m_scanning +0x68,
 // total 0x7c). Head pad0 covers ui slot +0x14 (ff_batch10_ui_core.cpp
-// GuiderWifi : QWidget ui +0x14, m_wifi +0x64).
+// GuiderWifi : QDialog ui +0x14, m_wifi +0x64; _ZTV10GuiderWifi 264B
+// @0x3e6938, slot 13 _ZN7QDialog10setVisibleEb).
 class GuiderWifi : public QDialog {
 public:
     uint8_t pad0[0x14 - sizeof(QDialog)];
