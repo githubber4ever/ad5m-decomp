@@ -1,6 +1,8 @@
 // Canonical layout: include/classes/GuiderComplete.h (QDialog head
-// +0x14, sole member ui +0x14 Ui_GuiderComplete*; ctor @0x1982c4
-// movs #0x14 Ui alloc; setupUi @0x1984b8 stores ui+0x00..+0x10).
+// +0x14, sole member ui +0x14 ::Ui_GuiderComplete*; ctor @0x1982c4
+// movs #0x14 Ui alloc; setupUi @0x1984b8 stores ui+0x00..+0x10:
+// successWidget QWidget +0x00, home QToolButton +0x04, title_2
+// QLabel +0x08, label QLabel +0x0c, showMessage QLabel +0x10).
 // .symtab evidence (no code in this skeleton): singleton
 // _ZN14GuiderComplete18instGuiderCompleteE @0x6a2264 4B OBJECT GLOBAL
 // sec26 (.bss) = GuiderComplete*; SMO @0x3e1468 (slot on_home_clicked).

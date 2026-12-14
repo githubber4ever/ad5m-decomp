@@ -10,17 +10,18 @@
 
 class QMovie;
 
-// Canonical Ui::WaitMovieDialog (ctor-inlined setupUi @0xd2320:
+// Canonical ::UiWaitMovieDialog (ctor-inlined setupUi @0xd2320:
 // widget @ui+0x00, label @ui+0x04, showMessage @ui+0x08; 12B Ui
 // alloc; cf. ff_batch11_moreinfo.cpp UiWaitMovieDialog /
 // ff_batch7_ui.cpp UiShowMessage8, identical offsets/names).
-namespace Ui {
-struct WaitMovieDialog {
+// No Ui_*::setupUi symbol exists for this class (inlined), so
+// the global UiWaitMovieDialog spelling of the matching TU is
+// kept; no Ui:: namespace is evidenced.
+struct UiWaitMovieDialog {
     QWidget *widget;     // +0x00 "widget"
     QLabel *label;       // +0x04 "label"
     QLabel *showMessage; // +0x08 "showMessage" (setLabelText @0xd2128 ldr [ui,#8])
 };
-} // namespace Ui
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d8a4c) & vtable (_ZTV @ 0x003d8a58)
 class WaitMovieDialog : public QDialog /* +0x0 */ {
@@ -37,7 +38,7 @@ public:
     // @0xd28d0..0xd28e6 (Qt meta: 0 signals, 0 slots --
     // qt_meta_data @0x3d89fc rev6 method count 0, stringdata is
     // class name only; no on_close_clicked symbol in .symtab).
-    Ui::WaitMovieDialog *ui; // +0x14
+    UiWaitMovieDialog *ui; // +0x14
     QMovie *m_movie;         // +0x18
     QString m_msg;           // +0x1c
     bool field_0x20;         // +0x20 (ctor strb 0 @0xd28d0)

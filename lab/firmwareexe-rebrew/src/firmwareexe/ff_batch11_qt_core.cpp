@@ -184,11 +184,11 @@ public:
 // Bools stay field_0xNN: ctor zero-stores only, Qt meta (0
 // signals, 0 slots; qt_meta_data @0x3d89fc method count 0) names
 // none of them; no on_close_clicked symbol exists in .symtab.
-struct UiShowMessage8;
+struct UiWaitMovieDialog;
 class QMovie;
 class WaitMovieDialog : public QDialog {
 public:
-    UiShowMessage8 *ui; // +0x14 (Ui::WaitMovieDialog*; ff_batch7_ui.cpp:151
+    UiWaitMovieDialog *ui; // +0x14 (::UiWaitMovieDialog*; ff_batch7_ui.cpp:151
               // UiShowMessage8{widget,label,showMessage}, setLabelText @0xd2128)
     QMovie *m_movie;            // +0x18 (ctor @0xd2866 str [r4,#0x18];
                                 // QLabel::setMovie/QMovie::start PLT)

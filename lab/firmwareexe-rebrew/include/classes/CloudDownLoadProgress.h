@@ -12,20 +12,21 @@
 
 class QCloseEvent;
 
-// Canonical Ui::CloudDownLoadProgress (setupUi @0x12e5fc: widget
-// QWidget ctor PLT str [ui], progressBar QProgressBar @ui+0x04,
-// label @ui+0x08, title @ui+0x0c, progressNum @ui+0x10; cf.
-// ff_batch11_dialogs.cpp Ui::CloudDownLoadProgress, identical
-// offsets/names). 0x14B (setupUi movs #0x14 @0x12e6a8).
-namespace Ui {
-struct CloudDownLoadProgress {
+// Canonical ::Ui_CloudDownLoadProgress (.symtab
+// _ZN24Ui_CloudDownLoadProgress7setupUiEP7QDialog @0x12e5fc:
+// widget QWidget ctor PLT str [ui], progressBar QProgressBar
+// @ui+0x04, label @ui+0x08, title @ui+0x0c, progressNum
+// @ui+0x10; cf. ff_batch11_dialogs.cpp local Ui:: view,
+// identical offsets/names). 0x14B (setupUi movs #0x14).
+class Ui_CloudDownLoadProgress {
+public:
     QWidget *widget;          // +0x00 "widget"
     QProgressBar *progressBar; // +0x04 "progressBar"
     QLabel *label;            // +0x08 "label"
     QLabel *title;            // +0x0c "title"
     QLabel *progressNum;      // +0x10 "progressNum"
+    void setupUi(QDialog *);
 };
-} // namespace Ui
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003dcb88) & vtable (_ZTV @ 0x003dcb98)
 class CloudDownLoadProgress : public QDialog /* +0x0 */ {
@@ -34,15 +35,19 @@ public:
     // .symtab: instCloudDownLoadProgress @0x6a20e4 4B .bss sec26; staticMetaObject @0x3dcac0 16B .rodata sec15; qt_meta_stringdata @0x3dcad0 60B, qt_meta_data @0x3dcb0c 100B.
     static CloudDownLoadProgress *instCloudDownLoadProgress;
     static const QMetaObject staticMetaObject;
-    // QDialog head ends +0x14 (see ff_batch11_dialogs.cpp canonical
-    // layout, identical offsets): ui str [this+0x14] in ctor
-    // @0x12e360; m_max ldr [this+0x20] in setValue @0x12ded0
-    // (setMax @0x12df98 stores it). Gap +0x18..+0x1f unaccessed in
-    // setValue/setMax/setLabelText/closeEvent and dtor @0x12e130
-    // (only ui delete + QString refcount on ui members), so it
-    // stays pad until a ctor store names it.
-    Ui::CloudDownLoadProgress *ui; // +0x14
-    uint8_t pad_18[0x20 - 0x18];   // +0x18..+0x1f (unnamed in binary)
+    // QDialog head ends +0x14: ui str [this+0x14] in ctor
+    // @0x12e360 (new #0x14 @0x12e358); +0x18/+0x1c are
+    // QString members (ctor stores QString::shared_null @0x6a1598
+    // + refcount++ at [this+0x18] @0x12e366 and [this+0x1c]
+    // @0x12e37a; ctor cleanup destroys +0x1c then +0x18
+    // @0x12e5bc..0x12e5c8). Ctor args (title,label) go straight
+    // to ui->title/ui->label (@0x12e4ee..0x12e4fe), never to
+    // +0x18/+0x1c, so no evidenced name: keep positional.
+    // m_max ldr [this+0x20] in setValue @0x12ded0, init #0x64
+    // [this+0x20] @0x12e4e8, setMax @0x12df98 stores it.
+    Ui_CloudDownLoadProgress *ui; // +0x14
+    QString field_0x18;           // +0x18 (shared_null store @0x12e366)
+    QString field_0x1c;           // +0x1c (shared_null store @0x12e37a)
     int m_max;                     // +0x20 (setValue ldr [r0,#0x20])
     CloudDownLoadProgress(QString title, QString label, QWidget *parent = 0);
     ~CloudDownLoadProgress();

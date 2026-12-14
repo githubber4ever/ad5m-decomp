@@ -4,22 +4,23 @@
 #include <QtCore/QMetaObject>
 #include <QtGui/QDialog>
 #include <QtGui/QLabel>
-#include <QtGui/QPushButton>
+#include <QtGui/QToolButton>
 #include <QtGui/QWidget>
 
-// Canonical Ui_GuiderComplete (@0x1984b8 setupUi(QDialog*) stores
-// at ui+0x00/0x04/0x08/0x0c/0x10, e.g. ldr [r4,#0x10] @0x19899a;
-// ctor @0x1982c4 movs #0x14 alloc = 5 pointer slots). Member
-// names/types beyond offsets are not spelled in setupUi strings
-// recovered here, so slots keep positional names typed by PLT
-// use in setupUi (widget/label constructs); do not rename.
+// Canonical ::Ui_GuiderComplete (.symtab _ZN17Ui_GuiderComplete
+// 7setupUiEP7QDialog @0x1984b8: ctor @0x1982c4 movs #0x14 alloc
+// = 5 pointer slots, stored ui+0x00..+0x10; PLT-resolved ctor +
+// setObjectName string per slot: +0x00 QWidget "successWidget",
+// +0x04 QToolButton "home", +0x08 QLabel "title_2",
+// +0x0c QLabel "label", +0x10 QLabel "showMessage";
+// ldr [r4,#0x10] @0x19899a).
 class Ui_GuiderComplete {
 public:
-    QWidget *field_0x00;    // +0x00 (setupUi str [r4])
-    QLabel *field_0x04;     // +0x04
-    QLabel *field_0x08;     // +0x08
-    QPushButton *field_0x0c; // +0x0c
-    QPushButton *field_0x10; // +0x10 (ldr [r4,#0x10] @0x19899a)
+    QWidget *successWidget; // +0x00 "successWidget" (QWidget C1 PLT)
+    QToolButton *home;      // +0x04 "home" (QToolButton C1 PLT)
+    QLabel *title_2;        // +0x08 "title_2" (QLabel C1 PLT)
+    QLabel *label;          // +0x0c "label" (QLabel C1 PLT)
+    QLabel *showMessage;    // +0x10 "showMessage" (QLabel C1 PLT)
     void setupUi(QDialog *);
 };
 

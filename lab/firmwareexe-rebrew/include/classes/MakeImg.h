@@ -7,11 +7,14 @@
 
 // Canonical Ui_MakeImg: ctor @0x1a8ac0 movs #4 (Ui alloc) then
 // str [r4,#0x14] @0x1a8ae4 -- a single pointer slot. No
-// Ui_MakeImg::setupUi symbol exists in .symtab (setupUi inlined
-// in ctor), so no widget name is evidenced; keep positional.
+// Ui_MakeImg::setupUi symbol exists in .symtab and the slot is
+// only loaded (ldr [r4,#0x14] @0x1a8bde, result unused there;
+// objectName is called on `this`), never constructed or
+// dereferenced in ctor @0x1a8ac0, so no widget type/name is
+// evidenced; keep positional void* (4B slot, layout unchanged).
 class Ui_MakeImg {
 public:
-    QWidget *field_0x00; // +0x00 (sole Ui slot, 4B alloc)
+    void *field_0x00; // +0x00 (sole Ui slot, 4B alloc, type unevidenced)
 };
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e3144) & vtable (_ZTV @ 0x003e3150)
