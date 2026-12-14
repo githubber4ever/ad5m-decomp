@@ -600,6 +600,8 @@ public:
 };
 // Layout pins (stub-Qt view; _Znwj sizes in showNetwork*): fail
 // compile on drift. WifiInfo canonical per ff_batch11_print_wifi.cpp.
+// ILP32-only: LP64 hosts widen pointers/strings and shift offsets.
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
 typedef char sui_assert_wifiInfo_size[(sizeof(WIFINAMESPACE::WifiInfo) == 0x24) ? 1 : -1];
 typedef char sui_assert_wifiInfo_connect[(offsetof(WIFINAMESPACE::WifiInfo, m_connect) == 0x20) ? 1 : -1];
 typedef char sui_assert_netWifi_size[(sizeof(NetworkWifi) == 0x88) ? 1 : -1];
@@ -627,6 +629,7 @@ typedef char sui_assert_polar_ui[(offsetof(PolarConfig, ui) == 0x14) ? 1 : -1];
 typedef char sui_assert_waitMovie_size[(sizeof(WaitMovieDialog) == 0x28) ? 1 : -1];
 typedef char sui_assert_waitMovie_ui[(offsetof(WaitMovieDialog, ui) == 0x14) ? 1 : -1];
 typedef char sui_assert_waitMovie_msg[(offsetof(WaitMovieDialog, m_msg) == 0x1c) ? 1 : -1];
+#endif
 
 class Config {
 public:
@@ -1021,6 +1024,8 @@ public:
 // the pad0 shrink above): fail compile if any evidenced offset
 // drifts. Evidence: Ui_Settings::setupUi @0x834c4 ctor/setObjectName
 // stores; Settings init*Widget stores @0x756d8/0x7586c/0x75b14.
+// ILP32-only (see pins above).
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
 typedef char sui_assert_ui_tabWidget[(offsetof(Ui_Settings, tabWidget) == 0x00) ? 1 : -1];
 typedef char sui_assert_ui_framePrePrint[(offsetof(Ui_Settings, framePrePrint) == 0xe0) ? 1 : -1];
 typedef char sui_assert_ui_step4[(offsetof(Ui_Settings, step4) == 0x100) ? 1 : -1];
@@ -1044,6 +1049,7 @@ typedef char sui_assert_set_isCamInit[(offsetof(Settings, m_isCameraInit) == 0x1
 typedef char sui_assert_set_camOpen[(offsetof(Settings, m_cameraOpenRequested) == 0x1f2) ? 1 : -1];
 typedef char sui_assert_set_camMutex[(offsetof(Settings, m_cameraMutex) == 0x1f4) ? 1 : -1];
 typedef char sui_assert_set_size[(sizeof(Settings) == 0x1f8) ? 1 : -1];
+#endif
 
 // CustomTemp moc dispatch (stock moc_customTemp.cpp, STT_FILE
 // @0x0026cd04): the two anchored rows below were bound to deleted

@@ -69,7 +69,10 @@ struct QMetaObject {
 // Binary SMO objects are 16B (e.g. _ZN11GuiderStart16staticMetaObjectE
 // @0x3e07f0 16B .rodata); pin the stub so a future field edit cannot
 // silently change sizeof. Compile-time only, codegen-neutral.
+// ILP32-only: LP64 hosts widen pointers to 8B (sizeof 32).
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
 typedef char GuiderStart_QMetaObjectSizeCheck[(sizeof(QMetaObject) == 16) ? 1 : -1];
+#endif
 #endif
 
 // _ZTV11GuiderStart @0x3e08d8 (264B .rodata): primary slots
@@ -141,9 +144,12 @@ public:
     static const QMetaObject staticMetaObject;
 };
 // Layout pins: ui must stay at +0x14 and sizeof at 0x18 under both
-// stub (sizeof(QDialog)==4) and real-Qt (0x14) arms.
+// stub (sizeof(QDialog)==4) and real-Qt (0x14) arms. ILP32-only:
+// LP64 hosts widen the vptr/pointers and shift offsets.
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
 typedef char gs_assert_ui[(offsetof(GuiderStart, ui) == 0x14) ? 1 : -1];
 typedef char gs_assert_size[(sizeof(GuiderStart) == 0x18) ? 1 : -1];
+#endif
 // ADDRESS: FIRMWAREEXE 0x0026d3bc
 // SYMBOL: _ZN11GuiderStart18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0
 // ADDRESS: FIRMWAREEXE 0x0026d3d4

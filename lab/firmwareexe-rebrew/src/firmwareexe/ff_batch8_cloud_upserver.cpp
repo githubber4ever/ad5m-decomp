@@ -132,11 +132,14 @@ struct StatusRsp;
 
 // Layout pins vs canonical ff_batch8_structs.cpp (sizes 0x30/0x70/0x90):
 // fail compile if any PrinterInfo/StatusDetail/PrinterStatus offset drifts.
+// ILP32-only: LP64 hosts widen pointers/strings and shift offsets.
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
 typedef char cc_assert_printerInfo_size[(sizeof(PrinterInfo) == 0x30) ? 1 : -1];
 typedef char cc_assert_statusDetail_size[(sizeof(StatusDetail) == 0x70) ? 1 : -1];
 typedef char cc_assert_printerStatus_size[(sizeof(PrinterStatus) == 0x90) ? 1 : -1];
 typedef char cc_assert_statusDetail_door[(offsetof(StatusDetail, door) == 0x18) ? 1 : -1];
 typedef char cc_assert_statusDetail_curTemps[(offsetof(StatusDetail, curTemps) == 0x48) ? 1 : -1];
+#endif
 
 // ============================================================
 // CloudClient + NetworkManager (0x002c738c-0x002cab1c)
@@ -202,7 +205,8 @@ public:
                  int (*progressCb)(void *, double, double, double, double), void *ctx);
 };
 // CloudClient offset pins (bodies above pin every offset; typedefs
-// only fail compile on drift, emit no code).
+// only fail compile on drift, emit no code). ILP32-only (see above).
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
 typedef char cc_assert_netmgr[(offsetof(CloudClient, m_netMgr) == 0x00) ? 1 : -1];
 typedef char cc_assert_printerInfo[(offsetof(CloudClient, m_printerInfo) == 0x08) ? 1 : -1];
 typedef char cc_assert_status[(offsetof(CloudClient, m_status) == 0x50) ? 1 : -1];
@@ -210,6 +214,7 @@ typedef char cc_assert_connCb[(offsetof(CloudClient, m_connCb) == 0x138) ? 1 : -
 typedef char cc_assert_thread[(offsetof(CloudClient, m_thread) == 0x17c) ? 1 : -1];
 typedef char cc_assert_threadAttr[(offsetof(CloudClient, m_threadAttr) == 0x180) ? 1 : -1];
 typedef char cc_assert_cloudSize[(sizeof(CloudClient) == 0x1a4) ? 1 : -1];
+#endif
 
 // ADDRESS: FIRMWAREEXE 0x002c738c
 long CloudClient::getTimeout()
@@ -554,11 +559,14 @@ struct ResponseResult {
 };
 // ffupserver offset pins (canonical ff_batch10_o0_sdk2.cpp /
 // ff_batch8_final_o0.cpp; fail compile on drift, emit no code).
+// ILP32-only (see PrinterInfo pins above).
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
 typedef char us_assert_impl_threadAttr[(offsetof(UpdateServerImpl, m_threadAttr) == 0xe4) ? 1 : -1];
 typedef char us_assert_impl_checkParam[(offsetof(UpdateServerImpl, m_checkParam) == 0x24) ? 1 : -1];
 typedef char us_assert_req_headers[(offsetof(RequestParam, headers) == 0x0c) ? 1 : -1];
 typedef char us_assert_req_size[(sizeof(RequestParam) == 0x24) ? 1 : -1];
 typedef char us_assert_resp_size[(sizeof(ResponseResult) == 0x08) ? 1 : -1];
+#endif
 
 // Canonical layout per ff_batch10_o0_sdk2.cpp ffupserver::NetworkManager
 // (ctor @0x2d2604: m_resumeFrom/m_lastNow doubles, +0x10=1, progress

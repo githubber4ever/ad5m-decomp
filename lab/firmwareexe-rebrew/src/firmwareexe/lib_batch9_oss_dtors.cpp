@@ -208,11 +208,14 @@ public:
 };
 // Offset pins: TransferState subdivision above must keep the D1
 // handler slot at +0x38 (only proven anchor, @0x2f67b4).
+// ILP32-only: LP64 hosts widen pointers/int64 offsets shift.
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
 typedef char ts_assert_transferred[(offsetof(TransferState, m_transferred_) == 0x10) ? 1 : -1];
 typedef char ts_assert_firstRecv[(offsetof(TransferState, m_firstRecvData_) == 0x20) ? 1 : -1];
 typedef char ts_assert_recvBodyPos[(offsetof(TransferState, m_recvBodyPos_) == 0x28) ? 1 : -1];
 typedef char ts_assert_handler[(offsetof(TransferState, m_handler_) == 0x38) ? 1 : -1];
 typedef char ts_assert_size[(sizeof(TransferState) == 0x68) ? 1 : -1];
+#endif
 // ADDRESS: FIRMWAREEXE 0x002f67b4
 // SYMBOL: _ZN12AlibabaCloud3OSS13TransferStateD1Ev
 AlibabaCloud::OSS::TransferState::~TransferState() {}
