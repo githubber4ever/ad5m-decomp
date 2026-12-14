@@ -32,9 +32,12 @@ extern void timer_kick(void);
 
 /* Scheduler helpers */
 extern uint8_t sched_is_shutdown(void);
+extern void sched_wake_task(struct task_wake *w);
+extern uint8_t sched_check_wake(struct task_wake *w);
 extern void sched_shutdown(uint8_t reason) __attribute__((noreturn));
 extern void sched_try_shutdown(uint8_t reason);
 extern void sched_clear_shutdown(void);
+extern int setjmp(void *env) __attribute__((returns_twice));
 extern void longjmp(void *env, int val) __attribute__((noreturn));
 
 /* FlashForge debug/error code slot @ 0x20000124 */
