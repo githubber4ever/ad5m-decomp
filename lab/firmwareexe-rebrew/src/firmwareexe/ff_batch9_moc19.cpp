@@ -107,19 +107,30 @@ public:
     // only zero-init attested (@0x11fb46/@0x11fb48), names kept
     // neutral per dialogs canonical. No member accessed in this
     // TU; layout-only, codegen unchanged.
+    // Order correction vs dialogs canonical + LoadFilament: dialogs
+    // UnloadFilament splits +0x2d..+0x34 as pad then m_state@+0x34
+    // (no m_extruderType member -- ctor arg slot hidden in pad),
+    // while LoadFilament there has m_state@+0x34, m_field38@+0x38,
+    // m_field3c@+0x3c, m_filType@+0x40. This TU's order below follows
+    // binary evidence directly: ctor stores ExtruderType arg at
+    // +0x30 (@0x1201d0), initWidget zeroes +0x34 m_state (@0x11fb5a
+    // str r6,[r4,#52]) and +0x38 (@0x11fb4a str [r4,#56]) -- so
+    // +0x30/+0x34/+0x38 order is attested here, dialogs pad hides
+    // the same +0x30 slot. m_targetTemp@+0x20 = 220 (0xdc) stored
+    // @0x11fb4c alongside the zeroes; m_isIdle@+0x2c strb 0 @0x11fb42.
     uint8_t pad_00[0x10];
     struct Ui;
     Ui *ui;                        // +0x14
     QTimer *m_timer;               // +0x18 (was void*)
     SerialObject *m_serial;        // +0x1c (was void*)
-    int m_targetTemp;              // +0x20
-    int m_field24;                 // +0x24
-    int m_field28;                 // +0x28
-    bool m_isIdle;                 // +0x2c
+    int m_targetTemp;              // +0x20 (220 @0x11fb4c)
+    int m_field24;                 // +0x24 (zeroed @0x11fb46; neutral, dialogs twin)
+    int m_field28;                 // +0x28 (zeroed @0x11fb48; neutral, dialogs twin)
+    bool m_isIdle;                 // +0x2c (strb 0 @0x11fb42)
     uint8_t pad_2d[0x30 - 0x2d];
-    ExtruderType m_extruderType;   // +0x30 (ctor arg @0x1201d0)
-    int m_state;                   // +0x34
-    int m_field38;                 // +0x38
+    ExtruderType m_extruderType;   // +0x30 (ctor arg @0x1201d0; hidden in dialogs pad)
+    int m_state;                   // +0x34 (zeroed @0x11fb5a; dialogs m_state same offset)
+    int m_field38;                 // +0x38 (zeroed @0x11fb4a; neutral, dialogs LoadFilament twin)
     void closeWidget();
     void doLoadProgress();
     void on_close_clicked();

@@ -188,7 +188,20 @@ public:
 };
 
 struct UiGuiderPrintState {
-    uint8_t pad_00[0x20];
+    // Ui::GuiderPrintState slots per Ui_GuiderPrintState::setupUi
+    // @0x1977a8 in ff_batch7_ui.cpp (setObjectName at each store;
+    // all 4B pointers, sizeof 0x24; only showMessage accessed via
+    // setLabelText there). Pointer types below are stub-QWidget
+    // compatible (QToolButton* needs fwd decl here); offsets/codegen
+    // unchanged -- guiderPrintResult touches no Ui member in this TU.
+    QWidget *errorWidget;   // +0x00 "errorWidget"
+    QLabel *msg;            // +0x04 "msg"
+    QToolButton *again;     // +0x08 "again"
+    QLabel *title;          // +0x0c "title"
+    QWidget *successWidget; // +0x10 "successWidget"
+    QToolButton *home;      // +0x14 "home"
+    QLabel *title_2;        // +0x18 "title_2"
+    QLabel *label;          // +0x1c "label"
     QLabel *showMessage; // +0x20 QLabel* (ff_batch7_ui.cpp setLabelText; setupUi @0x1977a8)
 };
 
@@ -275,11 +288,33 @@ public:
     uint8_t pad_ac[0x130 - 0xac];
     int m_cloudState;                // +0x130
     int m_downloadProgress;          // +0x134
-    bool m_appDownloading;           // +0x138
+    // Naming conflict reconciled (same storage, two names across
+    // TUs): +0x138 is m_cloudProgressFlag in ff_batch11_mainwindow.cpp
+    // (cloudProgressClose @0x53bfc strb [r7,#0x138]=0) and
+    // m_appDownloading here/ui_core (showCloudDownloadProgress
+    // @0x460a0 ldrb [r0,#0x138] gates AppClient branch).
+    // Binary evidence: appProgressShow @0x539e4 strb.w #1,[r6,#0x138]
+    // @0x53b6a immediately after AppClient connect (@0x53b60) and
+    // str.w #0,[r6,#0x134] -- the flag is set only on the app path,
+    // while cloudProgressShow @0x53874 zeroes both +0x138/+0x14c
+    // (@0x53978/@0x5397c) and appProgressShow sets only +0x138. So
+    // +0x138 is the app-progress active flag (m_appDownloading,
+    // specific name kept); cloudProgressClose clearing it is the
+    // generic close clearing the app flag. m_cloudProgressFlag in
+    // batch11 is the less-specific alias for the same byte.
+    bool m_appDownloading;           // +0x138 (alias m_cloudProgressFlag batch11)
     uint8_t pad_139[0x144 - 0x139];
     AppClient *m_appClient;          // +0x144
     OrcaServer *m_orcaServer;        // +0x148
-    bool m_orcaDownloading;          // +0x14c
+    // +0x14c: m_orcaDownloading here/ui_core (showCloudDownloadProgress
+    // ldrb [r0,#0x14c] @0x460b0 gates OrcaServer branch) vs
+    // m_cloudCloseDelay in batch11 (cloudProgressClose strb 0
+    // @0x53ca6). cloudProgressShow (Flash/cloud path) zeroes +0x14c
+    // with +0x138 @0x5397c; no orcaProgressShow symbol exists in
+    // .symtab, so +0x14c is set only via cloud close/show paths in
+    // recovered TUs -- kept as m_orcaDownloading (gated reader is the
+    // only typed use); batch11 name is the same byte, less specific.
+    bool m_orcaDownloading;          // +0x14c (alias m_cloudCloseDelay batch11)
     // +0x14d per canonical main_window.cpp/ff_batch11_mainwindow.cpp
     // (cameraOpenDelay @0x457cc strb [r0,#0x14d]); layout only here.
     bool m_cameraOpenDelay;          // +0x14d

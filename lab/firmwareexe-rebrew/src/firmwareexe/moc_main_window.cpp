@@ -61,6 +61,15 @@ class QWidget : public QObject {
 };
 class QMainWindow : public QWidget {
 };
+// Local QString stub, deliberately NOT real Qt 4.8.6 header: real
+// QString is 4B (single Data* d in qstring.h), same size as this
+// stub, but including <QtCore/qstring.h> drags inline code into
+// this TU; pinned cflags here have no guards exercised, and every
+// function in this TU is RELOC (activate-only, 3 relocs each).
+// Swapping risks extra inline instantiation changing 16B bodies.
+// Upgrade path: replace stub with #include <QtCore/QString> and
+// verify all functions stay RELOC under rebrew test --all. Until
+// then stub keeps mangling identical (7QString by value).
 class QString {
 public:
     void *d;
