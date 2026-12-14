@@ -29,10 +29,15 @@
 // @0x1d0d70/@0x1d0a04 are LIBRARY bodies (upstream OssError.h:40
 // defaulted dtor, 4 std::string members; OssResult.h:31 inline
 // virtual dtor + requestId_ string) whose toml rows are sourceless
-// (no kind/file/symbol) -- same pattern as the zip-crypto twins in
-// ff_batch10_serial_free.cpp. Bodies stay here; retagging those
-// sourceless rows to LIBRARY needs match-lib/adopt proof against a
-// pinned upstream build, not a hand edit. Every ADDRESS below now
+// verdict-only rows (no kind/file/symbol; RELOC 312B/100B/108B,
+// similarity 87.4/81.1/80.0) -- same pattern as the zip-crypto
+// twins in ff_batch10_serial_free.cpp. Re-probed 2026-12-14
+// (rebrew 6.154.0): `library bind-source` refuses .cpp/C++ symbols
+// and `source binding rebind` to this .cpp errors "outside the
+// target/shared source discovery roots", so these three stay
+// unbound until rebrew gains C++ bind-source; bodies stay here
+// and test RELOC via ADDRESS/SYMBOL anchors. Do not hand-edit
+// toml rows. Every ADDRESS below now
 // carries its SYMBOL (verified vs firmwareExe .symtab + toml symbol
 // where C1/C2/D1/D2 aliases share a VA, e.g. CredentialsC2/D2).
 // TU needs -O0

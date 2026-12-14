@@ -318,17 +318,22 @@ static __attribute__((used)) size_t onWriteData(void *buffer, size_t size, size_
 // LIBRARY EXACT), init_keys 0x2a7064 (90B, LIBRARY EXACT, note
 // "minizip (zlib 1.2.11)").
 // All three are ZipImpl.cpp/minizip LIBRARY twins, not first-party
-// FUNCTION bodies: update_keys 0x27c1c0 carries a FUNCTION row
-// (EXACT, this TU) -- mis-tagged, byte-identical to the LIBRARY C
-// twin; decrypt_byte 0x27c18c and init_keys 0x27c254 carry sourceless
-// rows (50B EXACT / 90B RELOC, no kind/file/symbol) recorded by
-// `rebrew test` (similarity 100.0, RELOC = the single update_keys
-// call). None is re-tagged here: `rebrew library adopt` needs a
-// stock-archive proof and `bind-source` needs a .c source with a
-// retired claim, and a whole-file `match-lib --apply` on this TU
-// would also mis-tag the six first-party rows above (verified
-// dry-run), so the C++ TU-local copies stay until the metadata owner
-// promotes only these three with pinned-minizip match-lib proof.
+// FUNCTION bodies. Re-probed 2026-12-14 (rebrew 6.154.0, Linaro
+// 4.9.4): `library bind-source` refuses .cpp/C++ symbols and
+// `source binding rebind` to this .cpp errors "outside the
+// target/shared source discovery roots", so no CLI path can bind
+// these C++ twins as LIBRARY to this TU; binding to the C twins
+// (unzip.c _decrypt_byte/_update_keys/_init_keys) is refused
+// ("already belongs to 0x2a6fd0/0x2a9d14") and would break the
+// ADDRESS anchors here. The FUNCTION mis-tag on update_keys
+// 0x27c1c0 was retired via `source binding retire` (verdict kept
+// in binding_history: 146B EXACT, byte-identical to LIBRARY C
+// twins); decrypt_byte/init_keys rows are sourceless verdict-only
+// (50B EXACT / 90B RELOC, similarity 100.0). `match-lib
+// --source-dir` this TU dry-run matches all 9 incl. the trio
+// (EXACT), but --apply would mis-tag the six first-party rows
+// above, so bodies stay TU-local until rebrew gains C++
+// bind-source. Do not hand-edit toml rows.
 // Unsigned-char return in decrypt_byte matches the
 // _ZL12decrypt_bytePmPKj mangling (C twin returns int) while emitting
 // identical -O0 code (uxtb + mov r0).
@@ -357,8 +362,8 @@ static __attribute__((used, optimize("O0"))) int update_keys(unsigned long *pkey
 
 // init_keys (0x0027c254, 90B): body compiles RELOC (90/90B, 1 reloc,
 // similarity 100.0) under this TU's -O0-attr + -O2 flags; toml carries
-// only a sourceless RELOC row (no kind/file/symbol) until the metadata
-// owner promotes it — do not invent a toml row here.
+// only a sourceless RELOC verdict row (no kind/file/symbol) — see
+// trio note above; do not invent a toml row here.
 // ADDRESS: FIRMWAREEXE 0x0027c254
 // SYMBOL: _ZL9init_keysPKcPmPKj
 static __attribute__((used, optimize("O0"))) void init_keys(const char *password, unsigned long *keys, const unsigned int *pcrc_32_tab)

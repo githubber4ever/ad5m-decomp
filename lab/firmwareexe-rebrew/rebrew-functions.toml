@@ -130956,15 +130956,9 @@ writer = "test"
 measured_at = "2026-12-14T03:09:10+00:00"
 ["FIRMWAREEXE.0x0027c1c0"]
 size = 146
-file = "src/firmwareexe/ff_batch10_serial_free.cpp"
-name = "update_keys"
-kind = "FUNCTION"
-symbol = "_ZL11update_keysPmPKji"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections"
-status = "EXACT"
-updated_by = "verify"
-updated_at = "2026-12-13T08:48:30+00:00"
-similarity = 100.0
+updated_by = "rehome"
+updated_at = "2026-12-14T17:30:08+00:00"
 
 ["FIRMWAREEXE.0x0027c1c0".verification]
 source_hash = "45e78d8cb0e53d3f9fb3aeb2547bf5954a7fd0d48c345044a23c2d7c8f179400"
@@ -130987,6 +130981,46 @@ similarity = 100.0
 status = "EXACT"
 writer = "test"
 measured_at = "2026-12-13T20:58:51+00:00"
+
+[["FIRMWAREEXE.0x0027c1c0".binding_history]]
+action = "retire"
+reason = "ZipImpl minizip LIBRARY twin byte-identical to LIBRARY C update_keys 0x2a6fd0/0x2a9d14 EXACT; FUNCTION mis-tag"
+changed_at = "2026-12-14T17:30:08.834832+00:00"
+counterpart_va = 0
+
+["FIRMWAREEXE.0x0027c1c0".binding_history.previous]
+size = 146
+file = "src/firmwareexe/ff_batch10_serial_free.cpp"
+name = "update_keys"
+kind = "FUNCTION"
+symbol = "_ZL11update_keysPmPKji"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections"
+status = "EXACT"
+similarity = 100.0
+
+["FIRMWAREEXE.0x0027c1c0".binding_history.previous.verification]
+source_hash = "45e78d8cb0e53d3f9fb3aeb2547bf5954a7fd0d48c345044a23c2d7c8f179400"
+reference_hash = "2cf923009db44878fe81b8f38b2c56aeffd03eb9dcd8a7b2deade870448bcf1a"
+reference_size = "146"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections"
+module = "FIRMWAREEXE"
+va = "0x27c1c0"
+context_hash = ""
+defines = "(none)"
+input_hash = "5aa4816353dfc7d6235dd7ca77a2e2166e4d8fab82816a903570eb68f66d95f6"
+aligned_pairs = 70
+target_instructions = 70
+candidate_instructions = 70
+hunks = 0
+similarity = 100.0
+status = "EXACT"
+writer = "test"
+measured_at = "2026-12-13T20:58:51+00:00"
+
+["FIRMWAREEXE.0x0027c1c0".binding_history.replacement]
 ["FIRMWAREEXE.0x0027d4c4"]
 size = 264
 file = "src/firmwareexe/ff_batch10_o0_sdk.cpp"
@@ -229275,10 +229309,8 @@ updated_by = "test"
 ["FIRMWAREEXE.0x0027c254"]
 size = 90
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections"
-status = "RELOC"
-similarity = 100.0
-updated_by = "test"
-updated_at = "2026-12-13T16:57:33+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-14T17:33:13+00:00"
 
 ["FIRMWAREEXE.0x0027c254".verification]
 source_hash = "45e78d8cb0e53d3f9fb3aeb2547bf5954a7fd0d48c345044a23c2d7c8f179400"
@@ -229301,6 +229333,45 @@ similarity = 100.0
 status = "RELOC"
 writer = "test"
 measured_at = "2026-12-13T20:58:51+00:00"
+
+[["FIRMWAREEXE.0x0027c254".binding_history]]
+action = "retire"
+reason = "wrong bind-source identity: ZipImpl C++ twin symbol _ZL9init_keysPKcPmPKj in ff_batch10_serial_free.cpp, bind-source forced C _init_keys/unzip.c and breaks anchor"
+changed_at = "2026-12-14T17:33:13.185209+00:00"
+counterpart_va = 0
+
+["FIRMWAREEXE.0x0027c254".binding_history.previous]
+size = 90
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections"
+status = "RELOC"
+similarity = 100.0
+file = "src/firmwareexe/unzip.c"
+symbol = "_init_keys"
+kind = "LIBRARY"
+
+["FIRMWAREEXE.0x0027c254".binding_history.previous.verification]
+source_hash = "45e78d8cb0e53d3f9fb3aeb2547bf5954a7fd0d48c345044a23c2d7c8f179400"
+reference_hash = "e024fc4ebaf11d807a5b210df2b61ae27c4ecf132b245e882a191c43dc2ab18f"
+reference_size = "90"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections"
+module = "FIRMWAREEXE"
+va = "0x27c254"
+context_hash = ""
+defines = "(none)"
+input_hash = "bb14c42355fcecac7998c49346ad9ab2a307e0f263aa3aa92ab36941fa546529"
+aligned_pairs = 37
+target_instructions = 37
+candidate_instructions = 37
+hunks = 0
+similarity = 100.0
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-13T20:58:51+00:00"
+
+["FIRMWAREEXE.0x0027c254".binding_history.replacement]
 ["FIRMWAREEXE.0x00216ce4"]
 size = 382
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11"
@@ -231850,10 +231921,8 @@ updated_by = "test"
 
 ["FIRMWAREEXE.0x0027c18c"]
 size = 50
-updated_by = "test"
-updated_at = "2026-12-13T21:25:44+00:00"
-status = "EXACT"
-similarity = 100.0
+updated_by = "rehome"
+updated_at = "2026-12-14T17:33:00+00:00"
 
 ["FIRMWAREEXE.0x0027c18c".verification]
 source_hash = "45e78d8cb0e53d3f9fb3aeb2547bf5954a7fd0d48c345044a23c2d7c8f179400"
@@ -231877,6 +231946,43 @@ status = "EXACT"
 writer = "test"
 measured_at = "2026-12-13T21:25:44+00:00"
 
+[["FIRMWAREEXE.0x0027c18c".binding_history]]
+action = "retire"
+reason = "wrong bind-source identity: ZipImpl C++ twin symbol _ZL12decrypt_bytePmPKj in ff_batch10_serial_free.cpp, bind-source forced C _decrypt_byte/unzip.c and breaks anchor"
+changed_at = "2026-12-14T17:33:00.079911+00:00"
+counterpart_va = 0
+
+["FIRMWAREEXE.0x0027c18c".binding_history.previous]
+size = 50
+status = "EXACT"
+similarity = 100.0
+file = "src/firmwareexe/unzip.c"
+symbol = "_decrypt_byte"
+kind = "LIBRARY"
+
+["FIRMWAREEXE.0x0027c18c".binding_history.previous.verification]
+source_hash = "45e78d8cb0e53d3f9fb3aeb2547bf5954a7fd0d48c345044a23c2d7c8f179400"
+reference_hash = "58a1bec34a10767c6969fca5b5e6cf9fe5aa6909ebe3a3445cea518e04193faf"
+reference_size = "50"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+module = "FIRMWAREEXE"
+va = "0x27c18c"
+context_hash = ""
+defines = "(none)"
+input_hash = "bcf2ebfc4d7cc9bd4caca4815c471d7c8915b5f56ac1c9feca9769bebd32b5f6"
+aligned_pairs = 22
+target_instructions = 22
+candidate_instructions = 22
+hunks = 0
+similarity = 100.0
+status = "EXACT"
+writer = "test"
+measured_at = "2026-12-13T21:25:44+00:00"
+
+["FIRMWAREEXE.0x0027c18c".binding_history.replacement]
 ["FIRMWAREEXE.0x002a9da8"]
 size = 90
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O0"
