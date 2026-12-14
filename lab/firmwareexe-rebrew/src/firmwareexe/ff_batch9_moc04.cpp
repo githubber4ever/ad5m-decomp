@@ -21,6 +21,20 @@
 // three keep their canonical moc_* homes (see header) and must not be
 // duplicated here. Kept separate as the single-class moc TU.
 struct QMetaObject {
+    // Stock Qt 4.8.6 QMetaObject is 16B: _ZN14WaitTempArrive16staticMetaObjectE
+    // @0x3df6e0 OBJECT GLOBAL sec15 (.rodata) size 16 =
+    // {superdata _ZN7QDialog16staticMetaObjectE @0x6a14c8,
+    //  stringdata _ZL33qt_meta_stringdata_WaitTempArrive @0x3df6f0 (61B),
+    //  data _ZL27qt_meta_data_WaitTempArrive @0x3df730 (120B),
+    //  extraData _ZN14WaitTempArrive25staticMetaObjectExtraDataE
+    //  @0x3df8d0 (8B)}; cf. ff_batch9_moc02.cpp/moc03/moc05 and
+    // ff_batch9_utils_app.cpp PrintList stubs. The former empty
+    // stub understated sizeof(QMetaObject) (0 vs 16B) for the
+    // staticMetaObject decl below.
+    const QMetaObject *superdata;   // +0x00
+    const char *stringdata;         // +0x04
+    const unsigned int *data;       // +0x08
+    const void *extraData;          // +0x0c
     enum Call { InvokeMetaMethod = 0 };
 };
 
