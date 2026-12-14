@@ -216,6 +216,12 @@ public:
 
 class GetConfigFile {
 public:
+    // Canonical layout: sole member Config* m_cfg (ff_batch9_final_o2.cpp:
+    // configFile() @0xf8374 is `ldr r0,[r0,#0]`; ctor @0xf8358 stores
+    // Config::getInstance() @0xf74ea to +0x00). Local-static singleton
+    // _ZZ13getConfigFilevE13getConfigFile @0x6a1fa8 4B .bss sec26,
+    // guard _ZGVZ13getConfigFilevE13getConfigFile @0x6a1fa4 (ff_batch7_extra.cpp).
+    Config *m_cfg;
     Config *configFile();
 };
 extern GetConfigFile *getConfigFile();

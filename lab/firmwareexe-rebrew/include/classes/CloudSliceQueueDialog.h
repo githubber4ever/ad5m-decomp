@@ -5,6 +5,10 @@
 class CloudSliceQueueDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e7c08, super=QDialog)
 public:
+    // firmwareExe .symtab: _ZN21CloudSliceQueueDialog25instCloudSliceQueueDialogE
+    // @0x006a25a8 4B OBJECT GLOBAL .bss sec26 (canonical decl
+    // ff_batch11_mainwindow.cpp; _GLOBAL__sub_I_ initializer @0x0039464).
+    static CloudSliceQueueDialog *instCloudSliceQueueDialog;
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_cancelQueue()
 
@@ -69,6 +73,13 @@ public:
     // slot[54] @ 0x00030754: QDialog::done(int)
     // slot[55] @ 0x0002f3a8: QDialog::accept()
     // slot[56] @ 0x0002f8fc: QDialog::reject()
+    // slot[57] @ 0xfffffff8: <QPaintDevice secondary vtable: offset-to-top -8>
+    // slot[58] @ 0x003e7cd8: _ZTI21CloudSliceQueueDialog
+    // slot[59] @ 0x00263e91: non-virtual thunk to CloudSliceQueueDialog::~CloudSliceQueueDialog() [D1]
+    // slot[60] @ 0x00263ead: non-virtual thunk to CloudSliceQueueDialog::~CloudSliceQueueDialog() [D0]
+    // slot[61] @ 0x0002e6e4: non-virtual thunk to QWidget::devType() const
+    // slot[62] @ 0x0002ebb8: non-virtual thunk to QWidget::paintEngine() const
+    // slot[63] @ 0x000303e8: non-virtual thunk to QWidget::metric(QPaintDevice::PaintDeviceMetric) const
 
     // --- Discovered methods (.symtab) ---
     // 0x00263b9c (66 B) _ZN21CloudSliceQueueDialog14setQueueNumberEi
