@@ -32,21 +32,26 @@
 // TU layout (consolidated): D1Ev owning-destructor cluster
 // 0x000b30c8..0x000ccb18 (Serial/QtLog), 0x0015a3a8..0x0015aac0
 // (ffupserver CheckParam/DownloadParam), 0x0020ffd4..0x00216920
-// OrcaMulticast (dtor + 7 sockopt accessors, stock VA order),
-// plus the moc_GlobalDomainManager.cpp qt_static_metacall
+// OrcaMulticast (dtor + 5 sockopt accessors, stock VA order;
+// setBindStatus 0x00210118 / setConnectMode 0x0021032c are
+// single-homed in ff_batch7_net.cpp -- byte-identical duplicate
+// definitions of both setters formerly here were removed so each
+// VA has exactly one ADDRESS definition tree-wide), plus the
+// moc_GlobalDomainManager.cpp qt_static_metacall
 // 0x00270040 (VA-adjacent to HttpCmdManager qt_metacall 0x00270000
 // in moc_metacall.cpp). Flag split per rebrew-functions.toml
-// verification cflags: 12 rows are -O2 -std=gnu++11 + Qt -I (no
+// verification cflags: 10 rows are -O2 -std=gnu++11 + Qt -I (no
 // -ffunction-sections); 0x00270040 alone adds -ffunction-sections.
 // Bodies in strict stock VA order (0x000b30c8..0x00270040, no
 // inversions). GDM qt_static stays here: its toml row
 // (0x00270040, -O2 -std=gnu++11 -ffunction-sections + Qt -I) has no
 // file=/name= binding (rebrew source rehome: no function row), so it
 // cannot be rehomed by VA, and moc_metacall.cpp rows are plain -O2
-// (flag-incompatible). Verified: rebrew test --no-promote here 13/13
-// RELOC. See ff_batch10_net_cloud.cpp header. Do not merge -O0 TUs.
+// (flag-incompatible). Verified: rebrew test --no-promote here 11/11
+// RELOC, and ff_batch7_net.cpp 29/29 RELOC incl. both setters.
+// See ff_batch10_net_cloud.cpp header. Do not merge -O0 TUs.
 // TU boundary (consolidation review): cohesive D1Ev owning-dtor TU
-// (5 toml file= rows + 8 ADDRESS-only rows verified below; flags per
+// (5 toml file= rows + 6 ADDRESS-only rows verified below; flags per
 // split above, VA order per comment above). Sections:
 // Serial/QtLog, ffupserver CheckParam/DownloadParam, OrcaMulticast,
 // GlobalDomainManager qt_static_metacall. Do not split per-class or
@@ -297,8 +302,9 @@ public:
 
     void stop();
     ~OrcaMulticast();
-    // Sockopt accessors (bodies below, VA order 0x210118..
-    // 0x216920; signedness/size per .symtab mangling:
+    // Sockopt accessors (setBindStatus/setConnectMode bodies
+    // single-homed in ff_batch7_net.cpp; remaining bodies below,
+    // VA order 0x210ab8..0x216920; signedness/size per .symtab mangling:
     // setBindStatus/setConnectMode take unsigned char (Eh),
     // getTTL/getLoop/setTTL/setLoop take int (Ei/Eii/Eib),
     // leave takes (int, const std::string&)). Three strings
@@ -322,29 +328,16 @@ OrcaMulticast::~OrcaMulticast()
 }
 
 // OrcaMulticast sockopt accessors. Bodies in strict VA order
-// (0x210118, 0x21032c, 0x210ab8, 0x21337c, 0x215a4c, 0x216764,
-// 0x216920); recorded cflags for these rows are -O2 -std=gnu++11
-// plus the Qt include path, no -ffunction-sections (same as the
-// D1Ev row above; see header). rebrew compiles per-VA with that
-// VA's cflags, so sharing this TU is codegen-neutral for the dtor.
-
-// ADDRESS: FIRMWAREEXE 0x00210118
-// SYMBOL: _ZN13OrcaMulticast13setBindStatusEh
-void OrcaMulticast::setBindStatus(unsigned char mode)
-{
-    ffsdk::MutexLocker locker(&m_mutex);
-    qDebug() << "../source/httplib/orcaMulticast.cpp" << "setBindStatus" << "mode: " << (int)mode;
-    m_bindStatus = mode;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0021032c
-// SYMBOL: _ZN13OrcaMulticast14setConnectModeEh
-void OrcaMulticast::setConnectMode(unsigned char mode)
-{
-    ffsdk::MutexLocker locker(&m_mutex);
-    qDebug() << "../source/httplib/orcaMulticast.cpp" << __FUNCTION__ << "mode: " << (int)mode;
-    m_connectMode = mode;
-}
+// (0x210ab8, 0x21337c, 0x215a4c, 0x216764, 0x216920);
+// setBindStatus 0x00210118 / setConnectMode 0x0021032c are
+// single-homed in ff_batch7_net.cpp (same -O2 -std=gnu++11 + Qt
+// -I cflags, byte-identical bodies; duplicate definitions of
+// both setters formerly here removed -- one ADDRESS definition
+// per VA tree-wide). Recorded cflags for these rows are
+// -O2 -std=gnu++11 plus the Qt include path, no
+// -ffunction-sections (same as the D1Ev row above; see header).
+// rebrew compiles per-VA with that VA's cflags, so sharing this
+// TU is codegen-neutral for the dtor.
 
 // ADDRESS: FIRMWAREEXE 0x00210ab8
 // SYMBOL: _ZN13OrcaMulticast6setTTLEii
