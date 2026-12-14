@@ -5,6 +5,9 @@
 #include <QtCore/QString>
 #include <QtGui/QWidget>
 
+// Tag only: ctor ClearFilament(ExtruderType,QWidget*) @0x121ae0
+// overwrites r1 with parent, arg not stored (see ui note below);
+// mangling uses the tag, no enumerator is evidenced here.
 enum ExtruderType { EXTRUDER_TYPE_0 = 0 };
 
 namespace Ui {

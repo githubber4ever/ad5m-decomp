@@ -9,8 +9,24 @@ class QTimer;
 class QTranslator;
 class SerialObject;
 
+// Canonical values per main_window.cpp chooseLanguage setters and
+// MachineInfo::chooseLanguage @0x1a0960 (cmp r1,#13 + tbh dispatch
+// over 0..13; value 7 has no branch, LANG_ITALIANO=8). Former
+// LANG_ENGLISH-only truncation hid 1..13.
 enum Language_Type {
-    LANG_ENGLISH = 0
+    LANG_ENGLISH = 0,
+    LANG_CHINESE = 1,
+    LANG_GERMAN = 2,
+    LANG_KOREAN = 3,
+    LANG_JAPANESE = 4,
+    LANG_FRENCH = 5,
+    LANG_SPANISH = 6,
+    LANG_ITALIANO = 8,
+    LANG_PORTUGUESE = 9,
+    LANG_TURKISH = 10,
+    LANG_RUSSIAN = 11,
+    LANG_CHINESE_TRA = 12,
+    LANG_POLISH = 13
 };
 
 namespace Ui {

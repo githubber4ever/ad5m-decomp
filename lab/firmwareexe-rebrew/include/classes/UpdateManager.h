@@ -8,12 +8,17 @@
 #include <QtCore/QObject>
 #include <QtCore/QString>
 
+// Five std::string slots (4B each on target); dtor
+// _ZN15current_versionD1Ev @0x60588 decrefs [+0x10]..[+0x00] in
+// reverse order. checkUpdate @0x15496c loads [ver+0x04]/[+0x08]/
+// [+0x0c]/[+0x10] for versionDetail indices 0..3 (lr=0..3 stores),
+// so no semantic name is evidenced -- s_N names stay positional.
 struct current_version {
-    std::string s_0;
-    std::string s_1;
-    std::string s_2;
-    std::string s_3;
-    std::string s_4;
+    std::string s_0; // +0x00
+    std::string s_1; // +0x04 (versionDetail index 0)
+    std::string s_2; // +0x08 (index 1)
+    std::string s_3; // +0x0c (index 2)
+    std::string s_4; // +0x10 (index 3)
 };
 
 enum update_firmware_process { UPDATE_IDLE = 0 };

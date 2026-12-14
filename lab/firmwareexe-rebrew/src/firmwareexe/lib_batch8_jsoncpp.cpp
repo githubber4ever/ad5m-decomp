@@ -424,7 +424,9 @@ public:
     // (D1+delete, verified) because Value has no user dtor
     // declared in this TU, so member-dtor emission does not
     // enter this TU's D0 body.
-    uint32_t pad_factory_ext_; // +0x04 (Factory tail word)
+    uint32_t factory_tail_word_; // +0x04 (StreamWriter::Factory tail word;
+                                 // no member access evidenced in binary --
+                                 // ctor @0x2c5e14 never touches +0x04)
     Value settings_;           // +0x08 (0x18B -> sizeof 0x20)
 };
 

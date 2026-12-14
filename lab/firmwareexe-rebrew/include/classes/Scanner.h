@@ -167,7 +167,9 @@ public:
     // +0x20 m_event (monitor read(fd,this+0x20,16) @0x186ab4;
     // type@+0x28==1, code@+0x2a, value@+0x2c gate emitInputEvent).
     // +0x30 m_keymap map<s8,char> (ctor header init +0x34..+0x44;
-    // D1 _M_erase(this+0x30,[this+0x38]) @0x1861f4; node 24B).
+    // D1 _M_erase(this+0x30,[this+0x38]) @0x1861f4; node 24B;
+    // init_keymap @0x186f4c inserts ldrsb-key/value pairs, no
+    // semantic key name evidenced -- m_keymap stays.
     // +0x48 m_monitorThread pthread_t (start pthread_create
     // (&this+0x48,...,inputEventMonitor,this) @0x187f50).
     // sizeof 0x4c (new #76 @0x57046 MainWindow::showScanner).
