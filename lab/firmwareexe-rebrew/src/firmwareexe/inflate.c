@@ -5,6 +5,14 @@
 // main inflate() body and table builders in the same STT_FILE range
 // stay sourceless/match-lib entries. Do not merge with crc32.c,
 // adler32.c, zutil.c (separate STT_FILEs) or -O0/-O2 minizip TUs.
+// Attribution: all 8 bound rows are LIBRARY zlib 1.2.11 (inflate.c)
+// in rebrew-functions.toml (EXACT, 596B), never first-party
+// FUNCTION; sibling inflate bodies (inflateReset 0x2a35e0,
+// inflateReset2 0x2a365c, inflateInit2_ 0x2a3750, inflateInit_
+// 0x2a3858, inflate 0x2a39a0, inflateEnd 0x2a51b4, inflateGetDictionary
+// 0x2a51f8, inflateSetDictionary 0x2a5264, inflateSync 0x2a53c8,
+// inflateCopy 0x2a55a0) are sourceless LIBRARY (zlib 1.2.11) —
+// never rebind here or retag as FUNCTION.
 
 #include <stddef.h>
 #include <stdint.h>

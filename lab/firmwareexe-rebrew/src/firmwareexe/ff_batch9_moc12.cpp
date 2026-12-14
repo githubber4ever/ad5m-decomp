@@ -15,6 +15,13 @@
 // moc_* units stay separated by moc method (qt_metacall/qt_metacast/
 // metaObject/qt_static_metacall), matching stock moc output; do not
 // merge this TU with the WeightAdjust body TUs above.
+// Attribution: both anchored rows are first-party moc FUNCTION
+// in rebrew-functions.toml (qt_static_metacall.part.0 0x26d28c
+// RELOC 56B + qt_static_metacall 0x26d2c4 EXACT 8B), never
+// LIBRARY; Qt 4.8.6 itself is DT_NEEDED (QtCore/QtGui) and its
+// staged headers (build/upstream-libs/qt-4.8.6/include) emit no
+// LIBRARY rows here. The unanchored qt_metacall bridge below
+// delegates to QDialog and is not a separate row.
 
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };

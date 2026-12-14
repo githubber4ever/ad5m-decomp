@@ -25,6 +25,14 @@
 // definitions there, so the bodies stay in their current TUs until
 // a binding-owned lane rehomes them; do not hand-edit toml or
 // duplicate the ADDRESS anchors here.
+// Attribution: 93 of 94 anchored rows are first-party FUNCTION
+// in rebrew-functions.toml (RELOC, 23760B bound), never LIBRARY;
+// Qt 4.8.6 is DT_NEEDED (staged headers in
+// build/upstream-libs/qt-4.8.6/include emit no LIBRARY rows here)
+// and QString/QIcon helpers stay LIBRARY/DT_NEEDED in their own
+// TUs. Sole sourceless anchor: Settings::on_tabWidget_currentChanged
+// 0x785d4 (38B RELOC, verification-only above) — toml owner to
+// backfill file=/kind=FUNCTION; never match-lib or retag LIBRARY.
 // Settings::on_tabWidget_currentChanged 0x785d4 is the exception:
 // its sole ADDRESS anchor is here (the former settings_ui.cpp
 // duplicate body was removed; see settings_ui.cpp header), and

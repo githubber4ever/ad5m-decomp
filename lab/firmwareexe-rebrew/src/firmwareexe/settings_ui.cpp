@@ -38,6 +38,16 @@
 // and keeps every other Settings function RELOC/EXACT at its
 // recorded size. The real-Qt include block is therefore disabled;
 // re-enable only with a header change that restores those sizes.
+// Attribution: all 44 bound rows are first-party FUNCTION in
+// rebrew-functions.toml (40 RELOC + 4 EXACT, 2624B), never
+// LIBRARY; Qt 4.8.6 is DT_NEEDED and its stub surface below is
+// declaration-only. 32 of 35 ADDRESS anchors are file-bound here;
+// initSettingCalibrationWidget 0x756d8 (404B RELOC),
+// initSettingFilterWidget 0x7586c (680B RELOC) and
+// initSettingCameraWidget 0x75b14 (986B RELOC) are anchored here
+// but sourceless in toml (no file=/kind= binding yet) — toml
+// owner to backfill; never match-lib or retag as LIBRARY. The
+// other 12 bound rows carry no ADDRESS anchor in this TU.
 #if 0
 #include <QtCore/QString>
 #include <QtCore/QMetaObject>

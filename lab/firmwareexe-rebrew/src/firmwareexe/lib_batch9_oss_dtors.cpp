@@ -26,6 +26,13 @@
 // only there. This TU is AlibabaCloud::OSS dtors at
 // -O0 -fno-exceptions, so duplicating them here would emit the
 // same weak symbols from an incompatible-flag TU.
+// Attribution: all 25 bound rows are LIBRARY
+// aliyun-oss-cpp-sdk (master) in rebrew-functions.toml (RELOC,
+// 1346B, third_party/aliyun-oss-cpp-sdk), never first-party
+// FUNCTION. The caseInsensitiveLess 0x2d7ab4 (216B RELOC) and
+// caseSensitiveLess 0x2db66c (30B RELOC) comparators declared
+// below are likewise sourceless LIBRARY (note aliyun-oss-cpp-sdk,
+// -O0 -fPIC) — declaration-only here, never define inline.
 
 namespace AlibabaCloud {
 namespace OSS {

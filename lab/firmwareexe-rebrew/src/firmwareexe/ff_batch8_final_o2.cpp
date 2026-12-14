@@ -19,6 +19,11 @@
 // lane (see ff_batch11_kb_temp.cpp consolidation audit) -- the
 // non-derived Settings stub below is load-bearing for the match
 // (deriving from QDialog regresses NEAR_MATCHING).
+// Attribution: all 7 bound rows are first-party FUNCTION in
+// rebrew-functions.toml (RELOC, 762B), never LIBRARY. QList/QString/
+// QWidget stubs above are declaration-only DT_NEEDED Qt surface;
+// std::string find/indexOf helpers they call stay LIBRARY in
+// libstdc++ TUs — do not match-lib these VAs.
 class QObject {
 public:
     virtual ~QObject();
