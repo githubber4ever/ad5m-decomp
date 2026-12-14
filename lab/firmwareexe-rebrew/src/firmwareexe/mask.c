@@ -3,12 +3,14 @@
 // .symtab (nm -S): Mask_mask0..7 0x2d57c4..0x2d5a78,
 // Mask_calcN1N3 0x2d5b04, Mask_evaluateSymbol 0x2d5b8c,
 // Mask_writeFormatInformation 0x002d5d38, Mask_makeMask
-// 0x002d5dd0 -- bodies below in VA order. One C flag set;
+// 0x002d5dd0, Mask_mask 0x002d5e24 -- bodies below in VA order. One C flag set;
 // already consolidated (stock libqrencode mask.c CU), do not
 // merge with C++ batch TUs or lib_batch7_paho_mqtt.c.
 
 #include <stddef.h>
 #include <stdlib.h>
+#include <string.h>
+#include <limits.h>
 #include <errno.h>
 
 #define N1 (3)
@@ -297,3 +299,43 @@ unsigned char *Mask_makeMask(int width, unsigned char *frame, int mask, int vers
     return buf;
 }
 
+#define N4 (10)
+
+/* Stock mask.c Mask_mask (0x002d5e24, 206B): upstream third_party/
+ * libqrencode/mask.c verbatim except level is int here (same r2
+ * passthrough to Mask_writeFormatInformation as Mask_makeMask). */
+// ADDRESS: FIRMWAREEXE 0x002d5e24
+unsigned char *Mask_mask(int width, unsigned char *frame, int level)
+{
+    int i;
+    unsigned char *mask, *bestMask;
+    int minDemerit = INT_MAX;
+    unsigned int blacks;
+    int bratio;
+    int demerit;
+    unsigned int w2 = width * width;
+
+    mask = (unsigned char *)malloc(w2);
+    if (mask == NULL)
+        return NULL;
+    bestMask = (unsigned char *)malloc(w2);
+    if (bestMask == NULL) {
+        free(mask);
+        return NULL;
+    }
+
+    for (i = 0; i < 8; i++) {
+        demerit = 0;
+        blacks = maskMakers[i](width, frame, mask);
+        blacks += Mask_writeFormatInformation(width, mask, i, level);
+        bratio = (200 * blacks + w2) / w2 / 2;
+        demerit = (abs(bratio - 50) / 5) * N4;
+        demerit += Mask_evaluateSymbol(width, mask);
+        if (demerit < minDemerit) {
+            minDemerit = demerit;
+            memcpy(bestMask, mask, w2);
+        }
+    }
+    free(mask);
+    return bestMask;
+}
