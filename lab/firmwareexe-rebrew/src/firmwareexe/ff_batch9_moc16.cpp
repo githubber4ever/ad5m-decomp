@@ -2,9 +2,10 @@
 #include <stdint.h>
 
 // TU layout: original moc_drawWidget.cpp (STT_FILE in firmwareExe).
-// VA-contiguous cluster 0x00271b95..0x00271c4d: metaObject
-// (0x271b95), qt_static_metacall.part.1 (0x271ba8, 50B), wrapper
-// (0x271bdc, 8B), qt_metacast (0x271be5), qt_metacall (0x271c11).
+// VA-contiguous cluster 0x00271b94..0x00271c38: metaObject
+// (0x271b94, 20B), qt_static_metacall.part.1 (0x271ba8, 50B),
+// wrapper (0x271bdc, 8B), qt_metacast (0x271be4, 44B),
+// qt_metacall (0x271c10, 38B) -- .symtab VAs (even function starts).
 // This file binds only the .part.1 + wrapper pair (both
 // -O2 -std=gnu++11); qt_metacall below has no ADDRESS anchor here
 // because its bound definition lives in moc_metacall.cpp
@@ -49,7 +50,7 @@ public:
     // Stock Qt4 vtable head (_ZTV10DrawWidget at 0x3e6e38, 264B
     // .rodata): slot0 metaObject, slot1 qt_metacast, slot2
     // qt_metacall, slot3 D1, slot4 D0. Declaring only qt_metacall
-    // here put it in slot0 (stock slot2, 0x271c11).
+    // here put it in slot0 (stock slot2, 0x271c10).
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
