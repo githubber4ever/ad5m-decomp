@@ -2,10 +2,28 @@
 """Generate legacy ARM uImage metadata and compare wrappers to the stock reference."""
 import hashlib
 import json
+import os
 from pathlib import Path
+import stat
 import struct
 import sys
 import zlib
+
+
+def read_regular(path):
+    # O_NONBLOCK+fstat on the open fd (not a path stat) rejects a
+    # FIFO/device before read_bytes() can block on it forever, and
+    # closes the stat->read swap race (cf. patch-stock-kernel-build-id.py).
+    fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK)
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise ValueError('input must be a regular file')
+        with os.fdopen(fd, 'rb') as stream:
+            fd = -1
+            return stream.read()
+    finally:
+        if fd >= 0:
+            os.close(fd)
 
 MAGIC = 0x27051956
 TIMESTAMP = 1692776025
@@ -48,7 +66,7 @@ def parse(data):
 
 
 def pack(source, output):
-    payload = Path(source).read_bytes()
+    payload = read_regular(source)
     zimage_bounds(payload)
     fields = (MAGIC, 0, TIMESTAMP, len(payload), LOAD, LOAD, zlib.crc32(payload), 5, 2, 2, 0, NAME)
     header = bytearray(struct.pack('>7I4B32s', *fields))
@@ -62,7 +80,7 @@ def pack(source, output):
 def compare(reference, candidate, output):
     report = {'full_file_equal': False}
     try:
-        original, built = Path(reference).read_bytes(), Path(candidate).read_bytes()
+        original, built = read_regular(reference), read_regular(candidate)
         report.update(reference_sha256=digest(original), candidate_sha256=digest(built),
                       reference_size=len(original), candidate_size=len(built))
         if digest(original) != REFERENCE_SHA256:

@@ -18,8 +18,8 @@ def _find_cross():
     # git dir so this byte-exact gate runs instead of silently skipping.
     try:
         common = subprocess.check_output(['git', 'rev-parse', '--git-common-dir'],
-                                         cwd=ROOT, text=True, stderr=subprocess.DEVNULL).strip()
-    except (subprocess.CalledProcessError, FileNotFoundError):
+                                         cwd=ROOT, text=True, stderr=subprocess.DEVNULL, timeout=10).strip()
+    except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired):
         common = ''
     if common:
         primary = (ROOT / common).resolve().parent if not Path(common).is_absolute() else Path(common).resolve().parent
@@ -42,9 +42,9 @@ class StandbyTwiTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             out = Path(folder)
             subprocess.run([CROSS + 'gcc', '-c', *FLAGS, SOURCE / 'twi.c',
-                            '-o', out / 'twi.o'], check=True)
+                            '-o', out / 'twi.o'], check=True, timeout=60)
             subprocess.run([CROSS + 'gcc', '-c', '-marm', '-march=armv7-a', SOURCE / 'twi-transfer.S',
-                            '-o', out / 'twi-transfer.o'], check=True)
+                            '-o', out / 'twi-transfer.o'], check=True, timeout=60)
             movw, movt = 'R_ARM_MOVW_ABS_NC', 'R_ARM_MOVT_ABS'
             state, bases, stop = 'standby_twi_state', 'standby_twi_bases', 'standby_twi_stop'
             expected = {
@@ -60,17 +60,17 @@ class StandbyTwiTests(unittest.TestCase):
                 },
             }
             for obj, functions in expected.items():
-                relocations = subprocess.check_output([CROSS + 'readelf', '-rW', out / (obj + '.o')], text=True)
+                relocations = subprocess.check_output([CROSS + 'readelf', '-rW', out / (obj + '.o')], text=True, timeout=60)
                 for name, wanted in functions.items():
                     marker = "'.rel.text.standby_twi_" + name + "'"
                     entries = relocations.split(marker, 1)[1].split('Relocation section', 1)[0]
                     found = re.findall(r'^([0-9a-f]{8})\s+\S+\s+(R_ARM_\w+)\s+\S+\s+(\S+)', entries, re.M)
                     self.assertEqual([(int(a, 16), kind, target) for a, kind, target in found], wanted)
             subprocess.run([CROSS + 'ld', '-T', SOURCE / 'twi.lds', out / 'twi-transfer.o',
-                            out / 'twi.o', '-o', out / 'twi.elf'], check=True)
-            self.assertFalse(subprocess.check_output([CROSS + 'nm', '-u', out / 'twi.elf']).strip())
+                            out / 'twi.o', '-o', out / 'twi.elf'], check=True, timeout=60)
+            self.assertFalse(subprocess.check_output([CROSS + 'nm', '-u', out / 'twi.elf'], timeout=60).strip())
             subprocess.run([CROSS + 'objcopy', '-O', 'binary', '-j', '.text', out / 'twi.elf',
-                            out / 'twi.bin'], check=True)
+                            out / 'twi.bin'], check=True, timeout=60)
             body = bytearray((out / 'twi.bin').read_bytes())
             self.assertEqual(len(body), 932)
             # Mask only each real MOVW/MOVT immediate, keeping opcode and register bits.
@@ -80,14 +80,14 @@ class StandbyTwiTests(unittest.TestCase):
             self.assertEqual(hashlib.sha256(body).hexdigest(),
                              '074dbdd7b7e37cda4b0c3c8bb47771cba66f8d17c81b27e59e365086f1b358b4')
             subprocess.run([CROSS + 'objcopy', '-O', 'binary', '-j', '.rodata', out / 'twi.elf',
-                            out / 'bases.bin'], check=True)
+                            out / 'bases.bin'], check=True, timeout=60)
             self.assertEqual((out / 'bases.bin').read_bytes(),
                              b''.join(address.to_bytes(4, 'little') for address in
                                       (0x02502000, 0x02502400, 0x02502800, 0x02502c00, 0x02503000)))
             subprocess.run([CROSS + 'gcc', '-static', *FLAGS, '-Wall', '-Wextra', '-I' + str(SOURCE),
                             ROOT / 'tests/release/stock_optee_standby_twi_guest.c',
                             out / 'twi-transfer.o', out / 'twi.o', SOURCE / 'pmic.c',
-                            '-o', out / 'guest'], check=True)
+                            '-o', out / 'guest'], check=True, timeout=60)
             subprocess.run(['qemu-arm', out / 'guest'], check=True, timeout=120)
 
 
