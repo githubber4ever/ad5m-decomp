@@ -72,6 +72,9 @@
 // virtuals/data, so the chain QDialog->QWidget->QObject keeps
 // that slot. Real QString is a single Data* (4B ARM32),
 // matching the stub member at GuiderWifi +0x38.
+#ifndef QT_NO_EXCEPTIONS
+#define QT_NO_EXCEPTIONS
+#endif
 #if defined(__has_include) && __has_include(<QtCore/QString>) && __has_include(<QtCore/QObject>) && __has_include(<QtGui/QWidget>) && __has_include(<QtGui/QDialog>)
 #include <QtCore/QString>
 #include <QtCore/QObject>
@@ -80,6 +83,14 @@
 #include <QtGui/QWidget>
 #include <QtGui/QDialog>
 #include <QtGui/QPushButton>
+#include <QtGui/QLabel>
+#include <QtCore/QDebug>
+enum APIType { APIType_0 = 0, APIType_1 = 1, APIType_5 = 5 };
+class SerialObject {
+public:
+    void setNozzleHeat(int temp);
+    QString sendGcodeCmd(QString cmd, bool wait = true, APIType type = APIType_0, bool a = false, bool b = false);
+};
 extern void qDebug(const char *, ...);
 #else
 // Stub branch only: UND _Z6qDebugPKcz in firmwareExe (.dynsym).
@@ -1043,3 +1054,62 @@ void GuiderWifi::startInitWiFiList()
     getWIFIList();
     getShowList(m_pageIndex);
 }
+
+// NetworkStatic / SetFanDialog destructors (networkStatic.cpp /
+// setFanDialog.cpp TUs), real-Qt branch only: stock -O2 under
+// QT_NO_EXCEPTIONS (cleanup-only landing pads, Stream type=2
+// qCritical). Real QDialog head ends at +0x14 (ui first member).
+// Singleton slots sit 16B after the TU file-local ICON_PATH
+// (_ZL9ICON_PATH @0x6a203c / @0x6a2284; inst @0x6a204c /
+// @0x6a2294), canonical ff_batch11_print_wifi.cpp spelling.
+// Bodies hosted here pending metadata binding to their class TUs.
+#if defined(__has_include) && __has_include(<QtGui/QDialog>)
+static QString ICON_PATH;
+
+namespace Ui {
+struct NetworkStatic {
+    void *pad_00;
+};
+struct SetFanDialog {
+    void *pad_00;
+};
+} // namespace Ui
+
+class NetworkStatic : public QDialog {
+public:
+    static NetworkStatic *instNetworkStatic;
+    Ui::NetworkStatic *ui; // +0x14
+    virtual ~NetworkStatic();
+};
+
+// ADDRESS: FIRMWAREEXE 0x00112750
+// SYMBOL: _ZN13NetworkStaticD1Ev
+NetworkStatic::~NetworkStatic()
+{
+    qCritical() << "../source/UI/networkStatic.cpp" << "~NetworkStatic";
+    NetworkStatic **instSlot = reinterpret_cast<NetworkStatic **>(reinterpret_cast<char *>(&ICON_PATH) + 16);
+    if (*instSlot) {
+        Ui::NetworkStatic *oldUi = ui;
+        *instSlot = 0;
+        delete oldUi;
+    }
+}
+
+class SetFanDialog : public QDialog {
+public:
+    static SetFanDialog *instSetFanDialog;
+    Ui::SetFanDialog *ui; // +0x14
+    virtual ~SetFanDialog();
+};
+
+// ADDRESS: FIRMWAREEXE 0x0019a7ec
+// SYMBOL: _ZN12SetFanDialogD1Ev
+SetFanDialog::~SetFanDialog()
+{
+    qCritical() << "../source/dialog/setFanDialog.cpp" << "~SetFanDialog";
+    SetFanDialog **instSlot = reinterpret_cast<SetFanDialog **>(reinterpret_cast<char *>(&ICON_PATH) + 16);
+    Ui::SetFanDialog *oldUi = ui;
+    *instSlot = 0;
+    delete oldUi;
+}
+#endif
