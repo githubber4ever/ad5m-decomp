@@ -21,7 +21,7 @@ def _find_cross():
     # PATH-relative CROSS_COMPILE (e.g. "arm-linux-gnueabi-") must win
     # verbatim; Path(prefix+'gcc').is_file() alone would miss it and
     # silently fall through to the in-tree pinned path.
-    if env and shutil.which(env + 'gcc'):
+    if env and shutil.which(env + 'gcc') and shutil.which(env + 'readelf'):
         return env
     candidates = [env,
                   str(ROOT / 'vendor/toolchains/'
@@ -48,7 +48,7 @@ def _find_cross():
                               'gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/'
                               'arm-linux-gnueabi-'))
     for prefix in candidates:
-        if prefix and Path(prefix + 'gcc').is_file():
+        if prefix and Path(prefix + 'gcc').is_file() and Path(prefix + 'readelf').is_file():
             return prefix
     # PATH-relative CROSS_COMPILE (e.g. "arm-linux-gnueabi-") must survive
     # verbatim so skipUnless(shutil.which(...)) can find it on PATH; only

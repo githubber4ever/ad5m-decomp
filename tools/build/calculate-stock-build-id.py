@@ -35,6 +35,13 @@ _MALFORMED = tuple(exc for exc in (
     ELFError, IndexError, struct.error, TypeError, ConstructError) if exc is not None)
 
 
+def _json_fields(header):
+    # pyelftools field types vary by version (bytes for some header
+    # fields); normalize so --headers JSON never leaks TypeError.
+    return {key: bytes(value).hex() if isinstance(value, (bytes, bytearray)) else value
+            for key, value in header.items()}
+
+
 def _section_name(section):
     name = section.name
     if isinstance(name, (bytes, bytearray)):
@@ -84,7 +91,7 @@ def calculate(data, include_headers=False):
             except _MALFORMED as error:
                 raise ValueError(f'malformed ELF: {error}') from error
             headers['program'].append({'index': index,
-                'fields': dict(segment_header),
+                'fields': _json_fields(segment_header),
                 'hashed_bytes': data[offset:offset + 32].hex()})
     for index, section in enumerate(elf.iter_sections()):
         offset = elf['e_shoff'] + index * 40
@@ -99,7 +106,7 @@ def calculate(data, include_headers=False):
         skipped = (section['sh_type'] == 'SHT_NOBITS'
                    or section_name in {'.symtab', '.strtab', '.shstrtab'})
         entry = {'index': index, 'name': section_name,
-                 'fields': dict(section.header, sh_offset=0),
+                 'fields': dict(_json_fields(section.header), sh_offset=0),
                  'hashed_bytes': header.hex(), 'contents_hashed': not skipped}
         if include_headers:
             headers['section'].append(entry)
