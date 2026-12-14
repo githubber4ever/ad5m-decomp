@@ -108,13 +108,12 @@ public:
 // SelectFilament/Language UI, .symtab FILE selectFilament.cpp/language.cpp),
 // never LIBRARY. Toml rows 0x001248c0..0x00126ba0 (13 pressed handlers)
 // are sourceless orphans (size+cflags+RELOC only, no file/kind/symbol/name):
-// do NOT plain `rebrew source register` this file: it guesses
-// `_Language::on_btn*_pressed` (unmangled) for the orphans, not the
-// stock symtab symbols (`_ZN8Language21on_btnChinese_pressedEv` etc.,
-// cf. SYMBOL annotation lines below). Backfill file/kind/name per VA and
-// rename symbol to the SYMBOL annotation value, or register with the stock
-// mangled symbol explicitly; do not match-lib these VAs against
-// Qt/third_party.
+// do NOT apply plain `rebrew source register` to this file without
+// review: --dry-run currently reports 37 functions, but the orphans
+// still lack file/kind/name/symbol, so any apply must first backfill
+// those per VA from the SYMBOL annotation lines below (stock symtab
+// symbols `_ZN8Language21on_btnChinese_pressedEv` etc.), not guessed
+// names; do not match-lib these VAs against Qt/third_party.
 // Bodies grouped class-owned in VA order: SelectFilament
 // 0x001195d8..0x001196e4, then Language pressed+clicked
 // 0x001248c0..0x00126f8c (pressed 0x001248c0..0x00126ba0 before

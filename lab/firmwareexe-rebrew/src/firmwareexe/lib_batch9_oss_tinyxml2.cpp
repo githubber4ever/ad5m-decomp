@@ -61,11 +61,14 @@ class XMLVisitor;
 // (aliyun-oss-cpp-sdk), no file=): their bodies live here
 // (RELOC-verified, cf. SYMBOL annotation lines below), but plain
 // `rebrew source binding rebind <va> src/firmwareexe/lib_batch9_oss_tinyxml2.cpp`
-// currently fails (`must compile one unambiguous definition` /
-// `outside the target/shared source discovery roots`), and plain
-// `source register` aborts on the name mismatch; rebind only via a
-// reviewed binding with the stock mangled symbol, never by
-// hand-editing the toml.
+// currently fails (`target FIRMWAREEXE must compile one unambiguous
+// definition of '_ZN12AlibabaCloud3OSS8tinyxml27StrPair10TransferToEPS2_'`;
+// even already-bound VAs in this file fail the same check), and plain
+// `source register` aborts (`FIRMWAREEXE.0x349fa4 names
+// '_ZN12AlibabaCloud3OSS8tinyxml27StrPair10TransferToEPS2_'; use
+// source rename`); rebind only via a reviewed binding with the stock
+// mangled symbol once rebrew's unambiguous-definition check passes,
+// never by hand-editing the toml.
 // Class decls hoisted above; bodies in global VA order (verified
 // against stock .symtab FUNC VAs, e.g. StrPair::TransferTo
 // 0x00349fa4 < Reset 0x00349ff0, XMLPrinter::Print 0x0034d598 <
