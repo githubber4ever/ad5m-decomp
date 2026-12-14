@@ -16,6 +16,24 @@
 // Skeletons stay outside src/ so rebrew test --all only
 // compiles verified TUs.
 
+// Meta/vtable evidence (firmwareExe .symtab, sec15 .rodata unless
+// noted): _ZN10NimManager16staticMetaObjectE @0x3e7788 (16B) =
+// [superdata _ZN7QObject16staticMetaObjectE @0x6a14b8 (16B sec26),
+// stringdata _ZL29qt_meta_stringdata_NimManager @0x3e7798 (173B:
+// "NimManager\0\0sigNimConnected()\0sigNimLoginFailed()\0msg\0sigNimRecvMsg(std::string)\0sigLogoutPre()\0sigLogouted()\0sigNimDisconnected()\0sigUpdateMsg()\0delayLogin()\0nimCleanup()\0\0"),
+// data _ZL23qt_meta_data_NimManager @0x3e7848 (240B); 14-word header
+// [rev=6, classname=0, classinfo 0/0, methods=9 @word14,
+// props/enums/ctors 0/0, flags=0, signals=7], extradata @0x3e7990];
+// _ZTI10NimManager @0x3e7948 (12B) base word+8 = _ZTI7QObject
+// @0x6a14d8 (8B sec26) -- QObject-derived. _ZTV10NimManager
+// @0x3e7958 (56B): words [0, _ZTI10NimManager, metaObject 0x271e25,
+// qt_metacast 0x272015, qt_metacall 0x272041, D1 0x255369 (870B,
+// below), D0 0x2556d1, ...] -- D1/D0 at slots 3/4 (+0x0c/+0x10).
+// Signal indices 0..6 are the 7 signals above (activate indices
+// must stay within 0..6); moc_metacall.cpp bound (_id<9) matches
+// methods=9. Singleton _ZN10NimManager14instNimManagerE @0x6a2574
+// (4B sec26 .bss OBJECT GLOBAL).
+
 // ADDRESS: 0x00032e50
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0
 // DEMANGLED: std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Rep::_M_dispose(std::allocator<char> const&) [clone .part.0]  (68 B)

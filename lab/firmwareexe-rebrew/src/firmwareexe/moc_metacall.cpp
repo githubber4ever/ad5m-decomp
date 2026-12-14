@@ -33,7 +33,22 @@
 // QMetaObject* around; the typed tail keeps sizeof honest and is
 // codegen-neutral for qt_metacall (cf. ff_batch9_moc03.cpp).
 struct QMetaObject {
-    enum Call { InvokeMetaMethod = 0 };
+    // Qt 4.8.6 qobjectdefs.h Call enumerators in order (canonical
+    // ff_batch9_moc03.cpp / ff_batch9_moc07.cpp stubs); this TU
+    // only compares InvokeMetaMethod, so completing the enum is
+    // codegen-neutral and keeps the shared type identical across TUs.
+    enum Call {
+        InvokeMetaMethod = 0,
+        ReadProperty,
+        WriteProperty,
+        ResetProperty,
+        QueryPropertyDesignable,
+        QueryPropertyScriptable,
+        QueryPropertyStored,
+        QueryPropertyEditable,
+        QueryPropertyUser,
+        CreateInstance
+    };
     const QMetaObject *superdata;
     const char *stringdata;
     const uint32_t *data;

@@ -12,6 +12,23 @@
 // scope). moc_setTempDialog.cpp is 6/7 matched (tu-coverage).
 // Keep skeleton outside src/; do not hand-edit toml.
 
+// Meta/vtable evidence (firmwareExe .symtab, sec15 .rodata unless
+// noted): _ZN13SetTempDialog16staticMetaObjectE @0x3daed0 (16B) =
+// [superdata _ZN7QDialog16staticMetaObjectE @0x6a14c8 (16B sec26),
+// stringdata _ZL32qt_meta_stringdata_SetTempDialog @0x3daee0 (451B),
+// data _ZL26qt_meta_data_SetTempDialog @0x3db0a4 (460B); 14-word
+// header [rev=6, classname=0, classinfo 0/0, methods=20 @word14,
+// props/enums/ctors 0/0, flags=0, signals=1], extradata @0x3db398];
+// _ZTI13SetTempDialog @0x3db280 (12B) base word+8 = _ZTI7QDialog
+// @0x6a17f0 (12B sec26) -- QDialog-derived. _ZTV13SetTempDialog
+// @0x3db290 (264B): words [0, _ZTI13SetTempDialog, metaObject
+// 0x26b10d, qt_metacast 0x26b209, qt_metacall 0x26b235, D1/D2
+// 0x117735 (416B, below), D0 0x1178dd, ...] -- D1/D0 at slots 3/4.
+// The single signal is index 0 (sig_sendValue(int)); slots 1..19
+// must not be emitted via QMetaObject::activate. Singleton
+// _ZN13SetTempDialog17instSetTempDialogE @0x6a2054 (4B sec26 .bss
+// OBJECT GLOBAL).
+
 // ADDRESS: 0x000373fc
 // SYMBOL: _GLOBAL__sub_I__ZN13SetTempDialog17instSetTempDialogE
 // DEMANGLED: _GLOBAL__sub_I__ZN13SetTempDialog17instSetTempDialogE  (54 B)

@@ -66,6 +66,10 @@ struct QMetaObject {
     const unsigned int *data;
     const void *extradata;
 };
+// Binary SMO objects are 16B (e.g. _ZN11GuiderStart16staticMetaObjectE
+// @0x3e07f0 16B .rodata); pin the stub so a future field edit cannot
+// silently change sizeof. Compile-time only, codegen-neutral.
+typedef char GuiderStart_QMetaObjectSizeCheck[(sizeof(QMetaObject) == 16) ? 1 : -1];
 #endif
 
 // _ZTV11GuiderStart @0x3e08d8 (264B .rodata): primary slots

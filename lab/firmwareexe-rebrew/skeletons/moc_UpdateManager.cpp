@@ -10,6 +10,23 @@
 // unmatched remainder; generated moc_* methods stay separated
 // from the class TU. Do not hand-edit toml to bind it.
 
+// Meta/vtable evidence (firmwareExe .symtab, sec15 .rodata unless
+// noted): _ZN13UpdateManager16staticMetaObjectE @0x3ddf28 (16B) =
+// [superdata _ZN7QObject16staticMetaObjectE @0x6a14b8 (16B sec26),
+// stringdata _ZL32qt_meta_stringdata_UpdateManager @0x3ddf38 (85B:
+// "UpdateManager\0\0sig_findNewVersion()\0sig_isTheLatestVersion()\0sig_upgradeCompleted()\0\0"),
+// data _ZL26qt_meta_data_UpdateManager @0x3ddf90 (120B);
+// 14-word header [rev=6, classname=0, classinfo 0/0, methods=3
+// @word14, props/enums/ctors 0/0, flags=0, signals=3], extradata
+// @0x3de060]; _ZTI13UpdateManager @0x3de018 (12B) base word+8 =
+// _ZTI7QObject @0x6a14d8 (8B sec26) -- QObject-derived, matching
+// moc_metacall.cpp QObject dispatch (not QDialog).
+// _ZTV13UpdateManager @0x3de028 (56B): words [0, _ZTI13UpdateManager,
+// metaObject 0x26c271, qt_metacast 0x26c2e9, qt_metacall 0x26c315,
+// D1/D2 0x1553dd, D0 0x155a75, ...] -- D1/D0 follow the Qt meta trio
+// at slots 3/4 (+0x0c/+0x10 from vptr). No instUpdateManager symbol
+// exists in .symtab (no singleton OBJECT for this class).
+
 // ADDRESS: 0x00039fb4
 // SYMBOL: _GLOBAL__sub_I__ZN13UpdateManager18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 // DEMANGLED: _GLOBAL__sub_I__ZN13UpdateManager18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv  (54 B)
