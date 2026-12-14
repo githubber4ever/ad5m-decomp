@@ -153,14 +153,35 @@ namespace Ui { class NetworkMode; }
 // +0x14 and sizeof(NetworkMode)==0x18 under both views: stub
 // QDialog 8B (vptr+d_ptr via QObject) -> pad 0x0c, real Qt
 // QDialog 0x14 -> pad 0 (zero-size array, GNU extension in
-// C++11); fixed stubGapToUi14[0x0c] put ui at +0x20/sizeof 0x24 under
-// real Qt, breaking the static_assert below. Declaration-only
-// in this TU (no use), so anchored qt_static_metacall bytes
-// are unaffected (stub pad size unchanged at 0x0c).
+// C++11); fixed-shape pad[0x0c] put ui at +0x20/sizeof 0x24 under
+// real Qt, breaking the static_assert below. The 0x0c stub bytes
+// are real QWidget storage absent from the stub chain (canonical
+// machine_info.cpp chain, same offsets there): +0x08 QPaintDevice
+// vptr (secondary vtable at _ZTV11NetworkMode+0xec, ctor stores it
+// at [this,#8] 0x1e6a94), +0x0c QPaintDevice painters ushort +
+// 2B tail pad, +0x10 QWidgetData *data (qwidget.h). QDialog adds
+// no data members, so ui is the first derived member at +0x14
+// under both views. Declaration-only in this TU (no use), so
+// anchored qt_static_metacall bytes are unaffected (stub pad
+// size unchanged at 0x0c).
 class NetworkMode : public QDialog {
 public:
-    uint8_t stubGapToUi14[0x14 - sizeof(QDialog)]; // stub QDialog 8B -> ui at +0x14 (ctor 0x1e6a9a)
+    uint8_t pad0[0x14 - sizeof(QDialog)]; // +0x08..+0x13 QWidget/QPaintDevice storage (see above); 0x0c stub / 0 real Qt
+    // Stock singleton: _ZN11NetworkMode15instNetworkModeE @0x6a239c
+    // (4B OBJECT GLOBAL, .bss; settings_ui.cpp/ff_batch11_mainwindow.cpp
+    // spelling). Declared-only here (no odr-use in this TU, so no
+    // symbol emitted; static, no layout effect).
+    static NetworkMode *instNetworkMode;
     Ui::NetworkMode *ui;  // +0x14 (ctor 0x1e6a9a store, enableSwitch 0x1e68a0 load)
+    // .symtab: C1/C2 @0x1e6a74 (0x4c0 B, `str r0,[r5,#0x14]` ui store
+    // above; settings_ui.cpp `NetworkMode(QWidget *parent = 0)`).
+    // Declared-only here: ctor body belongs to no moc TU row.
+    NetworkMode(QWidget *parent = 0);
+    // .symtab: _ZN11NetworkMode13createPrintIdEv @0x1e63a0 (0x19e B);
+    // on_reflash_clicked @0x1e68ac (4B) is a tail branch to it
+    // (`b.w #0x1e63a0`), ff_batch7_ui.cpp declares it the same way.
+    // Declared-only here (no call in this TU).
+    void createPrintId();
     void on_switchMode_clicked();
     void on_reflash_clicked();
     void enableSwitch();
