@@ -601,8 +601,8 @@ void CustomTemp::on_cancel_clicked()
 // GuiderLevelPrint (+ GuiderStart/GuiderFilament companions) & GuiderWifi
 // ============================================================
 // == guiderLevelPrint.cpp: GuiderLevelPrint 0x00191704..0x00191c24
-// == completePrintDialog.cpp: CompletePrintDialog 0x002354a4..0x002354cc (decl with bodies below)
-// == guiderWifi.cpp: GuiderWifi 0x0023773c..0x0023b348 (decls+bodies below)
+// (decl+bodies below; completePrintDialog.cpp / guiderWifi.cpp
+// sections follow at their own decls, VA-sorted -- no merged banner.)
 
 namespace WIFINAMESPACE {
 // Canonical wifi_ap_t (ff_batch11_print_wifi.cpp): std::string ssid
@@ -813,6 +813,7 @@ void GuiderLevelPrint::on_drop_clicked()
     close();
 }
 
+// == completePrintDialog.cpp: CompletePrintDialog 0x002354a4..0x002354cc (decl with bodies below)
 // Stock base is QDialog (_ZTI19CompletePrintDialog base _ZTI7QDialog,
 // ff_batch9_qwidget_thunks.cpp), not QWidget.
 class CompletePrintDialog : public QDialog {
@@ -849,6 +850,7 @@ void CompletePrintDialog::on_next_clicked()
     close();
 }
 
+// == guiderWifi.cpp: GuiderWifi 0x0023773c..0x0023b348 (decls+bodies below)
 // firmwareExe .symtab: _ZN15WaitMovieDialog19instWaitMovieDialogE
 // @0x6a1dfc, OBJECT GLOBAL sec26 (.bss), size 4 (declared below via
 // the static member; defined in the owning TU, never here);

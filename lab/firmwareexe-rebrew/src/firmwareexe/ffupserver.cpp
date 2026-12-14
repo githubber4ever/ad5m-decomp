@@ -364,7 +364,8 @@ int CloudClient::updateSnapshot(const std::string &path)
 }
 
 namespace ffupserver {
-// == UpdateServerImpl.cpp: UpdateServerImpl 0x002ce630..0x002cef2c & ffupserver::NetworkManager 0x002d2604
+// == UpdateServerImpl.cpp: UpdateServerImpl 0x002ce630..0x002cef2c
+// (ffupserver::NetworkManager section below at its decl; VA-sorted)
 
 // Types for the canonical UpdateServerImpl head (ff_batch10_o0_sdk2.cpp):
 // CheckParam 0x3c and DownloadParam 0x18 spelled with their evidenced
@@ -514,6 +515,7 @@ bool ffupserver::UpdateServerImpl::isResponseCodeSuccess(int code)
     return code == 200 || code == 0;
 }
 
+// == NetworkManager.cpp [ffupserver]: ffupserver::NetworkManager 0x002d2604 (distinct from ::NetworkManager above)
 class NetworkManager {
 public:
     double m_resumeFrom;                          // +0x00 (ff_batch10_o0_sdk2.cpp download(): m_resumeFrom=(double)pos, curl resume 30116; o0_extra ProgressCtx baseOffset)
