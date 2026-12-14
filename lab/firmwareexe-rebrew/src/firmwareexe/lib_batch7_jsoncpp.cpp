@@ -53,6 +53,17 @@
 // within each section, not global VA order across the two TUs).
 // Do not split without a rebind; do not merge with jsoncpp.cpp
 // (-O0 without -fno-exceptions, interleaving VAs) or -O2/-O3 TUs.
+// STT_FILE audit 2026-12-14: Section 1 anchors map to stock
+// json_value.cpp/json_reader.cpp/json_writer.cpp (tu-coverage.txt
+// 128/499, 108/585, 26/115 -- upstream jsoncpp split TUs, VA
+// 0x002ad71c..0x002c7050) and Section 2 to the OSS vendored
+// jsoncpp.cpp FILE block (1003/1050, 0x002fe338..0x00349f48);
+// Section 1's three stock TUs share identical -O0 -std=gnu++11
+// -fno-exceptions flags, so this file is their already-consolidated
+// class-owned TU (Json::Value/Reader/Writer etc., VA-ordered per
+// section below). Splitting Section 1 per stock file would need a
+// rehome/rebind per row plus -fno-exceptions unification with the
+// interleaving jsoncpp.cpp (-O0, no -fno-exceptions) -- not done.
 
 // =====================================================================
 // Section 1: Json (upstream jsoncpp json_value/json_reader/

@@ -15,7 +15,15 @@
 //     setRegionDomains @0x000f47e0 follows setBootstrapUrl
 //     @0x000f4780: same original Config TU, split here only by layout
 //     + per-row cflags. Unifying layouts/flags is owned by
-//     firmwareexe-qt-and-types + a rebind, so keep separate. The three
+//     firmwareexe-qt-and-types + a rebind, so keep separate.
+//     STT_FILE audit 2026-12-14: anchors map to Config.cpp
+//     (181/202 per tu-coverage.txt; getBootstrapUrl 0xecc30,
+//     setRegionDomains 0xf47e0 VA-interior to Config block) and
+//     ServerListener.cpp (13/66; thunks 0xffc40/0xffc5c) -- two
+//     stock TUs, no shared class, so no in-TU merge; cross-TU
+//     consolidation needs rehome to out-of-scope owners
+//     (ff_batch8_config_get/set, polar_flash_client.cpp) plus
+//     flag/layout unification, not a plain move. The three
 //     qDebug setters were class-blocked into this cluster (previously
 //     stranded after the ServerListener thunks, breaking VA order);
 //     they share this TU's layout/flags, so grouping is codegen-neutral

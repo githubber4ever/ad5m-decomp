@@ -39,6 +39,13 @@
 // out-of-scope owners and rebinding in rebrew-functions.toml
 // (rehome refuses C++ methods; rebind refuses .cpp -- see
 // ff_batch8_singletons.cpp header), so the split is retained.
+// STT_FILE audit 2026-12-14: tu-coverage.txt moc_networkMode.cpp
+// (5/6, 282B) is the sole stock TU for both anchored VAs
+// (0x270304/0x27031c, -O2 project-default, no per-row pin) --
+// already the class-owned moc fragment; the remaining moc trio
+// VAs live in out-of-scope moc_meta_object/moc_metacast/
+// moc_metacall.cpp owners (see above), so no further in-scope
+// consolidation exists for this TU.
 //
 // Qt meta-object evidence (.symtab): _ZTI11NetworkMode @0x3e52f4
 // (12B, .rodata) base pointer == _ZTI7QDialog @0x6a17f0, and

@@ -37,6 +37,15 @@
 // these bodies stay here until a rebind re-earns RELOC at the
 // target TU (see per-class notes); do not merge with -O0 ffsdk or
 // real-Qt -ffunction-sections TUs.
+// STT_FILE audit 2026-12-14: the 7 anchored VAs map to 7 distinct
+// stock TUs (showFileList.cpp/settings.cpp/Wifi.cpp/DownLoadFile.cpp/
+// orcaMulticast.cpp/CameraFacade.cpp/guiderWifi.cpp per tu-coverage.txt),
+// VA-ascending, all -O2 project-default; no two share a stock TU, so
+// no in-TU merge exists. Splitting per class into its canonical TU
+// needs `rebrew source rehome` to an out-of-scope owner file plus a
+// rebind re-earning RELOC at that TU's flags/layout (probed: rehome
+// dry-run refuses unless destination already defines the body) --
+// kept as VA-ordered residual TU, per-class headers below.
 struct QMetaObject {
     enum Call {
         InvokeMetaMethod = 0, ReadOnly = 1, Write = 2,
@@ -253,7 +262,7 @@ public:
 }
 
 // ============================================================
-// ShowFileList::refreshCheckBox
+// ShowFileList::refreshCheckBox (showFileList.cpp stock TU)
 // ============================================================
 
 // _ZTI12ShowFileList @0x3d5250 (12B) base word +8 = 0x6a17f0 =
@@ -357,7 +366,7 @@ QString ShowFileList::DatetimeToString(long datetime)
 }
 
 // ============================================================
-// Settings::showStepDetail
+// Settings::showStepDetail (settings.cpp stock TU)
 // ============================================================
 
 // _ZTI8Settings @0x3d5f00 (12B) base word +8 = 0x6a17f0 =
@@ -493,7 +502,7 @@ void Settings::showStepDetail()
 }
 
 // ============================================================
-// WIFINAMESPACE::isCountryKeyLine
+// WIFINAMESPACE::isCountryKeyLine (Wifi.cpp stock TU)
 // ============================================================
 
 namespace WIFINAMESPACE {
@@ -521,7 +530,7 @@ bool WIFINAMESPACE::isCountryKeyLine(const std::string &line)
 }
 
 // ============================================================
-// DownLoadFile::downloadSaveToStr
+// DownLoadFile::downloadSaveToStr (DownLoadFile.cpp stock TU)
 // ============================================================
 
 // Canonical libcurl surface per ff_batch10_net_cloud.cpp (CURL
@@ -596,7 +605,7 @@ int DownLoadFile::downloadSaveToStr(const char *url, char *out)
 }
 
 // ============================================================
-// OrcaMulticast::stop
+// OrcaMulticast::stop (orcaMulticast.cpp stock TU)
 // ============================================================
 
 // Decl-only ::Utils surface needed only by stop() below: canonical
@@ -693,7 +702,7 @@ int OrcaMulticast::stop()
 }
 
 // ============================================================
-// CameraFacade::~CameraFacade
+// CameraFacade::~CameraFacade (CameraFacade.cpp stock TU)
 // ============================================================
 
 // No CameraBase symbol exists in firmwareExe .symtab (0 hits)
@@ -756,7 +765,7 @@ CameraFacade::~CameraFacade()
 
 
 // ============================================================
-// GuiderWifi::hideOneLableDialog
+// GuiderWifi::hideOneLableDialog (guiderWifi.cpp stock TU)
 // ============================================================
 
 // firmwareExe .symtab: _ZN15WaitMovieDialog19instWaitMovieDialogE
