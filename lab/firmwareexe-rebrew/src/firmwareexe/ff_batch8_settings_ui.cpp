@@ -692,13 +692,13 @@ void Print::connectOrcaServer(bool enable)
 {
     if (enable) {
         if (MainWindow::instMainWindow->m_orcaServer) {
-            QObject::connect(MainWindow::instMainWindow->m_orcaServer, "2sendPrintFile(std::string)", this, "1doAppPrintAction(std::string)");
-            QObject::connect(MainWindow::instMainWindow->m_orcaServer, "2sendPrintStateClear(std::string)", this, "1doPrintStateClear(std::string)");
+            QObject::connect(MainWindow::instMainWindow->m_orcaServer, "2sig_printAction(std::string)", this, "1doAppPrintAction(std::string)");
+            QObject::connect(MainWindow::instMainWindow->m_orcaServer, "2sig_printStateClear(std::string)", this, "1doPrintStateClear(std::string)");
         }
     } else {
         if (MainWindow::instMainWindow->m_orcaServer) {
-            QObject::disconnect(MainWindow::instMainWindow->m_orcaServer, "2sendPrintFile(std::string)", this, "1doAppPrintAction(std::string)");
-            QObject::disconnect(MainWindow::instMainWindow->m_orcaServer, "2sendPrintStateClear(std::string)", this, "1doPrintStateClear(std::string)");
+            QObject::disconnect(MainWindow::instMainWindow->m_orcaServer, "2sig_printAction(std::string)", this, "1doAppPrintAction(std::string)");
+            QObject::disconnect(MainWindow::instMainWindow->m_orcaServer, "2sig_printStateClear(std::string)", this, "1doPrintStateClear(std::string)");
         }
     }
 }
