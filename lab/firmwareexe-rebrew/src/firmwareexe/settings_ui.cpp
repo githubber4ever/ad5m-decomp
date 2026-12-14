@@ -578,6 +578,18 @@ public:
     uint8_t pad[0xa0 - 0x08];
     CameraFacade();
     bool getCameraRunning();
+    // _ZTV12CameraFacade @0x3e5f00 (56B) slots 0-4: metaObject/
+    // qt_metacast/qt_metacall/D1/D0; _ZTI12CameraFacade @0x3e5ef0
+    // base _ZTI7QObject @0x6a14d8 (8B). Declaration-only here:
+    // unique_ptr delete already dispatches via inherited D0 slot
+    // +0x10, and naming the overrides pins the .symtab identities
+    // (staticMetaObject @0x3e5e20 16B, qt_meta_data 100B rev6,
+    // 2 signals sig_mainCameraStatus/sig_cameraHappendError).
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual ~CameraFacade();
+    static const QMetaObject staticMetaObject;
 };
 
 namespace ffsdk {
@@ -897,7 +909,13 @@ public:
     void doRecommendX();
     void doRecommendY();
 
+    // _ZTV8Settings @0x3d5f10 (264B) slots 0-4: metaObject/
+    // qt_metacast/qt_metacall/D1/D0 overrides; declarations only
+    // (qt_metacast/D1 bodies in moc/dtor TUs) so slot offsets
+    // (+0x00/+0x04/+0x08/+0x0c/+0x10) stay exact under stub Qt.
     const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *clname);
+    virtual ~Settings();
     // Signals 0..7 in qt_meta_data_Settings (flags=5), in order:
     // sig_homeFinished, sig_doAutoCalibrationMesh, setMainWindowButtonEnable,
     // sig_recommendX/Y, sig_shapeComplete, sig_PidComplete, sig_saveCfg.
@@ -975,6 +993,13 @@ public:
     int m_minTemp;      // +0x1c
     int m_curTemp;      // +0x20
     static const QMetaObject staticMetaObject;
+    // _ZTV10CustomTemp @0x3df5d0 (264B) slots 0-4 overrides;
+    // declaration-only (bodies in moc/dtor TUs). Signal index 0
+    // below matches qt_meta_data_CustomTemp @0x3df3f8 (440B,
+    // signalCount=1: sig_sendValue(int)).
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *clname);
+    virtual ~CustomTemp();
     inline void sig_sendValue(int _t1) { void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) }; QMetaObject::activate(this, &staticMetaObject, 0, _a); }
     void on_decrease_clicked();
     void on_increase_clicked();

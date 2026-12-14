@@ -121,10 +121,20 @@ public:
     void on_back_clicked();
     void on_drop_clicked();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+    // _ZTV11GuiderStart @0x3e08d8 (264B): slots 0-4 are these
+    // overrides (metaObject/qt_metacast/qt_metacall/D1/D0), then
+    // QWidget/QDialog slots follow; declaration-only here (bodies
+    // in moc_meta_object/moc_metacast/moc_metacall + dtor TU) so
+    // virtual offsets match without emitting a second vtable.
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~GuiderStart();
+    // _ZN11GuiderStart16staticMetaObjectE @0x3e07f0 (16B .rodata:
+    // superdata QDialog::staticMetaObject @0x6a14c8, stringdata
+    // @0x3e0800 68B, data @0x3e0844 120B, extradata @0x3e09e0);
+    // declaration-only, sole definition in moc_meta_object.cpp.
+    static const QMetaObject staticMetaObject;
 };
 // Layout pins: ui must stay at +0x14 and sizeof at 0x18 under both
 // stub (sizeof(QDialog)==4) and real-Qt (0x14) arms.
