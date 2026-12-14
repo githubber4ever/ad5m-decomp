@@ -16,13 +16,13 @@
 // class bodies (onReadFileData/videoOnReadFileData/timezoneWriteCb/
 // wifiCountryWriteCb/fileScanThread/open_max, GlobalApplication +
 // OssLogUploader dtors, ShowFileList/Serial/License/AppRegInfo/
-// CloudDecompressingDialog/CameraFacade/SetParameter) plus 8 Qt
+// CloudDecompressingDialog/CameraFacade/SetParameter) plus 10 Qt
 // 4.8.6 qMetaTypeDeleteHelper/qMetaTypeConstructHelper weak
 // instantiations (upstream third_party/qt/src/corelib/kernel/
 // qmetatype.h:132-144, LIBRARY not first-party FUNCTION; bodies
-// stay here while rebrew-functions.toml binds those VAs to this
-// file as kind="FUNCTION" — retiring that claim then
-// `rebrew library bind-source` retags them LIBRARY, see below).
+// stay here while rebrew-functions.toml binds the 8 contested VAs to
+// this file as kind="FUNCTION" — no current CLI retags them (see
+// the qMetaType note below).
 // Default -O2 unless toml says otherwise; do not merge -O0 ffsdk
 // bodies here.
 
@@ -126,31 +126,33 @@ public:
 class QTextEdit : public QAbstractScrollArea {
 };
 
-// Qt 4.8.6 (upstream corelib/kernel/qmetatype.h
+// Qt 4.8.6 (upstream corelib/kernel/qmetatype.h:132-144
 // qMetaTypeDeleteHelper/qMetaTypeConstructHelper<T>): weak template
-// instantiations 0x0005dbe8..0x0005dc4c from the stock mainWindow TU.
-// Third-party LIBRARY code, not first-party FUNCTION; the two Ss
-// instantiations @0x0005dc68/0x0005dcb4 are sourceless LIBRARY rows
-// (note "Qt 4.8.6"). Bodies are emitted only here — lib_batch9_oss_dtors.cpp
-// (-O0 -fno-exceptions OSS dtors) declares but never defines them, so
-// duplicating them there would emit the same weak symbols from an
-// incompatible-flag TU. The 8 VAs below carry bare //0x comments,
-// not ADDRESS anchors: explicit template instantiations have no
-// single source declaration to anchor, and a stacked ADDRESS line
-// errors "address must precede exactly one declaration" (same
-// pattern as lib_batch7_tinyxml2.cpp MemPoolT instantiations).
-// They are still bound in rebrew-functions.toml to this file as
-// kind="FUNCTION" (RELOC) — a known mis-tag: they are Qt LIBRARY
-// instantiations (bodies verbatim upstream qmetatype.h above).
-// Retagging needs
-// `rebrew source binding retire <va>` then
-// `rebrew library bind-source <va> src/firmwareexe/ff_batch8_app_helpers.cpp --symbol <sym>`
-// (bind-source refuses an active non-library claim; dry-run verified
-// 2026-12-14 for all 8 VAs); `rebrew library adopt` needs a stock
-// archive, and none links header instantiations. Until that retag
-// lands in rebrew-functions.toml (out of scope for a source-only
-// fix), the bodies must stay here or `rebrew test` finds no
-// candidate for them.
+// instantiations 0x0005dbe8..0x0005dc4c and the Ss pair
+// @0x0005dc68/@0x0005dcb4 from the stock mainWindow TU.
+// Third-party LIBRARY code, not first-party FUNCTION. Bodies are
+// emitted only here — lib_batch9_oss_dtors.cpp (-O0 -fno-exceptions
+// OSS dtors) declares but never defines them, so duplicating them
+// there would emit the same weak symbols from an incompatible-flag
+// TU. The 10 VAs below carry bare //0x comments, not ADDRESS
+// anchors: explicit template instantiations have no single source
+// declaration to anchor, and a stacked ADDRESS line errors "address
+// must precede exactly one declaration" (same pattern as
+// lib_batch7_tinyxml2.cpp MemPoolT instantiations). The 8 contested
+// VAs are bound in rebrew-functions.toml to this file as
+// kind="FUNCTION" (RELOC) — a known mis-tag; the Ss pair are
+// sourceless LIBRARY rows (note "Qt 4.8.6", 52B/100B) whose bodies
+// now also live here (scratch-compiled Ss sizes match stock
+// exactly). Retagging is blocked in rebrew 6.154.0 (verified
+// 2026-12-14): `library bind-source` refuses .cpp ("requires a
+// supported C symbol and .c source") and an active FUNCTION claim;
+// `source binding retire` succeeds but then `match-lib --apply` on
+// this file errors "a retired source binding cannot receive a
+// comparison verdict", `source binding rebind` errors "outside the
+// target/shared source discovery roots", and `library adopt` needs
+// a stock archive ("nothing to check against") — none links header
+// instantiations. Until a toml-capable verb lands, the bodies must
+// stay here or `rebrew test` finds no candidate for the 8 VAs.
 
 enum dev_action_t {};
 enum Filament_Type {};
@@ -188,6 +190,12 @@ template void *qMetaTypeConstructHelper<Filament_Type>(const Filament_Type *);
 template void *qMetaTypeConstructHelper<ExtruderType>(const ExtruderType *);
 // 0x0005dc4c
 template void *qMetaTypeConstructHelper<Icon_Type>(const Icon_Type *);
+
+// 0x0005dc68 (sourceless LIBRARY row, 52B; body here so the weak
+// instantiation is not sourceless-only)
+template void *qMetaTypeConstructHelper<std::string>(const std::string *);
+// 0x0005dcb4 (sourceless LIBRARY row, 100B)
+template void qMetaTypeDeleteHelper<std::string>(std::string *);
 
 // ============================================================
 // Free FlashForge callbacks & helpers
