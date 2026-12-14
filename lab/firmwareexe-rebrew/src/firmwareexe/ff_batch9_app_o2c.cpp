@@ -15,6 +15,18 @@
 // (anchor/binding conflict otherwise), and the toml is owned
 // outside this consolidation scope. Keep this 3-fn TU intact until
 // rehome handles .cpp methods. Do not merge with -O0 ffsdk TUs.
+// Original ownership (firmwareExe .symtab STT_FILE): the two
+// ShowFileList bodies belong to showFileList.cpp (group idx 5047+,
+// $t @0x6a2fc/0x6fbd4; neighbours preBuildPrint @0x6a374,
+// on_local/on_usb in ff_batch7_app.cpp), while updateCameraPage
+// belongs to settings.cpp (group idx 5215+, $t 0x75460..0x756d8
+// incl. setCalibratonButtonEnable.part.4, showMoveBoundaryWarning,
+// doTranslationLabel, initSetting*Widget). So this file must not
+// survive as a class-owned TU: when rebind works, preBuild* go to
+// the ShowFileList TU and updateCameraPage to the Settings TU
+// (not both to ff_batch7_app.cpp). Re-verified 2026-12-14 on
+// rebrew 6.154.0 (`source rehome` / `source binding rebind` both
+// refuse .cpp methods; see ff_batch7_app.cpp header).
 // ============================================================
 // Settings::updateCameraPage
 // ============================================================

@@ -31,6 +31,22 @@
 // .cpp methods (same blocker as ff_batch9_moc21.cpp/ff_batch9_app_o2b.cpp).
 // Duplicating the bodies here fails test with anchor/binding conflict.
 // Do not merge with -O0 ffsdk TUs.
+// STT_FILE provenance (firmwareExe .symtab): the o2c bodies are not
+// one original TU either -- preBuildCopy/preBuildRemove sit in the
+// showFileList.cpp group (symtab idx 5047+, $t anchors @0x6a2fc/
+// 0x6fbd4, adjacent to on_local/on_usb here and preBuildPrint
+// @0x6a374), while updateCameraPage sits in the settings.cpp group
+// (idx 5215+, $t @0x75460..0x756d8: setCalibratonButtonEnable.part.4,
+// showMoveBoundaryWarning, updateCameraPage, doTranslationLabel,
+// initSetting*Widget). Folding all three here would only trade one
+// mixed-class TU for another; the clean class-owned split
+// (showFileList.cpp / settings.cpp / moc_*.cpp) needs the toml
+// rebind that rehome still refuses, so keep o2c intact until then.
+// Re-verified 2026-12-14 on rebrew 6.154.0: `source rehome
+// 0x6a2fc=<o2c or this file>` still fails with "does not define
+// ShowFileList::preBuildCopy" (mangled-name form likewise);
+// `source binding rebind` fails earlier ("outside the target/shared
+// source discovery roots"). No .cpp cross-file move is available.
 
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
