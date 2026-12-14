@@ -549,9 +549,10 @@ class UploadPartCopyRequest;
 class UploadPartRequest;
 
 // Stock _ZTIN12AlibabaCloud3OSS6ClientE @0x69e1e0, 8B .data.rel.ro
-// (__class_type_info: vtable @0x6a1360 + name @0x624dd8); its
-// vtable _ZTVN12AlibabaCloud3OSS6ClientE @0x69e1c8, 24B: D1/D0=0,
-// buildHttpRequest=__cxa_pure_virtual, hasResponseError @0x350b81.
+// sec22 (__class_type_info: vtable @0x6a1360 + name @0x624dd8);
+// its vtable _ZTVN12AlibabaCloud3OSS6ClientE @0x69e1c8, 24B sec22:
+// [0, _ZTI, 0, 0, __cxa_pure_virtual @0x314dc, hasResponseError
+// @0x350b80]; slots 0/1 null = no D1/D0 in abstract Client vtable.
 class Client {
 public:
     virtual ~Client();
@@ -561,12 +562,13 @@ public:
 
 class OssClientImpl : public Client {
 public:
-    // Stock _ZTVN12AlibabaCloud3OSS13OssClientImplE @0x69d6a0, .data.rel.ro,
-    // 24B: [offset-to-top, _ZTI @0x69d6b8, D1@0x30c579, D0@0x30c5dd,
-    // buildHttpRequest@0x30c641, hasResponseError@0x30c775]. _ZTI base is
+    // Stock _ZTVN12AlibabaCloud3OSS13OssClientImplE @0x69d6a0, .data.rel.ro
+    // sec22, 24B: [0, _ZTI @0x69d6b8, D1@0x30c578, D0@0x30c5dc,
+    // buildHttpRequest@0x30c640, hasResponseError@0x30c774] (Thumb
+    // bit clear; .symtab FUNC VAs are odd). _ZTI base is
     // _ZTIN12AlibabaCloud3OSS6ClientE @0x69e1e0 (Client, abstract: its own
     // vtable @0x69e1c8 has D1/D0=0 + __cxa_pure_virtual + hasResponseError).
-    // _ZTIN12AlibabaCloud3OSS13OssClientImplE @0x69d6b8, 12B
+    // _ZTIN12AlibabaCloud3OSS13OssClientImplE @0x69d6b8, 12B sec22
     // __si_class_type_info with base _ZTI...6ClientE (word 2=0x69e1e0).
     virtual ~OssClientImpl();
     virtual std::shared_ptr<HttpRequest> buildHttpRequest(std::string const&, ServiceRequest const&, Http::Method) const; // stock _ZNK...16buildHttpRequestERKSs... @0x30c641 + upstream OssClientImpl.h:177: shared_ptr<HttpRequest> (return type not in mangling, but vtable slot identity/ABI must match Client base)
@@ -673,10 +675,10 @@ public:
 
 class OssClient {
 public:
-    // Stock _ZTVN12AlibabaCloud3OSS9OssClientE @0x69c860, .data.rel.ro,
-    // 16B: [offset-to-top, _ZTIN12AlibabaCloud3OSS9OssClientE @0x69c870,
-    // D1@0x2de19d, D0@0x2de1dd] -- destructor slots only, no other
-    // virtuals. _ZTI @0x69c870, 8B __class_type_info (no base).
+    // Stock _ZTVN12AlibabaCloud3OSS9OssClientE @0x69c860, .data.rel.ro
+    // sec22, 16B: [0, _ZTIN12AlibabaCloud3OSS9OssClientE @0x69c870,
+    // D1@0x2de19c, D0@0x2de1dc] -- destructor slots only, no other
+    // virtuals. _ZTI @0x69c870, 8B sec22 __class_type_info (no base).
     virtual ~OssClient();
     DummyOutcome ListBuckets() const;
     DummyOutcome ListBuckets(const ListBucketsRequest &request) const;

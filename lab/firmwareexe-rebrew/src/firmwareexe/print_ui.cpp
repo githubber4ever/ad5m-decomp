@@ -191,8 +191,9 @@ public:
     // 5 secondary slots). Secondary QPaintDevice vtable (object
     // offset +8, vtable words 59..65) holds _ZThn8_ thunks for
     // ~Print D1/D0, devType, paintEngine, metric.
-    // and _ZTI7QWidget @0x6a1188 (32B __vmi_class_type_info: QObject
-    // @+0, QPaintDevice @+8). QWidget size incl. d_ptr pad stays
+    // and _ZTI7QWidget @0x6a1188 (32B .bss sec26 OBJECT, R_ARM_COPY
+    // from libQtGui, __vmi_class_type_info: QObject @+0,
+    // QPaintDevice @+8). QWidget size incl. d_ptr pad stays
     // 0x14 (this+0x00 vptr, +0x04 d_ptr, +0x08 QPaintDevice vptr,
     // +0x0c..+0x13 pad) -- the QPaintDevice vptr replaces 4B of the
     // former widget_pad, so Print member offsets are unchanged.
@@ -506,6 +507,7 @@ public:
 // _ZN15AutoCloseDialog19instAutoCloseDialogE @0x6a226c and shows it.
 class AutoCloseDialog : public QDialog {
 public:
+    // _ZN15AutoCloseDialog19instAutoCloseDialogE @0x6a226c, .bss, 4B.
     static AutoCloseDialog *instAutoCloseDialog;
     AutoCloseDialog(QString text, int timeout, QWidget *parent = 0);
     // Stock alloc 28B (0x1c) for AutoCloseDialog in else-branch.
@@ -582,6 +584,10 @@ public:
     Config *m_cfg; // +0x00
     Config *configFile();
 };
+// Note: the 4B .bss object above is the function-local static inside
+// getConfigFile() (_ZZ13getConfigFilevE13getConfigFile @0x6a1fa8,
+// guard @0x6a1fa4), not a TU global; this decl names only the
+// _Z13getConfigFilev accessor (88B FUNC @0xf8300).
 extern GetConfigFile *getConfigFile();
 
 // No g_*Dialog or g_mainWindow symbols exist in firmwareExe .symtab; the
