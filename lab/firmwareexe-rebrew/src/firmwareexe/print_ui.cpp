@@ -266,16 +266,105 @@ public:
 };
 
 #ifdef PRINT_QT_STUBS
+struct QBasicAtomicInt {
+    int _v;
+    void ref() { __atomic_add_fetch(&_v, 1, __ATOMIC_RELAXED); }
+    bool deref() { return __atomic_sub_fetch(&_v, 1, __ATOMIC_RELAXED) != 0; }
+    operator int() const { return _v; }
+};
+void qFree(void *ptr);
+class QByteArray;
 class QString {
 public:
-    struct Data;
+    struct Data {
+        QBasicAtomicInt ref;
+        int alloc;
+        int size;
+        unsigned short *data;
+        unsigned short clean : 1;
+        unsigned short simpletext : 1;
+        unsigned short righttoleft : 1;
+        unsigned short asciiCache : 1;
+        unsigned short capacity : 1;
+        unsigned short reserved : 11;
+        unsigned short array[1];
+    };
     Data *d;
+    static Data shared_null;
+    QString() : d(&shared_null) { d->ref.ref(); }
     static Data *fromAscii_helper(const char *str, int size = -1);
     inline QString(const char *ch) : d(fromAscii_helper(ch)) {}
     QString(const QString &other);
-    ~QString();
+    ~QString() { if (!d->ref.deref()) free(d); }
+    static void free(Data *p);
+    static QString fromAscii(const char *str, int size = -1);
+    QByteArray toLocal8Bit() const;
+};
+class QByteArray {
+public:
+    struct Data;
+    Data *d;
+    const char *data() const;
+};
+template <typename Enum> class QFlags {
+public:
+    int i;
+    QFlags(Enum f) : i((int)f) {}
+    QFlags(const QFlags &f) : i(f.i) {}
 };
 #endif
+
+class QIODevice {
+public:
+    enum OpenModeFlag { NotOpen = 0, ReadOnly = 1, WriteOnly = 2, ReadWrite = 4 };
+};
+
+class QTextStream {
+    void *vptr_;
+    void *d_ptr;
+public:
+    QTextStream(QString *string, QFlags<QIODevice::OpenModeFlag> openMode);
+    ~QTextStream();
+    QTextStream &operator<<(const QString &s);
+    QTextStream &operator<<(const char *c);
+    QTextStream &operator<<(char c);
+    QTextStream &operator<<(float f);
+    QTextStream &operator<<(int i);
+};
+
+#ifndef PRINT_QT_STUBS
+// Real QtMsgType already defined by <QtCore/QMutex>/<QtCore/QString>
+// chain (qglobal.h); only the stub path defines it.
+#else
+enum QtMsgType { QtDebugMsg, QtWarningMsg, QtCriticalMsg, QtFatalMsg };
+#endif
+void qt_message_output(QtMsgType msgType, const char *msg);
+
+// Inline spellings mirror Qt 4.8.6 qdebug.h (ff_batch11_print_wifi.cpp
+// stub pattern): Stream 24B new(0x18), ts ctor with WriteOnly flag (2),
+// ref/message_output cleanup in ~QDebug. Declared unconditionally so
+// filamentTotalCount compiles under both the plain -O2 rows (stub
+// QString/QFlags above) and the Qt-header rows (real QString/QFlags,
+// stub QObject below); real QDebug/QTextStream headers pull in real
+// QObject/QIODevice and would clash with this TU's stub QObject.
+class QDebug {
+public:
+    struct Stream {
+        QTextStream ts;
+        QString buffer;
+        int ref;
+        QtMsgType type;
+        bool space;
+        bool message_output;
+        Stream(QtMsgType t) : ts(&buffer, QFlags<QIODevice::OpenModeFlag>(QIODevice::WriteOnly)), ref(1), type(t), space(true), message_output(true) {}
+    } *stream;
+    inline QDebug(QtMsgType t) : stream(new Stream(t)) {}
+    ~QDebug();
+    inline QDebug &maybeSpace() { if (stream->space) stream->ts << ' '; return *this; }
+    inline QDebug &operator<<(const char *t) { stream->ts << QString::fromAscii(t); return maybeSpace(); }
+    inline QDebug &operator<<(float t) { stream->ts << t; return maybeSpace(); }
+};
+inline QDebug qDebug() { return QDebug(QtDebugMsg); }
 
 class QMovie {
 public:
@@ -453,6 +542,7 @@ enum ExtruderType {
 class Config {
 public:
     bool getAutoCalibratonEveryPrint();
+    void setFilamentCumulative(float v);
 };
 
 class GetConfigFile {
@@ -706,6 +796,7 @@ public:
     void showDetailWidget(bool show);
     void on_detail_clicked();
     void resetSpeed();
+    void filamentTotalCount(float file);
     void on_speedDec_clicked();
     void on_speedInc_clicked();
     void doCloseRecoveryProgressDialog();
@@ -869,6 +960,14 @@ void Print::on_detail_clicked()
         m_detailShown = true;
         showDetailWidget(true);
     }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00138228
+// SYMBOL: _ZN5Print18filamentTotalCountEf
+void Print::filamentTotalCount(float file)
+{
+    qDebug() << "../source/UI/print.cpp" << __FUNCTION__ << "filament total: " << file;
+    getConfigFile()->configFile()->setFilamentCumulative(file);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00130f90
