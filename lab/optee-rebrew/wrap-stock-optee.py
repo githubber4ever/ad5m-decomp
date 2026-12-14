@@ -212,6 +212,9 @@ def main(argv: list[str] | None = None) -> int:
         try:
             with os.fdopen(fd, "wb") as fh:
                 fh.write(elf_bytes)
+            # mkstemp creates 0600; the ELF is a build artifact read
+            # by other tools/users, so use normal 0644 permissions.
+            os.chmod(tmp_name, 0o644)
             os.replace(tmp_name, args.output)
         except BaseException:
             try:

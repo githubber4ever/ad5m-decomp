@@ -2040,9 +2040,9 @@ void CloudSliceProgressDialog::on_btn_cancel_clicked()
 }
 
 // ================================================================
-// moc block (0x0026aeb8-0x00271890, 6 bound functions; NetworkEth
+// moc block (0x0026b038-0x00271890, 5 bound functions; NetworkEth
 // moc copy removed, bound in ff_batch9_moc14.cpp; original moc_*.cpp TUs per
-// metadata/tu-coverage.txt: moc_networkEth.cpp @@0x26aeb8,
+// metadata/tu-coverage.txt: moc_networkEth.cpp @0x26aeb8,
 // moc_networkStatic.cpp @0x26b038, moc_polarConfig.cpp @0x26c358,
 // moc_scanner.cpp @0x26d128, moc_guiderLevelPrint.cpp @0x26d504,
 // moc_guiderWifi.cpp @0x00271890). Bound anchors below stay in

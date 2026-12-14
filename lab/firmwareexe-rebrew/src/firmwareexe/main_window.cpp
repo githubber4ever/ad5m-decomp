@@ -8,15 +8,19 @@
 #include <QtCore/QTimer>
 
 // TU ownership: MainWindow app TU (class-owned first-party bodies;
-// 64 bound bodies VA 0x00044910-0x0005a408 in file order, see
-// rebrew-functions.toml; the 65th anchor initFanRunInfo @0x44cb0
-// is sourceless there, see note at its body). Third-party
+// 65 anchored bodies VA 0x00044910-0x0005a408 in file order, 64 of
+// them bound in rebrew-functions.toml; the 65th anchor
+// initFanRunInfo @0x44cb0 has a toml row with no name/symbol/file/
+// kind (verification-only), see note at its body). Third-party
 // Qt/libstdc++ weak helpers instantiated here (e.g. the
 // std::default_delete<FanRunInfo> deletor called by
 // Singleton<FanRunInfo>::instance) are not bound in this TU and
 // stay third-party/sourceless elsewhere; do not retag them
 // first-party here. Singleton<FanRunInfo>::instance itself
-// @0xcc92c is a first-party body bound in ff_batch10_o0_sdk_o2.cpp.
+// @0xcc92c is a first-party weak body (W in .symtab) whose
+// explicit-specialization definition lives in this TU; its toml
+// row is bound in ff_batch10_o0_sdk_o2.cpp (file= there), so do
+// not duplicate the definition elsewhere.
 // MainWindow::startOpenShotPicture (0x000457d4, between cameraOpenDelay
 // @0x457cc and dialogUpdateProcess @0x45888 in this file) and
 // startCamera (0x00055754, between slot_cameraNotifyEvent @0x55618 in
@@ -33,9 +37,9 @@
 // -- i.e. rehome discovery works, yet any real rehome writes
 // rebrew-functions.toml, outside this lane's writable scope, and
 // rebind still refuses .cpp targets ("replacement is outside the
-// target/shared source discovery roots", incl. the sourceless
-// initFanRunInfo row 0x44cb0), so both stray bindings + the
-// sourceless row stay put until a toml-scoped lane rehomes them.
+// target/shared source discovery roots", incl. the
+// verification-only initFanRunInfo row 0x44cb0), so both stray
+// bindings + that row stay put until a toml-scoped lane rehomes them.
 // (Bodies are not defined here, so even short-name rehome to this
 // file correctly refuses: "does not define startOpenShotPicture".)
 // Helper stub classes (ffsdk::Mutex/Singleton,
@@ -118,15 +122,16 @@ public:
     void initFanInfo();
 };
 
-// This TU's initFanRunInfo row (0x00044cb0) has a sourceless toml
-// row (no file/kind/symbol, RELOC) while this TU carries its
-// ADDRESS anchor below with mangled _ZN10MainWindow14initFanRunInfoEv;
+// This TU's initFanRunInfo row (0x00044cb0) has a verification-only
+// toml row (no name/symbol/file/kind, RELOC) while this TU carries
+// its ADDRESS anchor below with mangled
+// _ZN10MainWindow14initFanRunInfoEv;
 // `rebrew source register` binds file/kind but derives the
 // unmangled "_MainWindow::initFanRunInfo", and rebind refuses
 // .cpp targets ("replacement is outside the target/shared source
 // discovery roots", verified 2026-12-14 rebrew 6.154.0 with the
-// binary and toolchain overlay present), so the sourceless row
-// is left as-is -- do not hand-edit toml.
+// binary and toolchain overlay present), so the row is left
+// as-is -- do not hand-edit toml.
 // Row pinned -std=gnu++11 (real unique_ptr);
 // other rows compile pre-C++11 with the shim below. Target instance()
 // @0xcc92c calls a deletor that GCC isr. clones / does not inline into the
@@ -524,7 +529,7 @@ public:
 
     // Methods defined in this TU, in VA/definition order below
     // (0x00044910 mainUploadFileList .. 0x0005a408 on_btnPolish_clicked;
-    // initFanRunInfo @0x44cb0 is the sourceless row noted above).
+    // initFanRunInfo @0x44cb0 is the verification-only row noted above).
     void mainUploadFileList();
     void testPrint();
     void goHome();

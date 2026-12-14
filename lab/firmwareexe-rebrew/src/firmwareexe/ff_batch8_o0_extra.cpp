@@ -51,8 +51,10 @@
 // (ffupserver cluster).
 
 // ============================================================
-// ffsdk cluster (0x002724f0-0x0027af74, 9 bound functions:
-// CommServer 0x2724f0, FileManager/asyncCopy 0x2746b8..0x275644,
+// ffsdk cluster (0x002724f0-0x0027af74, 6 anchored + 2 anchorless
+// copy ctors bound functions: CommServer 0x2724f0,
+// FileManager/asyncCopy 0x2746b8..0x275644 (incl. anchorless
+// AsyncCopyParam/AsyncEntryListParam copy ctors @0x275590/0x275644),
 // Utils 0x27aebc..0x27af74; all 12 rows share this TU's single
 // -O0 -std=gnu++11 flag set -- do not merge the -O2 Qt TUs in).
 // ============================================================
