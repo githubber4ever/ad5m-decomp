@@ -448,7 +448,7 @@ index c8e1c7e..4bdb282 100644
 +OBJS := $(addprefix $(obj),$(COBJS) $(AOBJS))
  
  #LIBASM  = mctl_hal.S
- #asmgcc = /home/wuhuabin/workspace/tina-d1/lichee/brandy-2.0/tools/toolchain/riscv64-linux-x86_64-20200528/bin/riscv64-unknown-linux-gnu-gcc
+ #asmgcc = riscv64-linux-x86_64-20200528/bin/riscv64-unknown-linux-gnu-gcc
 @@ -37,8 +38,16 @@ all:	$(LIB)
  #	$(asmgcc) -S -o $@ $<
  #	$(info "############################################################################")
