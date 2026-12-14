@@ -620,6 +620,16 @@ void Print::on_chamberInc_clicked()
     resetChamberFan();
 }
 
+// 60B stock body = 46B code + 2B nop + 4B nop.w + 8B pool; GCC
+// 8-aligns the literal pool, so the extra 4B pad appears only when
+// the function enters at 4 mod 8 (stock 0x13b0bc). Every preceding
+// function in this TU ends 0 mod 8 (dec at .o 0x628, adr #28/56B vs
+// stock #32/60B), and a top-level asm directive emits at .text
+// start in GCC 4.9, so a 4B unanchored pad function shifts dec to
+// 4 mod 8; dec grows to 60B and on_coolRightFanInc_clicked returns
+// to 0 mod 8. Fragile to preceding sizes; recheck via rebrew test.
+__attribute__((used, noinline)) static void print_cool_dec_pad4() {}
+
 // ADDRESS: FIRMWAREEXE 0x0013b0bc
 // SYMBOL: _ZN5Print26on_coolRightFanDec_clickedEv
 void Print::on_coolRightFanDec_clicked()
