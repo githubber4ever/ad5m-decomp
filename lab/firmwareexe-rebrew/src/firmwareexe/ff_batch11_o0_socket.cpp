@@ -14,15 +14,16 @@
 // NetworkServer cluster 0x278f58..0x279fac -- ctor 0x278f58,
 // D1/D0 0x279028/0x279074, start 0x2790c4, stop 0x27917c,
 // receiveThread 0x2795dc (0x56a B), socketThread 0x279b48
-// (0x3d0 B), vector<pthread_t> weak cluster 0x279f18+.
+// (0x3d0 B), vector<pthread_t> weak cluster 0x279f18+ (W, 0x1a B).
 // All one original NetworkServer.cpp TU (-O0); socketThread here
 // is VA-contiguous with receiveThread (ff_batch10_o0_sdk.cpp,
 // -O0). Merging there needs `rebrew source rehome` to rebind its
 // file= entry in rebrew-functions.toml and aligning cflags
-// (-ffunction-sections here vs none there) -- outside this lane's
-// writable scope. Single anchored function is already TU-clean;
-// no in-file split/merge applies.
-// Never merge with -O2 Qt TUs.
+// (-ffunction-sections here vs none there). The toml and the
+// sibling TU are outside this lane's writable scope, and scope
+// forbids creating a new class-owned file, so no move is made
+// here; single anchored function is already TU-clean and no
+// in-file split/merge applies. Never merge with -O2 Qt TUs.
 // TU layout: NetworkServer.cpp (-O0 ffsdk TU, single socketThread
 // 0x00279b48, 976B).
 // Attribution: socketThread is first-party ffsdk FUNCTION (toml

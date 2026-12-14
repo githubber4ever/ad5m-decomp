@@ -4,18 +4,23 @@
 
 // TU boundary (consolidation review): one -O0 fragment of the single
 // original tinyxml2.cpp TU (AlibabaCloud::OSS::tinyxml2, -O0
-// -std=gnu++11 -fno-exceptions per rebrew-functions.toml; 44 bound VAs
-// 0x00315a68..0x00356f70 under STT_FILE tinyxml2.cpp -- verified with
-// nm -S: RootElement 0x315a68 is a weak W instantiation emitted from
-// this TU but linked among OSS-client weak symbols, Visits/D0s are
-// weak W thunks at 0x34e1xx/0x34ea64). Flag splits per
+// -std=gnu++11 -fno-exceptions per rebrew-functions.toml; 44 bound
+// VAs under STT_FILE tinyxml2.cpp -- verified with nm -S: RootElement
+// 0x315a68, NextSiblingElement 0x356f70, MemPoolD0 0x34e110 and
+// XMLUtil::SkipWhiteSpace 0x34e280 are weak W instantiations emitted
+// from this TU but linked among other-TU weak symbols, so their VA
+// dips (0x34e280->0x34e110, 0x356f70->0x34ad50, 0x315a68 among the
+// 0x34dxxx XMLDocument bodies) are inherent TU-link artifacts, not
+// misgrouping; bodies stay grouped by owning class). Flag splits per
 // rebrew-functions.toml: tinyxml2_extra.cpp shares this TU's exact
-// flags (-O0 -std=gnu++11 -fno-exceptions, non-PIC); tinyxml2.cpp is
-// -O0 -std=gnu++11 (exceptions on); lib_batch8_tinyxml2.cpp /
+// flags (-O0 -std=gnu++11 -fno-exceptions, non-PIC) and is the only
+// flag-compatible merge target, but it and rebrew-functions.toml
+// are outside this lane's writable scope, and scope forbids
+// creating a new class-owned file; tinyxml2.cpp is -O0 -std=gnu++11
+// (exceptions on); lib_batch8_tinyxml2.cpp /
 // lib_batch9_oss_tinyxml2.cpp are -O0 -fno-exceptions -fPIC. Merging
 // across the PIC/exceptions splits without rebinding file= in
-// rebrew-functions.toml would orphan rows, and those sibling files
-// are outside this lane's writable scope, so bodies stay here.
+// rebrew-functions.toml would orphan rows, so bodies stay here.
 // Keep as one file: do not merge -O0 tinyxml2 with -O2 Qt or -O0-fPIC
 // jsoncpp/OSS TUs, do not split per-class (XMLElement/XMLDocument/
 // XMLPrinter share StrPair/MemPoolT/DynArray helpers in this TU).
