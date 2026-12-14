@@ -11,3 +11,13 @@ The same source is embedded in the
 [BSP reproduction patch](../../kernels/patches/0001-byte-identical-reproduction.patch).
 This standalone copy is evidence for the
 [kernel reproduction report](../../../docs/reverse-engineering/stock-kernel-byte-identical-build.md).
+
+Local hardening (diverges from the pristine upstream sha256
+`f53450ae` copy above): the ioctl handlers validate `group` against
+`SUNXI_PWM_MAX_GROUP` before indexing `pwm[8]`, check the NULL `pwm[i]`
+before dereferencing it on disable, free `code_group` on every error
+path, return `-EFAULT` on `copy_from_user` failure, and store a
+per-channel copy in `chip_data` instead of a pointer into the freed
+`code_group`. The embedded patch copy remains the byte-identical
+stock reproduction; sync these fixes there before using either copy
+as build input.

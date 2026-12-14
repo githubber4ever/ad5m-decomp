@@ -30,6 +30,9 @@
 #define GROUP_PWM_CONFIG	_IOW(PWM_IOCTL_BASE, 4, struct pwm_config_group)
 #define GROUP_PWM_DISABLE   _IOW(PWM_IOCTL_BASE, 5, struct pwm_config_group)
 
+/* pwm[] below holds 4 channels per group; bound user group to it. */
+#define SUNXI_PWM_MAX_GROUP	2	/* 2 groups * 4 channels = pwm[8] */
+
 struct pwm_config_group {
 	int group_channel;
 	int group_run_count;
@@ -69,6 +72,10 @@ static long  sunxi_pwm_unlocked_ioctl(struct file *filp, unsigned int cmd,
 	switch (cmd) {
 	case GROUP_PWM_CONFIG:
 		size = _IOC_SIZE(cmd);
+		if (size < sizeof(*code_group)) {
+			PWM_ERR("config size err\n");
+			return -EINVAL;
+		}
 
 		code_group = (struct pwm_config_group *)kzalloc(size, GFP_KERNEL);
 		if (IS_ERR_OR_NULL(code_group)) {
@@ -78,38 +85,60 @@ static long  sunxi_pwm_unlocked_ioctl(struct file *filp, unsigned int cmd,
 
 		if (copy_from_user(code_group, (void __user *)arg, size)) {
 			PWM_ERR("copy buffer err\n");
-			return -ENOMEM;
+			kfree(code_group);
+			return -EFAULT;
 		}
 
 		group = code_group->group_channel;
 
-		if (group < 1) {
+		if (group < 1 || group > SUNXI_PWM_MAX_GROUP) {
+			PWM_ERR("group para err\n");
+			kfree(code_group);
 			return -EINVAL;
 		}
 
 		for (i = 4*(group-1); i < 4*group; i++) {
-			sprintf(name, "sunxi_pwm%d", i);
+			snprintf(name, sizeof(name), "sunxi_pwm%d", i);
 			if (pwm[i] == NULL) {
 				pwm[i] = pwm_request(i, name);
 
 				if (IS_ERR_OR_NULL(pwm[i])) {
 					PWM_ERR("pwm err\n");
+					pwm[i] = NULL;
+					kfree(code_group);
 					return -ENODEV;
 				}
 			}
 
-			pwm[i]->chip_data = code_group;
+			/* chip_data must outlive this ioctl; keep a
+			 * per-channel copy instead of pointing into the
+			 * code_group freed below. Fixed-size copy: the
+			 * pwm_config_group fields are 4 ints. */
+			{
+				struct pwm_config_group *cfg =
+					(struct pwm_config_group *)kzalloc(sizeof(*cfg), GFP_KERNEL);
+				if (!cfg) {
+					PWM_ERR("not enough memory\n");
+					kfree(code_group);
+					return -ENOMEM;
+				}
+				*cfg = *code_group;
+				kfree(pwm[i]->chip_data);
+				pwm[i]->chip_data = cfg;
+			}
 
 //			pwm_disable(pwm[i]);  /* first disabled then enable */
 
 			ret = pwm_config(pwm[i], 0, 1); /* the argument can’t be same as the first */
 			if (ret < 0) {
 				PWM_ERR("pwm ioctl err0\n");
+				kfree(code_group);
 				return -EINVAL;
 			}
 			ret = pwm_config(pwm[i], 0x2ee, 0x7cf);
 			if (ret < 0) {
 				PWM_ERR("pwm ioctl err\n");
+				kfree(code_group);
 				return -EINVAL;
 			}
 
@@ -121,6 +150,10 @@ static long  sunxi_pwm_unlocked_ioctl(struct file *filp, unsigned int cmd,
 		break;
 	case GROUP_PWM_DISABLE:
 		size = _IOC_SIZE(cmd);
+		if (size < sizeof(*code_group)) {
+			PWM_ERR("config size err\n");
+			return -EINVAL;
+		}
 
 		code_group = (struct pwm_config_group *)kzalloc(size, GFP_KERNEL);
 		if (IS_ERR_OR_NULL(code_group)) {
@@ -130,20 +163,22 @@ static long  sunxi_pwm_unlocked_ioctl(struct file *filp, unsigned int cmd,
 
 		if (copy_from_user(code_group, (void __user *)arg, size)) {
 			PWM_ERR("copy buffer err\n");
-			return -ENOMEM;
+			kfree(code_group);
+			return -EFAULT;
 		}
 
 		group = code_group->group_channel;
 
-		if (group < 1) {
+		if (group < 1 || group > SUNXI_PWM_MAX_GROUP) {
 			PWM_ERR("group para err\n");
+			kfree(code_group);
 			return -EINVAL;
 		}
 
 		for (i = 4*(group-1); i < 4*group; i++) {
-			pwm[i]->chip_data = code_group;
-
 			if (pwm[i]) {
+				kfree(pwm[i]->chip_data);
+				pwm[i]->chip_data = NULL;
 				pwm_disable(pwm[i]);
 				pwm_free(pwm[i]);
 				pwm[i] = NULL;
