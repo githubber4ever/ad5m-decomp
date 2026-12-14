@@ -1,11 +1,12 @@
 // TU layout (consolidated): moc_Filament.cpp -O2 generated meta-object
 // TU (firmwareExe .symtab STT_FILE moc_filament.cpp): qt_static_metacall
 // .part.0 0x00268194 + full symbol 0x002681ac, adjacent pair. The full
-// moc unit also emitted metaObject 0x00268181 (moc_meta_object.cpp),
-// qt_metacast 0x002681b5 (moc_metacast.cpp) and qt_metacall 0x002681e1
+// moc unit also emitted metaObject 0x00268180 (moc_meta_object.cpp),
+// qt_metacast 0x002681b4 (moc_metacast.cpp) and qt_metacall 0x002681e0
 // (moc_metacall.cpp); those canonical homes are outside this TU and must
 // not be duplicated here (same boundary as ff_batch9_moc04.cpp). Filament
-// dialog slots live in filament.cpp / flashforge_ui.cpp compounds.
+// dialog slots live in ff_batch7_ui.cpp (on_load/unload/clear_clicked),
+// with setOperationFilament in flashforge_ui.cpp.
 // Flags per toml (default -O2). Bodies unchanged; keep moc separated
 // from the dialog TU.
 

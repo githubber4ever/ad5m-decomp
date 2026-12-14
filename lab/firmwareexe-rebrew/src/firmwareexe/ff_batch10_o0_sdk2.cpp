@@ -5,8 +5,9 @@
 // ff_batch8_o0_extra.cpp / ff_batch8_ffsdk2.cpp companions bound there -
 // not moved, toml file bindings must not be hand-edited), then
 // NetworkManager.cpp subset 0x002d2740..0x002d2c08 (get/post/download;
-// ctor and write callbacks companions in ffupserver.cpp /
-// ff_batch8_ffsdk2.cpp). All 11 rows share identical -O0 -std=gnu++11
+// ctor @0x2d2604 in ffupserver.cpp, write_func_common @0x2d2648 and
+// write_func_download @0x2d26e4 companions in ff_batch8_ffsdk2.cpp /
+// ff_batch8_cloud_upserver.cpp). All 11 rows share identical -O0 -std=gnu++11
 // cflags (toml). Bodies unchanged; do not merge with -O2 Qt TUs.
 // Interleaved UpdateServerImpl neighbours in 0x2cb548..0x2ce70c not
 // held here (verified nm -S; canonical bodies in the sibling TUs

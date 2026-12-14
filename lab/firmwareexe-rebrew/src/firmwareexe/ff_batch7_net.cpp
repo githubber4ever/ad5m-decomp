@@ -1,34 +1,40 @@
-// TU layout (consolidated): -O2 net/clients remainder cluster, bodies in
-// strict firmwareExe VA order grouped by owning class (ClientAPI
-// 0x00150994, PolarClient/DownLoadFile 0x0016af54, AppClient threads +
+// TU layout (consolidated in place; no bodies moved across files):
+// -O2 net/clients remainder cluster, bodies in strict firmwareExe
+// VA order grouped by owning class (ClientAPI 0x00150994,
+// PolarClient/DownLoadFile 0x0016af54, AppClient threads +
 // AppNetworkManager/HttpCmdManager/GlobalDomainManager
-// 0x001b9920..0x001e4f68, VideoNetwork/OrcaMulticast/RTMPControl
-// get/setIsConnect 0x00226594/0x002265b0 before X264Encode 0x002265d0;
-// OrcaMulticast setters in VA order setBindStatus 0x00210118 before
+// 0x001b9920..0x001e4f68, OrcaMulticast 0x0020fe64..0x0021032c,
+// VideoNetwork 0x0020f914, RTMPControl get/setIsConnect
+// 0x00226594/0x002265b0 before X264Encode 0x002265d0; OrcaMulticast
+// setters in VA order setBindStatus 0x00210118 before
 // setConnectMode 0x0021032c). Per-class companions (moc trio,
 // destructors, slots) are bound in moc_metacast.cpp /
 // ff_batch7_dtors.cpp / ff_batch7_moc.cpp and class TUs elsewhere - not
-// moved here. Default -O2 cflags (toml, no per-row overrides). Bodies
-// unchanged; do not merge with -O0 ffsdk TUs.
+// moved here. Compiler flags are NOT uniform: the 22 rows bound
+// here (file= this TU) use the default -O2 cflags, while the
+// remaining 7 anchored rows are size-only (no file=/symbol= in the
+// toml) -- startRead/startWrite/startOpen/setBindStatus/
+// setConnectMode carry Qt-gated per-row cflags (-O2 -std=gnu++11
+// with the Qt include path, + -ffunction-sections for the
+// ClientAPI trio) and nextRandom/X264Encode carry no cflags
+// override (default -O2). Bodies unchanged; do not merge with -O0
+// ffsdk TUs.
 // Attribution audit (match-lib): all 29 anchored bodies here are
 // first-party FUNCTION (ClientAPI/AppNetworkManager/HttpCmdManager/
 // GlobalDomainManager/VideoNetwork/OrcaMulticast/RTMPControl); none
 // is a third-party LIBRARY symbol (this TU calls librtmp/Qt
 // QMutex/curl only via UND refs, defines no RTMP_*/std::/QList
 // symbols). The Nim*CB callbacks formerly here now live in
-// nim_manager.cpp (22 toml rows bound to this file remain; the
-// Qt-gated ClientAPI/Orca setter rows resolve via ADDRESS anchors).
-// All 29 anchored rows carry file/kind in
-// rebrew-functions.toml: nextRandom @0x001df264 and X264Encode
-// @0x002265d0 are size-only rows (68B/154B) that byte-match
-// (EXACT/RELOC) via their ADDRESS anchors below; startRead
-// @0x001509d4 (452B), startWrite @0x00150b98 (448B) and startOpen
-// @0x00150d58 (516B) are Qt-gated below and bound in the toml
-// with mangled symbols/SIZEs and the Qt-include CFLAGS (-O2 with
-// the Qt include path; RELOC at stock sizes once
-// startRead/startWrite are declared static -- stock saves
-// r0/r1/r2 with no this-pointer, see the declaration below);
-// never hand-edit the toml. Toolchain match-lib (Linaro 4.9.4,
+// nim_manager.cpp (22 toml rows bound to this file; the 7
+// size-only rows above resolve via ADDRESS anchors).
+// nextRandom @0x001df264 and X264Encode @0x002265d0 are size-only
+// rows (68B/154B) that byte-match (EXACT/RELOC) via their ADDRESS
+// anchors below; startRead @0x001509d4 (452B), startWrite
+// @0x00150b98 (448B) and startOpen @0x00150d58 (516B) are Qt-gated
+// below (RELOC at stock sizes once startRead/startWrite are
+// declared static -- stock saves r0/r1/r2 with no this-pointer, see
+// the declaration below); never hand-edit the toml. Toolchain
+// match-lib (Linaro 4.9.4,
 //   --dry-run and --apply verified this run): libstdc++.a yields
 //   exactly 5 hits (3 EXACT + 2 RELOC, 170B), all already recorded
 //   as LIBRARY, so --apply adds 0 bytes; libgcc.a and libsupc++.a

@@ -565,10 +565,10 @@ class HttpCmdManager {
 public:
     struct AckItem {
         std::string a; // +0x00 (ff_batch10_net_cloud.cpp HttpCmdManager::AckItem)
-        std::string b; // +0x08
-        std::string c; // +0x10
-        std::string d; // +0x18
-        std::string e; // +0x20
+        std::string b; // +0x04
+        std::string c; // +0x08
+        std::string d; // +0x0c
+        std::string e; // +0x10
         ~AckItem();
     };
 };

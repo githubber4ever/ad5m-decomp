@@ -11,22 +11,28 @@
 #define QT_NO_EXCEPTIONS
 #endif
 // TU boundary (consolidation review): class-owned TU, already
-// consolidated. Verified in firmwareExe .symtab (STT_FILE locals
-// + nm -S): all NimManager bodies are one nimManager.cpp TU --
-// setRegInfo 0x254ed8 (0x46 B), the five accessors here
-// 0x254f20..0x25500c, stopConnectNim 0x254f30, registerNimCallBack
-// 0x254f44, nimLoginFailed/nimLogout 0x254fdc/0x254fe8 (nm Thumb
+// consolidated in place (bodies VA-sorted; no cross-file moves).
+// Verified in firmwareExe .symtab (STT_FILE locals + nm -S): all
+// NimManager bodies are one nimManager.cpp TU -- setRegInfo
+// 0x254ed8 (0x46 B), the five accessors here 0x254f20..0x25500c,
+// stopConnectNim 0x254f30, registerNimCallBack 0x254f44,
+// nimLoginFailed/nimLogout 0x254fdc/0x254fe8 (nm Thumb
 // 0x254fdd/0x254fe9), disconnectNim 0x255014 (0x19a B; nm 0x255015
 // Thumb), dtor 0x255368 (0x366 B), ctor 0x255cc0 (0x288 B) --
 // interleaved with bodies tracked in ff_batch7_app.cpp /
 // flashforge_app_extra.cpp / ff_batch8_settings_ui.cpp /
 // ff_batch10_net_cloud.cpp. Pulling those in needs rebinding their
 // file= entries in rebrew-functions.toml (outside this lane's
-// writable scope); moc trio stays in
-// moc_meta_object/moc_metacast/moc_metacall.cpp (qt_static_metacall
-// canonical body there, per the symbol scan above, not a separate
-// qt_static TU). All nine anchored rows here share one -O2 flag set; never
-// merge -O0 ffsdk bodies into this TU.
+// writable scope); the moc family stays in
+// moc_meta_object.cpp (metaObject @0x271e24) / moc_metacast.cpp
+// (qt_static_metacall @0x271e38, qt_metacast @0x272014) /
+// moc_metacall.cpp (qt_metacall @0x272040), not a separate
+// qt_static TU. Flags are NOT uniform: the 7 rows bound here
+// (file= this TU) use the default -O2 cflags, while disconnectNim
+// @0x255014 and nimLogoutSucess @0x2551b8 are size-only rows (no
+// file=/symbol=) with Qt-gated per-row cflags (-O2 -std=gnu++11
+// -ffunction-sections + Qt include path); never merge -O0 ffsdk
+// bodies into this TU.
 
 // Interleaved neighbours (same original TU, canonical bodies elsewhere):
 // setRegInfo @0x254ed8 (ff_batch7_app.cpp), stopConnectNim @0x254f30

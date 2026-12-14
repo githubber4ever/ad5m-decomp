@@ -6,9 +6,12 @@
 
 // AlibabaCloud OSS tinyxml2: XMLPrinter helpers +
 // DynArray/MemPoolT explicit instantiations (one tinyxml2.cpp TU).
-// -O0 -std=gnu++11 -fno-exceptions -fPIC; VA 0x0034d6a0-0x0034febc.
-// Consolidation: bodies in VA order (XMLPrinter @0x34d6a0 first,
-// instantiations @0x34e0b0 second); toml bindings unchanged.
+// -O0 -std=gnu++11 -fno-exceptions -fPIC; rows span
+// 0x0034d6a0..0x0034febc (last row 54B ends 0x0034fef2).
+// Consolidation (in place; bodies already VA-sorted, none moved):
+// XMLPrinter @0x34d6a0 first (13 ADDRESS-anchored bodies), then
+// explicit instantiations @0x34e0b0..0x34febc (56 SYMBOL-only
+// rows, no ADDRESS anchor needed); toml bindings unchanged.
 // Attribution: tinyxml2 library code (embedded in
 // aliyun-oss-cpp-sdk). All 69 rows bound here are kind="LIBRARY" in
 // rebrew-functions.toml (note "tinyxml2 (embedded in
