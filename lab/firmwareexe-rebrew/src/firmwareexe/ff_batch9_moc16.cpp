@@ -22,12 +22,25 @@
 
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
+    const QMetaObject *superdata;
+    const char *stringdata;
+    const uint32_t *data;
+    const void *extradata;
 };
 
-// Qt 4.8.6 QObjectData (qobject.h): metaObject at +0x18; only the
-// pointer type matters here (moc_meta_object.cpp spelling).
+class QObject;
+// Qt 4.8.6 QObjectData (qobject.h; moc_meta_object.cpp spelling):
+// vptr +0x00, q_ptr +0x04, parent +0x08, children +0x0c (4B Qt4
+// QList), flags word +0x10, postedEvents +0x14, metaObject +0x18.
+// Declared-only here (no d_ptr deref in this TU); typed fields
+// keep offsets identical to the prior reserved[] pad.
 struct QObjectData {
-    uint8_t reserved[0x18];
+    void *vptr;              // +0x00 (virtual ~QObjectData)
+    QObject *q_ptr;          // +0x04
+    QObject *parent;         // +0x08
+    void *children;          // +0x0c (QObjectList, 4B Qt4 QList)
+    uint32_t flags;          // +0x10 (isWidget...unused bitfield word)
+    int postedEvents;        // +0x14
     QMetaObject *metaObject; // +0x18
 };
 
@@ -78,6 +91,11 @@ public:
     // its deeper stub base) and ff_batch11_print_wifi.cpp
     // (pad_14[0x1c] after 0x14 of real Qt base). uint8_t matches
     // sibling TUs; char here was the only non-canonical pad type.
+    // Slots inside pad_00 proven by ctor @0x245b38 (str [this,#0x14]
+    // Ui_DrawWidget* new 0x24; str [this,#0x28] QList d_ptr;
+    // +0x18=2.0f/+0x1c=0.7f inits) stay pad: no TU accessor names
+    // them, and Ui_DrawWidget::setupUi(QDialog*) @0x246ea8 confirms
+    // only the +0x14 Ui* type. Do not guess names without evidence.
     uint8_t pad_00[0x20 - 0x08];
     float m_x; // +0x20 (ff_batch7_ui2.cpp on_xLeft @0x2444c4 ldr/str)
     float m_y; // +0x24 (ff_batch7_ui2.cpp on_yUp @0x2444fc)

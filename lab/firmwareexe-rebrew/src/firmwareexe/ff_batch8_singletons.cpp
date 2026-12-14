@@ -119,14 +119,27 @@ enum dev_action_t {
 // mangled to different names. All declared-only in this TU.
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
+    const QMetaObject *superdata;
+    const char *stringdata;
+    const uint32_t *data;
+    const void *extradata;
 };
 class QEvent;
+class QObject;
 class QTimerEvent;
 class QChildEvent;
-// Qt 4.8.6 QObjectData (qobject.h): metaObject at +0x18; only the
-// pointer type matters here (moc_meta_object.cpp spelling).
+// Qt 4.8.6 QObjectData (qobject.h; moc_meta_object.cpp spelling):
+// vptr +0x00, q_ptr +0x04, parent +0x08, children +0x0c (4B Qt4
+// QList), flags word +0x10, postedEvents +0x14, metaObject +0x18.
+// Only the metaObject pointer type is touched via d_ptr in the moc
+// TUs; typed fields keep offsets identical to the reserved[] pad.
 struct QObjectData {
-    uint8_t reserved[0x18];
+    void *vptr;              // +0x00 (virtual ~QObjectData)
+    QObject *q_ptr;          // +0x04
+    QObject *parent;         // +0x08
+    void *children;          // +0x0c (QObjectList, 4B Qt4 QList)
+    uint32_t flags;          // +0x10 (isWidget...unused bitfield word)
+    int postedEvents;        // +0x14
     QMetaObject *metaObject; // +0x18
 };
 class QObject {
@@ -169,7 +182,8 @@ public:
     ffsdk::Mutex m_runningMutex;   // +0x68 (24B -> 0x80, camera_ui.cpp)
     ffsdk::Mutex pad_mtx5;         // +0x80 (unnamed Mutex slot)
     bool m_cameraRunning;          // +0x98 (ctor strb under m_runningMutex)
-    uint8_t pad_99[0x03];          // +0x99 (+0x9b strb in ctor)
+    uint8_t pad_99[0x02];          // +0x99..+0x9a
+    bool m_flag9b;                 // +0x9b (ctor strb 0,[r4,#0x9b] @0x230eb0; ff_batch9_final_o2.cpp same slot)
     CameraControl *m_control;      // +0x9c (ctor stores new CameraControl)
     CameraFacade();
     virtual ~CameraFacade();
@@ -185,6 +199,7 @@ static_assert(sizeof(ffsdk::Mutex) == 0x18, "ffsdk::Mutex sizeof 0x18");
 static_assert(offsetof(CameraFacade, m_openMutex) == 0x20, "CameraFacade m_openMutex +0x20");
 static_assert(offsetof(CameraFacade, m_runningMutex) == 0x68, "CameraFacade m_runningMutex +0x68");
 static_assert(offsetof(CameraFacade, m_cameraRunning) == 0x98, "CameraFacade m_cameraRunning +0x98");
+static_assert(offsetof(CameraFacade, m_flag9b) == 0x9b, "CameraFacade m_flag9b +0x9b");
 static_assert(offsetof(CameraFacade, m_control) == 0x9c, "CameraFacade m_control +0x9c");
 #endif
 
@@ -208,14 +223,16 @@ public:
 
 extern GetConfigFile *getConfigFile();
 
-// Stock base is QMainWindow: _ZTI10MainWindow @0x3d47fc ->
-// _ZTI11QMainWindow, staticMetaObject super =
-// _ZN11QMainWindow16staticMetaObjectE @0x6a1260 (moc_meta_object.cpp/
-// moc_metacall.cpp, main_window.cpp). Empty stub adds no members/
-// virtuals; this TU only calls non-virtual openCamera/
-// slot_cameraNotifyEvent on this (no member access/virtual call/
-// RTTI), so the base is codegen-neutral here.
-class QMainWindow {
+// Stock base chain (moc_meta_object.cpp/main_window.cpp):
+// MainWindow:QMainWindow:QWidget:QObject (_ZTI10MainWindow base
+// _ZTI11QMainWindow). Prior empty QMainWindow stub made that real
+// base unreachable. Empty intermediates add no members (sizeof stays
+// the QObject stub 0x08 on arm32); this TU only calls non-virtual
+// openCamera/slot_cameraNotifyEvent (no member access/virtual
+// call/RTTI), so the chain is codegen-neutral here.
+class QWidget : public QObject {
+};
+class QMainWindow : public QWidget {
 };
 
 class MainWindow : public QMainWindow {
