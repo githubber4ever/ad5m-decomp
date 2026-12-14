@@ -222984,33 +222984,39 @@ updated_by = "test"
 ["FIRMWAREEXE.0x000785d4"]
 size = 38
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
-status = "STUB"
-similarity = 38.461538
-updated_by = "blocker"
-updated_at = "2026-12-13T20:25:41+00:00"
-blocker = "TBB switch: GCC 4.9 canonicalizes tail-block order (filter,calibration,cloud,camera) regardless of case order; orig order clear,calibration,filter,cloud,camera; all case targets correct, block layout differs"
+status = "RELOC"
+similarity = 69.230769
+updated_by = "test"
+updated_at = "2026-12-14T00:11:01+00:00"
 
 ["FIRMWAREEXE.0x000785d4".verification]
-source_hash = "c76737d558130f38d9cd09f37c2a3f1022a2d402db9a9d44b68ac0bfe98b5fd0"
+source_hash = "6917fe6aee49ffa2fd155e328ac18b304875c9782d0590f30659ab38a85a62dc"
 reference_hash = "a42ca01e0655b1c181fdc0d91d2cdccfffb7dc2807258b3c6c538c29c33e16bc"
 reference_size = "38"
-headers_hash = "ac8c74c9ea04c51ca5c4066fa7b9e9875d79220befe35ff41cb83a1b6d9107e5"
+headers_hash = "bba19d904ed21d27dfc9d3576326e1d7eadbad28676a8b79772e173c5e346f7d"
 compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
 module = "FIRMWAREEXE"
 va = "0x785d4"
 context_hash = ""
 defines = "(none)"
-input_hash = "06f189502efb1f83a18f0e2d20dc456716c01cf0c51351b889282ef4787d770f"
-aligned_pairs = 5
+input_hash = "a5a9abe22b50d03c3812c9fd77dab2be7057e0469f3b4e4f53249eda0a326436"
+aligned_pairs = 9
 target_instructions = 13
 candidate_instructions = 13
-hunks = 3
-similarity = 38.461538
-status = "STUB"
+hunks = 1
+similarity = 69.230769
+status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T20:25:08+00:00"
+measured_at = "2026-12-14T00:11:01+00:00"
+
+
+[["FIRMWAREEXE.0x000785d4".status_history]]
+old_status = "STUB"
+new_status = "RELOC"
+changed_at = "2026-12-14T00:11:01.784317+00:00"
+updated_by = "test"
 ["FIRMWAREEXE.0x00044cb0"]
 size = 108
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"

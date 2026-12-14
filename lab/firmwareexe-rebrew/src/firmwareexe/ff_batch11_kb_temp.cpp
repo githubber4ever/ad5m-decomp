@@ -29,8 +29,10 @@
 // its sole ADDRESS anchor is here (the former settings_ui.cpp
 // duplicate body was removed; see settings_ui.cpp header), and
 // the separate-case body below measures RELOC 38/38B. Its toml
-// row is still size/cflags-only STUB (no kind/file/symbol) until
-// a binding-owned lane rehomes it here.
+// row promoted STUB -> RELOC via `rebrew test` with explicit
+// --va/--symbol (whole-file test only covers bound rows); the
+// row remains size/cflags-only (no kind/file/symbol) until a
+// binding-owned lane rehomes it here.
 #include <stdint.h>
 
 // Stock TUs each own a file-local ICON_PATH (_ZL9ICON_PATH, 4B in

@@ -948,7 +948,8 @@ void Settings::showNetworkMode()
 // body here mapped cases 0/1 (calibration/cloud) and measured
 // STUB 15/38B; stock TBB @0x785dc targets are 0/1 clear, 2 cloud,
 // 3 calibration, 4 camera, 5 filter. Kept out to zero duplicate
-// VAs across TUs; this TU's toml row for 0x785d4 is size/cflags-only
+// VAs across TUs; the toml row for 0x785d4 promoted STUB -> RELOC
+// via explicit-VA `rebrew test` and remains size/cflags-only
 // (no kind/file/symbol) until a binding-owned lane rehomes it.
 
 // ADDRESS: FIRMWAREEXE 0x00078f3c
