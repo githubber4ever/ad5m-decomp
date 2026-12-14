@@ -125,6 +125,11 @@ namespace Qt { enum InputMethodQuery { }; enum ConnectionType { AutoConnection =
 #endif
 // SetTempType (ff_batch8_settings_ui.cpp Home handlers): values 2/3
 // stored at Print +0x118 by on_extruderL/on_platform below.
+// Evidenced member: Print+0x118 is a full int word (str.w 2/3 in
+// on_extruderL/on_platform), not just the low byte of an enum
+// assignment -- hence the int-typed m_tempType at +0x118 below
+// (enum with implicit int underlying type, 4B, matching the
+// on_extruderL_clicked/on_platform_clicked stores).
 enum SetTempType {
     TEMP_EXTRUDER_L = 2,
     TEMP_PLATFORM = 3
@@ -777,8 +782,10 @@ public:
     int m_progressValue;      // +0x100 (flashforge_ui.cpp Print::getProgressValue)
     uint8_t pad_104[0x110 - 0x104];
     int m_printStatus;        // +0x110
-    uint8_t pad_114[4];
-    SetTempType m_tempType;   // +0x118 (on_extruderL str.w 2 / on_platform str.w 3)
+    uint8_t pad_114[4];       // +0x114..+0x117
+    int m_tempType;           // +0x118 (on_extruderL str.w 2 / on_platform str.w 3;
+                              // SetTempType enum values TEMP_EXTRUDER_L/TEMP_PLATFORM
+                              // stored/emitted as full-word, see enum note above)
     uint8_t pad_11c[0x3dc - 0x11c];
     float m_coolFan;          // +0x3dc
     uint8_t pad_3e0[0x01];
@@ -1011,7 +1018,7 @@ void Print::on_extruderL_clicked()
         m_tempType = TEMP_EXTRUDER_L;
         if (!SetTempDialog::instSetTempDialog) {
             int temp = (int)MainWindow::instMainWindow->getNozzleRightRealTemp();
-            SetTempDialog::instSetTempDialog = new SetTempDialog(m_tempType, temp, 0);
+            SetTempDialog::instSetTempDialog = new SetTempDialog(static_cast<SetTempType>(m_tempType), temp, 0);
             SetTempDialog::instSetTempDialog->setVisible(true);
             QObject::connect(SetTempDialog::instSetTempDialog, "2sig_sendValue(int)", this, "1getTempValue(int)");
         }
@@ -1030,7 +1037,7 @@ void Print::on_platform_clicked()
         m_tempType = TEMP_PLATFORM;
         if (!SetTempDialog::instSetTempDialog) {
             int temp = (int)MainWindow::instMainWindow->getBedTargetTemp();
-            SetTempDialog::instSetTempDialog = new SetTempDialog(m_tempType, temp, 0);
+            SetTempDialog::instSetTempDialog = new SetTempDialog(static_cast<SetTempType>(m_tempType), temp, 0);
             SetTempDialog::instSetTempDialog->setVisible(true);
             QObject::connect(SetTempDialog::instSetTempDialog, "2sig_sendValue(int)", this, "1getTempValue(int)");
         }

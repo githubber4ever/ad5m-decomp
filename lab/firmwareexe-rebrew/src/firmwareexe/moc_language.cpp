@@ -20,6 +20,18 @@
 // Canonical Language_Type per language_filament_ui.cpp / main_window.cpp
 // (identical enumerators; LANG_* = 7 is skipped in all three TUs --
 // no enumerator evidenced for 7, do not invent one).
+// Real Qt 4.8.6 headers when the Qt include path is present
+// (moc04/moc_serial_object __has_include pattern): Q_OBJECT declares
+// metaObject/qt_metacast/qt_metacall in stock slot order on
+// QObject/QWidget/QDialog, and QMetaObject::activate matches the
+// stub below (qobjectdefs.h:365), so the moc bodies are unchanged.
+// Under the recorded no-Qt cflags the stub fallback applies.
+#if defined(__has_include) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>) && __has_include(<QtGui/QWidget>) && __has_include(<QtGui/QDialog>)
+#include <QtCore/QMetaObject>
+#include <QtCore/QObject>
+#include <QtGui/QWidget>
+#include <QtGui/QDialog>
+#endif
 enum Language_Type {
     LANG_ENGLISH = 0,
     LANG_CHINESE = 1,
@@ -36,6 +48,7 @@ enum Language_Type {
     LANG_POLISH = 13
 };
 
+#if !(defined(__has_include) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>) && __has_include(<QtGui/QWidget>) && __has_include(<QtGui/QDialog>))
 struct QMetaObject {
     // Stock: OBJECT size 16, .rodata (e.g. _ZN8Language16staticMetaObjectE
     // @0x3dc200: {superdata@0x6a14c8 (_ZN7QDialog16staticMetaObjectE),
@@ -90,6 +103,7 @@ class QDialog : public QWidget {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
+#endif
 
 namespace Ui { class Language; }
 
@@ -100,8 +114,12 @@ public:
     // Ui::Language str [this,#20] @0x127178); sizeof 0x18 proven
     // by new(0x18) @0x19d672. No member accessed in this TU.
     // pad covers only the QDialog head (sizeof-masked for the stub
-    // chain above; real QDialog ends +0x14).
+    // chain above; real QDialog ends +0x14). Guarded out under real
+    // Qt headers, where sizeof(QDialog)==0x14 and ui lands at +0x14
+    // with no pad (language_filament_ui.cpp precedent).
+#if !(defined(__has_include) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>) && __has_include(<QtGui/QWidget>) && __has_include(<QtGui/QDialog>))
     char pad_00[0x14 - sizeof(QDialog)];
+#endif
     Ui::Language *ui; // +0x14
     static const QMetaObject staticMetaObject;
     inline void confirmLanguage(Language_Type _t1) { void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) }; QMetaObject::activate(this, &staticMetaObject, 0, _a); }
