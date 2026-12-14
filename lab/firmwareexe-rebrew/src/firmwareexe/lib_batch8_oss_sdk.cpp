@@ -1,15 +1,17 @@
-// AlibabaCloud::OSS SDK accessors (47 LIBRARY rows: 41 bound to this TU
-// under -O0 -std=gnu++11 -fno-exceptions, note="aliyun-oss-cpp-sdk (master)"
-// + 2 setRange rows at 0x00307f74/0x00307fac also defined here but
-// sourceless in toml — no file= binding, note="aliyun-oss-cpp-sdk", stored
-// cflags -std=c++11 -O0 -fPIC -fno-exceptions; both also EXACT under the
-// bound-TU flags above, rebrew test checks all 43 of those) + Client
-// disable/enable/isEnableRequest 0x00350bc8..0x00350c08 and
+// AlibabaCloud::OSS SDK accessors (47 rows defined here: 43 LIBRARY —
+// 41 bound to this TU under -O0 -std=gnu++11 -fno-exceptions,
+// note="aliyun-oss-cpp-sdk (master)", + 2 setRange rows at
+// 0x00307f74/0x00307fac defined here but sourceless in toml — no file=
+// binding, note="aliyun-oss-cpp-sdk", stored cflags -std=c++11 -O0 -fPIC
+// -fno-exceptions; both also EXACT under the bound-TU flags above, rebrew
+// test checks all 43 of those — plus 4 rows with no kind/note/file in toml:
+// Client disable/enable/isEnableRequest 0x00350bc8..0x00350c08 and
 // GeneratePresignedUrlRequest::setExpires 0x0030ade4 at the bound-TU -O0
 // flags (VA-ordered between DeleteObjectVersionsRequest::setRequestPayer
 // 0x00309060 and UploadPartRequest::setContentLength 0x0030b3f4 per
 // firmwareExe .symtab; formerly appended after UploadPartRequest::Body
-// 0x0030b494 out of VA order).
+// 0x0030b494 out of VA order). The 4 unbound rows need a `rebrew metadata`
+// kind/note/file update (toml is not hand-edited) to count as LIBRARY.
 // Cohesive single-namespace TU; definitions in firmwareExe .symtab VA order
 // (0x002d7828..0x00371950); class declarations above stay grouped by owner.
 // oss_sdk.cpp holds the remaining OSS classes at identical flags.
