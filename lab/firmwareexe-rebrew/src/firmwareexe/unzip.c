@@ -693,7 +693,7 @@ static ZPOS64_T unz64local_SearchCentralDir64(const unz_filefunc64_32_def *pzlib
 // this TU canonical -O0 flags (RELOC 1388/1388 verified via explicit
 // VA+size+symbol+cflags test); no toml row carries its extent yet
 // (metadata-lane registration outside this TU), so it carries no
-// ADDRESS anchor (anchoring an unbound VA yields Invalid SIZE: 0 /
+// ADDRESS anchor (anchoring an unbound VA yields Invalid size 0 /
 // SKIP; cf. global_domain_manager.cpp getDomains). Bare VA retained:
 // unzOpenInternal @0x002a798c (1388B, no ADDRESS anchor). Stock is
 // LOCAL `t` (upstream `local`, no callers in this TU: unzOpen wrappers
