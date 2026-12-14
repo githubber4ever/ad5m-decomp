@@ -259,9 +259,53 @@ public:
     void getVSInfoFilament(VirtualSdcardInfo &out);
 };
 
+// Canonical layout per polar_flash_client.cpp PolarClient (ctor
+// @0x15f36c; sizeof 0x110 via _Znwj there). This TU's stub QObject
+// is vptr-only (4B) and QString is 4B, matching real Qt4.8.6 member
+// sizes at the offsets used here. Only startPolarCloud (below, via
+// MainWindow m_polarClient +0x2d8) is defined here, so spelling the
+// canonical head is codegen-neutral at this TU's call sites.
 class PolarClient : public QObject {
 public:
-    uint8_t pad[0x10c]; // total 272B
+    uint8_t pad_head[0x04];          // +0x04 (QObject slot; stub has no d_ptr)
+    int field_0x08;                  // +0x08 (ctor str 0 @0x15f48a)
+    bool field_0x0c;                 // +0x0c (ctor strb 0 @0x15f5f6)
+    std::string strings_0x10[3];     // +0x10/+0x14/+0x18 (empty-rep)
+    bool field_0x1c;                 // +0x1c (ctor strb 0 @0x15f488)
+    uint8_t pad1d[0x03];             // +0x1d..+0x1f
+    int field_0x20;                  // +0x20 (ctor str 0 @0x15f484)
+    bool m_stopFlag;                 // +0x24 (mustStopConnect strb 0)
+    bool field_0x25;                 // +0x25 (ctor strb 1)
+    uint8_t pad26[0x02];             // +0x26..+0x27
+    int m_downloadProgress;          // +0x28 (get/setCurrentDownloadProgress)
+    int field_0x2c;                  // +0x2c (ctor str 0)
+    std::string strings_0x30[3];     // +0x30/+0x34/+0x38 (empty-rep)
+    uint8_t pad3c[0x08];             // +0x3c..+0x43
+    pthread_mutex_t m_videoMutex;    // +0x44 (24B -> 0x5c)
+    pthread_mutex_t m_dlMutex;       // +0x5c (24B -> 0x74)
+    pthread_mutex_t m_jobMutex;      // +0x74 (24B -> 0x8c)
+    pthread_mutex_t field_0x8c;      // +0x8c (24B -> 0xa4)
+    std::string strings_0xa4[18];    // +0xa4..+0xe8 (empty-rep)
+    bool field_0xec;                 // +0xec
+    uint8_t pad_ed[0x03];            // +0xed..+0xef
+    std::string string_0xf0;         // +0xf0 (empty-rep)
+    bool m_sendingVideo;             // +0xf4 (set/getSendingVideoFlag)
+    uint8_t pad3[0x03];              // +0xf5..+0xf7
+    QTimer *m_networkTimer;          // +0xf8 (ctor new QTimer)
+    int field_0xfc;                  // +0xfc (ctor str 0)
+    struct {
+        uint8_t m_clientMutex[0x08]; // +0x100 QMutex (8B Qt4.8.6; its
+                                     // second word is the +0x104 slot the
+                                     // ctor zeroes after QMutexC1)
+        void *field_0x108;           // +0x108 shared_ptr control half
+        void *field_0x10c;           // +0x10c heap object ptr
+    } m_client;                      // +0x100, 16B -> total 0x110
+                                     // (polar_flash_client.cpp spells an
+                                     // extra field_0x104 ptr inside this
+                                     // struct, summing to 20B/0x114; the
+                                     // stock _Znwj size here is 0x110
+                                     // @0x45840, so the QMutex word is
+                                     // not double-counted)
     PolarClient();
 };
 struct Ui_MainWindow {
@@ -277,7 +321,11 @@ struct Ui_MainWindow {
     QToolButton *btnJapanese;     // +0x18 "btnJapanese" (ff_batch11_mainwindow.cpp)
     QToolButton *btnKorean;       // +0x1c "btnKorean" (ff_batch11_mainwindow.cpp)
     QToolButton *btnPolish;       // +0x20 "btnPolish" (ff_batch11_mainwindow.cpp)
-    uint8_t pad_24[0x20];         // +0x24..+0x43 (unattested in this TU)
+    // Canonical per ff_batch11_mainwindow.cpp Ui_MainWindow (+0x24
+    // is btnBulgarian's slot there; +0x44 btnSkip44 below unchanged).
+    // Pointer-sized slots: offsets of btnSkip44/selectLan unchanged.
+    QToolButton *btnBulgarian;    // +0x24 "btnBulgarian" (ff_batch11_mainwindow.cpp)
+    uint8_t pad_28[0x44 - 0x28];  // +0x28..+0x43 (unattested in this TU)
     QPushButton *btnSkip44; // +0x44 (ff_batch11_mainwindow.cpp: btnSkip44 "Skip")
     QLabel *selectLan;      // +0x48 (ff_batch11_mainwindow.cpp Ui_MainWindow::selectLan, setObjectName "selectLan", QLabel ctor; was label48)
 };
@@ -306,13 +354,21 @@ struct CameraOpArg {
 
 struct Ui_PreBuild {
     // Canonical per ff_batch11_print_wifi.cpp Ui_PreBuild:
-    // btnBoxLevel at +0x18. Slots at +0x20/+0x24 are this TU's
-    // doEndUncompress targets (setVisible/setEnabled on QWidget*).
-    uint8_t pad00[0x18];          // +0x00..+0x17
+    // btnBoxLevel at +0x18, ui->btnCopy at +0x08 per
+    // flashforge_app_extra.cpp flashCopyButton (loads ui+8).
+    // Slots +0x20/+0x24 are this TU's doEndUncompress targets:
+    // PreBuild::doEndUncompress @0x9f494 loads ui+0x20 (ltdr,
+    // setVisible(1), setEnabled(0)) and ui+0x24 (setVisible(1));
+    // no .symtab/metaObject name attests them, so offset names
+    // w20/w24 are kept (never guess a name). Pointer-sized: offsets
+    // unchanged by spelling btnCopy.
+    uint8_t pad00[0x08];          // +0x00..+0x07
+    QPushButton *btnCopy;         // +0x08 (flashforge_app_extra.cpp canonical)
+    uint8_t pad_0c[0x0c];         // +0x0c..+0x17 (unattested in this TU)
     QPushButton *btnBoxLevel;     // +0x18 "btnBoxLevel" (ff_batch11_print_wifi.cpp)
     uint8_t pad1c[0x04];          // +0x1c (unattested in this TU)
-    QWidget *w20; // +0x20 (doEndUncompress setVisible/setEnabled)
-    QWidget *w24; // +0x24 (doEndUncompress setVisible)
+    QWidget *w20; // +0x20 (doEndUncompress @0x9f494 setVisible/setEnabled; name unattested)
+    QWidget *w24; // +0x24 (doEndUncompress @0x9f494 setVisible; name unattested)
 };
 class UncompressDialog : public QDialog { // _ZTI16UncompressDialog @0x3e716c -> _ZTI7QDialog @0x6a17f0
 public:

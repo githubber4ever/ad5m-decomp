@@ -106,13 +106,24 @@ public:
 };
 }
 
+// Canonical head per ff_batch7_net.cpp get/setTimeout (@0x1d37d4/
+// @0x1d37ec: lock m_mtx +0x04 around m_timeout +0x00) and stock ctor
+// @0x1d3b28 (str timeout [r6,#0], pthread_mutex_init(this+4)
+// @0x1d3c20; dtor @0x1d39a8 destroys this+4 @0x1d3aa6). sizeof is
+// 0x20, not 0x1c: GlobalDomainManager ctor @0x1dec6a does
+// `movs r0,#32` before _Znwj for `new AppNetworkManager(10)` --
+// so a 4B trailing pad follows the mutex. Static callbacks per
+// .symtab (ff_batch7_app.cpp write_func_common/download); no
+// write_file_func symbol exists.
 class AppNetworkManager {
 public:
-    long m_timeout;
-    uint8_t pad[0x1c];
+    long m_timeout;        // +0x00
+    pthread_mutex_t m_mtx; // +0x04 (24B -> +0x1c)
+    uint8_t pad_tail[4];   // +0x1c..0x1f (sizeof 0x20, see above)
     explicit AppNetworkManager(long timeout);
     ~AppNetworkManager();
-    static size_t write_file_func(void *ptr, size_t size, size_t nmemb, void *userdata);
+    static size_t write_func_common(void *ptr, size_t size, size_t nmemb, void *userdata);
+    static size_t write_func_download(void *ptr, size_t size, size_t nmemb, void *userdata);
     int download(const std::string &url, const std::string &savePath, int (*progressCb)(void *, double, double, double, double), void *progressData);
 };
 
@@ -385,10 +396,13 @@ public:
     int checkAllPacketDamage();
 };
 
+// Canonical per ff_batch10_o0_sdk2.cpp MemoryStruct (write_func
+// realloc buffer): memory/size/cap @+0x00/+0x04/+0x08. VideoNetwork::
+// post zeroes memory/size only; cap stays uninitialized there too.
 struct MemoryStruct {
     char *memory;
     size_t size;
-    size_t pad;
+    size_t cap;
 };
 
 class VideoNetwork {

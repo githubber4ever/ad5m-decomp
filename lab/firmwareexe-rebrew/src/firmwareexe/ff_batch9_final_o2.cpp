@@ -69,6 +69,24 @@ public:
 
 class Config {
 public:
+    // Head/tail typed per canonical ff_batch8_config_set.cpp Config
+    // (Json::Value m_root +0x00 .. m_cloudSliceProgressDialogClosed
+    // +0x2ec, sizeof 0x2f0). This TU only calls Config methods through
+    // GetConfigFile::configFile(), so the verified +0x1e0 block map
+    // from initWebConsoleInfo @0xec878 is recorded here without
+    // respelling members (respelling is codegen-neutral but churns
+    // every Config-using TU; canonical spelling lives in
+    // ff_batch8_config_set.cpp):
+    //   +0x1e0/+0x1e4/+0x1e8 std::string ("Nozzle 0-280" 16B /
+    //     "Bed 0-100" 13B / "50-300 microns" 14B assigns @0xec88a-8b8)
+    //   +0x1ec..+0x204 int[7] zeroed (@0xec8c0-ec8dc)
+    //   +0x208 int zeroed (@0xec918), +0x20c/+0x210/+0x214 std::string
+    //     ("success") @0xec8e8-ec8f8, +0x218 int =200 (@0xec902),
+    //     +0x21c std::string ("idle") @0xec910, +0x220 int zeroed
+    //     (@0xec91c), +0x224 std::string @0xec92e
+    // No .symtab getter/setter names these slots (web-console
+    // user/pass are at +0x1bc/+0x1c0 per getWebConsoleUser
+    // @0xeee08 add.w #444), so no names are invented here.
     uint8_t raw[0x2f0];
     void initWebConsoleInfo();
     bool getUpdateTestEnv();
