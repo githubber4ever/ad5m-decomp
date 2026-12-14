@@ -95,7 +95,9 @@ class token {
 public:
     virtual ~token();
     // Virtual order per stock _ZTVN4mqtt5tokenE @0x69e990 (64B,
-    // .data.rel.ro; address-point slots 0/1 = D1/D0, slots 2..13):
+    // .data.rel.ro; slots 0/1 = D2/D0 alias (no separate D1 body:
+    // _ZN4mqtt5tokenD2Ev @0x376350 == D1, _ZN4mqtt5tokenD0Ev
+    // @0x3763c8), slots 2..13):
     // get_action_callback, get_client, get_message_id, get_topics,
     // get_user_context, is_complete, get_return_code,
     // set_action_callback, set_user_context, wait, try_wait, wait_for.
@@ -447,11 +449,13 @@ public:
     // async_client (1.2) declares connect/disconnect/publish/subscribe
     // etc. virtuals after the dtor, so this minimal spine emits a
     // truncated vtable vs stock _ZTVN4mqtt12async_clientE (332B,
-    // .data.rel.ro @0x69e7a8; primary address point @+0xa4:
-    // remove_token(token*) D1 D0 connect... is_connected slot 17
-    // @+0xe8, _ZTTN4mqtt12async_clientE @0x69e7a0 both entries
-    // 0x69e84c; secondary iasync_client subtable occupies +0x00..
-    // +0x9f). No virtual call in this TU goes through async_client
+    // .data.rel.ro @0x69e7a8; primary address point @+0xa4 (vptr
+    // 0x69e84c): slot0 remove_token(token*) @0x3737b0,
+    // slot1 D1 @0x3753b4, slot2 D0 @0x3754ac, slot3 connect(),
+    // ... slot17 is_connected @0x0004303c (+0x4c from vptr),
+    // _ZTTN4mqtt12async_clientE @0x69e7a0 both entries 0x69e84c;
+    // secondary iasync_client subtable occupies +0x00..+0x9f).
+    // No virtual call in this TU goes through async_client
     // (is_connected is called directly here, getters read members),
     // so codegen here is unaffected; declaring the full slot spine
     // (iasync_client base + thunks _ZTv0_n*) belongs to the

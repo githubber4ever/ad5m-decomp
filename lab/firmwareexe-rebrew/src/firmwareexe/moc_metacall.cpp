@@ -1,4 +1,5 @@
 #include <string>
+#include <stdint.h>
 
 // TU layout: moc qt_metacall dispatchers in VA (0x00267xxx..0x00272xxx)
 // order, one class block each. qt_static_metacall bodies for individual
@@ -20,17 +21,20 @@
 // QApplication-derived classes dispatch via that base's qt_metacall, not
 // QObject:: directly. QObject-derived remains for the rest.
 
-// Stock Qt 4.8.6 QMetaObject is 16B (superdata/stringdata/data/extraData);
-// every staticMetaObject (e.g. UpdateMainDialog @0x3dfaf0 in
-// ff_batch9_moc23.cpp) is 16B .rodata. This TU only passes
+// Stock Qt 4.8.6 QMetaObject is 16B: _ZN16UpdateMainDialog16staticMetaObjectE
+// @0x3dfaf0 OBJECT sec15 16B; real qobjectdefs.h nests the four words
+// in private `d` (superdata/stringdata/data/extradata, data is
+// `const uint*`), same offsets/size (moc_meta_object.cpp canonical
+// stub). Former flat `void *extraData` tail conflicted with that type
+// across TUs (dropping const on extradata). This TU only passes
 // QMetaObject* around; the typed tail keeps sizeof honest and is
 // codegen-neutral for qt_metacall (cf. ff_batch9_moc03.cpp).
 struct QMetaObject {
+    enum Call { InvokeMetaMethod = 0 };
     const QMetaObject *superdata;
     const char *stringdata;
-    const unsigned int *data;
-    void *extraData;
-    enum Call { InvokeMetaMethod = 0 };
+    const uint32_t *data;
+    const void *extradata;
     static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
 };
 class QObject {
@@ -68,8 +72,15 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
-extern void qt_static_metacall_part0(QObject *_o, int _id);
-extern void qt_static_metacall_part0_a(QObject *_o, int _id, void **_a);
+// No _Z*qt_static_metacall_part0* symbol exists in firmwareExe .symtab
+// (grep count 0): stock qt_metacall calls the class-local
+// _ZN<Klass>18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0
+// clone directly (Home @0x267a38 -> 0x267988, Filament @0x2681fc ->
+// 0x268194). These are TU-local shims in the ff_batch9_moc10.cpp
+// pattern: defining them here (never extern) keeps -O2 IPA emitting
+// the .part.0 clone; they are not symbols of the binary.
+void qt_static_metacall_part0(QObject *_o, int _id);
+void qt_static_metacall_part0_a(QObject *_o, int _id, void **_a);
 
 class MainWindow : public QMainWindow {
 public:

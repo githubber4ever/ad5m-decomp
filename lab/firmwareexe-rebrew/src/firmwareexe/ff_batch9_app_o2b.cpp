@@ -22,6 +22,14 @@
 
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
+    // 16B per .symtab (_ZN8Settings16staticMetaObjectE @0x3d5370 OBJECT
+    // sec15 16B; fields per moc_meta_object.cpp canonical stub:
+    // superdata/stringdata/data/extradata). Codegen-neutral here: this
+    // TU only passes QMetaObject* (metaObject() return) around.
+    const QMetaObject *superdata;
+    const char *stringdata;
+    const uint32_t *data;
+    const void *extradata;
 };
 class QEvent;
 class QTimerEvent;
