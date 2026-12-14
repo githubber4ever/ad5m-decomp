@@ -12,8 +12,29 @@ import re
 from dataclasses import replace
 from pathlib import Path
 
-from elftools.elf.elffile import ELFFile
-from elftools.common.exceptions import ELFError
+try:
+    from elftools.elf.elffile import ELFFile
+    from elftools.common.exceptions import ELFError
+except ModuleNotFoundError as _elf_error:
+    if _elf_error.name != "elftools":
+        raise
+    # A venv python may miss pyelftools while the system python3 provides it
+    # (e.g. /usr/lib/python3/dist-packages). Retry once from well-known
+    # system site-packages so the project .venv interpreter does not fail.
+    # Mirrors tools/build/compare-stock-module.py.
+    import sys as _sys
+
+    for _candidate in (
+        f"/usr/lib/python{_sys.version_info.major}.{_sys.version_info.minor}/dist-packages",
+        f"/usr/lib/python{_sys.version_info.major}/dist-packages",
+        f"/usr/local/lib/python{_sys.version_info.major}.{_sys.version_info.minor}/dist-packages",
+        "/usr/lib/python3/dist-packages",
+    ):
+        if _candidate not in _sys.path and Path(_candidate, "elftools").is_dir():
+            _sys.path.append(_candidate)
+            break
+    from elftools.elf.elffile import ELFFile
+    from elftools.common.exceptions import ELFError
 from rebrew.compiler.toolchain import cached_image_digest, run_toolchain
 from rebrew.compiler.toolchain_spec import ToolchainSpec
 

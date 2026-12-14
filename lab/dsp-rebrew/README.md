@@ -162,13 +162,15 @@ availability branch and other configurable services.
 
 Pattern matches that exclude PC-relative instructions are exploratory candidates,
 not byte-equality claims. The component proof below compares every byte in its
-complete declared ranges. Remaining firmware code/data, the full ELF and the
-partition tail still need reconstruction and verification. No firmware was flashed.
+complete declared ranges. The complete ELF and partition tail are reconstructed
+and verified in [Complete byte-identical DSP0 ELF](#complete-byte-identical-dsp0-elf)
+below. No firmware was flashed.
 
 Standalone function proofs also verify: `fls` at `0x32020b10` (95 bytes,
 including bundled branches), and `main` at `0x3200bb60` (28 bytes after four
-native call relaxations). A wrong callee binding is rejected. These proofs
-cover function code; referenced data and full firmware layout remain separate.
+native call relaxations). A wrong callee binding is rejected. These standalone
+proofs cover function code only; referenced data and full firmware layout are
+covered by the complete byte-identical rebuild below.
 The `fls` binding has an earned `EXACT` result in Rebrew metadata. Reconstructions
 are in `src/dsp0/`. The tracked `main-rebrew-proof.json` records exact code
 bytes, symbol/section bindings and the wrong-callee control. Other generated
@@ -236,8 +238,9 @@ The stock-retained FreeRTOS C core and `heap_4` now reproduce byte-identically:
 data), and the placement/size of 263,152 bytes of BSS including its padding.
 The seven source modules are compiled fresh; event groups and stream buffers
 have no retained allocation in this stock component. The Xtensa port, application
-hooks and C runtime remain external dependencies with explicit address bindings.
-Their implementations and the full DSP firmware are not part of this match.
+hooks and C runtime remain external dependencies with explicit address bindings
+in this component proof; their implementations are part of the complete
+byte-identical rebuild above, not of this component-scoped match.
 
 `kernel-layout.json` preserves recovered placement and external bindings, and
 pins all 25 source inputs plus the compiler image and candidate configuration.
@@ -273,8 +276,9 @@ The component binary SHA-256 is
 Two independent pristine-source builds produce identical ELFs. Nine checks
 verify reproducibility and reject modified bytes in every file-backed range,
 a changed component binary, a wrong function length, and a freshly recompiled
-component with the `sprintf` binding shifted by four bytes. The complete
-firmware, partition tail and hardware behavior remain unverified.
+component with the `sprintf` binding shifted by four bytes. Hardware behavior
+remains unverified; the complete firmware and partition tail are verified by
+the full-DSP proof above.
 
 ## Kernel version evidence
 

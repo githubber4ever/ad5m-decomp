@@ -13,7 +13,25 @@ import tempfile
 from copy import deepcopy
 from pathlib import Path
 
-from elftools.elf.elffile import ELFFile
+try:
+    from elftools.elf.elffile import ELFFile
+except ModuleNotFoundError as _elf_error:
+    if _elf_error.name != "elftools":
+        raise
+    # Mirror rebuild-kernel.py / tools/build/compare-stock-module.py: a
+    # venv python may miss pyelftools while system python3 provides it.
+    import sys as _sys
+
+    for _candidate in (
+        f"/usr/lib/python{_sys.version_info.major}.{_sys.version_info.minor}/dist-packages",
+        f"/usr/lib/python{_sys.version_info.major}.{_sys.version_info.minor}/dist-packages",
+        f"/usr/local/lib/python{_sys.version_info.major}.{_sys.version_info.minor}/dist-packages",
+        "/usr/lib/python3/dist-packages",
+    ):
+        if _candidate not in _sys.path and Path(_candidate, "elftools").is_dir():
+            _sys.path.append(_candidate)
+            break
+    from elftools.elf.elffile import ELFFile
 
 
 def main():
