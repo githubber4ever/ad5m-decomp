@@ -27,31 +27,42 @@ public:
     // (ctor Ui alloc str [r4,#24] @0x1104a4), m_ssid QString +0x1c
     // (getSSIDName @0x10fbc0 add.w #28 @0x10fd98),
     // m_password QString +0x20 (getPassword @0x11001c add.w #32
-    // @0x11028e), two further ctor QStringData slots at
-    // +0x24/+0x28 (D1 @0x10e690 destroys +0x28,+0x24,+0x20,+0x1c;
-    // no getter names them, kept offset-named), m_b2c bool +0x2c
-    // (ctor strb.w #0 [r4,#44] @0x110840; receiveData @0x10dbc8
-    // ldrb [r7,#44] cmp/bne @0x10df46, r7 is this there),
-    // m_b2d bool +0x2d (ctor strb.w getWifiHotspotStatus()
-    // [r4,#45] @0x110750), m_thread pthread_t +0x30 (ctor zeroed
+    // @0x11028e), m_ssidEdit +0x24 / m_passwordEdit +0x28 are the
+    // two further QStringData slots (D1 @0x10e690 destroys
+    // +0x28,+0x24,+0x20,+0x1c): receiveData @0x10dbc8 (r7=this)
+    // assigns the received text trimmed to <=32 chars into +0x24
+    // when the edit-target selector (below) is 4 @0x10dd90 and
+    // into +0x28 when it is 5 @0x10de48, then mirrors each into
+    // its Ui label (ui+0x08 name / ui+0x10 password, ff_batch9_
+    // polish.cpp Ui_NetworkHot) via setText(this+0x24/+0x28)
+    // @0x10ddc6/@0x10df1e; no getter names them. m_passwordVisible
+    // bool +0x2c (ctor strb.w #0 [r4,#44] @0x110840;
+    // on_hidePasswd_pressed @0x10d188 toggles it ldrb/strb,
+    // receiveData tests it @0x10df46/@0x10e0e8 to show the
+    // password in plain text vs masked), m_hotspotOn bool +0x2d
+    // (ctor strb.w getWifiHotspotStatus() [r4,#45] @0x110750;
+    // on_switchHot_clicked @0x10f7c8 reads/flips it @0x10f8de/
+    // @0x10f9e2), m_thread pthread_t +0x30 (ctor zeroed
     // @0x110640; stopThread @0x10e2c8 passes [r7,#48] by value
-    // to pthread_join @0x10e3cc and tests it for 0 @0x10e414),
-    // m_word34 int +0x34 (receiveData @0x10dbc8: r7=this, but
-    // [r7,#52] reads @0x10dcd8/@0x10dd56 compare against 2/4 —
-    // a Qt QMetaCall/isSignal-style enum state on the stack
-    // object this points at mid-function, not a mutex; kept
-    // int, no pthread_mutex_t here or sizeof would exceed 0x38).
+    // to pthread_join @0x10e3cc and tests it for 0 @0x10e414;
+    // doApThreadEnd @0x10d9a0 re-zeroes it @0x10daa0),
+    // m_editTarget int +0x34 (eventFilter @0x10d5e4 r7=this sets
+    // it to 4 when the SSID field (ui+0x08) is clicked @0x10d792
+    // and to 5 for the password field (ui+0x10) @0x10d898, then
+    // opens Keyboard; receiveData dispatches on it @0x10dcd8
+    // cmp 4/5 — supersedes the former QMetaCall-state reading;
+    // kept int, no pthread_mutex_t here or sizeof exceeds 0x38).
     WIFINAMESPACE::Wifi *m_wifi; // +0x14
     Ui::NetworkHot *ui;          // +0x18
     QString m_ssid;              // +0x1c
     QString m_password;          // +0x20
-    QString m_str24;             // +0x24 (ctor/D1 proven, unnamed)
-    QString m_str28;             // +0x28 (ctor/D1 proven, unnamed)
-    bool m_b2c;                  // +0x2c (ctor zero, receiveData tested)
-    bool m_b2d;                  // +0x2d (getWifiHotspotStatus)
-    uint8_t pad_2e[0x02];        // +0x2e (alignment to +0x30)
-    pthread_t m_thread;          // +0x30 (ctor zeroed, stopThread pthread_join)
-    int m_word34;                // +0x34 (receiveData compares [this,#52] 2/4)
+    QString m_ssidEdit;           // +0x24 (receiveData target 4, mirrored to ui name label)
+    QString m_passwordEdit;       // +0x28 (receiveData target 5, mirrored to ui password label)
+    bool m_passwordVisible;       // +0x2c (on_hidePasswd_pressed toggle)
+    bool m_hotspotOn;             // +0x2d (getWifiHotspotStatus; on_switchHot_clicked)
+    uint8_t pad_2e[0x02];         // +0x2e (alignment to +0x30)
+    pthread_t m_thread;           // +0x30 (ctor zeroed, stopThread pthread_join)
+    int m_editTarget;             // +0x34 (eventFilter 4=SSID/5=password; receiveData dispatch)
     NetworkHot(QWidget *parent = 0);
     void initShowMsgPage();
     bool eventFilter(QObject *watched, QEvent *event);
@@ -193,10 +204,12 @@ typedef char networkhot_assert_wifi[( __builtin_offsetof(NetworkHot, m_wifi) == 
 typedef char networkhot_assert_ui[( __builtin_offsetof(NetworkHot, ui) == 0x18) ? 1 : -1];
 typedef char networkhot_assert_ssid[( __builtin_offsetof(NetworkHot, m_ssid) == 0x1c) ? 1 : -1];
 typedef char networkhot_assert_password[( __builtin_offsetof(NetworkHot, m_password) == 0x20) ? 1 : -1];
-typedef char networkhot_assert_b2c[( __builtin_offsetof(NetworkHot, m_b2c) == 0x2c) ? 1 : -1];
-typedef char networkhot_assert_b2d[( __builtin_offsetof(NetworkHot, m_b2d) == 0x2d) ? 1 : -1];
+typedef char networkhot_assert_ssid_edit[( __builtin_offsetof(NetworkHot, m_ssidEdit) == 0x24) ? 1 : -1];
+typedef char networkhot_assert_password_edit[( __builtin_offsetof(NetworkHot, m_passwordEdit) == 0x28) ? 1 : -1];
+typedef char networkhot_assert_password_visible[( __builtin_offsetof(NetworkHot, m_passwordVisible) == 0x2c) ? 1 : -1];
+typedef char networkhot_assert_hotspot_on[( __builtin_offsetof(NetworkHot, m_hotspotOn) == 0x2d) ? 1 : -1];
 typedef char networkhot_assert_thread[( __builtin_offsetof(NetworkHot, m_thread) == 0x30) ? 1 : -1];
-typedef char networkhot_assert_word34[( __builtin_offsetof(NetworkHot, m_word34) == 0x34) ? 1 : -1];
+typedef char networkhot_assert_edit_target[( __builtin_offsetof(NetworkHot, m_editTarget) == 0x34) ? 1 : -1];
 typedef char networkhot_assert_size[(sizeof(NetworkHot) == 0x38) ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_NETWORKHOT_H
