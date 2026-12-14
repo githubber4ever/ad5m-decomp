@@ -44,16 +44,17 @@ log()  { echo "[extract] $*"; }
 die()  { echo "[extract] ERROR: $*" >&2; exit 1; }
 warn() { echo "[extract] WARN:  $*" >&2; }
 
-for tool in md5sum du file readelf; do
+for tool in md5sum du file readelf git; do
     command -v "${tool}" >/dev/null 2>&1 || die "required tool not found on PATH: ${tool}"
 done
 
 # ---------------------------------------------------------------------------
-# Safety: confirm extracted/ is gitignored
+# Safety: confirm extracted/ is gitignored. Use git check-ignore:
+# line-based grep missed that comments/blank lines precede the rule,
+# and a pattern match is weaker than git's own verdict.
 # ---------------------------------------------------------------------------
-if ! grep -qE '^[[:space:]]*(/|\*)?/?extracted/?[[:space:]]*$|^[[:space:]]*\*\*/extracted/?[[:space:]]*$' "${SPIKE_DIR}/.gitignore" 2>/dev/null \
-    && ! grep -qE '^[[:space:]]*(/)?lab/spike-stockui/extracted/?[[:space:]]*$|^[[:space:]]*\*\*/extracted/?[[:space:]]*$' "${REPO_ROOT}/.gitignore" 2>/dev/null; then
-    die "lab/spike-stockui/extracted/ is NOT in .gitignore — add 'extracted/' to lab/spike-stockui/.gitignore before extracting!"
+if ! git -C "${REPO_ROOT}" check-ignore -q "lab/spike-stockui/extracted/firmwareExe"; then
+    die "lab/spike-stockui/extracted/ is NOT gitignored — add 'extracted/' to lab/spike-stockui/.gitignore before extracting!"
 fi
 log "Confirmed: lab/spike-stockui/extracted/ is gitignored."
 
