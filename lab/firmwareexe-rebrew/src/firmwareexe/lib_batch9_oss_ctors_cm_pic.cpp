@@ -531,6 +531,8 @@ class HeadObjectRequest : public _VBaseC0 {
 public:
     HeadObjectRequest(const HeadObjectRequest&);
 private:
+    // No data members: _VBaseC0 (vptr-only, 4B) + copy-base body @0x333358
+    // (56B) moves only the vptr word; adding any member would grow it.
 };
 // ADDRESS: FIRMWAREEXE 0x00333358
 // SYMBOL: _ZN12AlibabaCloud3OSS17HeadObjectRequestC1ERKS1_

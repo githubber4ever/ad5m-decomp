@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include <string>
 
 // Multi-class app-extra TU (consolidated slot thunks): Home
 // (0x00062288-0x000622b8), ShowFileList (0x00067904-0x0006e7d0),
@@ -100,7 +101,16 @@ public:
 
 class MainWindow : public QMainWindow { // _ZTI10MainWindow base _ZTI11QMainWindow
 public:
-    uint8_t pad[0x140];
+    // Head per canonical ff_batch11_mainwindow.cpp/MainWindow
+    // (m_serial +0x14, m_appOpen +0x140); stub QMainWindow is 4B
+    // here vs 0x14 real, so pad0 is 0x10. Only m_appClient is
+    // accessed in this TU; m_serial/m_appOpen are layout-only
+    // (pointer/bool, no ctor code emitted here).
+    uint8_t pad0[0x10];
+    void *m_serial;      // +0x14 SerialObject* (main_window.cpp)
+    uint8_t pad_18[0x140 - 0x18];
+    bool m_appOpen;      // +0x140 (main_window.cpp/ff_batch11_mainwindow.cpp)
+    uint8_t pad_141[3];
     AppClient *m_appClient; // +0x144 (QMainWindow vptr at +0; also main_window.cpp:246)
     // firmwareExe .symtab: _ZN10MainWindow14instMainWindowE @0x6a1878,
     // OBJECT GLOBAL sec26 (.bss), size 4. No g_mainWindow symbol exists;
@@ -276,9 +286,23 @@ void PreBuild::on_boxLevel_clicked()
 // NetworkWifi
 // ============================================================
 
+namespace Ui {
+struct SetParameter {
+    uint8_t pad_00[0x1c];
+    void *label_1c; // +0x1c QLabel* (ff_batch11_dialogs.cpp Ui::SetParameter)
+};
+struct UpdateMainDialog {
+    void *w_00; // +0x00 QWidget* (ff_batch11_dialogs.cpp Ui)
+    uint8_t pad_04[0x30];
+    void *w_34; // +0x34 QWidget* (ff_batch11_dialogs.cpp Ui)
+    uint8_t pad_38[0x04];
+    void *label_3c; // +0x3c QLabel* (ff_batch11_dialogs.cpp Ui)
+};
+} // namespace Ui
+
 struct NetworkWifiUi {
     uint8_t pad[0x24];
-    QPushButton *btnSwitch; // +0x24
+    QPushButton *btnSwitch; // +0x24 (closeKeyboard/enableSwitch load ui+0x24 @0xdc750; no setupUi name attested, kept)
 };
 
 class NetworkWifi : public QDialog { // _ZTI11NetworkWifi base _ZTI7QDialog
@@ -287,7 +311,7 @@ public:
     uint8_t pad0[0x10];
     NetworkWifiUi *ui; // +0x14 (target closeKeyboard ldr [r0,#0x14], then [ui,#0x24])
     uint8_t pad1[0x6c];
-    void *m_keyboard;  // +0x84 (str.w r2,[r0,#0x84] @0xdc754)
+    void *m_keyboard;  // +0x84 Keyboard* slot (str.w r2,[r0,#0x84] @0xdc754; stored 0-null here, _ZN8KeyboardC1E... in firmwareExe)
 
     void closeKeyboard();
     void enableSwitch();
@@ -340,7 +364,7 @@ public:
     // m_max +0x18, m_min +0x1c, m_cur +0x20; ui typed opaque here).
     // Stub QDialog base is 4B here vs 0x14 real, so pad0 is 0x10.
     uint8_t pad0[0x10];
-    void *ui;   // +0x14 Ui::SetParameter*
+    Ui::SetParameter *ui; // +0x14 (ff_batch11_dialogs.cpp Ui::SetParameter*)
     int m_max;  // +0x18
     int m_min;  // +0x1c
     int m_cur;  // +0x20
@@ -371,11 +395,13 @@ class UpdateMainDialog : public QDialog {
 public:
     // Canonical per ff_batch8_ui_dialogs.cpp UpdateMainDialog ctor
     // 0x183300 (ui +0x20, m_timer +0x28, m_first +0x2c).
-    uint8_t pad0[0x18]; // stub QDialog 4B vs 0x14 real (see SetParameter)
+    uint8_t pad0[0x10]; // stub QDialog 4B vs 0x14 real (see SetParameter)
+    void *m_serial;          // +0x14 SerialObject* (ctor getInstance @0x183300; ff_batch8_ui_dialogs.cpp)
+    void *m_movie;           // +0x18 QMovie* (ctor new(8) @0x183300; ff_batch8_ui_dialogs.cpp)
     bool m_isForce2;         // +0x1c (ctor bool arg1 @0x183300; ff_batch8_ui_dialogs.cpp)
     bool m_isForce;          // +0x1d (ctor bool arg2)
     uint8_t pad1e[2];
-    void *ui;                // +0x20 Ui::UpdateMainDialog*
+    Ui::UpdateMainDialog *ui; // +0x20 (ff_batch8_ui_dialogs.cpp/ff_batch11_dialogs.cpp)
     bool m_showProgressBar;  // +0x24 (updateProcess gate @0x1826e0, ff_batch8_ui_dialogs.cpp)
     bool m_findNewFirmware;  // +0x25 (updateProcess gate @0x1826e0)
     uint8_t pad26[2];
@@ -441,8 +467,8 @@ public:
     // touched here, and spelling the strings adds no ctor calls
     // (no NimManager ctor defined in this TU).
     uint8_t pad0[0x18];      // stub QObject 4B vs 8B real: +0x04..+0x1b
-    void *m_regInfo_d;     // +0x1c std::string slot (nim_manager.cpp m_regInfo.d)
-    void *m_regInfo_e;     // +0x20 std::string slot (nim_manager.cpp m_regInfo.e)
+    std::string m_regInfo_d; // +0x1c (nim_manager.cpp m_regInfo.d, sendP2PDataMsg target)
+    std::string m_regInfo_e; // +0x20 (nim_manager.cpp m_regInfo.e)
     uint8_t pad24[0x04];     // +0x24..+0x27
     bool m_connectStatus;    // +0x28
     bool m_kickout;          // +0x29

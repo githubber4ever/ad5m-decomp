@@ -52,6 +52,7 @@ public:
     };
 
     typedef std::shared_ptr<message> ptr;
+    typedef std::vector<ptr> list; // sio_message.h get_vector return spelling (layout-only alias; no body emits it)
 
     flag _flag;
 

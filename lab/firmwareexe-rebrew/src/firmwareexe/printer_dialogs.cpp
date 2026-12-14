@@ -82,6 +82,8 @@ public:
     QDialog(QWidget *parent = 0);
 };
 
+class QLabel; // pointer-only below; real QtGui/QLabel when __has_include path taken (fwd decl harmless there)
+
 class QString {
 public:
     void *d;
@@ -267,6 +269,42 @@ public:
     SelectFilament(QWidget *parent = 0);
 };
 
+namespace Ui {
+struct CustomTemp {
+    uint8_t pad0[0x18];
+    QLabel *label;             // +0x18 (ff_batch11_kb_temp.cpp Ui::CustomTemp)
+    uint8_t pad1[0x50 - 0x1c];
+    void *numberClear;         // +0x50 QPushButton* (ff_batch11_kb_temp.cpp Ui::CustomTemp)
+};
+struct GuiderFilament {
+    QLabel *label_00;      // +0x00 (ff_batch11_dialogs.cpp Ui::GuiderFilament)
+    QWidget *w_04;         // +0x04
+    QWidget *w_08;         // +0x08
+    QWidget *w_0c;         // +0x0c
+    QLabel *label_10;      // +0x10
+    void *btn_14;          // +0x14 QPushButton* (ff_batch11_dialogs.cpp Ui)
+    QWidget *w_18;         // +0x18
+    QWidget *w_1c;         // +0x1c
+    uint8_t pad_20[0x2c - 0x20];
+    QWidget *w_2c;         // +0x2c
+    QWidget *w_30;         // +0x30
+    uint8_t pad_34[0x38 - 0x34];
+    void *btn_38;          // +0x38 QPushButton* (ff_batch11_dialogs.cpp Ui)
+};
+struct UnloadFilament {
+    uint8_t pad_00[0x08];
+    QWidget *w_08;       // +0x08 (ff_batch11_dialogs.cpp Ui::UnloadFilament)
+    QLabel *label_0c;    // +0x0c
+    QWidget *w_10;       // +0x10
+    void *btn_14;        // +0x14 QPushButton* (ff_batch11_dialogs.cpp Ui)
+    QWidget *w_18;       // +0x18
+    QWidget *w_1c;       // +0x1c
+    QWidget *w_20;       // +0x20
+    uint8_t pad_24[0x4c - 0x24];
+    QWidget *w_4c;       // +0x4c
+};
+} // namespace Ui
+
 // Complete declaration before UnloadFilament (definition of
 // on_cancel_clicked stays in the customTemp.cpp block below, VA order):
 // UnloadFilament's slots reference the CustomTemp singleton.
@@ -282,7 +320,7 @@ public:
     // (ff_batch11_kb_temp.cpp CustomTemp): ui +0x14, m_maxTemp +0x18,
     // m_minTemp +0x1c, m_curTemp +0x20 -- total 0x24 matches pad.
     uint8_t pad0_fwd[0x14 - sizeof(QDialog)];
-    void *ui;        // +0x14 Ui::CustomTemp*
+    Ui::CustomTemp *ui; // +0x14 (ff_batch11_kb_temp.cpp Ui::CustomTemp*)
     int m_maxTemp;   // +0x18
     int m_minTemp;   // +0x1c
     int m_curTemp;   // +0x20
@@ -296,7 +334,7 @@ public:
 class UnloadFilament : public QWidget {
 public:
     uint8_t pad0[0x14 - sizeof(QWidget)];
-    void *ui;      // +0x14 (Ui::UnloadFilament*, incomplete here)
+    Ui::UnloadFilament *ui; // +0x14 (ff_batch11_dialogs.cpp Ui::UnloadFilament*)
     QTimer *m_timer; // +0x18 (ff_batch11_dialogs.cpp UnloadFilament QTimer* m_timer; not called in this TU)
     SerialObject *m_serial; // +0x1c (ff_batch11_dialogs.cpp SerialObject* m_serial; pointer-only, no call here)
     int m_targetTemp; // +0x20
@@ -511,8 +549,8 @@ struct GuiderLevelPrint {
     QWidget *w_08;    // +0x08
     uint8_t pad_0c[0x20 - 0x0c];
     QWidget *w_20;    // +0x20
-    void *label_24;   // +0x24 QLabel* in canonical TU (QLabel fwd only here)
-    void *label_28;   // +0x28
+    QLabel *label_24; // +0x24 (ff_batch11_dialogs.cpp Ui::GuiderLevelPrint QLabel*)
+    QLabel *label_28; // +0x28
 };
 } // namespace Ui
 
@@ -541,7 +579,7 @@ public:
     // m_field24/28 +0x24/+0x28, m_isIdle +0x2c, pad to m_state +0x34,
     // m_field38/3c +0x38/+0x3c -- total 0x40 matches pad.
     uint8_t pad0[0x14 - sizeof(QDialog)];
-    void *ui;           // +0x14 Ui::GuiderFilament*
+    Ui::GuiderFilament *ui; // +0x14 (ff_batch11_dialogs.cpp Ui::GuiderFilament*, opaque here)
     QTimer *m_timer;    // +0x18
     SerialObject *m_serial; // +0x1c
     int m_targetTemp;   // +0x20
@@ -568,7 +606,14 @@ public:
     uint8_t pad0[0x14 - sizeof(QDialog)];
     Ui::GuiderLevelPrint *ui; // +0x14
     SerialObject *m_serial;   // +0x18 (ff_batch11_dialogs.cpp)
-    uint8_t pad1[0x154 - 0x1c];
+    // Point block per ff_batch11_dialogs.cpp GuiderLevelPrint ctor
+    // @0x193b20 (25*12B floats +0x1c..+0x148, counts +0x148/+0x14c,
+    // QTimer* +0x150): layout-only here, no body touches it.
+    struct Point { float x, y, z; };
+    Point m_points[25]; // +0x1c..+0x148
+    int m_cnt1;         // +0x148
+    int m_cnt2;         // +0x14c
+    QTimer *m_timer;    // +0x150 (ctor new QTimer stored @0x193dc6)
     int m_remainTime;        // +0x154 (ff_batch11_dialogs.cpp)
     // Trailing pad to stock sizeof 0x168 (mov.w r0,#0x168 before
     // _Znwj in GuiderWifi::on_drop_clicked); 0x158+0x10=0x168.

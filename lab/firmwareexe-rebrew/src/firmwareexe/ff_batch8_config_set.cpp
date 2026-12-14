@@ -73,10 +73,11 @@ public:
     bool m_buzzerStatus; // +0x3a
     bool m_ledStatus; // +0x3b
     std::string m_lanModeCode; // +0x3c
-    uint8_t pad_40[0x8]; // +0x40..+0x47
+    double m_extruderCalibrationValue; // +0x40 (set/getExtruderCalibrationValue @0xee661/0xee6ed, json "extruderCalibration"; ff_batch9_config_str.cpp typed view)
     float m_filamentCumulative; // +0x48
     int m_nozzleTempDifferentValue; // +0x4c
-    uint8_t pad_50[0x8]; // +0x50..+0x57
+    int m_printerTotalTime; // +0x50 (setPrinterTotalTime @0xee925 raw+0x50; ff_batch9_config_str.cpp)
+    int m_xyzProtectTotalTime; // +0x54 (setXYZProtectTotalTime @0xef7ed raw+0x54; ff_batch9_config_str.cpp)
     std::string m_printerLanguage; // +0x58
     std::string m_printerSerialNumber; // +0x5c
     std::string m_printerName; // +0x60
@@ -93,7 +94,7 @@ public:
     uint8_t pad_82[0x2]; // +0x82..+0x83
     int m_extruderLight; // +0x84
     int m_keepTempTime; // +0x88
-    uint8_t pad_8c[0x4]; // +0x8c..+0x8f
+    int m_offsetBuild; // +0x8c (set/getOffsetBuild @0xf353d/0xf36bd raw+0x8c; ff_batch9_config_str.cpp)
     int m_powerDelayTime; // +0x90
     bool m_recoverStatus; // +0x94
     bool m_powerStatus; // +0x95
@@ -107,7 +108,8 @@ public:
     bool m_checkAppFrist; // +0x9d
     uint8_t pad_9e[0x2]; // +0x9e..+0x9f
     float m_levelPrintPointZ; // +0xa0
-    uint8_t pad_a4[0xc]; // +0xa4..+0xaf
+    uint8_t pad_a4[0x4]; // +0xa4..+0xa7
+    unsigned long long m_cmdLastMsgId; // +0xa8 (set/getCmdLastMsgId @0xeea09/0xecb19 raw+0xa8, json "cmdLastMsgId"; ff_batch9_config_str.cpp)
     Json::Value m_generalJson; // +0xb0
     bool m_flashCloudStatus; // +0xc8
     uint8_t pad_c9[0x3]; // +0xc9..+0xcb
@@ -155,7 +157,30 @@ public:
     std::string m_webConsolePass; // +0x1c0
     uint8_t pad_1c4[0x4]; // +0x1c4..+0x1c7
     Json::Value m_webConsoleJson; // +0x1c8
-    uint8_t pad_1e0[0x88]; // +0x1e0..+0x267
+    // Web-console-info block (initWebConsoleInfo @0xec878,
+    // ff_batch9_final_o2.cpp bodies: string assigns @0xec88a-8b8,
+    // int zeroes @0xec8c0-ec8dc, 200 @0xec902, "idle"/"1234" assigns).
+    // No .symtab getter/setter names these slots, so names stay
+    // offset-indexed (never invented): m_info_str_1e0="50-300 microns",
+    // m_info_str_1e4="Bed 0-100 ..", m_info_str_1e8="Nozzle 0-280 ..".
+    std::string m_info_str_1e0; // +0x1e0
+    std::string m_info_str_1e4; // +0x1e4
+    std::string m_info_str_1e8; // +0x1e8
+    int m_info_int_1ec[7];     // +0x1ec..+0x207 (zeroed @0xec8c0-ec8dc)
+    int m_info_int_208;        // +0x208 (zeroed @0xec918)
+    std::string m_info_str_20c; // +0x20c ("" assign @0xec8e8)
+    std::string m_info_str_210; // +0x210 ("" assign)
+    std::string m_info_str_214; // +0x214 ("" assign)
+    int m_info_int_218;        // +0x218 (=200 @0xec902)
+    std::string m_info_str_21c; // +0x21c ("idle" assign @0xec910)
+    int m_info_int_220;        // +0x220 (zeroed @0xec91c)
+    std::string m_info_str_224; // +0x224 (assign @0xec92e)
+    int m_filamentType;        // +0x228 (set/getFilamentType @0xf2241/0xf22b5; ff_batch9_config_str.cpp)
+    std::string m_filament;    // +0x22c (set/getFilament @0xf2110/0xf2189 raw+0x22c)
+    Json::Value m_filamentConfigJson; // +0x230 (root["filamentConfig"]; ff_batch9_config_str.cpp)
+    std::string m_userName;    // +0x248 (getUserName @0xf2451 reads raw+0x248; ff_batch9_config_str.cpp)
+    std::string m_userImage;   // +0x24c (getUserImage @0xf2558 reads raw+0x24c)
+    Json::Value m_appUserInfoJson; // +0x250 (root["appUserInfo"]; ff_batch9_config_str.cpp)
     std::string m_platformAppUrl; // +0x268
     std::string m_platformHealthxUrl; // +0x26c
     std::string m_bootstrapUrl; // +0x270
