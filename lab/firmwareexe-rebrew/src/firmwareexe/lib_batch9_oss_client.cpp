@@ -39,6 +39,34 @@ class AppendObjectRequest;
 class CompleteBucketWormRequest;
 class CompleteMultipartUploadRequest;
 class CopyObjectRequest;
+// Canonical OSS request hierarchy (lib_batch9_oss_methods.cpp
+// ServiceRequest C1 @0x2dd5f0 / OssRequest C1 @0x2dc0c4 and
+// lib_batch9_oss_dtors_pic.cpp TI bases): ServiceRequest 0x30
+// (vptr+flags+path+factory+TransferProgress), OssRequest +0x30
+// bucket_/key_ strings = 0x38, OssBucketRequest/OssObjectRequest
+// (+0x38 payer/versionId) derive from it. The *Request classes
+// below keep their former total sizes as derived tail pads on
+// the evidenced base, so temporaries in this -O0 TU keep their
+// stack slots; only the opaque 14/16-word pads become typed.
+// Bases here are non-polymorphic size placeholders
+// (dtors_pic/methods TUs own the stock vtables); do not add
+// virtuals here without re-verifying every OssClient body.
+class ServiceRequestBase {
+protected:
+    uint32_t srv_pad0_[12]; // 0x00..0x2f ServiceRequest span
+};
+class OssRequestBase : public ServiceRequestBase {
+protected:
+    std::string m_bucket; // +0x30
+    std::string m_key;    // +0x34
+};
+class OssBucketRequestBase : public OssRequestBase {
+};
+class OssObjectRequestBase : public OssRequestBase {
+protected:
+    uint32_t m_requestPayer; // +0x38
+    std::string m_versionId; // +0x3c
+};
 class CreateBucketRequest {
 public:
     CreateBucketRequest(std::string const&, StorageClass);
@@ -49,53 +77,41 @@ private:
 };
 class CreateSelectObjectMetaRequest;
 class CreateSymlinkRequest;
-class DeleteBucketCorsRequest {
+class DeleteBucketCorsRequest : public OssBucketRequestBase {
 public:
     DeleteBucketCorsRequest(std::string const&);
     ~DeleteBucketCorsRequest();
-private:
-    uint32_t pad_[14];
 };
 class DeleteBucketEncryptionRequest;
 class DeleteBucketInventoryConfigurationRequest;
-class DeleteBucketLifecycleRequest {
+class DeleteBucketLifecycleRequest : public OssBucketRequestBase {
 public:
     DeleteBucketLifecycleRequest(std::string const&);
     ~DeleteBucketLifecycleRequest();
-private:
-    uint32_t pad_[14];
 };
-class DeleteBucketLoggingRequest {
+class DeleteBucketLoggingRequest : public OssBucketRequestBase {
 public:
     DeleteBucketLoggingRequest(std::string const&);
     ~DeleteBucketLoggingRequest();
-private:
-    uint32_t pad_[14];
 };
 class DeleteBucketPolicyRequest;
 class DeleteBucketQosInfoRequest;
-class DeleteBucketRequest {
+class DeleteBucketRequest : public OssBucketRequestBase {
 public:
     DeleteBucketRequest(std::string const&);
     ~DeleteBucketRequest();
-private:
-    uint32_t pad_[14];
 };
 class DeleteBucketTaggingRequest;
-class DeleteBucketWebsiteRequest {
+class DeleteBucketWebsiteRequest : public OssBucketRequestBase {
 public:
     DeleteBucketWebsiteRequest(std::string const&);
     ~DeleteBucketWebsiteRequest();
-private:
-    uint32_t pad_[14];
 };
 class DeleteLiveChannelRequest;
-class DeleteObjectRequest {
+class DeleteObjectRequest : public OssObjectRequestBase {
 public:
     DeleteObjectRequest(std::string const&, std::string const&);
     ~DeleteObjectRequest();
-private:
-    uint32_t pad_[16];
 };
 class DeleteObjectTaggingRequest;
 class DeleteObjectVersionsRequest;
@@ -104,145 +120,121 @@ class DownloadObjectRequest;
 class ExtendBucketWormRequest;
 class GeneratePresignedUrlRequest;
 class GenerateRTMPSignedUrlRequest;
-class GetBucketAclRequest {
+class GetBucketAclRequest : public OssBucketRequestBase {
 public:
     GetBucketAclRequest(std::string const&);
     ~GetBucketAclRequest();
-private:
-    uint32_t pad_[14];
 };
-class GetBucketCorsRequest {
+class GetBucketCorsRequest : public OssBucketRequestBase {
 public:
     GetBucketCorsRequest(std::string const&);
     ~GetBucketCorsRequest();
-private:
-    uint32_t pad_[14];
 };
 class GetBucketEncryptionRequest;
-class GetBucketInfoRequest {
+class GetBucketInfoRequest : public OssBucketRequestBase {
 public:
     GetBucketInfoRequest(std::string const&);
     ~GetBucketInfoRequest();
-private:
-    uint32_t pad_[14];
 };
 class GetBucketInventoryConfigurationRequest;
-class GetBucketLifecycleRequest {
+class GetBucketLifecycleRequest : public OssBucketRequestBase {
 public:
     GetBucketLifecycleRequest(std::string const&);
     ~GetBucketLifecycleRequest();
-private:
-    uint32_t pad_[14];
 };
-class GetBucketLocationRequest {
+class GetBucketLocationRequest : public OssBucketRequestBase {
 public:
     GetBucketLocationRequest(std::string const&);
     ~GetBucketLocationRequest();
-private:
-    uint32_t pad_[14];
 };
-class GetBucketLoggingRequest {
+class GetBucketLoggingRequest : public OssBucketRequestBase {
 public:
     GetBucketLoggingRequest(std::string const&);
     ~GetBucketLoggingRequest();
-private:
-    uint32_t pad_[14];
 };
 class GetBucketPolicyRequest;
 class GetBucketQosInfoRequest;
-class GetBucketRefererRequest {
+class GetBucketRefererRequest : public OssBucketRequestBase {
 public:
     GetBucketRefererRequest(std::string const&);
     ~GetBucketRefererRequest();
-private:
-    uint32_t pad_[14];
 };
 class GetBucketRequestPaymentRequest;
-class GetBucketStatRequest {
+class GetBucketStatRequest : public OssBucketRequestBase {
 public:
     GetBucketStatRequest(std::string const&);
     ~GetBucketStatRequest();
-private:
-    uint32_t pad_[14];
 };
-class GetBucketStorageCapacityRequest {
+class GetBucketStorageCapacityRequest : public OssBucketRequestBase {
 public:
     GetBucketStorageCapacityRequest(std::string const&);
     ~GetBucketStorageCapacityRequest();
-private:
-    uint32_t pad_[14];
 };
 class GetBucketTaggingRequest;
 class GetBucketVersioningRequest;
-class GetBucketWebsiteRequest {
+class GetBucketWebsiteRequest : public OssBucketRequestBase {
 public:
     GetBucketWebsiteRequest(std::string const&);
     ~GetBucketWebsiteRequest();
-private:
-    uint32_t pad_[14];
 };
 class GetBucketWormRequest;
 class GetLiveChannelHistoryRequest;
 class GetLiveChannelInfoRequest;
 class GetLiveChannelStatRequest;
 class GetObjectAclRequest;
-class GetObjectByUrlRequest {
+class GetObjectByUrlRequest : public ServiceRequestBase {
 public:
     GetObjectByUrlRequest(std::string const&);
     ~GetObjectByUrlRequest();
 private:
-    uint32_t pad_[24];
+    uint32_t pad_[12];
 };
-class GetObjectMetaRequest {
+class GetObjectMetaRequest : public OssObjectRequestBase {
 public:
     GetObjectMetaRequest(std::string const&, std::string const&);
     ~GetObjectMetaRequest();
-private:
-    uint32_t pad_[16];
 };
-class GetObjectRequest {
+class GetObjectRequest : public OssObjectRequestBase {
 public:
     GetObjectRequest(std::string const&, std::string const&);
     ~GetObjectRequest();
 private:
-    uint32_t pad_[40];
+    uint32_t pad_[24];
 };
 class GetObjectTaggingRequest;
 class GetSymlinkRequest;
 class GetUserQosInfoRequest;
 class GetVodPlaylistRequest;
-class HeadObjectRequest {
+class HeadObjectRequest : public OssObjectRequestBase {
 public:
     HeadObjectRequest(std::string const&, std::string const&);
     ~HeadObjectRequest();
-private:
-    uint32_t pad_[16];
 };
 class InitiateBucketWormRequest;
 class InitiateMultipartUploadRequest;
 class ListBucketInventoryConfigurationsRequest;
-class ListBucketsRequest {
+class ListBucketsRequest : public OssRequestBase {
 public:
     ListBucketsRequest();
     ~ListBucketsRequest();
 private:
-    uint32_t pad_[23];
+    uint32_t pad_[9];
 };
 class ListLiveChannelRequest;
 class ListMultipartUploadsRequest;
-class ListObjectVersionsRequest {
+class ListObjectVersionsRequest : public OssBucketRequestBase {
 public:
     ListObjectVersionsRequest(std::string const&);
     ~ListObjectVersionsRequest();
 private:
-    uint32_t pad_[26];
+    uint32_t pad_[12];
 };
-class ListObjectsRequest {
+class ListObjectsRequest : public OssBucketRequestBase {
 public:
     ListObjectsRequest(std::string const&);
     ~ListObjectsRequest();
 private:
-    uint32_t pad_[25];
+    uint32_t pad_[11];
 };
 class ListObjectsV2Request;
 class ListPartsRequest;
@@ -251,63 +243,66 @@ class PostVodPlaylistRequest;
 class ProcessObjectRequest;
 class PutLiveChannelRequest;
 class PutLiveChannelStatusRequest;
-class PutObjectByUrlRequest {
+class PutObjectByUrlRequest : public ServiceRequestBase {
 public:
     PutObjectByUrlRequest(std::string const&, std::shared_ptr<std::iostream > const&);
     PutObjectByUrlRequest(std::string const&, std::shared_ptr<std::iostream > const&, ObjectMetaData const&);
     ~PutObjectByUrlRequest();
 private:
-    uint32_t pad_[26];
+    uint32_t pad_[14];
 };
-class PutObjectRequest {
+class PutObjectRequest : public OssObjectRequestBase {
 public:
     PutObjectRequest(std::string const&, std::string const&, std::shared_ptr<std::iostream > const&);
     ~PutObjectRequest();
 private:
-    uint32_t pad_[30];
+    // lib_batch7_oss_sdk.cpp: content shared_ptr at +0x40,
+    // metaData at +0x48; OssObjectRequestBase ends +0x40, so
+    // keep the tail pad (total unchanged 0x78).
+    uint32_t pad_[14];
 };
-class RestoreObjectRequest {
+class RestoreObjectRequest : public OssObjectRequestBase {
 public:
     RestoreObjectRequest(std::string const&, std::string const&);
     ~RestoreObjectRequest();
 private:
-    uint32_t pad_[19];
+    uint32_t pad_[3];
 };
 class SelectObjectRequest;
-class SetBucketAclRequest {
+class SetBucketAclRequest : public OssBucketRequestBase {
 public:
     SetBucketAclRequest(std::string const&, CannedAccessControlList);
     ~SetBucketAclRequest();
 private:
-    uint32_t pad_[15];
+    uint32_t pad_[1];
 };
 class SetBucketCorsRequest;
 class SetBucketEncryptionRequest;
 class SetBucketInventoryConfigurationRequest;
 class SetBucketLifecycleRequest;
-class SetBucketLoggingRequest {
+class SetBucketLoggingRequest : public OssBucketRequestBase {
 public:
     SetBucketLoggingRequest(std::string const&, std::string const&, std::string const&);
     ~SetBucketLoggingRequest();
 private:
-    uint32_t pad_[16];
+    uint32_t pad_[2];
 };
 class SetBucketPolicyRequest;
 class SetBucketQosInfoRequest;
-class SetBucketRefererRequest {
+class SetBucketRefererRequest : public OssBucketRequestBase {
 public:
     SetBucketRefererRequest(std::string const&, std::vector<std::string, std::allocator<std::string > > const&, bool);
     ~SetBucketRefererRequest();
 private:
-    uint32_t pad_[18];
+    uint32_t pad_[4];
 };
 class SetBucketRequestPaymentRequest;
-class SetBucketStorageCapacityRequest {
+class SetBucketStorageCapacityRequest : public OssBucketRequestBase {
 public:
     SetBucketStorageCapacityRequest(std::string const&, long long);
     ~SetBucketStorageCapacityRequest();
 private:
-    uint32_t pad_[16];
+    uint32_t pad_[2];
 };
 class SetBucketTaggingRequest;
 class SetBucketVersioningRequest;

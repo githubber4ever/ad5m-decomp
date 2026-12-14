@@ -293,6 +293,7 @@ public:
     static ResumeDialog *instResumeDialog;
 };
 
+class QThread;
 class FlashClient {
 public:
     void doCmdPause();
@@ -311,7 +312,12 @@ public:
     static MainWindow *instMainWindow;
     uint8_t pad0[0x2d8];
     PolarClient *m_polarClient; // +0x2d8
-    uint8_t pad1[0x04];
+    // +0x2dc split per canonical MainWindow (ff_batch7_extra.cpp
+    // startPolarCloud: m_polarThread = new QThread(0) @+0x2dc,
+    // moveToThread/start on it; ff_batch10_ui_core.cpp /
+    // ff_batch8_ui_extra.cpp same slot). Pointer-sized: offsets
+    // of m_flashClient/codegen unchanged vs former pad1[4].
+    QThread *m_polarThread;   // +0x2dc
     FlashClient *m_flashClient; // +0x2e0
 };
 
