@@ -8,7 +8,8 @@
 // class below. Consolidating a class into one TU needs a rebrew
 // rebind reconciling those per-TU layouts, not a plain file move.
 // Definitions are VA-ordered (.symtab contiguity) and grouped
-// under their owning class below; the 0x002dc31c..0x002dd6fc
+// under their owning class below (LifeCycleTransition::setExpiration
+// class-blocked with its class, not VA-tail after Tagging); the 0x002dc31c..0x002dd6fc
 // cluster is the original OssRequest.cc TU (per
 // _GLOBAL__sub_I_OssRequest.cc) and the later VAs are
 // VA-sorted lookup buckets, not merged across -O0/-O2 rows.
@@ -855,6 +856,18 @@ private:
     StorageClass m_storageClass;          // +0x08 (lib_batch8_oss_sdk.cpp setStorageClass)
 };
 
+// LifeCycleTransition::setExpiration @0x003604a8 is class-blocked
+// here with its sole member (was a stray tail body after Tagging
+// in VA-sorted order). Same TU/cflags (-O0); VA order inside TU
+// is not codegen_load-bearing for this self-contained assign.
+
+// ADDRESS: FIRMWAREEXE 0x003604a8
+// SYMBOL: _ZN12AlibabaCloud3OSS19LifeCycleTransition13setExpirationERKNS0_19LifeCycleExpirationE
+void AlibabaCloud::OSS::LifeCycleTransition::setExpiration(const LifeCycleExpiration &v)
+{
+    m_expirationSlot = v;
+}
+
 // lib_batch9_oss_dtors.cpp: string m0_ (+0x00), m1_ (+0x04),
 // pad0_[4] (+0x08), LifeCycleExpiration e0_ (+0x0c),
 // vector<LifeCycleTransition> v0_ (+0x14 == 20),
@@ -926,13 +939,6 @@ private:
 void AlibabaCloud::OSS::Tagging::addTag(const Tag &v)
 {
     m_tags_.push_back(v);
-}
-
-// ADDRESS: FIRMWAREEXE 0x003604a8
-// SYMBOL: _ZN12AlibabaCloud3OSS19LifeCycleTransition13setExpirationERKNS0_19LifeCycleExpirationE
-void AlibabaCloud::OSS::LifeCycleTransition::setExpiration(const LifeCycleExpiration &v)
-{
-    m_expirationSlot = v;
 }
 
 } // namespace OSS

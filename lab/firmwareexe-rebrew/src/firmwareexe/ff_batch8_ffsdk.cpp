@@ -41,6 +41,26 @@ public:
     static bool isThreadExists(unsigned long tid);
 };
 
+// Utils class-blocked above (was forward-decl-only at top with its
+// body orphaned after NetworkSocket); same -O0 TU, VA 0x0027b62c
+// body moved next to its declaration like AsyncCopyParam/FileInfo
+// blocks below. FileManager::~FileManager still resolves
+// via the declaration above (its class block is below).
+
+// ADDRESS: FIRMWAREEXE 0x0027b62c
+// SYMBOL: _ZN5ffsdk5Utils14isThreadExistsEm
+bool ffsdk::Utils::isThreadExists(unsigned long tid)
+{
+    if (tid == 0) {
+        return false;
+    }
+    int ret = pthread_kill(tid, 0);
+    if (ret == ESRCH) {
+        return false;
+    }
+    return true;
+}
+
 struct FileInfo;
 
 class Mutex {
@@ -409,20 +429,6 @@ ffsdk::NetworkSocket::~NetworkSocket()
 {
     delete m_mutex;
     IOBase::close(m_socketFd);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0027b62c
-// SYMBOL: _ZN5ffsdk5Utils14isThreadExistsEm
-bool ffsdk::Utils::isThreadExists(unsigned long tid)
-{
-    if (tid == 0) {
-        return false;
-    }
-    int ret = pthread_kill(tid, 0);
-    if (ret == ESRCH) {
-        return false;
-    }
-    return true;
 }
 
 class ZipImpl {
