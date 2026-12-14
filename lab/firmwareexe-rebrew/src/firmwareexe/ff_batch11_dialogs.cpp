@@ -5,7 +5,9 @@
 // (0x0026b038..0x00271890). All 53
 // functions share -O2 Qt flags (-ffunction-sections + Qt 4.8.6
 // headers, see rebrew-functions.toml); do not merge -O0 TUs here
-// (-O0 ffsdk/ffupserver/OSS TUs keep their own files). Original
+// (-O0 ffsdk/ffupserver/OSS TUs keep their own files). SerialObject
+// 0xb6628/0xb6670 stay in ff_batch8_settings_ui.cpp/ff_batch7_extra.cpp
+// (default -O2 stub TU, not staged-Qt TU) pending rehome. Original
 // per-class TUs (e.g. guiderFilament.cpp, networkEth.cpp) are
 // consolidated here into one rebrew TU; bindings stay per-VA in
 // rebrew-functions.toml, so no VA moves files between TUs.

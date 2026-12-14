@@ -1,5 +1,6 @@
 // TU layout (consolidation review): moc_guiderQrencode.cpp unit
-// (-O2 Qt moc TU for class GuiderQrencode only), VA-contiguous
+// (-O2 Qt moc TU for class GuiderQrencode only; sibling app bodies
+// 0x23f328..0x242b74 stay in ff_batch7_ui2/flashforge_ui/etc), VA-contiguous
 // 0x00271b14..0x00271b6c -- verified in firmwareExe .symtab
 // (nm -S): qt_static_metacall.part.0 0x271b14 (0x24 B, local t),
 // qt_static_metacall 0x271b38 (8 B), qt_metacast 0x271b40 (0x2c B,

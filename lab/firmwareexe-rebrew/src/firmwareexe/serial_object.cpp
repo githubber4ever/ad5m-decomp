@@ -506,6 +506,9 @@ void SerialObject::setCanPoweroff(bool enable)
     m_canPoweroff = enable;
 }
 
+// 0x000b6670 getVSInfoFilament (anchored bound body in
+// ff_batch7_extra.cpp, same default -O2 flags; unanchored copy here
+// until rehome lands -- see class note above).
 void SerialObject::getVSInfoFilament(VirtualSdcardInfo &out)
 {
     m_vsMutex.lock();
@@ -518,6 +521,8 @@ void SerialObject::getVSInfoFilament(VirtualSdcardInfo &out)
     m_vsMutex.unlock();
 }
 
+// 0x000b66ec setHomedStatus (anchored bound body in ff_batch7_app.cpp,
+// same default -O2 flags; unanchored copy here until rehome lands).
 void SerialObject::setHomedStatus(std::string status)
 {
     m_homedMutex.lock();

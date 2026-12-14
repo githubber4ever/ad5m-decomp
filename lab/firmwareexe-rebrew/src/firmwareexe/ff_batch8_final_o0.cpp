@@ -1,6 +1,10 @@
 // -O0 TU (do not merge with -O2 Qt TUs): CloudClient + ffupserver
 // UpdateServerImpl tail functions; VAs verified contiguous per class
 // (0x2c72c0-0x2c73c8, 0x2cb870/0x2ce560) via rebrew-functions.toml.
+// Class-owned bodies only: sibling CloudClient methods
+// (0x2c7070 C1/C2, 0x2c73a8..0x2c8704) and UpdateServerImpl methods
+// (0x2cb548 C1/C2, 0x2cb930..0x2cef2c) stay in their bound batch TUs
+// pending rehome; do not duplicate here.
 #include <stdint.h>
 #include <stddef.h>
 #include <stdio.h>
