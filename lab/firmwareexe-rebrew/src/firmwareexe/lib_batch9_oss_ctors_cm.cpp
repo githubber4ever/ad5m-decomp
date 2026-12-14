@@ -9,8 +9,16 @@
 // TU layout: library (AlibabaCloud OSS) copy/move ctors -O0
 // -std=gnu++11 -fno-exceptions (per rebrew-functions.toml verification
 // cflags for this TU) -ffunction-sections batch TU; VA-sorted blocks
-// by owning class (ObjectMetaData @0x002d7df4 .. LiveRecord
-// @0x003711f8). Siblings with
+// by owning class (ObjectMetaData @0x002d7df4, TransferProgress
+// @0x002ea358, Credentials @0x002f472c, Url @0x002f8798, CORSRule
+// @0x00305ec0, ObjectIdentifier @0x00309b90, OssError @0x00315b50,
+// Owner @0x00315e5c, Bucket @0x00317448, Tagging @0x003183d0,
+// InventoryFilter @0x00318818, InventorySSEKMS @0x00318838,
+// InventoryOSSBucketDestination @0x0031888c, InventoryDestination
+// @0x00318900, Error @0x00351084, Tag @0x0035bd40,
+// LifeCycleExpiration @0x0035be68, LifeCycleTransition @0x0035be94,
+// DeletedObject @0x00365338, MultipartUpload @0x0036b868,
+// LiveChannelInfo @0x0036fb4c, LiveRecord @0x003711f8). Siblings with
 // different flag sets live in lib_batch9_oss_ctors_cm_pic.cpp and
 // lib_batch9_oss_ctors_def.cpp -- do not merge across -fPIC/-fno-pic
 // boundaries.

@@ -1,15 +1,19 @@
 // Consolidation re-verified 2026-12-14 (rebrew per-file --no-promote =
-// pass, 6/6 EXACT/RELOC): already class-grouped -O0 cluster, bodies in
-// strict VA order (0x002c7fdc..0x002d2604, no VA moved, no duplicate VA).
+// pass, 8/8 EXACT/RELOC anchored here: 5 EXACT + 3 RELOC bodies below;
+// 6 of the 8 VAs carry a rebrew-functions.toml file binding, the other
+// 2 resolve from the // SYMBOL: anchors): already class-grouped -O0
+// cluster, bodies in strict VA order (0x002c7fdc..0x002d2604, no VA
+// moved, no duplicate VA).
 // Symtab VA contiguity confirms the three original TUs below; boundary
 // functions (sibling bodies out of writable scope) stay where bound --
 // moving them would need a rebrew rehome per VA (never hand-edited toml)
 // and a destination edit outside this file's scope.
-// TU layout (consolidated): -O0 cluster, blocks VA-sorted by original TU
-// (firmwareExe .symtab STT_FILE): CloudClient.cpp (doNotify 0x2c7fdc,
-// doConnectionStatusNotify 0x2c80bc), UpdateServerImpl.cpp (stopDownload
-// 0x2ce630, threadExist 0x2ceef8, isResponseCodeSuccess 0x2cef2c),
-// NetworkManager.cpp [ffupserver] (NetworkManager ctor 0x2d2604).
+// TU layout (consolidated): -O0 cluster, blocks VA-sorted by original TU:
+// CloudClient.cpp (doNotify 0x2c7fdc, doConnectionStatusNotify
+// 0x2c80bc, reportStatus 0x2c80e8, updateSnapshot 0x2c855c),
+// UpdateServerImpl.cpp (stopDownload 0x2ce630, threadExist 0x2ceef8,
+// isResponseCodeSuccess 0x2cef2c), NetworkManager.cpp [ffupserver]
+// (NetworkManager ctor 0x2d2604).
 // Companions with contiguous VAs and identical -O0 flags live in
 // ff_batch8_o0_extra.cpp: CloudClient::saveRegistrationCodeToLocal
 // 0x2c7498, UpdateServerImpl::checkUpdate 0x2cb9b0, downloadThreadFunc
@@ -20,7 +24,7 @@
 // ffupserver::UpdateServerImpl::checkUpdate 0x2cb94c, checkThreadFunc
 // 0x2cde2c, ffupserver::NetworkManager::write_func_common 0x2d2648
 // (VAs bound to that file; do not merge with -O2 Qt TUs).
-// Library-attribution audit 2026-12-14: all 6 bodies here are
+// Library-attribution audit 2026-12-14: all 8 bodies here are
 // first-party FUNCTION (CloudClient/UpdateServerImpl/NetworkManager
 // are FlashForge code, not LIBRARY); rebrew status LIBRARY count
 // (10,292) comes from sourceless match-lib entries, none bound to
@@ -189,8 +193,8 @@ public:
 
     int doNotify(StatusRsp *rsp);
     int doConnectionStatusNotify();
-    int updateSnapshot(const std::string &path);
     int reportStatus(const PrinterStatus &status);
+    int updateSnapshot(const std::string &path);
     int generateSnapshot();
     std::string snapshot();
     int getConnectionStatus(bool &status);

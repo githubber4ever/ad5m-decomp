@@ -10,7 +10,9 @@
 // no duplicate VA created.
 // TU layout (consolidated): -O2 dialog cluster, blocks in file order
 // (forward declarations for UnloadFilament/CustomTemp precede their
-// anchored bodies): hotPlug.cpp HotPlug (0x000cd4bc),
+// anchored bodies; both classes + Ui heads + SelectFilament form one
+// contiguous unloadFilament.cpp/customTemp.cpp group below):
+// hotPlug.cpp HotPlug (0x000cd4bc),
 // printCompleteDialog.cpp PrintCompleteDialog (0x000d146c),
 // unloadFilament.cpp UnloadFilament (0x0011f6a4) + customTemp.cpp
 // CustomTemp::on_cancel_clicked 0x0017d7d8, guiderLevelPrint.cpp
@@ -287,7 +289,7 @@ void PrintCompleteDialog::on_close_clicked()
 }
 
 // ============================================================
-// UnloadFilament
+// UnloadFilament (+ SelectFilament/CustomTemp companions)
 // ============================================================
 
 enum Filament_Type {
@@ -431,6 +433,15 @@ public:
     void getTempValue(int temp);
 };
 
+// Offset pins for the Ui heads above (canonical ff_batch11_dialogs.cpp/
+// ff_batch11_kb_temp.cpp offsets; fail compile if a type change drifts).
+typedef char Ui_CustomTemp_label_at_0x18[__builtin_offsetof(Ui::CustomTemp, label) == 0x18 ? 1 : -1];
+typedef char Ui_CustomTemp_numberClear_at_0x50[__builtin_offsetof(Ui::CustomTemp, numberClear) == 0x50 ? 1 : -1];
+typedef char Ui_GuiderFilament_filamentType_at_0x14[__builtin_offsetof(Ui::GuiderFilament, filamentType) == 0x14 ? 1 : -1];
+typedef char Ui_GuiderFilament_filamentType2_at_0x38[__builtin_offsetof(Ui::GuiderFilament, filamentType2) == 0x38 ? 1 : -1];
+typedef char Ui_UnloadFilament_start_at_0x14[__builtin_offsetof(Ui::UnloadFilament, start) == 0x14 ? 1 : -1];
+typedef char Ui_UnloadFilament_step_at_0x4c[__builtin_offsetof(Ui::UnloadFilament, step) == 0x4c ? 1 : -1];
+
 // ADDRESS: FIRMWAREEXE 0x0011f6a4
 // SYMBOL: _ZN14UnloadFilament16on_close_clickedEv
 void UnloadFilament::on_close_clicked()
@@ -555,10 +566,11 @@ void UnloadFilament::getTempValue(int temp)
 }
 
 // ============================================================
-// CustomTemp
+// CustomTemp (class declared above, before UnloadFilament)
 // ============================================================
 
-// Class declared above (before UnloadFilament); address-anchored body here.
+// Address-anchored body here, in VA order between UnloadFilament
+// (0x0011f800) and GuiderLevelPrint (0x00191704).
 // firmwareExe .symtab: _ZN10CustomTemp14instCustomTempE @0x6a2190,
 // OBJECT GLOBAL sec26 (.bss), size 4. No CustomTemp::instCustomTemp symbol exists;
 // UnloadFilament::on_defineType_clicked loads 0x6a2190 (0x11f7a6).
@@ -571,7 +583,7 @@ void CustomTemp::on_cancel_clicked()
 }
 
 // ============================================================
-// GuiderWifi & GuiderLevelPrint
+// GuiderLevelPrint (+ GuiderStart/GuiderFilament companions) & GuiderWifi
 // ============================================================
 
 namespace WIFINAMESPACE {
@@ -645,18 +657,17 @@ struct GuiderLevelPrint {
 };
 } // namespace Ui
 
-// Offset pins for the spelled Ui heads (canonical ff_batch11_dialogs.cpp/
-// ff_batch11_kb_temp.cpp offsets; fail compile if a type change drifts).
-typedef char Ui_CustomTemp_label_at_0x18[__builtin_offsetof(Ui::CustomTemp, label) == 0x18 ? 1 : -1];
-typedef char Ui_CustomTemp_numberClear_at_0x50[__builtin_offsetof(Ui::CustomTemp, numberClear) == 0x50 ? 1 : -1];
-typedef char Ui_GuiderFilament_filamentType_at_0x14[__builtin_offsetof(Ui::GuiderFilament, filamentType) == 0x14 ? 1 : -1];
-typedef char Ui_GuiderFilament_filamentType2_at_0x38[__builtin_offsetof(Ui::GuiderFilament, filamentType2) == 0x38 ? 1 : -1];
-typedef char Ui_UnloadFilament_start_at_0x14[__builtin_offsetof(Ui::UnloadFilament, start) == 0x14 ? 1 : -1];
-typedef char Ui_UnloadFilament_step_at_0x4c[__builtin_offsetof(Ui::UnloadFilament, step) == 0x4c ? 1 : -1];
+// Offset pins for the spelled Ui::GuiderLevelPrint head above
+// (canonical ff_batch11_dialogs.cpp offsets; fail compile on drift).
+// Ui::CustomTemp/GuiderFilament/UnloadFilament pins live with those
+// structs above (UnloadFilament section).
 typedef char Ui_GuiderLevelPrint_drop_at_0x00[__builtin_offsetof(Ui::GuiderLevelPrint, drop) == 0x00 ? 1 : -1];
 typedef char Ui_GuiderLevelPrint_calibrate_at_0x20[__builtin_offsetof(Ui::GuiderLevelPrint, calibrateWidget) == 0x20 ? 1 : -1];
 typedef char Ui_GuiderLevelPrint_stepTip_at_0x28[__builtin_offsetof(Ui::GuiderLevelPrint, stepTip) == 0x28 ? 1 : -1];
 
+// GuiderStart/GuiderFilament companions: declared here (not on their
+// own TU banners) because GuiderLevelPrint slots below reference
+// their inst* singletons; no bodies anchored in this TU.
 // Stock base is QDialog (_ZTI11GuiderStart base _ZTI7QDialog,
 // ff_batch7_app.cpp/ff_batch9_qwidget_thunks.cpp).
 class GuiderStart : public QDialog {
