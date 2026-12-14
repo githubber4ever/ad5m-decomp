@@ -94,7 +94,7 @@ class QDialog : public QWidget {};
 // Stock MainWindow base is QMainWindow: _ZTI10MainWindow @0x3d47fc
 // (12B .rodata sec15) base slot -> _ZTI11QMainWindow @0x6a12f8
 // (ff_batch11_mainwindow.cpp / moc_metacall.cpp canonical). Empty
-// stub: no data members or virtuals added, so MainWindow pad0
+// placeholder: no data members or virtuals added, so MainWindow pad0
 // offsets and ui->setVisible/update() slots below are unchanged.
 class QMainWindow : public QWidget {};
 
@@ -139,7 +139,7 @@ extern "C" int curl_global_init(long flags);
 extern "C" void curl_global_cleanup();
 
 // Minimal shared_ptr stub: project cflags have no -std=gnu++11, so
-// <memory> shared_ptr is unavailable. Mangled names in firmwareExe:
+// <memory> shared_ptr is unavailable. Mangled names in the firmware binary:
 // _ZN4mqtt8callback15message_arrivedESt10shared_ptrIKNS_7messageEE,
 // _ZN4mqtt8callback17delivery_completeESt10shared_ptrINS_14delivery_tokenEE.
 namespace std {
