@@ -159,7 +159,8 @@ private:
     // ssl_ end (+0x118 within connect_options head) is unchanged.
     std::function<void(const std::string &)> errHandler_;
     std::function<unsigned(const std::string &, char *,
-                           unsigned long)> pskHandler_;
+                           std::size_t, unsigned char *,
+                           std::size_t)> pskHandler_;
     std::basic_string<unsigned char> protos_;
 };
 
