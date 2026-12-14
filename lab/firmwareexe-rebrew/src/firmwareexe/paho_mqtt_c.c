@@ -1,5 +1,6 @@
 #include <stdint.h>
 #include <stddef.h>
+#include <stdio.h>
 #include <string.h>
 #include <time.h>
 #include <sys/time.h>
@@ -43,8 +44,14 @@
  * large bodies (e.g. MQTTAsync_create @0x3802a4,
  * MQTTAsync_connect @0x380784, Socket_close @0x38ddb8) do not
  * appear in that dry-run (their TUs are among the 13 failed).
- * Nine RELOC matches are absent from rebrew-functions.toml
- * (1,454 B, all MQTTAsyncUtils.c): MQTTAsync_freeCommand1
+ * Nine RELOC matches were absent from rebrew-functions.toml
+ * (1,454 B, all MQTTAsyncUtils.c); seven bodies now live at the
+ * end of this TU (freeCommand1, writeContinue, emptyMessageQueue,
+ * NULLPublishResponses/Commands, setRetryLoopInterval,
+ * disconnect1) and verify RELOC per-VA (emptyMessageQueue needs
+ * per-function -fno-merge-constants -ffunction-sections); toml
+ * binding still needs a match-lib --apply run. Still absent:
+ * MQTTAsync_freeCommand1
  * @0x3822b0 (254 B), MQTTAsync_unpersistCommand.isra.1 @0x382744
  * (172 B), MQTTAsync_unpersistCommandsAndMessages @0x382de0
  * (336 B), MQTTAsync_writeContinue @0x38363c (60 B),
@@ -363,7 +370,7 @@ struct timeval MQTTTime_start_clock(void)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00386c4c
-struct timeval MQTTTime_now(void)
+struct timeval __attribute__((noinline)) MQTTTime_now(void)
 {
     return MQTTTime_start_clock();
 }
@@ -384,10 +391,12 @@ int64_t MQTTTime_difftime(struct timeval new_t, struct timeval old_t)
     return ((int64_t)result.tv_sec) * 1000 + result.tv_usec / 1000;
 }
 
+// Elapsed calls start_clock directly (now is its noinline wrapper)
+// so elapsed keeps stock inlining while writeContinue calls now.
 // ADDRESS: FIRMWAREEXE 0x00386cd0
 int64_t MQTTTime_elapsed(struct timeval milliseconds)
 {
-    return MQTTTime_difftime(MQTTTime_now(), milliseconds);
+    return MQTTTime_difftime(MQTTTime_start_clock(), milliseconds);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00386d30
@@ -594,7 +603,7 @@ void ListAppendNoMalloc(List *aList, void *content, ListElement *newel, size_t s
 }
 
 // ADDRESS: FIRMWAREEXE 0x00393724
-ListElement *ListNextElement(List *aList, ListElement **pos)
+ListElement *__attribute__((noinline)) ListNextElement(List *aList, ListElement **pos)
 {
     return *pos = (*pos == NULL) ? aList->first : (*pos)->next;
 }
@@ -762,4 +771,210 @@ Node *TreeNextElement(Tree *aTree, Node *curnode)
         curnode = parent;
     }
     return curnode;
+}
+
+#define MQTT_PACKET_PUBLISH 3
+#define MQTT_PACKET_SUBSCRIBE 8
+#define MQTT_PACKET_UNSUBSCRIBE 10
+#define MQTT_PACKET_DISCONNECT 14
+#define MQTTVERSION_5_VALUE 5
+#define MQTTASYNC_SUCCESS_VALUE 0
+#define MQTTASYNC_FAILURE_VALUE -1
+#define PAHO_MEMORY_ERROR_VALUE -99
+extern void *TreeRemoveKeyIndex(Tree *aTree, void *key, int index);
+extern void StackTrace_entry(const char *name, int line, int level);
+extern void StackTrace_exit(const char *name, int line, void *rc, int level);
+extern void myfree(const char *file, int line, void *p);
+extern void *mymalloc(const char *file, int line, size_t size);
+extern void MQTTProperties_free(MQTTPropertiesObj *props);
+extern MQTTPropertiesObj MQTTProperties_copy(MQTTPropertiesObj *props);
+extern ListElement *ListFindItem(List *aList, void *data, int (*compare)(void *, void *));
+extern void ListEmpty(List *aList);
+extern int MQTTAsync_addCommand(MQTTQueuedCommand *command, int command_size);
+extern List *MQTTAsync_handles;
+extern List *MQTTAsync_commands;
+static int retryLoopIntervalms = 5000;
+typedef struct {
+    void *msg;
+    char *topicName;
+    int topicLen;
+    unsigned int seqno;
+} QEntryObj;
+typedef struct {
+    char *serverURI;
+    int ssl;
+    int websocket;
+    ClientsObj *c;
+    uint8_t opaque1[0xE4 - 16];
+    List *responses;
+    uint8_t opaque2[0xF4 - 0xE8];
+    int shouldBeConnected;
+} MQTTAsyncsFull;
+typedef struct {
+    char struct_id[4];
+    int struct_version;
+    int timeout;
+    void *onSuccess;
+    void *onFailure;
+    void *context;
+    MQTTPropertiesObj properties;
+    int reasonCode;
+    void *onSuccess5;
+    void *onFailure5;
+} DisconnectOptionsObj;
+_Static_assert(offsetof(MQTTAsyncsFull, responses) == 0xE4, "responses off");
+_Static_assert(offsetof(MQTTAsyncsFull, shouldBeConnected) == 0xF4, "shouldBeConnected off");
+_Static_assert(offsetof(DisconnectOptionsObj, properties) == 24, "props off");
+_Static_assert(offsetof(DisconnectOptionsObj, onSuccess5) == 44, "onSuccess5 off");
+_Static_assert(offsetof(DisconnectOptionsObj, onFailure5) == 48, "onFailure5 off");
+// ADDRESS: FIRMWAREEXE 0x003822b0
+static void __attribute__((used)) MQTTAsync_freeCommand1(MQTTQueuedCommand *command)
+{
+    if (command->command.type == MQTT_PACKET_SUBSCRIBE) {
+        int i;
+        for (i = 0; i < command->command.details.sub.count; i++)
+            myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsyncUtils.c", 1025, command->command.details.sub.topics[i]);
+        myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsyncUtils.c", 1027, command->command.details.sub.topics);
+        command->command.details.sub.topics = NULL;
+        myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsyncUtils.c", 1029, command->command.details.sub.qoss);
+        command->command.details.sub.qoss = NULL;
+    } else if (command->command.type == MQTT_PACKET_UNSUBSCRIBE) {
+        int i;
+        for (i = 0; i < command->command.details.unsub.count; i++)
+            myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsyncUtils.c", 1037, command->command.details.unsub.topics[i]);
+        myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsyncUtils.c", 1039, command->command.details.unsub.topics);
+        command->command.details.unsub.topics = NULL;
+    } else if (command->command.type == MQTT_PACKET_PUBLISH) {
+        if (command->command.details.pub.destinationName)
+            myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsyncUtils.c", 1046, command->command.details.pub.destinationName);
+        command->command.details.pub.destinationName = NULL;
+        if (command->command.details.pub.payload)
+            myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsyncUtils.c", 1049, command->command.details.pub.payload);
+        command->command.details.pub.payload = NULL;
+    }
+    MQTTProperties_free(&command->command.properties);
+    if (command->not_restored && command->key)
+        myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsyncUtils.c", 1054, command->key);
+}
+// ADDRESS: FIRMWAREEXE 0x0038363c
+void MQTTAsync_writeContinue(int socket)
+{
+    ListElement *found = ListFindItem(MQTTAsync_handles, &socket, clientSockCompare);
+    if (found != NULL) {
+        MQTTAsyncsObj *m = (MQTTAsyncsObj *)(found->content);
+        m->c->net.lastSent = MQTTTime_now();
+    }
+}
+// Plain -O2 pools __func__ via movw/movt here (144B); stock pools
+// it via ldr (136B), reproduced with per-function -fno-merge-constants
+// -ffunction-sections at verify time (same mechanism as
+// MQTTAsync_sleep in lib_batch7_paho_mqtt.c). Payload is
+// MQTTPersistence_message.payload at msg+12 (index 3).
+// ADDRESS: FIRMWAREEXE 0x0038396c
+void MQTTAsync_emptyMessageQueue(ClientsObj *client)
+{
+    StackTrace_entry(__func__, 1841, 3);
+    if (client->messageQueue->count > 0) {
+        ListElement *current = NULL;
+        while (ListNextElement(client->messageQueue, &current)) {
+            QEntryObj *qe = (QEntryObj *)(current->content);
+            myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsyncUtils.c", 1849, qe->topicName);
+            myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsyncUtils.c", 1850, ((void **)qe->msg)[3]);
+            myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsyncUtils.c", 1851, qe->msg);
+        }
+        ListEmpty(client->messageQueue);
+    }
+    StackTrace_exit(__func__, 1855, NULL, 3);
+}
+// ADDRESS: FIRMWAREEXE 0x003857f8
+void MQTTAsync_NULLPublishResponses(void *m_)
+{
+    MQTTAsyncsFull *m = (MQTTAsyncsFull *)m_;
+    StackTrace_entry(__func__, 2458, 3);
+    if (m->responses) {
+        ListElement *cur_response = NULL;
+        while (ListNextElement(m->responses, &cur_response)) {
+            MQTTQueuedCommand *command = (MQTTQueuedCommand *)(cur_response->content);
+            if (command->command.type == MQTT_PACKET_PUBLISH) {
+                command->command.details.pub.destinationName = NULL;
+                command->command.details.pub.payload = NULL;
+            }
+        }
+    }
+    StackTrace_exit(__func__, 2474, NULL, 3);
+}
+// ADDRESS: FIRMWAREEXE 0x00385850
+void MQTTAsync_NULLPublishCommands(void *m)
+{
+    ListElement *current = NULL;
+    ListElement *next = NULL;
+    StackTrace_entry(__func__, 2489, 3);
+    current = ListNextElement(MQTTAsync_commands, &next);
+    ListNextElement(MQTTAsync_commands, &next);
+    while (current) {
+        MQTTQueuedCommand *command = (MQTTQueuedCommand *)(current->content);
+        if (command->client == m && command->command.type == MQTT_PACKET_PUBLISH) {
+            command->command.details.pub.destinationName = NULL;
+            command->command.details.pub.payload = NULL;
+        }
+        current = next;
+        ListNextElement(MQTTAsync_commands, &next);
+    }
+    StackTrace_exit(__func__, 2505, NULL, 3);
+}
+// ADDRESS: FIRMWAREEXE 0x00385ab4
+void setRetryLoopInterval(int keepalive)
+{
+    retryLoopIntervalms = (keepalive * 1000) / 10;
+    if (retryLoopIntervalms < 100)
+        retryLoopIntervalms = 100;
+    else if (retryLoopIntervalms > 5000)
+        retryLoopIntervalms = 5000;
+}
+// ADDRESS: FIRMWAREEXE 0x00385af0
+int MQTTAsync_disconnect1(void *handle, const DisconnectOptionsObj *options, int internal)
+{
+    MQTTAsyncsFull *m = (MQTTAsyncsFull *)handle;
+    int rc = MQTTASYNC_SUCCESS_VALUE;
+    MQTTQueuedCommand *dis;
+    StackTrace_entry(__func__, 2654, 3);
+    if (m == NULL || m->c == NULL) {
+        rc = MQTTASYNC_FAILURE_VALUE;
+        goto exit;
+    }
+    if (!internal)
+        m->shouldBeConnected = 0;
+    if (m->c->connected == 0) {
+        rc = -3;
+        goto exit;
+    }
+    if ((dis = (MQTTQueuedCommand *)mymalloc("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsyncUtils.c", 2669, sizeof(MQTTQueuedCommand))) == NULL) {
+        rc = PAHO_MEMORY_ERROR_VALUE;
+        goto exit;
+    }
+    memset(dis, 0, sizeof(MQTTQueuedCommand));
+    dis->client = m;
+    if (options) {
+        dis->command.onSuccess = options->onSuccess;
+        dis->command.onFailure = options->onFailure;
+        dis->command.onSuccess5 = options->onSuccess5;
+        dis->command.onFailure5 = options->onFailure5;
+        dis->command.context = options->context;
+        dis->command.details.dis.timeout = options->timeout;
+        if (m->c->MQTTVersion >= MQTTVERSION_5_VALUE && options->struct_version >= 1) {
+            dis->command.properties = MQTTProperties_copy((MQTTPropertiesObj *)&options->properties);
+            dis->command.details.dis.reasonCode = options->reasonCode;
+        }
+    }
+    dis->command.type = MQTT_PACKET_DISCONNECT;
+    dis->command.details.dis.internal = internal;
+    rc = MQTTAsync_addCommand(dis, (int)sizeof(dis));
+exit:
+    StackTrace_exit(__func__, 2695, &rc, 3);
+    return rc;
+}
+// ADDRESS: FIRMWAREEXE 0x0039759c
+void *TreeRemoveKey(Tree *aTree, void *key)
+{
+    return TreeRemoveKeyIndex(aTree, key, 0);
 }
