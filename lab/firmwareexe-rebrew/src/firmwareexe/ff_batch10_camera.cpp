@@ -18,11 +18,23 @@
 // 0x21e0d0: first-pooled user in this TU).
 static const char *__attribute__((used)) s_camera10_rodata_anchor_fn() { return __func__; }
 
-// InputCamera TU (class-owned consolidation; 3 rows -O2 -std=gnu++11
-// -ffunction-sections per rebrew-functions.toml): single InputCamera
-// cluster 0x0021dcfc..0x0021dfc8. Bodies below in stock VA order
+// InputCamera TU (class-owned consolidation): single InputCamera
+// cluster 0x0021dcfc..0x0021f274, 7 bodies in stock VA order, all
+// under -O2 -std=gnu++11 -ffunction-sections. Only the first 3
 // (setSnapShotFileName 0x21dcfc, getSnapShotFilePathName 0x21dda0,
-// setSnapshotDir 0x21dfc8); class stub reconciled with camera_ui.cpp
+// setSnapshotDir 0x21dfc8) are bound in rebrew-functions.toml
+// (no -I, stub Qt below, RELOC); the other 4 (getUserBufferInfo
+// 0x21e0d0, stopCameraThread 0x21e274, transforImageError
+// 0x21e46c, getCameraCaptureFps 0x21f274) have ADDRESS/SYMBOL
+// anchors + source bodies here but file-less toml rows whose
+// recorded cflags add -I../../build/upstream-libs/qt-4.8.6/include
+// (real Qt headers) -- per-function test extracts all 7, but
+// binding them needs a toml rebind (`rebrew source binding
+// rebind` errors "outside the target/shared source discovery
+// roots": project source_ext unset); do not hand-edit toml.
+// getCameraCaptureFps currently measures SIZE_MISMATCH 238/564B
+// (body here too short; fixing it is near-miss work, not TU
+// consolidation). Class stub reconciled with camera_ui.cpp
 // (fuller InputCamera). VA-interleaved siblings stay in
 // camera_ui.cpp (accessors/sendFrame) and flashforge_ui.cpp
 // (wait-time set/get) at plain -O2 (no -std=gnu++11/
@@ -36,10 +48,8 @@ static const char *__attribute__((used)) s_camera10_rodata_anchor_fn() { return 
 // rehome` (writes rebrew-functions.toml) plus edits to camera_ui.cpp /
 // flashforge_ui.cpp / ff_batch7_dtors.cpp, and flag reconciliation
 // (this TU -O2 -std=gnu++11 -ffunction-sections vs plain -O2 there);
-// verified with binary+toolchain present (rebrew test --no-promote on
-// this TU: 3/3 RELOC) but not done here: destinations and toml are
-// outside this run's in-scope file list, and merging would break the
-// proven -ffunction-sections codegen. Keep this class-owned TU as-is.
+// merging would break the proven -ffunction-sections codegen.
+// Keep this class-owned TU as-is.
 // Return types: int here is binary-proven (setSnapshotDir -1 path
 // mov.w r0,#-1 @0x21e098, success movs r0,#0 @0x21e020; same pattern
 // 0x21dd1a/0x21ddfe in the other two). camera_ui.cpp previously
@@ -112,8 +122,8 @@ public:
 } // namespace ffsdk
 
 // Head members per camera_ui.cpp canonical InputCamera (same
-// offsets; this TU's three bodies touch only +0x33c/+0x340, so
-// naming the head changes no codegen here, only documents sizeof):
+// offsets; the first three bodies touch only +0x33c/+0x340, the
+// remaining four touch m_fd/m_clientInfo/mutexen below):
 // m_rtmpStreamStatus@+0x20 (getRtmpStreamStatus 0x21df30 locks
 // m_rtmpMutex@+0x24, ffsdk::Mutex 24B),
 // m_fd@+0x58 (checkCameraSupportFormat ioctl fd), m_fmtDesc@+0xcc
@@ -204,8 +214,7 @@ public:
     std::string m_snapFileName;     // +0x340
     int m_cameraCaptureWaitTime;    // +0x344
     // Tail reconciled with camera_ui.cpp's InputCamera (same
-    // offsets; this TU's three methods do not touch it, so adding
-    // it changes no codegen here, only sizeof):
+    // offsets; transforImageError touches it, the rest do not):
     // getTransforImageError 0x21df14 ldrb [this,#0x348] under
     // m_errorMutex@+0x354; D2 0x221f02 str.w 0 @+0x34c;
     // sendFrame 0x21e8c8 tests m_streamFlag/m_canSendFrame;

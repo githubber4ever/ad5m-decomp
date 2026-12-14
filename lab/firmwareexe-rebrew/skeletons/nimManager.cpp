@@ -1,6 +1,21 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'nimManager.cpp'
  * Total: 43 funcs (31,546 B), unmatched: 26 funcs */
 
+// Consolidation cross-ref (2026-12-14): nimManager.cpp stock TU
+// (STT_FILE, 43 funcs/31546B, tu-coverage 17/43 matched).
+// 26 unmatched rows below have no rebrew-functions.toml rows
+// (skeleton-only). Bound NimManager fragments already live in
+// src/firmwareexe/nim_manager.cpp (accessors/disconnectNim/
+// nimLogoutSucess + NimDisconnectCB/NimLogoutCB) and interleaved
+// neighbours in ff_batch7_app.cpp / flashforge_app_extra.cpp /
+// ff_batch8_settings_ui.cpp / ff_batch10_net_cloud.cpp — merging
+// them here needs toml rehome (out of scope) and flag
+// reconciliation (nim_manager.cpp mixes plain -O2 with Qt-gated
+// -ffunction-sections rows); do not merge -O0 ffsdk bodies.
+// moc_nimManager.cpp is fully matched (11/11, tu-coverage).
+// Skeletons stay outside src/ so rebrew test --all only
+// compiles verified TUs.
+
 // ADDRESS: 0x00032e50
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0
 // DEMANGLED: std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Rep::_M_dispose(std::allocator<char> const&) [clone .part.0]  (68 B)
