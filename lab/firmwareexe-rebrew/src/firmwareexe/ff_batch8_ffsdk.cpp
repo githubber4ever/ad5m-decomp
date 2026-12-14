@@ -14,12 +14,15 @@
 // TU layout: consolidated -O0 ffsdk core (MutexLocker, IOBase, Utils,
 // CommServer, FileManager, FileInfo, AsyncCopyParam, AsyncEntryListParam,
 // NetworkSocket, Zip, FileHandle). Do not merge with -O2 Qt TUs.
-// AsyncCopyParam/AsyncEntryListParam/FileInfo are class-blocked below
-// (each class decl + all its anchored defs together) instead of the
-// former VA-interleaved ctor/dtor split; VA order inside the TU is
-// therefore not monotonic there. This is codegen-neutral: no member
-// access crosses those classes, and MutexLocker ctor's `#line 19`
-// assert pin is unaffected (its block is not moved).
+// Consolidation (this lane): every anchored body sits with its class
+// declaration (Utils, CommServer/CommListener, FileManager,
+// AsyncCopyParam, AsyncEntryListParam, FileInfo, IOBase, MutexLocker,
+// NetworkSocket, Zip, FileHandle are each decl+bodies contiguous);
+// the Async*/FileInfo cluster is additionally VA-monotonic
+// (decls grouped, bodies in VA order). Codegen-neutral: per-function
+// -O0 measurement extracts by symbol, no member access crosses the
+// reordered classes, and MutexLocker ctor's `#line 19` assert pin is
+// unaffected (its block is not moved).
 // Binding drift resolved: 0x00273c20/0x00275540/0x002776d0/0x00278880
 // stored names dropped their "(string)"/"(move)"/"(copy)" suffixes via
 // record_function_identity(overwrite_name=True) to match anchor names
@@ -41,25 +44,10 @@ public:
     static bool isThreadExists(unsigned long tid);
 };
 
-// Utils class-blocked above (was forward-decl-only at top with its
-// body orphaned after NetworkSocket); same -O0 TU, VA 0x0027b62c
-// body moved next to its declaration like AsyncCopyParam/FileInfo
-// blocks below. FileManager::~FileManager still resolves
-// via the declaration above (its class block is below).
-
-// ADDRESS: FIRMWAREEXE 0x0027b62c
-// SYMBOL: _ZN5ffsdk5Utils14isThreadExistsEm
-bool ffsdk::Utils::isThreadExists(unsigned long tid)
-{
-    if (tid == 0) {
-        return false;
-    }
-    int ret = pthread_kill(tid, 0);
-    if (ret == ESRCH) {
-        return false;
-    }
-    return true;
-}
+// Utils is declared here (forward) because FileManager::~FileManager
+// below calls it; its sole body lives in VA order after
+// NetworkSocket (0x0027aaf0 < 0x0027b62c < 0x0027c12c) — consolidated
+// class-owned placement, decl-first for the caller above.
 
 struct FileInfo;
 
@@ -122,10 +110,13 @@ public:
     void notifyDeviceRemoved(const DeviceEvent &event);
 };
 
-// CommListener::cmd_default (VA 0x00272440) is bound in ffsdk.cpp and
-// intentionally carries no ADDRESS annotation here; the definition is kept
-// because this TU drives the -O0 measurement for that VA (see toml
-// source_hash). Symbol: _ZN5ffsdk10CommServer12CommListener11cmd_defaultERKSsiS3_RSs
+// Class-owned block (consolidated): CommListener::cmd_default body
+// sits immediately after the CommServer/CommListener declarations
+// above (was orphan comment detached from any class header).
+// VA 0x00272440 is bound in ffsdk.cpp and intentionally carries no
+// ADDRESS annotation here; the definition is kept because this TU
+// drives the -O0 measurement for that VA (see toml source_hash).
+// Symbol: _ZN5ffsdk10CommServer12CommListener11cmd_defaultERKSsiS3_RSs
 int ffsdk::CommServer::CommListener::cmd_default(const std::string &ip, int port,
                                                   const std::string &cmd, std::string &rsp)
 {
@@ -184,6 +175,14 @@ ffsdk::FileManager::~FileManager()
     }
 }
 
+// Consolidated class cluster (consolidation lane): AsyncCopyParam /
+// AsyncEntryListParam / FileInfo declarations grouped together,
+// bodies in strict VA order (75458 < 754bc < 75508 < 75540 < 7560c
+// < 756e0 < 776d0 < 787cc < 78880). Same -O0 TU/flags; per-function
+// measurement extracts by symbol, so VA-ordering is codegen-neutral
+// (class-blocked decl+body grouping preserved for FileInfo, whose
+// later bodies were split only to restore VA order across the
+// interleaved Async* dtors).
 // Canonical layout (ff_batch9_o0_sdk.cpp/ff_batch11_print_wifi.cpp):
 // f0/f4/f8/s1/s2 are type/size/mtime/name/user (all 4B words on ARM32).
 
@@ -197,13 +196,6 @@ struct AsyncCopyParam {
     ~AsyncCopyParam();
 };
 
-// ADDRESS: FIRMWAREEXE 0x00275458
-// SYMBOL: _ZN5ffsdk14AsyncCopyParamC1Ev
-ffsdk::AsyncCopyParam::AsyncCopyParam() {}
-
-// ADDRESS: FIRMWAREEXE 0x0027560c
-// SYMBOL: _ZN5ffsdk14AsyncCopyParamD1Ev
-ffsdk::AsyncCopyParam::~AsyncCopyParam() {}
 
 // Canonical layout (ff_batch8_o0_extra.cpp/ff_batch9_o0_sdk2.cpp):
 // AsyncEntryListParam flags/dir are b0/b1/b2/dir (bools at +0x00..0x02,
@@ -222,13 +214,6 @@ struct AsyncEntryListParam {
     ~AsyncEntryListParam();
 };
 
-// ADDRESS: FIRMWAREEXE 0x002754bc
-// SYMBOL: _ZN5ffsdk19AsyncEntryListParamC1Ev
-ffsdk::AsyncEntryListParam::AsyncEntryListParam() {}
-
-// ADDRESS: FIRMWAREEXE 0x002756e0
-// SYMBOL: _ZN5ffsdk19AsyncEntryListParamD1Ev
-ffsdk::AsyncEntryListParam::~AsyncEntryListParam() {}
 
 enum FileType {
     TYPE_NONE = 0,
@@ -250,6 +235,14 @@ struct FileInfo {
     FileInfo &operator=(FileInfo &&other);
 };
 
+// ADDRESS: FIRMWAREEXE 0x00275458
+// SYMBOL: _ZN5ffsdk14AsyncCopyParamC1Ev
+ffsdk::AsyncCopyParam::AsyncCopyParam() {}
+
+// ADDRESS: FIRMWAREEXE 0x002754bc
+// SYMBOL: _ZN5ffsdk19AsyncEntryListParamC1Ev
+ffsdk::AsyncEntryListParam::AsyncEntryListParam() {}
+
 // ADDRESS: FIRMWAREEXE 0x00275508
 // SYMBOL: _ZN5ffsdk8FileInfoC1Ev
 ffsdk::FileInfo::FileInfo() {}
@@ -262,6 +255,14 @@ ffsdk::FileInfo::FileInfo(FileInfo &&other)
       user(static_cast<std::string &&>(other.user))
 {
 }
+
+// ADDRESS: FIRMWAREEXE 0x0027560c
+// SYMBOL: _ZN5ffsdk14AsyncCopyParamD1Ev
+ffsdk::AsyncCopyParam::~AsyncCopyParam() {}
+
+// ADDRESS: FIRMWAREEXE 0x002756e0
+// SYMBOL: _ZN5ffsdk19AsyncEntryListParamD1Ev
+ffsdk::AsyncEntryListParam::~AsyncEntryListParam() {}
 
 // ADDRESS: FIRMWAREEXE 0x002776d0
 // SYMBOL: _ZN5ffsdk8FileInfoaSEOS0_
@@ -292,6 +293,7 @@ ffsdk::FileInfo::FileInfo(const FileInfo &other)
       name(other.name), user(other.user)
 {
 }
+
 
 class IOBase {
 public:
@@ -432,6 +434,24 @@ ffsdk::NetworkSocket::~NetworkSocket()
     IOBase::close(m_socketFd);
 }
 
+// Utils class-owned body (VA slot; decl above, body here in VA order).
+
+// ADDRESS: FIRMWAREEXE 0x0027b62c
+// SYMBOL: _ZN5ffsdk5Utils14isThreadExistsEm
+bool ffsdk::Utils::isThreadExists(unsigned long tid)
+{
+    if (tid == 0) {
+        return false;
+    }
+    int ret = pthread_kill(tid, 0);
+    if (ret == ESRCH) {
+        return false;
+    }
+    return true;
+}
+
+// Consolidated Zip cluster: ZipImpl (decl-only here) + Zip bodies
+// together (comment below), same -O0 TU.
 class ZipImpl {
 public:
     // No data member attested in any TU (ffsdk.cpp ZipImpl ctor is

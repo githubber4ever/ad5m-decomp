@@ -7,15 +7,13 @@
 // lib_batch7/8/9_oss_{sdk,dtors,ctors_*} with the layouts cited per
 // class below. Consolidating a class into one TU needs a rebrew
 // rebind reconciling those per-TU layouts, not a plain file move.
-// Definitions are VA-ordered (.symtab contiguity) and grouped
-// under their owning class below (LifeCycleTransition::setExpiration
-// class-blocked with its class, not VA-tail after Tagging); the 0x002dc31c..0x002dd6fc
-// cluster is the original OssRequest.cc TU (per
-// _GLOBAL__sub_I_OssRequest.cc) and the later VAs are
-// VA-sorted lookup buckets, not merged across -O0/-O2 rows.
-// Class declarations sit directly above their first definition
-// in this TU (support types first); no body or anchor moved
-// relative to VA order.
+// Definitions are VA-ordered and class-owned (each decl sits above
+// its bodies); LifeCycleTransition is VA-last (decl before
+// LifecycleRule for the vector<LifeCycleTransition> dependency,
+// body at tail) so the whole TU is VA-monotonic. The
+// 0x002dc31c..0x002dd6fc cluster is the original OssRequest.cc TU
+// (per _GLOBAL__sub_I_OssRequest.cc); later VAs are VA-sorted
+// buckets, not merged across -O0/-O2 rows.
 
 #include <cstdint>
 #include <string>
@@ -857,7 +855,9 @@ private:
 // gives 12B total. Expiration() returns std::string& in batch7,
 // so the member is the string itself, NOT a nested
 // LifeCycleExpiration (8B would push storageClass to +12).
-// setExpiration(const LifeCycleExpiration&) below assigns the
+// Declared here (before LifecycleRule, which embeds
+// vector<LifeCycleTransition>); setExpiration body is VA-last
+// below. setExpiration(const LifeCycleExpiration&) assigns the
 // whole 8B slot at +0x00 (stock body: *(this+0) = v), i.e. it
 // overwrites m_expiration plus its pad - kept as the stock
 // offset write below via the 8B overlay member.
@@ -868,18 +868,6 @@ private:
     LifeCycleExpiration m_expirationSlot; // +0x00 (8B, stock write target)
     StorageClass m_storageClass;          // +0x08 (lib_batch8_oss_sdk.cpp setStorageClass)
 };
-
-// LifeCycleTransition::setExpiration @0x003604a8 is class-blocked
-// here with its sole member (was a stray tail body after Tagging
-// in VA-sorted order). Same TU/cflags (-O0); VA order inside TU
-// is not codegen_load-bearing for this self-contained assign.
-
-// ADDRESS: FIRMWAREEXE 0x003604a8
-// SYMBOL: _ZN12AlibabaCloud3OSS19LifeCycleTransition13setExpirationERKNS0_19LifeCycleExpirationE
-void AlibabaCloud::OSS::LifeCycleTransition::setExpiration(const LifeCycleExpiration &v)
-{
-    m_expirationSlot = v;
-}
 
 // lib_batch9_oss_dtors.cpp: string m0_ (+0x00), m1_ (+0x04),
 // pad0_[4] (+0x08), LifeCycleExpiration e0_ (+0x0c),
@@ -958,6 +946,19 @@ private:
 void AlibabaCloud::OSS::Tagging::addTag(const Tag &v)
 {
     m_tags_.push_back(v);
+}
+
+// LifeCycleTransition::setExpiration @0x003604a8 class-owned body
+// (consolidated, VA-last): class declared before LifecycleRule
+// above (dependency), sole body here at TU tail after
+// LifecycleRule/Tagging, restoring VA monotonicity
+// (35b720 < 35dcdc < 3604a8). Same TU/cflags (-O0).
+
+// ADDRESS: FIRMWAREEXE 0x003604a8
+// SYMBOL: _ZN12AlibabaCloud3OSS19LifeCycleTransition13setExpirationERKNS0_19LifeCycleExpirationE
+void AlibabaCloud::OSS::LifeCycleTransition::setExpiration(const LifeCycleExpiration &v)
+{
+    m_expirationSlot = v;
 }
 
 // Size pins only: protected/private members cannot be
