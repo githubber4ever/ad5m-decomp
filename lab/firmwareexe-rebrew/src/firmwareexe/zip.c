@@ -171,7 +171,10 @@ typedef struct unz64_s {
     unz_filefunc64_32_def zfile_func64; /* +0x00 (0x2c) */
     int is64bitOpenFunction;            /* +0x2c */
     void *filestream;                   /* +0x30 */
-    void *reserved_after_filestream;    /* +0x34 */
+    /* +0x34: 8B-alignment pad before gi's ZPOS64_T number_entry
+     * (upstream unzip.c unz64_s has no member here; the word exists
+     * only to align gi to +0x38 on ARM32). Never a named field. */
+    uint8_t alignment_pad_before_gi[4]; /* +0x34 */
     unz_global_info64 gi;               /* +0x38 (0x10: number_entry + size_comment) */
     ZPOS64_T byte_before_the_zipfile;   /* +0x48 */
     ZPOS64_T num_file;                  /* +0x50 */
@@ -193,6 +196,7 @@ typedef struct unz64_s {
 _Static_assert(offsetof(unz64_s, zfile_func64) == 0x00, "zfile_func64 +0x00");
 _Static_assert(offsetof(unz64_s, is64bitOpenFunction) == 0x2c, "is64bitOpenFunction +0x2c");
 _Static_assert(offsetof(unz64_s, filestream) == 0x30, "filestream +0x30");
+_Static_assert(offsetof(unz64_s, alignment_pad_before_gi) == 0x34, "alignment pad +0x34");
 _Static_assert(offsetof(unz64_s, gi) == 0x38, "gi +0x38");
 _Static_assert(offsetof(unz64_s, byte_before_the_zipfile) == 0x48, "byte_before_the_zipfile +0x48");
 _Static_assert(offsetof(unz64_s, num_file) == 0x50, "num_file +0x50");

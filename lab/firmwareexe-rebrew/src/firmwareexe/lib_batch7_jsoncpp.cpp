@@ -608,12 +608,15 @@ public:
         char *comment_;
         ~CommentInfo();
     };
-    // Canonical OSS Json::Value payload prefix (lib_batch8_oss_jsoncpp.cpp
-    // / lib_batch9_oss_jsoncpp.cpp): ValueHolder union +0x00 (8B),
-    // bits_ +0x08, comments_ +0x0c; sizeof 0x10 in sibling TUs (no
-    // start_/limit_ here, preserving their pad layout). Bound bodies
-    // here (ValueIterator++/Reader::good/FastWriter setters) never
-    // touch Value members, so codegen is unchanged.
+    // Canonical OSS Json::Value layout (matches Json-scope Value
+    // above): ValueHolder union +0x00 (8B), bits_ +0x08,
+    // comments_ +0x0c, start_ +0x10, limit_ +0x14; sizeof 0x18.
+    // Evidence: OSS initBasic 0x33c5fc stores this+0x0c/+0x10/+0x14
+    // (`str [r3,#12/#16/#20]`), identical tail to Json initBasic
+    // 0x2b04a8. Sibling lib_batch8_oss_jsoncpp.cpp's 0x10 stub
+    // (prefix only, custom pad layout there) truncates this tail;
+    // bound bodies here (ValueIterator++/Reader::good/FastWriter
+    // setters) never touch Value members, so codegen is unchanged.
     union ValueHolder {
         LargestInt int_;
         LargestUInt uint_;
@@ -626,7 +629,9 @@ public:
         unsigned int value_type_ : 8; // +0x08
         unsigned int allocated_ : 1;
     } bits_;
-    CommentInfo *comments_; // +0x0c (sizeof(Value) == 0x10 as in lib_batch8_oss_jsoncpp.cpp)
+    CommentInfo *comments_; // +0x0c
+    ptrdiff_t start_;       // +0x10
+    ptrdiff_t limit_;       // +0x14 (sizeof(Value) == 0x18)
 };
 
 class ValueIteratorBase {

@@ -19,12 +19,12 @@
 
 // QTimer stub in canonical Qt 4.8.6 member shape (qtimer.h:
 // `int id, inter, del; uint single : 1; uint nulltimer : 1;`,
-// isActive() is `id >= 0`). Stock MachineInfo::on_back_pressed
+// isActive() is `id >= 0`). Stub spelling kept (not
+// `#include <QtCore/QTimer>`) because this TU's toml rows carry
+// no Qt `-I` cflags pin. Stock MachineInfo::on_back_pressed
 // @0x19ed60: `ldr r0,[r0,#28]` (m_backTimer +0x1c) then
 // `ldr r3,[r0,#8]; cmp r3,#0; blt` -- id at +0x08 = vptr(4) +
-// d_ptr(4) (QObject base) + id(4). Prior `pad_00[0x08]; int m_id`
-// was the only non-canonical spelling; member names/order now
-// match qtimer.h, codegen unchanged (isActive inlines id load).
+// d_ptr(4) (QObject base) + id(4); codegen unchanged.
 class QObject {
 public:
     struct QObjectData;
@@ -36,18 +36,38 @@ public:
     QObjectData *d_ptr; // +0x04
 };
 
-class QWidget : public QObject {
+// Second polymorphic base of real QWidget (qwidget.h:150
+// `QWidget : public QObject, public QPaintDevice`): vptr +0x08,
+// `ushort painters` refcount at +0x4 within the subobject
+// (qpaintdevice.h:109), 2B tail pad to 4B alignment; subobject
+// 8B. Declared-only (no definition/key function in this TU, so no
+// vtable is emitted and codegen is unchanged), same trick as the
+// QObject stub above.
+class QPaintDevice {
+public:
+    virtual ~QPaintDevice();
+protected:
+    uint16_t painters; // +0x0c in QWidget (qpaintdevice.h:109)
+};
+
+// Real QWidgetData (qwidget.h:114ff: winid, widget_attributes,
+// window_flags, ...); only the pointer member below is modelled,
+// never dereferenced in this TU.
+class QWidgetData;
+
+class QWidget : public QObject, public QPaintDevice {
 public:
     // Declared-only stub (no definition in this TU): real QWidget
     // is QObject-derived; its vtable slot order drives
     // _ZTV11MachineInfo (264B) below. Bodies here touch only
-    // ui/m_serial/m_backTimer offsets. Real QWidget adds 0x0c
-    // data after the 8B QObject (QWidget sizeof 0x14 on ARM32 in
-    // sibling TUs with real Qt headers, ff_batch11_moreinfo.cpp
-    // `Ui::* *ui; // 0x14`): the 8B QObject part comes from the
-    // base, the remaining 12B live here so pad_00 in MachineInfo
-    // no longer double-counts base storage (offsetof unchanged).
-    uint8_t pad_widget_data[0x0c]; // QWidget data +0x08..+0x13
+    // ui/m_serial/m_backTimer offsets. Layout: QObject 8B
+    // (vptr + d_ptr) + QPaintDevice 8B (vptr + painters + pad),
+    // then `QWidgetData *data` (qwidget.h:815) at +0x10;
+    // sizeof(QWidget)==0x14 on ARM32 (verified against real
+    // Qt 4.8.6 headers; ff_batch10_ui_core.cpp spells the same
+    // `data` at +0x10 / size 0x14, ff_batch11_moreinfo.cpp
+    // `Ui::* *ui; // 0x14`). MachineInfo offsets unchanged.
+    QWidgetData *data; // +0x10 (qwidget.h:815)
 };
 
 class QDialog : public QWidget {
@@ -183,7 +203,10 @@ public:
 // though the functions match. Guards emit no code, so the bytes are
 // unchanged under either flag set.
 #if !defined(__LP64__) && !defined(_WIN64) && __cplusplus >= 201103L
+static_assert(sizeof(QObject) == 0x08, "QObject stub sizeof 0x08");
+static_assert(offsetof(QPaintDevice, painters) == 0x04, "QPaintDevice painters +0x04");
 static_assert(sizeof(QWidget) == 0x14, "QWidget stub sizeof 0x14");
+static_assert(offsetof(QWidget, data) == 0x10, "QWidget data +0x10");
 static_assert(offsetof(MachineInfo, ui) == 0x14, "MachineInfo ui +0x14");
 static_assert(offsetof(MachineInfo, m_serial) == 0x18, "MachineInfo m_serial +0x18");
 static_assert(offsetof(MachineInfo, m_backTimer) == 0x1c, "MachineInfo m_backTimer +0x1c");
