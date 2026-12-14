@@ -9,30 +9,39 @@
 // ff_batch7_dtors.cpp / ff_batch7_moc.cpp and class TUs elsewhere - not
 // moved here. Default -O2 cflags (toml, no per-row overrides). Bodies
 // unchanged; do not merge with -O0 ffsdk TUs.
-// Attribution audit (match-lib): all 29 anchored bodies here are
+// Attribution audit (match-lib): all 27 anchored bodies here are
 // first-party FUNCTION (ClientAPI/AppNetworkManager/HttpCmdManager/
-// GlobalDomainManager/VideoNetwork/OrcaMulticast/RTMPControl/Nim*
-// callbacks); none is a third-party LIBRARY symbol (this TU calls
-// librtmp/Qt QMutex/curl only via UND refs, defines no RTMP_*/std::
-// /QList symbols). Only 24 of 29 rows carry file/kind in
-// rebrew-functions.toml. The unbound five are nextRandom
-// @0x001df264 and X264Encode @0x002265d0 (size-only rows there;
-// EXACT 68B / RELOC 154B on `rebrew test --no-promote`) plus the
-// three Qt-gated ClientAPI bodies below (startRead @0x001509d4,
-// startWrite @0x00150b98, startOpen @0x00150d58; no toml row at
-// all, SKIPPED "No SIZE annotation" under the default no-Qt
-// cflags; at -O2 with the Qt include path all three are
-// RELOC-normalized matches at stock sizes 452/448/516B once
-// startRead/startWrite are declared static -- stock saves
-// r0/r1/r2 with no this-pointer, see the declaration below) -- bind all
-// five via `rebrew source register` in the toml-owning lane,
-// never hand-edit toml. Toolchain match-lib dry-runs
-// (Linaro 4.9.4): libstdc++.a 5 hits all already LIBRARY
-// (3 EXACT + 2 RELOC, 170B; the two std::ctype do_widen/do_narrow
-// rows are currently noted "Qt 4.8.6" in toml but match-lib
-// proves libstdc++ -- retag in the toml-owning lane); libgcc.a 0;
-// libc_nonshared.a is absent from this toolchain tree (the 5
-// csu/stat rows in the prior note do not exist here).
+// GlobalDomainManager/VideoNetwork/OrcaMulticast/RTMPControl); none
+// is a third-party LIBRARY symbol (this TU calls librtmp/Qt
+// QMutex/curl only via UND refs, defines no RTMP_*/std::/QList
+// symbols). The Nim*CB callbacks formerly here now live in
+// nim_manager.cpp. 22 of the 27 rows carry file/kind in
+// rebrew-functions.toml. The remaining five have no usable binding
+// there and must not be "fixed" by `rebrew source register`, which
+// writes demangled `_Class::method` symbols (not the mangled
+// _ZN... names the other 22 rows use) and no SIZE for the Qt-gated
+// three, leaving them SKIPPED "Invalid SIZE: 0"/"no SIZE" under
+// the default no-Qt cflags (verified this run; reverted):
+//   nextRandom @0x001df264 and X264Encode @0x002265d0 are size-only
+//   toml rows (68B/154B) that nevertheless byte-match (EXACT/RELOC)
+//   on `rebrew test --no-promote` via their ADDRESS anchors below;
+//   startRead @0x001509d4, startWrite @0x00150b98 and startOpen
+//   @0x00150d58 have no toml row at all and are Qt-gated below
+//   (at -O2 with the Qt include path all three are RELOC-normalized
+//   matches at stock sizes 452/448/516B once startRead/startWrite
+//   are declared static -- stock saves r0/r1/r2 with no
+//   this-pointer, see the declaration below). Bind all five in the
+//   toml-owning lane with correct mangled symbols/SIZEs, never by
+//   hand-editing the toml. Toolchain match-lib (Linaro 4.9.4,
+//   --dry-run and --apply verified this run): libstdc++.a yields
+//   exactly 5 hits (3 EXACT + 2 RELOC, 170B), all already recorded
+//   as LIBRARY, so --apply adds 0 bytes; libgcc.a and libsupc++.a
+//   yield 0; libc_nonshared.a is absent from this toolchain tree.
+//   Two of the five libstdc++ hits (std::ctype do_widen
+//   @0x0005dbd0, do_narrow @0x001f3370) are mis-noted "Qt 4.8.6"
+//   in the toml (match-lib proves libstdc++ member 0073_ctype.o;
+//   `rebrew metadata` has no note-retag command, so that fix also
+//   belongs to the toml-owning lane).
 
 // Stock clientAPI.cpp was built against Qt configured with
 // QT_NO_EXCEPTIONS (qglobal.h: QT_TRY/QT_CATCH become if/else, so

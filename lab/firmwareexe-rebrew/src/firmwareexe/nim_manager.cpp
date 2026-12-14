@@ -23,9 +23,9 @@
 // (flashforge_app_extra.cpp), registerNimCallBack @0x254f44
 // (ff_batch8_settings_ui.cpp), nimLoginFailed @0x254fdc / nimLogout
 // @0x254fe8 (flashforge_app_extra.cpp), disconnectNim @0x255014
-// (first-party FUNCTION, no source body yet -- declared in
-// ff_batch7_net.cpp and called by NimDisconnectCB there; not a
-// LIBRARY/match-lib row). NimDisconnectCB @0x2551b0 / NimLogoutCB
+// (first-party FUNCTION, no source body yet -- declared below and
+// called by NimDisconnectCB here; not a LIBRARY/match-lib row).
+// NimDisconnectCB @0x2551b0 / NimLogoutCB
 // @0x255360 consolidated here from ff_batch7_net.cpp (same
 // nimManager TU, VA-contiguous, default -O2; rebound via
 // `rebrew source rehome`). TU holds the five accessors
