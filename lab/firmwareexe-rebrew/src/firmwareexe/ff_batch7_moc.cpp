@@ -26,11 +26,28 @@
 #include <QtGui/QApplication>
 #else
 struct QMetaObject {
-    const void *superdata;
-    const void *stringdata;
-    const void *data;
-    const void *extraData;
-    enum Call { InvokeMetaMethod = 0 };
+    // Stock Qt 4.8.6 qobjectdefs.h QMetaObject::d (16B, cf.
+    // _ZN13ConfirmDialog16staticMetaObjectE @0x3d8598): typed
+    // superdata/stringdata/data/extradata, full Call enum. Former
+    // const void* fields + truncated enum were size-identical
+    // (16B) so codegen was unaffected; spell stock types so this
+    // stub matches ff_batch9_moc04.cpp/mqtt_update_mgr.cpp.
+    const QMetaObject *superdata;   // +0x00
+    const char *stringdata;         // +0x04
+    const unsigned int *data;       // +0x08
+    const void *extradata;          // +0x0c
+    enum Call {
+        InvokeMetaMethod = 0,
+        ReadProperty,
+        WriteProperty,
+        ResetProperty,
+        QueryPropertyDesignable,
+        QueryPropertyScriptable,
+        QueryPropertyStored,
+        QueryPropertyEditable,
+        QueryPropertyUser,
+        CreateInstance
+    };
     static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
 };
 

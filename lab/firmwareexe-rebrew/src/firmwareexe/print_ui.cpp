@@ -49,8 +49,20 @@ struct QMetaObject {
     const uint32_t *data;
     const void *extradata;
 
+    // Full Qt 4.8.6 qobjectdefs.h Call enum (cf.
+    // ff_batch9_moc04.cpp/mqtt_update_mgr.cpp stubs); only
+    // InvokeMetaMethod (0) is dispatched below, codegen unchanged.
     enum Call {
-        InvokeMetaMethod = 0
+        InvokeMetaMethod = 0,
+        ReadProperty,
+        WriteProperty,
+        ResetProperty,
+        QueryPropertyDesignable,
+        QueryPropertyScriptable,
+        QueryPropertyStored,
+        QueryPropertyEditable,
+        QueryPropertyUser,
+        CreateInstance
     };
 
     static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);

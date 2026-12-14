@@ -77,6 +77,14 @@ struct QMetaObject {
 
 class QObject {
 public:
+    // Stock head: vptr@+0x00, d_ptr@+0x04 (Qt 4.8.6 qobject.h;
+    // cf. ff_batch9_moc03.cpp). Former stub omitted d_ptr, so
+    // WaitTempArrive::ui below sat at +0x04 here vs stock/canonical
+    // +0x14 (ff_batch11_dialogs.cpp:962) -- no member is accessed
+    // in this TU, so codegen was unaffected either way. Still no
+    // virtual dtor (moc02/moc05 precedent): declaring one makes
+    // GCC emit local D1/D0 thunks and shifts the .part.0 split.
+    void *d_ptr; // +0x04 (QObjectData*)
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
@@ -136,6 +144,15 @@ class WaitTempArrive;
 // WaitTempArrive declares no virtuals and emits no _ZTV here).
 // Expanding this moc stub to the full QWidget virtual order would
 // change qt_metacall vtable-slot codegen; keep minimal.
+// Stub-head note: with d_ptr above, this TU's QDialog head is 8B
+// (stock QWidget head 0x14 incl. QPaintDevice secondary base +
+// QWidgetData*), so ui/m_serial sit at stub +0x08/+0x0c here vs
+// canonical +0x14/+0x18 (ff_batch11_dialogs.cpp:962-963). No member
+// is accessed in this TU, so tested codegen is identical either
+// way; adding the polymorphic secondary base to reach +0x14
+// shifts the wrapper->.part.0 branch (probe-verified NEAR_MATCH
+// 7/8B), so the minimal stub stays. Do not "fix" offsets here
+// without re-testing the pair.
 class WaitTempArrive : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
