@@ -21,6 +21,18 @@
 // types below are stub declarations only (QBasicAtomicInt asm fallback
 // is verbatim upstream qatomic_armv6.h ref/deref); no Qt
 // template/inline weak symbol is defined as a row in this TU.
+// TU boundary (consolidation review): consolidated moc dispatch TU,
+// 92 rows VA-ordered. 88 rows use default -O2; 4 rows carry
+// per-function -ffunction-sections overrides in rebrew-functions.toml
+// (SelectDialog/NetworkEth/GuiderPrintState qt_metacall,
+// NimManager qt_static_metacall) -- do not "normalize" them away
+// without re-testing those rows. Unanchored duplicate bodies below
+// (Serial/ClientAPI qt_static_metacall: no toml row, verified RELOC
+// 124/124B via `test --va ... --size 124 --symbol ...`; SelectDialog/
+// NetworkEth/CustomTemp/GuiderPrintState qt_static_metacall: rows
+// live in ff_batch9_moc13/moc14/settings_ui/moc_guider_print_state)
+// are load-bearing for in-TU codegen/clone numbering; do not delete
+// or re-anchor them here. Do not merge -O0 OSS/ffsdk TUs into this TU.
 #include <string.h>
 #include <stdint.h>
 #include <stdlib.h>

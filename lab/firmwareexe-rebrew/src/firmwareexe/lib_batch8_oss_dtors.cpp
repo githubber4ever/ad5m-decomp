@@ -31,6 +31,11 @@
 // `X::~X() {}` definitions below still emit their D1/D0 bodies for rebrew.
 // rebrew compares only the 30B D0 bodies (RELOC), not the vtables, and
 // full virtual sets live in the oss_* TUs. Do not add virtuals here.
+// TU boundary (consolidation review): single-flag -O0 LIBRARY TU,
+// 116 rows, VA-ordered; keep separate from -O2 first-party TUs.
+// Do not merge into lib_batch8_oss_sdk.cpp/lib_batch8_oss_outcome.cpp
+// without a toml rebind: `source rehome` truncates qualified C++
+// names to the short form (see ff_batch7_app.cpp header).
 
 namespace AlibabaCloud {
 namespace OSS {

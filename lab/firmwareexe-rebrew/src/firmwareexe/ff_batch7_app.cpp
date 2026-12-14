@@ -29,11 +29,19 @@
 // SettingsUi, unified ShowFileList/Settings layouts) are reconciled
 // with ff_batch9_app_o2c.cpp below, so its three bodies
 // (preBuildCopy @0x6a2fc, preBuildRemove @0x6fbd4, updateCameraPage
-// @0x755ec, all -O2) can rehome here; verified 2026-12-13 that
-// `rebrew source rehome` still refuses C++ method names ("does not
-// define ShowFileList::preBuildCopy" even for the current file), so
-// the bindings stay in ff_batch9_app_o2c.cpp until rehome handles
-// .cpp methods (same blocker as ff_batch9_moc21.cpp/ff_batch9_app_o2b.cpp).
+// @0x755ec, all -O2) can rehome here. Re-checked 2026-12-14 (rebrew
+// 6.154.0): `source rehome 0x6a2fc=<this file>:preBuildCopy` DOES
+// accept the short-name form once the body exists here, but it
+// rewrites the toml row to name="preBuildCopy"/symbol="_preBuildCopy",
+// after which `rebrew test` skips the row ("address anchor names
+// another function"); qualified/mangled forms are refused ("is not
+// a file" / "does not define ShowFileList::preBuildCopy"). The
+// corrective `source binding rebind 0x6a2fc <this file> --name
+// ShowFileList::preBuildCopy` fails with "replacement is outside the
+// target/shared source discovery roots" for every path spelling
+// tried (project cwd, src/ cwd, absolute). So bindings stay in
+// ff_batch9_app_o2c.cpp until rehome preserves qualified C++ names
+// (same blocker as ff_batch9_moc21.cpp/ff_batch9_app_o2b.cpp).
 // Duplicating the bodies here fails test with anchor/binding conflict.
 // Do not merge with -O0 ffsdk TUs.
 // STT_FILE provenance (firmwareExe .symtab): the o2c bodies are not
@@ -47,11 +55,8 @@
 // mixed-class TU for another; the clean class-owned split
 // (showFileList.cpp / settings.cpp / moc_*.cpp) needs the toml
 // rebind that rehome still refuses, so keep o2c intact until then.
-// Re-verified 2026-12-14 on rebrew 6.154.0: `source rehome
-// 0x6a2fc=<o2c or this file>` still fails with "does not define
-// ShowFileList::preBuildCopy" (mangled-name form likewise);
-// `source binding rebind` fails earlier ("outside the target/shared
-// source discovery roots"). No .cpp cross-file move is available.
+// No .cpp cross-file move is available until rehome stops
+// truncating qualified names (see above).
 
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
@@ -600,7 +605,8 @@ void ShowFileList::on_usb_clicked()
     ui->groupBox2->setVisible(false);
 }
 
-
+// (preBuildCopy/preBuildRemove @0x6a2fc/0x6fbd4 stay anchored in
+// ff_batch9_app_o2c.cpp; see TU-boundary note at top of this file.)
 
 // ADDRESS: FIRMWAREEXE 0x000909f8
 // SYMBOL: _ZN8MoreInfo19on_pidStart_clickedEv

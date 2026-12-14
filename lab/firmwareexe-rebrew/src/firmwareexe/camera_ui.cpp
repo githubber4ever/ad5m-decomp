@@ -2,6 +2,9 @@
 // widget slots + helpers, one -O2 flag set per rebrew-functions.toml).
 // Already consolidated; keep as one file, do not split per-slot or merge
 // -O0 ffsdk helpers (ffsdk::Mutex shim below is declaration-only).
+// 42 RELOC rows, VA-ordered anchors; spanning InputCamera (@0x21dc44+),
+// PlayCameraVideo/ShowCameraPicture and CameraFacade clusters is
+// intentional (original camera_ui.cpp TU), not fragmentation.
 // First-party FlashForge FUNCTIONs (ShowCameraPicture/
 // PlayCameraVideo/InputCamera/CameraControl/CameraFacade):
 // every row bound to this file in rebrew-functions.toml is

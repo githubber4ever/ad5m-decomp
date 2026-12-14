@@ -11,13 +11,17 @@
 // Stub layouts are unified with ff_batch7_app.cpp (same -O2 flags,
 // VA-interleaved with its ShowFileList::on_local/on_usb @0x6e69c/
 // 0x6e7dc), so the only blocker to folding this TU into that file is
-// the toml binding store: verified 2026-12-13 `rebrew source rehome`
-// refuses C++ method names ("does not define
-// ShowFileList::preBuildCopy" even for this current file; same
-// blocker as ff_batch9_moc21.cpp). Not a plain file move here
-// (anchor/binding conflict otherwise), and the toml is owned
-// outside this consolidation scope. Keep this 3-fn TU intact until
-// rehome handles .cpp methods. Do not merge with -O0 ffsdk TUs.
+// the toml binding store. Re-checked 2026-12-14 (rebrew 6.154.0):
+// `source rehome 0x6a2fc=<dest>:preBuildCopy` accepts the short-name
+// form but truncates the toml row to name="preBuildCopy"/
+// symbol="_preBuildCopy", and `rebrew test` then skips the row
+// ("address anchor names another function"); qualified/mangled
+// forms are refused. `source binding rebind` fails with
+// "replacement is outside the target/shared source discovery
+// roots". Not a plain file move here (anchor/binding conflict
+// otherwise). Keep this 3-fn TU intact until rehome preserves
+// qualified C++ names (same blocker as ff_batch9_moc21.cpp).
+// Do not merge with -O0 ffsdk TUs.
 // Original ownership (firmwareExe .symtab STT_FILE): the two
 // ShowFileList bodies belong to showFileList.cpp (group idx 5047+,
 // $t @0x6a2fc/0x6fbd4; neighbours preBuildPrint @0x6a374,
@@ -27,9 +31,8 @@
 // doTranslationLabel, initSetting*Widget). So this file must not
 // survive as a class-owned TU: when rebind works, preBuild* go to
 // the ShowFileList TU and updateCameraPage to the Settings TU
-// (not both to ff_batch7_app.cpp). Re-verified 2026-12-14 on
-// rebrew 6.154.0 (`source rehome` / `source binding rebind` both
-// refuse .cpp methods; see ff_batch7_app.cpp header).
+// (not both to ff_batch7_app.cpp). See ff_batch7_app.cpp header for
+// the 2026-12-14 rehome/rebind probe results.
 // ============================================================
 // Settings::updateCameraPage
 // ============================================================

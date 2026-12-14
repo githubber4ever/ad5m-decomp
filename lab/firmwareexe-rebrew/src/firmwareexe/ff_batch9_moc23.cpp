@@ -9,7 +9,13 @@
 // were deleted and both TUs re-verified (92 RELOC here-kept TU,
 // EXACT+RELOC in this TU); do not re-anchor them in moc_metacast.cpp
 // (would duplicate VAs; binding stays here per .symtab FILE
-// moc_updateMainDialog.cpp @0x0026cf79).
+// moc_updateMainDialog.cpp @0x0026cf79). The unanchored
+// UpdateMainDialog::qt_metacall body below is likewise load-bearing
+// only in this TU (IPA clone numbering); the anchored row for
+// 0x0026d078 stays in moc_metacall.cpp. Do not fold this 2-row TU
+// into moc_metacast.cpp: `source rehome ...:qt_static_metacall`
+// truncates qualified C++ names (see ff_batch7_app.cpp header), and
+// the .part.1 clone is pinned by _b9_seed here.
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
     // Stock _ZN16UpdateMainDialog16staticMetaObjectE @0x3dfaf0, 16B (.rodata).
