@@ -353,24 +353,22 @@ void Keyboard::on_specialDel_clicked()
 // SYMBOL: _ZN8Keyboard20on_specialUp_clickedEv
 void Keyboard::on_specialUp_clicked()
 {
-    switch (m_specialPage) {
-    case 0:
-    case 1:
+    if (m_specialPage < 0)
+        return;
+    if (m_specialPage <= 1) {
         m_specialPage = 0;
         ui->specialDown->setFocusPolicy(Qt::TabFocus);
         ui->specialUp->setFocusPolicy(Qt::NoFocus);
         for (int i = 0; i < 9; i++) {
             m_specialBtns[i]->setText(SpecialCode[0][i]);
         }
-        break;
-    case 2:
+    } else if (m_specialPage == 2) {
         m_specialPage = 1;
         ui->specialDown->setFocusPolicy(Qt::TabFocus);
         ui->specialUp->setFocusPolicy(Qt::TabFocus);
         for (int i = 0; i < 9; i++) {
             m_specialBtns[i]->setText(SpecialCode[1][i]);
         }
-        break;
     }
 }
 
