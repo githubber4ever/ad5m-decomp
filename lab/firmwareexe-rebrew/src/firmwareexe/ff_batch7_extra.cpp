@@ -479,6 +479,10 @@ public:
     // symbol exists; PreBuild::doEndUncompress loads 0x6a253c (0x9f496).
     static UncompressDialog *instUncompressDialog;
 };
+// Sole definition (cf. CompletePrintDialog in moc_ui_signals.cpp):
+// 4B OBJECT GLOBAL .bss sec26; no other TU defines it, so users
+// (PreBuild::doEndUncompress here) resolved to a dangling extern.
+UncompressDialog *UncompressDialog::instUncompressDialog;
 
 class PreBuild : public QDialog { // _ZTI8PreBuild @0x3d7918 -> _ZTI7QDialog @0x6a17f0
 public:
@@ -514,6 +518,8 @@ public:
     uint8_t pad[0x20]; // total 36B
     CustomTemp(QWidget *parent = 0);
 };
+// Sole definition: 4B OBJECT GLOBAL .bss sec26 (see decl above).
+CustomTemp *CustomTemp::instCustomTemp;
 
 class SelectFilament : public QDialog { // _ZTI14SelectFilament @0x3db618 -> _ZTI7QDialog
 public:
@@ -530,6 +536,8 @@ public:
     void on_defineType_clicked();
     void getTempValue(int temp);
 };
+// Sole definition: 4B OBJECT GLOBAL .bss sec26 (see decl above).
+SelectFilament *SelectFilament::instSelectFilament;
 
 class LoadFilament : public QWidget { // stock base QWidget (ff_batch11_dialogs.cpp _ZTI12LoadFilament -> _ZTI7QWidget)
 public:
@@ -565,6 +573,8 @@ public:
     uint8_t pad[0x28]; // total 44B
     MoreInfo(QWidget *parent = 0);
 };
+// Sole definition: 4B OBJECT GLOBAL .bss sec26 (see decl above).
+MoreInfo *MoreInfo::instMoreInfo;
 
 struct Ui_MachineInfo {
     // slot_debug @0x19ed7c loads [ui+0xfc] then calls QWidget

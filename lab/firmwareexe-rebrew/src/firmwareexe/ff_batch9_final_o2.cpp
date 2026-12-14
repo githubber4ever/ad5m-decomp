@@ -144,8 +144,21 @@ class Config;
 #include <QtCore/QMetaObject>
 #else
 class QString;
+// Qt 4.8.6 QMetaObject is 16B on ARM32 (qobjectdefs.h: {superdata,
+// stringdata, data, extradata}); _ZN12WeightAdjust16staticMetaObjectE
+// @0x3e0318 is 16B OBJECT GLOBAL .rodata sec15 (superdata word
+// 0x6a14c8=_ZN7QDialog16staticMetaObjectE, stringdata 0x3e0328,
+// data 0x3e03dc (rev6, signalCount=0), extradata 0x3e05f0). The
+// former memberless stub was 1B, misstating staticMetaObject size
+// for WeightAdjust::tr below; only its address is taken, so
+// wired-body codegen is unchanged (rebrew test verified).
 class QMetaObject {
 public:
+    enum Call { InvokeMetaMethod = 0 };
+    const QMetaObject *superdata;
+    const char *stringdata;
+    const unsigned int *data;
+    const void *extradata;
     QString tr(const char *s, const char *c) const;
 };
 class QString {
@@ -224,15 +237,20 @@ public:
 
 class MainWindow {
 public:
-    static MainWindow *instMainWindow; // _ZN10MainWindow14instMainWindowE @0x6a1878
+    static MainWindow *instMainWindow; // _ZN10MainWindow14instMainWindowE @0x6a1878, 4B OBJECT GLOBAL .bss sec26
     bool getHomeCompleted();
     int getWeightValue();
 };
+// Sole definition: 4B OBJECT GLOBAL .bss sec26; this TU's
+// OtherDialog::slot_ok @0x1b53c8 loads it as the only user.
+MainWindow *MainWindow::instMainWindow;
 
 class WaitMovieDialog : public QWidget {
 public:
-    static WaitMovieDialog *instWaitMovieDialog; // _ZN15WaitMovieDialog19instWaitMovieDialogE @0x6a1dfc
+    static WaitMovieDialog *instWaitMovieDialog; // _ZN15WaitMovieDialog19instWaitMovieDialogE @0x6a1dfc, 4B OBJECT GLOBAL .bss sec26
 };
+// Sole definition: 4B OBJECT GLOBAL .bss sec26 (see decl above).
+WaitMovieDialog *WaitMovieDialog::instWaitMovieDialog;
 
 // _Z15ParseXYZEFField7QStringS_ (free helper; name len 15)
 QString ParseXYZEFField(QString str, QString field);

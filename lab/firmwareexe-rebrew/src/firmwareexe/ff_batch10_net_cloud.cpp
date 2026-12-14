@@ -574,18 +574,19 @@ public:
     // 1 sigMqttDisconnected, 2 sigMqttLoginFailed, 3 sigLogouted,
     // 4 sigUpdateMsg, 5 sigPrivateNoticeMsg, 6 sigSystemNoticeMsg,
     // 7 sigNimRecvMsg, 8 sigMqttConnectLost; 9 onReconnectedSuccess.
-    inline void sigMqttConnected() { QMetaObject::activate(this, &staticMetaObject, 0, 0); }
-    inline void sigMqttDisconnected() { QMetaObject::activate(this, &staticMetaObject, 1, 0); }
-    inline void sigMqttLoginFailed() { QMetaObject::activate(this, &staticMetaObject, 2, 0); }
-    inline void sigLogouted() { QMetaObject::activate(this, &staticMetaObject, 3, 0); }
-    inline void sigUpdateMsg() { QMetaObject::activate(this, &staticMetaObject, 4, 0); }
+    // Out-of-line (defined below): in-class inline spellings
+    // emitted no _ZN11MqttManager* symbols and suppressed the
+    // native _ZTV11MqttManager (56B OBJECT GLOBAL .rodata sec15).
+    // cf. mqtt_update_mgr.cpp canonical emitter spellings.
+    void sigMqttConnected();
+    void sigMqttDisconnected();
+    void sigMqttLoginFailed();
+    void sigLogouted();
+    void sigUpdateMsg();
     void sigPrivateNoticeMsg(std::string a, std::string b, std::string c);
     void sigSystemNoticeMsg(std::string a, std::string b);
-    inline void sigNimRecvMsg(const std::string &_t1) {
-        void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
-        QMetaObject::activate(this, &staticMetaObject, 7, _a);
-    }
-    inline void sigMqttConnectLost() { QMetaObject::activate(this, &staticMetaObject, 8, 0); }
+    void sigNimRecvMsg(const std::string &_t1);
+    void sigMqttConnectLost();
     void onReconnectedSuccess();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
@@ -1011,4 +1012,69 @@ void MqttManager::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id,
         default: ;
         }
     }
+}
+
+// --- MqttManager signal emitters (qt_meta_data_MqttManager @0x3d74e8:
+// 9 signals, 1 slot; indices per qt4-metaobjects.txt catalog and
+// qt_meta_stringdata_MqttManager @0x3d73a8) ---
+// SYMBOL: _ZN11MqttManager16sigMqttConnectedEv
+// SIZE 16 (symtab @0x268625): 16B emitter, activate idx 0; ADDRESS anchor omitted (canonical binding mqtt_update_mgr.cpp)
+void MqttManager::sigMqttConnected()
+{
+    QMetaObject *const _a[] = { 0 };
+    (void)_a;
+    QMetaObject::activate(this, &staticMetaObject, 0, 0);
+}
+
+// SYMBOL: _ZN11MqttManager19sigMqttDisconnectedEv
+// SIZE 16 (symtab @0x268635): 16B emitter, activate idx 1
+void MqttManager::sigMqttDisconnected()
+{
+    QMetaObject *const _a[] = { 0 };
+    (void)_a;
+    QMetaObject::activate(this, &staticMetaObject, 1, 0);
+}
+
+// SYMBOL: _ZN11MqttManager18sigMqttLoginFailedEv
+// SIZE 16 (symtab @0x268645): 16B emitter, activate idx 2
+void MqttManager::sigMqttLoginFailed()
+{
+    QMetaObject *const _a[] = { 0 };
+    (void)_a;
+    QMetaObject::activate(this, &staticMetaObject, 2, 0);
+}
+
+// SYMBOL: _ZN11MqttManager11sigLogoutedEv
+// SIZE 16 (symtab @0x268655): 16B emitter, activate idx 3
+void MqttManager::sigLogouted()
+{
+    QMetaObject *const _a[] = { 0 };
+    (void)_a;
+    QMetaObject::activate(this, &staticMetaObject, 3, 0);
+}
+
+// SYMBOL: _ZN11MqttManager12sigUpdateMsgEv
+// SIZE 16 (symtab @0x268665): 16B emitter, activate idx 4
+void MqttManager::sigUpdateMsg()
+{
+    QMetaObject *const _a[] = { 0 };
+    (void)_a;
+    QMetaObject::activate(this, &staticMetaObject, 4, 0);
+}
+
+// SYMBOL: _ZN11MqttManager13sigNimRecvMsgERKSs
+// SIZE 30 (symtab @0x268984): const std::string& emitter, activate idx 7
+void MqttManager::sigNimRecvMsg(const std::string &_t1)
+{
+    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
+    QMetaObject::activate(this, &staticMetaObject, 7, _a);
+}
+
+// SYMBOL: _ZN11MqttManager18sigMqttConnectLostEv
+// SIZE 16 (symtab @0x2689a5): 16B emitter, activate idx 8
+void MqttManager::sigMqttConnectLost()
+{
+    QMetaObject *const _a[] = { 0 };
+    (void)_a;
+    QMetaObject::activate(this, &staticMetaObject, 8, 0);
 }
