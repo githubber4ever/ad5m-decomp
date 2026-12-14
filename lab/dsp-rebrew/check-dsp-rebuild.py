@@ -75,7 +75,10 @@ def main() -> None:
 
         # Flip 1 byte in key sections (.oemhead.text, .rodata, .text, .data, .comment)
         for sec_name in (".oemhead.text", ".rodata", ".text", ".data", ".comment"):
-            sec = next(s for s in report["sections"] if s["name"] == sec_name)
+            matches = [s for s in report["sections"] if s["name"] == sec_name]
+            if len(matches) != 1:
+                raise AssertionError(f"expected exactly one {sec_name} section in verify report")
+            sec = matches[0]
             data = bytearray(first_bytes)
             data[int(sec["offset"])] ^= 1
             (damaged / "dsp0.elf").write_bytes(data)

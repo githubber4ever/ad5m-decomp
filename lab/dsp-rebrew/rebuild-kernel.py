@@ -115,7 +115,12 @@ def verify(layout, output, reference):
                     idx, int
                 ):
                     continue
-                section = elf.get_section(idx).name
+                target = elf.get_section(idx)
+                if target is None:
+                    raise ValueError(
+                        f"malformed ELF input{i}.o: bad section index {idx}"
+                    )
+                section = target.name
                 if section in placements:
                     expected = (
                         placements[section] + symbol["st_value"],

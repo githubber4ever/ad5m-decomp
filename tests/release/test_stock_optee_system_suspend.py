@@ -63,7 +63,9 @@ int psci_system_suspend(uintptr_t, uint32_t, struct sm_nsec_ctx *);
             body = bytearray((out / 'suspend.bin').read_bytes())
             self.assertEqual(len(body), 28)
             rel = subprocess.check_output([CROSS + 'readelf', '-rW', out / 'suspend.o'], text=True, timeout=30)
-            text = rel.split("Relocation section '.rel.text.psci_system_suspend'",1)[1].split('Relocation section',1)[0]
+            marker = "Relocation section '.rel.text.psci_system_suspend'"
+            self.assertIn(marker, rel)
+            text = rel.split(marker, 1)[1].split('Relocation section', 1)[0]
             rows = re.findall(r'^([0-9a-f]{8})\s+\S+\s+(R_ARM_\S+)\s+\S+\s+(.+)$', text, re.MULTILINE)
             self.assertEqual([(int(o,16),k,n) for o,k,n in rows],
                              [(6,'R_ARM_THM_CALL','standby_system_suspend_hook'),
