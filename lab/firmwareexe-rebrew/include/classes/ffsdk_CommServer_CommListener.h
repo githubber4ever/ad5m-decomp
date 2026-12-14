@@ -63,5 +63,17 @@ public:
 // Attribution (2026-12-14): CommListener::* rows are first-party
 // FUNCTION, never LIBRARY. std::string helpers emitted by includers
 // are LIBRARY candidates for match-lib only; do not anchor them here.
+// Offset-verified pins (ctor @0x2723c4; fail compile on drift).
+// ILP32-only: LP64 hosts widen pointers and shift offsets.
+// __builtin_offsetof on polymorphic class warns (-Winvalid-offsetof);
+// diagnostic pragma localizes suppression to these pins only (GCC 4.9-ok).
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+typedef char commlistener_assert_m_a[( __builtin_offsetof(ffsdk::CommServer::CommListener, m_a) == 0x04) ? 1 : -1];
+typedef char commlistener_assert_m_b[( __builtin_offsetof(ffsdk::CommServer::CommListener, m_b) == 0x08) ? 1 : -1];
+typedef char commlistener_assert_size[(sizeof(ffsdk::CommServer::CommListener) == 0x0c) ? 1 : -1];
+#pragma GCC diagnostic pop
+#endif
 
 #endif // REBREW_SCAFFOLD_FFSDK_COMMSERVER_COMMLISTENER_H

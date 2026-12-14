@@ -184,5 +184,18 @@ public:
     // 0x002717ac (48 B) _ZN19CompletePrintDialog11qt_metacallEN11QMetaObject4CallEiPPv
     //   CompletePrintDialog::qt_metacall(QMetaObject::Call, int, void**);
 };
+// Offset-verified pins (real Qt bases; fail compile on drift).
+// ILP32-only: LP64 hosts widen pointers/strings and shift offsets.
+// __builtin_offsetof on polymorphic Qt classes warns (-Winvalid-offsetof);
+// diagnostic pragma localizes suppression to these pins only (GCC 4.9-ok).
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+typedef char completeprint_assert_qdialog_end[(sizeof(QDialog) == 0x14) ? 1 : -1];
+typedef char completeprint_assert_ui[( __builtin_offsetof(CompletePrintDialog, ui) == 0x14) ? 1 : -1];
+typedef char completeprint_assert_ui_size[(sizeof(Ui_CompletePrintDialog) == 0x18) ? 1 : -1];
+typedef char completeprint_assert_size[(sizeof(CompletePrintDialog) == 0x18) ? 1 : -1];
+#pragma GCC diagnostic pop
+#endif
 
 #endif // REBREW_SCAFFOLD_COMPLETEPRINTDIALOG_H
