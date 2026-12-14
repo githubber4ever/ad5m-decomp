@@ -27,6 +27,8 @@ def _find_cross() -> str:
     if env_cross and '/' not in env_cross:
         found = shutil.which(env_cross + 'gcc')
         env_cross = str(Path(found).with_name(env_cross)) if found else ''
+    elif env_cross:
+        env_cross = str(Path(env_cross).resolve())
     candidates = [
         env_cross,
         str(ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'),

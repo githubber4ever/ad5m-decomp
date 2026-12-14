@@ -34,7 +34,7 @@ CROSS=${CROSS_COMPILE:-}
 if [ -n "$CROSS" ]; then
     case "$CROSS" in
         /*) ;;
-        */*) CROSS="$(pwd)/${CROSS}" ;;
+        */*) CROSS=$(abs_path "$CROSS") ;;
         *) if _gcc_path=$(command -v "${CROSS}gcc" 2>/dev/null); then CROSS=$(dirname "$_gcc_path")/${CROSS}; fi ;;
     esac
 fi
