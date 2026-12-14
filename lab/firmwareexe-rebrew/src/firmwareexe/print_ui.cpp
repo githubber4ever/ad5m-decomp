@@ -1,3 +1,13 @@
+// TU layout (consolidated Print TU, plain -O2 project default):
+// print.cpp block 0x0012f108..0x001479d8 (doPrintStateClear ..
+// completeDialogNext, anchored rows in VA order) + moc_print.cpp
+// block 0x0026b8c4..0x0026c138 (metaObject/activate stubs +
+// qt_metacall, anchored). initPrintStep @0x0012f334 and trim
+// @0x00131960 bodies are verbatim copies interleaved at their stock
+// VAs but stay unanchored: their toml rows name ff_batch10_ui_core.cpp
+// (-O2 -std=gnu++11 -ffunction-sections) and `rebrew source rehome`
+// refuses C++ qualified names, so anchoring here without a rebind
+// would duplicate-anchor; do not anchor or rename them in this file.
 #include <stdint.h>
 #include <cctype>
 #include <string>

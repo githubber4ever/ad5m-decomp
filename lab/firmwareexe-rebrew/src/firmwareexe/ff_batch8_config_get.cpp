@@ -114,11 +114,10 @@ public:
 
     std::string getPlatformAppUrl();
     std::string getPlatformHealthxUrl();
-    void initLeftExtruderOffset();
-    void initCameraConfig();
     float getLeftExtruderXOffset();
     float getLeftExtruderYOffset();
     float getLeftExtruderZOffset();
+    void initLeftExtruderOffset();
     float getzProbeOffset();
     int getLogLevel();
     int getExtruderLight();
@@ -155,6 +154,7 @@ public:
     float getCameraDelay();
     bool getCameraStatus();
     bool getCameraVideoStatus();
+    void initCameraConfig();
     bool getInternalFilter();
     bool getExternalFilter();
     float getLevelPrintPointZ();
