@@ -136,6 +136,22 @@ public:
                                // at 0xb6478..0xb6584)
     bool m_flagRightCoolFan;   // +0x177
     bool m_flagChamberFan;     // +0x178
+    // Tail per serial_object.cpp canonical layout (+0x179..+0x1e0):
+    // pad to nozzle temps, homed flag, VirtualSdcardInfo, layer height.
+    // This TU touches only the flags above, so completing the tail is
+    // layout-only here (verified rebrew).
+    uint8_t pad5b2[0x1f];            // +0x179..0x197
+    int m_nozzleRightRealTemp;       // +0x198 (serial_object.cpp)
+    int m_nozzleRightTargetTemp;     // +0x19c
+    int m_bedRealTemp;               // +0x1a0
+    int m_bedTargetTemp;             // +0x1a4
+    int m_weightValue;               // +0x1a8
+    int m_tvocValue;                 // +0x1ac
+    bool m_homedStatus;              // +0x1b0
+    uint8_t pad5b[0x03];             // +0x1b1..0x1b3
+    uint8_t m_vsInfo[20];            // +0x1b4 VirtualSdcardInfo (typed in serial_object.cpp)
+    uint8_t pad_vsMutex[0x18];       // +0x1c8..0x1df (m_vsMutex + pad5c in serial_object.cpp)
+    float m_layerHeight;             // +0x1e0
 
     void sigDelayCmd(QString cmd);
     void setAsynGcodeAdjustSpeed(QString cmd);

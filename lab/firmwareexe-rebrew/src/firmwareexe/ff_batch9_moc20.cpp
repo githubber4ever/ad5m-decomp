@@ -114,6 +114,11 @@ public:
 // firmwareExe .symtab counterpart (grep count 0); used+static
 // keeps .part.1 (verified nm) with no invented global.
 static void _b9_seed(int c, int id) { (void)c; (void)id; }
+namespace Ui {
+struct GuiderFilament;
+}
+class QTimer;
+class SerialObject;
 class GuiderFilament : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
@@ -124,14 +129,14 @@ public:
     // sizeof 0x40 per ff_batch8_ui_dialogs.cpp pad to +0x40).
     // Moc bodies below touch no members, so typing the tail is
     // layout-only here and must keep rebrew EXACT/RELOC rows.
-    // Ui/QTimer/SerialObject are incomplete pointer types in
-    // this TU (ff_batch8_ui_dialogs.cpp precedent); QDialog stub
+    // Pointer types are incomplete in this TU (ff_batch8_ui_dialogs.cpp
+    // precedent: Ui::GuiderFilament*/QTimer*/SerialObject*); QDialog stub
     // base is 0x0c here (QObject 8B + QWidget/QDialog vptr shared),
     // so pad0 brings ui to the stock +0x14 offset.
     uint8_t pad0[0x14 - sizeof(QDialog)];
-    void *ui;               // +0x14 (Ui::GuiderFilament*)
-    void *m_timer;          // +0x18 (QTimer*)
-    void *m_serial;         // +0x1c (SerialObject*)
+    Ui::GuiderFilament *ui; // +0x14 (incomplete ptr, see above)
+    QTimer *m_timer;        // +0x18 (incomplete ptr)
+    SerialObject *m_serial; // +0x1c (incomplete ptr)
     int m_targetTemp;       // +0x20
     int m_retryCount;       // +0x24
     int m_elapsedSec;       // +0x28

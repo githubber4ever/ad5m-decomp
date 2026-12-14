@@ -97,8 +97,12 @@ struct PolarDownloadCtx {
     int m_downloadProgress;          // +0x28 (was m_progress)
     int m_currentPrintState;         // +0x2c (PolarClient ctor str 0 @0x15f486;
                                      // polar_flash_client.cpp canonical name)
-    std::string strings_0x30[3];     // +0x30/+0x34/+0x38 (ctor empty-rep
-                                     // stores; polar_flash_client.cpp canonical)
+    // Canonical PolarClient names per polar_flash_client.cpp:1323-1325
+    // (was strings_0x30[3]): +0x30 account, +0x34 PIN, +0x38 serialNo
+    // from polarCloudStart getter assigns @0x15fd14/@0x15fd3e/@0x15fd60.
+    std::string m_polarCloudAccount;   // +0x30
+    std::string m_polarCloudPINCode;   // +0x34
+    std::string m_polarCloudSerialNo;  // +0x38
     int m_timerWord3c;               // +0x3c (polar_flash_client.cpp canonical)
     QTimer *m_statusTimer;           // +0x40 (cancelStatusUpdate @0x160e48:
                                      // ldr [r0,#0x40], stop/new QTimer+start)
