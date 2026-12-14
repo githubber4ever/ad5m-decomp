@@ -1,15 +1,19 @@
 // TU boundary (consolidation review): moc unit for GuiderFilament
 // only: metaObject @0x0026d430/0x14 B + qt_static_metacall (.part.1
 // 0x0026d444/0x44 B + full 0x0026d488/0x10 B) under STT_FILE
-// moc_guiderFilament.cpp (readelf -sW: qt_meta_stringdata_
+// moc_guiderFilament.cpp (mapping-symbol TU map,
+// tools/cpp_elf_import.py extract_tus: metaObject/qt_static_metacall
+// VAs + qt_metacall @0x0026d4c4/0x2a B all resolve to
+// moc_guiderFilament.cpp; readelf -sW: qt_meta_stringdata_
 // GuiderFilament 0x3e09f8/227B, qt_meta_data_GuiderFilament
-// 0x3e0adc/260B in the same TU; FILE symbol precedes the contiguous
-// VA run, verified nm/readelf -sW). All three rows are plain -O2.
-// qt_metacall @0x0026d4c4/0x2a B is bound in moc_metacall.cpp (out of
-// scope); its body below is a declaration-only reuse for the vtable
-// slot. Keep moc units separate from class body TUs; GuiderFilament
-// body slots live in ff_batch11 CPE/dialog TUs. Superclass is QDialog
-// (see below), not QWidget; do not merge with -O0 or Qt-include TUs.
+// 0x3e0adc/260B in the same TU; contiguous VA run verified nm -S).
+// All bound rows are plain -O2. qt_metacall body below is staged
+// unanchored (bound row stays in moc_metacall.cpp; see staged-body
+// note at definition for verified rebind blocker + stock bl
+// evidence). Keep moc units separate from class body TUs;
+// GuiderFilament body slots live in ff_batch11 CPE/dialog TUs.
+// Superclass is QDialog (see below), not QWidget; do not merge
+// with -O0 or Qt-include TUs.
 // Consolidation (done): metaObject @0x0026d430 moved here from
 // moc_meta_object.cpp via `rebrew source rehome` after adding the
 // in-class body + typed QObjectData + ForceMetaObject instantiation
@@ -193,6 +197,17 @@ void GuiderFilament::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _
         }
     }
 }
+// Unanchored staged qt_metacall body (bound row 0x0026d4c4/42B stays
+// in moc_metacall.cpp): stock bl @0x26d4e4 targets this TU's
+// qt_static_metacall.part.1 @0x26d444, and direct Linaro compile of
+// this body is 42B byte-identical opcodes to stock (second bl to
+// .part.1); moc_metacall.cpp reaches an invented
+// qt_static_metacall_part0_a stub instead. Anchoring here conflicts
+// until a toml-owner rebinds: `rebrew source rehome` moves file=
+// but keeps bare name `qt_metacall` (anchor parses qualified
+// `GuiderFilament::qt_metacall`, row skipped), and
+// `source binding rebind` refuses .cpp C++ methods (6.154.0
+// "outside discovery roots", ff_batch9_moc11.cpp precedent).
 int GuiderFilament::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
