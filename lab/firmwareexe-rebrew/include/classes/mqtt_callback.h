@@ -1,7 +1,16 @@
 #ifndef REBREW_SCAFFOLD_MQTT_CALLBACK_H
 #define REBREW_SCAFFOLD_MQTT_CALLBACK_H
 
-// Auto-scaffolded from ELF RTTI (_ZTI @ 0x00398180) & vtable (_ZTV @ 0x00000000)
+#include <memory>
+#include <string>
+
+// Canonical shared header (consolidated 2026-12-14, firmwareexe-qt-and-types
+// lane): replaces the ad-hoc per-TU decls in lib_batch8_mqttpp.cpp,
+// lib_batch9_mqttpp.cpp, flashforge_ui.cpp and ff_batch7_extra.cpp
+// (each spelling a subset). Declarations below are the union of the
+// .symtab inventory; including this header defines nothing, so it is
+// codegen-neutral for existing EXACT/RELOC rows (verified: full
+// rebrew test --all --no-promote).
 // Corrected: no _ZTVN4mqtt8callbackE symbol in firmwareExe .symtab (base
 // vtable is WEAK/undefined, key function inline). _ZTIN4mqtt8callbackE
 // @0x00398180, 8B OBJECT WEAK .rodata (__class_type_info: vptr, name
@@ -13,8 +22,23 @@
 // [3]=D0 @0x00043005, [4]=connected @0x00042fdd, [5]=connection_lost
 // @0x00042a1d, [6]=message_arrived @0x00042bf1, [7]=delivery_complete
 // @0x0003d1c9. Do not fabricate 0x0 vtable for mqtt::callback itself.
-class mqtt::callback {
+// Layout: polymorphic root, no data members in any TU (derived
+// MqttCallback stores only its vptr + inherited slots); sizeof == 4
+// (vptr +0x00). Method spellings per lib_batch8_mqttpp.cpp:93-99
+// canonical decls and .symtab mangling below.
+namespace mqtt {
+
+class message;
+class delivery_token;
+
+class callback {
 public:
+    virtual ~callback();
+    virtual void connected(const std::string &cause);
+    virtual void connection_lost(const std::string &cause);
+    virtual void message_arrived(std::shared_ptr<const message> msg);
+    virtual void delivery_complete(std::shared_ptr<delivery_token> tok);
+
     // --- Discovered methods (.symtab) ---
     // 0x00042fd8 (2 B) _ZN4mqtt8callbackD1Ev
     //   mqtt::callback::~callback();
@@ -31,5 +55,9 @@ public:
     // 0x00043010 (12 B) _ZN4mqtt8callbackD0Ev
     //   mqtt::callback::~callback();
 };
+
+typedef char mqtt_callback_size_4[sizeof(callback) == 4 ? 1 : -1];
+
+} // namespace mqtt
 
 #endif // REBREW_SCAFFOLD_MQTT_CALLBACK_H

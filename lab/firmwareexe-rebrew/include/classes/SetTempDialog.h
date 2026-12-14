@@ -1,7 +1,21 @@
 #ifndef REBREW_SCAFFOLD_SETTEMPDIALOG_H
 #define REBREW_SCAFFOLD_SETTEMPDIALOG_H
 
-// Auto-scaffolded from ELF RTTI (_ZTI @ 0x003db280) & vtable (_ZTV @ 0x003db290)
+#include <QtCore/QString>
+#include <QtGui/QDialog>
+#include <QtGui/QLabel>
+#include <QtGui/QPushButton>
+#include <QtGui/QWidget>
+
+// Canonical shared header (consolidated 2026-12-14, firmwareexe-qt-and-types
+// lane): replaces the ad-hoc per-TU decls in ff_batch11_kb_temp.cpp
+// (real-Qt canonical layout), ff_batch8_settings_ui.cpp, print_ui.cpp,
+// ff_batch7_moc.cpp, ff_batch7_dtors.cpp, moc_metacall.cpp,
+// moc_meta_object.cpp, moc_metacast.cpp, moc_ui_signals.cpp,
+// flashforge_app_extra.cpp (each declaring a subset or a stub-base
+// offset twin). No TU defines members here beyond declarations, so
+// including this header is codegen-neutral (verified: full
+// rebrew test --all --no-promote).
 // Verified .symtab: _ZTV13SetTempDialog @0x003db290, 264B OBJECT GLOBAL
 // .rodata; _ZTI13SetTempDialog @0x003db280, 12B OBJECT GLOBAL .rodata
 // (__si_class_type_info, base _ZTI7QDialog @0x006a17f0);
@@ -18,33 +32,75 @@
 // _ZN13SetTempDialog17instSetTempDialogE @0x006a2054, 4B OBJECT GLOBAL
 // .bss -- declare as static SetTempDialog *instSetTempDialog (see
 // ff_batch8_settings_ui.cpp / print_ui.cpp). Not a member subobject.
+// Layout (real QDialog base is 0x14B: vptr +0x00, d_ptr +0x04,
+// QPaintDevice painters +0x0c, QWidgetData* data +0x10):
+//   +0x14 Ui::SetTempDialog *ui        (ctor @0x1178f8: str [this,#0x14]
+//                                       @0x117924; ff_batch11_kb_temp.cpp)
+//   +0x18 int m_maxTemp                (ctor str [this,#0x18] @0x117bc2)
+//   +0x1c int m_minTemp                (ctor str [this,#0x1c] @0x117bc4;
+//                                       TEMP_ name cross-check below)
+//   +0x20 int m_curTemp                (ctor str [this,#0x20] @0x117bce)
+// sizeof == 0x24. SetTempType (ctor arg1, _ZN13SetTempDialogC1E11SetTempTypeiP7QWidget
+// @0x1178f8) is the ff_batch8_settings_ui.cpp/print_ui.cpp enum
+// {TEMP_EXTRUDER_L=2, TEMP_PLATFORM=3} stored via Home::m_tempType
+// +0x1c there; it is a ctor parameter type, not a member here.
+enum SetTempType {
+    TEMP_EXTRUDER_L = 2,
+    TEMP_PLATFORM = 3
+};
+
+namespace Ui {
+// Partial layout per ff_batch11_kb_temp.cpp (numberClear @+0x54 via
+// on_numberClear_{pressed,released} ldr [ui,#0x54]; label @+0x1c via
+// on_decrease/increase ldr/str through ui). Interior widgets are
+// unattested in the canonical TU and stay pad -- do not guess names.
+class SetTempDialog {
+public:
+    unsigned char pad0[0x1c];
+    QLabel *label;             // +0x1c
+    unsigned char pad1[0x54 - 0x20];
+    QPushButton *numberClear;  // +0x54
+};
+}
+
 class SetTempDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003daed0, super=QDialog)
 public:
+    static const QMetaObject staticMetaObject; // @0x003daed0, 16B .rodata
     static SetTempDialog *instSetTempDialog; // @0x006a2054, 4B .bss
-    // --- Qt4 signals (staticMetaObject) ---
-    //   signal: sig_sendValue(int)
+    SetTempDialog(SetTempType type, int temp, QWidget *parent = 0);
+    virtual ~SetTempDialog();
+    Ui::SetTempDialog *ui; // +0x14
+    int m_maxTemp;         // +0x18
+    int m_minTemp;         // +0x1c
+    int m_curTemp;         // +0x20
 
+    // --- Qt4 signals (staticMetaObject) ---
+    void sig_sendValue(int);
     // --- Qt4 slots (staticMetaObject) ---
-    //   slot:   on_decrease_clicked()
-    //   slot:   on_increase_clicked()
-    //   slot:   on_ok_clicked()
-    //   slot:   on_cancel_clicked()
-    //   slot:   on_stop_clicked()
-    //   slot:   on_number0_clicked()
-    //   slot:   on_number1_clicked()
-    //   slot:   on_number2_clicked()
-    //   slot:   on_number3_clicked()
-    //   slot:   on_number4_clicked()
-    //   slot:   on_number5_clicked()
-    //   slot:   on_number6_clicked()
-    //   slot:   on_number7_clicked()
-    //   slot:   on_number8_clicked()
-    //   slot:   on_number9_clicked()
-    //   slot:   on_numberDelete_clicked()
-    //   slot:   on_numberClear_clicked()
-    //   slot:   on_numberClear_pressed()
-    //   slot:   on_numberClear_released()
+    void on_decrease_clicked();
+    void on_increase_clicked();
+    void on_ok_clicked();
+    void on_cancel_clicked();
+    void on_stop_clicked();
+    void on_number0_clicked();
+    void on_number1_clicked();
+    void on_number2_clicked();
+    void on_number3_clicked();
+    void on_number4_clicked();
+    void on_number5_clicked();
+    void on_number6_clicked();
+    void on_number7_clicked();
+    void on_number8_clicked();
+    void on_number9_clicked();
+    void on_numberDelete_clicked();
+    void on_numberClear_clicked();
+    void on_numberClear_pressed();
+    void on_numberClear_released();
+    const QMetaObject *metaObject() const;
+    void *qt_metacast(const char *);
+    int qt_metacall(QMetaObject::Call, int, void **);
+    static void qt_static_metacall(QObject *, QMetaObject::Call, int, void **);
 
     // --- Virtual table slots ---
     // slot[ 0] @ 0x0026b10c: SetTempDialog::metaObject() const
@@ -171,5 +227,11 @@ public:
     // 0x0026b234 (42 B) _ZN13SetTempDialog11qt_metacallEN11QMetaObject4CallEiPPv
     //   SetTempDialog::qt_metacall(QMetaObject::Call, int, void**);
 };
+
+typedef char SetTempDialog_ui_at_0x14[__builtin_offsetof(SetTempDialog, ui) == 0x14 ? 1 : -1];
+typedef char SetTempDialog_m_maxTemp_at_0x18[__builtin_offsetof(SetTempDialog, m_maxTemp) == 0x18 ? 1 : -1];
+typedef char SetTempDialog_m_minTemp_at_0x1c[__builtin_offsetof(SetTempDialog, m_minTemp) == 0x1c ? 1 : -1];
+typedef char SetTempDialog_m_curTemp_at_0x20[__builtin_offsetof(SetTempDialog, m_curTemp) == 0x20 ? 1 : -1];
+typedef char SetTempDialog_size_0x24[sizeof(SetTempDialog) == 0x24 ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_SETTEMPDIALOG_H

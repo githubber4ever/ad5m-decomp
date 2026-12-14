@@ -1,7 +1,16 @@
 #ifndef REBREW_SCAFFOLD_OSSLOGUPLOADER_H
 #define REBREW_SCAFFOLD_OSSLOGUPLOADER_H
 
-// Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e7bb8) & vtable (_ZTV @ 0x003e7bc8)
+#include <QtCore/QObject>
+#include <QtCore/QString>
+
+// Canonical shared header (consolidated 2026-12-14, firmwareexe-qt-and-types
+// lane): replaces the ad-hoc per-TU decls in ff_batch7_extra.cpp,
+// ff_batch8_app_helpers.cpp, ff_batch7_moc.cpp, moc_metacall.cpp and
+// moc_metacast.cpp (each declaring a different subset). Declarations
+// below are the union of the .symtab method inventory; no TU defines
+// them here, so including this header is codegen-neutral for existing
+// EXACT/RELOC rows (verified: full rebrew test --all --no-promote).
 // Verified .symtab: _ZTV14OssLogUploader @0x003e7bc8, 56B OBJECT GLOBAL
 // .rodata (12 slots + offset/RTTI header); _ZTI14OssLogUploader
 // @0x003e7bb8, 12B OBJECT GLOBAL .rodata; _ZN14OssLogUploader16staticMetaObjectE
@@ -13,9 +22,28 @@
 // ("OssLogUploader\0\0"); _ZL27qt_meta_data_OssLogUploader @0x003e7b68,
 // 60B LOCAL .rodata, rev=6, all counts 0 (0 signals, 0 slots).
 // Prior comment conflated staticMetaObject VA with qt_meta_data VA.
+// Layout: ctor @0x0025d71c (36B) and dtor @0x0025d740 (28B) touch only
+// the QObject subobject (vptr store, no derived-member stores); every
+// method body works on parameters/locals/globals. No derived member
+// is evidenced, so none is declared -- sizeof == sizeof(QObject) == 8
+// (vptr +0x00, d_ptr +0x04, Qt 4.8.6 qobject.h).
 class OssLogUploader : public QObject /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e7b48, super=QObject)
 public:
+    static const QMetaObject staticMetaObject; // @0x003e7b48, 16B .rodata
+    OssLogUploader(QObject *parent = 0);
+    virtual ~OssLogUploader();
+    void cancel();
+    void makeRequestData(const QString &);
+    void uploadFileToOss(const QString &, const QString &);
+    void notifyUploadSuccess(const QString &, const QString &, const QString &, QString);
+    void requestEncryptConfig(const QString &, QString &, QString &, QString &, QString &);
+    void uploadLogFile(const QString &, QString);
+    const QMetaObject *metaObject() const;
+    void *qt_metacast(const char *);
+    int qt_metacall(QMetaObject::Call, int, void **);
+    static void qt_static_metacall(QObject *, QMetaObject::Call, int, void **);
+
     // --- Virtual table slots ---
     // slot[ 0] @ 0x002720e8: OssLogUploader::metaObject() const
     // slot[ 1] @ 0x002720fc: OssLogUploader::qt_metacast(char const*)
@@ -60,5 +88,12 @@ public:
     // 0x00272128 (4 B) _ZN14OssLogUploader11qt_metacallEN11QMetaObject4CallEiPPv
     //   OssLogUploader::qt_metacall(QMetaObject::Call, int, void**);
 };
+
+// cancel() is not in the .symtab inventory above (no
+// _ZN14OssLogUploader6cancelEv symbol in firmwareExe); it is the
+// spelling ff_batch8_app_helpers.cpp:610 uses for the dtor body's
+// first blx @0x0025d748 (RELOC-proven there). Kept declared-only
+// here, matching that TU's spelling; define it in its owning TU.
+typedef char OssLogUploader_size_eq_QObject[sizeof(OssLogUploader) == sizeof(QObject) ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_OSSLOGUPLOADER_H
