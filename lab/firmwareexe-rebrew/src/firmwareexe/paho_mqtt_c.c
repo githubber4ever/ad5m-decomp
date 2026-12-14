@@ -67,21 +67,35 @@
  * ldr [r0,#8]/[r1,#8].
  * Clients.net is by value (Clients.h networkHandles); its socket is
  * load-proven at Clients+0x1c, wrapper c proven at +0x0c
- * (MQTTAsyncs/MQTTClients). MQTTAsync_command.token at +0x14 follows
- * type + 4 callback ptrs. Messages.msgid at +0x08 follows
- * qos/retain. storageElement.ptr at +0x08 follows file/line (Heap.c). */
+ * (MQTTAsyncs; the no-OPENSSL MQTTClients wrapper coincides at +0x0c).
+ * MQTTAsync_command.token at +0x14 follows type + the four callback
+ * ptrs (onSuccess/onFailure/onSuccess5/onFailure5, upstream types
+ * MQTTAsync_onSuccess* etc., not traversed here). Messages.msgid at
+ * +0x08 follows qos/retain. storageElement.ptr at +0x08 follows
+ * file/line (Heap.c). Prefixed members below the proven fields are
+ * the upstream 1.3.13 members at their upstream offsets (pointers
+ * spelled void* where the callback typedef is not traversed); no
+ * field is accessed except the proven ones, so layouts are exact. */
 typedef struct {
-    unsigned char opaque0[0x1c];
-    int socket; /* +0x1c from Clients base (net.socket) */
+    int socket; /* +0x00 (networkHandles.socket, Clients.h) */
+    struct timeval lastSent; /* +0x04 (START_TIME_TYPE) */
+    struct timeval lastReceived; /* +0x0c */
+    struct timeval lastPing; /* +0x14; net ends at Clients+0x38 */
 } MQTTNetwork;
 
 typedef struct {
-    unsigned char opaque0[0x0c];
-    MQTTNetwork *net; /* +0x0c (clientSockCompare/clientStructCompare) */
+    char *serverURI; /* +0x00 (MQTTAsyncs.serverURI) */
+    int ssl; /* +0x04 (MQTTAsyncs.ssl) */
+    int websocket; /* +0x08 (MQTTAsyncs.websocket) */
+    struct ClientsObjStruct *c; /* +0x0c (MQTTAsyncs.c) */
 } MQTTClientObj;
 
 typedef struct {
-    unsigned char opaque0[0x14];
+    int type; /* +0x00 (MQTTAsync_command.type) */
+    void *onSuccess; /* +0x04 */
+    void *onFailure; /* +0x08 */
+    void *onSuccess5; /* +0x0c */
+    void *onFailure5; /* +0x10 */
     int token; /* +0x14 (MQTTAsync_command.token) */
 } MQTTCommand;
 
@@ -146,10 +160,17 @@ typedef struct {
  * (ldr [r0,#28]), whereas the 0x382284 clientSockCompare reaches
  * the same socket via the +0x0c net pointer (wrapper struct).
  * Both bodies below keep their proven offsets distinct. */
-typedef struct {
+typedef struct ClientsObjStruct {
     char *clientID; /* +0x00 (Clients.clientID, Clients.h) */
-    unsigned char opaque0[0x18];
-    int socket; /* +0x1c (Clients.net.socket, Clients.h networkHandles) */
+    const char *username; /* +0x04 */
+    int passwordlen; /* +0x08 */
+    const void *password; /* +0x0c */
+    unsigned int state_flags; /* +0x10: cleansession/cleanstart/connected/
+                                 good/ping_outstanding/ping_due/
+                                 connect_state bitfields */
+    struct timeval ping_due_time; /* +0x14 (START_TIME_TYPE) */
+    MQTTNetwork net; /* +0x1c (Clients.net, networkHandles by value;
+                        net.socket is the +0x1c load) */
 } ClientsObj;
 
 
@@ -157,14 +178,14 @@ typedef struct {
 int clientSockCompare(void *a, void *b)
 {
     MQTTClientObj *c = (MQTTClientObj *)a;
-    return c->net->socket == *(int *)b;
+    return c->c->net.socket == *(int *)b;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00382294
 int clientStructCompare(void *a, void *b)
 {
     MQTTClientObj *c = (MQTTClientObj *)a;
-    return c->net == (MQTTNetwork *)b;
+    return c->c == (ClientsObj *)b;
 }
 
 // ADDRESS: FIRMWAREEXE 0x003822a0
@@ -442,7 +463,7 @@ int clientIDCompare(void *a, void *b)
 int clientSocketCompare(void *a, void *b)
 {
     ClientsObj *client = (ClientsObj *)a;
-    return client->socket == *(int *)b;
+    return client->net.socket == *(int *)b;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00386c1c
