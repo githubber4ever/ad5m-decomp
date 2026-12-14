@@ -16,7 +16,16 @@
 
 set -euo pipefail
 
-REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+# Resolve REPO_ROOT like build-stock-rootfs.sh: a bare PATH name has no
+# slash in $0 and a symlinked script points at the link's directory, so
+# dirname "$0" alone would root the build at // or the link's folder.
+SCRIPT_PATH="$0"
+if [[ "$SCRIPT_PATH" != */* ]]; then
+    SCRIPT_PATH="$(command -v -- "$SCRIPT_PATH" || true)"
+    [[ -n "$SCRIPT_PATH" ]] || { echo "error: cannot locate script '$0' on PATH" >&2; exit 2; }
+fi
+SCRIPT_PATH="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$SCRIPT_PATH")"
+REPO_ROOT="$(cd "${SCRIPT_PATH%/*}/../.." && pwd -P)"
 TOOLS_DIR="$REPO_ROOT/tools/build"
 BOARD_STOCK_DIR="$REPO_ROOT/br-external/board/ad5m/stock"
 
