@@ -27,7 +27,12 @@ struct QMetaObject {
     const char *stringdata;
     const unsigned int *data;
     void *extraData;
-    enum Call { InvokeMetaMethod = 0 };
+    // Qt 4.8.6 qobjectdefs.h Call enum (10 values); stock
+    // moc_metacall switch only uses 0 (InvokeMetaMethod here).
+    enum Call { InvokeMetaMethod, ReadProperty, WriteProperty,
+                ResetProperty, QueryPropertyDesignable,
+                QueryPropertyScriptable, QueryPropertyStored,
+                QueryPropertyEditable, QueryPropertyUser, CreateInstance };
     static void activate(QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
 };
 // Canonical moc stub per moc_meta_object.cpp/moc_metacast.cpp:
@@ -74,6 +79,7 @@ public:
         unsigned short asciiCache : 1;
         unsigned short capacity : 1;
         unsigned short reserved : 11;
+        unsigned short array[1]; // Qt 4.8.6 qstring.h Data tail; sizeof(Data)==20 matches _ZN7QString11shared_nullE OBJECT 20
     };
     Data *d; // +0x00 (4B)
     QString(const QString &);

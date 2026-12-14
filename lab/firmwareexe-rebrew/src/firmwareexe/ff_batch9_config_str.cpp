@@ -131,8 +131,7 @@ public:
 };
 
 class QTextStream {
-    void *m_device;
-    void *m_string;
+    void *d; // Qt 4.8.6: sole QScopedPointer<QTextStreamPrivate> d_ptr (4B); former m_device+m_string 8B stub mistyped sizeof
 public:
     QTextStream(QString *string, QFlags<QIODevice::OpenModeFlag> openMode);
     ~QTextStream();

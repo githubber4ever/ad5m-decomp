@@ -364,7 +364,10 @@ public:
 class StreamWriterBuilder : public StreamWriter::Factory {
 public:
     virtual ~StreamWriterBuilder();
-    StreamWriter *newStreamWriter() const;
+    // virtual: overrides StreamWriter::Factory::newStreamWriter()
+    // pure virtual (slot 2 in _ZTV...StreamWriterBuilderE @0x69de80
+    // OBJECT 20); explicit virtual keeps vtable-slot intent typed.
+    virtual StreamWriter *newStreamWriter() const;
 };
 
 static void releaseStringValue(char *value, unsigned int length);
