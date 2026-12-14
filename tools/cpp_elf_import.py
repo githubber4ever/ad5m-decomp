@@ -670,7 +670,21 @@ def emit_class_headers(
         # not a declarable class name, and the Makefile header filter's
         # ``[^<]+$`` (via re.search) still admits them. Skip emitting
         # invalid C++; the RTTI/vtable evidence stays in the JSON catalog.
-        if "{" in cls.name or "(" in cls.name:
+        # ``(``/``{`` test alone misses closures reachable when the ctor
+        # demangles without parens in this splitter's view and names
+        # containing ``#`` (pre-split OrcaServer closures #6/#10 emitted
+        # ``class OrcaServer::doOrcaServer()::{lambda(...)#10} {``).
+        if "{" in cls.name or "(" in cls.name or "#" in cls.name:
+            continue
+        # A qualified-id class-head (``class WIFINAMESPACE::Wifi``) is
+        # ill-formed; template instantiations as class-heads
+        # (``class Foo<int>``) likewise need a primary-template
+        # declaration this scaffold cannot spell. Emit namespace form
+        # for plain qualified names; skip template instantiations.
+        if "<" in cls.name or ">" in cls.name:
+            continue
+        namespaces, _, leaf = cls.name.rpartition("::")
+        if not leaf.isidentifier():
             continue
         safe = re.sub(r"[^A-Za-z0-9_]+", "_", cls.name).strip("_")
         if not safe:
@@ -684,19 +698,34 @@ def emit_class_headers(
         base_clause = ""
         if cls.bases:
             parts = []
+            base_comments = []
             for b in cls.bases:
+                # Template-instantiation / lambda bases cannot be
+                # spelled without their (often undeclared) primary
+                # template + args; keep them as a comment so the
+                # header still parses (evidence stays in JSON).
+                if "<" in b.name or "(" in b.name or "{" in b.name:
+                    base_comments.append(f"// base {b.name} at +0x{b.offset:x} ({'virtual ' if b.is_virtual else ''}{'public' if b.is_public else 'private'})")
+                    continue
                 vis = "public" if b.is_public else "private"
                 virt = "virtual " if b.is_virtual else ""
                 parts.append(f"{virt}{vis} {b.name} /* +0x{b.offset:x} */")
-            base_clause = " : " + ", ".join(parts)
+            base_clause = (" : " + ", ".join(parts)) if parts else ""
 
+        # Indent body one level per enclosing namespace so closing
+        # braces line up; unqualified names get no preamble (byte-
+        # identical to the pre-fix scaffold for global classes).
+        ns_parts = namespaces.split("::") if namespaces else []
+        indent = "    " * len(ns_parts)
         lines = [
             f"#ifndef {guard}",
             f"#define {guard}",
             "",
             f"// Auto-scaffolded from ELF RTTI (_ZTI @ 0x{cls.rtti_va:08x}) & vtable (_ZTV @ 0x{cls.vtable_va:08x})",
-            f"class {cls.name}{base_clause} {{",
         ]
+        lines.extend(f"{'    ' * i}namespace {ns} {{" for i, ns in enumerate(ns_parts))
+        lines.append(f"{indent}class {leaf}{base_clause} {{")
+        lines.extend(f"{indent}{c}" for c in base_comments)
         qm = qt_metas.get(cls.name)
         if qm is not None:
             lines.append(
@@ -733,7 +762,9 @@ def emit_class_headers(
             for va, sz, sym, dm in cls.methods:
                 lines.append(f"    // 0x{va:08x} ({sz} B) {sym}")
                 lines.append(f"    //   {dm};")
-        lines.extend(["};", "", f"#endif // {guard}", ""])
+        lines.append(f"{indent}}};")
+        lines.extend(f"{'    ' * i}}} // namespace {ns}" for i, ns in enumerate(reversed(ns_parts), start=len(ns_parts) - 1))
+        lines.extend(["", f"#endif // {guard}", ""])
         (out_dir / f"{safe}.h").write_text("\n".join(lines), encoding="utf-8")
         written += 1
     return written

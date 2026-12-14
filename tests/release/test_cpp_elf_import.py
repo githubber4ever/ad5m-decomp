@@ -273,6 +273,67 @@ def test_classes_rtti_vtable_and_headers(synthetic_elf: Path, tmp_path: Path) ->
     assert "Derived::compute" in derived_h
 
 
+def test_classes_qualified_namespace_and_lambda_skip(synthetic_elf: Path, tmp_path: Path) -> None:
+    hdr_dir = tmp_path / "headers_ns"
+    res = _run_tool(
+        "classes",
+        str(synthetic_elf),
+        "--class",
+        "^(Derived|Multi)$",
+        "--emit-headers",
+        str(hdr_dir),
+    )
+    assert "Wrote 2 C++ header scaffold" in res.stdout
+    assert "class Derived : public Base" in (hdr_dir / "Derived.h").read_text(encoding="utf-8")
+    import importlib.util
+    import sys as _sys
+
+    # elftools lives in the interpreter _find_python picks, which may
+    # differ from the pytest interpreter; load the tool with it.
+    global _PYTHON
+    if _PYTHON is None:
+        _PYTHON = _find_python()
+    site = subprocess.run(
+        [_PYTHON, "-c", "import elftools, os; print(os.path.dirname(os.path.dirname(elftools.__file__)))"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    if site not in _sys.path:
+        _sys.path.insert(0, site)
+    spec = importlib.util.spec_from_file_location("cpp_elf_import", TOOL)
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    ns_dir = tmp_path / "headers_qualified"
+    classes = [
+        mod.CppClassInfo(
+            name="WIFINAMESPACE::Wifi",
+            rtti_va=0x1000,
+            bases=[mod.BaseClassInfo(name="QObject", offset=0)],
+        ),
+        mod.CppClassInfo(
+            name="A::B::Deep",
+            rtti_va=0x2000,
+            bases=[mod.BaseClassInfo(name="A::B::Base", offset=0)],
+        ),
+        mod.CppClassInfo(name="OrcaServer::doOrcaServer()::{lambda(httplib::Request const&)#10}", rtti_va=0x3000),
+        mod.CppClassInfo(name="AlibabaCloud::OSS::basic_streambuf_proxy<char, std::char_traits<char> >", rtti_va=0x4000),
+    ]
+    written = mod.emit_class_headers(classes, ns_dir)
+    assert written == 2
+    wifi = (ns_dir / "WIFINAMESPACE_Wifi.h").read_text(encoding="utf-8")
+    assert "namespace WIFINAMESPACE {" in wifi
+    assert "class Wifi : public QObject" in wifi
+    assert "class WIFINAMESPACE::Wifi" not in wifi
+    assert "} // namespace WIFINAMESPACE" in wifi
+    deep = (ns_dir / "A_B_Deep.h").read_text(encoding="utf-8")
+    assert "namespace A {" in deep and "namespace B {" in deep
+    assert "class Deep : public A::B::Base" in deep
+    assert list(ns_dir.glob("*lambda*")) == []
+    assert list(ns_dir.glob("*streambuf*")) == []
+
+
 def test_qt4_metaobject(synthetic_elf: Path) -> None:
     res = _run_tool("qt-meta", str(synthetic_elf), "--class", "^MockWidget$", "--json")
     metas = json.loads(res.stdout)
