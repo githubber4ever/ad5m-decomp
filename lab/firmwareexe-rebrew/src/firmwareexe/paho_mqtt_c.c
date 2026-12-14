@@ -798,10 +798,10 @@ Node *TreeNextElement(Tree *aTree, Node *curnode)
 extern void *TreeRemoveKeyIndex(Tree *aTree, void *key, int index);
 extern void StackTrace_entry(const char *name, int line, int level);
 extern void StackTrace_exit(const char *name, int line, void *rc, int level);
-extern void myfree(const char *file, int line, void *p);
-extern void *mymalloc(const char *file, int line, size_t size);
+extern void myfree(char *file, int line, void *p);
+extern void *mymalloc(char *file, int line, size_t size);
 extern void MQTTProperties_free(MQTTPropertiesObj *props);
-extern MQTTPropertiesObj MQTTProperties_copy(MQTTPropertiesObj *props);
+extern MQTTPropertiesObj MQTTProperties_copy(const MQTTPropertiesObj *props);
 extern ListElement *ListFindItem(List *aList, void *data, int (*compare)(void *, void *));
 extern void ListEmpty(List *aList);
 extern int MQTTAsync_addCommand(MQTTQueuedCommand *command, int command_size);
@@ -976,12 +976,14 @@ int MQTTAsync_disconnect1(void *handle, const DisconnectOptionsObj *options, int
         dis->command.context = options->context;
         dis->command.details.dis.timeout = options->timeout;
         if (m->c->MQTTVersion >= MQTTVERSION_5_VALUE && options->struct_version >= 1) {
-            dis->command.properties = MQTTProperties_copy((MQTTPropertiesObj *)&options->properties);
+            dis->command.properties = MQTTProperties_copy(&options->properties);
             dis->command.details.dis.reasonCode = options->reasonCode;
         }
     }
     dis->command.type = MQTT_PACKET_DISCONNECT;
     dis->command.details.dis.internal = internal;
+    /* Stock passes sizeof(dis)==4 (pointer), not 96, @0x385bb2:
+     * upstream MQTTAsyncUtils.c bug reproduced verbatim. */
     rc = MQTTAsync_addCommand(dis, (int)sizeof(dis));
 exit:
     StackTrace_exit(__func__, 2695, &rc, 3);
