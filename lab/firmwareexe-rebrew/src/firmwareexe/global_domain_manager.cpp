@@ -116,8 +116,9 @@ struct region_domains {
 };
 
 // GlobalDomainManager TU (first-party, -O2): nextFailBackoffMs bound
-// here; isPullDue also tested here but its row carries no
-// file/name binding (partial row at 0x001df064); getDomains is
+// here (full row at 0x001df3b8); isPullDue also tested here (RELOC,
+// 248/248B via the SYMBOL anchor below) although its row at
+// 0x001df064 carries no file/name binding (partial row); getDomains is
 // defined below but has no metadata row (SKIPPED, no SIZE) and
 // mismatches stock under the canonical Qt cflags (352B vs 306B);
 // other sibling GDM methods stay bound in sibling net-cloud TUs

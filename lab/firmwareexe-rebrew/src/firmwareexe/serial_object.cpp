@@ -426,6 +426,10 @@ public:
     // symbol to _<method> (EXTRACT_ERROR), and a SYMBOL anchor here
     // conflicts with the stored binding -- so the unanchored copies
     // stay until a rehome verb preserves the mangled symbol.
+    // (Re-confirmed this run: dry-run JSON for 0xb6628/0xb6670/0xb66ec
+    // still yields _setVSInfoFilament/_getVSInfoFilament/_setHomedStatus;
+    // `source binding rebind` refuses this file as outside the target
+    // discovery roots, so no new verb path is available yet.)
     void setVSInfoFilament(bool b1, bool b2, float f1, int i1, int i2, std::string s);
     void getVSInfoFilament(VirtualSdcardInfo &out);
     void setHomedStatus(std::string status);
