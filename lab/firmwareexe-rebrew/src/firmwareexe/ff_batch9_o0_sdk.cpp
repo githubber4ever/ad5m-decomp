@@ -144,8 +144,13 @@ struct AsyncEntryListParam {
 
 void *asyncEntryListThread(void *arg);
 
-extern "C" void *unzOpen(const char *path);
-extern "C" int unzClose(void *file);
+// Canonical minizip handle type (unzip.c/zip.c: typedef void *unzFile;
+// unzOpen @0x2a7f91 / unzClose @0x2a7fc9 in firmwareExe .symtab). The
+// former void* spellings were the untyped-extern defect: same 4B
+// pointer, C symbols unzOpen/unzClose unchanged.
+typedef void *unzFile;
+extern "C" unzFile unzOpen(const char *path);
+extern "C" int unzClose(unzFile file);
 
 class ZipImpl {
 public:

@@ -35,12 +35,28 @@ struct QMetaObject {
 // d_ptr at +0x04 (QObject 8B on ARM32). Signal bodies below only
 // pass `this` to QMetaObject::activate, so no member offset in
 // this TU changes; the empty stub previously made SerialObject 1B.
+// Tail slots event/eventFilter/timerEvent/childEvent/customEvent/
+// connectNotify/disconnectNotify per _ZTV12SerialObject @0x3d8218
+// OBJECT 56 .rodata slots 7..13 (QObject UND @0x317e4/0x313c4/
+// 0x2f490/0x2f04c/0x2f728/0x2fe9c/0x31cc8): the former 5-slot stub
+// truncated the vtable; virtuals add no data members (still 8B),
+// so signal-body codegen is unchanged.
+class QEvent;
+class QTimerEvent;
+class QChildEvent;
 class QObject {
 public:
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~QObject();
+    virtual bool event(QEvent *e);
+    virtual bool eventFilter(QObject *watched, QEvent *event);
+    virtual void timerEvent(QTimerEvent *e);
+    virtual void childEvent(QChildEvent *e);
+    virtual void customEvent(QEvent *e);
+    virtual void connectNotify(const char *signal);
+    virtual void disconnectNotify(const char *signal);
     void *d_ptr; // +0x04
 };
 class QString {
