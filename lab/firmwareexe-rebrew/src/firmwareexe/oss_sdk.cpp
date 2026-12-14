@@ -6,9 +6,10 @@
 #include <iostream>
 #include <functional>
 
-// LIBRARY aliyun-oss-cpp-sdk (master, AlibabaCloud::OSS): core types
-// error/credentials/part/url/http accessors; every row bound to this
-// file in rebrew-functions.toml is kind="LIBRARY" (note
+// Attribution: aliyun-oss-cpp-sdk library code (master,
+// AlibabaCloud::OSS): core types error/credentials/part/url/http
+// accessors; every row bound to this file in
+// rebrew-functions.toml is a library row (note
 // "aliyun-oss-cpp-sdk (master)"). -O0 -std=gnu++11 -fno-exceptions.
 // VA spans 0x001d0a04-0x0036d8cc (incl. the three sourceless-row dtors
 // below). Class declarations hoisted in one layout block above;

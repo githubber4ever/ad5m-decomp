@@ -288,7 +288,7 @@ static __attribute__((used)) size_t onWriteData(void *buffer, size_t size, size_
 
 // minizip zip-crypto twins (LIBRARY, not first-party): byte-identical
 // to pinned zlib 1.2.11 contrib/minizip crypt.h helpers bound as EXACT
-// LIBRARY rows in unzip.c/zip.c (decrypt_byte 0x002a9ce0, update_keys
+// library rows in unzip.c/zip.c (decrypt_byte 0x002a9ce0, update_keys
 // 0x002a6fd0/0x002a9d14) and sourceless verdict rows 0x0027c18c (EXACT
 // 50B) / 0x0027c254 init_keys (RELOC 90B). Static copies stay in this
 // first-party -O2 TU; kind retag needs rebrew library/metadata on
