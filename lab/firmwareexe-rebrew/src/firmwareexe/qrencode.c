@@ -260,5 +260,5 @@ int QRinput_estimateBitsModeKanji(int size)
 // SYMBOL: QRinput_Struct_setParity
 void QRinput_Struct_setParity(QRinput_Struct *s, unsigned char parity)
 {
-    s->parity = (int)parity;
+    s->parity = parity;
 }
