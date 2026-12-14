@@ -21,8 +21,9 @@
 // declarations (GetConfigFile/MainWindow/OrcaServer/PolarClient/
 // AppPostStatus) are grouped before the tail bodies; bodies stay in
 // VA order (PolarClient, AppPostStatus dtor, OrcaServer). The
-// GetConfigFile declaration lives with that tail (configFile()
-// callers only; no body in this TU). No function crosses files.
+// GetConfigFile declaration lives with that tail (m_cfg slot only;
+// no body/call in this TU -- configFile() stays in its owning TUs).
+// No function crosses files.
 // Binding ledger: 51 ADDRESS rows here vs 46 file=-bound toml rows
 // -- initLogConfig/getSelectExtruderTemp/setOffsetBuild/
 // getOffsetBuild are SIZE_MISMATCH orphan rows (no file= binding,
@@ -1280,10 +1281,12 @@ Config *Config::getInstance()
 class GetConfigFile {
 public:
     // Binary singleton is _ZZ13getConfigFilevE13getConfigFile @0x6a1fa8
-    // (.bss sec26, 4B OBJECT); ctor @0xf8358 stores Config* at +0 and
-    // configFile() @0xf8374 loads [this+0]. Former empty class was 1B.
+    // (.bss sec26, 4B OBJECT); ctor @0xf8358 stores Config* at +0.
+    // configFile() @0xf8374 loads [this+0] but has no body/call in
+    // this TU, so only the evidenced m_cfg slot is kept; the method
+    // decl lives in owning TUs (app_client.cpp/ff_batch10_ui_core.cpp).
+    // Former empty class was 1B.
     Config *m_cfg; // +0x00
-    Config *configFile();
 };
 class MainWindow {
 public:
@@ -1335,7 +1338,8 @@ public:
     void setPolarPrinterJobId(std::string id);
     void setPrintingFlag(bool flag);
     int sendCancelStatus();
-    int sendIdleStatus();
+    // sendIdleStatus() decl dropped: no body/call in this TU
+    // (canonical decl+body owned by polar_flash_client.cpp).
 };
 
 // AppPrintingInfo layout per ff_batch10_net_cloud.cpp (AppClient
