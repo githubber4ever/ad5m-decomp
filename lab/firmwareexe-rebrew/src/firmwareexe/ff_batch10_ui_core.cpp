@@ -431,7 +431,11 @@ public:
 
 enum MainWidget {
     MAIN_WIDGET_HOME = 0,
-    MAIN_WIDGET_BUILD = 1
+    MAIN_WIDGET_BUILD = 1,
+    MAIN_WIDGET_SETTINGS = 2,
+    MAIN_WIDGET_FILAMENT = 3,
+    MAIN_WIDGET_CALIBRATION = 4,
+    MAIN_WIDGET_INFO = 5
 };
 
 struct CameraOpArg {
@@ -652,17 +656,26 @@ enum Machine_Status {
     MS_PAUSED = 10
 };
 
+class AutoCloseDialog : public QDialog {
+public:
+    static AutoCloseDialog *instAutoCloseDialog;
+    AutoCloseDialog(QString text, int secs, QWidget *parent = 0);
+};
+
 class Print : public QDialog {
 public:
     // Canonical Print layout (ff_batch11_print_wifi.cpp / print_ui.cpp):
-    // ui +0x2c, m_serial +0x60, m_autoCalibEveryPrint +0x98 (initPrintStep
+    // ui +0x2c, m_serial +0x60, m_bPrepared +0x65 (ff_batch11_print_wifi.cpp;
+    // on_*_clicked @0x58a94 ldrb [instPrint,#0x65]), m_autoCalibEveryPrint +0x98 (initPrintStep
     // strb/ldrb [this+0x98] @0x12f350/0x12f39c), m_detailShown +0x99
     // (on_detail_clicked ldrb/strb [this+0x99] @0x130c88; not used in this TU).
     uint8_t pr_pad0[0x18];
     Ui::Print *ui;             // +0x2c
     uint8_t pr_pad0b[0x30];
     SerialObject *m_serial;    // +0x60
-    uint8_t pr_pad1[0x34];
+    uint8_t pr_pad1[0x01];
+    bool m_bPrepared;          // +0x65
+    uint8_t pr_pad1a[0x32];    // +0x66..+0x97
     bool m_autoCalibEveryPrint; // +0x98
     uint8_t pr_pad1b[0x0d];
     // +0xa6/+0xa7/+0xa8 are doAutoCalibrationComplete's OR-branch flags
@@ -729,7 +742,9 @@ public:
                                    // unnamed pad4a[0x01], no name attested)
     uint8_t mw_pad1[0x26];
     bool m_fanRunInit;           // +0x1d0 (main_window.cpp m_fanRunInit; initFanRunInfo sets it)
-    uint8_t mw_pad4[0x9b];
+    uint8_t mw_pad4[0x01];       // +0x1d1
+    bool m_opFilament;           // +0x1d2 (ff_batch11_mainwindow.cpp; setOperationFilament @0x465a8)
+    uint8_t mw_pad4a[0x99];      // +0x1d3..+0x26b (m_pageMutex @+0x26c follows)
     pthread_mutex_t m_pageMutex;   // +0x26c (main_window.cpp/ff_batch11_mainwindow.cpp;
                                    // guiderCompleteGoBuild @0x589bc +
                                    // showMainIcon lock it)
