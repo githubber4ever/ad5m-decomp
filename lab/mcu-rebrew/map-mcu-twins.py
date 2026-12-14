@@ -1137,8 +1137,22 @@ def describe_fn(f: FunctionInfo) -> str:
 def main(argv: list[str] | None = None) -> int:
     script_dir = Path(__file__).resolve().parent
     repo_root = script_dir.parents[1]
-    default_mb = repo_root / "build" / "mcu-rebrew" / "Mainboard-20230831.elf"
-    default_eb = repo_root / "build" / "mcu-rebrew" / "Eboard-20231012.elf"
+
+    def _default_elf(stock_name: str, built_name: str) -> Path:
+        # Stock ELFs live in original/mcu-rebrew/ (rebrew-project.toml);
+        # clean-room builds land in build/mcu-rebrew/out/{mainboard,eboard}.elf
+        # (build-stock-mcu.py OUT_DIR). Legacy build/mcu-rebrew/<stock> last.
+        for cand in (
+            repo_root / "original" / "mcu-rebrew" / stock_name,
+            repo_root / "build" / "mcu-rebrew" / "out" / built_name,
+            repo_root / "build" / "mcu-rebrew" / stock_name,
+        ):
+            if cand.is_file():
+                return cand
+        return repo_root / "original" / "mcu-rebrew" / stock_name
+
+    default_mb = _default_elf("Mainboard-20230831.elf", "mainboard.elf")
+    default_eb = _default_elf("Eboard-20231012.elf", "eboard.elf")
     default_toml = script_dir / "rebrew-functions.toml"
     # Portable default: $FF5ADM_STOCK_DIR, else sibling ff5adm-fw-archive checkout.
     _stock_env = os.environ.get("FF5ADM_STOCK_DIR", "").strip()
@@ -1169,7 +1183,11 @@ def main(argv: list[str] | None = None) -> int:
     if missing:
         for path in missing:
             print(f"error: ELF not found: {path}", file=sys.stderr)
-        print("Build the MCU firmware first (make test-mcu) or pass --mainboard-elf/--eboard-elf.", file=sys.stderr)
+        print(
+            "Place stock ELFs in original/mcu-rebrew/, build clean-room ELFs first "
+            "(make test-mcu), or pass --mainboard-elf/--eboard-elf.",
+            file=sys.stderr,
+        )
         return 2
     mb_base, mb_raw = load_elf_text(args.mainboard_elf)
     eb_base, eb_raw = load_elf_text(args.eboard_elf)
