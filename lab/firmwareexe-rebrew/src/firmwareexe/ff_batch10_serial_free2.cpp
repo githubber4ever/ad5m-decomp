@@ -232,6 +232,7 @@ public:
     // this TU touches these members, so codegen is unchanged.
     uint8_t pad28[0x28 - sizeof(QObject)]; // +0x08..+0x27 (ff_batch11_print_wifi.cpp pad_08 precedent)
     QList<wifi_ap_t> m_savedList; // +0x28
+    void *m_wifiTimer;            // +0x2c (QTimer*, ctor @0xd3e7a per ff_batch11_print_wifi.cpp; decl-only here)
     QString getDisConnect();
     QString getCurConnect(); // _ZN13WIFINAMESPACE4Wifi13getCurConnectEv @0xd6f04 (decl-only, symtab-adjacent)
     void HotPointManager();

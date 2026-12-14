@@ -81,9 +81,17 @@ public:
 class QDialog : public QWidget {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
-    // Sized so derived members land at the canonical QDialog end
-    // (+0x14, ff_batch7_ui.cpp MaintenanceDialog: ui @+0x14).
-    uint8_t pad_04[0x10];
+    // Upstream Qt 4.8.6 head beneath ui@+0x14 (ff_batch7_ui.cpp canonical:
+    // QObject 8B, QPaintDevice 8B at +0x08, QWidgetData *data at +0x10).
+    // This TU's QObject spells only the vptr (4B), so the +0x04 slot
+    // carries d_ptr space; absolute offsets match canonical exactly.
+    // Layout-identical to former pad_04[0x10]; moc bodies touch no
+    // members, so codegen is unchanged.
+    void *d_ptr;             // +0x04 (QObjectData* slot space, qobject.h d_ptr)
+    void *qpaintdevice_vptr; // +0x08 (QPaintDevice subobject vptr)
+    uint16_t painters;       // +0x0c (QPaintDevice::painters, qpaintdevice.h)
+    uint16_t pad_0e[1];      // +0x0e..+0x0f alignment gap
+    void *data;              // +0x10 (QWidgetData* `data`, qwidget.h)
 };
 
 enum Enum_Maintenance_Page {
