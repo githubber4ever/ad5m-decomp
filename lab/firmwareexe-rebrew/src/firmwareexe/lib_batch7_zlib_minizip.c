@@ -1,3 +1,5 @@
+#define _LARGEFILE64_SOURCE 1
+#define _FILE_OFFSET_BITS 64
 #include <stdint.h>
 #include <stddef.h>
 #include <stdlib.h>
@@ -155,6 +157,53 @@ int zipCloseFileInZip(zipFile file)
 }
 
 // --- ioapi.c ---
+// Static *_file_func helpers (stock .symtab type t) + fill_* globals
+// (type T), -O0 upstream ioapi.c. The 7 bodies between fread and
+// fclose below were sourceless LIBRARY match-lib rows (no file= in
+// rebrew-functions.toml) with no source anywhere; adding them here
+// (VA order, matching the existing fread..ferror group) makes this
+// TU the complete ioapi.c home. toml rows stay sourceless until a
+// `rebrew library bind-source` run (toml lane); do not hand-edit.
+// Mode/seek constants from upstream ioapi.h: READ=1 via
+// READWRITEFILTER=3 mask, EXISTING=4, CREATE=8; SEEK_SET=0/CUR=1/END=2.
+// fopen64_file_func uses fopen64 (glibc largefile alias, _LARGEFILE64);
+// ftell64/fseek64 use ftello64/fseeko64 per upstream FTELLO/FSEEKO_FUNC.
+// ADDRESS: FIRMWAREEXE 0x002ad150
+// SYMBOL: fopen_file_func
+static voidpf fopen_file_func(voidpf opaque, const char *filename, int mode)
+{
+    FILE *file = NULL;
+    const char *mode_fopen = NULL;
+    (void)opaque;
+    if ((mode & 3) == 1)
+        mode_fopen = "rb";
+    else if (mode & 4)
+        mode_fopen = "r+b";
+    else if (mode & 8)
+        mode_fopen = "wb";
+    if ((filename != NULL) && (mode_fopen != NULL))
+        file = fopen(filename, mode_fopen);
+    return file;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002ad1c4
+// SYMBOL: fopen64_file_func
+static voidpf fopen64_file_func(voidpf opaque, const void *filename, int mode)
+{
+    FILE *file = NULL;
+    const char *mode_fopen = NULL;
+    (void)opaque;
+    if ((mode & 3) == 1)
+        mode_fopen = "rb";
+    else if (mode & 4)
+        mode_fopen = "r+b";
+    else if (mode & 8)
+        mode_fopen = "wb";
+    if ((filename != NULL) && (mode_fopen != NULL))
+        file = fopen64((const char *)filename, mode_fopen);
+    return file;
+}
+
 // ADDRESS: FIRMWAREEXE 0x002ad238
 // SYMBOL: fread_file_func
 uLong fread_file_func(voidpf opaque, voidpf stream, void *buf, uLong size)
@@ -185,6 +234,66 @@ long ftell_file_func(voidpf opaque, voidpf stream)
     return ret;
 }
 
+// ADDRESS: FIRMWAREEXE 0x002ad2a4
+// SYMBOL: ftell64_file_func
+static ZPOS64_T ftell64_file_func(voidpf opaque, voidpf stream)
+{
+    ZPOS64_T ret;
+    (void)opaque;
+    ret = (ZPOS64_T)ftello64((FILE *)stream);
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002ad2cc
+// SYMBOL: fseek_file_func
+static long fseek_file_func(voidpf opaque, voidpf stream, uLong offset, int origin)
+{
+    int fseek_origin = 0;
+    long ret;
+    (void)opaque;
+    switch (origin) {
+    case 1:
+        fseek_origin = SEEK_CUR;
+        break;
+    case 2:
+        fseek_origin = SEEK_END;
+        break;
+    case 0:
+        fseek_origin = SEEK_SET;
+        break;
+    default: return -1;
+    }
+    ret = 0;
+    if (fseek((FILE *)stream, offset, fseek_origin) != 0)
+        ret = -1;
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002ad32c
+// SYMBOL: fseek64_file_func
+static long fseek64_file_func(voidpf opaque, voidpf stream, ZPOS64_T offset, int origin)
+{
+    int fseek_origin = 0;
+    long ret;
+    (void)opaque;
+    switch (origin) {
+    case 1:
+        fseek_origin = SEEK_CUR;
+        break;
+    case 2:
+        fseek_origin = SEEK_END;
+        break;
+    case 0:
+        fseek_origin = SEEK_SET;
+        break;
+    default: return -1;
+    }
+    ret = 0;
+    if (fseeko64((FILE *)stream, offset, fseek_origin) != 0)
+        ret = -1;
+    return ret;
+}
+
 // ADDRESS: FIRMWAREEXE 0x002ad394
 // SYMBOL: fclose_file_func
 int fclose_file_func(voidpf opaque, voidpf stream)
@@ -205,3 +314,62 @@ int ferror_file_func(voidpf opaque, voidpf stream)
     return ret;
 }
 
+// fill_* globals (stock T): assign function pointers + NULL opaque.
+// Structs mirror upstream ioapi.h field order (7 fn ptrs + opaque = 8 words).
+typedef voidpf (*open_file_func_t)(voidpf, const char *, int);
+typedef uLong (*read_file_func_t)(voidpf, voidpf, void *, uLong);
+typedef uLong (*write_file_func_t)(voidpf, voidpf, const void *, uLong);
+typedef long (*tell_file_func_t)(voidpf, voidpf);
+typedef ZPOS64_T (*tell64_file_func_t)(voidpf, voidpf);
+typedef long (*seek_file_func_t)(voidpf, voidpf, uLong, int);
+typedef long (*seek64_file_func_t)(voidpf, voidpf, ZPOS64_T, int);
+typedef int (*close_file_func_t)(voidpf, voidpf);
+typedef int (*error_file_func_t)(voidpf, voidpf);
+typedef struct zlib_filefunc_def_s2 {
+    open_file_func_t zopen_file;
+    read_file_func_t zread_file;
+    write_file_func_t zwrite_file;
+    tell_file_func_t ztell_file;
+    seek_file_func_t zseek_file;
+    close_file_func_t zclose_file;
+    error_file_func_t zerror_file;
+    void *opaque;
+} zlib_filefunc_def2;
+typedef struct zlib_filefunc64_def_s2 {
+    voidpf (*zopen64_file)(voidpf, const void *, int);
+    read_file_func_t zread_file;
+    write_file_func_t zwrite_file;
+    tell64_file_func_t ztell64_file;
+    seek64_file_func_t zseek64_file;
+    close_file_func_t zclose_file;
+    error_file_func_t zerror_file;
+    void *opaque;
+} zlib_filefunc64_def2;
+
+// ADDRESS: FIRMWAREEXE 0x002ad3cc
+// SYMBOL: fill_fopen_filefunc
+void fill_fopen_filefunc(zlib_filefunc_def2 *pzlib_filefunc_def)
+{
+    pzlib_filefunc_def->zopen_file = fopen_file_func;
+    pzlib_filefunc_def->zread_file = fread_file_func;
+    pzlib_filefunc_def->zwrite_file = fwrite_file_func;
+    pzlib_filefunc_def->ztell_file = ftell_file_func;
+    pzlib_filefunc_def->zseek_file = fseek_file_func;
+    pzlib_filefunc_def->zclose_file = fclose_file_func;
+    pzlib_filefunc_def->zerror_file = ferror_file_func;
+    pzlib_filefunc_def->opaque = NULL;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002ad438
+// SYMBOL: fill_fopen64_filefunc
+void fill_fopen64_filefunc(zlib_filefunc64_def2 *pzlib_filefunc_def)
+{
+    pzlib_filefunc_def->zopen64_file = fopen64_file_func;
+    pzlib_filefunc_def->zread_file = fread_file_func;
+    pzlib_filefunc_def->zwrite_file = fwrite_file_func;
+    pzlib_filefunc_def->ztell64_file = ftell64_file_func;
+    pzlib_filefunc_def->zseek64_file = fseek64_file_func;
+    pzlib_filefunc_def->zclose_file = fclose_file_func;
+    pzlib_filefunc_def->zerror_file = ferror_file_func;
+    pzlib_filefunc_def->opaque = NULL;
+}
