@@ -38,14 +38,19 @@
 // row" query form) and `binding rebind` refuses .cpp targets
 // (.c-only discovery). Already class-owned as moc_app_client.cpp;
 // no merge, no VA moved.
-// Library-attribution audit 2026-12-14 lane-16: 54 bound rows here
-// are all FUNCTION/RELOC (first-party AppClient moc emitters +
+// Library-attribution audit 2026-12-14 lane-16, re-verified
+// 2026-12-14 (lane-16 repeat): 54 bound rows here are all
+// FUNCTION/RELOC (first-party AppClient moc emitters +
 // sig_excludeObjectsCmd), zero LIBRARY -- correct; no third-party
 // symbol is defined here (QMetaObject::activate/QObject slots are
 // UND/declared-only). qt_static_metacall 0x26e750 below is likewise
 // first-party FUNCTION once bound, not LIBRARY (generated moc for
-// AppClient, stock moc_AppClient.cpp). Whole-file test: all defined
-// symbols RELOC, incl. qt_static_metacall 5886B/608 relocs.
+// AppClient, stock moc_AppClient.cpp); its toml row is still a
+// sourceless RELOC stub (no kind/file/name, verification only) --
+// binding it FUNCTION needs the same toml-scoped register as the
+// ff_batch11_mainwindow.cpp unbound 22, pending there, not a
+// LIBRARY mis-tag. Whole-file test: all defined symbols RELOC,
+// incl. qt_static_metacall 5886B/608 relocs, re-verified this run.
 #if defined(__has_include) && __has_include(<QtCore/QString>) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>)
 #include <QtCore/QString>
 #include <QtCore/QMetaObject>

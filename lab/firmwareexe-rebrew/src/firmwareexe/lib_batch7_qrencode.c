@@ -24,8 +24,9 @@
 // rehome writes to rebrew-functions.toml + edits to qrencode.c/
 // mask.c/bitstream TU -- outside this lane's writable scope. This
 // grouped -O2 TU stays consolidated; bodies VA-ordered, no VA moved.
-// Library-attribution audit 2026-12-14 lane-16: all 22 bound rows
-// here are kind=LIBRARY (`libqrencode 4.0.2 (mmask.c)` or
+// Library-attribution audit 2026-12-14 lane-16, re-verified
+// 2026-12-14 (lane-16 repeat): all 22 bound rows here are
+// kind=LIBRARY (`libqrencode 4.0.2 (mmask.c)` or
 // `libqrencode 4.0.2`), zero FUNCTION -- correct, upstream
 // libqrencode symbols. The 4 remaining anchors (encodeString8bit
 // 0x2d3798/50B, encodeString8bitMQR 0x2d37e4/50B,
@@ -34,10 +35,15 @@
 // `rebrew match-lib --apply` (updated_by=match, -DHAVE_CONFIG_H,
 // no file= row), not mis-tagged FUNCTION; whole-file test still
 // matches all 26 anchored symbols RELOC/EXACT because rebrew
-// discovers the bodies here. Binding them (file= row) still needs
-// a toml write (`source register` dry-run: functions=26), outside
-// this lane's writable scope. DEPENDENCIES.md libqrencode 4.0.2
-// -O2 agrees; no repin needed.
+// discovers the bodies here (re-verified this run). Binding them
+// (file= row) still needs a toml write (`source register` dry-run:
+// functions=26), outside this lane's writable scope.
+// DEPENDENCIES.md libqrencode 4.0.2 -O2 agrees; no repin needed.
+// Unmatched-cluster check this run (nm -S vs toml): zero
+// unmatched QRcode_/QRinput_/BitStream_/QRspec_/MQRspec_/Mask_
+// symbols remain -- the other ~54 libqrencode symbols are
+// sourceless LIBRARY/RELOC rows (updated_by=match), so no body
+// here is missing and none is mis-tagged FUNCTION.
 
 typedef struct {
     int version;

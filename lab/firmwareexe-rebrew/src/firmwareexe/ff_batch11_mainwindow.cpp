@@ -35,12 +35,25 @@
 // 0x44968..0x5b82c): tail inversions interleaved at stock VA
 // positions, bodies byte-identical, no VA added/removed/duped.
 // Library-attribution audit 2026-12-14, re-verified lane-16
-// 2026-12-14: the 22 unbound bodies (0x49674..0x59a0c, 4,872B by
-// nm -S) are first-party MainWindow functions, not library rows;
-// pre-unanchor each matched RELOC individually under this TU's
-// stored Qt cflags (`rebrew test <file> --va <VA> --size <nm
-// size> --cflags <stored Qt cflags>`; readyKlipper 0x49674 208B
-// verified lane-16 before unanchoring; bodies unchanged since).
+// 2026-12-14, re-verified 2026-12-14 (lane-16 repeat): the 22
+// unbound bodies (0x49674..0x59a0c, 4,872B by nm -S) are
+// first-party MainWindow functions, not library rows; each
+// matched RELOC individually this run under this TU's stored Qt
+// cflags (`rebrew test <file> --va <VA> --size <nm size>
+// --symbol <mangled> --no-promote`, no explicit --cflags needed:
+// bound rows supply them), all 22 RELOC-NORMALIZED MATCH at full
+// size (readyKlipper 208B/19, lowerLcdDisplay 208B/19,
+// higherLcdDisplay 200B/18, doMainFlashMachineInfo 216B/21,
+// doClearUserThum 216B/20, doRegTimeOut 240B/24,
+// delayNotifyWanBind 224B/20, doMainNimLoginFailed 224B/19,
+// startPrinterOs 200B/18, slot_connected 200B/18,
+// printerOSRegisterSuccessful 200B/18,
+// cloudConnectedSuccessful 232B/22, cloudProgressClose
+// 248B/22, slot_disconnected 224B/22, setPrinterStatusManager
+// 228B/20, doMemInfoMin 212B/21, dropCaches 212B/21,
+// closeHomeWidget 236B/22, closeFileListWidget 256B/25,
+// closeInfoWidget 256B/25, doPintBuildToMain 208B/18,
+// doPrintPauseToMain 224B/19 relocs); bodies unchanged.
 // They now carry no ADDRESS anchor (d1b2dfe2 pattern): an anchor
 // on an unbound VA yields an invalid zero size and drags the
 // whole-file compile group into project-default cflags (no Qt
@@ -54,6 +67,14 @@
 // FUNCTION/RELOC). Registering the 22 rows (`source register`,
 // dry-run functions=75) writes rebrew-functions.toml, outside
 // this lane's writable scope; still pending there.
+// match-lib dry-runs this run (toml writes outside scope, no
+// --apply taken): libgcc.a 0 new, libstdc++.a 5 already-LIBRARY
+// (0x33054/0x33184 .part, 0x42fec, 0x5dbd0/0x1f3370 -- the last
+// two mis-noted `Qt 4.8.6` in toml, actually std::ctype via
+// libstdc++), libc_nonshared.a 5 unmatched (__libc_csu_init/
+// fini, __stat/__fstat/stat64 @0x3975d0..0x39762c, 96B) --
+// registering those 5 needs the same toml write; pending there,
+// not mis-tagged FUNCTION anywhere in this TU.
 #include <QtCore/QCoreApplication>
 #include <QtCore/QMetaObject>
 #include <QtCore/QMutex>
