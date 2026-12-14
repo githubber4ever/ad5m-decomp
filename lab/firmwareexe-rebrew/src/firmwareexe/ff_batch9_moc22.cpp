@@ -4,8 +4,18 @@
 // (moc_printCompleteDialog.cpp: 0x002699e8), ShowBigPicture
 // (moc_showBigPicture.cpp: 0x0026cb64) and QrencodeApp
 // (moc_qrencodeApp.cpp: 0x0026e104), all -O2 per
-// rebrew-functions.toml. The latter three were rehomed from
-// ff_batch7_app.cpp (mixed-class -O2 leftover TU). qt_metacall
+// rebrew-functions.toml. Stock STT_FILE df lines: moc_settings 1870,
+// moc_printCompleteDialog 1918, moc_showBigPicture 2051,
+// moc_playCameraVideo 2059, moc_qrencodeApp 2181 -- four distinct
+// original moc units, kept in one rebrew TU only because the
+// PlayCameraVideo .part.1 pin below is load-bearing (see
+// review-loop note). Splitting QrencodeApp @0x0026e104 to its own
+// moc_qrencodeApp.cpp-shaped TU needs a `rebrew source rehome`
+// (toml-owner lane) plus a new file outside this TU's scope; the
+// body itself is TU-order-independent (18-insn TBB dispatch,
+// 46B, verified identical standalone). The latter three were
+// rehomed from ff_batch7_app.cpp (mixed-class -O2 leftover TU).
+// qt_metacall
 // dispatcher @0x0026ccdc stays in moc_metacall.cpp; sig_* emitters
 // @0x0026cc90/0x0026cca0 stay in moc_ui_signals.cpp, qt_metacast
 // @0x0026ccb0 in moc_metacast.cpp, and app slots stay in

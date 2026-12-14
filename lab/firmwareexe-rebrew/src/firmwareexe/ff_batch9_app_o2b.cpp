@@ -1,9 +1,23 @@
 // TU boundary (consolidation review): mixed-class -O2 leftover TU, NOT a
 // single original class TU. Functions: downloadProgress free func
 // (0x001020f0), Settings slots (0x00079300, 0x0007b234, 0x0007ac1c).
+// Stock STT_FILE: Settings slots belong to settings.cpp (df line 877;
+// setCalibraton .part.4 clone @0x00075460 + showMoveBoundaryWarning
+// static @0x000754a4 are settings.cpp locals), downloadProgress
+// static clone _ZL16downloadProgressPvdddd @0x0015ee68 is a
+// PolarClient.cpp local (df line 1328; global twin @0x001020f0).
 // All share -O2 -ffunction-sections (rebrew-functions.toml) but no Qt
 // includes, so they must not merge with the -O2 Qt-include TUs
 // (ff_batch11_serial_app, settings_ui) nor with -O0 ffsdk/OSS TUs.
+// Consolidation attempted 2026-12-13: compiling the three Settings
+// bodies verbatim inside settings_ui.cpp (Qt-include, -O2
+// -std=gnu++11 -ffunction-sections) yields nm sizes 74B/20B/148B
+// (setCalibraton .part.1 clone 68B, renumbered from .part.0 here /
+// .part.4 in stock), so the blocker is not codegen but cflags
+// identity: this TU's plain -O2 -ffunction-sections rows vs
+// settings_ui's Qt-include rows, plus 0x0007ac1c still sourceless
+// below. Rehome only via `rebrew source rehome` once the toml
+// binding exists and the lane owning settings_ui.cpp lands it.
 // AppClient::appFastUpdateStatus (0x001b11a0) moved to app_client.cpp
 // (canonical AppClient TU): STT_FILE appClient.cpp groups it with
 // getPostStatusThreadExit (0x1b1184) / getQuickPost (0x1b11ac); the
