@@ -13,8 +13,25 @@
 // default -O2. Distinct moc unit: not merged with moc08/moc10.
 #include <stdint.h>
 
+// Real-base-typed Qt 4.8.6 chain: moc10/ff_batch9_qwidget_thunks.cpp
+// pattern, replacing this TU's opaque pad0. Stock evidence:
+// _ZTI7License @0x3e18c8 base _ZTI7QDialog; sizeof(QDialog)==0x14
+// (License ctor stores ui @+0x14, ff_batch11_dialogs.cpp), made of
+// QObject(8B: vptr+d_ptr) + QPaintDevice secondary base (vptr @+0x08,
+// ushort painters @+0x0c, qpaintdevice.h) + QWidget::data
+// (QWidgetData* @+0x10, qwidget.h) overlapping that tail; QDialog
+// adds no data members (qdialog.h). _ZTV7License @0x3e18d8 264B:
+// primary slots 0-2 metaObject/qt_metacast/qt_metacall @0x26d8f4/
+// 0x26d930/0x26d95c, D1/D0 @0x19924c/0x1993fc, then secondary
+// QPaintDevice vptr (offset-to-top -8 @+0xec) with thunks
+// _ZThn8_N7LicenseD1Ev/D0Ev. The moc bodies below touch no member,
+// so retyping pad0->bases is layout-only; verified by rebrew test.
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
+    const QMetaObject *superdata;   // +0x00 (16B total, qobjectdefs.h)
+    const char *stringdata;         // +0x04
+    const uint32_t *data;           // +0x08
+    const void *extradata;          // +0x0c
 };
 
 class QObject {
@@ -32,10 +49,28 @@ public:
     virtual ~QObject();
 };
 
+// Qt 4.8.6 qpaintdevice.h: QPaintDevice is QWidget's second base
+// (qwidget.h:150); vptr +0x08, ushort painters +0x0c. Declared-only.
+class QPaintDevice {
+public:
+    virtual ~QPaintDevice();
+    virtual int devType() const;
+    virtual void *paintEngine() const;
+protected:
+    unsigned short painters; // +0x0c
+};
+
+// Qt 4.8.6 qiodevice.h:66 QIODevice : QObject (no data members).
+class QIODevice : public QObject {
+public:
+    QIODevice();
+    ~QIODevice();
+};
+
 // QFile (Qt 4.8.6 QFile : QIODevice : QObject, 8B: vptr+d_ptr only).
 // Canonical per ff_batch7_ui2.cpp License::m_file; typed member here
 // replaces opaque uint8_t[8] at identical offset/size.
-class QFile : public QObject {
+class QFile : public QIODevice {
 public:
     QFile();
     ~QFile();
@@ -43,13 +78,17 @@ public:
 
 namespace Ui { class License; }
 
-class QWidget : public QObject {
+class QWidgetData;
+class QWidget : public QObject, public QPaintDevice {
 public:
+    QWidgetData *data; // +0x10 (qwidget.h; last QWidget member)
+    virtual ~QWidget();
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
 class QDialog : public QWidget {
 public:
+    virtual ~QDialog();
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
@@ -61,14 +100,10 @@ public:
     // m_canClose +0x22 from on_close_clicked @0x199234). Only the moc
     // dispatch below is defined in this TU, so the fields are spelled
     // here solely to pin the canonical offsets; no member is accessed.
-    // Stub QDialog chain here is 8B (vptr+d_ptr) vs stock 0x14;
-    // pad0 0x0c brings fields to canonical absolute offsets.
-    // No member accessed in moc dispatch below.
     // Stock _ZTV7License slots 0-2 overrides (metaObject/qt_metacast);
     // declared so slot 2 stays qt_metacall (see QObject note above).
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
-    uint8_t pad0[0x0c];
     Ui::License *ui; // +0x14 Ui::License* (ff_batch11_dialogs.cpp/ff_batch7_ui2.cpp)
     QFile m_file;    // +0x18 QFile (8B: vptr+d_ptr; _ZN5QFileC1Ev UND in
                      // .dynsym, no in-binary VA; 0x1994cc is _ZN7LicenseC1EP7QWidget)
