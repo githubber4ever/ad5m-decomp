@@ -248,10 +248,20 @@ def stage_model_overlay(
     if ensure_mountpoints:
         for rel in ("dev", "proc", "sys", "tmp", "run", "mnt", "data", "lib/modules"):
             d = dst / rel
-            d.mkdir(parents=True, exist_ok=True)
-            # Never chmod through a symlink: it would modify the target outside dst.
-            if not d.is_symlink():
-                os.chmod(d, 0o755)
+            # copytree(symlinks=True) preserves overlay symlinks. Never
+            # mkdir/chmod through one: a symlinked mountpoint (or a
+            # symlinked parent, e.g. lib -> outside) would write outside
+            # dst. exist_ok=True also raises FileExistsError when the
+            # path is a symlink to a file; report that as ValueError.
+            if d.is_symlink() or any(part.is_symlink() for part in d.parents if dst in part.parents or part == dst):
+                raise ValueError(f"Mountpoint must not be a symbolic link: {d}")
+            try:
+                d.mkdir(parents=True, exist_ok=True)
+            except FileExistsError as exc:
+                raise ValueError(f"Mountpoint exists and is not a directory: {d}") from exc
+            if d.is_symlink():
+                raise ValueError(f"Mountpoint must not be a symbolic link: {d}")
+            os.chmod(d, 0o755)
 
     return {
         "model": model,
