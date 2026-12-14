@@ -126,6 +126,13 @@ struct FanInfo {
 // 0x24 total -- same size as the former raw pad, so the
 // Singleton<FanRunInfo>::instance() `new FanRunInfo()` allocation
 // below is unchanged).
+namespace Ui {
+struct WaitMovieDialog;
+struct SelectDialog;
+struct ConfirmDialog;
+struct GuiderWifi;
+} // namespace Ui
+
 class FanRunInfo {
 public:
     bool b0;
@@ -337,7 +344,7 @@ public:
     // ui +0x14 per ff_batch11_moreinfo.cpp canonical (ctor
     // @0xd2320 str [r4,#20] after new 12B Ui @0xd233c); tail
     // +0x18..+0x28 unaccessed here. Former pad_14 kept offsets.
-    void *ui; // +0x14 (UiWaitMovieDialog* canonical; unaccessed here)
+    Ui::WaitMovieDialog *ui; // +0x14 (canonical UiWaitMovieDialog view, ff_batch11_moreinfo.cpp; unaccessed here)
     uint8_t pad_18[0x28 - 0x18];
     static WaitMovieDialog *instWaitMovieDialog;
     WaitMovieDialog(QString msg, QWidget *parent = 0);
@@ -355,7 +362,7 @@ public:
     static SelectDialog *instSelectDialog;
     // ui +0x14 per ff_batch11_mainwindow.cpp canonical (ctor
     // @0xcf34c str [r4,#20] after new 20B Ui; sizeof 0x18).
-    void *ui; // +0x14 (Ui::SelectDialog* canonical; unaccessed here)
+    Ui::SelectDialog *ui; // +0x14 (canonical ff_batch11_mainwindow.cpp; unaccessed here)
     SelectDialog(Icon_Type type, QString msg, QString okText, QString cancelText, QWidget *parent = 0);
 };
 
@@ -370,7 +377,7 @@ public:
     static ConfirmDialog *instConfirmDialog;
     // ui +0x14: same 0x18 shape as SelectDialog (ctor @0xd06ac
     // new Ui str [r4,#20], per ff_batch11_dialogs canonical head).
-    void *ui; // +0x14 (Ui::ConfirmDialog* canonical; unaccessed here)
+    Ui::ConfirmDialog *ui; // +0x14 (canonical ff_batch11_kb_temp.cpp; unaccessed here)
     ConfirmDialog(Icon_Type type, QString msg, QString okText, QWidget *parent = 0);
     void setLabelText(Icon_Type type, QString msg);
 };
@@ -794,7 +801,7 @@ public:
     // isConnecting +0x78). Former pad_14[0x64] kept same offsets;
     // no access to interior in this TU except m_isConnecting.
     uint8_t pad_14[0x14 - 0x14];
-    void *ui; // +0x14 (Ui::GuiderWifi* canonical; unaccessed here)
+    Ui::GuiderWifi *ui; // +0x14 (canonical printer_dialogs.cpp; unaccessed here)
     uint8_t pad_18[0x28 - 0x18];
     std::list<WIFINAMESPACE::wifi_ap_t> m_apList; // +0x28 (8B -> +0x30)
     uint8_t pad_30[0x38 - 0x30];
