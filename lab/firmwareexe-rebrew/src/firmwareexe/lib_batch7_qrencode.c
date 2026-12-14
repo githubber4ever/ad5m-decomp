@@ -181,6 +181,13 @@ QRcode *QRcode_encodeString8bit(const char *string, int version, int level)
     return QRcode_encodeDataReal((const unsigned char *)string, (int)strlen(string), version, level, 0);
 }
 
+// ADDRESS: FIRMWAREEXE 0x002d37cc
+// SYMBOL: QRcode_encodeDataMQR
+QRcode *QRcode_encodeDataMQR(int size, const unsigned char *data, int version, int level)
+{
+    return QRcode_encodeDataReal(data, size, version, level, 1);
+}
+
 // ADDRESS: FIRMWAREEXE 0x002d37e4
 // SYMBOL: QRcode_encodeString8bitMQR
 QRcode *QRcode_encodeString8bitMQR(const char *string, int version, int level)
@@ -190,16 +197,6 @@ QRcode *QRcode_encodeString8bitMQR(const char *string, int version, int level)
         return NULL;
     }
     return QRcode_encodeDataReal((const unsigned char *)string, (int)strlen(string), version, level, 1);
-}
-
-// Note: encodeDataMQR 0x2d37cc precedes encodeString8bitMQR
-// 0x2d37e4 in the binary; source order here is load-bearing-neutral
-// (rebrew extracts per-function bytes) -- do not reorder blindly.
-// ADDRESS: FIRMWAREEXE 0x002d37cc
-// SYMBOL: QRcode_encodeDataMQR
-QRcode *QRcode_encodeDataMQR(int size, const unsigned char *data, int version, int level)
-{
-    return QRcode_encodeDataReal(data, size, version, level, 1);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002d3818

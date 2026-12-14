@@ -16,10 +16,15 @@
 // matches under the default no-Qt cflags recorded in
 // rebrew-functions.toml. Real Q_OBJECT declares virtual
 // metaObject/qt_metacast/qt_metacall on QObject, QWidget and
-// QDialog (qobjectdefs.h), so the stub signatures match; no
-// staged Qt tree exists in this worktree (build/upstream-libs
-// absent, third_party/qt empty), so the stub arm is what the
-// recorded cflags select.
+// QDialog (qobjectdefs.h), so the stub signatures match.
+// NOTE (corrected 2026-12-14): a staged Qt tree DOES exist in
+// this worktree (build/upstream-libs/qt-4.8.6/include); the stub
+// arm is selected because recorded cflags carry no Qt -I.
+// Consolidation re-verified 2026-12-14: file= rows
+// 0x267974->moc_meta_object.cpp, 0x2679ec->moc_metacast.cpp,
+// 0x267a18->moc_metacall.cpp, 0x267988/0x2679dc->this file;
+// VAs contiguous in .symtab as above. Renaming this file to
+// moc_home.cpp needs file= rebinding (outside writable scope).
 #if defined(__has_include) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>) && __has_include(<QtGui/QWidget>) && __has_include(<QtGui/QDialog>)
 #include <QtCore/QMetaObject>
 #include <QtCore/QObject>

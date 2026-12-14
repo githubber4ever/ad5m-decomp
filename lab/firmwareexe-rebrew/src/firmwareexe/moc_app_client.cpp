@@ -21,8 +21,18 @@
 // __has_include pattern as moc_serial_object.cpp/ff_batch9_moc02.cpp);
 // stub fallback preserves EXACT/RELOC matches under the default
 // no-Qt cflags recorded in rebrew-functions.toml. Real QString is
-// a single Data* (4B, ARM32), matching the stub layout; no staged
-// Qt tree exists in this worktree, so the stub arm is selected.
+// a single Data* (4B, ARM32), matching the stub layout.
+// NOTE (corrected 2026-12-14): a staged Qt tree DOES exist in
+// this worktree (build/upstream-libs/qt-4.8.6/include); the stub
+// arm is selected because recorded cflags carry no Qt -I.
+// Consolidation re-verified 2026-12-14: emitters 0..52 here
+// (0x26e1a4..0x26e730) + sig_excludeObjectsCmd index 53
+// (0x26fe50, file= here); metaObject 0x26e190->moc_meta_object,
+// qt_metacast 0x26fe70->moc_metacast, qt_metacall
+// 0x26fe9c->moc_metacall. qt_static_metacall 0x26e750 (0x16feB)
+// has NO file= row in rebrew-functions.toml (tracked elsewhere
+// claim above is stale: no source definition found; needs a
+// new binding -- outside this lane's writable scope).
 #if defined(__has_include) && __has_include(<QtCore/QString>) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>)
 #include <QtCore/QString>
 #include <QtCore/QMetaObject>

@@ -21,6 +21,19 @@
 // the file= entries in rebrew-functions.toml (outside this lane's
 // writable scope). Canonical layouts are cross-checked in
 // ff_batch9_struct_dtors.cpp / ff_batch10_o0_sdk2.cpp (see below).
+// Consolidation (2026-12-14, verified vs firmwareExe .symtab
+// (nm -S) + per-file `rebrew test`): definitions precede bodies
+// per class cluster; bodies strictly VA-ordered.
+// Printer cluster: 0x2ca00c PrinterInfo ctor, 0x2ca200
+// PrinterStatus ctor, 0x2ca2b8 PrinterInfo assign, 0x2ca388/
+// 0x2ca3fc StatusRspData ctor/dtor, 0x2ca440 StatusRsp ctor,
+// 0x2ca6b8 PrinterStatus copy-ctor (skipped binding, see
+// below), 0x2ca918 PrinterStatus assign. Interleaved
+// StatusDetail weak bodies (0x2ca0f0/0x2ca4cc/0x2ca7b4) stay
+// in ff_batch9_struct_dtors.cpp (file= bound there; not
+// duplicated here). ffupserver bodies VA-ordered
+// 0x2cefa8..0x2d2508. Splitting either cluster needs rebinding
+// file= rows in rebrew-functions.toml (outside writable scope).
 // Binding caveat for the (copy)/(move) ctor rows below (0x002ca6b8,
 // 0x002cf360, 0x002d0eec, 0x002d2508) - rebrew binding skips them
 // because stored names carry a "(copy)"/"(move)" suffix no anchor
@@ -144,6 +157,7 @@ struct PrinterStatus {
     PrinterStatus &operator=(const PrinterStatus &other);
 };
 
+// Printer cluster bodies follow all definitions below, VA-ordered.
 // ADDRESS: FIRMWAREEXE 0x002ca200
 // SYMBOL: _ZN13PrinterStatusC1Ev
 PrinterStatus::PrinterStatus() {}
