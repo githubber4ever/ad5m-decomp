@@ -76,6 +76,9 @@ while (( $# > 0 )); do
             shift 2
             ;;
         --output-dir=*)
+            case "${1#*=}" in
+                -*) echo "error: $1 requires a value, not ${1#*=}" >&2; usage; exit 2 ;;
+            esac
             OUT_DIR="${1#*=}"
             shift
             ;;
@@ -88,6 +91,9 @@ while (( $# > 0 )); do
             shift 2
             ;;
         --boot0-src=*)
+            case "${1#*=}" in
+                -*) echo "error: $1 requires a value, not ${1#*=}" >&2; usage; exit 2 ;;
+            esac
             BOOT0_SRC="${1#*=}"
             shift
             ;;
@@ -100,6 +106,9 @@ while (( $# > 0 )); do
             shift 2
             ;;
         --uboot-src=*)
+            case "${1#*=}" in
+                -*) echo "error: $1 requires a value, not ${1#*=}" >&2; usage; exit 2 ;;
+            esac
             UBOOT_SRC="${1#*=}"
             shift
             ;;
@@ -112,6 +121,9 @@ while (( $# > 0 )); do
             shift 2
             ;;
         --optee-src=*)
+            case "${1#*=}" in
+                -*) echo "error: $1 requires a value, not ${1#*=}" >&2; usage; exit 2 ;;
+            esac
             OPTEE_SRC="${1#*=}"
             shift
             ;;
@@ -124,6 +136,9 @@ while (( $# > 0 )); do
             shift 2
             ;;
         --boot-resource-dir=*)
+            case "${1#*=}" in
+                -*) echo "error: $1 requires a value, not ${1#*=}" >&2; usage; exit 2 ;;
+            esac
             BOOT_RESOURCE_DIR="${1#*=}"
             shift
             ;;
@@ -136,6 +151,9 @@ while (( $# > 0 )); do
             shift 2
             ;;
         --gcc72-prefix=*)
+            case "${1#*=}" in
+                -*) echo "error: $1 requires a value, not ${1#*=}" >&2; usage; exit 2 ;;
+            esac
             GCC72_PREFIX="${1#*=}"
             shift
             ;;
@@ -148,6 +166,9 @@ while (( $# > 0 )); do
             shift 2
             ;;
         --gcc46-prefix=*)
+            case "${1#*=}" in
+                -*) echo "error: $1 requires a value, not ${1#*=}" >&2; usage; exit 2 ;;
+            esac
             GCC46_PREFIX="${1#*=}"
             shift
             ;;
@@ -160,6 +181,9 @@ while (( $# > 0 )); do
             shift 2
             ;;
         --gcc53-prefix=*)
+            case "${1#*=}" in
+                -*) echo "error: $1 requires a value, not ${1#*=}" >&2; usage; exit 2 ;;
+            esac
             GCC53_PREFIX="${1#*=}"
             shift
             ;;
@@ -172,6 +196,9 @@ while (( $# > 0 )); do
             shift 2
             ;;
         --boot0-commit-label=*)
+            case "${1#*=}" in
+                -*) echo "error: $1 requires a value, not ${1#*=}" >&2; usage; exit 2 ;;
+            esac
             BOOT0_COMMIT_LABEL="${1#*=}"
             shift
             ;;
