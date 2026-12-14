@@ -590,6 +590,9 @@ public:
     Ui::CloudSliceQueueDialog *ui; // 0x14
     bool m_closed;                 // 0x18 (set in closeEvent, ff_batch7_ui2.cpp)
 
+    // Stock _ZTV slot 34 override (defined ff_batch7_ui2.cpp);
+    // declared virtual so this TU's class shape matches stock ZTV.
+    virtual void closeEvent(QCloseEvent *e);
     void sig_cancelQueue();
     void setQueueNumber(int num);
     void on_btn_cancel_clicked();
@@ -631,6 +634,9 @@ public:
     Ui::CloudSliceProgressDialog *ui; // 0x14
     bool m_closed;                    // 0x18 (set in closeEvent, ff_batch7_ui2.cpp)
 
+    // Stock _ZTV slot 34 override (defined ff_batch7_ui2.cpp);
+    // declared virtual so this TU's class shape matches stock ZTV.
+    virtual void closeEvent(QCloseEvent *e);
     void sig_cancelSlice();
     void setProgressValue(int value);
     void on_btn_cancel_clicked();
@@ -685,6 +691,9 @@ public:
     uint8_t pad_18[0x20 - 0x18];
     int m_max; // 0x20
 
+    // Stock _ZTV slot 34 override (defined ff_batch7_ui2.cpp);
+    // declared virtual so this TU's class shape matches stock ZTV.
+    virtual void closeEvent(QCloseEvent *e);
     void setValue(int value);
 };
 
@@ -743,7 +752,10 @@ public:
     uint8_t pad_19[0x1c - 0x19];
     int m_editType;        // 0x1c
 
-    bool eventFilter(QObject *watched, QEvent *event);
+    // Stock _ZTV13NetworkStatic slot 8 is NetworkStatic::eventFilter
+    // (QObject/QDialog virtual override); declaring it non-virtual here
+    // would emit it in no vtable slot if this TU ever defines it.
+    virtual bool eventFilter(QObject *watched, QEvent *event);
     void setDisableInput();
     void setEnableInput();
     void openStaticSetting();
@@ -946,6 +958,9 @@ public:
     // (.rodata), size 16 @0x3de068 (superdata QDialog). Present in
     // stock moc_polarConfig, missing here unlike Scanner et al.
     static const QMetaObject staticMetaObject;
+    // Stock _ZTV11PolarConfig slot 8 override (QObject/QDialog
+    // eventFilter); virtual decl keeps this TU's class shape at stock.
+    virtual bool eventFilter(QObject *watched, QEvent *event);
     void polarSwitch();
     void on_save_clicked();
     void disconnectedPolarCloud();
