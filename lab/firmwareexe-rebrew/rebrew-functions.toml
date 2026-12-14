@@ -230060,10 +230060,33 @@ writer = "test"
 measured_at = "2026-12-13T23:31:02+00:00"
 
 ["FIRMWAREEXE.0x000e5708"]
-blocker = "register allocation: stock mov r6,r0 + case2 ptrs r4/r5/r6/r7 vs candidate mov r4,r0 ptrs r5/r6/r7/r4; const0 via ldr pool vs movw/movt ANCHOR; 156B candidate vs 160B stock"
-updated_by = "blocker"
-updated_at = "2026-12-13T23:32:03+00:00"
+updated_by = "test"
+updated_at = "2026-12-14T02:18:17+00:00"
+size = 160
+status = "RELOC"
+similarity = 82.142857
 
+["FIRMWAREEXE.0x000e5708".verification]
+source_hash = "8224c16071ee7c876b6ef18ff052c31e5382565233ab1d30119e26c2cf4d4fc2"
+reference_hash = "487abf8e1c422ce8ff7cec414007b2d4a91996a882434ae7f133326ec5b07e90"
+reference_size = "160"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+module = "FIRMWAREEXE"
+va = "0xe5708"
+context_hash = ""
+defines = "(none)"
+input_hash = "04dd193beea00811bb6c7b3845375b88556640613598370cec7b5b267af09f7d"
+aligned_pairs = 46
+target_instructions = 56
+candidate_instructions = 56
+hunks = 7
+similarity = 82.142857
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-14T02:18:17+00:00"
 ["FIRMWAREEXE.0x0008f530"]
 size = 216
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork -finline-limit=10"
@@ -230751,3 +230774,278 @@ similarity = 73.94799
 status = "RELOC"
 writer = "test"
 measured_at = "2026-12-14T01:25:21+00:00"
+
+["FIRMWAREEXE.0x00387064"]
+name = "MQTTProtocol_startPublish"
+kind = "LIBRARY"
+symbol = "MQTTProtocol_startPublish"
+status = "RELOC"
+size = 288
+note = "paho-mqtt-c 1.3.13"
+cflags = "-O3 -DNDEBUG -fPIC"
+updated_by = "match"
+updated_at = "2026-12-14T02:17:50+00:00"
+
+["FIRMWAREEXE.0x00387f40"]
+name = "MQTTProtocol_keepalive"
+kind = "LIBRARY"
+symbol = "MQTTProtocol_keepalive"
+status = "RELOC"
+size = 604
+note = "paho-mqtt-c 1.3.13"
+cflags = "-O3 -DNDEBUG -fPIC"
+updated_by = "match"
+updated_at = "2026-12-14T02:17:50+00:00"
+
+["FIRMWAREEXE.0x00388714"]
+name = "MQTTProtocol_writeAvailable"
+kind = "LIBRARY"
+symbol = "MQTTProtocol_writeAvailable"
+status = "RELOC"
+size = 264
+note = "paho-mqtt-c 1.3.13"
+cflags = "-O3 -DNDEBUG -fPIC"
+updated_by = "match"
+updated_at = "2026-12-14T02:17:50+00:00"
+
+["FIRMWAREEXE.0x0038c964"]
+name = "MQTTPacket_send_connect"
+kind = "LIBRARY"
+symbol = "MQTTPacket_send_connect"
+status = "RELOC"
+size = 556
+note = "paho-mqtt-c 1.3.13"
+cflags = "-O3 -DNDEBUG -fPIC"
+updated_by = "match"
+updated_at = "2026-12-14T02:17:50+00:00"
+
+["FIRMWAREEXE.0x0038cd24"]
+name = "MQTTPacket_send_subscribe"
+kind = "LIBRARY"
+symbol = "MQTTPacket_send_subscribe"
+status = "RELOC"
+size = 420
+note = "paho-mqtt-c 1.3.13"
+cflags = "-O3 -DNDEBUG -fPIC"
+updated_by = "match"
+updated_at = "2026-12-14T02:17:50+00:00"
+
+["FIRMWAREEXE.0x0038d038"]
+name = "MQTTPacket_send_unsubscribe"
+kind = "LIBRARY"
+symbol = "MQTTPacket_send_unsubscribe"
+status = "RELOC"
+size = 324
+note = "paho-mqtt-c 1.3.13"
+cflags = "-O3 -DNDEBUG -fPIC"
+updated_by = "match"
+updated_at = "2026-12-14T02:17:50+00:00"
+
+["FIRMWAREEXE.0x0038e574"]
+name = "Socket_setWriteContinueCallback"
+kind = "LIBRARY"
+symbol = "Socket_setWriteContinueCallback"
+status = "RELOC"
+size = 12
+note = "paho-mqtt-c 1.3.13"
+cflags = "-O3 -DNDEBUG -fPIC"
+updated_by = "match"
+updated_at = "2026-12-14T02:17:50+00:00"
+
+["FIRMWAREEXE.0x0038faa0"]
+name = "MQTTPersistence_close"
+kind = "LIBRARY"
+symbol = "MQTTPersistence_close"
+status = "RELOC"
+size = 144
+note = "paho-mqtt-c 1.3.13"
+cflags = "-O3 -DNDEBUG -fPIC"
+updated_by = "match"
+updated_at = "2026-12-14T02:17:50+00:00"
+
+["FIRMWAREEXE.0x0038fb30"]
+name = "MQTTPersistence_clear"
+kind = "LIBRARY"
+symbol = "MQTTPersistence_clear"
+status = "RELOC"
+size = 72
+note = "paho-mqtt-c 1.3.13"
+cflags = "-O3 -DNDEBUG -fPIC"
+updated_by = "match"
+updated_at = "2026-12-14T02:17:50+00:00"
+
+["FIRMWAREEXE.0x0038fc8c"]
+name = "MQTTPersistence_putPacket"
+kind = "LIBRARY"
+symbol = "MQTTPersistence_putPacket"
+status = "RELOC"
+size = 700
+note = "paho-mqtt-c 1.3.13"
+cflags = "-O3 -DNDEBUG -fPIC"
+updated_by = "match"
+updated_at = "2026-12-14T02:17:50+00:00"
+
+["FIRMWAREEXE.0x0038ff48"]
+name = "MQTTPersistence_remove"
+kind = "LIBRARY"
+symbol = "MQTTPersistence_remove"
+status = "RELOC"
+size = 472
+note = "paho-mqtt-c 1.3.13"
+cflags = "-O3 -DNDEBUG -fPIC"
+updated_by = "match"
+updated_at = "2026-12-14T02:17:50+00:00"
+
+["FIRMWAREEXE.0x00390120"]
+name = "MQTTPersistence_wrapMsgID"
+kind = "LIBRARY"
+symbol = "MQTTPersistence_wrapMsgID"
+status = "RELOC"
+size = 156
+note = "paho-mqtt-c 1.3.13"
+cflags = "-O3 -DNDEBUG -fPIC"
+updated_by = "match"
+updated_at = "2026-12-14T02:17:50+00:00"
+
+["FIRMWAREEXE.0x0039082c"]
+name = "MQTTPersistence_initialize"
+kind = "LIBRARY"
+symbol = "MQTTPersistence_initialize"
+status = "RELOC"
+size = 92
+note = "paho-mqtt-c 1.3.13"
+cflags = "-O3 -DNDEBUG -fPIC"
+updated_by = "match"
+updated_at = "2026-12-14T02:17:50+00:00"
+
+["FIRMWAREEXE.0x00390888"]
+name = "MQTTPersistence_unpersistQueueEntry"
+kind = "LIBRARY"
+symbol = "MQTTPersistence_unpersistQueueEntry"
+status = "RELOC"
+size = 196
+note = "paho-mqtt-c 1.3.13"
+cflags = "-O3 -DNDEBUG -fPIC"
+updated_by = "match"
+updated_at = "2026-12-14T02:17:50+00:00"
+
+["FIRMWAREEXE.0x0039094c"]
+name = "MQTTPersistence_persistQueueEntry"
+kind = "LIBRARY"
+symbol = "MQTTPersistence_persistQueueEntry"
+status = "RELOC"
+size = 452
+note = "paho-mqtt-c 1.3.13"
+cflags = "-O3 -DNDEBUG -fPIC"
+updated_by = "match"
+updated_at = "2026-12-14T02:17:50+00:00"
+
+["FIRMWAREEXE.0x00390b10"]
+name = "MQTTPersistence_restoreMessageQueue"
+kind = "LIBRARY"
+symbol = "MQTTPersistence_restoreMessageQueue"
+status = "RELOC"
+size = 964
+note = "paho-mqtt-c 1.3.13"
+cflags = "-O3 -DNDEBUG -fPIC"
+updated_by = "match"
+updated_at = "2026-12-14T02:17:50+00:00"
+
+["FIRMWAREEXE.0x00391574"]
+name = "MQTTProtocol_connect"
+kind = "LIBRARY"
+symbol = "MQTTProtocol_connect"
+status = "RELOC"
+size = 412
+note = "paho-mqtt-c 1.3.13"
+cflags = "-O3 -DNDEBUG -fPIC"
+updated_by = "match"
+updated_at = "2026-12-14T02:17:50+00:00"
+
+["FIRMWAREEXE.0x0039443c"]
+name = "Base64_decode"
+kind = "LIBRARY"
+symbol = "Base64_decode"
+status = "RELOC"
+size = 220
+note = "paho-mqtt-c 1.3.13"
+cflags = "-O3 -DNDEBUG -fPIC"
+updated_by = "match"
+updated_at = "2026-12-14T02:17:50+00:00"
+
+["FIRMWAREEXE.0x00394518"]
+name = "Base64_encode"
+kind = "LIBRARY"
+symbol = "Base64_encode"
+status = "RELOC"
+size = 248
+note = "paho-mqtt-c 1.3.13"
+cflags = "-O3 -DNDEBUG -fPIC"
+updated_by = "match"
+updated_at = "2026-12-14T02:17:50+00:00"
+
+["FIRMWAREEXE.0x0039466c"]
+name = "WebSocket_getRawSocketData.isra.0"
+kind = "LIBRARY"
+symbol = "WebSocket_getRawSocketData.isra.0"
+status = "RELOC"
+size = 464
+note = "paho-mqtt-c 1.3.13"
+cflags = "-O3 -DNDEBUG -fPIC"
+updated_by = "match"
+updated_at = "2026-12-14T02:17:50+00:00"
+
+["FIRMWAREEXE.0x00394b6c"]
+name = "WebSocket_getRawSocketData.isra.0.constprop.2"
+kind = "LIBRARY"
+symbol = "WebSocket_getRawSocketData.isra.0.constprop.2"
+status = "RELOC"
+size = 116
+note = "paho-mqtt-c 1.3.13"
+cflags = "-O3 -DNDEBUG -fPIC"
+updated_by = "match"
+updated_at = "2026-12-14T02:17:50+00:00"
+
+["FIRMWAREEXE.0x00394be0"]
+name = "WebSocket_calculateFrameHeaderSize"
+kind = "LIBRARY"
+symbol = "WebSocket_calculateFrameHeaderSize"
+status = "EXACT"
+size = 42
+note = "paho-mqtt-c 1.3.13"
+cflags = "-O3 -DNDEBUG -fPIC"
+updated_by = "match"
+updated_at = "2026-12-14T02:17:50+00:00"
+
+["FIRMWAREEXE.0x00394c0c"]
+name = "WebSocket_connect"
+kind = "LIBRARY"
+symbol = "WebSocket_connect"
+status = "RELOC"
+size = 896
+note = "paho-mqtt-c 1.3.13"
+cflags = "-O3 -DNDEBUG -fPIC"
+updated_by = "match"
+updated_at = "2026-12-14T02:17:50+00:00"
+
+["FIRMWAREEXE.0x0039545c"]
+name = "WebSocket_getch"
+kind = "LIBRARY"
+symbol = "WebSocket_getch"
+status = "RELOC"
+size = 176
+note = "paho-mqtt-c 1.3.13"
+cflags = "-O3 -DNDEBUG -fPIC"
+updated_by = "match"
+updated_at = "2026-12-14T02:17:50+00:00"
+
+["FIRMWAREEXE.0x00395b70"]
+name = "Proxy_connect"
+kind = "LIBRARY"
+symbol = "Proxy_connect"
+status = "RELOC"
+size = 488
+note = "paho-mqtt-c 1.3.13"
+cflags = "-O3 -DNDEBUG -fPIC"
+updated_by = "match"
+updated_at = "2026-12-14T02:17:50+00:00"
