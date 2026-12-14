@@ -1,15 +1,35 @@
 // TU boundary (consolidation review): single class-owned TU (Camera
-// widget slots + helpers, one -O2 flag set per rebrew-functions.toml).
-// Already consolidated; keep as one file, do not split per-slot or merge
-// -O0 ffsdk helpers (ffsdk::Mutex shim below is declaration-only).
-// 42 RELOC rows, VA-ordered anchors; spanning InputCamera (@0x21dc44+),
-// PlayCameraVideo/ShowCameraPicture and CameraFacade clusters is
-// intentional (original camera_ui.cpp TU), not fragmentation.
+// widget slots + helpers). Already consolidated in place; keep as one
+// file, do not split per-slot or merge -O0 ffsdk helpers
+// (ffsdk::Mutex shim below is declaration-only). Flags are NOT one
+// set: the 42 rows bound here (file= this TU) use the default -O2
+// cflags (rebrew-functions.toml), while the 8 Qt-gated anchors
+// (sendVideoStreamError @0x21e690, setRtmpStreamStatus @0x21e930,
+// clearCameraStreamer @0x22f7c4, closeCamera @0x22fb14,
+// setRtmpStreamStatus @0x22fea8, emitSigCloseCamera @0x230fb4,
+// emitSigOpenCamera @0x23115c, closeCamera @0x231364 -- the last
+// six CameraControl/CameraFacade Qt-gated bodies) are size-only
+// rows with per-row -O2 -std=gnu++11 -ffunction-sections + Qt
+// include path cflags and sit inside __has_include(<QtCore/QString>)
+// guards below. Anchors are VA-ordered within each flag group; the
+// two cross-group inversions (sendFrame @0x21e8c8 before
+// sendVideoStreamError @0x21e690; openCamera @0x231324 before
+// emitSigCloseCamera @0x230fb4) are the Qt-gated group boundaries,
+// not disorder -- do not interleave the groups. Spanning
+// InputCamera (@0x21dc44+), PlayCameraVideo/ShowCameraPicture and
+// CameraFacade clusters is intentional (original camera_ui.cpp TU,
+// STT_FILE showCameraPicture.cpp/playCameraVideo.cpp/InputCamera.cpp/
+// CameraControl.cpp/CameraFacade.cpp per tu-coverage.txt), not
+// fragmentation. Class-owned sectioning (2026-12-14): each class
+// section below is bannered == <Class> == with its VA span; decls
+// precede their bodies contiguously, bodies VA-sorted per group.
 // First-party FlashForge FUNCTIONs (ShowCameraPicture/
-// PlayCameraVideo/InputCamera/CameraControl/CameraFacade):
-// every row bound to this file in rebrew-functions.toml is
-// first-party kind. Qt 4.8.6 types below are stub declarations only;
-// no Qt template/inline weak symbol is defined in this TU.
+// PlayCameraVideo/InputCamera/CameraControl/CameraFacade): every
+// row bound to this file in rebrew-functions.toml is first-party
+// kind (42 FUNCTION; the 8 Qt-gated rows above are kind-less per
+// audit). Qt 4.8.6 types below are stub declarations only (real
+// headers under the Qt-gated cflags); no Qt template/inline weak
+// symbol is defined in this TU.
 
 #include <stdint.h>
 #include <string>
@@ -380,6 +400,9 @@ struct CameraFileItem {
     uint8_t data[20];
 };
 
+// ============================================================
+// == ShowCameraPicture: 0x0016cc14..0x001726a8 (STT_FILE showCameraPicture.cpp)
+// ============================================================
 // QWidget-derived (ff_batch11_print_wifi.cpp: ui at +0x20 under a 0x14
 // QWidget base; ff_batch9_qwidget_thunks.cpp _ZThn8 thunk; moc21
 // _ZTI17ShowCameraPicture base _ZTI7QDialog). Stub QWidget above is
@@ -526,6 +549,9 @@ struct Ui_PlayCameraVideo {
     QToolButton *delectBtn;  // +0x18
 };
 
+// ============================================================
+// == PlayCameraVideo: 0x001785e8..0x0017882c (STT_FILE playCameraVideo.cpp)
+// ============================================================
 class PlayCameraVideo : public QDialog {
 public:
     uint8_t pad0[0x14];
@@ -585,6 +611,10 @@ void PlayCameraVideo::setEnableBtn(bool enable)
     ui->playBtn->setEnabled(enable);
     ui->back->setEnabled(enable);
 }
+// ============================================================
+// == InputCamera: 0x0021dc44..0x0021e8c8 default -O2 + Qt-gated
+//    0x0021e690/0x0021e930 (STT_FILE InputCamera.cpp)
+// ============================================================
 // _ZTI11InputCamera @0x3e5c64 12B si_class (base _ZTI7QObject
 // @0x6a14d8), _ZTV11InputCamera @0x3e5c70 56 .rodata (slots:
 // metaObject/qt_metacast/qt_metacall/D1/D0/event...), SMO
@@ -842,6 +872,10 @@ int InputCamera::setRtmpStreamStatus(bool status)
 }
 #endif
 
+// ============================================================
+// == CameraControl: 0x0022f720..0x0022f7b0 default -O2 + Qt-gated
+//    0x0022f7c4/0x0022fb14/0x0022fea8 (STT_FILE CameraControl.cpp)
+// ============================================================
 // _ZTI13CameraControl @0x3e5dd4 12B si_class (base _ZTI7QObject
 // @0x6a14d8), _ZTV13CameraControl @0x3e5de0 56 .rodata, SMO
 // @0x3e5d68 16B super QObject. Pad keeps m_inputCamera at +0x88.
@@ -991,6 +1025,10 @@ int CameraControl::setRtmpStreamStatus(bool status)
 }
 #endif
 
+// ============================================================
+// == CameraFacade: 0x00230f20..0x00231324 default -O2 + Qt-gated
+//    0x00230fb4/0x0023115c/0x00231364 (STT_FILE CameraFacade.cpp)
+// ============================================================
 // _ZTI12CameraFacade @0x3e5ef0 12B si_class (base _ZTI7QObject
 // @0x6a14d8), _ZTV12CameraFacade @0x3e5f00 56 .rodata, SMO
 // @0x3e5e20 16B super QObject. Pad keeps m_openMutex at +0x20.

@@ -26,8 +26,9 @@
 // is a third-party LIBRARY symbol (this TU calls librtmp/Qt
 // QMutex/curl only via UND refs, defines no RTMP_*/std::/QList
 // symbols). The Nim*CB callbacks formerly here now live in
-// nim_manager.cpp (22 rows bound to this file in the toml; the 7
-// size-only rows above resolve via ADDRESS anchors).
+// nim_manager.cpp (7 rows bound to that file in the toml; the 7
+// size-only rows above resolve via ADDRESS anchors, and the 22
+// rows bound to this file are the default -O2 rows above).
 // nextRandom @0x001df264 and X264Encode @0x002265d0 are size-only
 // rows (68B/154B) that byte-match (EXACT/RELOC) via their ADDRESS
 // anchors below; startRead @0x001509d4 (452B), startWrite

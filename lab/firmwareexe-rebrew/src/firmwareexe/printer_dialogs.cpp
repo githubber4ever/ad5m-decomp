@@ -835,6 +835,9 @@ void GuiderLevelPrint::on_drop_clicked()
     close();
 }
 
+// ============================================================
+// CompletePrintDialog (STT_FILE completePrintDialog.cpp; class decl with bodies below)
+// ============================================================
 // == completePrintDialog.cpp: CompletePrintDialog 0x002354a4..0x002354cc (decl with bodies below)
 // Stock base is QDialog (_ZTI19CompletePrintDialog base _ZTI7QDialog,
 // ff_batch9_qwidget_thunks.cpp), not QWidget.
@@ -872,6 +875,9 @@ void CompletePrintDialog::on_next_clicked()
     close();
 }
 
+// ============================================================
+// GuiderWifi (STT_FILE guiderWifi.cpp; decls+bodies below)
+// ============================================================
 // == guiderWifi.cpp: GuiderWifi 0x0023773c..0x0023b348 (decls+bodies below)
 // firmwareExe .symtab: _ZN15WaitMovieDialog19instWaitMovieDialogE
 // @0x6a1dfc, OBJECT GLOBAL sec26 (.bss), size 4 (declared below via

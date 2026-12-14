@@ -39,9 +39,11 @@
 // (flashforge_app_extra.cpp), registerNimCallBack @0x254f44
 // (ff_batch8_settings_ui.cpp), nimLoginFailed @0x254fdc / nimLogout
 // @0x254fe8 (flashforge_app_extra.cpp), disconnectNim @0x255014
-// (first-party FUNCTION; Qt-gated body below, RELOC-verified --
-// declared there and called by NimDisconnectCB here; not a
-// LIBRARY/match-lib row).
+// (first-party FUNCTION; Qt-gated body below in this TU,
+// RELOC-verified and called by NimDisconnectCB here; not a
+// LIBRARY/match-lib row). Its declaration is the NimManager
+// member declared with the class below; no body for it lives
+// in flashforge_app_extra.cpp.
 // NimDisconnectCB @0x2551b0 / NimLogoutCB
 // @0x255360 consolidated here from ff_batch7_net.cpp (same
 // nimManager TU, VA-contiguous, default -O2; rebound via
