@@ -16,11 +16,25 @@
 // TU layout: consolidated -O2 UI core (MainWindow, MoreInfo,
 // MachineInfo, buzzerPlay, GuiderWifi), class blocks in VA order:
 // MainWindow 0x00044a88..0x000589b4, MoreInfo 0x0008edb4..0x000901e8,
-// MachineInfo 0x0019c134,
+// Print residuals 0x0012f334/0x00131960, MachineInfo 0x0019c134,
 // buzzerPlay 0x001a8f30..0x001a97f8, GuiderWifi 0x00237600.
 // All 30 rows: -O2 -std=gnu++11 -ffunction-sections (rebrew-functions.toml).
 // MainWindow::guiderPrintResult / showCloudDownloadProgress /
 // setPrinterStatus are anchored only in ff_batch8_ui_extra.cpp.
+// Class ownership note: the Ui::* widget structs (Ui::MainWindow
+// @450, Ui::MoreInfo @511, Ui::MachineInfo @535, Ui::GuiderWifi
+// @603, Ui::Print @613, all inside namespace Ui @449..629) are
+// distinct types from the global QDialog-derived classes below
+// (MachineInfo @399, Print @669, MainWindow @713, MoreInfo @1361,
+// GuiderWifi @1691); do not merge the pairs. Global decls sit in
+// the header region (before MainWindow methods that use
+// Print::instPrint @1241 and MachineInfo::instMachineInfo @1305)
+// while definitions stay in strict VA order at the tail; moving
+// either half would break the other. Sibling fragments of these
+// classes bound in main_window.cpp / ff_batch11_*.cpp /
+// print_ui.cpp / flashforge_ui.cpp stay separate: rejoining needs
+// rebinding file= rows in rebrew-functions.toml (outside this
+// lane) and the -O2 flags here must not merge with -O0 ffsdk TUs.
 
 // ============================================================
 // Qt & common stubs

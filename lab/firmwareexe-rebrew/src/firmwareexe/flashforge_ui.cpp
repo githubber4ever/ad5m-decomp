@@ -23,6 +23,16 @@
 // (getAppConnection @0x1b1108) and Guider* residuals. None of
 // these blocks may absorb sibling-bound VAs without a toml
 // rehome; do not hand-edit toml or duplicate ADDRESS anchors.
+// Flag audit (2026-12-14): this TU's 55 rows carry no per-row
+// cflags in rebrew-functions.toml (project-default -O2 from
+// rebrew-project.toml, no -ffunction-sections/-std pin), unlike
+// ff_batch10_ui_core.cpp (-O2 -std=gnu++11 -ffunction-sections,
+// 30 rows) whose MoreInfo (0x8edb4..0x901e8) and Print
+// (0x12f334/0x131960) blocks VA-interleave with the MoreInfo/
+// Print residuals here (0x8ea28..0x91350, 0x1305a8..0x131458).
+// VA interleaving alone does not justify merging: flags differ
+// and both bindings are toml-owned, so these blocks stay split
+// until a rehome unifies flags and file= rows together.
 #include <stdint.h>
 #include <stddef.h>
 #include <string>

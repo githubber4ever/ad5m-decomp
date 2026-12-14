@@ -1,3 +1,12 @@
+// TU layout: moc_License.cpp fragment (License::qt_static_metacall
+// .part.0 @0x0026d908 + full @0x0026d928, 30B+8B). Project-default
+// -O2 flags (no per-row cflags in rebrew-functions.toml); sibling
+// moc fragments ff_batch9_moc08/moc10 (MaintenanceDialog/SetFanDialog
+// @0x0026df4c/@0x0026d998) are VA-adjacent but distinct moc units
+// with distinct classes; keep separated per moc ownership.
+// License::qt_metacall @0x0026d95c is bound in moc_metacall.cpp
+// (kept unanchored here, see tail note); License body/canon layout
+// live in ff_batch11_dialogs.cpp/ff_batch7_ui2.cpp.
 #include <stdint.h>
 
 struct QMetaObject {
