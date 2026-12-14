@@ -505,7 +505,7 @@ void *ProgressDialog::qt_metacast(const char *_clname)
 }
 
 // Stock local is _ZL38qt_meta_stringdata_WIFINAMESPACE__Wifi
-// @0x3dc590, 399B .rodata (double underscore: moc encodes "::" as
+// @0x3d8d30, 399B .rodata (double underscore: moc encodes "::" as
 // "_"); single-underscore spelling mangles to a nonexistent
 // _ZL37... symbol. String content is the full moc blob in stock;
 // this TU holds only the classname prefix qt_metacast compares.
