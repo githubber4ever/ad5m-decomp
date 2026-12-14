@@ -4,7 +4,11 @@
 // Class-owned bodies only: sibling CloudClient methods
 // (0x2c7070 C1/C2, 0x2c73a8..0x2c8704) and UpdateServerImpl methods
 // (0x2cb548 C1/C2, 0x2cb930..0x2cef2c) stay in their bound batch TUs
-// pending rehome; do not duplicate here.
+// pending rehome; do not duplicate here. Cross-file consolidation
+// into cloudclient.cpp/updateserverimpl.cpp needs new files + toml
+// rebind outside allowed paths; blocks stay grouped by class here
+// (CloudClient 0x2c72c0..0x2c73c8, then ffupserver::UpdateServerImpl
+// 0x2cb870 + 0x2ce560 download). All 4 rows RELOC, same -O0 flags.
 #include <stdint.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -292,7 +296,7 @@ ffupserver::UpdateServerImpl::~UpdateServerImpl()
     pthread_attr_destroy(&m_threadAttr);
 }
 
-// 0x002ce560 (no ADDRESS anchor: toml name is download(async), anchor name download mismatches and the record is skipped; bare VA retained -- toml now binds this VA+file to the mangled download symbol, RELOC)
+// 0x002ce560 (no ADDRESS anchor: toml name is download(async), anchor name download mismatches and the record is skipped; bare VA retained -- toml now binds this VA+file to the mangled download symbol, RELOC). Verified by rebrew test: adding the mangled SYMBOL anchor makes metadata.bindings skip this row (3/4 tested), so keep bare VA here.)
 int ffupserver::UpdateServerImpl::download(const DownloadParam &param,
                                const std::function<void(int, const std::string &)> &cb,
                                const std::function<void(PackageType, double, double)> &progressCb)

@@ -19,6 +19,16 @@
 // Print residuals 0x0012f334/0x00131960, MachineInfo 0x0019c134,
 // buzzerPlay 0x001a8f30..0x001a97f8, GuiderWifi 0x00237600.
 // All 30 rows: -O2 -std=gnu++11 -ffunction-sections (rebrew-functions.toml).
+// Consolidation (scoped lane): cross-file rehome to e.g.
+// mainwindow.cpp/machineinfo.cpp needs new files + toml rebind
+// outside allowed paths, so class blocks stay in strict VA order
+// in this one TU; each class block below carries a VA-range
+// banner. MachineInfo decl (@418) precedes MainWindow bodies
+// only because changeMainwindow @0x00058778 constructs it
+// (new MachineInfo @1335); its sole body stays at 0x0019c134.
+// Print decl (@697) likewise precedes MainWindow via instPrint
+// @1241; its bodies stay at 0x0012f334/0x00131960. Do not move
+// either decl to its body block: that breaks the earlier use.
 // MainWindow::guiderPrintResult / showCloudDownloadProgress /
 // setPrinterStatus are anchored only in ff_batch8_ui_extra.cpp.
 // Class ownership note: the Ui::* widget structs (Ui::MainWindow
@@ -1384,7 +1394,7 @@ void MainWindow::guiderCompleteGoBuild()
 }
 
 // ============================================================
-// MoreInfo
+// MoreInfo (0x0008edb4..0x000901e8, 4 bound bodies here)
 // ============================================================
 
 class MoreInfo : public QDialog {
@@ -1506,9 +1516,10 @@ void MoreInfo::on_pcbFan_clicked()
 }
 
 // ============================================================
-// Print (class defined before MainWindow above for Print::instPrint;
-// definitions in VA order)
+// Print residuals (0x0012f334, 0x00131960; rest in print_ui.cpp)
 // ============================================================
+// Print decl sits before MainWindow above for Print::instPrint;
+// definitions stay here in VA order.
 
 // Print::initPrintStep (0x12f334) and Print::trim (0x131960) also live
 // in print_ui.cpp (same -O2 Print TU, VA-interleaved there); their
@@ -1565,7 +1576,7 @@ std::string Print::trim(const std::string &str)
 
 
 // ============================================================
-// MachineInfo
+// MachineInfo (0x0019c134; decl @418 above for changeMainwindow)
 // ============================================================
 
 // ADDRESS: FIRMWAREEXE 0x0019c134
@@ -1595,7 +1606,7 @@ void MachineInfo::doTranslationLabel()
 }
 
 // ============================================================
-// buzzerPlay
+// buzzerPlay (0x001a8f30..0x001a97f8, 4 bound bodies here)
 // ============================================================
 
 struct PthreadMutexGuard {
@@ -1706,7 +1717,7 @@ bool buzzerPlay::stop()
 }
 
 // ============================================================
-// GuiderWifi
+// GuiderWifi (0x00237600, 1 bound body here)
 // ============================================================
 
 namespace WIFINAMESPACE {

@@ -131,7 +131,10 @@ public:
 // moc_language.cpp) requires creating/rebinding files outside
 // this run's allowed paths (rebrew source rehome), so bodies
 // stay grouped class-owned here in VA order; no VA move is
-// possible here without touching forbidden files.
+// possible here without touching forbidden files. In-file
+// grouping already matches stock: SelectFilament bodies
+// 0x1195d8..0x1196e4 first, Language pressed+clicked
+// 0x1248c0..0x126f8c second, both -O2 plain.
 
 namespace Ui {
 class SelectFilament;

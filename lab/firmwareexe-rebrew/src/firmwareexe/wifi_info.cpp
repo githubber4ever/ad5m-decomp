@@ -40,7 +40,12 @@
 // the 0 enumerator is evidenced). Enum enumerators stay *_0
 // singletons: no binary evidence was found in-tree assigning named
 // values beyond 0 (ctors store only the 0 enumerator), so do not
-// invent WPA/EAP level names. Hand-rolled QString stub (one void* d,
+// invent WPA/EAP level names. Consolidation: this TU is
+// already the class-owned fragment (14 bodies, VA order, plain
+// -O2); the flag-split tail in ff_batch11_print_wifi.cpp cannot
+// merge here without breaking codegen (above), so no code
+// moves in this lane.
+// Hand-rolled QString stub (one void* d,
 // 4B on ARM32) kept over real Qt4 header: this TU's rebrew cflags
 // have no Qt include path recorded (headers_hash empty) and real
 // Qt4 QString would change copy/assign codegen; siblings using real

@@ -89,6 +89,9 @@ class XMLVisitor;
 // at compatible -O0 but are outside this run's allowed paths, so
 // cross-file merge/rebind is blocked; bodies stay class-grouped here.
 // Never merge -O0 tinyxml2 with -O2 Qt TUs.
+// Consolidation: rename to tinyxml2_oss.cpp needs a new file +
+// toml rebind (10 sourceless rows above) outside allowed paths;
+// bodies stay VA-ordered within this single -O0 -fPIC TU.
 
 template<bool>
 struct LongFitsIntoSizeTMinusOne {

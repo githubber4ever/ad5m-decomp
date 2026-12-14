@@ -22,6 +22,13 @@
 // staged headers (build/upstream-libs/qt-4.8.6/include) emit no
 // LIBRARY rows here. The unanchored qt_metacall bridge below
 // delegates to QDialog and is not a separate row.
+// Consolidation: rename to moc_weightadjust.cpp needs a new file
+// + toml rebind outside allowed paths (and moc_* method-split
+// policy above forbids folding in metaObject/qt_metacast/
+// qt_metacall bodies owned by moc_meta_object/moc_metacast/
+// moc_metacall.cpp), so this TU stays the qt_static_metacall
+// fragment only; bodies below stay in VA order (part.0, full,
+// then unbound qt_metacall bridge).
 
 #include <stddef.h>
 
