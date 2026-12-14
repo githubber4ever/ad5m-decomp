@@ -13,6 +13,11 @@
 // _ZN10GuiderWifi25staticMetaObjectExtraDataE @0x003e6a40 (8B)}.
 class GuiderWifi : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e64c0, super=QDialog)
+    // .symtab: instGuiderWifi @0x6a24e4 4B .bss sec26; staticMetaObject
+    // @0x3e64c0 16B .rodata sec15 (super _ZN7QDialog16staticMetaObjectE
+    // @0x6a14c8 .bss sec26, in imported Qt lib); declared-only.
+    static GuiderWifi *instGuiderWifi;
+    static const QMetaObject staticMetaObject;
 public:
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_hideOneLableDialog()

@@ -13,6 +13,10 @@
 // _ZN11PolarClient25staticMetaObjectExtraDataE @0x003de8f0 (8B)}.
 class PolarClient : public QObject /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003de320, super=QObject)
+    // .symtab: staticMetaObject @0x3de320 16B .rodata sec15 (super
+    // _ZN7QObject16staticMetaObjectE @0x6a14b8 .bss sec26, in imported
+    // Qt lib); no inst* singleton in .symtab; declared-only.
+    static const QMetaObject staticMetaObject;
 public:
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_Register_success()

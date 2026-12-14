@@ -1,5 +1,7 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'UpdateManager.cpp'
- * Total: 51 funcs (36,600 B), unmatched: 29 funcs */
+ * Total: 51 funcs (36,600 B), unmatched: 28 funcs (328 B matched)
+ * versionDetail 0x00154824 (328B) matched RELOC
+ * (mqtt_update_mgr.cpp) and was removed 2026-12-14. */
 
 // ADDRESS: 0x00037950
 // SYMBOL: _GLOBAL__sub_I__ZN13UpdateManagerC2Ev
@@ -24,10 +26,6 @@
 // ADDRESS: 0x00154554
 // SYMBOL: _ZN13UpdateManager22buildUpdateDescriptionERKN10ffupserver17PackageUpdateInfoEb
 // DEMANGLED: UpdateManager::buildUpdateDescription(ffupserver::PackageUpdateInfo const&, bool)  (718 B)
-
-// ADDRESS: 0x00154824
-// SYMBOL: _ZN13UpdateManager13versionDetailERK7QStringRiS3_S3_
-// DEMANGLED: UpdateManager::versionDetail(QString const&, int&, int&, int&)  (328 B)
 
 // ADDRESS: 0x0015496c
 // SYMBOL: _ZN13UpdateManager11checkUpdateER15current_version

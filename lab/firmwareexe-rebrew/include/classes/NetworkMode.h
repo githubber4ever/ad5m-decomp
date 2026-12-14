@@ -13,6 +13,11 @@
 // _ZN11NetworkMode25staticMetaObjectExtraDataE @0x003e5408 (8B)}.
 class NetworkMode : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e5210, super=QDialog)
+    // .symtab: instNetworkMode @0x6a239c 4B .bss sec26; staticMetaObject
+    // @0x3e5210 16B .rodata sec15 (super _ZN7QDialog16staticMetaObjectE
+    // @0x6a14c8 .bss sec26, in imported Qt lib); declared-only.
+    static NetworkMode *instNetworkMode;
+    static const QMetaObject staticMetaObject;
 public:
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   on_switchMode_clicked()
