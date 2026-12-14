@@ -15,6 +15,12 @@
 // and `source binding rebind` refuses .cpp targets (see
 // ff_batch8_singletons.cpp header), so keep bindings split; do not
 // duplicate bodies (anchor conflict).
+// Consolidation re-verified 2026-12-14 (rebrew 6.154.0): `source
+// rehome <VA>=<this-file>` still refuses qualified C++ names
+// (Serial::Serial) and bare :NAME corrupts name/symbol; `source
+// binding rebind` still refuses .cpp targets. Cross-file merge
+// into serial.cpp/qtlog.cpp therefore remains blocked; this
+// file stays the single binding home for its 4 VAs, VA-ordered.
 #include <stdint.h>
 #include <stddef.h>
 #include <stdio.h>

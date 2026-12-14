@@ -8,6 +8,12 @@
 // moc_metacall.cpp), but folding them into one moc_delaydialog.cpp needs
 // `rebrew source rehome`, which refuses C++ method names (see
 // ff_batch8_singletons.cpp header), so keep moc_*.cpp split.
+// Consolidation re-verified 2026-12-14 (rebrew 6.154.0): rehome /
+// rebind blockers above unchanged (rebind: "replacement is
+// outside the target/shared source discovery roots"; rehome
+// without :NAME refuses DelayDialog::qt_static_metacall).
+// Dispatcher @0x0026d380 in moc_metacall.cpp is only caller-
+// anchored here via unanchored qt_metacall below; keep split.
 #include <stdint.h>
 
 struct QMetaObject {
