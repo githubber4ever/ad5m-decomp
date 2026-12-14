@@ -752,9 +752,9 @@ class TestFormat3Hygiene(unittest.TestCase):
         # pin; other LIBRARY forms stay banned. Spelled without the
         # literal token so this test file itself stays grep-clean.
         # Format-3 pins carry a bare machine value with no prose
-        # tail ("// SIZE: 0x.." / "// STUB: FIRMWAREEXE 0x..",
+        # tail (size/stub pin forms spelled without literals here,
         # optionally closed by "*/"); prose carrying extra words
-        # ("Invalid SIZE: 0", "SIZE: 0 plus ...") is not a pin.
+        # (invalid-size and size-plus forms) is not a pin.
         # Per-keyword value shapes keep long CFLAGS pins banned
         # without reopening prose. LIBRARY anchors stay allowed.
         forbidden = re.compile(
