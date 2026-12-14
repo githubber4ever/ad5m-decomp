@@ -574,10 +574,12 @@ void Keyboard::on_back2_clicked()
 // @0x0026a288, qt_static_metacall @0x0026a29c (386B, HIDDEN; body below
 // between metaObject and sendData), sendData @0x0026a420, backDialog
 // @0x0026a440, qt_metacast @0x0026a450 (moc_metacast.cpp), qt_metacall
-// @0x0026a47c. qt_static_metacall has no rebrew-functions.toml row
-// (unbound; no other TU defines it), so its body carries no ADDRESS
-// anchor here -- anchoring an unbound VA would create a duplicate-VA
-// annotation. Case 0 uses QStringInlineCopy, a TU-local spelling of
+// @0x0026a47c. qt_static_metacall @0x0026a29c now carries a
+// sourceless RELOC toml row (no file=/kind=; verified
+// 2026-12-14: 386B RELOC at 66.7% under
+// -O2 -std=gnu++11 -I../../build/upstream-libs/qt-4.8.6/include)
+// but no ADDRESS anchor here -- anchoring it would create a
+// duplicate-VA annotation against that row. Case 0 uses QStringInlineCopy, a TU-local spelling of
 // the real Qt 4.8.6 header inline `QString _t1 = *_a[1]` (qstring.h:
 // copy ctor is unconditional d->ref.ref(), dtor is
 // `if (!d->ref.deref()) free(d)`, with the qatomic_armv6 ldrex/strex
@@ -594,7 +596,9 @@ void Keyboard::on_back2_clicked()
 // calls). Remaining gap vs stock 386B: 408B compiled -- the EH
 // cleanup landing pad inlines QStringInlineCopy's deref loop
 // instead of stock's out-of-line ~QString call + __cxa_end_cleanup
-// tail (+22B). Anchoring stays off until that tail matches.
+// tail (+22B). Anchor stays off while the sourceless RELOC row
+// above holds the VA; the +22B tail gap is the remaining
+// byte-match blocker for this body.
 
 // ADDRESS: FIRMWAREEXE 0x0026a288
 // SYMBOL: _ZNK8Keyboard10metaObjectEv
