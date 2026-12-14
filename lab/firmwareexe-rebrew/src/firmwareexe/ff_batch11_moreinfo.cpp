@@ -1083,23 +1083,28 @@ struct MachineInfo {
     QWidget *weightWidget;           // 0xfc
     QPushButton *btnWeight;          // 0x100
     QPushButton *btnWeightIcon;      // 0x104
-    // setupUi @0x1a2f70 stores "uploadWidget" at +0x108 and
-    // btnUpload at +0x10c, but on_btnUpload_pressed/released
-    // @0x19c930/0x19c9c4 load [ui+0x108] for btnUpload->setStyleSheet
-    // and [ui+0x110] for btnUploadIcon (ff_batch10_ui_core.cpp
-    // btnUploadLogs +0x10c notes the same split). Handler offsets
-    // win in this TU (they are what compiles to the binary), so
-    // btnUpload stays at +0x108 and +0x10c is the setupUi-only
-    // uploadWidget/btnUpload slot, kept as named pad so the
-    // handler layout is not shifted.
-    QPushButton *btnUpload;          // 0x108 (handlers; setupUi: uploadWidget)
-    // +0x10c: ff_batch10_ui_core.cpp Ui::MachineInfo spells this
-    // slot btnUploadLogs (QAbstractButton*, doTranslationLabel
-    // setText "Upload logs" @+0x10c there). No handler in this TU
-    // loads +0x10c (on_btnUpload_pressed @0x19c930 loads +0x108/+0x110);
-    // typed QPushButton* (same size) with the sibling-evidenced
-    // name instead of the opaque setupUi spelling.
-    QPushButton *btnUploadLogs;      // 0x10c
+    // setupUi @0x1a2f70 (verified 2026-12-14): str [r4,#264] @0x1a5072
+    // stores the QWidget ctor result (parent [r4,#248]=frame4) and
+    // setObjectName("uploadWidget" @0x3bdb38) @0x1a5088 -> +0x108 is
+    // uploadWidget. str [r4,#268] @0x1a50e4 stores the QPushButton
+    // ctor (parent [r4,#264]) + setObjectName("btnUpload" @0x3bdb48)
+    // @0x1a50fa -> +0x10c is btnUpload; btnUploadIcon @+0x110
+    // (str #272 @0x1a5158, name @0x3bdb54). Handlers
+    // on_btnUpload_pressed/released @0x19c930/0x19c9c4 load
+    // [ui+0x108] @0x19c946/0x19c9da for the pressed/released
+    // QPushButton stylesheet and [ui+0x110] for btnUploadIcon, i.e.
+    // the stock handler applies its stylesheet to the uploadWidget
+    // slot (a QWidget* in setupUi) -- offsets/types as compiled
+    // here must keep +0x108 as the handler target to stay RELOC.
+    // Spell +0x108 QWidget* (stock setupUi type); handlers below
+    // call setStyleSheet on it (identical PLT target as via
+    // QPushButton*, verified by direct Linaro compile diff).
+    // ff_batch10_ui_core.cpp spells +0x10c btnUploadLogs from
+    // doTranslationLabel's setText("Upload logs") there; that slot
+    // is stock btnUpload here (setObjectName evidence above wins
+    // for this TU; doTranslationLabel lives in that sibling TU).
+    QWidget *uploadWidget;           // 0x108 "uploadWidget" (handler target, below)
+    QPushButton *btnUpload;          // 0x10c "btnUpload" (no handler load here)
     QPushButton *btnUploadIcon;      // 0x110
 };
 } // namespace Ui
@@ -1219,7 +1224,7 @@ void MachineInfo::on_btnLogs_released()
 // SYMBOL: _ZN11MachineInfo20on_btnUpload_pressedEv
 void MachineInfo::on_btnUpload_pressed()
 {
-    ui->btnUpload->setStyleSheet("QPushButton{text-align:left;font:18px;color:#FFFFFF;border:none;background-color:#454545;border-radius:5px;}QPushButton:focus{outline:none;}");
+    ui->uploadWidget->setStyleSheet("QPushButton{text-align:left;font:18px;color:#FFFFFF;border:none;background-color:#454545;border-radius:5px;}QPushButton:focus{outline:none;}");
     ui->btnUploadIcon->setStyleSheet("border:0px;background-image: url(:/res/icon/info/more_c.png);");
 }
 
@@ -1227,7 +1232,7 @@ void MachineInfo::on_btnUpload_pressed()
 // SYMBOL: _ZN11MachineInfo21on_btnUpload_releasedEv
 void MachineInfo::on_btnUpload_released()
 {
-    ui->btnUpload->setStyleSheet("QPushButton{text-align:left;font:18px;color:#FFFFFF;border:none;border-radius:5px;background-color:#3E3E3E;}QPushButton:focus{outline:none;}");
+    ui->uploadWidget->setStyleSheet("QPushButton{text-align:left;font:18px;color:#FFFFFF;border:none;border-radius:5px;background-color:#3E3E3E;}QPushButton:focus{outline:none;}");
     ui->btnUploadIcon->setStyleSheet("border:0px;background-image: url(:/res/icon/info/more.png);");
 }
 

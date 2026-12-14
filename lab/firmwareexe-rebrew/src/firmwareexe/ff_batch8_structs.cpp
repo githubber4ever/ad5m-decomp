@@ -133,12 +133,18 @@ struct StatusDetail {
     // 0x2c87a8, "TargetTemps" (0x6171e4) from stack+0x48 from
     // +0x6c/+0x70 (= detail +0x50/+0x54) @0x2c87e0/0x2c880c; both
     // arrays are the JSON append loops of this function, serialized
-    // @0x2c8e46 ("CurTemps") / 0x2c8e66 ("TargetTemps"). Component
-    // names follow ff_batch8_final_o0.cpp's canonical Pair spelling
-    // (curTemp/targetTemp): curTemps.{curTemp,targetTemp} are the
-    // two current temps, targetTemps likewise. int[2] shape only;
-    // copy ops in this TU touch Pair as ints (codegen-neutral rename).
-    struct Pair { int curTemp; int targetTemp; };
+    // @0x2c8e46 ("CurTemps") / 0x2c8e66 ("TargetTemps"). Both words
+    // of curTemps are appended to the CurTemps JSON array
+    // (ldr [r3,#100] @0x2c877c, ldr [r3,#104] @0x2c87a8, PrinterStatus
+    // base), so curTemps.{first,second} are the two current temps;
+    // likewise targetTemps.{first,second} (#108 @0x2c87e0, #112
+    // @0x2c880c) are the two target temps. The former
+    // curTemp/targetTemp component names falsely implied
+    // targetTemps.targetTemp at detail+0x54 is a target temp while
+    // curTemps.targetTemp at +0x4c would be one too; renamed
+    // first/second (position only, no binary name evidenced).
+    // int[2] shape only; copy ops touch Pair as ints (codegen-neutral).
+    struct Pair { int first; int second; };
     Pair curTemps;                 // +0x48 (CurTemps int array)
     Pair targetTemps;              // +0x50 (TargetTemps int array)
     int platformCurTemp;           // +0x58
