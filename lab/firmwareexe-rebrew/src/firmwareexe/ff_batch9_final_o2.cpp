@@ -178,6 +178,12 @@ enum APIType { API_0 = 0, API_1 = 1, API_5 = 5 };
 class SerialObject : public QObject { // _ZTI12SerialObject base _ZTI7QObject @0x6a14d8 (include/classes/SerialObject.h); pointer-only use here, mangling unchanged
 public:
     void setSaveConfig(bool v);
+    // Canonical _ZN12SerialObject13apiClientOpenEv @0xb6750 is void
+    // (SerialObject.h/serial_object.cpp: 6B tail thunk to
+    // ClientAPI::clientOpen). This TU declares int deliberately:
+    // stock on_pidSave_clicked @0x90b66 does `bl apiClientOpen;
+    // cmp r0,#0; blt`, i.e. it consumes clientOpen's forwarded r0,
+    // so the int spelling is required for exact codegen here.
     int apiClientOpen();
     QString sendGcodeCmd(QString cmd, bool wait, APIType type, bool a, bool b);
 };
