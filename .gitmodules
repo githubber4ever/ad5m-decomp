@@ -2,35 +2,44 @@
 	path = third_party/aliyun-oss-cpp-sdk
 	url = https://github.com/aliyun/aliyun-oss-cpp-sdk.git
 	shallow = true
+	ignore = all
 [submodule "third_party/paho.mqtt.c"]
 	path = third_party/paho.mqtt.c
 	url = https://github.com/eclipse-paho/paho.mqtt.c.git
 	shallow = true
+	ignore = all
 [submodule "third_party/paho.mqtt.cpp"]
 	path = third_party/paho.mqtt.cpp
 	url = https://github.com/eclipse-paho/paho.mqtt.cpp.git
 	shallow = true
+	ignore = all
 [submodule "third_party/zlib"]
 	path = third_party/zlib
 	url = https://github.com/madler/zlib.git
 	shallow = true
+	ignore = all
 [submodule "third_party/libqrencode"]
 	path = third_party/libqrencode
 	url = https://github.com/fukuchi/libqrencode.git
 	shallow = true
+	ignore = all
 [submodule "third_party/rtmpdump"]
 	path = third_party/rtmpdump
 	url = https://github.com/mirror/rtmpdump.git
 	shallow = true
+	ignore = all
 [submodule "third_party/klipper"]
 	path = third_party/klipper
 	url = https://github.com/Klipper3d/klipper.git
 	shallow = true
+	ignore = all
 [submodule "third_party/n32g45x-sdk"]
 	path = third_party/n32g45x-sdk
 	url = https://github.com/NSING-Community/N32G45x-SDK.git
 	shallow = true
+	ignore = all
 [submodule "third_party/qt"]
 	path = third_party/qt
 	url = https://github.com/qt/qt.git
 	shallow = true
+	ignore = all
