@@ -236,6 +236,7 @@ static struct {
 typedef char s_asyncGlobals_size_must_be_0x88[sizeof(s_asyncGlobals) == 0x88 ? 1 : -1];
 #endif
 
+/* Log @0x38f7ec (symtab 0x38f7ed+Thumb) 188B GLOBAL HIDDEN FUNC sec13. */
 extern void Log(int level, int trace, const char *format, ...);
 
 // ADDRESS: FIRMWAREEXE 0x00382020
@@ -362,6 +363,8 @@ void MQTTAsync_sleep(int seconds)
     StackTrace_exit(__func__, 111, 0, 3);
 }
 
+/* Paho_thread_lock/unlock_mutex @0x390fb4/0x390fb8 4B GLOBAL HIDDEN
+ * FUNC sec13 (symtab stores Thumb VA+1). */
 extern int Paho_thread_lock_mutex(void *mutex);
 extern int Paho_thread_unlock_mutex(void *mutex);
 

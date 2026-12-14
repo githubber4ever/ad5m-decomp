@@ -185,6 +185,8 @@ class QLabel : public QWidget {};
 class QPushButton : public QWidget {};
 class QToolButton : public QWidget {};
 class QTimer;
+class SerialObject;
+class QMovie;
 struct Ui_Print;
 namespace Ui {
 struct Home;
@@ -208,8 +210,15 @@ struct SetTempDialog;
 // MainWindow::showGuiderWidget (mainWindow.cpp, 0x00046b6c)
 // ============================================================
 
+// _ZTI10OrcaServer @0x3e5bac (12B, .rodata) base _ZTI7QObject
+// @0x6a14d8; staticMetaObject @0x3e5410 superdata == QObject's
+// @0x6a14b8; _ZTV10OrcaServer @0x3e5bb8 (56B) = QObject slots only.
 class OrcaServer : public QObject {};
 
+// _ZTI10MainWindow @0x3d47fc (12B, .rodata) base _ZTI11QMainWindow
+// @0x6a12f8; staticMetaObject @0x3d2c20 superdata ==
+// _ZN11QMainWindow16staticMetaObjectE @0x6a1260; _ZTV10MainWindow
+// @0x3d4808 (256B).
 class MainWindow : public QMainWindow {
 public:
     struct Ui {
@@ -248,7 +257,7 @@ public:
     // only via stub QString (4B) -- named here with offsets evidenced
     // there; pad0 end unchanged so +0x148/+0x198 are identical.
     uint8_t pad_head[0x10];
-    void *m_serial;         // +0x14 (SerialObject* canonical)
+    SerialObject *m_serial; // +0x14 (canonical; fwd-declared pointer, layout-only here)
     QString m_videoFile;    // +0x18 (stub QString 4B, canonical)
     uint8_t pad0[0x148 - 0x1c];
     OrcaServer *m_orcaServer; // +0x148
@@ -290,6 +299,7 @@ enum SetTempType {
     TEMP_PLATFORM = 3
 };
 
+// _ZTI13SetTempDialog @0x3db280 (12B, .rodata) base _ZTI7QDialog.
 class SetTempDialog : public QDialog {
 public:
     // ff_batch11_kb_temp.cpp SetTempDialog: Ui::SetTempDialog* ui
@@ -308,6 +318,8 @@ public:
     SetTempDialog(SetTempType type, int temp, QWidget *parent = 0);
 };
 
+// _ZTI4Home @0x3d4bac (12B, .rodata) base _ZTI7QDialog; _ZTV4Home
+// @0x3d4bb8 (264B).
 class Home : public QDialog {
 public:
     // ui +0x14 per canonical Ui::Home* (ff_batch11_dialogs.cpp
@@ -360,6 +372,7 @@ enum ShowFilesFromWhere {
     SHOW_FILES_LOCAL = 1
 };
 
+// _ZTI12ShowFileList @0x3d5250 (12B, .rodata) base _ZTI7QDialog.
 class ShowFileList : public QDialog {
 public:
     // Canonical head per ff_batch11_print_wifi.cpp ShowFileList:
@@ -486,6 +499,8 @@ public:
 };
 }
 
+// _ZTI11NetworkWifi @0x3d94c4 (12B, .rodata) base _ZTI7QDialog;
+// _ZTV11NetworkWifi @0x3d94d0 (264B).
 class NetworkWifi : public QDialog {
 public:
     // .symtab _ZN11NetworkWifi15instNetworkWifiE @0x6a1e2c, 4B sec26 (.bss).
@@ -533,6 +548,8 @@ struct PrintSetInfo {
     std::string s_2;
 };
 
+// _ZTI5Print @0x3ddd2c (12B, .rodata) base _ZTI7QDialog;
+// _ZTV5Print @0x3ddd38 (264B).
 class Print : public QDialog {
 public:
     // Splits per canonical ff_batch11_print_wifi.cpp Print
@@ -552,7 +569,7 @@ public:
     // +0xbc, m_zOffsetBase +0xc0, m_progressValue +0x100,
     // m_printStatus +0x110, m_coolFan/m_chamberFan region +0x3dc.
     uint8_t pad_54[0x0c];
-    void *m_serial;               // +0x60 (SerialObject* canonical)
+    SerialObject *m_serial;       // +0x60 (canonical)
     uint8_t pad_64[0x01];
     bool m_bPrepared;             // +0x65
     uint8_t pad_66[0x32];
@@ -564,7 +581,7 @@ public:
     bool m_autoCalibClose_a7;     // +0xa7
     bool m_autoCalibClose_a8;     // +0xa8
     uint8_t pad_a9[0x07];
-    void *m_tvocMovie;            // +0xb0 (QMovie* canonical)
+    QMovie *m_tvocMovie;          // +0xb0 (canonical)
     bool m_tvocOrangeShown;       // +0xb4
     bool m_tvocGreenShown;        // +0xb5
     uint8_t pad_b6[0x02];
@@ -687,6 +704,10 @@ void NimManager::registerNimCallBack()
 // CloudDecompressingDialog::closeDialog
 // ============================================================
 
+// _ZTI24CloudDecompressingDialog @0x3e8214 (12B, .rodata) base
+// _ZTI7QDialog @0x6a17f0; _ZTV24CloudDecompressingDialog
+// @0x3e8220 (264B); staticMetaObject @0x3e8190 superdata ==
+// _ZN7QDialog16staticMetaObjectE @0x6a14c8.
 class CloudDecompressingDialog : public QDialog {
 public:
     // firmwareExe .symtab: _ZN24CloudDecompressingDialog28instCloudDecompressingDialogE

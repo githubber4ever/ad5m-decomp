@@ -7,6 +7,7 @@
 #include <QtGui/QPushButton>
 #include <QtGui/QWidget>
 #include <QtGui/QLineEdit>
+#include <QtGui/QMainWindow>
 #include <QtGui/QToolButton>
 #include <QtCore/QTimer>
 #include <unistd.h>
@@ -61,7 +62,14 @@ enum Icon_Type {
     Icon_Type_1 = 1
 };
 
-class SerialObject {
+// _ZTI12SerialObject @0x3d820c (12B, .rodata) base word 0x6a14d8 =
+// _ZTI7QObject; staticMetaObject @0x3d7bc0 superdata 0x6a14b8 =
+// _ZN7QObject16staticMetaObjectE; _ZTV12SerialObject @0x3d8218 (56B)
+// slots metaObject/qt_metacast/qt_metacall/D1/D0 then QObject
+// timerEvent... -- stock SerialObject:public QObject, not a plain
+// class. Declaration-only base: this TU only calls non-virtual
+// methods through m_serial, so mangling/offsets are unchanged.
+class SerialObject : public QObject {
 public:
     QString sendGcodeCmd(QString cmd, bool b1 = true, APIType api = APIType_0, bool b2 = false, bool b3 = false);
     QString cmdShaperCalibration();
@@ -88,19 +96,35 @@ public:
 
 GetConfigFile *getConfigFile();
 
-class MainWindow {
+// _ZTI10MainWindow @0x3d47fc (12B, .rodata) base word 0x6a12f8 =
+// _ZTI11QMainWindow; staticMetaObject @0x3d2c20 superdata 0x6a1260 =
+// _ZN11QMainWindow16staticMetaObjectE. Stock MainWindow:public
+// QMainWindow (cf. ff_batch8_settings_ui.cpp). Declaration-only:
+// this TU only dereferences instMainWindow (pointer-sized), so
+// codegen is unchanged.
+class MainWindow : public QMainWindow {
 public:
+    // _ZN10MainWindow14instMainWindowE @0x6a1878, 4B OBJECT GLOBAL
+    // sec26 (.bss); no g_mainWindow symbol exists.
     static MainWindow *instMainWindow;
     bool getHomeCompleted();
 };
 
-class Print {
+// _ZTI5Print @0x3ddd2c (12B, .rodata) base word 0x6a17f0 =
+// _ZTI7QDialog; staticMetaObject @0x3dcca8 superdata 0x6a14c8 =
+// _ZN7QDialog16staticMetaObjectE. Stock Print:public QDialog.
+// Declaration-only here (only instPrint NULL-test, pointer-sized).
+class Print : public QDialog {
 public:
+    // _ZN5Print9instPrintE @0x6a20fc, 4B OBJECT GLOBAL sec26 (.bss).
     static Print *instPrint;
 };
 
 class AutoCloseDialog : public QDialog {
 public:
+    // _ZN15AutoCloseDialog19instAutoCloseDialogE @0x6a226c, 4B
+    // OBJECT GLOBAL sec26 (.bss); _ZTI15AutoCloseDialog @0x3e16b4
+    // (12B, .rodata) base _ZTI7QDialog @0x6a17f0.
     static AutoCloseDialog *instAutoCloseDialog;
     // ui +0x14 per ff_batch7_ui.cpp AutoCloseDialog::setLabelText
     // @0x198a64 (UiLabel4* {widget@+0,label@+4}); bytes here keep
@@ -111,6 +135,9 @@ public:
 
 class ConfirmDialog : public QDialog {
 public:
+    // _ZN13ConfirmDialog17instConfirmDialogE @0x6a1de0, 4B OBJECT
+    // GLOBAL sec26 (.bss); _ZTI13ConfirmDialog @0x3d864c (12B,
+    // .rodata) base _ZTI7QDialog @0x6a17f0.
     static ConfirmDialog *instConfirmDialog;
     uint8_t pad14[0x18 - 0x14];
     ConfirmDialog(Icon_Type icon, QString msg, QString btn, QWidget *parent = 0);
@@ -137,6 +164,8 @@ enum ShowCameraImageVideo {
 // QWidget::show via QDialog.
 class ShowCameraPicture : public QDialog {
 public:
+    // _ZN17ShowCameraPicture21instShowCameraPictureE @0x6a2160, 4B
+    // OBJECT GLOBAL sec26 (.bss).
     static ShowCameraPicture *instShowCameraPicture;
     uint8_t pad14[0x80 - 0x14];
     ShowCameraPicture(ShowCameraImageVideo type, QWidget *parent = 0);
@@ -237,6 +266,11 @@ public:
 // m_serial/ui offsets below are unchanged.
 class Settings : public QDialog {
 public:
+    // _ZN8Settings16staticMetaObjectE @0x3d5370, 16B OBJECT GLOBAL
+    // sec15 (.rodata): superdata/stringdata/data/extradata =
+    // QDialog::staticMetaObject / qt_meta_stringdata_Settings
+    // @0x3d5380 (1550B) / qt_meta_data_Settings @0x3d5990 (1380B,
+    // methods=66) / staticMetaObjectExtraData @0x3d6018.
     static const QMetaObject staticMetaObject;
     static QString tr(const char *s, const char *c = 0) { return staticMetaObject.tr(s, c); }
 

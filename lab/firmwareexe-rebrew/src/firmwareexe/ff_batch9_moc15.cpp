@@ -57,6 +57,14 @@
 // -- matching qt_static_metacall switch below. Using QWidget as
 // direct base (previous) made _ZTI base and staticMetaObject super
 // wrong and dropped the QDialog layer from the dispatch chain.
+// _ZTV11NetworkMode @0x3e5300 (264B, .rodata): header words
+// [0, _ZTI11NetworkMode], primary AP slots 0..2 =
+// metaObject/qt_metacast/qt_metacall @0x2702f0/0x270324/0x270350,
+// D1/D0 @0x1e68b0/0x1e6a58 at AP slots 3/4, QWidget/QDialog slots
+// from slot 5; secondary QPaintDevice AP at +0xec (above):
+// offset-to-top -8, _ZTI, _ZThn8_D1 @0x1e6a50, _ZThn8_D0 @0x1e6a6c.
+// _ZTS11NetworkMode @0x3e52e4 (14B, .rodata) = "11NetworkMode".
+// staticMetaObjectExtraData @0x3e5408 (8B, GLOBAL HIDDEN) = {0,0}.
 
 #include <stdint.h>
 #include <stddef.h>
@@ -168,7 +176,7 @@ class NetworkMode : public QDialog {
 public:
     uint8_t pad0[0x14 - sizeof(QDialog)]; // +0x08..+0x13 QWidget/QPaintDevice storage (see above); 0x0c stub / 0 real Qt
     // Stock singleton: _ZN11NetworkMode15instNetworkModeE @0x6a239c
-    // (4B OBJECT GLOBAL, .bss; settings_ui.cpp/ff_batch11_mainwindow.cpp
+    // (4B OBJECT GLOBAL sec26, .bss; settings_ui.cpp/ff_batch11_mainwindow.cpp
     // spelling). Declared-only here (no odr-use in this TU, so no
     // symbol emitted; static, no layout effect).
     static NetworkMode *instNetworkMode;
