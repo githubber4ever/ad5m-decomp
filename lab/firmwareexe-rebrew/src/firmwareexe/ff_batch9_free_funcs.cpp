@@ -40,13 +40,16 @@
 // NetworkHot/ExtruderTypeInfo qt_static_metacall rows @0x0026af2c/
 // @0x002701c8 (first-party moc fragments, RELOC 140B/170B) moved to
 // ff_batch7_moc.cpp; their toml rows were file-less verdicts.
-// Verified via `rebrew match-lib --dry-run` (2026-12-14 recheck):
-// libstdc++ 5 (3 EXACT, 2 RELOC, 170B), libgcc/libsupc++ 0 new,
+// Verified via `rebrew match-lib --dry-run --json` (recheck):
+// libstdc++.a 5 (3 EXACT, 2 RELOC, 170B: _Rep_M_dispose part.2/.3,
+// _Sp_counted_base _M_destroy, ctype do_widen/do_narrow);
 // libc_nonshared.a 5 (1 EXACT, 4 RELOC, 96B: __libc_csu_init/fini,
-// __stat/__fstat/stat64); paho.mqtt.c --source-dir 74 (41 EXACT,
-// 33 RELOC, 3580B). All are sourceless candidates not yet in toml;
-// recording them needs toml owner (`match-lib --apply`), outside
-// this file's scope. No binding change here.
+// __stat/__fstat/stat64 -- matches above bind firmwareExe names
+// stat/__fstat/stat64, verified in .symtab). No libgcc.a exists in
+// the pinned Linaro 4.9.4 tree (libgcc_eh.a/libsupc++.a are the
+// shipped helpers). All are sourceless candidates not yet recorded
+// as LIBRARY rows; `match-lib --apply` writes rebrew-functions.toml
+// (toml owner's scope, not this TU). No binding change here.
 // ============================================================
 
 extern bool qRegisterResourceData(int version, const unsigned char *tree,

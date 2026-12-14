@@ -4,8 +4,8 @@
 // FileManager asyncCopy/_removeDir/copy, 0x00279278..0x002795dc
 // NetworkServer::startup/crcData/receiveThread, 0x0027ab50..
 // 0x0027ad2c NetworkSocket send/recv, 0x0027b0ac..0x0027b8e4 Utils
-// split/killall/system, 0x0027cdac..0x0027d4c4 ZipImpl
-// uncompress/getFileCrc. Class declarations for all six classes are
+// split/killall/system, 0x0027c2c4..0x0027d4c4 ZipImpl
+// compress/uncompress/getFileCrc. Class declarations for all six classes are
 // hoisted above the bodies; only bodies follow, in VA order.
 // Companions in ff_batch8_ffsdk*.cpp / ff_batch9_o0_sdk*.cpp /
 // ff_batch11_o0_socket.cpp stay bound there (toml), not moved here.

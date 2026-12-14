@@ -4,10 +4,9 @@
 // (Qt 4.8.6-generated moc code for FlashForge classes); no QtCore/
 // QtGui LIBRARY rows are bound in this TU — Qt itself is DT_NEEDED.
 // Real Qt 4.8.6 headers when built with the Qt include path
-// (__has_include pattern as ff_batch9_free_funcs.cpp /
-// moc_serial_object.cpp); stub fallback below reproduces the exact
-// moc codegen under the default no-Qt cflags recorded in
-// rebrew-functions.toml. Stock QMetaObject is 16B
+// (__has_include pattern as moc_serial_object.cpp); stub fallback
+// below reproduces the exact moc codegen under the default no-Qt
+// cflags recorded in rebrew-functions.toml. Stock QMetaObject is 16B
 // (superdata/stringdata/data/extraData); every staticMetaObject is
 // 16B .rodata (e.g. SerialObject @0x3d7bc0, NetworkHot @0x3daa40).
 // TU boundary: this file is the consolidated moc TU (all -O2,
