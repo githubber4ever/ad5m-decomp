@@ -190,19 +190,22 @@ struct Ui_MainWindow {
     QWidget *guiderWidget;       // +0x04 (was w04)
     QToolButton *btnNext08;      // +0x08 "Next" (ff_batch11_mainwindow.cpp, setupUi @0x5e304)
     QWidget *languageWidget;     // +0x0c (ff_batch11_mainwindow.cpp)
-    QPushButton *btnChinese;     // +0x10 (ff_batch11_mainwindow.cpp)
-    QPushButton *btnEnglish;     // +0x14 (ff_batch11_mainwindow.cpp)
-    QPushButton *btnJapanese;    // +0x18 (ff_batch11_mainwindow.cpp)
-    QPushButton *btnGerman;      // +0x1c (ff_batch11_mainwindow.cpp)
-    QPushButton *btnFrence;      // +0x20 (ff_batch11_mainwindow.cpp, stock spelling)
-    QPushButton *btnSpanish;     // +0x24 (ff_batch11_mainwindow.cpp)
-    QPushButton *btnKorean;      // +0x28 (ff_batch11_mainwindow.cpp)
-    QPushButton *btnItaliano;    // +0x2c (ff_batch11_mainwindow.cpp)
-    QPushButton *btnPortuguese;  // +0x30 (ff_batch11_mainwindow.cpp)
-    QPushButton *btnTurkish;     // +0x34 (ff_batch11_mainwindow.cpp)
-    QPushButton *btnRussian;     // +0x38 (ff_batch11_mainwindow.cpp)
-    QPushButton *btnChineseTra;  // +0x3c (ff_batch11_mainwindow.cpp)
-    QPushButton *btnPolish;      // +0x40 (ff_batch11_mainwindow.cpp)
+    // Language buttons +0x10..+0x40 are QToolButton (setupUi ctor PLT
+    // 0x2efc8 -> _ZN11QToolButtonC1EP7QWidget at each store, e.g.
+    // +0x10 @0x5e524; canonical main_window.cpp/ff_batch11_mainwindow.cpp).
+    QToolButton *btnChinese;     // +0x10
+    QToolButton *btnEnglish;     // +0x14
+    QToolButton *btnJapanese;    // +0x18
+    QToolButton *btnGerman;      // +0x1c
+    QToolButton *btnFrence;      // +0x20 (stock spelling)
+    QToolButton *btnSpanish;     // +0x24
+    QToolButton *btnKorean;      // +0x28
+    QToolButton *btnItaliano;    // +0x2c
+    QToolButton *btnPortuguese;  // +0x30
+    QToolButton *btnTurkish;     // +0x34
+    QToolButton *btnRussian;     // +0x38
+    QToolButton *btnChineseTra;  // +0x3c
+    QToolButton *btnPolish;      // +0x40
     QPushButton *drop;           // +0x44 (was btnSkip44)
     QLabel *selectLan;           // +0x48 (was label48)
     QWidget *mainWidget;         // +0x4c (was w4c)
@@ -291,6 +294,12 @@ public:
     void showCloudDownloadProgress();
     void setPrinterStatus(bool busy, bool paused);
 };
+// Offset pins (non-polymorphic stub: pads from +0 keep stock offsets).
+typedef char UiMainWindow_drop_at_0x44[__builtin_offsetof(Ui_MainWindow, drop) == 0x44 ? 1 : -1];
+typedef char UiMainWindow_mainWidget_at_0x4c[__builtin_offsetof(Ui_MainWindow, mainWidget) == 0x4c ? 1 : -1];
+typedef char MainWindowUiExtra_ui_at_0x198[__builtin_offsetof(MainWindow, ui) == 0x198 ? 1 : -1];
+typedef char MainWindowUiExtra_cloud_at_0x130[__builtin_offsetof(MainWindow, m_cloudState) == 0x130 ? 1 : -1];
+typedef char MainWindowUiExtra_flash_at_0x2e0[__builtin_offsetof(MainWindow, m_flashClient) == 0x2e0 ? 1 : -1];
 
 // ADDRESS: FIRMWAREEXE 0x000449e0
 // SYMBOL: _ZN10MainWindow17guiderPrintResultEb

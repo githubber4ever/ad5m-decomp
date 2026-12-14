@@ -147,6 +147,12 @@ public:
     QString identity() const;
     QString connect() const;
 };
+// Offset pins (sizeof 0x24 per wifi_info.cpp canonical order).
+typedef char WifiInfo_ssid_at_0x00[__builtin_offsetof(WifiInfo, m_ssid) == 0x00 ? 1 : -1];
+typedef char WifiInfo_identity_at_0x08[__builtin_offsetof(WifiInfo, m_identity) == 0x08 ? 1 : -1];
+typedef char WifiInfo_locked_at_0x14[__builtin_offsetof(WifiInfo, m_locked) == 0x14 ? 1 : -1];
+typedef char WifiInfo_connect_at_0x20[__builtin_offsetof(WifiInfo, m_connect) == 0x20 ? 1 : -1];
+typedef char WifiInfo_size_0x24[(sizeof(WifiInfo) == 0x24) ? 1 : -1];
 
 // Layout s_0@+0x00, pad@+0x04, s_1@+0x0c, s_2@+0x10 per
 // ff_batch9_struct_dtors.cpp wifi_ap_t dtor (0x000db7c8); only the
@@ -392,6 +398,10 @@ public:
     void on_copy_clicked();
     void on_btnBoxLevel_clicked();
 };
+// Offset pins (real QDialog base ends +0x14).
+typedef char PreBuild_ui_at_0x14[__builtin_offsetof(PreBuild, ui) == 0x14 ? 1 : -1];
+typedef char PreBuild_path_at_0x1c[__builtin_offsetof(PreBuild, m_filePath) == 0x1c ? 1 : -1];
+typedef char PreBuild_level_at_0x7c[__builtin_offsetof(PreBuild, m_bLevel) == 0x7c ? 1 : -1];
 
 // ADDRESS: FIRMWAREEXE 0x00099a18
 // SYMBOL: _ZN8PreBuild17on_remove_clickedEv
@@ -512,6 +522,14 @@ public:
     void sig_copySuccessful();
     void sig_copyFail();
 };
+// Offset pins (real QDialog base ends +0x14; +0x14 is m_selectedList).
+typedef char ShowFileList_list_at_0x14[__builtin_offsetof(ShowFileList, m_selectedList) == 0x14 ? 1 : -1];
+typedef char ShowFileList_queue_at_0x20[__builtin_offsetof(ShowFileList, m_queue) == 0x20 ? 1 : -1];
+typedef char ShowFileList_from_at_0x2c[__builtin_offsetof(ShowFileList, m_fromWhere) == 0x2c ? 1 : -1];
+typedef char ShowFileList_path_at_0x38[__builtin_offsetof(ShowFileList, m_curPath) == 0x38 ? 1 : -1];
+typedef char ShowFileList_ui_at_0x40[__builtin_offsetof(ShowFileList, ui) == 0x40 ? 1 : -1];
+typedef char ShowFileList_sort_at_0xbc[__builtin_offsetof(ShowFileList, m_sortType) == 0xbc ? 1 : -1];
+typedef char ShowFileList_mode_at_0xd8[__builtin_offsetof(ShowFileList, m_bSelectMode) == 0xd8 ? 1 : -1];
 
 // ADDRESS: FIRMWAREEXE 0x00067988
 // SYMBOL: _ZN12ShowFileList22slot_click_btn_pressedEv
@@ -714,6 +732,13 @@ public:
     void hideOneLableDialog();
     std::string trim(const std::string &str);
 };
+// Offset pins (real Qt base ends +0x14; see ui note above).
+typedef char NetworkWifi_ui_at_0x14[__builtin_offsetof(NetworkWifi, ui) == 0x14 ? 1 : -1];
+typedef char NetworkWifi_status_at_0x24[__builtin_offsetof(NetworkWifi, m_wifiStationStatusCache) == 0x24 ? 1 : -1];
+typedef char NetworkWifi_info_at_0x3c[__builtin_offsetof(NetworkWifi, m_info) == 0x3c ? 1 : -1];
+typedef char NetworkWifi_timer_at_0x60[__builtin_offsetof(NetworkWifi, m_wifiTimer) == 0x60 ? 1 : -1];
+typedef char NetworkWifi_wifi_at_0x64[__builtin_offsetof(NetworkWifi, m_wifi) == 0x64 ? 1 : -1];
+typedef char NetworkWifi_state_at_0x84[__builtin_offsetof(NetworkWifi, m_connectState) == 0x84 ? 1 : -1];
 
 // ADDRESS: FIRMWAREEXE 0x000dc690
 // SYMBOL: _ZN11NetworkWifi18openOneLabelDialogE7QString
@@ -1169,6 +1194,16 @@ public:
     void on_exclude_clicked();
     void slot_beforeM114(QString file);
 };
+// Offset pins (mirrors print_ui.cpp Print pins; real QDialog base).
+typedef char PrintPW_ui_at_0x2c[__builtin_offsetof(Print, ui) == 0x2c ? 1 : -1];
+typedef char PrintPW_mutex_at_0x50[__builtin_offsetof(Print, m_mutex) == 0x50 ? 1 : -1];
+typedef char PrintPW_speed_at_0xb8[__builtin_offsetof(Print, m_speed) == 0xb8 ? 1 : -1];
+typedef char PrintPW_coolFan_at_0x3dc[__builtin_offsetof(Print, m_coolFan) == 0x3dc ? 1 : -1];
+typedef char PrintPW_chamberFan_at_0x3e4[__builtin_offsetof(Print, m_chamberFan) == 0x3e4 ? 1 : -1];
+typedef char PrintPW_setInfo_at_0x3ec[__builtin_offsetof(Print, m_printSetInfo) == 0x3ec ? 1 : -1];
+typedef char PrintPW_exclude_at_0x424[__builtin_offsetof(Print, m_exclude) == 0x424 ? 1 : -1];
+typedef char UiPrintPW_back_at_0x1b0[__builtin_offsetof(Ui_Print, back) == 0x1b0 ? 1 : -1];
+typedef char UiPrintPW_size_0x1b8[(sizeof(Ui_Print) == 0x1b8) ? 1 : -1];
 
 // ADDRESS: FIRMWAREEXE 0x0012f0b4
 // SYMBOL: _ZN5Print18doTranslationLabelEv
@@ -1263,6 +1298,10 @@ public:
 
     bool isMqttOnline();
 };
+// Offset pins (real QObject base ends +0x08).
+typedef char HttpCmdManager_stop_at_0x08[__builtin_offsetof(HttpCmdManager, m_stop) == 0x08 ? 1 : -1];
+typedef char HttpCmdManager_mqtt_at_0x09[__builtin_offsetof(HttpCmdManager, m_mqttOnline) == 0x09 ? 1 : -1];
+typedef char HttpCmdManager_mutex_at_0x14[__builtin_offsetof(HttpCmdManager, m_mutex) == 0x14 ? 1 : -1];
 
 // ADDRESS: FIRMWAREEXE 0x001d58e0
 // SYMBOL: _ZN14HttpCmdManager12isMqttOnlineEv

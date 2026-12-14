@@ -103,9 +103,11 @@ public:
     // per ctor/initWidget @0x11fa30 stores: +0x30 ExtruderType
     // (ctor arg), +0x34 m_state, +0x38 zeroed in initWidget
     // (str [r4,#56] @0x11fb4a; name unattested, neutral m_field38
-    // as in dialogs LoadFilament split). m_field24/+0x28 likewise
-    // only zero-init attested (@0x11fb46/@0x11fb48), names kept
-    // neutral per dialogs canonical. No member accessed in this
+    // as in dialogs LoadFilament split). +0x24/+0x28 are
+    // m_retryCount/m_elapsedSec per dialogs canonical
+    // (UnloadFilament::doLoadProgress @0x11e91c: ++,[+0x24]>2;
+    // ++/s at +0x28; zeroed @0x11fb46/@0x11fb48 here). No member
+    // accessed in this
     // TU; layout-only, codegen unchanged.
     // Order correction vs dialogs canonical + LoadFilament: dialogs
     // UnloadFilament splits +0x2d..+0x34 as pad then m_state@+0x34
@@ -124,8 +126,8 @@ public:
     QTimer *m_timer;               // +0x18 (was void*)
     SerialObject *m_serial;        // +0x1c (was void*)
     int m_targetTemp;              // +0x20 (220 @0x11fb4c)
-    int m_field24;                 // +0x24 (zeroed @0x11fb46; neutral, dialogs twin)
-    int m_field28;                 // +0x28 (zeroed @0x11fb48; neutral, dialogs twin)
+    int m_retryCount;              // +0x24 (zeroed @0x11fb46; doLoadProgress @0x11e91c ++,>2)
+    int m_elapsedSec;              // +0x28 (zeroed @0x11fb48; doLoadProgress @0x11e91c ++/s)
     bool m_isIdle;                 // +0x2c (strb 0 @0x11fb42)
     uint8_t pad_2d[0x30 - 0x2d];
     ExtruderType m_extruderType;   // +0x30 (ctor arg @0x1201d0; hidden in dialogs pad)
@@ -152,6 +154,13 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
+// Offset pins (stub QWidget is vptr-only; pad_00 keeps stock offsets).
+typedef char UnloadFilament_ui_at_0x14[__builtin_offsetof(UnloadFilament, ui) == 0x14 ? 1 : -1];
+typedef char UnloadFilament_retry_at_0x24[__builtin_offsetof(UnloadFilament, m_retryCount) == 0x24 ? 1 : -1];
+typedef char UnloadFilament_elapsed_at_0x28[__builtin_offsetof(UnloadFilament, m_elapsedSec) == 0x28 ? 1 : -1];
+typedef char UnloadFilament_extruder_at_0x30[__builtin_offsetof(UnloadFilament, m_extruderType) == 0x30 ? 1 : -1];
+typedef char UnloadFilament_state_at_0x34[__builtin_offsetof(UnloadFilament, m_state) == 0x34 ? 1 : -1];
+typedef char UnloadFilament_field38_at_0x38[__builtin_offsetof(UnloadFilament, m_field38) == 0x38 ? 1 : -1];
 // ADDRESS: FIRMWAREEXE 0x0026b418
 // SYMBOL: _ZN14UnloadFilament18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0
 // ADDRESS: FIRMWAREEXE 0x0026b488
