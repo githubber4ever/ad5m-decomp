@@ -57,6 +57,11 @@ public:
 // Canonical Serial layout per ff_batch10_serial_qtlog.cpp (ctor
 // Serial(dev,s2,s3)): m_fd +0x08, m_dev/m_s2/m_s3 +0x0c/+0x10/+0x14,
 // m_oldTermios/m_newTermios 60B each +0x18/+0x54, m_buf +0x90.
+// Full tail (+0x94..+0xa8) named per ff_batch10_serial_qtlog.cpp
+// header evidence (recv/recvLine asm: m_bufSize init 4096, m_bufPos
+// +0x98, m_bufLen +0x9c, fd_set pair +0xa0/+0xa4 init 5/0, m_shutDown
+// +0xa8); ~Serial/m_buf here do not touch the tail, so spelling it
+// documents sizeof (0xac) with no codegen change.
 class Serial : public QObject {
 public:
     int m_fd;                    // +0x08
@@ -66,6 +71,12 @@ public:
     struct termios m_oldTermios; // +0x18 (60B)
     struct termios m_newTermios; // +0x54 (60B)
     char *m_buf;                 // +0x90
+    int m_bufSize;               // +0x94 (ctor init 4096)
+    int m_bufPos;                // +0x98 (recv consumed offset)
+    int m_bufLen;                // +0x9c (recv buffered length)
+    int m_fdSet0;                // +0xa0 (fd_set word 0, init 5)
+    int m_fdSet1;                // +0xa4 (fd_set word 1)
+    int m_shutDown;              // +0xa8
 
     int close();
     virtual ~Serial();

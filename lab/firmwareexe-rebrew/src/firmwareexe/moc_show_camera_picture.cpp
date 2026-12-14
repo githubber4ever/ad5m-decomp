@@ -12,6 +12,9 @@
 // names; batched two-VA form refuses shared definition), then
 // name/symbol restored to the qualified/mangled forms.
 
+#include <stdint.h>
+#include <vector>
+
 struct QMetaObject {
     // Stock: OBJECT size 16, .rodata (e.g.
     // _ZN17ShowCameraPicture16staticMetaObjectE @0x3de8f8:
@@ -60,9 +63,38 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
+// Canonical data layout per camera_ui.cpp / ff_batch11_print_wifi.cpp
+// (verified offsets; this moc TU's bodies dispatch slots only and
+// touch no member, so naming the layout below is codegen-neutral).
+// QWidget base is 0x14 in stock (ui at +0x20 under it); the stub
+// QWidget above is vptr-only, so pad0 keeps +0x18..+0x7c aligned.
+// QList<QString> stays opaque padding: real QList regresses the
+// print_wifi ShowCameraPicture rows (ff_batch11_print_wifi.cpp note).
+struct Ui_ShowCameraPicture;
+struct CameraFileItem {
+    uint8_t data[20];
+};
+enum ShowCameraImageVideo {
+    ShowCamera_Image = 0,
+    ShowCamera_Video = 1
+};
+
 class ShowCameraPicture : public QDialog { // _ZTI17ShowCameraPicture base _ZTI7QDialog
 public:
     static const QMetaObject staticMetaObject;
+    uint8_t pad0[0x14];                 // +0x00..+0x13 (QWidget base)
+    uint8_t m_selectedList[4];          // +0x18 QList<QString>
+    uint8_t pad1[4];
+    Ui_ShowCameraPicture *ui;           // +0x20
+    std::vector<CameraFileItem> m_files; // +0x24 (12B)
+    ShowCameraImageVideo m_mode;        // +0x30
+    uint8_t pad3[4];
+    void *m_picBtns[4];                 // +0x38 QPushButton*
+    void *m_checkBoxes[4];              // +0x48 QCheckBox*
+    uint8_t pad4[0x6c - 0x58];
+    int m_page;                         // +0x6c
+    uint8_t pad5[0x7c - 0x70];
+    bool m_bSelectMode;                 // +0x7c
     void on_back_clicked();
     void on_up_pressed();
     void on_down_pressed();

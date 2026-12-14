@@ -57,8 +57,11 @@ static inline QDebug qCritical() { return QDebug(QtCriticalMsg); }
 
 namespace ffsdk {
 // Canonical layout per ffsdk.cpp (also ff_batch7_controllers.cpp):
-// one pthread_mutex_t (24B on ARM32). Used only for InputCamera's
-// tail mutexes below, whose offsets were proven in camera_ui.cpp.
+// one pthread_mutex_t (24B on ARM32). Used for InputCamera's
+// m_rtmpMutex/m_errorMutex/m_runningMutex/m_exitMutex below, whose
+// offsets were proven in camera_ui.cpp. Trivially-copyable member
+// (no ctor/dtor declared): this TU touches only +0x33c/+0x340, so
+// the member spelling changes no codegen; ffsdk.cpp owns the locks.
 class Mutex {
 public:
     pthread_mutex_t m_mutex;
@@ -109,7 +112,8 @@ public:
     // +0x348 m_transforImageError (0x21df14 ldrb [r4,#0x348] under
     // mutex +0x354), +0x34c m_streamFlag (D2 0x221f02 str.w 0),
     // +0x350 m_canSendFrame (camera_ui sendFrame).
-    uint8_t pad0[0x20];             // +0x00..+0x1f
+    void *vptr;                     // +0x00 (QObject vptr, camera_ui.cpp InputCamera : public QObject; _ZTV11InputCamera @0x3e5c70)
+    uint8_t pad0[0x1c];             // +0x04..+0x1f
     bool m_rtmpStreamStatus;        // +0x20
     uint8_t pad21[3];               // +0x21..+0x23
     ffsdk::Mutex m_rtmpMutex;       // +0x24 (24B -> 0x3c)

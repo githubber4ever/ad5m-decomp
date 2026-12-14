@@ -127,10 +127,17 @@ public:
 // Canonical layout per ff_batch9_o0_sdk.cpp makeFileInfo @0x2751bc
 // (type store +0x00, size +0x04, mtime +0x08, name string +0x0c,
 // user string +0x10); sizeof stays 0x14 (5 words), offsets unchanged.
-// FileType enum spelled as int here to avoid pulling the enum
-// redefinition used in ff_batch9_o0_sdk.cpp (TYPE_NONE/FILE/DIR).
+// FileType spelled as the canonical enum (ff_batch9_o0_sdk.cpp /
+// ff_batch8_ffsdk.cpp); asyncEntryListThread here touches only
+// vector<FileInfo>/cb, so the enum tag changes no codegen.
+enum FileType {
+    TYPE_NONE = 0,
+    TYPE_FILE = 1,
+    TYPE_DIR = 2
+};
+
 struct FileInfo {
-    int type;            // +0x00 (FileType: 0 none, 1 file, 2 dir)
+    FileType type;       // +0x00
     unsigned int size;   // +0x04
     long mtime;          // +0x08
     std::string name;    // +0x0c
@@ -175,26 +182,92 @@ void curl_easy_cleanup(void *curl);
 void free(void *ptr);
 }
 
+class NetworkManager;
+
+// Canonical CloudClient head types per ff_batch8_structs.cpp
+// (PrinterInfo/StatusDetail/PrinterStatus ctors + status2json
+// JSON keys; sizes 0x30/0x70/0x90). Member names there are
+// binary-evidenced (registrationCode @+0x00 ... authToken @+0x2c;
+// StatusDetail printerName @+0x00 ... estimateLengthLeft @+0x6c;
+// PrinterStatus registrationCode @+0x00 ... snapshot @+0x8c).
+// generateSnapshot here touches only the snapshot slots, so
+// spelling the head with these types (was uint8_t blobs) is
+// layout-identical and codegen-neutral.
+struct PrinterInfo {
+    std::string registrationCode; // +0x00
+    std::string printerName;      // +0x04
+    std::string vid;              // +0x08
+    std::string pid;              // +0x0c
+    std::string sn;               // +0x10
+    std::string mac;              // +0x14
+    std::string printerType;      // +0x18
+    std::string measure;          // +0x1c
+    int extruderCount;            // +0x20
+    int extruderSepCount;         // +0x24
+    std::string version;          // +0x28
+    std::string authToken;        // +0x2c (sizeof = 0x30)
+};
+
+struct StatusDetail {
+    std::string printerName;      // +0x00
+    std::string registrationCode; // +0x04
+    std::string firmwareVersion;  // +0x08
+    std::string printerType;      // +0x0c
+    std::string measure;          // +0x10
+    std::string ipAddress;        // +0x14
+    int door;                     // +0x18
+    int filament;                 // +0x1c
+    int cumulativeFilament;       // +0x20
+    std::string jobId;            // +0x24
+    std::string jobStatus;        // +0x28
+    int jobErrorCode;             // +0x2c
+    std::string gcodePath;        // +0x30
+    std::string gcodeName;        // +0x34
+    std::string tmpModel;         // +0x38
+    std::string support;          // +0x3c
+    int printProgress;            // +0x40
+    int duration;                 // +0x44
+    struct Pair { int a; int b; };
+    Pair curTemps;                // +0x48
+    Pair targetTemps;             // +0x50
+    int platformCurTemp;          // +0x58
+    int platformTargetTemp;       // +0x5c
+    int downloadProgress;         // +0x60
+    int estimateTime;             // +0x64
+    int estimateLengthRight;      // +0x68
+    int estimateLengthLeft;     // +0x6c (sizeof = 0x70)
+};
+
+struct PrinterStatus {
+    std::string registrationCode; // +0x00
+    std::string sn;               // +0x04
+    std::string mac;              // +0x08
+    std::string authToken;        // +0x0c
+    std::string status;           // +0x10
+    int errorCode;                // +0x14
+    std::string message;          // +0x18
+    StatusDetail detail;          // +0x1c (0x70)
+    std::string snapshot;         // +0x8c (sizeof = 0x90)
+};
+
+struct StatusRsp;
+
 // Canonical CloudClient layout per ff_batch8_cloud_upserver.cpp
 // (verified there vs ctor/setter/getter disassembly; offsets
 // unchanged here): head +0x00..+0x157 typed below (m_netMgr/
 // m_baseUrl/m_printerInfo +0x00/+0x04/+0x08, mutexes/callbacks to
 // +0x140 m_connMutex), snapshot slots +0x158.. as before.
-// generateSnapshot touches only the snapshot slots, so spelling
-// the head with the canonical types (opaque PrinterInfo/Status
-// sizes 0x30/0x90, pthread_mutex_t 0x18) is layout-identical and
-// eliminates the raw head_storage_0x158 blob.
 class CloudClient {
 public:
-    void *m_netMgr;                        // +0x00 NetworkManager*
-    std::string m_baseUrl;                 // +0x04
-    uint8_t m_printerInfo[0x30];           // +0x08 PrinterInfo (12 strings/ints, ff_batch8_structs.cpp)
-    pthread_mutex_t m_infoMutex;           // +0x38
-    uint8_t m_status[0x90];                // +0x50 PrinterStatus (strings + StatusDetail 0x70)
+    NetworkManager *m_netMgr;                // +0x00
+    std::string m_baseUrl;                   // +0x04
+    PrinterInfo m_printerInfo;               // +0x08 (0x30)
+    pthread_mutex_t m_infoMutex;             // +0x38
+    PrinterStatus m_status;                  // +0x50 (0x90)
     pthread_mutex_t m_statusMutex;         // +0xe0
     int m_interval;                        // +0xf8
     pthread_mutex_t m_intervalMutex;       // +0xfc
-    void (*m_notifyCb)(void *, void *);    // +0x114 (StatusRsp* opaque here)
+    void (*m_notifyCb)(void *, StatusRsp *); // +0x114
     void *m_notifyCtx;                     // +0x118
     pthread_mutex_t m_notifyMutex;         // +0x11c
     bool m_connStatus;                     // +0x134
@@ -206,6 +279,7 @@ public:
     void *m_snapCtx;                         // +0x15c
     std::string m_snapshot;                  // +0x160
     pthread_mutex_t m_snapMutex;             // +0x164
+    pthread_t m_thread;                      // +0x17c (ff_batch8_cloud_upserver.cpp)
 
     void updateSnapshot(const std::string &path);
     int generateSnapshot();
@@ -232,9 +306,14 @@ struct MemoryBuf {
     size_t cap;
 };
 
+// Canonical ::NetworkManager per ff_batch8_cloud_upserver.cpp
+// (ctor/getTimeout/setTimeout/download): m_timeout +0x00,
+// m_mutex +0x04 (24B). get() here reads m_timeout only; spelling
+// the mutex documents sizeof with no codegen change.
 class NetworkManager {
 public:
-    int m_timeout;
+    long m_timeout;          // +0x00
+    pthread_mutex_t m_mutex; // +0x04
     static size_t write_func_common(void *ptr, size_t size, size_t nmemb, void *userdata);
     int get(const std::string &url, std::string &resp);
 };

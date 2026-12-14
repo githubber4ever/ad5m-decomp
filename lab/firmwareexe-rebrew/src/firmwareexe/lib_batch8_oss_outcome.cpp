@@ -32,7 +32,14 @@ public:
     OssError(OssError &&);
     ~OssError();
 private:
-    uint32_t data_[4];
+    // Canonical per oss_sdk.cpp (code_/message_/requestId_/host_,
+    // 4x std::string = 16B; Outcome ctor stores r_ at +0x18).
+    // Spelled as std::string here (was uint32_t[4]); Outcome copy/move
+    // codegen must stay byte-identical -- verified by rebrew test.
+    std::string code_;
+    std::string message_;
+    std::string requestId_;
+    std::string host_;
 };
 
 class Error {
