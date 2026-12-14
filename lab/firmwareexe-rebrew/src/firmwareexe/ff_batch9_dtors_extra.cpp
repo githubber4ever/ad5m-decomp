@@ -135,8 +135,22 @@ public:
     int m_shutDown;              // +0xa8
 
     int close();
+    static int close(int fd);
     virtual ~Serial();
 };
+
+// ADDRESS: FIRMWAREEXE 0x000b2ed0
+// SYMBOL: _ZN6Serial5closeEi
+int Serial::close(int fd)
+{
+    while (1) {
+        int ret = ::close(fd);
+        if (ret >= 0 || errno != EINTR) {
+            return ret;
+        }
+        qWarning() << "close" << "IOBase: close interrupted, close again";
+    }
+}
 
 // ADDRESS: FIRMWAREEXE 0x000b30c8
 // SYMBOL: _ZN6SerialD1Ev
