@@ -50,6 +50,20 @@ public:
 namespace mqtt {
 class delivery_token;
 class message;
+// Base per _ZTIN11MqttManager12MqttCallbackE @0x39842c base word
+// +8 = 0x398180 _ZTIN4mqtt8callbackE (8B WEAK OBJECT .rodata) and
+// canonical ff_batch7_extra.cpp mqtt::callback stub (inline-empty
+// virtuals are stock 2B weak defaults @0x42fd8..0x42fe8; vtable
+// slot connected points at mqtt::callback::connected @0x42fdd, no
+// MqttCallback::connected symbol exists in .symtab).
+class callback {
+public:
+    virtual ~callback() {}
+    virtual void connected(const std::string &) {}
+    virtual void connection_lost(const std::string &) {}
+    virtual void message_arrived(std::shared_ptr<const message>) {}
+    virtual void delivery_complete(std::shared_ptr<delivery_token>) {}
+};
 }
 
 class QWidgetBase {
@@ -85,15 +99,15 @@ public:
     // delivery_complete=+0x14 (absolute vtable offsets +0x08..+0x1c).
     // _ZTIN11MqttManager12MqttCallbackE @0x39842c (12B OBJECT .rodata):
     // base word +8 = 0x398180 = _ZTIN4mqtt8callbackE (8B WEAK OBJECT
-    // .rodata); declaration is standalone here so the empty D1/D2
-    // stay 2B (base-dtor call would expand them).
-    class MqttCallback {
+    // .rodata). Derived spelling per ff_batch7_extra.cpp canonical
+    // (standalone here emitted a 28B vtable vs stock 32B; inline-
+    // empty base virtuals keep D1/D2 at stock 2B).
+    class MqttCallback : public mqtt::callback {
     public:
+        void connection_lost(const std::string &cause);
+        void message_arrived(std::shared_ptr<const mqtt::message> msg);
+        void delivery_complete(std::shared_ptr<mqtt::delivery_token> tok);
         virtual ~MqttCallback();
-        virtual void connected(const std::string &cause);
-        virtual void connection_lost(const std::string &cause);
-        virtual void message_arrived(std::shared_ptr<const mqtt::message> msg);
-        virtual void delivery_complete(std::shared_ptr<mqtt::delivery_token> tok);
     };
 };
 
@@ -329,10 +343,18 @@ class QEvent;
 class QTimerEvent;
 class QChildEvent;
 class QObject;
-// Local QMetaObject stub named to avoid clashing with sibling-TU
-// ::QMetaObject spellings in this TU's other blocks; only the Call
-// enum type identity matters for slot spelling, no member emitted.
-struct QMetaObject_SerialStub {
+// Canonical ::QMetaObject stub per moc_metacall.cpp/
+// ff_batch9_dtors_extra.cpp: stock _ZN6Serial16staticMetaObjectE
+// @0x3d7ae8 is 16B OBJECT .rodata sec15 ({superdata 0x6a14b8
+// _ZN7QObject16staticMetaObjectE, stringdata, data, extraData});
+// no other ::QMetaObject spelling exists in this TU to clash with.
+// Former QMetaObject_SerialStub mangled Call as
+// QMetaObject_SerialStub::Call, not stock N11QMetaObject4CallE.
+struct QMetaObject {
+    const QMetaObject *superdata;   // +0x00
+    const char *stringdata;         // +0x04
+    const unsigned int *data;       // +0x08
+    const void *extradata;          // +0x0c
     enum Call { InvokeMetaMethod = 0, ReadProperty, WriteProperty,
                 ResetProperty, QueryPropertyDesignable,
                 QueryPropertyScriptable, QueryPropertyStored,
@@ -355,9 +377,9 @@ public:
     // at +0 inside pad0) is codegen-neutral for setShutDown, which
     // only stores +0xa8. Key function (metaObject) is defined in
     // moc_meta_object.cpp, so no vtable is emitted from this TU.
-    virtual const QMetaObject_SerialStub *metaObject() const;
+    virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *);
-    virtual int qt_metacall(QMetaObject_SerialStub::Call _c, int _id, void **_a);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~Serial();
     virtual bool event(QEvent *);
     virtual bool eventFilter(QObject *, QEvent *);
