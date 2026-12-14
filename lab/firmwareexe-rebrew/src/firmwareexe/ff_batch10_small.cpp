@@ -595,7 +595,7 @@ public:
 
     static std::string TEST_BOOTSTRAP_URL;
     static std::string DEFAULT_BOOTSTRAP_URL;
-    static std::string DEFAULT_PLATFORM_APP_URL;
+    static __attribute__((aligned(8))) std::string DEFAULT_PLATFORM_APP_URL;
     static std::string DEFAULT_PLATFORM_HEALTHX_URL;
     static std::string TEST_PLATFORM_APP_URL;
     void savePlatformConfig();
@@ -647,6 +647,21 @@ __attribute__((used)) static void _force_dispose_cfg_eh(const std::string &x)
 
 std::string Config::TEST_BOOTSTRAP_URL;
 std::string Config::DEFAULT_BOOTSTRAP_URL;
+// Stock .symtab .bss: TEST_BOOTSTRAP_URL @0x6a1f7c,
+// DEFAULT_BOOTSTRAP_URL @0x6a1f80, DEFAULT_PLATFORM_APP_URL
+// @0x6a1f8c, DEFAULT_PLATFORM_HEALTHX_URL @0x6a1f90,
+// TEST_PLATFORM_APP_URL @0x6a1f94 (all 4B OBJECT). Therefore
+// TEST_PLATFORM_APP_URL - DEFAULT_PLATFORM_APP_URL == 8: the
+// 8B gap straddles HEALTHX, and @0x6a1f84/88 slots between
+// DEFAULT_BOOTSTRAP and DEFAULT_PLATFORM_APP belong to sibling
+// Config TUs (file-local ICON_PATH/__ioinit in ff_batch8_*).
+// In this TU the three PLATFORM statics emit consecutively
+// (reverse definition order in .bss), so without alignment
+// TEST lands at DEFAULT+4 and setUpdateTestEnv's ternary
+// emits `adds r1,r3,#4` instead of stock `sub.w r1,r3,#8`
+// @0xf6286. aligned(8) on DEFAULT_PLATFORM_APP_URL (decl above)
+// restores the 8B delta; isolated-TU check: g++ 4.9.4 emits
+// TEST@0, HEALTHX@c, DEFAULT_PLATFORM_APP@8 in .bss.
 std::string Config::DEFAULT_PLATFORM_APP_URL;
 std::string Config::DEFAULT_PLATFORM_HEALTHX_URL;
 std::string Config::TEST_PLATFORM_APP_URL;
