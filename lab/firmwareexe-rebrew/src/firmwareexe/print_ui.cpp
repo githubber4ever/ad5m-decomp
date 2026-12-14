@@ -12,7 +12,19 @@
 #include <cctype>
 #include <string>
 
+// Real Qt 4.8.6 QString/QMutex when built with the Qt include path
+// (ff_batch11_print_wifi.cpp pattern: QMutex single d pointer at
+// Print +0x50, QString by value in signals below); minimal stubs
+// preserve matches under the plain -O2 rows in rebrew-functions.toml,
+// which carry no Qt -I flags. Stub fallback keeps identical layout.
+#if defined(__has_include) && __has_include(<QtCore/QMutex>) && __has_include(<QtCore/QString>)
+#include <QtCore/QMutex>
+#include <QtCore/QString>
+#else
+#define PRINT_QT_STUBS 1
 class QString;
+#endif
+
 class QPushButton;
 
 struct QMetaObject {
@@ -102,6 +114,7 @@ public:
     virtual void setVisible(bool visible); // _ZN7QDialog10setVisibleEb @0x31c1c slot 13
 };
 
+#ifdef PRINT_QT_STUBS
 class QString {
 public:
     void *d;
@@ -109,6 +122,7 @@ public:
     QString(const char *s);
     ~QString();
 };
+#endif
 
 class QMovie {
 public:
@@ -127,12 +141,9 @@ public:
     static void singleShot(int msec, QObject *receiver, const char *member);
 };
 
-// Qt 4.8.6 QMutex is a single d pointer (4B); ff_batch11_print_wifi.cpp
-// includes the real <QtCore/QMutex> and places it at Print +0x50.
-class QMutex {
-public:
-    void *d;
-};
+#ifdef PRINT_QT_STUBS
+class QMutex { public: void *d; };
+#endif
 
 struct QListData {
     struct Data {

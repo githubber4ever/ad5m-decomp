@@ -29,13 +29,37 @@
 // per polar_flash_client.cpp/settings_ui.cpp); the former enum-only
 // stub had no layout. No data member is touched here, so offsets
 // cannot move; this only types the shared layout correctly.
+// Real Qt 4.8.6 headers when built with the Qt include path (moc15
+// pattern); stub fallback preserves EXACT/.part.0 RELOC under the
+// plain -O2 rows (no Qt -I). Stub Call enumerators are
+// qobjectdefs.h:448-459 in order.
+#if defined(__has_include) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>) && __has_include(<QtGui/QWidget>) && __has_include(<QtGui/QDialog>)
+#include <QtCore/QMetaObject>
+#include <QtCore/QObject>
+#include <QtGui/QWidget>
+#include <QtGui/QDialog>
+#define moc07_STUBS 0
+#else
+#define moc07_STUBS 1
 struct QMetaObject {
-    enum Call { InvokeMetaMethod = 0 };
+    enum Call {
+        InvokeMetaMethod = 0,
+        ReadProperty,
+        WriteProperty,
+        ResetProperty,
+        QueryPropertyDesignable,
+        QueryPropertyScriptable,
+        QueryPropertyStored,
+        QueryPropertyEditable,
+        QueryPropertyUser,
+        CreateInstance
+    };
     const QMetaObject *superdata;
     const char *stringdata;
     const unsigned int *data;
     const void *extradata;
 };
+#endif
 
 // _ZTV11GuiderStart @0x3e08d8 (264B .rodata): primary slots
 // [0, _ZTI, metaObject@0x26d3a9, qt_metacast@0x26d3dd,
@@ -44,6 +68,7 @@ struct QMetaObject {
 // qt_metacall emitted a 12B vtable with qt_metacall in the
 // metaObject slot; the chain below mirrors polar_flash_client.cpp
 // QObject order (metaObject/qt_metacast/qt_metacall/~QObject).
+#if moc07_STUBS
 class QObject {
 public:
     virtual const QMetaObject *metaObject() const;
@@ -65,6 +90,7 @@ public:
     virtual void *qt_metacast(const char *);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
+#endif // moc07_STUBS
 
 class GuiderStart : public QDialog {
 public:

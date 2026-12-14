@@ -112,7 +112,7 @@ public:
     void *m_notifyCtx;           // +0x118
     pthread_mutex_t m_notifyMutex; // +0x11c (0x18, ff_batch8_cloud_upserver.cpp)
     bool m_connStatus;           // +0x134
-    uint8_t align_135[3]; // +0x135..0x137 (canonical ff_batch8_cloud_upserver.cpp)
+    uint8_t pad_connStatus135[3]; // +0x135..0x137 align m_connCb (was align_135; ff_batch8_cloud_upserver.cpp)
     ConnStatusNotifyCb m_connCb; // +0x138
     void *m_connCtx;             // +0x13c
     pthread_mutex_t m_connMutex; // +0x140 (0x18, canonical ff_batch8_cloud_upserver.cpp; guards m_connCb/m_connCtx, not accessed in this TU)

@@ -158,20 +158,27 @@ struct region_domains {
 
 class Config {
 public:
+    // Typed slots per ff_batch8_config_set.cpp `typed` view /
+    // ff_batch9_config_str.cpp union (offsets evidenced by their
+    // setter/getter bodies); only members named in this TU's bodies
+    // are typed here, gaps keep offset names. +0x268 is
+    // m_platformAppUrl (setPlatformAppUrl copies v to raw+0x268 and
+    // raw+0x274 there); setRegionDomains writes d.s0 to both.
     Json::Value m_rootJson;     // +0x00
-    uint8_t pad18[0x08];
+    int m_logLevel;             // +0x18 (get/setLogLevel, this TU decls)
+    std::string m_logSaveDir;   // +0x1c (get/setLogSaveDir, this TU decls)
     Json::Value m_logJson;      // +0x20
     uint8_t pad38[0x230];
-    std::string m_s0_copy;      // +0x268
-    uint8_t pad26c[0x04];
+    std::string m_platformAppUrl; // +0x268 (was m_s0_copy)
+    std::string m_platformHealthxUrl; // +0x26c
     std::string m_bootstrapUrl; // +0x270
-    std::string m_s0;           // +0x274
-    std::string m_s1;           // +0x278
-    std::string m_s2;           // +0x27c
-    std::string m_s3;           // +0x280
-    std::string m_s4;           // +0x284
-    uint8_t pad288[0x08];
-    Json::Value m_json;         // +0x290
+    std::string m_cloudDomain;  // +0x274 (region_domains s0, was m_s0)
+    std::string m_mqttDomain;   // +0x278 (region_domains s1, was m_s1)
+    std::string m_ossDomain;    // +0x27c (region_domains s2, was m_s2)
+    std::string m_cdnDomain;    // +0x280 (region_domains s3, was m_s3)
+    std::string m_apiDomain;    // +0x284 (region_domains s4, was m_s4)
+    long long m_lastDomainSyncMs; // +0x288 (8B; was pad288[0x08])
+    Json::Value m_platformJson; // +0x290 (was m_json)
     bool m_updateTestEnv;       // +0x2a8 (was m_useDefault)
     bool m_manualEnvLock;       // +0x2a9
     uint8_t pad2aa[0x46];       // +0x2aa..+0x2ef
@@ -219,17 +226,17 @@ std::string Config::getBootstrapUrl()
 void Config::setRegionDomains(const region_domains &d)
 {
     m_mutex.lock();
-    m_s0 = d.s0;
-    m_s1 = d.s1;
-    m_s2 = d.s2;
-    m_s3 = d.s3;
-    m_s4 = d.s4;
-    m_s0_copy = d.s0;
-    m_json["cloud_domain"] = d.s0;
-    m_json["mqtt_domain"] = d.s1;
-    m_json["oss_domain"] = d.s2;
-    m_json["cdn_domain"] = d.s3;
-    m_json["api_domain"] = d.s4;
+    m_cloudDomain = d.s0;
+    m_mqttDomain = d.s1;
+    m_ossDomain = d.s2;
+    m_cdnDomain = d.s3;
+    m_apiDomain = d.s4;
+    m_platformAppUrl = d.s0;
+    m_platformJson["cloud_domain"] = d.s0;
+    m_platformJson["mqtt_domain"] = d.s1;
+    m_platformJson["oss_domain"] = d.s2;
+    m_platformJson["cdn_domain"] = d.s3;
+    m_platformJson["api_domain"] = d.s4;
     savePlatformConfig();
     m_mutex.unlock();
 }
