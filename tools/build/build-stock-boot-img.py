@@ -323,10 +323,21 @@ def build_boot_image(
     """Pack kernel + optional ramdisk + optional second/DTB into an Android boot.img v0."""
     if not kernel:
         raise ValueError("kernel payload must not be empty")
-    if page_size < HEADER_SIZE or (page_size & (page_size - 1)) != 0:
-        raise ValueError(f"page_size must be a power of 2 >= {HEADER_SIZE}, got {page_size}")
+    if page_size < HEADER_SIZE or page_size > 1 << 20 or (page_size & (page_size - 1)) != 0:
+        raise ValueError(
+            f"page_size must be a power of 2 between {HEADER_SIZE} and {1 << 20}, got {page_size}"
+        )
     if header_version != 0:
         raise ValueError(f"only Android boot header_version=0 is supported, got {header_version}")
+    for label, value in (
+        ("kernel_addr", kernel_addr),
+        ("ramdisk_addr", ramdisk_addr),
+        ("second_addr", second_addr),
+        ("tags_addr", tags_addr),
+        ("os_version", os_version),
+    ):
+        if not 0 <= value <= 0xFFFFFFFF:
+            raise ValueError(f"{label} must be in 0..4294967295, got {value}")
 
     name_bytes = board_name.encode("utf-8")
     if len(name_bytes) >= 16:
@@ -421,7 +432,7 @@ def verify_boot_image(data: bytes) -> dict[str, object]:
         raise ValueError(f"Invalid Android boot magic: {magic!r}")
     if kernel_size == 0:
         raise ValueError("Invalid Android boot image: kernel_size must not be 0")
-    if page_size < HEADER_SIZE or (page_size & (page_size - 1)) != 0:
+    if page_size < HEADER_SIZE or page_size > 1 << 20 or (page_size & (page_size - 1)) != 0:
         raise ValueError(f"Invalid page_size: {page_size}")
     if header_version != 0:
         raise ValueError(f"Invalid header_version: {header_version} (only v0 supported)")
