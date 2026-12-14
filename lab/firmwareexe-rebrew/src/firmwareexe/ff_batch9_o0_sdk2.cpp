@@ -348,6 +348,7 @@ public:
 // Bodies in VA order (one block per original TU)
 // ============================================================
 
+// --- ffsdk bodies (ffsdk.cpp / NetworkServer.cpp / Utils.cpp / ZipImpl.cpp) ---
 // ADDRESS: FIRMWAREEXE 0x002752c8
 // SYMBOL: _ZN5ffsdk20asyncEntryListThreadEPv
 void *ffsdk::asyncEntryListThread(void *arg)
@@ -362,6 +363,7 @@ void *ffsdk::asyncEntryListThread(void *arg)
     pthread_exit(&ret);
 }
 
+// --- NetworkServer bodies (NetworkServer.cpp, 0x00278f58..0x0027917c) ---
 // ADDRESS: FIRMWAREEXE 0x00278f58
 // SYMBOL: _ZN5ffsdk13NetworkServerC1ERKSsjbi
 ffsdk::NetworkServer::NetworkServer(const std::string &ip, unsigned int port, bool flag, int bufSize)
@@ -420,6 +422,7 @@ int ffsdk::NetworkServer::stop()
     return 0;
 }
 
+// --- Utils::combine body (Utils.cpp, 0x0027b3a4) ---
 // ADDRESS: FIRMWAREEXE 0x0027b3a4
 // SYMBOL: _ZN5ffsdk5Utils7combineERKSsS2_
 std::string ffsdk::Utils::combine(const std::string &dir, const std::string &name)
@@ -433,6 +436,7 @@ std::string ffsdk::Utils::combine(const std::string &dir, const std::string &nam
     return prefix + name;
 }
 
+// --- ZipImpl::fileTime body (ZipImpl.cpp, 0x0027d5cc) ---
 // ADDRESS: FIRMWAREEXE 0x0027d5cc
 // SYMBOL: _ZN5ffsdk7ZipImpl8fileTimeERKSsR8tm_zip_s
 int ffsdk::ZipImpl::fileTime(const std::string &filename, tm_zip_s &tmzip)
@@ -456,7 +460,7 @@ int ffsdk::ZipImpl::fileTime(const std::string &filename, tm_zip_s &tmzip)
     return ret;
 }
 
-// --- CloudClient (CloudClient.cpp) ---
+// --- CloudClient body (CloudClient.cpp, 0x002c8464) ---
 // ADDRESS: FIRMWAREEXE 0x002c8464
 // SYMBOL: _ZN11CloudClient16generateSnapshotEv
 int CloudClient::generateSnapshot()
@@ -481,7 +485,7 @@ int CloudClient::generateSnapshot()
     return 0;
 }
 
-// --- NetworkManager (NetworkManager.cpp) ---
+// --- NetworkManager body (NetworkManager.cpp, 0x002cab78) ---
 // ADDRESS: FIRMWAREEXE 0x002cab78
 // SYMBOL: _ZN14NetworkManager3getERKSsRSs
 int NetworkManager::get(const std::string &url, std::string &resp)

@@ -1,6 +1,12 @@
 #include <QtCore/QCoreApplication>
 // TU boundary (consolidation review): mixed-class -O2 Qt-include
-// fragment; definitions within each class block are VA-ordered
+// fragment, class-owned clusters (ORIGINAL TU / VA range inlined
+// per-cluster below: WifiInfo wifiinfo.cpp, HotPlug hotPlug.cpp,
+// PreBuild preBuild.cpp, ShowFileList showFileList.cpp,
+// NetworkWifi networkWifi.cpp, PlayCameraVideo
+// playCameraVideo.cpp, ShowCameraPicture.cpp, Print print.cpp,
+// HttpCmdManager HttpCmdManager.cpp); definitions within each
+// class block are VA-ordered
 // (WifiInfo 0xdc23c..0xdc54c ascending; ShowFileList
 // 0x67988..0x6fd5c ascending -- copyFail 0x6a4a4 +
 // copySuccessful 0x6a5ec before on_listTime 0x6fc48,
@@ -205,6 +211,7 @@ public:
 
 } // namespace WIFINAMESPACE
 
+// --- WifiInfo bodies (wifiinfo.cpp, 0x000dc23c..0x000dc54c) ---
 // ADDRESS: FIRMWAREEXE 0x000dc23c
 // SYMBOL: _ZN13WIFINAMESPACE8WifiInfoC1Ev
 WIFINAMESPACE::WifiInfo::WifiInfo()
@@ -285,6 +292,7 @@ WIFINAMESPACE::WifiInfo &WIFINAMESPACE::WifiInfo::operator=(const WifiInfo &othe
     return *this;
 }
 
+// --- Wifi::getScanResult body (Wifi.cpp, 0x000d3f44) ---
 // ADDRESS: FIRMWAREEXE 0x000d3f44
 // SYMBOL: _ZN13WIFINAMESPACE4Wifi13getScanResultERSt4listINS_9wifi_ap_tESaIS2_EE
 void WIFINAMESPACE::Wifi::getScanResult(std::list<WIFINAMESPACE::wifi_ap_t> &result)
@@ -328,6 +336,7 @@ public:
     void slot_mountfailed();
 };
 
+// --- HotPlug bodies (hotPlug.cpp, 0x000cd434..0x000cd4dc) ---
 // ADDRESS: FIRMWAREEXE 0x000cd434
 // SYMBOL: _ZN7HotPlugC1EP7QObject
 HotPlug::HotPlug(QObject *parent)
@@ -429,6 +438,7 @@ typedef char PreBuild_path_at_0x1c[__builtin_offsetof(PreBuild, m_filePath) == 0
 typedef char PreBuild_count_at_0x28[__builtin_offsetof(PreBuild, m_count) == 0x28 ? 1 : -1];
 typedef char PreBuild_level_at_0x7c[__builtin_offsetof(PreBuild, m_bLevel) == 0x7c ? 1 : -1];
 
+// --- PreBuild bodies (preBuild.cpp, 0x00099a18..0x0009a028) ---
 // ADDRESS: FIRMWAREEXE 0x00099a18
 // SYMBOL: _ZN8PreBuild17on_remove_clickedEv
 void PreBuild::on_remove_clicked()
@@ -853,6 +863,7 @@ typedef char NetworkWifi_timer_at_0x60[__builtin_offsetof(NetworkWifi, m_wifiTim
 typedef char NetworkWifi_wifi_at_0x64[__builtin_offsetof(NetworkWifi, m_wifi) == 0x64 ? 1 : -1];
 typedef char NetworkWifi_state_at_0x84[__builtin_offsetof(NetworkWifi, m_connectState) == 0x84 ? 1 : -1];
 
+// --- NetworkWifi bodies (networkWifi.cpp, 0x000dc690..0x000df9fc) ---
 // ADDRESS: FIRMWAREEXE 0x000dc690
 // SYMBOL: _ZN11NetworkWifi18openOneLabelDialogE7QString
 void NetworkWifi::openOneLabelDialog(QString text)
@@ -917,7 +928,7 @@ void NetworkWifi::hideOneLableDialog()
     QCoreApplication::processEvents();
 }
 
-
+// --- PlayCameraVideo bodies (playCameraVideo.cpp, 0x00178720..0x00178788) ---
 // ADDRESS: FIRMWAREEXE 0x00178720
 // SYMBOL: _ZN15PlayCameraVideo17slot_copyFinishedEv
 void PlayCameraVideo::slot_copyFinished()
@@ -1002,6 +1013,7 @@ public:
     void showAlbumInfo();
 };
 
+// --- ShowCameraPicture bodies (showCameraPicture.cpp, 0x0016cdcc..0x001725e4) ---
 // ADDRESS: FIRMWAREEXE 0x0016cdcc
 // SYMBOL: _ZN17ShowCameraPicture15pictureBtnStyleEv
 void ShowCameraPicture::pictureBtnStyle()
@@ -1334,6 +1346,7 @@ typedef char PrintPW_exclude_at_0x424[__builtin_offsetof(Print, m_exclude) == 0x
 typedef char UiPrintPW_back_at_0x1b0[__builtin_offsetof(Ui_Print, back) == 0x1b0 ? 1 : -1];
 typedef char UiPrintPW_size_0x1b8[(sizeof(Ui_Print) == 0x1b8) ? 1 : -1];
 
+// --- Print bodies (print.cpp, 0x0012f0b4..0x00135670) ---
 // ADDRESS: FIRMWAREEXE 0x0012f0b4
 // SYMBOL: _ZN5Print18doTranslationLabelEv
 void Print::doTranslationLabel()
@@ -1435,6 +1448,7 @@ typedef char HttpCmdManager_stop_at_0x08[__builtin_offsetof(HttpCmdManager, m_st
 typedef char HttpCmdManager_mqtt_at_0x09[__builtin_offsetof(HttpCmdManager, m_mqttOnline) == 0x09 ? 1 : -1];
 typedef char HttpCmdManager_mutex_at_0x14[__builtin_offsetof(HttpCmdManager, m_mutex) == 0x14 ? 1 : -1];
 
+// --- HttpCmdManager body (HttpCmdManager.cpp, 0x001d58e0) ---
 // ADDRESS: FIRMWAREEXE 0x001d58e0
 // SYMBOL: _ZN14HttpCmdManager12isMqttOnlineEv
 bool HttpCmdManager::isMqttOnline()

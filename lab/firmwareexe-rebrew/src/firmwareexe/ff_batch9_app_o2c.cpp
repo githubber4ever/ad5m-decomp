@@ -9,6 +9,9 @@
 // TU boundary (consolidation review): -O2 leftover TU, 3 fns / 2 classes
 // (ShowFileList::preBuildCopy @0x0006a2fc, ShowFileList::preBuildRemove
 // @0x0006fbd4, Settings::updateCameraPage @0x000755ec, VA-ordered below).
+// Class clusters inline below: ShowFileList (showFileList.cpp,
+// 0x0006a2fc..0x0006fbd4) then Settings (settings.cpp, 0x000755ec);
+// cross-file split blocked (see probes below).
 // Stub layouts are unified with ff_batch7_app.cpp (same -O2 flags,
 // VA-interleaved with its ShowFileList::on_local/on_usb @0x6e69c/
 // 0x6e7dc), so the only blocker to folding this TU into that file is
@@ -298,6 +301,7 @@ public:
     void on_usb_clicked();
 };
 
+// --- ShowFileList bodies (showFileList.cpp, 0x0006a2fc..0x0006fbd4) ---
 // ADDRESS: FIRMWAREEXE 0x0006a2fc
 // SYMBOL: _ZN12ShowFileList12preBuildCopyE7QString
 // Same three .rodata disconnect pairs as preBuildRemove (@0x3a0090/0x3a00b4
@@ -327,6 +331,7 @@ void ShowFileList::preBuildRemove(QString file)
     on_deleteBtn_clicked();
 }
 
+// --- Settings body (settings.cpp, 0x000755ec; outlier, keep separate) ---
 // ADDRESS: FIRMWAREEXE 0x000755ec
 // SYMBOL: _ZN8Settings16updateCameraPageEb
 void Settings::updateCameraPage(bool hasCamera)
