@@ -54,7 +54,10 @@
 // gTopic/pTopic/DeviceID (@0x398500/0x39850c/0x398514/0x398528/
 // 0x398538/0x398544/0x398550) against this+0x14/+0x18/+0x1c/+0x20/
 // +0x24/+0x28/+0x2c, i.e. src+0x00/+0x04/+0x08/+0x0c/+0x10/+0x14/+0x18.
-// Remaining three strings are copied but never logged/named there.
+// Remaining three strings are copied but never logged/named there
+// (setRegInfo @0x3e488: add.w r0,r4,#0x1c/#0x20/#0x24 copies only,
+// no qDebug label @0x3985xx accesses them), so s_7/s_8/s_9 offset
+// names are retained; no semantic name is evidenced.
 struct MqttMgrRegInfo {
     std::string server;       // +0x00 ("Server: " @0x398500)
     std::string sn;           // +0x04 ("SN: " @0x39850c)

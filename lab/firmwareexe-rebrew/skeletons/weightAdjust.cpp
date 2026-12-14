@@ -8,7 +8,11 @@
  * -Ibuild/upstream-libs/qt-4.8.6/include; no toml row yet). Still
  * unmatched here: _GLOBAL__sub_I, getWeightValue, on_H1_clicked,
  * on_moveUp/Down_clicked, dtor, ctor, Ui setupUi. moc dispatch
- * stays in ff_batch9_moc12.cpp / moc_metacall.cpp. */
+ * stays in ff_batch9_moc12.cpp / moc_metacall.cpp.
+ * Canonical layout (include/classes/WeightAdjust.h, _ZTI @0x3e04dc):
+ * ui+0x14, m_serial+0x18, m_zPosition+0x1c (float: goMove @0x1896e0
+ * str r0,[r5,#0x1c] @0x18979c after QString::toFloat on the "Z:"
+ * field; on_Point_clicked @0x18a098 same), m_timer+0x20, sizeof 0x24. */
 
 // ADDRESS: 0x00038018
 // SYMBOL: _GLOBAL__sub_I__ZN12WeightAdjust16instWeightAdjustE

@@ -7,7 +7,12 @@
  * are third-party LIBRARY (paho-mqtt-cpp 1.2.0 / jsoncpp / libstdc++
  * weak templates), not first-party MqttManager FUNCTIONs; register
  * via `rebrew match-lib --apply` (toml outside scope). Only
- * MqttManager:: members are first-party. */
+ * MqttManager:: members are first-party.
+ * Canonical layout (include/classes/MqttManager.h, _ZTI @0x3d75fc):
+ * m_client+0x08, m_mqttCnt+0x0c (getMqttCntStatus @0x3d660 ldr
+ * [this+0x0c]), bools+0x10/+0x11/+0x12, 10 std::string +0x14..+0x3c
+ * (7 logged in setRegInfo @0x3e488; +0x30/+0x34/+0x38 copied only,
+ * offset names retained), QMutex+0x3c/+0x40, sizeof 0x44. */
 
 // ADDRESS: 0x0003585c
 // SYMBOL: _GLOBAL__sub_I__ZN11MqttManagerC2EP7QObject

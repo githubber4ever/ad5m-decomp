@@ -18,8 +18,16 @@ public:
     // ff_batch11_dialogs.cpp/printer_dialogs.cpp/ff_batch8_ui_dialogs.cpp):
     // ui +0x14, m_serial +0x18, m_points[25] +0x1c..0x148,
     // m_cnt1 +0x148, m_cnt2 +0x14c, m_timer +0x150, m_remainTime +0x154,
-    // word +0x158, bytes +0x15c/+0x15d, word +0x160, byte +0x164,
-    // sizeof 0x168.
+    // word +0x158, bytes +0x15c/+0x15d (+0x15e/+0x15f gap), word +0x160,
+    // byte +0x164 (+0x165..+0x167 tail pad), sizeof 0x168.
+    // Tail evidence: ctor @0x193afc str.w [r4,#0x160]=0,
+    // strb.w [r4,#0x15c]/[r4,#0x15d]/[r4,#0x164]=0; doRemainTime
+    // @0x190c38 ldrb.w [r0,#0x164] selects the ascii-art branch
+    // (@0x190f0e reaches the QFontDatabase/krb5 banner path);
+    // doAutoCalibrationMesh @0x194c20 strb.w [r0,#0x15c]=r1,
+    // [r0,#0x15d]=r2, str.w [r0,#0x160]=r3 at entry. No meta/UI/
+    // setObjectName name evidences +0x15c/+0x15d/+0x160/+0x164, so
+    // offset names are retained (never guess).
     struct Point { float x, y, z; };
     Ui::GuiderLevelPrint *ui;      // +0x14
     SerialObject *m_serial;        // +0x18

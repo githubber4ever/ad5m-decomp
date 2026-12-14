@@ -392,7 +392,7 @@ public:
 // _ZTI12WeightAdjust @0x3e04dc base _ZTI7QDialog @0x6a17f0;
 // staticMetaObject @0x3e0318 superdata QDialog. Layout per
 // include/classes/WeightAdjust.h (ctor @0x18a798: ui +0x14,
-// m_serial +0x18, word +0x1c, timer +0x20, sizeof 0x24). This TU
+// m_serial +0x18, m_zPosition +0x1c, timer +0x20, sizeof 0x24). This TU
 // spells only the members its bodies touch; QDialog stub above
 // adds no data members, so offsets match MoreInfo's spelling.
 // Ui::WeightAdjust pointer slots per setupUi @0x18ab4c (str
@@ -409,7 +409,7 @@ public:
     uint8_t pad0[0x0c];
     WeightAdjustUi *ui;     // +0x14
     SerialObject *m_serial; // +0x18
-    float m_word_1c;        // +0x1c (goMove/on_Point store parsed Z bits)
+    float m_zPosition;      // +0x1c (goMove/on_Point store parsed Z: toFloat bits)
     static const QMetaObject staticMetaObject;
 
     // Q_OBJECT tr spelling (_ZN12WeightAdjust16staticMetaObjectE
@@ -732,7 +732,7 @@ void WeightAdjust::goMove()
     // .rodata @0x3a3164 "M114", @0x3b4a4c "Z:" (verified).
     QString resp = m_serial->sendGcodeCmd("M114", true, API_0, false, false);
     ui->weightLabel->setText(resp);
-    m_word_1c = ParseXYZEFField(resp, "Z:").toFloat();
+    m_zPosition = ParseXYZEFField(resp, "Z:").toFloat();
 }
 
 // ADDRESS: FIRMWAREEXE 0x00189ae8
@@ -769,7 +769,7 @@ void WeightAdjust::on_Point_clicked()
     m_serial->sendGcodeCmd("M400", true, API_0, false, false);
     QString resp = m_serial->sendGcodeCmd("M114", true, API_0, false, false);
     ui->weightLabel->setText(resp);
-    m_word_1c = ParseXYZEFField(resp, "Z:").toFloat();
+    m_zPosition = ParseXYZEFField(resp, "Z:").toFloat();
 }
 
 // --- GlobalApplication (GlobalApplication.cpp) ---

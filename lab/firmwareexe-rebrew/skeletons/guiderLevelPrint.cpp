@@ -1,5 +1,11 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'guiderLevelPrint.cpp'
- * Total: 34 funcs (29,234 B), unmatched: 13 funcs */
+ * Total: 34 funcs (29,234 B), unmatched: 13 funcs
+ * Canonical layout (include/classes/GuiderLevelPrint.h, _ZTI
+ * @0x3e1168): ui+0x14, m_serial+0x18, m_points[25]+0x1c..+0x148,
+ * m_cnt1+0x148, m_cnt2+0x14c, m_timer+0x150, m_remainTime+0x154,
+ * m_levelingFlag158+0x158, bytes+0x15c/+0x15d, word+0x160,
+ * byte+0x164, sizeof 0x168 (tail offset names retained: no meta/
+ * UI name evidences +0x15c/+0x15d/+0x160/+0x164). */
 
 // ADDRESS: 0x0003820c
 // SYMBOL: _GLOBAL__sub_I__ZN16GuiderLevelPrint20instGuiderLevelPrintE

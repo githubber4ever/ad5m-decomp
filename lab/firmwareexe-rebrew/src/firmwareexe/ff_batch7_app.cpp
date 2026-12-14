@@ -601,6 +601,12 @@ class GuiderLevelPrint : public QDialog { // _ZTI16GuiderLevelPrint base _ZTI7QD
 public:
     // _ZN16GuiderLevelPrint20instGuiderLevelPrintE @0x6a223c, 4B .bss
     static GuiderLevelPrint *instGuiderLevelPrint;
+    // Stub-QDialog base is 4B here vs 0x14 real, so pad[0x164] puts
+    // sizeof at 0x168 (binary _ZTI16GuiderLevelPrint @0x3e1168,
+    // canonical include/classes/GuiderLevelPrint.h: ui+0x14 ..
+    // m_bool_164+0x164). Pointer-only use in this TU (License/
+    // MaintenanceDialog singletons below same pattern); no member
+    // of GuiderLevelPrint is dereferenced here, offsets unchanged.
     uint8_t pad[0x164]; // total 360B
     GuiderLevelPrint(QWidget *parent = 0);
 };

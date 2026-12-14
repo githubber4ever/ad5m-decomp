@@ -21,7 +21,7 @@ public:
     // QMutex +0x3c/+0x40 (lock/unlock ldrex/strex in setRegInfo),
     // sizeof 0x44=68.
     mqtt::async_client *m_client; // +0x08
-    unsigned int m_word_0c;        // +0x0c (zeroed in ctor; name unevidenced)
+    int m_mqttCnt;             // +0x0c (MqttManager::getMqttCntStatus @0x3d660 ldr [this+0x0c], cbz r0; zeroed in ctor @0x3dcc4)
     bool m_bool_10;                // +0x10 (strbeq 0 in setRegInfo)
     bool m_bool_11;                // +0x11
     bool m_bool_12;                // +0x12

@@ -19,7 +19,7 @@ public:
     // QTimer new/ctor/connect/start stored +0x20; sizeof 0x24):
     Ui::WeightAdjust *ui;   // +0x14
     SerialObject *m_serial; // +0x18
-    float m_word_1c;        // +0x1c (parsed Z bits stored by goMove/on_Point_clicked in ff_batch9_final_o2.cpp; int bits zeroed in ctor @0x18a798)
+    float m_zPosition;      // +0x1c (Z: field parsed by goMove @0x1896e0/on_Point_clicked @0x18a098: QString::toFloat @0x314a0 result str [r5,#0x1c] @0x18979c in ff_batch9_final_o2.cpp; zeroed in ctor @0x18a798)
     QTimer *m_timer;        // +0x20
     WeightAdjust(QWidget *parent = 0); // _ZN12WeightAdjustC1EP7QWidget/C2 @0x0018a798
     virtual ~WeightAdjust(); // _ZN12WeightAdjustD1Ev/D2Ev @0x0018a5c4, D0 @0x0018a77c
