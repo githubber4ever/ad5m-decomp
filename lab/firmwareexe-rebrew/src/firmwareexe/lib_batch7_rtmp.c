@@ -29,10 +29,14 @@
 // cross-file rehome to amf.c/rtmp.c still refuses "does not
 // define AMFProp_GetBoolean" / "does not define AMF_Dump".
 // RTMP_Connect 0x0024f450 + send_with_timeout 0x0024cab0 are
-// source=-bound sourceless rows in rebrew-functions.toml (no
-// file=/kind row; verified RELOC via `rebrew library bind-source`
-// --dry-run, pending that metadata write). Bodies stay grouped
-// here until rehome keys definitions by symbol.
+// source=-bound rows in rebrew-functions.toml (source= plus a
+// RELOC verification block, no file=/kind LIBRARY row); both
+// verify RELOC in this TU and `rebrew library bind-source --dry-run`
+// accepts them under their native symbols (_RTMP_Connect /
+// _send_with_timeout -- the bare libc names are rejected).
+// The file=/kind binding is a rebrew-functions.toml write, done
+// only via the rebrew CLI (never hand-edited); bodies stay grouped
+// here until then.
 typedef struct AVal {
     char *av_val;
     int av_len;
