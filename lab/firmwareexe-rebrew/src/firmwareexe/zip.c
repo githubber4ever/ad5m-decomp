@@ -129,12 +129,15 @@ typedef struct unz_file_info64_s {
 } unz_file_info64;
 
 /* Offset pins (ARM32: uLong 4B, ZPOS64_T 8-aligned members at
- * +0x18/+0x20 as in unzip.c twin). Guards emit no code. */
+ * +0x18/+0x20 as in unzip.c twin). Guards emit no code; guarded to
+ * 32-bit so host 64-bit syntax checks (uLong 8B) still parse. */
+#if defined(__SIZEOF_LONG__) && __SIZEOF_LONG__ == 4
 _Static_assert(sizeof(unz_file_info64) == 0x58, "unz_file_info64 size");
 _Static_assert(offsetof(unz_file_info64, size_filename) == 0x28, "size_filename +0x28");
 _Static_assert(offsetof(unz_file_info64, size_extrafield) == 0x2c, "size_extrafield +0x2c");
 _Static_assert(offsetof(unz_file_info64, size_comment) == 0x30, "size_comment +0x30");
 _Static_assert(offsetof(unz_file_info64, modified_date) == 0x40, "modified_date +0x40");
+#endif
 typedef struct unz_file_info64_internal_s {
     uint8_t reserved[0x08]; /* +0xd8..0xdf in unz64_s; rest lives past isOpen in stock alloc */
 } unz_file_info64_internal;
@@ -172,6 +175,7 @@ typedef struct unz64_s {
     const unsigned long *pcrc_32_tab;   /* +0xf8 */
 } unz64_s;
 
+#if defined(__SIZEOF_LONG__) && __SIZEOF_LONG__ == 4
 _Static_assert(offsetof(unz64_s, zfile_func64) == 0x00, "zfile_func64 +0x00");
 _Static_assert(offsetof(unz64_s, is64bitOpenFunction) == 0x2c, "is64bitOpenFunction +0x2c");
 _Static_assert(offsetof(unz64_s, filestream) == 0x30, "filestream +0x30");
@@ -187,6 +191,7 @@ _Static_assert(offsetof(unz64_s, isOpen) == 0xe8, "isOpen +0xe8");
 _Static_assert(offsetof(unz64_s, keys) == 0xec, "keys +0xec");
 _Static_assert(offsetof(unz64_s, pcrc_32_tab) == 0xf8, "pcrc_32_tab +0xf8");
 _Static_assert(sizeof(unz64_s) == 0x100, "unz64_s size (malloc 0x100 in unzOpenInternal)");
+#endif
 
 /* TU layout: minizip zip.c+unzip.c fragments, -O0 (toml rows). Bodies in binary
  * VA order (unzip.c FILE block 0x002a7ef8..0x002a9c38 first, then zip.c FILE
