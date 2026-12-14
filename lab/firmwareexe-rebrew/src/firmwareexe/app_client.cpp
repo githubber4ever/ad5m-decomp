@@ -299,25 +299,6 @@ bool AppClient::getPostStatusThreadExit()
     return ret;
 }
 
-// ADDRESS: FIRMWAREEXE 0x001b11ac
-// SYMBOL: _ZN9AppClient12getQuickPostEv
-bool AppClient::getQuickPost()
-{
-    pthread_mutex_lock(&m_quickPostMutex);
-    bool ret = m_quickPost;
-    pthread_mutex_unlock(&m_quickPostMutex);
-    return ret;
-}
-
-// ADDRESS: FIRMWAREEXE 0x001b11c8
-// SYMBOL: _ZN9AppClient12setQuickPostEb
-void AppClient::setQuickPost(bool val)
-{
-    pthread_mutex_lock(&m_quickPostMutex);
-    m_quickPost = val;
-    pthread_mutex_unlock(&m_quickPostMutex);
-}
-
 // ADDRESS: FIRMWAREEXE 0x001b11a0
 // SYMBOL: _ZN9AppClient19appFastUpdateStatusEv
 void AppClient::appFastUpdateStatus()
@@ -338,6 +319,25 @@ void _trigger_appFastUpdateStatus1(AppClient *c, int k)
     if (k == 3) c->appFastUpdateStatus();
     if (k == 4) c->appFastUpdateStatus();
     if (k == 5) c->appFastUpdateStatus();
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b11ac
+// SYMBOL: _ZN9AppClient12getQuickPostEv
+bool AppClient::getQuickPost()
+{
+    pthread_mutex_lock(&m_quickPostMutex);
+    bool ret = m_quickPost;
+    pthread_mutex_unlock(&m_quickPostMutex);
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b11c8
+// SYMBOL: _ZN9AppClient12setQuickPostEb
+void AppClient::setQuickPost(bool val)
+{
+    pthread_mutex_lock(&m_quickPostMutex);
+    m_quickPost = val;
+    pthread_mutex_unlock(&m_quickPostMutex);
 }
 
 // ADDRESS: FIRMWAREEXE 0x001b11e8
