@@ -1,5 +1,7 @@
-// Consolidated class TU (original 2 units sharing -O0 flags; cross-class
-// merge kept only because rebrew source bindings live in this file):
+// Consolidated class TU (stock STT_FILEs CloudClient.cpp /
+// NetworkManager.cpp / UpdateServerImpl.cpp, units sharing -O0
+// flags; cross-class merge kept only because rebrew source
+// bindings live in this file):
 //   ::CloudClient / ::NetworkManager  0x002c738c-0x002cab1c
 //   ffupserver::{UpdateServerImpl,RequestParam,ResponseResult,NetworkManager}
 //                                     0x002cb930-0x002d26e4
@@ -29,6 +31,12 @@
 // qualified ffupserver:: definitions (unqualified in-namespace
 // form is skipped, cf. ffsdk.cpp compareFileInfo). VA-ordered,
 // single pointer-cast block below, flags unchanged.
+// Stock provenance (firmwareExe .symtab STT_FILE, readelf-verified
+// 2026-12-14): CloudClient methods under CloudClient.cpp,
+// ::NetworkManager (0x002ca9e0) under NetworkManager.cpp, ffupserver
+// methods under UpdateServerImpl.cpp -- distinct original TUs,
+// merged here only for binding locality (see rehome refusal above);
+// do not split without a working C++-method rehome.
 #include <stdint.h>
 #include <stddef.h>
 #include <stdio.h>

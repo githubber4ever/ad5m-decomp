@@ -15,10 +15,15 @@
 // showNetwork* bodies (0x00075ef0/0x00075f88/0x0007601c/0x000760b0/
 // 0x000781d4) were rebound here from ff_batch8_settings_ui.cpp
 // (moved_from in rebrew-functions.toml, RELOC preserved); that file
-// still carries duplicate bodies outside this TU's scope -- deleting
-// them needs a rebrew rebind owned by that file's lane. Remaining
-// Settings slots live in sibling batch TUs (ff_batch9/ff_batch11)
-// outside this consolidation; do not merge -O0 SDK TUs here.
+// no longer carries duplicate Settings::showNetwork* bodies
+// (verified 2026-12-14: no definition there). Remaining Settings
+// slots live in sibling batch TUs (ff_batch9/ff_batch11) outside
+// this consolidation; do not merge -O0 SDK TUs here. Stock
+// STT_FILE provenance (.symtab): Settings bodies 0x00075xxx-
+// 0x0007bxxx from settings.cpp, meta-object methods
+// 0x00267cdc-0x00268150 from moc_settings.cpp; CustomTemp block
+// is stock moc_customTemp.cpp (STT_FILE @0x0026cd04), a distinct
+// TU sharing this file only for the IPA .part.0 placement below.
 // on_tabWidget_currentChanged (0x785d4) duplicate removed: sole
 // ADDRESS anchor now in ff_batch11_kb_temp.cpp (RELOC 38/38B).
 //
@@ -44,21 +49,19 @@
 // and keeps every other Settings function RELOC/EXACT at its
 // recorded size. The real-Qt include block is therefore disabled;
 // re-enable only with a header change that restores those sizes.
-// Attribution: all 34 file-bound rows are first-party FUNCTION in
-// rebrew-functions.toml (29 RELOC + 5 EXACT, 1574B), never
+// Attribution: 34 file-bound rows are first-party FUNCTION in
+// rebrew-functions.toml (29 RELOC + 5 EXACT; 32 Settings rows plus
+// the 2 CustomTemp qt_static_metacall rows at plain -O2), never
 // LIBRARY; Qt 4.8.6 is DT_NEEDED and its stub surface below is
-// declaration-only. 34 of 37 ADDRESS anchors are file-bound here
-// (32 Settings rows, 1384B, plus the 2 CustomTemp qt_static_metacall
-// rows, 190B, with plain -O2 flags);
-// initSettingCalibrationWidget 0x756d8 (404B RELOC),
-// initSettingFilterWidget 0x7586c (680B RELOC) and
-// initSettingCameraWidget 0x75b14 (986B RELOC) remain sourceless
-// verification rows (no file=/kind= binding). `rebrew source rehome`
-// cannot bind them ("no function row"), but `rebrew source register
-// src/firmwareexe/settings_ui.cpp` does backfill file/kind=FUNCTION/
-// symbol for all 37 anchors (verified 2026-12-14: RELOC preserved,
-// Game count 2519->2522); do that via the CLI, never by hand, and
-// never match-lib or retag as LIBRARY. Every bound row carries an
+// declaration-only. initSettingCalibrationWidget 0x756d8 (404B
+// RELOC), initSettingFilterWidget 0x7586c (680B RELOC) and
+// initSettingCameraWidget 0x75b14 (986B RELOC) are anchored here
+// but remain sourceless verification rows (no file=/kind= binding).
+// `rebrew source register src/firmwareexe/settings_ui.cpp`
+// (dry-run verified 2026-12-14: 37 functions) backfills them when
+// run by the toml owner via the CLI, never by hand; `rebrew source
+// rehome` errors "no function row" for address-only rows. Never
+// match-lib or retag as LIBRARY. Every bound row carries an
 // ADDRESS anchor in this TU.
 #if 0
 #include <QtCore/QString>
@@ -839,9 +842,9 @@ typedef char sui_assert_set_camOpen[(offsetof(Settings, m_cameraOpenRequested) =
 typedef char sui_assert_set_camMutex[(offsetof(Settings, m_cameraMutex) == 0x1f4) ? 1 : -1];
 typedef char sui_assert_set_size[(sizeof(Settings) == 0x1f8) ? 1 : -1];
 
-// CustomTemp moc dispatch (moc_customTemp.cpp cluster): the two
-// anchored rows below were bound to deleted ff_batch9_moc24.cpp
-// (toml file=, status RELOC/EXACT); same body also lives
+// CustomTemp moc dispatch (stock moc_customTemp.cpp, STT_FILE
+// @0x0026cd04): the two anchored rows below were bound to deleted
+// ff_batch9_moc24.cpp (toml file=, status RELOC/EXACT); same body also lives
 // unanchored in moc_metacast.cpp where it is load-bearing for
 // the .part.0 clone -- do not re-anchor there. Placed first in
 // this TU: the IPA .part.0 clone + 16B wrapper (short b.n tail

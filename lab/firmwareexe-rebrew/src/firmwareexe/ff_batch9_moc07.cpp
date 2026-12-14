@@ -21,7 +21,10 @@
 // Consolidation note: both halves plain -O2. Folding this TU into
 // moc_metacall.cpp needs a rebrew rebind of the two anchored rows
 // (moc_metacall.cpp outside this pass's owned files), so keep split.
-// The stock moc_guiderstart TU is VA-contiguous @0x0026d3a8..0x0026d408
+// The stock moc_guiderStart TU (STT_FILE moc_guiderStart.cpp,
+// readelf-verified 2026-12-14: metaObject @0x0026d3a8 through
+// qt_metacall @0x0026d408, stringdata @0x3e0800, data @0x3e0844)
+// is VA-contiguous @0x0026d3a8..0x0026d408
 // (metaObject @0x0026d3a8 in moc_meta_object.cpp, qt_static_metacall
 // .part.0 @0x0026d3bc + wrapper @0x0026d3d4 here, qt_metacast
 // @0x0026d3dc in moc_metacast.cpp, qt_metacall @0x0026d408 in
