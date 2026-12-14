@@ -519,22 +519,23 @@ struct Ui_MainWindow {
     QWidget *guiderWidget;          // +0x04 "guiderWidget" QWidget C1 @0x5e3e8
     QToolButton *btnNext08;         // +0x08 "Next" QToolButton C1 @0x5e436
     QWidget *languageWidget;        // +0x0c "languageWidget" QWidget C1 @0x5e4b6
-    // Language buttons +0x10..+0x40 are QPushButton per canonical
-    // Ui::MainWindow in ff_batch10_ui_core.cpp (setupUi ctor PLT
-    // _ZN11QPushButtonC1EP7QWidget; only setText/setStyleSheet used).
-    QPushButton *btnChinese;        // +0x10
-    QPushButton *btnEnglish;        // +0x14
-    QPushButton *btnJapanese;       // +0x18
-    QPushButton *btnGerman;         // +0x1c
-    QPushButton *btnFrence;         // +0x20 (stock spelling)
-    QPushButton *btnSpanish;        // +0x24
-    QPushButton *btnKorean;         // +0x28
-    QPushButton *btnItaliano;       // +0x2c
-    QPushButton *btnPortuguese;     // +0x30
-    QPushButton *btnTurkish;        // +0x34
-    QPushButton *btnRussian;        // +0x38
-    QPushButton *btnChineseTra;     // +0x3c
-    QPushButton *btnPolish;         // +0x40 "btnPolish" QPushButton C1 @0x5eab8
+    // Language buttons +0x10..+0x40 are QToolButton (setupUi ctor
+    // PLT 0x2efc8 -> GOT 0x69eecc _ZN11QToolButtonC1EP7QWidget at
+    // each [r4,#imm] store, e.g. +0x10 @0x5e524, +0x40 @0x5eab8;
+    // matches main_window.cpp Ui_MainWindow).
+    QToolButton *btnChinese;        // +0x10
+    QToolButton *btnEnglish;        // +0x14
+    QToolButton *btnJapanese;       // +0x18
+    QToolButton *btnGerman;         // +0x1c
+    QToolButton *btnFrence;         // +0x20 (stock spelling)
+    QToolButton *btnSpanish;        // +0x24
+    QToolButton *btnKorean;         // +0x28
+    QToolButton *btnItaliano;       // +0x2c
+    QToolButton *btnPortuguese;     // +0x30
+    QToolButton *btnTurkish;        // +0x34
+    QToolButton *btnRussian;        // +0x38
+    QToolButton *btnChineseTra;     // +0x3c
+    QToolButton *btnPolish;         // +0x40 "btnPolish" QToolButton C1 @0x5eab8
     QPushButton *drop;              // +0x44 "drop" QPushButton C1 @0x5eb2e (canonical ff_batch10_ui_core.cpp; was btnSkip44)
     QLabel *selectLan;              // +0x48 "selectLan" QLabel C1 @0x5eba2
     QWidget *mainWidget;            // +0x4c "mainWidget" QWidget C1 @0x5ec42
@@ -542,25 +543,28 @@ struct Ui_MainWindow {
     QGridLayout *gridLayout;        // +0x54 QGridLayout C1 @0x5ecda
     QWidget *widgetbar;             // +0x58 "widgetbar" QWidget C1 @0x5ed3a
     QLabel *printerName;            // +0x5c "printerName" QLabel C1 @0x5edaa
-    // +0x60..+0x74 top_* QLabel per canonical Ui::MainWindow in
-    // ff_batch10_ui_core.cpp (setupUi ctor/store evidence there;
-    // no access in this TU, offsets unchanged).
-    QLabel *top_wifi;               // +0x60
-    QLabel *top_bed;                // +0x64
-    QLabel *top_R;                  // +0x68
-    QLabel *top_usb;                // +0x6c
-    QLabel *top_cloud;              // +0x70
-    QLabel *top_camera;             // +0x74
-    QLabel *labelIp;                // +0x78 (canonical name paValue in ff_batch10_ui_core.cpp; kept: accessed below)
-    QLabel *pushButton;             // +0x7c (setupUi: setObjectName "pushButton"; doRetryTimes writes retry count)
-    QLabel *memInfo;                // +0x80 (setupUi: setObjectName "memInfo"; doDebugMemInfo writes it)
+    // +0x60..+0x78 QToolButton (ctor PLT 0x2efc8 at each store,
+    // e.g. top_wifi @0x5ee14, paValue @0x5f270).
+    QToolButton *top_wifi;               // +0x60
+    QToolButton *top_bed;                // +0x64
+    QToolButton *top_R;                  // +0x68
+    QToolButton *top_usb;                // +0x6c
+    QToolButton *top_cloud;              // +0x70
+    QToolButton *top_camera;             // +0x74
+    QToolButton *labelIp;                // +0x78 (canonical name paValue in main_window.cpp)
+    // +0x7c/+0x80 QPushButton (ctor PLT 0x322c8 -> GOT 0x69ff7c):
+    // doRetryTimes/doDebugMemInfo call QAbstractButton::setText
+    // PLT 0x316b0 on these (QLabel::setText is PLT 0x300f8 instead).
+    QPushButton *pushButton;             // +0x7c (setupUi: setObjectName "pushButton"; doRetryTimes writes retry count)
+    QPushButton *memInfo;                // +0x80 (setupUi: setObjectName "memInfo"; doDebugMemInfo writes it)
     QWidget *widgetBtn;             // +0x84 (setupUi: setObjectName "widgetBtn", QWidget ctor)
-    QPushButton *btnHome;           // +0x88 (Ui::MainWindow btnHome in ff_batch10_ui_core.cpp)
-    QPushButton *btnSettings;       // +0x8c (w_8c/btnSettings + settings.png icon there)
-    QPushButton *btnFilament;       // +0x90 (w_90/btnFilament + filament.png icon there)
-    QPushButton *btnCalibration;    // +0x94 (w_94/btnCalibration + calibration.png icon there)
-    QPushButton *btnBuild;          // +0x98 (w_98/btnBuild + build.png icon there)
-    QPushButton *btnInfo;           // +0x9c (w_9c/btnInfo + info.png icon there)
+    // +0x88..+0x9c QToolButton (ctor PLT 0x2efc8, e.g. btnHome @0x5f43e).
+    QToolButton *btnHome;           // +0x88
+    QToolButton *btnSettings;       // +0x8c
+    QToolButton *btnFilament;       // +0x90
+    QToolButton *btnCalibration;    // +0x94
+    QToolButton *btnBuild;          // +0x98
+    QToolButton *btnInfo;           // +0x9c
 };
 
 class FanRunInfo {

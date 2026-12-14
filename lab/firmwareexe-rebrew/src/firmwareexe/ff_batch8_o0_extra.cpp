@@ -166,14 +166,16 @@ ffsdk::AsyncCopyParam::AsyncCopyParam(const ffsdk::AsyncCopyParam &other)
 {
 }
 
+// Canonical per ff_batch8_ffsdk.cpp / ff_batch9_o0_sdk2.cpp
+// (b0/b1/b2 at +0x00..0x02, dir +0x04; no evidenced semantic names).
 struct AsyncEntryListParam {
-    bool b0;
-    bool b1;
-    bool b2;
-    std::string dir;
-    std::string filter;
-    std::vector<std::string> exts;
-    std::function<void(int, const std::vector<FileInfo> &)> cb;
+    bool b0;                                                        // +0x00
+    bool b1;                                                        // +0x01
+    bool b2;                                                        // +0x02
+    std::string dir;                                                // +0x04
+    std::string filter;                                             // +0x08
+    std::vector<std::string> exts;                                  // +0x0c
+    std::function<void(int, const std::vector<FileInfo> &)> cb;     // +0x18
 
     AsyncEntryListParam(const AsyncEntryListParam &other);
 };
@@ -426,14 +428,15 @@ void *ffupserver::downloadThreadFunc(void *arg)
 // ff_batch10_o0_sdk2.cpp: this ctx is the NetworkManager passed as
 // curl userdata; ctor @0x2d2604 zeroes +0x00/+0x08, sets +0x10=1,
 // zeroes +0x14/+0x18; progressCB reads +0x08/+0x14/+0x18 only).
-// Names below keep this TU's progressCB spelling; +0x10 stays
+// Field names are the canonical NetworkManager names
+// (ffupserver.cpp / ff_batch10_o0_sdk2.cpp); +0x10 stays
 // m_field10 (no evidenced name -- ffupserver.cpp canonical).
 struct ProgressCtx {
-    double baseOffset;                      // +0x00 (NetworkManager m_resumeFrom)
-    double lastNow;                         // +0x08 (m_lastNow)
+    double m_resumeFrom;                    // +0x00
+    double m_lastNow;                       // +0x08
     int m_field10;                          // +0x10 (ctor str #1; was pad10)
-    int (*cb)(void *, double, double);      // +0x14 (m_progressCb)
-    void *ctx;                              // +0x18 (m_progressCtx)
+    int (*m_progressCb)(void *, double, double); // +0x14
+    void *m_progressCtx;                    // +0x18
 };
 
 // ADDRESS: FIRMWAREEXE 0x002d2fb8
@@ -444,12 +447,12 @@ int ffupserver::progressCB(void *clientp, double dltotal, double dlnow, double u
     (void)ulnow;
     ProgressCtx *p = (ProgressCtx *)clientp;
     if (p != 0) {
-        if ((dltotal == 0.0 && dlnow == 0.0) || p->lastNow == dlnow) {
+        if ((dltotal == 0.0 && dlnow == 0.0) || p->m_lastNow == dlnow) {
             return 0;
         }
-        p->lastNow = dlnow;
-        if (p->cb != 0) {
-            return p->cb(p->ctx, p->baseOffset + dltotal, p->baseOffset + dlnow);
+        p->m_lastNow = dlnow;
+        if (p->m_progressCb != 0) {
+            return p->m_progressCb(p->m_progressCtx, p->m_resumeFrom + dltotal, p->m_resumeFrom + dlnow);
         }
     }
     return 0;
