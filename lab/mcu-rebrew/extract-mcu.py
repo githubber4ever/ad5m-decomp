@@ -101,7 +101,10 @@ def decode_intel_hex(hex_bytes: bytes) -> tuple[int, bytes]:
                         raise ValueError(
                             f"Intel HEX line {lineno}: conflicting data at 0x{overlap_start:x}"
                         )
-            chunks[addr] = data
+            # Keep the longer record at a duplicate address; overwriting
+            # with a shorter identical prefix would truncate the image.
+            if addr not in chunks or len(data) > len(chunks[addr]):
+                chunks[addr] = data
         elif rtype == 0x01:  # EOF
             if count != 0:
                 raise ValueError(f"Intel HEX line {lineno}: bad end-of-file record")
