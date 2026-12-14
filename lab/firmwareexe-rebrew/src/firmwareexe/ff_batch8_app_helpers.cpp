@@ -172,6 +172,12 @@ static __attribute__((used)) size_t timezoneWriteCb(void *contents, size_t size,
     static_cast<std::string *>(userp)->append(static_cast<const char *>(contents), total);
     return total;
 }
+// rebrew-functions.toml still binds VA 0x00044864 to the former
+// GLOBAL spelling _Z15timezoneWriteCbPvjjS_; emit it as an alias
+// of the stock LOCAL body so `--all` extraction finds a candidate
+// (single-file SYMBOL anchor above keeps the _ZL spelling).
+size_t timezoneWriteCb_alias(void *contents, size_t size, size_t nmemb, void *userp)
+    __asm__("_Z15timezoneWriteCbPvjjS_") __attribute__((alias("_ZL15timezoneWriteCbPvjjS_")));
 
 class PrintList : public QObject {
 public:
@@ -188,10 +194,19 @@ static __attribute__((used)) void *fileScanThread(void *)
     PrintList::getInstance()->doFileScan();
     return 0;
 }
+// Alias for the toml GLOBAL spelling _Z14fileScanThreadPv (see
+// timezoneWriteCb note above); stock body is the _ZL spelling.
+void *fileScanThread_alias(void *)
+    __asm__("_Z14fileScanThreadPv") __attribute__((alias("_ZL14fileScanThreadPv")));
 
 namespace WIFINAMESPACE {
 size_t wifiCountryWriteCb(void *contents, size_t size, size_t nmemb, void *userp)
     __asm__("_ZN13WIFINAMESPACEL18wifiCountryWriteCbEPvjjS0_");
+// Alias for the toml GLOBAL spelling (no L); stock body below
+// carries the LOCAL (L) spelling via the asm label above.
+size_t wifiCountryWriteCb_alias(void *contents, size_t size, size_t nmemb, void *userp)
+    __asm__("_ZN13WIFINAMESPACE18wifiCountryWriteCbEPvjjS0_")
+    __attribute__((alias("_ZN13WIFINAMESPACEL18wifiCountryWriteCbEPvjjS0_")));
 }
 
 
@@ -245,6 +260,10 @@ static __attribute__((used)) size_t videoOnReadFileData(void *ptr, size_t size, 
         return 0;
     return fread(ptr, size, nmemb, fp);
 }
+// Alias for the toml GLOBAL spelling _Z19videoOnReadFileDataPvjjP8_IO_FILE.
+size_t videoOnReadFileData_alias(void *ptr, size_t size, size_t nmemb, FILE *fp)
+    __asm__("_Z19videoOnReadFileDataPvjjP8_IO_FILE")
+    __attribute__((alias("_ZL19videoOnReadFileDataPvjjP8_IO_FILE")));
 
 
 // ADDRESS: FIRMWAREEXE 0x0025d550
@@ -254,6 +273,10 @@ static __attribute__((used)) size_t onReadFileData(void *ptr, size_t size, size_
 {
     return fread(ptr, size, nmemb, fp);
 }
+// Alias for the toml GLOBAL spelling _Z14onReadFileDataPvjjP8_IO_FILE.
+size_t onReadFileData_alias(void *ptr, size_t size, size_t nmemb, FILE *fp)
+    __asm__("_Z14onReadFileDataPvjjP8_IO_FILE")
+    __attribute__((alias("_ZL14onReadFileDataPvjjP8_IO_FILE")));
 
 
 // ============================================================
