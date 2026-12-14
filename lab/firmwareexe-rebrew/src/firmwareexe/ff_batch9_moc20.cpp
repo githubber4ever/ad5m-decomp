@@ -1,26 +1,22 @@
 // TU boundary (consolidation review): moc unit for GuiderFilament
-// only: qt_static_metacall (.part.1 0x0026d444/0x44 B + full
-// 0x0026d488/0x10 B) under STT_FILE moc_guiderFilament.cpp (readelf
-// -sW: qt_meta_stringdata_GuiderFilament 0x3e09f8/227B,
-// qt_meta_data_GuiderFilament 0x3e0adc/260B in the same TU);
+// only: metaObject @0x0026d430/0x14 B + qt_static_metacall (.part.1
+// 0x0026d444/0x44 B + full 0x0026d488/0x10 B) under STT_FILE
+// moc_guiderFilament.cpp (readelf -sW: qt_meta_stringdata_
+// GuiderFilament 0x3e09f8/227B, qt_meta_data_GuiderFilament
+// 0x3e0adc/260B in the same TU; FILE symbol precedes the contiguous
+// VA run, verified nm/readelf -sW). All three rows are plain -O2.
 // qt_metacall @0x0026d4c4/0x2a B is bound in moc_metacall.cpp (out of
-// scope). Keep moc units separate from class body TUs; GuiderFilament
+// scope); its body below is a declaration-only reuse for the vtable
+// slot. Keep moc units separate from class body TUs; GuiderFilament
 // body slots live in ff_batch11 CPE/dialog TUs. Superclass is QDialog
 // (see below), not QWidget; do not merge with -O0 or Qt-include TUs.
-// Consolidation verdict (verified, re-run): rename to
-// moc_guiderFilament.cpp (STT_FILE name; camelCase) would be the
-// class-owned name, but rebrew-functions.toml bindings cannot
-// change here (outside writable scope) and both moves were tested
-// and refused: merging metaObject @0x0026d430 from moc_meta_object.cpp
-// (contiguous run 0x26d430/0x26d444/0x26d488, both plain -O2) fails
-// `address anchor conflicts with the stored source binding`, and
-// `source rehome` itself refuses C++ rows ("does not define
-// GuiderFilament::qt_static_metacall" even against this file).
-// The sibling qt_metacall definition @0x26d4c4 is bound in
-// moc_metacall.cpp, so merging here would duplicate that symbol
-// (its body below is a declaration-only reuse, kept for the vtable
-// slot; verified: moving/removing it alone does not fix rehome).
-// Keep name and split as-is until rehome is in scope.
+// Consolidation (done): metaObject @0x0026d430 moved here from
+// moc_meta_object.cpp via `rebrew source rehome` after adding the
+// in-class body + typed QObjectData + ForceMetaObject instantiation
+// (bare anchor name `metaObject` matches the toml row; out-of-line
+// `GuiderFilament::metaObject` anchors mismatch and are skipped).
+// Rename to moc_guiderFilament.cpp (STT_FILE camelCase) still needs
+// a bulk rehome of all three rows; filename stays until then.
 
 struct QMetaObject {
     // Stock _ZN14GuiderFilament16staticMetaObjectE @0x3e09e8, 16B
@@ -57,6 +53,16 @@ enum Filament_Type {
     Filament_PET_CF = 11,
     Filament_Custom = 12
 };
+class QObject;
+struct QObjectData {
+    void *vptr;              // +0x00 (virtual ~QObjectData)
+    QObject *q_ptr;          // +0x04
+    QObject *parent;         // +0x08
+    void *children;          // +0x0c (QObjectList, 4B Qt4 QList)
+    unsigned int flags;      // +0x10 (isWidget...unused bitfield word)
+    int postedEvents;        // +0x14
+    QMetaObject *metaObject; // +0x18 (moc_meta_object.cpp canonical layout)
+};
 class QObject {
 public:
     // Stock _ZTV14GuiderFilament @0x3e0c00 (264B .rodata): slot0
@@ -68,8 +74,8 @@ public:
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
-    void *d_ptr; // +0x04 (QObject 8B ARM32: vptr + d_ptr, moc_meta_object.cpp
-                 // precedent; qt_static_metacall never dereferences members)
+    QObjectData *d_ptr; // +0x04 (QObject 8B ARM32: vptr + d_ptr; typed per
+                 // moc_meta_object.cpp so metaObject() below dereferences +0x18)
 };
 class QWidget : public QObject {
 public:
@@ -104,10 +110,17 @@ public:
     void on_back2_clicked();
     void on_print_clicked();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
-    virtual const QMetaObject *metaObject() const;
+// ADDRESS: FIRMWAREEXE 0x0026d430
+// SYMBOL: _ZNK14GuiderFilament10metaObjectEv
+    virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
+template <typename T>
+struct ForceMetaObject {
+    static const QMetaObject *emit(const T *self) { return self->metaObject(); }
+};
+template struct ForceMetaObject<GuiderFilament>;
 // ADDRESS: FIRMWAREEXE 0x0026d444
 // SYMBOL: _ZN14GuiderFilament18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.1
 // ADDRESS: FIRMWAREEXE 0x0026d488

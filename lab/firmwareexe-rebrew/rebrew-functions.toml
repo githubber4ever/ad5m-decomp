@@ -36486,14 +36486,15 @@ changed_at = "2026-12-13T01:41:36.047354+00:00"
 updated_by = "verify"
 ["FIRMWAREEXE.0x0026d430"]
 size = 20
-file = "src/firmwareexe/moc_meta_object.cpp"
+file = "src/firmwareexe/ff_batch9_moc20.cpp"
 name = "metaObject"
 kind = "FUNCTION"
 symbol = "_ZNK14GuiderFilament10metaObjectEv"
 status = "RELOC"
 similarity = 75.0
-updated_by = "verify"
-updated_at = "2026-12-13T01:41:36+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-14T06:31:20+00:00"
+moved_from = "src/firmwareexe/moc_meta_object.cpp"
 
 ["FIRMWAREEXE.0x0026d430".verification]
 source_hash = "519c4f6288d8338694b2a1c7905ccf823ea7696faa98d0abf4a35a950ad39809"
