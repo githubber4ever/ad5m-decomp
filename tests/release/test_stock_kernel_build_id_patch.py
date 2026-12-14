@@ -48,7 +48,7 @@ class KernelBuildIdPatchTest(unittest.TestCase):
             root = Path(directory)
             source, output = root / 'Image', root / 'Image.patched'
             source.write_bytes(self.source)
-            result = subprocess.run([sys.executable, SCRIPT, source, output], capture_output=True)
+            result = subprocess.run([sys.executable, SCRIPT, source, output], capture_output=True, timeout=60)
             self.assertNotEqual(result.returncode, 0)
             self.assertFalse(output.exists())
             self.assertEqual(source.read_bytes(), self.source)

@@ -107,13 +107,23 @@ def compare(reference, candidate, output):
         report['full_file_equal'] = built == original
         report['differing_bytes'] = sum(a != b for a, b in zip(original, built)) + abs(len(original) - len(built))
         payload = built[64:]
+        # First gzip magic can be a false hit in the zImage stub preceding
+        # the piggy stream; scan successive occurrences for the first
+        # stream that reaches EOF.
         start = payload.find(b'\x1f\x8b\x08')
-        if start < 0:
+        raw = decoder = None
+        while start >= 0:
+            candidate = zlib.decompressobj(31)
+            try:
+                decoded = candidate.decompress(payload[start:])
+            except zlib.error:
+                decoded = None
+            if decoded is not None and candidate.eof:
+                raw, decoder = decoded, candidate
+                break
+            start = payload.find(b'\x1f\x8b\x08', start + 1)
+        if decoder is None:
             raise ValueError('gzip stream missing from zImage')
-        decoder = zlib.decompressobj(31)
-        raw = decoder.decompress(payload[start:])
-        if not decoder.eof:
-            raise ValueError('incomplete zImage gzip stream')
         report.update(raw_Image_sha256=digest(raw), gzip_offset=start,
                       gzip_size=len(payload)-start-len(decoder.unused_data))
     except (OSError, ValueError, zlib.error) as error:
