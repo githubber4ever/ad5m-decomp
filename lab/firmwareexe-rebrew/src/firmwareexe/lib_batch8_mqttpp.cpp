@@ -36,6 +36,13 @@ struct MQTTAsync_failureData5;
 struct MQTTAsync_successData;
 struct MQTTAsync_successData5;
 struct MQTTProperty {
+    // Pinned paho-mqtt-c MQTTProperty: identifier + union whose widest
+    // member is two MQTTLenString (16B) = 20B total. The 20B stride is
+    // load-bearing: properties(initializer_list) advances 20B/element
+    // in stock @0x0037b174 (adds r4,#20; end = size*20).
+    uint32_t words[5];
+};
+struct MQTTProperties {
     uint32_t words[4];
 };
 
@@ -382,17 +389,17 @@ class properties {
 public:
     properties();
 private:
-    uint32_t words_[4];
+    MQTTProperties props_;
 };
 
 // ADDRESS: FIRMWAREEXE 0x0037b168
 // SYMBOL: _ZN4mqtt10propertiesC2Ev
 mqtt::properties::properties()
 {
-    words_[0] = 0;
-    words_[1] = 0;
-    words_[2] = 0;
-    words_[3] = 0;
+    props_.words[0] = 0;
+    props_.words[1] = 0;
+    props_.words[2] = 0;
+    props_.words[3] = 0;
 }
 
 class create_options {
