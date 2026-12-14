@@ -13,7 +13,11 @@
 // stays binding-owned (rebrew rehome out of scope); no VA moved
 // between files. All rows share this TU's stored -O2 flags (no Qt
 // include path; local stubs below mirror
-// ff_batch11_mainwindow.cpp). Bodies unchanged.
+// ff_batch11_mainwindow.cpp). Bodies unchanged. Section grouping:
+// Config 0x000ec934..0x000f747c, then PolarClient/AppPostStatus/
+// OrcaServer tail sharing the MainWindow singleton. The
+// GetConfigFile declaration lives with that tail (configFile()
+// callers only; no body in this TU). No function crosses files.
 // Local Qt stubs (mirrors ff_batch11_mainwindow.cpp / ff_batch9_final_o2.cpp
 // pattern): this TU's stored cflags carry no Qt include path, and the real
 // qdebug.h inline ~QDebug teardown does not match firmwareExe, which calls
@@ -1215,6 +1219,7 @@ Config *Config::getInstance()
     return m_singletonConfig;
 }
 
+// --- Foreign-class tail (decls only; bodies in VA order below) ---
 class GetConfigFile {
 public:
     // Binary singleton is _ZZ13getConfigFilevE13getConfigFile @0x6a1fa8
@@ -1278,6 +1283,7 @@ public:
     int sendIdleStatus();
 };
 
+// --- PolarClient (0x00168bfc) ---
 // ADDRESS: FIRMWAREEXE 0x00168bfc
 int PolarClient::sendCancelStatus()
 {
@@ -1355,6 +1361,7 @@ struct AppPostStatus {
 // SYMBOL: _ZN13AppPostStatusD1Ev
 AppPostStatus::~AppPostStatus() {}
 
+// --- OrcaServer (0x001e80e4..0x001e8174) ---
 // ADDRESS: FIRMWAREEXE 0x001e80e4
 void OrcaServer::doCircleFanControl(std::string a, std::string b)
 {

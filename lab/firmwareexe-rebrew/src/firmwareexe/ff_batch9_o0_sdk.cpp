@@ -20,6 +20,11 @@
 // StatusDetail 0x2ca0f0..0x2ca7b4, ffupserver::UpdateServerImpl
 // 0x2ce4b4. Cross-file siblings stay in their TUs; moving the ffsdk
 // bodies into ffsdk.cpp needs `rebrew source rehome` (out of scope).
+// Body sections are grouped by owner class in strict VA order
+// (CommServer::CommListener, FileManager, Utils, ZipImpl, then the
+// StatusDetail and ffupserver::UpdateServerImpl tails). No function
+// crosses files: moving a group to its own TU would need rebinds
+// of every VA in the group plus re-test.
 // TU-boundary note: StatusDetail (0x2ca0f0/0x2ca4cc/0x2ca7b4) and
 // ffupserver::UpdateServerImpl (0x2ce4b4) are not ffsdk classes and
 // not VA-adjacent to the ffsdk blocks above; they are co-located
@@ -75,6 +80,7 @@ public:
     };
 };
 
+// --- ffsdk::CommServer::CommListener (0x002723c4) ---
 // ADDRESS: FIRMWAREEXE 0x002723c4
 // SYMBOL: _ZN5ffsdk10CommServer12CommListenerC1Ev
 ffsdk::CommServer::CommListener::CommListener()
@@ -168,6 +174,7 @@ public:
     static int createThread(unsigned long *tid, void *(*func)(void *), void *arg, unsigned int stackSize);
 };
 
+// --- ffsdk::FileManager (0x00273eb0..0x002751bc) ---
 // ADDRESS: FIRMWAREEXE 0x00273eb0
 // SYMBOL: _ZN5ffsdk11FileManager14asyncEntryListERKSt8functionIFviRKSt6vectorINS_8FileInfoESaIS3_EEEEbbbRKSsRKS2_ISsSaISsEE
 int ffsdk::FileManager::asyncEntryList(const std::function<void(int, const std::vector<FileInfo> &)> &cb, bool b0, bool b1, bool b2, const std::string &filter, const std::vector<std::string> &exts)
@@ -304,7 +311,7 @@ ffsdk::FileInfo ffsdk::FileManager::makeFileInfo(const std::string &name, const 
     return info;
 }
 
-
+// --- ffsdk::Utils (0x0027b484..0x0027b554) ---
 // ADDRESS: FIRMWAREEXE 0x0027b484
 // SYMBOL: _ZN5ffsdk5Utils9startWithERKSsS2_b
 bool ffsdk::Utils::startWith(const std::string &str, const std::string &prefix, bool caseSensitive)
@@ -336,6 +343,7 @@ bool ffsdk::Utils::endWith(const std::string &str, const std::string &suffix, bo
     return true;
 }
 
+// --- ffsdk::ZipImpl (0x0027c450) ---
 // ADDRESS: FIRMWAREEXE 0x0027c450
 // SYMBOL: _ZN5ffsdk7ZipImpl10uncompressERKSsS2_S2_
 int ffsdk::ZipImpl::uncompress(const std::string &src, const std::string &targetDir, const std::string &third)
@@ -365,7 +373,8 @@ int ffsdk::ZipImpl::uncompress(const std::string &src, const std::string &target
 } // namespace ffsdk
 
 // ============================================================
-// StatusDetail (default ctor, copy ctor, copy assignment)
+// StatusDetail tail (default ctor, copy ctor, copy assignment;
+// name-bound rows, no ADDRESS: anchors -- see below)
 // ============================================================
 
 // Member names canonical per ff_batch8_structs.cpp StatusDetail
@@ -423,6 +432,7 @@ StatusDetail::StatusDetail(const StatusDetail &other) = default;
 // 0x002ca7b4
 StatusDetail &StatusDetail::operator=(const StatusDetail &other) = default;
 
+// --- ffupserver::UpdateServerImpl tail (0x002ce4b4) ---
 namespace ffupserver {
 
 struct ResponseResult {

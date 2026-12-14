@@ -87,6 +87,8 @@ public:
 // in strict VA order (header comment: 34 methods, signals 0..28).
 // Already the clean moc home for SerialObject: keep moc_* separate
 // from serialobject.cpp bodies; do not merge -O0 TUs here.
+// Body sections: print lifecycle, fan values, api/query responses,
+// and recovery dialog, in strict VA order; all bodies stay moc-only.
 enum dev_action_t { DEV_ADD = 0, DEV_REMOVE = 1 };
 
 class SerialObject : public QObject {
@@ -123,6 +125,11 @@ public:
     void closeRecoveryProgressDialog();
 };
 
+// Body sections (grouped by family, VA order): print lifecycle
+// 0x00268dd0..0x00268f8c, fan values 0x00269598..0x00269604,
+// api/query/readM25 0x00269628..0x00269678, recovery dialog
+// 0x00269698..0x002696bc.
+// --- Print lifecycle (0x00268dd0..0x00268f8c) ---
 // ADDRESS: FIRMWAREEXE 0x00268dd0
 // SYMBOL: _ZN12SerialObject16sendPrintPersentEfb
 void SerialObject::sendPrintPersent(float _t1, bool _t2)
@@ -264,6 +271,7 @@ void SerialObject::getPaValue(QString _t1, QString _t2)
     QMetaObject::activate(this, &staticMetaObject, 18, _a);
 }
 
+// --- Fan values (0x00269598..0x00269604) ---
 // ADDRESS: FIRMWAREEXE 0x00269598
 // SYMBOL: _ZN12SerialObject16coolLeftFanValueEf
 void SerialObject::coolLeftFanValue(float _t1)
@@ -296,6 +304,7 @@ void SerialObject::clearFanValue(float _t1)
     QMetaObject::activate(this, &staticMetaObject, 22, _a);
 }
 
+// --- Api/query/readM25 (0x00269628..0x00269678) ---
 // ADDRESS: FIRMWAREEXE 0x00269628
 // SYMBOL: _ZN12SerialObject14sigApiResponseE7QString
 void SerialObject::sigApiResponse(QString _t1)
@@ -327,6 +336,7 @@ void SerialObject::sigDelayCmd(QString _t1)
     QMetaObject::activate(this, &staticMetaObject, 26, _a);
 }
 
+// --- Recovery dialog (0x00269698..0x002696bc) ---
 // ADDRESS: FIRMWAREEXE 0x00269698
 // SYMBOL: _ZN12SerialObject26openRecoveryProgressDialogEi
 void SerialObject::openRecoveryProgressDialog(int _t1)

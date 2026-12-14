@@ -18,6 +18,13 @@
 // and would break the shared stub layouts above (QDialog/Settings,
 // Config, FanRunInfo, CameraWorker) only used by these rows.
 // Keep as one TU; do not merge with -O0 ffsdk TUs or Qt-header TUs.
+// Body sections below are grouped by owner class in strict VA order
+// (MainWindow, Settings, MoreInfo, PreBuild, Serial, WIFINAMESPACE,
+// Config/GetConfigFile, CameraRun/NetworkHot, Print, FanRunInfo,
+// GuiderLevelPrint, Utils/CameraWorker/OutputHttp tail); the two
+// ConfigPtr/FanRunInfoPtr typedefs are hoisted with their class decls
+// (no mid-TU typedefs in the body region). No function crosses files:
+// moving an owner group to its class TU would need rebrew rebinds.
 
 extern "C" int tcflush(int fd, int queue_selector);
 
@@ -119,10 +126,11 @@ public:
     int64_t getLastDomainSyncMs();
 };
 
+typedef Config *ConfigPtr;
 class GetConfigFile {
 public:
     Config *m_cfg;
-    Config *getConfig();
+    ConfigPtr getConfig();
 };
 
 class Serial {
@@ -150,6 +158,9 @@ struct OutputHttp {
     int m_running; // +8
 };
 
+// FanRunInfoPtr is itself the pointer spelling used by getFanInfo below.
+class FanRunInfo;
+typedef FanRunInfo *FanRunInfoPtr;
 class FanRunInfo {
 public:
     // Canonical 12 flag bytes per ff_batch7_extra.cpp (ctor clears
@@ -219,9 +230,10 @@ public:
 };
 
 // ============================================================
-// Free thread entrypoints and hardware helpers
+// Free thread entrypoints and hardware helpers (grouped by owner)
 // ============================================================
 
+// --- MainWindow entrypoints (0x00049744..0x00054f2c) ---
 // ADDRESS: FIRMWAREEXE 0x00049744
 void *pthreadCheckKlipperStart(void *arg)
 {
@@ -252,6 +264,7 @@ void *pthreadMainUncompress(void *arg)
     return 0;
 }
 
+// --- Settings entrypoints (0x00075440..0x0007d240) ---
 // ADDRESS: FIRMWAREEXE 0x00075440
 void *pthreadGoHome(void *arg)
 {
@@ -290,6 +303,7 @@ void *pthreadPidCalibrate(void *arg)
     return 0;
 }
 
+// --- MoreInfo entrypoints (0x0008fbb4..0x00090af0) ---
 // ADDRESS: FIRMWAREEXE 0x0008fbb4
 void *pthreadShaperX(void *arg)
 {
@@ -311,6 +325,7 @@ void *pthreadPIDCalibrate(void *arg)
     return 0;
 }
 
+// --- PreBuild entrypoint + leaf helper (0x0009ae30..0x000a240c) ---
 // ADDRESS: FIRMWAREEXE 0x0009ae30
 void *pthreadUncompressPrebuild(void *arg)
 {
@@ -326,6 +341,7 @@ uint64_t getDeviceCapability()
     return 1ULL;
 }
 
+// --- Serial helpers (0x000b2eac..0x000b5810) ---
 // ADDRESS: FIRMWAREEXE 0x000b2eac
 void Serial::tcflush()
 {
@@ -345,6 +361,7 @@ void *pthreadAsyncRecv(void *)
     return 0;
 }
 
+// --- WIFINAMESPACE::Wifi (0x000d8ac8..0x000db7bc) ---
 // ADDRESS: FIRMWAREEXE 0x000d8ac8
 void WIFINAMESPACE::Wifi::checkAndSetWifiCountry()
 {
@@ -366,6 +383,7 @@ void *WIFINAMESPACE::pthreadScanWifi(void *arg)
     return 0;
 }
 
+// --- Config singleton getters + GetConfigFile (0x000ecb68..0x000f8368) ---
 // ADDRESS: FIRMWAREEXE 0x000ecb68
 bool Config::getUpdateTestEnv()
 {
@@ -393,7 +411,6 @@ int64_t Config::getLastDomainSyncMs()
     return v;
 }
 
-typedef Config *ConfigPtr;
 // ADDRESS: FIRMWAREEXE 0x000f8368
 ConfigPtr GetConfigFile::getConfig()
 {
@@ -401,6 +418,7 @@ ConfigPtr GetConfigFile::getConfig()
     return m_cfg;
 }
 
+// --- CameraRun / NetworkHot AP (0x000f851c..0x0010d5c8) ---
 // ADDRESS: FIRMWAREEXE 0x000f851c
 void CameraRun::stopMjpgStreamer()
 {
@@ -417,6 +435,7 @@ void *startApThread(void *arg)
     return 0;
 }
 
+// --- Print entrypoints (0x0012fda4..0x00140c74) ---
 // ADDRESS: FIRMWAREEXE 0x0012fda4
 void *pthreadBuildMeshCalibration(void *arg)
 {
@@ -440,14 +459,15 @@ void *pthreadPreparation(void *arg)
     return 0;
 }
 
-typedef FanRunInfo *FanRunInfoPtr;
+// --- FanRunInfo (0x00184b70) ---
 // ADDRESS: FIRMWAREEXE 0x00184b70
-FanRunInfoPtr FanRunInfo::getFanInfo()
+FanRunInfo *FanRunInfo::getFanInfo()
 {
     ffsdk::MutexLocker locker(&m_mutex);
     return this;
 }
 
+// --- GuiderLevelPrint entrypoints (0x00190c2c..0x00195a28) ---
 // ADDRESS: FIRMWAREEXE 0x00190c2c
 void *pthreadGuiderSaveCfg(void *arg)
 {
@@ -469,6 +489,7 @@ void *pthreadGuiderCalibration(void *arg)
     return 0;
 }
 
+// --- Utils / CameraWorker / OutputHttp tail (0x00216f0c..0x0022be34) ---
 // ADDRESS: FIRMWAREEXE 0x00216f0c
 bool Utils::isThreadExists(unsigned long tid)
 {

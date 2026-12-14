@@ -364,8 +364,6 @@ std::string valueToString(unsigned int value);
 std::string valueToQuotedString(const char *value);
 
 // --- Reader (0x00336078..0x003360a4) ---
-
-// --- Reader (0x00336078..0x003360a4) ---
 // ADDRESS: FIRMWAREEXE 0x00336078
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json6Reader18addErrorAndRecoverERKSsRNS2_5TokenENS2_9TokenTypeE
 bool AlibabaCloud::OSS::Json::Reader::addErrorAndRecover(const std::string &message, Token &token, TokenType skipUntilToken)
@@ -598,7 +596,10 @@ template bool InRange<int, unsigned long long>(double, int, unsigned long long);
 } // namespace OSS
 } // namespace AlibabaCloud
 
-// --- Free functions at EOF (0x00333d38..0x0033ea10; qualified defs must stay outside namespace, see header) ---
+// --- Free functions at EOF, own section (0x00333d38..0x0033ea10;
+// qualified defs must stay outside namespace, see header; VA order
+// inside the section is getDecimalPoint, IsIntegral, valueToString
+// x2, valueToQuotedString) ---
 // ADDRESS: FIRMWAREEXE 0x00333d38
 // SYMBOL: _ZN12AlibabaCloud3OSS4JsonL15getDecimalPointEv
 static __attribute__((used)) char AlibabaCloud::OSS::Json::getDecimalPoint()
