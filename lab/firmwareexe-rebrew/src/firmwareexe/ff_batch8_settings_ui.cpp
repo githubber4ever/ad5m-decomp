@@ -694,6 +694,10 @@ public:
 };
 // Print tail pins (print_ui.cpp canonical Print offsets; stub-base
 // pads keep absolute offsets): fail compile if the tail drifts.
+// ILP32-only: std::string heads are 4B pre-C++11 ABI on ARM32 but
+// 8B on LP64 hosts; offsets below are ARM32 evidence (cf. the
+// __SIZEOF_POINTER__==4 guards in ff_batch10_ui_core.cpp).
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
 typedef char batch8_assert_printSetInfo[(offsetof(Print, m_printSetInfo) == 0x3ec) ? 1 : -1];
 typedef char batch8_assert_printExclude[(offsetof(Print, m_exclude) == 0x424) ? 1 : -1];
 typedef char batch8_assert_printExcludeObject_b04[(offsetof(EXCLUDE_OBJECT, b_04) == 0x04) ? 1 : -1];
@@ -702,6 +706,7 @@ typedef char batch8_assert_printExcludeObject_s3[(offsetof(EXCLUDE_OBJECT, s_3) 
 typedef char batch8_assert_printExcludeObject_b10[(offsetof(EXCLUDE_OBJECT, b_10) == 0x10) ? 1 : -1];
 typedef char batch8_assert_printExcludeObject_s1[(offsetof(EXCLUDE_OBJECT, s_1) == 0x14) ? 1 : -1];
 typedef char batch8_assert_printExcludeObject_size[(sizeof(EXCLUDE_OBJECT) == 0x18) ? 1 : -1];
+#endif
 
 // ADDRESS: FIRMWAREEXE 0x0012f024
 // SYMBOL: _ZN5Print17connectOrcaServerEb

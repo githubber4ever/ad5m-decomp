@@ -249,7 +249,10 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 // Size pin: stock alloc 40B (0x28, sites in comment above); emits no code.
+// ILP32-only (LP64 hosts differ; cf. ff_batch10_ui_core.cpp guards).
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
 typedef char Home_size_must_be_0x28[sizeof(Home) == 0x28 ? 1 : -1];
+#endif
 // Unanchored consolidation bodies (unconditional so rebrew's
 // textual definition scan sees them; harmless in real-Qt arm):
 // moc_home.cpp cluster mates of the anchored qt_static_metacall
@@ -260,19 +263,22 @@ typedef char Home_size_must_be_0x28[sizeof(Home) == 0x28 ? 1 : -1];
 // metaObject matches stock @0x267974 (20B), qt_metacast matches
 // @0x2679ec (44B ldr-pool via Padding below), qt_metacall
 // 42/42B RELOC -- all verified 2026-12-14; `source rehome`
-// dry-runs pass for metaObject/qt_metacall. NOT bound here yet:
+// dry-runs pass for metaObject/qt_metacall. NOT bound here:
 // rebinding strands the donor TUs' anchors (rebrew errors on
-// their stale ADDRESS rows), and donor files are outside this
-// lane -- see HAND OFF in header. qt_metacast stays
-// unanchored here (bound in moc_metacast.cpp, outside scope).
+// their stale ADDRESS rows); donor cleanup needs a lane owning
+// moc_meta_object.cpp/moc_metacast.cpp/moc_metacall.cpp plus
+// rebrew-functions.toml (via `rebrew source rehome`, never by
+// hand) -- see HAND OFF in header. qt_metacast stays
+// unanchored here for the same reason (bound in
+// moc_metacast.cpp).
 // Verify with `rebrew test --va 0x267974 --size 20 --symbol
 // _ZNK4Home10metaObjectEv` (and
 // 0x2679ec/_ZN4Home11qt_metacastEPKc) after adding.
 // qt_meta_stringdata_Home here is the moc_metacast.cpp spelling
 // ("Home" only; stock 301B stringdata @0x3d4920, same first word).
-// Home::qt_metacast below now reloc-matches stock @0x2679ec
+// Home::qt_metacast below reloc-matches stock @0x2679ec
 // (44B ldr-pool) via the Padding anchor before it; it stays
-// unanchored here (bound in moc_metacast.cpp, outside scope).
+// unanchored here (bound in moc_metacast.cpp; see above).
 static const char qt_meta_stringdata_Home[] = "Home";
 template <typename T>
 struct ForceMetaObject {
