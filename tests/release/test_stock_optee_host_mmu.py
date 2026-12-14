@@ -56,8 +56,16 @@ def _find_cross() -> str:
 CROSS = _find_cross()
 
 
-@unittest.skipUnless(shutil.which(CROSS + 'gcc') and shutil.which('qemu-arm'),
-                     'pinned Linaro 5.3.1 and qemu-arm required')
+def _has_binutils():
+    # Test runs gcc/ld/objcopy/readelf/nm/objdump; gcc alone is not
+    # sufficient (a partial toolchain install or gcc-only CROSS_COMPILE
+    # would otherwise fail mid-test instead of skipping), cf. cpu_off.
+    return all(shutil.which(CROSS + t)
+               for t in ('gcc', 'ld', 'objcopy', 'readelf', 'nm', 'objdump'))
+
+
+@unittest.skipUnless(_has_binutils() and shutil.which('qemu-arm'),
+                     'pinned Linaro 5.3.1 compiler+binutils and qemu-arm required')
 class HostMmuTests(unittest.TestCase):
     def test_instruction_bytes_calls_and_delay(self):
         with tempfile.TemporaryDirectory() as folder:

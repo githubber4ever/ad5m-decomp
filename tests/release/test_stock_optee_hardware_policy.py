@@ -52,8 +52,15 @@ CROSS = _find_cross()
 PATCH = ROOT / 'vendor/optee/stock-patches/0007-source-hardware-policy.patch'
 
 
-@unittest.skipUnless(shutil.which(CROSS + 'gcc') and shutil.which('qemu-arm'),
-                     'pinned Linaro 5.3.1 and qemu-arm required')
+def _has_binutils():
+    # Test runs gcc/objcopy/readelf; gcc alone is not sufficient (a partial
+    # toolchain install or gcc-only CROSS_COMPILE would otherwise fail
+    # mid-test with FileNotFoundError instead of skipping), cf. cpu_off.
+    return all(shutil.which(CROSS + t) for t in ('gcc', 'objcopy', 'readelf'))
+
+
+@unittest.skipUnless(_has_binutils() and shutil.which('qemu-arm'),
+                     'pinned Linaro 5.3.1 compiler+binutils and qemu-arm required')
 class HardwarePolicyTests(unittest.TestCase):
     def test_instructions_unwind_and_original_policy(self):
         patch = PATCH.read_text()

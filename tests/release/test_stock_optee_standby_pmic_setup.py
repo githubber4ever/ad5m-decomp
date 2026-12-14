@@ -55,9 +55,16 @@ FLAGS = ['-O2', '-marm', '-march=armv7-a', '-mtune=cortex-a9', '-ffreestanding',
          '-fno-builtin', '-fno-unwind-tables', '-ffunction-sections', '-fno-section-anchors']
 
 
-@unittest.skipUnless(shutil.which(CROSS + 'gcc') and shutil.which('qemu-arm')
+def _has_binutils():
+    # Test runs gcc/ld/objcopy/readelf/nm; gcc alone is not sufficient
+    # (cf. cpu_off).
+    return all(shutil.which(CROSS + t)
+               for t in ('gcc', 'ld', 'objcopy', 'readelf', 'nm'))
+
+
+@unittest.skipUnless(_has_binutils() and shutil.which('qemu-arm')
                      and shutil.which('patch'),
-                     'pinned Linaro 5.3.1, qemu-arm, and patch required')
+                     'pinned Linaro 5.3.1 compiler+binutils, qemu-arm, and patch required')
 class StandbyPmicSetupTests(unittest.TestCase):
     def test_connected_block_preparation_group_masks_and_initialization(self):
         with tempfile.TemporaryDirectory() as folder:

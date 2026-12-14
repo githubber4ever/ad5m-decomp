@@ -48,8 +48,13 @@ def _find_cross():
 CROSS = _find_cross()
 
 
-@unittest.skipUnless(shutil.which(CROSS + 'gcc') and shutil.which('qemu-arm'),
-                     'pinned Linaro 5.3.1 and qemu-arm required')
+def _has_binutils():
+    # Test runs gcc/objcopy/readelf; gcc alone is not sufficient (cf. cpu_off).
+    return all(shutil.which(CROSS + t) for t in ('gcc', 'objcopy', 'readelf'))
+
+
+@unittest.skipUnless(_has_binutils() and shutil.which('qemu-arm'),
+                     'pinned Linaro 5.3.1 compiler+binutils and qemu-arm required')
 class StandbyDelayTests(unittest.TestCase):
     def test_instruction_bytes_registers_and_count_scaling(self):
         with tempfile.TemporaryDirectory() as folder:
