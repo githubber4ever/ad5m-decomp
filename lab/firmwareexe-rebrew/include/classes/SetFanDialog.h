@@ -9,13 +9,19 @@
 
 class SerialObject;
 namespace Ui {
-// Ui_SetFanDialog::setupUi @0x19ac20 news 20B struct: +0x00
-// "onePagewidget" QWidget (str [r4] @0x19ace8, setObjectName
-// @0x3a6278), +0x04 "labelChamberFan" QLabel (ff_batch9_moc10.cpp
-// ui offsets; chamber slots load ui then labelChamberFan).
+// Ui_SetFanDialog (ctor @0x19a9b0 news 32B, movs r0,#32 @0x19a9c6
+// -> str [this,#20] @0x19a9d4; the 20B at @0x19accc in setupUi is a
+// QWidget alloc, not this struct): setupUi @0x19ac20 stores 8 ptr
+// slots +0x00..+0x1c (str [r4,#0] @0x19ace8 .. str [r4,#28] @0x19b1c0).
+// Evidenced slots: +0x00 "onePagewidget" QWidget (@0x19ace8), +0x04
+// "labelChamberFan" QLabel (ff_batch9_moc10.cpp ui offsets; chamber
+// slots load ui then labelChamberFan). Slots +0x08..+0x1c are
+// pointer-sized stores whose names are unattested here -- kept as
+// opaque pad words (no-guess), making sizeof(Ui::SetFanDialog)==0x20.
 struct SetFanDialog {
     QWidget *onePagewidget;  // +0x00
     QLabel *labelChamberFan; // +0x04
+    QWidget *pad_08[6];      // +0x08..+0x1c (setupUi stores; names unattested)
 };
 } // namespace Ui
 

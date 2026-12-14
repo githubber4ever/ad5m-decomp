@@ -9,18 +9,21 @@ class CommServer {
 public:
     class CommListener {
     public:
-        // Class-statics (.symtab OBJECT GLOBAL sec25 .data 4B each,
-        // zero-init std::string on ARM32): MachineStatusMsg
+        // Class-statics (.symtab OBJECT GLOBAL sec25 .data 32B each,
+        // 8x const char* tables, not std::string): MachineStatusMsg
         // _ZN5ffsdk10CommServer12CommListener16MachineStatusMsgE
-        // @0x6a07c0, MotionModeMsg ...13MotionModeMsgE @0x6a07e0.
+        // @0x6a07c0 (READY/BUILDING/.../HEAT_SHUTDOWN), MotionModeMsg
+        // ...13MotionModeMsgE @0x6a07e0 (READY/MOVING/...); .data words
+        // verified vs .rodata string VAs. Prior 4B std::string claim
+        // contradicted .symtab size 32.
         // Instance layout (canonical ff_batch9_o0_sdk.cpp, offsets
         // pinned there by static asserts; ctor @0x2723c4
         // objdump-verified): vptr +0x00, m_a +0x04 and m_b +0x08
         // (ctor zero-stores both; semantic names unattested, kept
         // opaque per no-guess rule), sizeof 0x0c on ARM32. Prior
         // "vptr-only (sizeof 4B)" claim contradicted ctor stores.
-        static std::string MachineStatusMsg;
-        static std::string MotionModeMsg;
+        static const char *MachineStatusMsg[8];
+        static const char *MotionModeMsg[8];
         virtual ~CommListener();
         virtual void cmdReceived(const std::string &ip, int port,
                                  const std::string &cmd, std::string &rsp,

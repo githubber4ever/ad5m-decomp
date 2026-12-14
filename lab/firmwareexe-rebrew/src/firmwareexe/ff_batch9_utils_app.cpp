@@ -38,11 +38,19 @@
 // ============================================================
 // ============================================================
 
+enum QtMsgType {
+    QtDebugMsg = 0,
+    QtWarningMsg = 1,
+    QtCriticalMsg = 2,
+    QtFatalMsg = 3
+};
+
 class QtLog {
 public:
-    // Static threshold _ZN5QtLog7logTypeE @0x6a0550 (.data word 2);
-    // defined in owning ctor TU ff_batch10_serial_qtlog.cpp, declared-only here.
-    static int logType;
+    // Static threshold _ZN5QtLog7logTypeE @0x6a0550 4B sec25 (.data word 2);
+    // typed QtMsgType in owning TU ff_batch10_serial_qtlog.cpp (was int
+    // here: same 4B mangling/size, inconsistent type). Decl-only here.
+    static QtMsgType logType;
     std::string m_dir; // +0x00 (ctor TU ff_batch10_serial_qtlog.cpp: QtLog(dir,name,...), m_path = dir + "/" + name)
     std::string m_name; // +0x04
     int m_maxSize;    // +0x08 (ctor TU ff_batch10_serial_qtlog.cpp)

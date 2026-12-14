@@ -1,7 +1,10 @@
 
 // Canonical layout: include/classes/PrintCompleteDialog.h (SMO
-// @0x3d8768); distinct from CompletePrintDialog (ui +0x18,
+// @0x3d8768); distinct from CompletePrintDialog (ui +0x14,
 // _ZTI19CompletePrintDialog) -- do not conflate the two dialogs.
+// PrintCompleteDialog ctor @0xd1684 also stores its Ui alloc
+// (24B) at [this,#20] @0xd16ac, i.e. ui +0x14 (prior +0x18 claim
+// contradicted that store).
 // .symtab/.rodata evidence (.symtab-verified, no code in this skeleton):
 // _ZN19PrintCompleteDialog16staticMetaObjectE @0x3d8768 16B OBJECT GLOBAL
 // sec15 (.rodata) = {superdata _ZN7QDialog16staticMetaObjectE @0x6a14c8,
