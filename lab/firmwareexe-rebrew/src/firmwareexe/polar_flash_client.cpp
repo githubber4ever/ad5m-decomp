@@ -295,10 +295,13 @@ public:
 // layout (16B .rodata sec15 @0x3d9fb8): {super _ZN7QObject16staticMetaObjectE
 // @0x6a14b8 (.bss), stringdata @0x3d9fc8, data @0x3da184,
 // extradata _ZN14ServerListener25staticMetaObjectExtraDataE @0x3da358}.
-// _ZTI14ServerListener @0x3da2d8 is 32B (not 12B): __si_class_type_info
-// base _ZTI7QObject @0x6a1278, then __vmi_class_type_info flag 2 with
-// bases _ZTI7QObject + _ZTI...CommListener @0x60ab18 (multiple
-// inheritance QObject+CommListener; primary vtable @0x3da2f8 96B).
+// _ZTI14ServerListener @0x3da2d8 is 32B (not 12B): single
+// __vmi_class_type_info (vtable @0x6a1270, so word0=0x6a1278 is
+// vtable+8, not a base): name _ZTS14ServerListener @0x3da2c4 (17B),
+// flags=0, base_count=2, bases _ZTI7QObject @0x6a14d8 (8B .bss
+// sec26, offset 0) + _ZTIN5ffsdk10CommServer12CommListenerE
+// @0x60ab18 (8B .rodata, offset -8) (multiple inheritance
+// QObject+CommListener; primary vtable @0x3da2f8 96B).
 static const char qt_meta_stringdata_ServerListener[] = "ServerListener\0";
 
 class ServerListener : public QObject, public ffsdk::CommServer::CommListener {

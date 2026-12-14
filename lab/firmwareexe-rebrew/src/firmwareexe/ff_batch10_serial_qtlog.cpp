@@ -100,7 +100,8 @@ public:
     // extradata _ZN6Serial25staticMetaObjectExtraDataE @0x3d7bb8
     // (8B GLOBAL HIDDEN .rodata: {0, null}). _ZTI6Serial @0x3d7b74
     // (12B __si_class_type_info, name _ZTS6Serial @0x3d7b6c 8B)
-    // base _ZTI7QObject @0x6a1278; _ZTV6Serial @0x3d7b80 (56B:
+    // base _ZTI7QObject @0x6a14d8 (8B .bss sec26; 0x6a1278 is the
+    // __vmi_class_type_info vtable+8); _ZTV6Serial @0x3d7b80 (56B:
     // offset-to-top 0, _ZTI, D1/D0, then 7 inherited QObject slots
     // -- metaObject/qt_metacast/qt_metacall are slots 0-2 before
     // the dtors in the address-point layout). Decl only here

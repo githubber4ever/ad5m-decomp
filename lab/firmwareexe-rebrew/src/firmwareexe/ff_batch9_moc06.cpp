@@ -82,7 +82,7 @@ public:
     // word13 signalCount=0; all 3 method flags 0x08=private slots),
     // extradata _ZN11DelayDialog25staticMetaObjectExtraDataE @0x3e07e8};
     // _ZTI11DelayDialog @0x3e06d4 (12B __si_class_type_info) base
-    // _ZTI7QDialog @0x6a17f0, name _ZTS11DelayDialog @0x3e06c8.
+    // _ZTI7QDialog @0x6a17f0, name _ZTS11DelayDialog @0x3e06c4 (14B).
     static const QMetaObject staticMetaObject;
     // Singleton _ZN11DelayDialog15instDelayDialogE @0x6a2200 (4B .bss
     // sec26 OBJECT GLOBAL). Def below: no other TU defines it.
