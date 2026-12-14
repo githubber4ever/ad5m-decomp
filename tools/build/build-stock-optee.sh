@@ -40,6 +40,8 @@ for filename, expected, label in (
     (sys.argv[1], '1662d74cd682ebfe1d52b3ced8a61c2d490a12a011b9c4255a73bd6b460e1b58', 'OP-TEE source archive'),
     (sys.argv[2], '7ccd7a54ae2142f68d6bac60e3e2b36ccbfa2ec677aa6ce84342cc6f1b821c99', 'Original OP-TEE comparison reference'),
 ):
+    if filename and not Path(filename).is_file():
+        raise SystemExit(label + ' not found: ' + filename)
     if filename and hashlib.sha256(Path(filename).read_bytes()).hexdigest() != expected:
         raise SystemExit(label + ' SHA-256 mismatch')
 PYPREFLIGHT

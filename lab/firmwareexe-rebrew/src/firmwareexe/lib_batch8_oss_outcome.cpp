@@ -14,8 +14,9 @@
 // Layout evidence: upstream Outcome.h is { bool success_; E e_; R r_; }
 // Stock ctor(R&&) @0x319774 stores success_ at +0x00, e_ at +0x04,
 // r_ at +0x18 (OssError 16B = 4x std::string per upstream OssError.h);
-// result stubs keep only size/alignment stock ctors touch (all 208
-// VAs RELOC). Do not resize pad_ without full re-verification.
+// result stubs keep only size/alignment stock ctors touch (208 VAs:
+// 180 RELOC + 28 EXACT per rebrew-functions.toml).
+// Do not resize pad_ without full re-verification.
 // pad_ fields are never accessed by name in this TU (only
 // sizeof/alignment via Outcome<E,R> + ctor/dtor codegen);
 // renaming to guessed upstream members without per-result
