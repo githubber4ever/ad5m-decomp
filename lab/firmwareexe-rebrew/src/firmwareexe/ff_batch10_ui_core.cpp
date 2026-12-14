@@ -399,9 +399,28 @@ public:
     void getCurrentDownloadProgress(int &progress);
 };
 
+// Canonical dialog layouts (sibling TUs cited per class; stub
+// QDialog base here ends at +0x14, matching real Qt, so ui/member
+// offsets below are absolute). Former single-blob pads split 1:1
+// into the evidenced named slots at identical sizeof (allocation
+// sizes in new-expressions below unchanged); no body in this TU
+// accesses these members except via the singleton pointers.
+namespace Ui {
+class GuiderPrintState;
+class WaitMovieDialog;
+class ConfirmDialog;
+class ShowFileList;
+class Settings;
+class Filament;
+class Home;
+}
+
 class GuiderPrintState : public QDialog {
 public:
-    uint8_t gps_pad[0x04]; // total 0x18 = 24B
+    // ui +0x14 per ff_batch7_ui.cpp (UiGuiderPrintState* ui,
+    // setLabelText loads [this,#20]) / ff_batch7_ui2.cpp
+    // (Ui::GuiderPrintState* ui); sizeof 0x18.
+    Ui::GuiderPrintState *ui; // +0x14
     GuiderPrintState(QWidget *parent, bool flag);
     void setLabelText(QString text);
     static GuiderPrintState *instGuiderPrintState;
@@ -409,7 +428,20 @@ public:
 
 class WaitMovieDialog : public QDialog {
 public:
-    uint8_t wmd_pad[0x14]; // total 0x28 = 40B
+    // Canonical tail per ff_batch11_moreinfo.cpp/settings_ui.cpp
+    // (ctor @0xd2320: ui str [r4,#0x14], m_movie [r4,#0x18],
+    // m_msg [r4,#0x1c], six strb-0 bools +0x20..+0x25, sizeof 0x28).
+    // Bools stay field_0xNN: ctor zero-stores only, no name evidenced.
+    Ui::WaitMovieDialog *ui; // +0x14
+    QMovie *m_movie;         // +0x18
+    QString m_msg;           // +0x1c (4B stub slot)
+    bool field_0x20;         // +0x20
+    bool field_0x21;         // +0x21
+    bool field_0x22;         // +0x22
+    bool field_0x23;         // +0x23
+    bool field_0x24;         // +0x24
+    bool field_0x25;         // +0x25
+    uint8_t pad_26[0x28 - 0x26]; // +0x26..+0x27 (sizeof = 0x28)
     WaitMovieDialog(QString text, QWidget *parent = 0);
     void setLabelText(QString text);
     static WaitMovieDialog *instWaitMovieDialog;
@@ -422,7 +454,9 @@ enum Icon_Type {
 
 class ConfirmDialog : public QDialog {
 public:
-    uint8_t cd_pad[0x04]; // total 0x18 = 24B
+    // ui +0x14, sizeof 0x18 per ff_batch7_ui2.cpp/ff_batch11_dialogs.cpp
+    // (ctor @0xd06ac new Ui str [r4,#20]).
+    Ui::ConfirmDialog *ui; // +0x14
     ConfirmDialog(Icon_Type icon, QString msg, QString btn, QWidget *parent = 0);
     static ConfirmDialog *instConfirmDialog;
 };
@@ -433,14 +467,76 @@ enum ShowFilesFromWhere {
 
 class ShowFileList : public QDialog {
 public:
-    uint8_t sfl_pad[0xc8]; // total 0xdc = 220B
+    // Canonical layout per ff_batch11_print_wifi.cpp (offsets
+    // absolute, base +0x14); QList/vector heads are pointer-sized
+    // stubs here (ff_batch8_settings_ui.cpp spelling, 12B vector
+    // slot), QCheckBox* array is QWidget* (pointer-sized, no
+    // QCheckBox stub in this TU). sizeof 0xdc unchanged.
+    void *m_selectedList;        // +0x14 (QList<QString> 4B header)
+    uint8_t pad_18[8];           // +0x18
+    void *m_queue;               // +0x20 (vector stub ptr of 12B)
+    uint8_t pad_24[8];           // +0x24..+0x2b
+    ShowFilesFromWhere m_fromWhere; // +0x2c (ctor arg store)
+    uint8_t pad_30[2];           // +0x30
+    bool m_bSubDir;              // +0x32
+    bool m_bPreBuildCopy;        // +0x33
+    uint8_t pad_34[4];           // +0x34
+    QString m_curPath;           // +0x38
+    uint8_t pad_3c[4];           // +0x3c
+    Ui::ShowFileList *ui;        // +0x40
+    QPushButton *m_clickBtns[6]; // +0x44
+    QWidget *m_bgFrames[6];      // +0x5c
+    QWidget *m_checkBox[6];      // +0x74 (canonical QCheckBox*[6])
+    uint8_t pad_8c[0xbc - 0x8c]; // +0x8c
+    int m_sortType;              // +0xbc
+    QString m_diskPath;          // +0xc0
+    uint8_t pad_c4[0xd8 - 0xc4]; // +0xc4
+    bool m_bSelectMode;          // +0xd8 (sizeof = 0xdc)
     ShowFileList(ShowFilesFromWhere where, QWidget *parent = 0);
     static ShowFileList *instShowFileList;
 };
 
+class SerialObject;
+
 class Settings : public QDialog {
 public:
-    uint8_t set_pad[0x1e4]; // total 0x1f8 = 504B
+    // Canonical layout per settings_ui.cpp/ff_batch11_kb_temp.cpp
+    // (m_serial/ui +0x14/+0x18, m_moveStep +0x20, camera bools
+    // +0x24/+0x25, pos/limit/recommend floats, m_mesh[25],
+    // m_meshLabels[25], checked bools, m_calibrating +0x1e8,
+    // m_cameraWidgetInited +0x1f0; ctor _Znwj 504 @0x80924,
+    // QMutex ctor at +0x1f4 @0x80934). sizeof 0x1f8 unchanged.
+    SerialObject *m_serial;    // +0x14
+    Ui::Settings *ui;          // +0x18
+    uint8_t pad_1c[4];         // +0x1c
+    int m_moveStep;            // +0x20
+    bool m_cameraStatus;       // +0x24
+    bool m_cameraVideoStatus;  // +0x25
+    uint8_t pad_26[2];         // +0x26
+    float m_xPos;              // +0x28
+    float m_yPos;              // +0x2c
+    float m_zPos;              // +0x30
+    float m_xLimit;            // +0x34
+    float m_yLimit;            // +0x38
+    float m_zLimit;            // +0x3c
+    float m_recommendX;        // +0x40
+    float m_recommendY;        // +0x44
+    int m_remainSeconds;       // +0x48
+    struct MeshPoint { float x; float y; float z; };
+    MeshPoint m_mesh[25];      // +0x4c (12B each -> +0x178)
+    QLabel *m_meshLabels[25];  // +0x178 (-> +0x1dc)
+    bool m_levelChecked;       // +0x1dc
+    bool m_vitrationChecked;   // +0x1dd (stock spelling)
+    bool m_pidChecked;         // +0x1de
+    uint8_t pad_1df[0x1e8 - 0x1df]; // +0x1df
+    bool m_calibrating;        // +0x1e8
+    uint8_t pad_1e9[0x1f0 - 0x1e9]; // +0x1e9
+    bool m_cameraWidgetInited; // +0x1f0
+    bool m_isCameraInit;       // +0x1f1
+    bool m_cameraOpenRequested; // +0x1f2
+    uint8_t pad_1f3;           // +0x1f3 align to m_cameraMutex
+    uint8_t m_cameraMutex[4];  // +0x1f4 canonical QMutex (4B
+                               // d-pointer, no QMutex stub here)
     Settings(QWidget *parent = 0);
     void appDoCircleFanControl(std::string inner, std::string outer);
     void appDoCalibration(std::string a, std::string b);
@@ -449,23 +545,49 @@ public:
 
 class Filament : public QDialog {
 public:
-    uint8_t fil_pad[0x08]; // total 0x1c = 28B
+    // ui +0x14 (Ui_Filament::setupUi @0x8c3bc) + m_operationFilament
+    // +0x18 (setOperationFilament strb [this,#0x18] @0x8b490,
+    // flashforge_ui.cpp/ff_batch9_moc02.cpp note); sizeof 0x1c.
+    Ui::Filament *ui;          // +0x14
+    bool m_operationFilament;  // +0x18
     Filament(QWidget *parent = 0);
     static Filament *instFilament;
 };
 
+// SetTempType per ff_batch8_settings_ui.cpp (Home::on_extruderL/
+// on_platform stores; only these two enumerators evidenced in-tree).
+enum SetTempType {
+    TEMP_EXTRUDER_L = 2,
+    TEMP_PLATFORM = 3
+};
+
 class Home : public QDialog {
 public:
-    uint8_t home_pad[0x14]; // total 0x28 = 40B
+    // ui +0x14 per ff_batch11_dialogs.cpp/ff_batch11_mainwindow.cpp
+    // (Ui::Home* ui; sizeof 0x28 allocation); m_tempType +0x1c per
+    // ff_batch8_settings_ui.cpp (on_extruderL/on_platform stores).
+    // +0x18 and the +0x20 tail stay unnamed pads (no evidenced name).
+    Ui::Home *ui;    // +0x14
+    uint8_t pad_18[4]; // +0x18
+    SetTempType m_tempType; // +0x1c
+    uint8_t pad_20[8];      // +0x20..+0x27 (sizeof = 0x28)
     Home(QWidget *parent = 0);
     static Home *instHome;
 };
 
+// Size pins: former pad totals preserved exactly (see per-class
+// comments); fail compile if any evidenced offset drifts.
+typedef char f10_assert_sizeof_guiderprintstate[(sizeof(GuiderPrintState) == 0x18) ? 1 : -1];
+typedef char f10_assert_sizeof_waitmovie[(sizeof(WaitMovieDialog) == 0x28) ? 1 : -1];
+typedef char f10_assert_sizeof_confirm[(sizeof(ConfirmDialog) == 0x18) ? 1 : -1];
+typedef char f10_assert_sizeof_showfilelist[(sizeof(ShowFileList) == 0xdc) ? 1 : -1];
+typedef char f10_assert_sizeof_settings[(sizeof(Settings) == 0x1f8) ? 1 : -1];
+typedef char f10_assert_sizeof_filament[(sizeof(Filament) == 0x1c) ? 1 : -1];
+typedef char f10_assert_sizeof_home[(sizeof(Home) == 0x28) ? 1 : -1];
+
 namespace Ui {
 class MachineInfo;
 }
-
-class SerialObject;
 
 class MachineInfo : public QDialog {
 public:
@@ -949,19 +1071,28 @@ class Print;
 class Print : public QDialog {
 public:
     // Canonical Print layout (ff_batch11_print_wifi.cpp / print_ui.cpp):
-    // ui +0x2c, m_serial +0x60, m_bPrepared +0x65 (ff_batch11_print_wifi.cpp;
-    // on_*_clicked @0x58a94 ldrb [instPrint,#0x65]), m_autoCalibEveryPrint +0x98 (initPrintStep
+    // m_recoveryTimer +0x14, ui +0x2c, m_mutex +0x50 (4B QMutex
+    // slot, no QMutex stub here), m_serial +0x60, m_bPrepared +0x65
+    // (ff_batch11_print_wifi.cpp; on_*_clicked @0x58a94 ldrb
+    // [instPrint,#0x65]), m_autoCalibEveryPrint +0x98 (initPrintStep
     // strb/ldrb [this+0x98] @0x12f350/0x12f39c), m_detailShown +0x99
-    // (on_detail_clicked ldrb/strb [this+0x99] @0x130c88; not used in this TU).
-    uint8_t pr_pad0[0x18];
+    // (on_detail_clicked ldrb/strb [this+0x99] @0x130c88; not used
+    // in this TU), m_dataReply +0xa5 (print_ui.cpp). Former pr_pad*
+    // blobs split 1:1 at identical offsets (see sibling asserts).
+    QTimer *m_recoveryTimer;   // +0x14
+    uint8_t pad_18[0x2c - 0x18];
     Ui::Print *ui;             // +0x2c
-    uint8_t pr_pad0b[0x30];
+    uint8_t pad_30[0x50 - 0x30];
+    uint8_t m_mutex[4];        // +0x50 canonical QMutex slot
+    uint8_t pad_54[0x60 - 0x54];
     SerialObject *m_serial;    // +0x60
-    uint8_t pr_pad1[0x01];
+    uint8_t pad_64[0x65 - 0x64];
     bool m_bPrepared;          // +0x65
-    uint8_t pr_pad1a[0x32];    // +0x66..+0x97
+    uint8_t pad_66[0x98 - 0x66];
     bool m_autoCalibEveryPrint; // +0x98
-    uint8_t pr_pad1b[0x0d];
+    bool m_detailShown;        // +0x99
+    uint8_t pad_9a[0xa5 - 0x9a];
+    bool m_dataReply;          // +0xa5
     // +0xa6/+0xa7/+0xa8 are doAutoCalibrationComplete's OR-branch flags
     // (ldrb [this+0xa6]/[+0xa8]/[+0xa7] @0x13432c; doAutoCalibration
     // strb [this+0xa7] @0x12fb8e, [this+0xa6] @0x12fc38; ctor zeroes all).
@@ -969,7 +1100,7 @@ public:
     bool m_autoCalibClose_a6;  // +0xa6
     bool m_autoCalibClose_a7;  // +0xa7
     bool m_autoCalibClose_a8;  // +0xa8
-    uint8_t pr_pad2[0x07];
+    uint8_t pad_a9[0xb0 - 0xa9];
     // checkTvocFan @0x12f140: [this+0xb0] QMovie* setFileName(green gif
     // @0x12f19a when tvoc>0x1d and +0xb5 clear; orange gif @0x12f272 when
     // tvoc<=0x1d and +0xb4 clear), then +0xb4/+0xb5 updated. So +0xb4 is
