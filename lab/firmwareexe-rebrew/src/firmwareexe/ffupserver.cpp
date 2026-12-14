@@ -31,15 +31,22 @@
 // (0x2c7070/0x2c80e8/0x2c855c, no toml file binding) would need a rebrew
 // rehome per VA (never hand-edited toml) + destination edit out of scope,
 // so bodies stay bound here; sections make that split a cut-paste. No VA moved.
-// Library-attribution audit 2026-12-14: all 9 bodies here are
-// first-party bodies (CloudClient/UpdateServerImpl/NetworkManager
-// are FlashForge code, not third-party); rebrew status count
-// (10,292 LIBRARY, 8,385 sourceless + 1,907 file-bound) comes from
-// match-lib entries, none bound to this file. Dry-run match-lib
-// against toolchain libstdc++.a/libgcc.a matched only the same 5
+// Library-attribution audit 2026-12-14 (re-verified 2026-12-14):
+// all 9 bodies here are first-party bodies
+// (CloudClient/UpdateServerImpl/NetworkManager are FlashForge
+// code, not third-party); rebrew status count (10,539 LIBRARY,
+// 8,632 sourceless + 1,907 file-bound; 2,519 FUNCTION, 183 rows
+// with no kind yet) comes from match-lib entries, none bound to
+// this file except the 6 FUNCTION rows above. Dry-run match-lib
+// against toolchain libstdc++.a matched only the same 5
 // already-recorded LIBRARY symbols (170B; 3 EXACT + 2 RELOC)
-// project-wide -- no VA in this TU is a libstdc++/libgcc bit, and
-// no new entry was applied (all 5 already LIBRARY in toml).
+// project-wide and libgcc.a matched 0 -- no VA in this TU is a
+// libstdc++/libgcc bit, and no new entry was applied (all 5
+// already LIBRARY in toml). libc_nonshared.a dry-run matches 5
+// other VAs (96B eglibc __libc_csu_*/__stat/__fstat/stat64,
+// 4 RELOC + 1 EXACT) with no toml entries yet; not applied here
+// (rebrew-functions.toml is outside this run's writable scope,
+// and none of those VAs is in this TU).
 
 #include <stdint.h>
 #include <signal.h>

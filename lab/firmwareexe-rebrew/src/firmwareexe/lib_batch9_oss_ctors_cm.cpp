@@ -22,6 +22,12 @@
 // different flag sets live in lib_batch9_oss_ctors_cm_pic.cpp and
 // lib_batch9_oss_ctors_def.cpp -- do not merge across -fPIC/-fno-pic
 // boundaries.
+// Library-attribution audit 2026-12-14: all 22 bodies here are
+// LIBRARY (AlibabaCloud OSS, aliyun-oss-cpp-sdk (master), all
+// RELOC in rebrew-functions.toml, file-bound to this TU); zero
+// are tagged FUNCTION and no VA here collides with a
+// first-party TU. Dry-run toolchain match-lib (libstdc++.a 5
+// matches/170B, libgcc.a 0) touches no VA in this TU.
 // Class-owned sectioning (2026-12-14): one ctor per OSS class, each decl
 // grouped with its anchored body under a == <Class> @<VA> == banner,
 // VA-sorted 0x002d7df4..0x003711f8. Upstream OSS TUs interleave these

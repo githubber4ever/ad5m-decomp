@@ -34,10 +34,12 @@
 // QWidget/QDialog/QString below only reproduce stock vtable/member
 // offsets (slot 13 setVisible, QString single Data*). No VA in
 // this TU is a statically-linked third-party bit; project-wide Qt
-// 4.8.6 template matches (32 LIBRARY entries in toml) are
-// sourceless/third-party entries, not file-bound here. Dry-run
-// match-lib only (no --apply: rebrew-functions.toml is outside
+// 4.8.6 template matches (32 LIBRARY entries in toml, all
+// sourceless) are not file-bound here. Dry-run toolchain
+// match-lib (libstdc++.a 5 matches/170B, libgcc.a 0) touches no
+// VA in this TU; no --apply (rebrew-functions.toml is outside
 // writable scope this run and already records those entries).
+// All 36 toml rows bound here are FUNCTION (RELOC), zero LIBRARY.
 
 #include <stdint.h>
 #include <pthread.h>
