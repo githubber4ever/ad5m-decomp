@@ -244045,3 +244045,36 @@ similarity = 74.311926
 status = "RELOC"
 writer = "test"
 measured_at = "2026-12-14T17:18:11+00:00"
+
+["FIRMWAREEXE.0x00154824"]
+file = "src/firmwareexe/mqtt_update_mgr.cpp"
+name = "UpdateManager::versionDetail"
+kind = "FUNCTION"
+symbol = "_UpdateManager::versionDetail"
+size = 328
+updated_by = "test"
+updated_at = "2026-12-14T18:23:34+00:00"
+status = "RELOC"
+similarity = 86.330935
+
+["FIRMWAREEXE.0x00154824".verification]
+source_hash = "1b4bcdffc6b07a2b7ed4f85eb4ab94bb3ef80611436979711dd33c575597a4c3"
+reference_hash = "752939ccbe147c422ba1cd6b52b6cb116d34e87dae5e524ac92c811d9b03fc63"
+reference_size = "328"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+module = "FIRMWAREEXE"
+va = "0x154824"
+context_hash = ""
+defines = "(none)"
+input_hash = "0df541961a145caea83cd3e7f56e3a8f446390db43fe60475582355249d5da7f"
+aligned_pairs = 120
+target_instructions = 139
+candidate_instructions = 139
+hunks = 18
+similarity = 86.330935
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-14T18:23:34+00:00"
