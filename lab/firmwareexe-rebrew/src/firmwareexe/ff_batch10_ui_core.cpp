@@ -1029,6 +1029,16 @@ typedef char f10_assert_print_step4[(offsetof(Ui::Print, step4) == 0xe8) ? 1 : -
 typedef char f10_assert_print_led[(offsetof(Ui::Print, led) == 0x114) ? 1 : -1];
 typedef char f10_assert_print_fan[(offsetof(Ui::Print, fan) == 0x11c) ? 1 : -1];
 
+// Pointer-only stubs (MainWindow members m_flashClient@+0x2e0 /
+// m_appClient@+0x144 / m_orcaServer@+0x148 below; interiors never
+// accessed in this TU). Canonical layouts: include/classes/
+// FlashClient.h (polar_flash_client.cpp ctor @0x00102b64:
+// m_downloadProgress@+0xe0, m_statusMutex@+0xe4, m_dlMutex@+0xfc),
+// AppClient.h, OrcaServer.h (orca_server.cpp:
+// m_downloadProgress@+0x218, m_progressMutex@+0x21c). Do not spell
+// interiors here: stub-Qt bases (no Qt -I in recorded cflags)
+// cannot carry real interiors without changing codegen; decls keep
+// stock manglings for the accessor call sites.
 class FlashClient {
 public:
     void setPrinterBusy();
@@ -1061,6 +1071,11 @@ enum Machine_Status {
     MS_PAUSED = 10
 };
 
+// Canonical layout (include/classes/AutoCloseDialog.h +
+// ff_batch7_ui.cpp UiLabel4 view): ui@+0x14, sizeof 0x18 (stub
+// QDialog base here ends +0x14 like real Qt); setLabelText/
+// autoClose bodies live in ff_batch7_ui.cpp. Only the singleton +
+// ctor are used in this TU, spelled identically (no interior).
 class AutoCloseDialog : public QDialog {
 public:
     static AutoCloseDialog *instAutoCloseDialog;

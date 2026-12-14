@@ -1,5 +1,6 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'delayDialog.cpp'
  * Total: 11 funcs (3,348 B), unmatched: 5 funcs */
+// Canonical layout: include/classes/DelayDialog.h.
 
 // ADDRESS: 0x000380ac
 // SYMBOL: _GLOBAL__sub_I__ZN11DelayDialog15instDelayDialogE

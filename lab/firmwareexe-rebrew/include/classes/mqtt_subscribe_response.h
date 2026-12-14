@@ -7,10 +7,16 @@
 // Former spelling `class mqtt::subscribe_response` at namespace scope did
 // not compile ('mqtt' has not been declared); enclosing namespace fixes
 // it without changing mangled names (_ZN4mqtt18subscribe_response...),
-// mirroring mqtt_server_response.h.
+// mirroring mqtt_server_response.h. RTTI _ZTI @0x69e918 is
+// __si_class_type_info (12B) with base
+// _ZTIN4mqtt15server_responseE @0x69e904; vtable is dtor-only
+// (16B: header + D1/D2@0x37e444 + D0@0x37e4f4), so no data
+// members. Virtual dtor declared here (was missing vs sibling
+// mqtt_connect_response.h, which declares its own).
 namespace mqtt {
 class subscribe_response : public server_response /* +0x0 */ {
 public:
+    virtual ~subscribe_response();
     // --- Virtual table slots ---
     // slot[ 0] @ 0x0037e444: mqtt::subscribe_response::~subscribe_response()
     // slot[ 1] @ 0x0037e4f4: mqtt::subscribe_response::~subscribe_response()

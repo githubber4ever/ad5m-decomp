@@ -1,13 +1,30 @@
 #ifndef REBREW_SCAFFOLD_AUTOCLOSEDIALOG_H
 #define REBREW_SCAFFOLD_AUTOCLOSEDIALOG_H
 
+#include <stddef.h>
+#include <QtCore/QString>
 #include <QtGui/QDialog>
+
+namespace Ui { class AutoCloseDialog; }
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e16b4) & vtable (_ZTV @ 0x003e16c0)
 class AutoCloseDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e1620, super=QDialog)
     // static AutoCloseDialog *instAutoCloseDialog @ 0x006a226c (4B .bss, _ZN15AutoCloseDialog19instAutoCloseDialogE)
 public:
+    // Canonical layout (ff_batch7_ui.cpp / ff_batch11_kb_temp.cpp /
+    // ff_batch11_print_wifi.cpp, same spelling): real Qt 4.8.6
+    // QDialog ends +0x14 (sizeof 0x18), Ui alloc stored
+    // [this,#0x14] in ctor _ZN15AutoCloseDialogC1E7QStringiP7QWidget
+    // @0x00198c54 (UiLabel4-view widget@+0/label@+4 in ff_batch7_ui).
+    // setLabelText @0x00198a64 / autoClose @0x00198a6c per .symtab
+    // below; no further member evidenced (ctor args not stored).
+    static AutoCloseDialog *instAutoCloseDialog;
+    static const QMetaObject staticMetaObject;
+    Ui::AutoCloseDialog *ui; // +0x14
+    AutoCloseDialog(QString text, int secs, QWidget *parent = 0);
+    void setLabelText(QString text);
+    void autoClose();
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   autoClose()
 
@@ -98,5 +115,12 @@ public:
     // 0x0026d8cc (38 B) _ZN15AutoCloseDialog11qt_metacallEN11QMetaObject4CallEiPPv
     //   AutoCloseDialog::qt_metacall(QMetaObject::Call, int, void**);
 };
+// Offset-verified pins (ARM32 targets only; fail compile on drift).
+#if __SIZEOF_POINTER__ == 4
+typedef char autoclose_assert_qdialog_end[(sizeof(QDialog) == 0x14) ? 1 : -1];
+typedef char autoclose_assert_ui[(__builtin_offsetof(AutoCloseDialog, ui) == 0x14) ? 1 : -1];
+typedef char autoclose_assert_size[(sizeof(AutoCloseDialog) == 0x18) ? 1 : -1];
+
+#endif // __SIZEOF_POINTER__ == 4
 
 #endif // REBREW_SCAFFOLD_AUTOCLOSEDIALOG_H

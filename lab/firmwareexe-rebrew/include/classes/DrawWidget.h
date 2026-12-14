@@ -1,13 +1,55 @@
 #ifndef REBREW_SCAFFOLD_DRAWWIDGET_H
 #define REBREW_SCAFFOLD_DRAWWIDGET_H
 
+#include <stddef.h>
+#include <stdint.h>
+#include <string>
+#include <QtCore/QList>
+#include <QtCore/QMutex>
 #include <QtGui/QDialog>
+
+class Ui_DrawWidget;
+
+// Layout s_0@+0x00, pad@+0x04, s_1@+0x14 (0x18B total) per
+// ff_batch9_struct_dtors.cpp EXCLUDE_OBJECT dtor (0x00150340);
+// canonical full spelling ff_batch11_print_wifi.cpp (ctor
+// _ZN10DrawWidgetC1E5QListI14EXCLUDE_OBJECTEP7QWidget @0x00245b38
+// mangling in .symtab below needs this exact unscoped name).
+struct EXCLUDE_OBJECT {
+    std::string s_0;    // +0x00
+    uint8_t pad_04[0x10];
+    std::string s_1;    // +0x14
+};
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e6e2c) & vtable (_ZTV @ 0x003e6e38)
 class DrawWidget : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e6c90, super=QDialog)
     // static DrawWidget *instDrawWidget @ 0x006a250c (4B .bss, _ZN10DrawWidget14instDrawWidgetE)
 public:
+    // Canonical layout (ff_batch7_ui2.cpp, ctor @0x00245b38: new
+    // 0x24 -> str [r4+0x14] ui, float 2.0f/1.8f -> str
+    // [r4+0x18/+0x1c] m_scaleX/m_scaleY, QList assign -> str
+    // [r4+0x28] m_exclude, QMutex ctor @0x245bd4 on [r4+0x2c]
+    // m_mutex; on_xLeft @0x2444c4 adjusts [r0+0x20] float).
+    // Real Qt 4.8.6 QList/QMutex are single-pointer (4B ARM32).
+    static DrawWidget *instDrawWidget;
+    static const QMetaObject staticMetaObject;
+    Ui_DrawWidget *ui;               // +0x14 (ctor new 0x24, str [this,#20])
+    float m_scaleX;                  // +0x18 (ctor 2.0f; QPainter::scale sx)
+    float m_scaleY;                  // +0x1c (ctor 1.8f; QPainter::scale sy)
+    float m_x;                       // +0x20 (on_xLeft float -= 20.0f)
+    float m_y;                       // +0x24 (on_yUp @0x2444fc adjusts [r0+0x24])
+    QList<EXCLUDE_OBJECT> m_exclude; // +0x28 (ctor QList assign)
+    QMutex m_mutex;                  // +0x2c (ctor QMutex @0x245bd4)
+    DrawWidget(QList<EXCLUDE_OBJECT> list, QWidget *parent = 0);
+    void on_close_clicked();
+    void on_xInc_clicked();
+    void on_xDec_clicked();
+    void on_set_clicked();
+    void on_xLeft_clicked();
+    void on_xRight_clicked();
+    void on_yUp_clicked();
+    void on_yDown_clicked();
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   on_close_clicked()
     //   slot:   on_xInc_clicked()
@@ -123,5 +165,16 @@ public:
     // 0x00271c10 (38 B) _ZN10DrawWidget11qt_metacallEN11QMetaObject4CallEiPPv
     //   DrawWidget::qt_metacall(QMetaObject::Call, int, void**);
 };
+// Offset-verified pins (ARM32 targets only: QList/QMutex are one
+// pointer word; on 64-bit hosts the sizes fail by design).
+#if __SIZEOF_POINTER__ == 4
+typedef char draw_assert_exclude_size[(sizeof(EXCLUDE_OBJECT) == 0x18) ? 1 : -1];
+typedef char draw_assert_ui[(__builtin_offsetof(DrawWidget, ui) == 0x14) ? 1 : -1];
+typedef char draw_assert_scaleX[(__builtin_offsetof(DrawWidget, m_scaleX) == 0x18) ? 1 : -1];
+typedef char draw_assert_x[(__builtin_offsetof(DrawWidget, m_x) == 0x20) ? 1 : -1];
+typedef char draw_assert_exclude[(__builtin_offsetof(DrawWidget, m_exclude) == 0x28) ? 1 : -1];
+typedef char draw_assert_mutex[(__builtin_offsetof(DrawWidget, m_mutex) == 0x2c) ? 1 : -1];
+typedef char draw_assert_size[(sizeof(DrawWidget) == 0x30) ? 1 : -1];
+#endif
 
 #endif // REBREW_SCAFFOLD_DRAWWIDGET_H

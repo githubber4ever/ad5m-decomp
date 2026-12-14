@@ -1,5 +1,6 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'Wifi.cpp'
  * Total: 59 funcs (35,710 B), unmatched: 49 funcs */
+// Canonical layout: include/classes/WIFINAMESPACE_Wifi.h.
 
 // ADDRESS: 0x0003641c
 // SYMBOL: _GLOBAL__sub_I__ZN13WIFINAMESPACE4WifiC2ERKSsS2_P7QObject

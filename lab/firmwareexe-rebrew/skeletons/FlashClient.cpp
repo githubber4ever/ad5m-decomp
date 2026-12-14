@@ -1,5 +1,9 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'FlashClient.cpp'
  * Total: 49 funcs (38,322 B), unmatched: 36 funcs */
+// Canonical layout: include/classes/FlashClient.h (QObject 8B;
+// std::string slots +0x0c..; m_downloadProgress@+0xe0;
+// m_statusMutex@+0xe4; m_dlMutex@+0xfc; polar_flash_client.cpp
+// ctor @0x00102b64). Bodies remain firstparty-matching lane.
 
 // ADDRESS: 0x0003707c
 // SYMBOL: _GLOBAL__sub_I_g_arg

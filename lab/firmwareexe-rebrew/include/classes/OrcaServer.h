@@ -1,12 +1,80 @@
 #ifndef REBREW_SCAFFOLD_ORCASERVER_H
 #define REBREW_SCAFFOLD_ORCASERVER_H
 
+#include <stddef.h>
+#include <string>
 #include <QtCore/QObject>
+#include <QtCore/QString>
+
+// Icon_Type: unscoped enum named by mangling
+// _ZN10OrcaServer32sig_cloudDownloadErrorDialogShowE9Icon_Type...
+// enumerators attested in ConfirmDialog.h/ff_batch11_dialogs.cpp
+// (Icon_Type_0/1/2). Spelled locally (not #included) so this
+// header stays includable without ConfirmDialog.h's own
+// ARM32-only offset asserts; do not redefine in includers.
+#ifndef REBREW_ICON_TYPE_DEFINED
+#define REBREW_ICON_TYPE_DEFINED
+enum Icon_Type {
+    Icon_Type_0 = 0,
+    Icon_Type_1 = 1,
+    Icon_Type_2 = 2
+};
+#endif
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e5bac) & vtable (_ZTV @ 0x003e5bb8)
 class OrcaServer : public QObject /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e5410, super=QObject)
 public:
+    // Canonical interior (orca_server.cpp, TU-local because it needs
+    // httplib::Server + ffsdk::Mutex spans no header here spells):
+    // QObject 8B, httplib::Server @+0x08..0x198, QString pair
+    // @+0x198/+0x19c (initIPAddress @0x1e99cc target +0x198),
+    // bool @+0x1a0, m_lanMode @+0x1a1 (setLanMode @0x1e8c8e),
+    // int @+0x1a4, SerialObject* @+0x1a8, std::string x3
+    // @+0x1ac/+0x1b0/+0x1b4, five ffsdk::Mutex 24B stride
+    // @+0x1b8..0x218, m_downloadProgress @+0x218, m_progressMutex
+    // @+0x21c (progress accessors below lock it; see
+    // setCurrentDownloadProgress @0x1e8298/getCurrentDownloadProgress
+    // @0x1e82b8 in .symtab). Interior bytes are NOT re-spelled here:
+    // this header is the shared signal/slot + progress-accessor
+    // contract for pointer-only callers (ff_batch8_settings_ui.cpp
+    // connectOrcaServer, ff_batch10 moc cluster); spelling the
+    // httplib span would change sizeof in includers that never
+    // allocate OrcaServer. Icon_Type is spelled above (canonical
+    // unscoped enum per ConfirmDialog.h; mangling below).
+    static const QMetaObject staticMetaObject;
+    void sig_printStateClear(std::string _t1);
+    void sig_printAction(std::string _t1);
+    void sig_regSuccess();
+    void emitStateControl(std::string _t1);
+    void emitChangeUserInfo(std::string _t1, std::string _t2);
+    void emitCameraControl(std::string _t1);
+    void emitLightControl(std::string _t1);
+    void emitReName(std::string _t1);
+    void emitCalibration(std::string _t1, std::string _t2);
+    void emitPowerOff(std::string _t1, int _t2);
+    void emitCircleFanControl(std::string _t1, std::string _t2);
+    void emitTemperatureControl(int _t1, int _t2, int _t3, int _t4);
+    void emitPrintAction(std::string _t1, std::string _t2);
+    void emitPrintSetControl(float _t1, int _t2, int _t3, int _t4);
+    void sig_notifyWanBind();
+    void sig_cloudDownloadProgressClose();
+    void sig_cloudDownloadProgressShow(QString _t1, QString _t2, bool _t3);
+    void sig_cloudDownloadErrorDialogShow(Icon_Type _t1, QString _t2);
+    void sig_cloudstartprint(QString _t1, bool _t2, bool _t3, bool _t4);
+    void doStateControl(std::string _t1);
+    void doLightControl(std::string _t1);
+    void doReName(std::string _t1);
+    void doCalibration(std::string _t1, std::string _t2);
+    void doPowerOff(std::string _t1, int _t2);
+    void doCircleFanControl(std::string _t1, std::string _t2);
+    void doTemperatureControl(int _t1, int _t2, int _t3, int _t4);
+    void doPrintAction(std::string _t1, std::string _t2);
+    void doPrintSetControl(float _t1, int _t2, int _t3, int _t4);
+    void doCameraControl(std::string _t1);
+    void doChangeUserInfo(std::string _t1, std::string _t2);
+    void setCurrentDownloadProgress(int val);
+    void getCurrentDownloadProgress(int &val);
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_printStateClear(std::string)
     //   signal: sig_printAction(std::string)

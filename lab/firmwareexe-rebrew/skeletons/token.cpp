@@ -1,5 +1,7 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'token.cpp'
  * Total: 30 funcs (6,598 B), unmatched: 2 funcs */
+// Canonical layout: include/classes/mqtt_token.h
+// (mqtt::token::on_success @0x0037ddec below).
 
 // ADDRESS: 0x0003321c
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.2

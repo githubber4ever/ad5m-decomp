@@ -1,5 +1,6 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'moc_moreInfo.cpp'
  * Total: 6 funcs (1,110 B), unmatched: 2 funcs */
+// Canonical layout: include/classes/MoreInfo.h.
 
 // ADDRESS: 0x000397a0
 // SYMBOL: _GLOBAL__sub_I__ZN8MoreInfo18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv

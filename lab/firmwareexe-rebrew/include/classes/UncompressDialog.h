@@ -1,12 +1,27 @@
 #ifndef REBREW_SCAFFOLD_UNCOMPRESSDIALOG_H
 #define REBREW_SCAFFOLD_UNCOMPRESSDIALOG_H
 
+#include <stddef.h>
+#include <QtCore/QString>
 #include <QtGui/QDialog>
+
+namespace Ui { class UncompressDialog; }
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e716c) & vtable (_ZTV @ 0x003e7178)
 class UncompressDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e70f8, super=QDialog)
 public:
+    // Canonical layout (ff_batch7_ui.cpp / ff_batch7_extra.cpp):
+    // real Qt 4.8.6 QDialog ends +0x14 (sizeof 0x18), Ui alloc
+    // stored [this,#0x14] in ctor
+    // _ZN16UncompressDialogC1E7QStringP7QWidget @0x00251fe8
+    // (UiShowMessage8-view widget@+0/label@+4/showMessage@+8 in
+    // ff_batch7_ui). setLabelText @0x00251df0 per .symtab below;
+    // no further member evidenced (ctor arg not stored).
+    static const QMetaObject staticMetaObject;
+    Ui::UncompressDialog *ui; // +0x14
+    UncompressDialog(QString text, QWidget *parent = 0);
+    void setLabelText(QString text);
     // --- Virtual table slots ---
     // slot[ 0] @ 0x00271cb0: UncompressDialog::metaObject() const
     // slot[ 1] @ 0x00271cc4: UncompressDialog::qt_metacast(char const*)
@@ -92,5 +107,12 @@ public:
     // 0x00271cf0 (4 B) _ZN16UncompressDialog11qt_metacallEN11QMetaObject4CallEiPPv
     //   UncompressDialog::qt_metacall(QMetaObject::Call, int, void**);
 };
+// Offset-verified pins (ARM32 targets only; fail compile on drift).
+#if __SIZEOF_POINTER__ == 4
+typedef char uncomp_assert_qdialog_end[(sizeof(QDialog) == 0x14) ? 1 : -1];
+typedef char uncomp_assert_ui[(__builtin_offsetof(UncompressDialog, ui) == 0x14) ? 1 : -1];
+typedef char uncomp_assert_size[(sizeof(UncompressDialog) == 0x18) ? 1 : -1];
+
+#endif // __SIZEOF_POINTER__ == 4
 
 #endif // REBREW_SCAFFOLD_UNCOMPRESSDIALOG_H

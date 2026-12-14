@@ -233,6 +233,12 @@ struct SetTempDialog;
 // _ZTI10OrcaServer @0x3e5bac (12B, .rodata) base _ZTI7QObject
 // @0x6a14d8; staticMetaObject @0x3e5410 superdata == QObject's
 // @0x6a14b8; _ZTV10OrcaServer @0x3e5bb8 (56B) = QObject slots only.
+// Canonical interior: include/classes/OrcaServer.h (signal/slot +
+// progress contract) over orca_server.cpp (httplib::Server@+0x08,
+// m_downloadProgress@+0x218). Pointer-only here (MainWindow::
+// m_orcaServer@+0x148; connectOrcaServer uses string-based
+// connect/disconnect only), so the empty stub keeps this TU's
+// recorded no-Qt cflags codegen; do not spell the interior here.
 class OrcaServer : public QObject {};
 
 // _ZTI10MainWindow @0x3d47fc (12B, .rodata) base _ZTI11QMainWindow

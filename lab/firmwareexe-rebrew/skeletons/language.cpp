@@ -1,5 +1,6 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'language.cpp'
  * Total: 35 funcs (17,130 B), unmatched: 5 funcs */
+// Canonical layout: include/classes/Language.h.
 
 // ADDRESS: 0x000376d4
 // SYMBOL: _GLOBAL__sub_I__ZN8Language12instLanguageE

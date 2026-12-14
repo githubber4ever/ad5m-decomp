@@ -1,5 +1,9 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'printList.cpp'
  * Total: 45 funcs (35,260 B), unmatched: 38 funcs */
+// Canonical layout: include/classes/PrintList.h (QObject 8B;
+// QReadWriteLock m_lock@+0x08; _Vector_base triple m_vec@+0x0c;
+// ff_batch9_utils_app.cpp ctor @0x000aa764). Bodies remain
+// firstparty-matching lane.
 
 // ADDRESS: 0x00035fc0
 // SYMBOL: _GLOBAL__sub_I__ZN9PrintList11getInstanceEv

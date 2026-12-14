@@ -1,13 +1,124 @@
 #ifndef REBREW_SCAFFOLD_KEYBOARD_H
 #define REBREW_SCAFFOLD_KEYBOARD_H
 
+#include <stddef.h>
+#include <stdint.h>
+#include <QtCore/QString>
 #include <QtGui/QDialog>
+#include <QtGui/QLabel>
+#include <QtGui/QLineEdit>
+#include <QtGui/QPushButton>
+#include <QtGui/QToolButton>
+
+namespace Ui {
+class Keyboard {
+public:
+    uint8_t pad0[0xfc];
+    QPushButton *specialUp;        // +0xfc (setupUi store)
+    QPushButton *specialDown;      // +0x100
+    QPushButton *backSpecial;      // +0x104 "backSpecial"
+    QPushButton *special_digital;  // +0x108 "special_digital"
+    QPushButton *specialSpace;     // +0x10c "specialSpace"
+    QWidget *widget;               // +0x110 "widget"
+    QToolButton *hidePasswd;       // +0x114 "hidePasswd" (QToolButton ctor)
+    QLineEdit *lineEdit;           // +0x118 (setupUi objname "pinyin")
+    QPushButton *back2;            // +0x11c "back2"
+    QPushButton *pushButton_Enter; // +0x120 "pushButton_Enter"
+    QLabel *tip;                   // +0x124 "tip"
+};
+} // namespace Ui
+
+// Stock spelling Table_Diaplay_Mode (ctor/dtor/Enter asm scans in
+// keyboard_ui.cpp/ff_batch11_kb_temp.cpp; displayMode param mangling
+// _ZN8Keyboard11displayModeE18Table_Diaplay_Mode in .symtab below).
+enum Table_Diaplay_Mode {
+    MODE_DIGITAL = 0,
+    MODE_UPPER = 1,
+    MODE_LOWER = 2,
+    MODE_SIGN = 3
+};
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d9e98) & vtable (_ZTV @ 0x003d9ea8)
 class Keyboard : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d9770, super=QDialog)
     // static Keyboard *instKeyboard @ 0x006a1f78 (4B .bss, _ZN8Keyboard12instKeyboardE)
 public:
+    // Canonical layout (keyboard_ui.cpp + ff_batch11_kb_temp.cpp,
+    // cross-checked ctor _ZN8KeyboardC1Eb7QStringS0_bbiiS0_P7QWidget
+    // @0x000e6da8 / dtor @0x000e5858 / Enter @0x000e5a68; real Qt
+    // 4.8.6 QDialog ends +0x14, sizeof==0xc8): ui@+0x14,
+    // m_displayMode@+0x18, m_specialPage@+0x1c, m_letterBtns[26]@+0x20,
+    // m_specialBtns[9]@+0x88, m_text@+0xac, m_initText@+0xb0,
+    // m_unkB4@+0xb4 (ctor-only zero @0xe6f7a, sealed/unnamed),
+    // m_unkB8@+0xb8 (ctor-only zero @0xe70be, sealed/unnamed),
+    // m_hidePasswd@+0xb9/m_hidePasswdVisible@+0xba (toggled together
+    // @0xe5498), m_notEmpty@+0xbb, m_checkLength@+0xbc,
+    // m_minLength@+0xc0, m_maxLength@+0xc4. Offsets only; Ui interior
+    // carved per setupUi @0xe859c pointer slots (canonical above).
+    static QString SpecialCode[3][9];
+    static QString LowerKeyCode[26];
+    static QString CapKeyCode[26];
+    static Keyboard *instKeyboard;
+    static const QMetaObject staticMetaObject;
+    Ui::Keyboard *ui;                    // +0x14
+    Table_Diaplay_Mode m_displayMode;    // +0x18
+    int m_specialPage;                   // +0x1c
+    QToolButton *m_letterBtns[26];       // +0x20
+    QToolButton *m_specialBtns[9];       // +0x88
+    QString m_text;                      // +0xac
+    QString m_initText;                  // +0xb0 (ctor QString arg2)
+    uint32_t m_unkB4;                    // +0xb4 (sealed, see above)
+    bool m_unkB8;                        // +0xb8 (sealed, see above)
+    bool m_hidePasswd;                   // +0xb9 (ctor bool arg1)
+    bool m_hidePasswdVisible;            // +0xba
+    bool m_notEmpty;                     // +0xbb (ctor bool arg3)
+    bool m_checkLength;                  // +0xbc (ctor bool arg4)
+    uint8_t pad_bd[3];                   // +0xbd..0xbf
+    int m_minLength;                     // +0xc0 (ctor int arg1)
+    int m_maxLength;                     // +0xc4 (ctor int arg2)
+    Keyboard(bool hidePasswd, QString initText, QString text, bool notEmpty,
+             bool checkLength, int minLength, int maxLength, QString hint,
+             QWidget *parent = 0);
+    void displayMode(Table_Diaplay_Mode mode);
+    void get_key_letter(QString str);
+    void sendData(QString text);
+    void backDialog();
+    void on_digital_pressed();
+    void on_letter_pressed();
+    void on_sign_pressed();
+    void on_toolButton_cap_pressed();
+    void on_toolButton_del_pressed();
+    void on_back_clicked();
+    void on_hidePasswd_clicked();
+    void on_hidePasswd_pressed();
+    void on_hidePasswd_released();
+    void on_backNumber_clicked();
+    void on_toolButton_del_number_clicked();
+    void on_singNumber_clicked();
+    void on_special_letter_clicked();
+    void on_special_digital_clicked();
+    void on_backSpecial_clicked();
+    void on_specialDel_clicked();
+    void on_specialUp_clicked();
+    void on_specialDown_clicked();
+    void on_back2_clicked();
+    void slot_click_btn_file();
+    void slot_special_clicked();
+    void on_toolButton_space_pressed();
+    void on_toolButton_1_clicked();
+    void on_toolButton_2_clicked();
+    void on_toolButton_3_clicked();
+    void on_toolButton_4_clicked();
+    void on_toolButton_5_clicked();
+    void on_toolButton_6_clicked();
+    void on_toolButton_7_clicked();
+    void on_toolButton_8_clicked();
+    void on_toolButton_9_clicked();
+    void on_toolButton_0_clicked();
+    void on_spaceNumber_clicked();
+    void on_pointNumber_clicked();
+    void on_specialSpace_clicked();
+    void on_point_clicked();
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sendData(QString)
     //   signal: backDialog()
@@ -216,5 +327,28 @@ public:
     // 0x0026a47c (48 B) _ZN8Keyboard11qt_metacallEN11QMetaObject4CallEiPPv
     //   Keyboard::qt_metacall(QMetaObject::Call, int, void**);
 };
+// Offset-verified pins (real Qt 4.8.6 bases, ARM32 QString 4B).
+#if __SIZEOF_POINTER__ == 4
+typedef char kb_assert_ui[( __builtin_offsetof(Keyboard, ui) == 0x14) ? 1 : -1];
+typedef char kb_assert_displayMode[( __builtin_offsetof(Keyboard, m_displayMode) == 0x18) ? 1 : -1];
+typedef char kb_assert_letterBtns[( __builtin_offsetof(Keyboard, m_letterBtns) == 0x20) ? 1 : -1];
+typedef char kb_assert_specialBtns[( __builtin_offsetof(Keyboard, m_specialBtns) == 0x88) ? 1 : -1];
+typedef char kb_assert_text[( __builtin_offsetof(Keyboard, m_text) == 0xac) ? 1 : -1];
+typedef char kb_assert_initText[( __builtin_offsetof(Keyboard, m_initText) == 0xb0) ? 1 : -1];
+typedef char kb_assert_b4[( __builtin_offsetof(Keyboard, m_unkB4) == 0xb4) ? 1 : -1];
+typedef char kb_assert_b8[( __builtin_offsetof(Keyboard, m_unkB8) == 0xb8) ? 1 : -1];
+typedef char kb_assert_hidePasswd[( __builtin_offsetof(Keyboard, m_hidePasswd) == 0xb9) ? 1 : -1];
+typedef char kb_assert_notEmpty[( __builtin_offsetof(Keyboard, m_notEmpty) == 0xbb) ? 1 : -1];
+typedef char kb_assert_minLength[( __builtin_offsetof(Keyboard, m_minLength) == 0xc0) ? 1 : -1];
+typedef char kb_assert_maxLength[( __builtin_offsetof(Keyboard, m_maxLength) == 0xc4) ? 1 : -1];
+typedef char kb_assert_size[(sizeof(Keyboard) == 0xc8) ? 1 : -1];
+typedef char kb_assert_specialCode[(sizeof(Keyboard::SpecialCode) == 108) ? 1 : -1];
+typedef char kb_assert_lowerKeyCode[(sizeof(Keyboard::LowerKeyCode) == 104) ? 1 : -1];
+typedef char kb_assert_capKeyCode[(sizeof(Keyboard::CapKeyCode) == 104) ? 1 : -1];
+typedef char kb_assert_instKeyboard[(sizeof(Keyboard::instKeyboard) == 4) ? 1 : -1];
+typedef char kb_assert_ui_specialUp[( __builtin_offsetof(Ui::Keyboard, specialUp) == 0xfc) ? 1 : -1];
+typedef char kb_assert_ui_lineEdit[( __builtin_offsetof(Ui::Keyboard, lineEdit) == 0x118) ? 1 : -1];
+typedef char kb_assert_ui_tip[( __builtin_offsetof(Ui::Keyboard, tip) == 0x124) ? 1 : -1];
+#endif
 
 #endif // REBREW_SCAFFOLD_KEYBOARD_H
