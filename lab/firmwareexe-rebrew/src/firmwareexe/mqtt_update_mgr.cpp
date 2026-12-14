@@ -746,6 +746,7 @@ void UpdateManager::getPackageUpdateInfo(ffupserver::PackageUpdateInfo &info)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00154824
+// SYMBOL: _ZN13UpdateManager13versionDetailERK7QStringRiS3_S3_
 void UpdateManager::versionDetail(const QString &version, int &major, int &minor, int &patch)
 {
     QStringList parts = version.split('.');
