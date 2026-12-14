@@ -249,6 +249,10 @@ ffsdk::FileInfo::FileInfo() {}
 
 // ADDRESS: FIRMWAREEXE 0x00275540
 // SYMBOL: _ZN5ffsdk8FileInfoC1EOS0_
+// review-loop: keep
+// static_cast<string&&> (not std::move) is load-bearing: stock calls
+// move-assign directly (80B); std::move< string> materializes a
+// temporary via move-ctor (96B, SIZE_MISMATCH) under Linaro 4.9.4.
 ffsdk::FileInfo::FileInfo(FileInfo &&other)
     : type(other.type), size(other.size), mtime(other.mtime),
       name(static_cast<std::string &&>(other.name)),

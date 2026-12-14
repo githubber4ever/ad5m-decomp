@@ -44,6 +44,8 @@ class Wifi;
 // data _ZL23qt_meta_data_GuiderWifi @0x003e66fc (540B, sec15;
 // rev6, methodCount 24, signalCount 1), extraData
 // _ZN10GuiderWifi25staticMetaObjectExtraDataE @0x003e6a40 (8B)}.
+// Layout verified with Linaro GCC 4.9.4: sizeof 0x7c, ui +0x14,
+// m_apList +0x28, m_connectedSsid +0x38, m_wifiInfo +0x3c, m_wifi +0x64.
 class GuiderWifi : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e64c0, super=QDialog)
     // .symtab: instGuiderWifi @0x6a24e4 4B .bss sec26; staticMetaObject
