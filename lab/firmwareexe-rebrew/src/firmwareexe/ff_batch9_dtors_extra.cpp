@@ -88,10 +88,16 @@ struct QMetaObject {
     const char *stringdata;
     const unsigned int *data;
     const void *extradata;
+    // Full Qt 4.8.6 qobjectdefs.h Call order (10 values, upstream
+    // third_party/qt qobjectdefs.h:458 CreateInstance last); prior
+    // 9-value stub truncated CreateInstance (value 9). Only
+    // InvokeMetaMethod is compared by bodies below, so completing
+    // the enum is codegen-neutral (verified by rebrew test).
     enum Call { InvokeMetaMethod = 0, ReadProperty = 1, WriteProperty = 2,
                 ResetProperty = 3, QueryPropertyDesignable = 4,
                 QueryPropertyScriptable = 5, QueryPropertyStored = 6,
-                QueryPropertyEditable = 7, QueryPropertyUser = 8 };
+                QueryPropertyEditable = 7, QueryPropertyUser = 8,
+                CreateInstance = 9 };
     static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
 };
 

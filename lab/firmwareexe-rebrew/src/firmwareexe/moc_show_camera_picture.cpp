@@ -129,6 +129,15 @@ enum ShowCameraImageVideo {
 class ShowCameraPicture : public QDialog { // _ZTI17ShowCameraPicture base _ZTI7QDialog
 public:
     static const QMetaObject staticMetaObject;
+    // Singleton _ZN17ShowCameraPicture21instShowCameraPictureE
+    // @0x6a2160 OBJECT 4 .bss (sec26): canonical spelling per
+    // include/classes/ShowCameraPicture.h + camera_ui.cpp /
+    // ff_batch11_kb_temp.cpp (ShowCameraPicture*). Decl-only here:
+    // this moc TU's bodies dispatch slots only and touch no
+    // statics, so adding the decl is codegen-neutral (verified by
+    // rebrew test); prior absence misstated the class's global
+    // storage vs every sibling TU.
+    static ShowCameraPicture *instShowCameraPicture;
     uint8_t pad0[0x14];                 // +0x04..+0x17 (stub QObject vptr at +0x00; stock QWidget/QObject words)
     QList<QString> m_selectedList;      // +0x18 (4B; camera_ui.cpp initWidgetShow QList::clear)
     uint8_t pad1[4];                    // +0x1c..+0x1f

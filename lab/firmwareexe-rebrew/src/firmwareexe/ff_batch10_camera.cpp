@@ -205,6 +205,19 @@ struct CameraClientInfo {
 
 class InputCamera {
 public:
+    // Qt4 meta-object storage in stock (this TU defines no
+    // vtable/meta objects, header note): _ZN11InputCamera16-
+    // staticMetaObjectE @0x3e5bf8 OBJECT 16 .rodata (super
+    // _ZN7QObject16staticMetaObjectE @0x6a14b8, stringdata 13B
+    // @0x3e5c08, data 60B @0x3e5c18; _ZTV11InputCamera @0x3e5c70
+    // OBJECT 56). Canonical spelling per
+    // include/classes/InputCamera.h is `static const QMetaObject
+    // staticMetaObject;`, intentionally absent here: this TU is
+    // vptr-first with no QObject/QMetaObject type on the stub
+    // path (see vptr note below), so spelling it needs a hoisted
+    // 16B QMetaObject stub (moc_show_camera_picture.cpp shape)
+    // plus re-verification of all 7 rows; no body here touches
+    // the SMO, so omission vs canonical decl is codegen-neutral.
     // Reconciled with camera_ui.cpp's fuller InputCamera (verified
     // against firmwareExe): m_snapMutex@+0x308 (pthread_mutex_t, 24B),
     // m_openMutex@+0x320 (24B), m_snapShot@+0x338, m_cameraOpenStatus@
