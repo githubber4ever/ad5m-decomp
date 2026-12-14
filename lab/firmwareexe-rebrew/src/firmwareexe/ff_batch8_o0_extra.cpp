@@ -60,6 +60,12 @@ public:
 
     CommServer();
     virtual ~CommServer();
+    // Stock _ZTVN5ffsdk10CommServerE @0x60aac0 24B in .rodata:
+    // [0, _ZTI, D1=0, D0=0, __cxa_pure_virtual, __cxa_pure_virtual];
+    // slots 2/3 are pure start/stop (NetworkServer overrides
+    // @0x2790c4/0x27917c), canonical per ff_batch8_ffsdk2.cpp.
+    virtual int start() = 0;
+    virtual int stop() = 0;
 };
 
 // ADDRESS: FIRMWAREEXE 0x002724f0

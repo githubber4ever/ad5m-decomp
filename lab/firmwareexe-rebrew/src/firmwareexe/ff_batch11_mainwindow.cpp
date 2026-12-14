@@ -1095,7 +1095,7 @@ void MainWindow::startConnectEth()
 {
     qDebug() << "../source/mainWindow.cpp" << __FUNCTION__;
     m_wifiFailCount = 0;
-    QProcess::execute("udhcpc -i eth0 -p /var/run/udhcpc.pid");
+    QProcess::startDetached("udhcpc -i eth0 -p /var/run/udhcpc.pid");
     connectEthSuccess();
 }
 
