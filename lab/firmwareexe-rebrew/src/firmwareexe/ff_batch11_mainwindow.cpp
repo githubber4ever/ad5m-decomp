@@ -1769,7 +1769,16 @@ void MainWindow::higherLcdDisplay()
 // SYMBOL: _ZN10MainWindow12doMemInfoMinEv
 void MainWindow::doMemInfoMin()
 {
-    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__ << "memory is limit";
+    // Stock QDebug::Stream.type at +0x10 is 1 (QtWarningMsg) and
+    // the flag/alloc slots at +0xc/+0x10 are both stored 1 (unlike
+    // the type-0/type-2 bodies, where +0x10 holds 0/2): the two
+    // const char* inserts (QDebuglsEPKc) precede the QString
+    // temporary built from "../source/mainWindow.cpp" (movw 0xa244/
+    // movt 0x39, fromAscii r2=0xffffffff) that feeds the QTextStream
+    // -- i.e. qWarning() is constructed with the file string as its
+    // first streamed operand via QLatin1String, then __func__ and
+    // the message follow as const char*.
+    qWarning() << QLatin1String("../source/mainWindow.cpp") << __func__ << "memory is limit";
 }
 
 // ADDRESS: FIRMWAREEXE 0x00056390
@@ -1794,7 +1803,11 @@ void MainWindow::doMainFlashMachineInfo()
 // SYMBOL: _ZN10MainWindow15doClearUserThumEv
 void MainWindow::doClearUserThum()
 {
-    qDebug() << QLatin1String("../source/mainWindow.cpp") << 1672;
+    // Stock: QDebug << QLatin1String(__func__) << 1672 (Stream.type
+    // +0x10 = 0, alloc +0xc = 1, size +0x10-file slot = 0); the
+    // __func__ conversion via fromAscii is the only QString temp,
+    // with no "../source/mainWindow.cpp" literal in this body.
+    qDebug() << QLatin1String(__func__) << 1672;
     if (QrencodeApp::instQrencodeApp) {
         QrencodeApp::instQrencodeApp->clearUserThum();
     }
@@ -1861,7 +1874,9 @@ void MainWindow::doPrintPauseToMain()
 // SYMBOL: _ZN10MainWindow24cloudConnectedSuccessfulEv
 void MainWindow::cloudConnectedSuccessful()
 {
-    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
+    // Stock Stream.type +0x10 = 2 (QtCriticalMsg): qCritical(),
+    // not qDebug() (type 0). File/func inserts unchanged.
+    qCritical() << QLatin1String("../source/mainWindow.cpp") << __func__;
     if (getConfigFile()->configFile()->getFlashCloudStatus()) {
         m_flashClient->cloudRun();
         m_cloudRunFlag = 1;
@@ -1872,7 +1887,8 @@ void MainWindow::cloudConnectedSuccessful()
 // SYMBOL: _ZN10MainWindow18cloudProgressCloseEv
 void MainWindow::cloudProgressClose()
 {
-    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
+    // Stock Stream.type +0x10 = 2 (QtCriticalMsg): qCritical().
+    qCritical() << QLatin1String("../source/mainWindow.cpp") << __func__;
     m_cloudProgressFlag = false;
     m_cloudCloseDelay = false;
     if (CloudDownLoadProgress::instCloudDownLoadProgress) {
@@ -1888,7 +1904,8 @@ void MainWindow::cloudProgressClose()
 // SYMBOL: _ZN10MainWindow17slot_disconnectedEv
 void MainWindow::slot_disconnected()
 {
-    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
+    // Stock Stream.type +0x10 = 2 (QtCriticalMsg): qCritical().
+    qCritical() << QLatin1String("../source/mainWindow.cpp") << __func__;
     cloudProgressClose();
     if (CloudTaskLoadingDialog::instCloudTaskLoadingDialog) {
         CloudTaskLoadingDialog::instCloudTaskLoadingDialog->close();
@@ -1916,12 +1933,14 @@ void MainWindow::startPrinterOs()
 // SYMBOL: _ZN10MainWindow27printerOSRegisterSuccessfulEv
 void MainWindow::printerOSRegisterSuccessful()
 {
-    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
+    // Stock Stream.type +0x10 = 2 (QtCriticalMsg): qCritical().
+    qCritical() << QLatin1String("../source/mainWindow.cpp") << __func__;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00052648
 // SYMBOL: _ZN10MainWindow14slot_connectedEv
 void MainWindow::slot_connected()
 {
-    qDebug() << QLatin1String("../source/mainWindow.cpp") << __func__;
+    // Stock Stream.type +0x10 = 2 (QtCriticalMsg): qCritical().
+    qCritical() << QLatin1String("../source/mainWindow.cpp") << __func__;
 }
