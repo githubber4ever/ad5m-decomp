@@ -129,6 +129,55 @@ struct Ui_QrencodeApp {
 // QrencodeApp (above Ui_QrencodeApp spelling) is distinct from GuiderQrencode
 // (QWidget, sole member ui +0x14 Ui::GuiderQrencode*, canonical in
 // include/classes/GuiderQrencode.h; ctor @0x242700). No body here.
+template <typename Enum> class QFlags {
+    int i;
+public:
+    inline QFlags(Enum f = Enum(0)) : i(f) {}
+    inline QFlags(const QFlags &o) : i(o.i) {}
+    inline QFlags &operator|(Enum f) { i |= f; return *this; }
+    inline operator Enum() const { return Enum(i); }
+};
+namespace Qt {
+enum ImageConversionFlag { AutoColor = 0 };
+typedef QFlags<ImageConversionFlag> ImageConversionFlags;
+}
+
+// Qt 4.8.6 QImage stub for GuiderQrencode::convertToGrayImage
+// @0x24066c: width()/height() first, then QImage(w,h,5) constructed
+// directly in the return slot (NRVO), inner loop over src lines.
+class QPaintDeviceStub {
+public:
+    virtual ~QPaintDeviceStub();
+protected:
+    uint16_t painters;
+};
+class QImage : public QPaintDeviceStub {
+public:
+    enum Format { Format_Invalid = 0, Format_Mono, Format_MonoLSB, Format_Indexed8, Format_RGB32, Format_ARGB32, Format_ARGB32_Premultiplied, Format_RGB16, Format_ARGB8565_Premultiplied, Format_RGB666, Format_ARGB6666_Premultiplied, Format_RGB555, Format_ARGB8555_Premultiplied, Format_RGB888, Format_RGB444, Format_ARGB4444_Premultiplied };
+    struct QImageData *d;
+    QImage();
+    QImage(int width, int height, Format format);
+    QImage(const QImage &other);
+    ~QImage();
+    bool isNull() const;
+    Format format() const;
+    QImage convertToFormat(Format f, Qt::ImageConversionFlags flags = Qt::AutoColor) const;
+    int width() const;
+    int height() const;
+    int bytesPerLine() const;
+    const unsigned char *constScanLine(int y) const;
+    unsigned char *scanLine(int y);
+};
+static inline int qRound(float d)
+{
+    return d >= 0.0f ? int(d + 0.5f) : int(d - int(d - 1) + 0.5f) + int(d - 1);
+}
+class GuiderQrencode : public QWidgetStub {
+public:
+    void *ui_stub; // +0x14 projection (canonical Ui::GuiderQrencode* in GuiderQrencode.h)
+    QImage convertToGrayImage(const QImage &src);
+};
+
 class QrencodeApp : public QWidgetStub {
 public:
     // QrencodeApp : QWidget (_ZTI11QrencodeApp -> _ZTI7QWidget):
@@ -322,6 +371,35 @@ int QtLog::getFileSize()
 }
 
 // QrencodeApp @0x001af01c
+// GuiderQrencode @0x0024066c (guiderQrencode.cpp TU; sibling
+// QrencodeApp twin in ff_batch10_serial_free2.cpp has conversion
+// guards, this variant constructs gray directly in return slot)
+// ADDRESS: FIRMWAREEXE 0x0024066c
+// SYMBOL: _ZN14GuiderQrencode18convertToGrayImageERK6QImage
+QImage GuiderQrencode::convertToGrayImage(const QImage &src)
+{
+    int w = src.width();
+    int h = src.height();
+    QImage gray(w, h, QImage::Format_ARGB32);
+    for (int y = 0; y < h; ++y) {
+        const unsigned char *srcLine = src.constScanLine(y);
+        unsigned char *dstLine = gray.scanLine(y);
+        for (int x = 0; x < w; ++x) {
+            int r = srcLine[x * 4 + 2];
+            int g = srcLine[x * 4 + 1];
+            int b = srcLine[x * 4 + 0];
+            unsigned char a = srcLine[x * 4 + 3];
+            int gval = qRound(float(0.299 * r + 0.587 * g + 0.114 * b));
+            unsigned char v = static_cast<unsigned char>(gval * 0.6);
+            dstLine[x * 4 + 2] = v;
+            dstLine[x * 4 + 1] = v;
+            dstLine[x * 4 + 0] = v;
+            dstLine[x * 4 + 3] = a;
+        }
+    }
+    return gray;
+}
+
 // ADDRESS: FIRMWAREEXE 0x001af01c
 // SYMBOL: _ZN11QrencodeApp17changePrinterNameEv
 void QrencodeApp::changePrinterName()

@@ -66,7 +66,7 @@ public:
     QString base64Encode(const unsigned char *bytes_to_encode, unsigned int in_len);
     // _ZN14GuiderQrencode10rsaEncryptESsRSs: std::string, std::string&.
     void rsaEncrypt(std::string, std::string &);
-    void convertToGrayImage(const QImage &);
+    QImage convertToGrayImage(const QImage &);
     void createQrencode();
     void showExistOut();
     void showUserName(bool show);
