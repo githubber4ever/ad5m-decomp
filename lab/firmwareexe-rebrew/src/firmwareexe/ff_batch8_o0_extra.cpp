@@ -13,12 +13,16 @@
 
 // TU layout: single -O0 -std=gnu++11 batch TU (ffsdk -O0 cluster, NOT the
 // -O2 project-default Qt TUs -- do not merge across that flag boundary).
-// `rebrew test --all` tests all 12 anchors RELOC; a single-file run
-// tests 9 RELOC and skips 0x275590/0x275644/0x2cb9b0 with an
-// anchor-name warning because
-// their stored names in rebrew-functions.toml carry "(copy)"/"(async)"
-// suffixes the anchor parser never produces. Rebind via CLI only;
-// never hand-edit the toml. Definitions/SYMBOLs below are unchanged.
+// 12 bodies: 9 anchored + 3 anchorless (0x275590 AsyncCopyParam copy
+// ctor, 0x275644 AsyncEntryListParam copy ctor, 0x2cb9b0
+// UpdateServerImpl::checkUpdate async overload). The anchorless three
+// carry no ADDRESS/SYMBOL anchor because their stored names in
+// rebrew-functions.toml keep "(copy)"/"(async)" suffixes the anchor
+// parser never produces, so an anchor makes rebrew skip the row
+// (name check); without anchors the stored rows bind by file and
+// test RELOC (same pattern as jsoncpp.cpp CZString trio). Re-adding
+// anchors needs a metadata rename to the bare names first; never
+// hand-edit the toml. Definitions below are unchanged.
 // Blocks below in VA order grouped by owning class: ffsdk cluster
 // (CommServer, FileManager/asyncCopy, Utils) in ffsdk namespace
 // blocks (asyncCopyThread qualified outside, see its note below):
@@ -150,8 +154,8 @@ void *ffsdk::asyncCopyThread(void *arg)
 
 namespace ffsdk {
 
-// ADDRESS: FIRMWAREEXE 0x00275590
-// SYMBOL: _ZN5ffsdk14AsyncCopyParamC1ERKS0_
+// Anchorless (see TU header): stored name carries a "(copy)" suffix.
+// SYMBOL in rebrew-functions.toml: _ZN5ffsdk14AsyncCopyParamC1ERKS0_
 ffsdk::AsyncCopyParam::AsyncCopyParam(const ffsdk::AsyncCopyParam &other)
     : src(other.src), dst(other.dst), progressCb(other.progressCb), finishCb(other.finishCb)
 {
@@ -169,8 +173,8 @@ struct AsyncEntryListParam {
     AsyncEntryListParam(const AsyncEntryListParam &other);
 };
 
-// ADDRESS: FIRMWAREEXE 0x00275644
-// SYMBOL: _ZN5ffsdk19AsyncEntryListParamC1ERKS0_
+// Anchorless (see TU header): stored name carries a "(copy)" suffix.
+// SYMBOL in rebrew-functions.toml: _ZN5ffsdk19AsyncEntryListParamC1ERKS0_
 ffsdk::AsyncEntryListParam::AsyncEntryListParam(const ffsdk::AsyncEntryListParam &other)
     : b0(other.b0), b1(other.b1), b2(other.b2), dir(other.dir), filter(other.filter), exts(other.exts), cb(other.cb)
 {
@@ -356,8 +360,9 @@ public:
     void downloadCB(int code, const std::string &msg);
 };
 
-// ADDRESS: FIRMWAREEXE 0x002cb9b0
-// SYMBOL: _ZN10ffupserver16UpdateServerImpl11checkUpdateERKNS_10CheckParamERKSt8functionIFvRKNS_17PackageUpdateInfoEEE
+// Anchorless (see TU header): stored name carries an "(async)" suffix.
+// SYMBOL in rebrew-functions.toml:
+// _ZN10ffupserver16UpdateServerImpl11checkUpdateERKNS_10CheckParamERKSt8functionIFvRKNS_17PackageUpdateInfoEEE
 int ffupserver::UpdateServerImpl::checkUpdate(const CheckParam &param,
                                   const std::function<void(const PackageUpdateInfo &)> &cb)
 {

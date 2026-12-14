@@ -369,6 +369,21 @@ public:
     static Filament *instFilament;
 };
 
+class PreBuild : public QDialog { // _ZTI8PreBuild base _ZTI7QDialog
+public:
+    static PreBuild *instPreBuild;
+};
+
+class ShowFileList : public QDialog { // _ZTI12ShowFileList base _ZTI7QDialog
+public:
+    static ShowFileList *instShowFileList;
+};
+
+class MachineInfo : public QDialog { // _ZTI11MachineInfo base _ZTI7QDialog
+public:
+    static MachineInfo *instMachineInfo;
+};
+
 class OneLableDialog : public QDialog { // _ZTI14OneLableDialog base _ZTI7QDialog
 public:
     uint8_t pad[0x1c - sizeof(QDialog)];
@@ -662,6 +677,7 @@ public:
     void createPrintVideo(QString file);
     void updateStatusBarInfo();
     void slotWifiNoNet(bool noNet);
+    void closeHomeWidget();
     void closeFileListWidget();
     void closeSettingsWidget();
     void closeFilamentWidget();
@@ -1244,6 +1260,34 @@ void MainWindow::slotWifiNoNet(bool noNet)
     updateStatusBarInfo();
 }
 
+// Anchorless (no toml row yet): VA 0x00057754, 236B,
+// symbol in firmwareExe .symtab _ZN10MainWindow15closeHomeWidgetEv
+void MainWindow::closeHomeWidget()
+{
+    qDebug() << __func__;
+    if (Home::instHome) {
+        ui->gridLayout->removeWidget(Home::instHome);
+        Home::instHome->close();
+        Home::instHome = 0;
+    }
+}
+
+// Anchorless (no toml row yet): VA 0x00057840, 256B,
+// symbol _ZN10MainWindow19closeFileListWidgetEv
+void MainWindow::closeFileListWidget()
+{
+    qDebug() << __func__;
+    if (PreBuild::instPreBuild) {
+        PreBuild::instPreBuild->close();
+        PreBuild::instPreBuild = 0;
+    }
+    if (ShowFileList::instShowFileList) {
+        ui->gridLayout->removeWidget(ShowFileList::instShowFileList);
+        ShowFileList::instShowFileList->close();
+        ShowFileList::instShowFileList = 0;
+    }
+}
+
 // ADDRESS: FIRMWAREEXE 0x00057940
 // SYMBOL: _ZN10MainWindow19closeSettingsWidgetEv
 void MainWindow::closeSettingsWidget()
@@ -1318,6 +1362,22 @@ void MainWindow::closeFilamentWidget()
         ui->gridLayout->removeWidget(Filament::instFilament);
         Filament::instFilament->close();
         Filament::instFilament = 0;
+    }
+}
+
+// Anchorless (no toml row yet): VA 0x00057be8, 256B,
+// symbol _ZN10MainWindow15closeInfoWidgetEv
+void MainWindow::closeInfoWidget()
+{
+    qDebug() << __func__;
+    if (QrencodeApp::instQrencodeApp) {
+        QrencodeApp::instQrencodeApp->close();
+        QrencodeApp::instQrencodeApp = 0;
+    }
+    if (MachineInfo::instMachineInfo) {
+        ui->gridLayout->removeWidget(MachineInfo::instMachineInfo);
+        MachineInfo::instMachineInfo->close();
+        MachineInfo::instMachineInfo = 0;
     }
 }
 
