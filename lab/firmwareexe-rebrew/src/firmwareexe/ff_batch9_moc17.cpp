@@ -40,6 +40,15 @@
 // 0x00267974 (bound in moc_meta_object.cpp) refuses "does not
 // define metaObject" here, so the moc_home cluster stays split
 // across moc_meta_object/moc_metacast/moc_metacall + this TU.
+// Precision (same dry-run): qt_metacall 0x00267a18 (stored name
+// bare "qt_metacall", bound in moc_metacall.cpp) DOES rehome
+// here -- the bridging body below defines it -- while
+// qt_metacast 0x002679ec refuses "does not define
+// Home::qt_metacast" (no qt_metacast body in this TU).
+// Executing that one rehome writes rebrew-functions.toml
+// (outside this lane's writable scope), so no bind was executed
+// here; do it with metaObject/qt_metacast bodies added, in one
+// bind, or the cluster stays split.
 #include <stdint.h>
 #if defined(__has_include) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>) && __has_include(<QtGui/QWidget>) && __has_include(<QtGui/QDialog>)
 #include <QtCore/QMetaObject>

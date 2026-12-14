@@ -49,6 +49,17 @@
 // rebrew-tooling fix, not a hand-edited toml change. All bound
 // rows here stay first-party FUNCTION (MoreInfo/MachineInfo app
 // code), never LIBRARY.
+// Consolidation re-verified 2026-12-14 (rebrew 6.154.0): 99
+// file=-bound rows here (MoreInfo + MachineInfo above) plus the
+// two orphan anchors = 101 anchored bodies, all RELOC in
+// `rebrew test` below; full symtab runs hold 24 further MoreInfo
+// (0x0008cca0..0x00090b0c) and 44 further MachineInfo
+// (0x0019c570..0x0019fb04) FUNCs bound in sibling TUs -- joining
+// them, or splitting this file into stock moreinfo.cpp /
+// machine_info.cpp, needs rebind-plus-move through rebrew
+// tooling (destination files moreinfo.cpp/moreInfo.cpp do not
+// exist; machine_info.cpp holds only the 26 thin wrappers) and
+// writes outside this lane's writable scope, so none executed.
 
 // Stock moreInfo.cpp/machineInfo.cpp each own a file-local ICON_PATH
 // (_ZL9ICON_PATH, 4B in .bss sec26; 173 such copies in .symtab, no global

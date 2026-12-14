@@ -21,6 +21,16 @@
 // this file still refuses "does not define
 // GuiderPrintState::qt_metacall" despite the bridge body below, so
 // the cluster stays split until rebrew keys C++ methods by symbol.
+// Same dry-run: metaObject 0x0026d788 (moc_meta_object.cpp) refuses
+// "does not define metaObject" and qt_metacast 0x0026d7b4
+// (moc_metacast.cpp) refuses "does not define
+// GuiderPrintState::qt_metacast" here -- neither body exists in
+// this TU. Contrast ff_batch9_moc17.cpp (Home), whose qt_metacall
+// row carries the bare stored name "qt_metacall" and therefore
+// rehomes to its bridge body in the same dry-run; this TU's
+// qt_metacall row carries the qualified stored name, hence the
+// refusal. Either rebind writes rebrew-functions.toml (outside
+// this lane's writable scope), so none was executed here.
 #include <stdint.h>
 // Real Qt 4.8.6 headers when built with the Qt include path (same
 // __has_include pattern as ff_batch9_moc02.cpp/ff_batch9_moc17.cpp);
