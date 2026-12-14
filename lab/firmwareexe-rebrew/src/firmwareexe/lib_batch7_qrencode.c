@@ -184,10 +184,14 @@ QRcode *QRcode_encodeData(int size, const unsigned char *data, int version, int 
 // twin (libqrencode 4.0.2, -O2 -DHAVE_CONFIG_H, updated_by="match");
 // this body byte-matches RELOC (50B) under this TU's -O2 flags, so
 // twin is proven duplicate, not missing binding (cf. tinyxml2_extra.cpp
-// / unzip.c twin convention). Rebind to this file verified dry-run
-// (rebrew 6.154.0: `source rehome` and `source binding rebind`
-// both accept this .c TU, changed=true); applying either writes
-// rebrew-functions.toml, outside this lane's writable scope.
+// / unzip.c twin convention). Upstream third_party/libqrencode
+// qrencode.c dry-run (scratch config.h: STATIC_IN_RELEASE=static,
+// MAJOR/MINOR/MICRO/VERSION 4.0.2) re-matches this row RELOC, so
+// LIBRARY attribution is proven, not first-party. Rebind to this
+// file verified dry-run (rebrew 6.154.0: `source rehome` and
+// `source binding rebind --name QRcode_encodeString8bit` both
+// accept this .c TU, kind stays LIBRARY, changed=true); applying
+// either writes rebrew-functions.toml, outside writable scope.
 QRcode *QRcode_encodeString8bit(const char *string, int version, int level)
 {
     if (string == NULL) {

@@ -28,6 +28,15 @@
 // Bodies re-sorted 2026-12-14 into strict VA order (75 anchors,
 // 0x44968..0x5b82c): tail inversions interleaved at stock VA
 // positions, bodies byte-identical, no VA added/removed/duped.
+// Library-attribution audit 2026-12-14: the 22 unbound anchors
+// (0x49674..0x59a0c, 4,872B by nm -S) are first-party MainWindow
+// FUNCTIONs, not LIBRARY: each matches RELOC individually under
+// this TU's stored Qt cflags (`rebrew test --symbol <mangled>
+// --va <VA> --size <nm size>`); they SKIP in whole-file test only
+// for missing toml SIZE rows. No third-party symbol is anchored
+// here, and no LIBRARY row is bound to this TU. Registering the
+// 22 rows (`source register`, dry-run functions=75) writes
+// rebrew-functions.toml, outside this lane's writable scope.
 #include <QtCore/QCoreApplication>
 #include <QtCore/QMetaObject>
 #include <QtCore/QMutex>
