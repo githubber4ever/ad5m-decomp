@@ -905,7 +905,12 @@ public:
     // pad3c (+0x3c..+0x43), not m_videoMutex (+0x44).
     int field_0x08;                  // +0x08 (ctor str 0 @0x15f48a)
     bool field_0x0c;                 // +0x0c (ctor strb 0 @0x15f5f6)
-    std::string strings_0x10[3];     // +0x10/+0x14/+0x18 (empty-rep)
+    std::string strings_0x10[2];     // +0x10/+0x14 (empty-rep @0x15f384/0x15f388)
+    std::string m_printerJobId;      // +0x18 (empty-rep @0x15f38a; assign under
+                                     // m_jobMutex in setPolarPrinterJobId
+                                     // @0x1625a0: lock this+0x74 @0x162622,
+                                     // bl _ZNSs6assign @0x162642 on this+0x18;
+                                     // ctor timer-like init @0x15f46e on +0x18)
     bool field_0x1c;                 // +0x1c (ctor strb 0 @0x15f488)
     uint8_t pad1d[0x03];             // +0x1d..+0x1f
     int field_0x20;                  // +0x20 (ctor str 0 @0x15f484)
@@ -915,11 +920,18 @@ public:
     int m_downloadProgress;          // +0x28
     int field_0x2c;                  // +0x2c (ctor str 0 @0x15f486)
     std::string strings_0x30[3];     // +0x30/+0x34/+0x38 (empty-rep)
-    uint8_t pad3c[0x08];             // +0x3c..+0x43
+    int field_0x3c;                  // +0x3c (word in former pad3c; no
+                                     // separate access evidenced)
+    QTimer *m_statusTimer;           // +0x40 (cancelStatusUpdate @0x160e48:
+                                     // ldr [r0,#0x40] @0x160e4c, stop @0x160e54,
+                                     // new QTimer+start @0x160e68, str 0
+                                     // @0x160e64; name from cancel/status role)
     pthread_mutex_t m_videoMutex;    // +0x44 (size 0x18 -> 0x5c)
     pthread_mutex_t m_dlMutex;       // +0x5c (size 0x18 -> 0x74)
-    pthread_mutex_t m_jobMutex;      // +0x74 (mutex_init @0x15f42c; locked in setPolarPrinterJobId @0x162622)
-    pthread_mutex_t field_0x8c;      // +0x8c (mutex_init @0x15f440)
+    pthread_mutex_t m_jobMutex;      // +0x74 (mutex_init @0x15f42c; locks
+                                     // m_printerJobId in setPolarPrinterJobId)
+    pthread_mutex_t m_mutex_8c;      // +0x8c (mutex_init @0x15f440; no
+                                     // lock-site name evidenced yet)
     std::string strings_0xa4[18];    // +0xa4..+0xe8 (empty-rep)
     bool field_0xec;                 // +0xec (ctor strb 0 @0x15f5e4)
     uint8_t pad_ed[0x03];            // +0xed..+0xef
