@@ -453,7 +453,11 @@ public:
     CharReaderBuilder();
     virtual ~CharReaderBuilder();
     Value &operator[](const std::string key);
-    CharReader *newCharReader() const;
+    // Virtual override: stock _ZTV...17CharReaderBuilderE @0x69dec8
+    // (20B) slot2 == _ZNK...13newCharReaderEv @0x338f2d. Was
+    // non-virtual decl (same name/sig, wrong vtable slot intent);
+    // explicit virtual keeps slot2 typed, decl-only here.
+    virtual CharReader *newCharReader() const;
     void validate(Value *root) const;
     void setDefaults(Value *root);
     void strictMode(Value *root);
@@ -476,7 +480,10 @@ public:
     StreamWriterBuilder();
     virtual ~StreamWriterBuilder();
     Value &operator[](const std::string key);
-    StreamWriter *newStreamWriter() const;
+    // Virtual override: stock _ZTV...19StreamWriterBuilderE
+    // @0x69de80 (20B) slot2 == _ZNK...15newStreamWriterEv
+    // @0x3413c5. Was non-virtual decl; explicit virtual typed.
+    virtual StreamWriter *newStreamWriter() const;
     void validate(Value *root) const;
     void setDefaults(Value *root);
     uint32_t pad_factory_ext_; // +0x04 (Factory tail word)

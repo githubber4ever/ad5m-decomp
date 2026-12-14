@@ -223,7 +223,13 @@ public:
 
 class __attribute__((visibility("hidden"))) XMLVisitor {
 public:
-    virtual ~XMLVisitor() {}
+    // Non-inline dtor decl-only here (canonical tinyxml2.cpp /
+    // lib_batch9_oss_tinyxml2.cpp spelling): stock _ZTV...XMLVisitorE
+    // 48B .data.rel.ro (2-word header + D1/D0 + 8 Visit* slots);
+    // inline empty body here emitted a weak vtable with inline D1/D0
+    // instead of referencing external WEAK D1 @0x34e131/D0 @0x34e15d.
+    // No XMLVisitor body anchored in this TU, so codegen unchanged.
+    virtual ~XMLVisitor();
     virtual bool VisitEnter(const XMLDocument &doc);
     virtual bool VisitExit(const XMLDocument &doc);
     virtual bool VisitEnter(const XMLElement &element, const XMLAttribute *firstAttribute);

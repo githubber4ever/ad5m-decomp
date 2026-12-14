@@ -55,8 +55,21 @@ class Value {
 public:
     class CZString {
     public:
+        // Canonical jsoncpp CZString (jsoncpp.cpp CZString): union
+        // of index_/StringStorage{policy_:2,length_:30} at +0x04
+        // (8B total). Was flat unsigned storage_: same 4B slot and
+        // map-key size, but wrong type -- storage_ bitfield access
+        // (policy/length) needs the structured union. Decl-only
+        // here (setters pass Value temporaries), codegen unchanged.
+        struct StringStorage {
+            unsigned policy_ : 2;
+            unsigned length_ : 30;
+        };
         const char *cstr_;
-        unsigned int storage_;
+        union {
+            unsigned int index_;
+            StringStorage storage_;
+        };
         bool operator<(const CZString &other) const;
     };
     typedef std::map<CZString, Value> ObjectValues;
