@@ -1,7 +1,9 @@
 // AlibabaCloud::OSS SDK accessors (43 LIBRARY rows: 41 bound to this TU
+// under -O0 -std=gnu++11 -fno-exceptions, note="aliyun-oss-cpp-sdk (master)"
 // + 2 setRange rows at 0x00307f74/0x00307fac also defined here but
-// sourceless in toml — no file= binding, note="aliyun-oss-cpp-sdk",
-// cflags include -fPIC; -O0 -std=gnu++11 -fno-exceptions).
+// sourceless in toml — no file= binding, note="aliyun-oss-cpp-sdk", stored
+// cflags -std=c++11 -O0 -fPIC -fno-exceptions; both also EXACT under the
+// bound-TU flags above, rebrew test checks all 43).
 // Cohesive single-namespace TU; definitions in firmwareExe .symtab VA order
 // (0x002d7828..0x00371950); class declarations above stay grouped by owner.
 // oss_sdk.cpp holds the remaining OSS classes at identical flags.

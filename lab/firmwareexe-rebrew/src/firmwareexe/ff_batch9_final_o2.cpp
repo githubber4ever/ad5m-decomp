@@ -1,3 +1,10 @@
+// TU layout (final -O2 batch): 8 first-party FUNCTION rows
+// (-O2 -std=gnu++11 over project-default cflags; no LIBRARY rows —
+// ffsdk/QObject/QTimer stubs below are decl-only, bodies are the
+// ADDRESS/SYMBOL annotations in VA order: MoreInfo
+// 0x0008ca3c..0x00090b0c, Config 0x000ec878, UpdateManager 0x00152de0,
+// GlobalApplication 0x001a9c20, CameraFacade 0x00230e60). Do not merge
+// with -O0 ffsdk/OSS library TUs.
 #include <stdint.h>
 #include <stddef.h>
 #include <stdio.h>
