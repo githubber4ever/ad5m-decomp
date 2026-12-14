@@ -315,7 +315,7 @@ public:
     // _ZTIN12AlibabaCloud3OSS6ClientE @0x69e1e0 (Client, abstract: its own
     // vtable @0x69e1c8 has D1/D0=0 + __cxa_pure_virtual + hasResponseError).
     virtual ~OssClientImpl();
-    virtual HttpRequest buildHttpRequest(std::string const&, ServiceRequest const&, Http::Method) const; // returns HttpRequest (upstream OSS SDK; HttpResponse ctor takes shared_ptr<HttpRequest>)
+    virtual std::shared_ptr<HttpRequest> buildHttpRequest(std::string const&, ServiceRequest const&, Http::Method) const; // stock _ZNK...16buildHttpRequestERKSs... @0x30c641 + upstream OssClientImpl.h:177: shared_ptr<HttpRequest> (return type not in mangling, but vtable slot identity/ABI must match Client base)
     virtual bool hasResponseError(std::shared_ptr<HttpResponse> const&) const;
     DummyOutcome AbortBucketWorm(const AbortBucketWormRequest &) const;
     DummyOutcome AbortMultipartUpload(const AbortMultipartUploadRequest &) const;
