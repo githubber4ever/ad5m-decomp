@@ -3,7 +3,8 @@
 // fragment; definitions within each class block are VA-ordered
 // (WifiInfo operator= 0xdc54c after connect getter 0xdc534,
 // ShowFileList 0x67988..0x6fd5c ascending -- copyFail 0x6a4a4 +
-// copySuccessful 0x6a5ec moved before on_listChara 0x6fd5c,
+// copySuccessful 0x6a5ec before on_listTime 0x6fc48 and
+// on_listChara 0x6fd5c,
 // NetworkWifi trim 0xdc78c before hideOneLableDialog 0xdf9fc;
 // -ffunction-sections makes order codegen-neutral, verified by
 // rebrew test: 42 anchored, 4 EXACT + 38 RELOC, 0 failures).
@@ -583,19 +584,6 @@ void ShowFileList::initLocalFileWidget()
     initSearchFileList();
 }
 
-// ADDRESS: FIRMWAREEXE 0x0006fc48
-// SYMBOL: _ZN12ShowFileList19on_listTime_clickedEv
-void ShowFileList::on_listTime_clicked()
-{
-    if (m_sortType == 2)
-        m_sortType = 3;
-    else
-        m_sortType = 2;
-    ui->listChara->setIcon(QIcon(ICON_PATH + "build/charD.png"));
-    getDiskFileList(m_diskPath);
-    update();
-}
-
 // ADDRESS: FIRMWAREEXE 0x0006a4a4
 // SYMBOL: _ZN12ShowFileList8copyFailEv
 void ShowFileList::copyFail()
@@ -614,6 +602,19 @@ void ShowFileList::copySuccessful()
     qCritical() << "../source/UI/showFileList.cpp" << __FUNCTION__;
     m_bPreBuildCopy = false;
     sig_copySuccessful();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0006fc48
+// SYMBOL: _ZN12ShowFileList19on_listTime_clickedEv
+void ShowFileList::on_listTime_clicked()
+{
+    if (m_sortType == 2)
+        m_sortType = 3;
+    else
+        m_sortType = 2;
+    ui->listChara->setIcon(QIcon(ICON_PATH + "build/charD.png"));
+    getDiskFileList(m_diskPath);
+    update();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0006fd5c
