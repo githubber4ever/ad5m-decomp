@@ -217,6 +217,11 @@ unsigned int GetDigestOffset1(uint8_t *handshake, unsigned int len)
     return (offset % 728) + 12;
 }
 
+// firmwareExe .symtab: RTMP_TLS_ctx @0x724dc8 OBJECT GLOBAL sec26
+// (.bss) size 4; RTMP_TLS_Init @0x24bb21 FUNC (Thumb, even addr 0x24bb20) GLOBAL sec13 (.text)
+// size 58. void* is the 4B ARM32 pointer spelling; this TU only
+// NULL-tests the ctx before RTMP_Init, so the pointee type is not
+// observable in this TU codegen (RTMP_Init 4 relocs verified).
 extern void *RTMP_TLS_ctx;
 extern void RTMP_TLS_Init(void);
 

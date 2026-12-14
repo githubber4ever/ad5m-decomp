@@ -76,13 +76,17 @@ public:
 
 class MqttManager {
 public:
-    // Binary _ZTVN11MqttManager12MqttCallbackE (32B, .rodata 0x398320):
-    // D1(0x42ff8), D0(0x43004), connected(0x42fdc mqtt::callback),
-    // connection_lost(0x42a1c), message_arrived(0x42bf0),
-    // delivery_complete(0x3d1c8) at vtable +0x1c (slot 5; +0x14/slot 3
-    // is connection_lost in _ZTVN11MqttManager12MqttCallbackE 32B).
-    // Typeinfo base is _ZTIN4mqtt8callbackE; declaration is standalone
-    // here so the empty D1/D2 stay 2B (base-dtor call would expand them).
+    // Binary _ZTVN11MqttManager12MqttCallbackE @0x398320 (32B OBJECT
+    // .rodata sec15): words [offset-top=0, _ZTI @0x39842c, D1 0x42ff9,
+    // D0 0x43005, connected 0x42fdd, connection_lost 0x42a1d,
+    // message_arrived 0x42bf1, delivery_complete 0x3d1c9] (Thumb bit
+    // set). Offsets from vptr (slot*4): D1=0, D0=+0x04, connected
+    // =+0x08, connection_lost=+0x0c, message_arrived=+0x10,
+    // delivery_complete=+0x14 (absolute vtable offsets +0x08..+0x1c).
+    // _ZTIN11MqttManager12MqttCallbackE @0x39842c (12B OBJECT .rodata):
+    // base word +8 = 0x398180 = _ZTIN4mqtt8callbackE (8B WEAK OBJECT
+    // .rodata); declaration is standalone here so the empty D1/D2
+    // stay 2B (base-dtor call would expand them).
     class MqttCallback {
     public:
         virtual ~MqttCallback();
@@ -313,12 +317,47 @@ void PrintList::initialize()
 // Serial (0x000b2ea4-0x000b2ea4, 1 functions)
 // ================================================================
 
+class QEvent;
+class QTimerEvent;
+class QChildEvent;
+class QObject;
+// Local QMetaObject stub named to avoid clashing with sibling-TU
+// ::QMetaObject spellings in this TU's other blocks; only the Call
+// enum type identity matters for slot spelling, no member emitted.
+struct QMetaObject_SerialStub {
+    enum Call { InvokeMetaMethod = 0, ReadProperty, WriteProperty,
+                ResetProperty, QueryPropertyDesignable,
+                QueryPropertyScriptable, QueryPropertyStored,
+                QueryPropertyEditable, QueryPropertyUser, CreateInstance };
+};
+
 class Serial {
 public:
-    // Binary _ZTI6Serial base _ZTI7QObject, _ZTV6Serial 56B (.rodata
-    // 0x3d7b80): Serial is QObject-derived/polymorphic (vptr at +0,
-    // inside pad0). Virtual dtor matches ff_batch7_dtors.cpp.
+    // Binary _ZTI6Serial @0x3d7b74 (12B OBJECT .rodata sec15) base
+    // word +8 = 0x6a14d8 = _ZTI7QObject (8B OBJECT .bss sec26);
+    // _ZTV6Serial @0x3d7b80 (56B OBJECT .rodata sec15) = 2 header
+    // words + 12 slots: metaObject 0x268cb5, qt_metacast 0x268d65,
+    // qt_metacall 0x268d91, D1 0xb30c9, D0 0xb31d5, then QObject UND
+    // event 0x317e5/eventFilter 0x313c5/timerEvent 0x2f491/
+    // childEvent 0x2f04d/customEvent 0x2f729/connectNotify 0x2fe9d/
+    // disconnectNotify 0x31cc9 (ff_batch9_dtors_extra.cpp canonical
+    // QObject stub). Former lone ~Serial() placed D1/D0 at slots
+    // 0/1 in this TU's spelling, contradicting the stock slots 3/4;
+    // spelling all 12 slots (virtuals add no members, vptr still
+    // at +0 inside pad0) is codegen-neutral for setShutDown, which
+    // only stores +0xa8. Key function (metaObject) is defined in
+    // moc_meta_object.cpp, so no vtable is emitted from this TU.
+    virtual const QMetaObject_SerialStub *metaObject() const;
+    virtual void *qt_metacast(const char *);
+    virtual int qt_metacall(QMetaObject_SerialStub::Call _c, int _id, void **_a);
     virtual ~Serial();
+    virtual bool event(QEvent *);
+    virtual bool eventFilter(QObject *, QEvent *);
+    virtual void timerEvent(QTimerEvent *);
+    virtual void childEvent(QChildEvent *);
+    virtual void customEvent(QEvent *);
+    virtual void connectNotify(const char *);
+    virtual void disconnectNotify(const char *);
     uint8_t pad0[0xa4]; // +0x04..+0xa8 (vptr at +0)
     int m_shutDown;     // +0xa8
 
@@ -386,7 +425,11 @@ public:
     // Return type is not in the mangling (_ZN13GetConfigFile10configFileEv),
     // so Config* vs void* is codegen-neutral: keep the typed form every
     // sibling TU uses (settings_ui/ff_batch10_ui_core/ff_batch11_dialogs).
-    Config *m_configFile; // +0x00
+    // Member name m_cfg is canonical across ff_batch7_controllers/
+    // ff_batch7_extra/ff_batch9_config_str/ff_batch10_ui_core (sole
+    // m_configFile spelling in the tree was this TU; rename is
+    // offset-identical at +0x00, configFile() loads [this+0]).
+    Config *m_cfg; // +0x00
 
     ~GetConfigFile();
     Config *configFile();
@@ -400,7 +443,7 @@ GetConfigFile::~GetConfigFile()
 // ADDRESS: FIRMWAREEXE 0x000f8374
 Config *GetConfigFile::configFile()
 {
-    return m_configFile;
+    return m_cfg;
 }
 
 struct Ui_Print {

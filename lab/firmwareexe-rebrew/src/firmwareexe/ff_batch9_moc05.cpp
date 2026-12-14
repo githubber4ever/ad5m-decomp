@@ -20,7 +20,20 @@ struct QMetaObject {
         const unsigned int *data;       // +0x08
         const void *extradata;          // +0x0c
     } d;
-    enum Call { InvokeMetaMethod = 0 };
+    // Full Qt 4.8.6 QMetaObject::Call (moc_serial_object.cpp canonical
+    // 10-value spelling for this enum); mangling _ZN11QMetaObject4CallE
+    // carries only the enum name and this TU compares only ==0
+    // (InvokeMetaMethod), so extending past the former single-entry
+    // stub is codegen-neutral for qt_static_metacall/qt_metacall.
+    // qt_meta_data_UpdateFirmwareDialog @0x3df940 (120B OBJECT .rodata):
+    // [6,0,0,0,3,14,...] = 3 methods; descriptors name str offsets
+    // 22/38/64 in qt_meta_stringdata @0x3df8e8 = on_ok_clicked()/
+    // on_forceUpgrade_clicked()/on_cancel_clicked() in case order 0..2
+    // below, method flags word = 8 (public slot) for each.
+    enum Call { InvokeMetaMethod = 0, ReadProperty, WriteProperty,
+                ResetProperty, QueryPropertyDesignable,
+                QueryPropertyScriptable, QueryPropertyStored,
+                QueryPropertyEditable, QueryPropertyUser, CreateInstance };
 };
 
 class QObject {
