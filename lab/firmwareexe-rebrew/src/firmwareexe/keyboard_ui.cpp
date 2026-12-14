@@ -110,7 +110,7 @@ public:
     uint8_t pad0[0xfc];
     QPushButton *specialUp;   // +0xfc
     QPushButton *specialDown; // +0x100
-    uint8_t pad_104[0x118 - 0x104]; // +0x104
+    uint8_t pad1[0x118 - 0x104]; // +0x104 (canonical: ff_batch11_kb_temp.cpp)
     QLineEdit *lineEdit;            // +0x118
 };
 }
@@ -137,8 +137,12 @@ class QToolButton : public QAbstractButton {
 //   S0_bbiiS0_P7QWidget 0xe6da8 / dtor 0xe5858 / Enter 0xe5a68:
 //   +0xb0 m_initText QString ctor arg2 (0xe6e04,0xe597c): trimmed
 //     source for m_text @0xe6f84; no meta/UI semantic name (see below)
-//   +0xb4 m_unkB4 zeroed 0xe6f7a, never read in ctor/dtor/Enter/get_key_letter
-//   +0xb8 m_unkB8 zeroed 0xe70be, never read in those functions
+//   +0xb4 m_unkB4: str.w r3(0),[r4,#0xb4] @0xe6f7a (only write; no
+//     read in ctor/dtor/Enter/get_key_letter/on_hidePasswd_clicked
+//     asm scans -- no meta/UI/symtab name exists for this slot, so
+//     the offset name is retained per no-guess rule, not renamed)
+//   +0xb8 m_unkB8: strb.w r5(0),[r4,#0xb8] @0xe70be (only write in
+//     same scans; likewise unnamed -- retained, see +0xb4)
 //   +0xb9 m_hidePasswd ctor arg1 (0xe6e1e), read del 0xe53e4/get_key
 //   +0xba m_hidePasswdVisible (ff_batch11_kb_temp.cpp canonical name):
 //     inverse of m_hidePasswd toggled together in
@@ -172,13 +176,13 @@ public:
     // display: m_initText. No ui->/meta name evidenced; dialogs-TU
     // param names title/content stay unproven (arg3 use unproven).
     QString m_initText;         // +0xb0 (ctor QString arg2; kb_temp alias m_unkB0)
-    uint32_t m_unkB4;           // +0xb4 (zeroed in ctor, unread)
-    bool m_unkB8;               // +0xb8 (zeroed in ctor, unread)
+    uint32_t m_unkB4;           // +0xb4 (str.w 0 @0xe6f7a; no other access evidenced)
+    bool m_unkB8;               // +0xb8 (strb.w 0 @0xe70be; no other access evidenced)
     bool m_hidePasswd;          // +0xb9
     bool m_hidePasswdVisible;   // +0xba (ff_batch11_kb_temp.cpp canonical)
     bool m_notEmpty;            // +0xbb (ctor bool: reject-empty gate)
     bool m_checkLength;         // +0xbc (ctor bool: range-check gate)
-    uint8_t pad_0xbd[3];        // +0xbd..0xbf: alignment to m_minLength
+    uint8_t pad_bd[3];          // +0xbd..0xbf: alignment to m_minLength (canonical: ff_batch11_kb_temp.cpp)
     int m_minLength;            // +0xc0 (ctor int: range lower bound)
     int m_maxLength;            // +0xc4 (ctor int: range upper bound)
 

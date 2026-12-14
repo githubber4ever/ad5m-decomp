@@ -102,8 +102,8 @@ public:
     pthread_mutex_t m_downloadMutex;                                        // +0xc4
     pthread_t m_downloadThread;                                             // +0xdc
     bool m_stopDownload;                                                    // +0xe0
-    bool m_checking;                                                        // +0xe1 (ctor @0x2cb548)
-    bool m_isTestServer;                                                    // +0xe2 (ctor @0x2cb548)
+    bool m_checking;                                                        // +0xe1 (strb.w 0,[this,#0xe1] @0x2cb5c6)
+    bool m_isTestServer;                                                    // +0xe2 (strb.w ctor bool arg2,[this,#0xe2] @0x2cb5ce; tested @0x2cb5d2)
     uint8_t pad_threadAttr[0xe4 - 0xe3];                                    // +0xe3: 1B pad to m_threadAttr alignment (explicit, canonical spelling)
     pthread_attr_t m_threadAttr;                                            // +0xe4 (canonical ff_batch10_o0_sdk2.cpp)
 
