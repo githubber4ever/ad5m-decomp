@@ -87,42 +87,48 @@ typedef enum {
 
 #define ENOUGH 1444
 
+// inflate_state: field-for-field the upstream zlib 1.2.11
+// inflate.h:82 struct (third_party/zlib/inflate.h, in scope as
+// layout ground truth). FAR is empty off-Windows, so the local
+// spellings below are offset-identical; do not reorder — every
+// glue function above/below addresses state by these offsets
+// (e.g. sane/back/was tail, codes[] base for next-codes).
 struct inflate_state {
-    struct z_stream_s *strm;
-    inflate_mode mode;
-    int last;
-    int wrap;
-    int havedict;
-    int flags;
-    unsigned dmax;
-    unsigned long check;
-    unsigned long total;
-    gz_headerp head;
-    unsigned wbits;
-    unsigned wsize;
-    unsigned whave;
-    unsigned wnext;
-    unsigned char *window;
-    unsigned long hold;
-    unsigned bits;
-    unsigned length;
-    unsigned offset;
-    unsigned extra;
-    code const *lencode;
-    code const *distcode;
-    unsigned lenbits;
-    unsigned distbits;
-    unsigned ncode;
-    unsigned nlen;
-    unsigned ndist;
-    unsigned have;
-    code *next;
-    unsigned short lens[320];
-    unsigned short work[288];
-    code codes[ENOUGH];
-    int sane;
-    int back;
-    unsigned was;
+    struct z_stream_s *strm; /* pointer back to this zlib stream */
+    inflate_mode mode;          /* current inflate mode */
+    int last;                   /* true if processing last block */
+    int wrap;                   /* bit 0 zlib, bit 1 gzip, bit 2 validate check */
+    int havedict;               /* true if dictionary provided */
+    int flags;                  /* gzip header method and flags (0 if zlib) */
+    unsigned dmax;              /* zlib header max distance */
+    unsigned long check;        /* protected copy of check value */
+    unsigned long total;        /* protected copy of output count */
+    gz_headerp head;            /* where to save gzip header information */
+    unsigned wbits;             /* log base 2 of requested window size */
+    unsigned wsize;             /* window size or zero if not using window */
+    unsigned whave;             /* valid bytes in the window */
+    unsigned wnext;             /* window write index */
+    unsigned char *window;      /* allocated sliding window, if needed */
+    unsigned long hold;         /* input bit accumulator */
+    unsigned bits;              /* number of bits in "in" */
+    unsigned length;            /* literal or length of data to copy */
+    unsigned offset;            /* distance back to copy string from */
+    unsigned extra;             /* extra bits needed */
+    code const *lencode;        /* starting table for length/literal codes */
+    code const *distcode;       /* starting table for distance codes */
+    unsigned lenbits;           /* index bits for length/literal codes */
+    unsigned distbits;          /* index bits for distance codes */
+    unsigned ncode;             /* number of code length code lengths */
+    unsigned nlen;              /* number of length code lengths */
+    unsigned ndist;             /* number of distance code lengths */
+    unsigned have;              /* number of code lengths in lens[] */
+    code *next;                 /* next available space in codes[] */
+    unsigned short lens[320];   /* temporary storage for code lengths */
+    unsigned short work[288];   /* work area for code table building */
+    code codes[ENOUGH];         /* space for code tables */
+    int sane;                   /* if false, allow invalid distance too far */
+    int back;                   /* bits back of last unprocessed length/lit */
+    unsigned was;               /* initial length of match */
 };
 
 typedef struct z_stream_s {

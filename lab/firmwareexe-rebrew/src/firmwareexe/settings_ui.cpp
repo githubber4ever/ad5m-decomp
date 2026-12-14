@@ -330,8 +330,18 @@ public:
     // ctor @0x15da38: Ui alloc (new 44) stored [this+0x14]
     // @0x15da60, QStringData singleton refs at +0x20/+0x24
     // (str [r4,#32]/[r4,#36] @0x15da66/@0x15da7a, D1 @0x15ca28
-    // destroys +0x20/+0x24). Two QString tails at +0x20/+0x24;
-    // names unaccessed in this TU, kept positional not guessed.
+    // destroys +0x24 then +0x20 @0x15cb52/@0x15cb6e). Names proven
+    // by ctor/on_save_clicked @0x15d0b4: getPolarCloudAccount()
+    // result swapped into +0x20 @0x15dc6c then
+    // setPolarCloudAccount(this+0x20) @0x15d1ee (add.w r1,r6,#32
+    // @0x15d1b4); getPolarCloudPINCode() into +0x24 @0x15dcbe then
+    // setPolarCloudPINCode(this+0x24) @0x15d246 (add.w #36
+    // @0x15d20c). Ui widgets passed to setText: [ui+0x24] with
+    // this+0x24 @0x15dcfc and [ui+0x28] with this+0x20 @0x15dcf0.
+    // +0x18 is a single int/bool word (str r1=0 [r4,#24]
+    // @0x15dbcc, zeroed [r4,#24] @0x15ddb8); +0x1c never stored in
+    // ctor @0x15da38..0x15e038 nor D1 @0x15ca28 (only ui+0x1c read
+    // in polarSwitch-path), so +0x18..+0x1f stay one pad slot.
     // Stub QDialog ends +0x08, real Qt +0x14: pad_qdialog shrinks
     // 0x0c under real Qt so ui stays +0x14 either arm.
     uint8_t pad_qdialog[
@@ -342,9 +352,9 @@ public:
 #endif
     ];
     Ui::PolarConfig *ui; // +0x14 (ctor str [r4,#20] @0x15da60)
-    uint8_t pad_ui_tail[0x08]; // +0x18..+0x1f (unaccessed here)
-    QString m_str20; // +0x20 (ctor/D1 evidenced above)
-    QString m_str24; // +0x24 (sizeof = 0x28)
+    uint8_t pad_ui_tail[0x08]; // +0x18..+0x1f (see above; +0x18 word, +0x1c unstored)
+    QString m_account; // +0x20 (get/setPolarCloudAccount, ctor/D1 above)
+    QString m_pinCode; // +0x24 (sizeof = 0x28; get/setPolarCloudPINCode)
     PolarConfig(QWidget *parent);
     static PolarConfig *instPolarConfig; // _ZN11PolarConfig15instPolarConfigE
 };
@@ -369,12 +379,16 @@ public:
     Ui::WaitMovieDialog *ui; // +0x14
     QMovie *m_movie;         // +0x18
     QString m_msg;           // +0x1c
-    bool field_0x20;         // +0x20 (ctor strb 0 @0xd28d0; unnamed)
-    bool field_0x21;         // +0x21 (ctor strb 0; unnamed)
-    bool field_0x22;         // +0x22 (ctor strb 0; unnamed)
-    bool field_0x23;         // +0x23 (ctor strb 0; unnamed)
-    bool field_0x24;         // +0x24 (ctor strb 0; unnamed)
-    bool field_0x25;         // +0x25 (ctor strb 0; unnamed)
+    // +0x20..+0x25: six bool flags zeroed by ctor @0xd28d0..0xd28e6
+    // (same spelling ff_batch11_moreinfo.cpp); no more specific name
+    // is attested in the binary (no getter/setter/slot touches them
+    // in .symtab/qt_meta for WaitMovieDialog), so keep positional.
+    bool field_0x20;         // +0x20 (ctor strb 0 @0xd28d0; unnamed in binary)
+    bool field_0x21;         // +0x21 (ctor strb 0; unnamed in binary)
+    bool field_0x22;         // +0x22 (ctor strb 0; unnamed in binary)
+    bool field_0x23;         // +0x23 (ctor strb 0; unnamed in binary)
+    bool field_0x24;         // +0x24 (ctor strb 0; unnamed in binary)
+    bool field_0x25;         // +0x25 (ctor strb 0; unnamed in binary)
     uint8_t pad_26[0x28 - 0x26]; // +0x26..+0x27 (sizeof = 0x28)
     static WaitMovieDialog *instWaitMovieDialog; // _ZN15WaitMovieDialog19instWaitMovieDialogE
 };
@@ -444,8 +458,18 @@ public:
 #endif
     ];
     Ui::NetworkWifi *ui; // +0x14
-    QString m_str18; // +0x18 (ctor QStringData ref @0xdd068)
-    QString m_str1c; // +0x1c (ctor @0xdd07c)
+    // +0x18/+0x1c: two QString members per ctor @0xdd068/@0xdd07c
+    // (QStringData singleton refs). Unlike NetworkHot below, no
+    // getSSIDName/getPassword-style getter takes this+0x18/+0x1c
+    // (NetworkWifi::getPasswordBySSID @0xdc834 takes stack args in
+    // itemClicked @0xe0caa), and canonical ff_batch11_print_wifi.cpp
+    // keeps this slot as pad_18 (real QString there regresses
+    // hideOneLableDialog to NEAR_MATCHING 92/94B) — but this TU only
+    // does alloc+ctor+setVisible in showNetworkWifi, so typing is
+    // codegen-neutral here (37/37 kept). No evidenced name; keep
+    // positional m_str18/m_str1c, do not guess SSID/password names.
+    QString m_str18; // +0x18 (ctor QStringData ref @0xdd068; unnamed in binary)
+    QString m_str1c; // +0x1c (ctor @0xdd07c; unnamed in binary)
     uint8_t pad_20[0x04]; // +0x20..+0x23 (print_wifi pad_18 tail)
     int m_wifiStationStatusCache; // +0x24 (ctor @0xdd41c)
     uint8_t pad_28[0x3c - 0x28]; // +0x28..+0x3b
@@ -493,6 +517,16 @@ public:
     // str [r4,#48] @0x110640. Same TU ff_batch9_polish.cpp spells
     // m_wifi +0x14, ui +0x18 (pointer-only). Fields below never
     // accessed in this TU (singleton + close/setVisible only).
+    // Names proven outside this TU (getSSIDName @0x10fbc0 builds
+    // "SSID=" + this+0x1c QList-appended arg @0x10fd98 add.w #28;
+    // getPassword @0x11001c builds "psk=" + this+0x20 @0x11028e
+    // add.w #32). +0x24/+0x28 are the two further ctor QStringData
+    // slots (D1 @0x10e690 destroys +0x28,+0x24,+0x20,+0x1c in
+    // reverse); no getter names them, kept m_str24/m_str28.
+    // +0x2c is never stored by ctor @0x110478..0x11078c nor D1
+    // (words stored +0x1c,+0x20,+0x24,+0x28,+0x30 @0x110640), so
+    // pad_2c stays; +0x30 zero-word + pad_34 are ctor/D1-proven
+    // offsets only, no evidenced name.
     uint8_t pad_qdialog[
 #ifdef SETTINGS_UI_REAL_QT
         0x00
@@ -502,11 +536,11 @@ public:
     ];
     WIFINAMESPACE::Wifi *m_wifi; // +0x14 (polish spelling)
     Ui::NetworkHot *ui;         // +0x18 (ctor str [r4,#24])
-    QString m_str1c; // +0x1c
-    QString m_str20; // +0x20
-    QString m_str24; // +0x24
-    QString m_str28; // +0x28
-    // +0x2c..+0x2f unaccessed here (ctor str via [r4,#48] is +0x30 word)
+    QString m_ssid;     // +0x1c (getSSIDName @0x10fbc0 add.w #28 @0x10fd98)
+    QString m_password; // +0x20 (getPassword @0x11001c add.w #32 @0x11028e)
+    QString m_str24; // +0x24 (ctor/D1 proven offset, no getter name)
+    QString m_str28; // +0x28 (ctor/D1 proven offset, no getter name)
+    // +0x2c unstored in ctor/D1 (see above); +0x30 word is separate
     uint8_t pad_2c[0x04]; // +0x2c
     int m_word30;         // +0x30 (ctor str [r4,#48] @0x110640)
     uint8_t pad_34[0x04]; // +0x34..+0x37 (sizeof = 0x38)
