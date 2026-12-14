@@ -1,11 +1,14 @@
 // TU boundary (reconstructed): boost::re_detail regex_traits_defaults,
-// -O0 (r7 frame, stack-spilled locals in target). Functions in VA order.
-// Bodies verified size-exact (-O0 nm: 0x2a294c 0x46, 0x2a2994 0x30,
-// 0x2a29c4 0x74, 0x2a2a38 0x108, 0x2a2b40/0x2a2b60 0x1e,
-// 0x2a2b80/0x2a2b98 0x18, 0x2a2bb0/0x2a2bd0 0x20, 0x2a2bf0 0x26);
-// no ADDRESS anchors: no rebrew-functions.toml row names these VAs yet
-// and an anchor on an unbound VA yields Invalid SIZE: 0 - they stay
-// unanchored until the metadata lane registers SIZE (cf.
+// -O0 with exceptions ON (r7 frame, stack-spilled locals in target;
+// lookup_default_collate_name @0x2a2a38 is 0x108 only with EH landing
+// pads for the allocator temporaries -- -fno-exceptions gives 0xea).
+// Functions in VA order. Bodies verified size-exact (-O0 nm: 0x2a294c
+// 0x46, 0x2a2994 0x30, 0x2a29c4 0x74, 0x2a2a38 0x108, 0x2a2b40/0x2a2b60
+// 0x1e, 0x2a2b80/0x2a2b98 0x18, 0x2a2bb0/0x2a2bd0 0x20, 0x2a2bf0 0x26);
+// get_default_syntax @0x2a294c is h<60 (candidate cmp #59/bhi,
+// target cmp #60/bcs -- same predicate, imm+cond encoding only). no ADDRESS anchors: no rebrew-functions.toml row names
+// these VAs yet and an anchor on an unbound VA yields Invalid SIZE: 0
+// - they stay unanchored until the metadata lane registers SIZE (cf.
 // ff_batch11_dialogs.cpp NetworkEth bodies). Symbols in VA order:
 // 0x002a294c get_default_syntax, 0x002a2994 get_default_error_string,
 // 0x002a29c4 is_combining_implementation,
@@ -151,9 +154,9 @@ const char *get_default_syntax(unsigned char h)
 {
     const char *_table[60];
     memcpy(_table, _syntax_table_src, 0xf0);
-    if (h >= 60)
-        return &_syntax_str_0[0];
-    return _table[h];
+    if (h < 60)
+        return _table[h];
+    return &_syntax_str_0[0];
 }
 
 static const char *_error_strings[21] = {
