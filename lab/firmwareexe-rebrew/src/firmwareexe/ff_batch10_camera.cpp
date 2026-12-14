@@ -310,6 +310,7 @@ int InputCamera::getCameraCaptureFps()
         std::cout << "fps:\t\t" << (m_streamParm.denominator / m_streamParm.numerator);
     } else {
         qCritical() << "../source/videoStreamer/InputCamera.cpp" << __func__ << "Unable to get fps.";
+        ret = -1;
     }
     return ret;
 }
