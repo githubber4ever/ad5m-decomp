@@ -95,7 +95,9 @@ static __attribute__((used)) void crashHandler(int sig, siginfo_t *info, void *u
 struct PolarDownloadCtx {
     uint8_t pad0[0x28];
     int m_downloadProgress;          // +0x28 (was m_progress)
-    uint8_t pad2c[0x44 - 0x2c];      // +0x2c..+0x43
+    int field_0x2c;                  // +0x2c (PolarClient ctor str 0 @0x15f486,
+                                     // polar_flash_client.cpp canonical)
+    uint8_t pad30[0x44 - 0x30];      // +0x30..+0x43
     pthread_mutex_t m_videoMutex;    // +0x44 (PolarClient::m_videoMutex,
                                      // pthread_mutex_init @0x15f41a,
                                      // 0x18B -> +0x5c)

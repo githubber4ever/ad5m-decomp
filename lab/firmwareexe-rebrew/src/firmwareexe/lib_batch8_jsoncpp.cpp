@@ -162,7 +162,14 @@ private:
     const char *lastValueBegin_;    // +0x60 (verified in jsoncpp.cpp)
     Value *lastValue_;              // +0x64
     std::string comment_;           // +0x68 (0x04)
-    uint32_t features_;             // +0x6c (4B word; Features struct lives in jsoncpp.cpp)
+    // Features (jsoncpp.cpp:1040 canonical): 4 bools, 4B at +0x6c.
+    struct Features {
+        bool allowComments_;
+        bool strictRoot_;
+        bool allowDroppedNullPlaceholders_;
+        bool allowNumericKeys_;
+    };
+    Features features_;             // +0x6c (4B)
     bool collectComments_;          // +0x70
 };
 
@@ -210,7 +217,23 @@ private:
     const char *lastValueBegin_;    // +0x60
     Value *lastValue_;              // +0x64
     std::string comment_;           // +0x68 (0x04)
-    uint8_t features_[12];          // +0x6c (OurFeatures, 12B)
+    // OurFeatures (pinned upstream jsoncpp.cpp:1124, "exact copy of
+    // Features" + extensions): 8 bools + int stackLimit_ = 12B at
+    // +0x6c. Binary: ctor @0x2b8fd0 copies 12B via ldm/stm {r0,r1,r2}
+    // @0x2b903e/0x2b9040; OurFeatures::all @0x2b8f6c zeroes 12B
+    // (3 word stores). Was opaque uint8_t features_[12].
+    struct OurFeatures {
+        bool allowComments_;
+        bool strictRoot_;
+        bool allowDroppedNullPlaceholders_;
+        bool allowNumericKeys_;
+        bool allowSingleQuotes_;
+        bool failIfExtra_;
+        bool rejectDupKeys_;
+        bool allowSpecialFloats_;
+        int stackLimit_;
+    };
+    OurFeatures features_;          // +0x6c (12B)
     bool collectComments_;          // +0x78
 };
 
