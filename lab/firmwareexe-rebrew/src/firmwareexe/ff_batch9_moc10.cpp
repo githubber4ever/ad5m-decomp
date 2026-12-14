@@ -44,16 +44,30 @@ struct QMetaObject {
 
 class QObject {
 public:
+    // Stock Qt vtable order (firmwareExe _ZTV12SetFanDialog @0x3e1b18,
+    // 264B .rodata sec15): word2=metaObject@0x26d985, word3=
+    // qt_metacast@0x26d9c1, word4=qt_metacall@0x26d9ed, word5=
+    // D1@0x19a7ed, word6=D0@0x19a995. The former stub declared only
+    // qt_metacall, placing it at vptr+0 (stock +0x08) in any stub
+    // vtable; declaring metaObject/qt_metacast first restores the
+    // stock slot offsets. Declared-only (undefined UND in stock for
+    // QObject/QWidget/QDialog bases); not defined here.
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
 class QWidget : public QObject {
 public:
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
 class QDialog : public QWidget {
 public:
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 #endif

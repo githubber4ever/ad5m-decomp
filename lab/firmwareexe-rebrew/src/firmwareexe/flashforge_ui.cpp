@@ -57,7 +57,7 @@ public:
     virtual void v10();
     virtual void v11();
     virtual void v12();
-    virtual void setVisible(bool visible); // stock _ZTV4Home slot 11 at +0x34 (ldr [r3,#52] in Home::on_back_clicked 0x61e2c); slot 13/+0x3c is QDialog::setVisible override (0x31c1c UND)
+    virtual void setVisible(bool visible); // stock _ZTV4Home @0x3d4bb8 (264B, .rodata sec15): vptr+0x34 is function slot 13 (metaObject=0, qt_metacast=1, qt_metacall=2, D1/D0=3/4, ...), word15=0x31c1c=_ZN7QDialog10setVisibleEb (ldr [r3,#52] in Home::on_back_clicked 0x61e2c). v0..v12 above place setVisible at slot 13/+0x34, matching stock; slot 11/+0x2c is word13=0x31cc8, not setVisible.
 };
 
 // ================================================================
