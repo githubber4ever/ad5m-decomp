@@ -362,19 +362,26 @@ private:
     std::shared_ptr<std::iostream> m_body; // +0x1c
 };
 
-// HttpRequest ResponseStreamFactory() @0x2f63e0 this+0x48,
-// TransferProgress() @0x2f63f8 this+0x58: real 16B/20B types
-// (lib_batch9_oss_methods.cpp) replace the 4B string stubs;
-// offsets/sizes unchanged (pad slots absorb the delta).
+// Canonical callback types (lib_batch9_oss_methods.cpp TransferProgress /
+// IOStreamFactory; oss_sdk.cpp HttpRequest): IOStreamFactory is
+// std::function<shared_ptr<iostream>()> (16B ARM32); TransferProgress is
+// 20B {handler std::function (16B), void* userData}. Prior HttpRequest
+// spelling returned only the 16B handler head as TransferProgress
+// (missing userData word); ServiceRequest below had same members as 4B
+// std::string stubs. Offsets +0x48/+0x58 (@0x2f63e0/@0x2f63f8) unchanged.
+typedef std::function<std::shared_ptr<std::iostream>()> IOStreamFactorySR;
+struct TransferProgressSR {
+    std::function<void(size_t, int64_t, int64_t, void *)> m_handler; // +0x00 (16B)
+    void *m_userData;                                                // +0x10
+};
 class HttpRequest {
 public:
-    const std::function<std::shared_ptr<std::iostream>()> &ResponseStreamFactory() const;
-    const std::function<void(size_t, int64_t, int64_t, void *)> &TransferProgress() const;
+    const IOStreamFactorySR &ResponseStreamFactory() const;
+    const TransferProgressSR &TransferProgress() const;
 private:
     uint8_t pad0_[0x48];
-    std::function<std::shared_ptr<std::iostream>()> m_responseStreamFactory; // +0x48 (16B)
-    std::function<void(size_t, int64_t, int64_t, void *)> m_transferProgress; // +0x58 (16B head of 20B TransferProgress)
-    uint8_t pad1_[0x4];
+    IOStreamFactorySR m_responseStreamFactory; // +0x48 (16B)
+    TransferProgressSR m_transferProgress;     // +0x58 (20B -> +0x6c)
 };
 
 class InitiateMultipartUploadRequest {
@@ -791,20 +798,27 @@ private:
     uint32_t m_days;
 };
 
+// Canonical layout (lib_batch9_oss_methods.cpp ServiceRequest,
+// _ZTVN12AlibabaCloud3OSS14ServiceRequestE 28B @0x3c0478): vptr
+// +0x00, m_flags +0x04, m_path +0x08, IOStreamFactory (std::function,
+// 16B) +0x0c, TransferProgress (16B handler + void* userData, 20B)
+// +0x1c -> +0x30. Prior std::string(4B) stubs at +0x0c/+0x1c kept
+// accessor offsets but mistyped size/type (return-by-ref of a
+// 16B/20B object as string); matching HttpRequest fix above
+// (IOStreamFactorySR/TransferProgressSR defined there).
 class ServiceRequest {
 public:
     void setFlags(int v);
     void setPath(const std::string &v);
     int Flags() const;
-    const std::string &ResponseStreamFactory() const;
-    const std::string &TransferProgress() const;
+    const IOStreamFactorySR &ResponseStreamFactory() const;
+    const TransferProgressSR &TransferProgress() const;
 private:
     uint8_t pad0_[0x4];
-    int m_flags;
-    std::string m_path;
-    std::string m_responseStreamFactory;
-    uint8_t pad1_[0xc];
-    std::string m_transferProgress;
+    int m_flags;                    // +0x04
+    std::string m_path;             // +0x08
+    IOStreamFactorySR m_responseStreamFactory; // +0x0c (16B -> +0x1c)
+    TransferProgressSR m_transferProgress;     // +0x1c (20B -> +0x30)
 };
 
 class ServiceResult {
@@ -1129,14 +1143,14 @@ int AlibabaCloud::OSS::ServiceRequest::Flags() const
 
 // ADDRESS: FIRMWAREEXE 0x002dd6b0
 // SYMBOL: _ZNK12AlibabaCloud3OSS14ServiceRequest21ResponseStreamFactoryEv
-const std::string &AlibabaCloud::OSS::ServiceRequest::ResponseStreamFactory() const
+const IOStreamFactorySR &AlibabaCloud::OSS::ServiceRequest::ResponseStreamFactory() const
 {
     return m_responseStreamFactory;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002dd6e4
 // SYMBOL: _ZNK12AlibabaCloud3OSS14ServiceRequest16TransferProgressEv
-const std::string &AlibabaCloud::OSS::ServiceRequest::TransferProgress() const
+const TransferProgressSR &AlibabaCloud::OSS::ServiceRequest::TransferProgress() const
 {
     return m_transferProgress;
 }
@@ -1164,14 +1178,14 @@ std::shared_ptr<std::iostream> &AlibabaCloud::OSS::HttpMessage::Body()
 
 // ADDRESS: FIRMWAREEXE 0x002f63e0
 // SYMBOL: _ZNK12AlibabaCloud3OSS11HttpRequest21ResponseStreamFactoryEv
-const std::function<std::shared_ptr<std::iostream>()> &AlibabaCloud::OSS::HttpRequest::ResponseStreamFactory() const
+const IOStreamFactorySR &AlibabaCloud::OSS::HttpRequest::ResponseStreamFactory() const
 {
     return m_responseStreamFactory;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002f63f8
 // SYMBOL: _ZNK12AlibabaCloud3OSS11HttpRequest16TransferProgressEv
-const std::function<void(size_t, int64_t, int64_t, void *)> &AlibabaCloud::OSS::HttpRequest::TransferProgress() const
+const TransferProgressSR &AlibabaCloud::OSS::HttpRequest::TransferProgress() const
 {
     return m_transferProgress;
 }
