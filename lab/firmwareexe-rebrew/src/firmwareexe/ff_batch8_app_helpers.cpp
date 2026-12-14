@@ -378,6 +378,7 @@ struct FileInfo {
 };
 }
 
+class QCheckBox;
 class QTimer;
 class QPushButton;
 class QWidget;
@@ -385,20 +386,54 @@ class QWidget;
 // Canonical Ui_ShowFileList per ff_batch11_print_wifi.cpp (setupUi
 // @0x72d24 objectNames; groupBox +0x7c, listChara +0x84,
 // listTime +0x88, groupBox2 +0x8c, selectAllBtn +0x9c, local +0xa4,
-// usb +0xa8). Declared-only here: this TU touches ui only as the
+// usb +0xa8; head/gap slots typed QWidget* per that TU's
+// ff_batch8_final_o2.cpp-derived spelling, sizeof 0xac).
+// Declared-only here: this TU touches ui only as the
 // +0x40 pointer slot in ShowFileList, so the type is codegen-neutral.
 struct Ui_ShowFileList {
-    uint8_t pad_00[0x7c];
-    QWidget *groupBox;       // +0x7c
-    uint8_t pad_80[4];
-    QPushButton *listChara;  // +0x84
-    QPushButton *listTime;   // +0x88
-    QWidget *groupBox2;      // +0x8c
-    uint8_t pad_90[0x0c];
-    QWidget *selectAllBtn;   // +0x9c
-    uint8_t pad_a0[4];
-    QWidget *local;          // +0xa4
-    QWidget *usb;            // +0xa8
+    QWidget *widget;         // +0x00 "widget" (ff_batch11_print_wifi.cpp)
+    QWidget *widgetFile;     // +0x04 "widgetFile"
+    QWidget *label2;         // +0x08 "label2"
+    QWidget *box2;           // +0x0c "box2"
+    QWidget *tbtn2;          // +0x10 "tbtn2"
+    QWidget *box5;           // +0x14 "box5"
+    QWidget *back;           // +0x18 "back"
+    QWidget *tbtn3;          // +0x1c "tbtn3"
+    QWidget *tbtn4;          // +0x20 "tbtn4"
+    QWidget *tbtn5;          // +0x24 "tbtn5"
+    QWidget *printed2;       // +0x28 "printed2"
+    QWidget *label3;         // +0x2c "label3"
+    QWidget *label6;         // +0x30 "label6"
+    QWidget *box3;           // +0x34 "box3"
+    QWidget *printed4;       // +0x38 "printed4"
+    QWidget *tbtn1;          // +0x3c "tbtn1"
+    QWidget *printed3;       // +0x40 "printed3"
+    QWidget *box6;           // +0x44 "box6"
+    QWidget *label4;         // +0x48 "label4"
+    QWidget *label5;         // +0x4c "label5"
+    QWidget *printed6;       // +0x50 "printed6"
+    QWidget *label1;         // +0x54 "label1"
+    QWidget *box1;           // +0x58 "box1"
+    QWidget *box4;           // +0x5c "box4"
+    QWidget *tbtn6;          // +0x60 "tbtn6"
+    QWidget *printed1;       // +0x64 "printed1"
+    QWidget *printed5;       // +0x68 "printed5"
+    QWidget *pageWidget;     // +0x6c "pageWidget"
+    QWidget *label;          // +0x70 "label"
+    QWidget *up;             // +0x74 "up"
+    QWidget *down;           // +0x78 "down"
+    QWidget *groupBox;       // +0x7c "groupBox"
+    QWidget *select;         // +0x80 "select"
+    QPushButton *listChara;  // +0x84 "listChara"
+    QPushButton *listTime;   // +0x88 "listTime"
+    QWidget *groupBox2;      // +0x8c "groupBox2"
+    QWidget *selectCancel;   // +0x90 "selectCancel"
+    QWidget *deleteBtn;      // +0x94 "deleteBtn"
+    QWidget *copyBtn;        // +0x98 "copyBtn"
+    QWidget *selectAllBtn;   // +0x9c "selectAllBtn"
+    QWidget *widget_2;       // +0xa0 "widget_2"
+    QWidget *local;          // +0xa4 "local"
+    QWidget *usb;            // +0xa8 "usb"
 };
 
 class QString; // forward only: layout-4B QList d-ptr below, see note
@@ -438,15 +473,20 @@ public:
     bool m_bSubDir;       // +0x32
     bool m_bPreBuildCopy; // +0x33
     uint8_t pad_34[4];    // +0x34
-    QString *m_curPathPtr; // +0x38 (QString word; canonical defines QString m_curPath)
+    // Canonical QString-by-value members (ff_batch11_print_wifi.cpp
+    // m_curPath/m_diskPath QString +0x38/+0xc0) are kept as a plain
+    // 4B word here: QString is forward-declared only in this TU
+    // (no Qt include path in its recorded cflags), so pointer-sized
+    // storage under the canonical-adjacent names preserves layout.
+    QString *m_curPathPtr; // +0x38 (canonical QString m_curPath word)
     uint8_t pad_3c[4];    // +0x3c
     Ui_ShowFileList *ui;  // +0x40 (canonical Ui_ShowFileList*)
     QPushButton *m_clickBtns[6]; // +0x44 (canonical QPushButton*[6])
     QWidget *m_bgFrames[6];      // +0x5c (canonical QWidget*[6])
-    void *m_checkBox[6];         // +0x74 (canonical QCheckBox*[6]; QCheckBox not pulled here)
+    QCheckBox *m_checkBox[6];    // +0x74 (canonical QCheckBox*[6], ff_batch11_print_wifi.cpp)
     uint8_t pad_8c[0xbc - 0x8c]; // +0x8c
     int m_sortType;       // +0xbc
-    QString *m_diskPathPtr; // +0xc0 (QString word; canonical QString m_diskPath)
+    QString *m_diskPathPtr; // +0xc0 (canonical QString m_diskPath word)
     uint8_t pad_c4[0xd8 - 0xc4]; // +0xc4
     bool m_bSelectMode;   // +0xd8
     void getQueueListFile(std::vector<ffsdk::FileInfo> &out);

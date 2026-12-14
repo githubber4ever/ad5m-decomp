@@ -261,20 +261,44 @@ public:
                                         // m_s204..m_s214 strings)
     std::string m_s218, m_s21c, m_s220, m_s224;         // +0x218..0x224
     std::string m_s228, m_s22c, m_s230, m_s234;         // +0x228..0x234
-    uint8_t pad0c[0x40];
-    std::string m_s278, m_s27c;     // +0x278..0x27c
+    uint8_t pad0c[0x268 - 0x238];
+    bool m_nimBind;                 // +0x268 (app_client.cpp/ff_batch8_ui_dialogs.cpp canonical)
+    bool m_nimOnline;               // +0x269 (app_client.cpp/ff_batch8_ui_dialogs.cpp canonical)
+    uint8_t pad0c2[0x270 - 0x26a];
+    class NimManager *m_nimManager; // +0x270 (app_client.cpp/ff_batch8_ui_dialogs.cpp canonical)
+    uint8_t pad0c3[0x04];           // +0x274..0x277
+    std::string m_s278, m_s27c;     // +0x278..0x27c (initData-cleared strings)
     uint64_t m_u280;                // +0x280
-    std::string m_s288, m_s28c, m_s290; // +0x288..0x290
-    uint8_t pad0d[0x0c];
+    std::string m_s288, m_s28c, m_s290; // +0x288..0x290 (initData-cleared strings)
+    uint8_t pad0d[0x04];            // +0x294..0x297
+    class MqttManager *m_mqttManager; // +0x298 (app_client.cpp/ff_batch8_ui_dialogs.cpp canonical)
+    class HttpCmdManager *m_httpCmdManager; // +0x29c (app_client.cpp/ff_batch8_ui_dialogs.cpp canonical)
     std::string m_s2a0, m_s2a4, m_s2a8, m_s2ac, m_s2b0, m_s2b4; // +0x2a0..0x2b4
     uint8_t pad0e[0x04];
     std::string m_s2bc, m_s2c0;     // +0x2bc..0x2c0
-    uint8_t pad1[0x40];
+    uint8_t pad1a[0x04];            // +0x2c4..0x2c7
+    std::string m_str2c8;           // +0x2c8 (app_client.cpp m_strUploadStatus slot; offset name per ff_batch8_ui_dialogs.cpp)
+    std::string m_str2cc;           // +0x2cc (app_client.cpp/ff_batch8_ui_dialogs.cpp canonical)
+    uint8_t pad1b[0x04];
+    int m_downloadProgress;         // +0x2d4 (app_client.cpp/ff_batch8_ui_dialogs.cpp canonical)
+    uint8_t pad1c[0x04];
+    bool m_quickPost;               // +0x2dc (app_client.cpp/ff_batch8_ui_dialogs.cpp canonical)
+    uint8_t pad1d[0x03];
+    std::string m_baseUrl;          // +0x2e0 (app_client.cpp/ff_batch8_ui_dialogs.cpp canonical)
+    pthread_mutex_t m_baseUrlMutex; // +0x2e4 (app_client.cpp canonical, 0x18B -> 0x2fc)
+    class GlobalDomainManager *m_domainMgr; // +0x2fc (app_client.cpp/ff_batch8_ui_dialogs.cpp canonical)
+    uint8_t pad1e[0x04];
     pthread_mutex_t m_regMutex;     // +0x304 (size 0x18 -> 0x31c)
     pthread_mutex_t m_postMutex;    // +0x31c (size 0x18 -> 0x334)
-    uint8_t pad2[0x64];
+    pthread_mutex_t m_quickPostMutex; // +0x334 (app_client.cpp canonical, 0x18B -> 0x34c)
+    uint8_t pad2a[0x380 - 0x34c];
+    pthread_mutex_t m_downloadMutex; // +0x380 (app_client.cpp canonical, 0x18B -> 0x398)
     ffsdk::Mutex m_printingMutex;   // +0x398 (size 0x18 -> 0x3b0)
-    uint8_t pad3[0x50];
+    ffsdk::Mutex m_jobMutex;        // +0x3b0 (app_client.cpp canonical, 0x18B -> 0x3c8)
+    std::string m_jobId;            // +0x3c8 (app_client.cpp canonical)
+    uint8_t pad3a[0x04];
+    std::string m_sliceTaskId;      // +0x3d0 (app_client.cpp canonical)
+    uint8_t pad3[0x400 - 0x3d4];
     int m_retryTimes;               // +0x400 (canonical app_client.cpp/
                                     // ff_batch8_ui_dialogs.cpp: ++ and
                                     // emitRetryTimes in doNimDisconnected)
@@ -519,6 +543,10 @@ public:
     bool m_kickout;       // +0x29
     uint8_t pad2a[0x06];  // +0x2a..+0x2f
     bool m_b30;        // +0x30 (sendP2PDataMsg toggle; nim_manager.cpp m_b30)
+    bool m_b31;        // +0x31 (nim_manager.cpp ctor strb 0 @0x255e5c; name not evidenced)
+    bool m_b32;        // +0x32 (nim_manager.cpp ctor strb 0 @0x255e62; name not evidenced)
+    bool m_b33;        // +0x33 (nim_manager.cpp ctor strb 0 @0x255e68; name not evidenced)
+    bool m_delayLogin; // +0x34 (nim_manager.cpp canonical)
 
     void nimP2PSendMessage(std::string msg, std::string target);
     void sendP2PDataMsg(std::string msg);
