@@ -17,6 +17,8 @@
  * uses poll (PAHO_USE_SELECT=OFF upstream default), so USE_SELECT is
  * undefined here. Socket_error is not in this TU: it is sourceless
  * LIBRARY RELOC from upstream Socket.o (-O3 -fPIC, match-lib).
+ * Native symbol is _clientSockCompare (leading underscore, per
+ * match-lib symbol output); stored name stays clientSockCompare.
  * Consolidation: already library-owned single TU (28 EXACT rows);
  * no merge with lib_batch7/8 fragments without a rebrew rebind. */
 

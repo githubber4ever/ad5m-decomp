@@ -1,6 +1,11 @@
 #include "klipper_mcu.h"
 #include <stddef.h>
 
+/* Klipper v0.11.0 LIBRARY rows bound here (rebrew-functions.toml,
+ * MCU+EBOARD): stepper functions, command_config_stepper,
+ * command_queue_step kind="LIBRARY", note="Klipper v0.11.0".
+ * FlashForge additions in this TU stay kind="FUNCTION" -- do not
+ * retag the whole TU. */
 #define container_of(ptr, type, member) \
     ((type *)((char *)(ptr) - offsetof(type, member)))
 

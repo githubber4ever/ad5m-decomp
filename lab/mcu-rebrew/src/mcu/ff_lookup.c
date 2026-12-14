@@ -3,6 +3,13 @@
 #include <string.h>
 #include "klipper_mcu.h"
 
+/* Generated compile_time_request.c equivalents (upstream
+ * buildcommand.py output, not hand-written Klipper): ctr_run_*
+ * dispatchers + lookup_static_string_id/lookup_encoder strcmp
+ * chains over DECL_STATIC_STR/_DECL_ENCODER tables. Rows bound
+ * here are kind="FUNCTION" in rebrew-functions.toml (MCU and
+ * EBOARD); do not retag LIBRARY -- no upstream .c defines these
+ * symbols (upstream declares ctr_lookup_* externs). */
 struct trsync_signal {
     struct trsync_signal *next;
     void (*func)(struct trsync_signal *tss, uint8_t reason);

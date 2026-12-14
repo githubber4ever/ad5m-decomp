@@ -23,6 +23,11 @@
 // trustStore @+0x48): folding this TU into lib_batch8_mqttpp.cpp is a
 // rehome of the 11 rows, not a plain move (destination out of scope
 // here), so keep split and do not duplicate definitions.
+// LIBRARY notes: all 11 rows bound here are kind="LIBRARY" in
+// rebrew-functions.toml (paho-mqtt-cpp 1.2.0 upstream, -O2 gnu++11);
+// standalone match-lib against third_party/paho.mqtt.cpp fails to
+// compile without PAHO_WITH_SSL/cmake defines, so attribution rests
+// on these source-backed RELOC rows, not a sourceless sweep.
 // Whole-file test compiles this TU once per stored-cflags group; the
 // properties move-assignment anchor (0x0037b1d8) carries stored
 // -O2 -std=gnu++11 -fno-exceptions flags in rebrew-functions.toml

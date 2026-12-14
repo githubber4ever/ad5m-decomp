@@ -18,8 +18,10 @@
 // OssLogUploader dtors, ShowFileList/Serial/License/AppRegInfo/
 // CloudDecompressingDialog/CameraFacade/SetParameter) plus 8 Qt
 // 4.8.6 qMetaTypeDeleteHelper/qMetaTypeConstructHelper weak
-// instantiations (third-party LIBRARY, see below; bodies stay here
-// because rebrew-functions.toml binds those VAs to this file).
+// instantiations (Qt template helpers, see below; bodies stay here
+// because rebrew-functions.toml binds those VAs to this file as
+// kind="FUNCTION" -- rebrew bind-source/adopt only accept C symbols
+// or stock archives, so they cannot be retagged LIBRARY here).
 // Default -O2 unless toml says otherwise; do not merge -O0 ffsdk
 // bodies here.
 
