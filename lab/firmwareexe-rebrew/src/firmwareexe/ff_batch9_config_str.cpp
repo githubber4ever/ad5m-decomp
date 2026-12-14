@@ -83,37 +83,15 @@ public:
         unsigned short capacity : 1;
         unsigned short reserved : 11;
         unsigned short array[1];
+        // Qt 4.8.6 qstring.h Data ref()/deref() (QBasicAtomicInt,
+        // qatomic_armv6 ldrex/strex loop upstream): spelled with
+        // __atomic fetch-op builtins (zero inline asm; relaxed emits
+        // the same ldrex/strex loop with no dmb, as the asm did).
         __attribute__((always_inline)) inline bool deref() {
-            register int newValue;
-            register int result;
-            asm volatile("0:\n"
-                         "ldrex %[newValue], [%[_q_value]]\n"
-                         "sub %[newValue], %[newValue], #1\n"
-                         "strex %[result], %[newValue], [%[_q_value]]\n"
-                         "teq %[result], #0\n"
-                         "bne 0b\n"
-                         : [newValue] "=&r" (newValue),
-                           [result] "=&r" (result),
-                           "+m" (ref)
-                         : [_q_value] "r" (&ref)
-                         : "cc", "memory");
-            return newValue != 0;
+            return __atomic_sub_fetch(&ref, 1, __ATOMIC_RELAXED) != 0;
         }
         inline void ref_atomic() {
-            register int newValue;
-            register int result;
-            asm volatile("0:\n"
-                         "ldrex %[newValue], [%[_q_value]]\n"
-                         "add %[newValue], %[newValue], #1\n"
-                         "strex %[result], %[newValue], [%[_q_value]]\n"
-                         "teq %[result], #0\n"
-                         "bne 0b\n"
-                         : [newValue] "=&r" (newValue),
-                           [result] "=&r" (result),
-                           "+m" (ref)
-                         : [_q_value] "r" (&ref)
-                         : "cc", "memory");
-            (void)newValue;
+            (void)__atomic_add_fetch(&ref, 1, __ATOMIC_RELAXED);
         }
     };
     static Data shared_null;
