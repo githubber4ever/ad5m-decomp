@@ -137,7 +137,8 @@ public:
     // Stock slot order (_ZTV6Serial @0x3d7b80 56B, _ZTV10CustomTemp
     // @0x3df5d0 264B, _ZTV19GlobalDomainManager @0x3e4e90 56B:
     // slot0 metaObject, slot1 qt_metacast, slot2 qt_metacall,
-    // slot3 D1, slot4 D0). Was dtor-first: qt_metacast landed in
+    // slot3 D1/D2, slot4 D0; Serial/GDM slot3=D2, CustomTemp=D1).
+    // Was dtor-first: qt_metacast landed in
     // slot1 only by accident (D1/D0 occupied slots 0/1 here vs
     // 3/4 stock) and qt_metacall in slot2 vs stock slot2-by-luck.
     // metacast bodies call QObject::qt_metacast directly (no

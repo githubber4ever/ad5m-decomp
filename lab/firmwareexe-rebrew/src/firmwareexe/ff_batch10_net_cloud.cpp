@@ -93,7 +93,8 @@ public:
     explicit QObject(QObject *parent = 0);
     // Qt4.8.6 QObject virtual order per stock 56B vtables
     // (_ZTV14HttpCmdManager/_ZTV19GlobalDomainManager, 12 slots):
-    // metaObject, qt_metacast, qt_metacall, ~D1, ~D0, event,
+    // metaObject, qt_metacast, qt_metacall, ~D1/D2, ~D0, event,
+    // (HttpCmdManager slot3=D1; GlobalDomainManager slot3=D2)
     // eventFilter, timerEvent, childEvent, customEvent,
     // connectNotify, disconnectNotify. Declaring only ~QObject
     // emitted 16B vtables for HttpCmdManager/GlobalDomainManager

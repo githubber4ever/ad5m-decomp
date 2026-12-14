@@ -126,7 +126,9 @@ struct region_domains {
 // GlobalDomainManager is QObject-derived (stock ctor 0x1dec3c: QObject
 // subobject at +0x00 (vptr + d_ptr, 8 bytes); _ZTV19GlobalDomainManager
 // @0x3e4e90 (56B .rodata): offset/_ZTI@0x3e4e80, metaObject@0x27002d,
-// qt_metacast@0x270159, qt_metacall@0x270185, D1@0x1dfb25, D0@0x1dfe21
+// qt_metacast@0x270159, qt_metacall@0x270185, D2@0x1dfb25, D0@0x1dfe21
+// (slot3 target _ZN19GlobalDomainManagerD2Ev per classes-rtti.json;
+// D1 aliases the same VA but is not the vtable entry)
 // -- i.e. stub QObject must declare ~QObject/dtors after qt_metacall
 // or derived dtor lands in wrong slot; staticMetaObject @0x3e4da0
 // (16B) + qt_meta_data_GlobalDomainManager @0x3e4e04 (100B, 2 signals:
