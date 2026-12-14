@@ -274,12 +274,16 @@ _Static_assert(sizeof(unz64_s) == 0x100, "unz64_s size (malloc 0x100 in unzOpenI
  * their true VA position instead of trailing the zip.c bodies.
  * Attribution: all 20 bodies are LIBRARY (zlib 1.2.11 contrib/minizip,
  * third_party/zlib/contrib/minizip/{unzip.c,zip.c}), never FUNCTION/GAME.
- * Only 5 rows are file-bound in rebrew-functions.toml (update_keys,
- * init_linkedlist, zip64local_putValue{,_inmemory}, TmzDateToDosDate);
- * the other 15 (unzOpen2{,_64}, unzSetOffset64, init_keys, crypthead,
- * allocate/free_datablock, free_linkedlist, add_data_in_datablock,
- * zip64local_get{Byte,Short,Long,Long64}, SearchCentralDir{,64}) have
- * RELOC/EXACT rows with no file= bind (11 already kind=LIBRARY, 4 bare).
+ * Binding tiers in rebrew-functions.toml (verified 2026-12-14 audit):
+ * 5 rows are file=-bound (update_keys, init_linkedlist,
+ * zip64local_putValue{,_inmemory}, TmzDateToDosDate, kind=LIBRARY);
+ * unzOpen2{,_64}/unzSetOffset64 carry source=src/firmwareexe/zip.c
+ * + note="minizip (unzip.c)" with no kind/symbol/file= bind (RELOC);
+ * 11 rows are kind=LIBRARY match rows (crypthead, allocate/free_
+ * datablock, free_linkedlist, add_data_in_datablock,
+ * zip64local_get{Byte,Short,Long,Long64}, SearchCentralDir{,64})
+ * with no source=/file= bind; init_keys is bare (size/cflags/
+ * status=EXACT only, no kind/symbol/source=).
  * `rebrew test` on this TU verifies all 20 bodies byte-for-byte, and
  * `rebrew library bind-source <VA> src/firmwareexe/zip.c --symbol _<name>
  * --dry-run` previews kind=LIBRARY binds for the unbound rows; applying
