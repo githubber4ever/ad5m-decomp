@@ -36,6 +36,13 @@
 // a register that derives the mangled _ZN8Settings18preAutoCalibrationEv
 // from the SYMBOL annotation, or a mangled-symbol binding path.
 
+#if defined(__has_include) && __has_include(<QtCore/QBasicAtomicInt>)
+#include <QtCore/QBasicAtomicInt>
+#define APPO2B_QT_ATOMIC 1
+#else
+#define APPO2B_QT_ATOMIC 0
+#endif
+
 #include <stdint.h>
 #include <stddef.h>
 #include <stdlib.h>
@@ -103,9 +110,14 @@ class QString {
 public:
     struct Data {
         int ref;
-        // Qt 4.8.6 qatomic_armv6.h QBasicAtomicInt::deref (no dmb);
+        // Qt 4.8.6 qatomic_armv6.h QBasicAtomicInt::deref (no dmb) via
+        // the real header when present; the TU-local ldrex loop is the
+        // no-Qt fallback under the recorded plain -O2 cflags.
         // __atomic_* emits 16-bit subs/cmp, absent in target.
         inline bool deref() {
+#if APPO2B_QT_ATOMIC
+            return reinterpret_cast<QBasicAtomicInt *>(&ref)->deref();
+#else
             register int newValue;
             register int result;
             asm volatile("0:\n"
@@ -120,6 +132,7 @@ public:
                          : [_q_value] "r" (&ref)
                          : "cc", "memory");
             return newValue != 0;
+#endif
         }
     };
     Data *d;
