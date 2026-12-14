@@ -33,9 +33,19 @@ struct QMetaObject {
     static void activate(QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
 };
 
+// Canonical QObjectData per moc_meta_object.cpp (Qt 4.8.6
+// qobject.h): vptr +0x00, q_ptr +0x04, parent +0x08, children +0x0c
+// (QList 4B), flags word +0x10, postedEvents +0x14, metaObject
+// +0x18. Only metaObject is touched here (metaObject() bodies
+// below); naming the prefix preserves offsets exactly.
 struct QObjectData {
-    uint8_t m_pad[0x18];
-    QMetaObject *metaObject;
+    void *vptr;              // +0x00 (virtual ~QObjectData)
+    QObject *q_ptr;          // +0x04
+    QObject *parent;         // +0x08
+    void *children;          // +0x0c (QObjectList, 4B Qt4 QList)
+    uint32_t flags;          // +0x10 (isWidget...unused bitfield word)
+    int postedEvents;        // +0x14
+    QMetaObject *metaObject; // +0x18
 };
 
 class QObject {
@@ -302,7 +312,7 @@ struct PackageUpdateInfo {
 
 class UpdateServer {
 public:
-    uint8_t m_prefix[8];
+    uint8_t m_prefix[8]; // +0x00 receiver head (UpdateManager +0xdc)
     int stopDownload();
 };
 
@@ -328,7 +338,12 @@ public:
     uint8_t m_qobjectHead[0x0c]; // +0x08..+0x13 QObject-derived head to first member
     ffupserver::PackageUpdateInfo m_pkgUpdateInfo; // +0x14 (size 0x18 -> 0x2c)
     ffupserver::PackageType m_pkgType;             // +0x2c
-    uint8_t m_gap30[0x3c]; // +0x30..+0x6b unnamed span before m_process
+    // +0x30 ffupserver::CheckParam m_checkParam (0x3c, canonical in
+    // ff_batch9_final_o2.cpp): checkUpdateFromUpdateSever @0x152de0
+    // passes this+0x30 (r7) as checkUpdate arg1 @0x152e32. Kept as
+    // byte pad here: no accessor in this TU, spelling the struct
+    // would pull its string/vector members into this TU's codegen.
+    uint8_t m_checkParam[0x3c]; // +0x30..+0x6b ffupserver::CheckParam
     update_firmware_process m_process;             // +0x6c
     pthread_mutex_t m_processMutex;                // +0x70 (size 0x18 -> 0x88)
     pthread_mutex_t m_progressMutex;               // +0x88 (size 0x18 -> 0xa0)

@@ -118,8 +118,10 @@ public:
 // layout fidelity (vptr@+0x00, d_ptr@+0x04); the this-pointer
 // passes through unchanged, so call-site codegen is unaffected.
 // Minimal complete QObject head (vptr@+0x00, d_ptr@+0x04 per
-// Qt 4.8.6 qobject.h); moc block below reopens with fuller stub
-// in the #else branch - kept separate to preserve its codegen.
+// Qt 4.8.6 qobject.h; canonical field spelling per
+// moc_meta_object.cpp QObjectData). No moc block follows in this
+// TU (NetworkHot/ExtruderTypeInfo moc moved to ff_batch7_moc.cpp);
+// kept separate from that TU's stub to preserve its codegen.
 class QObject {
 public:
     virtual ~QObject();

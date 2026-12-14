@@ -227,10 +227,15 @@ public:
 
 class FileHandle {
 public:
-    int m_fd;
-    bool m_autoClose;
+    // Canonical per ffsdk_file_handle.cpp / ff_batch11_o0_socket.cpp:
+    // m_fd +0x00 (handle() @0x2a2d38), m_autoClose +0x04
+    // (autoClose() @0x2a2d50, setAutoClose @0x2a2d68).
+    int m_fd;         // +0x00
+    bool m_autoClose; // +0x04
     FileHandle(int fd, bool autoClose);
     ~FileHandle();
+    int handle() const;
+    bool autoClose() const;
     void setAutoClose(bool autoClose);
 };
 
