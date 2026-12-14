@@ -12,7 +12,17 @@
 // ExtraData @0x3e4ec8 8B OBJECT GLOBAL .rodata.
 
 /* Auto-scaffolded TU skeleton from STT_FILE 'GlobalDomainManager.cpp'
- * Total: 32 funcs (26,414 B), unmatched: 17 funcs */
+ * Total: 32 funcs (26,414 B), unmatched: 17 funcs
+ * Attribution: GlobalDomainManager bodies + urlEncode are first-party
+ * FlashForge FUNCTION (never LIBRARY). Two anchors here are library
+ * clones interleaved in this TU: _ZNSs4_Rep10_M_dispose...part.0
+ * @0x1de8a0 (libstdc++ LIBRARY) and
+ * _ZNSt5dequeIN4Json6Reader9ErrorInfoE..._M_destroy_data_aux.isra.33
+ * @0x1de980 (libstdc++ deque<Json::Reader::ErrorInfo> instantiation,
+ * jsoncpp type from aliyun-oss-cpp-sdk bundled jsoncpp; LIBRARY,
+ * never FUNCTION). No toml row for any anchor below; bind
+ * first-party rows via `rebrew source register`, library rows via
+ * `rebrew match-lib` -- never hand-edit rebrew-functions.toml. */
 
 // ADDRESS: 0x000389cc
 // SYMBOL: _GLOBAL__sub_I__ZN19GlobalDomainManagerC2EP7QObject

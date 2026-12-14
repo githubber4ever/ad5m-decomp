@@ -3,14 +3,16 @@
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003c6498) & vtable (_ZTV @ 0x00000000)
 // _ZTIZN10OrcaServer12doOrcaServerEvEUlRKN7httplib7RequestERNS0_8ResponseEE0_
-// @0x3c6498 (8B OBJECT LOCAL .rodata): {vtable-for-__si_class_type_info
-// @0x6a1508 (word +8 of _ZTVN10__cxxabiv120__si_class_type_infoE
-// @0x6a1500), _ZTSZN10OrcaServer12doOrcaServerEvEUlRKN7httplib7RequestERNS0_8ResponseEE0_
-// @0x3c70c8 (73B OBJECT LOCAL .rodata)}. No _ZTV* symbol exists for this
+// @0x3c6498 (8B OBJECT LOCAL .rodata): {vtable-for-__class_type_info
+// @0x6a1360 (word +8 of _ZTVN10__cxxabiv117__class_type_infoE
+// @0x6a1358 44B .bss; objdump word @0x3c6498 == 0x006a1360, not the
+// __si_class_type_info vtable @0x6a1508), _ZTSZN10OrcaServer12doOrcaServerEvEUlRKN7httplib7RequestERNS0_8ResponseEE0_
+// @0x3c70c8 (73B OBJECT LOCAL .rodata, "*ZN10OrcaServer12doOrcaServer...")}. No _ZTV* symbol exists for this
 // lambda (0x0 above is correct): GNU lambda closures are non-polymorphic
-// per-lambda types with no vtable, only _ZTI/_ZTS (cf. #1 @0x3c6490,
-// #3 @0x3c64a0). "Response&" (EE0_) vs the EE2_ ContentReader overload
-// are distinct lambdas; #2 here is the EE0_ one per classes-rtti.json.
+// per-lambda types with no vtable, only _ZTI/_ZTS (cf. #1 EE_ @0x3c6490,
+// #3 EE3_ @0x3c64b0; EE0_ here is the first closure, demangled #1).
+// "Response&" (EE0_) vs the EE2_ ContentReader overload
+// are distinct lambdas; this _2 file is the EE0_ one per classes-rtti.json.
 // Spelled as a valid named struct (GNU lambda closure types have no
 // source-level name; #2 above is the mangled discriminator).
 // Captures: none evidenced. Sibling lambda closures in this family
