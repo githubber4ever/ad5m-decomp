@@ -165,7 +165,10 @@ def main() -> int:
     pad_path.write_bytes(padded)
     print(f"[eboard_iap_armcc] Built {bin_path.name}: {len(built):,} B (sha256:{hashlib.sha256(built).hexdigest()[:16]}...)")
 
-    if args.verify and REF_BIN.is_file():
+    if args.verify and not REF_BIN.is_file():
+        print(f"error: --verify requested but reference {REF_BIN} not found", file=sys.stderr)
+        return 2
+    if args.verify:
         ref_full = REF_BIN.read_bytes()
         ref = ref_full[:REF_ACTIVE_SIZE]
         bsp, brv = struct.unpack("<II", built[:8])
