@@ -124,24 +124,28 @@ def _extract_from_zip_bytes(data: bytes, _depth: int = 0) -> bytes:
     if _depth > _MAX_NESTING_DEPTH:
         raise ValueError("archive nesting too deep")
     with zipfile.ZipFile(io.BytesIO(data), "r") as zf:
+        errors: list[str] = []
         for name in sorted(
             n for n in zf.namelist() if n.lower().endswith(_INNER_ARCHIVE_SUFFIXES)
         ):
             try:
                 return _extract_from_tar_bytes(_zip_read_capped(zf, name), _depth)
-            except Exception:  # noqa: BLE001 - try next candidate
+            except Exception as exc:  # noqa: BLE001 - record and try next candidate
+                errors.append(f"{name}: {exc}")
                 continue
         for name in zf.namelist():
             if name.lower().endswith(".zip"):
                 try:
                     return _extract_from_zip_bytes(_zip_read_capped(zf, name), _depth + 1)
-                except Exception:  # noqa: BLE001 - try next candidate
+                except Exception as exc:  # noqa: BLE001 - record and try next candidate
+                    errors.append(f"{name}: {exc}")
                     continue
             if os.path.basename(name) == "firmwareExe":
                 payload = _zip_read_capped(zf, name)
                 if payload:
                     return payload
-    raise FileNotFoundError("firmwareExe not found in nested zip archive")
+    detail = ": " + "; ".join(errors) if errors else ""
+    raise FileNotFoundError(f"firmwareExe not found in nested zip archive{detail}")
 
 
 def _extract_from_tar_bytes(data: bytes, _depth: int = 0) -> bytes:
@@ -149,10 +153,14 @@ def _extract_from_tar_bytes(data: bytes, _depth: int = 0) -> bytes:
     if _depth > _MAX_NESTING_DEPTH:
         raise ValueError("archive nesting too deep")
     with tarfile.open(fileobj=io.BytesIO(data), mode="r:*") as tf:
+        ota_error: str | None = None
         try:
             return _extract_from_ota_tar(tf)
-        except FileNotFoundError:
-            pass
+        except FileNotFoundError as exc:
+            # Remember the specific software-archive failure (e.g. corrupt
+            # software-*.tar) so a later generic "not found" does not hide it;
+            # the direct/nested retries below may still succeed via another shape.
+            ota_error = str(exc)
         # Software tar carried directly (zip>software-*.tar shape).
         for member in tf.getmembers():
             if member.isfile() and _SOFTWARE_MEMBER_RE.fullmatch(
@@ -187,6 +195,8 @@ def _extract_from_tar_bytes(data: bytes, _depth: int = 0) -> bytes:
                         return payload
         if nested_errors:
             raise FileNotFoundError("; ".join(nested_errors)) from None
+        if ota_error is not None and "not found in any software archive" in ota_error:
+            raise FileNotFoundError(ota_error) from None
         raise FileNotFoundError("firmwareExe not found in nested archive")
 
 
@@ -219,8 +229,13 @@ def extract_firmwareexe(archive_path: Path) -> bytes:
                     data = _zip_read_capped(zf, name)
                     if data:
                         return data
-            if not tgz_names:
+            if not tgz_names and not errors:
                 raise FileNotFoundError(f"No inner .tgz/.tar or firmwareExe found inside {archive_path}")
+            if not tgz_names:
+                raise FileNotFoundError(
+                    f"firmwareExe not found in any inner archive of {archive_path}: "
+                    + "; ".join(errors)
+                )
             raise FileNotFoundError(
                 f"firmwareExe not found in any inner archive of {archive_path}: "
                 + "; ".join(errors)
