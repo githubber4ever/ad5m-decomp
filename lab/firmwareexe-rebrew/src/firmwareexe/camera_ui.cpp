@@ -538,7 +538,7 @@ void PlayCameraVideo::setEnableBtn(bool enable)
 }
 // _ZTI11InputCamera @0x3e5c64 12B si_class (base _ZTI7QObject
 // @0x6a14d8), _ZTV11InputCamera @0x3e5c70 56 .rodata (slots:
-// metaObject/qt_metacast/qt_metacall/D1/D2/D0/event...), SMO
+// metaObject/qt_metacast/qt_metacall/D1/D0/event...), SMO
 // @0x3e5bf8 16B super QObject. Stub-QObject base is vptr-only (4B);
 // pad0 keeps m_rtmpStreamStatus at +0x20 (real QObject is 8B).
 class InputCamera : public QObject {
