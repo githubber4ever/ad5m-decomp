@@ -24,9 +24,9 @@
 // ff_batch10_net_cloud.cpp. Pulling those in needs rebinding their
 // file= entries in rebrew-functions.toml (outside this lane's
 // writable scope); the moc family stays in
-// moc_meta_object.cpp (metaObject @0x271e24) / moc_metacast.cpp
-// (qt_static_metacall @0x271e38, qt_metacast @0x272014) /
-// moc_metacall.cpp (qt_metacall @0x272040), not a separate
+// moc_meta_object.cpp (metaObject @0x271e25 Thumb VA) /
+// moc_metacast.cpp (qt_static_metacall @0x271e39, qt_metacast
+// @0x272015) / moc_metacall.cpp (qt_metacall @0x272041), not a separate
 // qt_static TU. Flags are NOT uniform: the 7 rows bound here
 // (file= this TU) use the default -O2 cflags, while disconnectNim
 // @0x255014 and nimLogoutSucess @0x2551b8 are size-only rows (no
@@ -120,13 +120,14 @@ struct QMetaObject {
 
 class QObject {
 public:
-    // Slot order per _ZTV10NimManager (0x3e7958, 56B .rodata, slots
-    // 2..6 = 0x272015/0x272041/0x255369/0x2556d1): metaObject,
-    // qt_metacast, qt_metacall, D1, D0, then inherited QObject slots.
+    // Slot order per _ZTV10NimManager (0x3e7958, 56B .rodata) +
+    // _ZTV7QObject/Qt 4.8.6 qobject.h: D1, D0, metaObject,
+    // qt_metacast, qt_metacall (funcslots 0..4 = 0x255369/0x2556d1/
+    // 0x271e25/0x272015/0x272041).
+    virtual ~QObject();
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
-    virtual ~QObject();
     void *d_ptr; // +0x04 (QObject size 0x08)
 };
 #endif

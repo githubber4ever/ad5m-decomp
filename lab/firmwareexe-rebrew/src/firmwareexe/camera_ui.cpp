@@ -171,13 +171,14 @@ class QTimerEvent;
 class QChildEvent;
 class QObject {
 public:
-    // Stock slots 0..4 (_ZTV* = metaObject, qt_metacast, qt_metacall,
-    // D1, D0; _ZTV15PlayCameraVideo @0x3df128 slot13 = setVisible);
-    // fillers 5..12 (event..devType), setVisible at slot 13/+0x34.
+    // Stock slots 0..4 (_ZTV* = D1, D0, metaObject, qt_metacast,
+    // qt_metacall per Qt 4.8.6 qobject.h; _ZTV15PlayCameraVideo
+    // @0x3df128 funcslot13 = QDialog::setVisible);
+    // fillers 5..12 (event..devType), setVisible at funcslot 13/+0x34.
+    virtual ~QObject();
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
-    virtual ~QObject();
     virtual bool event(QEvent *e);
     virtual bool eventFilter(QObject *watched, QEvent *event);
     virtual void timerEvent(QTimerEvent *e);
@@ -190,7 +191,11 @@ public:
 #endif
 class QWidget : public QObject {
 public:
-    virtual void setVisible(bool visible); // vtable +0x34 (slot 13)
+    // Funcslots 5..12 inherited from QObject above (event..devType);
+    // setVisible is next new virtual = funcslot 13/+0x34. QDialog
+    // receivers dispatch to QDialog::setVisible (stock funcslot13);
+    // this TU calls setVisible only on QWidget receivers.
+    virtual void setVisible(bool visible); // vtable +0x34 (funcslot 13)
 
     bool close();
     void setEnabled(bool enable);

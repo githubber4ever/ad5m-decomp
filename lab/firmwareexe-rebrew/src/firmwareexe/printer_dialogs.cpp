@@ -82,6 +82,8 @@
 #include <QtGui/QPushButton>
 extern void qDebug(const char *, ...);
 #else
+// Stub branch only: UND _Z6qDebugPKcz in firmwareExe (.dynsym).
+// Qt branch above declares it too (before Qt headers pull their own).
 extern void qDebug(const char *, ...);
 
 namespace Qt {

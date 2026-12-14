@@ -190,7 +190,7 @@ class AppClient {
 public:
     uint8_t m_pad0[0x3ec];
     bool m_localFileUpdateStatus; // +0x3ec (setLocalFileUpdateStatus
-    // _ZN9AppClient24setLocalFileUpdateStatusEb @0x1b19d4: strb [r0,#0x3ec];
+    // _ZN9AppClient24setLocalFileUpdateStatusEb @0x1b19d5 (Thumb VA; cleared 0x1b19d4): strb [r0,#0x3ec];
     // appLocalFileListThread @0x1cd5b0 clears/sets it around
     // doLocalFileUpdate; flashforge_ui.cpp canonical spelling)
     void doExistOut();
@@ -443,12 +443,13 @@ struct QMetaObject {
 };
 class QObject {
 public:
-    // Slot order per _ZTV11RTMPControl (0x3e5d28, 56B .rodata):
-    // metaObject, qt_metacast, qt_metacall, D1, D0, then QObject tail.
+    // Slot order per _ZTV11RTMPControl (0x3e5d28, 56B .rodata) +
+    // Qt 4.8.6 qobject.h: D1, D0, metaObject, qt_metacast,
+    // qt_metacall, then QObject tail.
+    virtual ~QObject();
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
-    virtual ~QObject();
     void *d_ptr; // +0x04 (QObject size 0x08)
 };
 #endif
@@ -459,7 +460,7 @@ public:
 // @0x3e5cc0 13B "RTMPControl", data _ZL24qt_meta_data_RTMPControl
 // @0x3e5cd0 60B: rev6, 0 methods/0 signals -- no QMetaObject::activate
 // in this TU, moc slots none}, vtable _ZTV11RTMPControl @0x3e5d28
-// 56B slots metaObject/qt_metacast/qt_metacall/D1/D0 + QObject tail).
+// 56B slots D1/D0/metaObject/qt_metacast/qt_metacall + QObject tail).
 // QObject base (8B: vptr+d_ptr) replaces the former 8B pad head at
 // identical offsets; see the QMutex-note above. Evidenced slots:
 // ctor @0x226b4c stores 0 @+0x10/+0x374/+0x438/+0x440/+0x444/+0x454/

@@ -44,11 +44,15 @@ struct QMetaObject {
 class QObject {
 public:
     // Binary slot order per _ZTV20UpdateFirmwareDialog (0x3df9e0, 264B):
-    // metaObject, qt_metacast, qt_metacall, D1, D0, ... Declaring the
-    // moc trio before qt_metacall puts qt_metacall at slot 2 (+0x08
-    // from vptr) instead of slot 0, matching the stock vtable; the
-    // remaining QWidget/QDialog slots belong to the key-function TU
-    // (metaObject, in moc_meta_object.cpp), not this TU.
+    // funcslots 0..4 = metaObject @0x26cedd, qt_metacast @0x26cf11,
+    // qt_metacall @0x26cf3d, D1 @0x180541, D0 @0x18077d (Qt 4.8.6:
+    // dtor first in QObject, so derived metaObject lands at 2 in the
+    // base subobject sense; here base has no ~QObject, so declaring
+    // metaObject first puts it at funcslot 0, matching stock).
+    // Declaring the moc trio puts qt_metacall at funcslot 2 (+0x08
+    // from vptr), matching stock; the remaining QWidget/QDialog
+    // slots belong to the key-function TU (metaObject, in
+    // moc_meta_object.cpp), not this TU.
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);

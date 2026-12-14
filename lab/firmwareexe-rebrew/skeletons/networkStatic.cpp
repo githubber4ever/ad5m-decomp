@@ -1,5 +1,10 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'networkStatic.cpp'
- * Total: 19 funcs (20,130 B), unmatched: 10 funcs */
+ * Total: 19 funcs (20,130 B), unmatched: 10 funcs
+ * Audit: qt_meta_stringdata_NetworkStatic _ZL32 @0x3daca0 113B,
+ * qt_meta_data_NetworkStatic _ZL26 @0x3dad14 140B (.rodata sec15),
+ * staticMetaObject @0x3dac90 16B, _ZTI13NetworkStatic @0x3dadb0
+ * 12B, _ZTV13NetworkStatic @0x3dadc0 264B; instNetworkStatic
+ * @0x6a204c 4B .bss (sec26). ADDRESS is Thumb-cleared VA (+1 symtab). */
 
 // ADDRESS: 0x000327c0
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0
