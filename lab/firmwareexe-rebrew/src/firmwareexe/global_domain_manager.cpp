@@ -147,11 +147,21 @@ public:
 
     bool isPullDue();
     uint64_t nextFailBackoffMs();
+    region_domains getDomains();
 };
 
 // ================================================================
-// GlobalDomainManager (0x001df064-0x001df3b8, 2 functions, VA order)
+// GlobalDomainManager (0x001dee90 getDomains, 0x001df064 isPullDue,
+// 0x001df3b8 nextFailBackoffMs; VA order)
 // ================================================================
+
+// ADDRESS: FIRMWAREEXE 0x001dee90
+// SYMBOL: _ZN19GlobalDomainManager10getDomainsEv
+region_domains GlobalDomainManager::getDomains()
+{
+    QMutexLocker locker(&m_mutex);
+    return m_domains;
+}
 
 // ADDRESS: FIRMWAREEXE 0x001df064
 // SYMBOL: _ZN19GlobalDomainManager9isPullDueEv

@@ -1,5 +1,6 @@
 #include <stdint.h>
 #include <stddef.h>
+#include <string>
 
 // aliyun-oss-cpp-sdk default-ctor TU (-O0 -fno-exceptions -fPIC), VA order.
 // Class declarations grouped by base (OssResult/OssObjectResult bases
@@ -20,7 +21,7 @@ namespace OSS {
 // _M is the 4-byte word stand-in for each OSS member's type (std::string,
 // int64_t, bool+pad, ...) so default-ctor codegen (only the explicit
 // scalar stores in each ctor are emitted) matches; it is not a real type.
-struct _M { uint32_t d_; _M(); };
+struct _M { uint32_t d_; _M(); _M(const std::string &s); };
 
 class Error;
 class RetryStrategy {
@@ -56,6 +57,7 @@ private:
 class OssRequest : public ServiceRequest {
 public:
     OssRequest();
+    OssRequest(const std::string &bucket, const std::string &key);
     virtual const _M &Headers() const;
     virtual const _M &Parameters() const;
     virtual const _M &Body() const;
@@ -74,6 +76,11 @@ private:
 // ADDRESS: FIRMWAREEXE 0x002dc0c4
 // SYMBOL: _ZN12AlibabaCloud3OSS10OssRequestC1Ev
 AlibabaCloud::OSS::OssRequest::OssRequest() {}
+
+// ADDRESS: FIRMWAREEXE 0x002dc108
+// SYMBOL: _ZN12AlibabaCloud3OSS10OssRequestC1ERKSsS3_
+AlibabaCloud::OSS::OssRequest::OssRequest(const std::string &bucket, const std::string &key)
+    : m_bucket(bucket), m_key(key) {}
 
 class CredentialsProvider {
 public:
