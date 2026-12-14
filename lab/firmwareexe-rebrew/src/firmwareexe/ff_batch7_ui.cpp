@@ -543,14 +543,29 @@ void ChangeFilament::on_close_clicked() { closeWidget(); }
 // QString copy-assign/dtor sequences, not an opaque pad.
 // Ui_MaintenanceDialog::setupUi @0x1a8304 stores, in order:
 // widget@+0, label@+4, previous@+8, next@+12, close@+16 (store
-// [ui,#off] before setObjectName). setMaintenanceText page1
-// (@0x1a7e04) sets label text, hides next ([ui,#12] @0x1a7e14) and
-// shows previous ([ui,#8] @0x1a7e1e) -- consistent with those names.
+// [ui,#off] before setObjectName). Widget types from ctor PLT
+// calls in setupUi: widget@+0 via _ZN7QWidgetC1E PLT 0x313e8,
+// label@+4 via _ZN6QLabelC1EP7QWidget PLT 0x30cd8, previous/next/
+// close via _ZN11QToolButtonC1EP7QWidget... PLT 0x2efc8 (same ctor
+// reused for all three). Names from string literals loaded before
+// each store: "widget" @0x39e884, "label" @0x39ed8c,
+// "previous" @0x3be61c, "next" @0x3aa074, "close" @0x39c19c.
+// setMaintenanceText page1 (@0x1a7e04) sets label text via
+// [ui,#4], hides next ([ui,#12] @0x1a7e14) and shows previous
+// ([ui,#8] @0x1a7e1e) -- consistent with those names/types.
+// close@+16 was previously omitted (struct truncated at next);
+// no body in this TU dereferences close or previous/next as
+// QToolButton, so adding the slot and narrowing the pointer
+// types is codegen-neutral (all slots are 4B pointers).
+class QToolButton : public QWidget {
+};
+
 struct UiMaintenanceDialog {
-    QWidget *widget;   // +0 "widget"
-    QLabel *label;     // +4 "label"
-    QWidget *previous; // +8 "previous"
-    QWidget *next;     // +12 "next"
+    QWidget *widget;       // +0 "widget" (QWidget ctor)
+    QLabel *label;         // +4 "label" (QLabel ctor)
+    QToolButton *previous; // +8 "previous" (QToolButton ctor)
+    QToolButton *next;     // +12 "next" (QToolButton ctor)
+    QToolButton *close;    // +16 "close" (QToolButton ctor)
 };
 
 class MaintenanceDialog : public QDialog { // _ZTI17MaintenanceDialog @0x3e2fc4 base _ZTI7QDialog; SMO @0x3e2ed8 super QDialog
