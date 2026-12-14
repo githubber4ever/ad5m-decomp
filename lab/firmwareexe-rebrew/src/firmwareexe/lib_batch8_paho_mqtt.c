@@ -1,5 +1,6 @@
 #include <stdint.h>
 #include <stddef.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <pthread.h>
 /* TU boundary (consolidation review): LIBRARY remainder, three
@@ -15,24 +16,23 @@
  * paho-mqtt-c 1.3.13 is -O3 -DNDEBUG -fPIC). Do not merge -O0
  * ffsdk or C++ batch bodies here. */
 
-/* Binary Log locals (.bss sec26, from 0x6a76d4): trace_destination,
- * lines_written, trace_destination_backup_name, trace_destination_name,
- * trace_callback (+16, written by Log_setTraceCallback @0x38f73c),
- * sametime_count, trace_queue_size, trace_queue, next_index, msg_buf[512].
- * Only slots up to trace_callback are modelled here (index 4). The
- * signedness split matches the .symtab OBJECT entries (4B each):
- * trace_destination is FILE* (Log.c enum), lines_written /
- * sametime_count / trace_queue_size / next_index are int/unsigned,
- * trace_callback is function-pointer shaped; `void*[]` collapsed
- * all to one untyped word type, so index 4 now names its real slot
- * instead of an array element. Size/section unchanged (5 words). */
-typedef void (*LogTraceCallback)(const char *);
+/* Binary Log locals (.bss sec26, from 0x6a76d4; upstream Log.c
+ * declaration order differs -- this projection keeps binary slot
+ * order/types only up to trace_callback): trace_destination,
+ * lines_written, trace_destination_backup_name,
+ * trace_destination_name, trace_callback (+16, written by
+ * Log_setTraceCallback @0x38f73c). Types per upstream Log.c/Log.h:
+ * trace_destination is FILE*, *_name slots are char*, lines_written
+ * is int, trace_callback is Log_traceCallback* (Log.h:89 function
+ * type `void(enum LOG_LEVELS, const char*)`; level spelled int).
+ * Size/section unchanged (5 words). */
+typedef void Log_traceCallback(int level, const char *message);
 static struct {
-    void *trace_destination;              /* +0x00 FILE* slot */
+    FILE *trace_destination;              /* +0x00 */
     int lines_written;                    /* +0x04 */
-    void *trace_destination_backup_name;  /* +0x08 char* slot */
-    void *trace_destination_name;         /* +0x0c char* slot */
-    LogTraceCallback trace_callback;      /* +0x10 */
+    char *trace_destination_backup_name;  /* +0x08 */
+    char *trace_destination_name;         /* +0x0c */
+    Log_traceCallback *trace_callback;    /* +0x10 */
 } s_log_state;
 
 /* Binary packet_names: LOCAL OBJECT 64B @0x6a0fe8 (.data sec25,
@@ -61,9 +61,9 @@ const char *MQTTPacket_name(int ptype)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0038f73c
-void Log_setTraceCallback(void *callback)
+void Log_setTraceCallback(Log_traceCallback *callback)
 {
-    s_log_state.trace_callback = (LogTraceCallback)callback;
+    s_log_state.trace_callback = callback;
 }
 
 /* Upstream paho-mqtt-c 1.3.13 Thread.h: cond_type_struct is
@@ -74,9 +74,10 @@ void Log_setTraceCallback(void *callback)
  * Previous spelling swapped names/offsets; restored upstream
  * order/names (identical call sequence/relocs, still RELOC). */
 typedef struct { pthread_cond_t cond; pthread_mutex_t mutex; } cond_type_struct;
+typedef cond_type_struct *cond_type; /* upstream Thread.h typedef */
 
 // ADDRESS: FIRMWAREEXE 0x00391310
-int Thread_destroy_cond(cond_type_struct *condvar)
+int Thread_destroy_cond(cond_type condvar)
 {
     int rc = 0;
     rc = pthread_mutex_destroy(&condvar->mutex);

@@ -40,11 +40,13 @@
 // NetworkHot/ExtruderTypeInfo qt_static_metacall rows @0x0026af2c/
 // @0x002701c8 (first-party moc fragments, RELOC 140B/170B) moved to
 // ff_batch7_moc.cpp; their toml rows were file-less verdicts.
-// Verified via `rebrew match-lib --dry-run`: archives fully bound
-// (libstdc++ 5, libgcc/libsupc++ 0 new); sourceless candidates not
-// yet in toml: eglibc 5 (__libc_csu_init/fini, __stat/__fstat/stat64)
-// and paho.mqtt.c 25 (MQTTProtocol_*/MQTTPacket_send_*/MQTTPersistence_*).
-// Apply requires toml owner (`match-lib --apply`); no binding change.
+// Verified via `rebrew match-lib --dry-run` (2026-12-14 recheck):
+// libstdc++ 5 (3 EXACT, 2 RELOC, 170B), libgcc/libsupc++ 0 new,
+// libc_nonshared.a 5 (1 EXACT, 4 RELOC, 96B: __libc_csu_init/fini,
+// __stat/__fstat/stat64); paho.mqtt.c --source-dir 74 (41 EXACT,
+// 33 RELOC, 3580B). All are sourceless candidates not yet in toml;
+// recording them needs toml owner (`match-lib --apply`), outside
+// this file's scope. No binding change here.
 // ============================================================
 
 extern bool qRegisterResourceData(int version, const unsigned char *tree,
