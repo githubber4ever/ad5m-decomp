@@ -28,11 +28,16 @@ def _find_cross() -> str:
     try:
         common = subprocess.check_output(
             ['git', 'rev-parse', '--git-common-dir'], cwd=ROOT, text=True,
-            stderr=subprocess.DEVNULL).strip()
-    except (subprocess.CalledProcessError, FileNotFoundError):
+            stderr=subprocess.DEVNULL, timeout=10).strip()
+    except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired):
         common = ''
     if common:
-        primary = (ROOT / common).resolve().parent if not Path(common).is_absolute() else Path(common).resolve().parent
+        # git-common-dir is relative to cwd (ROOT) in a worktree; resolve
+        # against ROOT, not the process cwd (cf. test_stock_optee_standby_clock).
+        common_path = Path(common)
+        if not common_path.is_absolute():
+            common_path = ROOT / common_path
+        primary = common_path.resolve().parent
         candidates.append(str(primary / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'))
         candidates.append(str(primary / 'build/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'))
     for prefix in candidates:
