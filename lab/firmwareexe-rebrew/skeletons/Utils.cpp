@@ -1,7 +1,12 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'Utils.cpp'
  * Total: 164 funcs (33,942 B), unmatched: 39 funcs
- * Canonical layout: src/firmwareexe/ff_batch8_o0_extra.cpp ffsdk::Utils.
- * Inventory only, not a compiled TU. */
+ * Canonical layout: ::Utils (-O2, _ZN5Utils...):
+ * src/firmwareexe/ff_batch10_utils.cpp (9 anchored bodies).
+ * ff_batch8_o0_extra.cpp ffsdk::Utils (-O0, _ZN5ffsdk5Utils...
+ * leftTrim/rightTrim/trim @0x27aebc..) is a DISTINCT class/TU;
+ * do not merge across the flag boundary. Skeleton-only members
+ * split(boost)/createThread/killall/system @0x217060.. stay here
+ * (see ff_batch10_utils.cpp header). Inventory only. */
 
 // ADDRESS: 0x00032bdc
 // SYMBOL: _ZNK5boost10shared_ptrINS_20regex_traits_wrapperINS_12regex_traitsIcNS_16cpp_regex_traitsIcEEEEEEEdeEv.isra.56.part.57

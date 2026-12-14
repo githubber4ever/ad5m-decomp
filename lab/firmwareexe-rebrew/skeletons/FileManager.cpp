@@ -1,7 +1,10 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'FileManager.cpp'
  * Total: 305 funcs (20,518 B), unmatched: 175 funcs
- * Canonical layout: src/firmwareexe/ff_batch8_ffsdk.cpp ffsdk::FileManager.
- * Inventory only, not a compiled TU. */
+ * Canonical layout: src/firmwareexe/ff_batch8_ffsdk.cpp
+ * ffsdk::FileManager (ctors/dtor); rename @0x2746b8 +
+ * asyncCopyThread in ff_batch8_o0_extra.cpp (-O0 -std=gnu++11);
+ * entryList @0x274c8c below still unmatched (ffsdk.cpp decl-only
+ * forwarder, no anchored body). Inventory only. */
 
 // ADDRESS: 0x00274c8c
 // SYMBOL: _ZN5ffsdk11FileManager9entryListERSt6vectorINS_8FileInfoESaIS2_EERKSsbbbS7_RKS1_ISsSaISsEE

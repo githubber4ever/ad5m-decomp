@@ -1,6 +1,9 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'moc_mainWindow.cpp'
  * Total: 24 funcs (5,026 B), unmatched: 3 funcs
- * Canonical layout: include/classes/MainWindow.h. Inventory only. */
+ * Canonical layout: include/classes/MainWindow.h. Bound pieces:
+ * metaObject moc_meta_object.cpp, signals moc_main_window.cpp,
+ * qt_metacall moc_metacall.cpp; qt_static_metacall @0x266894
+ * below still unmatched. Inventory only. */
 
 // ADDRESS: 0x00032f1c
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0

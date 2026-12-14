@@ -49,6 +49,10 @@
 // (metadata/tu-coverage.txt): CommServer.cpp / FileManager.cpp /
 // Utils.cpp (ffsdk cluster), CloudClient.cpp / UpdateServerImpl.cpp
 // (ffupserver cluster).
+// Lane-15 re-verified 2026-12-14 (rebrew 6.154.0): 12 bound rows
+// (9 anchored + 3 anchorless), 0 duplicate VAs vs any sibling TU;
+// split retained -- physical file split/rename needs a toml-scoped
+// rehome (writes rebrew-functions.toml, outside this lane).
 
 // ============================================================
 // ffsdk cluster (0x002724f0-0x0027af74, 6 anchored + 2 anchorless
