@@ -26,11 +26,15 @@ extern void irq_disable(void);
 extern void irq_enable(void);
 extern uint32_t irq_save(void);
 extern void irq_restore(uint32_t flag);
+extern void irq_wait(void);
 extern uint32_t timer_read_time(void);
 extern uint8_t timer_is_before(uint32_t time1, uint32_t time2);
 extern void timer_kick(void);
+extern uint32_t timer_from_us(uint32_t us);
 
 /* Scheduler helpers */
+extern void sched_add_timer(struct timer *t);
+extern void sched_del_timer(struct timer *t);
 extern uint8_t sched_is_shutdown(void);
 extern void sched_wake_task(struct task_wake *w);
 extern uint8_t sched_check_wake(struct task_wake *w);
