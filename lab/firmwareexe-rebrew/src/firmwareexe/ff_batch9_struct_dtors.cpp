@@ -26,15 +26,21 @@
 // per-struct above, and toml bindings are unchanged):
 //   app-info @0x434e8..0x60588: MqttMgrRegInfo, PrinterInfo, AppRegInfo,
 //     current_version (mismatched-owner dtors, each own class);
+//   unclustered gap-fillers @0x74980/@0xdb7c8: ffsdk::FileInfo,
+//     WIFINAMESPACE::wifi_ap_t (between app-info and config clusters);
 //   config dtors @0xf7518..0xf8084: general/flash/polar/printeros/
 //     network/web_console/webConsole/app_user/region_domains/
 //     platform_config (Settings/Config TU neighbourhood in .symtab,
 //     contiguous 0xf7518-0xf8084+padding);
+//   status triplet @0x10a5b8..0x10abf0: ThreadArg, StatusRsp,
+//     StatusDetail (contiguous); unclustered PrintSetInfo/
+//     EXCLUDE_OBJECT @0x150254/@0x150340 follow (gap 0x45664);
+//   ffupserver @0x15a530..0x15ada0: PackageInfo, PkgDownloadInfo,
+//     UpdateManager::download_packet_info (contiguous); unclustered
+//     ThreadDownloadFileArg @0x16b3bc follows (gap 0x1061c);
 //   app-download @0x1d1f2c..0x1d249c: AppDownloadInfo, AppDelayVideoInfo,
 //     AppLocalIDInfo, OssUploadInfo, NimRegInfo (contiguous);
-//   ffupserver @0x15a530..0x15ada0: PackageInfo, PkgDownloadInfo,
-//     UpdateManager::download_packet_info; StatusRsp/StatusDetail/
-//     ThreadArg @0x10a5b8..0x10abf0 (contiguous triplet).
+//     unclustered HttpCmdManager::AckItem @0x1ddf90 last (gap 0xbaf4).
 // Attribution: first-party struct dtors (not library rows). All 31
 // rows here are kind="FUNCTION" in rebrew-functions.toml (RELOC,
 // -O2 -std=gnu++11); their std::string members instantiate
@@ -132,6 +138,7 @@ struct current_version {
 // SYMBOL: _ZN15current_versionD1Ev
 current_version::~current_version() {}
 
+// --- unclustered gap-filler @0x74980 (between app-info/config) ---
 namespace ffsdk {
 // Canonical layout ff_batch8_ffsdk.cpp: type/size/mtime/name/user.
 enum FileType { TYPE_NONE = 0, TYPE_FILE = 1, TYPE_DIR = 2 };
@@ -383,7 +390,7 @@ struct StatusDetail {
 // SYMBOL: _ZN12StatusDetailD1Ev
 StatusDetail::~StatusDetail() {}
 
-
+// --- unclustered gap-fillers @0x150254/@0x150340 (after status triplet) ---
 struct PrintSetInfo {
     std::string s_0; // +0x00 (ff_batch8_settings_ui.cpp PrintSetInfo s0)
     int u0, u1, u2, u3, u4, u5, u6, u7, u8, u9, u10; // +0x04..0x2c
@@ -451,6 +458,7 @@ public:
 // SYMBOL: _ZN13UpdateManager20download_packet_infoD1Ev
 UpdateManager::download_packet_info::~download_packet_info() {}
 
+// --- unclustered gap-filler @0x16b3bc (after ffupserver cluster) ---
 struct ThreadDownloadFileArg {
     uint8_t pad_0[0x4];
     std::string s_0; // +0x4
@@ -526,6 +534,7 @@ struct NimRegInfo {
 // SYMBOL: _ZN10NimRegInfoD1Ev
 NimRegInfo::~NimRegInfo() {}
 
+// --- unclustered gap-filler @0x1ddf90 (after app-download cluster) ---
 class HttpCmdManager {
 public:
     struct AckItem {

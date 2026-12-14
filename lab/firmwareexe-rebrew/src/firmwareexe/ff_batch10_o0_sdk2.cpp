@@ -8,6 +8,18 @@
 // ctor and write callbacks companions in ffupserver.cpp /
 // ff_batch8_ffsdk2.cpp). All 11 rows share identical -O0 -std=gnu++11
 // cflags (toml). Bodies unchanged; do not merge with -O2 Qt TUs.
+// Interleaved UpdateServerImpl neighbours in 0x2cb548..0x2ce70c not
+// held here (verified nm -S; canonical bodies in the sibling TUs
+// above): D1/D2 @0x2cb870, setErrorCB @0x2cb930, checkUpdate(CheckParam)
+// @0x2cb94c, checkUpdate(CheckParam,cb) @0x2cb9b0, errorOccured
+// @0x2cdb64, parserPackageInfo @0x2cdb94, checkThreadFunc @0x2cde2c,
+// downloadCB @0x2cdeb4, kernel/control/library/softwareDownloadCB
+// @0x2cdee4..0x2cdf8c, downloadProgressCB @0x2cdfc4,
+// checkDownloadResult @0x2ce4b4, download(3-arg) @0x2ce560,
+// stopDownload @0x2ce630, downloadThreadFunc @0x2ce64c. Moving any
+// of them here needs rebrew-functions.toml rebinding (outside scope);
+// this TU deliberately stays an 11-row VA-sorted subset, not the
+// whole original UpdateServerImpl.cpp TU.
 
 #include <stdint.h>
 #include <stddef.h>

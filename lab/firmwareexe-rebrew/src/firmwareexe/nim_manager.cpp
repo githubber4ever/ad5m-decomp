@@ -5,29 +5,31 @@
 // + nm -S): all NimManager bodies are one nimManager.cpp TU --
 // setRegInfo 0x254ed8 (0x46 B), the five accessors here
 // 0x254f20..0x25500c, stopConnectNim 0x254f30, registerNimCallBack
-// 0x254f44, nimLoginFailed/nimLogout 0x254fdd/0x254fe9,
-// disconnectNim 0x255014 (0x19a B; nm 0x255015 Thumb), dtor 0x255368
-// (0x366 B), ctor 0x255cc0 (0x288 B) -- interleaved with bodies tracked in
-// ff_batch7_app.cpp / flashforge_app_extra.cpp /
-// ff_batch8_settings_ui.cpp / ff_batch10_net_cloud.cpp. Pulling
-// those in needs rebinding their file= entries in
-// rebrew-functions.toml (outside this lane's writable scope);
-// moc trio stays in moc_meta_object/moc_metacast/moc_metacall.cpp.
-// All five rows here share one -O2 flag set; never merge -O0
-// ffsdk bodies into this TU.
+// 0x254f44, nimLoginFailed/nimLogout 0x254fdc/0x254fe8 (nm Thumb
+// 0x254fdd/0x254fe9), disconnectNim 0x255014 (0x19a B; nm 0x255015
+// Thumb), dtor 0x255368 (0x366 B), ctor 0x255cc0 (0x288 B) --
+// interleaved with bodies tracked in ff_batch7_app.cpp /
+// flashforge_app_extra.cpp / ff_batch8_settings_ui.cpp /
+// ff_batch10_net_cloud.cpp. Pulling those in needs rebinding their
+// file= entries in rebrew-functions.toml (outside this lane's
+// writable scope); moc trio stays in
+// moc_meta_object/moc_metacast/moc_metacall.cpp (qt_static_metacall
+// canonical body there, per the symbol scan above, not a separate
+// qt_static TU). All five rows here share one -O2 flag set; never
+// merge -O0 ffsdk bodies into this TU.
 
 // Interleaved neighbours (same original TU, canonical bodies elsewhere):
-// setRegInfo @0x254ed8 (ff_batch7_app.cpp), stopConnectNim @0x254f30 /
-// registerNimCallBack @0x254f44 (flashforge_app_extra.cpp /
-// ff_batch8_settings_ui.cpp), nimLoginFailed/nimLogout @0x254fdd/0x254fe9
-// (flashforge_app_extra.cpp), disconnectNim @0x255014 (first-party
-// FUNCTION, no source body yet -- declared in ff_batch7_net.cpp and
-// called by NimDisconnectCB there; not a LIBRARY/match-lib row),
-// NimDisconnectCB @0x2551b0 / NimLogoutCB @0x255360
-// (ff_batch7_net.cpp; same nimManager TU, VA-contiguous, but moving
-// them here needs rebrew-functions.toml rebinding outside this lane).
-// This TU holds only the five VA-contiguous accessor bodies
-// @0x254f20..0x25500c that need no NIM SDK link symbols.
+// setRegInfo @0x254ed8 (ff_batch7_app.cpp), stopConnectNim @0x254f30
+// (flashforge_app_extra.cpp), registerNimCallBack @0x254f44
+// (ff_batch8_settings_ui.cpp), nimLoginFailed @0x254fdc / nimLogout
+// @0x254fe8 (flashforge_app_extra.cpp), disconnectNim @0x255014
+// (first-party FUNCTION, no source body yet -- declared in
+// ff_batch7_net.cpp and called by NimDisconnectCB there; not a
+// LIBRARY/match-lib row), NimDisconnectCB @0x2551b0 / NimLogoutCB
+// @0x255360 (ff_batch7_net.cpp; same nimManager TU, VA-contiguous,
+// but moving them here needs rebrew-functions.toml rebinding outside
+// this lane). This TU holds only the five VA-contiguous accessor
+// bodies @0x254f20..0x25500c that need no NIM SDK link symbols.
 // TU: nim_manager.cpp — original NimManager class TU (see TU-boundary
 // note above; sendP2PDataMsg also in ff_batch10_net_cloud.cpp).
 // Canonical NimManager member layout (QObject-derived, vptr at +0;
