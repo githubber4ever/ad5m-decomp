@@ -88,6 +88,14 @@ public:
 
 class GetConfigFile {
 public:
+    // Stock 4B, non-polymorphic (no _ZTI/_ZTV13GetConfigFile):
+    // ctor _ZN13GetConfigFileC1Ev @0xf8358 stores Config::getInstance()
+    // at [this,#0], configFile() @0xf8374 loads [this,#0]; function-local
+    // singleton _ZZ13getConfigFilevE13getConfigFile @0x6a1fa8 (4B .bss).
+    // Empty class was 1B; canonical spelling ff_batch8_ui_dialogs.cpp/
+    // ff_batch11_mainwindow.cpp. Codegen-neutral here (only the
+    // getConfigFile()->configFile() chain is called; m_cfg unaccessed).
+    Config *m_cfg; // +0x00
     Config *configFile();
 };
 
@@ -1071,6 +1079,10 @@ public:
     // (4B .bss; machine_info.cpp) -- declared-only here, untouched
     // by this TU's bodies, so codegen is unchanged.
     static MachineInfo *instMachineInfo;
+    // Stock _ZN11MachineInfo16staticMetaObjectE @0x3e1c28 (16B .rodata;
+    // sibling MoreInfo declares its own at @0x3d6218). Declared-only
+    // here (no tr()/metaObject use in this TU), so no code emitted.
+    static const QMetaObject staticMetaObject;
     Ui::MachineInfo *ui;      // 0x14
     // SerialObject *m_serial @+0x18 (machine_info.cpp ctor 0x19ff0c
     // getInstance store, on_btnFilament 0x19e9c0 load); unused here.
