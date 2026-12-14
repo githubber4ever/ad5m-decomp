@@ -163,8 +163,15 @@ static void __attribute__((used)) touch_bss_pad()
 // SYMBOL: _Z19PowerSavingModeFilev
 CPowerSavingModeFile &PowerSavingModeFile()
 {
-    static CPowerSavingModeFile instance;
-    return instance;
+    // Stock guard/instance names embed the return-reference
+    // spelling: _ZGVZ19PowerSavingModeFilevE19PowerSavingModeFile
+    // @0x6a20d4 (4B) / _ZZ19PowerSavingModeFilevE19PowerSavingModeFile
+    // @0x6a20d8 (12B, sec26). Plain `static CPowerSavingModeFile
+    // instance` mangles _ZZ...E8instance (ours emitted that);
+    // __asm__ label pins the stock LOCAL names (both LOCAL, so
+    // no cross-TU clash either way; size/layout already matched).
+    static CPowerSavingModeFile PowerSavingModeFile __asm__("_ZZ19PowerSavingModeFilevE19PowerSavingModeFile");
+    return PowerSavingModeFile;
 }
 
 // ============================================================

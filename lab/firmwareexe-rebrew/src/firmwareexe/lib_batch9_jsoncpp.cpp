@@ -4,6 +4,7 @@
 #include <string.h>
 #include <string>
 #include <map>
+#include <ostream>
 #include <utility>
 
 // TU layout: Json (jsoncpp 1.8.4, vendored in aliyun-oss-cpp-sdk
@@ -210,11 +211,20 @@ public:
     class Factory {
     public:
         Factory();
-        virtual ~Factory();
+        // Stock _ZTVN4Json10CharReader7FactoryE @0x6165a0 (20B):
+        // [0, TI, 0, 0, __cxa_pure_virtual] -- pure dtor + pure
+        // newCharReader (cf. lib_batch7_jsoncpp.cpp spelling).
+        virtual ~Factory() = 0;
         virtual CharReader *newCharReader() const = 0;
     };
     CharReader();
-    virtual ~CharReader();
+    // Stock _ZTVN4Json10CharReaderE @0x616588 (20B, TI 8B @0x6165f0):
+    // [0, TI, 0, 0, __cxa_pure_virtual] -- pure dtor + pure parse.
+    // Non-pure dtor here emitted a 16B vtable (D1/D0 slots filled,
+    // parse slot missing); pure dtor still defined below.
+    virtual ~CharReader() = 0;
+    virtual bool parse(const char *beginDoc, const char *endDoc,
+                       Value *root, std::string *errorInfo) = 0;
 };
 
 class CharReaderBuilder : public CharReader::Factory {
@@ -227,7 +237,12 @@ public:
 class Writer {
 public:
     Writer();
-    virtual ~Writer();
+    // Stock _ZTVN4Json6WriterE @0x6168f0 (20B, TI 8B @0x6169c0):
+    // [0, TI, 0, 0, __cxa_pure_virtual] -- pure dtor + pure write.
+    // Was non-pure dtor only (16B vtable, write slot missing);
+    // cf. jsoncpp.cpp / lib_batch7_jsoncpp.cpp spellings.
+    virtual ~Writer() = 0;
+    virtual std::string write(const Value &value) = 0;
 };
 
 class StreamWriter {
@@ -235,11 +250,17 @@ public:
     class Factory {
     public:
         Factory();
+        // Stock _ZTVN4Json12StreamWriter7FactoryE @0x616938 (20B)
+        // already matched (pure newStreamWriter); dtor slots are
+        // null in stock image -- see lib_batch8_oss_jsoncpp.cpp note.
         virtual ~Factory();
         virtual StreamWriter *newStreamWriter() const = 0;
     };
     StreamWriter();
-    virtual ~StreamWriter();
+    // Stock _ZTVN4Json12StreamWriterE @0x616920 (20B, TI 8B @0x616a04):
+    // [0, TI, 0, 0, __cxa_pure_virtual] -- pure dtor + pure write.
+    virtual ~StreamWriter() = 0;
+    virtual void write(const Value &value, std::ostream *out) = 0;
 };
 
 class StreamWriterBuilder : public StreamWriter::Factory {
