@@ -348,6 +348,8 @@ public:
     bool getBindStatus();
     ConnectStatus status() const;
     void setStatus(ConnectStatus s);
+    void setConnectMode(unsigned char mode);
+    void setBindStatus(unsigned char bindStatus);
 };
 typedef OrcaMulticast::ConnectStatus OrcaConnectStatus;
 
@@ -709,6 +711,40 @@ void OrcaMulticast::setStatus(OrcaMulticast::ConnectStatus s)
     ffsdk::MutexLocker locker(&m_mutex);
     m_status = s;
 }
+
+// setBindStatus @0x210118 (530B) / setConnectMode @0x21032c (528B)
+// have no toml rows yet (toml-owning lane binds SIZE + Qt CFLAGS;
+// verified with explicit --va/--size/--symbol/--cflags: setConnectMode
+// RELOC 528/528, setBindStatus SIZE_MISMATCH 540 vs 530 -- stock
+// allocates this->r6/mode->r7 vs rebuilt r7/r5 (callee-saved
+// assignment flip) plus 7 extra instructions in the second/third
+// fromAscii sequences; left for firmwareexe-near-miss-and-exact).
+// Stock pattern (asm): MutexLocker(this+0x24) at sp+4, qDebug() <<
+// "../source/httplib/orcaMulticast.cpp" << __FUNCTION__ << "mode: "
+// << (int)mode, then strb mode to +0x21/+0x20 after ~QDebug,
+// ~MutexLocker last. Gated on the Qt include path like
+// ClientAPI::startRead above; the four accessors above are
+// unaffected under the default no-Qt cflags.
+#if defined(__has_include) && __has_include(<QtCore/QString>)
+// ADDRESS: FIRMWAREEXE 0x0021032c
+// SYMBOL: _ZN13OrcaMulticast14setConnectModeEh
+void OrcaMulticast::setConnectMode(unsigned char mode)
+{
+    ffsdk::MutexLocker locker(&m_mutex);
+    qDebug() << "../source/httplib/orcaMulticast.cpp" << __FUNCTION__ << "mode: " << (int)mode;
+    m_connectMode = mode;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00210118
+// SYMBOL: _ZN13OrcaMulticast13setBindStatusEh
+void OrcaMulticast::setBindStatus(unsigned char bindStatus)
+{
+    ffsdk::MutexLocker locker(&m_mutex);
+    qDebug() << "../source/httplib/orcaMulticast.cpp" << __FUNCTION__ << "mode: " << (int)bindStatus;
+    m_bindStatus = bindStatus;
+}
+
+#endif
 
 // ADDRESS: FIRMWAREEXE 0x00226594
 // SYMBOL: _ZN11RTMPControl12getIsConnectEv

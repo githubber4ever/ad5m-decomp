@@ -1,5 +1,15 @@
 #include <stdint.h>
 #include <string>
+// Stock nimManager.cpp was built against Qt configured with
+// QT_NO_EXCEPTIONS (qglobal.h: QT_TRY/QT_CATCH become if/else, so
+// the inlined ~QDebug/~QString in disconnectNim have cleanup-only
+// landing pads ending in __cxa_end_cleanup, no __cxa_begin_catch
+// pads; asm 0x25518a..0x2551aa). Defined before any Qt header
+// below (same pattern as ff_batch7_net.cpp ClientAPI); harmless
+// under the default no-Qt cflags (macro unused there).
+#ifndef QT_NO_EXCEPTIONS
+#define QT_NO_EXCEPTIONS
+#endif
 // TU boundary (consolidation review): class-owned TU, already
 // consolidated. Verified in firmwareExe .symtab (STT_FILE locals
 // + nm -S): all NimManager bodies are one nimManager.cpp TU --
@@ -65,6 +75,10 @@
 #if defined(__has_include) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>)
 #include <QtCore/QMetaObject>
 #include <QtCore/QObject>
+#if defined(__has_include) && __has_include(<QtCore/QDebug>)
+#include <QtCore/QDebug>
+#include <QtCore/QString>
+#endif
 #else
 struct QMetaObject {
     // Stock Qt 4.8.6 QMetaObject is 16B: _ZN10NimManager16staticMetaObjectE
@@ -126,6 +140,7 @@ public:
     void delayLogin();
     void doKickout();
     void disconnectNim();
+    void sigNimDisconnected(); // signal, defined in moc_ui_signals.cpp
     void nimLogoutSucess();
 };
 
@@ -162,6 +177,26 @@ void NimManager::doKickout()
 {
     m_kickout = false;
 }
+
+// disconnectNim @0x255014 (410B) has no toml row yet (toml-owning
+// lane binds SIZE 410 + Qt CFLAGS; verified RELOC at stock size
+// with explicit --va/--size/--symbol/--cflags, asm: qDebug() <<
+// fromAscii("../source/app/nimManager.cpp") << __FUNCTION__, then
+// strb 0 [this,#0x28], sigNimDisconnected). Gated on the Qt include
+// path like ClientAPI::startRead in ff_batch7_net.cpp: under the
+// default no-Qt cflags the stub QObject/no QDebug spellings cannot
+// emit the inlined ~QDebug/~QString cleanup pads, so the body is
+// present only in Qt builds (the seven rows above are unaffected).
+#if defined(__has_include) && __has_include(<QtCore/QDebug>)
+// ADDRESS: FIRMWAREEXE 0x00255014
+// SYMBOL: _ZN10NimManager13disconnectNimEv
+void NimManager::disconnectNim()
+{
+    qDebug() << "../source/app/nimManager.cpp" << __FUNCTION__;
+    m_connectStatus = false;
+    emit sigNimDisconnected();
+}
+#endif
 
 // Consolidated from ff_batch7_net.cpp: NIM SDK free callbacks
 // registered by registerNimCallBack @0x254f44; same nimManager.cpp
