@@ -31,7 +31,16 @@ struct QMetaObject {
 
 class QObject {
 public:
+    // Stock Qt 4.8.6 vtable order (firmwareExe _ZTV12WeightAdjust
+    // @0x3e04e8, 264B sec15 .rodata: slot0 metaObject @0x26d279,
+    // slot1 qt_metacast @0x26d2cd, slot2 qt_metacall @0x26d2f9,
+    // slot3 D1 @0x18a5c5, slot4 D0 @0x18a77d; Q_OBJECT macro in
+    // qobjectdefs.h precedes ~QObject in qobject.h): qt_metacall
+    // is slot 2 (+0x08 from vptr), not slot 0.
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual ~QObject();
 };
 
 class QWidget : public QObject {

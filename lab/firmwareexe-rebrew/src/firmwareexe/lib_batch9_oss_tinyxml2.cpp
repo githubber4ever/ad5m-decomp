@@ -304,9 +304,9 @@ public:
     virtual bool VisitExit(const XMLDocument& doc);
     virtual bool VisitEnter(const XMLElement& element, const XMLAttribute* attribute);
     virtual bool VisitExit(const XMLElement& element);
+    virtual bool Visit(const XMLDeclaration& declaration);
     virtual bool Visit(const XMLText& text);
     virtual bool Visit(const XMLComment& comment);
-    virtual bool Visit(const XMLDeclaration& declaration);
     virtual bool Visit(const XMLUnknown& unknown);
 private:
     // Canonical XMLPrinter head/tail (lib_batch7_tinyxml2.cpp /

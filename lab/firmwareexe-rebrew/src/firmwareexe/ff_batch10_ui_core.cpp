@@ -186,13 +186,18 @@ public:
     QString text() const;
 };
 
-// Stock _ZTI bases (firmwareExe .symtab/.rodata): dialog classes below
-// derive QDialog (_ZTI7QDialog @0x6a17f0, 12B) and MainWindow derives
-// QMainWindow (_ZTI11QMainWindow @0x6a12f8, 12B); verified per-class ZTI
-// base words (Print/MachineInfo/MoreInfo/GuiderPrintState/WaitMovie/
-// Confirm/ShowFileList/Settings/Filament/Home/MoreInfo all -> QDialog,
-// MainWindow -> QMainWindow). QDialog/QMainWindow add no data members
-// here, so member offsets below (QWidget size 0x14 + pads) are unchanged.
+// Stock _ZTI bases (firmwareExe .symtab): dialog classes below
+// derive QDialog (_ZTI7QDialog @0x6a17f0, 12B, sec26 .bss copy-reloc
+// from libQtGui) and MainWindow derives QMainWindow
+// (_ZTI11QMainWindow @0x6a12f8, 12B, sec26 .bss copy-reloc); the
+// per-class _ZTI<cls> objects themselves are sec15 .rodata (12B,
+// __si_class_type_info vptr @0x6a1508). Verified per-class ZTI base
+// words in .rodata (Print/MachineInfo/MoreInfo/GuiderPrintState/
+// WaitMovieDialog/ConfirmDialog/ShowFileList/Settings/Filament/Home/
+// GuiderWifi/CloudDownLoadProgress/AutoCloseDialog all base
+// 0x6a17f0=_ZTI7QDialog, MainWindow base 0x6a12f8=_ZTI11QMainWindow).
+// QDialog/QMainWindow add no data members here, so member offsets
+// below (QWidget size 0x14 + pads) are unchanged.
 class QDialog : public QWidget {
 public:
     void *qt_metacast(const char *_clname);
