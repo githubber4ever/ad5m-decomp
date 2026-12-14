@@ -17,8 +17,10 @@
 // Re-probed 2026-12-14 (rebrew 6.154.0): `source rehome
 // 0x26b538=<this file> --dry-run` refuses "does not define
 // metaObject" (metaObject body lives in moc_meta_object.cpp);
-// same for 0x26b56c/0x26b598 shapes there. Rejoining the four
-// moc rows into this TU needs rebinding those file= entries in
+// same for 0x26b56c/0x26b598 shapes there; short-name
+// `:qt_static_metacall` dry-runs here (same-file), `:metaObject`
+// still refuses (no body here). Rejoining the four moc rows
+// into this TU needs rebinding those file= entries in
 // rebrew-functions.toml via rehome (writes toml, never
 // hand-edit; toml is outside this lane's writable scope), so
 // all four rows stay split by moc-kind TU as in stock.

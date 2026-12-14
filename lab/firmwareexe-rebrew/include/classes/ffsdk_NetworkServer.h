@@ -78,7 +78,7 @@ public:
     // m_conns+0x2c (ffsdk.cpp/ff_batch9_o0_sdk2.cpp canonical; tail was
     // omitted here, understating sizeof). Ctor @0x278f58 constructs
     // the +0x2c vector via _ZNSt6vectorImSaImEEC1Ev @0x279f18, i.e.
-    // std::vector<unsigned long> (m = unsigned long, 4B on ARM32),
+    // std::vector<pthread_t> canonical in defining TUs.
     // not vector<pthread_t> — pthread_t here is also 4B unsigned
     // long, so layout/size is unchanged, only the spelling
     // (and any rebrew-matched vector ctor) differs. sizeof in
@@ -92,7 +92,7 @@ public:
     int m_backlog;   // +0x20 (setMaxConnection/maxConnection slot)
     int m_fd;        // +0x24
     pthread_t m_thread; // +0x28
-    std::vector<unsigned long> m_conns; // +0x2c (ctor vector<m> @0x279f18)
+    std::vector<pthread_t> m_conns; // +0x2c (ctor vector cluster @0x279f18)
     NetworkServer(const std::string &ip, unsigned int port, bool flag, int bufSize);
     virtual ~NetworkServer();
     void setMaxConnection(int maxConn);

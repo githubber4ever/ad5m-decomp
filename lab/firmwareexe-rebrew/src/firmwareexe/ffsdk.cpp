@@ -17,15 +17,23 @@
 // (nm -S) and -O0; crc32 @0x2793e4 is RELOC here, NOT the zlib crc32.c
 // TU (lib_batch8_zlib_minizip.c, C -O2) - distinct by flags/language.
 // Not consolidated further here (same -O0 family, stay split):
-// ffsdk rows in ff_batch8_ffsdk.cpp (27), ff_batch8_ffsdk2.cpp (10),
-// ff_batch9_o0_sdk.cpp (10), ff_batch9_o0_sdk2.cpp (6),
-// ff_batch10_o0_sdk.cpp (13), ff_batch8_o0_extra.cpp (8) all carry
-// `-O0 -std=gnu++11` while this TU's 27 bound rows carry bare `-O0`
-// (cmd_default's unbound row is `-O0 -std=gnu++11`), and
-// ff_batch11_o0_socket.cpp adds -ffunction-sections; merging needs
-// a rebrew rehome (writes rebrew-functions.toml, never hand-edit)
-// plus flag unification, and the other files are outside this
-// lane's writable scope. ffsdk_file_handle.cpp (4, bare -O0)
+// ffsdk rows in ff_batch8_ffsdk.cpp (27), ff_batch8_ffsdk2.cpp (15;
+// incl. ffupserver CloudClient/NetworkManager/UpdateServerImpl rows,
+// not only ffsdk:: -- toml file= count), ff_batch9_o0_sdk.cpp (14;
+// incl. StatusDetail/ffupserver rows), ff_batch9_o0_sdk2.cpp (8;
+// incl. NetworkManager::get, CloudClient::generateSnapshot),
+// ff_batch10_o0_sdk.cpp (13), ff_batch8_o0_extra.cpp (12; incl.
+// ffupserver rows) all carry `-O0 -std=gnu++11` while this TU's 27
+// bound rows carry bare `-O0` (cmd_default's unbound row is
+// `-O0 -std=gnu++11`), and ff_batch11_o0_socket.cpp (1 row,
+// socketThread) adds `-O0 -std=gnu++11 -ffunction-sections`;
+// merging also matches the qualified-`ffsdk::` definitions here
+// only via the short-name rehome form for single-word methods
+// (nested/ctor/dtor rows such as cmdReceived/Mutex/ZipImpl refuse
+// even that, `:` in a qualified NAME parses as a path),
+// plus flag unification and a rebrew rehome (writes
+// rebrew-functions.toml, never hand-edit), and the other files are
+// outside this lane's writable scope. ffsdk_file_handle.cpp (4, bare -O0)
 // matches these flags exactly but is likewise out of scope; no
 // definition is duplicated here. Stock TUs are per class here
 // (STT_FILE FileManager.cpp in metadata/tu-coverage.txt), not one

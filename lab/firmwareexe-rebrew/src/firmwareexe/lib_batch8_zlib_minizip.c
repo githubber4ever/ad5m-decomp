@@ -3,10 +3,13 @@
 
 // Consolidation re-verified 2026-12-14: stays split from ffsdk.cpp
 // NetworkServer::crc32 @0x2793e4 (-O0 C++) and from standalone
-// crc32.c/adler32.c TUs (-O0/-O3, different toml cflags per row);
+// crc32.c/adler32.c TUs (both -O3 per toml: crc32_combine_
+// @0x2a33b8, adler32_z @0x2a6224; no -O0 zlib row bound there --
+// the -O0 zlib rows are the lib_batch7_* twins, different file);
 // merging the two zlib units below into their stock .c TUs needs
 // `rebrew source rehome` (writes rebrew-functions.toml, never
-// hand-edit; toml outside this lane's writable scope).
+// hand-edit; toml outside this lane's writable scope; short-name
+// `:get_crc_table` rehome to this file dry-runs same-file).
 // Attribution: zlib 1.2.11 library code (pinned third_party/zlib).
 // Both rows bound to this file in rebrew-functions.toml are library
 // rows (note "zlib 1.2.11"). TU layout: two distinct zlib units
@@ -14,7 +17,8 @@
 // 0x002a6518), VA order,
 // kept together only by current rebrew bindings. Rows: -O2
 // (rebrew-functions.toml).
-// Keep separate from -O0/-O3 zlib TUs (adler32.c/crc32.c/zutil.c);
+// Keep separate from the -O3 zlib TUs (adler32.c/crc32.c; zutil.c
+// is -O2 but a different stock TU) and the -O0 lib_batch7 twins;
 // crc_table is TU-local here.
 // NOTE get_crc_table (10B, RELOC 33%): stock is movw/movt absolute
 // (0x61286c = crc_table), matching plain -O2; the 33% is the two
@@ -38,9 +42,10 @@
 // adler32_combine @0x2a651c after); no minizip body lives in this file
 // despite the filename (minizip zip-crypto twins are the -O0-attr locals in
 // ff_batch10_serial_free.cpp, C twins via unzip.c). The two rows carry
-// distinct toml cflags from the neighbouring -O3 adler32.c/crc32.c TUs, so
-// merging into those files would break flag compatibility; kept as the
-// -O2-bound zlib pair TU. Filename retained for rebrew binding stability.
+// distinct toml cflags (-O2 here) from the neighbouring -O3
+// adler32.c/crc32.c TUs, so merging into those files would break
+// flag compatibility; kept as the -O2-bound zlib pair TU.
+// Filename retained for rebrew binding stability.
 
 extern unsigned long adler32_z(unsigned long adler, const unsigned char *buf, size_t len);
 

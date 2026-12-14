@@ -32,14 +32,20 @@
 // ff_batch9_mocNN.cpp - do not fold them in here. All 22 rows
 // share identical -O2 cflags (rebrew-functions.toml); bodies are
 // already grouped by class below with stubs hoisted once.
-// Cross-file split needs `rebrew source rehome`: re-probed
-// 2026-12-14 (rebrew 6.154.0) -- rehome refuses C++ methods and
-// `source binding rebind` refuses every .cpp (missing source_ext
-// in project config, cf. ff_batch7_app.cpp/ff_batch9_final_o2.cpp).
-// Re-probed again this run: `source rehome 0x0004583c=<this file>
-// --dry-run` still refuses "does not define
-// MainWindow::startPolarCloud" (bare-name keying); no VA moved.
-// Bodies/flags unchanged. Do not merge with -O0 ffsdk/OSS TUs.
+// Cross-file split needs `rebrew source rehome` (writes
+// rebrew-functions.toml, outside this lane): re-probed 2026-12-14
+// (rebrew 6.154.0) -- qualified form `0x0004583c=<this file>`
+// refuses "does not define MainWindow::startPolarCloud", but the
+// short-name form `0x0004583c=<this file>:startPolarCloud`
+// dry-runs as a no-op (same-file), and `:startPolarCloud` to a
+// scratch copy of this TU also dry-runs -- discovery works for
+// single-word methods (MainWindow/cameraOpThread/getVSInfo-
+// Filament/changeUIForWIFIConnected/Config-free rows; nested/
+// ctor/dtor rows such as MqttCallback D0 refuse even short-name).
+// A real split still needs rehome writes plus flag-compatible
+// target TUs (mainWindow.cpp etc. are outside this lane), so no
+// VA moved here. Bodies/flags unchanged. Do not merge with -O0
+// ffsdk/OSS TUs.
 // Note: the inline mqtt::callback stubs below also emit 5 weak
 // paho-mqtt-cpp LIBRARY rows (toml VAs 0x00042fd8..0x00042fe8, 2B EXACT
 // each; D1/D2 share the 0x00042fd8 row) plus callback D0 @0x00043010
