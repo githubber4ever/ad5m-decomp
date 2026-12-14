@@ -9,6 +9,20 @@
 // ff_batch7_dtors.cpp / ff_batch7_moc.cpp and class TUs elsewhere - not
 // moved here. Default -O2 cflags (toml, no per-row overrides). Bodies
 // unchanged; do not merge with -O0 ffsdk TUs.
+// Attribution audit (match-lib): all 26 anchored bodies here are
+// first-party FUNCTION (ClientAPI/AppNetworkManager/HttpCmdManager/
+// GlobalDomainManager/VideoNetwork/OrcaMulticast/RTMPControl/Nim*
+// callbacks); none is a third-party LIBRARY symbol (this TU calls
+// librtmp/Qt QMutex/curl only via UND refs, defines no RTMP_*/std::
+// /QList symbols). Only 24 of 26 rows carry file/kind in
+// rebrew-functions.toml; nextRandom @0x001df264 and X264Encode
+// @0x002265d0 are size-only rows there (EXACT 68B / RELOC 154B on
+// rebrew test --no-promote) -- bind via `rebrew source register`
+// in the toml-owning lane, never hand-edit toml. Toolchain
+// match-lib dry-runs (Linaro 4.9.4): libstdc++.a 5 hits all already
+// LIBRARY; libgcc.a 0; libc_nonshared.a 5 unmatched (__libc_csu_init
+// @0x3975d0, __libc_csu_fini @0x397610, __stat @0x397614,
+// __fstat @0x397620, stat64 @0x39762c, 96B) -- apply in toml lane.
 
 #include <stdint.h>
 #include <stddef.h>

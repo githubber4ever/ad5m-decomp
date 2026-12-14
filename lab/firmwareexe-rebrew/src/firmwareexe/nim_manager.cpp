@@ -123,29 +123,34 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x00254f20
+// SYMBOL: _ZN10NimManager15getNimCntStatusEv
 bool NimManager::getNimCntStatus()
 {
     return m_connectStatus;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00254f28
+// SYMBOL: _ZN10NimManager16setConnectStatusEb
 void NimManager::setConnectStatus(bool status)
 {
     m_connectStatus = status;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00255000
+// SYMBOL: _ZN10NimManager10nimCleanupEv
 void NimManager::nimCleanup()
 {
 }
 
 // ADDRESS: FIRMWAREEXE 0x00255004
+// SYMBOL: _ZN10NimManager10delayLoginEv
 void NimManager::delayLogin()
 {
     m_delayLogin = false;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0025500c
+// SYMBOL: _ZN10NimManager9doKickoutEv
 void NimManager::doKickout()
 {
     m_kickout = false;
