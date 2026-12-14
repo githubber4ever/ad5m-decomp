@@ -149,6 +149,17 @@ public:
     void on_tempDec_clicked();
     void on_tempStart_clicked();
     void on_tempStop_clicked();
+    // Non-slot helpers (.symtab; not in qt_meta_data_MoreInfo):
+    // updateEnvButtonText/updateEnvLockButtonText @0x8ca3c/0x8cb00
+    // (defined ff_batch9_final_o2.cpp; switchEnv/envLock labels),
+    // doShaperCalibrateX/Y @0x8fb40/0x8fbc0 and
+    // pthreadDoPidCalibrate @0x90a20 (defined
+    // ff_batch11_moreinfo.cpp). Declared-only here (scaffold).
+    void updateEnvButtonText();
+    void updateEnvLockButtonText();
+    void doShaperCalibrateX();
+    void doShaperCalibrateY();
+    void pthreadDoPidCalibrate();
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_pidComplete()
 

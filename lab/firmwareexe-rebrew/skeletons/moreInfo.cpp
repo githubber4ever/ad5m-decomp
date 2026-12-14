@@ -1,5 +1,11 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'moreInfo.cpp'
- * Total: 117 funcs (53,350 B), unmatched: 25 funcs */
+ * Total: 117 funcs (53,350 B), unmatched: 25 funcs
+ * Layout evidence: canonical header include/classes/MoreInfo.h
+ * (QDialog ends +0x14; ui@+0x14, m_serial@+0x18, bool block
+ * +0x1c..+0x24 incl. m_field22@+0x22 ctor strb0 @0x92f6a unnamed
+ * in binary, pad +0x25..+0x27, m_servoAngle@+0x28; sizeof 0x2c).
+ * Matched bodies in ff_batch11_moreinfo.cpp /
+ * ff_batch9_final_o2.cpp. Decl-only skeleton. */
 
 // ADDRESS: 0x000325e4
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0

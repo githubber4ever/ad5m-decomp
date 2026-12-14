@@ -1,5 +1,8 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'waitTempArrive.cpp'
- * Total: 10 funcs (4,190 B), unmatched: 5 funcs */
+ * Total: 10 funcs (4,190 B), unmatched: 5 funcs
+ * Layout evidence: canonical header include/classes/
+ * WaitTempArrive.h (QDialog ends +0x14; ui@+0x14, m_serial@+0x18
+ * slot_move @0x17f57c; sizeof 0x1c). Decl-only skeleton. */
 
 // ADDRESS: 0x00037d2c
 // SYMBOL: _GLOBAL__sub_I__ZN14WaitTempArrive18instWaitTempArriveE

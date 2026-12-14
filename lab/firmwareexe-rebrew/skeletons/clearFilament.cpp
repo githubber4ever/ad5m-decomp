@@ -1,5 +1,9 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'clearFilament.cpp'
- * Total: 7 funcs (2,140 B), unmatched: 4 funcs */
+ * Total: 7 funcs (2,140 B), unmatched: 4 funcs
+ * Layout evidence: canonical header include/classes/
+ * ClearFilament.h (QWidget-derived; ui@+0x14 ctor str
+ * [r4,#20] @0x121ae0, ExtruderType arg not stored, sizeof
+ * 0x18; D1 deletes ui). Decl-only skeleton. */
 
 // ADDRESS: 0x000375f0
 // SYMBOL: _GLOBAL__sub_I__ZN13ClearFilament17instClearFilamentE

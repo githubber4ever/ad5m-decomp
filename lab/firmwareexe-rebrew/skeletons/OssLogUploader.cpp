@@ -1,5 +1,12 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'OssLogUploader.cpp'
- * Total: 13 funcs (20,066 B), unmatched: 8 funcs */
+ * Total: 13 funcs (20,066 B), unmatched: 8 funcs
+ * Layout evidence: canonical shared header
+ * include/classes/OssLogUploader.h (QObject-derived, sizeof ==
+ * sizeof(QObject) == 8; ctor @0x25d71c/dtor @0x25d740 touch only
+ * the QObject subobject, no derived member evidenced). Matched
+ * ctor/dtor bodies live in ff_batch7_extra.cpp /
+ * ff_batch8_app_helpers.cpp; makeRequestData etc. stay unmatched
+ * here (firstparty-matching lane). Decl-only skeleton. */
 
 // ADDRESS: 0x00032e94
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0
