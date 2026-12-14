@@ -165,10 +165,16 @@ public:
 
 // Verified by RTTI (_ZTI8Language base == _ZTI7QDialog).
 // Head per ff_batch8_ui_dialogs.cpp canonical decl: ui at +0x14.
-// Ctor @0x00127154: `movs r0,#24; _Znwj` (sizeof 0x18) and
-// `str r0,[r4,#20]` stores the `new Ui::Language` at +0x14 before
-// Ui_Language::setupUi. Ui::Language defined above (pressed bodies
-// access ui->btn*; clicked bodies do not).
+// Ctor @0x00127154: `movs r0,#60; _Znwj` @0x12716a (sizeof
+// Ui::Language == 15 pointers == 0x3c), `str r0,[r4,#20]`
+// @0x127178 stores the `new Ui::Language` at +0x14, later loaded
+// `ldr r0,[r4,#20]` @0x12726c for Ui_Language::setupUi. (The
+// second `movs r0,#24` @0x12717a is a QString Data alloc for
+// setWindowTitle, not Ui::Language; sizeof(Language)==0x18 is
+// proven by the `movs r0,#24; _Znwj` @0x19d672 in
+// MachineInfo::on_btnLanguage_clicked, cf. assert below.)
+// Ui::Language defined above (pressed bodies access ui->btn*;
+// clicked bodies do not).
 class Language : public QDialog {
 public:
     uint8_t pad0[0x14 - sizeof(QDialog)];
@@ -218,7 +224,7 @@ public:
     uint8_t pad0[0x14 - sizeof(QDialog)]; /* +0x04..0x13 stub-QDialog-relative; stock Qt fields unmodelled */
     Ui::SelectFilament *ui; // +0x14 (ctor str @0x1198d0, setupUi arg @0x1199c6)
     int m_temp;            // +0x18 (str [this+0x18] in on_btn*_clicked, e.g. 220 @0x1195f0)
-    Filament_Type m_type;  // +0x1c (str [this+0x1c], e.g. 1 @0x1195f2); sizeof 0x20 (printer_dialogs.cpp _Znwj 0x20 @0x11f6c4)
+    Filament_Type m_type;  // +0x1c (str [this+0x1c], e.g. 1 @0x1195f2); sizeof 0x20 (`movs r0,#32` @0x11f6be in UnloadFilament::on_showFilamentType_clicked)
     // _ZN14SelectFilament18instSelectFilamentE @0x006a2068 (.bss, 4B);
     // declaration-only here (printer_dialogs.cpp canonical decl).
     static SelectFilament *instSelectFilament;
