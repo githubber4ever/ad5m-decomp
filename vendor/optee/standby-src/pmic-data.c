@@ -41,5 +41,9 @@ __attribute__((section(".data.standby_pmic_device"))) = {
 };
 
 _Static_assert(sizeof(struct standby_pmic_range) == 16, "ARM range layout");
+/* Entry/device hold pointers: pin ARM sizes only on ILP32, as in pmic-data.h.
+ * On LP64 hosts pointers widen (56B/24B) and the unguarded asserts fail. */
+#if defined(__ILP32__) || (defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4)
 _Static_assert(sizeof(struct standby_pmic_entry) == 48, "ARM entry layout");
 _Static_assert(sizeof(struct standby_pmic_device) == 16, "ARM device layout");
+#endif
