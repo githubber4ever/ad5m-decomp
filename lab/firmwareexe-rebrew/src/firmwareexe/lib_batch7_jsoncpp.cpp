@@ -39,12 +39,9 @@
 // `rebrew source register` derives bogus _Json::Reader::good
 // symbols from the qualified names and breaks verify with
 // EXTRACT_ERROR, so do not run it on this file.
-// The C++11 move-assignment declaration is guarded (see
-// Value::operator=): under project-default flags (no -std pin, i.e.
-// gnu++98) `&&` is a compile error, so the pre-C++11 spelling is
-// asm-labelled to the same _ZN4Json5ValueaSEOS0_ symbol. Under
-// -std=gnu++11 the genuine `Value&&` spelling is used unchanged, so
-// pinned rows are byte-identical.
+// Value::operator= is genuine C++11 move-assignment (`Value&&`);
+// every TOML row pinning this TU compiles -std=gnu++11, so no
+// asm label is needed to reach _ZN4Json5ValueaSEOS0_.
 // Consolidation verdict (2026-12-14): two original TUs, one file is
 // final -- Json (0x002ad71c..0x002c7050) and OSS Json
 // (0x002fe338..0x00349f48) are VA-disjoint, same -O0 -std=gnu++11
@@ -169,20 +166,7 @@ public:
     CommentInfo *comments_;
     ptrdiff_t start_;
     ptrdiff_t limit_;
-#if __cplusplus >= 201103L
-#define JSON_VALUE_MOVE_PARAM Value &&
-#define JSON_VALUE_MOVE_ASM
-#else
-    // Pre-C++11 (project-default flags carry no -std pin): `&&` is
-    // a hard error and plain by-value operator= mangles to
-    // _ZN4Json5ValueaSES_ (vs stock _ZN4Json5ValueaSEOS0_), so the
-    // declaration is asm-labelled to the move symbol. Only reachable
-    // in bare default-flag compiles; pinned -std=gnu++11 rows expand
-    // JSON_VALUE_MOVE_PARAM to `Value &&` with no asm label.
-#define JSON_VALUE_MOVE_PARAM Value
-#define JSON_VALUE_MOVE_ASM __asm__("_ZN4Json5ValueaSEOS0_")
-#endif
-    Value &operator=(JSON_VALUE_MOVE_PARAM other) JSON_VALUE_MOVE_ASM;
+    Value &operator=(Value &&other);
     void swap(Value &other);
     bool operator<(const Value &other) const;
     bool operator>(const Value &other) const;
@@ -463,19 +447,13 @@ const char *Json::Exception::what() const throw()
     return msg_.c_str();
 }
 
-// Move-assignment: single textual declaration via
-// JSON_VALUE_MOVE_PARAM (see Value decl); expands to `Value &&other`
-// under -std=gnu++11 (pinned rows, byte-identical) or `Value other`
-// under default flags (bare `rebrew test <file>` compiles).
 // ADDRESS: FIRMWAREEXE 0x002ae6ec
 // SYMBOL: _ZN4Json5ValueaSEOS0_
-Value &Json::Value::operator=(JSON_VALUE_MOVE_PARAM other)
+Value &Json::Value::operator=(Value &&other)
 {
     other.swap(*this);
     return *this;
 }
-#undef JSON_VALUE_MOVE_PARAM
-#undef JSON_VALUE_MOVE_ASM
 
 // ADDRESS: FIRMWAREEXE 0x002aeacc
 // SYMBOL: _ZNK4Json5ValuegtERKS0_
