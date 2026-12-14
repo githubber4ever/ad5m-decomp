@@ -156,21 +156,68 @@ class QCheckBox : public QAbstractButton {
 
 class QPushButton : public QAbstractButton {
 };
+class QLabel : public QWidget {
+};
+class QToolButton : public QAbstractButton {
+};
+class QFrame : public QWidget {
+};
+class QTabWidget : public QWidget {
+};
 
 // Ui_ShowFileList field names are setupUi @0x72d24 objectNames
 // (ff_batch11_print_wifi.cpp canonical): +0x7c groupBox,
 // +0x84 listChara, +0x88 listTime, +0x8c groupBox2,
-// +0x9c selectAllBtn, +0xa4 local, +0xa8 usb.
+// +0x9c selectAllBtn, +0xa4 local, +0xa8 usb. Head/gap slots
+// +0x00..+0x78/+0x80/+0x90/+0xa0 were pad_*; recovered from
+// setupUi @0x72d24 store+setObjectName pairs (movw/movt string VA
+// then str r6,[r4,#off], e.g. +0x00 "widget" @0x39e884 store
+// @0x72db0, +0x18 "back" @0x39dcb8 store @0x73060, +0xa4 "local"
+// store @0x74178): every slot is a 4B widget pointer, typed
+// QWidget* here (QPushButton* only where canonical already did;
+// no body in this TU dereferences head slots, so offsets only).
 struct Ui_ShowFileList {
-    uint8_t pad_00[0x7c];
+    QWidget *widget;         // +0x00 "widget"
+    QWidget *widgetFile;     // +0x04 "widgetFile"
+    QWidget *label2;         // +0x08 "label2"
+    QWidget *box2;           // +0x0c "box2"
+    QWidget *tbtn2;          // +0x10 "tbtn2"
+    QWidget *box5;           // +0x14 "box5"
+    QWidget *back;           // +0x18 "back"
+    QWidget *tbtn3;          // +0x1c "tbtn3"
+    QWidget *tbtn4;          // +0x20 "tbtn4"
+    QWidget *tbtn5;          // +0x24 "tbtn5"
+    QWidget *printed2;       // +0x28 "printed2"
+    QWidget *label3;         // +0x2c "label3"
+    QWidget *label6;         // +0x30 "label6"
+    QWidget *box3;           // +0x34 "box3"
+    QWidget *printed4;       // +0x38 "printed4"
+    QWidget *tbtn1;          // +0x3c "tbtn1"
+    QWidget *printed3;       // +0x40 "printed3"
+    QWidget *box6;           // +0x44 "box6"
+    QWidget *label4;         // +0x48 "label4"
+    QWidget *label5;         // +0x4c "label5"
+    QWidget *printed6;       // +0x50 "printed6"
+    QWidget *label1;         // +0x54 "label1"
+    QWidget *box1;           // +0x58 "box1"
+    QWidget *box4;           // +0x5c "box4"
+    QWidget *tbtn6;          // +0x60 "tbtn6"
+    QWidget *printed1;       // +0x64 "printed1"
+    QWidget *printed5;       // +0x68 "printed5"
+    QWidget *pageWidget;     // +0x6c "pageWidget"
+    QWidget *label;          // +0x70 "label"
+    QWidget *up;             // +0x74 "up"
+    QWidget *down;           // +0x78 "down"
     QWidget *groupBox;       // +0x7c
-    uint8_t pad_80[4];
+    QWidget *select;         // +0x80 "select"
     QPushButton *listChara;  // +0x84
     QPushButton *listTime;   // +0x88
     QWidget *groupBox2;      // +0x8c
-    uint8_t pad_90[0x0c];
+    QWidget *selectCancel;   // +0x90 "selectCancel"
+    QWidget *deleteBtn;      // +0x94 "deleteBtn"
+    QWidget *copyBtn;        // +0x98 "copyBtn"
     QWidget *selectAllBtn;   // +0x9c
-    uint8_t pad_a0[4];
+    QWidget *widget_2;       // +0xa0 "widget_2"
     QWidget *local;          // +0xa4
     QWidget *usb;            // +0xa8
 };
@@ -254,83 +301,85 @@ void ShowFileList::refreshCheckBox(int idx, const QString &name)
 // setVisible/move/setGeometry targets here, QWidget-typed as there.
 // Kept non-derived here for the same vtable-level reason as
 // ShowFileList above (showStepDetail regresses NEAR_MATCHING).
+class SerialObject;
 class Settings {
 public:
     // Ui_Settings field names/types are the setupUi @0x834c4
-    // objectNames (settings_ui.cpp canonical Ui_Settings); slots
-    // this TU does not touch stay void* so no new ctor calls are
-    // emitted -- only offsets/names are recovered here. Used slots
-    // keep QWidget* (targets of move/setVisible/setGeometry below).
+    // objectNames (settings_ui.cpp canonical Ui_Settings:
+    // QTabWidget/QWidget/QPushButton/QToolButton/QLabel/QFrame
+    // pointer per slot); pointer size/offsets unchanged, no ctor
+    // calls emitted here. Used slots keep QWidget* (targets of
+    // move/setVisible/setGeometry below, QWidget methods).
     struct Ui {
-        void *tabWidget;         // +0x00 "tabWidget" (QTabWidget canonical)
-        void *tabManual;         // +0x04 "tabManual"
-        void *moveWidget;        // +0x08 "moveWidget"
-        void *move_y_up;         // +0x0c "move_y_up"
-        void *move_x_left;       // +0x10 "move_x_left"
-        void *move_x_right;      // +0x14 "move_x_right"
-        void *move_y_down;       // +0x18 "move_y_down"
-        void *move_z_up;         // +0x1c "move_z_up"
-        void *move_z_down;       // +0x20 "move_z_down"
-        void *xyIcon;            // +0x24 "xyIcon"
-        void *move_10;           // +0x28 "move_10"
-        void *move_50;           // +0x2c "move_50"
-        void *move_100;          // +0x30 "move_100"
-        void *move_home;         // +0x34 "move_home"
-        void *zIcon;             // +0x38 "zIcon"
-        void *xyzMutex;          // +0x3c "xyzMutex" (widget, not QMutex)
-        void *pos;               // +0x40 "pos"
-        void *yAxis;             // +0x44 "yAxis"
-        void *zAxis;             // +0x48 "zAxis"
-        void *xAxis;             // +0x4c "xAxis"
-        void *xAxis_2;           // +0x50 "xAxis_2"
-        void *yAxis_2;           // +0x54 "yAxis_2"
-        void *zAxis_2;           // +0x58 "zAxis_2"
-        void *move_test;         // +0x5c "move_test"
-        void *move_1;            // +0x60 "move_1"
-        void *tabNetwork;        // +0x64 "tabNetwork"
-        void *widget_3;          // +0x68 "widget_3"
-        void *network_eth;       // +0x6c "network_eth"
-        void *network_wifi;      // +0x70 "network_wifi"
-        void *network_host;      // +0x74 "network_host"
-        void *network_static;    // +0x78 "network_static"
-        void *network_wifi_icon; // +0x7c "network_wifi_icon"
-        void *network_eth_icon;  // +0x80 "network_eth_icon"
-        void *network_host_icon; // +0x84 "network_host_icon"
-        void *network_static_icon; // +0x88 "network_static_icon"
-        void *network_mode_icon; // +0x8c "network_mode_icon"
-        void *network_mode;      // +0x90 "network_mode"
-        void *tabCloud;          // +0x94 "tabCloud"
-        void *widget_10;         // +0x98 "widget_10"
-        void *boxPrinterOs;      // +0x9c "boxPrinterOs"
-        void *boxFlashCloud;     // +0xa0 "boxFlashCloud"
-        void *btnPrinterOs;      // +0xa4 "btnPrinterOs"
-        void *btnFlashCloud;     // +0xa8 "btnFlashCloud"
-        void *btnApp;            // +0xac "btnApp"
-        void *tabCalibration;    // +0xb0 "tabCalibration"
-        void *readyWidget;       // +0xb4 "readyWidget"
-        void *readyTip;          // +0xb8 "readyTip"
-        void *start;             // +0xbc "start"
-        void *btnBoxLevel;       // +0xc0 "btnBoxLevel"
-        void *btnBoxVitration;   // +0xc4 "btnBoxVitration" (stock spelling)
-        void *boxLevel;          // +0xc8 "boxLevel"
-        void *boxVitration;      // +0xcc "boxVitration"
-        void *boxPid;            // +0xd0 "boxPid"
-        void *btnBoxPid;         // +0xd4 "btnBoxPid"
-        void *calibrateWidget;   // +0xd8 "calibrateWidget"
-        void *stepTip;           // +0xdc "stepTip"
+        QTabWidget *tabWidget;         // +0x00 "tabWidget" (QTabWidget canonical)
+        QWidget *tabManual;         // +0x04 "tabManual"
+        QWidget *moveWidget;        // +0x08 "moveWidget"
+        QPushButton *move_y_up;         // +0x0c "move_y_up"
+        QPushButton *move_x_left;       // +0x10 "move_x_left"
+        QPushButton *move_x_right;      // +0x14 "move_x_right"
+        QPushButton *move_y_down;       // +0x18 "move_y_down"
+        QPushButton *move_z_up;         // +0x1c "move_z_up"
+        QPushButton *move_z_down;       // +0x20 "move_z_down"
+        QToolButton *xyIcon;            // +0x24 "xyIcon"
+        QToolButton *move_10;           // +0x28 "move_10"
+        QToolButton *move_50;           // +0x2c "move_50"
+        QToolButton *move_100;          // +0x30 "move_100"
+        QToolButton *move_home;         // +0x34 "move_home"
+        QToolButton *zIcon;             // +0x38 "zIcon"
+        QToolButton *xyzMutex;          // +0x3c "xyzMutex" (widget, not QMutex)
+        QPushButton *pos;               // +0x40 "pos"
+        QPushButton *yAxis;             // +0x44 "yAxis"
+        QPushButton *zAxis;             // +0x48 "zAxis"
+        QPushButton *xAxis;             // +0x4c "xAxis"
+        QPushButton *xAxis_2;           // +0x50 "xAxis_2"
+        QPushButton *yAxis_2;           // +0x54 "yAxis_2"
+        QPushButton *zAxis_2;           // +0x58 "zAxis_2"
+        QToolButton *move_test;         // +0x5c "move_test"
+        QToolButton *move_1;            // +0x60 "move_1"
+        QWidget *tabNetwork;        // +0x64 "tabNetwork"
+        QWidget *widget_3;          // +0x68 "widget_3"
+        QToolButton *network_eth;       // +0x6c "network_eth"
+        QToolButton *network_wifi;      // +0x70 "network_wifi"
+        QToolButton *network_host;      // +0x74 "network_host"
+        QToolButton *network_static;    // +0x78 "network_static"
+        QLabel *network_wifi_icon; // +0x7c "network_wifi_icon"
+        QLabel *network_eth_icon;  // +0x80 "network_eth_icon"
+        QLabel *network_host_icon; // +0x84 "network_host_icon"
+        QLabel *network_static_icon; // +0x88 "network_static_icon"
+        QLabel *network_mode_icon; // +0x8c "network_mode_icon"
+        QToolButton *network_mode;      // +0x90 "network_mode"
+        QWidget *tabCloud;          // +0x94 "tabCloud"
+        QWidget *widget_10;         // +0x98 "widget_10"
+        QLabel *boxPrinterOs;      // +0x9c "boxPrinterOs"
+        QLabel *boxFlashCloud;     // +0xa0 "boxFlashCloud"
+        QToolButton *btnPrinterOs;      // +0xa4 "btnPrinterOs"
+        QToolButton *btnFlashCloud;     // +0xa8 "btnFlashCloud"
+        QToolButton *btnApp;            // +0xac "btnApp"
+        QWidget *tabCalibration;    // +0xb0 "tabCalibration"
+        QWidget *readyWidget;       // +0xb4 "readyWidget"
+        QLabel *readyTip;          // +0xb8 "readyTip"
+        QToolButton *start;             // +0xbc "start"
+        QPushButton *btnBoxLevel;       // +0xc0 "btnBoxLevel"
+        QPushButton *btnBoxVitration;   // +0xc4 "btnBoxVitration" (stock spelling)
+        QToolButton *boxLevel;          // +0xc8 "boxLevel"
+        QToolButton *boxVitration;      // +0xcc "boxVitration"
+        QToolButton *boxPid;            // +0xd0 "boxPid"
+        QPushButton *btnBoxPid;         // +0xd4 "btnBoxPid"
+        QWidget *calibrateWidget;   // +0xd8 "calibrateWidget"
+        QLabel *stepTip;           // +0xdc "stepTip"
         QWidget *framePrePrint;  // +0xe0 "framePrePrint" (QFrame canonical)
-        void *step2_tip;         // +0xe4 "step2_tip"
-        void *step1;             // +0xe8 "step1"
-        void *step3;             // +0xec "step3"
-        void *step3_tip;         // +0xf0 "step3_tip"
-        void *step2;             // +0xf4 "step2"
-        void *step1_tip;         // +0xf8 "step1_tip"
+        QLabel *step2_tip;         // +0xe4 "step2_tip"
+        QToolButton *step1;             // +0xe8 "step1"
+        QToolButton *step3;             // +0xec "step3"
+        QLabel *step3_tip;         // +0xf0 "step3_tip"
+        QToolButton *step2;             // +0xf4 "step2"
+        QLabel *step1_tip;         // +0xf8 "step1_tip"
         QWidget *line;           // +0xfc "line" (QLabel canonical)
         QWidget *step4;          // +0x100 "step4" (QToolButton canonical)
         QWidget *step4_tip;      // +0x104 "step4_tip" (QLabel canonical)
     };
     uint8_t pad0[0x14];      // stub-QObject head (real Qt: m_serial +0x14)
-    void *m_serial;          // +0x14 (SerialObject*; canonical settings_ui.cpp)
+    SerialObject *m_serial;  // +0x14 (canonical settings_ui.cpp)
     Ui *ui;                  // +0x18
     uint8_t pad1[0x04];      // +0x1c
     int m_moveStep;          // +0x20 (on_move_1/10/50/100_clicked)
@@ -633,11 +682,25 @@ class Wifi { public: void wifiStaStart(); };
 class GuiderWifi {
 public:
     struct Ui {
-        QWidget *heatWidget;  // +0x00 "heatWidget"
-        void *pad[4];         // +0x04..+0x13
-        QWidget *widgetPage;  // +0x14 "widgetPage"
-        void *pad_18[7];      // +0x18..+0x33
-        QWidget *switchWifi; // +0x34 "switchWifi" (Ui_GuiderWifi::setupUi @0x23e188; ff_batch10_ui_core.cpp canonical, ex-w34)
+        // Ui_GuiderWifi::setupUi @0x23e188 store+setObjectName
+        // pairs (str r5,[r4,#off] after movw/movt string VA, e.g.
+        // +0x00 "heatWidget" @0x3abc5c store @0x23e250, +0x14
+        // "widgetPage" @0x3abe3c store @0x23e7b8, +0x34
+        // "switchWifi"); was pad[4]/pad_18[7] void*.
+        QWidget *heatWidget;    // +0x00 "heatWidget"
+        QWidget *label_2;       // +0x04 "label_2"
+        QWidget *tableWidget;   // +0x08 "tableWidget"
+        QWidget *chooseTip;     // +0x0c "chooseTip"
+        QWidget *showIp;        // +0x10 "showIp"
+        QWidget *widgetPage;    // +0x14 "widgetPage"
+        QWidget *labelPage;     // +0x18 "labelPage"
+        QWidget *up;            // +0x1c "up"
+        QWidget *down;          // +0x20 "down"
+        QWidget *network_wifi_icon; // +0x24 "network_wifi_icon"
+        QWidget *network_wifi;  // +0x28 "network_wifi"
+        QWidget *title_2;       // +0x2c "title_2"
+        QWidget *drop;          // +0x30 "drop"
+        QWidget *switchWifi;    // +0x34 "switchWifi"
     };
     uint8_t pad0[0x14];
     Ui *ui;              // +0x14
