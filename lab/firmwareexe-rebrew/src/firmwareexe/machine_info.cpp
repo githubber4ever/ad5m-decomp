@@ -133,6 +133,14 @@ public:
     void stop();
 };
 
+// Stub meta-object types for the declared-only statics below
+// (canonical MachineInfo statics per ff_batch11_moreinfo.cpp):
+// incomplete types suffice (no tr()/metaObject use in this TU),
+// so no code is emitted; real-Qt branch above provides the full
+// types via headers when built with the Qt include path.
+class QMetaObject;
+class QTranslator;
+
 #endif
 
 // MachineInfo layout (QDialog-derived in the binary: _ZTI11MachineInfo
@@ -168,6 +176,14 @@ public:
     // here (defined in ff_batch10_ui_core.cpp cluster); bodies
     // below never touch it, so codegen is unchanged.
     static MachineInfo *instMachineInfo;
+    // Stock _ZN11MachineInfo10translatorE @0x6a229c (4B .bss sec26,
+    // GLOBAL OBJECT): initTranslator @0x3c2c0 stores QTranslator*
+    // here (ff_batch11_moreinfo.cpp canonical). Declared-only here.
+    static QTranslator *translator;
+    // Stock _ZN11MachineInfo16staticMetaObjectE @0x3e1c28 (16B .rodata;
+    // ff_batch11_moreinfo.cpp canonical). Declared-only here (no
+    // tr()/metaObject use in this TU), so no code emitted.
+    static const QMetaObject staticMetaObject;
     Ui::MachineInfo *ui;     // +0x14 (ff_batch11_moreinfo.cpp Ui::MachineInfo widgets; base is real-QObject 8B + QWidget 12B above)
     SerialObject *m_serial;  // +0x18 (ctor 0x19ff0c getInstance store; on_btnFilament 0x19e9c0 load)
     QTimer *m_backTimer;     // +0x1c

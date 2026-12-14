@@ -552,6 +552,13 @@ public:
     // getTimeout/setTimeoutEl mangling.
     long m_timeout;       // +0x00
     long m_connectTime;   // +0x04
+    // Mutex pair per ff_batch7_net.cpp canonical (ctor @0x16c21c
+    // pthread_mutex_init at +8/+0x20; get/set bodies lock +8/+0x20
+    // via direct pthread_mutex_lock, so typed pthread_mutex_t, not
+    // ffsdk::Mutex). Unaccessed by downloadSaveToStr here, so
+    // codegen-neutral in this TU.
+    pthread_mutex_t m_timeoutMtx;  // +0x08 (24B)
+    pthread_mutex_t m_connectMtx;  // +0x20 (24B)
     static size_t write_func_buf(void *ptr, size_t size, size_t nmemb, void *userdata);
     int downloadSaveToStr(const char *url, char *out);
 };
@@ -616,17 +623,30 @@ public:
     // ConnectStatus enumerator names are not in qt_meta strings / nm
     // output (ff_batch7_net.cpp), so the empty enum is kept.
     enum ConnectStatus {};
-    // Canonical per ff_batch7_app.cpp / ff_batch7_net.cpp (ctor/dtor
-    // @0x2100xx: m_mutex dtor at +0x24 @0x20ffea, string dtors at
-    // +0x00/+0x04/+0x08/+0x0c). Head typed as bytes here: this TU
-    // defines only stop() (touches +0x3c..+0x4c only), so real
-    // std::string/ffsdk::Mutex types would add cleanup codegen.
+    // Canonical typed head per ff_batch7_net.cpp /
+    // ff_batch9_dtors_extra.cpp OrcaMulticast (ctor/dtor @0x2100xx:
+    // m_mutex dtor at +0x24 @0x20ffea, string dtors at
+    // +0x00/+0x04/+0x08/+0x0c; joinMulticast @0x210398 uses s3,
+    // leaveMulticast @0x2102a8 compares s1/s2; eight u16 sockopt
+    // words +0x10..+0x1f from ctor strh @0x210ddc..0x210e00).
+    // This TU defines only stop() (touches +0x3c..+0x4c only), so
+    // typing the head here is codegen-neutral for this TU.
     std::string m_printerName;      // +0x00 (4B std::string, ARM32)
-    uint8_t pad0[0x1c];             // +0x04..+0x1f
+    std::string s1;                 // +0x04
+    std::string s2;                 // +0x08
+    std::string s3;                 // +0x0c
+    uint16_t u16_0x10;              // +0x10
+    uint16_t u16_0x12;              // +0x12
+    uint16_t u16_0x14;              // +0x14
+    uint16_t u16_0x16;              // +0x16
+    uint16_t u16_0x18;              // +0x18
+    uint16_t u16_0x1a;              // +0x1a
+    uint16_t u16_0x1c;              // +0x1c
+    uint16_t u16_0x1e;              // +0x1e
     uint8_t m_connectMode;          // +0x20 (getConnectMode ldrb @0x20fe64)
-    bool m_bindStatus;              // +0x21 (getBindStatus ldrb @0x20fe84)
-    uint8_t pad1[2];                // +0x22..+0x23
-    ffsdk::Mutex m_mutex;      // +0x24 (24B canonical)
+    uint8_t m_bindStatus;           // +0x21 (getBindStatus ldrb @0x20fe84; setBindStatusEh strb.w raw @0x210266, no bool normalization)
+    uint8_t m_pad1[2];              // +0x22..+0x23
+    mutable ffsdk::Mutex m_mutex;   // +0x24 (24B canonical; mutable per ff_batch7_net.cpp const accessors)
     pthread_t m_tid; // +0x3c
     int m_fd1;       // +0x40
     int m_fd2;       // +0x44
@@ -841,6 +861,9 @@ public:
     int m_showListCount;       // +0x74 (getShowList remaining count @0x239b0a)
     bool m_isConnecting;       // +0x78 (ff_batch11_dialogs.cpp canonical)
 
+    // Signal per qt_meta_data_GuiderWifi (methodCount 24,
+    // signalCount 1, index 0; ff_batch11_dialogs.cpp/printer_dialogs.cpp).
+    void sig_hideOneLableDialog(); // signal, index 0
     void showList();
     void hideOneLableDialog();
 };
