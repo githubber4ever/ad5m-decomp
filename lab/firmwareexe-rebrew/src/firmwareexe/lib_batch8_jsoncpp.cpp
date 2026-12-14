@@ -232,10 +232,13 @@ private:
     // document_ accumulated string, indentString_ current indent.
     // Binary writeIndent @0x2c3e40: string ops at this+0x10
     // (document_) and this+0x14 (indentString_); writeWithIndent
-    // @0x2c3eb4 appends to this+0x10. Prefix 0x10 holds
-    // childValues_/rightMargin_/field state untouched by this TU
-    // (kept as named pad region; offsets unchanged).
-    uint8_t pad_prefix_[0x10]; // +0x00 childValues_/rightMargin_ state
+    // @0x2c3eb4 appends to this+0x10. Prefix per upstream
+    // StyledWriter: childValues_ (Offsets vector, 0x0c) +0x00,
+    // rightMargin_ (uint32) +0x0c -- untouched by this TU, declared
+    // (not pad) so the layout is canonical; offsets unchanged.
+    struct Offsets { uint32_t m_; uint32_t n_; uint32_t index_; };
+    Offsets childValues_;  // +0x00 (12B vector payload in upstream)
+    uint32_t rightMargin_; // +0x0c
     std::string document_;    // +0x10
     std::string indentString_; // +0x14 (writeIndent appends to this)
 };

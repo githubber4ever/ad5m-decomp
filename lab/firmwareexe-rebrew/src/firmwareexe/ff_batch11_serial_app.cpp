@@ -133,6 +133,17 @@ public:
     std::string m_s24; // +0x24
     std::string m_s28; // +0x28
     std::string m_s2c; // +0x2c
+    // Trailing fields per canonical ff_batch10_net_cloud.cpp
+    // HttpCmdManager (m_u30 +0x30, m_u38 +0x38, m_u40 +0x40,
+    // m_u48 +0x48, m_net +0x50). Declared only here: this TU's
+    // getRequestInfo touches +0x24..+0x2c only, so codegen is
+    // unchanged; they keep sizeof/offsets canonical (no evidenced
+    // names/types beyond canonical widths -- m_* names kept).
+    uint64_t m_u30; // +0x30
+    uint32_t m_u38; // +0x38
+    uint64_t m_u40; // +0x40
+    uint64_t m_u48; // +0x48
+    void *m_net;    // +0x50 (AppNetworkManager* in canonical TU)
 
     bool isMqttOnline();
     bool getRequestInfo(std::string &a, std::string &b, std::string &c);
@@ -185,6 +196,11 @@ public:
     uint64_t m_nextRefreshMs; // +0x48
     uint64_t m_rngState;      // +0x50
     uint32_t m_emptyDataCount; // +0x58
+    // Trailing field per canonical ff_batch10_net_cloud.cpp /
+    // global_domain_manager.cpp (ctor 0x1dec3c m_net=new
+    // AppNetworkManager(10); dtor deletes it). Declared only:
+    // this TU's bodies touch +0x40/+0x48/+0x58, so unchanged.
+    void *m_net;              // +0x5c (AppNetworkManager* canonical)
 
     void resetEmptyDataCount();
     bool isLanded();

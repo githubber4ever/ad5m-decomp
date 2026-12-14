@@ -225,7 +225,21 @@ public:
     uint8_t pad0[0x10];
     SerialObject *m_serial; // +0x14 (vptr + pad0)
     SettingsUi *ui;         // +0x18
-    uint8_t pad1c[0x40 - 0x1c];
+    // Canonical interior per settings_ui.cpp/ff_batch11_kb_temp.cpp
+    // (same offsets): +0x1c pad, m_moveStep +0x20, m_cameraStatus
+    // +0x24, m_cameraVideoStatus +0x25, m_x/y/zPos +0x28..+0x34,
+    // m_x/y/zLimit +0x34..+0x40. Untouched by this TU's bodies.
+    uint8_t pad1c[0x04];          // +0x1c
+    int m_moveStep;               // +0x20
+    bool m_cameraStatus;          // +0x24
+    bool m_cameraVideoStatus;     // +0x25
+    uint8_t pad26[0x28 - 0x26];   // +0x26..+0x28
+    float m_xPos;                 // +0x28
+    float m_yPos;                 // +0x2c
+    float m_zPos;                 // +0x30
+    float m_xLimit;               // +0x34
+    float m_yLimit;               // +0x38
+    float m_zLimit;               // +0x3c
     float m_recommendX;     // +0x40 (ff_batch11_kb_temp.cpp m_unk40)
     float m_recommendY;     // +0x44 (ff_batch11_kb_temp.cpp m_unk44)
     int m_remainSeconds;    // +0x48 (ff_batch11_kb_temp.cpp: countdown in
@@ -246,6 +260,10 @@ public:
     // m_cameraWidgetInited / ff_batch9_app_o2c.cpp m_cameraTabActive:
     // on_tabWidget_currentChanged clears it for tabs 0/1/default,
     // initSettingCameraWidget sets it, changeCameraPage gates on it)
+    bool m_isCameraInit;          // +0x1f1 (settings_ui.cpp: tested
+                                  // @0x75db4, set @0x75de4)
+    bool m_cameraOpenRequested;   // +0x1f2 (settings_ui.cpp: set
+                                  // @0x75ddc before openCamera)
 
     void setMainWindowButtonEnable(bool a, bool b, bool c, bool d, bool e, bool f);
     void initSettingCalibrationWidget();
@@ -289,6 +307,12 @@ void Settings::on_zAutoStop_clicked()
 
 class AppClient {
 public:
+    // Head type/doc only (codegen-neutral rename): +0x00..+0x2dc
+    // head pad holds canonical ff_batch10_net_cloud.cpp AppClient
+    // interior (QObject head +0x00..0x08, AppRegInfo/AppPostStatus,
+    // m_s198..+0x2c0 strings, mutexes +0x304/+0x31c in that TU's
+    // view). Only the two slots this TU touches are named; the
+    // intervening bytes stay pad (no evidenced split here).
     uint8_t pad0[0x2dc];
     bool m_quickPost;       // +0x2dc (app_client.cpp m_quickPost:
     // getQuickPost/setQuickPost under m_quickPostMutex at +0x334;
