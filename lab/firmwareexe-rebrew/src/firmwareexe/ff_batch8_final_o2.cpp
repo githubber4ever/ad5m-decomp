@@ -90,6 +90,27 @@ public:
 class QCheckBox : public QAbstractButton {
 };
 
+class QPushButton : public QAbstractButton {
+};
+
+// Ui_ShowFileList field names are setupUi @0x72d24 objectNames
+// (ff_batch11_print_wifi.cpp canonical): +0x7c groupBox,
+// +0x84 listChara, +0x88 listTime, +0x8c groupBox2,
+// +0x9c selectAllBtn, +0xa4 local, +0xa8 usb.
+struct Ui_ShowFileList {
+    uint8_t pad_00[0x7c];
+    QWidget *groupBox;       // +0x7c
+    uint8_t pad_80[4];
+    QPushButton *listChara;  // +0x84
+    QPushButton *listTime;   // +0x88
+    QWidget *groupBox2;      // +0x8c
+    uint8_t pad_90[0x0c];
+    QWidget *selectAllBtn;   // +0x9c
+    uint8_t pad_a0[4];
+    QWidget *local;          // +0xa4
+    QWidget *usb;            // +0xa8
+};
+
 namespace ffsdk {
 class Mutex {
 public:
@@ -130,9 +151,9 @@ public:
     uint8_t pad_34[4];              // +0x34
     QString m_curPath;              // +0x38 (4B stub QString word)
     uint8_t pad_3c[4];              // +0x3c
-    void *ui;                       // +0x40 (Ui_ShowFileList* canonical)
-    void *m_clickBtns[6];           // +0x44 (QPushButton* canonical)
-    void *m_bgFrames[6];            // +0x5c (QWidget* canonical)
+    Ui_ShowFileList *ui;        // +0x40 (Ui_ShowFileList canonical)
+    QPushButton *m_clickBtns[6]; // +0x44
+    QWidget *m_bgFrames[6];      // +0x5c
     QCheckBox *m_checkBox[6];       // +0x74 .. +0x8c (ff_batch11_print_wifi.cpp)
     uint8_t pad_8c[0xbc - 0x8c];    // +0x8c
     int m_sortType;                 // +0xbc (listTime/listChara sort state)
@@ -249,7 +270,9 @@ public:
     Ui *ui;                  // +0x18
     uint8_t pad1[0x04];      // +0x1c
     int m_moveStep;          // +0x20 (on_move_1/10/50/100_clicked)
-    uint8_t pad2[0x04];      // +0x24 (m_cameraStatus +0x24, m_cameraVideoStatus +0x25)
+    bool m_cameraStatus;       // +0x24 (settings_ui.cpp canonical)
+    bool m_cameraVideoStatus;  // +0x25
+    uint8_t pad2[0x02];        // +0x26..+0x27
     float m_xPos;            // +0x28
     float m_yPos;            // +0x2c
     float m_zPos;            // +0x30
@@ -376,6 +399,9 @@ int DownLoadFile::downloadSaveToStr(const char *url, char *out)
 
 class OrcaMulticast {
 public:
+    // ConnectStatus enumerator names are not in qt_meta strings / nm
+    // output (ff_batch7_net.cpp), so the empty enum is kept.
+    enum ConnectStatus {};
     // Canonical per ff_batch7_app.cpp / ff_batch7_net.cpp (ctor/dtor
     // @0x2100xx: m_mutex dtor at +0x24 @0x20ffea, string dtors at
     // +0x00/+0x04/+0x08/+0x0c). Head typed as bytes here: this TU
@@ -386,13 +412,13 @@ public:
     uint8_t m_connectMode;          // +0x20 (getConnectMode ldrb @0x20fe64)
     bool m_bindStatus;              // +0x21 (getBindStatus ldrb @0x20fe84)
     uint8_t pad1[2];                // +0x22..+0x23
-    uint8_t m_mutex_bytes[0x18];    // +0x24 (ffsdk::Mutex 24B canonical)
+    ffsdk::Mutex m_mutex;      // +0x24 (24B canonical)
     pthread_t m_tid; // +0x3c
     int m_fd1;       // +0x40
     int m_fd2;       // +0x44
     int m_fd3;       // +0x48
     int m_fd4;       // +0x4c
-    int m_status;    // +0x50 (ConnectStatus; status() ldr @0x20fed4)
+    ConnectStatus m_status; // +0x50 (status() ldr @0x20fed4)
 
     int stop();
 };
@@ -459,7 +485,8 @@ public:
     ffsdk::Mutex m_runningMutex;    // +0x68 (camera_ui.cpp)
     ffsdk::Mutex pad_mtx5;          // +0x80 (unnamed Mutex slot)
     bool m_cameraRunning;           // +0x98 (ctor strb 0 under m_runningMutex)
-    uint8_t pad_99[0x03];           // +0x99 (+0x9b strb in ctor)
+    uint8_t pad_99[0x02];           // +0x99..+0x9a
+    bool m_flag9b;                  // +0x9b (ctor strb 0; ff_batch9_final_o2.cpp canonical)
     CameraBase *m_control;          // +0x9c (new CameraControl; CameraBase* view here)
 
     void closeCamera() throw();
@@ -505,6 +532,28 @@ public:
 // widgetPage hidden when the tail page holds <= 6 entries.
 // Kept non-derived here for the same vtable-level reason as
 // ShowFileList above (hideOneLableDialog regresses NEAR_MATCHING).
+// WifiInfo/Wifi below are canonical WIFINAMESPACE layouts
+// (ff_batch11_print_wifi.cpp): WifiInfo 0x24B at +0x3c, Wifi* +0x64.
+namespace WIFINAMESPACE {
+enum WifiSignalLevel { SIGNAL_LEVEL_0 = 0 };
+enum WifiLockFlag { LOCK_FLAG_0 = 0 };
+enum eap_method { EAP_METHOD_0 = 0 };
+enum eap_phase_authentication { EAP_PHASE2_0 = 0 };
+enum WI_FI_key_mgmt { KEY_MGMT_0 = 0 };
+class WifiInfo {
+public:
+    QString m_ssid;
+    QString m_password;
+    QString m_identity;
+    eap_method m_eapMethod;
+    eap_phase_authentication m_eapPhase2;
+    WifiLockFlag m_locked;
+    WifiSignalLevel m_signalLevel;
+    WI_FI_key_mgmt m_wifiMgmt;
+    QString m_connect;
+};
+class Wifi { public: void wifiStaStart(); };
+} // namespace WIFINAMESPACE
 class GuiderWifi {
 public:
     struct Ui {
@@ -512,7 +561,7 @@ public:
         void *pad[4];         // +0x04..+0x13
         QWidget *widgetPage;  // +0x14 "widgetPage"
         void *pad_18[7];      // +0x18..+0x33 (w34 at +0x34 in printer_dialogs.cpp Ui)
-        void *w34;            // +0x34 (closeKeyboard/enableSwitch target)
+        QWidget *w34;            // +0x34 (closeKeyboard/enableSwitch target; printer_dialogs.cpp Ui)
     };
     uint8_t pad0[0x14];
     Ui *ui;              // +0x14
@@ -530,9 +579,9 @@ public:
     uint8_t m_apList_bytes[0x08]; // +0x28 (std::list<wifi_ap_t> canonical)
     uint8_t pad2[0x08];        // +0x30
     QString m_connectedSsid;   // +0x38 (4B stub QString word)
-    uint8_t m_wifiInfo_bytes[0x24]; // +0x3c (WifiInfo canonical)
+    WIFINAMESPACE::WifiInfo m_wifiInfo; // +0x3c (0x24B -> +0x60)
     uint8_t pad3[0x04];        // +0x60
-    void *m_wifi;              // +0x64 (Wifi* canonical)
+    WIFINAMESPACE::Wifi *m_wifi; // +0x64 (doInitWifi @0x237600)
     bool m_isScanning;         // +0x68 (endInitWiFiListAndShow strb @0x237820)
     uint8_t pad4[3];           // +0x69
     int m_pageIndex;           // +0x6c (printer_dialogs.cpp)

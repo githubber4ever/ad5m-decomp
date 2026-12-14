@@ -46,6 +46,12 @@ public:
 // QWidget directly -- same slot, layout-irrelevant for a declaration-only TU.
 class WeightAdjust : public QDialog {
 public:
+    // Dtor evidence: ff_batch7_dtors.cpp WeightAdjustD0/D1 (noinline
+    // dtor_cleanup(this)); moc_metacall.cpp WeightAdjust declares
+    // virtual ~WeightAdjust(). No member is accessed in this TU, so
+    // no data layout is claimed here (same slot surface as
+    // ff_batch7_ui.cpp WeightAdjust::on_close_clicked decl).
+    virtual ~WeightAdjust();
     void on_close_clicked();
     void getWeightValue();
     void on_H1_clicked();

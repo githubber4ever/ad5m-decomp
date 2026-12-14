@@ -45,6 +45,15 @@ struct caseSensitiveLess {
 typedef std::map<std::string, std::string, caseInsensitiveLess> MapCI;
 typedef std::map<std::string, std::string, caseSensitiveLess> MapCS;
 
+// Http::Method enumerators (lib_batch9_oss_methods.cpp:346).
+namespace Http {
+enum Method { HttpMethod_Get, HttpMethod_Head, HttpMethod_Post,
+              HttpMethod_Put, HttpMethod_Delete, HttpMethod_Connect,
+              HttpMethod_Options, HttpMethod_Patch, HttpMethod_Trace };
+}
+// RuleStatus (lib_batch9_oss_methods.cpp / lib_batch8_oss_sdk.cpp).
+enum RuleStatus { RuleStatus_Enabled = 0, RuleStatus_Disabled = 1 };
+
 // TransferProgressD1 @0x2d7bc4 bl _ZNSt8functionIFvjxxPvEED1Ev (+0x00);
 // 20B total: std::function(16B) + void* UserData (cf.
 // lib_batch9_oss_dtors_pic.cpp / oss_sdk.cpp TransferProgress).
@@ -79,9 +88,9 @@ public:
 private:
     std::string m_bucket_;  // +0x00 (lib_batch9_oss_methods.cpp)
     std::string m_key_;     // +0x04
-    uint8_t p0_[4];         // +0x08
+    Http::Method m_method_; // +0x08 (C1 @0x30ac44, methods TU)
     ObjectMetaData meta_;   // +0x0c
-    MapCS m3_;
+    MapCS m_parameters_; // +0x3c (parameters, methods TU)
 };
 // ADDRESS: FIRMWAREEXE 0x002ea2f8
 // SYMBOL: _ZN12AlibabaCloud3OSS27GeneratePresignedUrlRequestD1Ev
@@ -256,7 +265,7 @@ class LifeCycleExpiration {
 public:
     ~LifeCycleExpiration();
 private:
-    uint8_t p0_[4];                 // +0x00 (m_days uint32 in methods TU)
+    uint32_t m_days; // +0x00 (methods-TU m_days)
     std::string m_createdBeforeDate_; // +0x04
 };
 // ADDRESS: FIRMWAREEXE 0x0031bb2c
@@ -287,12 +296,13 @@ private:
     // +0x40 (push 0x35b78c).
     std::string m_id_;                        // +0x00
     std::string m_prefix_;                    // +0x04
-    uint8_t p0_[4];                           // +0x08 (status)
+    RuleStatus m_status_; // +0x08 (RuleStatus)
     LifeCycleExpiration m_expiration_;        // +0x0c
     std::vector<LifeCycleTransition> m_transitions_; // +0x14
     LifeCycleExpiration m_abortMultipartUpload_;     // +0x20
     std::vector<Tag> m_tags_;                 // +0x28
-    uint8_t p1_[4];                           // +0x34: bool +0x34, pad
+    bool m_expiredObjectDeleteMarker; // +0x34 (strb @0x35b770)
+    uint8_t p1_[3];                       // +0x35..+0x37
     LifeCycleExpiration m_noncurrentVersionExpiration_; // +0x38
     std::vector<LifeCycleTransition> m_noncurrentVersionTransitions_; // +0x40
 };

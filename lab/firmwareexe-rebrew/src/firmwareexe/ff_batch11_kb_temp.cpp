@@ -1073,13 +1073,16 @@ void Keyboard::on_point_clicked()
     get_key_letter(".");
 }
 
+// Ui::SetTempDialog partial: label +0x1c, numberClear +0x54
+// (on_numberClear_{pressed,released} ldr [ui,#0x54]). Only those
+// two widgets are accessed in this TU; interior stays pad.
 namespace Ui {
 class SetTempDialog {
 public:
     uint8_t pad0[0x1c];
-    QLabel *label;
+    QLabel *label;             // +0x1c
     uint8_t pad1[0x54 - 0x20];
-    QPushButton *numberClear;
+    QPushButton *numberClear;  // +0x54
 };
 }
 
@@ -1274,13 +1277,15 @@ void SetTempDialog::on_numberClear_released()
     ui->numberClear->setIcon(QIcon(ICON_PATH + "main/clear.png"));
 }
 
+// Ui::CustomTemp partial: label +0x18, numberClear +0x50
+// (on_numberClear_* ldr [ui,#0x50]).
 namespace Ui {
 class CustomTemp {
 public:
     uint8_t pad0[0x18];
-    QLabel *label;
+    QLabel *label;             // +0x18
     uint8_t pad1[0x50 - 0x1c];
-    QPushButton *numberClear;
+    QPushButton *numberClear;  // +0x50
 };
 }
 
@@ -1469,14 +1474,18 @@ void CustomTemp::on_numberClear_released()
     ui->numberClear->setIcon(QIcon(ICON_PATH + "main/clear.png"));
 }
 
+// Ui::ExtruderTypeInfo partial: btnType1..4 at +0x04/+0x08/+0x0c/+0x10
+// in btnType1,2,4,3 declaration order (on_btnType*_ bodies ldr
+// those slots); slot bodies use ui->btnTypeN names, so the
+// 4-before-3 order is evidenced, not a typo to reorder.
 namespace Ui {
 class ExtruderTypeInfo {
 public:
     uint8_t pad0[0x4];
-    QPushButton *btnType1;
-    QPushButton *btnType2;
-    QPushButton *btnType4;
-    QPushButton *btnType3;
+    QPushButton *btnType1; // +0x04
+    QPushButton *btnType2; // +0x08
+    QPushButton *btnType4; // +0x0c
+    QPushButton *btnType3; // +0x10
 };
 }
 

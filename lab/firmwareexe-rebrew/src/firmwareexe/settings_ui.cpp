@@ -303,6 +303,13 @@ class NetworkWifi : public QDialog {
 public:
     static NetworkWifi *instNetworkWifi; // _ZN11NetworkWifi15instNetworkWifiE
     // sizeof 0x88; pads -0x0c total under real Qt (pad0b).
+    // Canonical interior (ff_batch11_print_wifi.cpp NetworkWifi):
+    // ui +0x14, two QString words +0x18/+0x1c (ctor @0xdd068),
+    // m_wifiStationStatusCache int +0x24 (Config::
+    // getWifiStationStatus widened by ctor @0xdd2b2). Named by
+    // comment only here: a named field at +0x24/+0x14 regresses
+    // showNetworkWifi/Static to 145/146B NEAR_MATCHING (verified),
+    // so the pad spans stay unnamed in this TU.
     uint8_t pad0[0x04]; // +0x08 after vptr+d_ptr (stub)
     uint8_t pad0b[
 #ifdef SETTINGS_UI_REAL_QT
@@ -345,7 +352,10 @@ public:
 };
 class NetworkStatic : public QDialog {
 public:
-    // sizeof 0x24; -0x0c under real Qt.
+    // Canonical (ff_batch11_dialogs.cpp): ui +0x14, m_inputEnabled
+    // +0x18, m_editType +0x1c; sizeof 0x24. Named by comment only:
+    // typed fields here regress showNetworkStatic to 145/146B
+    // NEAR_MATCHING (verified), as with NetworkWifi above.
     uint8_t pad[
 #ifdef SETTINGS_UI_REAL_QT
         0x10
