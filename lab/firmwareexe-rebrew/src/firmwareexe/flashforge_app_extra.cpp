@@ -149,15 +149,49 @@ class WifiInfo; // full definition after QString below (by-value member)
 
 namespace Ui {
 class Home;
-// Ui::SetTempDialog partial per ff_batch11_kb_temp.cpp canonical
-// (label +0x1c, numberClear +0x54; on_numberClear ldr [ui,#0x54]).
-// Pointer-sized member below; interior pads are unaccessed slots.
+// Ui::SetTempDialog per Ui_SetTempDialog::setupUi @0x1182b0:
+// store [ui,#off] before setObjectName, ctor PLT in parens
+// (QWidget 0x313e8, QLabel 0x30cd8, QToolButton 0x2efc8) --
+// widget@+0x00, title@+0x04, cancel@+0x08, ok@+0x0c, label@+0x10,
+// decrease@+0x14, increase@+0x18, temp@+0x1c (QLabel;
+// on_decrease ldr r1,[r3,#28] @0x116636 through ui+0x1c, so the
+// former `label` spelling at +0x1c is that QLabel slot; setupUi
+// names it "temp" @0x118944), stop@+0x20, widgetNumber@+0x24,
+// number1@+0x28, number2@+0x2c, number3@+0x30, number6@+0x34,
+// number4@+0x38, number5@+0x3c, number9@+0x40, number7@+0x44,
+// number8@+0x48, number0@+0x4c, numberDelete@+0x50,
+// numberClear@+0x54 (on_numberClear ldr [ui,#0x54] @0x1175b8).
+// All slots 4B pointers; spelling the +0x00..+0x10 and
+// +0x20..+0x50 heads (was pad0/pad1) changes no offset/codegen
+// in this TU (only close/sig_sendValue bodies here). +0x10 is
+// the setupUi "label" QLabel -- kept named `label` at +0x10 and
+// the +0x1c slot named `temp` per setupUi; the ff_batch11 canonical
+// called +0x1c `label` because it dereferences it as the temp
+// display, so `label` (+0x1c) alias is noted, not renamed.
 class SetTempDialog {
 public:
-    uint8_t pad0[0x1c];
-    QLabel *label;             // +0x1c
-    uint8_t pad1[0x54 - 0x20];
-    QPushButton *numberClear;  // +0x54
+    QWidget *widget;         // +0x00 "widget" (setupUi @0x118378)
+    QLabel *title;           // +0x04 "title" (setupUi @0x118418)
+    QToolButton *cancel;     // +0x08 "cancel" (setupUi @0x1184e2)
+    QToolButton *ok;         // +0x0c "ok" (setupUi @0x118588)
+    QLabel *label;           // +0x10 "label" (setupUi @0x118632)
+    QToolButton *decrease;   // +0x14 "decrease" (setupUi @0x11880e)
+    QToolButton *increase;   // +0x18 "increase" (setupUi @0x1188a4)
+    QLabel *temp;            // +0x1c "temp" (setupUi @0x118944; ff_batch11_kb_temp.cpp `label` +0x1c deref)
+    QToolButton *stop;       // +0x20 "stop" (setupUi @0x1189e8)
+    QWidget *widgetNumber;   // +0x24 "widgetNumber" (setupUi @0x118a92)
+    QToolButton *number1;    // +0x28 "number1" (setupUi @0x118b2c)
+    QToolButton *number2;    // +0x2c "number2" (setupUi @0x118bcc)
+    QToolButton *number3;    // +0x30 "number3" (setupUi @0x118c6c)
+    QToolButton *number6;    // +0x34 "number6" (setupUi @0x118d10)
+    QToolButton *number4;    // +0x38 "number4" (setupUi @0x118db0)
+    QToolButton *number5;    // +0x3c "number5" (setupUi @0x118e54)
+    QToolButton *number9;    // +0x40 "number9" (setupUi @0x118ef4)
+    QToolButton *number7;    // +0x44 "number7" (setupUi @0x118f98)
+    QToolButton *number8;    // +0x48 "number8" (setupUi @0x11903c)
+    QToolButton *number0;    // +0x4c "number0" (setupUi @0x1190e0)
+    QToolButton *numberDelete; // +0x50 "numberDelete" (setupUi @0x119180)
+    QPushButton *numberClear;  // +0x54 "numberClear" (setupUi @0x119286; type per ff_batch11 canonical QPushButton*)
 };
 } // namespace Ui
 
@@ -299,16 +333,32 @@ public:
     static MainWindow *instMainWindow;
 };
 
+// SetTempType (Home.h/SetTempDialog.h canonical; TEMP_EXTRUDER_L=2,
+// TEMP_PLATFORM=3 per ff_batch8_settings_ui.cpp Home handlers,
+// stored at +0x1c by on_extruderL/on_platform). 0/1 not evidenced.
+enum SetTempType {
+    TEMP_EXTRUDER_L = 2,
+    TEMP_PLATFORM = 3
+};
+
 class Home : public QDialog { // _ZTI4Home base _ZTI7QDialog (ff_batch9_moc17.cpp _ZTV4Home)
 // No data members accessed in this TU. Canonical head per
-// ff_batch11_mainwindow.cpp Home (Ui::Home *ui +0x14, proven
-// 0x28B allocation with tail pad +0x18..+0x28) spelled so the
-// layout matches siblings; Ui::Home* is opaque here (pointer-sized,
-// no member access in this TU).
+// Home.h/ff_batch10_ui_core.cpp Home (sizeof 0x28; ctor
+// _ZN4HomeC1EP7QWidget @0x646f0: Ui alloc str [this+0x14],
+// SerialObject::getInstance() str [this+0x18] @0x648a4,
+// SetTempType 0 str [this+0x1c] @0x64884, QMovie new str
+// [this+0x20] @0x648e6; +0x24/+0x25 bool toggles ctor strb 1
+// @0x64886/@0x6488e have no evidenced name, so they stay a pad
+// they already were inside padTail -- same size, no codegen
+// change). Ui::Home* is opaque here (pointer-sized, no member
+// access in this TU); QMovie/SerialObject pointer-sized too.
 public:
     uint8_t pad0[0x10]; // stub QDialog 4B vs 0x14 real
     Ui::Home *ui;   // +0x14 (ff_batch11_mainwindow.cpp canonical Ui::Home*)
-    uint8_t padTail[0x28 - 0x18]; // +0x18..+0x28 proven allocation size
+    SerialObject *m_serial; // +0x18 (Home.h; ff_batch10_ui_core.cpp m_serial +0x18; was padTail)
+    SetTempType m_tempType; // +0x1c (Home.h; ctor str @0x64884; was padTail)
+    QMovie *m_movie;        // +0x20 (Home.h; ctor new+store @0x648e6; was padTail)
+    uint8_t padTail[0x28 - 0x24]; // +0x24..+0x28 (unnamed bool toggles, Home.h field_0x24/25)
     void on_extruderL_clicked();
     void on_platform_clicked();
     void on_extruderAdm_clicked();
@@ -461,9 +511,11 @@ class PreBuild : public QDialog { // _ZTI8PreBuild base _ZTI7QDialog
 public:
     uint8_t pad0[0x10];
     Ui_PreBuild *ui; // +0x14 (canonical, ff_batch11_print_wifi.cpp PreBuild ui +0x14)
-    uint8_t pad_18[4];       // +0x18
+    uint8_t pad_18[4];       // +0x18 (unattested slot, PreBuild.h)
     QString m_filePath;      // +0x1c (ff_batch11_print_wifi.cpp canonical)
-    uint8_t pad20[0x7c - 0x20]; // +0x20..+0x7c
+    uint8_t pad20[0x28 - 0x20]; // +0x20..+0x28 (unattested slots, PreBuild.h)
+    int m_count;             // +0x28 (PreBuild.h/ff_batch11_print_wifi.cpp: zeroes @ctor, gates ui->up/down; was inside pad20)
+    uint8_t pad2c[0x7c - 0x2c]; // +0x2c..+0x7c (unattested slots, PreBuild.h)
     bool m_bLevel;           // +0x7c (ff_batch11_print_wifi.cpp; layout-only here)
 
     void sig_endUncompress();
@@ -475,6 +527,7 @@ public:
 };
 typedef char PreBuild_ui_at_0x14[__builtin_offsetof(PreBuild, ui) == 0x14 ? 1 : -1];
 typedef char PreBuild_path_at_0x1c[__builtin_offsetof(PreBuild, m_filePath) == 0x1c ? 1 : -1];
+typedef char PreBuild_count_at_0x28[__builtin_offsetof(PreBuild, m_count) == 0x28 ? 1 : -1];
 typedef char PreBuild_level_at_0x7c[__builtin_offsetof(PreBuild, m_bLevel) == 0x7c ? 1 : -1];
 
 // ADDRESS: FIRMWAREEXE 0x000999dc
@@ -516,19 +569,36 @@ void PreBuild::on_boxLevel_clicked()
 // sections); no forward Ui decls needed here.
 class NetworkWifi : public QDialog { // _ZTI11NetworkWifi base _ZTI7QDialog
 public:
-    // Nested Ui per canonical ff_batch11_print_wifi.cpp /
-    // ff_batch8_settings_ui.cpp NetworkWifi::Ui. Slot +0x24 per
-    // Ui_NetworkWifi::setupUi _ZN14Ui_NetworkWifi7setupUiEP7QDialog
-    // @0xe3acc: QToolButtonC1 PLT 0x2efc8 @0xe420c, store [ui,#0x24]
-    // @0xe4214, setObjectName "switchWifi" (VA 0x3ac32c) @0xe4218;
-    // closeKeyboard/enableSwitch load ui+0x24 @0xdc750. +0x14
-    // widgetPage per setupUi store @0xe3acc (hideOneLableDialog
-    // @0xdf9fc loads [this+0x14] then [ui+0x14]).
+    // Nested Ui per Ui_NetworkWifi::setupUi @0xe3acc (store
+    // [ui,#off] before setObjectName; ctor PLT in parens):
+    // heatWidget@+0x00 (QWidget 0x313e8, "heatWidget" @0x3abc5c,
+    // store @0xe3b58), label_2@+0x04 (QLabel 0x30cd8, @0xe3bca),
+    // tableWidget@+0x08 (PLT 0x2fed8, @0xe3c42), chooseTip@+0x0c
+    // (QLabel, @0xe3cc2), showIp@+0x10 (QLabel, @0xe3e7e),
+    // widgetPage@+0x14 (QWidget, @0xe3fde; hideOneLableDialog
+    // @0xdf9fc loads [this+0x14] then [ui+0x14]), labelPage@+0x18
+    // (QToolButton 0x2efc8, @0xe4064), up@+0x1c (QToolButton,
+    // @0xe4110), down@+0x20 (QToolButton, @0xe4192),
+    // switchWifi@+0x24 (QToolButton, @0xe4214; closeKeyboard/
+    // enableSwitch load ui+0x24 @0xdc750), label@+0x28 (QLabel,
+    // @0xe42d6), title@+0x2c (PLT 0x322c8 QPushButton, @0xe4342).
+    // All 4B pointers; spelling pads changes no offset/codegen
+    // here (only switchWifi dereferenced in this TU). tableWidget
+    // ctor PLT 0x2fed8 unidentified by name in this TU, typed as
+    // QWidget* pointer slot (syntactic only, no deref here).
     struct Ui {
-        uint8_t pad_00[0x14];
-        QWidget *widgetPage; // +0x14
-        uint8_t pad18[0x24 - 0x18];
-        QToolButton *switchWifi; // +0x24
+        QWidget *heatWidget;  // +0x00 "heatWidget" (setupUi @0xe3b58)
+        QLabel *label_2;      // +0x04 "label_2" (setupUi @0xe3bca)
+        QWidget *tableWidget; // +0x08 "tableWidget" (setupUi @0xe3c42; PLT 0x2fed8)
+        QLabel *chooseTip;    // +0x0c "chooseTip" (setupUi @0xe3cc2)
+        QLabel *showIp;       // +0x10 "showIp" (setupUi @0xe3e7e)
+        QWidget *widgetPage;  // +0x14 "widgetPage" (setupUi @0xe3fde)
+        QToolButton *labelPage; // +0x18 "labelPage" (setupUi @0xe4064)
+        QToolButton *up;      // +0x1c "up" (setupUi @0xe4110)
+        QToolButton *down;    // +0x20 "down" (setupUi @0xe4192)
+        QToolButton *switchWifi; // +0x24 "switchWifi" (setupUi @0xe4214)
+        QLabel *label;        // +0x28 "label" (setupUi @0xe42d6)
+        QPushButton *title;   // +0x2c "title" (setupUi @0xe4342; QPushButton PLT 0x322c8)
     };
     // firmwareExe .symtab: _ZN11NetworkWifi15instNetworkWifiE @0x6a1e2c,
     // OBJECT GLOBAL sec26 (.bss), size 4 (cf. instMainWindow @0x6a1878
@@ -632,13 +702,20 @@ void SetTempDialog::on_stop_clicked()
 
 namespace Ui {
 struct SetParameter {
-    uint8_t pad_00[0x08];
-    QWidget *cancel;    // +0x08 "cancel" (setupUi @0x1288b0)
-    QWidget *ok;        // +0x0c "ok"
-    QWidget *label;     // +0x10 "label"
-    QWidget *decrease;  // +0x14 "decrease"
-    QWidget *increase;  // +0x18 "increase"
-    QLabel *value; // +0x1c (ff_batch11_dialogs.cpp Ui::SetParameter value)
+    // Ui_SetParameter::setupUi @0x1288b0 stores (ctor PLT):
+    // widget@+0x00 (QWidget 0x313e8, @0x128978), title@+0x04
+    // (QLabel 0x30cd8, @0x128a18), cancel@+0x08 (QToolButton,
+    // @0x128ae2), ok@+0x0c, label@+0x10, decrease@+0x14,
+    // increase@+0x18, value@+0x1c (QLabel, @0x128f3c). Was
+    // pad_00 + QWidget* head -- same offsets/codegen here.
+    QWidget *widget;    // +0x00 "widget" (setupUi @0x128978)
+    QLabel *title;      // +0x04 "title" (setupUi @0x128a18)
+    QWidget *cancel;    // +0x08 "cancel" (setupUi @0x128ae2)
+    QWidget *ok;        // +0x0c "ok" (setupUi @0x128b84)
+    QWidget *label;     // +0x10 "label" (setupUi @0x128c2a)
+    QWidget *decrease;  // +0x14 "decrease" (setupUi @0x128e06)
+    QWidget *increase;  // +0x18 "increase" (setupUi @0x128e9c)
+    QLabel *value; // +0x1c "value" (setupUi @0x128f3c; ff_batch11_dialogs.cpp Ui::SetParameter value)
 };
 } // namespace Ui
 
