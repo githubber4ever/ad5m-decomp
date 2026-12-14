@@ -169,6 +169,15 @@ def stage_model_overlay(
     if not src.is_dir():
         raise FileNotFoundError(f"Overlay source directory does not exist: {src}")
 
+    # Resolve the splashes source up front: the staging rmtree/copytree below
+    # must not delete it (splashes inside the output tree), and the output
+    # must not be staged inside it (stale entries would be re-staged).
+    sp_src_resolved: Path | None = None
+    if splashes_dir is not None:
+        sp_src_resolved = Path(splashes_dir).resolve()
+        if not sp_src_resolved.is_dir():
+            raise FileNotFoundError(f"Splashes directory does not exist: {sp_src_resolved}")
+
     out_dir = Path(out_dir)
     # Reject a symlink at the output path itself: resolve() would silently
     # retarget the destructive rmtree/copytree onto the link's target.
@@ -179,6 +188,15 @@ def stage_model_overlay(
         raise ValueError(f"Output directory {dst} must not be inside overlay source {src}")
     if dst in src.parents:
         raise ValueError(f"Output directory {dst} must not contain overlay source {src}")
+    if sp_src_resolved is not None:
+        if dst == sp_src_resolved or sp_src_resolved in dst.parents:
+            raise ValueError(
+                f"Output directory {dst} must not be inside splashes source {sp_src_resolved}"
+            )
+        if dst in sp_src_resolved.parents:
+            raise ValueError(
+                f"Output directory {dst} must not contain splashes source {sp_src_resolved}"
+            )
 
     if dst.exists():
         if not dst.is_dir():
@@ -197,6 +215,11 @@ def stage_model_overlay(
         raise FileNotFoundError(f"Missing source printer config for {model}: {printer_src}")
 
     if printer_src != printer_dst:
+        # copytree(symlinks=True) preserves overlay symlinks: copy2 onto a
+        # symlinked printer.cfg would overwrite the link target outside dst
+        # before include validation rejects it. Replace the link itself.
+        if printer_dst.is_symlink():
+            printer_dst.unlink()
         shutil.copy2(printer_src, printer_dst)
 
     # Remove model-variant template file so staged /opt/config has only active printer.cfg + includes.
@@ -233,14 +256,25 @@ def stage_model_overlay(
 
     # Optionally stage generated splashes into /opt/splashes/ inside the rootfs.
     staged_splashes: list[str] = []
-    if splashes_dir is not None:
-        sp_src = Path(splashes_dir).resolve()
-        if not sp_src.is_dir():
-            raise FileNotFoundError(f"Splashes directory does not exist: {sp_src}")
+    if sp_src_resolved is not None:
+        sp_src = sp_src_resolved
         sp_dst = dst / "opt" / "splashes"
+        # copytree preserved any overlay opt/splashes symlink: mkdir/copy2
+        # through it would write outside dst. Replace the link with a dir.
+        if sp_dst.is_symlink():
+            sp_dst.unlink()
         sp_dst.mkdir(parents=True, exist_ok=True)
         for item in sorted(sp_src.iterdir()):
-            if item.is_file() and item.suffix in (".img", ".bmp"):
+            if item.is_file() and item.suffix.lower() in (".img", ".bmp"):
+                if item.is_symlink():
+                    # Stage the link target's bytes only when the target
+                    # stays inside the splashes source; never read through
+                    # a link out of the (possibly generated) splashes tree.
+                    target = item.resolve()
+                    if target != sp_src and sp_src not in target.parents:
+                        raise ValueError(
+                            f"Splash asset must not be a symbolic link outside {sp_src}: {item}"
+                        )
                 shutil.copy2(item, sp_dst / item.name)
                 staged_splashes.append(f"opt/splashes/{item.name}")
 

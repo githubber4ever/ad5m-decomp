@@ -10,9 +10,16 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def _has_binutils(prefix):
+    # Test runs gcc/ld/objcopy/nm; gcc alone is not sufficient (a partial
+    # toolchain install or gcc-only CROSS_COMPILE would fail mid-test
+    # instead of skipping/falling back, cf. test_stock_optee_cpu_control).
+    return all(shutil.which(prefix + t) for t in ('gcc', 'ld', 'objcopy', 'nm'))
+
+
 def _find_cross():
     env = os.environ.get('CROSS_COMPILE', '')
-    if env and shutil.which(env + 'gcc'):
+    if env and _has_binutils(env):
         return env
     # Pinned 5.3.1 is preferred for byte-identical hashes in environments
     # that vendor it; staged 4.9.4 produces identical bytes for this runtime.
@@ -21,7 +28,7 @@ def _find_cross():
         ROOT / 'build/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-',
         ROOT / 'build/toolchains/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-',
     ):
-        if Path(str(cand) + 'gcc').is_file():
+        if _has_binutils(str(cand)):
             return str(cand)
     return env or str(
         ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'
@@ -32,7 +39,7 @@ CROSS = _find_cross()
 SOURCE = ROOT / 'vendor/optee/standby-src/runtime'
 
 
-@unittest.skipUnless(shutil.which(CROSS + 'gcc') and shutil.which('qemu-arm'),
+@unittest.skipUnless(_has_binutils(CROSS) and shutil.which('qemu-arm'),
                      'pinned Linaro 5.3.1/4.9.4 and qemu-arm required')
 class StandbyRuntimeTests(unittest.TestCase):
     def test_full_linked_block_and_quotient_remainder_edges(self):
