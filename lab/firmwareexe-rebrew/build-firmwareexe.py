@@ -444,8 +444,8 @@ def main() -> int:
         fname = va_to_file.get(va)
         if not fname:
             # Fallback: many verified rows carry file= in the toml but no
-            # // ADDRESS: annotation in source (9,112 such rows at audit;
-            # 8,523 also lack file=). Annotation stays authoritative
+            # // ADDRESS: annotation in source (589 such rows at last
+            # --verify; 8,525 also lack file=). Annotation stays authoritative
             # when present; the toml file is used only as a monitored
             # fallback so those functions are not silently dropped.
             toml_file = val.get("file", "")

@@ -41,7 +41,7 @@ enum Filament_Type {
 #if defined(__has_include) && __has_include(<QtCore/QString>) && __has_include(<QtCore/QObject>) && __has_include(<QtGui/QWidget>) && __has_include(<QtGui/QDialog>) && __has_include(<QtGui/QToolButton>)
 // Real Qt 4.8.6 headers (rebrew_functions.toml rows for this TU carry
 // no include path, so this branch is taken only when the caller adds
-// -I../../build/upstream-libs/qt-4.8.6/include; verified: all 24
+// -I../../build/upstream-libs/qt-4.8.6/include; verified: all 37
 // rows stay RELOC with the real QString, whose inline ~QString()
 // (qstring.h:880) emits the same ldrex/strex deref the former local
 // stub spelled with inline asm -- see ff_batch8_ui_dialogs.cpp).
