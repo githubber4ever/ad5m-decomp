@@ -175,6 +175,7 @@ public:
     // (_ZN5ffsdk5Utils14isThreadExistsEm, `m` = unsigned long;
     // pthread_t is unsigned long on ARM32 eglibc, so mangling and
     // call sites here are unchanged).
+    static std::string combine(const std::string &dir, const std::string &name);
     static bool isThreadExists(unsigned long tid);
     static int createThread(pthread_t *tid, void *(*func)(void *), void *arg, unsigned int stackSize);
     static std::string trim(const std::string &str);
@@ -191,9 +192,53 @@ struct unz_global_info_s {
 };
 typedef struct unz_global_info_s unz_global_info;
 
+struct tm_zip_s {
+    unsigned int tm_sec;
+    unsigned int tm_min;
+    unsigned int tm_hour;
+    unsigned int tm_mday;
+    unsigned int tm_mon;
+    unsigned int tm_year;
+    unsigned int tm_unused1;
+    unsigned int tm_unused2;
+    unsigned int tm_unused3;
+};
+
+struct unz_file_info_s {
+    unsigned int version_made_by;      /* +0x00 */
+    unsigned int version_needed;       /* +0x04 */
+    unsigned int flag_bits;            /* +0x08 */
+    unsigned int compression_method;   /* +0x0c */
+    unsigned int dos_date;             /* +0x10 */
+    unsigned long crc;                 /* +0x14 */
+    unsigned long compressed_size;     /* +0x18 */
+    unsigned long uncompressed_size;   /* +0x1c */
+    unsigned long size_filename;       /* +0x20 */
+    unsigned long size_extrafield;     /* +0x24 */
+    unsigned long size_comment;        /* +0x28 */
+    unsigned int disk_number_start;    /* +0x2c */
+    unsigned int internal_fa;          /* +0x30 */
+    unsigned long external_fa;         /* +0x34 */
+    struct {
+        unsigned int tm_sec;
+        unsigned int tm_min;
+        unsigned int tm_hour;
+        unsigned int tm_mday;
+        unsigned int tm_mon;
+        unsigned int tm_year;
+    } modified_date;                   /* +0x38 (0x18) */
+};
+
 extern "C" {
 int unzGetGlobalInfo(void *file, unz_global_info *pInfo);
 int unzGoToNextFile(void *file);
+int unzGetCurrentFileInfo(void *file, unz_file_info_s *file_info, char *filename, unsigned long size_filename, void *extrafield, unsigned long sizeExtrafield, char *comment, unsigned long sizeComment);
+int unzOpenCurrentFilePassword(void *file, const char *password);
+unsigned long unzReadCurrentFile(void *file, void *buf, unsigned long len);
+int unzCloseCurrentFile(void *file);
+int zipOpenNewFileInZip3(void *file, const char *filename, const void *pTime, const void *extrafield, const void *comment, int a5, int a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13, const char *password, unsigned long crc);
+int zipWriteInFileInZip(void *file, const void *buf, unsigned int len);
+int zipCloseFileInZip(void *file);
 }
 
 // Canonical minizip spellings (lib_batch7_zlib_minizip.c definition
@@ -209,9 +254,11 @@ class ZipImpl {
 public:
     int compress(void *handle, const std::string &src, const std::string &filename, const std::string &zipFileName);
     int compress(const std::string &src, const std::string &dst, const std::string &pwd);
+    int compressFile(void *handle, const std::string &filepath, const std::string &filename, const std::string &password, bool zip64);
     int uncompress(void *uf, const std::string &filename, const std::string &unzipDir);
     int uncompressFile(void *uf, const std::string &filename, const std::string &unzipDir);
     int getFileCrc(const std::string &filename, unsigned char *buf, unsigned long size_buf, unsigned long &result_crc);
+    int fileTime(const std::string &filename, tm_zip_s &tmzip);
 };
 
 enum FileType {
@@ -247,6 +294,8 @@ public:
     std::string m_fileName; // +0x00
     pthread_t m_thread;     // +0x04
 
+    static std::string filePath(const std::string &filename);
+    static std::string fileName(const std::string &filename);
     static FileType type(const std::string &path);
     static int _removeDir(const std::string &path, bool keepRoot);
     static int copy(const std::string &src, const std::string &dst,
@@ -950,6 +999,119 @@ int ffsdk::ZipImpl::compress(const std::string &src, const std::string &dst, con
     int ret = compress(handle, filename, "", pwd);
     zipClose(handle, 0);
     return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0027c554
+// SYMBOL: _ZN5ffsdk7ZipImpl8compressEPvRKSsS3_S3_
+int ffsdk::ZipImpl::compress(void *handle, const std::string &src, const std::string &filename, const std::string &zipFileName)
+{
+    if (handle == 0) {
+        fprintf(stderr, "src/ZipImpl.cpp[%d]: invalid zFile in compressFolder\n", 89);
+        return -1;
+    }
+    std::string path = Utils::combine(src, filename);
+    FileType type = FileManager::type(path);
+    if (type == TYPE_NONE) {
+        fprintf(stderr, "src/ZipImpl.cpp[%d]: not vaild file type, %d\n", 95, type);
+        return -1;
+    }
+    int ret = 0;
+    if (type == TYPE_FILE) {
+        std::string file(src);
+        std::string name(filename);
+        if (name.empty() == false) {
+            file = FileManager::filePath(src);
+            name = FileManager::fileName(src);
+        }
+        ret = compressFile(handle, name, file, zipFileName, false);
+    } else if (type == TYPE_DIR) {
+        std::string dirFile(src);
+        std::string dirName(filename);
+        if (dirName.empty() == false) {
+            dirFile = FileManager::filePath(src);
+            dirName = FileManager::fileName(src);
+        }
+        DIR *dir = opendir(path.c_str());
+        if (dir == 0) {
+            fprintf(stderr, "src/ZipImpl.cpp[%d]: opendir (%s) error, %s\n", 118, path.c_str(), strerror(*__errno_location()));
+            return -1;
+        }
+        bool isEmptyDir = true;
+        struct dirent64 *entry;
+        while ((entry = readdir64(dir)) != 0) {
+            if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0) {
+                continue;
+            }
+            isEmptyDir = false;
+            std::string entryName(entry->d_name);
+            std::string sub = Utils::combine(dirName, entryName);
+            ret = compress(handle, dirName, sub, dirFile);
+        }
+        closedir(dir);
+        if (isEmptyDir) {
+            std::string emptyDir = dirFile + "/";
+            std::string emptyPassword = "";
+            ret = compressFile(handle, emptyDir, dirFile, emptyPassword, true);
+        }
+        return ret;
+    }
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0027c98c
+// SYMBOL: _ZN5ffsdk7ZipImpl12compressFileEPvRKSsS3_S3_b
+int ffsdk::ZipImpl::compressFile(void *handle, const std::string &filepath, const std::string &filename, const std::string &password, bool zip64)
+{
+    if (handle == 0) {
+        fprintf(stderr, "src/ZipImpl.cpp[%d]: invalid zFile in compressFile\n", 141);
+        return -1;
+    }
+    char buf[16384];
+    unsigned long crc = 0;
+    int err = 0;
+    std::string fullPath = Utils::combine(filepath, filename);
+    if (!filename.empty()) {
+        err = getFileCrc(fullPath, (unsigned char *)buf, 16384, crc);
+    }
+    tm_zip_s tmzip;
+    memset(&tmzip, 0, sizeof(tmzip));
+    fileTime(fullPath, tmzip);
+    err = zipOpenNewFileInZip3(handle, filename.c_str(), &tmzip, 0, 0, 0, 0, 0, 8, -1, 0, -15, 8, 0, password.empty() ? 0 : password.c_str(), crc);
+    if (err != 0) {
+        fprintf(stderr, "src/ZipImpl.cpp[%d]: zipOpenNewFileInZip3 ", 164);
+        return -1;
+    }
+    if (!zip64) {
+        FILE *fin = fopen(fullPath.c_str(), "rb");
+        if (fin == 0) {
+            fprintf(stderr, "src/ZipImpl.cpp[%d]: fopen (%s) error\n", 171, fullPath.c_str());
+            zipCloseFileInZip(handle);
+            return -1;
+        }
+        unsigned long size_read = 0;
+        do {
+            err = 0;
+            size_read = fread(buf, 1, 16384, fin);
+            if (size_read < 16384 && feof(fin) == 0) {
+                fprintf(stderr, "src/ZipImpl.cpp[%d]: error in reading %s\n", 181, fullPath.c_str());
+                err = -1;
+            }
+            if (size_read > 0) {
+                err = zipWriteInFileInZip(handle, buf, size_read);
+                if (err < 0) {
+                    fprintf(stderr, "src/ZipImpl.cpp[%d]: error in writing %s in the zipfile\n", 188, fullPath.c_str());
+                }
+            }
+        } while (err == 0 && size_read != 0);
+        if (fin != 0) {
+            fclose(fin);
+        }
+    }
+    err = zipCloseFileInZip(handle);
+    if (err != 0) {
+        fprintf(stderr, "src/ZipImpl.cpp[%d]: error in closing (%s) in zif file", 200, filename.c_str());
+    }
+    return err;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0027cdac
