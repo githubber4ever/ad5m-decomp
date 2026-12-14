@@ -51,7 +51,7 @@ namespace Json {
 // accessors below touch it here, so the bytes stay opaque.
 class Value {
 public:
-    uint8_t m_value[0x18];
+    uint8_t pad[0x18]; // canonical per ff_batch8_config_set.cpp Json::Value
     bool isMember(const char *key) const;
     Value &operator[](const char *key);
     Value &operator=(const Value &other);
@@ -78,27 +78,27 @@ public:
     union {
         uint8_t raw[0x2f0];
         struct {
-            uint8_t m_rootJson_raw[0x18];              // +0x000
+            uint8_t m_rootJson[0x18];              // +0x000
             int m_logLevel;                            // +0x018
-            uint8_t m_logSaveDir_raw[4];               // +0x01c std::string slot
-            uint8_t m_logJson_raw[0x18];               // +0x020
+            uint8_t m_logSaveDir[4];               // +0x01c std::string slot
+            uint8_t m_logJson[0x18];               // +0x020
             bool m_leftFilamentDetect;                 // +0x038
             bool m_rightFilamentDetect;                // +0x039
             bool m_buzzerStatus;                       // +0x03a
             bool m_ledStatus;                          // +0x03b
-            uint8_t m_lanModeCode_raw[4];              // +0x03c std::string slot
+            uint8_t m_lanModeCode[4];              // +0x03c std::string slot
             double m_extruderCalibrationValue;          // +0x040 (ff_batch9_config_str typed)
             float m_filamentCumulative;                // +0x048
             int m_nozzleTempDifferentValue;            // +0x04c
             int m_printerTotalTime;                    // +0x050
             int m_xyzProtectTotalTime;                 // +0x054
-            uint8_t m_printerLanguage_raw[4];          // +0x058 std::string slot
-            uint8_t m_printerSerialNumber_raw[4];      // +0x05c std::string slot
-            uint8_t m_printerName_raw[4];              // +0x060 std::string slot
-            uint8_t m_selectExtruder_raw[4];           // +0x064 std::string slot
-            uint8_t m_printerLocalName_raw[4];         // +0x068 std::string slot
-            uint8_t m_extruderTypeInfo_raw[4];         // +0x06c std::string slot
-            uint8_t m_fileModifyTime_raw[4];           // +0x070 std::string slot
+            uint8_t m_printerLanguage[4];          // +0x058 std::string slot
+            uint8_t m_printerSerialNumber[4];      // +0x05c std::string slot
+            uint8_t m_printerName[4];              // +0x060 std::string slot
+            uint8_t m_selectExtruder[4];           // +0x064 std::string slot
+            uint8_t m_printerLocalName[4];         // +0x068 std::string slot
+            uint8_t m_extruderTypeInfo[4];         // +0x06c std::string slot
+            uint8_t m_fileModifyTime[4];           // +0x070 std::string slot
             int m_brightness;                          // +0x074
             bool m_fanStatus;                          // +0x078
             uint8_t m_reserved79_[0x3];                // +0x079..0x07b alignment gap (typed view never accessed; getters use raw+off)
@@ -124,30 +124,30 @@ public:
             float m_levelPrintPointZ;                  // +0x0a0
             uint8_t m_reservedA4_[0x4];                // +0x0a4..0x0a7 alignment gap
             unsigned long long m_cmdLastMsgId;         // +0x0a8 (ff_batch9_config_str typed)
-            uint8_t m_generalJson_raw[0x18];           // +0x0b0
+            uint8_t m_generalJson[0x18];           // +0x0b0
             bool m_flashCloudStatus;                   // +0x0c8
             uint8_t m_reservedC9_[0x3];                // +0x0c9..0x0cb alignment gap
-            uint8_t m_flashCloudAccount_raw[4];        // +0x0cc std::string slot
-            uint8_t m_flashCloudRegCode_raw[4];        // +0x0d0 std::string slot
-            uint8_t m_flashCloudServerUrl_raw[4];      // +0x0d4 std::string slot
-            uint8_t m_flashCloudJson_raw[0x18];        // +0x0d8
+            uint8_t m_flashCloudAccount[4];        // +0x0cc std::string slot
+            uint8_t m_flashCloudRegCode[4];        // +0x0d0 std::string slot
+            uint8_t m_flashCloudServerUrl[4];      // +0x0d4 std::string slot
+            uint8_t m_flashCloudJson[0x18];        // +0x0d8
             bool m_polarCloudStatus;                   // +0x0f0
             uint8_t m_reservedF1_[0x3];                // +0x0f1..0x0f3 alignment gap
-            uint8_t m_polarCloudAccount_raw[4];        // +0x0f4 std::string slot
-            uint8_t m_polarCloudPINCode_raw[4];        // +0x0f8 std::string slot
-            uint8_t m_polarCloudSerialNo_raw[4];       // +0x0fc std::string slot
-            uint8_t m_polarCloudJson_raw[0x18];        // +0x100
+            uint8_t m_polarCloudAccount[4];        // +0x0f4 std::string slot
+            uint8_t m_polarCloudPINCode[4];        // +0x0f8 std::string slot
+            uint8_t m_polarCloudSerialNo[4];       // +0x0fc std::string slot
+            uint8_t m_polarCloudJson[0x18];        // +0x100
             bool m_printerOsStatus;                    // +0x118
             uint8_t m_reserved119_[0x3];               // +0x119..0x11b alignment gap
-            uint8_t m_printerOsCode_raw[4];            // +0x11c std::string slot
-            uint8_t m_printerOsToken_raw[4];           // +0x120 std::string slot
+            uint8_t m_printerOsCode[4];            // +0x11c std::string slot
+            uint8_t m_printerOsToken[4];           // +0x120 std::string slot
             uint8_t m_reserved124_[0x4];               // +0x124..0x127 alignment gap
-            uint8_t m_printerOsJson_raw[0x18];         // +0x128
+            uint8_t m_printerOsJson[0x18];         // +0x128
             float m_cameraDelay;                       // +0x140
             bool m_cameraStatus;                       // +0x144
             bool m_cameraVideoStatus;                  // +0x145
             uint8_t m_reserved146_[0x2];               // +0x146..0x147 alignment gap
-            uint8_t m_cameraJson_raw[0x18];            // +0x148
+            uint8_t m_cameraJson[0x18];            // +0x148
             bool m_wifiHotspotStatus;                  // +0x160
             bool m_wifiStationStatus;                // +0x161
             bool m_ethernetStatus;                     // +0x162
@@ -155,52 +155,52 @@ public:
             bool m_networkUdhcpcStatus;                // +0x164
             bool m_networkManualStatus;                // +0x165
             uint8_t m_reserved166_[0x2];               // +0x166..0x167 alignment gap
-            uint8_t m_networkIp_raw[4];                // +0x168 std::string slot
-            uint8_t m_networkGateway_raw[4];           // +0x16c std::string slot
-            uint8_t m_networkNetmask_raw[4];           // +0x170 std::string slot
-            uint8_t m_networkDns_raw[4];               // +0x174 std::string slot
-            uint8_t m_networkJson_raw[0x18];           // +0x178
+            uint8_t m_networkIp[4];                // +0x168 std::string slot
+            uint8_t m_networkGateway[4];           // +0x16c std::string slot
+            uint8_t m_networkNetmask[4];           // +0x170 std::string slot
+            uint8_t m_networkDns[4];               // +0x174 std::string slot
+            uint8_t m_networkJson[0x18];           // +0x178
             float m_leftExtruderXOffset;               // +0x190
             float m_leftExtruderYOffset;               // +0x194
             float m_leftExtruderZOffset;                 // +0x198
             float m_zProbeOffset;                      // +0x19c
-            uint8_t m_leftExtruderOffsetJson_raw[0x18]; // +0x1a0
+            uint8_t m_leftExtruderOffsetJson[0x18]; // +0x1a0
             bool m_webConsoleFirst;                    // +0x1b8
             uint8_t m_reserved1B9_[0x3];               // +0x1b9..0x1bb alignment gap
-            uint8_t m_webConsoleUser_raw[4];           // +0x1bc std::string slot
-            uint8_t m_webConsolePass_raw[4];           // +0x1c0 std::string slot
+            uint8_t m_webConsoleUser[4];           // +0x1bc std::string slot
+            uint8_t m_webConsolePass[4];           // +0x1c0 std::string slot
             uint8_t m_reserved1C4_[0x4];               // +0x1c4..0x1c7 alignment gap
-            uint8_t m_webConsoleJson_raw[0x18];        // +0x1c8
+            uint8_t m_webConsoleJson[0x18];        // +0x1c8
             // +0x1e0..0x267 web-console-info/user block, named per
             // ff_batch9_config_str typed view (8B slots, offsets exact).
-            uint8_t m_info_str_1e0_raw[4];               // +0x1e0 string slot
-            uint8_t m_info_str_1e4_raw[4];               // +0x1e4 string slot
-            uint8_t m_info_str_1e8_raw[4];               // +0x1e8 string slot
+            uint8_t m_info_str_1e0[4];               // +0x1e0 string slot
+            uint8_t m_info_str_1e4[4];               // +0x1e4 string slot
+            uint8_t m_info_str_1e8[4];               // +0x1e8 string slot
             int m_info_int_1ec[7];                       // +0x1ec..0x207
             int m_info_int_208;                          // +0x208
-            uint8_t m_info_str_20c_raw[4];               // +0x20c string slot (canonical m_info_str_20c, ff_batch9_config_str.cpp/ff_batch8_config_set.cpp)
-            uint8_t m_info_str_210_raw[4];               // +0x210 string slot
-            uint8_t m_info_str_214_raw[4];               // +0x214 string slot
+            uint8_t m_info_str_20c[4];               // +0x20c string slot (canonical m_info_str_20c, ff_batch9_config_str.cpp/ff_batch8_config_set.cpp)
+            uint8_t m_info_str_210[4];               // +0x210 string slot
+            uint8_t m_info_str_214[4];               // +0x214 string slot
             int m_info_int_218;                          // +0x218 (=200, canonical m_info_int_218)
-            uint8_t m_info_str_21c_raw[4];               // +0x21c string slot ("idle")
+            uint8_t m_info_str_21c[4];               // +0x21c string slot ("idle")
             int m_info_int_220;                          // +0x220
-            uint8_t m_info_str_224_raw[4];               // +0x224 string slot
+            uint8_t m_info_str_224[4];               // +0x224 string slot
             int m_filamentType;                          // +0x228
-            uint8_t m_filament_raw[4];                   // +0x22c string slot
-            uint8_t m_filamentConfigJson_raw[0x18];      // +0x230 Json::Value slot
-            uint8_t m_userName_raw[4];                   // +0x248 string slot
-            uint8_t m_userImage_raw[4];                  // +0x24c string slot
-            uint8_t m_appUserInfoJson_raw[0x18];         // +0x250 Json::Value slot
-            uint8_t m_platformAppUrl_raw[4];           // +0x268 std::string slot
-            uint8_t m_platformHealthxUrl_raw[4];       // +0x26c std::string slot
-            uint8_t m_bootstrapUrl_raw[4];             // +0x270 std::string slot (canonical m_bootstrapUrl, ff_batch10_small.cpp)
-            uint8_t m_cloudDomain_raw[4];               // +0x274 std::string slot (region_domains s0 cloud_domain; also second write slot of setPlatformAppUrl, ff_batch8_config_set.cpp:1068)
-            uint8_t m_mqttDomain_raw[4];                 // +0x278 (region_domains s1 mqtt_domain)
-            uint8_t m_ossDomain_raw[4];                  // +0x27c (s2 oss_domain)
-            uint8_t m_cdnDomain_raw[4];                  // +0x280 (s3 cdn_domain)
-            uint8_t m_apiDomain_raw[4];                  // +0x284 (s4 api_domain)
+            uint8_t m_filament[4];                   // +0x22c string slot
+            uint8_t m_filamentConfigJson[0x18];      // +0x230 Json::Value slot
+            uint8_t m_userName[4];                   // +0x248 string slot
+            uint8_t m_userImage[4];                  // +0x24c string slot
+            uint8_t m_appUserInfoJson[0x18];         // +0x250 Json::Value slot
+            uint8_t m_platformAppUrl[4];           // +0x268 std::string slot
+            uint8_t m_platformHealthxUrl[4];       // +0x26c std::string slot
+            uint8_t m_bootstrapUrl[4];             // +0x270 std::string slot (canonical m_bootstrapUrl, ff_batch10_small.cpp)
+            uint8_t m_cloudDomain[4];               // +0x274 std::string slot (region_domains s0 cloud_domain; also second write slot of setPlatformAppUrl, ff_batch8_config_set.cpp:1068)
+            uint8_t m_mqttDomain[4];                 // +0x278 (region_domains s1 mqtt_domain)
+            uint8_t m_ossDomain[4];                  // +0x27c (s2 oss_domain)
+            uint8_t m_cdnDomain[4];                  // +0x280 (s3 cdn_domain)
+            uint8_t m_apiDomain[4];                  // +0x284 (s4 api_domain)
             long long m_lastDomainSyncMs;              // +0x288
-            uint8_t m_platformJson_raw[0x18];          // +0x290
+            uint8_t m_platformJson[0x18];          // +0x290
             bool m_updateTestEnv;                      // +0x2a8
             bool m_manualEnvLock;                      // +0x2a9
             uint8_t m_reserved2AA_[0x46];              // +0x2aa..0x2ef reserved tail before m_mutex @+0x2f0
@@ -310,15 +310,15 @@ public:
 // per ff_batch9_config_str/ff_batch8_config_set typed views).
 typedef char config_get_mutex_off[(offsetof(Config, m_mutex) == 0x2f0) ? 1 : -1];
 typedef char config_get_loglvl_off[(offsetof(Config, typed.m_logLevel) == 0x18) ? 1 : -1];
-typedef char config_get_appurl_off[(offsetof(Config, typed.m_platformAppUrl_raw) == 0x268) ? 1 : -1];
-typedef char config_get_str20c_off[(offsetof(Config, typed.m_info_str_20c_raw) == 0x20c) ? 1 : -1];
+typedef char config_get_appurl_off[(offsetof(Config, typed.m_platformAppUrl) == 0x268) ? 1 : -1];
+typedef char config_get_str20c_off[(offsetof(Config, typed.m_info_str_20c) == 0x20c) ? 1 : -1];
 typedef char config_get_int218_off[(offsetof(Config, typed.m_info_int_218) == 0x218) ? 1 : -1];
 
 // ADDRESS: FIRMWAREEXE 0x000ecba8
 // SYMBOL: _ZN6Config17getPlatformAppUrlEv
 std::string Config::getPlatformAppUrl() {
     m_mutex.lock();
-    std::string r = *reinterpret_cast<std::string *>(typed.m_platformAppUrl_raw); // +0x268 (appUrl)
+    std::string r = *reinterpret_cast<std::string *>(typed.m_platformAppUrl); // +0x268 (appUrl)
     m_mutex.unlock();
     return r;
 }
@@ -327,7 +327,7 @@ std::string Config::getPlatformAppUrl() {
 // SYMBOL: _ZN6Config21getPlatformHealthxUrlEv
 std::string Config::getPlatformHealthxUrl() {
     m_mutex.lock();
-    std::string r = *reinterpret_cast<std::string *>(typed.m_platformHealthxUrl_raw); // +0x26c (healthxUrl)
+    std::string r = *reinterpret_cast<std::string *>(typed.m_platformHealthxUrl); // +0x26c (healthxUrl)
     m_mutex.unlock();
     return r;
 }

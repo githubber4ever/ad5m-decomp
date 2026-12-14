@@ -15,6 +15,7 @@
 #include <string>
 #include <utility>
 #include <vector>
+#include <list>
 
 // TU cluster (all -O2 -std=gnu++11 per rebrew-functions.toml; do not
 // merge -O0 ffsdk bodies here), class-owned sections in VA order,
@@ -222,9 +223,20 @@ public:
     void *vptr;          // +0x00
     QObjectData *d_ptr;  // +0x04 (QScopedPointer<QObjectData> upstream qobject.h:320)
 };
+class QTimer;
+class QMutex {
+    // Qt 4.8.6 qmutex.h: opaque QMutexPrivate *d (4B ARM32).
+    void *d;
+};
 namespace WIFINAMESPACE {
 struct wifi_ap_t {
-    std::string ssid; // +0x00 (ff_batch9_struct_dtors.cpp wifi_ap_t)
+    // Canonical per ff_batch9_struct_dtors.cpp (dtor @0xdb7c8) /
+    // ff_batch11_print_wifi.cpp (sizeof 0x14; ssid@+0x00, s_1@+0x0c,
+    // s_2@+0x10). Names s_1/s_2 are the sibling evidenced slots.
+    std::string ssid; // +0x00
+    uint8_t pad_04[0x08];
+    std::string s_1;    // +0x0c
+    std::string s_2;    // +0x10
 };
 template <typename T>
 class QList {
@@ -248,12 +260,18 @@ public:
     // QList<wifi_ap_t*> spelling; layout-identical 4B slot either
     // way, no body here dereferences it). The former WhatsNewVec/
     // whatsNew spelling had no binary evidence (invented name);
-    // names/types above are the .symtab-proven ones. Kept as pad +
-    // QList member (not the ff_batch11 typed split): no body in
-    // this TU touches these members, so codegen is unchanged.
+    // names/types above are the .symtab-proven ones. Head pad kept
+    // per ff_batch11_print_wifi.cpp (typed split there regressed
+    // getScanResult cleanup; no body here touches +0x08..+0x27), but
+    // typed tail named: m_wifiTimer QTimer* (new(24)->QTimer(0)
+    // @0xd3e76 stored +0x2c, setInterval(30000) @0xd3e7e per
+    // ff_batch11), m_mutex QMutex @+0x30, m_scanResult std::list
+    // @+0x34 (ff_batch11 canonical tail, decl-only here).
     uint8_t pad28[0x28 - sizeof(QObject)]; // +0x08..+0x27 (ff_batch11_print_wifi.cpp pad_08 precedent)
     QList<wifi_ap_t> m_savedList; // +0x28
-    void *m_wifiTimer;            // +0x2c (QTimer*, ctor @0xd3e7a per ff_batch11_print_wifi.cpp; decl-only here)
+    QTimer *m_wifiTimer;          // +0x2c (QTimer*, ctor @0xd3e7a per ff_batch11_print_wifi.cpp; decl-only here)
+    QMutex m_mutex;               // +0x30 (ff_batch11_print_wifi.cpp canonical)
+    std::list<wifi_ap_t> m_scanResult; // +0x34 (ff_batch11_print_wifi.cpp canonical)
     QString getDisConnect();
     QString getCurConnect(); // _ZN13WIFINAMESPACE4Wifi13getCurConnectEv @0xd6f04 (decl-only, symtab-adjacent)
     void HotPointManager();
@@ -411,9 +429,10 @@ class QWidgetData;
 // QObject defined above (section 2 head); not redefined here.
 class QWidget : public QObject {
 public:
-    QWidgetData *d_ptr;  // +0x08 (QScopedPointer<QWidgetData> upstream qwidget.h)
+    QWidgetData *d_ptr;  // +0x08 (QPaintDevice subobject vptr slot projection; QWidgetData* in single-inheritance spelling)
     uint16_t painters;   // +0x0c (QPaintDevice::painters ushort, qpaintdevice.h)
-    uint8_t pad_0e[0x14 - 0x0e]; // +0x0e..+0x13 alignment gap -> first derived member +0x14
+    uint8_t pad_0e[2];   // +0x0e..+0x0f alignment gap before data
+    QWidgetData *data;   // +0x10 (QWidgetData* `data`, qwidget.h; ff_batch7_ui.cpp canonical)
 };
 
 class QrencodeApp : public QWidget {

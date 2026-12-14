@@ -31,7 +31,7 @@
 #else
 class QString {
 public:
-    void *d;
+    struct Data *d; // +0x00 (4B, qstring.h:618; ff_batch7_ui.cpp stub)
 };
 #endif
 
@@ -67,6 +67,16 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
+class QWidgetData;
+class QObjectData;
+// Single-inheritance projection (ff_batch10_serial_free2.cpp QWidget
+// precedent): real QWidget is QObject+QPaintDevice multiple
+// inheritance, but spelling the second base here shifts painters/
+// data/ui offsets (verified: sizeof grows, pins fail) because this
+// TU's QObject is vptr-only (4B, no d_ptr slot, moc05 precedent).
+// Moc bodies touch no members; keep the offset-exact flat head:
+// d_ptr@+0x04, QPaintDevice vptr@+0x08, painters@+0x0c, data@+0x10,
+// ui@+0x14 (ff_batch7_ui.cpp canonical absolute offsets).
 class QWidget : public QObject {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
@@ -86,11 +96,11 @@ public:
     // carries d_ptr space; absolute offsets match canonical exactly.
     // Layout-identical to former pad_04[0x10]; moc bodies touch no
     // members, so codegen is unchanged.
-    void *d_ptr;             // +0x04 (QObjectData* slot space, qobject.h d_ptr)
-    void *qpaintdevice_vptr; // +0x08 (QPaintDevice subobject vptr)
-    uint16_t painters;       // +0x0c (QPaintDevice::painters, qpaintdevice.h)
-    uint16_t pad_0e[1];      // +0x0e..+0x0f alignment gap
-    void *data;              // +0x10 (QWidgetData* `data`, qwidget.h)
+    QObjectData *d_ptr;          // +0x04 (QObjectData* slot space, qobject.h d_ptr)
+    void *qpaintdevice_vptr;     // +0x08 (QPaintDevice subobject vptr)
+    uint16_t painters;           // +0x0c (QPaintDevice::painters ushort, qpaintdevice.h)
+    uint16_t pad_0e[1];          // +0x0e..+0x0f alignment gap
+    QWidgetData *data;           // +0x10 (QWidgetData* `data`, qwidget.h)
 };
 
 enum Enum_Maintenance_Page {
