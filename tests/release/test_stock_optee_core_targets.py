@@ -152,7 +152,7 @@ def _call_target(insn, pc):
 
 def _mov_pair(data, off):
     """VA from a MOVW/MOVT pair at off, else None."""
-    if off + 8 > len(data):
+    if off < 0 or off + 8 > len(data):
         return None
     w, t = _u32(data, off), _u32(data, off + 4)
 
