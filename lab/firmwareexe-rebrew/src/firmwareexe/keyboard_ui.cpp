@@ -185,11 +185,11 @@ public:
     // @0x6a1ea0, 104B OBJECT GLOBAL (.bss) each = 26 x 4B QString;
     // singleton _ZN8Keyboard12instKeyboardE @0x6a1f78, 4B OBJECT
     // GLOBAL sec26 (.bss), Keyboard* (sibling decl in
-    // ff_batch11_dialogs.cpp; declared-only here, defined in
-    // ctor/dialogs TU -- no .bss emission/codegen change here.)
-    // defined below with SpecialCode (this TU's .bss anchor
-    // layout matches stock, hence pool loads for SpecialCode
-    // rows in on_specialUp/on_specialDown).
+    // ff_batch11_dialogs.cpp, same type; definition below with
+    // SpecialCode/LowerKeyCode/CapKeyCode -- no other TU defines
+    // it, so this TU's .bss anchor layout matches stock, hence
+    // pool loads for SpecialCode rows in
+    // on_specialUp/on_specialDown).
 
     // Stock: _ZN8Keyboard16staticMetaObjectE @0x3d9770, 16B OBJECT
     // sec15 (.rodata) = {super _ZN7QDialog16staticMetaObjectE
@@ -268,6 +268,11 @@ typedef char kb_assert_instkeyboard[(sizeof(Keyboard::instKeyboard) == 4) ? 1 : 
 QString Keyboard::SpecialCode[3][9];
 QString Keyboard::LowerKeyCode[26];
 QString Keyboard::CapKeyCode[26];
+// Stock _ZN8Keyboard12instKeyboardE @0x6a1f78, 4B OBJECT GLOBAL
+// sec26 (.bss): zero-init singleton pointer (cf. DelayDialog
+// instDelayDialog in ff_batch9_moc06.cpp). Declared in
+// ff_batch11_dialogs.cpp, defined only here.
+Keyboard *Keyboard::instKeyboard;
 
 // ADDRESS: FIRMWAREEXE 0x000e538c
 // SYMBOL: _ZN8Keyboard18on_digital_pressedEv
