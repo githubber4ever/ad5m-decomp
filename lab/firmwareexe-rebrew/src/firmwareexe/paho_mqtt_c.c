@@ -55,7 +55,12 @@
  * 2 original rows carry -O2 -fPIC, 15 bound rows keep their
  * sourceless -O3 -DNDEBUG -fPIC -DOPENSSL record).
  * Consolidation: already library-owned single TU (28 EXACT rows + 7 EXACT + 8 RELOC bound rows incl. TreeSuccessor);
- * no merge with lib_batch7/8 fragments without a rebrew rebind. */
+ * no merge with lib_batch7/8 fragments without a rebrew rebind.
+ * Bodies below are in firmwareExe VA order (0x382284..0x396f3c,
+ * .symtab contiguity per upstream TU cluster); the 15 bound rows
+ * were formerly appended after the original 28 out of VA order.
+ * Order does not affect per-function codegen (each anchor compiles
+ * standalone at its recorded cflags); verified 43/43 unchanged. */
 
 /* Leading bytes are upstream members not traversed by these compare
  * callbacks; only the proven offsets below are evidenced here.
@@ -195,6 +200,24 @@ int cmdMessageIDCompare(void *a, void *b)
     return cmd->token == *(int *)b;
 }
 
+// ADDRESS: FIRMWAREEXE 0x00386c1c
+struct timeval MQTTTime_start_clock(void)
+{
+    struct timeval start;
+    struct timespec start_ts;
+
+    clock_gettime(CLOCK_MONOTONIC, &start_ts);
+    start.tv_sec = start_ts.tv_sec;
+    start.tv_usec = start_ts.tv_nsec / 1000;
+    return start;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00386c4c
+struct timeval MQTTTime_now(void)
+{
+    return MQTTTime_start_clock();
+}
+
 // ADDRESS: FIRMWAREEXE 0x00386c7c
 int64_t MQTTTime_difftime(struct timeval new_t, struct timeval old_t)
 {
@@ -211,11 +234,31 @@ int64_t MQTTTime_difftime(struct timeval new_t, struct timeval old_t)
     return ((int64_t)result.tv_sec) * 1000 + result.tv_usec / 1000;
 }
 
+// ADDRESS: FIRMWAREEXE 0x00386cd0
+int64_t MQTTTime_elapsed(struct timeval milliseconds)
+{
+    return MQTTTime_difftime(MQTTTime_now(), milliseconds);
+}
+
 // ADDRESS: FIRMWAREEXE 0x00386d30
 int messageIDCompare(void *a, void *b)
 {
     MQTTMessageObj *m = (MQTTMessageObj *)a;
     return m->msgid == *(int *)b;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00388954
+int clientIDCompare(void *a, void *b)
+{
+    ClientsObj *client = (ClientsObj *)a;
+    return strcmp(client->clientID, (char *)b) == 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00388964
+int clientSocketCompare(void *a, void *b)
+{
+    ClientsObj *client = (ClientsObj *)a;
+    return client->net.socket == *(int *)b;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0038bb9c
@@ -251,6 +294,23 @@ void writeInt(char **pptr, int anInt)
     (*pptr)++;
 }
 
+// ADDRESS: FIRMWAREEXE 0x0038bc64
+void writeUTF(char **pptr, const char *string)
+{
+    size_t len = strlen(string);
+    writeInt(pptr, (int)len);
+    memcpy(*pptr, string, len);
+    *pptr += len;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0038bca4
+void writeData(char **pptr, const void *data, int datalen)
+{
+    writeInt(pptr, datalen);
+    memcpy(*pptr, data, datalen);
+    *pptr += datalen;
+}
+
 // ADDRESS: FIRMWAREEXE 0x0038c6a0
 void writeInt4(char **pptr, unsigned int anInt)
 {
@@ -273,6 +333,14 @@ int readInt4(char **pptr)
     int value = 16777216 * (*ptr) + 65536 * (*(ptr + 1)) + 256 * (*(ptr + 2)) + (*(ptr + 3));
     *pptr += 4;
     return value;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0038c6f4
+void writeMQTTLenString(char **pptr, MQTTLenString lenstring)
+{
+    writeInt(pptr, lenstring.len);
+    memcpy(*pptr, lenstring.data, lenstring.len);
+    *pptr += lenstring.len;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0038c734
@@ -393,6 +461,18 @@ int intcompare(void *a, void *b)
     return *(int *)a == *(int *)b;
 }
 
+// ADDRESS: FIRMWAREEXE 0x00394610
+size_t Base64_decodeLength(const char *in, size_t in_len)
+{
+    size_t pad = 0;
+
+    if (in && in_len > 1)
+        pad += (in[in_len - 2] == '=' ? 1 : 0);
+    if (in && in_len > 0)
+        pad += (in[in_len - 1] == '=' ? 1 : 0);
+    return (in_len / 4 * 3) - pad;
+}
+
 // ADDRESS: FIRMWAREEXE 0x00396260
 int ptrCompare(void *a, void *b, int value)
 {
@@ -414,119 +494,6 @@ int isBlack(Node *aNode)
     return (aNode == NULL) || (aNode->red == 0);
 }
 
-// ADDRESS: FIRMWAREEXE 0x00396e7c
-Node *TreeFind(Tree *aTree, void *key)
-{
-    int result = 0;
-    Node *curnode = aTree->index[0].root;
-    while (curnode) {
-        result = aTree->index[0].compare(curnode->content, key, 0);
-        if (result == 0)
-            break;
-        curnode = curnode->child[result > 0];
-    }
-    return curnode;
-}
-
-// ADDRESS: FIRMWAREEXE 0x00396f3c
-Node *TreeNextElement(Tree *aTree, Node *curnode)
-{
-    if (curnode == NULL) {
-        curnode = aTree->index[0].root;
-        if (curnode) {
-            while (curnode->child[0])
-                curnode = curnode->child[0];
-        }
-    } else if (curnode->child[1]) {
-        curnode = curnode->child[1];
-        while (curnode->child[0])
-            curnode = curnode->child[0];
-    } else {
-        Node *parent = curnode->parent;
-        while (parent && curnode == parent->child[1]) {
-            curnode = parent;
-            parent = parent->parent;
-        }
-        curnode = parent;
-    }
-    return curnode;
-}
-
-// ADDRESS: FIRMWAREEXE 0x00388954
-int clientIDCompare(void *a, void *b)
-{
-    ClientsObj *client = (ClientsObj *)a;
-    return strcmp(client->clientID, (char *)b) == 0;
-}
-
-// ADDRESS: FIRMWAREEXE 0x00388964
-int clientSocketCompare(void *a, void *b)
-{
-    ClientsObj *client = (ClientsObj *)a;
-    return client->net.socket == *(int *)b;
-}
-
-// ADDRESS: FIRMWAREEXE 0x00386c1c
-struct timeval MQTTTime_start_clock(void)
-{
-    struct timeval start;
-    struct timespec start_ts;
-
-    clock_gettime(CLOCK_MONOTONIC, &start_ts);
-    start.tv_sec = start_ts.tv_sec;
-    start.tv_usec = start_ts.tv_nsec / 1000;
-    return start;
-}
-
-// ADDRESS: FIRMWAREEXE 0x00386c4c
-struct timeval MQTTTime_now(void)
-{
-    return MQTTTime_start_clock();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00386cd0
-int64_t MQTTTime_elapsed(struct timeval milliseconds)
-{
-    return MQTTTime_difftime(MQTTTime_now(), milliseconds);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0038bc64
-void writeUTF(char **pptr, const char *string)
-{
-    size_t len = strlen(string);
-    writeInt(pptr, (int)len);
-    memcpy(*pptr, string, len);
-    *pptr += len;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0038bca4
-void writeData(char **pptr, const void *data, int datalen)
-{
-    writeInt(pptr, datalen);
-    memcpy(*pptr, data, datalen);
-    *pptr += datalen;
-}
-
-// ADDRESS: FIRMWAREEXE 0x0038c6f4
-void writeMQTTLenString(char **pptr, MQTTLenString lenstring)
-{
-    writeInt(pptr, lenstring.len);
-    memcpy(*pptr, lenstring.data, lenstring.len);
-    *pptr += lenstring.len;
-}
-
-// ADDRESS: FIRMWAREEXE 0x00394610
-size_t Base64_decodeLength(const char *in, size_t in_len)
-{
-    size_t pad = 0;
-
-    if (in && in_len > 1)
-        pad += (in[in_len - 2] == '=' ? 1 : 0);
-    if (in && in_len > 0)
-        pad += (in[in_len - 1] == '=' ? 1 : 0);
-    return (in_len / 4 * 3) - pad;
-}
-
 // ADDRESS: FIRMWAREEXE 0x00396a48
 void TreeRotate(Tree *aTree, Node *curnode, int direction, int index)
 {
@@ -545,7 +512,6 @@ void TreeRotate(Tree *aTree, Node *curnode, int direction, int index)
     other->child[direction] = curnode;
     curnode->parent = other;
 }
-
 extern void *TreeAddByIndex(Tree *aTree, void *content, size_t size, int index);
 
 // ADDRESS: FIRMWAREEXE 0x00396da8
@@ -587,6 +553,19 @@ Node *TreeFindContentIndex(Tree *aTree, void *key, int index)
     return TreeFindIndex1(aTree, key, index, 1);
 }
 
+// ADDRESS: FIRMWAREEXE 0x00396e7c
+Node *TreeFind(Tree *aTree, void *key)
+{
+    int result = 0;
+    Node *curnode = aTree->index[0].root;
+    while (curnode) {
+        result = aTree->index[0].compare(curnode->content, key, 0);
+        if (result == 0)
+            break;
+        curnode = curnode->child[result > 0];
+    }
+    return curnode;
+}
 static Node *TreeMinimumForSuccessor(Node *curnode)
 {
     if (curnode)
@@ -607,6 +586,30 @@ Node *TreeSuccessor(Node *curnode)
             curparent = curparent->parent;
         }
         curnode = curparent;
+    }
+    return curnode;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00396f3c
+Node *TreeNextElement(Tree *aTree, Node *curnode)
+{
+    if (curnode == NULL) {
+        curnode = aTree->index[0].root;
+        if (curnode) {
+            while (curnode->child[0])
+                curnode = curnode->child[0];
+        }
+    } else if (curnode->child[1]) {
+        curnode = curnode->child[1];
+        while (curnode->child[0])
+            curnode = curnode->child[0];
+    } else {
+        Node *parent = curnode->parent;
+        while (parent && curnode == parent->child[1]) {
+            curnode = parent;
+            parent = parent->parent;
+        }
+        curnode = parent;
     }
     return curnode;
 }
