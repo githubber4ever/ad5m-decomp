@@ -84,7 +84,7 @@ public:
 // _b9_seed/_b9_seed_caller retained: removing them renumbers the
 // qt_static_metacall IPA clone (.part.1 -> .part.0 in Linaro GCC
 // 4.9.4) and drops the EXACT row's symbol name.
-static void _b9_seed(int c, int id) { (void)c; (void)id; }
+static void _b9_seed(int, int) {}
 class UpdateMainDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
@@ -115,7 +115,7 @@ public:
 // SYMBOL: _ZN16UpdateMainDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.1
 // ADDRESS: FIRMWAREEXE 0x0026d004
 // SYMBOL: _ZN16UpdateMainDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
-void UpdateMainDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+void UpdateMainDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
         UpdateMainDialog *_t = static_cast<UpdateMainDialog *>(_o);
@@ -139,7 +139,6 @@ void UpdateMainDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int
         default: ;
         }
     }
-    (void)_a;
 }
 int UpdateMainDialog::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {

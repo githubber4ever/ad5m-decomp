@@ -59,9 +59,8 @@ static void writeCrashToFd(int fd, int sig, siginfo_t *info, void **frames, int 
 
 // ADDRESS: FIRMWAREEXE 0x000cd284
 // SYMBOL: _ZL12crashHandleriP9siginfo_tPv
-static __attribute__((used)) void crashHandler(int sig, siginfo_t *info, void *ucontext)
+static __attribute__((used)) void crashHandler(int sig, siginfo_t *info, void *)
 {
-    (void)ucontext;
     void *frames[64];
     int n = backtrace(frames, 64);
     writeCrashToFd(STDERR_FILENO, sig, info, frames, n);
@@ -115,10 +114,8 @@ struct PolarDownloadCtx {
 // ADDRESS: FIRMWAREEXE 0x0015ee68
 // SYMBOL: _ZL16downloadProgressPvdddd
 static __attribute__((used)) int downloadProgress(void *ptr, double totalToDownload, double nowDownloaded,
-                                                  double totalToUpload, double nowUploaded)
+                                                  double, double)
 {
-    (void)totalToUpload;
-    (void)nowUploaded;
     if (totalToDownload >= 1.0) {
         PolarDownloadCtx *ctx = static_cast<PolarDownloadCtx *>(ptr);
         pthread_mutex_lock(&ctx->m_dlMutex);
