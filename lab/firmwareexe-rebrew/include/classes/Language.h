@@ -1,6 +1,8 @@
 #ifndef REBREW_SCAFFOLD_LANGUAGE_H
 #define REBREW_SCAFFOLD_LANGUAGE_H
 
+#include <QtGui/QDialog>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003dc748) & vtable (_ZTV @ 0x003dc758)
 class Language : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003dc200, super=QDialog)

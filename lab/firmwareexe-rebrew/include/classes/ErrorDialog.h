@@ -1,6 +1,8 @@
 #ifndef REBREW_SCAFFOLD_ERRORDIALOG_H
 #define REBREW_SCAFFOLD_ERRORDIALOG_H
 
+#include <QtGui/QDialog>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e63a0) & vtable (_ZTV @ 0x003e63b0)
 class ErrorDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e62f0, super=QDialog)

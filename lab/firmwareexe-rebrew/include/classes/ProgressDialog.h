@@ -1,6 +1,8 @@
 #ifndef REBREW_SCAFFOLD_PROGRESSDIALOG_H
 #define REBREW_SCAFFOLD_PROGRESSDIALOG_H
 
+#include <QtGui/QDialog>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d8c00) & vtable (_ZTV @ 0x003d8c10)
 class ProgressDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d8b68, super=QDialog)

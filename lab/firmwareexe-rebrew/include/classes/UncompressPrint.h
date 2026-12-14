@@ -1,6 +1,8 @@
 #ifndef REBREW_SCAFFOLD_UNCOMPRESSPRINT_H
 #define REBREW_SCAFFOLD_UNCOMPRESSPRINT_H
 
+#include <QtGui/QDialog>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e72fc) & vtable (_ZTV @ 0x003e7308)
 class UncompressPrint : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e7288, super=QDialog)
