@@ -58,14 +58,20 @@ public:
     QObjectData *d_ptr; // +0x04 (QScopedPointer<QObjectData> in Qt 4.8.6)
 };
 
-// Empty stubs as in moc_meta_object.cpp (QWidget:QObject,
-// QDialog:QWidget; DrawWidget inherits the single qt_metacall
-// slot at vtable slot 2). Re-declaring qt_metacall on each stub
-// here added no new slots but diverged from every sibling moc TU.
+// Stubs as in moc_metacall.cpp (QWidget:QObject, QDialog:QWidget),
+// each re-declaring qt_metacall (same vtable slot 2, no new slot).
+// Without the redeclarations QDialog::qt_metacall below resolved
+// to QObject::qt_metacall; stock DrawWidget::qt_metacall
+// @0x271c10 calls _ZN7QDialog11qt_metacall... via PLT 0x2ed0c
+// (.rel.plt GOT 0x69edec), as in moc_metacall.cpp's bound copy.
 class QWidget : public QObject {
+public:
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
 class QDialog : public QWidget {
+public:
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
 // _b9_dummy0/1 externs removed: no such symbols in firmwareExe

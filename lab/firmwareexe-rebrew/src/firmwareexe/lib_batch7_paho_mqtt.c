@@ -193,7 +193,7 @@ extern void StackTrace_entry(const char *name, int line, int level);
 extern void StackTrace_exit(const char *name, int line, int *arg, int level);
 extern void *mymalloc(const char *file, int line, size_t size);
 extern void myfree(const char *file, int line, void *ptr);
-extern void MQTTProperties_free(void *props);
+extern void MQTTProperties_free(MQTTProperties *props);
 /* Above verified vs .symtab (GLOBAL HIDDEN FUNC sec13): StackTrace_entry
  * 0x395de4 272B, StackTrace_exit 0x395ef4 276B, mymalloc 0x396278 328B,
  * myfree 0x3963c0 304B, MQTTProperties_free 0x393cc0 236B.
@@ -317,7 +317,7 @@ void MQTTAsync_freeMessage(void *msg)
 {
     void **slot = (void **)msg;
     StackTrace_entry(__func__, 1821, 3);
-    MQTTProperties_free((char *)*slot + 32);
+    MQTTProperties_free((MQTTProperties *)((char *)*slot + 32));
     myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsync.c", 1823, *(void **)((char *)*slot + 12));
     myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsync.c", 1824, *slot);
     *slot = NULL;
