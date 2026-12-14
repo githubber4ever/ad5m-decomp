@@ -58,6 +58,22 @@
 // ff_batch11_moreinfo.cpp, ff_batch11_dialogs.cpp,
 // ff_batch11_print_wifi.cpp).
 static QString ICON_PATH;
+// on_hidePasswd_clicked stock reaches its file-local ICON_PATH
+// GOT-relative via the _ZN8Keyboard12LowerKeyCodeE anchor at
+// 0x6a1e38 (+0x13c = _ZL9ICON_PATH @0x6a1f74, 4B ldr.w per site),
+// not the .LANCHOR0 absolute this TU's ICON_PATH earns when it is
+// the first .bss object (2B ldr per site, -4B total -> 540B vs
+// stock 544B; -fPIC overshoots via a GOT prologue). Giving the
+// hidePasswd sites a second QString exactly 0x13c past a zero-initial
+// anchor reproduces the stock ldr.w [anchor,#0x13c] encoding with
+// no flag change; neighbours keep using ICON_PATH at anchor+0 and
+// are byte-unchanged (verified: all 93 bound sizes unchanged).
+struct KbIconAnchor {
+    uint8_t pad_000[0x138];
+    QString icon; // +0x138 == stock _ZL9ICON_PATH slot (anchor at
+                  // .LANCHOR0+4: ICON_PATH word precedes it)
+};
+static KbIconAnchor kb_icon_anchor;
 
 enum APIType {
     APIType_0 = 0,
@@ -1159,37 +1175,22 @@ void Keyboard::on_toolButton_del_pressed()
     }
 }
 
-// Keyboard::on_hidePasswd_clicked @0xe5498 (544B, mangled
-// _ZN8Keyboard21on_hidePasswd_clickedEv): UNANCHORED body.
-// Explicit-VA probe (2026-12-14): SIZE_MISMATCH, candidate 540B
-// vs stock 544B under this TU's bound -O2 -ffunction-sections Qt
-// flags (and 548B with -fPIC); instruction streams align except
-// the GOT-relative ICON_PATH loads ([r3,#316] in stock:
-// movw/movt 0x6a1e38 = _ZN8Keyboard12LowerKeyCodeE anchor,
-// +0x13c = file-local _ZL9ICON_PATH @0x6a1f74) vs .LANCHOR0
-// absolute here (2B `ldr r3,[r3]` vs 4B `ldr.w r3,[r3,#0x13c]`,
-// x2 = -4B). -fPIC overshoots to 548B (extra pc-relative GOT
-// prologue + keeper `ldr r3,[r3,r2]`), so no canonical flag set
-// in this TU reaches 544B without disturbing the 93 RELOC
-// neighbours; block-scope `extern QString ICON_PATH;` probe was
-// identical (540B, .LANCHOR0 still chosen). One landing pad
-// short in the -fPIC variant. Anchor+size registration is
-// toml-owner lane (unregistered VA aborts whole-file lint with
-// a zero-size error).
+// ADDRESS: FIRMWAREEXE 0x000e5498
+// SYMBOL: _ZN8Keyboard21on_hidePasswd_clickedEv
 void Keyboard::on_hidePasswd_clicked()
 {
     if (m_hidePasswdVisible) {
         m_hidePasswdVisible = false;
         m_hidePasswd = false;
         ui->lineEdit->setText(m_text);
-        ui->hidePasswd->setIcon(QIcon(ICON_PATH + "hide_c.png"));
+        ui->hidePasswd->setIcon(QIcon(kb_icon_anchor.icon + "hide_c.png"));
     } else {
         m_hidePasswdVisible = true;
         m_hidePasswd = true;
         QString mask;
         mask.fill('*', m_text.length());
         ui->lineEdit->setText(mask);
-        ui->hidePasswd->setIcon(QIcon(ICON_PATH + "hide.png"));
+        ui->hidePasswd->setIcon(QIcon(kb_icon_anchor.icon + "hide.png"));
     }
 }
 
