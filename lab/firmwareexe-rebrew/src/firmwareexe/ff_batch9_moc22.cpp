@@ -30,6 +30,7 @@
 // intentionally not applied in this TU.
 
 #include <stdint.h>
+#include <stdlib.h>
 
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
@@ -249,6 +250,216 @@ void QrencodeApp::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id,
         case 3: _t->updateUserInfo(); break;
         case 4: _t->onGetUserInfoResult(*reinterpret_cast<int *>(_a[1])); break;
         case 5: _t->onQrAutoRefresh(); break;
+        default: ;
+        }
+    }
+}
+
+// QString stub (moc_settings.cpp TU @0x00267d6c): refcount copy +
+// inline dtor shapes per slot cases at 0x267eda/0x267f1c
+// (ldrex/add.w/strex inc loop; sub.w dec loop + free). Same stub
+// form as ff_batch9_app_o2b.cpp (preAutoCalibration RELOC there),
+// minus its Qt-atomic branch (this TU is plain -O2).
+class QString {
+public:
+    struct Data {
+        int ref;
+        inline bool deref() {
+            register int newValue;
+            register int result;
+            asm volatile("0:\n"
+                         "ldrex %[newValue], [%[_q_value]]\n"
+                         "sub %[newValue], %[newValue], #1\n"
+                         "strex %[result], %[newValue], [%[_q_value]]\n"
+                         "teq %[result], #0\n"
+                         "bne 0b\n"
+                         : [newValue] "=&r" (newValue),
+                           [result] "=&r" (result),
+                           "+m" (ref)
+                         : [_q_value] "r" (&ref)
+                         : "cc", "memory");
+            return newValue != 0;
+        }
+    };
+    Data *d;
+    QString(const QString &other) : d(other.d) {
+        register int newValue;
+        register int result;
+        asm volatile("0:\n"
+                     "ldrex %[newValue], [%[_q_value]]\n"
+                     "add %[newValue], %[newValue], #1\n"
+                     "strex %[result], %[newValue], [%[_q_value]]\n"
+                     "teq %[result], #0\n"
+                     "bne 0b\n"
+                     : [newValue] "=&r" (newValue),
+                       [result] "=&r" (result),
+                       "+m" (d->ref)
+                     : [_q_value] "r" (&d->ref)
+                     : "cc", "memory");
+    }
+    __attribute__((optimize("-fkeep-inline-functions"))) inline ~QString() { if (__builtin_expect(d->deref(), 0)) return; free(d); }
+private:
+    static void free(Data *data);
+};
+
+// Settings : QDialog (qt4-metaobjects.txt: 8 signals, 58 slots;
+// qt_meta_data_Settings cases 0..7 = signals per moc order,
+// staticMetaObject @0x3d5370). Declared-only (metacall touches no
+// field); signatures per .symtab slot symbols.
+class Settings : public QDialog {
+public:
+    static const QMetaObject staticMetaObject;
+    void sig_homeFinished();
+    void sig_doAutoCalibrationMesh(QString);
+    void setMainWindowButtonEnable(bool, bool, bool, bool, bool, bool);
+    void sig_recommendX();
+    void sig_recommendY();
+    void sig_shapeComplete();
+    void sig_PidComplete();
+    void sig_saveCfg();
+    void doTranslationLabel();
+    void doHomeFinished();
+    void on_btnFlashCloud_clicked();
+    void on_btnPrinterOs_clicked();
+    void on_move_10_clicked();
+    void on_move_50_clicked();
+    void on_move_100_clicked();
+    void on_move_y_up_clicked();
+    void on_move_y_down_clicked();
+    void on_move_x_left_clicked();
+    void on_move_x_right_clicked();
+    void on_move_home_clicked();
+    void on_move_z_up_clicked();
+    void on_move_z_down_clicked();
+    void on_network_wifi_clicked();
+    void on_network_eth_clicked();
+    void on_network_host_clicked();
+    void on_network_static_clicked();
+    void on_network_mode_clicked();
+    void on_tabWidget_currentChanged(int);
+    void on_cameraPicture_clicked();
+    void on_cameraVideo_clicked();
+    void on_camera_clicked();
+    void on_cameraSwitch_clicked();
+    void on_video_clicked();
+    void on_xyzMutex_clicked();
+    void on_videoSwitch_clicked();
+    void doCameraOpFinished(bool, bool);
+    void on_start_clicked();
+    void homeFirst();
+    void doZCalibrationShowUI();
+    void preAutoCalibration();
+    void doAutoCalibration();
+    void slot_doAutoCalibrationMesh(QString);
+    void showBedMeshInfo(QString);
+    void startSavePrinter();
+    void on_zAutoStop_clicked();
+    void on_zAutoAgain_clicked();
+    void on_internal_clicked();
+    void on_external_clicked();
+    void preTestShaper();
+    void startTestShaper();
+    void completeTestShaper();
+    void completePidCalibrate();
+    void doRecommendX();
+    void doRecommendY();
+    void on_btnBoxLevel_clicked();
+    void on_btnBoxVitration_clicked();
+    void doRemainTime();
+    void doSaveCfg();
+    void on_boxVitration_clicked();
+    void on_btnApp_clicked();
+    void closeWaitDialog();
+    void on_boxLevel_clicked();
+    void on_boxPid_clicked();
+    void on_btnBoxPid_clicked();
+    void on_move_test_clicked();
+    void on_move_1_clicked();
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+};
+
+// ADDRESS: FIRMWAREEXE 0x00267d6c
+// SYMBOL: _ZN8Settings18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+void Settings::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        Settings *_t = static_cast<Settings *>(_o);
+        switch (_id) {
+        case 0: QMetaObject::activate(_t, &staticMetaObject, 0, 0); break;
+        case 1: {
+            QString _r = *reinterpret_cast<QString *>(_a[1]);
+            void *_argv[] = { 0, &_r };
+            QMetaObject::activate(_t, &staticMetaObject, 1, _argv);
+            break;
+        }
+        case 2: _t->setMainWindowButtonEnable(*reinterpret_cast<bool *>(_a[1]),
+                *reinterpret_cast<bool *>(_a[2]), *reinterpret_cast<bool *>(_a[3]),
+                *reinterpret_cast<bool *>(_a[4]), *reinterpret_cast<bool *>(_a[5]),
+                *reinterpret_cast<bool *>(_a[6])); break;
+        case 3: QMetaObject::activate(_t, &staticMetaObject, 3, 0); break;
+        case 4: QMetaObject::activate(_t, &staticMetaObject, 4, 0); break;
+        case 5: QMetaObject::activate(_t, &staticMetaObject, 5, 0); break;
+        case 6: QMetaObject::activate(_t, &staticMetaObject, 6, 0); break;
+        case 7: QMetaObject::activate(_t, &staticMetaObject, 7, 0); break;
+        case 8: _t->doTranslationLabel(); break;
+        case 9: _t->doHomeFinished(); break;
+        case 10: _t->on_btnFlashCloud_clicked(); break;
+        case 11: _t->on_btnPrinterOs_clicked(); break;
+        case 12: _t->on_move_10_clicked(); break;
+        case 13: _t->on_move_50_clicked(); break;
+        case 14: _t->on_move_100_clicked(); break;
+        case 15: _t->on_move_y_up_clicked(); break;
+        case 16: _t->on_move_y_down_clicked(); break;
+        case 17: _t->on_move_x_left_clicked(); break;
+        case 18: _t->on_move_x_right_clicked(); break;
+        case 19: _t->on_move_home_clicked(); break;
+        case 20: _t->on_move_z_up_clicked(); break;
+        case 21: _t->on_move_z_down_clicked(); break;
+        case 22: _t->on_network_wifi_clicked(); break;
+        case 23: _t->on_network_eth_clicked(); break;
+        case 24: _t->on_network_host_clicked(); break;
+        case 25: _t->on_network_static_clicked(); break;
+        case 26: _t->on_network_mode_clicked(); break;
+        case 27: _t->on_tabWidget_currentChanged(*reinterpret_cast<int *>(_a[1])); break;
+        case 28: _t->on_cameraPicture_clicked(); break;
+        case 29: _t->on_cameraVideo_clicked(); break;
+        case 30: _t->on_camera_clicked(); break;
+        case 31: _t->on_cameraSwitch_clicked(); break;
+        case 32: _t->on_video_clicked(); break;
+        case 33: _t->on_xyzMutex_clicked(); break;
+        case 34: _t->on_videoSwitch_clicked(); break;
+        case 35: _t->doCameraOpFinished(*reinterpret_cast<bool *>(_a[1]),
+                *reinterpret_cast<bool *>(_a[2])); break;
+        case 36: _t->on_start_clicked(); break;
+        case 37: _t->homeFirst(); break;
+        case 38: _t->doZCalibrationShowUI(); break;
+        case 39: _t->preAutoCalibration(); break;
+        case 40: _t->doAutoCalibration(); break;
+        case 41: _t->slot_doAutoCalibrationMesh(*reinterpret_cast<QString *>(_a[1])); break;
+        case 42: _t->showBedMeshInfo(*reinterpret_cast<QString *>(_a[1])); break;
+        case 43: _t->startSavePrinter(); break;
+        case 44: _t->on_zAutoStop_clicked(); break;
+        case 45: _t->on_zAutoAgain_clicked(); break;
+        case 46: _t->on_internal_clicked(); break;
+        case 47: _t->on_external_clicked(); break;
+        case 48: _t->preTestShaper(); break;
+        case 49: _t->startTestShaper(); break;
+        case 50: _t->completeTestShaper(); break;
+        case 51: _t->completePidCalibrate(); break;
+        case 52: _t->doRecommendX(); break;
+        case 53: _t->doRecommendY(); break;
+        case 54: _t->on_btnBoxLevel_clicked(); break;
+        case 55: _t->on_btnBoxVitration_clicked(); break;
+        case 56: _t->doRemainTime(); break;
+        case 57: _t->doSaveCfg(); break;
+        case 58: _t->on_boxVitration_clicked(); break;
+        case 59: _t->on_btnApp_clicked(); break;
+        case 60: _t->closeWaitDialog(); break;
+        case 61: _t->on_boxLevel_clicked(); break;
+        case 62: _t->on_btnBoxPid_clicked(); break;
+        case 63: _t->on_boxPid_clicked(); break;
+        case 64: _t->on_move_test_clicked(); break;
+        case 65: _t->on_move_1_clicked(); break;
         default: ;
         }
     }
