@@ -71,9 +71,13 @@ struct region_domains {
     std::string report;
 };
 
-// GlobalDomainManager TU (first-party, -O2): nextFailBackoffMs plus
-// isPullDue bound here; other sibling GDM methods stay bound in
-// sibling net-cloud TUs and moc_* TUs.
+// GlobalDomainManager TU (first-party, -O2): nextFailBackoffMs bound
+// here; isPullDue also tested here but its row carries no
+// file/name binding (partial row at 0x001df064); getDomains is
+// defined below but has no metadata row (SKIPPED, no SIZE) and
+// mismatches stock under the canonical Qt cflags (352B vs 306B);
+// other sibling GDM methods stay bound in sibling net-cloud TUs
+// and moc_* TUs.
 
 // GlobalDomainManager is QObject-derived (stock ctor 0x1dec3c: QObject
 // subobject at +0x00 (vptr + d_ptr, 8 bytes); _ZTV19GlobalDomainManager
@@ -105,8 +109,8 @@ struct region_domains {
 // +0x24 only), so no name is invented for it here.
 // Canonical layout cross-checked against ff_batch10_net_cloud.cpp
 // (full QObject-derived definition with trailing m_emptyDataCount
-// +0x58 / m_net +0x5c). Only isPullDue + nextFailBackoffMs are
-// defined in this TU;
+// +0x58 / m_net +0x5c). isPullDue + nextFailBackoffMs are bound
+// here; getDomains is also defined below but unbound (no row);
 // member types are the canonical ones (pthread_t, QMutex{void *d;},
 // std::string, region_domains) so offsets are type-derived, not
 // placeholder-sized. nextFailBackoffMs touches only m_failCount
@@ -139,8 +143,9 @@ public:
     // Trailing members per canonical ff_batch10_net_cloud.cpp
     // (ctor 0x1dec3c: m_emptyDataCount=0, m_net=new AppNetworkManager(10);
     // dtor 0x1dfb24: delete m_net). Declared only here (forward-declared
-    // pointee): this TU defines only isPullDue + nextFailBackoffMs, so
-    // these cannot churn their matches; they keep sizeof/offsets canonical
+    // pointee): this TU defines isPullDue + nextFailBackoffMs (bound)
+    // plus unbound getDomains, so these cannot churn their matches;
+    // they keep sizeof/offsets canonical
     // for cross-TU agreement.
     uint32_t m_emptyDataCount; // +0x58, resetEmptyDataCount()
     class AppNetworkManager *m_net; // +0x5c, owned; deleted in ~GlobalDomainManager
