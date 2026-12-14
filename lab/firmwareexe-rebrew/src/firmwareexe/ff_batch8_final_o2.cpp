@@ -160,7 +160,7 @@ public:
     // Ui_ShowFileList* in canonical TU), m_clickBtns +0x44 (6 ptrs),
     // m_bgFrames +0x5c (6 ptrs) -> m_checkBox +0x74.
     uint8_t pad_18[0x08];           // +0x18
-    uint8_t m_queue_bytes[0x0c];    // +0x20 (vector<FileInfo> in canonical TU)
+    uint8_t m_queue[0x0c];          // +0x20 (std::vector<FileInfo> canonical; bytes here per comment above)
     int m_fromWhere;                // +0x2c (ctor arg; tests 0/1/2)
     uint8_t pad_30[2];              // +0x30
     bool m_bSubDir;                 // +0x32
@@ -577,8 +577,8 @@ public:
         QWidget *heatWidget;  // +0x00 "heatWidget"
         void *pad[4];         // +0x04..+0x13
         QWidget *widgetPage;  // +0x14 "widgetPage"
-        void *pad_18[7];      // +0x18..+0x33 (w34 at +0x34 in printer_dialogs.cpp Ui)
-        QWidget *w34;            // +0x34 (closeKeyboard/enableSwitch target; printer_dialogs.cpp Ui)
+        void *pad_18[7];      // +0x18..+0x33
+        QWidget *switchWifi; // +0x34 "switchWifi" (Ui_GuiderWifi::setupUi @0x23e188; ff_batch10_ui_core.cpp canonical, ex-w34)
     };
     uint8_t pad0[0x14];
     Ui *ui;              // +0x14
@@ -593,7 +593,7 @@ public:
     // m_isConnecting +0x78 (ff_batch11_dialogs.cpp canonical).
     uint8_t pad1a[0x04];       // +0x18
     uint8_t pad1b[0x0c];       // +0x1c..+0x27 (apList head at +0x28)
-    uint8_t m_apList_bytes[0x08]; // +0x28 (std::list<wifi_ap_t> canonical)
+    uint8_t m_apList[0x08];       // +0x28 (std::list<wifi_ap_t> canonical; bytes here per comment above)
     uint8_t pad2[0x08];        // +0x30
     QString m_connectedSsid;   // +0x38 (4B stub QString word)
     WIFINAMESPACE::WifiInfo m_wifiInfo; // +0x3c (0x24B -> +0x60)
@@ -652,7 +652,9 @@ typedef char f8_assert_cf_control[(offsetof(CameraFacade, m_control) == 0x9c) ? 
 typedef char f8_assert_cf_size[(sizeof(CameraFacade) == 0xa0) ? 1 : -1];
 typedef char f8_assert_gw_heat[(offsetof(GuiderWifi::Ui, heatWidget) == 0x00) ? 1 : -1];
 typedef char f8_assert_gw_page[(offsetof(GuiderWifi::Ui, widgetPage) == 0x14) ? 1 : -1];
-typedef char f8_assert_gw_w34[(offsetof(GuiderWifi::Ui, w34) == 0x34) ? 1 : -1];
+typedef char f8_assert_gw_switchWifi[(offsetof(GuiderWifi::Ui, switchWifi) == 0x34) ? 1 : -1];
+typedef char f8_assert_sfl_queue[(offsetof(ShowFileList, m_queue) == 0x20) ? 1 : -1];
+typedef char f8_assert_gw_apList[(offsetof(GuiderWifi, m_apList) == 0x28) ? 1 : -1];
 typedef char f8_assert_gw_ui[(offsetof(GuiderWifi, ui) == 0x14) ? 1 : -1];
 typedef char f8_assert_gw_ssid[(offsetof(GuiderWifi, m_connectedSsid) == 0x38) ? 1 : -1];
 typedef char f8_assert_gw_wifiInfo[(offsetof(GuiderWifi, m_wifiInfo) == 0x3c) ? 1 : -1];

@@ -102,6 +102,9 @@ public:
 class AutoCloseDialog : public QDialog {
 public:
     static AutoCloseDialog *instAutoCloseDialog;
+    // ui +0x14 per ff_batch7_ui.cpp AutoCloseDialog::setLabelText
+    // @0x198a64 (UiLabel4* {widget@+0,label@+4}); bytes here keep
+    // this TU's ConfirmDialog()-only codegen unchanged.
     uint8_t pad14[0x1c - 0x14];
     AutoCloseDialog(QString msg, int sec, QWidget *parent = 0);
 };
@@ -941,7 +944,11 @@ typedef char kb11_assert_set_meshLabels[(offsetof(Settings, m_meshLabels) == 0x1
 typedef char kb11_assert_set_level[(offsetof(Settings, m_levelChecked) == 0x1dc) ? 1 : -1];
 typedef char kb11_assert_set_calibrating[(offsetof(Settings, m_calibrating) == 0x1e8) ? 1 : -1];
 typedef char kb11_assert_set_camInited[(offsetof(Settings, m_cameraWidgetInited) == 0x1f0) ? 1 : -1];
+typedef char kb11_assert_ui_set_btnBoxLevel[(offsetof(Ui::Settings, btnBoxLevel) == 0xc8) ? 1 : -1];
+typedef char kb11_assert_ui_set_camera[(offsetof(Ui::Settings, camera) == 0x1b0) ? 1 : -1];
+typedef char kb11_assert_ui_set_internal[(offsetof(Ui::Settings, internal) == 0x1d8) ? 1 : -1];
 typedef char kb11_assert_ui_specialUp[(offsetof(Ui::Keyboard, specialUp) == 0xfc) ? 1 : -1];
+typedef char kb11_assert_ui_kb_specialDown[(offsetof(Ui::Keyboard, specialDown) == 0x100) ? 1 : -1];
 typedef char kb11_assert_ui_lineEdit[(offsetof(Ui::Keyboard, lineEdit) == 0x118) ? 1 : -1];
 typedef char kb11_assert_kb_ui[(offsetof(Keyboard, ui) == 0x14) ? 1 : -1];
 typedef char kb11_assert_kb_displayMode[(offsetof(Keyboard, m_displayMode) == 0x18) ? 1 : -1];
