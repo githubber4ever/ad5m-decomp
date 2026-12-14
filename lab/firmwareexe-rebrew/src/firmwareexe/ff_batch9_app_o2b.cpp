@@ -1,19 +1,16 @@
 // TU boundary (consolidation review): mixed-class -O2 leftover TU, NOT a
 // single original class TU. Functions: downloadProgress free func
-// (0x001020f0), Settings slots (0x00079300, 0x0007b234, 0x0007ac1c),
-// AppClient::appFastUpdateStatus (0x001b11a0). All share
-// -O2 -ffunction-sections (rebrew-functions.toml) but no Qt includes, so
-// they must not merge with the -O2 Qt-include TUs (ff_batch11_serial_app,
-// settings_ui) nor with -O0 ffsdk/OSS TUs. AppClient::appFastUpdateStatus
-// (0x1b11a0) is VA-contiguous with plain AppClient rows in
-// app_client.cpp (0x1b1184 getPostStatusThreadExit / 0x1b11ac
-// getQuickPost, same -O2 no-Qt flags except -ffunction-sections) and
-// Qt AppClient slots in ff_batch11_serial_app.cpp (0x1b1264+); verified
-// 2026-12-13 that `rebrew source rehome` still refuses C++ method names
-// ("does not define AppClient::appFastUpdateStatus" even for the current
-// file, while free-func downloadProgress rehoming succeeds), so the
-// binding stays here until rehome handles .cpp methods. Duplicating the
-// body into app_client.cpp fails test with anchor/binding conflict.
+// (0x001020f0), Settings slots (0x00079300, 0x0007b234, 0x0007ac1c).
+// All share -O2 -ffunction-sections (rebrew-functions.toml) but no Qt
+// includes, so they must not merge with the -O2 Qt-include TUs
+// (ff_batch11_serial_app, settings_ui) nor with -O0 ffsdk/OSS TUs.
+// AppClient::appFastUpdateStatus (0x001b11a0) moved to app_client.cpp
+// (canonical AppClient TU): STT_FILE appClient.cpp groups it with
+// getPostStatusThreadExit (0x1b1184) / getQuickPost (0x1b11ac); the
+// row keeps its -ffunction-sections cflags, name and mangled symbol
+// (file-only rehome via :appFastUpdateStatus name form, then symbol
+// restored to _ZN9AppClient19appFastUpdateStatusEv -- the :NAME form
+// alone rewrites symbol to _appFastUpdateStatus).
 // preAutoCalibration (0x0007ac1c, 148B) is bound via its ADDRESS/SYMBOL
 // annotations below and verified RELOC.
 
@@ -301,51 +298,10 @@ void Settings::on_zAutoStop_clicked()
     initSettingCalibrationWidget();
 }
 
-// ============================================================
-// AppClient::appFastUpdateStatus
-// ============================================================
-
-class AppClient {
-public:
-    // Head type/doc only (codegen-neutral rename): +0x00..+0x2dc
-    // head pad holds canonical ff_batch10_net_cloud.cpp AppClient
-    // interior (QObject head +0x00..0x08, AppRegInfo/AppPostStatus,
-    // m_s198..+0x2c0 strings, mutexes +0x304/+0x31c in that TU's
-    // view). Only the two slots this TU touches are named; the
-    // intervening bytes stay pad (no evidenced split here).
-    uint8_t pad0[0x2dc];
-    bool m_quickPost;       // +0x2dc (app_client.cpp m_quickPost:
-    // getQuickPost/setQuickPost under m_quickPostMutex at +0x334;
-    // appFastUpdateStatus sets it under the same mutex)
-    uint8_t pad2dd[0x57];
-    pthread_mutex_t m_quickPostMutex;  // +0x334 (canonical app_client.cpp name)
-    uint8_t pad34c[0xf4];
-    bool m_connected;       // +0x440
-
-    void appFastUpdateStatus();
-};
-
-// ADDRESS: FIRMWAREEXE 0x001b11a0
-// SYMBOL: _ZN9AppClient19appFastUpdateStatusEv
-void AppClient::appFastUpdateStatus()
-{
-    if (!m_connected)
-        return;
-    pthread_mutex_lock(&m_quickPostMutex);
-    m_quickPost = true;
-    pthread_mutex_unlock(&m_quickPostMutex);
-}
-
-// review-loop: keep - keeps appFastUpdateStatus out-of-line (12B) via
-// external calls; deleting this helper collapses it to SIZE_MISMATCH.
-void _trigger_appFastUpdateStatus1(AppClient *c, int k)
-{
-    if (k == 1) c->appFastUpdateStatus();
-    if (k == 2) c->appFastUpdateStatus();
-    if (k == 3) c->appFastUpdateStatus();
-    if (k == 4) c->appFastUpdateStatus();
-    if (k == 5) c->appFastUpdateStatus();
-}
+// AppClient::appFastUpdateStatus (0x001b11a0) moved to app_client.cpp
+// (canonical AppClient TU, STT_FILE appClient.cpp in stock): VA sits
+// between getPostStatusThreadExit (0x1b1184) and getQuickPost
+// (0x1b11ac) there; same -O2 flags (row keeps -ffunction-sections).
 
 class QTimer {
 public:

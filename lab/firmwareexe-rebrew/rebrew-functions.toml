@@ -102050,15 +102050,16 @@ writer = "test"
 measured_at = "2026-12-13T19:29:04+00:00"
 ["FIRMWAREEXE.0x001b11a0"]
 size = 12
-file = "src/firmwareexe/ff_batch9_app_o2b.cpp"
+file = "src/firmwareexe/app_client.cpp"
 name = "AppClient::appFastUpdateStatus"
 kind = "FUNCTION"
 symbol = "_ZN9AppClient19appFastUpdateStatusEv"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -ffunction-sections"
 status = "RELOC"
 similarity = 100.0
-updated_by = "verify"
-updated_at = "2026-12-13T06:57:01+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-14T00:57:34+00:00"
+moved_from = "src/firmwareexe/ff_batch9_app_o2b.cpp"
 
 ["FIRMWAREEXE.0x001b11a0".verification]
 source_hash = "d09c2a1a03133d46ba6d29e37459e63d560634b172b10ec79340fe9af7800625"
@@ -104380,14 +104381,15 @@ status = "EXACT"
 measured_at = "2026-12-13T06:57:03+00:00"
 ["FIRMWAREEXE.0x0026ca6c"]
 size = 104
-file = "src/firmwareexe/ff_batch9_moc21.cpp"
+file = "src/firmwareexe/moc_show_camera_picture.cpp"
 name = "ShowCameraPicture::qt_static_metacall"
 kind = "FUNCTION"
 symbol = "_ZN17ShowCameraPicture18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0"
 status = "RELOC"
 similarity = 81.818181
-updated_by = "verify"
-updated_at = "2026-12-13T06:57:03+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-14T01:00:28+00:00"
+moved_from = "src/firmwareexe/ff_batch9_moc21.cpp"
 
 ["FIRMWAREEXE.0x0026ca6c".verification]
 source_hash = "ef7d02fab6d35bfc5ee556691e30a76f1f14a029bc2ac2e16bfb5d09dc6a9f25"
@@ -104412,14 +104414,15 @@ status = "RELOC"
 measured_at = "2026-12-13T06:57:03+00:00"
 ["FIRMWAREEXE.0x0026cad4"]
 size = 8
-file = "src/firmwareexe/ff_batch9_moc21.cpp"
+file = "src/firmwareexe/moc_show_camera_picture.cpp"
 name = "ShowCameraPicture::qt_static_metacall"
 kind = "FUNCTION"
 symbol = "_ZN17ShowCameraPicture18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv"
 status = "EXACT"
 similarity = 100.0
-updated_by = "verify"
-updated_at = "2026-12-13T06:57:03+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-14T00:59:58+00:00"
+moved_from = "src/firmwareexe/ff_batch9_moc21.cpp"
 
 ["FIRMWAREEXE.0x0026cad4".verification]
 source_hash = "ef7d02fab6d35bfc5ee556691e30a76f1f14a029bc2ac2e16bfb5d09dc6a9f25"

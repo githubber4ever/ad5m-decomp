@@ -162,6 +162,7 @@ public:
     bool getPostStatusThreadExit();
     bool getQuickPost();
     void setQuickPost(bool val);
+    void appFastUpdateStatus();
     void closeNim();
     void doNimLoginFailed();
     void tellMainNimLoginFailed();
@@ -293,6 +294,28 @@ void AppClient::setQuickPost(bool val)
     pthread_mutex_lock(&m_quickPostMutex);
     m_quickPost = val;
     pthread_mutex_unlock(&m_quickPostMutex);
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b11a0
+// SYMBOL: _ZN9AppClient19appFastUpdateStatusEv
+void AppClient::appFastUpdateStatus()
+{
+    if (!m_connected)
+        return;
+    pthread_mutex_lock(&m_quickPostMutex);
+    m_quickPost = true;
+    pthread_mutex_unlock(&m_quickPostMutex);
+}
+
+// review-loop: keep - keeps appFastUpdateStatus out-of-line (12B) via
+// external calls; deleting this helper collapses it to SIZE_MISMATCH.
+void _trigger_appFastUpdateStatus1(AppClient *c, int k)
+{
+    if (k == 1) c->appFastUpdateStatus();
+    if (k == 2) c->appFastUpdateStatus();
+    if (k == 3) c->appFastUpdateStatus();
+    if (k == 4) c->appFastUpdateStatus();
+    if (k == 5) c->appFastUpdateStatus();
 }
 
 // ADDRESS: FIRMWAREEXE 0x001b11e8
