@@ -274,6 +274,18 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS24GetBucketLifecycleResultC1EOS1_
 AlibabaCloud::OSS::GetBucketLifecycleResult::GetBucketLifecycleResult(GetBucketLifecycleResult&& o) : _VBaseC<8>(o), f0_(static_cast<_MM<4>&&>(o.f0_)) {}
 
+class GetBucketStatResult : public _VBaseC<8> {
+public:
+    GetBucketStatResult(GetBucketStatResult&&);
+private:
+    uint64_t f0_;
+    uint64_t f1_;
+    uint64_t f2_;
+};
+// ADDRESS: FIRMWAREEXE 0x00317dc0
+// SYMBOL: _ZN12AlibabaCloud3OSS19GetBucketStatResultC1EOS1_
+AlibabaCloud::OSS::GetBucketStatResult::GetBucketStatResult(GetBucketStatResult&& o) : _VBaseC<8>(o), f0_(o.f0_), f1_(o.f1_), f2_(o.f2_) {}
+
 class GetBucketCorsResult : public _VBaseC<8> {
 public:
     GetBucketCorsResult(GetBucketCorsResult&&);
