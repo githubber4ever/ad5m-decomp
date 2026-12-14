@@ -251,6 +251,7 @@ typedef char s_asyncGlobals_size_must_be_0x88[sizeof(s_asyncGlobals) == 0x88 ? 1
 extern void Log(int level, int trace, const char *format, ...);
 
 // ADDRESS: FIRMWAREEXE 0x00382020
+// SYMBOL: MQTTAsync_getVersionInfo
 struct MQTTAsyncVersionInfo *MQTTAsync_getVersionInfo(void)
 {
     s_asyncGlobals.entries[0].name = "Product name";
@@ -272,6 +273,7 @@ struct MQTTAsyncVersionInfo *MQTTAsync_getVersionInfo(void)
 // the target frame and scheduling.
 #pragma GCC optimize ("-fno-shrink-wrap")
 // ADDRESS: FIRMWAREEXE 0x00382074
+// SYMBOL: MQTTAsync_strerror
 char *MQTTAsync_strerror(int code)
 {
     switch (code) {
@@ -335,6 +337,7 @@ char *MQTTAsync_strerror(int code)
 // 84B RELOC. TU-wide -fno-merge-constants regresses
 // MQTTAsync_getVersionInfo (82B -> 64B), so it stays per-function.
 // ADDRESS: FIRMWAREEXE 0x003821a4
+// SYMBOL: MQTTAsync_freeMessage
 void MQTTAsync_freeMessage(void *msg)
 {
     void **slot = (void **)msg;
@@ -347,6 +350,7 @@ void MQTTAsync_freeMessage(void *msg)
 }
 
 // ADDRESS: FIRMWAREEXE 0x003821f8
+// SYMBOL: MQTTAsync_free
 void MQTTAsync_free(void *ptr)
 {
     StackTrace_entry(__func__, 1832, 3);
@@ -355,6 +359,7 @@ void MQTTAsync_free(void *ptr)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00382234
+// SYMBOL: MQTTAsync_malloc
 void *MQTTAsync_malloc(size_t size)
 {
     void *result;
@@ -367,6 +372,7 @@ void *MQTTAsync_malloc(size_t size)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00382900
+// SYMBOL: MQTTAsync_sleep
 void MQTTAsync_sleep(int seconds)
 {
     StackTrace_entry(__func__, 105, 3);
@@ -386,6 +392,7 @@ extern int Paho_thread_unlock_mutex(void *mutex);
 // native _MQTTAsync_* symbols previews clean for all 8 -- apply
 // in metadata lane, toml outside this TU's scope).
 // ADDRESS: FIRMWAREEXE 0x003829a8
+// SYMBOL: MQTTAsync_lock_mutex
 void MQTTAsync_lock_mutex(void *mutex)
 {
     int rc = Paho_thread_lock_mutex(mutex);
@@ -394,9 +401,24 @@ void MQTTAsync_lock_mutex(void *mutex)
 }
 
 // ADDRESS: FIRMWAREEXE 0x003829cc
+// SYMBOL: MQTTAsync_unlock_mutex
 void MQTTAsync_unlock_mutex(void *mutex)
 {
     int rc = Paho_thread_unlock_mutex(mutex);
     if (rc != 0)
         Log(5, 0, "Error %s unlocking mutex", strerror(rc));
 }
+
+/* Binary symbol-name aliases for the 8 sourceless LIBRARY rows above
+ * (rebrew binder native symbols `_MQTTAsync_*`; stock toml
+ * name/symbol stay plain `MQTTAsync_*`, see SYMBOL lines). Primary
+ * definitions keep plain names so __func__ strings stay stock;
+ * aliases emit no code, so bound rows bytes are unchanged. */
+void _MQTTAsync_getVersionInfo(void) __attribute__((alias("MQTTAsync_getVersionInfo")));
+char *_MQTTAsync_strerror(int code) __attribute__((alias("MQTTAsync_strerror")));
+void _MQTTAsync_freeMessage(void *msg) __attribute__((alias("MQTTAsync_freeMessage")));
+void _MQTTAsync_free(void *ptr) __attribute__((alias("MQTTAsync_free")));
+void *_MQTTAsync_malloc(size_t size) __attribute__((alias("MQTTAsync_malloc")));
+void _MQTTAsync_sleep(int seconds) __attribute__((alias("MQTTAsync_sleep")));
+void _MQTTAsync_lock_mutex(void *mutex) __attribute__((alias("MQTTAsync_lock_mutex")));
+void _MQTTAsync_unlock_mutex(void *mutex) __attribute__((alias("MQTTAsync_unlock_mutex")));

@@ -238,6 +238,7 @@ int Mask_evaluateSymbol(int width, unsigned char *frame)
     return demerit;
 }
 // ADDRESS: FIRMWAREEXE 0x002d5d38
+// SYMBOL: Mask_writeFormatInformation
 /* Format-information writer (0x002d5d38, 150B). Returns twice the
  * count of set format bits (Mask_mask penalty input). Stock first
  * store walks row 8 descending columns via pre-decrement pointer
@@ -297,6 +298,7 @@ static const MaskMaker maskMakers[8] = {
 };
 
 // ADDRESS: FIRMWAREEXE 0x002d5dd0
+// SYMBOL: Mask_makeMask
 unsigned char *Mask_makeMask(unsigned int width, unsigned char *frame, int mask, QRecLevel level)
 {
     unsigned char *buf;
@@ -319,6 +321,7 @@ unsigned char *Mask_makeMask(unsigned int width, unsigned char *frame, int mask,
  * libqrencode/mask.c verbatim (DWARF: width unsigned int, level
  * QRecLevel; same r2 passthrough to Mask_writeFormatInformation). */
 // ADDRESS: FIRMWAREEXE 0x002d5e24
+// SYMBOL: Mask_mask
 unsigned char *Mask_mask(unsigned int width, unsigned char *frame, QRecLevel level)
 {
     int i;
@@ -351,5 +354,14 @@ unsigned char *Mask_mask(unsigned int width, unsigned char *frame, QRecLevel lev
         }
     }
     free(mask);
-    return bestMask;
+    return bestMask; /* sourceless-LIBRARY aliases below */
 }
+
+/* Binary symbol-name aliases for the 3 sourceless LIBRARY rows above
+ * (rebrew binder native symbols `_Mask_*`; stock toml name/symbol stay
+ * plain `Mask_*`, see SYMBOL lines). Same alias pattern as MMask
+ * Mask_mask0..3 in lib_batch7_qrencode.c; aliases emit no code, so
+ * bound rows' bytes are unchanged. */
+void _Mask_writeFormatInformation(unsigned int width, unsigned char *frame, int mask, QRecLevel level) __attribute__((alias("Mask_writeFormatInformation")));
+void _Mask_makeMask(unsigned int width, unsigned char *frame, int mask, QRecLevel level) __attribute__((alias("Mask_makeMask")));
+void _Mask_mask(unsigned int width, unsigned char *frame, QRecLevel level) __attribute__((alias("Mask_mask")));
