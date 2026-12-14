@@ -319,8 +319,14 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_bytes(data)
-        os.chmod(args.output, 0o755)
+        # Atomic write via sibling temp + rename: a crash or disk-full
+        # mid-write must not truncate the previously extracted binary
+        # (rebrew bindings point at it). Same-directory temp keeps
+        # os.replace on one filesystem.
+        tmp = args.output.with_suffix(args.output.suffix + ".tmp")
+        tmp.write_bytes(data)
+        os.chmod(tmp, 0o755)
+        os.replace(tmp, args.output)
     except OSError as exc:
         print(f"error: cannot write {args.output}: {exc}", file=sys.stderr)
         return 1

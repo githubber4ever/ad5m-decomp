@@ -243,15 +243,12 @@ public:
     Data *d;
     QString() : d(&shared_null) { d->ref_atomic(); }
     QString(const QString &o) : d(o.d) { d->ref_atomic(); }
-    // Upstream Qt 4.8.6 qstring.h:880 verbatim negated form;
-    // always_inline here (stub-only) so the deref loop inlines
-    // at this TU's max-inline-insns-single=9 as in stock
-    // (getSelectExtruderTemp now size-exact; register
-    // allocation still differs). initLogConfig and
-    // set/getOffsetBuild remain SIZE_MISMATCH orphan rows:
-    // stock inlines the std::string/QDebug temporaries' dtors
-    // in the mainline but calls them out-of-line in EH
-    // landings, which always_inline cannot reproduce.
+    // Upstream Qt 4.8.6 qstring.h:880 verbatim negated form.
+    // Plain member (no always_inline, no budget pin): this
+    // TU compiles at canonical -O2 (no --param
+    // max-inline-insns-single override; anchored rows carry
+    // the plain flag set), where the loop inlines as in
+    // stock for the qDebug setters below.
     ~QString() { if (!d->deref()) free(d); }
     static QString fromAscii(const char *str, int size = -1);
     static void free(Data *data);
@@ -664,17 +661,19 @@ std::string Config::getBootstrapUrl()
 // setUpdateTestEnv 1028/930B: its
 // platform-URL ternary needs DEFAULT/HEALTHX/TEST statics
 // adjacent in .bss (stock +8 form); this TU emits TEST at
-// DEFAULT+4, a 4B shift from @78 on. No toml rows yet (metadata
-// lane registers size/cflags): the three setters carry no ADDRESS
-// anchor (anchoring an unbound VA yields an invalid zero size / SKIP;
-// cf. global_domain_manager.cpp getDomains). Verify via explicit
-// `rebrew test <file> --va <VA> --symbol <mangled> --size <n>
-// --cflags <csv>` (392B/412B RELOC above; setUpdateTestEnv 930B
-// still mismatches from @74 per the .bss shift).
+// DEFAULT+4, a 4B shift from @78 on. Unbound (no toml row):
+// anchoring yields SKIPPED/no SIZE, so verify via explicit
+// --va/--symbol/--size. setUpdateTestEnv stays SIZE_MISMATCH
+// until the .bss order is shared. A --param
+// max-inline-insns-single override must NOT be used here:
+// =9 collapses both qDebug setters to 216B while >=50
+// matches plain canonical -O2 (the anchored flag set).
 // Class-blocked with the Config cluster above in VA order
 // (setFlashCloudAccount 0xf3bd0 < setRegionDomains 0xf47e0 <
 // setManualEnvLock 0xf609c < setUpdateTestEnv 0xf6238).
-// setFlashCloudAccount @0x000f3bd0 (392B, no ADDRESS anchor).
+// setFlashCloudAccount @0x000f3bd0 (392B, unbound: no toml row).
+// setManualEnvLock @0x000f609c (412B) and setUpdateTestEnv
+// @0x000f6238 (930B) below are likewise unbound.
 void Config::setFlashCloudAccount(const std::string &v)
 {
     m_mutex.lock();
@@ -706,7 +705,6 @@ void Config::setRegionDomains(const region_domains &d)
     m_mutex.unlock();
 }
 
-// setManualEnvLock @0x000f609c (412B, no ADDRESS anchor: unbound).
 void Config::setManualEnvLock(bool v)
 {
     m_mutex.lock();
@@ -717,7 +715,6 @@ void Config::setManualEnvLock(bool v)
     qDebug() << __func__ << 2533 << "manualEnvLock =" << v;
 }
 
-// setUpdateTestEnv @0x000f6238 (930B, no ADDRESS anchor: unbound).
 void Config::setUpdateTestEnv(bool v)
 {
     m_mutex.lock();

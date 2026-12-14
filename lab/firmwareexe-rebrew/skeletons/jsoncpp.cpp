@@ -1,5 +1,5 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'jsoncpp.cpp'
- * Total: 1050 funcs (89,794 B), unmatched: 47 funcs */
+ * Total: 1050 funcs (89,794 B), unmatched: 44 funcs */
 
 // ADDRESS: 0x00334cc0
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json6Reader10addCommentEPKcS4_NS1_16CommentPlacementE
@@ -176,15 +176,3 @@
 // ADDRESS: 0x00340f84
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json23BuiltStyledStreamWriter8unindentEv
 // DEMANGLED: AlibabaCloud::OSS::Json::BuiltStyledStreamWriter::unindent()  (116 B)
-
-// ADDRESS: 0x00342f78
-// SYMBOL: _ZNSt6vectorIPKN12AlibabaCloud3OSS4Json12PathArgumentESaIS5_EE7reserveEj
-// DEMANGLED: std::vector<AlibabaCloud::OSS::Json::PathArgument const*, std::allocator<AlibabaCloud::OSS::Json::PathArgument const*> >::reserve(unsigned int)  (208 B)
-
-// ADDRESS: 0x003489f4
-// SYMBOL: _ZN9__gnu_cxx13new_allocatorISt13_Rb_tree_nodeISt4pairIKN12AlibabaCloud3OSS4Json5Value8CZStringES6_EEE9constructIS9_JRKSt21piecewise_construct_tSt5tupleIJRS8_EESG_IJEEEEEvPT_DpOT0_
-// DEMANGLED: void __gnu_cxx::new_allocator<std::_Rb_tree_node<std::pair<AlibabaCloud::OSS::Json::Value::CZString const, AlibabaCloud::OSS::Json::Value> > >::construct<std::pair<AlibabaCloud::OSS::Json::Value::CZString const, AlibabaCloud::OSS::Json::Value>, std::piecewise_construct_t const&, std::tuple<AlibabaCloud::OSS::Json::Value::CZString const&>, std::tuple<> >(std::pair<AlibabaCloud::OSS::Json::Value::CZString const, AlibabaCloud::OSS::Json::Value>*, std::piecewise_construct_t const&, std::tuple<AlibabaCloud::OSS::Json::Value::CZString const&>&&, std::tuple<>&&)  (84 B)
-
-// ADDRESS: 0x00349940
-// SYMBOL: _ZNSt4pairIKN12AlibabaCloud3OSS4Json5Value8CZStringES3_EC2IJRS5_EJLj0EEJEJEEERSt5tupleIJDpT_EERS9_IJDpT1_EESt12_Index_tupleIJXspT0_EEESI_IJXspT2_EEE
-// DEMANGLED: std::pair<AlibabaCloud::OSS::Json::Value::CZString const, AlibabaCloud::OSS::Json::Value>::pair<AlibabaCloud::OSS::Json::Value::CZString const&, 0u>(std::tuple<AlibabaCloud::OSS::Json::Value::CZString const&>&, std::tuple<>&, std::_Index_tuple<0u>, std::_Index_tuple<>)  (62 B)

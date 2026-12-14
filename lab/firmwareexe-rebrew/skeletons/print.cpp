@@ -1,5 +1,5 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'print.cpp'
- * Total: 149 funcs (138,328 B), unmatched: 95 funcs */
+ * Total: 149 funcs (138,328 B), unmatched: 92 funcs */
 
 // ADDRESS: 0x00037810
 // SYMBOL: _GLOBAL__sub_I__ZN5Print9instPrintE
@@ -64,15 +64,6 @@
 // ADDRESS: 0x00130ca4
 // SYMBOL: _ZN5Print10resetSpeedEv
 // DEMANGLED: Print::resetSpeed()  (746 B)
-
-// ADDRESS: 0x00130fb0
-// SYMBOL: _ZN5Print20on_extruderL_clickedEv
-// DEMANGLED: Print::on_extruderL_clicked()  (314 B)
-
-// ADDRESS: 0x001310ec
-// SYMBOL: _ZN5Print19on_platform_clickedEv
-// DEMANGLED: Print::on_platform_clicked()  (314 B)
-
 // ADDRESS: 0x00131228
 // SYMBOL: _ZN5Print28doOpenRecoveryProgressDialogEi
 // DEMANGLED: Print::doOpenRecoveryProgressDialog(int)  (482 B)
@@ -372,11 +363,6 @@
 // ADDRESS: 0x001506c0
 // SYMBOL: _ZN5QListI14EXCLUDE_OBJECTE6appendERKS0_
 // DEMANGLED: QList<EXCLUDE_OBJECT>::append(EXCLUDE_OBJECT const&)  (182 B)
-
-// ADDRESS: 0x00150778
-// SYMBOL: _ZNSt6vectorIdSaIdEE19_M_emplace_back_auxIIRKdEEEvDpOT_
-// DEMANGLED: void std::vector<double, std::allocator<double> >::_M_emplace_back_aux<double const&>(double const&)  (122 B)
-
 // ADDRESS: 0x001507f4
 // SYMBOL: _ZN5QListI14EXCLUDE_OBJECTE13detach_helperEi
 // DEMANGLED: QList<EXCLUDE_OBJECT>::detach_helper(int)  (180 B)
