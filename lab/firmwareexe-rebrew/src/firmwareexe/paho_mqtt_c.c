@@ -50,8 +50,11 @@
  * tail-call to TreeRemoveKeyIndex (movs r2,#0; b.w in object,
  * linker-relaxed to b.n @3974ec) so it needs a RELOC rebind, not a
  * hand-added row here (full-file test would SKIP it for no SIZE).
- * This TU's 28+14 rows are unaffected (all plain -O2, 26 EXACT + 2 -O2 -fPIC).
- * Consolidation: already library-owned single TU (28 EXACT rows + TreeSuccessor);
+ * This TU's 28+15 rows are unaffected (43 anchors: 35 EXACT +
+ * 8 RELOC; 26 rows carry no recorded cflags override (plain -O2),
+ * 2 original rows carry -O2 -fPIC, 15 bound rows keep their
+ * sourceless -O3 -DNDEBUG -fPIC -DOPENSSL record).
+ * Consolidation: already library-owned single TU (28 EXACT rows + 7 EXACT + 8 RELOC bound rows incl. TreeSuccessor);
  * no merge with lib_batch7/8 fragments without a rebrew rebind. */
 
 /* Leading bytes are upstream members not traversed by these compare
