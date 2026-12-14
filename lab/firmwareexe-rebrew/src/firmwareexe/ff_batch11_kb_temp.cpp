@@ -145,16 +145,19 @@ public:
 };
 
 namespace Ui {
-// Ui_Settings objectNames/offsets are Ui_Settings::setupUi @0x834c4
-// (settings_ui.cpp canonical Ui_Settings). Early pads below match
-// that layout exactly and are split with those names; this TU's
-// used-field spellings (btnNetwork*, widgetNetwork*, btnBoxLevel
-// at +0xc8 = canonical boxLevel slot, calibrationWidget at +0x108
-// = canonical remain-adjacent slot) are its own evidenced names
-// from its accesses and are kept -- do not rename them onto the
-// canonical synonyms, the offsets differ. Unused slots the TU
-// never touches stay void* (no ctor calls emitted); used slots
-// keep QPushButton*/QWidget* as accessed here.
+// Ui_Settings objectNames/offsets/types are Ui_Settings::setupUi
+// @0x834c4 (settings_ui.cpp / ff_batch9_app_o2b.cpp canonical
+// Ui_Settings, same offsets). Members below use those canonical
+// names/types (+0x6c network_eth .. +0x90 network_mode, +0x7c..
+// +0x8c network_*_icon, +0x9c boxPrinterOs / +0xa0 boxFlashCloud,
+// +0xbc start, +0xc8 boxLevel / +0xcc boxVitration / +0xd0 boxPid
+// -- binary on_btnBox*_clicked loads ui+0xc8/+0xcc/+0xd0 and
+// ui+0xbc -- +0x108 remain, +0x1a4 tabCamera -- binary passes
+// ui+0x1a4 as ShowCameraPicture parent @0x78774 -- +0x1b0
+// cameraSwitch, +0x1c4 pictureIcon / +0x1c8 videoIcon). Former
+// invented spellings held correct offsets but wrong names/types;
+// renamed to setupUi names, pointer-sized only, so codegen is
+// unchanged (verified by rebrew test). Unused slots stay void*/pad.
 class Settings {
 public:
     void *tabWidget;      // +0x00 "tabWidget" (QTabWidget canonical)
@@ -167,64 +170,64 @@ public:
     void *move_z_up;      // +0x1c "move_z_up"
     void *move_z_down;    // +0x20 "move_z_down"
     void *xyIcon;         // +0x24 "xyIcon"
-    QPushButton *move_10;
-    QPushButton *move_50;
-    QPushButton *move_100;
+    QToolButton *move_10;           // +0x28 "move_10"
+    QToolButton *move_50;           // +0x2c "move_50"
+    QToolButton *move_100;          // +0x30 "move_100"
     void *move_home;      // +0x34 "move_home"
     void *zIcon;          // +0x38 "zIcon"
     void *xyzMutex;       // +0x3c "xyzMutex" (widget, not QMutex)
-    QPushButton *btnPosition; // +0x40 canonical pos slot
-    QPushButton *btnPosY;     // +0x44 canonical yAxis slot
-    QPushButton *btnPosZ;     // +0x48 canonical zAxis slot
-    QPushButton *btnPosX;     // +0x4c canonical xAxis slot
+    QPushButton *pos; // +0x40 canonical pos slot
+    QPushButton *yAxis;     // +0x44 canonical yAxis slot
+    QPushButton *zAxis;     // +0x48 canonical zAxis slot
+    QPushButton *xAxis;     // +0x4c canonical xAxis slot
     void *xAxis_2;        // +0x50 "xAxis_2"
     void *yAxis_2;        // +0x54 "yAxis_2"
     void *zAxis_2;        // +0x58 "zAxis_2"
     void *move_test;      // +0x5c "move_test"
-    QPushButton *move_1;
+    QToolButton *move_1;            // +0x60 "move_1"
     void *tabNetwork;     // +0x64 "tabNetwork"
     void *widget_3;       // +0x68 "widget_3"
-    QPushButton *btnNetworkEth;
-    QPushButton *btnNetworkWifi;
-    QPushButton *btnNetworkHost;
-    QPushButton *btnNetworkStatic;
-    QWidget *widgetNetworkWifi;
-    QWidget *widgetNetworkEth;
-    QWidget *widgetNetworkHost;
-    QWidget *widgetNetworkStatic;
-    QWidget *widgetNetworkMode;
-    QPushButton *btnNetworkMode;
+    QToolButton *network_eth;       // +0x6c "network_eth"
+    QToolButton *network_wifi;      // +0x70 "network_wifi"
+    QToolButton *network_host;      // +0x74 "network_host"
+    QToolButton *network_static;    // +0x78 "network_static"
+    QLabel *network_wifi_icon;      // +0x7c "network_wifi_icon"
+    QLabel *network_eth_icon;       // +0x80 "network_eth_icon"
+    QLabel *network_host_icon;      // +0x84 "network_host_icon"
+    QLabel *network_static_icon;    // +0x88 "network_static_icon"
+    QLabel *network_mode_icon;      // +0x8c "network_mode_icon"
+    QToolButton *network_mode;      // +0x90 "network_mode"
     void *tabCloud;       // +0x94 "tabCloud"
     void *widget_10;      // +0x98 "widget_10"
-    QWidget *widgetPrinterOs;
-    QWidget *widgetFlashCloud;
-    QPushButton *btnPrinterOs;
-    QPushButton *btnFlashCloud;
+    QLabel *boxPrinterOs;           // +0x9c "boxPrinterOs"
+    QLabel *boxFlashCloud;          // +0xa0 "boxFlashCloud"
+    QToolButton *btnPrinterOs;      // +0xa4 "btnPrinterOs"
+    QToolButton *btnFlashCloud;     // +0xa8 "btnFlashCloud"
     void *btnApp;            // +0xac "btnApp"
     void *tabCalibration;    // +0xb0 "tabCalibration"
     void *readyWidget;       // +0xb4 "readyWidget"
     void *readyTip;          // +0xb8 "readyTip"
-    QPushButton *btnStart;
-    uint8_t pad4[0xc8 - 0xc0]; // +0xc0 canonical btnBoxLevel/btnBoxVitration slots (used names at +0xc8 below are this TU's own)
-    QPushButton *btnBoxLevel;
-    QPushButton *btnBoxVitration;
-    QPushButton *btnBoxPid;
-    uint8_t pad5[0x108 - 0xd4]; // +0xd4 canonical btnBoxPid..remain slots (calibrationWidget at +0x108 is this TU's own name)
-    QWidget *calibrationWidget;
+    QToolButton *start;             // +0xbc "start"
+    uint8_t pad4[0xc8 - 0xc0]; // +0xc0 btnBoxLevel/btnBoxVitration slots (canonical names; unused here)
+    QToolButton *boxLevel;          // +0xc8 "boxLevel"
+    QToolButton *boxVitration;      // +0xcc "boxVitration"
+    QToolButton *boxPid;            // +0xd0 "boxPid"
+    uint8_t pad5[0x108 - 0xd4]; // +0xd4 btnBoxPid..step4_tip slots (canonical; unused here)
+    QLabel *remain;                 // +0x108 "remain"
     uint8_t pad6[0x1a4 - 0x10c]; // +0x10c canonical dataWidget..comTip slots
-    QWidget *cameraContainer;
+    QWidget *tabCamera;             // +0x1a4 "tabCamera"
     void *widget_11;      // +0x1a8 "widget_11"
-    QPushButton *cameraVideo;
-    QPushButton *camera;
-    uint8_t pad6b[0x1bc - 0x1b4]; // +0x1b4 canonical videoSwitch/camera slots (kb `camera` at +0x1b0 is the +0x1b0 slot; no evidenced name for +0x1b8 here, keep bytes)
-    QPushButton *cameraPicture;
+    QToolButton *cameraVideo;       // +0x1ac "cameraVideo"
+    QToolButton *cameraSwitch;      // +0x1b0 "cameraSwitch" (binary ui+0x1b0 @0x78f84)
+    uint8_t pad6b[0x1bc - 0x1b4]; // +0x1b4 videoSwitch (+0x1b4) / camera (+0x1b8) slots (canonical; unused here)
+    QToolButton *cameraPicture;     // +0x1bc "cameraPicture"
     uint8_t pad6c[4];       // +0x1c0 canonical video slot
-    QWidget *widgetCameraPicture;
-    QWidget *widgetCameraVideo;
+    QLabel *pictureIcon;            // +0x1c4 "pictureIcon"
+    QLabel *videoIcon;              // +0x1c8 "videoIcon"
     uint8_t pad7[0x1d8 - 0x1cc]; // +0x1cc canonical tabFilter/levelTip1/widget slots
-    QPushButton *internal;
+    QToolButton *internal;          // +0x1d8 "internal"
     uint8_t pad8[0x1e8 - 0x1dc]; // +0x1dc canonical internalTip/widget_2/externalTip slots
-    QPushButton *external;
+    QToolButton *external;          // +0x1e8 "external"
 };
 }
 
@@ -316,15 +319,15 @@ public:
 // SYMBOL: _ZN8Settings18doTranslationLabelEv
 void Settings::doTranslationLabel()
 {
-    ui->btnPosition->setText(tr("Position:"));
+    ui->pos->setText(tr("Position:"));
 }
 
 // ADDRESS: FIRMWAREEXE 0x000761c8
 // SYMBOL: _ZN8Settings24on_btnFlashCloud_clickedEv
 void Settings::on_btnFlashCloud_clicked()
 {
-    ui->widgetFlashCloud->show();
-    ui->widgetPrinterOs->hide();
+    ui->boxFlashCloud->show();
+    ui->boxPrinterOs->hide();
     ui->btnFlashCloud->setIcon(QIcon(":/res/icon/settings/cloud/flashcloud_c.png"));
     ui->btnFlashCloud->setIconSize(QSize(28, 28));
     ui->btnFlashCloud->setStyleSheet("border-top:1px solid;border-color:#343434;color:#FFFFFF;font:20px;");
@@ -338,8 +341,8 @@ void Settings::on_btnFlashCloud_clicked()
 // SYMBOL: _ZN8Settings23on_btnPrinterOs_clickedEv
 void Settings::on_btnPrinterOs_clicked()
 {
-    ui->widgetFlashCloud->hide();
-    ui->widgetPrinterOs->show();
+    ui->boxFlashCloud->hide();
+    ui->boxPrinterOs->show();
     ui->btnFlashCloud->setIcon(QIcon(":/res/icon/settings/cloud/flashcloud.png"));
     ui->btnFlashCloud->setIconSize(QSize(28, 28));
     ui->btnFlashCloud->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
@@ -425,26 +428,26 @@ bool Settings::checkGoHome()
 // SYMBOL: _ZN8Settings23on_network_wifi_clickedEv
 void Settings::on_network_wifi_clicked()
 {
-    ui->widgetNetworkWifi->show();
-    ui->widgetNetworkEth->hide();
-    ui->widgetNetworkHost->hide();
-    ui->widgetNetworkStatic->hide();
-    ui->widgetNetworkMode->hide();
-    ui->btnNetworkWifi->setIcon(QIcon(":/res/icon/settings/network/wifi_c.png"));
-    ui->btnNetworkWifi->setIconSize(QSize(28, 28));
-    ui->btnNetworkWifi->setStyleSheet("border-top:1px solid;border-color:#343434;color:#FFFFFF;font:20px;");
-    ui->btnNetworkEth->setIcon(QIcon(":/res/icon/settings/network/eth.png"));
-    ui->btnNetworkEth->setIconSize(QSize(28, 28));
-    ui->btnNetworkEth->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
-    ui->btnNetworkHost->setIcon(QIcon(":/res/icon/settings/network/hotspot.png"));
-    ui->btnNetworkHost->setIconSize(QSize(28, 28));
-    ui->btnNetworkHost->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
-    ui->btnNetworkStatic->setIcon(QIcon(":/res/icon/settings/network/static.png"));
-    ui->btnNetworkStatic->setIconSize(QSize(28, 28));
-    ui->btnNetworkStatic->setStyleSheet("border-top:1px solid;border-bottom:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
-    ui->btnNetworkMode->setIcon(QIcon(":/res/icon/settings/network/mode.png"));
-    ui->btnNetworkMode->setIconSize(QSize(28, 28));
-    ui->btnNetworkMode->setStyleSheet("border-top:1px solid;border-bottom:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
+    ui->network_wifi_icon->show();
+    ui->network_eth_icon->hide();
+    ui->network_host_icon->hide();
+    ui->network_static_icon->hide();
+    ui->network_mode_icon->hide();
+    ui->network_wifi->setIcon(QIcon(":/res/icon/settings/network/wifi_c.png"));
+    ui->network_wifi->setIconSize(QSize(28, 28));
+    ui->network_wifi->setStyleSheet("border-top:1px solid;border-color:#343434;color:#FFFFFF;font:20px;");
+    ui->network_eth->setIcon(QIcon(":/res/icon/settings/network/eth.png"));
+    ui->network_eth->setIconSize(QSize(28, 28));
+    ui->network_eth->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
+    ui->network_host->setIcon(QIcon(":/res/icon/settings/network/hotspot.png"));
+    ui->network_host->setIconSize(QSize(28, 28));
+    ui->network_host->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
+    ui->network_static->setIcon(QIcon(":/res/icon/settings/network/static.png"));
+    ui->network_static->setIconSize(QSize(28, 28));
+    ui->network_static->setStyleSheet("border-top:1px solid;border-bottom:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
+    ui->network_mode->setIcon(QIcon(":/res/icon/settings/network/mode.png"));
+    ui->network_mode->setIconSize(QSize(28, 28));
+    ui->network_mode->setStyleSheet("border-top:1px solid;border-bottom:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
     showNetworkWifi();
 }
 
@@ -452,26 +455,26 @@ void Settings::on_network_wifi_clicked()
 // SYMBOL: _ZN8Settings22on_network_eth_clickedEv
 void Settings::on_network_eth_clicked()
 {
-    ui->widgetNetworkWifi->hide();
-    ui->widgetNetworkEth->show();
-    ui->widgetNetworkHost->hide();
-    ui->widgetNetworkStatic->hide();
-    ui->widgetNetworkMode->hide();
-    ui->btnNetworkWifi->setIcon(QIcon(":/res/icon/settings/network/wifi.png"));
-    ui->btnNetworkWifi->setIconSize(QSize(28, 28));
-    ui->btnNetworkWifi->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
-    ui->btnNetworkEth->setIcon(QIcon(":/res/icon/settings/network/eth_c.png"));
-    ui->btnNetworkEth->setIconSize(QSize(28, 28));
-    ui->btnNetworkEth->setStyleSheet("border-top:1px solid;border-color:#343434;color:#FFFFFF;font:20px;");
-    ui->btnNetworkHost->setIcon(QIcon(":/res/icon/settings/network/hotspot.png"));
-    ui->btnNetworkHost->setIconSize(QSize(28, 28));
-    ui->btnNetworkHost->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
-    ui->btnNetworkStatic->setIcon(QIcon(":/res/icon/settings/network/static.png"));
-    ui->btnNetworkStatic->setIconSize(QSize(28, 28));
-    ui->btnNetworkStatic->setStyleSheet("border-top:1px solid;border-bottom:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
-    ui->btnNetworkMode->setIcon(QIcon(":/res/icon/settings/network/mode.png"));
-    ui->btnNetworkMode->setIconSize(QSize(28, 28));
-    ui->btnNetworkMode->setStyleSheet("border-top:1px solid;border-bottom:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
+    ui->network_wifi_icon->hide();
+    ui->network_eth_icon->show();
+    ui->network_host_icon->hide();
+    ui->network_static_icon->hide();
+    ui->network_mode_icon->hide();
+    ui->network_wifi->setIcon(QIcon(":/res/icon/settings/network/wifi.png"));
+    ui->network_wifi->setIconSize(QSize(28, 28));
+    ui->network_wifi->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
+    ui->network_eth->setIcon(QIcon(":/res/icon/settings/network/eth_c.png"));
+    ui->network_eth->setIconSize(QSize(28, 28));
+    ui->network_eth->setStyleSheet("border-top:1px solid;border-color:#343434;color:#FFFFFF;font:20px;");
+    ui->network_host->setIcon(QIcon(":/res/icon/settings/network/hotspot.png"));
+    ui->network_host->setIconSize(QSize(28, 28));
+    ui->network_host->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
+    ui->network_static->setIcon(QIcon(":/res/icon/settings/network/static.png"));
+    ui->network_static->setIconSize(QSize(28, 28));
+    ui->network_static->setStyleSheet("border-top:1px solid;border-bottom:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
+    ui->network_mode->setIcon(QIcon(":/res/icon/settings/network/mode.png"));
+    ui->network_mode->setIconSize(QSize(28, 28));
+    ui->network_mode->setStyleSheet("border-top:1px solid;border-bottom:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
     showNetworkEth();
 }
 
@@ -479,26 +482,26 @@ void Settings::on_network_eth_clicked()
 // SYMBOL: _ZN8Settings23on_network_host_clickedEv
 void Settings::on_network_host_clicked()
 {
-    ui->widgetNetworkWifi->hide();
-    ui->widgetNetworkEth->hide();
-    ui->widgetNetworkHost->show();
-    ui->widgetNetworkStatic->hide();
-    ui->widgetNetworkMode->hide();
-    ui->btnNetworkWifi->setIcon(QIcon(":/res/icon/settings/network/wifi.png"));
-    ui->btnNetworkWifi->setIconSize(QSize(28, 28));
-    ui->btnNetworkWifi->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
-    ui->btnNetworkEth->setIcon(QIcon(":/res/icon/settings/network/eth.png"));
-    ui->btnNetworkEth->setIconSize(QSize(28, 28));
-    ui->btnNetworkEth->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
-    ui->btnNetworkHost->setIcon(QIcon(":/res/icon/settings/network/hotspot_c.png"));
-    ui->btnNetworkHost->setIconSize(QSize(28, 28));
-    ui->btnNetworkHost->setStyleSheet("border-top:1px solid;border-color:#343434;color:#FFFFFF;font:20px;");
-    ui->btnNetworkStatic->setIcon(QIcon(":/res/icon/settings/network/static.png"));
-    ui->btnNetworkStatic->setIconSize(QSize(28, 28));
-    ui->btnNetworkStatic->setStyleSheet("border-top:1px solid;border-bottom:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
-    ui->btnNetworkMode->setIcon(QIcon(":/res/icon/settings/network/mode.png"));
-    ui->btnNetworkMode->setIconSize(QSize(28, 28));
-    ui->btnNetworkMode->setStyleSheet("border-top:1px solid;border-bottom:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
+    ui->network_wifi_icon->hide();
+    ui->network_eth_icon->hide();
+    ui->network_host_icon->show();
+    ui->network_static_icon->hide();
+    ui->network_mode_icon->hide();
+    ui->network_wifi->setIcon(QIcon(":/res/icon/settings/network/wifi.png"));
+    ui->network_wifi->setIconSize(QSize(28, 28));
+    ui->network_wifi->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
+    ui->network_eth->setIcon(QIcon(":/res/icon/settings/network/eth.png"));
+    ui->network_eth->setIconSize(QSize(28, 28));
+    ui->network_eth->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
+    ui->network_host->setIcon(QIcon(":/res/icon/settings/network/hotspot_c.png"));
+    ui->network_host->setIconSize(QSize(28, 28));
+    ui->network_host->setStyleSheet("border-top:1px solid;border-color:#343434;color:#FFFFFF;font:20px;");
+    ui->network_static->setIcon(QIcon(":/res/icon/settings/network/static.png"));
+    ui->network_static->setIconSize(QSize(28, 28));
+    ui->network_static->setStyleSheet("border-top:1px solid;border-bottom:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
+    ui->network_mode->setIcon(QIcon(":/res/icon/settings/network/mode.png"));
+    ui->network_mode->setIconSize(QSize(28, 28));
+    ui->network_mode->setStyleSheet("border-top:1px solid;border-bottom:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
     showNetworkHotspot();
 }
 
@@ -506,26 +509,26 @@ void Settings::on_network_host_clicked()
 // SYMBOL: _ZN8Settings25on_network_static_clickedEv
 void Settings::on_network_static_clicked()
 {
-    ui->widgetNetworkWifi->hide();
-    ui->widgetNetworkEth->hide();
-    ui->widgetNetworkHost->hide();
-    ui->widgetNetworkStatic->show();
-    ui->widgetNetworkMode->hide();
-    ui->btnNetworkWifi->setIcon(QIcon(":/res/icon/settings/network/wifi.png"));
-    ui->btnNetworkWifi->setIconSize(QSize(28, 28));
-    ui->btnNetworkWifi->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
-    ui->btnNetworkEth->setIcon(QIcon(":/res/icon/settings/network/eth.png"));
-    ui->btnNetworkEth->setIconSize(QSize(28, 28));
-    ui->btnNetworkEth->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
-    ui->btnNetworkHost->setIcon(QIcon(":/res/icon/settings/network/hotspot.png"));
-    ui->btnNetworkHost->setIconSize(QSize(28, 28));
-    ui->btnNetworkHost->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
-    ui->btnNetworkStatic->setIcon(QIcon(":/res/icon/settings/network/static_c.png"));
-    ui->btnNetworkStatic->setIconSize(QSize(28, 28));
-    ui->btnNetworkStatic->setStyleSheet("border-top:1px solid;border-bottom:1px solid;border-color:#343434;color:#FFFFFF;font:20px;");
-    ui->btnNetworkMode->setIcon(QIcon(":/res/icon/settings/network/mode.png"));
-    ui->btnNetworkMode->setIconSize(QSize(28, 28));
-    ui->btnNetworkMode->setStyleSheet("border-top:1px solid;border-bottom:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
+    ui->network_wifi_icon->hide();
+    ui->network_eth_icon->hide();
+    ui->network_host_icon->hide();
+    ui->network_static_icon->show();
+    ui->network_mode_icon->hide();
+    ui->network_wifi->setIcon(QIcon(":/res/icon/settings/network/wifi.png"));
+    ui->network_wifi->setIconSize(QSize(28, 28));
+    ui->network_wifi->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
+    ui->network_eth->setIcon(QIcon(":/res/icon/settings/network/eth.png"));
+    ui->network_eth->setIconSize(QSize(28, 28));
+    ui->network_eth->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
+    ui->network_host->setIcon(QIcon(":/res/icon/settings/network/hotspot.png"));
+    ui->network_host->setIconSize(QSize(28, 28));
+    ui->network_host->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
+    ui->network_static->setIcon(QIcon(":/res/icon/settings/network/static_c.png"));
+    ui->network_static->setIconSize(QSize(28, 28));
+    ui->network_static->setStyleSheet("border-top:1px solid;border-bottom:1px solid;border-color:#343434;color:#FFFFFF;font:20px;");
+    ui->network_mode->setIcon(QIcon(":/res/icon/settings/network/mode.png"));
+    ui->network_mode->setIconSize(QSize(28, 28));
+    ui->network_mode->setStyleSheet("border-top:1px solid;border-bottom:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
     showNetworkStatic();
 }
 
@@ -533,26 +536,26 @@ void Settings::on_network_static_clicked()
 // SYMBOL: _ZN8Settings23on_network_mode_clickedEv
 void Settings::on_network_mode_clicked()
 {
-    ui->widgetNetworkWifi->hide();
-    ui->widgetNetworkEth->hide();
-    ui->widgetNetworkHost->hide();
-    ui->widgetNetworkStatic->hide();
-    ui->widgetNetworkMode->show();
-    ui->btnNetworkWifi->setIcon(QIcon(":/res/icon/settings/network/wifi.png"));
-    ui->btnNetworkWifi->setIconSize(QSize(28, 28));
-    ui->btnNetworkWifi->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
-    ui->btnNetworkEth->setIcon(QIcon(":/res/icon/settings/network/eth.png"));
-    ui->btnNetworkEth->setIconSize(QSize(28, 28));
-    ui->btnNetworkEth->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
-    ui->btnNetworkHost->setIcon(QIcon(":/res/icon/settings/network/hotspot.png"));
-    ui->btnNetworkHost->setIconSize(QSize(28, 28));
-    ui->btnNetworkHost->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
-    ui->btnNetworkStatic->setIcon(QIcon(":/res/icon/settings/network/static.png"));
-    ui->btnNetworkStatic->setIconSize(QSize(28, 28));
-    ui->btnNetworkStatic->setStyleSheet("border-top:1px solid;border-bottom:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
-    ui->btnNetworkMode->setIcon(QIcon(":/res/icon/settings/network/mode_c.png"));
-    ui->btnNetworkMode->setIconSize(QSize(28, 28));
-    ui->btnNetworkMode->setStyleSheet("border-top:1px solid;border-bottom:1px solid;border-color:#343434;color:#FFFFFF;font:20px;");
+    ui->network_wifi_icon->hide();
+    ui->network_eth_icon->hide();
+    ui->network_host_icon->hide();
+    ui->network_static_icon->hide();
+    ui->network_mode_icon->show();
+    ui->network_wifi->setIcon(QIcon(":/res/icon/settings/network/wifi.png"));
+    ui->network_wifi->setIconSize(QSize(28, 28));
+    ui->network_wifi->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
+    ui->network_eth->setIcon(QIcon(":/res/icon/settings/network/eth.png"));
+    ui->network_eth->setIconSize(QSize(28, 28));
+    ui->network_eth->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
+    ui->network_host->setIcon(QIcon(":/res/icon/settings/network/hotspot.png"));
+    ui->network_host->setIconSize(QSize(28, 28));
+    ui->network_host->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
+    ui->network_static->setIcon(QIcon(":/res/icon/settings/network/static.png"));
+    ui->network_static->setIconSize(QSize(28, 28));
+    ui->network_static->setStyleSheet("border-top:1px solid;border-bottom:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
+    ui->network_mode->setIcon(QIcon(":/res/icon/settings/network/mode_c.png"));
+    ui->network_mode->setIconSize(QSize(28, 28));
+    ui->network_mode->setStyleSheet("border-top:1px solid;border-bottom:1px solid;border-color:#343434;color:#FFFFFF;font:20px;");
     showNetworkMode();
 }
 
@@ -589,8 +592,8 @@ void Settings::on_tabWidget_currentChanged(int index)
 // SYMBOL: _ZN8Settings24on_cameraPicture_clickedEv
 void Settings::on_cameraPicture_clicked()
 {
-    ui->widgetCameraPicture->show();
-    ui->widgetCameraVideo->hide();
+    ui->pictureIcon->show();
+    ui->videoIcon->hide();
     ui->cameraPicture->setIcon(QIcon(":/res/icon/settings/camera/picture_c.png"));
     ui->cameraPicture->setIconSize(QSize(28, 28));
     ui->cameraPicture->setStyleSheet("border-top:1px solid;border-color:#343434;color:#FFFFFF;font:20px;");
@@ -600,7 +603,7 @@ void Settings::on_cameraPicture_clicked()
     if (ShowCameraPicture::instShowCameraPicture != NULL) {
         ShowCameraPicture::instShowCameraPicture->showPicturePage();
     } else {
-        ShowCameraPicture::instShowCameraPicture = new ShowCameraPicture(ShowCameraImageVideo_Picture, ui->cameraContainer);
+        ShowCameraPicture::instShowCameraPicture = new ShowCameraPicture(ShowCameraImageVideo_Picture, ui->tabCamera);
         ShowCameraPicture::instShowCameraPicture->show();
         update();
     }
@@ -610,8 +613,8 @@ void Settings::on_cameraPicture_clicked()
 // SYMBOL: _ZN8Settings22on_cameraVideo_clickedEv
 void Settings::on_cameraVideo_clicked()
 {
-    ui->widgetCameraPicture->hide();
-    ui->widgetCameraVideo->show();
+    ui->pictureIcon->hide();
+    ui->videoIcon->show();
     ui->cameraPicture->setIcon(QIcon(":/res/icon/settings/camera/picture.png"));
     ui->cameraPicture->setIconSize(QSize(28, 28));
     ui->cameraPicture->setStyleSheet("border-top:1px solid;border-color:#343434;color:#BBBBBB;font:20px;");
@@ -621,7 +624,7 @@ void Settings::on_cameraVideo_clicked()
     if (ShowCameraPicture::instShowCameraPicture != NULL) {
         ShowCameraPicture::instShowCameraPicture->showVideoPage();
     } else {
-        ShowCameraPicture::instShowCameraPicture = new ShowCameraPicture(ShowCameraImageVideo_Video, ui->cameraContainer);
+        ShowCameraPicture::instShowCameraPicture = new ShowCameraPicture(ShowCameraImageVideo_Video, ui->tabCamera);
         ShowCameraPicture::instShowCameraPicture->show();
         update();
     }
@@ -634,7 +637,7 @@ void Settings::changeCameraPage(bool status)
     if (status && m_cameraWidgetInited) {
         m_cameraStatus = true;
         getConfigFile()->configFile()->setCameraStatus(true);
-        ui->camera->setIcon(QIcon(ICON_PATH + "ON.png"));
+        ui->cameraSwitch->setIcon(QIcon(ICON_PATH + "ON.png"));
     }
 }
 
@@ -663,7 +666,7 @@ void Settings::on_move_y_up_clicked()
     }
     m_yPos += m_moveStep;
     m_serial->sendGcodeCmd("G1 Y" + QString().number(m_yPos) + " F2000", true, APIType_0, false, false);
-    ui->btnPosY->setText(QString().number(m_yPos, 'f', 2));
+    ui->yAxis->setText(QString().number(m_yPos, 'f', 2));
 }
 
 // ADDRESS: FIRMWAREEXE 0x00079ec8
@@ -678,7 +681,7 @@ void Settings::on_move_y_down_clicked()
     }
     m_yPos -= m_moveStep;
     m_serial->sendGcodeCmd("G1 Y" + QString().number(m_yPos) + " F2000", true, APIType_0, false, false);
-    ui->btnPosY->setText(QString().number(m_yPos, 'f', 2));
+    ui->yAxis->setText(QString().number(m_yPos, 'f', 2));
 }
 
 // ADDRESS: FIRMWAREEXE 0x0007a104
@@ -693,7 +696,7 @@ void Settings::on_move_x_left_clicked()
     }
     m_xPos -= m_moveStep;
     m_serial->sendGcodeCmd("G1 X" + QString().number(m_xPos) + " F2000", true, APIType_0, false, false);
-    ui->btnPosX->setText(QString().number(m_xPos, 'f', 2));
+    ui->xAxis->setText(QString().number(m_xPos, 'f', 2));
 }
 
 // ADDRESS: FIRMWAREEXE 0x0007a340
@@ -708,7 +711,7 @@ void Settings::on_move_x_right_clicked()
     }
     m_xPos += m_moveStep;
     m_serial->sendGcodeCmd("G1 X" + QString().number(m_xPos) + " F2000", true, APIType_0, false, false);
-    ui->btnPosX->setText(QString().number(m_xPos, 'f', 2));
+    ui->xAxis->setText(QString().number(m_xPos, 'f', 2));
 }
 
 // ADDRESS: FIRMWAREEXE 0x0007a578
@@ -723,7 +726,7 @@ void Settings::on_move_z_up_clicked()
     }
     m_zPos -= m_moveStep;
     m_serial->sendGcodeCmd("G1 Z" + QString().number(m_zPos) + " F800", true, APIType_0, false, false);
-    ui->btnPosZ->setText(QString().number(m_zPos, 'f', 2));
+    ui->zAxis->setText(QString().number(m_zPos, 'f', 2));
 }
 
 // ADDRESS: FIRMWAREEXE 0x0007a7b4
@@ -738,7 +741,7 @@ void Settings::on_move_z_down_clicked()
     }
     m_zPos += m_moveStep;
     m_serial->sendGcodeCmd("G1 Z" + QString().number(m_zPos) + " F800", true, APIType_0, false, false);
-    ui->btnPosZ->setText(QString().number(m_zPos, 'f', 2));
+    ui->zAxis->setText(QString().number(m_zPos, 'f', 2));
 }
 
 // ADDRESS: FIRMWAREEXE 0x0007a9f0
@@ -815,16 +818,16 @@ void Settings::on_external_clicked()
 void Settings::on_btnBoxLevel_clicked()
 {
     if (m_levelChecked) {
-        ui->btnBoxLevel->setStyleSheet("background-image: url(:/res/icon/settings/unchecked.png);background-color: #3E3E3E;border:0px;background-repeat: no-repeat;background-position: center;");
+        ui->boxLevel->setStyleSheet("background-image: url(:/res/icon/settings/unchecked.png);background-color: #3E3E3E;border:0px;background-repeat: no-repeat;background-position: center;");
         m_levelChecked = false;
     } else {
-        ui->btnBoxLevel->setStyleSheet("background-image: url(:/res/icon/settings/checked.png);background-color: #3E3E3E;border:0px;background-repeat: no-repeat;background-position: center;");
+        ui->boxLevel->setStyleSheet("background-image: url(:/res/icon/settings/checked.png);background-color: #3E3E3E;border:0px;background-repeat: no-repeat;background-position: center;");
         m_levelChecked = true;
     }
     if (!m_levelChecked && !m_vitrationChecked && !m_pidChecked) {
-        ui->btnStart->hide();
+        ui->start->hide();
     } else {
-        ui->btnStart->show();
+        ui->start->show();
     }
 }
 
@@ -833,16 +836,16 @@ void Settings::on_btnBoxLevel_clicked()
 void Settings::on_btnBoxVitration_clicked()
 {
     if (m_vitrationChecked) {
-        ui->btnBoxVitration->setStyleSheet("background-image: url(:/res/icon/settings/unchecked.png);background-color: #3E3E3E;border:0px;background-repeat: no-repeat;background-position: center;");
+        ui->boxVitration->setStyleSheet("background-image: url(:/res/icon/settings/unchecked.png);background-color: #3E3E3E;border:0px;background-repeat: no-repeat;background-position: center;");
         m_vitrationChecked = false;
     } else {
-        ui->btnBoxVitration->setStyleSheet("background-image: url(:/res/icon/settings/checked.png);background-color: #3E3E3E;border:0px;background-repeat: no-repeat;background-position: center;");
+        ui->boxVitration->setStyleSheet("background-image: url(:/res/icon/settings/checked.png);background-color: #3E3E3E;border:0px;background-repeat: no-repeat;background-position: center;");
         m_vitrationChecked = true;
     }
     if (!m_levelChecked && !m_vitrationChecked && !m_pidChecked) {
-        ui->btnStart->hide();
+        ui->start->hide();
     } else {
-        ui->btnStart->show();
+        ui->start->show();
     }
 }
 
@@ -851,16 +854,16 @@ void Settings::on_btnBoxVitration_clicked()
 void Settings::on_btnBoxPid_clicked()
 {
     if (m_pidChecked) {
-        ui->btnBoxPid->setStyleSheet("background-image: url(:/res/icon/settings/unchecked.png);background-color: #3E3E3E;border:0px;background-repeat: no-repeat;background-position: center;");
+        ui->boxPid->setStyleSheet("background-image: url(:/res/icon/settings/unchecked.png);background-color: #3E3E3E;border:0px;background-repeat: no-repeat;background-position: center;");
         m_pidChecked = false;
     } else {
-        ui->btnBoxPid->setStyleSheet("background-image: url(:/res/icon/settings/checked.png);background-color: #3E3E3E;border:0px;background-repeat: no-repeat;background-position: center;");
+        ui->boxPid->setStyleSheet("background-image: url(:/res/icon/settings/checked.png);background-color: #3E3E3E;border:0px;background-repeat: no-repeat;background-position: center;");
         m_pidChecked = true;
     }
     if (!m_levelChecked && !m_vitrationChecked && !m_pidChecked) {
-        ui->btnStart->hide();
+        ui->start->hide();
     } else {
-        ui->btnStart->show();
+        ui->start->show();
     }
 }
 
@@ -944,8 +947,10 @@ typedef char kb11_assert_set_meshLabels[(offsetof(Settings, m_meshLabels) == 0x1
 typedef char kb11_assert_set_level[(offsetof(Settings, m_levelChecked) == 0x1dc) ? 1 : -1];
 typedef char kb11_assert_set_calibrating[(offsetof(Settings, m_calibrating) == 0x1e8) ? 1 : -1];
 typedef char kb11_assert_set_camInited[(offsetof(Settings, m_cameraWidgetInited) == 0x1f0) ? 1 : -1];
-typedef char kb11_assert_ui_set_btnBoxLevel[(offsetof(Ui::Settings, btnBoxLevel) == 0xc8) ? 1 : -1];
-typedef char kb11_assert_ui_set_camera[(offsetof(Ui::Settings, camera) == 0x1b0) ? 1 : -1];
+typedef char kb11_assert_ui_set_boxLevel[(offsetof(Ui::Settings, boxLevel) == 0xc8) ? 1 : -1];
+typedef char kb11_assert_ui_set_tabCamera[(offsetof(Ui::Settings, tabCamera) == 0x1a4) ? 1 : -1];
+typedef char kb11_assert_ui_set_cameraSwitch[(offsetof(Ui::Settings, cameraSwitch) == 0x1b0) ? 1 : -1];
+typedef char kb11_assert_ui_set_pictureIcon[(offsetof(Ui::Settings, pictureIcon) == 0x1c4) ? 1 : -1];
 typedef char kb11_assert_ui_set_internal[(offsetof(Ui::Settings, internal) == 0x1d8) ? 1 : -1];
 typedef char kb11_assert_ui_specialUp[(offsetof(Ui::Keyboard, specialUp) == 0xfc) ? 1 : -1];
 typedef char kb11_assert_ui_kb_specialDown[(offsetof(Ui::Keyboard, specialDown) == 0x100) ? 1 : -1];

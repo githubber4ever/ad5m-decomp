@@ -223,23 +223,23 @@ public:
         // Named here (not void* pad) so offsets are evidenced in-TU; only
         // +0x44/+0x48/+0x4c are dereferenced in this TU.
         QWidget *languageWidget; // +0x0c "languageWidget"
-        // Language buttons: QPushButton C1 PLT per ff_batch11_mainwindow.cpp
-        // Ui_MainWindow (ff_batch10_ui_core QAbstractButton* spelling
-        // agrees on pointer size); canonical QPushButton* here.
-        QPushButton *btnChinese;        // +0x10
-        QPushButton *btnEnglish;        // +0x14
-        QPushButton *btnJapanese;       // +0x18
-        QPushButton *btnGerman;         // +0x1c
-        QPushButton *btnFrence;         // +0x20 (stock spelling)
-        QPushButton *btnSpanish;        // +0x24
-        QPushButton *btnKorean;         // +0x28
-        QPushButton *btnItaliano;       // +0x2c
-        QPushButton *btnPortuguese;     // +0x30
-        QPushButton *btnTurkish;        // +0x34
-        QPushButton *btnRussian;        // +0x38
-        QPushButton *btnChineseTra;     // +0x3c
-        QPushButton *btnPolish;         // +0x40 "btnPolish"
-        QPushButton *btnSkip44;   // +0x44 "drop" QPushButton C1 @0x5eb2e (ff_batch11_mainwindow; handler-local spelling btnSkip44 kept: setText "Skip" there)
+        // Language buttons: QToolButton C1 PLT 0x2efc8 per
+        // ff_batch11_mainwindow.cpp Ui_MainWindow (setupUi @0x5e304,
+        // e.g. +0x10 @0x5e524, +0x40 @0x5eab8); canonical QToolButton*.
+        QToolButton *btnChinese;        // +0x10
+        QToolButton *btnEnglish;        // +0x14
+        QToolButton *btnJapanese;       // +0x18
+        QToolButton *btnGerman;         // +0x1c
+        QToolButton *btnFrence;         // +0x20 (stock spelling)
+        QToolButton *btnSpanish;        // +0x24
+        QToolButton *btnKorean;         // +0x28
+        QToolButton *btnItaliano;       // +0x2c
+        QToolButton *btnPortuguese;     // +0x30
+        QToolButton *btnTurkish;        // +0x34
+        QToolButton *btnRussian;        // +0x38
+        QToolButton *btnChineseTra;     // +0x3c
+        QToolButton *btnPolish;         // +0x40 "btnPolish"
+        QPushButton *drop;        // +0x44 "drop" QPushButton C1 @0x5eb2e (canonical ff_batch11_mainwindow; was btnSkip44)
         QLabel *selectLan;        // +0x48 "selectLan" QLabel C1 @0x5eba2
         QWidget *mainWidget;    // +0x4c "mainWidget" (setupUi QWidget ctor)
     };
@@ -274,7 +274,7 @@ void MainWindow::showGuiderWidget()
     ui->guiderWidget->setVisible(true);
     ui->guiderWidget->move(0, 0);
     ui->mainWidget->move(0, 0);
-    ui->btnSkip44->setVisible(false);
+    ui->drop->setVisible(false);
     ui->selectLan->setVisible(true);
     ui->btnNext08->setVisible(true);
     guiderInitLanguage();
