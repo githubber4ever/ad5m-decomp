@@ -115,6 +115,12 @@ struct GuiderQrencode;
 // methodCount 5, matching qt_static_metacall cases 0-4 below.
 class GuiderQrencode : public QWidget {
 public:
+    // Ctor decl per scaffold _ZN14GuiderQrencodeC1EP7QWidget @0x242700
+    // (ff_batch11_dialogs.cpp/ff_batch7_ui2.cpp canonical spelling
+    // GuiderQrencode(QWidget*); body lives in app TU, declared-only
+    // here so moc TU matches canonical ctor signature without
+    // emitting any body in this TU).
+    GuiderQrencode(QWidget *parent = 0);
     // _ZN14GuiderQrencode16staticMetaObjectE: OBJECT GLOBAL sec 15
     // (.rodata), size 16 @0x3e6a48; superdata QWidget (0x6a1820 sec26),
     // stringdata qt_meta_stringdata_GuiderQrencode (109B @0x3e6a58),

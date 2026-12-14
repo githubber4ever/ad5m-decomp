@@ -104,9 +104,22 @@ public:
     virtual ~CommServer();
     virtual int start() = 0;
     virtual int stop() = 0;
+    // Canonical accessors per ffsdk.cpp/ff_batch8_ffsdk.cpp
+    // (mode() const _ZNK5ffsdk10CommServer4modeEv @0x272594 returns
+    // m_mode; setListener _ZN5ffsdk10CommServer11setListenerE...E
+    // @0x2725dc stores m_listener). Declared-only here: no body in
+    // this TU, codegen-neutral, keeps layout contract canonical.
+    int mode() const;
+    void setListener(CommListener *listener);
     void setMode(CommMode mode);
     void notifyListener(const char *data, int len);
 };
+// CommServer layout pins (ctor @0x2724f0: mode 0/+0x04, Mutex*/+0x08,
+// listener 0/+0x0c; sizeof 0x10, NetworkServer base head).
+typedef char ffsdk2_assert_commserver_mode[(offsetof(CommServer, m_mode) == 0x04) ? 1 : -1];
+typedef char ffsdk2_assert_commserver_mutex[(offsetof(CommServer, m_mutex) == 0x08) ? 1 : -1];
+typedef char ffsdk2_assert_commserver_listener[(offsetof(CommServer, m_listener) == 0x0c) ? 1 : -1];
+typedef char ffsdk2_assert_commserver_size[(sizeof(CommServer) == 0x10) ? 1 : -1];
 
 // ADDRESS: FIRMWAREEXE 0x00272538
 // SYMBOL: _ZN5ffsdk10CommServerD1Ev
@@ -335,10 +348,14 @@ struct StatusDetail {
     std::string support;           // +0x3c
     int printProgress;             // +0x40
     int duration;                  // +0x44
-    // Canonical Pair per ff_batch8_structs.cpp/ff_batch8_final_o0.cpp
-    // (status2json @0x2c875c CurTemps/TargetTemps int arrays):
-    // curTemps.{curTemp,targetTemp} / targetTemps likewise.
-    struct Pair { int curTemp; int targetTemp; };
+    // Canonical Pair per ff_batch8_structs.cpp (status2json
+    // @0x2c875c CurTemps/TargetTemps int arrays): both words of
+    // curTemps are appended to the CurTemps JSON array, likewise
+    // targetTemps, so components are positional first/second only
+    // (former curTemp/targetTemp falsely implied a target temp in
+    // each array; ff_batch8_structs.cpp rename note). No member
+    // accessed in this TU; rename is codegen-neutral.
+    struct Pair { int first; int second; };
     Pair curTemps;                 // +0x48
     Pair targetTemps;            // +0x50
     int platformCurTemp;         // +0x58
@@ -363,6 +380,16 @@ struct PrinterStatus {
     std::string snapshot;          // +0x8c
     PrinterStatus &operator=(const PrinterStatus &other);
 };
+
+// Layout pins (ff_batch8_structs.cpp/ff_batch8_cloud_upserver.cpp
+// canonical sizes; this TU accesses only the CloudClient tail +
+// UpdateServerImpl below, pins fail compile on drift, emit no code).
+typedef char ffsdk2_assert_printerinfo_size[(sizeof(PrinterInfo) == 0x30) ? 1 : -1];
+typedef char ffsdk2_assert_statusdetail_size[(sizeof(StatusDetail) == 0x70) ? 1 : -1];
+typedef char ffsdk2_assert_printerstatus_size[(sizeof(PrinterStatus) == 0x90) ? 1 : -1];
+typedef char ffsdk2_assert_statusdetail_cur[(offsetof(StatusDetail, curTemps) == 0x48) ? 1 : -1];
+typedef char ffsdk2_assert_statusdetail_target[(offsetof(StatusDetail, targetTemps) == 0x50) ? 1 : -1];
+typedef char ffsdk2_assert_writebuffer_size[(sizeof(WriteBuffer) == 0x0c) ? 1 : -1];
 
 class NetworkManager;
 
@@ -393,6 +420,13 @@ public:
 
     int run();
 };
+// CloudClient pins per ff_batch8_cloud_upserver.cpp canonical.
+typedef char ffsdk2_assert_cloud_printerinfo[(offsetof(CloudClient, m_printerInfo) == 0x08) ? 1 : -1];
+typedef char ffsdk2_assert_cloud_status[(offsetof(CloudClient, m_status) == 0x50) ? 1 : -1];
+typedef char ffsdk2_assert_cloud_conncb[(offsetof(CloudClient, m_connCb) == 0x138) ? 1 : -1];
+typedef char ffsdk2_assert_cloud_thread[(offsetof(CloudClient, m_thread) == 0x17c) ? 1 : -1];
+typedef char ffsdk2_assert_cloud_threadattr[(offsetof(CloudClient, m_threadAttr) == 0x180) ? 1 : -1];
+typedef char ffsdk2_assert_cloud_size[(sizeof(CloudClient) == 0x1a4) ? 1 : -1];
 
 // ----- CloudClient.cpp (run @0x002c7e74) -----
 // ADDRESS: FIRMWAREEXE 0x002c7e74
@@ -557,6 +591,23 @@ public:
     int checkUpdateForNewServer(PackageUpdateInfo &info);
     int checkUpdate(PackageUpdateInfo &info, const CheckParam &param);
 };
+
+// ffupserver size/offset pins per ff_batch8_structs.cpp /
+// ff_batch10_o0_sdk2.cpp canonical (ctor @0x2cb548 evidences
+// m_timeout +0x00, checkThread/downloadThread zeroing, m_stopDownload
+// +0xe0, m_checking +0xe1, m_isTestServer +0xe2, m_threadAttr +0xe4).
+typedef char ffsdk2_assert_pkgversion_size[(sizeof(PkgVersionInfo) == 0x1c) ? 1 : -1];
+typedef char ffsdk2_assert_checkparam_size[(sizeof(CheckParam) == 0x3c) ? 1 : -1];
+typedef char ffsdk2_assert_checkparam_hw[(offsetof(CheckParam, hardwareVersion) == 0x14) ? 1 : -1];
+typedef char ffsdk2_assert_pkgdownload_size[(sizeof(PkgDownloadInfo) == 0x10) ? 1 : -1];
+typedef char ffsdk2_assert_downloadparam_size[(sizeof(DownloadParam) == 0x18) ? 1 : -1];
+typedef char ffsdk2_assert_packageinfo_size[(sizeof(PackageInfo) == 0x20) ? 1 : -1];
+typedef char ffsdk2_assert_packageupdate_size[(sizeof(PackageUpdateInfo) == 0x18) ? 1 : -1];
+typedef char ffsdk2_assert_impl_checkparam[(offsetof(UpdateServerImpl, m_checkParam) == 0x24) ? 1 : -1];
+typedef char ffsdk2_assert_impl_checkmutex[(offsetof(UpdateServerImpl, m_checkMutex) == 0x60) ? 1 : -1];
+typedef char ffsdk2_assert_impl_downloadparam[(offsetof(UpdateServerImpl, m_downloadParam) == 0x8c) ? 1 : -1];
+typedef char ffsdk2_assert_impl_stopdownload[(offsetof(UpdateServerImpl, m_stopDownload) == 0xe0) ? 1 : -1];
+typedef char ffsdk2_assert_impl_threadattr[(offsetof(UpdateServerImpl, m_threadAttr) == 0xe4) ? 1 : -1];
 
 // ----- UpdateServerImpl.cpp (checkUpdate @0x002cb94c) -----
 // ADDRESS: FIRMWAREEXE 0x002cb94c

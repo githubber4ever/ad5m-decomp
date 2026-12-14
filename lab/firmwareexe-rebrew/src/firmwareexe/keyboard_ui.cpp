@@ -173,7 +173,7 @@ public:
     QPushButton *backSpecial;        // +0x104 "backSpecial" (setupUi @0xeb39a)
     QPushButton *special_digital;    // +0x108 "special_digital" (setupUi @0xeb462)
     QPushButton *specialSpace;       // +0x10c "specialSpace" (setupUi @0xeb504)
-    QWidget *widget;                 // +0x110 "widget" (setupUi @0xeb5ec; container parent)
+    QWidget *widget;                 // +0x110 "widget" (setupUi @0xeb5ec; container parent; canonical QWidget* per ff_batch11_kb_temp.cpp Ui::Keyboard, was correctly QLabel-adjacent here only for tip)
     QToolButton *hidePasswd; // +0x114 "hidePasswd" (setupUi @0xeb688 name,
                              // @0xeb684 QToolButton ctor PLT 0x2efc8;
                              // canonical ff_batch11_kb_temp.cpp)
