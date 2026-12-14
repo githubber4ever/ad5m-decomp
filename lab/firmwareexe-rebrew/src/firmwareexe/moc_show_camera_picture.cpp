@@ -70,6 +70,10 @@ public:
 // QWidget above is vptr-only, so pad0 keeps +0x18..+0x7c aligned.
 // QList<QString> stays opaque padding: real QList regresses the
 // print_wifi ShowCameraPicture rows (ff_batch11_print_wifi.cpp note).
+// Forward-declared QPushButton/QCheckBox pointers are size-identical
+// to the former void* arrays (moc bodies dispatch slots only).
+class QPushButton;
+class QCheckBox;
 struct Ui_ShowCameraPicture;
 struct CameraFileItem {
     uint8_t data[20];
@@ -89,8 +93,8 @@ public:
     std::vector<CameraFileItem> m_files; // +0x24 (12B)
     ShowCameraImageVideo m_mode;        // +0x30
     uint8_t pad3[4];
-    void *m_picBtns[4];                 // +0x38 QPushButton*
-    void *m_checkBoxes[4];              // +0x48 QCheckBox*
+    QPushButton *m_picBtns[4];          // +0x38 (canonical camera_ui.cpp/print_wifi TU)
+    QCheckBox *m_checkBoxes[4];          // +0x48 (canonical camera_ui.cpp/print_wifi TU)
     uint8_t pad4[0x6c - 0x58];
     int m_page;                         // +0x6c
     uint8_t pad5[0x7c - 0x70];

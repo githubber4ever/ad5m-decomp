@@ -33,20 +33,34 @@
 
 enum QtMsgType { QtDebugMsg, QtWarningMsg, QtCriticalMsg, QtFatalMsg };
 
-// Qt 4.8.6 qdebug.h: QDebug::Stream { QTextStream ts; QString buffer;
-// int ref; QtMsgType type; bool space; bool message_output; } *stream.
-// Only the pointer is accessed in this TU (qCritical() << const char*),
-// so ts/buffer stay void* (layout-identical, cf.
-// ff_batch10_serial_free2.cpp); spelling matches upstream.
+// Qt 4.8.6 qdebug.h Stream (canonical per
+// ff_batch10_serial_free2.cpp): QTextStream ts (sole d_ptr, 4B),
+// QString buffer (sole Data* d, 4B), int ref, QtMsgType type,
+// bool space, bool message_output. Only the stream pointer is
+// accessed here (qCritical() << const char*); typed spellings are
+// layout-identical to the former void* words.
+class QTextStreamPrivate;
+class QTextStream {
+    QTextStreamPrivate *d_ptr; // +0x00 (4B, qtextstream.h)
+public:
+    QTextStream();
+    ~QTextStream();
+};
+class QString {
+    struct Data *d; // +0x00 (4B, qstring.h)
+public:
+    QString();
+    ~QString();
+};
 class QDebug {
 public:
     struct Stream {
-        void *ts;
-        void *buffer;
-        int ref;
-        QtMsgType type;
-        bool space;
-        bool message_output;
+        QTextStream ts;      // +0x00 (4B)
+        QString buffer;      // +0x04 (4B)
+        int ref;             // +0x08
+        QtMsgType type;      // +0x0c
+        bool space;          // +0x10
+        bool message_output; // +0x11
     } *stream;
     QDebug(QtMsgType t);
     ~QDebug();

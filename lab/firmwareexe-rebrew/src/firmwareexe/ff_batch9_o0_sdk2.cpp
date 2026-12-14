@@ -227,7 +227,11 @@ struct StatusDetail {
     std::string support;          // +0x3c
     int printProgress;            // +0x40
     int duration;                 // +0x44
-    struct Pair { int a; int b; };
+    // Component names per canonical ff_batch8_structs.cpp Pair
+    // (curTemp/targetTemp; status2json CurTemps/TargetTemps int[2]
+    // at detail +0x48/+0x50, see that TU). Renamed from a/b; this
+    // TU touches only snapshot slots, so codegen unchanged.
+    struct Pair { int curTemp; int targetTemp; };
     Pair curTemps;                // +0x48
     Pair targetTemps;             // +0x50
     int platformCurTemp;          // +0x58

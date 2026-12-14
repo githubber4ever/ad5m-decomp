@@ -193,7 +193,16 @@ public:
 // offsets only): +0x00 std::string (printerName/setPrinterName);
 // +0x20 m_connectMode, +0x21 m_bindStatus; +0x24 ffsdk::Mutex.
 // Dtor @0x20ffd4 destroys strings at +0x00/+0x04/+0x08/+0x0c, so
-// +0x04..+0x0f are std::string too; s1..s3 names stay offset-named.
+// +0x04..+0x0f are std::string too; s1..s3 names stay offset-named
+// (ctor @0x210d9c: adds r0,r4,#4 string-assign, then strh stores).
+// +0x10..+0x1f are eight uint16_t ctor args (C1 mangled
+// _ZN13OrcaMulticastC1ERKSstttttththS1_: string, t x6, h, t, h,
+// string; strh [r4,#0x10/#0x12/#0x14/#0x16/#0x18/#0x1a/#0x1c/#0x1e]
+// @0x210ddc..0x210e00; bcastSock ldrh +0x14 @0x212a66, mcastSock
+// ldrh +0x12 @0x215c60). No semantic names in meta/nm, so slots
+// stay offset-named; this TU's dtor body touches only +0x00..0x0c
+// strings + mutex +0x24 via stop(), so typing is codegen-neutral.
+// Canonical TUs keep pad0[0x1c] over +0x04..0x1f (no ctor body).
 class OrcaMulticast {
 public:
     enum ConnectStatus {};
@@ -201,7 +210,14 @@ public:
     std::string s1;               // +0x04
     std::string s2;               // +0x08
     std::string s3;               // +0x0c
-    uint8_t pad10[0x10];          // +0x10..+0x1f
+    uint16_t m_u16_10;            // +0x10 (ctor strh @0x210ddc)
+    uint16_t m_u16_12;            // +0x12 (mcastSock ldrh @0x215c60)
+    uint16_t m_u16_14;            // +0x14 (bcastSock ldrh @0x212a66)
+    uint16_t m_u16_16;            // +0x16 (ctor strh @0x210df4)
+    uint16_t m_u16_18;            // +0x18 (ctor strh @0x210df8)
+    uint16_t m_u16_1a;            // +0x1a (ctor strh @0x210dfc)
+    uint16_t m_u16_1c;            // +0x1c (ctor strh @0x210dfe, dup arg)
+    uint16_t m_u16_1e;            // +0x1e (ctor strh @0x210e00, dup arg)
     uint8_t m_connectMode;        // +0x20 (getConnectMode ldrb @0x20fe64)
     bool m_bindStatus;            // +0x21 (getBindStatus ldrb @0x20fe84)
     uint8_t pad11[2];             // +0x22..+0x23

@@ -3,6 +3,7 @@
 #include <utility>
 #include <string>
 #include <memory>
+#include <map>
 
 // lib_batch8_oss_outcome.cpp — AlibabaCloud::OSS::Outcome<...>
 // instantiations (208 VAs, see rebrew-functions.toml file=this) —
@@ -42,6 +43,11 @@ private:
     std::string host_;
 };
 
+struct caseInsensitiveLess {
+    bool operator()(const std::string &lhs, const std::string &rhs) const;
+};
+typedef std::map<std::string, std::string, caseInsensitiveLess> HeaderCollection;
+
 class Error {
 public:
     Error();
@@ -49,7 +55,15 @@ public:
     Error(Error &&);
     ~Error();
 private:
-    uint32_t data_[9];
+    // Canonical per oss_sdk.cpp Error (upstream Types.h/Error.h):
+    // long status_ +0x00, code_/message_ strings +0x04/+0x08,
+    // HeaderCollection (std::map, 24B) +0x0c; sizeof = 0x24, same
+    // as former uint32_t[9]. Outcome ctors touch only size/
+    // alignment here; verified by rebrew test.
+    long status_;               // +0x00
+    std::string code_;          // +0x04
+    std::string message_;       // +0x08
+    HeaderCollection headers_;  // +0x0c (24B -> sizeof 0x24)
 };
 
 class AppendObjectResult {
