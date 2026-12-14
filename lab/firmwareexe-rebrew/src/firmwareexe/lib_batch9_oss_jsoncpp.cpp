@@ -449,6 +449,11 @@ public:
     void validate(Value *root) const;
     void setDefaults(Value *root);
     void strictMode(Value *root);
+    // Factory vptr@+0x00 + tail word@+0x04; settings_ at +0x08
+    // (C1 @0x338e9c: adds r3,#8 then ValueC1). Without the pad,
+    // settings_ lands at +0x04. Cf. lib_batch8_jsoncpp.cpp
+    // StreamWriterBuilder pad_factory_ext_ spelling.
+    uint32_t pad_factory_ext_; // +0x04 (Factory tail word)
     Value settings_; // +0x08 (C1 @0x00338e9a: Value ctor at this+8)
 };
 
@@ -466,7 +471,8 @@ public:
     StreamWriter *newStreamWriter() const;
     void validate(Value *root) const;
     void setDefaults(Value *root);
-    Value settings_; // +0x08 (D1 @0x00341374: Value dtor at this+8)
+    uint32_t pad_factory_ext_; // +0x04 (Factory tail word)
+    Value settings_; // +0x08 (C1 @0x341334: adds r3,#8 then ValueC1)
 };
 
 // .symtab _ZN12AlibabaCloud3OSS4Json19StreamWriterBuilderixESs

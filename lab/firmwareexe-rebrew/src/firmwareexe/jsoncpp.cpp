@@ -1222,18 +1222,23 @@ void Json::Reader::getLocationLineAndColumn(Location location, int &line, int &c
 
 class OurFeatures {
 public:
+    // Canonical interior (lib_batch8_jsoncpp.cpp): 8 bools + int
+    // stackLimit_ = 12B. Evidence: CharReaderBuilder::newCharReader
+    // @0x2bbca4 stores bools at sret+0..7 (strb [r7,#8..15]) and a
+    // word (asUInt64 truncated) at sret+8 (str [r7,#16]); OSS twin
+    // all() @0x336604 does 8 strb + str at +8 (sub sp,#12). Former
+    // 12-bool interior put fields at +8..11 as bools (wrong type/
+    // offsets) and trailing bool stackLimit_/allowEmptyString_
+    // made sizeof 14B.
     bool allowComments_;
-    bool allowTrailingCommas_;
     bool strictRoot_;
     bool allowDroppedNullPlaceholders_;
     bool allowNumericKeys_;
     bool allowSingleQuotes_;
-    bool allowSpecialFloats_;
     bool failIfExtra_;
     bool rejectDupKeys_;
-    bool allowConstObject_;
-    bool allowArrayExpr_;
-    bool allowExpression_;
+    bool allowSpecialFloats_;
+    int stackLimit_;
     // Binary _ZN4Json11OurFeatures3allEv @0x2b8f6c (38B): static,
     // returns OurFeatures by value (sret=r0, caller CharReaderBuilder::
     // newCharReader @0x2bbca4 passes local buffer as sret, then fills
@@ -1241,8 +1246,6 @@ public:
     // stores). Was bool all() returning this!=0 (wrong return type:
     // bool vs 12B struct, sret vs this).
     static OurFeatures all();
-    bool stackLimit_;
-    bool allowEmptyString_;
 };
 
 class OurReader {
@@ -1280,7 +1283,7 @@ public:
     const char *lastValueBegin_;         // +0x60
     Value *lastValue_;                   // +0x64
     std::string comment_;                // +0x68 (0x04)
-    OurFeatures features_;               // +0x6c (12B, 12 bools)
+    OurFeatures features_;               // +0x6c (12B: 8 bools + int)
     bool collectComments_;               // +0x78
 
     static bool containsNewLine(Location begin, Location end);
@@ -1367,17 +1370,14 @@ Json::OurFeatures Json::OurFeatures::all()
 {
     OurFeatures features;
     features.allowComments_ = false;
-    features.allowTrailingCommas_ = false;
     features.strictRoot_ = false;
     features.allowDroppedNullPlaceholders_ = false;
     features.allowNumericKeys_ = false;
     features.allowSingleQuotes_ = false;
-    features.allowSpecialFloats_ = false;
     features.failIfExtra_ = false;
     features.rejectDupKeys_ = false;
-    features.allowConstObject_ = false;
-    features.allowArrayExpr_ = false;
-    features.allowExpression_ = false;
+    features.allowSpecialFloats_ = false;
+    features.stackLimit_ = 0;
     return features;
 }
 
