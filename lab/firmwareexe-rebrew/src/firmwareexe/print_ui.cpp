@@ -103,7 +103,15 @@ class QStyle;
 class QPalette;
 class QFont;
 class QSize;
-namespace Qt { enum InputMethodQuery { }; }
+#ifdef PRINT_QT_STUBS
+namespace Qt { enum InputMethodQuery { }; enum ConnectionType { AutoConnection = 0 }; }
+#endif
+// SetTempType (ff_batch8_settings_ui.cpp Home handlers): values 2/3
+// stored at Print +0x118 by on_extruderL/on_platform below.
+enum SetTempType {
+    TEMP_EXTRUDER_L = 2,
+    TEMP_PLATFORM = 3
+};
 class QPaintEngine;
 class QPaintDevice {
 public:
@@ -144,6 +152,12 @@ public:
     virtual void connectNotify(const char *);
     virtual void disconnectNotify(const char *);
     QObjectData *d_ptr; // +0x04
+    // Stock Qt 4.8.6 qobject.h connect (5-arg, AutoConnection
+    // default 0): _ZN7QObject7connectEPKS_PKcS1_S3_N2Qt14ConnectionTypeE
+    // (on_extruderL @0x130fb0 / on_platform @0x1310ec PLT).
+    static bool connect(const QObject *sender, const char *signal,
+                        const QObject *receiver, const char *member,
+                        Qt::ConnectionType type = Qt::AutoConnection);
 };
 
 class QWidget : public QObject, public QPaintDevice {
@@ -326,6 +340,32 @@ public:
     static ResumeDialog *instResumeDialog;
 };
 
+// _ZTI13SetTempDialog @0x3db280 base _ZTI7QDialog; ctor
+// _ZN13SetTempDialogC1E11SetTempTypeiP7QWidget @0x1178f8 (36B alloc):
+// on_extruderL/on_platform store new dialog and show via vtable
+// slot 13 (setVisible, [vptr+0x34]) -- spelling as in
+// ff_batch8_settings_ui.cpp Home handlers.
+class SetTempDialog : public QDialog {
+public:
+    // _ZN13SetTempDialog17instSetTempDialogE @0x6a2054, .bss, 4B.
+    static SetTempDialog *instSetTempDialog;
+    SetTempDialog(SetTempType type, int temp, QWidget *parent = 0);
+    // Stock alloc 36B (0x24) for SetTempDialog in on_extruderL/on_platform.
+    uint8_t pad_size[36 - sizeof(QDialog)];
+};
+
+// _ZTI15AutoCloseDialog @0x3e16b4 base _ZTI7QDialog; ctor
+// _ZN15AutoCloseDialogC1E7QStringiP7QWidget @0x198c54 (28B alloc):
+// on_extruderL/on_platform else-branch (not m_bPrepared) assigns
+// _ZN15AutoCloseDialog19instAutoCloseDialogE @0x6a226c and shows it.
+class AutoCloseDialog : public QDialog {
+public:
+    static AutoCloseDialog *instAutoCloseDialog;
+    AutoCloseDialog(QString text, int timeout, QWidget *parent = 0);
+    // Stock alloc 28B (0x1c) for AutoCloseDialog in else-branch.
+    uint8_t pad_size[28 - sizeof(QDialog)];
+};
+
 class QThread;
 class FlashClient {
 public:
@@ -358,6 +398,10 @@ public:
     // of m_flashClient/codegen unchanged vs former pad1[4].
     QThread *m_polarThread;   // +0x2dc
     FlashClient *m_flashClient; // +0x2e0
+    // float getters (ff_batch8_settings_ui.cpp MainWindow): asm
+    // __aeabi_f2iz (PLT 0x32120) on result before SetTempDialog ctor.
+    float getNozzleRightRealTemp();
+    float getBedTargetTemp();
 };
 
 typedef char MainWindow_m_polarClient_at_0x2d8[__builtin_offsetof(MainWindow, m_polarClient) == 0x2d8 ? 1 : -1];
@@ -591,7 +635,9 @@ public:
     int m_progressValue;      // +0x100 (flashforge_ui.cpp Print::getProgressValue)
     uint8_t pad_104[0x110 - 0x104];
     int m_printStatus;        // +0x110
-    uint8_t pad_114[0x3dc - 0x114];
+    uint8_t pad_114[4];
+    SetTempType m_tempType;   // +0x118 (on_extruderL str.w 2 / on_platform str.w 3)
+    uint8_t pad_11c[0x3dc - 0x11c];
     float m_coolFan;          // +0x3dc
     uint8_t pad_3e0[0x01];
     bool m_coolFanFlag;       // +0x3e1
@@ -811,6 +857,44 @@ void Print::on_speedInc_clicked()
 {
     m_speed += 10;
     resetSpeed();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00130fb0
+// SYMBOL: _ZN5Print20on_extruderL_clickedEv
+void Print::on_extruderL_clicked()
+{
+    if (m_bPrepared) {
+        m_tempType = TEMP_EXTRUDER_L;
+        if (!SetTempDialog::instSetTempDialog) {
+            int temp = (int)MainWindow::instMainWindow->getNozzleRightRealTemp();
+            SetTempDialog::instSetTempDialog = new SetTempDialog(m_tempType, temp, 0);
+            SetTempDialog::instSetTempDialog->setVisible(true);
+            QObject::connect(SetTempDialog::instSetTempDialog, "2sig_sendValue(int)", this, "1getTempValue(int)");
+        }
+    } else {
+        QString text = tr("Preparation. operation not allowed.");
+        AutoCloseDialog::instAutoCloseDialog = new AutoCloseDialog(text, 2, 0);
+        AutoCloseDialog::instAutoCloseDialog->setVisible(true);
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x001310ec
+// SYMBOL: _ZN5Print19on_platform_clickedEv
+void Print::on_platform_clicked()
+{
+    if (m_bPrepared) {
+        m_tempType = TEMP_PLATFORM;
+        if (!SetTempDialog::instSetTempDialog) {
+            int temp = (int)MainWindow::instMainWindow->getBedTargetTemp();
+            SetTempDialog::instSetTempDialog = new SetTempDialog(m_tempType, temp, 0);
+            SetTempDialog::instSetTempDialog->setVisible(true);
+            QObject::connect(SetTempDialog::instSetTempDialog, "2sig_sendValue(int)", this, "1getTempValue(int)");
+        }
+    } else {
+        QString text = tr("Preparation. operation not allowed.");
+        AutoCloseDialog::instAutoCloseDialog = new AutoCloseDialog(text, 2, 0);
+        AutoCloseDialog::instAutoCloseDialog->setVisible(true);
+    }
 }
 
 // ADDRESS: FIRMWAREEXE 0x0013140c
