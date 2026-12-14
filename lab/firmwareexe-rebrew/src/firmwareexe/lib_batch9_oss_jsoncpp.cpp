@@ -1,5 +1,6 @@
 // TU layout: AlibabaCloud::OSS::Json (jsoncpp) TU, -O0 -std=gnu++11
-// -fno-exceptions -fPIC (15 rows; 1 EXACT, 14 RELOC). Verified in
+// -fno-exceptions -fPIC (15 rows; 1 EXACT, 14 RELOC; 14 anchored
+// RELOC + 1 unanchored EXACT instantiation). Verified in
 // firmwareExe .symtab (nm -S): Anchored VAs are weak/indirect
 // instantiations scattered across 0x00339ac8..0x00347f94 (not one
 // contiguous FILE block; original OSS copy is the single symtab
@@ -17,9 +18,10 @@
 // 0x0034126c, StreamWriter::Factory::~Factory 0x003412c0/0x003412f4,
 // CharReader::~CharReader 0x00341d10, CharReader::CharReader
 // 0x00341f98, CharReader::Factory::Factory 0x003420a4, Writer::Writer
-// 0x0034216c, StreamWriter::Factory::Factory 0x00342198,
-// _Rb_tree_iterator::operator== 0x00342a18, PathArgument ctors
-// 0x00346a88/0x00347f94. Unanchored Value/CZString ctor bodies (no
+// 0x0034216c, StreamWriter::Factory::Factory 0x00342198, PathArgument
+// ctors 0x00346a88/0x00347f94; _Rb_tree_iterator::operator==
+// 0x00342a18 is the unanchored EXACT row (explicit instantiation
+// below, no ADDRESS anchor). Unanchored Value/CZString ctor bodies (no
 // ADDRESS rows; tracked in lib_batch8_oss_jsoncpp.cpp) stay between
 // CZString::swap and setComment. Flag boundary: siblings
 // lib_batch7/8_oss_jsoncpp.cpp carry the same flags minus -fPIC and

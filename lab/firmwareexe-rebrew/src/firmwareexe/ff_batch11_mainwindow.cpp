@@ -1,17 +1,26 @@
-// MainWindow batch TU: 53 bound bodies, VA-contiguous in stock
-// mainWindow.cpp (0x00044968..0x0005b82c), -O2 Qt flags in
-// rebrew-functions.toml (same as main_window.cpp, which holds the
-// interleaved VA-interior bodies 0x00044910..0x0005a408 plus
-// initFanRunInfo 0x00044cb0). Split is by bound-row ownership,
-// not flag/class: merging into main_window.cpp needs a
-// binding-owned rebrew rehome per VA (toml not hand-edited);
-// until then this TU stays the VA-ordered complement, sharing
-// no VA with it. moc_main_window/moc_meta_object/moc_metacall
-// stay separate generated moc TUs (stock moc_mainWindow.cpp).
+// MainWindow batch TU: 53 bound bodies, VA-ordered in stock
+// mainWindow.cpp (anchored range 0x00044968..0x0005b82c), -O2 Qt
+// flags in rebrew-functions.toml (same flag family as
+// main_window.cpp, which holds the interleaved VA-interior bodies
+// 0x00044910..0x0005a408 plus initFanRunInfo 0x00044cb0; its rows
+// record bare Qt include roots, this TU also QtCore/QtGui/
+// QtNetwork subdirs). Split is by bound-row ownership, not
+// flag/class: merging into main_window.cpp needs a binding-owned
+// rebrew rehome per VA (toml not hand-edited, target not in
+// writable scope this run); until then this TU stays the
+// VA-ordered complement, sharing no VA with it.
+// startOpenShotPicture 0x000457d4 / startCamera 0x00055754 (MainWindow
+// bodies between this TU's flanks) stay bound in
+// ff_batch8_singletons.cpp (rehome/rebind refuse C++ binding moves;
+// see main_window.cpp header). moc_main_window/moc_meta_object/
+// moc_metacall stay separate generated moc TUs (stock
+// moc_mainWindow.cpp).
 // Consolidation re-verified 2026-12-14 (rebrew 6.154.0): this TU and
-// main_window.cpp share identical -O2 Qt cflags and one stock
-// mainWindow.cpp STT_FILE range (interleaved VAs, no overlap), so a
-// per-class merge is flag-safe; it is blocked only by binding
+// main_window.cpp share the same -O2 Qt flag family (this TU's rows
+// add QtCore/QtGui/QtNetwork include subdirs; main_window.cpp rows
+// record bare Qt roots) and one stock mainWindow.cpp STT_FILE range
+// (interleaved VAs, no overlap), so a per-class merge is flag-safe
+// modulo those include roots; it is blocked by binding
 // ownership -- bodies would need rebrew rehome per VA (duplicating a
 // body here first would create a duplicate-VA definition, and the
 // toml is never hand-edited). Bodies stay put; no VA moved.

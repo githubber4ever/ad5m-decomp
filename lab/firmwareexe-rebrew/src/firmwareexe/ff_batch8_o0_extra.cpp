@@ -19,15 +19,17 @@
 // their stored names in rebrew-functions.toml carry "(copy)"/"(async)"
 // suffixes the anchor parser never produces. Rebind via CLI only;
 // never hand-edit the toml. Definitions/SYMBOLs below are unchanged.
-// Blocks below in VA order grouped by owning class inside a single
-// ffsdk namespace block (CommServer, FileManager/asyncCopy, Utils):
+// Blocks below in VA order grouped by owning class: ffsdk cluster
+// (CommServer, FileManager/asyncCopy, Utils) in ffsdk namespace
+// blocks (asyncCopyThread qualified outside, see its note below):
 // CommServer 0x2724f0, FileManager/asyncCopy 0x2746b8..0x275644,
 // Utils trim 0x27aebc..0x27af74. Then the ffupserver/CloudClient -O0
 // cluster (0x2c7498..0x2d2fb8) whose companions live in ffupserver.cpp
 // (doNotify/doConnectionStatusNotify 0x2c7fdc/0x2c80bc, stopDownload/
 // threadExist/isResponseCodeSuccess 0x2ce630..0x2cef2c, NetworkManager
-// 0x2d2604) -- same class, contiguous VAs, same -O0 flags; keep in sync
-// when touching UpdateServerImpl/CloudClient layouts.
+// 0x2d2604) -- same class but different recorded flags (-O0 vs
+// -O0 -std=gnu++11 here; see consolidation note below), so keep in
+// sync when touching UpdateServerImpl/CloudClient layouts, do not merge.
 // Consolidation re-verified 2026-12-14: .symtab VA audit confirms
 // ffupserver.cpp companions are not same-flag mergeable with this TU:
 // ffupserver.cpp rows record plain -O0 (no -std=gnu++11; its header
