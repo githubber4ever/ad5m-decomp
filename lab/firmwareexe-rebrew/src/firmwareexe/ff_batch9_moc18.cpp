@@ -27,8 +27,9 @@ public:
     // qt_metacall put it at slot 0 instead of slot 2 (+0x08).
     // D1/D0 slots verified in _ZTV14SelectFilament @0x3db628 (264B
     // .rodata, slots 3/4 = D1@0x1196e9/D0@0x119891 after header).
-    // No virtual ~QObject here (moc05/moc08): declaring it emits
-    // local dtor thunks that shift qt_static_metacall .part.0.
+    // virtual ~QObject() below (after qt_metacall) puts D1/D0 at
+    // slots 3/4, matching _ZTV14SelectFilament; verified by
+    // rebrew test on this TU (EXACT 16/16 + RELOC 82/82).
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);

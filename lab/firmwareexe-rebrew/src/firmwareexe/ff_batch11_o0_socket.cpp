@@ -95,7 +95,14 @@ public:
     virtual ~NetworkServer();
     virtual int start();
     virtual int stop();
-    unsigned int maxConnection();
+    // int (not unsigned int): canonical definition ffsdk.cpp
+    // (_ZN5ffsdk13NetworkServer13maxConnectionEv @0x2790ac, 22B,
+    // returns m_backlog at +0x20) and ff_batch8_ffsdk2.cpp; the
+    // unsigned spelling conflicted across TUs. Return type is not
+    // mangled; comparison vs vector::size() (unsigned) at
+    // 0x279dcc emits unsigned ite cc either way -- verified by
+    // rebrew test on this TU.
+    int maxConnection();
     // _ZN5ffsdk13NetworkServer8crcTableE @0x6a2808, .bss sec26,
     // 1024B OBJECT (.symtab); canonical per ff_batch8_ffsdk2.cpp/
     // ffsdk.cpp (uint32_t). Decl-only here (definition in ffsdk.cpp);

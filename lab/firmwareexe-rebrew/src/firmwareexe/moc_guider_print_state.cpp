@@ -25,6 +25,7 @@ public:
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual ~QObject();
 };
 // Stock slot order (_ZTV16GuiderPrintState @0x3e1358 264B .rodata:
 // slot0 metaObject 0x26d788, slot1 qt_metacast 0x26d7b4, slot2
@@ -34,7 +35,10 @@ public:
 // _ZN16GuiderPrintState16staticMetaObjectE @0x3e1288 16B (super
 // _ZN7QDialog16staticMetaObjectE @0x6a14c8, stringdata @0x3e1298 56B,
 // qt_meta_data @0x3e12d0 100B: 2 methods, 0 signals -- matches
-// switch/qt_metacall subtract-2 below); no dtor here, codegen unchanged.
+// switch/qt_metacall subtract-2 below). virtual ~QObject()/
+// ~GuiderPrintState() + metaObject/qt_metacast overrides below
+// place D1/D0 at slots 3/4 per _ZTV16GuiderPrintState; verified
+// by rebrew test on this TU (EXACT 8/8 + RELOC 16/16).
 
 class QWidget : public QObject {
 public:
@@ -60,6 +64,9 @@ public:
     void on_home_clicked();
     void on_again_clicked();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+    virtual ~GuiderPrintState();
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 // ADDRESS: FIRMWAREEXE 0x0026d79c
