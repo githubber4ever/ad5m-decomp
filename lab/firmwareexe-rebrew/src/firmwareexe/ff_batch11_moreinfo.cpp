@@ -168,7 +168,9 @@ public:
     QString m_msg;         // +0x1c
     // Six bool flags zeroed by ctor @0xd28d0..0xd28e6 (strb.w r3,#32..37);
     // no getter/setter/slot or qt_meta entry names them for
-    // WaitMovieDialog (0 signals, 1 slot on_close_clicked), so keep
+    // WaitMovieDialog (0 signals, 0 slots: qt_meta_data_WaitMovieDialog
+    // @0x3d89fc 60B header methodCount=0/signalCount=0, stringdata
+    // @0x3d89e8 17B class-name only, no on_close_clicked symbol), so keep
     // positional field_0xNN names per review evidence rule (all twin
     // TUs spell them identically).
     bool field_0x20;       // +0x20 (ctor strb 0 @0xd28d0; unnamed in binary)
