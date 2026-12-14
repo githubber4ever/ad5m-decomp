@@ -99,20 +99,28 @@ class ListBucketsRequest : public OssRequest {
 public:
     ListBucketsRequest();
 private:
-    // f0_ @+0x38 onward: no accessor in sibling TUs (dtors only,
-    // lib_batch8_oss_dtors.cpp), so opaque names kept; scalar
-    // zero-inits in ctor below pin f1_/f3_/f4_/f6_ offsets only.
-    _M f0_;
-    uint8_t f1_;
-    uint8_t p1_[3];
-    _M f2_;
-    uint8_t f3_;
-    uint8_t p2_[7];
-    uint8_t f4_;
-    uint8_t p3_[3];
-    _M f5_;
-    uint8_t p4_[4];
-    uint8_t f6_;
+    // Canonical per lib_batch9_oss_dtors_pic.cpp ListBucketsRequest
+    // (upstream ListBucketsRequest.h): prefix_ string @+0x38 (ctor
+    // string-ctor @0x303024 add #0x38; dtor @0x2f1564 add #0x38),
+    // marker_ string @+0x40 (ctor @0x303036 add #0x40; dtor
+    // @0x2f155a add #0x40), tag_ Tag{key_,value_} @+0x50 8B (ctor
+    // pair-ctor @0x30304e add #0x50 to 0x30338c; dtor Tag dtor
+    // @0x2f1550 add #0x50 to 0x2ed9ec). Zero-inits pin f1_
+    // @+0x3c (strb @0x303030), f3_ @+0x44 (strb @0x303042),
+    // f4_ @+0x4c (strb @0x30304a), f6_ @+0x58 (strb @0x30305c).
+    // Offsets byte-identical to former f0_/f1_/f2_/f5_ spelling
+    // (tag_ is the 4B _M word + p4_[4] tail = 8B Tag span).
+    _M prefix_;     // +0x38 std::string (was f0_)
+    uint8_t f1_;    // +0x3c (strb @0x303030)
+    uint8_t p1_[3]; // +0x3d..+0x3f
+    _M marker_;     // +0x40 std::string (was f2_)
+    uint8_t f3_;    // +0x44 (strb @0x303042)
+    uint8_t p2_[7]; // +0x45..+0x4b
+    uint8_t f4_;    // +0x4c (strb @0x30304a)
+    uint8_t p3_[3]; // +0x4d..+0x4f
+    _M tag_;        // +0x50 Tag{key_,value_} head word (was f5_)
+    uint8_t p4_[4]; // +0x54..+0x57 Tag tail (value_ word)
+    uint8_t f6_;    // +0x58 (strb @0x30305c)
 };
 // ADDRESS: FIRMWAREEXE 0x00303004
 // SYMBOL: _ZN12AlibabaCloud3OSS18ListBucketsRequestC1Ev
@@ -306,7 +314,10 @@ class GetBucketAclResult : public OssResult {
 public:
     GetBucketAclResult();
 private:
-    _M f0_;
+    // Canonical per lib_batch9_oss_dtors_pic.cpp GetBucketAclResult
+    // (upstream AccessControlListResult): one ACL slot @+0x0c;
+    // name/type only (was f0_), size/offset unchanged.
+    _M accessControlList_; // +0x0c
 };
 // ADDRESS: FIRMWAREEXE 0x00359e54
 // SYMBOL: _ZN12AlibabaCloud3OSS18GetBucketAclResultC1Ev
