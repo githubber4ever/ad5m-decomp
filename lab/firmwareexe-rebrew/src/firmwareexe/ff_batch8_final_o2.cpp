@@ -460,7 +460,12 @@ public:
     float m_recommendX;      // +0x40 (preAutoCalibration @0x7ac32)
     float m_recommendY;      // +0x44 (preAutoCalibration @0x7ac34)
     int m_remainSeconds;     // +0x48 (doRemainTime @0x7935e)
-    uint8_t pad3[0x1dc - 0x4c]; // +0x4c (m_mesh[25] +0x4c, m_meshLabels[25] +0x178 canonical)
+    // m_mesh/m_meshLabels split per settings_ui.cpp canonical
+    // (MeshPoint 12B x25 @+0x4c..+0x178, labels ptr x25 @+0x178..+0x1dc);
+    // typed here, untouched by showStepDetail, offsets unchanged.
+    struct MeshPoint { float x; float y; float z; };
+    MeshPoint m_mesh[25];          // +0x4c (settings_ui.cpp canonical)
+    QLabel *m_meshLabels[25];      // +0x178 (settings_ui.cpp canonical)
     bool m_levelChecked;      // +0x1dc: same Settings offset toggled by on_btnBoxLevel_clicked (0x7bae0)
     bool m_vitrationChecked;  // +0x1dd: same Settings offset toggled by on_btnBoxVitration_clicked (0x7bbd0)
     bool m_pidChecked;        // +0x1de (on_btnBoxPid_clicked @0x7bcb4)
@@ -693,11 +698,13 @@ public:
     // destroys the six Mutexes in reverse and deletes +0x9c via
     // vtable +0x10 -- same body below, renamed fields only).
     // QObject::d_ptr is the base member at +0x04 (see stub above);
-    // first derived member pad_mtx0 at +0x08.
-    ffsdk::Mutex pad_mtx0;          // +0x08 (unnamed Mutex slot)
+    // first derived member m_mutex0 at +0x08 (camera_ui.cpp canonical
+    // name; +0x08/+0x50 have no locker naming them, same m_mutex0/
+    // m_mutex3 spellings there -- renamed from pad_mtx0/pad_mtx3).
+    ffsdk::Mutex m_mutex0;          // +0x08 (unnamed Mutex slot; camera_ui.cpp)
     ffsdk::Mutex m_openMutex;       // +0x20 (camera_ui.cpp; locks +0x98 byte)
     ffsdk::Mutex m_shotMutex;       // +0x38 (ff_batch8_singletons.cpp: doShotPicture MutexLocker @0x231f1e)
-    ffsdk::Mutex pad_mtx3;          // +0x50 (unnamed Mutex slot)
+    ffsdk::Mutex m_mutex3;          // +0x50 (unnamed Mutex slot; camera_ui.cpp)
     ffsdk::Mutex m_runningMutex;    // +0x68 (camera_ui.cpp)
     ffsdk::Mutex m_shotThreadMutex; // +0x80 (ff_batch8_singletons.cpp: startShotPictureThread MutexLocker @0x231a0e)
     bool m_cameraRunning;           // +0x98 (ctor strb 0 under m_runningMutex)
@@ -866,9 +873,11 @@ typedef char f8_assert_set_camStatus[(offsetof(Settings, m_cameraStatus) == 0x24
 typedef char f8_assert_set_xPos[(offsetof(Settings, m_xPos) == 0x28) ? 1 : -1];
 typedef char f8_assert_set_recommendX[(offsetof(Settings, m_recommendX) == 0x40) ? 1 : -1];
 typedef char f8_assert_set_remain[(offsetof(Settings, m_remainSeconds) == 0x48) ? 1 : -1];
+typedef char f8_assert_set_mesh[(offsetof(Settings, m_mesh) == 0x4c) ? 1 : -1];
+typedef char f8_assert_set_meshLabels[(offsetof(Settings, m_meshLabels) == 0x178) ? 1 : -1];
 typedef char f8_assert_set_level[(offsetof(Settings, m_levelChecked) == 0x1dc) ? 1 : -1];
 typedef char f8_assert_set_pid[(offsetof(Settings, m_pidChecked) == 0x1de) ? 1 : -1];
-typedef char f8_assert_cf_mtx0[(offsetof(CameraFacade, pad_mtx0) == 0x08) ? 1 : -1];
+typedef char f8_assert_cf_mtx0[(offsetof(CameraFacade, m_mutex0) == 0x08) ? 1 : -1];
 typedef char f8_assert_cf_open[(offsetof(CameraFacade, m_openMutex) == 0x20) ? 1 : -1];
 typedef char f8_assert_cf_running[(offsetof(CameraFacade, m_runningMutex) == 0x68) ? 1 : -1];
 typedef char f8_assert_cf_camRunning[(offsetof(CameraFacade, m_cameraRunning) == 0x98) ? 1 : -1];
