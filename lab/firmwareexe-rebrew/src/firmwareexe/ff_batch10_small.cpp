@@ -687,9 +687,11 @@ std::string Config::getBootstrapUrl()
 // Class-blocked with the Config cluster above in VA order
 // (setFlashCloudAccount 0xf3bd0 < setRegionDomains 0xf47e0 <
 // setManualEnvLock 0xf609c < setUpdateTestEnv 0xf6238).
-// setFlashCloudAccount @0x000f3bd0 (392B, unbound: no toml row).
-// setManualEnvLock @0x000f609c (412B) and setUpdateTestEnv
-// @0x000f6238 (930B) below are likewise unbound.
+// setFlashCloudAccount @0x000f3bd0 (392B) and setManualEnvLock
+// @0x000f609c (412B) below are toml-bound; setUpdateTestEnv
+// @0x000f6238 (930B) remains unbound (see above).
+// ADDRESS: FIRMWAREEXE 0x000f3bd0
+// SYMBOL: _ZN6Config20setFlashCloudAccountERKSs
 void Config::setFlashCloudAccount(const std::string &v)
 {
     m_mutex.lock();
@@ -721,6 +723,8 @@ void Config::setRegionDomains(const region_domains &d)
     m_mutex.unlock();
 }
 
+// ADDRESS: FIRMWAREEXE 0x000f609c
+// SYMBOL: _ZN6Config16setManualEnvLockEb
 void Config::setManualEnvLock(bool v)
 {
     m_mutex.lock();

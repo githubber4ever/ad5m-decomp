@@ -328,11 +328,12 @@ void ShowFileList::refreshCheckBox(int idx, const QString &name)
     m_checkBox[idx]->setVisible(true);
 }
 
-// DatetimeToString @0x00067bec (244B, thumb 0x67bed) has no
-// rebrew-functions.toml row yet, so no anchor here: an anchor
-// without a row makes rebrew test emit a lint error plus SKIP.
-// Add the anchor only together with its toml row via rebrew
-// verify/promote, never by hand-editing the toml file.
+// Stock body (asm-verified): sprintf (r1="%d" @0x3d0104, no size
+// arg), no localtime null check (derefs tm_year..tm_sec directly),
+// buffers month@+24/day@+28/hour@+32/minute@+36/second@+40/
+// year@+44/result@+52 in a 76B frame.
+// ADDRESS: FIRMWAREEXE 0x00067bec
+// SYMBOL: _ZN12ShowFileList16DatetimeToStringEl
 QString ShowFileList::DatetimeToString(long datetime)
 {
     time_t tt = (time_t)datetime;
@@ -344,33 +345,31 @@ QString ShowFileList::DatetimeToString(long datetime)
     char year[8];
     char result[20];
     tm *t = localtime(&tt);
-    if (!t)
-        return QString("");
     int y = t->tm_year + 1900;
     int mo = t->tm_mon + 1;
     int d = t->tm_mday;
     int h = t->tm_hour;
     int mi = t->tm_min;
     int s = t->tm_sec;
-    snprintf(year, sizeof(year), "%d", y);
-    snprintf(month, sizeof(month), "%d", mo);
-    snprintf(day, sizeof(day), "%d", d);
-    snprintf(hour, sizeof(hour), "%d", h);
-    snprintf(minute, sizeof(minute), "%d", mi);
+    sprintf(year, "%d", y);
+    sprintf(month, "%d", mo);
+    sprintf(day, "%d", d);
+    sprintf(hour, "%d", h);
+    sprintf(minute, "%d", mi);
     if (minute[1] == '\0') {
         char c = minute[0];
         minute[2] = minute[1];
         minute[0] = '0';
         minute[1] = c;
     }
-    snprintf(second, sizeof(second), "%d", s);
+    sprintf(second, "%d", s);
     if (second[1] == '\0') {
         char c = second[0];
         second[2] = second[1];
         second[0] = '0';
         second[1] = c;
     }
-    snprintf(result, sizeof(result), "%s-%s-%s %s:%s:%s", year, month, day, hour, minute, second);
+    sprintf(result, "%s-%s-%s %s:%s:%s", year, month, day, hour, minute, second);
     return QString(result);
 }
 
