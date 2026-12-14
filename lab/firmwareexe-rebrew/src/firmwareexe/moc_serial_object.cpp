@@ -37,9 +37,11 @@ struct QMetaObject {
 };
 // Canonical moc stub per moc_meta_object.cpp/moc_metacast.cpp:
 // stock slot order metaObject/qt_metacast/qt_metacall/D1/D0 with
-// d_ptr at +0x04 (QObject 8B on ARM32). Signal bodies below only
-// pass `this` to QMetaObject::activate, so no member offset in
-// this TU changes; the empty stub previously made SerialObject 1B.
+// d_ptr at +0x04 (QObject 8B on ARM32), typed QObjectData* per
+// moc_meta_object.cpp (was void*, same 4B slot). Signal bodies
+// below only pass `this` to QMetaObject::activate, so no member
+// offset in this TU changes; the empty stub previously made
+// SerialObject 1B.
 // Tail slots event/eventFilter/timerEvent/childEvent/customEvent/
 // connectNotify/disconnectNotify per _ZTV12SerialObject @0x3d8218
 // OBJECT 56 .rodata slots 7..13 (QObject UND @0x317e4/0x313c4/
@@ -49,6 +51,7 @@ struct QMetaObject {
 class QEvent;
 class QTimerEvent;
 class QChildEvent;
+class QObjectData;
 class QObject {
 public:
     virtual const QMetaObject *metaObject() const;
@@ -62,7 +65,7 @@ public:
     virtual void customEvent(QEvent *e);
     virtual void connectNotify(const char *signal);
     virtual void disconnectNotify(const char *signal);
-    void *d_ptr; // +0x04
+    QObjectData *d_ptr; // +0x04
 };
 class QString {
 public:
@@ -88,10 +91,10 @@ public:
 #endif
 // Canonical enumerators (moc_main_window.cpp:55, ff_batch11_mainwindow.cpp:87);
 // DEV_ACTION_0 placeholder had no binary evidence and is unused here.
-// Fallback-stub QString::Data above intentionally omits upstream's
-// trailing `ushort array[1]` (Qt 4.8.6 qstring.h:614): signal bodies
-// here only take &arg, never touch Data layout, so the omission is
-// codegen-neutral in this TU; do not add it without re-test.
+// Fallback-stub QString::Data above carries upstream's trailing
+// `ushort array[1]` (Qt 4.8.6 qstring.h Data tail; sizeof==20 per
+// _ZN7QString11shared_nullE): signal bodies here only take &arg,
+// never touch Data layout, so the tail is codegen-neutral here.
 // TU boundary (consolidation review): moc_SerialObject TU, 29 rows
 // -O2 (rebrew-functions.toml), signal bodies 0x00268dd0..0x002696bc
 // in strict VA order (header comment: 34 methods, signals 0..28).

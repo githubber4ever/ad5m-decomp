@@ -43,11 +43,12 @@ public:
 
 // True base QDialog (_ZTI8Settings base _ZTI7QDialog; SMO superdata
 // QDialog::staticMetaObjectE, ff_batch9_qwidget_thunks.cpp /
-// settings_ui.cpp:430). settings_ui.cpp spells the same layout as
-// pad0[0x0c] (QDialog base: vptr+d_ptr+QWidget/QDialog data) +
-// m_serial@+0x14 + ui@+0x18; this TU touches only m_serial, so the
-// 0x14 pad is kept verbatim (offset-identical, no QDialog subobject
-// needed for pthreadGoHome's codegen).
+// settings_ui.cpp QDialog/QWidget/QObject stub chain). settings_ui.cpp
+// spells the same layout as stub-QDialog (8B: vptr+d_ptr) + pad0[0x0c]
+// + m_serial@+0x14 + ui@+0x18; this TU keeps the flat 0x14 pad form
+// (offset-identical, no QDialog subobject needed for
+// pthreadGoHome's codegen -- changing the base would alter vptr
+// emission for this TU's Settings projection).
 class QDialog {
 public:
     uint8_t pad0[0x14];

@@ -314,11 +314,15 @@ private:
     struct ChildValues { uint32_t begin_; uint32_t end_; uint32_t capacity_; };
     // indent() @0x340f64: string+= at this+0x14 from string at
     // this+0x1c, confirming indentString_@+0x14 / indentation_@+0x1c;
-    // 20B prefix typed per upstream BuiltStyledStreamWriter
-    // (vptr+0x00, sout_+0x04, ChildValues +0x08), matching the
-    // lib_batch8_jsoncpp.cpp twin; indent() @0x340f64 only touches
-    // indentString_/indentation_, so codegen is unchanged.
-    uint8_t pad0_[8];          // +0x00 (vptr +0x00, sout_ +0x04)
+    // StreamWriter base prefix per lib_batch8_jsoncpp.cpp twin
+    // (vptr_+0x00, sout_+0x04, ChildValues +0x08); tail slots
+    // cs_/colonSymbol_/nullSymbol_/endingLineFeedSymbol_/bits_
+    // (+0x20..+0x30) follow that twin / upstream BuiltStyledStreamWriter
+    // but stay undeclared here: this TU owns only indent()
+    // (+0x14/+0x1c), and adding tail members would grow sizeof
+    // beyond the evidenced head. indent() codegen unchanged.
+    void *vptr_;               // +0x00 (StreamWriter vtable)
+    std::ostream *sout_;       // +0x04 (StreamWriter::sout_)
     ChildValues childValues_;  // +0x08 (vector<JSONCPP_STRING>, 12B)
     std::string indentString_; // +0x14
     uint32_t rightMargin_;   // +0x18

@@ -1,6 +1,7 @@
 #include <pthread.h>
 #include <unistd.h>
 #include <stdint.h>
+#include <stddef.h>
 #include <string>
 
 // TU layout (consolidated): Config (Config.cpp) definitions in strict
@@ -139,8 +140,9 @@ public:
     int toInt(bool *ok = 0, int base = 10) const;
 };
 
+class QTextStreamPrivate;
 class QTextStream {
-    void *d; // Qt 4.8.6: sole QScopedPointer<QTextStreamPrivate> d_ptr (4B); former m_device+m_string 8B stub mistyped sizeof
+    QTextStreamPrivate *d_ptr; // +0x00 (4B, qtextstream.h; canonical per ff_batch10_camera.cpp; was void* d)
 public:
     QTextStream(QString *string, QFlags<QIODevice::OpenModeFlag> openMode);
     ~QTextStream();
@@ -166,6 +168,7 @@ public:
 };
 __attribute__((always_inline)) inline QDebug qDebug() { return QDebug(QtDebugMsg); }
 
+class QMutexData;
 class QMutex {
 public:
     enum RecursionMode { NonRecursive, Recursive };
@@ -176,14 +179,13 @@ public:
     // Stock QMutex is 4B: upstream Qt 4.8.6 qmutex.h sole private
     // member is `QMutexData *d` (4B on ARM32); guard+mutex in
     // getInstance proves it: guard @0x6a1f98, mutex @0x6a1f9c
-    // (4B slot), singletonConfig @0x6a1fa0. A pointer member would
-    // make protectedMutex 4B only if d is the sole member -- it is,
-    // but layout must stay void* (4B), not larger.
-    // Cross-TU: ff_batch10_net_cloud.cpp:63 spells the same 4B
-    // `void *d` stub; ff_batch7_extra.cpp:51 omits the member (1B
-    // empty-class size) but never takes sizeof a QMutex, so its
-    // stub-object codegen is unaffected there.
-    void *d;
+    // (4B slot), singletonConfig @0x6a1fa0.
+    // Cross-TU canonical spelling ff_batch7_net.cpp /
+    // global_domain_manager.cpp: same `QMutexData *d` (was void*,
+    // identical 4B size/codegen); ff_batch7_extra.cpp omits the
+    // member (1B empty-class size) but never takes sizeof a
+    // QMutex, so its stub-object codegen is unaffected there.
+    QMutexData *d;
 };
 
 namespace ffsdk {
@@ -201,7 +203,31 @@ public:
 namespace Json {
 class Value {
 public:
-    uint8_t pad[0x18];
+    // Flat canonical jsoncpp Value layout (jsoncpp.cpp Value /
+    // ff_batch8_config_get.cpp Value m_value[0x18] view): ValueHolder
+    // union +0x00 (8B), bits_ +0x08, comments_ +0x0c, start_ +0x10,
+    // limit_ +0x14; sizeof 0x18 ARM32. This TU only passes Value
+    // temporaries / raw-slot copies (Config raw Json slots stay
+    // 0x18B raw views), so typed members are decl-only here and
+    // codegen is unchanged. ObjectValues needs <map> CZString;
+    // map_ typed as void* storage shape (4B union slot) to avoid
+    // pulling the full CZString map into this TU; sibling canonical
+    // spellings keep ObjectValues* (see jsoncpp.cpp ValueHolder).
+    union ValueHolder {
+        int64_t int_;
+        uint64_t uint_;
+        double real_;
+        bool bool_;
+        char *string_;
+        void *map_;
+    } value_; // +0x00
+    struct {
+        unsigned int value_type_ : 8; // +0x08
+        unsigned int allocated_ : 1;
+    } bits_;
+    void *comments_; // +0x0c (CommentInfo* in canonical TUs)
+    ptrdiff_t start_; // +0x10
+    ptrdiff_t limit_; // +0x14 (sizeof(Value)==0x18)
     Value(int v);
     Value(double v);
     Value(unsigned long long v);
