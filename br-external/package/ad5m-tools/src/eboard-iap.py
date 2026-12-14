@@ -67,6 +67,15 @@ def _positive_int(s: str, name: str) -> int:
     return v
 
 
+def _supported_baud(s: str) -> int:
+    v = _positive_int(s, "baud")
+    if v not in _BAUD_MAP:
+        raise argparse.ArgumentTypeError(
+            f"baud must be one of {sorted(_BAUD_MAP)}, got {v}"
+        )
+    return v
+
+
 class IAPError(RuntimeError):
     """Raised on Intel-HEX parse error, CRC16 mismatch, or serial NAK/timeout."""
 
@@ -402,7 +411,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
         help=f"Optional positional UART device path (default: {DEFAULT_PORT})",
     )
     p.add_argument("-p", "--port", default=None, help=f"UART device path (default: {DEFAULT_PORT})")
-    p.add_argument("-b", "--baud", type=lambda s: _positive_int(s, "baud"), default=DEFAULT_BAUD, help="UART baud rate (default: 115200)")
+    p.add_argument("-b", "--baud", type=_supported_baud, default=DEFAULT_BAUD, help="UART baud rate (default: 115200)")
     p.add_argument(
         "--no-boot",
         action="store_true",

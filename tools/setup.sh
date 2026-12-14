@@ -7,6 +7,7 @@
 #   qt                   Generate build/upstream-libs/qt-4.8.6/include from third_party/qt via syncqt + qconfig.h
 #   toolchains [GROUP]   Download, checksum-verify, and extract cross-toolchains
 #                        GROUP: all (default), labs (mcu+firmwareexe+optee), mcu, firmwareexe, optee, bootchain
+#   tools                Install missing Python tools (rebrew/pytest) into .venv/
 #   check                Print environment, submodule, header, and toolchain readiness summary
 
 set -euo pipefail
@@ -407,7 +408,7 @@ case "$cmd" in
     check_env
     ;;
   -h|--help|help)
-    sed -n '2,10p' "$REPO_ROOT/tools/setup.sh"
+    sed -n '2,11p' "$REPO_ROOT/tools/setup.sh"
     ;;
   *)
     die "Unknown command '$cmd'. Use: all, submodules, qt, toolchains [GROUP], tools, check"

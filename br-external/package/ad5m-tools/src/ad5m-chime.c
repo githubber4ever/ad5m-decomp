@@ -364,12 +364,16 @@ int main(int argc, char *argv[]) {
     }
 
     int rc = 0;
+    const char *fail_path = NULL;
     if (wav_path) {
         rc = write_wav_file(wav_path, pcm, n_samples, sample_rate);
+        fail_path = wav_path;
     } else if (raw_path) {
         rc = write_raw_file(raw_path, pcm, n_samples);
+        fail_path = raw_path;
     } else if (oss_dev) {
         rc = play_oss(oss_dev, pcm, n_samples, sample_rate);
+        fail_path = oss_dev;
     } else {
         /* Default auto-probe: buzzer sysfs -> OSS /dev/dsp -> console bell. */
         static const char *const SYSFS_CANDIDATES[] = {
@@ -397,6 +401,10 @@ int main(int argc, char *argv[]) {
         }
     }
 
+    if (rc != 0 && fail_path) {
+        fprintf(stderr, "ad5m-chime: failed to write/play '%s': %s\n",
+                fail_path, strerror(errno));
+    }
     free(pcm);
     return rc == 0 ? 0 : 1;
 }

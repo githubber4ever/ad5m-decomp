@@ -50,8 +50,11 @@ _BAUD_MAP = {
     57600: termios.B57600,
     115200: termios.B115200,
     230400: termios.B230400,
-    460800: getattr(termios, "B460800", termios.B230400),
 }
+# termios.B460800 is absent on some platforms (e.g. macOS); silencing that
+# by substituting B230400 would run the UART at half the requested speed.
+if hasattr(termios, "B460800"):
+    _BAUD_MAP[460800] = termios.B460800
 
 
 class ISPError(RuntimeError):
@@ -72,6 +75,15 @@ def _positive_int(s: str, name: str) -> int:
         raise argparse.ArgumentTypeError(f"{name} must be a positive integer, got {s!r}") from None
     if v <= 0:
         raise argparse.ArgumentTypeError(f"{name} must be a positive integer, got {s!r}")
+    return v
+
+
+def _supported_baud(s: str) -> int:
+    v = _positive_int(s, "baud")
+    if v not in _BAUD_MAP:
+        raise argparse.ArgumentTypeError(
+            f"baud must be one of {sorted(_BAUD_MAP)}, got {v}"
+        )
     return v
 
 
@@ -394,7 +406,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     p.add_argument(
         "-b",
         "--baud",
-        type=lambda s: _positive_int(s, "baud"),
+        type=_supported_baud,
         default=DEFAULT_BAUD,
         help="UART baud rate",
     )
