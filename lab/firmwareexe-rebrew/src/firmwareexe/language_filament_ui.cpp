@@ -125,8 +125,24 @@ public:
 #if __SIZEOF_POINTER__ == 4
 static_assert(offsetof(Language, ui) == 0x14, "Language::ui");
 #endif
+/* SelectFilament inherits virtual QWidget: offsetof is
+ * conditionally-supported (-Winvalid-offsetof) though layout is
+ * pinned by stock str [this+0x18]/[this+0x1c] stores. Diagnostic
+ * pragma emits no code; bytes unchanged. */
+#if defined(__clang__)
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Winvalid-offsetof"
+#elif defined(__GNUC__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
 static_assert(offsetof(SelectFilament, m_temp) == 0x18, "SelectFilament::m_temp");
 static_assert(offsetof(SelectFilament, m_type) == 0x1c, "SelectFilament::m_type");
+#if defined(__clang__)
+#pragma clang diagnostic pop
+#elif defined(__GNUC__)
+#pragma GCC diagnostic pop
+#endif
 static_assert(sizeof(SelectFilament) == 0x20, "SelectFilament size");
 #endif
 
