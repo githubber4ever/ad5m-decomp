@@ -4,6 +4,20 @@
 #include <pthread.h>
 #include <string>
 
+// Real Qt 4.8.6 atomic header must precede QString::Data below: its
+// inline ref()/deref() (qatomic_armv6.h ldrex/add.w/strex/teq.w) is
+// the stock qstring.h path (@0x15fdfc/@0x164b44/@0x164bec). The old
+// gate required POLAR_QT_ATOMIC_INCLUDE_OK, defined nowhere, and the
+// include sat after QString, so the Qt path never compiled. When
+// the Qt include path is absent the TU-local asm fallback below
+// (identical loop shape) is used unchanged.
+#if defined(__has_include) && __has_include(<QtCore/QBasicAtomicInt>)
+#include <QtCore/QBasicAtomicInt>
+#define POLAR_QT_ATOMIC 1
+#else
+#define POLAR_QT_ATOMIC 0
+#endif
+
 // TU layout: consolidated -O2 client/listener TUs in VA order
 // (class-owned sections below): ServerListener
 // 0x000f9a48..0x0026a920 (body + moc_serverlistener), FlashClient
@@ -64,7 +78,7 @@ public:
         unsigned short reserved : 11;
         unsigned short array[1];
         inline void ref_atomic_ref() {
-#if defined(__has_include) && __has_include(<QtCore/QBasicAtomicInt>) && defined(POLAR_QT_ATOMIC_INCLUDE_OK)
+#if POLAR_QT_ATOMIC
             // QBasicAtomicInt::ref() on the same 4B word; int<->atomic
             // cast keeps the ldrex/add.w/strex/teq.w shape stock.
             reinterpret_cast<QBasicAtomicInt *>(&ref)->ref();
@@ -86,7 +100,7 @@ public:
 #endif
         }
         inline bool deref_atomic() {
-#if defined(__has_include) && __has_include(<QtCore/QBasicAtomicInt>) && defined(POLAR_QT_ATOMIC_INCLUDE_OK)
+#if POLAR_QT_ATOMIC
             return reinterpret_cast<QBasicAtomicInt *>(&ref)->deref();
 #else
             register int newValue;
@@ -131,12 +145,6 @@ public:
 // @0x15fdfc/@0x164b44/@0x164bec. Second qCritical arg in target is
 // __FUNCTION__ (_ZZN11PolarClient15mustStopConnectEvE8__func__
 // @0x3b6880 etc., ldr [pc] pool load), not a string literal.
-#if defined(__has_include) && __has_include(<QtCore/QBasicAtomicInt>)
-#include <QtCore/QBasicAtomicInt>
-#define POLAR_QT_ATOMIC 1
-#else
-#define POLAR_QT_ATOMIC 0
-#endif
 #if !POLAR_QT_ATOMIC
 enum QtMsgType { QtDebugMsg = 0, QtWarningMsg = 1, QtCriticalMsg = 2, QtFatalMsg = 3, QtSystemMsg = 2 };
 template <typename Enum>
