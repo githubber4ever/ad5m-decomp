@@ -629,7 +629,7 @@ AlibabaCloud::OSS::GetBucketStatResult::GetBucketStatResult(const std::string &d
     *this = data;
 }
 
-// NOTE: default ctor @0x35cbc8 (92B, -O2/-fPIC shape: GOT vtable
+// default ctor @0x35cbc8 (92B, -O2/-fPIC shape: GOT vtable
 // +8 store after base call, 3x strd zero @+16/+24/+32) is not
 // defined here: this TU is -O0 non-PIC (candidate 80B, direct
 // vtable word). Belongs with def_pic siblings (out of scope);
