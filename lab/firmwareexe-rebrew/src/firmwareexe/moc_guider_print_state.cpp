@@ -189,6 +189,12 @@ public:
     virtual void *qt_metacast(const char *);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
+// Size pin: stock alloc 24B (0x18, movs #24 @0x44a68/0x44b36 new
+// sites; ui tail @+0x14, ctor stores only ui [r4,#20] @0x197598);
+// same assert shape as ff_batch10_ui_core.cpp GuiderPrintState.
+// Both stub (sizeof(QDialog)==0x10 + pad) and real-Qt (0x14) arms
+// keep ui at +0x14, so the pin holds either way; emits no code.
+typedef char GuiderPrintState_size_must_be_0x18[sizeof(GuiderPrintState) == 0x18 ? 1 : -1];
 // ADDRESS: FIRMWAREEXE 0x0026d79c
 // SYMBOL: _ZN16GuiderPrintState18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0
 // ADDRESS: FIRMWAREEXE 0x0026d7ac

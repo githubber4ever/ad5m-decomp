@@ -159,6 +159,29 @@ public:
 // widgetOne @+0x00, widgetTwo @+0x54; Home ctor @0x646f0 allocs
 // 184B Ui_Home, stores [r4,#20] @0x64716). Forward-declared only:
 // no member is accessed in this moc TU.
+// Tail types per ctor @0x646f0 / getTempValue @0x6275c (sibling
+// ff_batch10_ui_core.cpp Home spells the same 0x28 size with
+// pad_18/pad_20 left unnamed; the names below are the evidenced
+// ones): +0x18 SerialObject* (getInstance store [r4,#24]
+// @0x648a4, getTempValue loads [this,#24] for
+// setLeftNozzleTemp/setPlatformHeat/setRightNozzleTemp
+// @0x628d6/0x6290e/0x62918), +0x1c SetTempType (ctor str 0
+// [r4,#28] @0x64884; getTempValue cmp #2/#3/#1 [this,#28]
+// @0x628a2-0x628ac = TEMP_EXTRUDER_L/TEMP_PLATFORM per
+// ff_batch8_settings_ui.cpp), +0x20 QMovie* (new 8B + QMovie
+// ctor store [r4,#32] @0x648e6, start @0x648ea; D1 QMovie::stop
+// + vcall slot4 delete @0x623d8-0x623e8), +0x24/+0x25 bools
+// (ctor strb 1 @0x64886/0x6488e; getTemperature toggle pair
+// @0x61ade-0x61ae6, names unevidenced). Object alloc is 40B
+// (0x28, MainWindow sites @0x5895e/0x5897e/0x59904 movs #40);
+// no member is accessed in this moc TU, so this is codegen-neutral
+// here (only the 0x28 size pin below changes).
+class SerialObject;
+class QMovie;
+enum SetTempType {
+    TEMP_EXTRUDER_L = 2,
+    TEMP_PLATFORM = 3
+};
 struct Ui_Home;
 
 class Home : public QDialog {
@@ -177,6 +200,12 @@ public:
     // evidence block below). Either arm keeps ui at +0x14.
     uint8_t qpaintdevice_vptr2[0x14 - sizeof(QDialog)];
     Ui_Home *ui; // +0x14 (complete type in ff_batch7_ui2.cpp)
+    SerialObject *m_serial;  // +0x18 (ctor getInstance store; see block above)
+    SetTempType m_tempType;  // +0x1c (ctor str 0; TEMP_EXTRUDER_L=2/TEMP_PLATFORM=3)
+    QMovie *m_movie;         // +0x20 (ctor new+QMovie store; D1 stop/delete)
+    bool field_0x24;         // +0x24 (ctor strb 1; getTemperature toggle, unnamed)
+    bool field_0x25;         // +0x25 (ctor strb 1; getTemperature toggle, unnamed)
+    uint8_t pad_26[0x28 - 0x26]; // +0x26..+0x27 (sizeof = 0x28 alloc)
     void getTemperature();
     void doTranslationLabel();
     void on_info_clicked();
@@ -208,6 +237,8 @@ public:
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
+// Size pin: stock alloc 40B (0x28, sites in comment above); emits no code.
+typedef char Home_size_must_be_0x28[sizeof(Home) == 0x28 ? 1 : -1];
 // Unanchored consolidation bodies (unconditional so rebrew's
 // textual definition scan sees them; harmless in real-Qt arm;
 // qt_metacast codegen mismatch documented in header):

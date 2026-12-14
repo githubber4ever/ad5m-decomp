@@ -169,6 +169,9 @@ public:
     static WaitMovieDialog *instWaitMovieDialog;
     WaitMovieDialog(QString msg, QWidget *parent = 0);
 };
+// Size pin (alloc movs #40 @0x8fc5e new site; same assert as
+// settings_ui.cpp/ff_batch10_ui_core.cpp copies); emits no code.
+typedef char WaitMovieDialog_size_must_be_0x28[sizeof(WaitMovieDialog) == 0x28 ? 1 : -1];
 
 // ============================================================
 // MoreInfo section (moreInfo.cpp, VA 0x0008cbc4-0x00091288, -O2 Qt)
@@ -461,6 +464,10 @@ public:
     void on_tempInc_clicked();
     void on_tempDec_clicked();
 };
+// Size pins (alloc 44B @0x19edac site; m_servoAngle tail @+0x28);
+// emit no code.
+typedef char MoreInfo_size_must_be_0x2c[sizeof(MoreInfo) == 0x2c ? 1 : -1];
+typedef char MoreInfo_m_servoAngle_must_be_0x28[(offsetof(MoreInfo, m_servoAngle) == 0x28) ? 1 : -1];
 
 
 // --- MoreInfo (moreinfo.cpp, VA 0x0008cbc4-0x00091288) ---
@@ -1199,6 +1206,10 @@ public:
     void on_btnExtruderType_released();
     void on_btnLcd_clicked();
 };
+// Size pins (alloc movs #32 @0x58998 changeMainwindow new site;
+// m_backTimer tail @+0x1c); emit no code.
+typedef char MachineInfo_size_must_be_0x20[sizeof(MachineInfo) == 0x20 ? 1 : -1];
+typedef char MachineInfo_m_backTimer_must_be_0x1c[(offsetof(MachineInfo, m_backTimer) == 0x1c) ? 1 : -1];
 
 // ============================================================
 // MachineInfo implementations (machineInfo.cpp, VA 0x0019c4a4-0x0019fc54)
