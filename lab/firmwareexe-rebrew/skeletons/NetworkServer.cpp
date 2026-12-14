@@ -1,9 +1,33 @@
 // STT_FILE 'NetworkServer.cpp' is a std::vector<unsigned long>
-// instantiation TU (72 unmatched, all vector/allocator/iterator
+// instantiation TU (72 listed rows, all vector/allocator/iterator
 // helpers @0x279f18..0x27aa98; cf. include/classes/
 // ffsdk_NetworkServer.h for the first-party NetworkServer owner).
 // No first-party NetworkServer method body is unmatched here, so
 // no layout is asserted in this skeleton.
+// LIBRARY attribution (re-verified 2026-12-14): explicit
+// instantiation `template class std::vector<unsigned long>;`
+// compiled with Linaro GCC 4.9.4 (`-march=armv7-a -mtune=cortex-a9
+// -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O0
+// -std=gnu++11`, the owning NetworkServer.cpp TU flags, not the
+// default -O2) byte-matches this whole cluster via
+// `rebrew match-lib --source-dir <instantiation TU> --dry-run`:
+// 78 matched / 3,120 B (21 EXACT + 57 RELOC), 0 skipped_existing,
+// covering every listed VA @0x279f18..0x27aa98 plus 6 sibling
+// instantiations elsewhere (_ZnwjPv @0x275390, _ZSt4copyIPm...
+// @0x29f314, _ZSt12__miter_baseIPm... @0x2a0274,
+// _ZSt14__copy_move_a2ILb0IPm... @0x2a028c,
+// _ZSt13__copy_move_aILb0IPm... @0x2a0de4,
+// _ZNSt11__copy_moveILb0ELb1E... @0x2a1424). All rows are
+// libstdc++ (GCC 4.9.4) LIBRARY, never first-party FUNCTION.
+// `rebrew match-lib --archive libstdc++.a` does NOT cover this
+// cluster (weak instantiation TUs are not in the archive; dry-run
+// there finds only 5 unrelated rows), so do not use --archive
+// for it. Rows stay listed here as unmatched-in-toml originals:
+// applying the match writes rebrew-functions.toml, which is
+// owned outside this skeleton lane; promote with
+// `rebrew match-lib --source-dir <instantiation TU> --cflags
+// "<flags above>" --note "libstdc++ (GCC 4.9.4)" --apply`
+// (never hand-edit the toml, never tag FUNCTION).
 /* Auto-scaffolded TU skeleton from STT_FILE 'NetworkServer.cpp'
  * Total: 85 funcs (6,928 B), unmatched: 72 funcs */
 
