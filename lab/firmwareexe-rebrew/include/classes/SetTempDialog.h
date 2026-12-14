@@ -2,9 +2,26 @@
 #define REBREW_SCAFFOLD_SETTEMPDIALOG_H
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003db280) & vtable (_ZTV @ 0x003db290)
+// Verified .symtab: _ZTV13SetTempDialog @0x003db290, 264B OBJECT GLOBAL
+// .rodata; _ZTI13SetTempDialog @0x003db280, 12B OBJECT GLOBAL .rodata
+// (__si_class_type_info, base _ZTI7QDialog @0x006a17f0);
+// _ZN13SetTempDialog16staticMetaObjectE @0x003daed0, 16B OBJECT GLOBAL
+// .rodata = {super 0x006a14c8 (QDialog), stringdata 0x003daee0,
+// data 0x003db0a4, extra 0x003db398};
+// _ZN13SetTempDialog25staticMetaObjectExtraDataE @0x003db398, 8B OBJECT
+// GLOBAL HIDDEN .rodata = {0, qt_static_metacall @0x0026b1d5};
+// _ZL32qt_meta_stringdata_SetTempDialog @0x003daee0, 451B LOCAL .rodata;
+// _ZL26qt_meta_data_SetTempDialog @0x003db0a4, 460B LOCAL .rodata:
+// rev=6, methods=20, signalCount=1 (word5=14, word13=1); record0
+// sig_sendValue nameOff=21 flags=5 (signal), records1..19 slots
+// flags=8. Singleton:
+// _ZN13SetTempDialog17instSetTempDialogE @0x006a2054, 4B OBJECT GLOBAL
+// .bss -- declare as static SetTempDialog *instSetTempDialog (see
+// ff_batch8_settings_ui.cpp / print_ui.cpp). Not a member subobject.
 class SetTempDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003daed0, super=QDialog)
 public:
+    static SetTempDialog *instSetTempDialog; // @0x006a2054, 4B .bss
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_sendValue(int)
 

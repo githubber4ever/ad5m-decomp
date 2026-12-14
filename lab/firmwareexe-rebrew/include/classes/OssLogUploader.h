@@ -2,6 +2,17 @@
 #define REBREW_SCAFFOLD_OSSLOGUPLOADER_H
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e7bb8) & vtable (_ZTV @ 0x003e7bc8)
+// Verified .symtab: _ZTV14OssLogUploader @0x003e7bc8, 56B OBJECT GLOBAL
+// .rodata (12 slots + offset/RTTI header); _ZTI14OssLogUploader
+// @0x003e7bb8, 12B OBJECT GLOBAL .rodata; _ZN14OssLogUploader16staticMetaObjectE
+// @0x003e7b48, 16B OBJECT GLOBAL .rodata = {super 0x006a14b8 (QObject),
+// stringdata 0x003e7b58, data 0x003e7b68, extra 0x003e7c00};
+// _ZN14OssLogUploader25staticMetaObjectExtraDataE @0x003e7c00, 8B OBJECT
+// GLOBAL HIDDEN .rodata = {0, qt_static_metacall @0x002720e5};
+// _ZL33qt_meta_stringdata_OssLogUploader @0x003e7b58, 16B LOCAL .rodata
+// ("OssLogUploader\0\0"); _ZL27qt_meta_data_OssLogUploader @0x003e7b68,
+// 60B LOCAL .rodata, rev=6, all counts 0 (0 signals, 0 slots).
+// Prior comment conflated staticMetaObject VA with qt_meta_data VA.
 class OssLogUploader : public QObject /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e7b48, super=QObject)
 public:
