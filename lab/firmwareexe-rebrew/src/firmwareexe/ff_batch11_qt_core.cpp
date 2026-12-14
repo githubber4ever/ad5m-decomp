@@ -51,14 +51,17 @@ public:
     void errorKlipper(QString msg);
 };
 
-class SerialObject {
+class SerialObject : public QObject {
 public:
     // Canonical flat layout per serial_object.cpp: relocated head typed
     // below (QMutex/QString are 4B on ARM32, so every offset is
     // unchanged); spans this TU does not touch stay pad so async-adjust
     // codegen (strb.w [r0,#0x174] @0xb6482 etc.) is unchanged.
-    // QObject base +0x00..0x07 (vptr + d_ptr), per serial_object.cpp pad0.
-    uint8_t pad0[0x08];
+    // QObject base +0x00..0x07 (vptr + d_ptr): stock _ZTI12SerialObject
+    // @0x3d820c base slot = _ZTI7QObject @0x6a14d8, and
+    // moc_meta_object.cpp declares the same derivation; the former
+    // pad0[8] plain-class spelling contradicted both. Real QObject
+    // subobject is 8B on ARM32, so every member offset is unchanged.
     QMutex m_recoveryMutex;         // +0x08 (serial_object.cpp)
     uint8_t pad0b[0x0d];
     bool m_canPoweroff;             // +0x19 (serial_object.cpp)
@@ -153,7 +156,11 @@ public:
     void setLabelText(QString text);
 };
 
-class AppClient {
+class AppClient : public QObject {
+    // Stock _ZTI9AppClient @0x3e4c60 base slot = _ZTI7QObject
+    // @0x6a14d8 (cf. moc_meta_object.cpp same derivation); plain-class
+    // spelling contradicted both. This TU defines no AppClient data
+    // members and no virtual, so codegen is unchanged (verified).
 public:
     static const QMetaObject staticMetaObject;
     static inline QString tr(const char *s, const char *c = 0)
