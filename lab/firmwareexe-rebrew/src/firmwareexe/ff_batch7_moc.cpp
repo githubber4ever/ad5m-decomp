@@ -294,7 +294,10 @@ void OneLableDialog::qt_static_metacall(QObject *, QMetaObject::Call, int, void 
 // the bases; the stub path matches the recorded cflags.
 // Qt 4.8.6 qstring.h: copy ctor = { d(other.d); d->ref.ref(); },
 // dtor = { if (!d->ref.deref()) free(d); }.
-
+// Stub only: under the __has_include Qt path above, <QtCore/QObject>
+// already defines QString/QBasicAtomicInt, so the stub must not
+// redefine them (recorded cflags have no Qt -I, stub path unchanged).
+#if !(defined(__has_include) && __has_include(<QtCore/QObject>) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtGui/QDialog>) && __has_include(<QtGui/QApplication>))
 struct QBasicAtomicInt {
     volatile int _q_value;
     bool ref() __attribute__((always_inline)) {
@@ -349,6 +352,7 @@ public:
     ~QString() { if (!d->ref.deref()) free(d); }
     static void free(Data *dd);
 };
+#endif // stub QString (see guard above)
 
 // --- NetworkHot (moc; ex ff_batch9_free_funcs.cpp, distinct moc_networkHot.cpp TU) ---
 // VA slot 0x0026af2c between OneLableDialog 0x0026a240 and LoadFilament
