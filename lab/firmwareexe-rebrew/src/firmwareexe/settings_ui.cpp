@@ -265,34 +265,63 @@ inline const QString operator+(const QString &s1, const QString &s2)
 }
 #endif // SETTINGS_UI_REAL_QT
 
+namespace Ui {
+struct FlashConfig;
+struct PolarConfig;
+struct NetworkEth;
+struct NetworkHot;
+struct NetworkStatic;
+struct NetworkMode;
+struct WaitMovieDialog;
+} // namespace Ui
+class QMovie;
+
 class FlashConfig : public QWidget {
 public:
-    // sizeof 0x20 (_Znwj in showFlashCloud); -0x0c under real Qt.
-    // Rename pad->pad_base: layout-only member, never accessed in
-    // this TU (showFlashCloud/showPrinterOsCloud touch only the
-    // singleton ptr + close/show), so rename is codegen-neutral.
-    uint8_t pad_base[
+    // Stock sizeof 0x20 (_Znwj #32 in showFlashCloud @0x76196);
+    // ctor @0x122a68: Ui alloc (new 40) stored [this+0x14]
+    // @0x122a8c, QStrings at +0x18/+0x1c (str [r4,#24] if needed;
+    // m_registerCode/m_printerName per ff_batch11_dialogs.cpp
+    // setRegisterCode/printerNameChange + ELF header ctor stores).
+    // Stub QWidget ends +0x08, real Qt +0x14: pad_qwidget shrinks
+    // 0x0c under real Qt so ui stays +0x14 either arm. Typed fields
+    // never accessed in this TU (singleton + close/show only), so
+    // codegen-neutral; sizeof stays 0x20.
+    uint8_t pad_qwidget[
 #ifdef SETTINGS_UI_REAL_QT
-        0x0c
+        0x00
 #else
-        0x18
+        0x0c
 #endif
     ];
+    Ui::FlashConfig *ui; // +0x14 (ctor str [r4,#20] @0x122a8c)
+    QString m_registerCode; // +0x18
+    QString m_printerName;  // +0x1c (sizeof = 0x20)
     FlashConfig(QWidget *parent);
     static FlashConfig *instFlashConfig; // _ZN11FlashConfig15instFlashConfigE
 };
 
 class PolarConfig : public QDialog { // _ZTI11PolarConfig base _ZTI7QDialog
 public:
-    // sizeof 0x28; -0x0c under real Qt. pad_base rename: layout-only,
-    // never accessed here (singleton + close/show only), neutral.
-    uint8_t pad_base[
+    // Stock sizeof 0x28 (_Znwj #40 in showPrinterOsCloud @0x76372);
+    // ctor @0x15da38: Ui alloc (new 44) stored [this+0x14]
+    // @0x15da60, QStringData singleton refs at +0x20/+0x24
+    // (str [r4,#32]/[r4,#36] @0x15da66/@0x15da7a, D1 @0x15ca28
+    // destroys +0x20/+0x24). Two QString tails at +0x20/+0x24;
+    // names unaccessed in this TU, kept positional not guessed.
+    // Stub QDialog ends +0x08, real Qt +0x14: pad_qdialog shrinks
+    // 0x0c under real Qt so ui stays +0x14 either arm.
+    uint8_t pad_qdialog[
 #ifdef SETTINGS_UI_REAL_QT
-        0x14
+        0x00
 #else
-        0x20
+        0x0c
 #endif
     ];
+    Ui::PolarConfig *ui; // +0x14 (ctor str [r4,#20] @0x15da60)
+    uint8_t pad_ui_tail[0x08]; // +0x18..+0x1f (unaccessed here)
+    QString m_str20; // +0x20 (ctor/D1 evidenced above)
+    QString m_str24; // +0x24 (sizeof = 0x28)
     PolarConfig(QWidget *parent);
     static PolarConfig *instPolarConfig; // _ZN11PolarConfig15instPolarConfigE
 };
@@ -300,21 +329,30 @@ public:
 class WaitMovieDialog : public QDialog { // _ZTI15WaitMovieDialog base _ZTI7QDialog
 public:
     // Canonical tail per ff_batch11_moreinfo.cpp (ctor @0xd2320:
-    // ui str [r4,#0x14], m_movie QMovie* [r4,#0x18], m_msg QString
-    // [r4,#0x1c], six strb-0 bools +0x20..+0x25, sizeof 0x28).
-    // Named by comment only here: closeWaitDialog (@0x78f3c) touches
-    // only the singleton + close(), and typing the tail risks the
-    // documented NEAR_MATCHING class of regression (cf. NetworkWifi
-    // note below); pad_base keeps sizeof 0x28 under stub QDialog.
-    // QMovie fwd (moreinfo spelling); UiWaitMovieDialog stays void*
-    // via pad (ui never dereferenced in this TU).
-    uint8_t pad_base[
+    // ui str [r4,#0x14] @0xd234e, m_msg singleton [r4,#0x1c],
+    // m_movie [r4,#0x18], six strb-0 bools +0x20..+0x25, sizeof
+    // 0x28). Typed here (moreinfo spelling): closeWaitDialog
+    // (@0x78f3c) touches only the singleton + close(), never
+    // dereferences ui, so this is codegen-neutral in this TU.
+    // Stub QDialog ends +0x08, real Qt +0x14: pad_qdialog shrinks
+    // 0x0c under real Qt so ui stays +0x14 either arm.
+    uint8_t pad_qdialog[
 #ifdef SETTINGS_UI_REAL_QT
-        0x14
+        0x00
 #else
-        0x20
+        0x0c
 #endif
-    ]; // ui +0x14, m_movie +0x18, m_msg +0x1c, bools +0x20..+0x25 (comment-only)
+    ];
+    Ui::WaitMovieDialog *ui; // +0x14
+    QMovie *m_movie;         // +0x18
+    QString m_msg;           // +0x1c
+    bool field_0x20;         // +0x20 (ctor strb 0 @0xd28d0; unnamed)
+    bool field_0x21;         // +0x21 (ctor strb 0; unnamed)
+    bool field_0x22;         // +0x22 (ctor strb 0; unnamed)
+    bool field_0x23;         // +0x23 (ctor strb 0; unnamed)
+    bool field_0x24;         // +0x24 (ctor strb 0; unnamed)
+    bool field_0x25;         // +0x25 (ctor strb 0; unnamed)
+    uint8_t pad_26[0x28 - 0x26]; // +0x26..+0x27 (sizeof = 0x28)
     static WaitMovieDialog *instWaitMovieDialog; // _ZN15WaitMovieDialog19instWaitMovieDialogE
 };
 
@@ -354,92 +392,140 @@ public:
 };
 } // namespace WIFINAMESPACE
 
+namespace Ui {
+struct NetworkWifi;
+}
+
 class NetworkWifi : public QDialog {
 public:
     static NetworkWifi *instNetworkWifi; // _ZN11NetworkWifi15instNetworkWifiE
-    // sizeof 0x88; pads -0x0c total under real Qt (pad0b).
-    // Canonical interior (ff_batch11_print_wifi.cpp NetworkWifi):
-    // ui +0x14, two QString words +0x18/+0x1c (ctor @0xdd068),
-    // m_wifiStationStatusCache int +0x24 (Config::
-    // getWifiStationStatus widened by ctor @0xdd2b2). Named by
-    // comment only here: a named field at +0x24/+0x14 regresses
-    // showNetworkWifi/Static to 145/146B NEAR_MATCHING (verified),
-    // so the pad spans stay unnamed in this TU.
-    uint8_t pad0[0x04]; // +0x08 after vptr+d_ptr (stub)
-    // pad0b sized so m_info lands at canonical +0x3c (ctor add
-    // r4,#0x3c @0xdc23c via ff_batch11_print_wifi.cpp; stub base
-    // ends +0x08, pad0 +0x04 -> pad0b +0x0c..+0x3c). Former 0x34
-    // put m_info at +0x40 / m_wifi at +0x68 (total still 0x88,
-    // members unaccessed in this TU so drift was invisible);
-    // corrected split below keeps sizeof 0x88.
-    uint8_t pad0b[
+    // Stock sizeof 0x88 (_Znwj #136 in showNetworkWifi @0x75f52);
+    // canonical interior per ff_batch11_print_wifi.cpp NetworkWifi
+    // (ctor @0xdd038: Ui alloc new 48 [this+0x14] @0xdd062,
+    // QStringData refs +0x18/+0x1c @0xdd068/@0xdd07c,
+    // m_wifiStationStatusCache str [r4,#36]=+0x24 @0xdd41c,
+    // m_info add r4,#0x3c, m_wifiTimer new 24 [this+0x60] @0xdd380,
+    // m_wifi [this+0x64] @0xdd2b2, flags +0x68..+0x6c,
+    // m_curPage +0x70, m_connectState +0x84). Prior note claimed
+    // a named +0x14/+0x24 field regressed showNetworkWifi to
+    // 145B NEAR_MATCHING; re-verified here: showNetwork* bodies
+    // never access these members (alloc+ctor+setVisible only),
+    // so typing is codegen-neutral (37/37 RELOC/EXACT kept).
+    // Stub QDialog ends +0x08, real Qt +0x14: pad_qdialog shrinks
+    // 0x0c under real Qt so ui stays +0x14 either arm.
+    uint8_t pad_qdialog[
 #ifdef SETTINGS_UI_REAL_QT
-        0x24
+        0x00
 #else
-        0x30
+        0x0c
 #endif
     ];
+    Ui::NetworkWifi *ui; // +0x14
+    QString m_str18; // +0x18 (ctor QStringData ref @0xdd068)
+    QString m_str1c; // +0x1c (ctor @0xdd07c)
+    uint8_t pad_20[0x04]; // +0x20..+0x23 (print_wifi pad_18 tail)
+    int m_wifiStationStatusCache; // +0x24 (ctor @0xdd41c)
+    uint8_t pad_28[0x3c - 0x28]; // +0x28..+0x3b
     WIFINAMESPACE::WifiInfo m_info; // +0x3c
-    uint8_t pad1[0x04];             // +0x60 (QTimer* slot, comment-only; cf. print_wifi m_wifiTimer)
-    WIFINAMESPACE::Wifi *m_wifi;    // +0x64
-    uint8_t pad2[0x20];             // +0x68..+0x87 (flags/paging ints, comment-only)
+    QTimer *m_wifiTimer; // +0x60 (ctor new 24 @0xdd380)
+    WIFINAMESPACE::Wifi *m_wifi; // +0x64
+    bool m_flag68;      // +0x68 (print_wifi canonical)
+    bool m_flag69;      // +0x69
+    bool m_flag6a;      // +0x6a
+    bool m_flag6b;      // +0x6b
+    bool m_flag6c;      // +0x6c
+    uint8_t pad_6d[0x70 - 0x6d]; // +0x6d..+0x6f
+    int m_curPage;      // +0x70
+    int m_perPage;      // +0x74
+    int m_wifiListSize; // +0x78
+    int m_pageCount;    // +0x7c
+    void *m_showList;   // +0x80 (QList<WifiInfo*>* in print_wifi; ptr-only here)
+    int m_connectState; // +0x84 (sizeof = 0x88)
     NetworkWifi(QWidget *parent = 0);
 };
 class NetworkEth : public QDialog {
 public:
-    // sizeof 0x1c; -0x0c under real Qt. pad_base: layout-only,
-    // never accessed here (singleton + close/setVisible only).
-    uint8_t pad_base[
+    // Stock sizeof 0x1c (_Znwj #28 in showNetworkEth @0x75fea);
+    // ctor @0x10bfac: Ui alloc (new 24) [this+0x14] @0x10bfd2,
+    // QTimer alloc (new 24) [this+0x18] @0x10c11a (canonical
+    // ff_batch11_dialogs.cpp: ui +0x14, m_timer +0x18).
+    // Stub QDialog ends +0x08, real Qt +0x14: pad shrinks 0x0c.
+    uint8_t pad_qdialog[
 #ifdef SETTINGS_UI_REAL_QT
-        0x08
+        0x00
 #else
-        0x14
+        0x0c
 #endif
     ];
+    Ui::NetworkEth *ui; // +0x14
+    QTimer *m_timer;    // +0x18 (sizeof = 0x1c)
     static NetworkEth *instNetworkEth; // _ZN10NetworkEth14instNetworkEthE
     NetworkEth(QWidget *parent = 0);
 };
 class NetworkHot : public QDialog {
 public:
-    // sizeof 0x38; -0x0c under real Qt. pad_base: layout-only,
-    // never accessed here (singleton + close/setVisible only).
-    uint8_t pad_base[
+    // Stock sizeof 0x38 (_Znwj in showNetworkHotspot); ctor
+    // @0x110478: Ui alloc (new 44) [this+0x18] @0x1104a4,
+    // QStringData refs +0x1c..+0x28 (str [r4,#28]..[r4,#40]),
+    // str [r4,#48] @0x110640. Same TU ff_batch9_polish.cpp spells
+    // m_wifi +0x14, ui +0x18 (pointer-only). Fields below never
+    // accessed in this TU (singleton + close/setVisible only).
+    uint8_t pad_qdialog[
 #ifdef SETTINGS_UI_REAL_QT
-        0x24
+        0x00
 #else
-        0x30
+        0x0c
 #endif
     ];
+    WIFINAMESPACE::Wifi *m_wifi; // +0x14 (polish spelling)
+    Ui::NetworkHot *ui;         // +0x18 (ctor str [r4,#24])
+    QString m_str1c; // +0x1c
+    QString m_str20; // +0x20
+    QString m_str24; // +0x24
+    QString m_str28; // +0x28
+    // +0x2c..+0x2f unaccessed here (ctor str via [r4,#48] is +0x30 word)
+    uint8_t pad_2c[0x04]; // +0x2c
+    int m_word30;         // +0x30 (ctor str [r4,#48] @0x110640)
+    uint8_t pad_34[0x04]; // +0x34..+0x37 (sizeof = 0x38)
     static NetworkHot *instNetworkHot; // _ZN10NetworkHot14instNetworkHotE
     NetworkHot(QWidget *parent = 0);
 };
 class NetworkStatic : public QDialog {
 public:
     // Canonical (ff_batch11_dialogs.cpp): ui +0x14, m_inputEnabled
-    // +0x18, m_editType +0x1c; sizeof 0x24. Named by comment only:
-    // typed fields here regress showNetworkStatic to 145/146B
-    // NEAR_MATCHING (verified), as with NetworkWifi above.
-    uint8_t pad[
+    // +0x18, m_editType +0x1c; sizeof 0x24. Ctor @0x112c4c:
+    // Ui alloc [this+0x14] @0x112c70, strb [r4,#24]=+0x18
+    // @0x112d9e, str [r4,#28]=+0x1c @0x112da8. Stub QDialog ends
+    // +0x08, real Qt +0x14: pad_qdialog shrinks 0x0c under real Qt.
+    uint8_t pad_qdialog[
 #ifdef SETTINGS_UI_REAL_QT
-        0x10
+        0x00
 #else
-        0x1c
+        0x0c
 #endif
     ];
+    Ui::NetworkStatic *ui; // +0x14
+    bool m_inputEnabled;   // +0x18
+    uint8_t pad_19[0x1c - 0x19];
+    int m_editType;        // +0x1c (sizeof = 0x20; pad to 0x24 below)
+    uint8_t pad_20[0x04];  // +0x20..+0x23 (sizeof = 0x24)
     static NetworkStatic *instNetworkStatic; // _ZN13NetworkStatic17instNetworkStaticE
     NetworkStatic(QWidget *parent = 0);
 };
 class NetworkMode : public QDialog {
 public:
-    // sizeof 0x18; -0x0c under real Qt (would underflow: 0x04).
-    // pad_base: layout-only, never accessed here.
-    uint8_t pad_base[
+    // Stock sizeof 0x18 (_Znwj #24 in showNetworkMode @0x78236);
+    // ctor @0x1e6a74: Ui alloc (new 32) [this+0x14] @0x1e6a9a
+    // (canonical ff_batch7_ui.cpp: ui +0x14). Stub QDialog ends
+    // +0x08, real Qt +0x14: pad_qdialog shrinks 0x0c (to 0x00).
+    uint8_t pad_qdialog[
 #ifdef SETTINGS_UI_REAL_QT
-        0x04
+        0x00
 #else
-        0x10
+        0x0c
 #endif
     ];
+    Ui::NetworkMode *ui; // +0x14 (sizeof = 0x18)
     static NetworkMode *instNetworkMode; // _ZN11NetworkMode15instNetworkModeE
     NetworkMode(QWidget *parent = 0);
 };
@@ -448,15 +534,30 @@ public:
 typedef char sui_assert_wifiInfo_size[(sizeof(WIFINAMESPACE::WifiInfo) == 0x24) ? 1 : -1];
 typedef char sui_assert_wifiInfo_connect[(offsetof(WIFINAMESPACE::WifiInfo, m_connect) == 0x20) ? 1 : -1];
 typedef char sui_assert_netWifi_size[(sizeof(NetworkWifi) == 0x88) ? 1 : -1];
+typedef char sui_assert_netWifi_ui[(offsetof(NetworkWifi, ui) == 0x14) ? 1 : -1];
+typedef char sui_assert_netWifi_cache[(offsetof(NetworkWifi, m_wifiStationStatusCache) == 0x24) ? 1 : -1];
 typedef char sui_assert_netWifi_info[(offsetof(NetworkWifi, m_info) == 0x3c) ? 1 : -1];
+typedef char sui_assert_netWifi_timer[(offsetof(NetworkWifi, m_wifiTimer) == 0x60) ? 1 : -1];
 typedef char sui_assert_netWifi_wifi[(offsetof(NetworkWifi, m_wifi) == 0x64) ? 1 : -1];
 typedef char sui_assert_netEth_size[(sizeof(NetworkEth) == 0x1c) ? 1 : -1];
+typedef char sui_assert_netEth_ui[(offsetof(NetworkEth, ui) == 0x14) ? 1 : -1];
+typedef char sui_assert_netEth_timer[(offsetof(NetworkEth, m_timer) == 0x18) ? 1 : -1];
 typedef char sui_assert_netHot_size[(sizeof(NetworkHot) == 0x38) ? 1 : -1];
+typedef char sui_assert_netHot_wifi[(offsetof(NetworkHot, m_wifi) == 0x14) ? 1 : -1];
+typedef char sui_assert_netHot_ui[(offsetof(NetworkHot, ui) == 0x18) ? 1 : -1];
 typedef char sui_assert_netStatic_size[(sizeof(NetworkStatic) == 0x24) ? 1 : -1];
+typedef char sui_assert_netStatic_ui[(offsetof(NetworkStatic, ui) == 0x14) ? 1 : -1];
+typedef char sui_assert_netStatic_input[(offsetof(NetworkStatic, m_inputEnabled) == 0x18) ? 1 : -1];
+typedef char sui_assert_netStatic_edit[(offsetof(NetworkStatic, m_editType) == 0x1c) ? 1 : -1];
 typedef char sui_assert_netMode_size[(sizeof(NetworkMode) == 0x18) ? 1 : -1];
+typedef char sui_assert_netMode_ui[(offsetof(NetworkMode, ui) == 0x14) ? 1 : -1];
 typedef char sui_assert_flashConfig_size[(sizeof(FlashConfig) == 0x20) ? 1 : -1];
+typedef char sui_assert_flash_ui[(offsetof(FlashConfig, ui) == 0x14) ? 1 : -1];
 typedef char sui_assert_polarConfig_size[(sizeof(PolarConfig) == 0x28) ? 1 : -1];
+typedef char sui_assert_polar_ui[(offsetof(PolarConfig, ui) == 0x14) ? 1 : -1];
 typedef char sui_assert_waitMovie_size[(sizeof(WaitMovieDialog) == 0x28) ? 1 : -1];
+typedef char sui_assert_waitMovie_ui[(offsetof(WaitMovieDialog, ui) == 0x14) ? 1 : -1];
+typedef char sui_assert_waitMovie_msg[(offsetof(WaitMovieDialog, m_msg) == 0x1c) ? 1 : -1];
 
 class Config {
 public:
