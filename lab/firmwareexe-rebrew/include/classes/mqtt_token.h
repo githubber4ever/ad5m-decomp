@@ -2,17 +2,33 @@
 #define REBREW_SCAFFOLD_MQTT_TOKEN_H
 
 #include <stdint.h>
+#include <memory>
+#include <mutex>
+#include <condition_variable>
+#include <string>
+
+struct MQTTAsync_failureData;
+struct MQTTAsync_failureData5;
+struct MQTTAsync_successData;
+struct MQTTAsync_successData5;
 
 namespace mqtt {
-class async_client;
+class connect_response;
 class iaction_listener;
+class iasync_client;
+class string_collection;
+class subscribe_response;
+class unsubscribe_response;
 }
 
-// Canonical member tail (lib_batch8_mqttpp.cpp/lib_batch9_mqttpp.cpp,
-// RELOC-verified there): vptr +0x00, msgId_ int +0x04 (assign_msg),
-// nExpected_ int +0x08 (wait_for_complete), userContext_ void* +0x0c;
-// +0x10 listener_/client_ union is paho-private -- do not invent
-// here (library-attribution lane owns complete token.h spelling).
+// Canonical layout (lib_batch8_mqttpp.cpp token, RELOC-verified
+// there): vptr +0x00, lock_ +0x04 (24B), cond_ +0x1c (48B), type_
+// +0x50, cli_ +0x54, rc_ +0x58, reasonCode_ +0x5c, errMsg_ +0x60,
+// msgId_ +0x64, topics_ +0x68, userContext_ +0x70, listener_ +0x74,
+// nExpected_ +0x78, complete_ +0x7c. Offsets forced by getters
+// (cli_ +0x54, rc_ +0x58, msgId_ +0x64, complete_ +0x7c); interior
+// spelled per pinned paho token.h member order. Library-attribution
+// lane owns this spelling -- kept in sync with lib_batch8_mqttpp.cpp.
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x0069e988) & vtable (_ZTV @ 0x0069e990)
 // Former spelling `class mqtt::token` at namespace scope did not
@@ -22,23 +38,45 @@ class iaction_listener;
 namespace mqtt {
 class token {
 public:
-    // Verified scalar tail before the private +0x10 union word.
-    int msgId_;        // +0x04 (vptr at +0x00)
-    int nExpected_;    // +0x08
-    void *userContext_; // +0x0c (4B on ARM32)
-    void *listener_or_client_; // +0x10 (iaction_listener*/async_client* union, paho-private)
-    token();
     virtual ~token();
-    virtual iaction_listener *get_action_callback() const;
-    virtual async_client *get_client() const;
+    virtual std::shared_ptr<iaction_listener> get_action_callback() const;
+    virtual iasync_client *get_client() const;
     virtual int get_message_id() const;
-    virtual void wait_for_complete();
-    virtual void wait_for_complete(uint64_t timeout);
-    virtual bool is_complete() const;
-    virtual void assign_msg(int msgId);
-    virtual void set_callback(iaction_listener *listener);
-    virtual void set_user_context(void *context);
+    virtual std::shared_ptr<const string_collection> get_topics() const;
     virtual void *get_user_context() const;
+    virtual bool is_complete() const;
+    virtual int get_return_code() const;
+    virtual void set_action_callback(iaction_listener &cb);
+    virtual void set_user_context(void *ctx);
+    virtual void wait();
+    virtual bool try_wait();
+    virtual void wait_for(long timeout);
+    connect_response *get_connect_response() const;
+    subscribe_response *get_subscribe_response() const;
+    unsubscribe_response *get_unsubscribe_response() const;
+    void reset();
+    void on_failure(MQTTAsync_failureData *rsp);
+    void on_failure5(MQTTAsync_failureData5 *rsp);
+    void on_success(MQTTAsync_successData *rsp);
+    void on_success5(MQTTAsync_successData5 *rsp);
+    static void on_failure(void *context, MQTTAsync_failureData *rsp);
+    static void on_failure5(void *context, MQTTAsync_failureData5 *rsp);
+    static void on_success(void *context, MQTTAsync_successData *rsp);
+    static void on_success5(void *context, MQTTAsync_successData5 *rsp);
+private:
+    mutable std::mutex lock_;              // +0x04 (24B)
+    mutable std::condition_variable cond_; // +0x1c (48B)
+    int type_;                // +0x50 (token::Type)
+    iasync_client *cli_;    // +0x54
+    int rc_;                // +0x58
+    int reasonCode_;        // +0x5c
+    std::string errMsg_;    // +0x60 (4B pre-dual-ABI string)
+    int msgId_;             // +0x64
+    std::shared_ptr<const string_collection> topics_; // +0x68 (8B)
+    void *userContext_;     // +0x70
+    iaction_listener *listener_; // +0x74
+    size_t nExpected_;      // +0x78
+    bool complete_;         // +0x7c
     // --- Virtual table slots ---
     // slot[ 0] @ 0x00376350: mqtt::token::~token()
     // slot[ 1] @ 0x003763c8: mqtt::token::~token()

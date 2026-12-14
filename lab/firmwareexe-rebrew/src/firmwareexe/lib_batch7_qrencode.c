@@ -7,7 +7,7 @@
 // grouped by upstream libqrencode 4.0.2 file in VA order because the
 // original per-file TUs interleave in firmwareExe .symtab; splitting
 // would require rebinding file= rows in rebrew-functions.toml.
-// Verified clusters (nm -S, DWARF CU /opt/AD4/tools/qrencode-4.0.2/):
+// Verified clusters (nm -S, DWARF CU qrencode-4.0.2/):
 // qrencode.c raw/free + encode wrappers
 // 0x2d317c..0x2d39ec (QRcode_encodeInput 0x2d31dc tracked elsewhere),
 // qrinput.c entries 0x2d39ec..0x2d4a18 (QRinput_List_freeEntry
