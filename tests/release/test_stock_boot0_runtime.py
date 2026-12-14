@@ -41,7 +41,12 @@ def _find_cross():
     for cand in candidates:
         if Path(str(cand) + 'gcc').is_file():
             return str(cand)
-    return 'arm-linux-gnueabi-'
+    # No pinned toolchain: return the preferred in-tree prefix verbatim
+    # so skipUnless skips instead of silently using any PATH
+    # arm-linux-gnueabi-gcc (wrong version for the 7.2.0 lib1funcs).
+    # Mirrors test_stock_optee_standby_descriptor._find_cross; an
+    # explicit BOOT0_RUNTIME_CROSS above still wins verbatim.
+    return str(candidates[0])
 
 
 CROSS = _find_cross()

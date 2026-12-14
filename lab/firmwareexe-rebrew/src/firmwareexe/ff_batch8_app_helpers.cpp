@@ -486,7 +486,7 @@ void SetParameter::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id
         switch (_id) {
         case 0: {
             int arg = (*reinterpret_cast<int *>(_a[1]));
-            void *_args[] = { 0, const_cast<void *>(reinterpret_cast<const void *>(&arg)) };
+            void *_args[] = { 0, &arg };
             QMetaObject::activate(_t, &staticMetaObject, 0, _args);
             break;
         }
@@ -525,7 +525,7 @@ void CameraFacade::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id
         switch (_id) {
         case 0: {
             bool arg = (*reinterpret_cast<bool *>(_a[1]));
-            void *_args[] = { 0, const_cast<void *>(reinterpret_cast<const void *>(&arg)) };
+            void *_args[] = { 0, &arg };
             QMetaObject::activate(_t, &staticMetaObject, 0, _args);
             break;
         }
