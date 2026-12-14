@@ -151,7 +151,16 @@ void AlibabaCloud::OSS::tinyxml2::StrPair::SetInternedStr(const char *str)
 // 80B GLOBAL HIDDEN); StrPair stays DEFAULT (WEAK DEFAULT funcs).
 class __attribute__((visibility("hidden"))) XMLVisitor {
 public:
-    virtual ~XMLVisitor() {}
+    // Declared-only dtor: stock D1 (0x34e130, 44B -fPIC) / D0
+    // (0x34e15c) bodies live in lib_batch9/lib_batch7, and the stock
+    // vtable (_ZTV...XMLVisitorE 0x69c2d8, 48B WEAK HIDDEN
+    // .data.rel.ro, slots D1/D0 + 8 Visit*) is emitted by that
+    // -fPIC TU. An inline {} body here emitted weak 40B non-PIC
+    // D1/D2 copies (size mismatch vs stock 44B) and a GLOBAL vtable
+    // whose slots pointed at them; declared-only (cf. XMLAttribute
+    // below, XMLNode pure dtor) makes both vtable and D1/D0
+    // external references resolved to the stock -fPIC definitions.
+    virtual ~XMLVisitor();
     virtual bool VisitEnter(const XMLDocument &doc);
     virtual bool VisitExit(const XMLDocument &doc);
     virtual bool VisitEnter(const XMLElement &element, const XMLAttribute *firstAttribute);
@@ -462,6 +471,16 @@ public:
 
     virtual XMLText *ToText();
     virtual const XMLText *ToText() const;
+    // Declared-only stock vtable slots 12-17 (0x69c238, 80B:
+    // ShallowClone/ShallowEqual/Accept, D1/D0, ParseDeep); bodies
+    // live in sibling TUs. Without these the emitted vtable put
+    // __cxa_pure_virtual in slots 12-16 and XMLNode::ParseDeep in
+    // slot 17. XMLText D1/D2 share one stock address (D2 name).
+    virtual ~XMLText();
+    virtual XMLNode *ShallowClone(XMLDocument *document) const;
+    virtual bool ShallowEqual(const XMLNode *compare) const;
+    virtual bool Accept(XMLVisitor *visitor) const;
+    virtual char *ParseDeep(char *p, StrPair *parentLeaving, int *lineNum);
     void SetCData(bool isCData);
     bool CData() const;
 };
@@ -498,6 +517,13 @@ class __attribute__((visibility("hidden"))) XMLComment : public XMLNode {
 public:
     virtual XMLComment *ToComment();
     virtual const XMLComment *ToComment() const;
+    // Declared-only stock vtable slots 12-17 (0x69c1e8, 80B);
+    // bodies in sibling TUs. Cf. XMLText note above.
+    virtual ~XMLComment();
+    virtual XMLNode *ShallowClone(XMLDocument *document) const;
+    virtual bool ShallowEqual(const XMLNode *compare) const;
+    virtual bool Accept(XMLVisitor *visitor) const;
+    virtual char *ParseDeep(char *p, StrPair *parentLeaving, int *lineNum);
 };
 
 // ADDRESS: FIRMWAREEXE 0x0034e5f8
@@ -518,6 +544,13 @@ class __attribute__((visibility("hidden"))) XMLDeclaration : public XMLNode {
 public:
     virtual XMLDeclaration *ToDeclaration();
     virtual const XMLDeclaration *ToDeclaration() const;
+    // Declared-only stock vtable slots 12-17 (0x69c198, 80B);
+    // bodies in sibling TUs. Cf. XMLText note above.
+    virtual ~XMLDeclaration();
+    virtual XMLNode *ShallowClone(XMLDocument *document) const;
+    virtual bool ShallowEqual(const XMLNode *compare) const;
+    virtual bool Accept(XMLVisitor *visitor) const;
+    virtual char *ParseDeep(char *p, StrPair *parentLeaving, int *lineNum);
 };
 
 // ADDRESS: FIRMWAREEXE 0x0034e620
@@ -538,6 +571,13 @@ class __attribute__((visibility("hidden"))) XMLUnknown : public XMLNode {
 public:
     virtual XMLUnknown *ToUnknown();
     virtual const XMLUnknown *ToUnknown() const;
+    // Declared-only stock vtable slots 12-17 (0x69c148, 80B);
+    // bodies in sibling TUs. Cf. XMLText note above.
+    virtual ~XMLUnknown();
+    virtual XMLNode *ShallowClone(XMLDocument *document) const;
+    virtual bool ShallowEqual(const XMLNode *compare) const;
+    virtual bool Accept(XMLVisitor *visitor) const;
+    virtual char *ParseDeep(char *p, StrPair *parentLeaving, int *lineNum);
 };
 
 // ADDRESS: FIRMWAREEXE 0x0034e648
@@ -593,6 +633,13 @@ public:
 
     virtual XMLElement *ToElement();
     virtual const XMLElement *ToElement() const;
+    // Declared-only stock vtable slots 12-17 (0x69c0f8, 80B);
+    // bodies in sibling TUs. Cf. XMLText note above.
+    virtual ~XMLElement();
+    virtual XMLNode *ShallowClone(XMLDocument *document) const;
+    virtual bool ShallowEqual(const XMLNode *compare) const;
+    virtual bool Accept(XMLVisitor *visitor) const;
+    virtual char *ParseDeep(char *p, StrPair *parentLeaving, int *lineNum);
     const XMLAttribute *FirstAttribute() const;
     ElementClosingType ClosingType() const;
 };
@@ -638,6 +685,14 @@ public:
 
     virtual XMLDocument *ToDocument();
     virtual const XMLDocument *ToDocument() const;
+    // Declared-only stock vtable slots 12-16 (0x69c0a8, 80B:
+    // ShallowClone/ShallowEqual/Accept, D1/D0); bodies in sibling
+    // TUs. No ParseDeep override: stock slot 17 is
+    // XMLNode::ParseDeep. Cf. XMLText note above.
+    virtual ~XMLDocument();
+    virtual XMLNode *ShallowClone(XMLDocument *document) const;
+    virtual bool ShallowEqual(const XMLNode *compare) const;
+    virtual bool Accept(XMLVisitor *visitor) const;
     bool ProcessEntities() const;
     Whitespace WhitespaceMode() const;
     bool HasBOM() const;
