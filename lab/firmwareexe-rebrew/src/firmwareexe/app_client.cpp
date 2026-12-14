@@ -3,7 +3,11 @@
 #include <string>
 
 // TU boundary (consolidation review): canonical AppClient class TU
-// (30 rows, VA 0x1b0c5c..0x1b2a80, plain -O2 cflags, no Qt includes).
+// (31 rows, VA 0x1b0c5c..0x1b2a80, plain -O2 cflags, no Qt includes;
+// includes appFastUpdateStatus @0x1b11a0, moved here from
+// ff_batch9_app_o2b.cpp -- STT_FILE appClient.cpp in stock groups it
+// with getPostStatusThreadExit @0x1b1184 / getQuickPost @0x1b11ac).
+// All rows are first-party FUNCTION, not LIBRARY.
 // AppClient::doStartCheckMd5 @0x1b1a24 and
 // emitCloudDownloadErrorDialogShow @0x1b1b8c are VA-contiguous here
 // (startCheckMd5 @0x1b1a1c / doEndCheckMd5 @0x1b1ae0) but live in
@@ -145,7 +149,7 @@ public:
     uint8_t pad7[0x03];
     ffsdk::Mutex m_postStatusMutex;     // +0x408 (size 0x18 -> 0x420)
     uint8_t pad8[0x20];
-    bool m_connected;                   // +0x440 (ff_batch9_app_o2b.cpp appFastUpdateStatus; flashforge_ui.cpp getAppConnection)
+    bool m_connected;                   // +0x440 (appFastUpdateStatus below in this TU; flashforge_ui.cpp getAppConnection)
     bool m_getUserInfoRunning;          // +0x441
 
     std::string getBaseUrl();

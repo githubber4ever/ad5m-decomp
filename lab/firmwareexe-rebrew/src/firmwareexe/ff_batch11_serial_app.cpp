@@ -5,9 +5,11 @@
 // GlobalDomainManager (0x001ded40-0x001df420), SerialObject power/print
 // (0x001d5964+), HttpCmdManager (0x001dedfc range). All share the -O2
 // Qt-include flags recorded in rebrew-functions.toml; do not merge -O0
-// ffsdk/OSS TUs here. AppClient::appFastUpdateStatus (0x001b11a0) belongs
-// to the AppClient VA cluster but stays bound in ff_batch9_app_o2b.cpp
-// until rebind can discover .cpp sources (see that file header).
+// ffsdk/OSS TUs here. AppClient::appFastUpdateStatus (0x001b11a0) is
+// bound in the canonical plain -O2 AppClient TU (app_client.cpp, 31
+// rows); the Qt-include AppClient slots here (0x001b1264+) stay
+// separate because moving the plain rows under Qt cflags breaks
+// their codegen. All rows here are first-party FUNCTION, not LIBRARY.
 // Definition order below is load-bearing within this TU (verified:
 // reordering blocks, even moving the unrelated setDeviceInfo block
 // earlier, flips AppClient::getIpAddress 0x001b1cb0 RELOC->SIZE_MISMATCH
