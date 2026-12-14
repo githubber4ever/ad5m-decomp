@@ -541,12 +541,13 @@ public:
 private:
     // Canonical layout per lib_batch9_oss_methods.cpp (clearKeyList
     // clears the list at +0x40): m_quiet bool +0x38, encodingType
-    // string +0x3c, keyList at +0x40. _M at +0x40 keeps the 4B sized
-    // stub (stock list is 8B); member names only, D1 codegen same.
-    bool m_quiet_;
-    uint8_t m_reserved39_[3];
-    _M m_encodingType_;
-    _M m_keyList_;
+    // string +0x3c, keyList at +0x40. Member names match the
+    // methods TU spelling (no trailing _); _M at +0x40 keeps the
+    // 4B sized stub (stock list is 8B), D1 codegen same.
+    bool m_quiet;
+    uint8_t m_reserved39[0x3];
+    _M m_encodingType;
+    _M m_keyList;
 };
 // ADDRESS: FIRMWAREEXE 0x002f1e24
 // SYMBOL: _ZN12AlibabaCloud3OSS20DeleteObjectsRequestD1Ev
@@ -558,12 +559,13 @@ public:
 private:
     // Canonical layout per lib_batch9_oss_methods.cpp (addObject
     // pushes onto the vector at +0x40): m_quiet bool +0x38,
-    // encodingType string +0x3c, objects at +0x40. _M at +0x40 keeps
-    // the 4B sized stub (stock vector is 12B); names only otherwise.
-    bool m_quiet_;
-    uint8_t m_reserved39_[3];
-    _M m_encodingType_;
-    _M m_objects_;
+    // encodingType string +0x3c, objects at +0x40. Member names
+    // match the methods TU spelling (no trailing _); _M at +0x40
+    // keeps the 4B stub (stock vector is 12B); D1 codegen same.
+    bool m_quiet;
+    uint8_t m_reserved39[0x3];
+    _M m_encodingType;
+    _M m_objects;
 };
 // ADDRESS: FIRMWAREEXE 0x002f1e94
 // SYMBOL: _ZN12AlibabaCloud3OSS27DeleteObjectVersionsRequestD1Ev

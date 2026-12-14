@@ -605,11 +605,10 @@ class __attribute__((visibility("hidden"))) XMLDocument : public XMLNode {
 public:
     bool _writeBOM;              // +0x34
     bool _processEntities;       // +0x35
-    // Upstream tinyxml2 XMLDocument: char _errorString[XML_ERROR_COUNT][...]
-    // follows; only its first 2B pad slot is evidenced at +0x36 here
-    // (_errorID at +0x38 per ctor 0x34cb2c), so no string member is
-    // invented in this TU.
-    uint8_t _errorStringPad[0x02]; // +0x36
+    // +0x36..0x37 alignment hole before _errorID (+0x38 per ctor
+    // 0x34cb2c), same canonical layout as lib_batch7_tinyxml2.cpp
+    // XMLDocument (natural enum alignment); upstream _errorString
+    // corroborates the hole but is not spelled as a member here.
     XMLError _errorID;           // +0x38 (ctor 0x34cb2c str [r3,#0x38])
     Whitespace _whitespaceMode;  // +0x3c
 

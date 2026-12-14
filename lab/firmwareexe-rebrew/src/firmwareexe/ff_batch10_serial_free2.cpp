@@ -230,7 +230,7 @@ public:
     // names/types above are the .symtab-proven ones. Kept as pad +
     // QList member (not the ff_batch11 typed split): no body in
     // this TU touches these members, so codegen is unchanged.
-    char pad28[0x28 - sizeof(QObject)];
+    uint8_t pad28[0x28 - sizeof(QObject)]; // +0x08..+0x27 (ff_batch11_print_wifi.cpp pad_08 precedent)
     QList<wifi_ap_t> m_savedList; // +0x28
     QString getDisConnect();
     QString getCurConnect(); // _ZN13WIFINAMESPACE4Wifi13getCurConnectEv @0xd6f04 (decl-only, symtab-adjacent)
