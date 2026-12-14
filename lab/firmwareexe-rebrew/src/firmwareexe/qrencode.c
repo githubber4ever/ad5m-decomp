@@ -96,6 +96,13 @@ typedef struct {
     int mqr;
 } FrameFiller;
 
+// Offset/size pins vs sibling lib_batch7_qrencode.c spellings
+// (ARM32: QRcode 12B, QRinput_Struct 16B, FrameFiller 28B).
+typedef char QRcode_size_12[(sizeof(QRcode) == 12) ? 1 : -1];
+typedef char QRinput_Struct_size_16[(sizeof(QRinput_Struct) == 16) ? 1 : -1];
+typedef char FrameFiller_size_28[(sizeof(FrameFiller) == 28) ? 1 : -1];
+typedef char FrameFiller_bit_at_0x14[(offsetof(FrameFiller, bit) == 0x14) ? 1 : -1];
+
 // ADDRESS: FIRMWAREEXE 0x002d30cc
 // SYMBOL: FrameFiller_next
 // Upstream libqrencode 4.0.2 spells this static; external here so

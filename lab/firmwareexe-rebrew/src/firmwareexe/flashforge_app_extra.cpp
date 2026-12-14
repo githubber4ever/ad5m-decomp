@@ -1,5 +1,7 @@
+#include <pthread.h>
 #include <stdint.h>
 #include <string>
+#include <vector>
 
 // Consolidation re-verified 2026-12-14 (rebrew --no-promote = pass):
 // already class-grouped -O2 Qt TU (27 anchored bodies, VA-ordered
@@ -136,7 +138,7 @@ class QProgressBar : public QWidget {
 // ff_batch11_kb_temp.cpp. All pointer-sized, no access in this TU.
 namespace WIFINAMESPACE {
 class Wifi;
-class WifiInfo;
+class WifiInfo; // full definition after QString below (by-value member)
 } // namespace WIFINAMESPACE
 
 namespace Ui {
@@ -165,15 +167,56 @@ public:
     void *d;
 };
 
-// ffsdk::Mutex is 0x18B (sole pthread_mutex_t member, alignment 4) per
-// canonical ff_batch11_mainwindow.cpp MainWindow head / main_window.cpp
-// (m_machineStatus at +0x28, mutexes +0x2c/+0x60/+0x78/+0x94, each 0x18).
-// Only size + scalar alignment matter here (layout-only, no ctor
-// emitted in this TU); spelled as the 0x18B blob rather than including
-// <pthread.h> so this TU's recorded flags stay untouched.
-struct FfsdkMutexBlob {
-    uint8_t storage[0x18];
+// Canonical per ff_batch11_print_wifi.cpp / wifi_info.cpp (sizeof
+// 0x24). Enum tags are 4B; only size matters here (no access in
+// this TU), so NetworkWifi::m_info below is typed, not raw bytes.
+namespace WIFINAMESPACE {
+enum WifiSignalLevel { SIGNAL_LEVEL_0 = 0 };
+enum WifiLockFlag { LOCK_FLAG_0 = 0 };
+enum eap_method { EAP_METHOD_0 = 0 };
+enum eap_phase_authentication { EAP_PHASE2_0 = 0 };
+enum WI_FI_key_mgmt { KEY_MGMT_0 = 0 };
+class WifiInfo {
+public:
+    QString m_ssid;
+    QString m_password;
+    QString m_identity;
+    eap_method m_eapMethod;
+    eap_phase_authentication m_eapPhase2;
+    WifiLockFlag m_locked;
+    WifiSignalLevel m_signalLevel;
+    WI_FI_key_mgmt m_wifiMgmt;
+    QString m_connect;
+    WifiInfo();
+    ~WifiInfo();
 };
+} // namespace WIFINAMESPACE
+typedef char WifiInfo_size_0x24[sizeof(WIFINAMESPACE::WifiInfo) == 0x24 ? 1 : -1];
+
+// ffsdk::Mutex canonical spelling per ff_batch11_mainwindow.cpp /
+// main_window.cpp (sole pthread_mutex_t member, 0x18B, alignment 4;
+// m_machineStatus at +0x28, mutexes at +0x2c/+0x60/+0x78/+0x94).
+// Layout-only here (no lock/unlock call in this TU); the real
+// <pthread.h> type pins the same 0x18B size the former blob spelled.
+namespace ffsdk {
+class Mutex {
+public:
+    pthread_mutex_t m_mutex;
+    void lock();
+    void unlock();
+};
+struct FileInfo {
+    // Canonical per ff_batch11_print_wifi.cpp ffsdk::FileInfo
+    // (vector<FileInfo> is 12B; only the size matters here, no
+    // access in this TU).
+    int type;
+    unsigned int size;
+    long mtime;
+    std::string name;
+    std::string user;
+};
+} // namespace ffsdk
+typedef char FfsdkMutex_size_0x18[sizeof(ffsdk::Mutex) == 0x18 ? 1 : -1];
 
 class QMovie; // pointer-only (ff_batch8_ui_dialogs.cpp canonical)
 class SerialObject; // pointer-only (ff_batch8_ui_dialogs.cpp canonical)
@@ -193,6 +236,16 @@ public:
     void ossInfo();
 };
 
+// Canonical enum tags per main_window.cpp / ff_batch11_mainwindow.cpp
+// (mangled setters setMainMachineStatus/setMoveMode). 4B each.
+enum Machine_Status {
+    Machine_Status_Idle = 0,
+    Machine_Status_CloudLoading = 16
+};
+enum Move_Mode {
+    MOVE_MODE_0 = 0
+};
+
 class MainWindow : public QMainWindow { // _ZTI10MainWindow base _ZTI11QMainWindow
 public:
     // Head per canonical ff_batch11_mainwindow.cpp/MainWindow
@@ -206,19 +259,19 @@ public:
     SerialObject *m_serial; // +0x14 (main_window.cpp)
     QString m_videoFile;    // +0x18 (ff_batch11_mainwindow.cpp)
     uint8_t pad1c[0x0c];    // +0x1c..+0x28
-    int m_machineStatus;    // +0x28 Machine_Status enum (main_window.cpp Machine_Status; int-sized)
-    FfsdkMutexBlob m_fileNameMutex; // +0x2c (ff_batch11_mainwindow.cpp, 0x18B)
+    Machine_Status m_machineStatus; // +0x28 (main_window.cpp Machine_Status)
+    ffsdk::Mutex m_fileNameMutex; // +0x2c (ff_batch11_mainwindow.cpp, 0x18B)
     uint8_t pad44[0x18];    // +0x44..+0x5c
     QString m_printFileName; // +0x5c (ff_batch11_mainwindow.cpp)
-    FfsdkMutexBlob m_statusMutex; // +0x60 (0x18B)
-    FfsdkMutexBlob m_calMutex;    // +0x78 (0x18B -> +0x90)
-    int m_moveMode;         // +0x90 Move_Mode enum (main_window.cpp Move_Mode; int-sized)
-    FfsdkMutexBlob m_moveMutex;   // +0x94 (0x18B -> +0xac)
+    ffsdk::Mutex m_statusMutex; // +0x60 (0x18B)
+    ffsdk::Mutex m_calMutex;    // +0x78 (0x18B -> +0x90)
+    Move_Mode m_moveMode;   // +0x90 (main_window.cpp Move_Mode)
+    ffsdk::Mutex m_moveMutex;   // +0x94 (0x18B -> +0xac)
     uint8_t padac[0x18];    // +0xac..+0xc4
     QString m_errorCodeStr; // +0xc4 (ff_batch11_mainwindow.cpp)
     QMutex m_errorCodeMutex; // +0xc8 (ff_batch11_mainwindow.cpp/main_window.cpp)
-    FfsdkMutexBlob m_streamMutex; // +0xcc (0x18B -> +0xe4)
-    FfsdkMutexBlob m_orcaMutex;   // +0xe4 (0x18B -> +0xfc)
+    ffsdk::Mutex m_streamMutex; // +0xcc (0x18B -> +0xe4)
+    ffsdk::Mutex m_orcaMutex;   // +0xe4 (0x18B -> +0xfc)
     uint8_t padfc[0x34];    // +0xfc..+0x130
     int m_cloudRunFlag;     // +0x130 (ff_batch11_mainwindow.cpp)
     uint8_t pad134[0x04];   // +0x134..+0x138
@@ -304,7 +357,7 @@ public:
     uint8_t pad0[0x10];        // stub QDialog 4B vs 0x14 real (-> +0x14)
     QList<QString> m_selectedList; // +0x14 (ff_batch11_print_wifi.cpp canonical)
     uint8_t pad18[8];          // +0x18..+0x20
-    uint8_t m_queue[12];       // +0x20 std::vector<FileInfo> 12B (canonical size)
+    std::vector<ffsdk::FileInfo> m_queue; // +0x20 (ff_batch11_print_wifi.cpp canonical)
     int m_fromWhere;           // +0x2c (canonical, ff_batch11_print_wifi.cpp)
     uint8_t pad_30[2];
     bool m_bSubDir;            // +0x32 (canonical)
@@ -477,7 +530,7 @@ public:
     uint8_t pad18[0x24 - 0x18]; // +0x18..+0x24 (two QString slots, raw per canonical)
     int m_wifiStationStatusCache; // +0x24 (ff_batch11_print_wifi.cpp)
     uint8_t pad28[0x3c - 0x28]; // +0x28..+0x3c
-    uint8_t m_info[0x24];       // +0x3c WIFINAMESPACE::WifiInfo 0x24B (canonical; raw bytes here)
+    WIFINAMESPACE::WifiInfo m_info; // +0x3c (ff_batch11_print_wifi.cpp canonical)
     QTimer *m_wifiTimer;        // +0x60 (ff_batch11_print_wifi.cpp canonical)
     WIFINAMESPACE::Wifi *m_wifi; // +0x64 (ff_batch11_print_wifi.cpp canonical)
     bool m_flag68; // +0x68 (ff_batch11_print_wifi.cpp)

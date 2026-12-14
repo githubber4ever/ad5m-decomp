@@ -23,8 +23,8 @@
 // (never hand-edit the toml) in a run whose writable scope includes
 // that file; the body below stays correct regardless.
 // _MC<N> = N-byte copyable member, _MM<N> = N-byte movable member,
-// _VBaseC<N>/_VBaseM<N> = polymorphic base with N bytes payload after vptr,
-// _VBaseC0/_VBaseM0 = empty polymorphic base (vptr only). Field splits are
+// _VBaseC<N>/_VBaseM<N> = polymorphic base with N bytes payload after vptr.
+// Field splits are
 // sized so each ctor emits the stock memcpy/move sequence; do not rename
 // or merge fields without re-verifying every ctor in this TU.
 // Flags: -O0 -std=gnu++11 -fno-exceptions -fPIC (rebrew-functions.toml).
@@ -46,8 +46,6 @@ template<size_t N> struct _MC { uint8_t d_[N]; _MC(); _MC(const _MC&); };
 template<size_t N> struct _MM { uint8_t d_[N]; _MM(); _MM(const _MM&); _MM(_MM&&); };
 template<size_t N> class _VBaseC { public: _VBaseC(); _VBaseC(const _VBaseC&); virtual ~_VBaseC(); private: uint8_t d_[N]; };
 template<size_t N> class _VBaseM { public: _VBaseM(); _VBaseM(const _VBaseM&); _VBaseM(_VBaseM&&); virtual ~_VBaseM(); private: uint8_t d_[N]; };
-class _VBaseC0 { public: _VBaseC0(); _VBaseC0(const _VBaseC0&); virtual ~_VBaseC0(); };
-class _VBaseM0 { public: _VBaseM0(); _VBaseM0(const _VBaseM0&); _VBaseM0(_VBaseM0&&); virtual ~_VBaseM0(); };
 
 class ServiceRequest {
 public:
@@ -194,6 +192,10 @@ private:
     _MC<24> f2_;
     uint32_t f3_;
 };
+// sizeof 44 (vptr 4 + 4/8/24/4): canonical tail per
+// lib_batch7_oss_sdk.cpp/lib_batch9_oss_ctors_def_pic.cpp
+// (m_responseCode @+0x28, setResponseCode str [r3,#40] @0x315e18).
+static_assert(sizeof(AlibabaCloud::OSS::ServiceResult) == 44, "ServiceResult sizeof 44: m_responseCode @+0x28 @0x315e18");
 // ADDRESS: FIRMWAREEXE 0x003168f0
 // SYMBOL: _ZN12AlibabaCloud3OSS13ServiceResultC1ERKS1_
 AlibabaCloud::OSS::ServiceResult::ServiceResult(const ServiceResult& o) : f0_(o.f0_), f1_(o.f1_), f2_(o.f2_), f3_(o.f3_) {}
