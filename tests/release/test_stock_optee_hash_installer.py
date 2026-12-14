@@ -21,7 +21,7 @@ def _find_cross() -> str:
     via shutil.which, not only Path(...).is_file().
     """
     candidates = [
-        os.environ.get('CROSS_COMPILE', ''),
+        os.path.expandvars(os.path.expanduser(os.environ.get('CROSS_COMPILE', ''))),
         str(ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'),
         str(ROOT / 'build/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'),
     ]

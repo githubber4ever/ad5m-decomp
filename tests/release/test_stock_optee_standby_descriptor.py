@@ -12,7 +12,11 @@ SOURCE = ROOT / 'vendor/optee/standby-src/descriptor.S'
 
 def _find_cross():
     import os
-    env = os.environ.get('STANDBY_CROSS', os.environ.get('CROSS_COMPILE', ''))
+    # Honour $VAR/~ in STANDBY_CROSS/CROSS_COMPILE like cpu_control and
+    # test_stock_kernel_build_id; a literal '~/...' or '$HOME/...' prefix
+    # never resolves via shutil.which and would skip despite a valid gcc.
+    env = os.path.expandvars(os.path.expanduser(
+        os.environ.get('STANDBY_CROSS', os.environ.get('CROSS_COMPILE', ''))))
     if env:
         # Explicit override wins verbatim (incl. PATH-relative) so
         # skipUnless can find it on PATH instead of silently falling

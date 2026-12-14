@@ -41,7 +41,7 @@ else:
 
 
 def _find_cross():
-    env = os.environ.get('CROSS_COMPILE', '')
+    env = os.path.expandvars(os.path.expanduser(os.environ.get('CROSS_COMPILE', '')))
     # PATH-relative CROSS_COMPILE (e.g. "arm-linux-gnueabi-") must win
     # verbatim; Path(prefix+'as').is_file() alone would miss it and
     # silently fall through to the in-tree pinned path.

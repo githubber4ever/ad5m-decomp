@@ -61,7 +61,7 @@ def _find_cross() -> str:
     A PATH-relative CROSS_COMPILE (e.g. ``arm-linux-gnueabi-``) is honoured
     via shutil.which, not only Path(...).is_file().
     """
-    env = os.environ.get('CROSS_COMPILE', '')
+    env = os.path.expandvars(os.path.expanduser(os.environ.get('CROSS_COMPILE', '')))
     if env and shutil.which(env + 'gcc'):
         return env
     candidates = [

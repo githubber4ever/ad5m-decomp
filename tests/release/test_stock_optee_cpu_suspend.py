@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def _find_cross():
-    env = os.environ.get('CROSS_COMPILE', '')
+    env = os.path.expandvars(os.path.expanduser(os.environ.get('CROSS_COMPILE', '')))
     # PATH-relative CROSS_COMPILE (e.g. "arm-linux-gnueabi-") must win
     # verbatim (canonical pattern in test_stock_optee_standby_clock.py);
     # Path(prefix+'gcc').is_file() alone would miss it and silently

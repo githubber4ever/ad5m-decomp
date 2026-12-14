@@ -23,7 +23,7 @@ def _find_cross():
     untracked) is resolved via the shared git dir against ROOT, not
     the process cwd.
     """
-    env = os.environ.get('CROSS_COMPILE', '')
+    env = os.path.expandvars(os.path.expanduser(os.environ.get('CROSS_COMPILE', '')))
     if env and shutil.which(env + 'gcc'):
         return env
     candidates = [env, str(ROOT / _PINNED),
