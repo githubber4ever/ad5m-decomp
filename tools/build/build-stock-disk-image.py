@@ -456,7 +456,11 @@ def _verify_toc1(fh, lba: int, label: str) -> dict[str, object]:
     }
 
 
-def _verify_env(fh, lba: int, label: str, partition_size: int = ENV_REDUND_SLOT_SIZE) -> dict[str, object]:
+def _verify_env(fh, lba: int, label: str, partition_size: int | None = None) -> dict[str, object]:
+    # Default to the stock 1 MiB env partition size so the non-zero-tail
+    # check below cannot be silently skipped by omitting partition_size.
+    if partition_size is None:
+        partition_size = PARTITION_BY_NAME[label][2] if label in PARTITION_BY_NAME else ENV_REDUND_SLOT_SIZE * 8
     fh.seek(lba * SECTOR_SIZE)
     slot = fh.read(ENV_REDUND_SLOT_SIZE)
     if len(slot) != ENV_REDUND_SLOT_SIZE:
