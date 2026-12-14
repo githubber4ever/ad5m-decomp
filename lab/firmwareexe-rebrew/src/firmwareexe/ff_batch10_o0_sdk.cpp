@@ -371,7 +371,11 @@ public:
     // Return type is not mangled; decl-only here (bodies in ffsdk.cpp).
     void setMaxConnection(int n);
     int maxConnection();
-    static unsigned int crc32(const char *data, int len);
+    // Return type canonical uint32_t per ffsdk.cpp/ff_batch9_o0_sdk2.cpp
+    // (definition _ZN5ffsdk13NetworkServer5crc32EPKci @0x2793e4 returns
+    // uint32_t); return type is not mangled, so this is a conflicting
+    // spelling of the same symbol only -- layout/codegen unchanged.
+    static uint32_t crc32(const char *data, int len);
     // _ZN5ffsdk13NetworkServer8crcTableE @0x6a2808, GLOBAL OBJECT
     // 1024B .bss sec26 (symtab): decl only here (definition in
     // ff_batch9_o0_sdk2.cpp/ffsdk.cpp; crc32 body there indexes

@@ -98,7 +98,13 @@ namespace mqtt {
 // is touched here; no virtual call through async_client.
 class async_client {
 public:
-    pthread_mutex_t lock_; // +0x04 (24B; std::mutex lock_ in lib_batch8_mqttpp.cpp gnu++11 TU, pthread_mutex_t spelling here under gnu++98 cflags)
+    // Canonical member name/type per lib_batch8_mqttpp.cpp: mutable
+    // std::mutex lock_ (24B at +0x04, cli_ at +0x1c per disasm
+    // @0x4303e/@0x375afa). Spelled pthread_mutex_t here (24B, same
+    // span/offsets) under this TU's -O2 cflags without <mutex>
+    // (gnu++98-era TU); do not rename the type without re-verifying
+    // cli_ offset. Member name lock_ is canonical, not pad.
+    pthread_mutex_t lock_; // +0x04 (24B)
     void *cli_; // +0x1c (MQTTAsync handle; lib_batch8_mqttpp.cpp:398)
     std::string serverURI_; // +0x20
     std::string clientId_;  // +0x24
@@ -514,7 +520,11 @@ public:
     // UpdateManager spelling matches the full class surface.
     void checkUpdate(current_version &ver);
     void buildUpdateDescription(const ffupserver::PackageUpdateInfo &info, bool flag);
-    void versionDetail(const QString &version, int &major, std::string &minor, std::string &patch);
+    // Canonical per .symtab _ZN13UpdateManager13versionDetailERK7QStringRiS3_S3_
+    // @0x154824 (RiS3_S3_ = int&,int&,int&; include/classes/UpdateManager.h,
+    // ff_batch11_dialogs.cpp/main_window.cpp): was std::string& x2 here,
+    // a conflicting spelling mangling to ERK7QStringRiRSsS0_.
+    void versionDetail(const QString &version, int &major, int &minor, int &patch);
     void downloadProgressCB(ffupserver::PackageType type, double dlTotal, double dlNow);
     void checkCB(ffupserver::PackageUpdateInfo info);
     void downloadLatestVersion();
