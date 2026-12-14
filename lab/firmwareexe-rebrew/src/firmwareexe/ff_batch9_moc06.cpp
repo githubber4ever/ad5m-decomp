@@ -132,7 +132,7 @@ public:
     static DelayDialog *instDelayDialog;
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
-    // Vtable slot order (_ZTV11DelayDialog @0x3e0748, 264B;
+    // Vtable slot order (_ZTV11DelayDialog @0x3e06e0, 264B;
     // classes-rtti.json): 0 metaObject, 1 qt_metacast,
     // 2 qt_metacall, 3 D1, 4 D0. qt_metacall must precede
     // ~DelayDialog or slots 2/3-4 swap.

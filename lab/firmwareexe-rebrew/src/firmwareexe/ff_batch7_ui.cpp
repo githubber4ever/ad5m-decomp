@@ -225,8 +225,9 @@ void Filament::on_clear_clicked() { initClearWidget(); }
 
 // Sole-owner decls for MoreInfo cluster (decl-only, codegen-neutral):
 // Binary base: _ZTI12SerialObject @0x3d820c (12B) base _ZTI7QObject
-// @0x6a14d8; SMO _ZN12SerialObject16staticMetaObjectE @0x3d7bc0
-// (.rodata, 16B) super _ZN7QObject16staticMetaObjectE @0x6a14b8.
+// @0x6a14d8 (.bss sec26); SMO _ZN12SerialObject16staticMetaObjectE
+// @0x3d7bc0 (.rodata, 16B) super _ZN7QObject16staticMetaObjectE
+// @0x6a14b8 (.bss sec26, 16B).
 // SMO words = {0x6a14b8, stringdata 0x3d7bd0, data 0x3d7f18,
 // extradata 0x3d8250}. Pointer-only use here, so base adds no
 // member/codegen.
