@@ -66,28 +66,6 @@ enum Method {
 };
 } // namespace Http
 
-class OssError {
-public:
-    OssError() {}
-    OssError(const std::string &code, const std::string &message)
-        : code_(code), message_(message) {}
-
-    const std::string &RequestId() const;
-    void setCode(const std::string &code);
-    void setCode(const char *code);
-    void setMessage(const std::string &message);
-    void setMessage(const char *message);
-    void setRequestId(const std::string &requestId);
-    void setRequestId(const char *requestId);
-    void setHost(const char *host);
-    ~OssError();
-
-private:
-    std::string code_;       // +0x00
-    std::string message_;    // +0x04
-    std::string requestId_;  // +0x08
-    std::string host_;       // +0x0c
-};
 
 class Error {
 public:
@@ -202,6 +180,73 @@ protected:
     std::shared_ptr<std::iostream> body_; // +0x1c (8 bytes)
 };
 
+// HttpRequest spelled in full below (hoisted layout block);
+// forward-declared here so HttpResponse's shared_ptr member and
+// request() accessor name it (upstream HttpResponse.h likewise
+// holds std::shared_ptr<HttpRequest>).
+class HttpRequest;
+
+class HttpResponse : public HttpMessage {
+public:
+    const HttpRequest &request() const;
+    int statusCode() const;
+    void setStatusCode(int code);
+    std::string statusMsg() const;
+    void setStatusMsg(std::string &msg);
+    void setStatusMsg(const char *msg);
+
+private:
+    std::shared_ptr<HttpRequest> request_; // +0x24
+    int statusCode_;                       // +0x2c
+    std::string statusMsg_;                // +0x30
+};
+
+// Canonical per upstream OssResult.h (third_party/aliyun-oss-cpp-sdk
+// sdk/include/alibabacloud/oss/OssResult.h): protected bool
+// parseDone_ + std::string requestId_ (vptr+0x00, parseDone_+0x04,
+// requestId_+0x08; ParseDone ldrb [this,#4], RequestId adds #8 --
+// cf. lib_batch9_oss_result_ctors.cpp m_parseDone/m_requestId
+// spellings of the same slots). Renamed here to the evidenced
+// upstream member names; offsets/types unchanged.
+class OssResult {
+public:
+    bool ParseDone();
+    const std::string &RequestId() const;
+    virtual ~OssResult();
+
+private:
+    bool parseDone_;            // +0x04 (after vptr; upstream parseDone_)
+    std::string requestId_;     // +0x08 (upstream requestId_)
+};
+
+// ============================================================
+// Class layouts hoisted (continued): OssError / HttpRequest
+// declarations moved here so this TU has one layout block;
+// definitions below stay VA-ordered (.symtab ascending).
+// ============================================================
+
+class OssError {
+public:
+    OssError() {}
+    OssError(const std::string &code, const std::string &message)
+        : code_(code), message_(message) {}
+
+    const std::string &RequestId() const;
+    void setCode(const std::string &code);
+    void setCode(const char *code);
+    void setMessage(const std::string &message);
+    void setMessage(const char *message);
+    void setRequestId(const std::string &requestId);
+    void setRequestId(const char *requestId);
+    void setHost(const char *host);
+    ~OssError();
+
+private:
+    std::string code_;       // +0x00
+    std::string message_;    // +0x04
+    std::string requestId_;  // +0x08
+    std::string host_;       // +0x0c
+};
 class HttpRequest : public HttpMessage {
 public:
     Http::Method method() const;
@@ -241,39 +286,6 @@ private:
     uint64_t crc64Result_;      // +0x70
     int64_t transferedBytes_;   // +0x78
     bool chunkedEncoding_;      // +0x80 (upstream HttpRequest.h; inline-only in binary, no out-of-line symbol)
-};
-
-class HttpResponse : public HttpMessage {
-public:
-    const HttpRequest &request() const;
-    int statusCode() const;
-    void setStatusCode(int code);
-    std::string statusMsg() const;
-    void setStatusMsg(std::string &msg);
-    void setStatusMsg(const char *msg);
-
-private:
-    std::shared_ptr<HttpRequest> request_; // +0x24
-    int statusCode_;                       // +0x2c
-    std::string statusMsg_;                // +0x30
-};
-
-// Canonical per upstream OssResult.h (third_party/aliyun-oss-cpp-sdk
-// sdk/include/alibabacloud/oss/OssResult.h): protected bool
-// parseDone_ + std::string requestId_ (vptr+0x00, parseDone_+0x04,
-// requestId_+0x08; ParseDone ldrb [this,#4], RequestId adds #8 --
-// cf. lib_batch9_oss_result_ctors.cpp m_parseDone/m_requestId
-// spellings of the same slots). Renamed here to the evidenced
-// upstream member names; offsets/types unchanged.
-class OssResult {
-public:
-    bool ParseDone();
-    const std::string &RequestId() const;
-    virtual ~OssResult();
-
-private:
-    bool parseDone_;            // +0x04 (after vptr; upstream parseDone_)
-    std::string requestId_;     // +0x08 (upstream requestId_)
 };
 
 // VA-ordered definitions (.symtab ascending; class decls hoisted above)

@@ -195,99 +195,33 @@ public:
     void on_infoAdm_clicked();
 };
 
-// ADDRESS: FIRMWAREEXE 0x00064c8c
-// SYMBOL: _ZN4Home15on_info_clickedEv
-void Home::on_info_clicked()
-{
-    initWidget();
-    ui->widgetOne->setVisible(false);
-    ui->widgetTwo->setVisible(true);
-}
-
-// ADDRESS: FIRMWAREEXE 0x00064cb0
-// SYMBOL: _ZN4Home18on_infoAdm_clickedEv
-void Home::on_infoAdm_clicked()
-{
-    initWidget();
-    ui->widgetOne->setVisible(false);
-    ui->widgetTwo->setVisible(true);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0006ac68
-// SYMBOL: _Z20CopyProgressCBResultii
-void CopyProgressCBResult(int a, int b)
-{
-    ShowFileList *inst = *reinterpret_cast<ShowFileList **>(g_iconPathAnchorShowFileList + 16);
-    inst->copyProcess(a, b);
-}
-
-
-
 // ============================================================
-// Dialog accept/close/refresh slots
+// Class layouts hoisted (dialog accept/close slots, filament
+// dialogs, cloud/update/delay, Guider flow, License,
+// ChangeFilament, QrencodeApp/Error/GuiderQrencode, DrawWidget,
+// CancelDialog, CloudSlice pair): declarations only, in file
+// order; definitions below stay VA-ordered (.symtab ascending).
 // ============================================================
 
 class SelectDialog : public QDialog {
 public:
     void on_confirm_clicked();
 };
-
-// ADDRESS: FIRMWAREEXE 0x000cf16c
-// SYMBOL: _ZN12SelectDialog18on_confirm_clickedEv
-void SelectDialog::on_confirm_clicked()
-{
-    accept();
-    close();
-}
-
 class ConfirmDialog : public QDialog {
 public:
     void sigClose();
     void on_close_clicked();
 };
-
-// ADDRESS: FIRMWAREEXE 0x000d04cc
-// SYMBOL: _ZN13ConfirmDialog16on_close_clickedEv
-void ConfirmDialog::on_close_clicked()
-{
-    accept();
-    sigClose();
-    close();
-}
-
 // _ZTI11NetworkWifi base _ZTI7QDialog (binary TI @.rodata).
 class NetworkWifi : public QDialog {
 public:
     void closeOneLabelDialog();
 };
-
-// ADDRESS: FIRMWAREEXE 0x000dc678
-// SYMBOL: _ZN11NetworkWifi19closeOneLabelDialogEv
-void NetworkWifi::closeOneLabelDialog()
-{
-    if (WaitMovieDialog::instWaitMovieDialog) {
-        QWidget *w = WaitMovieDialog::instWaitMovieDialog;
-        WaitMovieDialog::instWaitMovieDialog = 0;
-        w->hide();
-    }
-}
-
 // _ZTI13NetworkStatic base _ZTI7QDialog (binary TI).
 class NetworkStatic : public QDialog {
 public:
     void closeWaitMovieDialog();
 };
-
-// ADDRESS: FIRMWAREEXE 0x00112738
-// SYMBOL: _ZN13NetworkStatic20closeWaitMovieDialogEv
-void NetworkStatic::closeWaitMovieDialog()
-{
-    if (WaitMovieDialog::instWaitMovieDialog) {
-        WaitMovieDialog::instWaitMovieDialog->close();
-        WaitMovieDialog::instWaitMovieDialog = 0;
-    }
-}
-
 // Canonical enum per ff_batch11_dialogs.cpp (Filament_Type_0..12);
 // was an empty `enum Filament_Type {}` here, which still occupies
 // int storage at +0x34/+0x40 but loses the evidenced enumerators.
@@ -347,21 +281,6 @@ public:
     void on_start_clicked();
     void on_again_clicked();
 };
-
-// ADDRESS: FIRMWAREEXE 0x0011b944
-// SYMBOL: _ZN12LoadFilament16on_again_clickedEv
-void LoadFilament::on_again_clicked()
-{
-    m_state = 0;
-    m_timer->stop();
-    showFilamentType(m_filType, false);
-    on_start_clicked();
-}
-
-// ============================================================
-// Cloud/camera/update cluster @0x12dea4..0x180524 (VA-ordered)
-// ============================================================
-
 // _ZTI21CloudDownLoadProgress base _ZTI7QDialog (binary TI;
 // cf. ff_batch11_dialogs.cpp CloudDownLoadProgress:public QDialog).
 class CloudDownLoadProgress : public QDialog {
@@ -371,126 +290,32 @@ public:
     // size 4, .bss; closeEvent stores 0 there (0x12dea4: str 0,[0x6a20e4]).
     static CloudDownLoadProgress *instCloudDownLoadProgress;
 };
-
-// ADDRESS: FIRMWAREEXE 0x0012dea4
-// SYMBOL: _ZN21CloudDownLoadProgress10closeEventEP11QCloseEvent
-void CloudDownLoadProgress::closeEvent(QCloseEvent *e)
-{
-    CloudDownLoadProgress::instCloudDownLoadProgress = 0;
-    e->accept();
-}
-
-// CameraCopyProgressCB @0x16f61c in .symtab VA order (between
-// CloudDownLoadProgress @0x12dea4 and UpdateFirmwareDialog
-// @0x1804d0); loads TU-local ICON_PATH+16 like CopyProgressCBResult
-// @0x6ac68 above (see extern anchors).
-// ADDRESS: FIRMWAREEXE 0x0016f61c
-// SYMBOL: _Z20CameraCopyProgressCBii
-void CameraCopyProgressCB(int a, int b)
-{
-    ShowCameraPicture *inst = *reinterpret_cast<ShowCameraPicture **>(g_iconPathAnchorShowCameraPicture + 16);
-    inst->copyProcess(a, b);
-}
-
 class UpdateFirmwareDialog : public QDialog {
 public:
     void on_ok_clicked();
     void on_forceUpgrade_clicked();
 };
-
-// ADDRESS: FIRMWAREEXE 0x001804d0
-// SYMBOL: _ZN20UpdateFirmwareDialog13on_ok_clickedEv
-void UpdateFirmwareDialog::on_ok_clicked()
-{
-    accept();
-    close();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00180524
-// SYMBOL: _ZN20UpdateFirmwareDialog23on_forceUpgrade_clickedEv
-void UpdateFirmwareDialog::on_forceUpgrade_clicked()
-{
-    accept();
-    close();
-}
-
 class DelayDialog : public QDialog {
 public:
     void on_confirm_clicked();
 };
-
-// ADDRESS: FIRMWAREEXE 0x0018b8b8
-// SYMBOL: _ZN11DelayDialog18on_confirm_clickedEv
-void DelayDialog::on_confirm_clicked()
-{
-    accept();
-    close();
-}
-
-// ============================================================
-// Guider flow cluster @0x18c5d8..0x1980e4 (VA-ordered)
-// ============================================================
-
 // _ZTI11GuiderStart base _ZTI7QDialog (binary TI).
 class GuiderStart : public QDialog {
 public:
     void on_back_clicked();
     void on_drop_clicked();
 };
-
-// ADDRESS: FIRMWAREEXE 0x0018c5d8
-// SYMBOL: _ZN11GuiderStart15on_back_clickedEv
-void GuiderStart::on_back_clicked()
-{
-    close();
-    MainWindow::instMainWindow->showGuiderWidget();
-}
-
-// ADDRESS: FIRMWAREEXE 0x0018c5f0
-// SYMBOL: _ZN11GuiderStart15on_drop_clickedEv
-void GuiderStart::on_drop_clicked()
-{
-    close();
-    MainWindow::instMainWindow->guiderCompleteGoMain();
-}
-
 // _ZTI16GuiderPrintState base _ZTI7QDialog (binary TI).
 class GuiderPrintState : public QDialog {
 public:
     void on_home_clicked();
     void on_again_clicked();
 };
-
-// ADDRESS: FIRMWAREEXE 0x00197374
-// SYMBOL: _ZN16GuiderPrintState15on_home_clickedEv
-void GuiderPrintState::on_home_clicked()
-{
-    MainWindow::instMainWindow->guiderCompleteGoMain();
-    close();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00197390
-// SYMBOL: _ZN16GuiderPrintState16on_again_clickedEv
-void GuiderPrintState::on_again_clicked()
-{
-    MainWindow::instMainWindow->guiderPrintWidget();
-    close();
-}
-
 // _ZTI14GuiderComplete base _ZTI7QDialog (binary TI).
 class GuiderComplete : public QDialog {
 public:
     void on_home_clicked();
 };
-
-// ADDRESS: FIRMWAREEXE 0x001980e4
-// SYMBOL: _ZN14GuiderComplete15on_home_clickedEv
-void GuiderComplete::on_home_clicked()
-{
-    MainWindow::instMainWindow->guiderCompleteGoBuild();
-    close();
-}
-
 // Canonical layout per ff_batch11_dialogs.cpp License
 // (_ZTI7License @0x3e18c8 base _ZTI7QDialog): Ui::License* ui@+0x14,
 // QFile m_file@+0x18 (8B on target: QObject vptr+d_ptr; ctor
@@ -533,16 +358,6 @@ public:
     bool m_canClose;       // +0x22 (ldrb @0x199234)
     void on_close_clicked();
 };
-
-// ADDRESS: FIRMWAREEXE 0x00199234
-// SYMBOL: _ZN7License16on_close_clickedEv
-void License::on_close_clicked()
-{
-    if (m_canClose)
-        close();
-    m_closed = true;
-}
-
 // Canonical layout per ff_batch11_dialogs.cpp ChangeFilament
 // (_ZTI14ChangeFilament base _ZTI7QWidget @0x3e2dc0): ui@+0x14,
 // m_timer@+0x18, m_serial@+0x1c, m_targetTemp@+0x20, m_field24@+0x24,
@@ -570,80 +385,22 @@ public:
     void on_start_clicked();
     void on_again_clicked();
 };
-
-// ADDRESS: FIRMWAREEXE 0x001a6a90
-// SYMBOL: _ZN14ChangeFilament16on_again_clickedEv
-void ChangeFilament::on_again_clicked()
-{
-    m_state = 0;
-    m_timer->stop();
-    showFilamentType(m_filType, false);
-    on_start_clicked();
-}
-
-// QrencodeApp trio (updateUserInfo @0x001aa538 + on_refresh_clicked
-// @0x001af578 here, changePrinterName @0x001af01c in
-// ff_batch9_utils_app.cpp) is one original qrencodeApp.cpp STT_FILE
-// TU at identical plain -O2 cflags (rebrew-functions.toml), verified
-// 2026-12-14. Consolidating was attempted and reverted: `source
-// rehome VA=file.cpp:updateUserInfo` rewrites the toml symbol to
-// "_updateUserInfo" (corrupting the mangled name), after which
-// rebrew skips both rows; `source binding rebind` refuses .cpp
-// targets. Keep split bindings until rehome handles C++ methods.
 class QrencodeApp : public QWidget {
 public:
     void createQrencode();
     void updateUserInfo();
     void on_refresh_clicked();
 };
-
-// ADDRESS: FIRMWAREEXE 0x001aa538
-// SYMBOL: _ZN11QrencodeApp14updateUserInfoEv
-void QrencodeApp::updateUserInfo()
-{
-    MainWindow::instMainWindow->m_appClient->asyncGetUserInfo();
-}
-
-// ADDRESS: FIRMWAREEXE 0x001af578
-// SYMBOL: _ZN11QrencodeApp18on_refresh_clickedEv
-void QrencodeApp::on_refresh_clicked()
-{
-    MainWindow::instMainWindow->mainStartAppClient();
-    createQrencode();
-}
-
 class ErrorDialog : public QDialog {
 public:
     void sigClose();
     void on_close_clicked();
 };
-
-// ADDRESS: FIRMWAREEXE 0x002366d4
-// SYMBOL: _ZN11ErrorDialog16on_close_clickedEv
-void ErrorDialog::on_close_clicked()
-{
-    sigClose();
-    close();
-}
-
 class GuiderQrencode : public QWidget {
 public:
     void createQrencode();
     void on_refresh_clicked();
 };
-
-// ADDRESS: FIRMWAREEXE 0x00242b74
-// SYMBOL: _ZN14GuiderQrencode18on_refresh_clickedEv
-void GuiderQrencode::on_refresh_clicked()
-{
-    MainWindow::instMainWindow->mainStartAppClient();
-    createQrencode();
-}
-
-// ============================================================
-// DrawWidget cluster @0x2444c4..0x244518 (VA-ordered)
-// ============================================================
-
 // _ZTI10DrawWidget @0x3e6e2c base _ZTI7QDialog (binary TI).
 // Ui_DrawWidget::setupUi @0x246ea8 takes QDialog* (_ZN13Ui_DrawWidget7setupUiEP7QDialog).
 // Ctor @0x245b38: new 0x24 -> str [r4+0x14] (Ui_DrawWidget* ui),
@@ -694,6 +451,269 @@ public:
 typedef char DrawWidgetListSizeCheck[sizeof(QList<EXCLUDE_OBJECT>) == 4 ? 1 : -1];
 typedef char DrawWidgetMutexSizeCheck[sizeof(QMutex) == 4 ? 1 : -1];
 #endif
+class CancelDialog : public QDialog {
+public:
+    void sig_close();
+    void setStateClear();
+    void on_close_clicked();
+};
+// Canonical per ff_batch11_dialogs.cpp CloudSliceQueueDialog:
+// Ui::CloudSliceQueueDialog* ui@+0x14, bool m_closed@+0x18 (set in
+// closeEvent below). Layout unchanged.
+class CloudSliceQueueDialog : public QDialog {
+public:
+    Ui::CloudSliceQueueDialog *ui; // +0x14 (canonical Ui::*)
+    bool m_closed; // +0x18
+    void closeEvent(QCloseEvent *e);
+};
+// Canonical per ff_batch11_dialogs.cpp CloudSliceProgressDialog:
+// Ui::CloudSliceProgressDialog* ui@+0x14, bool m_closed@+0x18.
+// Layout unchanged.
+class CloudSliceProgressDialog : public QDialog {
+public:
+    Ui::CloudSliceProgressDialog *ui; // +0x14 (canonical Ui::*)
+    bool m_closed; // +0x18
+    void closeEvent(QCloseEvent *e);
+};
+
+// ============================================================
+// VA-ordered definitions (.symtab ascending)
+// ============================================================
+
+// ADDRESS: FIRMWAREEXE 0x00064c8c
+// SYMBOL: _ZN4Home15on_info_clickedEv
+void Home::on_info_clicked()
+{
+    initWidget();
+    ui->widgetOne->setVisible(false);
+    ui->widgetTwo->setVisible(true);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00064cb0
+// SYMBOL: _ZN4Home18on_infoAdm_clickedEv
+void Home::on_infoAdm_clicked()
+{
+    initWidget();
+    ui->widgetOne->setVisible(false);
+    ui->widgetTwo->setVisible(true);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0006ac68
+// SYMBOL: _Z20CopyProgressCBResultii
+void CopyProgressCBResult(int a, int b)
+{
+    ShowFileList *inst = *reinterpret_cast<ShowFileList **>(g_iconPathAnchorShowFileList + 16);
+    inst->copyProcess(a, b);
+}
+
+
+
+// ============================================================
+// Dialog accept/close/refresh slots
+// ============================================================
+
+// ADDRESS: FIRMWAREEXE 0x000cf16c
+// SYMBOL: _ZN12SelectDialog18on_confirm_clickedEv
+void SelectDialog::on_confirm_clicked()
+{
+    accept();
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000d04cc
+// SYMBOL: _ZN13ConfirmDialog16on_close_clickedEv
+void ConfirmDialog::on_close_clicked()
+{
+    accept();
+    sigClose();
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x000dc678
+// SYMBOL: _ZN11NetworkWifi19closeOneLabelDialogEv
+void NetworkWifi::closeOneLabelDialog()
+{
+    if (WaitMovieDialog::instWaitMovieDialog) {
+        QWidget *w = WaitMovieDialog::instWaitMovieDialog;
+        WaitMovieDialog::instWaitMovieDialog = 0;
+        w->hide();
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x00112738
+// SYMBOL: _ZN13NetworkStatic20closeWaitMovieDialogEv
+void NetworkStatic::closeWaitMovieDialog()
+{
+    if (WaitMovieDialog::instWaitMovieDialog) {
+        WaitMovieDialog::instWaitMovieDialog->close();
+        WaitMovieDialog::instWaitMovieDialog = 0;
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0011b944
+// SYMBOL: _ZN12LoadFilament16on_again_clickedEv
+void LoadFilament::on_again_clicked()
+{
+    m_state = 0;
+    m_timer->stop();
+    showFilamentType(m_filType, false);
+    on_start_clicked();
+}
+
+// ============================================================
+// Cloud/camera/update cluster @0x12dea4..0x180524 (VA-ordered)
+// ============================================================
+
+// ADDRESS: FIRMWAREEXE 0x0012dea4
+// SYMBOL: _ZN21CloudDownLoadProgress10closeEventEP11QCloseEvent
+void CloudDownLoadProgress::closeEvent(QCloseEvent *e)
+{
+    CloudDownLoadProgress::instCloudDownLoadProgress = 0;
+    e->accept();
+}
+
+// CameraCopyProgressCB @0x16f61c in .symtab VA order (between
+// CloudDownLoadProgress @0x12dea4 and UpdateFirmwareDialog
+// @0x1804d0); loads TU-local ICON_PATH+16 like CopyProgressCBResult
+// @0x6ac68 above (see extern anchors).
+// ADDRESS: FIRMWAREEXE 0x0016f61c
+// SYMBOL: _Z20CameraCopyProgressCBii
+void CameraCopyProgressCB(int a, int b)
+{
+    ShowCameraPicture *inst = *reinterpret_cast<ShowCameraPicture **>(g_iconPathAnchorShowCameraPicture + 16);
+    inst->copyProcess(a, b);
+}
+
+// ADDRESS: FIRMWAREEXE 0x001804d0
+// SYMBOL: _ZN20UpdateFirmwareDialog13on_ok_clickedEv
+void UpdateFirmwareDialog::on_ok_clicked()
+{
+    accept();
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00180524
+// SYMBOL: _ZN20UpdateFirmwareDialog23on_forceUpgrade_clickedEv
+void UpdateFirmwareDialog::on_forceUpgrade_clicked()
+{
+    accept();
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0018b8b8
+// SYMBOL: _ZN11DelayDialog18on_confirm_clickedEv
+void DelayDialog::on_confirm_clicked()
+{
+    accept();
+    close();
+}
+
+// ============================================================
+// Guider flow cluster @0x18c5d8..0x1980e4 (VA-ordered)
+// ============================================================
+
+// ADDRESS: FIRMWAREEXE 0x0018c5d8
+// SYMBOL: _ZN11GuiderStart15on_back_clickedEv
+void GuiderStart::on_back_clicked()
+{
+    close();
+    MainWindow::instMainWindow->showGuiderWidget();
+}
+
+// ADDRESS: FIRMWAREEXE 0x0018c5f0
+// SYMBOL: _ZN11GuiderStart15on_drop_clickedEv
+void GuiderStart::on_drop_clicked()
+{
+    close();
+    MainWindow::instMainWindow->guiderCompleteGoMain();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00197374
+// SYMBOL: _ZN16GuiderPrintState15on_home_clickedEv
+void GuiderPrintState::on_home_clicked()
+{
+    MainWindow::instMainWindow->guiderCompleteGoMain();
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00197390
+// SYMBOL: _ZN16GuiderPrintState16on_again_clickedEv
+void GuiderPrintState::on_again_clicked()
+{
+    MainWindow::instMainWindow->guiderPrintWidget();
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x001980e4
+// SYMBOL: _ZN14GuiderComplete15on_home_clickedEv
+void GuiderComplete::on_home_clicked()
+{
+    MainWindow::instMainWindow->guiderCompleteGoBuild();
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00199234
+// SYMBOL: _ZN7License16on_close_clickedEv
+void License::on_close_clicked()
+{
+    if (m_canClose)
+        close();
+    m_closed = true;
+}
+
+// ADDRESS: FIRMWAREEXE 0x001a6a90
+// SYMBOL: _ZN14ChangeFilament16on_again_clickedEv
+void ChangeFilament::on_again_clicked()
+{
+    m_state = 0;
+    m_timer->stop();
+    showFilamentType(m_filType, false);
+    on_start_clicked();
+}
+
+// QrencodeApp trio (updateUserInfo @0x001aa538 + on_refresh_clicked
+// @0x001af578 here, changePrinterName @0x001af01c in
+// ff_batch9_utils_app.cpp) is one original qrencodeApp.cpp STT_FILE
+// TU at identical plain -O2 cflags (rebrew-functions.toml), verified
+// 2026-12-14. Consolidating was attempted and reverted: `source
+// rehome VA=file.cpp:updateUserInfo` rewrites the toml symbol to
+// "_updateUserInfo" (corrupting the mangled name), after which
+// rebrew skips both rows; `source binding rebind` refuses .cpp
+// targets. Keep split bindings until rehome handles C++ methods.
+// ADDRESS: FIRMWAREEXE 0x001aa538
+// SYMBOL: _ZN11QrencodeApp14updateUserInfoEv
+void QrencodeApp::updateUserInfo()
+{
+    MainWindow::instMainWindow->m_appClient->asyncGetUserInfo();
+}
+
+// ADDRESS: FIRMWAREEXE 0x001af578
+// SYMBOL: _ZN11QrencodeApp18on_refresh_clickedEv
+void QrencodeApp::on_refresh_clicked()
+{
+    MainWindow::instMainWindow->mainStartAppClient();
+    createQrencode();
+}
+
+// ADDRESS: FIRMWAREEXE 0x002366d4
+// SYMBOL: _ZN11ErrorDialog16on_close_clickedEv
+void ErrorDialog::on_close_clicked()
+{
+    sigClose();
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00242b74
+// SYMBOL: _ZN14GuiderQrencode18on_refresh_clickedEv
+void GuiderQrencode::on_refresh_clicked()
+{
+    MainWindow::instMainWindow->mainStartAppClient();
+    createQrencode();
+}
+
+// ============================================================
+// DrawWidget cluster @0x2444c4..0x244518 (VA-ordered)
+// ============================================================
 
 // ADDRESS: FIRMWAREEXE 0x002444c4
 // SYMBOL: _ZN10DrawWidget16on_xLeft_clickedEv
@@ -727,13 +747,6 @@ void DrawWidget::on_yDown_clicked()
     update();
 }
 
-class CancelDialog : public QDialog {
-public:
-    void sig_close();
-    void setStateClear();
-    void on_close_clicked();
-};
-
 // ADDRESS: FIRMWAREEXE 0x00253dd0
 // SYMBOL: _ZN12CancelDialog13setStateClearEv
 void CancelDialog::setStateClear()
@@ -754,16 +767,6 @@ void CancelDialog::on_close_clicked()
 // CloudSlice closeEvent pair @0x264230/@0x264f28 (VA-ordered)
 // ============================================================
 
-// Canonical per ff_batch11_dialogs.cpp CloudSliceQueueDialog:
-// Ui::CloudSliceQueueDialog* ui@+0x14, bool m_closed@+0x18 (set in
-// closeEvent below). Layout unchanged.
-class CloudSliceQueueDialog : public QDialog {
-public:
-    Ui::CloudSliceQueueDialog *ui; // +0x14 (canonical Ui::*)
-    bool m_closed; // +0x18
-    void closeEvent(QCloseEvent *e);
-};
-
 // ADDRESS: FIRMWAREEXE 0x00264230
 // SYMBOL: _ZN21CloudSliceQueueDialog10closeEventEP11QCloseEvent
 void CloudSliceQueueDialog::closeEvent(QCloseEvent *e)
@@ -773,16 +776,6 @@ void CloudSliceQueueDialog::closeEvent(QCloseEvent *e)
         p->close();
     QDialog::closeEvent(e);
 }
-
-// Canonical per ff_batch11_dialogs.cpp CloudSliceProgressDialog:
-// Ui::CloudSliceProgressDialog* ui@+0x14, bool m_closed@+0x18.
-// Layout unchanged.
-class CloudSliceProgressDialog : public QDialog {
-public:
-    Ui::CloudSliceProgressDialog *ui; // +0x14 (canonical Ui::*)
-    bool m_closed; // +0x18
-    void closeEvent(QCloseEvent *e);
-};
 
 // ADDRESS: FIRMWAREEXE 0x00264f28
 // SYMBOL: _ZN24CloudSliceProgressDialog10closeEventEP11QCloseEvent

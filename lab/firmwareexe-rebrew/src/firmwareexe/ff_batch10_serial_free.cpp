@@ -1,28 +1,36 @@
 // TU: ff_batch10_serial_free.cpp — VA-ordered free-function remainder
-// cluster (all -O2 except the trailing minizip twins, which carry
+// cluster (all -O2 except the trailing zip-crypto trio, which carry
 // optimize("O0") attributes; do not merge -O0 ffsdk TUs here):
 //   AnalysisGcodeOffset @0xa22bc, PowerSavingModeFile @0x12b34c,
-//   base64Decode @0x1b0778 + ProgressCallback @0x1b09d0 (adjacent in
-//   .symtab; base64Encode twin lives in ff_batch10_serial_free2.cpp),
-//   IsIntersect @0x243ed0 (geometry TU with IsPointOnLine /
-//   Point_In_Polygon_2D), onWriteData @0x25d530 (static curl callback
-//   in the AesGcmUtil neighbourhood), minizip zip-crypto twins
-//   decrypt_byte/update_keys/init_keys @0x27c18c..0x27c254 (C++ locals
-//   of the ffsdk::ZipImpl TU; C twins in unzip.c/zip.c). No two bodies
-//   share an original class TU, so this file stays a free-function
-//   remainder; class bodies belong to their canonical TUs
-//   (serial_object.cpp, main_window.cpp — see ff_batch11_serial_app.cpp).
-// Consolidation review: VA contiguity verified against firmwareExe
-// .symtab — AnalysisGcodeOffset isolated (neighbours getEtcMacAddress
-// @0xa21ec / strToUtf_8 @0xa2360, other TUs), PowerSavingModeFile factory
-// adjacent only to its own CPowerSavingModeFile ctor/getter, base64Decode
-// + ProgressCallback separated by AppClient .part rows (not one TU),
-// IsIntersect inside geometry TU (IsPointOnLine @0x243dd4 + Point_In_Polygon_2D
-// @0x24403c, owned elsewhere), onWriteData inside AesGcmUtil neighbourhood
-// (onReadFileData follows), zip-crypto trio contiguous before
-// ffsdk::ZipImpl ctor @0x27c2b0 but -O0-opt-attr local twins of the C
-// minizip LIBRARY bodies, not the -O2 ZipImpl TU. No class-owned merge is
-// safe here; file kept as the single -O2 free-function remainder TU.
+//   base64Decode @0x1b0778 + ProgressCallback @0x1b09d0 (base64Encode
+//   twin lives in ff_batch10_serial_free2.cpp), IsIntersect @0x243ed0
+//   (geometry TU with IsPointOnLine / Point_In_Polygon_2D),
+//   onWriteData @0x25d530 (static curl callback, OssLogUploader.cpp
+//   STT_FILE, followed by onReadFileData), zip-crypto
+//   decrypt_byte/update_keys/init_keys @0x27c18c..0x27c254 (LOCAL
+//   bodies of the ZipImpl.cpp STT_FILE TU: .symtab FILE ZipImpl.cpp
+//   owns exactly this trio at 0x27c18d/0x27c1c1/0x27c255, ahead of the
+//   ZipImpl ctor cluster @0x27c2b0; C twins in unzip.c/zip.c). No two
+//   bodies share an original class TU, so this file stays a
+//   free-function remainder; class bodies belong to their canonical
+//   TUs (serial_object.cpp, main_window.cpp — see
+//   ff_batch11_serial_app.cpp).
+// Consolidation review: VA contiguity + STT_FILE ownership verified
+// against firmwareExe .symtab — AnalysisGcodeOffset isolated
+// (neighbours getEtcMacAddress @0xa21ec / strToUtf_8 @0xa2360, other
+// TUs), PowerSavingModeFile factory adjacent only to its own
+// CPowerSavingModeFile ctor/getter, base64Decode + ProgressCallback
+// separated by AppClient .part rows (not one TU), IsIntersect inside
+// geometry TU (IsPointOnLine @0x243dd4 + Point_In_Polygon_2D
+// @0x24403c, owned elsewhere), onWriteData first LOCAL of
+// OssLogUploader.cpp (onReadFileData @0x25d551 follows), zip-crypto
+// trio is the head of ZipImpl.cpp (FILE range 12978-12988) but
+// -O0-opt-attr local twins of the C minizip LIBRARY bodies, not the
+// -O2 ZipImpl ctor TU. Cross-file moves need a rebrew source rehome,
+// which in this build refuses C++ method/definition names
+// (verified dry-run 2026-12-14, see ff_batch7_ui2.cpp QrencodeApp
+// note), so bindings stay split. No class-owned merge is safe here;
+// file kept as the single -O2 free-function remainder TU.
 // Section numbers below were scrambled (5,2,8,6,7,1,4); renumbered to
 // VA order 1..7 (comment-only, no codegen change).
 #define __NO_CTYPE 1
@@ -293,32 +301,35 @@ static __attribute__((used)) size_t onWriteData(void *buffer, size_t size, size_
 }
 
 // ============================================================
-// 7. minizip zip-crypto twins (0x0027c18c/0x0027c1c0/0x0027c254)
+// 7. ZipImpl zip-crypto trio (0x0027c18c/0x0027c1c0/0x0027c254)
 // ============================================================
-// These three C++ local (_ZL*) bodies are byte-identical twins of the
-// C minizip (unzip.c) LIBRARY bodies already attributed in
-// rebrew-functions.toml: decrypt_byte 0x2a9ce0 (50B, LIBRARY EXACT),
-// update_keys 0x2a6fd0/0x2a9d14 (146B, LIBRARY EXACT), init_keys
-// 0x2a7064 (90B, LIBRARY EXACT, note "minizip (zlib 1.2.11)").
-// All three are minizip LIBRARY twins, not first-party FUNCTION bodies:
-// update_keys 0x27c1c0 carries a FUNCTION row (EXACT, this TU) --
-// mis-tagged, byte-identical to the LIBRARY C twin; decrypt_byte
-// 0x27c18c and init_keys 0x27c254 carry sourceless rows (50B EXACT /
-// 90B RELOC, no kind/file/symbol) recorded by `rebrew test`
-// (similarity 100.0, RELOC = the single update_keys call). None is
-// re-tagged here: `rebrew library adopt` needs a stock-archive
-// proof and `bind-source` needs a .c source with a retired claim,
-// and a whole-file `match-lib --apply` on this TU would also
-// mis-tag the six first-party rows above (verified dry-run), so
-// the C++ TU-local copies stay until the metadata owner promotes
-// only these three with pinned-minizip match-lib proof.
-// Unsigned-char return in
-// decrypt_byte matches the _ZL12decrypt_bytePmPKj mangling (C twin
-// returns int) while emitting identical -O0 code (uxtb + mov r0).
+// ZipImpl.cpp STT_FILE head (FILE @12978 owns exactly these three
+// LOCALs @0x27c18d/0x27c1c1/0x27c255 ahead of the ZipImpl ctor cluster
+// @0x27c2b0). Byte-identical twins of the C minizip (unzip.c) LIBRARY
+// bodies already attributed in rebrew-functions.toml: decrypt_byte
+// 0x2a9ce0 (50B, LIBRARY EXACT), update_keys 0x2a6fd0/0x2a9d14 (146B,
+// LIBRARY EXACT), init_keys 0x2a7064 (90B, LIBRARY EXACT, note
+// "minizip (zlib 1.2.11)").
+// All three are ZipImpl.cpp/minizip LIBRARY twins, not first-party
+// FUNCTION bodies: update_keys 0x27c1c0 carries a FUNCTION row
+// (EXACT, this TU) -- mis-tagged, byte-identical to the LIBRARY C
+// twin; decrypt_byte 0x27c18c and init_keys 0x27c254 carry sourceless
+// rows (50B EXACT / 90B RELOC, no kind/file/symbol) recorded by
+// `rebrew test` (similarity 100.0, RELOC = the single update_keys
+// call). None is re-tagged here: `rebrew library adopt` needs a
+// stock-archive proof and `bind-source` needs a .c source with a
+// retired claim, and a whole-file `match-lib --apply` on this TU
+// would also mis-tag the six first-party rows above (verified
+// dry-run), so the C++ TU-local copies stay until the metadata owner
+// promotes only these three with pinned-minizip match-lib proof.
+// Unsigned-char return in decrypt_byte matches the
+// _ZL12decrypt_bytePmPKj mangling (C twin returns int) while emitting
+// identical -O0 code (uxtb + mov r0).
 
-// minizip zip-crypto twins (LIBRARY, not first-party): byte-identical
-// to pinned zlib 1.2.11 contrib/minizip crypt.h helpers bound as EXACT
-// library rows in unzip.c/zip.c (decrypt_byte 0x002a9ce0, update_keys
+// ZipImpl zip-crypto trio (LIBRARY twins, not first-party):
+// ZipImpl.cpp STT_FILE head; byte-identical to pinned zlib 1.2.11
+// contrib/minizip crypt.h helpers bound as EXACT library rows in
+// unzip.c/zip.c (decrypt_byte 0x002a9ce0, update_keys
 // 0x002a6fd0/0x002a9d14) and sourceless verdict rows 0x0027c18c (EXACT
 // 50B) / 0x0027c254 init_keys (RELOC 90B). Static copies stay in this
 // first-party -O2 TU; kind retag needs rebrew library/metadata on
