@@ -69,6 +69,31 @@
 #include <pthread.h>
 #include <string>
 #include <functional>
+#if defined(__cplusplus) && __cplusplus < 201103L
+// Bare file-level compiles fall back to project default -O2 (gnu++98),
+// where <functional> has no std::function/std::bind. Toml pins this TU
+// to -O2 -std=gnu++11 per function (authoritative); this parse-only
+// shim (inactive under C++11, cf. ff_batch10_o0_sdk.cpp) lets the TU
+// compile standalone without changing gnu++11 codegen or mangled names.
+namespace std {
+template <typename S> class function;
+template <typename R, typename A1>
+class function<R(A1)> {
+public:
+    function();
+    template <typename F> function(F);
+    R operator()(A1) const;
+private:
+    void *storage_[2];
+};
+namespace placeholders {
+struct _Placeholder1 {};
+static const _Placeholder1 _1 = _Placeholder1();
+}
+template <typename R, typename C, typename A1>
+function<R(const A1 &)> bind(R (C::*mp)(A1), C *obj, placeholders::_Placeholder1 ph);
+} // namespace std
+#endif
 
 // ============================================================
 // Common stubs
