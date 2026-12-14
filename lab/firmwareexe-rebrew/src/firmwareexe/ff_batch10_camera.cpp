@@ -10,8 +10,12 @@
 // cluster 0x0021dcfc..0x0021dfc8. Bodies below in stock VA order
 // (setSnapShotFileName 0x21dcfc, getSnapShotFilePathName 0x21dda0,
 // setSnapshotDir 0x21dfc8); class stub reconciled with camera_ui.cpp
-// (fuller InputCamera). Siblings (ctor/D2/accessors) stay in
-// camera_ui.cpp / flashforge_ui.cpp — do not merge -O0 ffsdk TUs.
+// (fuller InputCamera). VA-interleaved siblings stay in
+// camera_ui.cpp (accessors/sendFrame) and flashforge_ui.cpp
+// (wait-time set/get) at plain -O2 (no -std=gnu++11/
+// -ffunction-sections: flag-incompatible with this TU), the D0Ev
+// stub in ff_batch7_dtors.cpp, moc rows in ff_batch7_moc.cpp /
+// moc_metacall.cpp — do not merge -O0 ffsdk TUs here.
 // Cross-file rehome to a single inputcamera.cpp needs `rebrew source
 // rehome` + re-test; not done here (no binary/toolchain in worktree).
 // Return types: int here is binary-proven (setSnapshotDir -1 path
