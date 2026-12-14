@@ -95,6 +95,12 @@ class StandbyWrapperTests(unittest.TestCase):
             payload = (out / 'payload/standby.bin').read_bytes()
             wrapper = (out / 'wrapper.bin').read_bytes()
             self.assertEqual(len(payload), 8400)
+            # Payload must be byte-identical to stock: standby_dram_state[110]
+            # (440 B) places clock aux at 0x2228c, TWI state at 0x22290 and
+            # __bss_end at 0x2229c exactly as stock. A [106] declaration would
+            # shift all three by 16 bytes and change the hash below.
+            self.assertEqual(hashlib.sha256(payload).hexdigest(),
+                             '4b3d43d353d9419e107d556a2e4ded905ad658a59816ae0c18097b8b67decdca')
             self.assertEqual(len(wrapper), 16384)
             self.assertEqual(wrapper[:len(payload)], payload)
             self.assertEqual(hashlib.sha256(wrapper[len(payload):]).hexdigest(),

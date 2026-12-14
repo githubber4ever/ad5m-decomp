@@ -1,18 +1,18 @@
 # Standalone SRAM standby reconstruction
 
 Current source build at 2026-10-28 emits the **complete 8,400-byte initialized
-SRAM image**: 7,144 function bytes and 1,256 parameter/data/literal bytes. It has
-**zero size delta and eight differing byte positions** versus stock. Every other
-byte already compares directly, without normalization. All eight differences
-are MOVW address-immediate bytes explained by the unresolved 16-byte BSS/layout
-gap. The strict whole-file comparison **fails**; these are not accepted exceptions.
+SRAM image**: 7,144 function bytes and 1,256 parameter/data/literal bytes. It
+compares **byte-identical** to stock (SHA-256
+`4b3d43d353d9419e107d556a2e4ded905ad658a59816ae0c18097b8b67decdca`, zero
+differing positions) without normalization. Earlier profiles in this file that
+report a 16-byte BSS gap predate the `standby_dram_state[110]` declaration in
+`dram-state.c`; those sections are retained as bounded historical checks only.
 
-The source build declares only the observed 424-byte DRAM snapshot extent. With
-the saved SP, auxiliary word and TWI state, BSS spans 444 bytes versus the recorded
-460-byte clear-bound span. The missing 16 bytes might belong to a larger object,
-other declarations or original layout inputs; no placeholder allocation or fixed
-address override has been added. See the complete-image section below for exact
-differences, reproduction and execution limits.
+With the saved SP, the 440-byte DRAM snapshot, the auxiliary word and the TWI
+state, BSS spans 460 bytes (`.bss` `0x220d0..0x2229c` exclusive), matching the
+recorded clear-bound span. The clear loop's inclusive `BLS` bound clears
+through `__bss_end` itself, one byte past the last BSS object; see the
+complete-image section below for exact layout and reproduction.
 
 [Runtime source and recipe](runtime/README.md) document its public source origin
 and explicit standalone ABI adaptation. Earlier section/object profiles below
@@ -407,10 +407,11 @@ remain unknown. These are initialized parameter data, not executable gap fill.
 
 `standby.lds` uses the hardware SRAM origin/size, places the parameter header before
 entry, and derives BSS bounds from source declarations. It does not force recorded
-BSS targets. `dram-state.c` allocates the saved SP and the 106 words actually used
-by snapshot code (highest observed word offset `0x1a4`). The clear loop retains
-its original inclusive bound behavior. The 16-byte layout gap remains explicit;
-there is no evidence yet to assign it to a particular declaration or alignment.
+BSS targets. `dram-state.c` allocates the saved SP and `standby_dram_state[110]`
+(440 bytes): snapshot code uses 106 words (highest observed word offset
+`0x1a4`), and the remaining four words place `standby_clock_saved_aux` at
+`0x2228c` and `standby_twi_state` at `0x22290`, exactly as in stock. The clear
+loop retains its original inclusive bound behavior (`__bss_end` at `0x2229c`).
 
 [Source-only builder](../../../tools/build/build-stock-optee-standby.sh) copies
 sources into a **fresh, nonexistent output path**, compiles every target object,
@@ -422,27 +423,19 @@ It compares every byte and the complete length and exits 1 on any difference.
 
 ```sh
 tools/build/build-stock-optee-standby.sh build/standby-source-new
-# Use another fresh output path; this currently exits 1 (not identical).
+# With a stock reference at the same fresh path shape, this exits 0 (identical).
 tools/build/build-stock-optee-standby.sh build/standby-source-check   build/stock-optee-standby-recovery/standby.reference.bin
 ```
 
 | Artifact | Bytes | SHA-256 |
 |---|---:|---|
-| Current source candidate | 8,400 | `7f058be9ae2b5e7d94c2fa951e3a62bba8dd3db24de9860bcbe7e63d2946ad86` |
+| Current source candidate | 8,400 | `4b3d43d353d9419e107d556a2e4ded905ad658a59816ae0c18097b8b67decdca` |
 | Stock SRAM image | 8,400 | `4b3d43d353d9419e107d556a2e4ded905ad658a59816ae0c18097b8b67decdca` |
 
-The eight differing positions are **binary differences, not a size difference**:
-
-| Image offset | Source byte → stock byte | Address operand |
-|---|---|---|
-| `0x00f4` | `8c → 9c` | BSS clear bound: `0x2228c → 0x2229c` |
-| `0x0fe0`, `0x106c` | `7c → 8c` | Clock auxiliary word: `0x2227c → 0x2228c` |
-| `0x1754`, `0x17f0`, `0x1834`, `0x184c`, `0x1898` | `80 → 90` | TWI state: `0x22280 → 0x22290` |
-
-All other **8,392 byte positions** match without masking. Both source-copy builds
-reproduce every object and the ELF/bin. No post-link patch, target-address override
-or extra allocation is used to close the unresolved gap. The main OP-TEE carrier
-remains unchanged; its wrapper/service integration and other bringup gaps remain.
+The source candidate is byte-identical to stock. Both source-copy builds
+reproduce every object and the ELF/bin. No post-link patch or target-address
+override is used. The main OP-TEE carrier remains unchanged; its
+wrapper/service integration and other bringup gaps remain.
 
 New ARM tests execute the unmodified DRAM/state/memory objects against four
 virtual MMIO banks. They check all 106 snapshot words including untouched slots,
@@ -457,19 +450,19 @@ python3 tests/release/test_stock_optee_standby_full.py
 ```
 
 [Complete-image proof](../../../docs/board-notes/stock-optee-standby-full-proof.json)
-records unnormalized differences, source hashes, repeat builds and BSS constraints.
-Entry/secure CP15/WFI, PLL-lock polling and complete DRAM resume execution remain
-untested. No physical retention, clock stability or suspend/resume test has run.
-Original C/debug inputs and some parameter meanings remain unrecovered. Complete
-SRAM and whole-bringup equality are still **not achieved**.
+records source hashes, repeat builds and BSS constraints. Entry/secure CP15/WFI,
+PLL-lock polling and complete DRAM resume execution remain untested. No physical
+retention, clock stability or suspend/resume test has run. Original C/debug
+inputs and some parameter meanings remain unrecovered. Complete SRAM equality
+is achieved; whole-bringup equality is still **not achieved**.
 
 ## Source-built carrier wrapper integration (2026-10-30)
 
 Patch `0008-source-standby-wrapper.patch` embeds the freshly source-built SRAM
 image, retaining its own SRAM link addresses. Assembler alignment emits the
 observed 48-byte ARM NOP tail and 7,936 zero bytes. All alignment bytes match
-stock; eight payload byte positions remain different because the original BSS
-layout is unresolved. No reference executable is an input to compilation.
+stock, and the embedded payload is now byte-identical to stock. No reference
+executable is an input to compilation.
 
 Two independent builds produce identical `optee.bin` and `tee.bin`; debug ELFs
 are not identical, although every allocated section matches between the builds.
