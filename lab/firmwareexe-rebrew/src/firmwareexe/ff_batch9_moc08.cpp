@@ -105,8 +105,11 @@ class QToolButton : public QWidget {
     // PLT 0x322d8 in setMaintenanceText); a redeclaration here would
     // hide it as _ZN11QToolButton10setEnabledEb (no such .symtab symbol).
 };
-struct MaintenanceDialogUi {
-    void *widget;          // +0x00 "widget"
+// Canonical name/type per ff_batch7_ui.cpp UiMaintenanceDialog
+// (setupUi @0x1a8304: widget via _ZN7QWidgetC1E PLT 0x313e8, so
+// QWidget*, not void*): renamed from TU-local MaintenanceDialogUi.
+struct UiMaintenanceDialog {
+    QWidget *widget;       // +0x00 "widget" (QWidget ctor, ff_batch7_ui.cpp)
     QLabel *label;         // +0x04 "label" (setText @0x1a7e0c/@0x1a7e86)
     QToolButton *previous; // +0x08 "previous" (setEnabled @0x1a7e20/@0x1a7e8a via [ui,#8])
     QToolButton *next;     // +0x0c "next" (setEnabled @0x1a7e16/@0x1a7e9a via [ui,#12])
@@ -124,7 +127,7 @@ public:
     static const QMetaObject staticMetaObject;
     // Canonical layout per ff_batch7_ui.cpp (ui/on_*_clicked/page);
     // the moc bodies below touch no members, so this is layout-only.
-    MaintenanceDialogUi *ui;      // +0x14
+    UiMaintenanceDialog *ui;      // +0x14 (canonical UiMaintenanceDialog, ff_batch7_ui.cpp)
     QString maintenanceText;      // +0x18 (Qt 4.8.6 QString Data*; ff_batch7_ui.cpp)
     Enum_Maintenance_Page page;   // +0x1c
 

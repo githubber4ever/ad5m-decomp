@@ -190,33 +190,50 @@ public:
     QDebug &operator<<(int i);
 };
 
+// TU-local QObject head (Qt 4.8.6 qobject.h: vptr +0x00,
+// QScopedPointer<QObjectData> d_ptr +0x04, 8B ARM32). Defined once
+// here (formerly section 3) so both WIFINAMESPACE::Wifi (section 2)
+// and QWidget/QrencodeApp (section 3) derive from the same spelling;
+// layout-only move, no body accesses `this` through it in section 2.
+class QObjectData;
+class QObject {
+public:
+    void *vptr;          // +0x00
+    QObjectData *d_ptr;  // +0x04 (QScopedPointer<QObjectData> upstream qobject.h:320)
+};
 namespace WIFINAMESPACE {
-class Wifi {
+struct wifi_ap_t {
+    std::string ssid; // +0x00 (ff_batch9_struct_dtors.cpp wifi_ap_t)
+};
+template <typename T>
+class QList {
+    // Qt 4.8.6 qlist.h: sole member is QListData::Data *d (4B ARM32);
+    // Data layout: ref@+0, alloc@+4, begin@+8, end@+12, array@+16
+    // (slot i at +16+4*i). Decl-only here (no body accesses it).
+    void *d;
+};
+class Wifi : public QObject {
 public:
     static int exec_cmd_get_output(const std::string &cmd, std::string &out);
 
-    // getDisConnect @0xd6e68 evidences: WhatsNew collection at
-    // +0x28 (begin@+8, end@+12, slots at +20); each slot's WhatsNew
-    // holds its holder at +20, holder's std::string text at +16.
-    struct WhatsNewHolder {
-        char pad[16];
-        std::string text; // +16
-    };
-    struct WhatsNew {
-        char pad[20];
-        WhatsNewHolder *holder; // +20
-    };
-    struct WhatsNewVec {
-        void *p0;
-        void *p1;
-        int begin; // +8
-        int end;   // +12
-        void *p4;  // +16
-        WhatsNew *slots[1]; // +20
-    };
-    char pad28[0x28];
-    WhatsNewVec *whatsNew; // +0x28
+    // Canonical layout per ff_batch11_print_wifi.cpp (Wifi ctor
+    // @0xd3d9c: shared_null store to +0x28 @0xd3e12, timer new ->
+    // +0x2c @0xd3e7a; dtor @0xd3ca4 calls
+    // _ZN5QListIN13WIFINAMESPACE9wifi_ap_tEED1Ev on this+0x28).
+    // getDisConnect @0xd6e68 reads [this+0x28]: begin@+8, end@+12,
+    // element i at +20+4*i is wifi_ap_t*, whose ssid string sits at
+    // +16 (ldr [slot,#20]; add #16 @0xd6ebc) -- i.e. QListData array
+    // slot holding a pointer to a heap wifi_ap_t (pointer-element
+    // QList<wifi_ap_t*> spelling; layout-identical 4B slot either
+    // way, no body here dereferences it). The former WhatsNewVec/
+    // whatsNew spelling had no binary evidence (invented name);
+    // names/types above are the .symtab-proven ones. Kept as pad +
+    // QList member (not the ff_batch11 typed split): no body in
+    // this TU touches these members, so codegen is unchanged.
+    char pad28[0x28 - sizeof(QObject)];
+    QList<wifi_ap_t> m_savedList; // +0x28
     QString getDisConnect();
+    QString getCurConnect(); // _ZN13WIFINAMESPACE4Wifi13getCurConnectEv @0xd6f04 (decl-only, symtab-adjacent)
     void HotPointManager();
 };
 }
@@ -368,13 +385,8 @@ static inline int qRound(float d)
 // primary QObject vptr slot spelling here (single inheritance
 // projection): convertToGrayImage accesses no `this` member, so
 // the secondary-vptr slot cannot alter its codegen.
-class QObjectData;
 class QWidgetData;
-class QObject {
-public:
-    void *vptr;          // +0x00
-    QObjectData *d_ptr;  // +0x04 (QScopedPointer<QObjectData> upstream qobject.h:320)
-};
+// QObject defined above (section 2 head); not redefined here.
 class QWidget : public QObject {
 public:
     QWidgetData *d_ptr;  // +0x08 (QScopedPointer<QWidgetData> upstream qwidget.h)

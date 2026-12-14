@@ -170,11 +170,11 @@ public:
             uint8_t m_info_str_1e8_raw[4];               // +0x1e8 string slot
             int m_info_int_1ec[7];                       // +0x1ec..0x207
             int m_info_int_208;                          // +0x208
-            uint8_t m_filamentConfigJson_str_20c_raw[4]; // +0x20c string slot
-            uint8_t m_filamentConfigJson_str_210_raw[4]; // +0x210 string slot
-            uint8_t m_filamentConfigJson_str_214_raw[4]; // +0x214 string slot
-            int m_platformInfo_int_218;                  // +0x218
-            uint8_t m_platformInfo_str_21c_raw[4];       // +0x21c string slot
+            uint8_t m_info_str_20c_raw[4];               // +0x20c string slot (canonical m_info_str_20c, ff_batch9_config_str.cpp/ff_batch8_config_set.cpp)
+            uint8_t m_info_str_210_raw[4];               // +0x210 string slot
+            uint8_t m_info_str_214_raw[4];               // +0x214 string slot
+            int m_info_int_218;                          // +0x218 (=200, canonical m_info_int_218)
+            uint8_t m_info_str_21c_raw[4];               // +0x21c string slot ("idle")
             int m_info_int_220;                          // +0x220
             uint8_t m_info_str_224_raw[4];               // +0x224 string slot
             int m_filamentType;                          // +0x228
@@ -186,7 +186,7 @@ public:
             uint8_t m_platformAppUrl_raw[4];           // +0x268 std::string slot
             uint8_t m_platformHealthxUrl_raw[4];       // +0x26c std::string slot
             uint8_t m_bootstrapUrl_raw[4];             // +0x270 std::string slot (canonical m_bootstrapUrl, ff_batch10_small.cpp)
-            uint8_t m_platformAppUrlCopy_raw[4];       // +0x274 std::string slot
+            uint8_t m_cloudDomain_raw[4];               // +0x274 std::string slot (region_domains s0 cloud_domain; also second write slot of setPlatformAppUrl, ff_batch8_config_set.cpp:1068)
             uint8_t m_mqttDomain_raw[4];                 // +0x278 (region_domains s1 mqtt_domain)
             uint8_t m_ossDomain_raw[4];                  // +0x27c (s2 oss_domain)
             uint8_t m_cdnDomain_raw[4];                  // +0x280 (s3 cdn_domain)
