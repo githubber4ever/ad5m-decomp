@@ -995,3 +995,86 @@ void *TreeRemoveKey(Tree *aTree, void *key)
 {
     return TreeRemoveKeyIndex(aTree, key, 0);
 }
+
+/* Persistence store vtable (MQTTClientPersistence.h): premove at
+ * +20, pkeys at +24 (confirmed by blx sites in both bodies). */
+typedef struct {
+    void *context;
+    void *popen_fn;
+    void *pclose_fn;
+    void *pput_fn;
+    void *pget_fn;
+    int (*premove)(void *handle, char *key);
+    int (*pkeys)(void *handle, char ***keys, int *nkeys);
+    void *pclear_fn;
+    void *pcontainskey_fn;
+} PersistenceObj;
+extern void Log(int level, int loglevel, const char *fmt, ...);
+
+/* Stock isra clone: call sites pass &qcmd->client (qcmd+80) and
+ * &qcmd->seqno (qcmd+84) after IPC splitting of the upstream
+ * MQTTAsync_unpersistCommand(MQTTAsync_queuedCommand*) body. */
+_Static_assert(offsetof(ClientsObj, phandle) == 124, "phandle off");
+_Static_assert(offsetof(ClientsObj, persistence) == 128, "persistence off");
+_Static_assert(offsetof(PersistenceObj, premove) == 20, "premove off");
+_Static_assert(offsetof(PersistenceObj, pkeys) == 24, "pkeys off");
+
+// ADDRESS: FIRMWAREEXE 0x00382744
+static int __attribute__((used)) MQTTAsync_unpersistCommand_isra(void *clientp_, void *seqno_)
+{
+    int rc = 0;
+    char key[11];
+    int chars = 0;
+    void **clientp = (void **)clientp_;
+    unsigned int *seqno = (unsigned int *)seqno_;
+    ClientsObj *c = ((MQTTAsyncsObj *)*clientp)->c;
+    StackTrace_entry(__func__, 232, 3);
+    if (c->MQTTVersion >= 5)
+        chars = snprintf(key, sizeof(key), "%s%u", "c5-", *seqno);
+    else
+        chars = snprintf(key, sizeof(key), "%s%u", "c-", *seqno);
+    if (chars >= (int)sizeof(key))
+    {
+        rc = -2;
+        Log(5, 0, "Error writing %d chars with snprintf", chars);
+    }
+    else if ((rc = ((PersistenceObj *)c->persistence)->premove(c->phandle, key)) != 0)
+        Log(5, 0, "Error %d removing command from persistence", rc);
+    StackTrace_exit(__func__, 244, &rc, 3);
+    return rc;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00382de0
+int MQTTAsync_unpersistCommandsAndMessages(ClientsObj *c)
+{
+    int rc = 0;
+    char **msgkeys;
+    int nkeys;
+    int i = 0;
+    int messages_deleted = 0;
+    StackTrace_entry(__func__, 695, 3);
+    if (c->persistence && (rc = ((PersistenceObj *)c->persistence)->pkeys(c->phandle, &msgkeys, &nkeys)) == 0)
+    {
+        while (rc == 0 && i < nkeys)
+        {
+            if (strncmp(msgkeys[i], "c-", strlen("c-")) == 0 ||
+                strncmp(msgkeys[i], "c5-", strlen("c5-")) == 0 ||
+                strncmp(msgkeys[i], "q-", strlen("q-")) == 0 ||
+                strncmp(msgkeys[i], "q5-", strlen("q5-")) == 0)
+            {
+                if ((rc = ((PersistenceObj *)c->persistence)->premove(c->phandle, msgkeys[i])) == 0)
+                    messages_deleted++;
+                else
+                    Log(5, 0, "Error %d removing queued message from persistence", rc);
+            }
+            if (msgkeys[i])
+                myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsyncUtils.c", 711, msgkeys[i]);
+            i++;
+        }
+        if (msgkeys != NULL)
+            myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsyncUtils.c", 715, msgkeys);
+    }
+    Log(3, -1, "%d queued messages deleted for client %s", messages_deleted, c->clientID);
+    StackTrace_exit(__func__, 718, &rc, 3);
+    return rc;
+}
