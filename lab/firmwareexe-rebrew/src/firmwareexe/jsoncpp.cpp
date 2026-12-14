@@ -1,5 +1,13 @@
-// TU layout: Json (jsoncpp) library TU, -O0 -std=gnu++11 (43 rows;
-// 35 EXACT + 8 RELOC on retest). Verified in firmwareExe .symtab
+// TU layout: Json (jsoncpp) library TU, -O0 -std=gnu++11 (43 bodies
+// verified on retest: 35 EXACT + 8 RELOC; only 33 of them are bound
+// LIBRARY rows for this file in rebrew-functions.toml -- the 10
+// SYMBOL-anchored ValueIteratorBase/ValueConstIterator/ValueIterator/
+// Value::initBasic/Features::all/strictMode bodies at
+// 0x002ad7d8..0x002adbe0, 0x002b04a8, 0x002b6550/0x002b6584 have
+// no-kind test-created records (no name/file/kind binding), so
+// `rebrew status` does not count them as LIBRARY from this TU;
+// binding them needs a metadata repair via the rebrew CLI, not a
+// hand-edited toml). Verified in firmwareExe .symtab
 // (nm -S): Value/StaticString cluster 0x002b25fc..0x002b2674 is
 // contiguous (sole neighbour PathArgument D1 0x002b269c tracked
 // elsewhere); Features 0x002b6524..0x002b6584 is contiguous with
