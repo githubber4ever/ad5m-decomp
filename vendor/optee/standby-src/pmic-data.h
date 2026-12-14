@@ -22,4 +22,10 @@ extern const struct standby_pmic_range standby_pmic_ranges_2[3];
 extern const struct standby_pmic_range standby_pmic_ranges_3[2];
 extern const struct standby_pmic_entry standby_pmic_entries[16];
 extern struct standby_pmic_device standby_pmic_device;
+/* Stock layout is ILP32 (ARM): entry 48B, device 16B (pmic-data.c asserts).
+ * On LP64 hosts pointers widen (56B/24B), so only pin the ARM sizes there. */
+#if defined(__ILP32__) || (defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4)
+_Static_assert(sizeof(struct standby_pmic_entry) == 48, "ARM entry layout");
+_Static_assert(sizeof(struct standby_pmic_device) == 16, "ARM device layout");
+#endif
 #endif
