@@ -191,7 +191,7 @@ void MemPoolT<ITEM_SIZE>::Clear()
 }
 
 // Explicit instantiations for MemPoolT<40, 52, 56, 60> and DynArray.
-// LIBRARY (tinyxml2 (aliyun-oss-cpp-sdk), -O0 -fno-exceptions):
+// Library attribution (tinyxml2 (aliyun-oss-cpp-sdk), -O0 -fno-exceptions):
 // 18 toml-bound rows carry no ADDRESS anchor (explicit template
 // instantiations have no single source definition to anchor;
 // stacked ADDRESS lines error "address must precede exactly one

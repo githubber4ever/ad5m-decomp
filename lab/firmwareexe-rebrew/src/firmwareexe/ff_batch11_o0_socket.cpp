@@ -26,12 +26,12 @@
 // in-file split/merge applies. Never merge with -O2 Qt TUs.
 // TU layout: NetworkServer.cpp (-O0 ffsdk TU, single socketThread
 // 0x00279b48, 976B).
-// Attribution: socketThread is first-party ffsdk FUNCTION (toml
-// kind=FUNCTION bound to this file), never LIBRARY. The vector<
+// Attribution: socketThread is first-party ffsdk function row (toml
+// kind bound to this file), never a library row. The vector<
 // pthread_t> weak cluster at 0x279f18+ (C1/C2 0x279f18, D1/D2
 // 0x279f34, size 0x279f6c, ix 0x279f8c, begin 0x279ff0, clear
 // 0x279fac; nm -S verified) has no toml row and is not bound here:
-// libstdc++ LIBRARY by symbol, left for `rebrew match-lib
+// libstdc++ library row by symbol, left for `rebrew match-lib
 // --archive <libstdc++.a> --apply` (dry-run flags only _Sp_counted/
 // ctype matches, not this vector cluster). Do not match-lib
 // 0x279b48.

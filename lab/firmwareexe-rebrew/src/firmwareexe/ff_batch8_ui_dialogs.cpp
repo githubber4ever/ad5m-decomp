@@ -195,7 +195,7 @@ inline QDebug qDebug() { return QDebug(QtDebugMsg); }
 // Target (appclient.cpp -O2): first chained operand __FILE__ inlines
 // (fromAscii + QTextStream<<), second operand __func__ calls out-of-line
 // _ZN6QDebuglsEPKc. noinline forwarder reproduces that split; its own
-// body is never byte-compared (fake LIBRARY-adjacent stub helper).
+// body is never byte-compared (fake library-adjacent stub helper).
 __attribute__((noinline)) inline QDebug &qDebugFunc(QDebug &d, const char *s) { return d << s; }
 
 
@@ -453,8 +453,8 @@ public:
 // bytes). Bodies stay VA-ordered and grouped by owning class
 // (see section banners).
 // TU layout: single -O2 batch TU (no Qt -I path; local stubs above).
-// Attribution: all 21 anchored bodies are first-party FUNCTION
-// (FlashForge UI/AppClient, never LIBRARY; Qt helpers are DT_NEEDED
+// Attribution: all 21 anchored bodies are first-party functions
+// (FlashForge UI/AppClient, never library rows; Qt helpers are DT_NEEDED
 // stubs only). 13 rows are file-bound in toml (0xaa794..0x1b1f68);
 // the 8 AppClient rows 0x1b1dbc/0x1b67a4/0x1b8e58/0x1b8fe0/0x1b992c/
 // 0x1b99fc/0x1b9ae4/0x1c0040 are verification-only (size/status, no
