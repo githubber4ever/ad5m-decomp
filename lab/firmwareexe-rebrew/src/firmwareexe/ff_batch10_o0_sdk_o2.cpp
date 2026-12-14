@@ -50,8 +50,9 @@ public:
 // RELOC-verified; ff_batch10_ui_core.cpp spells same slot ledOn),
 // b10=tvocFanOn (+0x0a; serial_object.cpp/flashforge_ui.cpp
 // FanRunInfo::tvocFanOn; ff_batch10_ui_core.cpp FanInfoData puts
-// tvocFanOn at +0x05 in a different struct, not this one; the rest
-// have no binary-evidenced name.
+// tvocFanOn at +0x05 in a different struct, not this one).
+// Offset pin (all 1B bools, m_mutex@+0x0c): no 2B/4B member may
+// be introduced here without shifting m_mutex/sizeof.
 class FanRunInfo {
 public:
     bool b0;        // +0x00
@@ -59,7 +60,7 @@ public:
     bool chamberFan; // +0x02 (b2)
     bool b3;        // +0x03
     bool light;     // +0x04 (b4; ledOn in ff_batch7_extra/ff_batch10_ui_core)
-    bool b5;        // +0x05 (loop-fan state, serial_object.cpp; no evidenced name)
+    bool b5;        // +0x05 loop-fan state (serial_object.cpp open/closeLoopFan via getFanInfo(); not renamed: no metaObject/setObjectName name evidences a semantic name)
     bool b6;        // +0x06
     bool b7;        // +0x07
     bool b8;        // +0x08

@@ -3,6 +3,7 @@
 #define SUNXI_CAN_H
 
 #include <stdint.h>
+#include <types.h>
 #include <kernel/thread.h>
 
 int can_check_chip_id(uint32_t chip_id);

@@ -85,20 +85,26 @@ struct PrinterStatus {
 // ADDRESS: FIRMWAREEXE 0x0010afb4
 // SYMBOL: _ZN13PrinterStatusD1Ev
 PrinterStatus::~PrinterStatus() {}
-// Canonical layout (ff_batch10_net_cloud.cpp): pad_10 was
-// float/int members u0..u14 (sizeof 0x54, s4 at +0x4c).
+// Canonical layout (ff_batch10_net_cloud.cpp:316, identical
+// offsets/types/order; ff_batch9_config_str.cpp flat AppPostStatus
+// spells the nested copy sb0/sb4/sb8/sbc/pi_u0..pi_u14/sfc/s100 at
+// printingInfo+0 == AppPostStatus+0xb0). Member names s*/u* are
+// offset names only: no metaObject/json-key evidence for a semantic
+// rename (thumUrl excepted, AppClient-init @ff_batch10_net_cloud:620).
+// sizeof 0x54, s4 at +0x4c. Pin layout so a future rename cannot
+// silently shift the dtor string-member set (6 strings).
 struct AppPrintingInfo {
-    std::string s0;      // +0x00
-    std::string s1;      // +0x04
-    std::string thumUrl; // +0x08
-    std::string s3;      // +0x0c
-    float u0;            // +0x10
-    int u1, u2, u3, u4, u5, u6; // +0x14..0x28
-    float u7;            // +0x2c
-    int u8, u9, u10, u11; // +0x30..0x3c
-    float u12, u13, u14; // +0x40..0x48
-    std::string s4;      // +0x4c
-    std::string s5;      // +0x50
+    std::string s0;      // +0x00 (AppPostStatus+0xb0 sb0)
+    std::string s1;      // +0x04 (sb4)
+    std::string thumUrl; // +0x08 (sb8)
+    std::string s3;      // +0x0c (sbc)
+    float u0;            // +0x10 (pi_u0)
+    int u1, u2, u3, u4, u5, u6; // +0x14..0x28 (pi_u1..pi_u6)
+    float u7;            // +0x2c (pi_u7)
+    int u8, u9, u10, u11; // +0x30..0x3c (pi_u8..pi_u11)
+    float u12, u13, u14; // +0x40..0x48 (pi_u12..pi_u14)
+    std::string s4;      // +0x4c (sfc)
+    std::string s5;      // +0x50 (s100)
     ~AppPrintingInfo();
 };
 // ADDRESS: FIRMWAREEXE 0x001d19e8

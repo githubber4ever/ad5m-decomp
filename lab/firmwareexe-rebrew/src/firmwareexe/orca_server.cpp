@@ -27,6 +27,7 @@
 #include <stdint.h>
 #include <string.h>
 #include <pthread.h>
+#include <stdlib.h>
 #include <string>
 
 // Canonical per ff_batch11_print_wifi.cpp / moc_app_client.cpp
