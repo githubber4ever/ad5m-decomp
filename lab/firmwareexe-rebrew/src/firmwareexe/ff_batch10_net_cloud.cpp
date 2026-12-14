@@ -875,7 +875,10 @@ HttpCmdManager::~HttpCmdManager()
 // Ctor @0x001dec3c (verdict-only, no toml file binding) consolidated
 // 2026-12-14 into global_domain_manager.cpp, its original
 // GlobalDomainManager.cpp class home; bound calcNextRefreshMs /
-// ~GlobalDomainManager below stay here (toml-bound in this TU).
+// ~GlobalDomainManager below stay anchored here (toml-bound in
+// this TU) with unanchored staged copies in
+// global_domain_manager.cpp (2026-12-14; nextRandom staged too,
+// 64B vs 68B stock pool-pad delta, see below).
 
 // Sourceless helper (GlobalDomainManager::nextRandom @0x001df264, 68B stock;
 // unanchored, used by calcNextRefreshMs below, lives with its class bodies;

@@ -230,6 +230,8 @@ public:
 
     explicit GlobalDomainManager(QObject *parent = 0);
     bool isPullDue();
+    uint64_t nextRandom();
+    uint64_t calcNextRefreshMs();
     uint64_t nextFailBackoffMs();
     region_domains getDomains();
     void stop();
@@ -247,8 +249,10 @@ public:
 // size/cflags/status only), so anchor move cannot conflict with a
 // stored binding; `rebrew test` in both TUs must pass. Bound
 // siblings calcNextRefreshMs @0x001df2a8 / ~GlobalDomainManager
-// @0x001dfb24 stay in ff_batch10_net_cloud.cpp (toml-bound there;
-// rehome/rebind refuse .cpp) -- do not duplicate them here.
+// @0x001dfb24 stay anchored in ff_batch10_net_cloud.cpp
+// (toml-bound there; rehome/rebind refuse .cpp) -- staged
+// unanchored copies below (2026-12-14) so this class home holds
+// every GDM body; do not anchor the staged copies (duplicate VA).
 
 // ADDRESS: FIRMWAREEXE 0x001dec3c
 // SYMBOL: _ZN19GlobalDomainManagerC1EP7QObject
@@ -291,6 +295,29 @@ bool GlobalDomainManager::isPullDue()
     return nowMs >= m_nextRefreshMs;
 }
 
+// Staged consolidation 2026-12-14: nextRandom @0x001df264 (68B
+// stock, sourceless EXACT row, no file binding) and
+// calcNextRefreshMs @0x001df2a8 (272B, bound in
+// ff_batch10_net_cloud.cpp) staged unanchored here in VA order
+// between isPullDue and nextFailBackoffMs. Bodies verbatim from
+// ff_batch10_net_cloud.cpp (same -O2 family; this TU additionally
+// records Qt-include cflags for isPullDue). Do not anchor:
+// duplicate VA would conflict with the stored binding.
+uint64_t GlobalDomainManager::nextRandom()
+{
+    m_rngState = m_rngState * 0x5851f42d4c957f2dULL + 0x14057b7ef767814fULL;
+    return m_rngState >> 33;
+}
+
+uint64_t GlobalDomainManager::calcNextRefreshMs()
+{
+    uint64_t now = nowMs();
+    if (m_keepAlive) {
+        return now + 30000ULL + nextRandom() % 7500ULL;
+    }
+    return now + 21600000ULL + nextRandom() % 1800000ULL;
+}
+
 // ADDRESS: FIRMWAREEXE 0x001df3b8
 // SYMBOL: _ZN19GlobalDomainManager17nextFailBackoffMsEv
 uint64_t GlobalDomainManager::nextFailBackoffMs()
@@ -327,4 +354,16 @@ void GlobalDomainManager::stop()
     m_threadStarted = false;
     qDebug() << "stop" << 141;
     qDebug() << "global domain thread stopped";
+}
+
+// Staged consolidation 2026-12-14: ~GlobalDomainManager @0x001dfb24
+// (764B, bound in ff_batch10_net_cloud.cpp) staged unanchored here
+// after stop() (VA order: stop 0x001df960 < dtor 0x001dfb24).
+// Body verbatim from ff_batch10_net_cloud.cpp. Do not anchor:
+// duplicate VA would conflict with the stored binding.
+GlobalDomainManager::~GlobalDomainManager()
+{
+    stop();
+    delete m_net;
+    m_net = 0;
 }
