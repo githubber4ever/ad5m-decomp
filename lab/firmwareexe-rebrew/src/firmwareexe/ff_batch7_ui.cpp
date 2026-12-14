@@ -60,13 +60,15 @@ class QDialog : public QWidget {
 // owning cluster VA so a future per-class split moves declaration
 // with bodies. No body moved across files; toml unchanged.
 // Attribution: first-party UI slots (not library rows). 50 of 52
-// anchored bodies are kind="FUNCTION" in rebrew-functions.toml
-// (48 RELOC + 2 EXACT, 296B); ProgressDialog::setValue @0x000d2a5c
-// and RecoveryProgressDialog::setValue @0x00253040 (82B RELOC each)
-// are anchored here but sourceless in toml (no file=/kind= binding
-// yet) — toml owner to backfill. Qt 4.8.6 headers staged in
-// build/upstream-libs/qt-4.8.6/include; Qt is DT_NEEDED, so no Qt
-// library rows here despite the Qt-head stubs above.
+// anchored bodies are kind="FUNCTION" bound to this file in
+// rebrew-functions.toml (48 RELOC + 2 EXACT, 296B);
+// ProgressDialog::setValue @0x000d2a5c and
+// RecoveryProgressDialog::setValue @0x00253040 (82B RELOC each)
+// are anchored here in source but sourceless in toml (no
+// file=/kind= binding yet) — toml owner to backfill. Qt 4.8.6
+// headers staged in build/upstream-libs/qt-4.8.6/include; Qt is
+// DT_NEEDED, so no Qt library rows here despite the Qt-head
+// stubs above.
 
 class QLabel : public QWidget {
 public:
