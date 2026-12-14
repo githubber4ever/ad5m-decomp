@@ -438,7 +438,7 @@ bool isCountryKeyLine(const std::string &line);
 // spelling and rebrew binds by VA. ADDRESS must be the toml key
 // 0x000d3790 (Thumb-masked VA, size=76 in rebrew-functions.toml);
 // the odd 0x000d378f has no toml row, so rebrew derives SIZE 0
-// and SKIPs with "Invalid SIZE: 0". Verified: 0xd3790 RELOC 76/76B.
+// and SKIPs with "Invalid size (0)". Verified: 0xd3790 RELOC 76/76B.
 // ADDRESS: FIRMWAREEXE 0x000d3790
 // SYMBOL: _ZN13WIFINAMESPACE16isCountryKeyLineERKSs
 bool WIFINAMESPACE::isCountryKeyLine(const std::string &line)
