@@ -111,6 +111,13 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
+
+// ============================================================
+// moc_selectDialog.cpp TU — qt_static_metacall (0x002698c4 .part.1 +
+// 0x002698d4 wrapper); companions metaObject/qt_metacast/qt_metacall
+// stay in moc_meta_object.cpp/moc_metacast.cpp (see header).
+// ============================================================
+
 // ADDRESS: FIRMWAREEXE 0x002698c4
 // SYMBOL: _ZN12SelectDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.1
 // ADDRESS: FIRMWAREEXE 0x002698d4

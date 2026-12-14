@@ -544,7 +544,9 @@ int base64Encode(const unsigned char *bytes_to_encode, unsigned int in_len, std:
     return 0;
 }
 
+// ============================================================
 // Section 4b: HttpCmdManager.cpp TU — joinHeaders (0x001d56a4, 116B)
+// ============================================================
 
 // ADDRESS: FIRMWAREEXE 0x001d56a4
 // SYMBOL: _ZL11joinHeadersRKSt6vectorISsSaISsEE
@@ -560,7 +562,9 @@ static __attribute__((used)) std::string joinHeaders(const std::vector<std::stri
     return result;
 }
 
+// ============================================================
 // Section 4c: UrlSaveBase64.cpp TU — UrlSaveBase64::base64Encode (0x0020f478, 528B)
+// ============================================================
 
 namespace UrlSaveBase64 {
 extern const std::string g_Base64Chars; // _ZN13UrlSaveBase6413g_Base64CharsE: GLOBAL OBJECT @0x6a2470, .bss idx26, size 4 (std::string rep ptr; "-_" variant rodata @0x3c894c; const selects const operator[] matching original codegen)
@@ -610,7 +614,9 @@ int UrlSaveBase64::base64Encode(const unsigned char *bytes_to_encode, unsigned i
     return 0;
 }
 
+// ============================================================
 // Section 4d: drawWidget.cpp TU — IsPointOnLine (0x00243dd4, 252B) — aligned to 4 mod 8
+// ============================================================
 
 // ADDRESS: FIRMWAREEXE 0x00243dd4
 // SYMBOL: _Z13IsPointOnLinedddddd
@@ -723,9 +729,8 @@ std::string AliLiveUrlGenerator::generateHLSAuthKey(const std::string &appName, 
     return ts + "-0-0-" + md5_hash(s);
 }
 
-// ============================================================
-// generateHLSPlayUrl (0x00263820, 892B)
-// ============================================================
+// generateHLSPlayUrl (0x00263820, 892B) — still Section 5's
+// AliLiveUrlGenerator TU (VA-contiguous 0x002622e0..0x00263820).
 
 // ADDRESS: FIRMWAREEXE 0x00263820
 // SYMBOL: _ZNK19AliLiveUrlGenerator18generateHLSPlayUrlERKSsS1_j

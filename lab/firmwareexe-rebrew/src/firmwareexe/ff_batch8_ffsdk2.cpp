@@ -629,9 +629,11 @@ void *checkThreadFunc(void *arg);
 
 } // namespace ffupserver
 
+// ============================================================
 // UpdateServerImpl.cpp (continued; checkThreadFunc @0x002cde2c is a
 // free ffupserver function, hence defined out-of-namespace -- the
 // in-namespace spelling drops its anchor, verified; see header).
+// ============================================================
 // ADDRESS: FIRMWAREEXE 0x002cde2c
 // SYMBOL: _ZN10ffupserver15checkThreadFuncEPv
 void *ffupserver::checkThreadFunc(void *arg)

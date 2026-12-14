@@ -489,6 +489,11 @@ Value &StreamWriterBuilder::operator[](const std::string key) {
     return settings_[key];
 }
 
+// ============================================================
+// PathArgument (jsoncpp TU tail; ctors anchored below after
+// the enclosing-scope explicit instantiation)
+// ============================================================
+
 class PathArgument {
 public:
     // Canonical jsoncpp Kind (lib_batch8_oss_jsoncpp.cpp

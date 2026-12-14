@@ -567,8 +567,10 @@ void Keyboard::on_back2_clicked()
     close();
 }
 
-// --- moc: Keyboard meta-object methods (moc_keyboard.cpp,
-// VA 0x0026a288..0x0026a47c) ---
+// ============================================================
+// moc: Keyboard meta-object methods (moc_keyboard.cpp,
+// VA 0x0026a288..0x0026a47c)
+// ============================================================
 // Grouped here so this class-owned TU reads as slots + moc; VA order
 // preserved (qt_metacast 0x0026a450 stays in moc_metacast.cpp).
 // Original moc_keyboard.cpp emission order (stock .symtab): metaObject
