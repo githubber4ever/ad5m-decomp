@@ -203,11 +203,15 @@ void GuiderFilament::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _
 // this body is 42B byte-identical opcodes to stock (second bl to
 // .part.1); moc_metacall.cpp reaches an invented
 // qt_static_metacall_part0_a stub instead. Anchoring here conflicts
-// until a toml-owner rebinds: `rebrew source rehome` moves file=
-// but keeps bare name `qt_metacall` (anchor parses qualified
-// `GuiderFilament::qt_metacall`, row skipped), and
-// `source binding rebind` refuses .cpp C++ methods (6.154.0
-// "outside discovery roots", ff_batch9_moc11.cpp precedent).
+// until a toml-owner rebinds (verified 2026-12-14): anchoring this
+// body errors "address anchor conflicts with the stored source
+// binding 'src/firmwareexe/moc_metacall.cpp'", while
+// `rebrew source rehome 0x26d4c4=.../ff_batch9_moc20.cpp:qt_metacall
+// --dry-run` succeeds (this out-of-line body is discovered) -- so
+// the move needs the toml rebind plus deleting the moc_metacall.cpp
+// body, both outside this lane. `source binding rebind` also refuses
+// .cpp C++ methods (6.154.0 "outside discovery roots",
+// ff_batch9_moc11.cpp precedent).
 int GuiderFilament::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);

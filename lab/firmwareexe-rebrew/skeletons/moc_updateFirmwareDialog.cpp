@@ -15,7 +15,17 @@
 // on_cancel_clicked); ExtraData @0x3dfae8 8B .rodata.
 
 /* Auto-scaffolded TU skeleton from STT_FILE 'moc_updateFirmwareDialog.cpp'
- * Total: 6 funcs (188 B), unmatched: 1 funcs */
+ * Total: 6 funcs (188 B), unmatched: 1 funcs
+ * Consolidation (re-verified 2026-12-14): sole unmatched row is
+ * compiler-generated _GLOBAL__sub_I static-init glue (54 B) -- no
+ * hand body to move. Bound moc siblings verified in .symtab
+ * (VA-contiguous 0x26cedc..0x26cf3c): metaObject @0x26cedc
+ * (moc_meta_object.cpp), qt_static_metacall .part.0 @0x26cef0 +
+ * full @0x26cf08 (ff_batch9_moc05.cpp), qt_metacast @0x26cf10
+ * (moc_metacast.cpp), qt_metacall @0x26cf3c (moc_metacall.cpp)
+ * -- all -O2, toml-bound. Class TU updateFirmwareDialog.cpp
+ * stays separate from this moc TU. Keep skeleton: it documents
+ * the generated TU boundary, not a missing class TU. */
 
 // ADDRESS: 0x0003a25c
 // SYMBOL: _GLOBAL__sub_I__ZN20UpdateFirmwareDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv

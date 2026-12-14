@@ -8,7 +8,16 @@
 // No _ZTV/_ZTI/staticMetaObject/qt_meta_* for this TU.
 
 /* Auto-scaffolded TU skeleton from STT_FILE 'qrc_language.cpp'
- * Total: 4 funcs (168 B), unmatched: 1 funcs */
+ * Total: 4 funcs (168 B), unmatched: 1 funcs
+ * Consolidation (re-verified 2026-12-14): sole unmatched row is
+ * compiler-generated _GLOBAL__sub_I static-init glue (68 B) -- no
+ * hand body to move. Bound siblings verified in .symtab
+ * (VA-contiguous 0x272360..0x2723c4): qInitResources_language
+ * @0x272360, qCleanupResources_language @0x272380 and its
+ * dest_class D1/D2 @0x2723a0 -- all bound in
+ * ff_batch9_free_funcs.cpp. Generated resource TU stays separate
+ * from class TUs. Keep skeleton: it documents the generated TU
+ * boundary, not a missing class TU. */
 
 // ADDRESS: 0x0003adb8
 // SYMBOL: _GLOBAL__sub_I__Z23qInitResources_languagev

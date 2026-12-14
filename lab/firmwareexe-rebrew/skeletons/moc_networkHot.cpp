@@ -8,7 +8,18 @@
 // 1 signal apThreadEnd + 4 slots); ExtraData @0x3dac88 8B.
 
 /* Auto-scaffolded TU skeleton from STT_FILE 'moc_networkHot.cpp'
- * Total: 6 funcs (322 B), unmatched: 1 funcs */
+ * Total: 6 funcs (322 B), unmatched: 1 funcs
+ * Consolidation (re-verified 2026-12-14): sole unmatched row is
+ * compiler-generated _GLOBAL__sub_I static-init glue (54 B) -- no
+ * hand body to move. Bound moc siblings verified in .symtab
+ * (VA-contiguous 0x26af18..0x26aff4): metaObject @0x26af18
+ * (moc_meta_object.cpp), qt_static_metacall @0x26af2c (140 B
+ * file-less RELOC; body anchored in ff_batch7_moc.cpp, pending
+ * toml-owner rebind), apThreadEnd @0x26afb8 (moc_ui_signals.cpp),
+ * qt_metacast @0x26afc8 (moc_metacast.cpp), qt_metacall
+ * @0x26aff4 (moc_metacall.cpp) -- all -O2. Class TU networkHot.cpp
+ * stays separate from this moc TU. Keep skeleton: it documents
+ * the generated TU boundary, not a missing class TU. */
 
 // ADDRESS: 0x00039c7c
 // SYMBOL: _GLOBAL__sub_I__ZN10NetworkHot18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
