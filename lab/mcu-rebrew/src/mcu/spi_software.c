@@ -1,12 +1,17 @@
+#include <stdint.h>
+#include "n32g45x_regs.h"
 #include "klipper_mcu.h"
 
+// Canonical layout per defining TU ff_gpio_adc.c (gpio_in_setup/
+// gpio_out_setup): regs is GPIO_Module* (4B pointer, same size as
+// the void* spelling used in buttons.c/endstop.c/gpiocmds.c stubs).
 struct gpio_in {
-    void *regs;
+    GPIO_Module *regs;
     uint32_t bit;
 };
 
 struct gpio_out {
-    void *regs;
+    GPIO_Module *regs;
     uint32_t bit;
 };
 

@@ -34,16 +34,29 @@
 #include <QtGui/QDialog>
 #else
 struct QMetaObject {
-    enum Call { InvokeMetaMethod = 0 };
+    // Qt 4.8.6 qobjectdefs.h QMetaObject::Call enumerators in order
+    // (cf. ff_batch9_moc02.cpp/ff_batch9_moc10.cpp stubs).
+    enum Call {
+        InvokeMetaMethod = 0,
+        ReadProperty,
+        WriteProperty,
+        ResetProperty,
+        QueryPropertyDesignable,
+        QueryPropertyScriptable,
+        QueryPropertyStored,
+        QueryPropertyEditable,
+        QueryPropertyUser,
+        CreateInstance
+    };
     // Binary staticMetaObject objects are 16B .rodata (e.g.
     // _ZN11FlashConfig16staticMetaObjectE @0x3dc000 sz16:
     // {superdata, stringdata, data, extradata}). This TU only
     // passes QMetaObject* around, so pad to the true size to
     // keep any future sizeof/array use honest; codegen-neutral.
-    void *superdata;
+    const QMetaObject *superdata;
     const char *stringdata;
     const uint32_t *data;
-    void *extradata;
+    const void *extradata;
 };
 
 // Stock Qt 4.8.6 QObject virtual order (_ZTV11FlashConfig @0x3dc0f8,

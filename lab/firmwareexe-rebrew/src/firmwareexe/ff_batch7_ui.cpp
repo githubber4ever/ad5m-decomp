@@ -657,9 +657,15 @@ public:
     static MainWindow *instMainWindow;
 };
 
-// Qt 4.8.6: QApplication : public QGuiApplication : public
-// QCoreApplication : public QObject (UND in firmwareExe, from
-// libQtGui/libQtCore). Former QWidget base was wrong: ctor
+// Qt 4.8.6: QApplication : public QCoreApplication : public QObject
+// (third_party/qt qapplication.h:99; QCoreApplication/QObject typeinfo
+// UND in firmwareExe, from libQtCore; _ZTI17GlobalApplication base
+// _ZTI12QApplication @0x6a1438 and SMO superdata
+// _ZN12QApplication16staticMetaObjectE @0x6a1468 are symtab-evidenced
+// below. No QGuiApplication exists in Qt 4.8.6 -- that split is Qt 5;
+// sibling TUs ff_batch9_final_o2.cpp/ff_batch7_moc.cpp spell the
+// compressed stub QApplication : QObject, same sizeof/offsets).
+// Former QWidget base was wrong: ctor
 // _ZN17GlobalApplicationC1ERiPPc @0x1a9c20 (132B) calls
 // UND _ZN12QApplicationC2ERiPPci (dynsym) via PLT,
 // _ZTV17GlobalApplication is 68B/15 slots (QApplication-derived),
@@ -668,17 +674,12 @@ public:
 // QCoreApplication derives from QObject in Qt 4.8.6 (vptr at +0,
 // d_ptr at +4; _ZTV17GlobalApplication word1=_ZTI17GlobalApplication,
 // word2=metaObject); declare the vptr so sizeof/offsets match.
-// QGuiApplication intermediate (between QCoreApplication and
-// QApplication) adds no members used here.
 // QObject stub is the one at the top of this TU (vptr+d_ptr, 8B);
 // this chain adds no members, so onTimeOut codegen is unchanged.
 class QCoreApplication : public QObject {
 };
 
-class QGuiApplication : public QCoreApplication {
-};
-
-class QApplication : public QGuiApplication {
+class QApplication : public QCoreApplication {
 };
 // _ZTI17GlobalApplication @0x3e32f4 base _ZTI12QApplication; SMO @0x3e3260
 // super _ZN12QApplication16staticMetaObjectE @0x6a1468; qt_meta_data_
