@@ -94,7 +94,10 @@ public:
 // with no binary counterpart (cf. ff_batch9_moc22.cpp/moc23.cpp).
 // _b9_seed/_b9_seed_caller retained: removing them renumbers the
 // qt_static_metacall IPA clone (.part.1 -> .part.0 in Linaro GCC
-// 4.9.4) and drops the EXACT row's symbol name.
+// 4.9.4) and drops the EXACT row's symbol name. Caller is static
+// +used (internal linkage): a global _Z15_b9_seed_callerii has no
+// firmwareExe .symtab counterpart (grep count 0); used+static
+// keeps .part.1 (verified nm) with no invented global.
 static void _b9_seed(int c, int id) { (void)c; (void)id; }
 class GuiderFilament : public QDialog {
 public:
@@ -154,4 +157,4 @@ int GuiderFilament::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
     }
     return _id;
 }
-void _b9_seed_caller(int c, int id) { _b9_seed(c, id); if (c == 1) _b9_seed(0, id); }
+__attribute__((used)) static void _b9_seed_caller(int c, int id) { _b9_seed(c, id); if (c == 1) _b9_seed(0, id); }
