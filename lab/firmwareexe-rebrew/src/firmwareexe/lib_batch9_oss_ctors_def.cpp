@@ -367,7 +367,8 @@ private:
 };
 // ADDRESS: FIRMWAREEXE 0x00361010
 // SYMBOL: _ZN12AlibabaCloud3OSS22InventoryConfigurationC1Ev
-AlibabaCloud::OSS::InventoryConfiguration::InventoryConfiguration() : isEnabled_(0), schedule_(0), includedObjectVersions_(0) {}
+AlibabaCloud::OSS::InventoryConfiguration::InventoryConfiguration()
+    : isEnabled_(0), schedule_(0), includedObjectVersions_(0) {}
 
 // InventoryDestination (0x003610c4, 1 functions)
 // Upstream InventoryConfiguration.h: sole member

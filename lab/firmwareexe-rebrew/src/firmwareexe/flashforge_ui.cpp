@@ -81,7 +81,13 @@ public:
     virtual void v10();
     virtual void v11();
     virtual void v12();
-    virtual void setVisible(bool visible); // stock _ZTV4Home @0x3d4bb8 (264B, .rodata sec15): vptr+0x34 is function slot 13 (metaObject=0, qt_metacast=1, qt_metacall=2, D1/D0=3/4, ...), word15=0x31c1c=_ZN7QDialog10setVisibleEb (ldr [r3,#52] in Home::on_back_clicked 0x61e2c). v0..v12 above place setVisible at slot 13/+0x34, matching stock; slot 11/+0x2c is word13=0x31cc8, not setVisible.
+    // stock _ZTV4Home @0x3d4bb8 (264B, .rodata sec15): vptr+0x34 is
+    // function slot 13 (metaObject=0, qt_metacast=1, qt_metacall=2,
+    // D1/D0=3/4, ...), word15=0x31c1c=_ZN7QDialog10setVisibleEb (ldr
+    // [r3,#52] in Home::on_back_clicked 0x61e2c). v0..v12 above place
+    // setVisible at slot 13/+0x34, matching stock; slot 11/+0x2c is
+    // word13=0x31cc8, not setVisible.
+    virtual void setVisible(bool visible);
 };
 
 // ================================================================
@@ -267,7 +273,9 @@ public:
     bool m_filter0Fan;           // +0x1f
     bool m_filter1Fan;           // +0x20
     bool m_pcbFanOn;             // +0x21
-    bool m_field22;            // +0x22 (ctor strb 0 @0x92f6a; ff_batch11_moreinfo.cpp spells m_field22, unnamed)
+    bool m_field22;            // +0x22 (ctor strb 0 @0x92f6a;
+                               // ff_batch11_moreinfo.cpp spells
+                               // m_field22, unnamed)
     bool m_xyStop;   // +0x23
     bool m_zStop;    // +0x24
 
@@ -752,7 +760,10 @@ public:
     bool b1;
     bool chamberFan; // b2, +0x02
     bool b3;
-    bool light; // +0x04 (b4) FanInfo::light (ff_batch10_net_cloud getFanInfo()->light, RELOC-verified; ff_batch7_extra.cpp canonical name; not cleared by ctor/initFanInfo)
+    bool light; // +0x04 (b4) FanInfo::light (ff_batch10_net_cloud
+                // getFanInfo()->light, RELOC-verified;
+                // ff_batch7_extra.cpp canonical name; not cleared by
+                // ctor/initFanInfo)
     bool b5;
     bool b6;
     bool b7;

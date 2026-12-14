@@ -91,7 +91,10 @@ struct UiUpdateFirmware {
     QToolButton *ok;        // +0x0c "ok"
     QLabel *label;          // +0x10 "label"
     QLabel *records;        // +0x14 "records"
-    QTextEdit *description; // +0x18 (canonical per ff_batch7_ui.cpp UiUpdateFirmware::description, setupUi @0x180b0c; setDescription @0x001804e8 ldr [ui,#0x18]; not accessed here)
+    QTextEdit *description; // +0x18 (canonical per ff_batch7_ui.cpp
+                            // UiUpdateFirmware::description, setupUi
+                            // @0x180b0c; setDescription @0x001804e8
+                            // ldr [ui,#0x18]; not accessed here)
 };
 class UpdateFirmwareDialog : public QDialog {
 public:
@@ -106,7 +109,9 @@ public:
 // SYMBOL: _ZN20UpdateFirmwareDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0
 // ADDRESS: FIRMWAREEXE 0x0026cf08
 // SYMBOL: _ZN20UpdateFirmwareDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
-void UpdateFirmwareDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+void UpdateFirmwareDialog::qt_static_metacall(QObject *_o,
+                                              QMetaObject::Call _c, int _id,
+                                              void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
         UpdateFirmwareDialog *_t = static_cast<UpdateFirmwareDialog *>(_o);
