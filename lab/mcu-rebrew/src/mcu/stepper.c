@@ -75,8 +75,8 @@ extern uint32_t timer_from_us(uint32_t us);
 
 extern int move_queue_empty(struct move_queue_head *mh);
 extern struct move_node *move_queue_pop(struct move_queue_head *mh);
-extern void move_queue_push(struct move_node *m, struct move_queue_head *mh);
-extern void move_queue_setup(struct move_queue_head *mh, uint32_t size);
+extern int move_queue_push(struct move_node *m, struct move_queue_head *mh);
+extern void move_queue_setup(struct move_queue_head *mh, int size);
 extern void *move_alloc(void);
 extern void move_free(void *m);
 
