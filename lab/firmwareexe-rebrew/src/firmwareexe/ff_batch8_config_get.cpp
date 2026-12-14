@@ -93,11 +93,11 @@ public:
             uint8_t m_fileModifyTime_raw[4];           // +0x070 std::string slot
             int m_brightness;                          // +0x074
             bool m_fanStatus;                          // +0x078
-            uint8_t pad_79[0x3];                       // +0x079..0x07b
+            uint8_t m_reserved79_[0x3];                // +0x079..0x07b alignment gap (typed view never accessed; getters use raw+off)
             int m_fanSpeed;                            // +0x07c
             bool m_guideStatus;                        // +0x080
             bool m_firstBuild;                         // +0x081
-            uint8_t pad_82[0x2];                       // +0x082..0x083
+            uint8_t m_reserved82_[0x2];                // +0x082..0x083 alignment gap
             int m_extruderLight;                       // +0x084
             int m_keepTempTime;                        // +0x088
             int m_offsetBuild;                         // +0x08c (getOffsetBuild raw+0x8c)
@@ -112,33 +112,33 @@ public:
             bool m_externalFilter;                     // +0x09b
             bool m_checkZFrist;                        // +0x09c
             bool m_checkAppFrist;                        // +0x09d
-            uint8_t pad_9e[0x2];                       // +0x09e..0x09f
+            uint8_t m_reserved9e_[0x2];                // +0x09e..0x09f alignment gap
             float m_levelPrintPointZ;                  // +0x0a0
-            uint8_t pad_a4[0x4];                       // +0x0a4..0x0a7
+            uint8_t m_reservedA4_[0x4];                // +0x0a4..0x0a7 alignment gap
             unsigned long long m_cmdLastMsgId;         // +0x0a8 (ff_batch9_config_str typed)
             uint8_t m_generalJson_raw[0x18];           // +0x0b0
             bool m_flashCloudStatus;                   // +0x0c8
-            uint8_t pad_c9[0x3];                       // +0x0c9..0x0cb
+            uint8_t m_reservedC9_[0x3];                // +0x0c9..0x0cb alignment gap
             uint8_t m_flashCloudAccount_raw[4];        // +0x0cc std::string slot
             uint8_t m_flashCloudRegCode_raw[4];        // +0x0d0 std::string slot
             uint8_t m_flashCloudServerUrl_raw[4];      // +0x0d4 std::string slot
             uint8_t m_flashCloudJson_raw[0x18];        // +0x0d8
             bool m_polarCloudStatus;                   // +0x0f0
-            uint8_t pad_f1[0x3];                       // +0x0f1..0x0f3
+            uint8_t m_reservedF1_[0x3];                // +0x0f1..0x0f3 alignment gap
             uint8_t m_polarCloudAccount_raw[4];        // +0x0f4 std::string slot
             uint8_t m_polarCloudPINCode_raw[4];        // +0x0f8 std::string slot
             uint8_t m_polarCloudSerialNo_raw[4];       // +0x0fc std::string slot
             uint8_t m_polarCloudJson_raw[0x18];        // +0x100
             bool m_printerOsStatus;                    // +0x118
-            uint8_t pad_119[0x3];                      // +0x119..0x11b
+            uint8_t m_reserved119_[0x3];               // +0x119..0x11b alignment gap
             uint8_t m_printerOsCode_raw[4];            // +0x11c std::string slot
             uint8_t m_printerOsToken_raw[4];           // +0x120 std::string slot
-            uint8_t pad_124[0x4];                      // +0x124..0x127
+            uint8_t m_reserved124_[0x4];               // +0x124..0x127 alignment gap
             uint8_t m_printerOsJson_raw[0x18];         // +0x128
             float m_cameraDelay;                       // +0x140
             bool m_cameraStatus;                       // +0x144
             bool m_cameraVideoStatus;                  // +0x145
-            uint8_t pad_146[0x2];                      // +0x146..0x147
+            uint8_t m_reserved146_[0x2];               // +0x146..0x147 alignment gap
             uint8_t m_cameraJson_raw[0x18];            // +0x148
             bool m_wifiHotspotStatus;                  // +0x160
             bool m_wifiStationStatus;                // +0x161
@@ -146,7 +146,7 @@ public:
             bool m_lanModeStatus;                      // +0x163
             bool m_networkUdhcpcStatus;                // +0x164
             bool m_networkManualStatus;                // +0x165
-            uint8_t pad_166[0x2];                      // +0x166..0x167
+            uint8_t m_reserved166_[0x2];               // +0x166..0x167 alignment gap
             uint8_t m_networkIp_raw[4];                // +0x168 std::string slot
             uint8_t m_networkGateway_raw[4];           // +0x16c std::string slot
             uint8_t m_networkNetmask_raw[4];           // +0x170 std::string slot
@@ -158,10 +158,10 @@ public:
             float m_zProbeOffset;                      // +0x19c
             uint8_t m_leftExtruderOffsetJson_raw[0x18]; // +0x1a0
             bool m_webConsoleFirst;                    // +0x1b8
-            uint8_t pad_1b9[0x3];                      // +0x1b9..0x1bb
+            uint8_t m_reserved1B9_[0x3];               // +0x1b9..0x1bb alignment gap
             uint8_t m_webConsoleUser_raw[4];           // +0x1bc std::string slot
             uint8_t m_webConsolePass_raw[4];           // +0x1c0 std::string slot
-            uint8_t pad_1c4[0x4];                      // +0x1c4..0x1c7
+            uint8_t m_reserved1C4_[0x4];               // +0x1c4..0x1c7 alignment gap
             uint8_t m_webConsoleJson_raw[0x18];        // +0x1c8
             // +0x1e0..0x267 web-console-info/user block, named per
             // ff_batch9_config_str typed view (8B slots, offsets exact).
@@ -195,7 +195,7 @@ public:
             uint8_t m_platformJson_raw[0x18];          // +0x290
             bool m_updateTestEnv;                      // +0x2a8
             bool m_manualEnvLock;                      // +0x2a9
-            uint8_t pad_2aa[0x46];                     // +0x2aa..0x2ef
+            uint8_t m_reserved2AA_[0x46];              // +0x2aa..0x2ef reserved tail before m_mutex @+0x2f0
         } typed;
     };
     ffsdk::Mutex m_mutex; // +0x2f0

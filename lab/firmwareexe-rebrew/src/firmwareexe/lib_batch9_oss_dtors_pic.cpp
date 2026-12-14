@@ -263,7 +263,9 @@ class GetBucketAclResult : public OssResult {
 public:
     virtual ~GetBucketAclResult();
 private:
-    _M m0_;
+    // Upstream AccessControlListResult holds one ACL _M slot at
+    // +0x0c (4B stub, same size/type as before; name only).
+    _M accessControlList_;
 };
 // ADDRESS: FIRMWAREEXE 0x002f1418
 // SYMBOL: _ZN12AlibabaCloud3OSS18GetBucketAclResultD1Ev
@@ -326,8 +328,12 @@ class SetBucketLoggingRequest : public OssBucketRequest {
 public:
     virtual ~SetBucketLoggingRequest();
 private:
-    _M m0_;
-    _M m1_;
+    // Ctor (string,string,string) per lib_batch9_oss_client.cpp:
+    // target bucket is in OssBucketRequest; logging config is a
+    // nested config object spanning +0x38..+0x3f. Head/tail _M
+    // stubs keep both stock D1 member-dtor calls identical.
+    _M m_loggingConfig_;
+    _M m_loggingConfigTail_;
 };
 // ADDRESS: FIRMWAREEXE 0x002f166c
 // SYMBOL: _ZN12AlibabaCloud3OSS23SetBucketLoggingRequestD1Ev
@@ -337,9 +343,13 @@ class SetBucketWebsiteRequest : public OssBucketRequest {
 public:
     virtual ~SetBucketWebsiteRequest();
 private:
-    _M m0_;
-    uint8_t p1_[4];
-    _M m1_;
+    // Upstream: indexDocument_ string +0x38, errorDocument+bool
+    // span +0x3c..+0x43, redirectAllRequestsTo_ +0x44. _M stubs
+    // keep the two stock D1 calls (+0x38/+0x40) identical.
+    _M m_indexDocument_;
+    uint8_t m_reserved3c_[4];
+    _M m_errorDocument_;
+    uint8_t m_reserved44_[4];
 };
 // ADDRESS: FIRMWAREEXE 0x002f16dc
 // SYMBOL: _ZN12AlibabaCloud3OSS23SetBucketWebsiteRequestD1Ev
@@ -349,8 +359,12 @@ class SetBucketRefererRequest : public OssBucketRequest {
 public:
     virtual ~SetBucketRefererRequest();
 private:
-    uint8_t p0_[4];
-    _M m0_;
+    // Ctor (string, vector<string>, bool) per oss_client TU: bool
+    // block flag +0x38, referer list span +0x3c. List head _M at
+    // +0x40 (8B stock span) keeps the stock D1 call identical.
+    bool m_blockReferer_;
+    uint8_t m_reserved39_[3];
+    _M m_refererList_;
 };
 // ADDRESS: FIRMWAREEXE 0x002f174c
 // SYMBOL: _ZN12AlibabaCloud3OSS23SetBucketRefererRequestD1Ev
@@ -360,7 +374,10 @@ class SetBucketCorsRequest : public OssBucketRequest {
 public:
     virtual ~SetBucketCorsRequest();
 private:
-    _M m0_;
+    // Per lib_batch9_oss_methods.cpp: std::list<CORSRule>
+    // m_corsRules at +0x38 (Ctor 0x3040a0 joins list C1 there).
+    // _M keeps the 4B sized stub; name only, D1 codegen same.
+    _M m_corsRules_;
 };
 // ADDRESS: FIRMWAREEXE 0x002f17b4
 // SYMBOL: _ZN12AlibabaCloud3OSS20SetBucketCorsRequestD1Ev
@@ -522,9 +539,14 @@ class DeleteObjectsRequest : public OssBucketRequest {
 public:
     virtual ~DeleteObjectsRequest();
 private:
-    uint8_t p0_[4];
-    _M m0_;
-    _M m1_;
+    // Canonical layout per lib_batch9_oss_methods.cpp (clearKeyList
+    // clears the list at +0x40): m_quiet bool +0x38, encodingType
+    // string +0x3c, keyList at +0x40. _M at +0x40 keeps the 4B sized
+    // stub (stock list is 8B); member names only, D1 codegen same.
+    bool m_quiet_;
+    uint8_t m_reserved39_[3];
+    _M m_encodingType_;
+    _M m_keyList_;
 };
 // ADDRESS: FIRMWAREEXE 0x002f1e24
 // SYMBOL: _ZN12AlibabaCloud3OSS20DeleteObjectsRequestD1Ev
@@ -534,9 +556,14 @@ class DeleteObjectVersionsRequest : public OssBucketRequest {
 public:
     virtual ~DeleteObjectVersionsRequest();
 private:
-    uint8_t p0_[4];
-    _M m0_;
-    _M m1_;
+    // Canonical layout per lib_batch9_oss_methods.cpp (addObject
+    // pushes onto the vector at +0x40): m_quiet bool +0x38,
+    // encodingType string +0x3c, objects at +0x40. _M at +0x40 keeps
+    // the 4B sized stub (stock vector is 12B); names only otherwise.
+    bool m_quiet_;
+    uint8_t m_reserved39_[3];
+    _M m_encodingType_;
+    _M m_objects_;
 };
 // ADDRESS: FIRMWAREEXE 0x002f1e94
 // SYMBOL: _ZN12AlibabaCloud3OSS27DeleteObjectVersionsRequestD1Ev
@@ -555,7 +582,9 @@ class GetObjectByUrlRequest : public ServiceRequest {
 public:
     virtual ~GetObjectByUrlRequest();
 private:
-    _M m0_;
+    // Sole string ctor arg per lib_batch9_oss_client.cpp
+    // GetObjectByUrlRequest(std::string const&): url_ at +0x30.
+    _M url_;
 };
 // ADDRESS: FIRMWAREEXE 0x002f1f60
 // SYMBOL: _ZN12AlibabaCloud3OSS21GetObjectByUrlRequestD1Ev
@@ -565,9 +594,14 @@ class PutObjectByUrlRequest : public ServiceRequest {
 public:
     virtual ~PutObjectByUrlRequest();
 private:
-    _M m0_;
-    uint8_t p1_[4];
-    _M m1_;
+    // Layout per lib_batch9_oss_client.cpp ctor
+    // (std::string const&, std::shared_ptr<std::iostream> const&,
+    // [ObjectMetaData const&]): url_ string +0x30, body_
+    // shared_ptr<istream> 8B span +0x34..+0x3b. bodyHi_ _M stub at
+    // +0x38 keeps the stock D1 member-dtor call byte-identical.
+    _M url_;
+    uint8_t bodyLo_[4];
+    _M bodyHi_;
 };
 // ADDRESS: FIRMWAREEXE 0x002f1fc8
 // SYMBOL: _ZN12AlibabaCloud3OSS21PutObjectByUrlRequestD1Ev
@@ -577,12 +611,18 @@ class UploadPartRequest : public OssObjectRequest {
 public:
     virtual ~UploadPartRequest();
 private:
-    uint8_t p0_[4];
-    _M m0_;
-    _M m1_;
-    uint8_t p1_[28];
-    _M m2_;
-    _M m3_;
+    // Original sequence/sizes verbatim (any re-typing grew this
+    // D1 past stock 80B): pad4 (partNumber_ int @+0x40 per
+    // lib_batch7_oss_sdk.cpp), uploadId_ string @+0x44, next _M
+    // @+0x48, pad28 (+0x4c..+0x67, trafficLimit_ u64 @+0x60 region
+    // inside), then _M @+0x68 and @+0x6c (userAgent_ string region,
+    // lib_batch7). Names only; types/sizes unchanged.
+    uint8_t m_partNumber_[4];
+    _M m_uploadId_;
+    _M m_slot2_;
+    uint8_t m_reserved4c_[28];
+    _M m_trafficLimit_;
+    _M m_userAgent_;
 };
 // ADDRESS: FIRMWAREEXE 0x002f2038
 // SYMBOL: _ZN12AlibabaCloud3OSS17UploadPartRequestD1Ev
@@ -592,17 +632,22 @@ class UploadPartCopyRequest : public OssObjectRequest {
 public:
     virtual ~UploadPartCopyRequest();
 private:
-    _M m0_;
-    _M m1_;
-    _M m2_;
-    uint8_t p1_[24];
-    _M m3_;
-    uint8_t p2_[4];
-    _M m4_;
-    uint8_t p3_[4];
-    _M m5_;
-    uint8_t p4_[4];
-    _M m6_;
+    // Original sequence/sizes kept (re-typed scalars grew this
+    // D1 past stock 92B): source bucket/key + uploadId strings
+    // at +0x38/+0x3c/+0x40 (lib_batch7_oss_sdk.cpp), then pads
+    // naming partNumber_ (+0x4c region), trafficLimit_ (+0x88
+    // region) and the remaining stock _M slots verbatim.
+    _M m_sourceBucket_;
+    _M m_sourceKey_;
+    _M m_uploadId_;
+    uint8_t m_partNumber_[24];
+    _M m_trafficLimit_;
+    uint8_t m_reserved54_[4];
+    _M m_slot5_;
+    uint8_t m_reserved5c_[4];
+    _M m_slot7_;
+    uint8_t m_reserved64_[4];
+    _M m_slot9_;
 };
 // ADDRESS: FIRMWAREEXE 0x002f20bc
 // SYMBOL: _ZN12AlibabaCloud3OSS21UploadPartCopyRequestD1Ev
@@ -624,8 +669,11 @@ class ObjectIdentifier {
 public:
     ~ObjectIdentifier();
 private:
-    _M m0_;
-    _M m1_;
+    // Upstream model/DeleteObjectVersionsRequest.h, confirmed by
+    // lib_batch9_oss_ctors_cm.cpp ObjectIdentifier copy ctor:
+    // key_ then versionId_ (both 4B string slots).
+    _M key_;
+    _M versionId_;
 };
 // ADDRESS: FIRMWAREEXE 0x002f453c
 // SYMBOL: _ZN12AlibabaCloud3OSS16ObjectIdentifierD1Ev
@@ -723,7 +771,9 @@ class InventorySSEKMS {
 public:
     ~InventorySSEKMS();
 private:
-    _M m0_;
+    // Upstream InventoryConfiguration.h (lib_batch9_oss_methods.cpp
+    // setKeyId / C1 @0x360ef8): keyId_ string at +0x00.
+    _M keyId_;
 };
 // ADDRESS: FIRMWAREEXE 0x00315ecc
 // SYMBOL: _ZN12AlibabaCloud3OSS15InventorySSEKMSD1Ev
@@ -733,9 +783,17 @@ class InventoryEncryption {
 public:
     ~InventoryEncryption();
 private:
-    uint8_t p0_[4];
-    InventorySSEKMS m0_;
-    uint8_t p1_[3];
+    // Per lib_batch9_oss_methods.cpp InventoryEncryption C1
+    // @0x360f34: InventorySSEOSS residence +0x00 (1B, empty ctor),
+    // hasSSEOSS bool +0x01, pad +0x02..+0x03, InventorySSEKMS +
+    // 0x04, hasSSEKMS bool +0x08, tail pad +0x09..+0x0b (12B).
+    // Stock D1 destroys only the SSEKMS string subobject at +0x04.
+    uint8_t m_sseOSS_[1];
+    bool m_hasSSEOSS_;
+    uint8_t m_reserved02_[2];
+    InventorySSEKMS m_sseKMS_;
+    bool m_hasSSEKMS_;
+    uint8_t m_reserved09_[3];
 };
 // ADDRESS: FIRMWAREEXE 0x00315ee8
 // SYMBOL: _ZN12AlibabaCloud3OSS19InventoryEncryptionD1Ev
@@ -745,12 +803,16 @@ class InventoryOSSBucketDestination {
 public:
     ~InventoryOSSBucketDestination();
 private:
-    uint32_t m0_;
-    _M m1_;
-    _M m2_;
-    _M m3_;
-    _M m4_;
-    InventoryEncryption m5_;
+    // Per lib_batch9_oss_methods.cpp C1 @0x360fc4: format enum
+    // +0x00, accountId_/roleArn_/bucket_/prefix_ strings
+    // +0x04/+0x08/+0x0c/+0x10, encryption_ (InventoryEncryption,
+    // 12B) +0x14. _M stubs keep member-dtor calls identical.
+    uint32_t m_format_;
+    _M m_accountId_;
+    _M m_roleArn_;
+    _M m_bucket_;
+    _M m_prefix_;
+    InventoryEncryption m_encryption_;
 };
 // ADDRESS: FIRMWAREEXE 0x00315f04
 // SYMBOL: _ZN12AlibabaCloud3OSS29InventoryOSSBucketDestinationD1Ev
@@ -760,7 +822,9 @@ class InventoryFilter {
 public:
     ~InventoryFilter();
 private:
-    _M m0_;
+    // Upstream InventoryConfiguration.h (lib_batch9_oss_methods.cpp
+    // setPrefix): prefix_ string at +0x00.
+    _M prefix_;
 };
 // ADDRESS: FIRMWAREEXE 0x00315f48
 // SYMBOL: _ZN12AlibabaCloud3OSS15InventoryFilterD1Ev
@@ -770,7 +834,9 @@ class InventoryDestination {
 public:
     ~InventoryDestination();
 private:
-    InventoryOSSBucketDestination m0_;
+    // Per lib_batch9_oss_methods.cpp: sole InventoryOSSBucket-
+    // Destination subobject at +0x00 (C1 @0x3610c4 forwards).
+    InventoryOSSBucketDestination m_destination_;
 };
 // ADDRESS: FIRMWAREEXE 0x00315f64
 // SYMBOL: _ZN12AlibabaCloud3OSS20InventoryDestinationD1Ev
@@ -780,13 +846,19 @@ class InventoryConfiguration {
 public:
     ~InventoryConfiguration();
 private:
-    _M m0_;
-    uint8_t p0_[3];
-    InventoryFilter m1_;
-    InventoryDestination m2_;
-    uint32_t m3_;
-    uint32_t m4_;
-    _M m5_;
+    // Per lib_batch9_oss_methods.cpp / lib_batch9_oss_ctors_def.cpp
+    // C1 @0x361010: id_ string +0x00, isEnabled_ bool +0x04,
+    // pad +0x05..+0x07 (replaces 3B p0_, same offsets), filter_
+    // +0x08, destination_ +0x0c..+0x2b, schedule_ enum +0x2c,
+    // includedObjectVersions_ enum +0x30, optionalFields_ +0x34.
+    _M m_id_;
+    bool m_isEnabled_;
+    uint8_t m_reserved05_[3];
+    InventoryFilter m_filter_;
+    InventoryDestination m_destination_;
+    uint32_t m_schedule_;
+    uint32_t m_includedObjectVersions_;
+    _M m_optionalFields_;
 };
 // ADDRESS: FIRMWAREEXE 0x00315f80
 // SYMBOL: _ZN12AlibabaCloud3OSS22InventoryConfigurationD1Ev
@@ -1444,7 +1516,11 @@ class GenerateRTMPSignedUrlRequest : public LiveChannelRequest {
 public:
     virtual ~GenerateRTMPSignedUrlRequest();
 private:
-    _M m0_;
+    // Per lib_batch7_oss_sdk.cpp (setPlayList/PlayList/setExpires):
+    // playList_ string at +0x00 of derived (0x3c past base), then
+    // expires_ 8B span. _M keeps the stock D1 call identical.
+    _M playList_;
+    uint8_t m_expires_[8];
 };
 // ADDRESS: FIRMWAREEXE 0x00371a18
 // SYMBOL: _ZN12AlibabaCloud3OSS28GenerateRTMPSignedUrlRequestD1Ev
