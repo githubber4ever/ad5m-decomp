@@ -273,7 +273,11 @@ int sunxi_efuse_write(efuse_key_info_t *key_info)
 	}
 
 	if (len != 0) {
-		uint32_t val = *(uint32_t *)k_src & ((1U << (len * 8)) - 1U);
+		/* len < 4: read only len bytes; a uint32_t load may overread
+		 * past key_info->key_data. Zero-init then memcpy len bytes. */
+		uint32_t val = 0;
+		memcpy(&val, (void *)k_src, len);
+		val &= ((1U << (len * 8)) - 1U);
 		if (val != 0) {
 			if (efuse_uni_burn_key(k_dst, val) != 0)
 				return EFUSE_ERR_BURN_FAIL;
