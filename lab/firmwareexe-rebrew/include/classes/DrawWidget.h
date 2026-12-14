@@ -10,14 +10,21 @@
 
 class Ui_DrawWidget;
 
-// Layout s_0@+0x00, pad@+0x04, s_1@+0x14 (0x18B total) per
-// ff_batch9_struct_dtors.cpp EXCLUDE_OBJECT dtor (0x00150340);
-// canonical full spelling ff_batch11_print_wifi.cpp (ctor
-// _ZN10DrawWidgetC1E5QListI14EXCLUDE_OBJECTEP7QWidget @0x00245b38
-// mangling in .symtab below needs this exact unscoped name).
+// Layout per print_ui.cpp canonical EXCLUDE_OBJECT (interior
+// carved per updateExcludeList @0x13bbd4 / doAppExcludeObjects
+// @0x13c3cc element copies, 24B alloc): string Data* ctors at
+// +0x00/+0x14, two-string copy via ldmia/stmia {r0,r1} at
+// +0x08/+0x0c, strb flags at +0x04/+0x10 (ldrb [elem,#4]
+// @0x13bcee, [elem,#16] @0x13bcf2); dtor ff_batch9_struct_dtors.cpp
+// @0x00150340. Ctor _ZN10DrawWidgetC1E5QListI14EXCLUDE_OBJECTE
+// P7QWidget @0x00245b38 mangling below needs this exact name.
 struct EXCLUDE_OBJECT {
     std::string s_0;    // +0x00
-    uint8_t pad_04[0x10];
+    bool b_04;          // +0x04 (strb @0x13ca58/@0x13ba2a)
+    std::string s_2;    // +0x08 (ldmia/stmia copy @0x13ca48/@0x13ba1a)
+    std::string s_3;    // +0x0c
+    bool b_10;          // +0x10 (strb @0x13ca62/@0x13ba34)
+    uint8_t reserved_11[0x03]; // +0x11..+0x13 (no access evidenced)
     std::string s_1;    // +0x14
 };
 
@@ -169,6 +176,11 @@ public:
 // pointer word; on 64-bit hosts the sizes fail by design).
 #if __SIZEOF_POINTER__ == 4
 typedef char draw_assert_exclude_size[(sizeof(EXCLUDE_OBJECT) == 0x18) ? 1 : -1];
+typedef char draw_assert_exclude_b04[(__builtin_offsetof(EXCLUDE_OBJECT, b_04) == 0x04) ? 1 : -1];
+typedef char draw_assert_exclude_s2[(__builtin_offsetof(EXCLUDE_OBJECT, s_2) == 0x08) ? 1 : -1];
+typedef char draw_assert_exclude_s3[(__builtin_offsetof(EXCLUDE_OBJECT, s_3) == 0x0c) ? 1 : -1];
+typedef char draw_assert_exclude_b10[(__builtin_offsetof(EXCLUDE_OBJECT, b_10) == 0x10) ? 1 : -1];
+typedef char draw_assert_exclude_s1[(__builtin_offsetof(EXCLUDE_OBJECT, s_1) == 0x14) ? 1 : -1];
 typedef char draw_assert_ui[(__builtin_offsetof(DrawWidget, ui) == 0x14) ? 1 : -1];
 typedef char draw_assert_scaleX[(__builtin_offsetof(DrawWidget, m_scaleX) == 0x18) ? 1 : -1];
 typedef char draw_assert_x[(__builtin_offsetof(DrawWidget, m_x) == 0x20) ? 1 : -1];

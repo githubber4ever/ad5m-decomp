@@ -355,12 +355,14 @@ public:
 class Home : public QDialog {
 public:
     // ui +0x14 per canonical Ui::Home* (ff_batch11_dialogs.cpp
-    // Ui_Home::setupUi @0x65780, Home::ui; ff_batch11_mainwindow.cpp);
-    // pad[0x18] previously masked it. m_tempType @+0x1c evidenced by
-    // on_extruderL/on_platform stores below (asm this+0x1c). Stub
-    // base is vptr-only, so pad to +0x14 keeps absolute offsets.
-    uint8_t pad[0x14];
+    // Ui_Home::setupUi @0x65780, Home::ui; ff_batch11_mainwindow.cpp).
+    // m_serial @+0x18 / m_tempType @+0x1c per Home.h (ctor getInstance
+    // store @0x648a4; on_extruderL/on_platform stores below asm
+    // this+0x1c). Stub base is vptr-only (4B), so pad[0x10] lands ui
+    // at +0x14 (pad[0x14] previously masked m_serial and shifted ui).
+    uint8_t pad[0x10];
     Ui::Home *ui;           // +0x14
+    SerialObject *m_serial; // +0x18 (ctor getInstance store @0x648a4; Home.h)
     SetTempType m_tempType; // +0x1c
 
     bool checkNozzleTemperature();
@@ -606,7 +608,11 @@ void NetworkWifi::connectedEapWifi()
 // pad_3e9 sized to m_printSetInfo start is unchanged.
 struct EXCLUDE_OBJECT {
     std::string s_0;    // +0x00
-    uint8_t pad_04[0x10];
+    bool b_04;          // +0x04 (strb @0x13ca58/@0x13ba2a; print_ui.cpp)
+    std::string s_2;    // +0x08 (ldmia/stmia copy @0x13ca48/@0x13ba1a)
+    std::string s_3;    // +0x0c
+    bool b_10;          // +0x10 (strb @0x13ca62/@0x13ba34)
+    uint8_t reserved_11[0x03]; // +0x11..+0x13 (no access evidenced)
     std::string s_1;    // +0x14
 };
 
@@ -690,7 +696,12 @@ public:
 // pads keep absolute offsets): fail compile if the tail drifts.
 typedef char batch8_assert_printSetInfo[(offsetof(Print, m_printSetInfo) == 0x3ec) ? 1 : -1];
 typedef char batch8_assert_printExclude[(offsetof(Print, m_exclude) == 0x424) ? 1 : -1];
+typedef char batch8_assert_printExcludeObject_b04[(offsetof(EXCLUDE_OBJECT, b_04) == 0x04) ? 1 : -1];
+typedef char batch8_assert_printExcludeObject_s2[(offsetof(EXCLUDE_OBJECT, s_2) == 0x08) ? 1 : -1];
+typedef char batch8_assert_printExcludeObject_s3[(offsetof(EXCLUDE_OBJECT, s_3) == 0x0c) ? 1 : -1];
+typedef char batch8_assert_printExcludeObject_b10[(offsetof(EXCLUDE_OBJECT, b_10) == 0x10) ? 1 : -1];
 typedef char batch8_assert_printExcludeObject_s1[(offsetof(EXCLUDE_OBJECT, s_1) == 0x14) ? 1 : -1];
+typedef char batch8_assert_printExcludeObject_size[(sizeof(EXCLUDE_OBJECT) == 0x18) ? 1 : -1];
 
 // ADDRESS: FIRMWAREEXE 0x0012f024
 // SYMBOL: _ZN5Print17connectOrcaServerEb

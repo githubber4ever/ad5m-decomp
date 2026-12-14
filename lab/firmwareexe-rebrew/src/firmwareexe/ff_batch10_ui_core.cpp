@@ -414,6 +414,7 @@ class ShowFileList;
 class Settings;
 class Filament;
 class Home;
+class AutoCloseDialog;
 }
 
 class GuiderPrintState : public QDialog {
@@ -565,13 +566,17 @@ enum SetTempType {
 class Home : public QDialog {
 public:
     // ui +0x14 per ff_batch11_dialogs.cpp/ff_batch11_mainwindow.cpp
-    // (Ui::Home* ui; sizeof 0x28 allocation); m_tempType +0x1c per
-    // ff_batch8_settings_ui.cpp (on_extruderL/on_platform stores).
-    // +0x18 and the +0x20 tail stay unnamed pads (no evidenced name).
+    // (Ui::Home* ui; sizeof 0x28 allocation); m_serial +0x18 (ctor
+    // getInstance store @0x648a4, Home.h/ff_batch9_moc17.cpp),
+    // m_tempType +0x1c per ff_batch8_settings_ui.cpp
+    // (on_extruderL/on_platform stores), m_movie +0x20 (ctor
+    // new+QMovie store @0x648e6, Home.h). +0x24/+0x25 stay unnamed
+    // pads below (ctor strb 1 @0x64886/@0x6488e, no name evidenced).
     Ui::Home *ui;    // +0x14
-    uint8_t pad_18[4]; // +0x18
+    SerialObject *m_serial; // +0x18
     SetTempType m_tempType; // +0x1c
-    uint8_t pad_20[8];      // +0x20..+0x27 (sizeof = 0x28)
+    QMovie *m_movie;        // +0x20
+    uint8_t pad_24[0x28 - 0x24]; // +0x24..+0x27 (sizeof = 0x28)
     Home(QWidget *parent = 0);
     static Home *instHome;
 };
@@ -1085,6 +1090,7 @@ enum Machine_Status {
 class AutoCloseDialog : public QDialog {
 public:
     static AutoCloseDialog *instAutoCloseDialog;
+    Ui::AutoCloseDialog *ui; // +0x14 (AutoCloseDialog.h; ff_batch7_ui.cpp UiLabel4 view)
     AutoCloseDialog(QString text, int secs, QWidget *parent = 0);
 };
 
