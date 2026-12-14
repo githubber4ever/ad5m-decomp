@@ -109,6 +109,14 @@ public:
 
 class QTabWidget; // pointer slot only in MoreInfoUi below (ff_batch11_moreinfo.cpp canonical QTabWidget*)
 
+// Consolidated QToolButton definition (was forward-declared at the
+// ShowBigPicture cluster and defined only above UiMaintenanceDialog):
+// single complete type now serves UiUpdateFirmware, UiGuiderPrintState,
+// UiMaintenanceDialog and UiNetworkMode pointer slots. No member added;
+// QToolButton ctor cited at UiMaintenanceDialog below (PLT 0x2efc8).
+class QToolButton : public QWidget {
+};
+
 // SerialObject/MainWindow decl-only stubs sit adjacent to their
 // sole-owner clusters (MoreInfo/GlobalApplication) below.
 
@@ -413,8 +421,6 @@ void ShowBigPicture::copyFail() { sig_copyFailed(); }
 // SYMBOL: _Z25CameraVideoCopyProgressCBii
 void CameraVideoCopyProgressCB(int, int) {}
 
-class QToolButton; // complete definition below (sole owner: UiMaintenanceDialog)
-
 struct UiUpdateFirmware { // sole owner: UpdateFirmwareDialog @0x1804e8
     // Ui_UpdateFirmwareDialog::setupUi @0x180b0c stores in order
     // (store [ui,#off] before setObjectName; ctor PLT in parens):
@@ -599,9 +605,6 @@ enum Enum_Maintenance_Page { // sole owner: MaintenanceDialog @0x1a7eac
 // no body in this TU dereferences close or previous/next as
 // QToolButton, so adding the slot and narrowing the pointer
 // types is codegen-neutral (all slots are 4B pointers).
-class QToolButton : public QWidget {
-};
-
 struct UiMaintenanceDialog {
     QWidget *widget;       // +0 "widget" (QWidget ctor)
     QLabel *label;         // +4 "label" (QLabel ctor)
@@ -713,7 +716,7 @@ void ExtruderTypeInfo::on_toolButton_clicked() { close(); }
 
 // Forward decl for the ctor-evidenced Qt widget type used only as a
 // pointer slot below (4B pointer, so naming it cannot drift
-// offsets/codegen). QToolButton complete type is above (line ~609).
+// offsets/codegen). QToolButton complete type is above.
 class QPushButton;
 
 struct UiNetworkMode { // sole owner: NetworkMode @0x1e68a0
