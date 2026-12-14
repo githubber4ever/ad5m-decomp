@@ -17,6 +17,11 @@
 // `GuiderFilament::metaObject` anchors mismatch and are skipped).
 // Rename to moc_guiderFilament.cpp (STT_FILE camelCase) still needs
 // a bulk rehome of all three rows; filename stays until then.
+// Re-verified 2026-12-14 (nm -S: 0x14/0x44/0x10 B): same-file
+// `rebrew source rehome 0x26d430=.../moc_meta_object.cpp[:metaObject]`
+// still refuses ("does not define metaObject"), so neither the rename
+// nor absorbing the flanking GuiderStart/GuiderLevelPrint metaObject
+// rows from moc_meta_object.cpp can be rebound in this lane.
 // Neighbours GuiderStart @0x0026d3a8 (moc_meta_object.cpp) and
 // GuiderLevelPrint @0x0026d4f0 (moc_meta_object.cpp) must not merge
 // here despite VA contiguity: STT_FILE moc_guiderStart.cpp /
