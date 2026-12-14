@@ -107,6 +107,18 @@ public:
 // @0x002477b4; real-Qt QDialog head 0x14): ui +0x14
 // (Ui_ResumeDialog* new(20) str [r4,#20] @0x247b72, setupUi
 // @0x247ff8; setLabelText loads [r0,#20] then [ui,#12]/[ui,#16]).
+// Ui_ResumeDialog (setupUi @0x247ff8, 20B by five str [r4,#imm]
+// stores): +0x00 "widget" QWidget* (QWidget C1 PLT 0x313e8, str
+// [r4] @0x2480c0, string 0x39e884), +0x04 "title" QLabel* (QLabel
+// C1 PLT 0x30cd8 parent widget, str [r4,#4] @0x248160, string
+// 0x398a84), +0x08 "close" QToolButton* (C1 PLT 0x2efc8 parent
+// widget, str [r4,#8] @0x248232, string 0x39c19c), +0x0c "label"
+// QLabel* (QLabel C1 parent widget, str [r4,#0xc] @0x2482da,
+// string 0x39ed8c; setLabelText QLabel::setText via [ui,#12]
+// @0x2478a6/0x300f8, setPixmap via [ui,#12] @0x24783e),
+// +0x10 "icon" QLabel* (QLabel C1 parent widget, str [r4,#0x10]
+// @0x2484c4, string 0x3c7928; setLabelText setVisible via
+// [ui,#16] @0x24782e).
 // No other member store in ctor (r7/r8/r9 ctor args consumed by
 // setLabelText calls, not stored); total size 0x18 by ui tail.
 // Ctor: ResumeDialog(Icon_Type, QString, QString, QWidget*)
