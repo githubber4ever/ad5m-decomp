@@ -453,9 +453,15 @@ StatusDetail &StatusDetail::operator=(const StatusDetail &other) = default;
 // --- ffupserver::UpdateServerImpl tail (0x002ce4b4) ---
 namespace ffupserver {
 
+// Canonical per ff_batch10_o0_sdk2.cpp / ff_batch8_cloud_upserver.cpp
+// (result.body assigned curl chunk / strerror in NetworkManager
+// get/post/download, parsed as JSON in callers): string slot at
+// +0x04. checkDownloadResult @0x2ce4b4 only touches code (+0x00,
+// ldr [resp]) and passes resp+4 (adds r3,#4 @0x2ce4fa), so the
+// rename changes no codegen; offset/type unchanged.
 struct ResponseResult {
-    int code;
-    std::string msg;
+    int code;          // +0x00
+    std::string body;  // +0x04 (was msg)
 };
 
 class UpdateServerImpl {
@@ -472,8 +478,8 @@ int ffupserver::UpdateServerImpl::checkDownloadResult(int ret, const std::string
     int code = ret;
     if (code < 0 || (code == 0 && !isResponseCodeSuccess(resp.code))) {
         code = -1;
-        errorOccured(code, resp.msg);
-        fprintf(stderr, "download %s failed: %s\n", url.c_str(), resp.msg.c_str());
+        errorOccured(code, resp.body);
+        fprintf(stderr, "download %s failed: %s\n", url.c_str(), resp.body.c_str());
     } else if (code == 1) {
         fprintf(stderr, "download canceled\n");
     }

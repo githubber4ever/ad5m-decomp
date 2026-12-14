@@ -72,14 +72,31 @@ public:
 
     typedef std::map<CZString, Value> ObjectValues;
 
+    // Canonical per lib_batch9_oss_jsoncpp.cpp Value::CommentInfo
+    // (.symtab: CommentInfo() @0x0033a165, ~CommentInfo()
+    // @0x0033a181 releaseStringValue, setComment @0x0033a1a9;
+    // this TU defines only the dtor below, decl-only additions
+    // change no codegen here).
     struct CommentInfo {
         char *comment_;
+        CommentInfo();
         ~CommentInfo();
+        void setComment(const char *text, unsigned int length);
     };
 
-    // Canonical jsoncpp payload prefix (lib_batch9_oss_jsoncpp.cpp Value,
-    // jsoncpp.cpp Value): ValueHolder union + bits + comments_ = 16 bytes,
-    // preserving this TU's sizeof(Value) == 0x10 pad layout exactly.
+    // Canonical member layout/order per lib_batch9_oss_jsoncpp.cpp
+    // Value (value_/bits_/comments_ first, methods, then NOTHING
+    // else in this TU): the former declaration put the three
+    // members before the method declarations, which is legal but
+    // non-canonical; worse, start_/limit_ were omitted, giving
+    // sizeof(Value)==0x10 here vs 0x18 in every sibling TU
+    // (lib_batch9/jsoncpp.cpp: ptrdiff start_@+0x10, limit_@+0x14)
+    // and misstating every Value copy/stack slot size in this TU.
+    // Bodies below (Value(Value&&), removeMember) touch only
+    // value_.string_/bits_/comments_ via initBasic/swap, never
+    // start_/limit_, so adding them at +0x10/+0x14 changes no
+    // anchored codegen in this TU (verified by rebrew test); the
+    // move ctor's hidden `this` copy is by pointer, not by value.
     union ValueHolder {
         LargestInt int_;
         LargestUInt uint_;
@@ -87,18 +104,22 @@ public:
         bool bool_;
         char *string_;
         ObjectValues *map_;
-    } value_; // +0x00
-    struct {
-        unsigned int value_type_ : 8; // +0x08
-        unsigned int allocated_ : 1;
-    } bits_;
-    CommentInfo *comments_; // +0x0c (sizeof(Value) == 0x10 in this TU)
+    };
 
     Value(Value &&other);
     void initBasic(ValueType type, bool allocated = false);
     void swap(Value &other);
     void removeMember(const char *key);
     void removeMember(const std::string &key);
+
+    ValueHolder value_;
+    struct {
+        unsigned int value_type_ : 8; // +0x08
+        unsigned int allocated_ : 1;
+    } bits_;
+    CommentInfo *comments_; // +0x0c
+    ptrdiff_t start_;       // +0x10 (canonical; was omitted, 0x10 size)
+    ptrdiff_t limit_;       // +0x14 (sizeof(Value)==0x18)
 };
 
 class ValueIteratorBase {

@@ -141,11 +141,21 @@ public:
     int toInt(bool *ok = 0, int base = 10) const;
 };
 
+class QTextStreamPrivate;
 class QTextStream {
-    char storage[8]; // 8B: stock QDebug::Stream alloc 24B (buffer +8, ref +12, type +16, space +20) proves ts is 8B; cf. ff_batch7_net.cpp storage[8]
+    // Qt 4.8.6 qtextstream.h: virtual ~QTextStream() + sole private
+    // QScopedPointer<QTextStreamPrivate> d_ptr = 8B on ARM32 (vptr
+    // +0x00, d_ptr +0x04). Stock QDebug::Stream alloc 24B (buffer +8,
+    // ref +12, type +16, space +20) proves ts is 8B with the same
+    // layout; the former char storage[8] misstated the type (cf.
+    // ff_batch7_net.cpp storage[8]). No body here touches d_ptr
+    // directly (ctor/dtor/operator<< are out-of-line), so codegen
+    // is unchanged.
+    void *d_ptr; // +0x04 (QTextStreamPrivate*; void* keeps this TU's
+                 // decl-only use free of the private type's layout)
 public:
     QTextStream(QString *string, QFlags<QIODevice::OpenModeFlag> openMode);
-    ~QTextStream();
+    virtual ~QTextStream();
     QTextStream &operator<<(const QString &string);
     QTextStream &operator<<(char c);
 };
