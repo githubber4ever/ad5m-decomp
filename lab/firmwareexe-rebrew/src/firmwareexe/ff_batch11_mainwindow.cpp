@@ -37,11 +37,16 @@
 // (0x49674..0x59a0c, 4,872B by nm -S) are first-party MainWindow
 // FUNCTIONs, not LIBRARY: each matches RELOC individually under
 // this TU's stored Qt cflags (`rebrew test --symbol <mangled>
-// --va <VA> --size <nm size>`); they SKIP in whole-file test only
-// for missing toml SIZE rows. No third-party symbol is anchored
-// here, and no LIBRARY row is bound to this TU. Registering the
-// 22 rows (`source register`, dry-run functions=75) writes
-// rebrew-functions.toml, outside this lane's writable scope.
+// --va <VA> --size <nm size>`). Whole-file `rebrew test <file>`
+// currently stops at COMPILE ERROR (rebrew 6.154.0, lane-16
+// re-verified): the 22 unbound anchors have no toml row, so their
+// compile group falls back to project-default cflags (no Qt -I)
+// and `#include <QtCore/QCoreApplication>` fails before any
+// comparison; bound rows verify per-symbol as above. No
+// third-party symbol is anchored here, and no LIBRARY row is
+// bound to this TU. Registering the 22 rows (`source register`,
+// dry-run functions=75) writes rebrew-functions.toml, outside
+// this lane's writable scope.
 #include <QtCore/QCoreApplication>
 #include <QtCore/QMetaObject>
 #include <QtCore/QMutex>
@@ -168,20 +173,19 @@ public:
     // +0x38 locks doShotPicture, m_shotThreadMutex +0x80 guards
     // m_shotThreadStarted +0x9b (ctor strb 0 @0x230eb0). The
     // +0x08/+0x50 slots have no locker in any CameraFacade method,
-    // so they stay pad_mtx0/pad_mtx3 per the no-guess rule (24B
-    // Mutex type/offset is the verified part). m_cameraRunning
+    // so they are m_mutex0/m_mutex3 per camera_ui.cpp canonical
+    // (24B Mutex type/offset is the verified part; no name guessed
+    // beyond that TU's slot spelling). m_cameraRunning
     // +0x98, m_control +0x9c, total 0xa0. No member dereferenced
     // in this TU beyond the declared methods; offsets/sizes
-    // unchanged (pad1/pad2/tail bytes became typed Mutex/bool;
-    // +0x08 slot stays inside pad0: splitting it into its own
-    // named member inflates Singleton<CameraFacade>::instance
-    // new-size 0xa0->0xb8 in the three singleton-calling bodies
-    // here, verified 2026-12-14 -- ceiling: typed +0x08 slot
-    // needs that codegen quirk fixed first).
-    uint8_t pad0[0x20 - sizeof(QObject)]; // +0x08..+0x20 (incl. unnamed +0x08 Mutex slot, raw pad)
+    // unchanged. Typed +0x08 split re-verified 2026-12-14 lane-16
+    // (rebrew 6.154.0): doFacadeStopStreamer/doCloseCameraSync/
+    // slot_cameraNotifyEvent still RELOC-normalized match -- prior
+    // 0xa0->0xb8 new-size inflation does not reproduce.
+    ffsdk::Mutex m_mutex0;          // +0x08 (unnamed Mutex slot; 24B -> +0x20)
     ffsdk::Mutex m_openMutex;       // +0x20 (size 0x18 -> 0x38)
     ffsdk::Mutex m_shotMutex;       // +0x38 (doShotPicture MutexLocker)
-    ffsdk::Mutex pad_mtx3;          // +0x50 (unnamed Mutex slot)
+    ffsdk::Mutex m_mutex3;          // +0x50 (unnamed Mutex slot)
     ffsdk::Mutex m_runningMutex;    // +0x68 (size 0x18 -> 0x80)
     ffsdk::Mutex m_shotThreadMutex; // +0x80 (startShotPictureThread guard)
     bool m_cameraRunning;           // +0x98
