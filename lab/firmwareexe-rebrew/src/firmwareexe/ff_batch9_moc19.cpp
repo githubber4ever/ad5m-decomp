@@ -85,24 +85,41 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
+class QTimer;
+class SerialObject;
+// Stock UnloadFilament ctor _ZN14UnloadFilamentC1E12ExtruderTypeP7QWidget
+// @0x120018: ExtruderType arg stored at +0x30 ([r4,#48] @0x1201d0);
+// ui allocated+setupUi @0x12013c stored +0x14, SerialObject::getInstance
+// stored +0x1c @0x12017c, QTimer(24B) stored +0x18 @0x1201b2.
+// Enumerator names unattested here; tag only (mangling uses tag).
+enum ExtruderType { EXTRUDER_TYPE_0 = 0 };
+
 class UnloadFilament : public QWidget {
 public:
     static const QMetaObject staticMetaObject;
     // Layout per ff_batch11_dialogs.cpp canonical UnloadFilament
     // (ui+0x14 under real QWidget base; stub QWidget here is
-    // vptr-only, so pad keeps stock offsets). No member accessed
-    // in this TU; layout-only, codegen unchanged.
+    // vptr-only, so pad keeps stock offsets). Extended to +0x38
+    // per ctor/initWidget @0x11fa30 stores: +0x30 ExtruderType
+    // (ctor arg), +0x34 m_state, +0x38 zeroed in initWidget
+    // (str [r4,#56] @0x11fb4a; name unattested, neutral m_field38
+    // as in dialogs LoadFilament split). m_field24/+0x28 likewise
+    // only zero-init attested (@0x11fb46/@0x11fb48), names kept
+    // neutral per dialogs canonical. No member accessed in this
+    // TU; layout-only, codegen unchanged.
     uint8_t pad_00[0x10];
     struct Ui;
     Ui *ui;                        // +0x14
-    void *m_timer;                 // +0x18 QTimer* (dialogs canonical)
-    void *m_serial;                // +0x1c SerialObject*
+    QTimer *m_timer;               // +0x18 (was void*)
+    SerialObject *m_serial;        // +0x1c (was void*)
     int m_targetTemp;              // +0x20
-    int m_field24;                 // +0x24 (name per dialogs canonical)
+    int m_field24;                 // +0x24
     int m_field28;                 // +0x28
     bool m_isIdle;                 // +0x2c
-    uint8_t pad_2d[0x34 - 0x2d];
+    uint8_t pad_2d[0x30 - 0x2d];
+    ExtruderType m_extruderType;   // +0x30 (ctor arg @0x1201d0)
     int m_state;                   // +0x34
+    int m_field38;                 // +0x38
     void closeWidget();
     void doLoadProgress();
     void on_close_clicked();
