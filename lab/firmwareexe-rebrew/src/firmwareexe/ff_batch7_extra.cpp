@@ -25,6 +25,10 @@
 // ff_batch9_mocNN.cpp - do not fold them in here. All 22 rows share
 // identical -O2 cflags (rebrew-functions.toml); bodies unchanged.
 // Do not merge with -O0 ffsdk/OSS library TUs.
+// Note: the inline mqtt::callback stubs below also emit 6 weak
+// paho-mqtt-cpp LIBRARY symbols (0x00042fd8..0x00042ff8, 2B EXACT each;
+// plus callback D0 @0x00043010) bound in lib_batch8_mqttpp.cpp — they are
+// not first-party rows of this TU; do not rebind them here.
 
 // Qt::ConnectionType stub only in no-Qt mode; in Qt mode the
 // <QtCore/QString> include below pulls qnamespace.h defining it

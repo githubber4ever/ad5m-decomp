@@ -777,7 +777,13 @@ GlobalDomainManager::GlobalDomainManager(QObject *parent)
     m_rngState = nowMs() ^ reinterpret_cast<unsigned long>(this);
 }
 
-// Unanchored helper (GlobalDomainManager::nextRandom; used by calcNextRefreshMs):
+// Unanchored helper (GlobalDomainManager::nextRandom @0x001df264, 68B stock;
+// used by calcNextRefreshMs): body compiles to 64B here — instruction stream
+// identical to stock except the stock TU's 4B nop.w pool-alignment pad before
+// the literal pool (adr #28 vs #24). Anchoring needs a toml SIZE row (out of
+// scope here); without one per-file rebrew test falls back to default cflags
+// and the TU fails to compile. Verify via: rebrew test <this> --va 0x001df264
+// --symbol _ZN19GlobalDomainManager10nextRandomEv --size 68 <bound cflags>.
 uint64_t GlobalDomainManager::nextRandom()
 {
     m_rngState = m_rngState * 0x5851f42d4c957f2dULL + 0x14057b7ef767814fULL;
