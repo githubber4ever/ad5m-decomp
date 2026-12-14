@@ -110,6 +110,10 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x00272538
 // SYMBOL: _ZN5ffsdk10CommServerD1Ev
+// D0 @0x00272574 (30B, _ZN5ffsdk10CommServerD0Ev) is generated from
+// this definition; stacking a second anchor here names the same
+// declaration twice and rebrew skips the D0 record (cf. NetworkServerD0
+// below, same generated-from pattern).
 ffsdk::CommServer::~CommServer()
 {
     delete m_mutex;

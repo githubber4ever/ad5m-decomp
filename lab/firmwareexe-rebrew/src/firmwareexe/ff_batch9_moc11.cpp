@@ -60,7 +60,7 @@ struct QMetaObject {
 // ~QObject here: declaring it makes GCC emit local UFD D1/D0 thunks
 // for the vtable slots, shifting qt_static_metacall.part.0 relative
 // to its 8B thunk (cf. ff_batch9_moc05.cpp). Destructor slots 3/4
-// are key-function TU business (D1/D2 @0x23f508 in dialog TU).
+// are key-function TU business (D1/D2 @0x23f508 in app TU).
 class QObject {
 public:
     void *d_ptr; // +0x04 (QObjectData*; real Qt head vptr+d_ptr = 8B, cf. ff_batch9_moc03.cpp)
