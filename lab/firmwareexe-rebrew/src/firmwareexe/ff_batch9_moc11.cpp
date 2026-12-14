@@ -101,13 +101,18 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 // ================================================================
-// GuiderQrencode moc (0x00271b14-0x00271b6c, 2 functions)
+// GuiderQrencode moc (0x00271b14-0x00271b38, 2 bound functions;
+// 0x00271b40 qt_metacast in moc_metacast.cpp, 0x00271b6c qt_metacall
+// in moc_metacall.cpp; TU-local qt_metacall bridge below unbound)
 // ================================================================
 
 // Original TU moc_guiderQrencode.cpp (STT_FILE): qt_static_metacall
 // (.part.0 @0x00271b14 RELOC + full @0x00271b38 EXACT) is this TU;
 // qt_metacall (@0x00271b6c) is bound in moc_metacall.cpp and calls
 // the .part.0 body. Kept separate: rebrew bindings are per-VA.
+// The qt_metacall definition below is a TU-local bridge only (no
+// ADDRESS anchor, no TOML row here): it preserves the stock slot
+// order for the stub compile and must not gain an anchor here.
 // ADDRESS: FIRMWAREEXE 0x00271b14
 // SYMBOL: _ZN14GuiderQrencode18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0
 // ADDRESS: FIRMWAREEXE 0x00271b38

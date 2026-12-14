@@ -114,23 +114,9 @@ public:
     uint64_t nextFailBackoffMs();
 };
 
-// ADDRESS: FIRMWAREEXE 0x001df3b8
-// SYMBOL: _ZN19GlobalDomainManager17nextFailBackoffMsEv
-uint64_t GlobalDomainManager::nextFailBackoffMs()
-{
-    uint64_t delay = 3000;
-    for (uint32_t i = 0; i < m_failCount && delay < 15000; ++i) {
-        delay <<= 1;
-    }
-    if (delay > 15000) {
-        delay = 15000;
-    }
-    if (m_failCount < 32) {
-        ++m_failCount;
-    }
-    return delay;
-}
-
+// ================================================================
+// GlobalDomainManager (0x001df064-0x001df3b8, 2 functions, VA order)
+// ================================================================
 
 // ADDRESS: FIRMWAREEXE 0x001df064
 // SYMBOL: _ZN19GlobalDomainManager9isPullDueEv
@@ -148,4 +134,21 @@ bool GlobalDomainManager::isPullDue()
     gettimeofday(&tv, 0);
     uint64_t nowMs = static_cast<uint64_t>(tv.tv_sec) * 1000ULL + (tv.tv_usec / 1000);
     return nowMs >= m_nextRefreshMs;
+}
+
+// ADDRESS: FIRMWAREEXE 0x001df3b8
+// SYMBOL: _ZN19GlobalDomainManager17nextFailBackoffMsEv
+uint64_t GlobalDomainManager::nextFailBackoffMs()
+{
+    uint64_t delay = 3000;
+    for (uint32_t i = 0; i < m_failCount && delay < 15000; ++i) {
+        delay <<= 1;
+    }
+    if (delay > 15000) {
+        delay = 15000;
+    }
+    if (m_failCount < 32) {
+        ++m_failCount;
+    }
+    return delay;
 }
