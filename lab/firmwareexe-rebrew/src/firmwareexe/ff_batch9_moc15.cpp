@@ -14,21 +14,29 @@
 // (0x2c B), qt_metacall 0x270350 (0x26 B). The cross-method moc
 // split (moc_meta_object/moc_metacast/moc_metacall) is the verified
 // per-symbol layout in rebrew-functions.toml; only the two
-// qt_static_metacall VAs anchored below belong to this TU.
+// qt_static_metacall VAs anchored below are bound by this TU.
 // The unanchored qt_metacall definition at TU bottom is untracked
 // here (tracked copy owns 0x00270350 in moc_metacall.cpp); it is
 // load-bearing only as the IPA caller that produces the .part.1
 // split (see its own comment) -- removing it loses .part.1.
 // Consolidation blocked by file scope: merging this moc fragment into
-// moc_metacall.cpp (qt_metacall 0x00270350 owner) requires editing
-// that out-of-scope file, so the split is kept. NetworkMode siblings
-// (enableSwitch 0x001e68a0, on_reflash_clicked 0x001e68ac) bind in
-// ff_batch7_ui.cpp (-O2 project-default); ff_batch8_settings_ui.cpp
-// only lists NetworkMode:QDialog in its header -- no NetworkMode
-// declaration or body there. Consolidation re-verified 2026-12-14:
-// the moc fragment cannot merge into moc_metacall.cpp, and the
-// sibling methods cannot move here, without editing those
-// out-of-scope files and rebinding in rebrew-functions.toml
+// moc_metacall.cpp (qt_metacall 0x00270350 owner), or into the
+// metaObject owner moc_meta_object.cpp (0x002702f0) / qt_metacast owner
+// moc_metacast.cpp (0x00270324), requires editing those out-of-scope
+// files, so the split is kept. The dialog slots bind elsewhere:
+// enableSwitch 0x001e68a0 and on_reflash_clicked 0x001e68ac in
+// ff_batch7_ui.cpp (-O2 project-default; its NetworkMode view there
+// declares createPrintId() but defines it nowhere -- createPrintId
+// @0x001e63a0 has no toml row or body), while slot 0
+// on_switchMode_clicked @0x001e6540 (862B; .part.1 case 0 branches
+// there @0x270310) has no binding or definition in any TU yet --
+// decompiling it is first-party-matching work, not a TU move, so it
+// cannot be folded in here. Declaration-only NetworkMode views also
+// exist in settings_ui.cpp (pad + instNetworkMode, ctor declared) and,
+// header-comment only, ff_batch8_settings_ui.cpp (no NetworkMode
+// declaration or body there). Consolidation re-verified 2026-12-14:
+// no function can move between these files without editing the
+// out-of-scope owners and rebinding in rebrew-functions.toml
 // (rehome refuses C++ methods; rebind refuses .cpp -- see
 // ff_batch8_singletons.cpp header), so the split is retained.
 //
@@ -193,7 +201,10 @@ void _b9_seed_caller(int c, int id) { _b9_seed(c, id); if (c == 1) _b9_seed(0, i
 // (EXTRACT_ERROR) and the wrapper alone is 26B vs 8B. The in-TU
 // qt_metacall below (untracked here; tracked copy lives in
 // moc_metacall.cpp @0x270350) gives IPA the call edge that produces the
-// split, exactly as in sibling moc13/moc14 TUs.
+// split, as in sibling moc13/moc14 TUs (the tracked moc_metacall.cpp
+// copy instead dispatches via qt_static_metacall_part0(this, _id)
+// under __builtin_expect; the plain call here is the IPA edge this
+// TU needs, not a copy of that body).
 int NetworkMode::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
