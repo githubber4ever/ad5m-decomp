@@ -86,10 +86,12 @@ AlibabaCloud::OSS::Tag::Tag() {}
 
 // DownloadRecord (0x00316464, 1 functions)
 // Upstream ResumableDownloader.h DownloadRecord: opType/bucket/key/
-// filePath/mtime strings (+0x00..+0x10), size/partSize uint64 @+0x14/
-// +0x18 (p0_ 20B), parts vector @+0x24, md5Sum @+0x28 (p1_ 8B =
-// rangeStart/rangeEnd int64), m5_ string. Renames are offset-identical
-// to m0_..m5_ (ctor calls string C1 at each slot); no access in TU.
+// filePath/mtime strings (+0x00..+0x10), size/partSize uint64 @+0x18/
+// +0x20 (p0_[4] align splice @+0x14), parts vector @+0x28, md5Sum
+// @+0x34 (p1_[8] @+0x2c is the parts tail, not the range pair, which
+// dtors TU places after md5Sum @+0x38/+0x40 and this TU omits).
+// Renames are offset-identical to m0_..m5_ (ctor calls string C1 at
+// each slot); no access in TU.
 class DownloadRecord {
 public:
     DownloadRecord();
@@ -102,9 +104,10 @@ private:
     // +0x14..+0x28 carved per lib_batch9_oss_dtors.cpp DownloadRecord
     // (D1 @0x3164bc: m_size_/m_partSize_ uint64 @+0x18/+0x20 trivial,
     // m_parts_ @+0x28, m_md5Sum_ @+0x34). 8B words for the uint64 pair
-    // (align 4 in dtors TU via pad0_[4] @+0x14), range pair @+0x2c
-    // (dtors m_rangeStart_/m_rangeEnd_ @+0x38/+0x40 past md5Sum tail
-    // omitted here: ctor touches only through md5Sum).
+    // (align 4 in dtors TU via pad_sizeAlign_[4] @+0x14); p1_[8] below
+    // is the m_parts_ tail @+0x2c..+0x34 (dtors m_rangeStart_/
+    // m_rangeEnd_ @+0x38/+0x40 past md5Sum omitted here: ctor touches
+    // only through md5Sum).
     uint8_t p0_[4];
     uint64_t m_size_;     // +0x18
     uint64_t m_partSize_; // +0x20
@@ -119,8 +122,8 @@ AlibabaCloud::OSS::DownloadRecord::DownloadRecord() {}
 // MultiCopyRecord (0x0031660c, 1 functions)
 // Upstream ResumableCopier.h MultiCopyRecord: opType/uploadID/
 // srcBucket/srcKey/bucket/key/mtime strings (+0x00..+0x18), size/
-// partSize uint64 @+0x1c/+0x20 (p0_ 20B), md5Sum @+0x24. Offset-
-// identical to former m0_..m7_; no access in TU.
+// partSize uint64 @+0x20/+0x28 (p0_[4] align splice @+0x1c), md5Sum
+// @+0x30. Offset-identical to former m0_..m7_; no access in TU.
 class MultiCopyRecord {
 public:
     MultiCopyRecord();
@@ -196,8 +199,8 @@ AlibabaCloud::OSS::Bucket::Bucket() {}
 // UploadRecord (0x0032557c, 1 functions)
 // Upstream ResumableUploader.h UploadRecord: opType/uploadID/
 // filePath/bucket/key/mtime strings (+0x00..+0x14), size/partSize
-// uint64 @+0x18/+0x1c (p0_ 16B), md5Sum @+0x20. Offset-identical to
-// former m0_..m6_; no access in TU.
+// uint64 @+0x18/+0x20 (no align splice; uint64 align 4 here),
+// md5Sum @+0x28. Offset-identical to former m0_..m6_; no access in TU.
 class UploadRecord {
 public:
     UploadRecord();
@@ -444,7 +447,7 @@ AlibabaCloud::OSS::DeleteMarkerSummary::DeleteMarkerSummary() {}
 
 // ObjectSummary (0x00364574, 1 functions)
 // Upstream ListObjectsResult.h ObjectSummary: key_/eTag_ strings
-// @+0x00/+0x04, size_ int64 @+0x08 (p0_ 8B), lastModified_/
+// @+0x00/+0x04, size_ int64 @+0x08 (m_size_), lastModified_/
 // storageClass_/type_ strings @+0x10/+0x14/+0x18, owner_ @+0x1c
 // (ctor 0x364574: Owner C1 bl 0x316a24 at +0x1c). restoreInfo_
 // string @+0x20 omitted: ctor touches only through owner_ here.
