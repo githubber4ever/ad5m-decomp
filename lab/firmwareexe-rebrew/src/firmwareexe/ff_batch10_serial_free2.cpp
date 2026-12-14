@@ -136,7 +136,8 @@ enum QtMsgType {
     QtDebugMsg = 0,
     QtWarningMsg = 1,
     QtCriticalMsg = 2,
-    QtFatalMsg = 3
+    QtFatalMsg = 3,
+    QtSystemMsg = QtCriticalMsg // +0x02 alias per Qt 4.8.6 qglobal.h:1881
 };
 
 // Qt 4.8.6 qdebug.h Stream: QTextStream ts (sole member

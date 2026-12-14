@@ -164,6 +164,15 @@ private:
 // This TU evidences: mqttVersion_ +0x40 (str [r4,#0x40] @0x3775b6),
 // connectProperties_ +0x5c (&props_.c_struct() str [r4,#0x5c]
 // @0x3775b4), httpProxyPtr_ +0x70 (str [r4,#0x70] @0x3775ee).
+// opts_ below projects MQTTAsync_connectOptions v5 (paho-mqtt-c
+// 1.3.13 MQTTAsync.h): struct_id/struct_version/keepAliveInterval
+// +0x00/+0x04/+0x08, cleansession_ +0x0c, maxInflight_ +0x10,
+// willPtr_ +0x14, userNamePtr_/passwordPtr_ +0x18/+0x1c,
+// connectTimeout_ +0x20, serversPtr_ +0x24, ssl_ptr_ +0x28,
+// onSuccess_/onFailure_/context_/serverURIcount_ +0x2c/+0x30/+0x34/
+// +0x38, MQTTVersion +0x40 slots follow. The uint8_t gaps spell
+// only the scalar slots not named by any accessor in either TU;
+// their upstream names are MQTTAsync_connectOptions fields above.
 class connect_options {
 public:
     void set_properties(const properties& props);
@@ -176,30 +185,30 @@ private:
     // opts_ (MQTTAsync_connectOptions, v5) projection: only the
     // pointer slots named by set_will/update_c_struct are typed;
     // the remaining bytes are scalar C-struct fields.
-    uint8_t pad0_[0x0c];          // +0x00..+0x0b
+    uint8_t head0_[0x0c];         // +0x00..+0x0b struct_id/version/keepAliveInterval (MQTTAsync_connectOptions)
     int cleansession_;            // +0x0c (lib_batch8_mqttpp.cpp)
-    uint8_t pad0c_[0x04];         // +0x10..+0x13
+    int maxInflight_;             // +0x10 (MQTTAsync_connectOptions maxInflight)
     void* willPtr_;               // +0x14 (set_will str [r4,#20])
     const char* userNamePtr_;     // +0x18 (update_c_struct)
     const char* passwordPtr_;     // +0x1c (update_c_struct)
-    uint8_t pad1c_[0x04];         // +0x20..+0x23
+    int connectTimeout_;          // +0x20 (MQTTAsync_connectOptions connectTimeout)
     void* serversPtr_;            // +0x24 (update_c_struct)
     void* ssl_ptr_;               // +0x28 (lib_batch8_mqttpp.cpp)
-    uint8_t pad28_[0x14];         // +0x2c..+0x3f
+    uint8_t tail28_[0x14];        // +0x2c..+0x3f onSuccess/onFailure/context/serverURIcount (MQTTAsync_connectOptions)
     int mqttVersion_;             // +0x40
     int automaticReconnect_;      // +0x44
     int minRetryInterval_;        // +0x48
     int maxRetryInterval_;        // +0x4c
-    uint8_t pad4c_[0x08];         // +0x50..+0x57
+    uint8_t binarypwd_[0x08];     // +0x50..+0x57 binarypwd {len,data} (MQTTAsync_connectOptions)
     int cleanstart_;              // +0x58
     MQTTProperties* connectProperties_; // +0x5c
-    void* willOptionsPtr_;        // +0x60 (set_will conditional str)
-    uint8_t pad60_[0x0c];         // +0x64..+0x6f
+    MQTTProperties* willProperties_; // +0x60 (MQTTAsync_connectOptions willProperties; set_will conditional str)
+    uint8_t tail60_[0x0c];        // +0x64..+0x6f onSuccess5/onFailure5/httpHeaders (MQTTAsync_connectOptions)
     const char* httpProxyPtr_;    // +0x70 (str [r4,#0x70] @0x3775ee)
     const char* httpsProxyPtr_;   // +0x74 (str [r4,#0x74] @0x37760e)
     uint8_t will_[0x40];          // +0x78..+0xb7 (will_options bytes)
     ssl_options ssl_;             // +0xb8 (ctor +0xb8 @0x377aac)
-    uint8_t pad118_[0x13c - 0xb8 - sizeof(ssl_options)]; // -> +0x13c
+    uint8_t tail118_[0x13c - 0xb8 - sizeof(ssl_options)]; // -> +0x13c
     void* userName_;              // +0x13c buffer_ref buf
     int userNameLen_;             // +0x140 buffer_ref len
     void* password_;              // +0x144 buffer_ref buf

@@ -7,6 +7,8 @@
 // (Removing the duplicate body was verified to break .part.0 emission:
 // GCC only clones qt_static_metacall when qt_metacall calls it in-TU.)
 
+#include <stdint.h>
+
 struct QMetaObject {
     // Stock Qt 4.8.6 QMetaObject is 16B: _ZN20UpdateFirmwareDialog16staticMetaObjectE
     // @0x3df8d8 is 16B OBJECT .rodata; upstream qobjectdefs.h nests
@@ -59,7 +61,10 @@ public:
 // qt_static_metacall case order 0..2 (0x0026cef0/.part.0 + 0x0026cf08).
 class QTextEdit;
 struct UiUpdateFirmware {
-    unsigned char pad_00[0x18];
+    // Canonical per ff_batch7_ui.cpp UiUpdateFirmware (sole owner
+    // UpdateFirmwareDialog @0x1804e8): pad_00[0x18] before the
+    // description slot; uint8_t spelling matches the canonical TU.
+    uint8_t pad_00[0x18];
     QTextEdit *description; // +0x18 (canonical per ff_batch7_ui.cpp UiUpdateFirmware::description, setupUi @0x180b0c; setDescription @0x001804e8 ldr [ui,#0x18]; not accessed here)
 };
 class UpdateFirmwareDialog : public QDialog {

@@ -424,17 +424,18 @@ int Serial::close()
 
 // Canonical per ff_batch11_dialogs.cpp License (QDialog base
 // _ZTI7License -> _ZTI7QDialog): Ui::License* ui at +0x14 with
-// textEdit (QTextEdit*) at Ui+0x04. This TU's License is otherwise
-// pad-only; on_up/down_pressed touch only ui->textEdit(+0x04).
+// plainTextEdit (QTextEdit*) at Ui+0x04 (ff_batch11_dialogs.cpp
+// Ui::License::plainTextEdit). This TU's License is otherwise
+// pad-only; on_up/down_pressed touch only ui->plainTextEdit(+0x04).
 // NOTE: spelling `class License : public QDialog` (this TU's stub
-// QWidget has 11 virtuals + setVisible) shifts ui->textEdit
+// QWidget has 11 virtuals + setVisible) shifts ui->plainTextEdit
 // addressing by one byte and drops both slots to NEAR_MATCHING
 // (verified) — keep the flat pad spelling here.
 class License {
 public:
     struct Ui {
-        void *pad0; // +0x00 (Ui::License pad_00[0x04], ff_batch11_dialogs.cpp)
-        QTextEdit *textEdit; // +0x04 (Ui::License::textEdit)
+        uint8_t pad_00[0x04]; // +0x00 (Ui::License pad_00[0x04], ff_batch11_dialogs.cpp)
+        QTextEdit *plainTextEdit; // +0x04 (Ui::License::plainTextEdit)
     };
     uint8_t pad[0x14]; // QDialog head (first derived member ui @+0x14)
     Ui *ui; // +0x14 (Ui::License* in defining TU)
@@ -446,7 +447,7 @@ public:
 // ADDRESS: FIRMWAREEXE 0x001991cc
 void License::on_down_pressed()
 {
-    QScrollBar *sb = ui->textEdit->verticalScrollBar();
+    QScrollBar *sb = ui->plainTextEdit->verticalScrollBar();
     sb->setValue(sb->value() + 10);
     QCoreApplication::processEvents();
 }
@@ -454,7 +455,7 @@ void License::on_down_pressed()
 // ADDRESS: FIRMWAREEXE 0x001991f8
 void License::on_up_pressed()
 {
-    QScrollBar *sb = ui->textEdit->verticalScrollBar();
+    QScrollBar *sb = ui->plainTextEdit->verticalScrollBar();
     if (sb->value() > 0) {
         int v = sb->value() - 10;
         sb->setValue(v < 0 ? 0 : v);

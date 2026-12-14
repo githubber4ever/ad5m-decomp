@@ -36,7 +36,7 @@ struct stepper {
     struct timer time;          /* 0x00..0x0B */
     uint32_t interval;          /* 0x0C */
     int16_t add;                /* 0x10 */
-    uint16_t pad0;              /* 0x12 */
+    uint16_t reserved12;        /* 0x12 alignment gap before count (Klipper stepper.h) */
     uint32_t count;             /* 0x14 */
     uint32_t next_step_time;    /* 0x18 */
     uint32_t step_pulse_ticks;  /* 0x1C */
