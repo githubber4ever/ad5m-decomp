@@ -319,13 +319,6 @@ bool ffsdk::Utils::endWith(const std::string &str, const std::string &suffix, bo
 {
     if (suffix.empty())
         return true;
-    // Stock @0x27b554 has no str.size()<suffix.size() guard (size_t
-    // diff wraps, then operator[] reads OOB) -- see endWith twin
-    // @0x216eb8. Guard here departs from stock bytes for suffix
-    // longer than str (previously UB); RELOC will lapse for that
-    // input class only, all other paths unchanged.
-    if (str.size() < suffix.size())
-        return false;
     size_t diff = str.size() - suffix.size();
     if (diff == 0)
         return false;
