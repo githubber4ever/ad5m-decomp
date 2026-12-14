@@ -44,7 +44,7 @@
 // and keeps every other Settings function RELOC/EXACT at its
 // recorded size. The real-Qt include block is therefore disabled;
 // re-enable only with a header change that restores those sizes.
-// Attribution: all 34 bound rows are first-party FUNCTION in
+// Attribution: all 34 file-bound rows are first-party FUNCTION in
 // rebrew-functions.toml (29 RELOC + 5 EXACT, 1574B), never
 // LIBRARY; Qt 4.8.6 is DT_NEEDED and its stub surface below is
 // declaration-only. 34 of 37 ADDRESS anchors are file-bound here
@@ -52,17 +52,14 @@
 // rows, 190B, with plain -O2 flags);
 // initSettingCalibrationWidget 0x756d8 (404B RELOC),
 // initSettingFilterWidget 0x7586c (680B RELOC) and
-// initSettingCameraWidget 0x75b14 (986B RELOC) are anchored here
-// but sourceless in toml (no file=/kind= binding yet) — toml
-// owner to backfill; never match-lib or retag as LIBRARY. Every
-// bound row carries an ADDRESS anchor in this TU.
-// Consolidation re-verified 2026-12-14: `rebrew source rehome
-// --dry-run 0x000756d8=src/firmwareexe/settings_ui.cpp` (and
-// 0x7586c/0x75b14) errors "no function row at FIRMWAREEXE.0x756d8":
-// the three rows are size/status/verification-only sourceless
-// entries with no file= binding, so there is no row to rehome
-// until the toml owner backfills file/kind/symbol. Their bodies
-// already live in this TU under plain -O2; do not rebind by hand.
+// initSettingCameraWidget 0x75b14 (986B RELOC) remain sourceless
+// verification rows (no file=/kind= binding). `rebrew source rehome`
+// cannot bind them ("no function row"), but `rebrew source register
+// src/firmwareexe/settings_ui.cpp` does backfill file/kind=FUNCTION/
+// symbol for all 37 anchors (verified 2026-12-14: RELOC preserved,
+// Game count 2519->2522); do that via the CLI, never by hand, and
+// never match-lib or retag as LIBRARY. Every bound row carries an
+// ADDRESS anchor in this TU.
 #if 0
 #include <QtCore/QString>
 #include <QtCore/QMetaObject>
