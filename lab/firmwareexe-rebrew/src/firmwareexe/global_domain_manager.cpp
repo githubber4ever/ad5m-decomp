@@ -105,7 +105,8 @@ struct region_domains {
 // +0x24 only), so no name is invented for it here.
 // Canonical layout cross-checked against ff_batch10_net_cloud.cpp
 // (full QObject-derived definition with trailing m_emptyDataCount
-// +0x58 / m_net +0x5c). Only nextFailBackoffMs is defined in this TU;
+// +0x58 / m_net +0x5c). Only isPullDue + nextFailBackoffMs are
+// defined in this TU;
 // member types are the canonical ones (pthread_t, QMutex{void *d;},
 // std::string, region_domains) so offsets are type-derived, not
 // placeholder-sized. nextFailBackoffMs touches only m_failCount
@@ -138,13 +139,12 @@ public:
     // Trailing members per canonical ff_batch10_net_cloud.cpp
     // (ctor 0x1dec3c: m_emptyDataCount=0, m_net=new AppNetworkManager(10);
     // dtor 0x1dfb24: delete m_net). Declared only here (forward-declared
-    // pointee): this TU defines only nextFailBackoffMs (+0x40), so these
-    // cannot churn its EXACT match; they keep sizeof/offsets canonical
+    // pointee): this TU defines only isPullDue + nextFailBackoffMs, so
+    // these cannot churn their matches; they keep sizeof/offsets canonical
     // for cross-TU agreement.
     uint32_t m_emptyDataCount; // +0x58, resetEmptyDataCount()
     class AppNetworkManager *m_net; // +0x5c, owned; deleted in ~GlobalDomainManager
 
-    region_domains getDomains();
     bool isPullDue();
     uint64_t nextFailBackoffMs();
 };

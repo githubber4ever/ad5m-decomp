@@ -1,10 +1,13 @@
 // TU layout: global Utils -O2 -std=gnu++11, single original TU Utils.cpp
 // (firmwareExe .symtab: Utils cluster 0x00216b18-0x00216f20; leftTrim
-// 0x216b18 through split 0x216f20 in VA order, all 9 same flags - see
+// 0x216b18 through split 0x216f20 in VA order, all 10 same flags - see
 // rebrew-functions.toml). Distinct from ffsdk::Utils (-O0, ff_batch8_ffsdk2.cpp
-// Utils.cpp block) and from Utils::isThreadExists 0x216f0c bound to
-// ff_batch7_controllers.cpp (-O2, Utils::isThreadExists declared there);
-// not merged here, and not redeclared here (binding-owned elsewhere).
+// Utils.cpp block). Utils::isThreadExists @0x00216f0c is the 10th
+// member, interleaved between endWith @0x00216eb8 and split @0x00216f20;
+// its body stays bound in ff_batch7_controllers.cpp (same -O2 flags, its
+// singleton decl there) -- rehoming it here needs a rebrew rebind (see
+// ff_batch7_controllers.cpp TU-boundary note), so only the decl below
+// (no body, no anchor) completes this class; decl-only emits no code.
 // Do not merge with -O0 ffsdk TUs: ::Utils (-O2 std::string helpers) and
 // ffsdk::Utils (-O0, ff_batch8_ffsdk2.cpp) are distinct classes with
 // distinct mangling (_ZN5Utils... vs _ZN5ffsdk5Utils...); neither is a
@@ -33,6 +36,9 @@ public:
     static bool endWith(const std::string &str, const std::string &suffix, bool ignoreCase);
     static std::vector<std::string> split(const std::string &str);
     static std::string combine(const std::string &dir, const std::string &name);
+    // Body @0x00216f0c bound in ff_batch7_controllers.cpp (see header);
+    // declared here so this TU's class spelling is complete. No body.
+    static bool isThreadExists(unsigned long tid);
 };
 
 // ADDRESS: FIRMWAREEXE 0x00216b18
