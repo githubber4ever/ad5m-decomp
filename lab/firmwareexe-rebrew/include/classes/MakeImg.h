@@ -63,6 +63,16 @@ public:
     // slot[54] @ 0x00030754: QDialog::done(int)
     // slot[55] @ 0x0002f3a8: QDialog::accept()
     // slot[56] @ 0x0002f8fc: QDialog::reject()
+    // 264B _ZTV @0x3e3150 = 2 header words + 57 primary slots + 7-word
+    // secondary (QWidget subobject, offset -8) group; slots[57+] below
+    // verified against raw .rodata words (classes-rtti.json lists
+    // primary slots only). Thunk targets already in Discovered below.
+    // sec hdr    @ 0x003e323c: -8 (0xfffffff8), ZTI @0x003e3144
+    // sec slot[0] @ 0x001a8a9c: non-virtual thunk to MakeImg::~MakeImg() (D1, _ZThn8_N7MakeImgD1Ev)
+    // sec slot[1] @ 0x001a8ab8: non-virtual thunk to MakeImg::~MakeImg() (D0, _ZThn8_N7MakeImgD0Ev)
+    // sec slot[2] @ 0x0002e6e4: non-virtual thunk to QWidget::devType() const (_ZThn8_NK7QWidget7devTypeEv)
+    // sec slot[3] @ 0x0002ebb8: non-virtual thunk to QWidget::paintEngine() const (_ZThn8_NK7QWidget11paintEngineEv)
+    // sec slot[4] @ 0x000303e8: non-virtual thunk to QWidget::metric(QPaintDevice::PaintDeviceMetric) const (_ZThn8_NK7QWidget6metricEN12QPaintDevice17PaintDeviceMetricE)
 
     // --- Discovered methods (.symtab) ---
     // 0x001a88fc (416 B) _ZN7MakeImgD1Ev

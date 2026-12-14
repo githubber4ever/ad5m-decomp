@@ -63,6 +63,16 @@ public:
     // slot[54] @ 0x00030754: QDialog::done(int)
     // slot[55] @ 0x0002f3a8: QDialog::accept()
     // slot[56] @ 0x0002f8fc: QDialog::reject()
+    // 264B _ZTV @0x3d8a58 = 2 header words + 57 primary slots + 7-word
+    // secondary (QWidget subobject, offset -8) group; slots[57+] below
+    // verified against raw .rodata words (classes-rtti.json lists
+    // primary slots only). Thunk targets already in Discovered below.
+    // sec hdr    @ 0x003d8b44: -8 (0xfffffff8), ZTI @0x003d8a4c
+    // sec slot[0] @ 0x000d22fc: non-virtual thunk to WaitMovieDialog::~WaitMovieDialog() (D1, _ZThn8_N15WaitMovieDialogD1Ev)
+    // sec slot[1] @ 0x000d2318: non-virtual thunk to WaitMovieDialog::~WaitMovieDialog() (D0, _ZThn8_N15WaitMovieDialogD0Ev)
+    // sec slot[2] @ 0x0002e6e4: non-virtual thunk to QWidget::devType() const (_ZThn8_NK7QWidget7devTypeEv)
+    // sec slot[3] @ 0x0002ebb8: non-virtual thunk to QWidget::paintEngine() const (_ZThn8_NK7QWidget11paintEngineEv)
+    // sec slot[4] @ 0x000303e8: non-virtual thunk to QWidget::metric(QPaintDevice::PaintDeviceMetric) const (_ZThn8_NK7QWidget6metricEN12QPaintDevice17PaintDeviceMetricE)
 
     // --- Discovered methods (.symtab) ---
     // 0x000d2128 (8 B) _ZN15WaitMovieDialog12setLabelTextE7QString

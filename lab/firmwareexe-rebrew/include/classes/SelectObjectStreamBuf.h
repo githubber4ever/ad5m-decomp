@@ -2,6 +2,15 @@
 #define REBREW_SCAFFOLD_SELECTOBJECTSTREAMBUF_H
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x0069e424) & vtable (_ZTV @ 0x0069e350)
+// _ZTI21SelectObjectStreamBuf @0x69e424 12B OBJECT WEAK .data.rel.ro
+// sec22 (single-inheritance -> basic_streambuf_proxy<char,...> @+0x0);
+// _ZTV21SelectObjectStreamBuf @0x69e350 64B OBJECT WEAK sec22 =
+// 2 header words + 14 slots below (slot0/1 = D1/D0 @0x36802c/0x368068,
+// slot12 = own xsputn @0x36752c, rest inherited proxy slots).
+// Ctor _ZN21SelectObjectStreamBufC1ERSdi @0x3671bc (96B):
+// SelectObjectStreamBuf(std::basic_iostream<char,...>&, int).
+// Scaffold only: base type is not declared in this header, so it
+// does not parse standalone; include the OSS streambuf header first.
 class SelectObjectStreamBuf : public AlibabaCloud::OSS::basic_streambuf_proxy<char, std::char_traits<char> > /* +0x0 */ {
 public:
     // --- Virtual table slots ---

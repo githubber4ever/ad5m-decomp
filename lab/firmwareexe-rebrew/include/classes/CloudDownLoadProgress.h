@@ -67,6 +67,16 @@ public:
     // slot[54] @ 0x00030754: QDialog::done(int)
     // slot[55] @ 0x0002f3a8: QDialog::accept()
     // slot[56] @ 0x0002f8fc: QDialog::reject()
+    // 264B _ZTV @0x3dcb98 = 2 header words + 57 primary slots + 7-word
+    // secondary (QWidget subobject, offset -8) group; slots[57+] below
+    // verified against raw .rodata words (classes-rtti.json lists
+    // primary slots only). Thunk targets already in Discovered below.
+    // sec hdr    @ 0x003dcc84: -8 (0xfffffff8), ZTI @0x003dcb88
+    // sec slot[0] @ 0x0012e30c: non-virtual thunk to CloudDownLoadProgress::~CloudDownLoadProgress() (D1, _ZThn8_N21CloudDownLoadProgressD1Ev)
+    // sec slot[1] @ 0x0012e328: non-virtual thunk to CloudDownLoadProgress::~CloudDownLoadProgress() (D0, _ZThn8_N21CloudDownLoadProgressD0Ev)
+    // sec slot[2] @ 0x0002e6e4: non-virtual thunk to QWidget::devType() const (_ZThn8_NK7QWidget7devTypeEv)
+    // sec slot[3] @ 0x0002ebb8: non-virtual thunk to QWidget::paintEngine() const (_ZThn8_NK7QWidget11paintEngineEv)
+    // sec slot[4] @ 0x000303e8: non-virtual thunk to QWidget::metric(QPaintDevice::PaintDeviceMetric) const (_ZThn8_NK7QWidget6metricEN12QPaintDevice17PaintDeviceMetricE)
 
     // --- Discovered methods (.symtab) ---
     // 0x0012dea4 (22 B) _ZN21CloudDownLoadProgress10closeEventEP11QCloseEvent

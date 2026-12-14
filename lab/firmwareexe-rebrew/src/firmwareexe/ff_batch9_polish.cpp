@@ -62,7 +62,8 @@ class QToolButton : public QWidget {
 };
 
 // Binary: _ZTI10NetworkHot @0x3dab74 (12B) base is _ZTI7QDialog
-// @0x6a17f0; _ZTV10NetworkHot is 264B. QDialog derives from this TU's
+// @0x6a17f0; _ZTV10NetworkHot is 264B (57 primary + 5 secondary
+// slots). QDialog derives from this TU's
 // QWidget stub (vptr + QObjectData* d_ptr = 8B; QWidget adds no
 // members, so base size stays 8B) and the explicit pad restores the
 // stock 0x14 prefix (QWidgetData etc.), keeping m_wifi at +0x14 / ui
@@ -205,7 +206,9 @@ struct Ui_NetworkHot {
 // ============================================================
 
 // Binary: _ZTI10NetworkHot @0x3dab74 (12B) base _ZTI7QDialog,
-// _ZTV10NetworkHot 264B (QDialog-derived, 64 slots).
+// _ZTV10NetworkHot 264B (QDialog-derived: 2 header words + 57
+// primary slots + 7-word secondary QWidget group at -8, i.e. 64
+// address-point slots total across both groups).
 namespace WIFINAMESPACE {
 class Wifi;
 }
