@@ -44,6 +44,13 @@ namespace AlibabaCloud {
 namespace OSS {
 namespace tinyxml2 {
 
+// Forward declaration only: XMLNode/XMLAttribute _memPool below is
+// MemPool* per upstream tinyxml2.h (aliyun-oss-cpp-sdk:965/1243) and
+// tinyxml2_extra.cpp; spelling it void* here was a conflicting
+// untyped-global spelling (same 4B slot, wrong pointee type). No
+// MemPool body/vtable is defined in this TU (18-slot XMLNode and
+// 2-slot XMLAttribute vtables unaffected; sizeof unchanged).
+class MemPool;
 class XMLDocument;
 class XMLElement;
 class XMLAttribute;
@@ -322,8 +329,10 @@ class __attribute__((visibility("hidden"))) XMLNode {
 public:
     // Stock layout (ctor 0x34ac9c, _ZTVN...XMLNodeE 0x69e040 80B, 18 slots):
     // slots 0-11 To* (non-const then const), 12-14 pure ShallowClone/
-    // ShallowEqual/Accept, 15-16 virtual dtor (__cxa_pure_virtual in
-    // abstract base vtable, derived D1/D0 in concrete vtables), 17 ParseDeep. The
+    // ShallowEqual/Accept, 15-16 virtual dtor (NULL,NULL in abstract
+    // base vtable per .data.rel.ro dump at 0x69e040+0x3c/0x40; GCC
+    // emits NULL for a pure virtual dtor, not __cxa_pure_virtual;
+    // derived D1/D0 in concrete vtables), 17 ParseDeep. The
     // dtor must be declared between Accept and ParseDeep: declaring it
     // first would shift every slot by 2. Members below keep identical
     // offsets/sizes (vptr +0x00 .. _memPool +0x30, total 0x34).
@@ -337,7 +346,7 @@ public:
     XMLNode *_prev;          // +0x24
     XMLNode *_next;          // +0x28
     void *_userData;         // +0x2c
-    void *_memPool;          // +0x30 (total 0x34)
+    MemPool *_memPool;       // +0x30 (total 0x34)
 
     XMLDocument *GetDocument();
     virtual XMLElement *ToElement();
@@ -355,10 +364,11 @@ public:
     virtual XMLNode *ShallowClone(XMLDocument *document) const = 0;
     virtual bool ShallowEqual(const XMLNode *compare) const = 0;
     virtual bool Accept(XMLVisitor *visitor) const = 0;
-    // Pure: binary _ZTV...XMLNodeE 0x69e040 slots 15-16 are both
-    // __cxa_pure_virtual (PLT 0x314dc; derived vtables put concrete
-    // D1/D0 there); a non-pure dtor would
-    // emit weak D1/D0 entries in this abstract base vtable instead.
+    // Pure: binary _ZTV...XMLNodeE 0x69e040 slots 15-16 are NULL
+    // (0x69e07c/0x69e080 dumps; slots 12-14 are __cxa_pure_virtual
+    // PLT 0x314dc; derived vtables put concrete D1/D0 at 15-16);
+    // a non-pure dtor would emit weak D1/D0 entries in this
+    // abstract base vtable instead.
     virtual ~XMLNode() = 0;
     virtual char *ParseDeep(char *p, StrPair *parentLeaving, int *lineNum);
     const XMLNode *Parent() const;
@@ -629,7 +639,7 @@ public:
     mutable StrPair _value;  // +0x10 (12 bytes; upstream mutable)
     int _parseLineNum;       // +0x1c
     XMLAttribute *_next;     // +0x20
-    void *_memPool;          // +0x24
+    MemPool *_memPool;       // +0x24
 
     const XMLAttribute *Next() const;
 };
