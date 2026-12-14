@@ -379,14 +379,16 @@ public:
     // Names/offsets per canonical ff_batch11_dialogs.cpp
     // LoadFilament (doLoadProgress @0x11ad54: ++,[+0x24]>2 and
     // ++/s,[+0x28]>0x190/>0x258; showFilamentType @0x11a638
-    // =0x12c at +0x3c). +0x38 keeps m_field38: canonical TU
-    // spells initWidget =40 there with no reader/name evidence.
+    // =0x12c at +0x3c). +0x38 renamed m_field38->m_stateCountdown
+    // to match canonical LoadFilament: initWidget @0x11ab64
+    // str 40,[this+0x38], doLoadProgress @0x11b334 decrements
+    // +0x38 to <=0 -> state=5; int spelling/offsets unchanged.
     int m_retryCount;   // +0x24 (doLoadProgress @0x11ad54)
     int m_elapsedSec;   // +0x28 (doLoadProgress @0x11ad54)
     bool m_isIdle;      // +0x2c
     uint8_t pad_2d[0x34 - 0x2d];
     int m_state;        // +0x34 (ff_batch11_dialogs.cpp: LoadFilament::m_state)
-    int m_field38;      // +0x38 (initWidget =40, dialogs canonical)
+    int m_stateCountdown; // +0x38 (initWidget=40 @0x11abb8 str [r4,#0x38]; doLoadProgress @0x11b334 --/<=0)
     int m_extrudeAmount; // +0x3c (showFilamentType @0x11a638 =0x12c)
     Filament_Type m_filType; // +0x40 (ff_batch11_dialogs.cpp: LoadFilament::m_filType)
 

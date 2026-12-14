@@ -64,13 +64,22 @@ struct QWidgetData {
     uint32_t widget_attributes; // +0x04 (uint qwidget.h:118; changePrinterName tests bit 0x8000)
 };
 
+// Qt 4.8.6 qpaintdevice.h:109 QPaintDevice { vptr; ushort
+// painters; }: second base's vptr at +0x08, painters at +0x0c,
+// 2B tail pad at +0x0e to 4B-align QWidget::data (qwidget.h:815)
+// at +0x10. Named QPaintDeviceHead per ff_batch9_moc06.cpp twin;
+// offsets/types unchanged (pad_0e was alignment-only padding).
+struct QPaintDeviceHead {
+    void *vptr;          // +0x08 QPaintDevice vptr
+    uint16_t painters;   // +0x0c QPaintDevice::painters (ushort refcount)
+    uint16_t pad_0e;     // +0x0e (tail pad to data alignment)
+};
+
 class QWidgetStub {
 public:
     void *vptr;          // +0x00 QObject vptr
     void *d_ptr;         // +0x04 QObject::d_ptr
-    void *paintDev_vptr; // +0x08 QPaintDevice vptr
-    uint16_t painters;   // +0x0c QPaintDevice::painters (qpaintdevice.h ushort)
-    uint16_t pad_0e;     // +0x0e (tail pad to data alignment)
+    QPaintDeviceHead paintDev; // +0x08 QPaintDevice head (vptr+painters+pad)
     QWidgetData *data;   // +0x10 QWidget::data
 };
 
@@ -113,7 +122,7 @@ public:
     // member ui at +0x14 (asm 0x1af01c: ldr [r0,#0x14], verified
     // rebrew binary asm show 0x1af01c). Head inherited from
     // QWidgetStub above instead of re-spelled word-for-word
-    // (vptr/d_ptr/paintDev_vptr/painters/pad_0e/data at same
+    // (vptr/d_ptr/QPaintDeviceHead{paintDev}/data at same
     // offsets; QWidgetStub is non-polymorphic, so no vtable added
     // and ui stays +0x14, codegen unchanged).
     Ui_QrencodeApp *ui;   // +0x14 (canonical Ui_QrencodeApp per
