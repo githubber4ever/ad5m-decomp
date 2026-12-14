@@ -129,8 +129,9 @@ public:
     bool m_flagSpeed;          // +0x174
     bool m_flagZ;              // +0x175
     bool m_pad176;             // +0x176 (serial_object.cpp canonical name;
-                               // no function accesses it; neighbouring
-                               // async-adjust flags at 0xb6478..0xb6584)
+                               // no semantic string/access evidenced;
+                               // neighbouring async-adjust flags
+                               // at 0xb6478..0xb6584)
     bool m_flagRightCoolFan;   // +0x177
     bool m_flagChamberFan;     // +0x178
 
