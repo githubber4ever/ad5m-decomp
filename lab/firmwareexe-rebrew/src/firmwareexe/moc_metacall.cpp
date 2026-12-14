@@ -1100,17 +1100,20 @@ struct Ui_QrencodeApp;
 class QrencodeApp : public QWidget {
 public:
     // Canonical slots per ff_batch9_moc22.cpp QrencodeApp meta
-    // table (6 methods) + flashforge_ui.cpp (ui @+0x14) +
-    // _GLOBAL__sub_I__ZN11QrencodeApp15instQrencodeAppE
-    // (m_isNetWork, .bss @0x6a1c94, name from symbol). Declared-only
-    // here (qt_metacall touches no field), so codegen-neutral.
+    // table (6 methods, verified vs qt_meta_data_QrencodeApp
+    // @0x3e3598: 6 methods, 0 signals) + flashforge_ui.cpp
+    // (ui @+0x14, ctor @0x1aea59 str [this,#20]). The former
+    // m_isNetWork bool @+0x18 (.bss @0x6a1c94) had no .symtab
+    // symbol at that VA and no DWARF member (instQrencodeApp
+    // itself is @0x6a2308, 4B .bss sec26; ctor zeroes +0x1c,
+    // never +0x18), so it is dropped: qt_metacall touches no
+    // field, codegen-neutral. Declared-only here.
     // Offsets: stub QWidget carries vptr only (4B, no d_ptr/data
     // members), so pad0 is 0x10 to land ui at +0x14 -- the same
     // absolute offset the flat-head siblings reach. qt_metacall
     // (slot count 6) unchanged.
     uint8_t pad0[0x10];
     Ui_QrencodeApp *ui; // +0x14 (flashforge_ui.cpp)
-    bool m_isNetWork;   // +0x18 (instQrencodeApp .bss name above)
     void showUserName(bool show);
     void showUserThum(bool show);
     void showNoNetwork();
