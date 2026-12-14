@@ -168,21 +168,19 @@ static __attribute__((used)) _Unwind_Reason_Code unwindCallback(_Unwind_Context 
 // ============================================================
 
 // Stock vpopen file-statics are LOCAL .bss in declaration order:
-// openmax @0x6a210c (4B), childpid @0x6a2110 (pid_t*), maxfd @0x6a2114 (4B).
-// vpopen/vpclose load base 0x6a210c and use [base+#4] for childpid, so keep
-// that adjacency. TU-local static here would fold the null check (the
-// vpopen writer is not in this TU), so declare the block extern.
-// Note: no `vpopen_statics` symbol exists in .symtab (the three
-// LOCALs above do); the block form is retained only because it
-// reproduces RELOC byte-matching (separate asm-labelled externs
-// compile 86/88B NEAR_MATCHING) — do not "fix" linkage here
-// without re-proving codegen in the vpopen TU.
+// _ZL7openmax @0x6a210c (4B), _ZL8childpid @0x6a2110 (pid_t*),
+// _ZL5maxfd @0x6a2114 (4B) (.symtab sec26 OBJECT LOCAL 4B each; no
+// `vpopen_statics` symbol exists). vpclose reads childpid via the
+// 0x6a210c base +4, so keep the three as one extern block; the
+// block's asm name is the stock base symbol _ZL7openmax, which
+// reproduces stock [base+#4] addressing and 88/88B RELOC
+// (separate asm-labelled externs compile 86/88B NEAR_MATCHING).
 struct VpopenStatics {
     int openmax;
     pid_t *childpid;
     int maxfd;
 };
-extern VpopenStatics vpopen_statics;
+extern VpopenStatics vpopen_statics asm("_ZL7openmax");
 
 // ADDRESS: FIRMWAREEXE 0x0015be60
 // SYMBOL: _Z7vpcloseP8_IO_FILE
