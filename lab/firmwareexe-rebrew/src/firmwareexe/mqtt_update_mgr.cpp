@@ -760,6 +760,12 @@ void UpdateManager::getPackageUpdateInfo(ffupserver::PackageUpdateInfo &info)
 
 // ADDRESS: FIRMWAREEXE 0x00154824
 // SYMBOL: _ZN13UpdateManager13versionDetailERK7QStringRiS3_S3_
+// NOTE (batch --all EXTRACT_ERROR): toml row for 0x00154824 carries
+// demangled symbol "_UpdateManager::versionDetail", which no compiled
+// .obj emits; per-file test resolves via the SYMBOL anchor above
+// (RELOC 328/328B), but `test --all` uses the toml symbol verbatim.
+// Repair belongs to the toml-owning lane via rebrew CLI (never
+// hand-edit toml; pinned by test_ad5m_tools.py hygiene gate).
 void UpdateManager::versionDetail(const QString &version, int &major, int &minor, int &patch)
 {
     QStringList parts = version.split('.');

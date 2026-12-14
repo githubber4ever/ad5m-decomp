@@ -874,6 +874,50 @@ class TestFormat3Hygiene(unittest.TestCase):
                 rel.startswith("build/"), f"tracked build/ artifact: {rel}"
             )
 
+    def test_firmwareexe_toml_symbols_are_mangled_not_demangled(self):
+        # `rebrew test --all` extracts by the toml `symbol=` verbatim; a
+        # demangled symbol (containing "::"/"~", or the unqualified
+        # "_on_coolRightFanDec_clicked") is emitted by no compiled .obj
+        # and yields EXTRACT_ERROR (gate exit 2) even though per-file
+        # tests resolve via ADDRESS+SYMBOL anchors and pass RELOC.
+        # Pin the exact known-stale set so any new demangled row fails
+        # here; shrinking the set is progress, growing it is a regression.
+        # Repair belongs to the toml-owning lane via rebrew CLI (hand-
+        # editing rebrew-functions.toml is banned); scoped sources
+        # already carry the correct mangled SYMBOL anchors.
+        import tomllib
+
+        known_stale = {
+            "FIRMWAREEXE.0x000bbc28",
+            "FIRMWAREEXE.0x000bbdd4",
+            "FIRMWAREEXE.0x000bbf80",
+            "FIRMWAREEXE.0x00112750",
+            "FIRMWAREEXE.0x0013b0bc",
+            "FIRMWAREEXE.0x00154824",
+            "FIRMWAREEXE.0x0019a7ec",
+            "FIRMWAREEXE.0x001b1a24",
+            "FIRMWAREEXE.0x0026b120",
+            "FIRMWAREEXE.0x0026b1d4",
+            "FIRMWAREEXE.0x0037b1b0",
+            "FIRMWAREEXE.0x0037b1d8",
+        }
+        toml_path = ROOT / "lab/firmwareexe-rebrew/rebrew-functions.toml"
+        with toml_path.open("rb") as fh:
+            rows = tomllib.load(fh)
+        stale = set()
+        for key, row in rows.items():
+            if not isinstance(row, dict) or "symbol" not in row:
+                continue
+            sym = str(row["symbol"])
+            if "::" in sym or "~" in sym or sym == "_on_coolRightFanDec_clicked":
+                stale.add(key)
+        self.assertEqual(
+            stale,
+            known_stale,
+            f"demangled/stale toml symbols drifted: new={sorted(stale - known_stale)} "
+            f"fixed={sorted(known_stale - stale)} (update known_stale only when fixing via rebrew CLI)",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
