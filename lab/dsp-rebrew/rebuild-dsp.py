@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["rebrew @ https://github.com/maci0/rebrew/archive/refs/tags/v6.147.0.tar.gz"]
+# dependencies = ["rebrew @ https://github.com/maci0/rebrew/archive/refs/tags/v6.156.0.tar.gz"]
 # ///
 """Reconstruct the complete stock Allwinner R528 FreeRTOS DSP ELF without reading stock bytes."""
 

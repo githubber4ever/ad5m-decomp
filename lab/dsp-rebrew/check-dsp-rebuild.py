@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["rebrew @ https://github.com/maci0/rebrew/archive/refs/tags/v6.147.0.tar.gz"]
+# dependencies = ["rebrew @ https://github.com/maci0/rebrew/archive/refs/tags/v6.156.0.tar.gz"]
 # ///
 """Verify two independent full-DSP builds are byte-identical to each other and to stock.elf / dsp0.part, with negative controls."""
 
