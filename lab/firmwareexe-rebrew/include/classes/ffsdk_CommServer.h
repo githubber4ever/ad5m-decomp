@@ -31,10 +31,16 @@ public:
     };
     class CommListener {
     public:
-        // Vptr-only (sizeof 4B, ffsdk_CommServer_CommListener.h);
-        // statics MachineStatusMsg @0x6a07c0 / MotionModeMsg @0x6a07e0.
-        static std::string MachineStatusMsg;
-        static std::string MotionModeMsg;
+        // Instance: vptr +0x00, m_a +0x04, m_b +0x08 (sizeof 0x0c,
+        // ctor @0x2723c4 zero-stores both; see
+        // ffsdk_CommServer_CommListener.h canonical). Statics are
+        // 8x const char* tables, not std::string: .symtab OBJECT
+        // GLOBAL sec25 .data 32B each -- MachineStatusMsg
+        // @0x6a07c0 (READY/BUILDING/.../HEAT_SHUTDOWN), MotionModeMsg
+        // @0x6a07e0 (READY/MOVING/...); .data words verified vs
+        // .rodata string VAs.
+        static const char *MachineStatusMsg[8];
+        static const char *MotionModeMsg[8];
         CommListener();
         virtual ~CommListener();
         virtual void cmdReceived(const std::string &ip, int port,
