@@ -1,6 +1,8 @@
 #ifndef REBREW_SCAFFOLD_NETWORKMODE_H
 #define REBREW_SCAFFOLD_NETWORKMODE_H
 
+#include <QtGui/QDialog>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e52f4, 12B OBJECT sec15
 // (.rodata)) & vtable (_ZTV @ 0x003e5300, 264B OBJECT sec15 (.rodata)).
 // Qt4 meta-object: staticMetaObject @0x003e5210 (16B, sec15) =

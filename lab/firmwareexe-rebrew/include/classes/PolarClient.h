@@ -1,6 +1,8 @@
 #ifndef REBREW_SCAFFOLD_POLARCLIENT_H
 #define REBREW_SCAFFOLD_POLARCLIENT_H
 
+#include <QtCore/QObject>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003de8a8, 12B OBJECT sec15
 // (.rodata)) & vtable (_ZTV @ 0x003de8b8, 56B OBJECT sec15 (.rodata)).
 // Qt4 meta-object: staticMetaObject @0x003de320 (16B, sec15) =

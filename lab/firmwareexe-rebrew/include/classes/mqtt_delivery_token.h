@@ -1,11 +1,18 @@
 #ifndef REBREW_SCAFFOLD_MQTT_DELIVERY_TOKEN_H
 #define REBREW_SCAFFOLD_MQTT_DELIVERY_TOKEN_H
 
+#include "mqtt_token.h"
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x0069e600, 12B OBJECT sec22
 // (.data.rel.ro)) & vtable (_ZTVN4mqtt14delivery_tokenE @ 0x0069e638,
 // 68B OBJECT sec22 (.data.rel.ro); weak, header+15 slots, no
 // secondary group)
-class mqtt::delivery_token : public mqtt::token /* +0x0 */ {
+// Former spelling `class mqtt::delivery_token` at namespace scope did
+// not compile ('mqtt' has not been declared); enclosing namespace
+// fixes it without changing mangled names (_ZN4mqtt14delivery_token...),
+// mirroring mqtt_subscribe_response.h.
+namespace mqtt {
+class delivery_token : public token /* +0x0 */ {
 public:
     // --- Virtual table slots ---
     // slot[ 0] @ 0x003763dc: mqtt::delivery_token::~delivery_token()
@@ -34,5 +41,6 @@ public:
     // 0x0037683c (52 B) _ZN4mqtt14delivery_tokenD0Ev
     //   mqtt::delivery_token::~delivery_token();
 };
+} // namespace mqtt
 
 #endif // REBREW_SCAFFOLD_MQTT_DELIVERY_TOKEN_H

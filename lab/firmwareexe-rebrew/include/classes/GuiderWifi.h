@@ -1,6 +1,8 @@
 #ifndef REBREW_SCAFFOLD_GUIDERWIFI_H
 #define REBREW_SCAFFOLD_GUIDERWIFI_H
 
+#include <QtGui/QDialog>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e6928, 12B OBJECT sec15
 // (.rodata)) & vtable (_ZTV @ 0x003e6938, 264B OBJECT sec15 (.rodata)).
 // Qt4 meta-object: staticMetaObject @0x003e64c0 (16B, sec15) =

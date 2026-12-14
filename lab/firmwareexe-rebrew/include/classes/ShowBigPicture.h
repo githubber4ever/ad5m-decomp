@@ -1,6 +1,8 @@
 #ifndef REBREW_SCAFFOLD_SHOWBIGPICTURE_H
 #define REBREW_SCAFFOLD_SHOWBIGPICTURE_H
 
+#include <QtGui/QDialog>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003dee4c, 12B OBJECT sec15
 // (.rodata)) & vtable (_ZTV @ 0x003dee58, 264B OBJECT sec15 (.rodata)).
 // Qt4 meta-object: staticMetaObject @0x003decc0 (16B, sec15) =
