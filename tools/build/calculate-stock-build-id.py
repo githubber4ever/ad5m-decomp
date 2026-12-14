@@ -20,6 +20,15 @@ except ModuleNotFoundError as _elf_error:
         raise
     ELFError = Exception  # type: ignore[assignment,misc]
     ELFFile = None  # type: ignore[assignment]
+try:
+    from elftools.construct.core import ConstructError
+except Exception:  # vendored construct layout varies by pyelftools version
+    ConstructError = ()  # type: ignore[assignment,misc]
+
+# pyelftools leaks ConstructError (note parsing) and, on corrupt
+# section headers, TypeError from a None section header besides
+# ELFError (incl. ELFCompressionError from section.data()).
+_MALFORMED = (ELFError, IndexError, struct.error, TypeError, ConstructError)
 
 
 def _section_name(section):
@@ -36,7 +45,7 @@ def calculate(data, include_headers=False):
         raise ValueError('expected at least a 52-byte ELF32 header')
     try:
         elf = ELFFile(BytesIO(data))
-    except (ELFError, IndexError, struct.error) as error:
+    except _MALFORMED as error:
         raise ValueError(f'malformed ELF: {error}') from error
     if not (elf.elfclass == 32 and elf.little_endian and elf['e_machine'] == 'EM_ARM'
             and elf['e_ehsize'] == 52 and elf['e_shentsize'] == 40
@@ -46,7 +55,7 @@ def calculate(data, include_headers=False):
         notes = [(index, note) for index, section in enumerate(elf.iter_sections())
                  if section['sh_type'] == 'SHT_NOTE' for note in section.iter_notes()
                  if note['n_name'] == 'GNU' and note['n_type'] == 'NT_GNU_BUILD_ID']
-    except (ELFError, IndexError, struct.error) as error:
+    except _MALFORMED as error:
         raise ValueError(f'malformed ELF: {error}') from error
     if len(notes) != 1 or notes[0][1]['n_namesz'] != 4 or notes[0][1]['n_descsz'] != 20:
         raise ValueError('expected exactly one 20-byte GNU build-ID note')
@@ -66,8 +75,12 @@ def calculate(data, include_headers=False):
                 f"expected {offset + 32} bytes, got {len(data)}")
         digest.update(data[offset:offset + 32])
         if include_headers:
+            try:
+                segment_header = elf.get_segment(index).header
+            except _MALFORMED as error:
+                raise ValueError(f'malformed ELF: {error}') from error
             headers['program'].append({'index': index,
-                'fields': dict(elf.get_segment(index).header),
+                'fields': dict(segment_header),
                 'hashed_bytes': data[offset:offset + 32].hex()})
     for index, section in enumerate(elf.iter_sections()):
         offset = elf['e_shoff'] + index * 40
@@ -89,7 +102,11 @@ def calculate(data, include_headers=False):
         # These table contents are not materialized in BFD's checksum pass.
         if skipped:
             continue
-        contents = bytearray(section.data())
+        try:
+            contents = bytearray(section.data())
+        except _MALFORMED as error:
+            raise ValueError(
+                f'malformed ELF: section {section_name!r}: {error}') from error
         if len(contents) != section['sh_size']:
             raise ValueError(
                 f"section {section_name!r} contents truncated: "
