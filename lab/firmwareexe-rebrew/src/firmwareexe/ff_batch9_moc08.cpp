@@ -1,6 +1,8 @@
 // TU layout: moc_MaintenanceDialog.cpp unit (class-owned moc TU:
-// qt_static_metacall .part.0 at 0x0026df4c + qt_metacall at
-// 0x0026df64). Keep moc units separate from the qt_metacall
+// qt_static_metacall .part.0 at 0x0026df4c + qt_static_metacall at
+// 0x0026df64 (.symtab: _ZN17MaintenanceDialog18qt_static_metacallE...
+// GLOBAL HIDDEN 8B @0x26df65; qt_metacall is @0x26df99 in moc_metacall.cpp).
+// Keep moc units separate from the qt_metacall
 // dispatcher TU (moc_metacall.cpp, whose MaintenanceDialog
 // qt_metacall @0x0026df98 is a distinct VA) and from the
 // metaObject/metacast units (moc_meta_object.cpp/moc_metacast.cpp).

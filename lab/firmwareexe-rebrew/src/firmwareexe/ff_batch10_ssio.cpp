@@ -26,7 +26,7 @@
 // @0x16b4dc/@0x16b4e0), so flag_string==2 in stock and pinned below;
 // remaining enumerators keep declaration order only (no anchored
 // body here reads _flag). Sizes: string_message 12B (create
-// allocs 12 @0x16b4f0), object_message 32B (map @+0x08, _M_erase on
+// allocs 12 @0x16b4d0; 0x16b4f0 allocs 16B Sp_counted_ptr), object_message 32B (map @+0x08, _M_erase on
 // [r0,#16] @0x16b742), base/int/double 16B.
 namespace ssio {
 

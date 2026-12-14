@@ -1,11 +1,12 @@
-// TU layout (consolidated, VA-sorted): -O2 dialog cluster, blocks by
-// original TU (firmwareExe .symtab STT_FILE) in VA order:
-// hotPlug.cpp HotPlug (0x000cd4bc), unloadFilament.cpp UnloadFilament
-// (0x0011f6a4) + customTemp.cpp CustomTemp::on_cancel_clicked 0x0017d7d8,
+// TU layout (consolidated): -O2 dialog cluster, blocks in file order
+// (forward declarations for UnloadFilament/CustomTemp precede their
+// anchored bodies): hotPlug.cpp HotPlug (0x000cd4bc),
 // printCompleteDialog.cpp PrintCompleteDialog (0x000d146c),
-// completePrintDialog.cpp CompletePrintDialog (0x002354a4),
-// guiderLevelPrint.cpp GuiderLevelPrint (0x00191704),
-// guiderWifi.cpp GuiderWifi (0x0023773c). Shared Qt stubs above are
+// unloadFilament.cpp UnloadFilament (0x0011f6a4) + customTemp.cpp
+// CustomTemp::on_cancel_clicked 0x0017d7d8, guiderLevelPrint.cpp
+// GuiderLevelPrint (0x00191704), completePrintDialog.cpp
+// CompletePrintDialog (0x002354a4), guiderWifi.cpp GuiderWifi
+// (0x0023773c). Shared Qt stubs above are
 // per-TU copies bound to this file; canonical singleton/layout notes stay
 // at each class. Bodies unchanged; do not merge with -O0 TUs.
 
@@ -22,9 +23,12 @@
 // object as vptr-only (4B) and pads below are sizeof-relative
 // (0x14 - sizeof(QDialog) etc., cf. ff_batch11_mainwindow.cpp), so
 // member offsets agree under both. Stub setVisible is slot 13
-// (vtable +0x34), matching stock QWidget::setVisible; QDialog stub
-// adds no virtuals/data, so the chain QDialog->QWidget->QObject
-// keeps that slot. Real QString is a single Data* (4B ARM32),
+// (vtable +0x34): stock slot 13 in every derived QDialog vtable
+// here (_ZTV* .rodata, e.g. PrintCompleteDialog 264B) is
+// _ZN7QDialog10setVisibleEb (QWidget::setVisible is UND in
+// firmwareExe, slot numbering identical); QDialog stub adds no
+// virtuals/data, so the chain QDialog->QWidget->QObject keeps
+// that slot. Real QString is a single Data* (4B ARM32),
 // matching the stub member at GuiderWifi +0x38.
 #if defined(__has_include) && __has_include(<QtCore/QString>) && __has_include(<QtCore/QObject>) && __has_include(<QtGui/QWidget>) && __has_include(<QtGui/QDialog>)
 #include <QtCore/QString>
@@ -125,8 +129,9 @@ enum dev_action_t {
     DEV_REMOVE = 1
 };
 
-// Stock thread entry is hotPlugMonitor (@0xcea64, _Z14hotPlugMonitorPv):
-// HotPlug::start passes 0xcea64 as pthread start routine (0xce672).
+// Stock thread entry is hotPlugMonitor (@0xcea64 Thumb, symtab
+// 0xcea65 1718B FUNC GLOBAL, _Z14hotPlugMonitorPv): HotPlug::start
+// passes 0xcea65 as pthread start routine (@0xce672 movw/movt).
 extern void *hotPlugMonitor(void *arg);
 
 class HotPlug {
