@@ -1,5 +1,6 @@
 """Verify the extended connected block and original PMIC setup/group behavior."""
 import hashlib
+import os
 from pathlib import Path
 import re
 import shutil
@@ -11,23 +12,45 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / 'vendor/optee/standby-src'
 
 
-def _primary_root():
-    # Worktrees share toolchains via primary checkout (cf. tools/setup.sh PRIMARY_ROOT).
+def _find_cross():
+    # Mirror sibling standby tests / build-stock-optee-standby.sh:
+    # honour $CROSS_COMPILE (incl. PATH-relative prefixes), then the
+    # in-tree vendor/ and build/ layouts, then the primary checkout
+    # in a linked worktree. Previously env/build/ were ignored, so a
+    # build/-only or env toolchain false-skipped this gate.
+    env = os.path.expandvars(os.path.expanduser(os.environ.get('CROSS_COMPILE', '')))
+    if env and shutil.which(env + 'gcc') and shutil.which(env + 'readelf'):
+        return env
+    pinned = ('vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-'
+              'gnueabi/bin/arm-linux-gnueabi-')
+    candidates = [env, str(ROOT / pinned),
+                  str(ROOT / 'build/toolchains/'
+                      'gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/'
+                      'arm-linux-gnueabi-')]
     try:
-        common = (ROOT / subprocess.check_output(
+        common = subprocess.check_output(
             ['git', 'rev-parse', '--git-common-dir'], cwd=ROOT, text=True,
-            stderr=subprocess.DEVNULL, timeout=10).strip()).resolve()
-    except Exception:
-        return None
-    primary = common.parent
-    return primary if primary != ROOT else None
+            stderr=subprocess.DEVNULL, timeout=10).strip()
+    except (subprocess.CalledProcessError, FileNotFoundError,
+            subprocess.TimeoutExpired, OSError):
+        common = ''
+    if common:
+        common_path = Path(common)
+        if not common_path.is_absolute():
+            common_path = ROOT / common_path
+        primary = common_path.resolve().parent
+        if primary != ROOT:
+            candidates.append(str(primary / pinned))
+            candidates.append(str(primary / 'build/toolchains/'
+                                  'gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-'
+                                  'gnueabi/bin/arm-linux-gnueabi-'))
+    for prefix in candidates:
+        if prefix and Path(prefix + 'gcc').is_file() and Path(prefix + 'readelf').is_file():
+            return prefix
+    return env or candidates[1]
 
 
-_PRIMARY = _primary_root()
-_TOOLCHAIN_ROOT = _PRIMARY if _PRIMARY and (
-    _PRIMARY / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-gcc'
-).is_file() else ROOT
-CROSS = str(_TOOLCHAIN_ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-')
+CROSS = _find_cross()
 FLAGS = ['-O2', '-marm', '-march=armv7-a', '-mtune=cortex-a9', '-ffreestanding',
          '-fno-builtin', '-fno-unwind-tables', '-ffunction-sections', '-fno-section-anchors']
 
