@@ -59,10 +59,11 @@ while (( $# > 0 )); do
     esac
 done
 jobs=${JOBS:-4}
-if ! [[ $jobs =~ ^[0-9]+$ ]] || (( jobs < 1 )); then
+if ! [[ $jobs =~ ^[0-9]+$ ]] || (( 10#$jobs < 1 )) || (( 10#$jobs > 1024 )); then
     echo "invalid JOBS (positive integer expected): $jobs" >&2
     exit 2
 fi
+jobs=$((10#$jobs))
 if (( $# == 4 )); then
     archive=$(need_file "$1")
     cross=$2
