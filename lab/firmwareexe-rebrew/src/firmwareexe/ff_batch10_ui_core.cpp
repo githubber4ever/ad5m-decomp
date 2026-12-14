@@ -298,33 +298,31 @@ public:
 };
 extern GetConfigFile *getConfigFile();
 
-// getFanInfo() @0x184b70 returns this (FanRunInfo head), so these
-// offsets are FanRunInfo +0x00..: ctor/initFanInfo clear
-// +0,+1,+2,+3,+5,+6,+7,+8,+9,+11, leaving +4/+10 settable
-// (ff_batch10_o0_sdk_o2.cpp/flashforge_ui.cpp). Prior spelling put
-// tvocFanOn at +0x05 (b5) and truncated at +0x05.
-struct FanInfoData {
-    bool b0;
-    bool b1;
-    bool chamberFan; // +0x02 (b2; ff_batch10_o0_sdk_o2/flashforge_ui getFanInfo()->chamberFan)
-    bool b3;
-    bool light;     // +0x04 (b4; ff_batch10_net_cloud getFanInfo()->light; was ledOn)
-    bool b5;
-    bool b6;
-    bool b7;
-    bool b8;
-    bool b9;
-    bool tvocFanOn; // +0x0a
-    bool b11;
-};
-
+// Canonical FanRunInfo (main_window.cpp / ff_batch7_extra.cpp /
+// ff_batch10_o0_sdk_o2.cpp): getFanInfo() @0x184b70 returns this
+// (FanRunInfo*, MutexLocker(this+12) then mov r0,r4), so there is no
+// separate FanInfoData type in .symtab. 12 bools +0x00..+0x0b, then
+// ffsdk::Mutex m_mutex +0x0c (24B), sizeof 0x24. ctor/initFanInfo
+// clear +0,+1,+2,+3,+5,+6,+7,+8,+9,+11, leaving +4/+10 settable.
 class FanRunInfo {
 public:
-    uint8_t pad[0x24];
+    bool b0;         // +0x00
+    bool b1;         // +0x01
+    bool chamberFan; // +0x02 (b2; ff_batch10_o0_sdk_o2/flashforge_ui getFanInfo()->chamberFan)
+    bool b3;         // +0x03
+    bool light;      // +0x04 (b4; ff_batch10_net_cloud getFanInfo()->light; was ledOn)
+    bool b5;         // +0x05 loop-fan state (serial_object.cpp open/closeLoopFan via getFanInfo())
+    bool b6;         // +0x06
+    bool b7;         // +0x07
+    bool b8;         // +0x08
+    bool b9;         // +0x09
+    bool tvocFanOn;  // +0x0a
+    bool b11;        // +0x0b
+    ffsdk::Mutex m_mutex; // +0x0c (24B; sizeof == 0x24)
     FanRunInfo();
     ~FanRunInfo();
     void initFanInfo();
-    FanInfoData *getFanInfo();
+    FanRunInfo *getFanInfo();
 };
 
 // Stock singleton storage is ffsdk::Singleton<FanRunInfo> (no
@@ -1625,10 +1623,10 @@ public:
         TUNE_0 = 0
     };
 
-    std::string m_str0;             // +0x00
-    std::string m_devPath;          // +0x04
-    std::string m_str2;             // +0x08
-    std::string m_str3;             // +0x0c
+    std::string m_exportPath;       // +0x00 (was m_str0; ctor assigns "…/export")
+    std::string m_devPath;          // +0x04 ("…/enable")
+    std::string m_periodPath;       // +0x08 (was m_str2; "…/period")
+    std::string m_dutyCyclePath;    // +0x0c (was m_str3; "…/duty_cycle")
     bool m_isPlaying;               // +0x10
     uint8_t bp_pad2[0x03];
     std::queue<TuneId> m_queue;     // +0x14 (size 0x28)
@@ -1677,25 +1675,25 @@ buzzerPlay::buzzerPlay(std::string pwm)
 {
     pthread_mutex_init(&m_mutex, 0);
     if (pwm == "pwm6") {
-        m_str0 = "/sys/class/pwm/pwmchip0/export";
+        m_exportPath = "/sys/class/pwm/pwmchip0/export";
         m_devPath = "/sys/class/pwm/pwmchip0/pwm6/enable";
-        m_str2 = "/sys/class/pwm/pwmchip0/pwm6/period";
-        m_str3 = "/sys/class/pwm/pwmchip0/pwm6/duty_cycle";
+        m_periodPath = "/sys/class/pwm/pwmchip0/pwm6/period";
+        m_dutyCyclePath = "/sys/class/pwm/pwmchip0/pwm6/duty_cycle";
     } else if (pwm == "pwm1") {
-        m_str0 = "/sys/class/pwm/pwmchip1/export";
+        m_exportPath = "/sys/class/pwm/pwmchip1/export";
         m_devPath = "/sys/class/pwm/pwmchip1/pwm1/enable";
-        m_str2 = "/sys/class/pwm/pwmchip1/pwm1/period";
-        m_str3 = "/sys/class/pwm/pwmchip1/pwm1/duty_cycle";
+        m_periodPath = "/sys/class/pwm/pwmchip1/pwm1/period";
+        m_dutyCyclePath = "/sys/class/pwm/pwmchip1/pwm1/duty_cycle";
     } else if (pwm == "pwm2") {
-        m_str0 = "/sys/class/pwm/pwmchip2/export";
+        m_exportPath = "/sys/class/pwm/pwmchip2/export";
         m_devPath = "/sys/class/pwm/pwmchip2/pwm2/enable";
-        m_str2 = "/sys/class/pwm/pwmchip2/pwm2/period";
-        m_str3 = "/sys/class/pwm/pwmchip2/pwm2/duty_cycle";
+        m_periodPath = "/sys/class/pwm/pwmchip2/pwm2/period";
+        m_dutyCyclePath = "/sys/class/pwm/pwmchip2/pwm2/duty_cycle";
     } else if (pwm == "pwm3") {
-        m_str0 = "/sys/class/pwm/pwmchip3/export";
+        m_exportPath = "/sys/class/pwm/pwmchip3/export";
         m_devPath = "/sys/class/pwm/pwmchip3/pwm3/enable";
-        m_str2 = "/sys/class/pwm/pwmchip3/pwm3/period";
-        m_str3 = "/sys/class/pwm/pwmchip3/pwm3/duty_cycle";
+        m_periodPath = "/sys/class/pwm/pwmchip3/pwm3/period";
+        m_dutyCyclePath = "/sys/class/pwm/pwmchip3/pwm3/duty_cycle";
     }
 }
 
