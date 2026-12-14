@@ -11,32 +11,45 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / 'vendor/optee/standby-host-src/mmu.S'
 
 
-def _find_cross():
-    """Pinned Linaro 5.3.1 prefix, honouring CROSS_COMPILE like sibling tests.
-
-    Falls back to the primary checkout so linked worktrees (where
-    vendor/toolchains is not linked) still run instead of silently
-    skipping. Mirrors test_stock_optee_resume_primary._find_cross;
-    a PATH-relative CROSS_COMPILE (e.g. ``arm-linux-gnueabi-``) is
-    honoured via shutil.which, not only Path(...).is_file().
-    """
-    rel = 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'
-    candidates = [os.environ.get('CROSS_COMPILE', ''),
-                  str(ROOT / rel),
-                  str(ROOT / 'build/toolchains' / rel.removeprefix('vendor/toolchains/'))]
+def _primary_root():
+    # Worktrees share toolchains via primary checkout (cf. tools/setup.sh PRIMARY_ROOT).
     try:
         common = subprocess.check_output(
-            ['git', '-C', str(ROOT), 'rev-parse', '--git-common-dir'],
-            text=True, stderr=subprocess.DEVNULL, timeout=10).strip()
-        primary = (ROOT / common).resolve().parent if common and not Path(common).is_absolute() else (Path(common).resolve().parent if common else None)
+            ['git', 'rev-parse', '--git-common-dir'], cwd=ROOT, text=True,
+            stderr=subprocess.DEVNULL, timeout=10).strip()
     except Exception:
-        primary = None
-    if primary is not None:
-        candidates.append(str(primary / rel))
-        candidates.append(str(primary / 'build/toolchains' / rel.removeprefix('vendor/toolchains/')))
-    for cand in candidates:
-        if cand and (Path(cand + 'gcc').is_file() or shutil.which(cand + 'gcc')):
-            return cand
+        return None
+    common_path = Path(common)
+    if not common_path.is_absolute():
+        common_path = ROOT / common_path
+    primary = common_path.resolve().parent
+    return primary if primary != ROOT else None
+
+
+def _find_cross() -> str:
+    """Pinned Linaro 5.3.1 prefix, honouring CROSS_COMPILE like the build scripts.
+
+    Falls back to a toolchain staged under build/toolchains/ (the
+    link-worktree-build layout) so the test is not silently skipped on
+    checkouts where vendor/toolchains/ was never fetched.
+    A PATH-relative CROSS_COMPILE (e.g. ``arm-linux-gnueabi-``) is honoured
+    via shutil.which, not only Path(...).is_file().
+    """
+    env = os.environ.get('CROSS_COMPILE', '')
+    if env and shutil.which(env + 'gcc'):
+        return env
+    candidates = [
+        env,
+        str(ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'),
+        str(ROOT / 'build/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'),
+    ]
+    primary = _primary_root()
+    if primary:
+        candidates.append(str(primary / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'))
+        candidates.append(str(primary / 'build/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'))
+    for prefix in candidates:
+        if prefix and (Path(prefix + 'gcc').is_file() or shutil.which(prefix + 'gcc')):
+            return prefix
     return candidates[1]
 
 
