@@ -41,9 +41,10 @@ public:
     // methods, so setLabelText/setValue are plain (non-slot) helpers.
     Ui::RecoveryProgressDialog *ui; // +0x14
     int m_max;                      // +0x18
-    RecoveryProgressDialog(QWidget *parent = 0);
+    RecoveryProgressDialog(QString text, QWidget *parent = 0);
     void setLabelText(QString text);
     void setValue(int value);
+    void setMax(int max);
     ~RecoveryProgressDialog();
     const QMetaObject *metaObject() const;
     void *qt_metacast(const char *);

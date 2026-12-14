@@ -38,6 +38,7 @@ public:
     bool m_closed;   // +0x21
     bool m_canClose; // +0x22
     License(QWidget *parent = 0);
+    void initWidget();
     void on_up_pressed();
     void on_down_pressed();
     void showLicenses();

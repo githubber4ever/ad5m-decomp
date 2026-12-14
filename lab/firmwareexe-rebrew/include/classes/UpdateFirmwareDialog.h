@@ -44,7 +44,8 @@ public:
     // reads [ui,#8]/[ui,#0xc]/[ui,#0x20]). No further data slot is
     // evidenced in the slots below, so no tail member is invented.
     Ui::UpdateFirmwareDialog *ui; // +0x14
-    UpdateFirmwareDialog(QWidget *parent = 0);
+    static bool isShowDialog;     // _ZN20UpdateFirmwareDialog12isShowDialogE @0x6a21ac 1B .bss
+    UpdateFirmwareDialog(QString title, QString msg, QString okText, QString cancel, QWidget *parent = 0);
     void setDescription(QString text);
     void setForeUpgrade(bool fore);
     void on_ok_clicked();
