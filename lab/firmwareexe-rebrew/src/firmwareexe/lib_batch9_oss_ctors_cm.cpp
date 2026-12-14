@@ -25,7 +25,7 @@ namespace OSS {
 // Member names below are those in the pinned upstream headers
 // (third_party/aliyun-oss-cpp-sdk/sdk/include/alibabacloud/oss/...):
 // ObjectMetaData (model/ObjectMetaData.h: userMetaData_/metaData_,
-// both MetaData=map 24B), TransferProgress (Types.h:200 Handler
+// both MetaData=map 24B), TransferProgress (Types.h:202 Handler
 // std::function 16B, UserData void*), Credentials (auth/
 // Credentials.h), Url (http/Url.h: scheme_/userName_/password_/
 // host_/path_/port_/query_/fragment_, port_ at +0x14), CORSRule
@@ -35,8 +35,22 @@ namespace OSS {
 // (model/Owner.h: id_/displayName_), Bucket (model/Bucket.h:
 // location_/name_/creationDate_/intranetEndpoint_/
 // extranetEndpoint_/storageClass_/owner_), Tag/Tagging
-// (model/Tagging.h: key_/value_/tagSet_). Classes with no header
-// in this SDK snapshot keep offset-indexed names; never guess.
+// (model/Tagging.h: key_/value_/tagSet_);
+// InventoryConfiguration.h (InventoryFilter prefix_, InventorySSEKMS
+// keyId_, InventoryOSSBucketDestination format_/accountId_/roleArn_/
+// bucket_/prefix_/encryption_, InventoryDestination
+// InventoryOSSBucketDestination_), LifecycleRule.h
+// (LifeCycleExpiration days_/createdBeforeDate_, LifeCycleTransition
+// expiration_/storageClass_), DeleteObjectVersionsResult.h
+// (DeletedObject key_/versionId_/deleteMarkerVersionId_/deleteMarker_),
+// ListMultipartUploadsResult.h (MultipartUpload public Key/UploadId/
+// Initiated), ListLiveChannelResult.h (LiveChannelInfo public
+// name/description/status/lastModified/publishUrl/playUrl),
+// GetLiveChannelHistoryResult.h (LiveRecord public
+// startTime/endTime/remoteAddr);
+// DeleteObjectVersionsRequest.h (ObjectIdentifier key_/versionId_);
+// client/Error.h (Error status_/code_/message_/headers_). Classes with no header in this SDK
+// snapshot keep offset-indexed names; never guess.
 // Renames are name-only (same _MC/_MM sizes/types), so codegen is
 // unchanged; verify with rebrew test after any edit.
 template<size_t N> struct _MC { uint8_t d_[N]; _MC(); _MC(const _MC&); };
@@ -115,12 +129,12 @@ class ObjectIdentifier {
 public:
     ObjectIdentifier(const ObjectIdentifier&);
 private:
-    _MC<4> f0_;
-    _MC<4> f1_;
+    _MC<4> key_;       // upstream model/DeleteObjectVersionsRequest.h
+    _MC<4> versionId_; // upstream
 };
 // ADDRESS: FIRMWAREEXE 0x00309b90
 // SYMBOL: _ZN12AlibabaCloud3OSS16ObjectIdentifierC1ERKS1_
-AlibabaCloud::OSS::ObjectIdentifier::ObjectIdentifier(const AlibabaCloud::OSS::ObjectIdentifier &other) : f0_(other.f0_), f1_(other.f1_) {}
+AlibabaCloud::OSS::ObjectIdentifier::ObjectIdentifier(const AlibabaCloud::OSS::ObjectIdentifier &other) : key_(other.key_), versionId_(other.versionId_) {}
 
 class OssError {
 public:
@@ -176,59 +190,59 @@ class InventoryFilter {
 public:
     InventoryFilter(InventoryFilter&&);
 private:
-    _MM<4> f0_;
+    _MM<4> prefix_; // upstream model/InventoryConfiguration.h
 };
 // ADDRESS: FIRMWAREEXE 0x00318818
 // SYMBOL: _ZN12AlibabaCloud3OSS15InventoryFilterC1EOS1_
-AlibabaCloud::OSS::InventoryFilter::InventoryFilter(AlibabaCloud::OSS::InventoryFilter &&other) : f0_(static_cast<_MM<4>&&>(other.f0_)) {}
+AlibabaCloud::OSS::InventoryFilter::InventoryFilter(AlibabaCloud::OSS::InventoryFilter &&other) : prefix_(static_cast<_MM<4>&&>(other.prefix_)) {}
 
 class InventorySSEKMS {
 public:
     InventorySSEKMS(InventorySSEKMS&&);
 private:
-    _MM<4> f0_;
+    _MM<4> keyId_; // upstream model/InventoryConfiguration.h
 };
 // ADDRESS: FIRMWAREEXE 0x00318838
 // SYMBOL: _ZN12AlibabaCloud3OSS15InventorySSEKMSC1EOS1_
-AlibabaCloud::OSS::InventorySSEKMS::InventorySSEKMS(AlibabaCloud::OSS::InventorySSEKMS &&other) : f0_(static_cast<_MM<4>&&>(other.f0_)) {}
+AlibabaCloud::OSS::InventorySSEKMS::InventorySSEKMS(AlibabaCloud::OSS::InventorySSEKMS &&other) : keyId_(static_cast<_MM<4>&&>(other.keyId_)) {}
 
 class InventoryOSSBucketDestination {
 public:
     InventoryOSSBucketDestination(InventoryOSSBucketDestination&&);
 private:
-    uint32_t f0_;
-    _MM<4> f1_;
-    _MM<4> f2_;
-    _MM<4> f3_;
-    _MM<4> f4_;
-    _MM<4> f5_;
+    uint32_t format_;        // upstream model/InventoryConfiguration.h (enum)
+    _MM<4> accountId_;       // upstream
+    _MM<4> roleArn_;         // upstream
+    _MM<4> bucket_;          // upstream
+    _MM<4> prefix_;          // upstream
+    _MM<4> encryption_;      // upstream InventoryEncryption (sized stub)
 };
 // ADDRESS: FIRMWAREEXE 0x0031888c
 // SYMBOL: _ZN12AlibabaCloud3OSS29InventoryOSSBucketDestinationC1EOS1_
-AlibabaCloud::OSS::InventoryOSSBucketDestination::InventoryOSSBucketDestination(AlibabaCloud::OSS::InventoryOSSBucketDestination &&other) : f0_(other.f0_), f1_(static_cast<_MM<4>&&>(other.f1_)), f2_(static_cast<_MM<4>&&>(other.f2_)), f3_(static_cast<_MM<4>&&>(other.f3_)), f4_(static_cast<_MM<4>&&>(other.f4_)), f5_(static_cast<_MM<4>&&>(other.f5_)) {}
+AlibabaCloud::OSS::InventoryOSSBucketDestination::InventoryOSSBucketDestination(AlibabaCloud::OSS::InventoryOSSBucketDestination &&other) : format_(other.format_), accountId_(static_cast<_MM<4>&&>(other.accountId_)), roleArn_(static_cast<_MM<4>&&>(other.roleArn_)), bucket_(static_cast<_MM<4>&&>(other.bucket_)), prefix_(static_cast<_MM<4>&&>(other.prefix_)), encryption_(static_cast<_MM<4>&&>(other.encryption_)) {}
 
 class InventoryDestination {
 public:
     InventoryDestination(InventoryDestination&&);
 private:
-    _MM<4> f0_;
+    _MM<4> InventoryOSSBucketDestination_; // upstream model/InventoryConfiguration.h (sized stub)
 };
 // ADDRESS: FIRMWAREEXE 0x00318900
 // SYMBOL: _ZN12AlibabaCloud3OSS20InventoryDestinationC1EOS1_
-AlibabaCloud::OSS::InventoryDestination::InventoryDestination(AlibabaCloud::OSS::InventoryDestination &&other) : f0_(static_cast<_MM<4>&&>(other.f0_)) {}
+AlibabaCloud::OSS::InventoryDestination::InventoryDestination(AlibabaCloud::OSS::InventoryDestination &&other) : InventoryOSSBucketDestination_(static_cast<_MM<4>&&>(other.InventoryOSSBucketDestination_)) {}
 
 class Error {
 public:
     Error(const Error&);
 private:
-    uint32_t f0_;
-    _MC<4> f1_;
-    _MC<4> f2_;
-    _MC<4> f3_;
+    uint32_t status_; // upstream client/Error.h (long)
+    _MC<4> code_;     // upstream
+    _MC<4> message_;  // upstream
+    _MC<4> headers_;  // upstream HeaderCollection (sized stub)
 };
 // ADDRESS: FIRMWAREEXE 0x00351084
 // SYMBOL: _ZN12AlibabaCloud3OSS5ErrorC1ERKS1_
-AlibabaCloud::OSS::Error::Error(const AlibabaCloud::OSS::Error &other) : f0_(other.f0_), f1_(other.f1_), f2_(other.f2_), f3_(other.f3_) {}
+AlibabaCloud::OSS::Error::Error(const AlibabaCloud::OSS::Error &other) : status_(other.status_), code_(other.code_), message_(other.message_), headers_(other.headers_) {}
 
 class Tag {
 public:
@@ -245,75 +259,75 @@ class LifeCycleExpiration {
 public:
     LifeCycleExpiration(const LifeCycleExpiration&);
 private:
-    uint32_t f0_;
-    _MC<4> f1_;
+    uint32_t days_;              // upstream model/LifecycleRule.h
+    _MC<4> createdBeforeDate_;   // upstream
 };
 // ADDRESS: FIRMWAREEXE 0x0035be68
 // SYMBOL: _ZN12AlibabaCloud3OSS19LifeCycleExpirationC1ERKS1_
-AlibabaCloud::OSS::LifeCycleExpiration::LifeCycleExpiration(const AlibabaCloud::OSS::LifeCycleExpiration &other) : f0_(other.f0_), f1_(other.f1_) {}
+AlibabaCloud::OSS::LifeCycleExpiration::LifeCycleExpiration(const AlibabaCloud::OSS::LifeCycleExpiration &other) : days_(other.days_), createdBeforeDate_(other.createdBeforeDate_) {}
 
 class LifeCycleTransition {
 public:
     LifeCycleTransition(const LifeCycleTransition&);
 private:
-    _MC<8> f0_;
-    uint32_t f1_;
+    _MC<8> expiration_;     // upstream model/LifecycleRule.h (sized stub)
+    uint32_t storageClass_; // upstream (enum)
 };
 // ADDRESS: FIRMWAREEXE 0x0035be94
 // SYMBOL: _ZN12AlibabaCloud3OSS19LifeCycleTransitionC1ERKS1_
-AlibabaCloud::OSS::LifeCycleTransition::LifeCycleTransition(const AlibabaCloud::OSS::LifeCycleTransition &other) : f0_(other.f0_), f1_(other.f1_) {}
+AlibabaCloud::OSS::LifeCycleTransition::LifeCycleTransition(const AlibabaCloud::OSS::LifeCycleTransition &other) : expiration_(other.expiration_), storageClass_(other.storageClass_) {}
 
 class DeletedObject {
 public:
     DeletedObject(const DeletedObject&);
 private:
-    _MC<4> f0_;
-    _MC<4> f1_;
-    _MC<4> f2_;
-    uint8_t f3_;
+    _MC<4> key_;                    // upstream model/DeleteObjectVersionsResult.h
+    _MC<4> versionId_;              // upstream
+    _MC<4> deleteMarkerVersionId_;  // upstream
+    uint8_t deleteMarker_;          // upstream bool
 };
 // ADDRESS: FIRMWAREEXE 0x00365338
 // SYMBOL: _ZN12AlibabaCloud3OSS13DeletedObjectC1ERKS1_
-AlibabaCloud::OSS::DeletedObject::DeletedObject(const AlibabaCloud::OSS::DeletedObject &other) : f0_(other.f0_), f1_(other.f1_), f2_(other.f2_), f3_(other.f3_) {}
+AlibabaCloud::OSS::DeletedObject::DeletedObject(const AlibabaCloud::OSS::DeletedObject &other) : key_(other.key_), versionId_(other.versionId_), deleteMarkerVersionId_(other.deleteMarkerVersionId_), deleteMarker_(other.deleteMarker_) {}
 
 class MultipartUpload {
 public:
     MultipartUpload(const MultipartUpload&);
 private:
-    _MC<4> f0_;
-    _MC<4> f1_;
-    _MC<4> f2_;
+    _MC<4> Key;       // upstream model/ListMultipartUploadsResult.h (public)
+    _MC<4> UploadId;  // upstream
+    _MC<4> Initiated; // upstream
 };
 // ADDRESS: FIRMWAREEXE 0x0036b868
 // SYMBOL: _ZN12AlibabaCloud3OSS15MultipartUploadC1ERKS1_
-AlibabaCloud::OSS::MultipartUpload::MultipartUpload(const AlibabaCloud::OSS::MultipartUpload &other) : f0_(other.f0_), f1_(other.f1_), f2_(other.f2_) {}
+AlibabaCloud::OSS::MultipartUpload::MultipartUpload(const AlibabaCloud::OSS::MultipartUpload &other) : Key(other.Key), UploadId(other.UploadId), Initiated(other.Initiated) {}
 
 class LiveChannelInfo {
 public:
     LiveChannelInfo(const LiveChannelInfo&);
 private:
-    _MC<4> f0_;
-    _MC<4> f1_;
-    _MC<4> f2_;
-    _MC<4> f3_;
-    _MC<4> f4_;
-    _MC<4> f5_;
+    _MC<4> name;        // upstream model/ListLiveChannelResult.h (public)
+    _MC<4> description; // upstream
+    _MC<4> status;      // upstream
+    _MC<4> lastModified; // upstream
+    _MC<4> publishUrl;  // upstream
+    _MC<4> playUrl;     // upstream
 };
 // ADDRESS: FIRMWAREEXE 0x0036fb4c
 // SYMBOL: _ZN12AlibabaCloud3OSS15LiveChannelInfoC1ERKS1_
-AlibabaCloud::OSS::LiveChannelInfo::LiveChannelInfo(const AlibabaCloud::OSS::LiveChannelInfo &other) : f0_(other.f0_), f1_(other.f1_), f2_(other.f2_), f3_(other.f3_), f4_(other.f4_), f5_(other.f5_) {}
+AlibabaCloud::OSS::LiveChannelInfo::LiveChannelInfo(const AlibabaCloud::OSS::LiveChannelInfo &other) : name(other.name), description(other.description), status(other.status), lastModified(other.lastModified), publishUrl(other.publishUrl), playUrl(other.playUrl) {}
 
 class LiveRecord {
 public:
     LiveRecord(const LiveRecord&);
 private:
-    _MC<4> f0_;
-    _MC<4> f1_;
-    _MC<4> f2_;
+    _MC<4> startTime;  // upstream model/GetLiveChannelHistoryResult.h (public)
+    _MC<4> endTime;    // upstream
+    _MC<4> remoteAddr; // upstream
 };
 // ADDRESS: FIRMWAREEXE 0x003711f8
 // SYMBOL: _ZN12AlibabaCloud3OSS10LiveRecordC1ERKS1_
-AlibabaCloud::OSS::LiveRecord::LiveRecord(const AlibabaCloud::OSS::LiveRecord &other) : f0_(other.f0_), f1_(other.f1_), f2_(other.f2_) {}
+AlibabaCloud::OSS::LiveRecord::LiveRecord(const AlibabaCloud::OSS::LiveRecord &other) : startTime(other.startTime), endTime(other.endTime), remoteAddr(other.remoteAddr) {}
 
 } // namespace OSS
 } // namespace AlibabaCloud
