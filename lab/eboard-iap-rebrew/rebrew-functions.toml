@@ -1607,3 +1607,8 @@ similarity = 100.0
 status = "EXACT"
 writer = "test"
 measured_at = "2026-12-14T08:19:47+00:00"
+
+[source.definitions]
+
+[source.files."src/globals.c".IAP]
+purpose = "Data-only TU: factory .data/.bss SRAM layout, no functions"

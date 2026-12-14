@@ -289,7 +289,6 @@ def test_classes_qualified_namespace_and_lambda_skip(synthetic_elf: Path, tmp_pa
     assert "Wrote 2 C++ header scaffold" in res.stdout
     assert "class Derived : public Base" in (hdr_dir / "Derived.h").read_text(encoding="utf-8")
     import importlib.util
-    import sys as _sys
 
     # elftools lives in the interpreter _find_python picks, which may
     # differ from the pytest interpreter; load the tool with it.
@@ -303,8 +302,8 @@ def test_classes_qualified_namespace_and_lambda_skip(synthetic_elf: Path, tmp_pa
         check=True,
         timeout=30,
     ).stdout.strip()
-    if site not in _sys.path:
-        _sys.path.insert(0, site)
+    if site not in sys.path:
+        sys.path.insert(0, site)
     spec = importlib.util.spec_from_file_location("cpp_elf_import", TOOL)
     assert spec is not None and spec.loader is not None
     mod = importlib.util.module_from_spec(spec)
