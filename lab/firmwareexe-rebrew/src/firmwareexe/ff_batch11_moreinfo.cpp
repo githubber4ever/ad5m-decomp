@@ -82,8 +82,9 @@ public:
 GetConfigFile *getConfigFile();
 
 // Stock base is QDialog: _ZTI15WaitMovieDialog -> _ZTI7QDialog and
-// _ZN15WaitMovieDialog16staticMetaObjectE superdata ->
-// _ZN7QDialog16staticMetaObjectE (.rodata, 0x3d89d8). QWidget was wrong.
+// _ZN15WaitMovieDialog16staticMetaObjectE @0x3d89d8 (16B, .rodata)
+// superdata -> _ZN7QDialog16staticMetaObjectE @0x6a14c8 (.bss).
+// QWidget was wrong.
 class WaitMovieDialog : public QDialog {
 public:
     // Ui::WaitMovieDialog* ui @+0x14 (ff_batch7_ui.cpp UiShowMessage8

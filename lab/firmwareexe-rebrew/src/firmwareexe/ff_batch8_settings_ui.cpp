@@ -549,7 +549,7 @@ void NimMultispotCB(const char *, const void *);
 void NimSubscribeBathPushCB(int, const char *, const char *, const void *);
 void NimSubscribePushCB(int, const char *, const char *, const void *);
 
-// firmwareExe .symtab: _ZTIN10NimManagerE @0x3e7948 (12B, .rodata)
+// firmwareExe .symtab: _ZTI10NimManager @0x3e7948 (12B, .rodata)
 // base _ZTI7QObject @0x6a14d8 -- stock NimManager derives QObject
 // (vptr at +0x00; no members used here, so codegen is unchanged).
 class NimManager : public QObject {
