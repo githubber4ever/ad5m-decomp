@@ -31,9 +31,11 @@
    0x002a6f9c is a sourceless match-lib LIBRARY row (no source body
    here; rebrew-functions.toml 0x002a6f9c, EXACT, "minizip (zlib
    1.2.11)"). Signature here is the zip.c twin bound form (int +
-   unsigned long tab); unzip.c FILE twin is unsigned char + unsigned
-   int tab per _ZL12decrypt_bytePmPKj -- do not fix to that form or
-   the 0x002a9ce0 row breaks. */
+   unsigned long tab). The ZipImpl.cpp C++ twin
+   _ZL12decrypt_bytePmPKj demangles to decrypt_byte(unsigned long*,
+   unsigned int const*) -- Pm/PKj, not unsigned char -- and both
+   C twins are byte-identical (50B, verified), so no distinct
+   unsigned-char form exists to fix to. */
 
 typedef unsigned long uLong;
 typedef uint64_t ZPOS64_T;
@@ -41,6 +43,7 @@ typedef void *unzFile;
 
 /* .rodata global (.symtab: unz_copyright @0x6154d4, 81B, sec 15). */
 const char unz_copyright[] = " unzip 1.01 Copyright 1998-2004 Gilles Vollant - http://www.winimage.com/zLibDll";
+_Static_assert(sizeof(unz_copyright) == 81, "unz_copyright 81B .rodata (sec 15)");
 
 #define UNZ_OK (0)
 #define UNZ_END_OF_LIST_OF_FILE (-100)
