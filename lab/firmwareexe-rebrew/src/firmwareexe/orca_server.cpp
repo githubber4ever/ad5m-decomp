@@ -10,8 +10,9 @@
 // Attribution: first-party moc/app output (not library rows). All
 // 26 toml-bound rows here are kind="FUNCTION" (RELOC);
 // qt_static_metacall @0x00270660 (3658B RELOC) is anchored here
-// but sourceless in toml (no file=/kind=/symbol= binding yet,
-// Qt-include cflags) — toml owner to backfill. Qt 4.8.6 is
+// and measured in rebrew-functions.toml (verification row,
+// Qt-include cflags; no file=/kind=/symbol= binding yet).
+// Qt 4.8.6 is
 // DT_NEEDED; no Qt library rows in this TU.
 #include <stdint.h>
 #include <string.h>

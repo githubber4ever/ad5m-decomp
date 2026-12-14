@@ -64,8 +64,9 @@ class QDialog : public QWidget {
 // rebrew-functions.toml (48 RELOC + 2 EXACT, 296B);
 // ProgressDialog::setValue @0x000d2a5c and
 // RecoveryProgressDialog::setValue @0x00253040 (82B RELOC each)
-// are anchored here in source but sourceless in toml (no
-// file=/kind= binding yet) — toml owner to backfill. Qt 4.8.6
+// are anchored here and measured in rebrew-functions.toml
+// (verification rows, -O2 cflags; no file=/kind= binding yet).
+// Qt 4.8.6
 // headers staged in build/upstream-libs/qt-4.8.6/include; Qt is
 // DT_NEEDED, so no Qt library rows here despite the Qt-head
 // stubs above.
