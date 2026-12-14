@@ -1,4 +1,17 @@
+// Stock Qt 4.8.6 QMetaObject is 16B (superdata/stringdata/data/extradata
+// const void*); _ZN14SelectFilament16staticMetaObjectE @0x3db3a0 is 16B
+// .rodata (.symtab OBJECT GLOBAL sec15): superdata@0x6a14c8
+// (_ZN7QDialog16staticMetaObjectE), stringdata@0x3db3b0 (295B
+// qt_meta_stringdata_SelectFilament), data@0x3db4d8 (300B
+// qt_meta_data_SelectFilament, 12 methods, signalcount 1),
+// extradata@0x3db730. Empty stub would be size 1 (moc_language.cpp
+// precedent); expanding is codegen-neutral here (QMetaObject only
+// named as Call/return-pointer type, never laid out by value).
 struct QMetaObject {
+    const QMetaObject *superdata;
+    const char *stringdata;
+    const unsigned int *data;
+    const void *extradata;
     enum Call { InvokeMetaMethod = 0 };
 };
 // Canonical Filament_Type (values per printer_dialogs.cpp/
@@ -65,6 +78,13 @@ public:
     Ui::SelectFilament *ui; // +0x14
     int m_temp;            // +0x18
     Filament_Type m_type;  // +0x1c
+    // _ZN14SelectFilament16staticMetaObjectE @0x3db3a0, 16B .rodata
+    // (see QMetaObject note above); confirmType is signal index 0 in
+    // qt_meta_data_SelectFilament (header signalcount=1, method 0
+    // flags=5 signal), emitted via QMetaObject::activate(...,0,...)
+    // in moc_ui_signals.cpp -- declaration only here, as in
+    // moc_language.cpp Language::staticMetaObject.
+    static const QMetaObject staticMetaObject;
     void confirmType(Filament_Type, int);
     void on_btnPLA_clicked();
     void on_btnPLA_CF_clicked();

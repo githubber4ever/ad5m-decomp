@@ -53,14 +53,17 @@ struct QMetaObject {
 };
 class QObject {
 public:
-    // Stock _ZTV8Language @0x3dc758 (264B .rodata): slot0 metaObject,
-    // slot1 qt_metacast, slot2 qt_metacall @0x26b721, slot3 D1,
-    // slot4 D0. Declaring only qt_metacall put it at slot 0; declare
-    // the moc trio (ff_batch9_moc08.cpp precedent). No ~QObject:
-    // declaring it makes GCC emit local dtor thunks shifting .part.0.
+    // Stock _ZTV8Language @0x3dc758 (264B .rodata, .symtab OBJECT):
+    // slot0 metaObject@0x26b5c1, slot1 qt_metacast@0x26b6f5,
+    // slot2 qt_metacall@0x26b721, slot3 D1(_ZN8LanguageD2Ev)@0x126f91,
+    // slot4 D0@0x127139. Declaring only qt_metacall put it at slot 0;
+    // declare the moc trio + virtual ~QObject (slots 3/4) exactly as
+    // ff_batch9_moc18.cpp SelectFilament (verified: adding both dtors
+    // keeps qt_static_metacall .part.0 RELOC 236/236B + EXACT 16/16B).
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual ~QObject();
 };
 class QWidget : public QObject {
 public:
@@ -114,6 +117,10 @@ public:
     void on_btnPolish_clicked();
     void on_btnPolish_pressed();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+    // _ZTV8Language slots 3/4 = D1@0x126f91/D0@0x127139 (.symtab);
+    // virtual ~Language() here (cf. ff_batch9_moc18.cpp
+    // ~SelectFilament, moc_metacall.cpp ~Language) keeps them.
+    virtual ~Language();
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
