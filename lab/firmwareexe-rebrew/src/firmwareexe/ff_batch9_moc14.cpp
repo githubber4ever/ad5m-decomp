@@ -12,6 +12,7 @@
 // moc_NetworkEth.cpp would need flag alignment plus
 // `rebrew source rehome` for 0x0026aea8/0x0026aeb8, and that IPA
 // clone is load-bearing, so this single-function TU stays.
+#include <stdint.h>
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };
@@ -50,8 +51,19 @@ public:
 // _b9_seed retained deliberately (see ff_batch9_moc22.cpp): removing
 // it renumbers the qt_static_metacall IPA clone.
 static void _b9_seed(int c, int id) { (void)c; (void)id; }
+namespace Ui {
+struct NetworkEth;
+} // namespace Ui
+class QTimer;
 class NetworkEth : public QDialog {
 public:
+    // Canonical head per ff_batch11_dialogs.cpp NetworkEth:
+    // Ui::NetworkEth *ui +0x14, QTimer *m_timer +0x18 (real QDialog
+    // base 0x14). Stub base here is vptr-only, so pad to +0x14 keeps
+    // absolute offsets; layout-only, no member touched in this TU.
+    uint8_t pad_00[0x14];
+    Ui::NetworkEth *ui; // +0x14
+    QTimer *m_timer;    // +0x18
     void changeConnectedStatus();
     void on_switchEth_clicked();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);

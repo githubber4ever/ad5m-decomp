@@ -240,7 +240,14 @@ public:
         QLabel *selectLan;        // +0x48 "selectLan" QLabel C1 @0x5eba2
         QWidget *mainWidget;    // +0x4c "mainWidget" (setupUi QWidget ctor)
     };
-    uint8_t pad0[0x144];
+    // Head splits per canonical ff_batch11_mainwindow.cpp MainWindow:
+    // SerialObject *m_serial +0x14, QString m_videoFile +0x18 visible
+    // only via stub QString (4B) -- named here with offsets evidenced
+    // there; pad0 end unchanged so +0x148/+0x198 are identical.
+    uint8_t pad_head[0x10];
+    void *m_serial;         // +0x14 (SerialObject* canonical)
+    QString m_videoFile;    // +0x18 (stub QString 4B, canonical)
+    uint8_t pad0[0x148 - 0x1c];
     OrcaServer *m_orcaServer; // +0x148
     uint8_t pad1[0x4c];
     Ui *ui;                   // +0x198
@@ -354,10 +361,14 @@ class ShowFileList : public QDialog {
 public:
     // Canonical head per ff_batch11_print_wifi.cpp ShowFileList:
     // QList<QString> m_selectedList +0x14 (4B), pad +0x18 (8B),
-    // vector m_queue +0x20 (12B) -> m_fromWhere +0x2c. Opaque bytes
-    // before +0x2c: QDialog base is 0x14 with stub vptr-only QObject
-    // here, so a flat pad keeps +0x2c exact without QList/vector types.
-    uint8_t pad[0x28];
+    // vector m_queue +0x20 (12B) -> m_fromWhere +0x2c. Stub base is
+    // vptr-only here, so pad to +0x14 keeps absolute offsets; named
+    // slots are pointer/word-sized stubs (layout-only, untouched).
+    uint8_t pad_head[0x10];
+    void *m_selectedList;   // +0x14 (QList<QString>* header stub)
+    uint8_t pad_18[0x08];   // +0x18
+    void *m_queue;          // +0x20 (vector stub, one ptr of 12B)
+    uint8_t pad_24[0x08];   // +0x24..+0x2b
     // +0x2c: ctor stores ShowFilesFromWhere arg here (ff_batch10_ui_core.cpp
     // ShowFileList(ShowFilesFromWhere) / flashforge_app_extra.cpp
     // m_fromWhere spelling; currentRootPath/copyDestRoot asm loads
@@ -411,7 +422,12 @@ struct VirtualSdcardInfo {
 };
 class SerialObject : public QObject {
 public:
-    uint8_t pad0[0x1b0]; // +0x04..+0x1b3 after QObject vptr
+    // Head splits per canonical serial_object.cpp: m_homedStatus
+    // bool +0x1b0 (setHomedStatus). Named here so the +0x1b4 tail
+    // offset is evidenced in-TU; pad end unchanged.
+    uint8_t pad0[0x1b0 - 0x04];
+    bool m_homedStatus;     // +0x1b0 (serial_object.cpp)
+    uint8_t pad0b[0x03];    // +0x1b1..+0x1b3
     VirtualSdcardInfo m_vsInfo; // +0x1b4 (20B -> +0x1c8; ff_batch7_extra.cpp)
     QMutex m_vsMutex;           // +0x1c8 (canonical spelling: ff_batch7_extra.cpp getVSInfoFilament, serial_object.cpp)
 
@@ -471,10 +487,18 @@ class NetworkWifi : public QDialog {
 public:
     // .symtab _ZN11NetworkWifi15instNetworkWifiE @0x6a1e2c, 4B sec26 (.bss).
     static NetworkWifi *instNetworkWifi;
-    uint8_t pad0[0x04]; // object starts at +0x04 (vptr); pad tracks absolute offset
-    uint8_t pad0b[0x34];
+    // Head per canonical ff_batch11_print_wifi.cpp NetworkWifi:
+    // Ui *ui +0x14 is void* here (stub QDialog base vptr-only, so
+    // pad to +0x14); m_wifiStationStatusCache int +0x24 (ctor stores
+    // getWifiStationStatus). uint8_t pad spans keep +0x3c/+0x60/+0x64
+    // exact; only m_wifi/m_info touched below.
+    uint8_t pad0[0x10];
+    void *ui;               // +0x14 (Ui_NetworkWifi* canonical)
+    uint8_t pad_18[0x0c];   // +0x18..+0x23 (two QStrings, kept pad per print_wifi note)
+    int m_wifiStationStatusCache; // +0x24
+    uint8_t pad_28[0x14];   // +0x28..+0x3b
     WIFINAMESPACE::WifiInfo m_info; // +0x3c (sizeof 0x24 -> +0x60)
-    uint8_t pad1[0x04];
+    QTimer *m_wifiTimer;    // +0x60 (print_wifi: ctor new QTimer)
     WIFINAMESPACE::Wifi *m_wifi;    // +0x64 (connectedEapWifi asm)
     uint8_t pad2[0x20];
 
@@ -497,11 +521,13 @@ void NetworkWifi::connectedEapWifi()
 // (print.cpp, 0x0012f024..0x001301e8; PrintSetInfo decl here,
 // adjacent to its only user; MainWindow decl above)
 // ============================================================
+// Canonical spelling per ff_batch11_print_wifi.cpp/print_ui.cpp:
+// s_0 +0x00, u0..u10 +0x04..+0x2c, s_1 +0x30, s_2 +0x34 (0x38 total).
 struct PrintSetInfo {
-    std::string s0;
+    std::string s_0;
     int u0, u1, u2, u3, u4, u5, u6, u7, u8, u9, u10;
-    std::string s1;
-    std::string s2;
+    std::string s_1;
+    std::string s_2;
 };
 
 class Print : public QDialog {
@@ -515,7 +541,45 @@ public:
     Ui_Print *ui;                 // +0x2c (Ui_Print* in print_wifi/print_ui.cpp)
     uint8_t pad_30[0x20];
     QMutex m_mutex;               // +0x50
-    uint8_t pad1[0x398];
+    // Splits per canonical print_ui.cpp Print (offsets identical;
+    // no added member touched in this TU): m_serial +0x60,
+    // m_bPrepared +0x65, calib/detail flags +0x98/+0x99, m_dataReply
+    // +0xa5, m_autoCalibClose_a6/a7/a8 +0xa6..+0xa8, m_tvocMovie
+    // +0xb0 + orange/green +0xb4/+0xb5, m_speed +0xb8, m_zOffset
+    // +0xbc, m_zOffsetBase +0xc0, m_progressValue +0x100,
+    // m_printStatus +0x110, m_coolFan/m_chamberFan region +0x3dc.
+    uint8_t pad_54[0x0c];
+    void *m_serial;               // +0x60 (SerialObject* canonical)
+    uint8_t pad_64[0x01];
+    bool m_bPrepared;             // +0x65
+    uint8_t pad_66[0x32];
+    bool m_autoCalibEveryPrint;   // +0x98
+    bool m_detailShown;           // +0x99
+    uint8_t pad_9a[0x0b];
+    bool m_dataReply;             // +0xa5
+    bool m_autoCalibClose_a6;     // +0xa6
+    bool m_autoCalibClose_a7;     // +0xa7
+    bool m_autoCalibClose_a8;     // +0xa8
+    uint8_t pad_a9[0x07];
+    void *m_tvocMovie;            // +0xb0 (QMovie* canonical)
+    bool m_tvocOrangeShown;       // +0xb4
+    bool m_tvocGreenShown;        // +0xb5
+    uint8_t pad_b6[0x02];
+    int m_speed;                  // +0xb8
+    float m_zOffset;              // +0xbc
+    float m_zOffsetBase;          // +0xc0
+    uint8_t pad_c4[0x3c];
+    int m_progressValue;          // +0x100
+    uint8_t pad_104[0x0c];
+    int m_printStatus;            // +0x110
+    uint8_t pad_114[0x3dc - 0x114];
+    float m_coolFan;              // +0x3dc
+    uint8_t pad_3e0[0x01];
+    bool m_coolFanFlag;           // +0x3e1
+    uint8_t pad_3e2[0x02];
+    float m_chamberFan;           // +0x3e4
+    bool m_chamberFanFlag;        // +0x3e8
+    uint8_t pad_3e9[0x03];
     PrintSetInfo m_printSetInfo;  // +0x3ec
 
     void getPrintSetInfo(PrintSetInfo &info);

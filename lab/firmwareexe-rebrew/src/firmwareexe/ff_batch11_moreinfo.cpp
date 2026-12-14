@@ -278,7 +278,10 @@ class MoreInfo : public QDialog {
 public:
     Ui::MoreInfo *ui;         // 0x14
     SerialObject *m_serial;   // 0x18
-    uint8_t pad_1c;           // 0x1c (no accessor in any TU yet)
+    // Stock singleton _ZN8MoreInfo12instMoreInfoE @0x6a1934 (4B .bss;
+    // ff_batch10_ui_core.cpp). Static: layout untouched.
+    static MoreInfo *instMoreInfo;
+    uint8_t pad_1c;           // 0x1c (no accessor in any TU evidences a name; sibling spelling mi_pad0)
     // Canonical bool block, consolidated across TUs (layouts agree, this
     // TU previously left +0x1d/+0x21/+0x23/+0x24 inside opaque pads):
     //   ff_batch10_ui_core.cpp MoreInfo: m_extruderHeaterFanOff +0x1d,

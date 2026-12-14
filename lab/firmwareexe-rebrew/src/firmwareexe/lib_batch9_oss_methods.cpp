@@ -917,14 +917,15 @@ class Tagging {
 public:
     void addTag(const Tag &v);
 private:
-    std::vector<Tag> m_tags;
+    // Canonical name per lib_batch9_oss_dtors.cpp (m_tags_ +0x00).
+    std::vector<Tag> m_tags_;
 };
 
 // ADDRESS: FIRMWAREEXE 0x0035dcdc
 // SYMBOL: _ZN12AlibabaCloud3OSS7Tagging6addTagERKNS0_3TagE
 void AlibabaCloud::OSS::Tagging::addTag(const Tag &v)
 {
-    m_tags.push_back(v);
+    m_tags_.push_back(v);
 }
 
 // ADDRESS: FIRMWAREEXE 0x003604a8
