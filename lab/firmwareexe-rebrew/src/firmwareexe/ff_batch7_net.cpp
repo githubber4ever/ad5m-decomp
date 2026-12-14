@@ -419,7 +419,11 @@ public:
     QString m_streamUrl;       // +0x08
     uint32_t m_field_c;        // +0x0c (ctor-adjacent slot; no evidenced name)
     uint32_t m_field_10;       // +0x10 (ctor zeroes @0x226b9e; name not evidenced)
-    uint8_t m_pad14[0x04];     // +0x14..+0x17
+    // +0x14 is the high 4B of the x264_param_t* return area:
+    // X264Init stores new(24) @+0x14 (str @0x229ea8) then
+    // x264_param_default(this+0x18) writes the heap param in place
+    // behind it -- pointer slot proven, no semantic name evidenced.
+    uint32_t m_field_14;       // +0x14 (X264Init new(24) store; name not evidenced)
     x264_param_t_stub *m_param; // +0x18 (X264Init: operator new(24) -> x264_param_default(this+0x18))
     uint8_t m_pad0[0x374 - 0x1c]; // +0x1c..+0x373 (incl width@+0x34,height@+0x38,fps@+0x2c8)
     x264_nal_t_stub *m_nal;      // +0x374 (X264Init/X264Release nal array, stride 32)
@@ -429,7 +433,12 @@ public:
     uint8_t m_pad2a[0x04];      // +0x43c..+0x43f
     void *m_x264Param2;           // +0x440 (ctor zero @0x226cbc; X264Release frees via operator delete @0x227766..0x22776c then nulls, also nulls +0x448; same 24B heap shape as m_param @+0x18 in X264Init)
     void *m_x264Param3;           // +0x444 (ctor zero @0x226cc0; X264Release frees @0x227780 then nulls, also nulls +0x44c)
-    uint8_t m_pad2b[0x454 - 0x448]; // +0x448..+0x453 (incl adjacent +0x448/+0x44c null stores in Release)
+    // +0x448/+0x44c are null stores paired with the m_x264Param2/3
+    // frees @0x227776/@0x22778a (adjacent ptr slots, no evidenced
+    // semantic names); +0x450 stays pad (ctor zeroes @0x226cc8).
+    void *m_field_448;           // +0x448 (nulled with m_x264Param2 free)
+    void *m_field_44c;           // +0x44c (nulled with m_x264Param3 free)
+    uint8_t m_pad2b[0x454 - 0x450]; // +0x450..+0x453
     bool m_encodeFlag;         // +0x454 (ctor strb 0 @0x226ca4; X264Encode ldrb [r0,#0x454])
     bool m_isConnect;          // +0x455 (ctor strb 0 @0x226cb0; get/setIsConnect lock @+0x458)
     uint8_t m_pad3[2];

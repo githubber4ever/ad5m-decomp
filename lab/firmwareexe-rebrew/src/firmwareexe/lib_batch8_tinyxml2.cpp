@@ -324,7 +324,11 @@ private:
     // forwarders), and modelling the non-trivial _stack member here
     // would add ctor/dtor codegen sibling TUs document as regressing
     // (lib_batch7_tinyxml2.cpp:456), so no padding modelled past
-    // +0x04. vptr comes from XMLVisitor.
+    // +0x04. vptr comes from XMLVisitor. Canonical tail spelling
+    // for this gap is lib_batch7_tinyxml2.cpp XMLPrinter
+    // (pad05_/_firstElement/_fp/_depth/_textDepth/_processEntities/
+    // _compactMode to +0x4d); layout here is a strict prefix of it,
+    // so Consolidate-to-canonical must not truncate _compactMode.
     bool _elementJustOpened; // +0x04
 };
 

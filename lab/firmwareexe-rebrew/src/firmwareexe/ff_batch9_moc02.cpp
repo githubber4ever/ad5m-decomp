@@ -98,6 +98,12 @@ public:
 // here (this-pointer only), so declared bases do not affect codegen.
 // Singleton _ZN8Filament12instFilamentE @0x6a1920 OBJECT 4B sec26
 // .bss (this TU neither reads nor writes it; owning TU declares it).
+// Only evidenced data slot is bool m_operationFilament @+0x18
+// (flashforge_ui.cpp Filament::setOperationFilament @0x8b490
+// strb [this,#0x18], verified; canonical sibling spelling there).
+// Must NOT be declared here: moc TU bodies touch only `this` via
+// the dispatch below, and adding a member would shift the key-
+// function vtable emission in this TU (verified precedent above).
 class Filament : public QDialog {
 public:
     void on_load_clicked();

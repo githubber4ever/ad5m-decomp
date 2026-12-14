@@ -63,8 +63,11 @@
 //   comment at the flat head below).
 //   +0x28 bool returned by getNimCntStatus(), set by
 //   setConnectStatus(bool) and nimLoginFailed (flashforge_app_extra).
-//   +0x30 bool m_b30 (ff_batch10_net_cloud sendP2PDataMsg toggle;
-//   ctor zeroes +0x28/+0x29/+0x30..+0x34 individually @0x255e48).
+//   +0x30..+0x33 five individual bool slots (ctor strb 0 each
+//   @0x255e48: +0x30/+0x31/+0x32/+0x33/+0x34; sendP2PDataMsg
+//   toggles +0x30, delayLogin/nimLogoutSucess touch +0x34).
+//   +0x31/+0x32/+0x33 keep offset names (no evidenced semantic
+//   name in metaObject/UI strings); typed bool, not pad bytes.
 // std::string is 4B on this target, so +0x28/+0x29/+0x34 below are
 // unchanged. The five bodies here touch only +0x28/+0x29/+0x34, so
 // naming the +0x1c/+0x20/+0x30 slots cannot alter their codegen.
@@ -129,7 +132,9 @@ public:
     bool m_kickout;            // +0x29
     uint8_t pad2a[0x06];       // +0x2a..+0x2f
     bool m_b30;                // +0x30 (ff_batch10_net_cloud sendP2PDataMsg toggle)
-    uint8_t pad31[0x03];       // +0x31..+0x33
+    bool m_b31;                // +0x31 (ctor strb 0 @0x255e5c; name not evidenced)
+    bool m_b32;                // +0x32 (ctor strb 0 @0x255e62; name not evidenced)
+    bool m_b33;                // +0x33 (ctor strb 0 @0x255e68; name not evidenced)
     bool m_delayLogin;         // +0x34
 
     // Singleton _ZN10NimManager14instNimManagerE @0x6a2574 OBJECT 4B
