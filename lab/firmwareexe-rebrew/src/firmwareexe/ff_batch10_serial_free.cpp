@@ -12,6 +12,19 @@
 //   share an original class TU, so this file stays a free-function
 //   remainder; class bodies belong to their canonical TUs
 //   (serial_object.cpp, main_window.cpp — see ff_batch11_serial_app.cpp).
+// Consolidation review: VA contiguity verified against firmwareExe
+// .symtab — AnalysisGcodeOffset isolated (neighbours getEtcMacAddress
+// @0xa21ec / strToUtf_8 @0xa2360, other TUs), PowerSavingModeFile factory
+// adjacent only to its own CPowerSavingModeFile ctor/getter, base64Decode
+// + ProgressCallback separated by AppClient .part rows (not one TU),
+// IsIntersect inside geometry TU (IsPointOnLine @0x243dd4 + Point_In_Polygon_2D
+// @0x24403c, owned elsewhere), onWriteData inside AesGcmUtil neighbourhood
+// (onReadFileData follows), zip-crypto trio contiguous before
+// ffsdk::ZipImpl ctor @0x27c2b0 but -O0-opt-attr local twins of the C
+// minizip LIBRARY bodies, not the -O2 ZipImpl TU. No class-owned merge is
+// safe here; file kept as the single -O2 free-function remainder TU.
+// Section numbers below were scrambled (5,2,8,6,7,1,4); renumbered to
+// VA order 1..7 (comment-only, no codegen change).
 #define __NO_CTYPE 1
 #include <stdint.h>
 #include <stddef.h>
@@ -28,7 +41,7 @@
 
 
 // ============================================================
-// 5. AnalysisGcodeOffset (0x000a22bc, 164B)
+// 1. AnalysisGcodeOffset (0x000a22bc, 164B)
 // ============================================================
 
 // ADDRESS: FIRMWAREEXE 0x000a22bc
@@ -128,7 +141,7 @@ CPowerSavingModeFile &PowerSavingModeFile()
 }
 
 // ============================================================
-// 8. base64Decode (0x001b0778, 480B)
+// 3. base64Decode (0x001b0778, 480B)
 // ============================================================
 
 // firmwareExe .symtab: _ZL13g_Base64Chars @0x6a230c, OBJECT LOCAL, sec26
@@ -197,7 +210,7 @@ int base64Decode(const std::string &encoded_string, std::string &ret)
 }
 
 // ============================================================
-// 6. ProgressCallback (0x001b09d0, 204B)
+// 4. ProgressCallback (0x001b09d0, 204B)
 // ============================================================
 
 // ADDRESS: FIRMWAREEXE 0x001b09d0
@@ -208,7 +221,7 @@ void ProgressCallback(size_t increment, int64_t transfered, int64_t total, void 
 }
 
 // ============================================================
-// 7. IsIntersect (0x00243ed0, 364B)
+// 5. IsIntersect (0x00243ed0, 364B)
 // ============================================================
 
 // ADDRESS: FIRMWAREEXE 0x00243ed0
@@ -229,7 +242,7 @@ bool IsIntersect(double px1, double py1, double px2, double py2,
 }
 
 // ============================================================
-// 1. onWriteData (0x0025d530, 32B)
+// 6. onWriteData (0x0025d530, 32B)
 // ============================================================
 
 // ADDRESS: FIRMWAREEXE 0x0025d530
@@ -246,7 +259,7 @@ static __attribute__((used)) size_t onWriteData(void *buffer, size_t size, size_
 }
 
 // ============================================================
-// 4. minizip zip-crypto twins (0x0027c18c/0x0027c1c0/0x0027c254)
+// 7. minizip zip-crypto twins (0x0027c18c/0x0027c1c0/0x0027c254)
 // ============================================================
 // These three C++ local (_ZL*) bodies are byte-identical twins of the
 // C minizip (unzip.c) LIBRARY bodies already attributed in

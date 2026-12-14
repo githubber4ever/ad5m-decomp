@@ -1,4 +1,15 @@
-// TU: ff_batch7_ui2.cpp - VA-ordered dialog slot/closeEvent remainder cluster (all -O2; do not merge -O0 ffsdk bodies here). Classes here are the slot-only remainders of their canonical class TUs: Home, SelectDialog, ConfirmDialog, NetworkWifi, NetworkStatic, LoadFilament, ChangeFilament, CloudDownLoadProgress, UpdateFirmwareDialog, DelayDialog, GuiderStart, GuiderPrintState, GuiderComplete, License, QrencodeApp, GuiderQrencode, ErrorDialog, DrawWidget, CancelDialog, CloudSliceQueueDialog, CloudSliceProgressDialog, plus free callbacks CopyProgressCBResult and CameraCopyProgressCB (ShowFileList/ShowCameraPicture TUs). Canonical fuller layouts live in ff_batch11_dialogs.cpp; GuiderStart::on_Next_clicked in ff_batch7_app.cpp; GuiderPrintState::setLabelText in ff_batch7_ui.cpp; DrawWidget in ff_batch11_print_wifi.cpp; destructors in ff_batch7_dtors.cpp; non-virtual thunks in ff_batch9_qwidget_thunks.cpp; moc dispatch in ff_batch9_moc07.cpp / moc_guider_print_state.cpp / ff_batch9_moc16.cpp. Cohesive clusters below (section banners follow .symtab VA contiguity): (1) Home+CopyProgressCBResult @0x64c8c..0x6ac68, (2) accept/close dialog slots @0xcf16c..0x112738, (3) filament dialogs LoadFilament/ChangeFilament (shared m_timer/m_serial/m_filType layout), (4) Guider flow GuiderStart/GuiderPrintState/GuiderComplete @0x18c5d8..0x1980e4, (5) DrawWidget @0x2444c4..0x244518, (6) CloudSlice closeEvent pair @0x264230/@0x264f28. Bodies stay VA-ordered here (CameraCopyProgressCB @0x16f61c placed between CloudDownLoadProgress and UpdateFirmwareDialog per .symtab) and are not moved across files: per-class members already span those TUs.
+// TU: ff_batch7_ui2.cpp - VA-ordered dialog slot/closeEvent remainder cluster (all -O2; do not merge -O0 ffsdk bodies here). Classes here are the slot-only remainders of their canonical class TUs: Home, SelectDialog, ConfirmDialog, NetworkWifi, NetworkStatic, LoadFilament, ChangeFilament, CloudDownLoadProgress, UpdateFirmwareDialog, DelayDialog, GuiderStart, GuiderPrintState, GuiderComplete, License, QrencodeApp, GuiderQrencode, ErrorDialog, DrawWidget, CancelDialog, CloudSliceQueueDialog, CloudSliceProgressDialog, plus free callbacks CopyProgressCBResult and CameraCopyProgressCB (ShowFileList/ShowCameraPicture TUs). Canonical fuller layouts live in ff_batch11_dialogs.cpp; GuiderStart::on_Next_clicked in ff_batch7_app.cpp; GuiderPrintState::setLabelText in ff_batch7_ui.cpp; DrawWidget in ff_batch11_print_wifi.cpp; destructors in ff_batch7_dtors.cpp; non-virtual thunks in ff_batch9_qwidget_thunks.cpp; moc dispatch in ff_batch9_moc07.cpp / moc_guider_print_state.cpp / ff_batch9_moc16.cpp. Cohesive clusters below (section banners follow .symtab VA contiguity): (1) Home+CopyProgressCBResult @0x64c8c..0x6ac68, (2) accept/close dialog slots @0xcf16c..0x112738, (3) filament dialogs LoadFilament/ChangeFilament (shared m_timer/m_serial/m_filType layout), (4) Guider flow GuiderStart/GuiderPrintState/GuiderComplete @0x18c5d8..0x1980e4, (5) DrawWidget @0x2444c4..0x244518, (6) CloudSlice closeEvent pair @0x264230/@0x264f28. Bodies stay VA-ordered here (CameraCopyProgressCB @0x16f61c placed between CloudDownLoadProgress and UpdateFirmwareDialog per .symtab) and are not moved across files:  per-class members already span those TUs.
+// Consolidation review: .symtab VA audit — every body here is a
+// slot-only remainder whose canonical class TU (ctor/dtor/Ui/setupUi/
+// moc) lives in ff_batch11_dialogs.cpp / ff_batch11_print_wifi.cpp /
+// ff_batch7_app.cpp / ff_batch7_ui.cpp / ff_batch7_dtors.cpp /
+// ff_batch9_qwidget_thunks.cpp / ff_batch9_moc*.cpp at the same -O2
+// flags, so merging into class-owned files would need rebrew source
+// rehomes outside this TU; within-file order is already strict VA
+// ascending (0x64c8c..0x264f28) with cohesive clusters Home+Copy,
+// dialog accept/close, filament Load/Change, Guider flow, DrawWidget,
+// CloudSlice pair. No bodies moved; trailer pad1 comment corrected
+// (Ui::* owns +0x14, see CloudSlice* classes above).
 #include <stdint.h>
 
 class QCloseEvent {
@@ -700,7 +711,8 @@ void CloudSliceQueueDialog::closeEvent(QCloseEvent *e)
 
 // Canonical per ff_batch11_dialogs.cpp CloudSliceProgressDialog:
 // Ui::CloudSliceProgressDialog* ui@+0x14 (pad1 here owns that word),
-// bool m_closed@+0x18. Layout unchanged.
+// bool m_closed@+0x18 (Ui::* spelling above owns the ui word;
+// no pad1 member exists in this class). Layout unchanged.
 class CloudSliceProgressDialog : public QDialog {
 public:
     Ui::CloudSliceProgressDialog *ui; // +0x14 (canonical Ui::*)

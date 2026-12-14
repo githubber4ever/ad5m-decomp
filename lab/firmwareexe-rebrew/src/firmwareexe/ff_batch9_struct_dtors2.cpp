@@ -28,9 +28,14 @@ struct CameraRun {
 CameraRun::~CameraRun() {}
 
 // Canonical StatusDetail/PrinterStatus layout + evidenced names per
-// ff_batch8_structs.cpp (status2json keys @0x002c875c et al.;
-// sizeof/offsets/types/order unchanged - name-only dedupe of the
-// s0../i6.. opaque spelling): s0->registrationCode etc below.
+// ff_batch8_structs.cpp (status2json keys @0x002c875c et al.);
+// sizeof/offsets/types/order unchanged. Consolidation review: the
+// three dtors belong to three distinct original TUs (CameraRun ctor
+// @0xf8378 + startCameraCmd follows; StatusDetail D1 @0x10abf0 precedes
+// PrinterStatus; AppRegInfo ctor @0x1d161c precedes AppPrintingInfo,
+// AppPostStatus D1 @0x1d1bbc follows) — grouping here is by shared
+// std::string-member dtor shape only, confirmed not one original TU.
+
 struct StatusDetail {
     // Canonical order per ff_batch8_structs.cpp:82-84 (status2json
     // @0x002c875c keys): printerName@+0x00, registrationCode@+0x04.

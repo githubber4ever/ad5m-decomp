@@ -14,6 +14,15 @@
 // reloc-masked movw/movt immediates. -fPIC/-fpie on Linaro 4.9.4
 // emits ldr/add/pc-relative 12B (SIZE_MISMATCH, verified) — do not
 // add PIC flags here. Source `return crc_table;` is correct as-is.
+// Consolidation review: .symtab VA audit — get_crc_table @0x2a3548 sits
+// inside the crc32.c TU (crc32_combine_ @0x2a33b8 before, crc32_z @0x2a3554
+// after) and adler32 @0x2a6518 inside adler32.c (adler32_z @0x2a6224 before,
+// adler32_combine @0x2a651c after); no minizip body lives in this file
+// despite the filename (minizip zip-crypto twins are the -O0-attr locals in
+// ff_batch10_serial_free.cpp, C twins via unzip.c). The two rows carry
+// distinct toml cflags from the neighbouring -O3 adler32.c/crc32.c TUs, so
+// merging into those files would break flag compatibility; kept as the
+// -O2-bound zlib pair TU. Filename retained for rebrew binding stability.
 
 extern unsigned long adler32_z(unsigned long adler, const unsigned char *buf, size_t len);
 

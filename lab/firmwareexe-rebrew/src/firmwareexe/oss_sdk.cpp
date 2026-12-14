@@ -10,14 +10,24 @@
 // error/credentials/part/url/http accessors; every row bound to this
 // file in rebrew-functions.toml is kind="LIBRARY" (note
 // "aliyun-oss-cpp-sdk (master)"). -O0 -std=gnu++11 -fno-exceptions.
-// VA spans 0x002d6834-0x0036d8cc. Class-grouped (each class's
-// definitions contiguous; VAs interleave across classes because
-// sibling OSS TUs own the interstitial rows, e.g. HttpRequest
-// hasCheckCrc64/setCrc64Result/setTransferedBytes @0x2f64xx here
-// while ResponseStreamFactory/TransferProgress @0x2f63xx live in
-// lib_batch7_oss_sdk.cpp at identical -O0 flags -- reuniting them
-// needs a rebrew source rehome, out of scope for this TU). Adjacent
-// definition pairs are in ascending VA order.
+// VA spans 0x001d0a04-0x0036d8cc (incl. the three sourceless-row dtors
+// below). Class-grouped (each class's definitions contiguous; VAs
+// interleave across classes because sibling OSS TUs own the
+// interstitial rows, e.g. HttpRequest hasCheckCrc64/setCrc64Result/
+// setTransferedBytes @0x2f64xx here while ResponseStreamFactory/
+// TransferProgress @0x2f63xx live in lib_batch7_oss_sdk.cpp at
+// identical -O0 flags -- reuniting them needs a rebrew source rehome,
+// out of scope for this TU). Adjacent definition pairs are in
+// ascending VA order. Consolidation review: .symtab shows original
+// OSS TUs are per-.cc (HttpRequest.cc, HttpResponse.cc, Url.cc,
+// Credentials.cc, OssError.cc, Error.cc ... _GLOBAL__sub_I_* markers);
+// this file intentionally aggregates the -O0 -fno-exceptions LIBRARY
+// rows bound here (64 toml rows) class-by-class rather than mirroring
+// upstream file splits, since rebrew binds by source file and a split
+// would need toml rehomes. OssErrorD1 @0x1d29fc and OssResult D0/D1
+// @0x1d0d70/@0x1d0a04 carry sourceless toml rows (no kind/file/symbol,
+// -O2-similarity rows), same pattern as the zip-crypto twins in
+// ff_batch10_serial_free.cpp; bodies kept here, not re-tagged.
 
 namespace AlibabaCloud {
 namespace OSS {
@@ -627,10 +637,10 @@ private:
     std::string m_requestId;     // +0x08
 };
 
-// ADDRESS: FIRMWAREEXE 0x001d0d70
-// SYMBOL: _ZN12AlibabaCloud3OSS9OssResultD0Ev
 // ADDRESS: FIRMWAREEXE 0x001d0a04
 // SYMBOL: _ZN12AlibabaCloud3OSS9OssResultD1Ev
+// ADDRESS: FIRMWAREEXE 0x001d0d70
+// SYMBOL: _ZN12AlibabaCloud3OSS9OssResultD0Ev
 AlibabaCloud::OSS::OssResult::~OssResult() {}
 
 } // namespace OSS

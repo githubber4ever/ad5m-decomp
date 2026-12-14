@@ -13,6 +13,13 @@
 // the moc04 TU-local copy emitted alongside qt_static_metacall in the
 // original moc unit. metaObject/qt_metacast live in moc_meta_object.cpp
 // / moc_metacast.cpp. All -O2; do not merge -O0 units here.
+// Consolidation review: .symtab confirms one original moc_WaitTempArrive
+// unit emits metaObject @0x26ce54, qt_static_metacall .part.0 @0x26ce68,
+// qt_static_metacall @0x26ce80, qt_metacast @0x26ce88, qt_metacall @0x26ceb4
+// contiguously (CustomTemp qt_metacall @0x26ce28 precedes). Only the
+// static pair is bound to this TU in rebrew-functions.toml; the other
+// three keep their canonical moc_* homes (see header) and must not be
+// duplicated here. Kept separate as the single-class moc TU.
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };
