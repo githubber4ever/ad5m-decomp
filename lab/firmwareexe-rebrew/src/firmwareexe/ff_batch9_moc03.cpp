@@ -51,6 +51,7 @@ struct QMetaObject {
 // instead of slot 2 after metaObject/qt_metacast.
 class QObject {
 public:
+    void *d_ptr; // +0x04 (QObjectData*; real Qt head is vptr+d_ptr = 8B)
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
