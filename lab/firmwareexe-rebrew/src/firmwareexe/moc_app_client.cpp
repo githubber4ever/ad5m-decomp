@@ -9,11 +9,13 @@
 // tracked elsewhere), qt_metacast 0x26fe70/qt_metacall 0x26fe9c
 // after sig_excludeObjectsCmd (moc_metacast/moc_metacall.cpp).
 // sig_excludeObjectsCmd 0x26fe50 (index 53) follows
-// qt_static_metacall in VA but shares this
+// qt_static_metacall (0x26e750) in VA but shares this
 // emitter flag set (-O2, no Qt -I; local stubs below), so it stays
 // here rather than joining the metacall TU without rebinding its
 // file= row in rebrew-functions.toml (outside this lane's writable
-// scope). Bodies stay in VA/index order. Never merge with -O0
+// scope). Bodies stay in strict VA order: emitters 0..52
+// (0x26e1a4..0x26e730), qt_static_metacall (0x26e750), then
+// sig_excludeObjectsCmd (0x26fe50). Never merge with -O0
 // ffsdk TUs or non-moc AppClient bodies (ff_batch8_ui_dialogs.cpp
 // AppClient 0x1b1dbc.. uses real QString/QByteArray stubs --
 // different TU context despite -O2).
@@ -610,13 +612,6 @@ void AppClient::emitCloudSliceStartDeviceRet(std::string sliceTaskId, std::strin
     QMetaObject::activate(this, &staticMetaObject, 52, _a);
 }
 
-// ADDRESS: FIRMWAREEXE 0x0026fe50
-void AppClient::sig_excludeObjectsCmd(std::string _t1)
-{
-    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
-    QMetaObject::activate(this, &staticMetaObject, 53, _a);
-}
-
 // ADDRESS: FIRMWAREEXE 0x0026e750
 // SYMBOL: _ZN9AppClient18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void AppClient::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
@@ -723,4 +718,11 @@ void AppClient::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, v
         default: ;
         }
     }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0026fe50
+void AppClient::sig_excludeObjectsCmd(std::string _t1)
+{
+    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
+    QMetaObject::activate(this, &staticMetaObject, 53, _a);
 }

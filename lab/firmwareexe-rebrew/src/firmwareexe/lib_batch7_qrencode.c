@@ -155,7 +155,6 @@ QRcode *QRcode_encodeString(const char *string, int version, int level, int hint
     return QRcode_encodeStringReal(string, version, level, 0, hint, casesensitive);
 }
 
-// qrencode.c wrapper block (0x2d3758..; VA order kept below).
 // ADDRESS: FIRMWAREEXE 0x002d376c
 // SYMBOL: QRcode_encodeStringMQR
 QRcode *QRcode_encodeStringMQR(const char *string, int version, int level, int hint, int casesensitive)

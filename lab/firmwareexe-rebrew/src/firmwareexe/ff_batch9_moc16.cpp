@@ -84,7 +84,6 @@ public:
 // _b9_seed/_b9_seed_caller retained: removing them renumbers the
 // qt_static_metacall IPA clone (.part.1 -> .part.0 in Linaro GCC
 // 4.9.4) and drops the EXACT row's symbol name.
-static void _b9_seed(int c, int id) { (void)c; (void)id; }
 class DrawWidget : public QDialog {
 public:
     // _ZN10DrawWidget14instDrawWidgetE 4B GLOBAL @0x6a250c
@@ -140,6 +139,9 @@ typedef char offsetof_DrwWidget_m_x[(offsetof(DrawWidget, m_x) == 0x20) ? 1 : -1
 typedef char offsetof_DrwWidget_m_y[(offsetof(DrawWidget, m_y) == 0x24) ? 1 : -1];
 #endif
 #endif
+// IPA-clone seed helpers (below: _b9_seed/_b9_seed_caller keep the
+// .part.1 clone numbering; see class comment above).
+static void _b9_seed(int c, int id) { (void)c; (void)id; }
 // ADDRESS: FIRMWAREEXE 0x00271ba8
 // SYMBOL: _ZN10DrawWidget18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.1
 // ADDRESS: FIRMWAREEXE 0x00271bdc
