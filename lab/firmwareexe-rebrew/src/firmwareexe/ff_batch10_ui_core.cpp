@@ -300,7 +300,8 @@ public:
 
 // Stock singleton storage is ffsdk::Singleton<FanRunInfo> (no
 // _ZN10FanRunInfo7m_mutexE/10m_instanceE in .symtab): m_mutex 24B
-// @0x6a189c, m_instance 4B @0x6a18b4, instance() @0xcc92d. main_window.cpp
+// @0x6a189c, m_instance 4B @0x6a18b4, instance() @0xcc92c (symtab VA;
+// @0xcc92d is its thumb bit-set form). main_window.cpp
 // initFanRunInfo calls Singleton<FanRunInfo>::instance()->initFanInfo().
 namespace ffsdk {
 template <typename T>
