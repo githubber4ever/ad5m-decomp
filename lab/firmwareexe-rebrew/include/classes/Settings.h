@@ -466,7 +466,11 @@ public:
 };
 // Offset-verified pins (real Qt bases; fail compile on drift).
 // ILP32-only: LP64 hosts widen pointers/strings and shift offsets.
+// __builtin_offsetof on polymorphic Qt classes warns (-Winvalid-offsetof);
+// diagnostic pragma localizes suppression to these pins only (GCC 4.9-ok).
 #if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
 typedef char settings_assert_qdialog_end[(sizeof(QDialog) == 0x14) ? 1 : -1];
 typedef char settings_assert_serial[( __builtin_offsetof(Settings, m_serial) == 0x14) ? 1 : -1];
 typedef char settings_assert_ui[( __builtin_offsetof(Settings, ui) == 0x18) ? 1 : -1];
@@ -477,6 +481,7 @@ typedef char settings_assert_mesh[( __builtin_offsetof(Settings, m_mesh) == 0x4c
 typedef char settings_assert_meshlabels[( __builtin_offsetof(Settings, m_meshLabels) == 0x178) ? 1 : -1];
 typedef char settings_assert_mutex[( __builtin_offsetof(Settings, m_cameraMutex) == 0x1f4) ? 1 : -1];
 typedef char settings_assert_size[(sizeof(Settings) == 0x1f8) ? 1 : -1];
+#pragma GCC diagnostic pop
 #endif
 
 #endif // REBREW_SCAFFOLD_SETTINGS_H
