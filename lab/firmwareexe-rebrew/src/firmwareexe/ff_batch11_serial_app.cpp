@@ -12,6 +12,14 @@
 // rows); the Qt-include AppClient slots here (0x001b1264+) stay
 // separate because moving the plain rows under Qt cflags breaks
 // their codegen. All rows here are first-party FUNCTION, not LIBRARY.
+// Original STT_FILE provenance (tu-coverage.txt / cpp_elf_import.py tus):
+// SerialObject.cpp 20 (0xb5508-0xbda50 VA range, incl. tails above),
+// FlashClient.cpp 2 (0x102a2c/0x102ab8), PolarClient.cpp 1 (0x15ef3c),
+// appClient.cpp 4 (0x1b1264-0x1b1d2c incl. emit 0x1b1b00),
+// HttpCmdManager.cpp 1 (0x1d5964), GlobalDomainManager.cpp 5
+// (0x1ded40-0x1df420). Split into those stock names needs toml
+// source-bound rebind via rebrew tooling (never hand-edit toml) plus
+// rehome; block order below must not change meanwhile (see below).
 // Definition order below is load-bearing within this TU (verified:
 // reordering blocks, even moving the unrelated setDeviceInfo block
 // earlier, flips AppClient::getIpAddress 0x001b1cb0 RELOC->SIZE_MISMATCH

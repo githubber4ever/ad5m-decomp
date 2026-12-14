@@ -62,7 +62,12 @@
 // the reference verifies byte-wise; do not define it here.
 // TU boundary (consolidation review): cohesive D1Ev owning-dtor TU
 // (5 toml file= rows + 7 ADDRESS-only rows verified below; flags per
-// split above, VA order per comment above). Sections:
+// split above, VA order per comment above). Original STT_FILE
+// provenance (tu-coverage.txt): Serial.cpp 0xb2ed0/0xb30c8, QtLog.cpp
+// 0xccb18, UpdateManager.cpp 0x15a3a8/0x15aac0 (ffupserver::*Param
+// dtors), orcaMulticast.cpp 0x20ffd4-0x216920, moc_GlobalDomainManager.cpp
+// 0x270040. Split needs toml source-bound rebind (rebrew tooling,
+// never hand-edit toml) plus rehome. Sections:
 // Serial/QtLog, ffupserver CheckParam/DownloadParam, OrcaMulticast,
 // GlobalDomainManager qt_static_metacall. Do not split per-class or
 // merge -O0 SDK TUs; cross-file rehome needs rebrew source rehome

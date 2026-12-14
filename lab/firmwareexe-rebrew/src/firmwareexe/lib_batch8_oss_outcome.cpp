@@ -9,7 +9,10 @@
 #include <list>
 
 // lib_batch8_oss_outcome.cpp — AlibabaCloud::OSS::Outcome<...>
-// instantiations (208 VAs, see rebrew-functions.toml file=this) —
+// instantiations (208 VAs, see rebrew-functions.toml file=this;
+// original STT_FILE provenance: OssClientImpl.cc 168, OssClient.cc
+// 12, ResumableUploader.cc 16, ResumableCopier.cc 5,
+// ResumableDownloader.cc 4, Client.cc 3) —
 // third-party Aliyun OSS C++ SDK template code, not first-party code.
 // Explicit-instantiation tail below emits them; anchor comments live
 // in rebrew metadata. Library attribution, not first-party TU
