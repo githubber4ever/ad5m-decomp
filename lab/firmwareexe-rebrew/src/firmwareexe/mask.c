@@ -25,7 +25,7 @@
 
 #define MASKMAKER(__exp__) \
     unsigned int x, y; \
-    int b = 0; \
+    unsigned int b = 0; \
 \
     for (y = 0; y < width; y++) { \
         for (x = 0; x < width; x++) { \
@@ -34,56 +34,56 @@
             } else { \
                 *d = *s ^ ((__exp__) == 0); \
             } \
-            b += (int)(*d & 1); \
+            b += (*d & 1); \
             s++; d++; \
         } \
     } \
     return b;
 
 // ADDRESS: FIRMWAREEXE 0x002d57c4
-int Mask_mask0(unsigned int width, const unsigned char *s, unsigned char *d)
+unsigned int Mask_mask0(unsigned int width, const unsigned char *s, unsigned char *d)
 {
     MASKMAKER((x + y) & 1)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002d5820
-int Mask_mask1(unsigned int width, const unsigned char *s, unsigned char *d)
+unsigned int Mask_mask1(unsigned int width, const unsigned char *s, unsigned char *d)
 {
     MASKMAKER(y & 1)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002d5868
-int Mask_mask2(unsigned int width, const unsigned char *s, unsigned char *d)
+unsigned int Mask_mask2(unsigned int width, const unsigned char *s, unsigned char *d)
 {
     MASKMAKER(x % 3)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002d58d0
-int Mask_mask3(unsigned int width, const unsigned char *s, unsigned char *d)
+unsigned int Mask_mask3(unsigned int width, const unsigned char *s, unsigned char *d)
 {
     MASKMAKER((x + y) % 3)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002d5938
-int Mask_mask4(unsigned int width, const unsigned char *s, unsigned char *d)
+unsigned int Mask_mask4(unsigned int width, const unsigned char *s, unsigned char *d)
 {
     MASKMAKER(((y / 2) + (x / 3)) & 1)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002d59a8
-int Mask_mask5(unsigned int width, const unsigned char *s, unsigned char *d)
+unsigned int Mask_mask5(unsigned int width, const unsigned char *s, unsigned char *d)
 {
     MASKMAKER(((x * y) & 1) + (x * y) % 3)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002d5a14
-int Mask_mask6(unsigned int width, const unsigned char *s, unsigned char *d)
+unsigned int Mask_mask6(unsigned int width, const unsigned char *s, unsigned char *d)
 {
     MASKMAKER((((x * y) & 1) + (x * y) % 3) & 1)
 }
 
 // ADDRESS: FIRMWAREEXE 0x002d5a78
-int Mask_mask7(unsigned int width, const unsigned char *s, unsigned char *d)
+unsigned int Mask_mask7(unsigned int width, const unsigned char *s, unsigned char *d)
 {
     MASKMAKER((((x * y) % 3) + ((x + y) & 1)) & 1)
 }
@@ -235,10 +235,10 @@ int Mask_evaluateSymbol(int width, unsigned char *frame)
  * count of set format bits (Mask_mask penalty input). Stock first
  * store walks row 8 descending columns via pre-decrement pointer
  * (strb [ptr,#-1]!); second loop counter runs 0..6. */
-int Mask_writeFormatInformation(int width, unsigned char *frame, int mask, int version)
+unsigned int Mask_writeFormatInformation(unsigned int width, unsigned char *frame, int mask, QRecLevel level)
 {
-    unsigned int data = QRspec_getFormatInfo(mask, (QRecLevel)version);
-    int black = 0;
+    unsigned int data = QRspec_getFormatInfo(mask, level);
+    unsigned int black = 0;
     unsigned char *p = frame + 9 * width;
     int i;
 
@@ -277,20 +277,20 @@ int Mask_writeFormatInformation(int width, unsigned char *frame, int mask, int v
 
 /* Stock mask.c:145: static const MaskMaker maskMakers[8] @0x6188c8 (.rodata
  * sec15, 32B OBJECT LOCAL; DWARF const array of MaskMaker typedef
- * int(unsigned int, const unsigned char*, unsigned char*)). Constant
+ * unsigned int(unsigned int, const unsigned char*, unsigned char*)). Constant
  * table emitted in .rodata, not .data.rel.ro; order verified against
  * .rodata words Mask_mask0..7 (thumb +1). A second LOCAL 16B OBJECT
  * also named maskMakers @0x618a7c (sec15) holds the MQR file's own
  * Mask_mask0..3 (0x2d60dc/0x2d6120/0x2d618c/0x2d61ec, thumb +1 words);
  * this TU's 8-entry table binds 0x6188c8 only. */
-typedef int (*MaskMaker)(unsigned int, const unsigned char *, unsigned char *);
+typedef unsigned int (*MaskMaker)(unsigned int, const unsigned char *, unsigned char *);
 static const MaskMaker maskMakers[8] = {
     Mask_mask0, Mask_mask1, Mask_mask2, Mask_mask3,
     Mask_mask4, Mask_mask5, Mask_mask6, Mask_mask7
 };
 
 // ADDRESS: FIRMWAREEXE 0x002d5dd0
-unsigned char *Mask_makeMask(int width, unsigned char *frame, int mask, int version)
+unsigned char *Mask_makeMask(unsigned int width, unsigned char *frame, int mask, QRecLevel level)
 {
     unsigned char *buf;
 
@@ -301,7 +301,7 @@ unsigned char *Mask_makeMask(int width, unsigned char *frame, int mask, int vers
     buf = (unsigned char *)malloc(width * width);
     if (buf != NULL) {
         maskMakers[mask](width, frame, buf);
-        Mask_writeFormatInformation(width, buf, mask, version);
+        Mask_writeFormatInformation(width, buf, mask, level);
     }
     return buf;
 }
@@ -309,10 +309,10 @@ unsigned char *Mask_makeMask(int width, unsigned char *frame, int mask, int vers
 #define N4 (10)
 
 /* Stock mask.c Mask_mask (0x002d5e24, 206B): upstream third_party/
- * libqrencode/mask.c verbatim except level is int here (same r2
- * passthrough to Mask_writeFormatInformation as Mask_makeMask). */
+ * libqrencode/mask.c verbatim (DWARF: width unsigned int, level
+ * QRecLevel; same r2 passthrough to Mask_writeFormatInformation). */
 // ADDRESS: FIRMWAREEXE 0x002d5e24
-unsigned char *Mask_mask(int width, unsigned char *frame, int level)
+unsigned char *Mask_mask(unsigned int width, unsigned char *frame, QRecLevel level)
 {
     int i;
     unsigned char *mask, *bestMask;
