@@ -395,6 +395,19 @@ public:
     // body below stays a plain D1+delete.
     virtual ~StreamWriterBuilder();
     StreamWriter *newStreamWriter() const;
+    // Upstream json.h StreamWriterBuilder::settings_ (Json::Value
+    // 0x18). Binary offset +0x08: ctor adds r3,#8 @0x2c5e20 then
+    // ValueC1 (0x2ae318); D1 adds r3,#8 @0x2c5e6c then ValueDtor
+    // (_ZN4Json5ValueD1Ev 0x2ae658) @0x2c5e70. So derived layout
+    // is Factory vptr@0 + tail word@4, settings_@8, sizeof 0x20
+    // (lib_batch9_jsoncpp.cpp twin spells settings_ directly;
+    // OSS twin lib_batch9_oss_jsoncpp.cpp: +0x08). The 4B pad
+    // keeps settings_ at its binary offset; D0 here stays RELOC
+    // (D1+delete, verified) because Value has no user dtor
+    // declared in this TU, so member-dtor emission does not
+    // enter this TU's D0 body.
+    uint32_t pad_factory_ext_; // +0x04 (Factory tail word)
+    Value settings_;           // +0x08 (0x18B -> sizeof 0x20)
 };
 
 static void releaseStringValue(char *value, unsigned int length);

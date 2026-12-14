@@ -27,6 +27,8 @@
 // here despite VA contiguity: STT_FILE moc_guiderStart.cpp /
 // moc_guiderLevelPrint.cpp mark separate original moc TUs.
 
+#include <stdint.h>
+
 struct QMetaObject {
     // Stock _ZN14GuiderFilament16staticMetaObjectE @0x3e09e8, 16B
     // OBJECT GLOBAL .rodata: {superdata=0x6a14c8 (_ZN7QDialog16-
@@ -115,6 +117,29 @@ static void _b9_seed(int c, int id) { (void)c; (void)id; }
 class GuiderFilament : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    // Canonical data tail per ff_batch11_dialogs.cpp GuiderFilament
+    // (ui +0x14, m_timer +0x18, m_serial +0x1c, m_targetTemp +0x20,
+    // m_retryCount +0x24, m_elapsedSec +0x28, m_isIdle +0x2c,
+    // m_state +0x34, m_stateCountdown +0x38, m_extrudeAmount +0x3c;
+    // sizeof 0x40 per ff_batch8_ui_dialogs.cpp pad to +0x40).
+    // Moc bodies below touch no members, so typing the tail is
+    // layout-only here and must keep rebrew EXACT/RELOC rows.
+    // Ui/QTimer/SerialObject are incomplete pointer types in
+    // this TU (ff_batch8_ui_dialogs.cpp precedent); QDialog stub
+    // base is 0x0c here (QObject 8B + QWidget/QDialog vptr shared),
+    // so pad0 brings ui to the stock +0x14 offset.
+    uint8_t pad0[0x14 - sizeof(QDialog)];
+    void *ui;               // +0x14 (Ui::GuiderFilament*)
+    void *m_timer;          // +0x18 (QTimer*)
+    void *m_serial;         // +0x1c (SerialObject*)
+    int m_targetTemp;       // +0x20
+    int m_retryCount;       // +0x24
+    int m_elapsedSec;       // +0x28
+    bool m_isIdle;          // +0x2c
+    uint8_t pad_2d[0x34 - 0x2d];
+    int m_state;            // +0x34
+    int m_stateCountdown;   // +0x38
+    int m_extrudeAmount;    // +0x3c
     void closeWidget();
     void confirmType(Filament_Type, int);
     void on_filamentType_clicked();
