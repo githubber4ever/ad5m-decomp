@@ -32,8 +32,11 @@
  * bind via `rebrew match-lib --source-dir ../../third_party/
  * paho.mqtt.c/src --cflags "...-O2" --apply` in a run whose scope
  * includes rebrew-functions.toml. TreeRemoveKey @0x39759c (4 B) is
- * the only other unmatched Tree symbol. This TU's 28 rows are
- * unaffected (all plain -O2, 26 EXACT + 2 -O2 -fPIC).
+ * the only other unmatched Tree symbol; its plain -O2 body is a
+ * tail-call to TreeRemoveKeyIndex (movs r2,#0; b.w in object,
+ * linker-relaxed to b.n @3974ec) so it needs a RELOC rebind, not a
+ * hand-added row here (full-file test would SKIP it for no SIZE).
+ * This TU's 28 rows are unaffected (all plain -O2, 26 EXACT + 2 -O2 -fPIC).
  * Consolidation: already library-owned single TU (28 EXACT rows);
  * no merge with lib_batch7/8 fragments without a rebrew rebind. */
 
