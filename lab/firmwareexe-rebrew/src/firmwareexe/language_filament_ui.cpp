@@ -104,18 +104,23 @@ public:
 };
 
 // TU layout: single -O2 batch TU (local Qt stubs, no Qt -I path).
-// Bodies in VA order grouped by owning class: SelectFilament
-// 0x001195d8..0x001196e4, Language 0x00126e88..0x00126f8c.
+// Bodies grouped class-owned in VA order: SelectFilament
+// 0x001195d8..0x001196e4, then Language pressed+clicked
+// 0x001248c0..0x00126f8c (pressed 0x001248c0..0x00126ba0 before
+// clicked 0x00126e88..0x00126f8c, contiguous in language.cpp
+// .symtab range; previously pressed bodies trailed clicked out
+// of VA order).
 // Original per-class TUs (.symtab FILE symbols): selectFilament.cpp
 // (FUNC range covering 0x001195d8..0x001196e4) and language.cpp
-// (0x00126e88..0x00126f8c); moc twins moc_selectFilament.cpp
+// (0x001248c0..0x00126f8c); moc twins moc_selectFilament.cpp
 // (qt_static_metacall.part.0 0x0026b29c) and moc_language.cpp
 // (0x0026b5d4) stay separate moc TUs per ff_batch9_moc15.cpp policy.
-// Consolidation blocked by file scope: splitting this file into
-// selectfilament.cpp/language.cpp (or merging into moc_language.cpp)
-// requires creating/rebinding files outside this run's allowed paths
-// (rebrew source rehome), so bodies stay grouped class-owned here;
-// no VA move is possible here without touching forbidden files.
+// Cross-file consolidation blocked by file scope: splitting this
+// file into selectfilament.cpp/language.cpp (or merging into
+// moc_language.cpp) requires creating/rebinding files outside
+// this run's allowed paths (rebrew source rehome), so bodies
+// stay grouped class-owned here in VA order; no VA move is
+// possible here without touching forbidden files.
 
 namespace Ui {
 class SelectFilament;
@@ -167,6 +172,19 @@ public:
     static Language *instLanguage;
     void confirmLanguage(Language_Type lang);
 
+    void on_btnChinese_pressed();
+    void on_btnEnglish_pressed();
+    void on_btnJapanese_pressed();
+    void on_btnGerman_pressed();
+    void on_btnFrence_pressed();
+    void on_btnSpanish_pressed();
+    void on_btnKorean_pressed();
+    void on_btnItaliano_pressed();
+    void on_btnPortuguese_pressed();
+    void on_btnTurkish_pressed();
+    void on_btnRussian_pressed();
+    void on_btnChineseTra_pressed();
+    void on_btnPolish_pressed();
     void on_btnPortuguese_clicked();
     void on_btnItaliano_clicked();
     void on_btnChinese_clicked();
@@ -181,19 +199,6 @@ public:
     void on_btnChineseTra_clicked();
     void on_btnPolish_clicked();
     void on_toolButton_clicked();
-    void on_btnChinese_pressed();
-    void on_btnEnglish_pressed();
-    void on_btnJapanese_pressed();
-    void on_btnGerman_pressed();
-    void on_btnFrence_pressed();
-    void on_btnSpanish_pressed();
-    void on_btnKorean_pressed();
-    void on_btnItaliano_pressed();
-    void on_btnPortuguese_pressed();
-    void on_btnTurkish_pressed();
-    void on_btnRussian_pressed();
-    void on_btnChineseTra_pressed();
-    void on_btnPolish_pressed();
 };
 
 // Verified by RTTI (_ZTI14SelectFilament base == _ZTI7QDialog).
@@ -341,102 +346,6 @@ void SelectFilament::on_toolButton_clicked()
     close();
 }
 
-// ADDRESS: FIRMWAREEXE 0x00126e88
-void Language::on_btnPortuguese_clicked()
-{
-    confirmLanguage(LANG_PORTUGUESE);
-    close();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00126e9c
-void Language::on_btnItaliano_clicked()
-{
-    confirmLanguage(LANG_ITALIANO);
-    close();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00126eb0
-void Language::on_btnChinese_clicked()
-{
-    confirmLanguage(LANG_CHINESE);
-    close();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00126ec4
-void Language::on_btnEnglish_clicked()
-{
-    confirmLanguage(LANG_ENGLISH);
-    close();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00126ed8
-void Language::on_btnJapanese_clicked()
-{
-    confirmLanguage(LANG_JAPANESE);
-    close();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00126eec
-void Language::on_btnGerman_clicked()
-{
-    confirmLanguage(LANG_GERMAN);
-    close();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00126f00
-void Language::on_btnFrence_clicked()
-{
-    confirmLanguage(LANG_FRENCH);
-    close();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00126f14
-void Language::on_btnSpanish_clicked()
-{
-    confirmLanguage(LANG_SPANISH);
-    close();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00126f28
-void Language::on_btnKorean_clicked()
-{
-    confirmLanguage(LANG_KOREAN);
-    close();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00126f3c
-void Language::on_btnTurkish_clicked()
-{
-    confirmLanguage(LANG_TURKISH);
-    close();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00126f50
-void Language::on_btnRussian_clicked()
-{
-    confirmLanguage(LANG_RUSSIAN);
-    close();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00126f64
-void Language::on_btnChineseTra_clicked()
-{
-    confirmLanguage(LANG_CHINESE_TRA);
-    close();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00126f78
-void Language::on_btnPolish_clicked()
-{
-    confirmLanguage(LANG_POLISH);
-    close();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00126f8c
-void Language::on_toolButton_clicked()
-{
-    close();
-}
 // ADDRESS: FIRMWAREEXE 0x001248c0
 // SYMBOL: _ZN8Language21on_btnChinese_pressedEv
 void Language::on_btnChinese_pressed()
@@ -669,4 +578,101 @@ void Language::on_btnPolish_pressed()
     ui->btnTurkish->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
     ui->btnChineseTra->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
     ui->btnRussian->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
+}
+
+// ADDRESS: FIRMWAREEXE 0x00126e88
+void Language::on_btnPortuguese_clicked()
+{
+    confirmLanguage(LANG_PORTUGUESE);
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00126e9c
+void Language::on_btnItaliano_clicked()
+{
+    confirmLanguage(LANG_ITALIANO);
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00126eb0
+void Language::on_btnChinese_clicked()
+{
+    confirmLanguage(LANG_CHINESE);
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00126ec4
+void Language::on_btnEnglish_clicked()
+{
+    confirmLanguage(LANG_ENGLISH);
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00126ed8
+void Language::on_btnJapanese_clicked()
+{
+    confirmLanguage(LANG_JAPANESE);
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00126eec
+void Language::on_btnGerman_clicked()
+{
+    confirmLanguage(LANG_GERMAN);
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00126f00
+void Language::on_btnFrence_clicked()
+{
+    confirmLanguage(LANG_FRENCH);
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00126f14
+void Language::on_btnSpanish_clicked()
+{
+    confirmLanguage(LANG_SPANISH);
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00126f28
+void Language::on_btnKorean_clicked()
+{
+    confirmLanguage(LANG_KOREAN);
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00126f3c
+void Language::on_btnTurkish_clicked()
+{
+    confirmLanguage(LANG_TURKISH);
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00126f50
+void Language::on_btnRussian_clicked()
+{
+    confirmLanguage(LANG_RUSSIAN);
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00126f64
+void Language::on_btnChineseTra_clicked()
+{
+    confirmLanguage(LANG_CHINESE_TRA);
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00126f78
+void Language::on_btnPolish_clicked()
+{
+    confirmLanguage(LANG_POLISH);
+    close();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00126f8c
+void Language::on_toolButton_clicked()
+{
+    close();
 }
