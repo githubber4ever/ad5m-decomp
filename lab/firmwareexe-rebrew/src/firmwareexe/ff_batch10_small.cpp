@@ -665,8 +665,8 @@ std::string Config::getBootstrapUrl()
 // platform-URL ternary needs DEFAULT/HEALTHX/TEST statics
 // adjacent in .bss (stock +8 form); this TU emits TEST at
 // DEFAULT+4, a 4B shift from @78 on. No toml rows yet (metadata
-// lane registers SIZE/cflags): the three setters carry no ADDRESS
-// anchor (anchoring an unbound VA yields Invalid SIZE: 0 / SKIP;
+// lane registers size/cflags): the three setters carry no ADDRESS
+// anchor (anchoring an unbound VA yields an invalid zero size / SKIP;
 // cf. global_domain_manager.cpp getDomains). Verify via explicit
 // `rebrew test <file> --va <VA> --symbol <mangled> --size <n>
 // --cflags <csv>` (392B/412B RELOC above; setUpdateTestEnv 930B
