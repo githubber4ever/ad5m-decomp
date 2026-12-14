@@ -171,6 +171,14 @@ struct wifi_ap_t {
 
 class Wifi : public QObject {
 public:
+    // _ZN13WIFINAMESPACE4Wifi16staticMetaObjectE @0x3d8d20 (16B
+    // .rodata sec15); _ZTVN13WIFINAMESPACE4WifiE @0x3d9028 (56B)
+    // slots 0-4 moc/D1/D0. Declaration-only (sole def in moc TU).
+    // NOTE: adding virtual overrides here regresses ShowFileList::
+    // copyFail to SIZE_MISMATCH 153/328B (verified 2026-12-14);
+    // keep staticMetaObject naming only until that TU interaction
+    // is understood. inst/globals unchanged.
+    static const QMetaObject staticMetaObject;
     // Layout per Wifi ctor @0xd3d9c (string copies to +0x08/+0x0c
     // @0xd3db4/0xd3dbc, strb/str stores @0xd3dd8..0xd3de2,
     // QString shared_null stores @0xd3dd6/0xd3df6) and dtor @0xd3ca4
@@ -303,6 +311,9 @@ enum dev_action_t {
 
 class HotPlug : public QObject {
 public:
+    // _ZN7HotPlug16staticMetaObjectE @0x3d8258 (16B .rodata sec15);
+    // _ZTV7HotPlug @0x3d8380 (56B) slots 0-4 moc/D1/D0. Decl-only.
+    static const QMetaObject staticMetaObject;
     // firmwareExe HotPlug::slot_mountfailed (0xcd4dc) reads the
     // QString d-pointer at this+0xc ([r0,#0xc] then [r3,#8] isEmpty
     // check), i.e. m_devName starts at +0xc: QObject base is 8B
@@ -386,6 +397,13 @@ struct Ui_PreBuild {
 // offsets (+0x14 first field) and emitted code are unchanged.
 class PreBuild : public QDialog {
 public:
+    // _ZN8PreBuild16staticMetaObjectE @0x3d7648 (16B .rodata sec15);
+    // _ZTV8PreBuild @0x3d7928 (264B) slots 0-4 moc/D1/D0. Decl-only.
+    static const QMetaObject staticMetaObject;
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *);
+    virtual int qt_metacall(QMetaObject::Call, int, void **);
+    virtual ~PreBuild();
     static PreBuild *instPreBuild;
     Ui_PreBuild *ui;                 // +0x14
     uint8_t pad_18[4];               // +0x18
@@ -488,6 +506,13 @@ struct Ui_ShowFileList {
 
 class ShowFileList : public QDialog {
 public:
+    // _ZN12ShowFileList16staticMetaObjectE @0x3d4cc8 (16B .rodata
+    // sec15); _ZTV12ShowFileList @0x3d5260 (264B) slots 0-4 moc/D1/D0.
+    static const QMetaObject staticMetaObject;
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *);
+    virtual int qt_metacall(QMetaObject::Call, int, void **);
+    virtual ~ShowFileList();
     QList<QString> m_selectedList;        // +0x14
     uint8_t pad_18[8];                    // +0x18
     std::vector<ffsdk::FileInfo> m_queue; // +0x20
@@ -643,6 +668,18 @@ void ShowFileList::on_listChara_clicked()
 
 class WaitMovieDialog : public QDialog {
 public:
+    // _ZN15WaitMovieDialog16staticMetaObjectE @0x3d89d8 (16B .rodata
+    // sec15, superdata/stringdata/data @0x3d89e8 17B/@0x3d89fc 60B
+    // rev6 0 methods, extradata @0x3d8b60); _ZTV15WaitMovieDialog
+    // @0x3d8a58 (264B) slots 0-4 metaObject/qt_metacast/qt_metacall/
+    // D1/D0. Declaration-only (sole definition in moc TU); inst
+    // @0x6a1dfc (.bss 4B). Naming it pins the .symtab identity for
+    // slot_copyFinished/slot_copyFail singleton uses below.
+    static const QMetaObject staticMetaObject;
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *);
+    virtual int qt_metacall(QMetaObject::Call, int, void **);
+    virtual ~WaitMovieDialog();
     static WaitMovieDialog *instWaitMovieDialog;
     uint8_t pad_14[0x28 - 0x14];
     WaitMovieDialog(QString text, QWidget *parent = 0);
@@ -661,6 +698,13 @@ public:
 
 class NetworkWifi : public QDialog {
 public:
+    // _ZN11NetworkWifi16staticMetaObjectE @0x3d9068 (16B .rodata
+    // sec15); _ZTV11NetworkWifi @0x3d94d0 (264B) slots 0-4 moc/D1/D0.
+    static const QMetaObject staticMetaObject;
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *);
+    virtual int qt_metacall(QMetaObject::Call, int, void **);
+    virtual ~NetworkWifi();
     static NetworkWifi *instNetworkWifi;
     // Ui_NetworkWifi::setupUi (0xe3acc) stores objectName "widgetPage"
     // at ui+0x14; hideOneLableDialog (0xdf9fc) loads [this+0x14] then
@@ -981,6 +1025,13 @@ void PlayCameraVideo::slot_copyFail()
 
 class AutoCloseDialog : public QDialog {
 public:
+    // _ZN15AutoCloseDialog16staticMetaObjectE @0x3e1620 (16B .rodata
+    // sec15); _ZTV15AutoCloseDialog @0x3e16c0 (264B) slots 0-4 moc/D1/D0.
+    static const QMetaObject staticMetaObject;
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *);
+    virtual int qt_metacall(QMetaObject::Call, int, void **);
+    virtual ~AutoCloseDialog();
     static AutoCloseDialog *instAutoCloseDialog;
     uint8_t pad_14[0x1c - 0x14];
     AutoCloseDialog(QString text, int secs, QWidget *parent = 0);
@@ -996,6 +1047,13 @@ struct EXCLUDE_OBJECT {
 
 class DrawWidget : public QDialog {
 public:
+    // _ZN10DrawWidget16staticMetaObjectE @0x3e6c90 (16B .rodata sec15);
+    // _ZTV10DrawWidget @0x3e6e38 (264B) slots 0-4 moc/D1/D0. Decl-only.
+    static const QMetaObject staticMetaObject;
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *);
+    virtual int qt_metacall(QMetaObject::Call, int, void **);
+    virtual ~DrawWidget();
     static DrawWidget *instDrawWidget;
     uint8_t pad_14[0x30 - 0x14];
     DrawWidget(QList<EXCLUDE_OBJECT> list, QWidget *parent = 0);
@@ -1299,6 +1357,9 @@ void Print::slot_beforeM114(QString file)
 // (verified via rebrew --instructions); dropping volatile changes codegen.
 class HttpCmdManager : public QObject {
 public:
+    // _ZN14HttpCmdManager16staticMetaObjectE @0x3e4cb0 (16B .rodata
+    // sec15); _ZTV14HttpCmdManager @0x3e4d60 (56B) slots 0-4 moc/D1/D0.
+    static const QMetaObject staticMetaObject;
     bool m_stop;                     // +0x08
     volatile bool m_mqttOnline;      // +0x09
     uint8_t pad_0a[0x14 - 0x0a];

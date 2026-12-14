@@ -160,6 +160,10 @@ class QMainWindow : public QWidget {
 
 class MainWindow : public QMainWindow { // _ZTI10MainWindow base _ZTI11QMainWindow
 public:
+    // _ZN10MainWindow16staticMetaObjectE @0x3d2c20 (16B .rodata sec15);
+    // _ZTV10MainWindow @0x3d4808 (256B) slots 0-4 moc/D1/D0. Decl-only
+    // (sole def in moc TU); this TU touches only instMainWindow below.
+    static const QMetaObject staticMetaObject;
     // firmwareExe .symtab sec26 (.bss) 4B OBJECT _ZN10MainWindow14instMainWindowE @0x6a1878;
     // updateCameraPage @0x755ec loads 0x6a1878 (movw 0x1878/movt 0x6a). No g_mainWindow symbol exists.
     static MainWindow *instMainWindow;
@@ -183,6 +187,9 @@ class SerialObject; // settings_ui.cpp/ff_batch11_kb_temp.cpp Settings::m_serial
 
 class Settings : public QDialog { // _ZTI8Settings base _ZTI7QDialog
 public:
+    // _ZN8Settings16staticMetaObjectE @0x3d5370 (16B .rodata sec15);
+    // _ZTV8Settings @0x3d5f10 (264B) slots 0-4 moc/D1/D0. Decl-only.
+    static const QMetaObject staticMetaObject;
     // Canonical head per settings_ui.cpp (offset asserts there):
     // stub-QObject base is 4B here vs 8B real, so pad0[0x10] puts
     // m_serial at binary +0x14 and ui at +0x18 (both unchanged).
@@ -221,6 +228,9 @@ public:
 
 class PreBuild : public QDialog { // _ZTI8PreBuild base _ZTI7QDialog (moc_metacall.cpp QDialog::qt_metacall, _id<15)
 public:
+    // _ZN8PreBuild16staticMetaObjectE @0x3d7648 (16B .rodata sec15);
+    // _ZTV8PreBuild @0x3d7928 (264B) slots 0-4 moc/D1/D0. Decl-only.
+    static const QMetaObject staticMetaObject;
     static PreBuild *instPreBuild; // _ZN8PreBuild12instPreBuildE, see ff_batch11_print_wifi.cpp
 };
 
@@ -246,6 +256,9 @@ struct Ui_ShowFileList {
 
 class ShowFileList : public QDialog { // _ZTI12ShowFileList base _ZTI7QDialog
 public:
+    // _ZN12ShowFileList16staticMetaObjectE @0x3d4cc8 (16B .rodata
+    // sec15); _ZTV12ShowFileList @0x3d5260 (264B) slots 0-4 moc/D1/D0.
+    static const QMetaObject staticMetaObject;
     // Unified with ff_batch7_app.cpp / ff_batch11_print_wifi.cpp
     // (offsets unchanged). Head slots m_queue@+0x20, m_fromWhere@+0x2c,
     // m_bSubDir@+0x32, m_curPath@+0x38 and tail m_clickBtns/m_bgFrames/
