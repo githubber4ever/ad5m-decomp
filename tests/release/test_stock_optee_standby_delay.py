@@ -26,8 +26,8 @@ def _find_cross():
     try:
         common = subprocess.check_output(
             ['git', 'rev-parse', '--git-common-dir'], cwd=ROOT, text=True,
-            stderr=subprocess.DEVNULL).strip()
-    except (subprocess.CalledProcessError, FileNotFoundError, OSError):
+            stderr=subprocess.DEVNULL, timeout=10).strip()
+    except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired, OSError):
         common = ''
     if common:
         common_path = Path(common)
@@ -52,7 +52,7 @@ class StandbyDelayTests(unittest.TestCase):
             out = Path(folder)
             for name in ('spin', 'delay'):
                 subprocess.run([CROSS + 'gcc', '-c', '-marm', '-march=armv7-a',
-                                SOURCE / (name + '.S'), '-o', out / (name + '.o')], check=True)
+                                SOURCE / (name + '.S'), '-o', out / (name + '.o')], check=True, timeout=60)
             expected = {
                 'standby_delay_repeat17': ('spin',40,[], '422f95b129ccbd8aa840559707c2f8aaf483c5d20bf56dab334feef15f62f58f'),
                 'standby_delay_cycles': ('spin',12,[], '0771f5a29eb0b0bc129b4080f19aa5e1c5e6084eb10951dca48e8b1d733669fa'),
@@ -62,10 +62,10 @@ class StandbyDelayTests(unittest.TestCase):
             for name, (obj, length, offsets, digest) in expected.items():
                 path = out / (name + '.text')
                 subprocess.run([CROSS + 'objcopy', '-O', 'binary', '-j', '.text.' + name,
-                                out / (obj + '.o'), path], check=True)
+                                out / (obj + '.o'), path], check=True, timeout=60)
                 data = bytearray(path.read_bytes())
                 self.assertEqual(len(data), length)
-                rel = subprocess.check_output([CROSS + 'readelf', '-rW', out / (obj + '.o')], text=True)
+                rel = subprocess.check_output([CROSS + 'readelf', '-rW', out / (obj + '.o')], text=True, timeout=60)
                 section = "'.rel.text." + name + "'"
                 found = []
                 if section in rel:
@@ -125,8 +125,8 @@ __asm__(".text\n.arm\n.global _start\n_start:\nbl main\nmov r7,#1\nsvc #0\n");
             for name, obj in [('loops','spin'), ('counts','delay')]:
                 subprocess.run([CROSS + 'gcc', '-nostdlib', '-static', '-marm', '-O2', '-fno-builtin',
                                 '-I' + str(SOURCE), '-Wl,-e,_start', out / (name + '.c'),
-                                out / (obj + '.o'), '-o', out / name], check=True)
-                subprocess.run(['qemu-arm', out / name], check=True)
+                                out / (obj + '.o'), '-o', out / name], check=True, timeout=60)
+                subprocess.run(['qemu-arm', out / name], check=True, timeout=60)
 
 
 if __name__ == '__main__':

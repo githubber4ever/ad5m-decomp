@@ -36,7 +36,7 @@ class Boot0PackerTests(unittest.TestCase):
             source = Path(folder) / 'invalid'
             output = Path(folder) / 'output'
             source.write_bytes(b'invalid')
-            result = subprocess.run([sys.executable, SCRIPT, source, output], capture_output=True)
+            result = subprocess.run([sys.executable, SCRIPT, source, output], capture_output=True, timeout=30)
             self.assertNotEqual(result.returncode, 0)
             self.assertFalse(output.exists())
 
@@ -49,7 +49,7 @@ class Boot0PackerTests(unittest.TestCase):
             struct.pack_into('<I', raw, 16, 0x4000)
             source.write_bytes(raw)
             output.write_bytes(b'keep')
-            result = subprocess.run([sys.executable, SCRIPT, source, output], capture_output=True)
+            result = subprocess.run([sys.executable, SCRIPT, source, output], capture_output=True, timeout=30)
             self.assertNotEqual(result.returncode, 0)
             self.assertEqual(output.read_bytes(), b'keep')
 
