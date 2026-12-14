@@ -120,13 +120,22 @@ public:
     QString(const QString &o) : d(o.d) { d->ref_atomic(); }
     // Upstream Qt 4.8.6 qstring.h:880 verbatim negated form;
     // always_inline here (stub-only) so the deref loop inlines
-    // at this TU's max-inline-insns-single=9 as in stock
-    // (getSelectExtruderTemp now size-exact; register
-    // allocation still differs). initLogConfig and
-    // set/getOffsetBuild remain SIZE_MISMATCH orphan rows:
-    // stock inlines the std::string/QDebug temporaries' dtors
-    // in the mainline but calls them out-of-line in EH
-    // landings, which always_inline cannot reproduce.
+    // at this TU's max-inline-insns-single=9 as in stock in the
+    // mainline. Measured 2026-12-14 (rebrew test, this TU):
+    // getSelectExtruderTemp 314 vs 316B (register allocation
+    // still differs: candidate reuses r4 for from/result, stock
+    // keeps from in r6). initLogConfig (148 vs 222B) and
+    // set/getOffsetBuild (386/344 vs 384/348B) remain
+    // SIZE_MISMATCH orphan rows: stock inlines the
+    // std::string/QDebug temporaries' dtors in the mainline
+    // but calls them out-of-line in EH landings. Plain-inline
+    // ~QString at --param max-inline-insns-single=12
+    // reproduces that shape (getSelectExtruderTemp 316B,
+    // getOffsetBuild 348B, initLogConfig 248B) but regresses
+    // sibling rows at this TU's stored budget=9, and GCC 4.9
+    // optimize()/pragma cannot set --param per-function, so
+    // the fix is a toml cflags change (rebrew metadata),
+    // not a source change.
     __attribute__((always_inline)) ~QString() { if (!d->deref()) free(d); }
     static QString fromAscii(const char *str, int size = -1);
     static void free(Data *data);
