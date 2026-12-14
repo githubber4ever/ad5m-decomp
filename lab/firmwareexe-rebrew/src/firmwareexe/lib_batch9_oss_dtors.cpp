@@ -232,18 +232,21 @@ private:
 AlibabaCloud::OSS::Url::~Url() {}
 
 // Upstream src/resumable/ResumableDownloader.h PartRecord.
-// NOTE: ARM32 std::int64_t/uint64_t align is 8, so this spelling
-// would place m_offset_ at +0x08 (not +0x04) and grow sizeof to
-// 0x20; the stock layout below (packed 4B-aligned tail) is kept
-// codegen-identical for vector<PartRecord> element stride in
-// DownloadRecord::m_parts_ -- do not "fix" to natural alignment
-// without re-running rebrew test on DownloadRecord D1.
+// NOTE: ARM32 int64_t/uint64_t align is 8, so the natural spelling
+// places m_offset_ at +0x08 and sizeof at 0x20 (probe-verified
+// 2026-12-14 with Linaro 4.9.4: size 0x20, off 0x08/0x10/0x18).
+// The packed 4B offsets claimed in earlier comments (+0x04/+0x0c/
+// +0x14, sizeof 0x1c) never held for this spelling; only
+// DownloadRecord offsets are pinned below, and DownloadRecord D1
+// destroys m_parts_ as a whole vector, so PartRecord stride emits
+// no code in this TU. Do not add offset pins here without an
+// align-4 splice (e.g. uint32_t pairs) and a rebrew test rerun.
 class PartRecord {
 public:
     int32_t m_partNumber_; // +0x00
-    int64_t m_offset_;     // +0x04 (as written; requires align-4 splice to hold)
-    int64_t m_size_;       // +0x0c
-    uint64_t m_crc64_;     // +0x14 (sizeof 0x1c)
+    int64_t m_offset_;     // +0x08 (natural align-8; was claimed +0x04)
+    int64_t m_size_;       // +0x10 (natural; was claimed +0x0c)
+    uint64_t m_crc64_;     // +0x18 (natural; sizeof = 0x20, was claimed 0x1c)
 };
 
 class DownloadRecord {
