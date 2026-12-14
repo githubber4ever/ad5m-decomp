@@ -1,6 +1,8 @@
 #ifndef REBREW_SCAFFOLD_DRAWWIDGET_H
 #define REBREW_SCAFFOLD_DRAWWIDGET_H
 
+#include <QtGui/QDialog>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e6e2c) & vtable (_ZTV @ 0x003e6e38)
 class DrawWidget : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e6c90, super=QDialog)

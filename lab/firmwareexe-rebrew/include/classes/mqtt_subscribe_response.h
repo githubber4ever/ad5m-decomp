@@ -1,8 +1,15 @@
 #ifndef REBREW_SCAFFOLD_MQTT_SUBSCRIBE_RESPONSE_H
 #define REBREW_SCAFFOLD_MQTT_SUBSCRIBE_RESPONSE_H
 
+#include "mqtt_server_response.h"
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x0069e918) & vtable (_ZTV @ 0x0069e968)
-class mqtt::subscribe_response : public mqtt::server_response /* +0x0 */ {
+// Former spelling `class mqtt::subscribe_response` at namespace scope did
+// not compile ('mqtt' has not been declared); enclosing namespace fixes
+// it without changing mangled names (_ZN4mqtt18subscribe_response...),
+// mirroring mqtt_server_response.h.
+namespace mqtt {
+class subscribe_response : public server_response /* +0x0 */ {
 public:
     // --- Virtual table slots ---
     // slot[ 0] @ 0x0037e444: mqtt::subscribe_response::~subscribe_response()
@@ -16,5 +23,6 @@ public:
     // 0x0037e4f4 (64 B) _ZN4mqtt18subscribe_responseD0Ev
     //   mqtt::subscribe_response::~subscribe_response();
 };
+} // namespace mqtt
 
 #endif // REBREW_SCAFFOLD_MQTT_SUBSCRIBE_RESPONSE_H

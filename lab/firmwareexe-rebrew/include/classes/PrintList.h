@@ -1,6 +1,8 @@
 #ifndef REBREW_SCAFFOLD_PRINTLIST_H
 #define REBREW_SCAFFOLD_PRINTLIST_H
 
+#include <QtCore/QObject>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d7a9c) & vtable (_ZTV @ 0x003d7aa8)
 class PrintList : public QObject /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d7a38, super=QObject)

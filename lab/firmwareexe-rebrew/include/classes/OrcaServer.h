@@ -1,6 +1,8 @@
 #ifndef REBREW_SCAFFOLD_ORCASERVER_H
 #define REBREW_SCAFFOLD_ORCASERVER_H
 
+#include <QtCore/QObject>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e5bac) & vtable (_ZTV @ 0x003e5bb8)
 class OrcaServer : public QObject /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e5410, super=QObject)

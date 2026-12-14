@@ -1,6 +1,8 @@
 #ifndef REBREW_SCAFFOLD_AUTOCLOSEDIALOG_H
 #define REBREW_SCAFFOLD_AUTOCLOSEDIALOG_H
 
+#include <QtGui/QDialog>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e16b4) & vtable (_ZTV @ 0x003e16c0)
 class AutoCloseDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e1620, super=QDialog)
