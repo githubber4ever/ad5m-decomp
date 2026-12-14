@@ -373,6 +373,27 @@ struct FileInfo {
 }
 
 class QTimer;
+class QPushButton;
+class QWidget;
+
+// Canonical Ui_ShowFileList per ff_batch11_print_wifi.cpp (setupUi
+// @0x72d24 objectNames; groupBox +0x7c, listChara +0x84,
+// listTime +0x88, groupBox2 +0x8c, selectAllBtn +0x9c, local +0xa4,
+// usb +0xa8). Declared-only here: this TU touches ui only as the
+// +0x40 pointer slot in ShowFileList, so the type is codegen-neutral.
+struct Ui_ShowFileList {
+    uint8_t pad_00[0x7c];
+    QWidget *groupBox;       // +0x7c
+    uint8_t pad_80[4];
+    QPushButton *listChara;  // +0x84
+    QPushButton *listTime;   // +0x88
+    QWidget *groupBox2;      // +0x8c
+    uint8_t pad_90[0x0c];
+    QWidget *selectAllBtn;   // +0x9c
+    uint8_t pad_a0[4];
+    QWidget *local;          // +0xa4
+    QWidget *usb;            // +0xa8
+};
 
 class QString; // forward only: layout-4B QList d-ptr below, see note
 
@@ -411,15 +432,15 @@ public:
     bool m_bSubDir;       // +0x32
     bool m_bPreBuildCopy; // +0x33
     uint8_t pad_34[4];    // +0x34
-    void *m_curPath;    // +0x38 (QString word in defining TU)
+    QString *m_curPathPtr; // +0x38 (QString word; canonical defines QString m_curPath)
     uint8_t pad_3c[4];    // +0x3c
-    void *ui;             // +0x40 (Ui_ShowFileList* in defining TU; void* here, no access)
-    void *m_clickBtns[6]; // +0x44 (QPushButton* in defining TU)
-    void *m_bgFrames[6];  // +0x5c (QWidget* in defining TU)
-    void *m_checkBox[6];  // +0x74 (QCheckBox* in defining TU)
+    Ui_ShowFileList *ui;  // +0x40 (canonical Ui_ShowFileList*)
+    QPushButton *m_clickBtns[6]; // +0x44 (canonical QPushButton*[6])
+    QWidget *m_bgFrames[6];      // +0x5c (canonical QWidget*[6])
+    void *m_checkBox[6];         // +0x74 (canonical QCheckBox*[6]; QCheckBox not pulled here)
     uint8_t pad_8c[0xbc - 0x8c]; // +0x8c
     int m_sortType;       // +0xbc
-    void *m_diskPath;   // +0xc0 (QString word in defining TU)
+    QString *m_diskPathPtr; // +0xc0 (QString word; canonical QString m_diskPath)
     uint8_t pad_c4[0xd8 - 0xc4]; // +0xc4
     bool m_bSelectMode;   // +0xd8
     void getQueueListFile(std::vector<ffsdk::FileInfo> &out);

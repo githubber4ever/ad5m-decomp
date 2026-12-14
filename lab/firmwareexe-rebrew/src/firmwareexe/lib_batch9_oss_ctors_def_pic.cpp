@@ -294,19 +294,19 @@ private:
     // Canonical per lib_batch8_oss_outcome.cpp GetBucketInfoResult
     // (upstream location_/name_/creationDate_/intranetEndpoint_/
     // extranetEndpoint_/storageClass_/acl_/owner_/dataRedundancyType_/
-    // comment_/sseAlgorithm_/kmsMasterKeyID_/versioningStatus_;
-    // def_pic _M/pads keep the 4B-word offsets this TU's ctor zero-stores pin:
-    // f6->acl_ @+0x24, dataRedundancyType_ @+0x30, sseAlgorithm_ @+0x38 in
-    // outcome spelling; here ctor-initialised words are at this TU's
-    // actual offsets (+0x28/+0x34/+0x3c) -- named positionally below).
+    // comment_/sseAlgorithm_/kmsMasterKeyID_/versioningStatus_ @
+    // +0x0c/+0x10/+0x14/+0x18/+0x1c/+0x20/+0x24/+0x28(8B)/
+    // +0x30/+0x34/+0x38/+0x3c/+0x40; _M words keep 4B offsets,
+    // enum words spelled uint32_t as in outcome TU).
     _M location_;        // +0x0c std::string
     _M name_;            // +0x10 std::string
     _M creationDate_;    // +0x14 std::string
     _M intranetEndpoint_; // +0x18 std::string
     _M extranetEndpoint_; // +0x1c std::string
-    uint8_t p1_[8];      // +0x20..+0x27 storageClass_/acl_ words (outcome)
-    _M owner_;           // +0x28 Owner head word
-    uint8_t p2_[4];      // +0x2c..+0x2f
+    uint32_t storageClass_; // +0x20 StorageClass word
+    uint32_t acl_;          // +0x24 CannedAccessControlList word
+    _M owner_;           // +0x28 Owner head word (8B Owner, tail below)
+    uint8_t p2_[4];      // +0x2c..+0x2f Owner tail
     uint32_t dataRedundancyType_; // +0x30 (ctor zero @0x3594c8)
     _M comment_;         // +0x34 std::string
     uint32_t sseAlgorithm_; // +0x38 (ctor zero)
