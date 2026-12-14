@@ -36,7 +36,7 @@ OPTEE_SRC="${OPTEE_SRC:-$REPO_ROOT/downloads/optee-src.tar.gz}"
 BOOT_RESOURCE_DIR="${BOOT_RESOURCE_DIR:-$REPO_ROOT/build/stock-os/boot-resource-input}"
 
 GCC72_PREFIX="${GCC72_PREFIX:-$REPO_ROOT/vendor/toolchains/gcc-linaro-7.2.1-2017.11-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-}"
-GCC46_PREFIX="${GCC46_PREFIX:-$REPO_ROOT/vendor/toolchains/arm-2011.09/bin/arm-none-linux-gnueabi-}"
+GCC46_PREFIX="${GCC46_PREFIX:-$REPO_ROOT/vendor/toolchains/gcc-linaro-arm-linux-gnueabi-2012.02-20120222_linux/bin/arm-linux-gnueabi-}"
 GCC53_PREFIX="${GCC53_PREFIX:-$REPO_ROOT/vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-}"
 BOOT0_COMMIT_LABEL="${BOOT0_COMMIT_LABEL:-}"
 
