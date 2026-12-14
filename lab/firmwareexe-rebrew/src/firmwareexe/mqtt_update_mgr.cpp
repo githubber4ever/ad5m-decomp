@@ -12,9 +12,8 @@
 // here as a one-line forwarder to MQTTAsync_isConnected) — not a
 // first-party row in this TU; keep its LIBRARY tags out of this file.
 class QObject;
-class QString; // QtCore QString (real header in sibling -O2 TUs); only
-               // named in UpdateManager::versionDetail decl below, never
-               // sized/accessed here, so no stub body is needed.
+// QString/QChar/QList stubs for versionDetail are below
+               // (after MQTTAsync_isConnected decl).
 
 struct QMetaObject {
     enum Call {
@@ -63,6 +62,127 @@ public:
 };
 
 extern "C" int MQTTAsync_isConnected(void *handle);
+
+// --- Minimal QtCore stubs for UpdateManager::versionDetail (-O2) ---
+// Stock update_manager.cpp spells this body with real Qt 4.8.6
+// QString/QStringList (qstring.h:303 split(QChar), :375 toInt;
+// qlist.h:139 detach, :472-478 operator[]). This TU otherwise
+// forward-declares QString only (no Qt headers, default -O2
+// cflags), so the stubs below model exactly the fragments
+// versionDetail touches, with stock inline shapes:
+//   QListData::Data {ref,alloc,begin,end,sharable,array[1]}
+//   (qlist.h:72-78; DataHeaderSize 20 == 0x14 node offset in
+//   disasm @0x15487e), QList::size = end-begin (qlist.h:95),
+//   QList::detach = if (d->ref != 1) detach_helper()
+//   (qlist.h:139,723-725), operator[] via p.at(i)
+//   (qlist.h:472-478; disasm shows the non-const detach_helper
+//   branch, so parts[] is non-const),
+//   QString::Data {ref,alloc,size,data,bits,array[1]}
+//   (qstring.h:603-615) with inline copy-ctor/dtor ref-count
+//   (ff_batch7_moc.cpp/ff_batch10_small.cpp stub precedent).
+// split/toInt/QChar(char)/detach_helper/~QList stay decl-only
+// (out-of-line Qt 4.8.6 bodies; reloc targets in disasm:
+// split @PLT 0x31ae8 = _ZNK7QString5splitERK5QCharNS_
+// 13SplitBehaviorEN2Qt15CaseSensitivityE, toInt @PLT 0x31cb0
+// = _ZNK7QString5toIntEPbi, QList<QString> dtor @0x3cf48,
+// detach_helper @0x3d0c0).
+namespace Qt { enum CaseSensitivity { CaseInsensitive, CaseSensitive }; }
+
+struct QBasicAtomicInt {
+    volatile int _q_value;
+    bool ref() __attribute__((always_inline)) {
+        register int newValue;
+        register int result;
+        asm volatile("0:\n"
+                     "ldrex %[newValue], [%[_q_value]]\n"
+                     "add %[newValue], %[newValue], #1\n"
+                     "strex %[result], %[newValue], [%[_q_value]]\n"
+                     "teq %[result], #0\n"
+                     "bne 0b\n"
+                     : [newValue] "=&r" (newValue),
+                       [result] "=&r" (result),
+                       "+m" (_q_value)
+                     : [_q_value] "r" (&_q_value)
+                     : "cc", "memory");
+        return newValue != 0;
+    }
+    bool deref() __attribute__((always_inline)) {
+        register int newValue;
+        register int result;
+        asm volatile("0:\n"
+                     "ldrex %[newValue], [%[_q_value]]\n"
+                     "sub %[newValue], %[newValue], #1\n"
+                     "strex %[result], %[newValue], [%[_q_value]]\n"
+                     "teq %[result], #0\n"
+                     "bne 0b\n"
+                     : [newValue] "=&r" (newValue),
+                       [result] "=&r" (result),
+                       "+m" (_q_value)
+                     : [_q_value] "r" (&_q_value)
+                     : "cc", "memory");
+        return newValue != 0;
+    }
+    bool operator!=(int value) const { return _q_value != value; }
+};
+
+class QChar {
+public:
+    unsigned short uc;
+    QChar(char c);
+};
+
+template<typename T> class QList;
+
+class QString {
+public:
+    struct Data {
+        QBasicAtomicInt ref;
+        int alloc, size;
+        unsigned short *data;
+        unsigned short clean : 1;
+        unsigned short simpletext : 1;
+        unsigned short righttoleft : 1;
+        unsigned short asciiCache : 1;
+        unsigned short capacity : 1;
+        unsigned short reserved : 11;
+        unsigned short array[1];
+    };
+    Data *d;
+    QString(const QString &other) : d(other.d) { d->ref.ref(); }
+    ~QString() { if (!d->ref.deref()) free(d); }
+    static void free(Data *dd);
+    enum SplitBehavior { KeepEmptyParts, SkipEmptyParts };
+    QList<QString> split(const QChar &sep, SplitBehavior behavior = KeepEmptyParts,
+                         Qt::CaseSensitivity cs = Qt::CaseSensitive) const;
+    int toInt(bool *ok = 0, int base = 10) const;
+};
+
+struct QListData {
+    struct Data {
+        QBasicAtomicInt ref;
+        int alloc, begin, end;
+        unsigned int sharable : 1;
+        void *array[1];
+    };
+    Data *d;
+    inline int size() const { return d->end - d->begin; }
+    inline void **at(int i) const { return d->array + d->begin + i; }
+};
+
+template<typename T>
+class QList {
+    struct Node { void *v; T &t() { return *reinterpret_cast<T *>(this); } };
+    QListData p;
+public:
+    ~QList();
+    void detach_helper(int alloc);
+    inline void detach_helper() { detach_helper(p.d->alloc); }
+    inline void detach() { if (p.d->ref != 1) detach_helper(); }
+    inline int size() const { return p.size(); }
+    inline T &operator[](int i) { detach(); return reinterpret_cast<Node *>(p.at(i))->t(); }
+    inline const T &operator[](int i) const { return reinterpret_cast<Node *>(p.at(i))->t(); }
+};
+typedef QList<QString> QStringList;
 
 namespace mqtt {
 // Canonical layout per lib_batch8_mqttpp.cpp:371 mqtt::async_client:
@@ -623,6 +743,29 @@ void UpdateManager::getPackageUpdateInfo(ffupserver::PackageUpdateInfo &info)
     pthread_mutex_lock(&m_infoMutex);
     info = m_pkgUpdateInfo;
     pthread_mutex_unlock(&m_infoMutex);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00154824
+void UpdateManager::versionDetail(const QString &version, int &major, int &minor, int &patch)
+{
+    QStringList parts = version.split('.');
+    if (parts.size() > 2) {
+        major = parts[0].toInt();
+        minor = parts[1].toInt();
+        patch = parts[2].toInt();
+    } else if (parts.size() == 2) {
+        major = parts[0].toInt();
+        minor = parts[1].toInt();
+        patch = 0;
+    } else if (parts.size() == 1) {
+        major = parts[0].toInt();
+        minor = parts[1].toInt();
+        patch = 0;
+    } else {
+        major = 0;
+        minor = 0;
+        patch = 0;
+    }
 }
 
 // ADDRESS: FIRMWAREEXE 0x0015a244
