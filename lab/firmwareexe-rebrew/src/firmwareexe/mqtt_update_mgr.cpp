@@ -305,10 +305,13 @@ public:
 };
 
 // Class-owned TU clusters (consolidated): MqttManager
-// (0x0003d660..0x002689e0, 15 fns) then UpdateManager
-// (0x00152d04..0x0026c314, 18 fns); bodies VA-sorted within each class.
-// The 0x0026xxxx moc_* clusters follow each class's ordinary methods,
-// matching moc_meta_object/moc_metacall layout at -O2. Both classes
+// (15 fns) then UpdateManager (18 fns); bodies VA-ascending within
+// each class: ordinary methods first, then the 0x0026xxxx moc_*
+// cluster (MqttManager 0x00268610..0x002689e0, UpdateManager
+// 0x0026c270..0x0026c314), matching moc_meta_object/moc_metacall
+// layout at -O2. The VA hole at MqttManager::qt_static_metacall
+// @0x002686b8 (moc_mqttManager.cpp original TU) stays bound in
+// ff_batch10_net_cloud.cpp; not duplicated here. Both classes
 // share identical -O2 cflags (toml, no per-row overrides) and the
 // shared QObject/QMetaObject stubs above, so they stay co-located in
 // this TU; do not merge with -O0 ffupserver TUs (ff_batch10_o0_sdk2.cpp).

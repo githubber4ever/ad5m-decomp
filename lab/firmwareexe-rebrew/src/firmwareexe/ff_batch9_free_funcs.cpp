@@ -13,8 +13,8 @@
 // rebrew file-test sizes/section layout depend on it -- VA-sorting
 // the blocks regresses pthreadM105/qrc_language; do not reorder):
 //   qrc_language.cpp    0x272360..0x2723c3  qInit/qCleanupResources_language
-//   <libgcc unwind>     0x0cd2e8            unwindCallback (static)
 //   <thread helper>     0x0bd690            pthreadM105
+//   <libgcc unwind>     0x0cd2e8            unwindCallback (static)
 //   popen.cpp fragment  0x15be60            vpclose (vpopen in own TU)
 // moc_NetworkHot / moc_ExtruderTypeInfo qt_static_metacall blocks
 // (0x26af2c / 0x2701c8) consolidated into ff_batch7_moc.cpp at their
