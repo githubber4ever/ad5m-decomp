@@ -133,6 +133,13 @@ typedef struct {
 } MQTTAsyncsObj;
 
 typedef struct {
+    int count; /* +0x00 (MQTTProperties.count, MQTTProperties.h) */
+    int max_count; /* +0x04 */
+    int length; /* +0x08 */
+    void *array; /* +0x0c (MQTTProperty*) */
+} MQTTPropertiesObj; /* sizeof==16 */
+
+typedef struct {
     int type; /* +0x00 (MQTTAsync_command.type) */
     void *onSuccess; /* +0x04 (MQTTAsync_onSuccess*) */
     void *onFailure; /* +0x08 (MQTTAsync_onFailure*) */
@@ -141,9 +148,36 @@ typedef struct {
     int token; /* +0x14 (MQTTAsync_command.token, MQTTAsync_token) */
     void *context; /* +0x18 */
     struct timeval start_time; /* +0x1c (START_TIME_TYPE) */
-    /* MQTTProperties properties @+0x24 (16B) + details union @+0x34
-     * (largest member sub is 28B): not traversed here. */
-    uint8_t opaque[44];
+    MQTTPropertiesObj properties; /* +0x24 (MQTTAsync_command.properties) */
+    union {
+        struct {
+            int count; /* +0x34 (details.sub.count) */
+            char **topics; /* +0x38 */
+            int *qoss; /* +0x3c */
+            uint8_t opts[12];
+            void *optlist; /* +0x48 (MQTTSubscribe_options*) */
+        } sub; /* largest member: 28B, ends +0x50 */
+        struct {
+            int count;
+            char **topics;
+        } unsub;
+        struct {
+            char *destinationName;
+            int payloadlen;
+            void *payload;
+            int qos;
+            int retained;
+        } pub;
+        struct {
+            int internal;
+            int timeout;
+            int reasonCode; /* +0x40 (enum MQTTReasonCodes) */
+        } dis;
+        struct {
+            int currentURI;
+            int MQTTVersion;
+        } conn;
+    } details; /* +0x34; sizeof(MQTTCommand)==80 (MQTTAsyncUtils.h) */
 } MQTTCommand; /* sizeof==80 (MQTTAsyncUtils.h) */
 
 typedef struct {
@@ -159,12 +193,11 @@ typedef struct {
     int retain; /* +0x04 */
     int msgid; /* +0x08 (Messages.msgid) */
     int MQTTVersion; /* +0x0c */
-    /* MQTTProperties properties @+0x10 (16B) + Publications *publish
-     * @+0x20 + START_TIME_TYPE lastTouch @+0x24 (ends +0x2c): not
-     * traversed here. */
-    uint8_t opaque[28];
+    MQTTPropertiesObj properties; /* +0x10 (Messages.properties) */
+    void *publish; /* +0x20 (Publications*) */
+    struct timeval lastTouch; /* +0x24 (START_TIME_TYPE) */
     char nextMessageType; /* +0x2c */
-    uint8_t pad[3];
+    uint8_t pad[3]; /* alignment before len */
     int len; /* +0x30; sizeof(Messages)==52 */
 } MessagesObj;
 
@@ -225,7 +258,7 @@ typedef struct {
  * the same socket via MQTTAsyncs.c at +0x0c then net.socket at
  * c+0x1c. Bitfields are upstream Clients.h (trailing fields past
  * net are spelled so sizeof(Clients)==168 matches the @0x3803e2
- * malloc; only willMessages *will at +0x5c stays opaque). */
+ * malloc; willMessages *will at +0x5c typed as void*). */
 typedef struct ClientsObjStruct {
     char *clientID; /* +0x00 (Clients.clientID, Clients.h) */
     const char *username; /* +0x04 */
@@ -245,7 +278,7 @@ typedef struct ClientsObjStruct {
     int keepAliveInterval; /* +0x50 */
     int retryInterval; /* +0x54 */
     int maxInflightMessages; /* +0x58 */
-    uint8_t opaque[4]; /* +0x5c willMessages *will */
+    void *will; /* +0x5c (willMessages*) */
     List *inboundMsgs; /* +0x60 (MQTTAsync_create str [c,#96]) */
     List *outboundMsgs; /* +0x64 (str [c,#100]) */
     int connect_count; /* +0x68 */
@@ -276,6 +309,11 @@ _Static_assert(sizeof(MQTTCommand) == 80, "MQTTCommand size");
 _Static_assert(sizeof(MQTTQueuedCommand) == 96, "MQTTQueuedCommand size");
 _Static_assert(sizeof(MessagesObj) == 52, "Messages size");
 _Static_assert(sizeof(MQTTLenString) == 8, "MQTTLenString size");
+_Static_assert(sizeof(MQTTPropertiesObj) == 16, "MQTTProperties size");
+_Static_assert(offsetof(MQTTCommand, properties) == 0x24, "command properties");
+_Static_assert(offsetof(MQTTCommand, details) == 0x34, "command details");
+_Static_assert(offsetof(MessagesObj, properties) == 0x10, "Messages properties");
+_Static_assert(offsetof(ClientsObj, will) == 0x5c, "Clients will");
 _Static_assert(sizeof(List) == 20, "List size");
 _Static_assert(sizeof(HeapItem) == 16, "HeapItem size");
 _Static_assert(sizeof(Node) == 24, "Node size");
