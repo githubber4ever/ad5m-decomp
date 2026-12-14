@@ -62,6 +62,11 @@ struct MQTTProperties {
 
 class properties {
 public:
+    // _ZN4mqtt10properties13DFLT_C_STRUCTE: OBJECT GLOBAL @0x62853c,
+    // .rodata sec15, size 16B == sizeof(MQTTProperties) (4 words:
+    // ctor @0x37b168 zeroes +0x00/+0x04/+0x08/+0x0c; copy xfer @0x37b1c8
+    // ldmia/stmia 4 words). Decl only here: definition (paho
+    // properties TU upstream) owns the storage.
     static const MQTTProperties DFLT_C_STRUCT;
     properties& operator=(const properties& rhs);
 #if __cplusplus >= 201103L

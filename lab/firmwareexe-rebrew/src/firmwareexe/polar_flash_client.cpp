@@ -243,9 +243,21 @@ struct QMetaObject {
     static void activate(QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
 };
 
+// Qt 4.8.6 QObjectData (qobject.h:90-108; canonical spelling in
+// ff_batch8_singletons.cpp/ff_batch9_moc16.cpp): vptr +0x00,
+// q_ptr +0x04, parent +0x08, children +0x0c (4B Qt4 QList),
+// flags word +0x10, postedEvents +0x14, metaObject +0x18.
+// Stock metaObject() @0x26a4ac/@0x26a950/@0x26c43c loads
+// [d_ptr,#24] exactly, so typed fields keep offset +0x18
+// identical to the former pad[0x18] (no codegen change).
 struct QObjectData {
-    uint8_t pad[0x18];
-    QMetaObject *metaObject;
+    void *vptr;              // +0x00 (virtual ~QObjectData)
+    QObject *q_ptr;          // +0x04
+    QObject *parent;         // +0x08
+    void *children;          // +0x0c (QObjectList, 4B Qt4 QList)
+    uint32_t flags;          // +0x10 (isWidget...unused bitfield word)
+    int postedEvents;        // +0x14
+    QMetaObject *metaObject; // +0x18
 };
 
 class QEvent;
