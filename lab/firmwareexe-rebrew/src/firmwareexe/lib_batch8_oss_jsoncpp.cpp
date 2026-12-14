@@ -307,22 +307,54 @@ private:
     std::string indentation_; // +0x18
 };
 
-class BuiltStyledStreamWriter {
+class BuiltStyledStreamWriter;
+// True StreamWriter-derived layout (lib_batch8_jsoncpp.cpp twin):
+// _ZTIN12AlibabaCloud3OSS4Json23BuiltStyledStreamWriterE @0x69dedc
+// OBJECT 12 .data.rel.ro = {vptr 0x6a1508, name _ZTS...@0x623234,
+// base _ZTIN...12StreamWriterE @0x69df14}; _ZTV...BuiltStyled...
+// @0x69de20 OBJECT 20 = [0, ZTI, D1 @0x349e68, D0 @0x349ee0,
+// write @0x340640] (.symtab). The former flat void* vptr_ stub
+// emitted no _ZTV/_ZTI and misstated the base; declaring the
+// StreamWriter base (declared immediately below, sout_ @+0x04)
+// restores vptr@+0/sout@+4 with identical member offsets, so
+// indent() codegen is unchanged.
+class StreamWriter {
 public:
+    class Factory {
+    public:
+        Factory();
+        virtual ~Factory();
+        // _ZTVN12AlibabaCloud3OSS4Json12StreamWriter7FactoryE
+        // @0x69deb0 OBJECT 20 .data.rel.ro: [offset0, TI, 0, 0,
+        // __cxa_pure_virtual] (weak-ish D1/D0 @0x3412c0/0x3412f4 in
+        // lib_batch9, slots null here as above); StreamWriterBuilder
+        // ZTV @0x69de80 OBJECT 20 slot2 == newStreamWriter.
+        virtual StreamWriter *newStreamWriter() const = 0;
+    };
+    StreamWriter();
+    virtual ~StreamWriter();
+    virtual void write(const Value &value, std::ostream *out) = 0;
+
+private:
+    std::ostream *sout_; // +0x04 (StreamWriterC1 @0x34123c stores vptr, 0)
+};
+
+class BuiltStyledStreamWriter : public StreamWriter {
+public:
+    // ZTV slot 2 == write(const Value &, std::ostream *) @0x340640
+    // (see header comment); declaration-only here (body in the
+    // lib_batch9 twin TU), mirroring lib_batch8_jsoncpp.cpp.
+    void write(const Value &value, std::ostream *out);
     void indent();
+
 private:
     struct ChildValues { uint32_t begin_; uint32_t end_; uint32_t capacity_; };
     // indent() @0x340f64: string+= at this+0x14 from string at
     // this+0x1c, confirming indentString_@+0x14 / indentation_@+0x1c;
-    // StreamWriter base prefix per lib_batch8_jsoncpp.cpp twin
-    // (vptr_+0x00, sout_+0x04, ChildValues +0x08); tail slots
-    // cs_/colonSymbol_/nullSymbol_/endingLineFeedSymbol_/bits_
-    // (+0x20..+0x30) follow that twin / upstream BuiltStyledStreamWriter
-    // but stay undeclared here: this TU owns only indent()
-    // (+0x14/+0x1c), and adding tail members would grow sizeof
-    // beyond the evidenced head. indent() codegen unchanged.
-    void *vptr_;               // +0x00 (StreamWriter vtable)
-    std::ostream *sout_;       // +0x04 (StreamWriter::sout_)
+    // tail slots cs_/colonSymbol_/nullSymbol_/
+    // endingLineFeedSymbol_/bits_ (+0x20..) follow that twin /
+    // upstream but stay undeclared here: this TU owns only
+    // indent() (+0x14/+0x1c).
     ChildValues childValues_;  // +0x08 (vector<JSONCPP_STRING>, 12B)
     std::string indentString_; // +0x14
     uint32_t rightMargin_;   // +0x18
@@ -348,23 +380,8 @@ public:
     };
 };
 
-class StreamWriter {
-public:
-    class Factory {
-    public:
-        Factory();
-        virtual ~Factory();
-        // _ZTVN12AlibabaCloud3OSS4Json12StreamWriter7FactoryE
-        // @0x69deb0 OBJECT 20 .data.rel.ro: [offset0, TI, 0, 0,
-        // __cxa_pure_virtual] (weak-ish D1/D0 @0x3412c0/0x3412f4 in
-        // lib_batch9, slots null here as above); StreamWriterBuilder
-        // ZTV @0x69de80 OBJECT 20 slot2 == newStreamWriter.
-        virtual StreamWriter *newStreamWriter() const = 0;
-    };
-    StreamWriter();
-    virtual ~StreamWriter();
-    virtual void write(const Value &value, std::ostream *out) = 0;
-};
+// StreamWriter (with sout_ @+0x04) is declared above alongside
+// BuiltStyledStreamWriter, whose ZTI base edge requires it.
 
 class StreamWriterBuilder : public StreamWriter::Factory {
 public:

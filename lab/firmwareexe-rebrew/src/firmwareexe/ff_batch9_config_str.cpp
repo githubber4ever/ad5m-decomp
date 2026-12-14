@@ -3,6 +3,7 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <string>
+#include <map>
 
 // TU layout (consolidated): Config (Config.cpp) definitions in strict
 // VA order 0x000ec934..0x000f747c (getInstance 0x000f747c directly
@@ -209,23 +210,31 @@ public:
     // limit_ +0x14; sizeof 0x18 ARM32. This TU only passes Value
     // temporaries / raw-slot copies (Config raw Json slots stay
     // 0x18B raw views), so typed members are decl-only here and
-    // codegen is unchanged. ObjectValues needs <map> CZString;
-    // map_ typed as void* storage shape (4B union slot) to avoid
-    // pulling the full CZString map into this TU; sibling canonical
-    // spellings keep ObjectValues* (see jsoncpp.cpp ValueHolder).
+    // codegen is unchanged.
+    class CZString {
+    public:
+        const char *cstr_;
+        unsigned int storage_;
+        bool operator<(const CZString &other) const;
+    };
+    typedef std::map<CZString, Value> ObjectValues;
+    struct CommentInfo {
+        char *comment_;
+        ~CommentInfo();
+    };
     union ValueHolder {
         int64_t int_;
         uint64_t uint_;
         double real_;
         bool bool_;
         char *string_;
-        void *map_;
+        ObjectValues *map_; // canonical (jsoncpp.cpp / OSS twins); was void*, same 4B union slot
     } value_; // +0x00
     struct {
         unsigned int value_type_ : 8; // +0x08
         unsigned int allocated_ : 1;
     } bits_;
-    void *comments_; // +0x0c (CommentInfo* in canonical TUs)
+    CommentInfo *comments_; // +0x0c (canonical; was void*, same 4B)
     ptrdiff_t start_; // +0x10
     ptrdiff_t limit_; // +0x14 (sizeof(Value)==0x18)
     Value(int v);

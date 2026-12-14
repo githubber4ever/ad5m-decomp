@@ -167,7 +167,10 @@ extern "C" int unzClose(unzFile file);
 
 class ZipImpl {
 public:
-    int uncompress(void *uf, const std::string &filename, const std::string &unzipDir);
+    // unzFile (void* typedef above) canonical handle spelling (cf.
+    // ff_batch10_o0_sdk.cpp defining TU unzGetGlobalInfo(uf,...));
+    // mangling _ZN5ffsdk7ZipImpl10uncompressEPv... unchanged (Pv).
+    int uncompress(unzFile uf, const std::string &filename, const std::string &unzipDir);
     int uncompress(const std::string &src, const std::string &targetDir, const std::string &third);
 };
 
@@ -375,7 +378,7 @@ int ffsdk::ZipImpl::uncompress(const std::string &src, const std::string &target
         fprintf(stderr, "src/ZipImpl.cpp[%d]: %s not directory or not exist\n", 70, targetDir.c_str());
         return -1;
     }
-    void *uf = unzOpen(src.c_str());
+    unzFile uf = unzOpen(src.c_str());
     if (uf == 0) {
         fprintf(stderr, "src/ZipImpl.cpp[%d]: unzOpen file (%s) error\n", 76, src.c_str());
         return -1;
