@@ -215,19 +215,19 @@
   <text x="229.0" y="886.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#818cf8" text-anchor="middle">38.8 KiB (38,812 B) · Klipper v0.11 · No IAP</text>
   <rect x="392.0" y="860" width="226.0" height="32" rx="5" fill="#0b1220" stroke="#334155" stroke-width="1" stroke-dasharray="3 3"/>
   <text x="505.0" y="880.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#94a3b8" text-anchor="middle">Unused Flash (to 512 KiB)</text>
-  <text x="70.0" y="912.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#cbd5e1" text-anchor="start">Flashed directly via nations-isp.py (factory ROM bootloader) or SWD · 85.63% .text rebuilt</text>
-  <rect x="648.0" y="824" width="576.0" height="102" rx="9" fill="#1e293b" stroke="#854d0e" stroke-width="1.1"/>
+  <text x="70.0" y="912.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#cbd5e1" text-anchor="start">Flashed directly via nations-isp.py (factory ROM bootloader) or SWD · 100.00% 1:1 SHA-256</text>
+  <rect x="648.0" y="824" width="576.0" height="102" rx="9" fill="#1e293b" stroke="#1f6a3c" stroke-width="1.1"/>
   <text x="662.0" y="846.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start">Extruder Board N32G455</text>
   <rect x="1028.0" y="832.0" width="182.0" height="20.0" rx="10.0" fill="#3b260b" stroke="#854d0e" stroke-width="1"/>
-  <text x="1119.0" y="845.4" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#fbbf24" text-anchor="middle">ttyS1 · 230400 8N1 IAP</text>
-  <rect x="662.0" y="860" width="194" height="32" rx="5" fill="#3c1418" stroke="#ef4444" stroke-width="1.2"/>
-  <text x="759.0" y="873.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#f87171" text-anchor="middle">0x08000000 · 64-KiB IAP</text>
-  <text x="759.0" y="886.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" font-weight="400" fill="#fecaca" text-anchor="middle">0% · Dump via SWD first!</text>
-  <rect x="860.0" y="860" width="224" height="32" rx="5" fill="#3b260b" stroke="#f59e0b" stroke-width="1.2"/>
-  <text x="972.0" y="873.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#fbbf24" text-anchor="middle">0x08010000 · Eboard-20231012</text>
-  <text x="972.0" y="886.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" font-weight="400" fill="#fde68a" text-anchor="middle">33.6 KiB App · Klipper v0.11</text>
+  <text x="1119.0" y="845.4" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#fbbf24" text-anchor="middle">ttyS1 · 115200 8E1 IAP</text>
+  <rect x="662.0" y="860" width="194" height="32" rx="5" fill="#3b260b" stroke="#f59e0b" stroke-width="1.2"/>
+  <text x="759.0" y="873.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#fbbf24" text-anchor="middle">0x08000000 · 64-KiB IAP</text>
+  <text x="759.0" y="886.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" font-weight="400" fill="#fde68a" text-anchor="middle">Drop-in + 9.4 KiB SWD dump</text>
+  <rect x="860.0" y="860" width="224" height="32" rx="5" fill="#123524" stroke="#22c55e" stroke-width="1.2"/>
+  <text x="972.0" y="873.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#4ade80" text-anchor="middle">0x08010000 · Eboard-20231012</text>
+  <text x="972.0" y="886.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" font-weight="400" fill="#bbf7d0" text-anchor="middle">33.6 KiB · 100% 1:1 SHA-256</text>
   <rect x="1088.0" y="860" width="122.0" height="32" rx="5" fill="#0b1220" stroke="#334155" stroke-width="1" stroke-dasharray="3 3"/>
   <text x="1149.0" y="880.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#94a3b8" text-anchor="middle">Unused Flash</text>
-  <text x="662.0" y="912.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#cbd5e1" text-anchor="start">App flashed via eboard-iap.py @ 0x08010000 · 92.55% .text rebuilt · Never erase IAP without SWD dump</text>
+  <text x="662.0" y="912.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#cbd5e1" text-anchor="start">App 100.00% 1:1 SHA-256 via eboard-iap.py @ 0x08010000 · Clean-room IAP + factory SWD dump staged</text>
   <text x="40.0" y="967.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">Geometry matches tools/build/build-stock-reserved-gpt.py and tools/build/build-stock-disk-image.py (DISK_GUID ab6f3888-569a-4926-9668-80941dcb40bc).</text>
 </svg>

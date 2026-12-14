@@ -369,10 +369,10 @@ def render_stack_architecture() -> str:
                 ),
                 StackCard(
                     title="firmwareExe (Qt 4.8.6 UI)",
-                    line1="52.36% total (12,333/23,553 · 961 KB)",
-                    line2="48.30% first-party (2,516) · 53.52% libs",
-                    pct=52.36,
-                    pct_label="52.36%",
+                    line1="52.95% total (12,472/23,553 · 1.00 MB)",
+                    line2="50.49% first-party (2,630) · 53.65% libs",
+                    pct=52.95,
+                    pct_label="52.95%",
                     status="wip",
                     weight=1.35,
                 ),
@@ -410,9 +410,9 @@ def render_stack_architecture() -> str:
                 ),
                 StackCard(
                     title="Eboard 64-KiB IAP",
-                    line1="Clean-room drop-in (1,156 B -> 64 KiB)",
-                    line2="Needs SWD dump for 1:1 byte-match",
-                    pct=0.0,
+                    line1="Clean-room GCC drop-in (1,220 B -> 64 KiB)",
+                    line2="Factory SWD dump captured (9,356 B ARMCC5)",
+                    pct=50.0,
                     pct_label="Drop-in",
                     status="wip",
                 ),
@@ -1212,7 +1212,7 @@ def render_emmc_partition_map() -> str:
         text_el(
             mx1 + 14,
             m_y + 88,
-            "Flashed directly via nations-isp.py (factory ROM bootloader) or SWD · 85.63% .text rebuilt",
+            "Flashed directly via nations-isp.py (factory ROM bootloader) or SWD · 100.00% 1:1 SHA-256",
             size=10.5,
             fill=C_TEXT_SEC,
         )
@@ -1222,7 +1222,7 @@ def render_emmc_partition_map() -> str:
     mx2 = mx1 + m_w + m_gap
     out.append(
         f'  <rect x="{mx2:.1f}" y="{m_y}" width="{m_w:.1f}" height="{m_h}" rx="9" '
-        f'fill="{C_CARD}" stroke="{C_AMBER_BD}" stroke-width="1.1"/>'
+        f'fill="{C_CARD}" stroke="{C_GREEN_BD}" stroke-width="1.1"/>'
     )
     out.append(text_el(mx2 + 14, m_y + 22, "Extruder Board N32G455", size=13, weight="700", fill=C_TEXT))
     out.extend(
@@ -1231,53 +1231,26 @@ def render_emmc_partition_map() -> str:
             m_y + 8,
             182,
             20,
-            "ttyS1 · 230400 8N1 IAP",
+            "ttyS1 · 115200 8E1 IAP",
             bg=C_AMBER_BG,
             border=C_AMBER_BD,
             fg=C_AMBER_TXT,
             size=9.5,
         )
     )
-    # Eboard flash bar: 64-KiB IAP (red) + 33.6 KiB App (amber) + Unused
+    # Eboard flash bar: 64-KiB IAP (amber: clean-room + SWD dump) + 33.6 KiB App (green: 100% 1:1) + Unused
     fb2_x = mx2 + 14
     fb2_y = m_y + 36
     fb2_w = m_w - 28  # 548
     out.append(
         f'  <rect x="{fb2_x:.1f}" y="{fb2_y}" width="194" height="32" rx="5" '
-        f'fill="{C_RED_BG}" stroke="{C_RED}" stroke-width="1.2"/>'
+        f'fill="{C_AMBER_BG}" stroke="{C_AMBER}" stroke-width="1.2"/>'
     )
     out.append(
         text_el(
             fb2_x + 97,
             fb2_y + 13,
             "0x08000000 · 64-KiB IAP",
-            size=9.5,
-            weight="700",
-            fill=C_RED_TXT,
-            font=FONT_MONO,
-            anchor="middle",
-        )
-    )
-    out.append(
-        text_el(
-            fb2_x + 97,
-            fb2_y + 26,
-            "0% · Dump via SWD first!",
-            size=9,
-            fill="#fecaca",
-            font=FONT_MONO,
-            anchor="middle",
-        )
-    )
-    out.append(
-        f'  <rect x="{fb2_x + 198:.1f}" y="{fb2_y}" width="224" height="32" rx="5" '
-        f'fill="{C_AMBER_BG}" stroke="{C_AMBER}" stroke-width="1.2"/>'
-    )
-    out.append(
-        text_el(
-            fb2_x + 198 + 112,
-            fb2_y + 13,
-            "0x08010000 · Eboard-20231012",
             size=9.5,
             weight="700",
             fill=C_AMBER_TXT,
@@ -1287,11 +1260,38 @@ def render_emmc_partition_map() -> str:
     )
     out.append(
         text_el(
-            fb2_x + 198 + 112,
+            fb2_x + 97,
             fb2_y + 26,
-            "33.6 KiB App · Klipper v0.11",
+            "Drop-in + 9.4 KiB SWD dump",
             size=9,
             fill="#fde68a",
+            font=FONT_MONO,
+            anchor="middle",
+        )
+    )
+    out.append(
+        f'  <rect x="{fb2_x + 198:.1f}" y="{fb2_y}" width="224" height="32" rx="5" '
+        f'fill="{C_GREEN_BG}" stroke="{C_GREEN}" stroke-width="1.2"/>'
+    )
+    out.append(
+        text_el(
+            fb2_x + 198 + 112,
+            fb2_y + 13,
+            "0x08010000 · Eboard-20231012",
+            size=9.5,
+            weight="700",
+            fill=C_GREEN_TXT,
+            font=FONT_MONO,
+            anchor="middle",
+        )
+    )
+    out.append(
+        text_el(
+            fb2_x + 198 + 112,
+            fb2_y + 26,
+            "33.6 KiB · 100% 1:1 SHA-256",
+            size=9,
+            fill="#bbf7d0",
             font=FONT_MONO,
             anchor="middle",
         )
@@ -1315,7 +1315,7 @@ def render_emmc_partition_map() -> str:
         text_el(
             mx2 + 14,
             m_y + 88,
-            "App flashed via eboard-iap.py @ 0x08010000 · 92.55% .text rebuilt · Never erase IAP without SWD dump",
+            "App 100.00% 1:1 SHA-256 via eboard-iap.py @ 0x08010000 · Clean-room IAP + factory SWD dump staged",
             size=10.5,
             fill=C_TEXT_SEC,
         )
@@ -1545,8 +1545,8 @@ def render_debug_and_recovery_flow() -> str:
                     "1. UART ttyS1 64-KiB IAP",
                     "eboard-iap.py",
                     [
-                        "230400 8N1 via host /dev/ttyS1",
-                        "Intel-HEX framed serial update protocol",
+                        "115200 8E1 (IAP) / 230400 8N1 (App) ttyS1",
+                        "Custom 1,030 B XMODEM-1K framed protocol",
                         "Writes app to 0x08010000 (above IAP)",
                     ],
                 ),
@@ -1561,15 +1561,15 @@ def render_debug_and_recovery_flow() -> str:
                 ),
             ],
             "warning": (
-                "CRITICAL: DUMP 0x08000000..0x0800FFFF FIRST!",
-                "The 64-KiB Eboard IAP bootloader has NO public",
-                "dump yet (0% rebuilt). Always read & back up",
-                "the first 64 KiB via SWD before erasing flash!",
+                "IAP RECOVERY: CLEAN-ROOM + SWD DUMP READY",
+                "Factory 64-KiB SWD dump captured (9,356 B ARMCC5)",
+                "and clean-room eboard_iap_64k.bin builds from src.",
+                "Still back up 0x08000000..FFFF via SWD before erase.",
             ),
             "decisions": [
                 ("IAP alive?", "eboard-iap.py → 0x08010000"),
-                ("SWD access?", "Dump 0x08000000..FFFF first"),
-                ("IAP bricked?", "Restore IAP dump + app hex"),
+                ("SWD access?", "Back up 0x08000000..FFFF"),
+                ("IAP bricked?", "Flash eboard_iap_64k.bin / dump"),
             ],
         },
     ]
@@ -2069,7 +2069,7 @@ def render_memory_mmio_map() -> str:
     out.append(text_el(right_x + 38, mb_y + 19, "Mainboard (ttyS5 · ROM ISP)", size=11.5, weight="700", fill="#e0e7ff"))
     out.append(text_el(right_x + r_in_w - 6, mb_y + 18, "VTOR = 0x08000000", size=9.5, fill=C_INDIGO, font=FONT_MONO, anchor="end"))
     out.append(text_el(right_x + 38, mb_y + 38, "0x08000000..0x0800979B  Mainboard-20230831.bin (38.8 KiB)", size=10, fill=C_TEXT_SEC, font=FONT_MONO))
-    out.append(text_el(right_x + 38, mb_y + 53, "Direct boot (no custom IAP) · Stock Klipper v0.11 (85.63% .text)", size=10, fill=C_TEXT_MUTED))
+    out.append(text_el(right_x + 38, mb_y + 53, "Direct boot (no custom IAP) · Stock Klipper v0.11 (100.00% 1:1)", size=10, fill=C_GREEN_TXT))
 
     # Eboard Flash sub-box
     eb_y = mb_y + 72
@@ -2079,8 +2079,8 @@ def render_memory_mmio_map() -> str:
     )
     out.append(text_el(right_x + 38, eb_y + 19, "Extruder Board (ttyS1 · 64-KiB IAP)", size=11.5, weight="700", fill=C_AMBER_TXT))
     out.append(text_el(right_x + r_in_w - 6, eb_y + 18, "App VTOR = 0x08010000", size=9.5, fill=C_AMBER_TXT, font=FONT_MONO, anchor="end"))
-    out.append(text_el(right_x + 38, eb_y + 39, "0x08000000..0x0800FFFF  64-KiB IAP Bootloader (0% · Dump SWD!)", size=10, fill=C_RED_TXT, font=FONT_MONO))
-    out.append(text_el(right_x + 38, eb_y + 57, "0x08010000..0x08018347  Eboard-20231012.hex (33.6 KiB · 92.55%)", size=10, fill="#fde68a", font=FONT_MONO))
+    out.append(text_el(right_x + 38, eb_y + 39, "0x08000000..0x0800FFFF  64-KiB IAP (Drop-in + 9.4 KiB SWD dump)", size=10, fill=C_AMBER_TXT, font=FONT_MONO))
+    out.append(text_el(right_x + 38, eb_y + 57, "0x08010000..0x08018347  Eboard-20231012.hex (33.6 KiB · 100.00%)", size=10, fill=C_GREEN_TXT, font=FONT_MONO))
 
     # --- N32G455 Section 2: Internal SRAM ---
     r2_y = r1_y + r1_h + 12

@@ -31,10 +31,13 @@ PINNED_SHA256 = {
     "Mainboard-20230831.bin": "8b5d42a78de773c105bc037a49bf0fb5e4d30dcd378d1709b4e3ace7fac8dd3a",
     "Eboard-20231012.hex": "c8621a4279770d1c13e0e32c17d608979536bc4eb3f4516443d15c13dd65bcac",
     "Eboard-20231012.bin": "fd56bf0baa636e254a5db4124b95f5416e9b6dbae54472a4d0a17b0d6979b3a8",
+    "ad5mpro_eboard_bootloader.bin": "f5bb9056624c2b3886a793887e70c34279a221d50d9c34b5192cfe18218014db",
 }
 
 MAINBOARD_BASE_VA = 0x08000000
 EBOARD_BASE_VA = 0x08010000
+EBOARD_IAP_BASE_VA = 0x08000000
+EBOARD_IAP_ACTIVE_SIZE = 0x248C  # 9,356 B active ARMCC 5 bootloader (0x2800..0xFFFF is factory wafer-test remnant)
 
 # Bound decompressed members and HEX spans so a crafted OTA/HEX fails
 # closed instead of exhausting memory (stock MCU blobs are <1 MB; mirror
@@ -294,7 +297,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "ota_archive",
         type=Path,
+        nargs="?",
         help="Path to stock OTA archive (e.g. Adventurer5MPro-5.2.0.tgz)",
+    )
+    parser.add_argument(
+        "--wrap-eboard-iap",
+        type=Path,
+        default=None,
+        help=(
+            "Wrap a 64-KiB SWD dump (ad5mpro_eboard_bootloader.bin) into an ELF32 ARM Thumb-2 "
+            "image covering the active 9,356 B bootloader at 0x08000000"
+        ),
     )
     parser.add_argument(
         "-o",
@@ -310,6 +323,28 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
+    if args.wrap_eboard_iap is not None:
+        iap_bin = args.wrap_eboard_iap
+        if not iap_bin.is_file():
+            print(f"error: IAP bootloader dump not found: {iap_bin}", file=sys.stderr)
+            return 2
+        raw_iap = iap_bin.read_bytes()
+        digest = verify_sha256(iap_bin.name, raw_iap, args.allow_any_sha256)
+        active = raw_iap[:EBOARD_IAP_ACTIVE_SIZE] if len(raw_iap) >= EBOARD_IAP_ACTIVE_SIZE else raw_iap
+        args.output_dir.mkdir(parents=True, exist_ok=True)
+        elf_path = args.output_dir / (iap_bin.stem + ".elf")
+        elf_bytes = build_arm32_thumb_elf(active, EBOARD_IAP_BASE_VA)
+        elf_path.write_bytes(elf_bytes)
+        sp, reset = struct.unpack_from("<II", active, 0) if len(active) >= 8 else (0, 0)
+        print(
+            f"Wrapped   {elf_path.name:<32s} ({len(elf_bytes):>6,} B, active {len(active):,} B) "
+            f".text @ 0x{EBOARD_IAP_BASE_VA:08x} (SP=0x{sp:08x}, Reset=0x{reset:08x}) sha256={digest[:16]}..."
+        )
+        if args.ota_archive is None:
+            return 0
+
+    if args.ota_archive is None:
+        parser.error("ota_archive is required unless --wrap-eboard-iap is given")
     if not args.ota_archive.is_file():
         print(f"error: archive not found: {args.ota_archive}", file=sys.stderr)
         return 2

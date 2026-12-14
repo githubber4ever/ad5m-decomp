@@ -3,23 +3,20 @@
 Comprehensive research dossier for the **FlashForge Adventurer 5M / 5M Pro Extruder Board (Eboard)** resident 64-KiB In-Application Programming (IAP) bootloader (`0x08000000..0x0800FFFF`) on the **Nationstech N32G455** MCU, plus all official Nationstech / NSING datasheets, user manuals, application notes, and the step-by-step SWD dump guide.
 
 > [!IMPORTANT]
-> **Clean-room drop-in bootloader built & verified:** Because FlashForge's factory 64-KiB IAP binary is absent from all OTAs and community archives, this repository now includes a **clean-room, wire-compatible drop-in replacement** ([`lab/mcu-rebrew/src/eboard_iap/eboard_iap.c`](../../lab/mcu-rebrew/src/eboard_iap/eboard_iap.c), built via `python3 lab/mcu-rebrew/build-stock-mcu.py --target eboard_iap --verify` → `1,156 B` raw / `65,536 B` `0xFF`-padded `eboard_iap_64k.bin` + `eboard_iap.hex`). It implements the exact `115200 8E1` XMODEM-1K `IAPCommand` protocol and `BKP_DR1 == 0x1234` warm-reset bypass. **This is a functional clean-room replacement, NOT a 1:1 byte-identical copy of the unreleased factory binary** — to achieve 1:1 byte-matching, follow [Section 6 (Step-by-Step SWD Dump Guide)](#6-step-by-step-swd-dump-guide-capturing-what-we-need-for-11-recovery).
+> **Factory SWD dump captured & clean-room drop-in verified:**
+> - **Factory SWD dump (`ad5mpro_eboard_bootloader.bin`, 65,536 B, SHA-256 `f5bb9056624c2b3886a793887e70c34279a221d50d9c34b5192cfe18218014db`):** Captured from an AD5M Pro Eboard and staged via `ad5m-decomp-deps` into `original/mcu-rebrew/ad5mpro_eboard_bootloader.bin` (wrap to ELF via `python3 lab/mcu-rebrew/extract-mcu.py --wrap-eboard-iap original/mcu-rebrew/ad5mpro_eboard_bootloader.bin`). Compiled with **Keil MDK / ARMCC 5** (`SystemInit` → `__main` → `__scatterload_rt2`/`__scatterload_zeroinit`), active bootloader occupies **`0x08000000..0x0800248C` (`9,356 B`, SP `0x20002908`, Reset `0x080001ad`)**, followed by `0xFF` padding to `0x08002800` and a leftover Nationstech factory wafer-test image (`HELLO NZ3601 FT/CP COS V1.09`, `May 18 2020`) in `0x08002800..0x0800FFFF`. Disassembly directly confirms the `BKP_DR1 == 0x1234` warm-reset bypass, `"Ready.\r\n"` banner, `'A'`/`'C'`/`EOT` commands, and 1,030-byte `SOH` + 1,024-byte payload + little-endian CRC-16-CCITT frames.
+> - **Clean-room GCC drop-in replacement:** [`lab/mcu-rebrew/src/eboard_iap/eboard_iap.c`](../../lab/mcu-rebrew/src/eboard_iap/eboard_iap.c), built & verified via `python3 lab/mcu-rebrew/build-stock-mcu.py --target eboard_iap --verify` (`1,220 B` raw → `65,536 B` `0xFF`-padded `eboard_iap_64k.bin` + `eboard_iap.hex`).
 
 ---
 
-## 1. Binary Availability Verdict
+## 1. Binary Availability & Factory Dump Analysis
 
-**No public binary dump of the 64-KiB Eboard IAP bootloader exists online as of December 2026.**
-
-- **Only known community upload (now expired):** On April 24, 2024, `g992` shared two Pixeldrain links in `xblax/flashforge_ad5m_klipper_mod` [Discussion #155](https://github.com/xblax/flashforge_ad5m_klipper_mod/discussions/155) (`X3VDPtNU` `.bin` and `dN3EhRWN` `.zip` full chip dump). Both links return `not_found` and are **not archived** in the Wayback Machine.
-- **Confirmed across all FlashForge community projects:**
-  - `Klipper4FlashForge/mcu-firmware` (`docs/provenance.md`, `mcu/eBoard/README.md`)
-  - `djvalic/kiln-os` (`docs/mcu-flashing.md`, `tools/flash_iap.py`)
-  - `sterling5241/free-ad5x` (`ifs/iap/IAPCommand.c`, `mainboard/NOTES.md`)
-  - `destinal/scribbler` (`qemu/hw/arm/n32g4xx.c`, `qemu/hw/arm/chip_loaders.c.inc`, `tools/n32-vectors/n32-boot-stage.json`)
-  - `FlashForge-C5-Modding-Group/opencreator-fs` (`config-docs/CREATOR5_LIVE_MCU_FLASH.md`, `fs/usr/data/opencreator/startup/scripts/08-mcu-wake.sh`)
-  - All confirm that FlashForge **never ships** the 64-KiB boot stage in any USB `.tgz` or cloud OTA update package; updates only ship the application (`Eboard-20231012.hex` linked at `0x08010000`).
-- **How to capture for 1:1 byte-identical reconstruction:** Dump `0x08000000..0x0800FFFF` (64 KiB) or full 512 KiB flash via SWD (`PA13` SWDIO, `PA14` SWCLK, `NRST`, `GND`) from a physical Eboard — see [`FLASHING-AND-RECOVERY.md`](../FLASHING-AND-RECOVERY.md#dumping-flash-via-swd-capturing-the-missing-64-kib-eboard-iap).
+- **Captured reference dump (December 2026):** `original/mcu-rebrew/ad5mpro_eboard_bootloader.bin` (`65,536 B`, SHA-256 `f5bb9056624c2b3886a793887e70c34279a221d50d9c34b5192cfe18218014db`):
+  - `0x08000000..0x0800248B` (`9,356 B`): Active FlashForge Eboard IAP bootloader compiled with **Keil MDK / ARMCC 5** against Nationstech N32G45x StdPeriph (`USART1_IRQHandler` + DMA RX, `FLASH_EraseOnePage` × 80 pages = 160 KiB, `FLASH_ProgramWord`, `BKP_ReadBkpData(4) == 0x1234`).
+  - `0x0800248C..0x080027FF` (`884 B`): `0xFF` erased flash to the 2-KiB page boundary.
+  - `0x08002800..0x0800FFFF` (`55,296 B`): Un-erased Nationstech factory wafer-test firmware (`HELLO NZ3601 FT/CP COS V1.09`, `May 18 2020`).
+- **Why OTAs don't include it:** FlashForge never ships the 64-KiB boot stage in any USB `.tgz` or cloud OTA update package; updates only ship the application (`Eboard-20231012.hex` linked at `0x08010000`).
+- **Capturing from your own board:** Dump `0x08000000..0x0800FFFF` (64 KiB) or full 512 KiB flash via SWD (`PA13` SWDIO, `PA14` SWCLK, `NRST`, `GND`) — see [`FLASHING-AND-RECOVERY.md`](../FLASHING-AND-RECOVERY.md#dumping-flash-via-swd-capturing-the-missing-64-kib-eboard-iap).
 
 ---
 

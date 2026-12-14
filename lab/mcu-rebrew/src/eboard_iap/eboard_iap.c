@@ -4,9 +4,13 @@
  * Wire-compatible with FlashForge's stock IAPCommand, boot_eboard_mcu,
  * djvalic/kiln-os flash_iap.py, and stock Eboard-20231012.hex (@ 0x08010000).
  *
- * NOTE: This is a CLEAN-ROOM FUNCTIONAL REPLACEMENT built from the documented
- * wire protocol and N32G455 register manual (not a byte-identical decompilation
- * of FlashForge's unreleased factory 64-KiB IAP binary).
+ * NOTE: This is a CLEAN-ROOM GCC drop-in replacement built from the documented
+ * wire protocol and N32G455 register manual. The factory 64-KiB SWD dump
+ * (original/mcu-rebrew/ad5mpro_eboard_bootloader.bin, sha256 f5bb9056...) was
+ * compiled with Keil MDK / ARMCC 5 (9,356 B active at 0x08000000..0x0800248C;
+ * 0x08002800..0x0800FFFF is Nationstech NZ3601 FT/CP wafer-test remnant) and
+ * confirms this exact protocol (BKP_DAT1 == 0x1234, Ready.\r\n, 'A', 'C', EOT,
+ * 1,030-byte SOH + 1024 B + CRC-16-CCITT LE frames).
  *
  * Protocol summary (docs/board-notes/eboard-iap-bootloader.md):
  *   - Flash layout: 0x08000000..0x0800FFFF (64 KiB IAP) | 0x08010000..0x0807FFFF (app)

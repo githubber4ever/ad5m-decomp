@@ -171,7 +171,8 @@ TARGETS = {
         "linker": SCRIPT_DIR / "linker" / "eboard_iap.ld",
         "flash_base": 0x08000000,
         "flash_end": 0x08010000,
-        "ref_bin": None,
+        "ref_bin": REF_DIR / "ad5mpro_eboard_bootloader.bin",
+        "ref_sha256": "f5bb9056624c2b3886a793887e70c34279a221d50d9c34b5192cfe18218014db",
         "hex_out": OUT_DIR / "eboard_iap.hex",
         "padded_out": OUT_DIR / "eboard_iap_64k.bin",
         "padded_size": 0x10000,
@@ -443,7 +444,23 @@ def verify_cleanroom_iap(elf_path: Path, bin_path: Path, hex_path: Path | None) 
         if sname in secs:
             addr, size = secs[sname]
             print(f"    {sname:12s} addr=0x{addr:08x}  size={size:6,d} B (0x{size:04x})")
-    print(f"  Overall     : {'PASS' if ok else 'FAIL'} (CLEAN-ROOM drop-in; not byte-matched to unreleased factory IAP)")
+    ref_bin: Path | None = cfg.get("ref_bin")
+    ref_sha_expected: str | None = cfg.get("ref_sha256")
+    if ref_bin is not None and ref_bin.is_file():
+        ref_data = ref_bin.read_bytes()
+        ref_sha = hashlib.sha256(ref_data).hexdigest()
+        ref_ok = (len(ref_data) == 0x10000) and (ref_sha == ref_sha_expected) and (b"Ready.\r\n" in ref_data[:0x2800])
+        if not ref_ok:
+            ok = False
+        rsp, rrv = struct.unpack("<II", ref_data[:8])
+        print(
+            f"  Factory dump: {'PASS' if ref_ok else 'FAIL'} "
+            f"({ref_bin.name}, 65,536 B, active 9,356 B ARMCC5 SP=0x{rsp:08x} Reset=0x{rrv:08x}, "
+            f"sha256:{ref_sha[:16]}...)"
+        )
+        print(f"  Overall     : {'PASS' if ok else 'FAIL'} (CLEAN-ROOM GCC drop-in verified; factory ARMCC 5 dump staged)")
+    else:
+        print(f"  Overall     : {'PASS' if ok else 'FAIL'} (CLEAN-ROOM GCC drop-in; factory dump not staged in original/)")
     return ok
 
 

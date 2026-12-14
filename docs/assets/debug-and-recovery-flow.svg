@@ -157,9 +157,9 @@
   <rect x="1111.6" y="281.0" width="102.4" height="20.0" rx="10.0" fill="#0b1220" stroke="#334155" stroke-width="1"/>
   <text x="1162.8" y="294.4" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="600" fill="#fbbf24" text-anchor="middle">eboard-iap.py</text>
   <circle cx="885.3" cy="314.5" r="2.2" fill="#f59e0b"/>
-  <text x="894.3" y="318.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">230400 8N1 via host /dev/ttyS1</text>
+  <text x="894.3" y="318.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">115200 8E1 (IAP) / 230400 8N1 (App) ttyS1</text>
   <circle cx="885.3" cy="335.5" r="2.2" fill="#f59e0b"/>
-  <text x="894.3" y="339.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Intel-HEX framed serial update protocol</text>
+  <text x="894.3" y="339.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Custom 1,030 B XMODEM-1K framed protocol</text>
   <circle cx="885.3" cy="356.5" r="2.2" fill="#f59e0b"/>
   <text x="894.3" y="360.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Writes app to 0x08010000 (above IAP)</text>
   <rect x="869.3" y="394" width="354.7" height="110" rx="9" fill="#1e293b" stroke="#334155" stroke-width="1"/>
@@ -173,10 +173,10 @@
   <circle cx="885.3" cy="478.5" r="2.2" fill="#f59e0b"/>
   <text x="894.3" y="482.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Required if 64-KiB IAP is erased/corrupt</text>
   <rect x="869.3" y="516" width="354.7" height="110" rx="9" fill="#3c1418" stroke="#ef4444" stroke-width="1.5"/>
-  <text x="881.3" y="540.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#f87171" text-anchor="start">CRITICAL: DUMP 0x08000000..0x0800FFFF FIRST!</text>
-  <text x="881.3" y="563.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#fecaca" text-anchor="start">The 64-KiB Eboard IAP bootloader has NO public</text>
-  <text x="881.3" y="583.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#fecaca" text-anchor="start">dump yet (0% rebuilt). Always read &amp; back up</text>
-  <text x="881.3" y="603.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#fecaca" text-anchor="start">the first 64 KiB via SWD before erasing flash!</text>
+  <text x="881.3" y="540.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#f87171" text-anchor="start">IAP RECOVERY: CLEAN-ROOM + SWD DUMP READY</text>
+  <text x="881.3" y="563.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#fecaca" text-anchor="start">Factory 64-KiB SWD dump captured (9,356 B ARMCC5)</text>
+  <text x="881.3" y="583.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#fecaca" text-anchor="start">and clean-room eboard_iap_64k.bin builds from src.</text>
+  <text x="881.3" y="603.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#fecaca" text-anchor="start">Still back up 0x08000000..FFFF via SWD before erase.</text>
   <rect x="869.3" y="660" width="354.7" height="140" rx="9" fill="#0c1526" stroke="#854d0e" stroke-width="1" stroke-dasharray="4 2"/>
   <text x="881.3" y="682.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#fbbf24" text-anchor="start" letter-spacing="0.8">UNBRICK DECISION PATH</text>
   <rect x="879.3" y="691" width="118" height="22" rx="5" fill="#1e293b" stroke="#334155" stroke-width="1"/>
@@ -186,10 +186,10 @@
   <rect x="879.3" y="722" width="118" height="22" rx="5" fill="#1e293b" stroke="#334155" stroke-width="1"/>
   <text x="938.3" y="736.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#f8fafc" text-anchor="middle">SWD access?</text>
   <line x1="999.3" y1="733" x2="1021.3" y2="733" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowRight)"/>
-  <text x="1029.3" y="736.5" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="600" fill="#cbd5e1" text-anchor="start">Dump 0x08000000..FFFF first</text>
+  <text x="1029.3" y="736.5" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="600" fill="#cbd5e1" text-anchor="start">Back up 0x08000000..FFFF</text>
   <rect x="879.3" y="753" width="118" height="22" rx="5" fill="#1e293b" stroke="#334155" stroke-width="1"/>
   <text x="938.3" y="767.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#f8fafc" text-anchor="middle">IAP bricked?</text>
   <line x1="999.3" y1="764" x2="1021.3" y2="764" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowRight)"/>
-  <text x="1029.3" y="767.5" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="600" fill="#cbd5e1" text-anchor="start">Restore IAP dump + app hex</text>
+  <text x="1029.3" y="767.5" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="600" fill="#cbd5e1" text-anchor="start">Flash eboard_iap_64k.bin / dump</text>
   <text x="40.0" y="842.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">Reference: docs/FLASHING-AND-RECOVERY.md · All UART &amp; SWD interfaces operate at 3.3V TTL — never apply 5V to T113-S3 or N32G455 pins.</text>
 </svg>
