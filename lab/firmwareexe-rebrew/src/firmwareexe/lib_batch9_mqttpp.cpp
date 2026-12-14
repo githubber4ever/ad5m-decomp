@@ -373,8 +373,14 @@ mqtt::create_options::create_options(int mqttVersion, int maxBufferedMessages) {
 // (verified standalone Linaro 4.9.4: push {r4,r5,lr}, sp#20,
 // r4=rhs/r5=this); non-PIC -O2 allocates r6 + sp#16, so this TU's
 // -O2 group cannot verify it and no toml row exists for 0x37b1b0.
-// Body below has no ADDRESS anchor (anchor without a toml SIZE
-// row is SKIPPED by rebrew test); promote with a -fPIC toml row.
+// Body below has no ADDRESS anchor: anchoring it (inside the
+// C++11 guard) makes whole-file test fail with LINT ERROR Invalid
+// SIZE: 0 plus a default-std <functional> parse error in the
+// fallback group (verified 2026-12-14), even though no toml SIZE
+// row exists. Keep unanchored; verify standalone with
+// `rebrew test --va 0x0037b1b0 --symbol _ZN4mqtt10propertiesaSERKS0_
+// --size 38 --cflags '... -O2 -std=gnu++11 -fno-exceptions -fPIC'`
+// (RELOC 38/38) and promote only with a -fPIC toml row.
 #if __cplusplus >= 201103L
 properties& properties::operator=(const properties& rhs) {
     if (&rhs != this) {
