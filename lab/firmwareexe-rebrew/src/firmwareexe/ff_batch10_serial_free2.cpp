@@ -171,6 +171,8 @@ class QString {
 public:
     QString();
     ~QString();
+    QString &operator=(const QString &other);
+    static QString fromAscii(const char *str, int size = -1);
 };
 class QDebug {
 public:
@@ -192,6 +194,30 @@ namespace WIFINAMESPACE {
 class Wifi {
 public:
     static int exec_cmd_get_output(const std::string &cmd, std::string &out);
+
+    // getDisConnect @0xd6e68 evidences: WhatsNew collection at
+    // +0x28 (begin@+8, end@+12, slots at +20); each slot's WhatsNew
+    // holds its holder at +20, holder's std::string text at +16.
+    struct WhatsNewHolder {
+        char pad[16];
+        std::string text; // +16
+    };
+    struct WhatsNew {
+        char pad[20];
+        WhatsNewHolder *holder; // +20
+    };
+    struct WhatsNewVec {
+        void *p0;
+        void *p1;
+        int begin; // +8
+        int end;   // +12
+        void *p4;  // +16
+        WhatsNew *slots[1]; // +20
+    };
+    char pad28[0x28];
+    WhatsNewVec *whatsNew; // +0x28
+    QString getDisConnect();
+    void HotPointManager();
 };
 }
 
@@ -632,3 +658,4 @@ std::string AliLiveUrlGenerator::generateHLSPlayUrl(const std::string &appName, 
     std::string authKey = generateHLSAuthKey(appName, streamName, timestamp, m_playKey);
     return "http://" + m_playDomain + "/" + appName + "/" + streamName + ".m3u8?auth_key=" + authKey;
 }
+

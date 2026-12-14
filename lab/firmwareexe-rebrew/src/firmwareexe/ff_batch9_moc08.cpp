@@ -45,6 +45,12 @@ struct QMetaObject {
     const unsigned int *data;
     const void *extraData;
     enum Call { InvokeMetaMethod = 0 };
+    // Upstream qobject.h: QString tr(const char *s, const char *c = 0)
+    // const; setMaintenanceText (@0x1a7d9c) calls it on
+    // &staticMetaObject via PLT _ZNK11QMetaObject2trEPKcS1_.
+    // Declared here (TU-local stub) so the call mangles upstream;
+    // it is never defined in this TU.
+    QString tr(const char *s, const char *c = 0) const;
 };
 
 class QObject {
@@ -80,7 +86,28 @@ enum Enum_Maintenance_Page {
     MAINT_PAGE_1 = 1
 };
 
-struct MaintenanceDialogUi;
+// Ui_MaintenanceDialog layout evidenced by setupUi @0x1a8304 and
+// setMaintenanceText @0x1a7d9c (ff_batch7_ui.cpp owns the canonical
+// UiMaintenanceDialog; this TU-local spelling keeps the same slot
+// offsets without cross-TU type coupling): widget@+0, label@+4,
+// previous@+8, next@+12, close@+16.
+class QLabel {
+public:
+    void setText(const QString &text); // _ZN6QLabel7setTextERK7QString
+};
+class QToolButton : public QWidget {
+public:
+    // Inherited QWidget::setEnabled(bool) mangling
+    // (_ZN7QWidget10setEnabledEb PLT 0x322d8 in setMaintenanceText).
+    void setEnabled(bool enable);
+};
+struct MaintenanceDialogUi {
+    void *widget;          // +0x00 "widget"
+    QLabel *label;         // +0x04 "label" (setText @0x1a7e0c/@0x1a7e86)
+    QToolButton *previous; // +0x08 "previous" (setEnabled @0x1a7e20/@0x1a7e8a via [ui,#8])
+    QToolButton *next;     // +0x0c "next" (setEnabled @0x1a7e16/@0x1a7e9a via [ui,#12])
+    QToolButton *close;    // +0x10 "close"
+};
 
 class MaintenanceDialog : public QDialog {
 public:
@@ -138,3 +165,4 @@ int MaintenanceDialog::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
     }
     return _id;
 }
+
