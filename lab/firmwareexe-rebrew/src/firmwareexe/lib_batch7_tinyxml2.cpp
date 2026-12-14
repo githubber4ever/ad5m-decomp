@@ -462,6 +462,10 @@ private:
     // form keeps _compactMode at +0x4d (bool + 0x48 pad) so CompactMode
     // stays EXACT 26/26B (verified by rebrew test).
     bool _elementJustOpened; // +0x04
+    // Typed _stack/_fp regress CompactMode EXACT->NEAR 25/26B (verified
+    // rebrew test --all; DynArray member changes XMLPrinter ctor/dtor
+    // cleanup emission even though no body here touches it), so the
+    // prior byte pad is load-bearing. Keep pad; see lib_batch8 comment.
     uint8_t pad05_[0x48];
     bool _compactMode; // +0x4d
 };

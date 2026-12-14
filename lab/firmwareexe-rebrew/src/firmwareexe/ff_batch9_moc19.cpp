@@ -1,4 +1,10 @@
 struct QMetaObject {
+    // Stock OBJECT size 16: {superdata, stringdata, data, extradata}
+    // (moc_language.cpp Language precedent; Qt 4.8.6 qobjectdefs.h).
+    const QMetaObject *superdata;
+    const char *stringdata;
+    const unsigned int *data;
+    const void *extradata;
 // TU boundary (consolidation review): generated moc_UnloadFilament
 // unit, single class (UnloadFilament qt_static_metacall
 // .part.0 @0x26b418 + wrapper @0x26b488, -O2). Renaming to the

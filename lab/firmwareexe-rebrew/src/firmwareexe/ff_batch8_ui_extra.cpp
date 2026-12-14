@@ -120,6 +120,8 @@ public:
     void getCurrentDownloadProgress(int &progress);
 };
 
+class QThread;
+
 class FlashClient {
 public:
     void setPrinterBusy();
@@ -177,10 +179,23 @@ enum Machine_Status {
 struct Ui_MainWindow {
     QWidget *centralWidget; // +0x00 (was w_00)
     QWidget *guiderWidget;  // +0x04 (was w04)
-    QWidget *btnNext08;     // +0x08 (was w_08; QToolButton in canon)
-    uint8_t pad_0c[0x44 - 0x0c];
-    QWidget *drop;          // +0x44 (was btnSkip44; QPushButton in canon)
-    QWidget *selectLan;     // +0x48 (was label48; QLabel in canon)
+    void *btnNext08;        // +0x08 QToolButton* in ff_batch11_mainwindow.cpp (was w_08)
+    void *languageWidget;   // +0x0c QWidget* in ff_batch11_mainwindow.cpp
+    void *btnChinese;       // +0x10 QToolButton* in ff_batch11_mainwindow.cpp
+    void *btnEnglish;       // +0x14 QToolButton* in ff_batch11_mainwindow.cpp
+    void *btnJapanese;      // +0x18 QToolButton* in ff_batch11_mainwindow.cpp
+    void *btnGerman;        // +0x1c QToolButton* in ff_batch11_mainwindow.cpp
+    void *btnFrence;        // +0x20 QToolButton* in ff_batch11_mainwindow.cpp
+    void *btnSpanish;       // +0x24 QToolButton* in ff_batch11_mainwindow.cpp
+    void *btnKorean;        // +0x28 QToolButton* in ff_batch11_mainwindow.cpp
+    void *btnItaliano;      // +0x2c QToolButton* in ff_batch11_mainwindow.cpp
+    void *btnPortuguese;    // +0x30 QToolButton* in ff_batch11_mainwindow.cpp
+    void *btnTurkish;       // +0x34 QToolButton* in ff_batch11_mainwindow.cpp
+    void *btnRussian;       // +0x38 QToolButton* in ff_batch11_mainwindow.cpp
+    void *btnChineseTra;    // +0x3c QToolButton* in ff_batch11_mainwindow.cpp
+    void *btnPolish;        // +0x40 QToolButton* in ff_batch11_mainwindow.cpp
+    void *drop;             // +0x44 QPushButton* in ff_batch11_mainwindow.cpp (was btnSkip44)
+    void *selectLan;        // +0x48 QLabel* in ff_batch11_mainwindow.cpp (was label48)
     QWidget *mainWidget;    // +0x4c (was w4c)
 };
 
@@ -227,7 +242,7 @@ public:
     Ui_MainWindow *ui;               // +0x198
     uint8_t pad_19c[0x2d8 - 0x19c];
     PolarClient *m_polarClient;      // +0x2d8
-    uint8_t pad_2dc[4];              // QThread* m_polarThread in ff_batch10_ui_core.cpp
+    QThread *m_polarThread;          // +0x2dc (startPolarCloud, ff_batch7_extra.cpp)
     FlashClient *m_flashClient;      // +0x2e0
 
     static MainWindow *instMainWindow;
@@ -251,9 +266,9 @@ void MainWindow::guiderPrintResult(bool ok)
     ui->guiderWidget->setVisible(true);
     ui->guiderWidget->move(0, 0);
     ui->mainWidget->move(0, 0);
-    ui->drop->setVisible(false);
-    ui->selectLan->setVisible(false);
-    ui->btnNext08->setVisible(false);
+    static_cast<QWidget *>(ui->drop)->setVisible(false);
+    static_cast<QWidget *>(ui->selectLan)->setVisible(false);
+    static_cast<QWidget *>(ui->btnNext08)->setVisible(false);
     if (!GuiderPrintState::instGuiderPrintState) {
         GuiderPrintState::instGuiderPrintState = new GuiderPrintState(reinterpret_cast<QWidget *>(this), ok);
     }

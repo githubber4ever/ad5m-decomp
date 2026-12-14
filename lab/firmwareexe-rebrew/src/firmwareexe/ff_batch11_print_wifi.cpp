@@ -149,7 +149,11 @@ struct SavedWifiItem {
 
 class Wifi : public QObject {
 public:
-    uint8_t pad_08[0x28 - 0x08];
+    // Split per ff_batch10_ui_core.cpp Wifi HeadLayout (Wifi* +0x08):
+    // QObject base is 0x08 (vptr+d_ptr), buffer +0x08..+0x28 unaccessed
+    // in this TU; m_savedList/m_mutex/m_scanResult offsets unchanged.
+    void *m_wifiHead;                 // +0x08 (ff_batch10_ui_core.cpp Wifi*)
+    uint8_t pad_0c[0x28 - 0x0c];
     QList<SavedWifiItem> m_savedList; // +0x28
     uint8_t pad_2c[4];                // +0x2c
     QMutex m_mutex;                   // +0x30
@@ -904,7 +908,9 @@ struct Ui_Print {
     QLabel *tvocLabel;        // +0x11c (print_ui.cpp)
     uint8_t pad_120[0x140 - 0x120];
     QWidget *widgetTwo;       // +0x140 (was infoPage)
-    uint8_t pad_144[0x1b0 - 0x144];
+    uint8_t pad_144[0x164 - 0x144];
+    QLabel *labelLayer;       // +0x164 (print_ui.cpp Ui_Print)
+    uint8_t pad_168[0x1b0 - 0x168];
     QPushButton *back;        // +0x1b0 (was detailsBtn)
 };
 
