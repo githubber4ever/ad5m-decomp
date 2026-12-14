@@ -1,5 +1,8 @@
 #include <string>
 
+// Attribution: all 45 rows here are first-party moc FUNCTION
+// (Qt 4.8.6-generated moc code for FlashForge classes); no QtCore/
+// QtGui LIBRARY rows are bound in this TU — Qt itself is DT_NEEDED.
 // Real Qt 4.8.6 headers when built with the Qt include path
 // (__has_include pattern as ff_batch9_free_funcs.cpp /
 // moc_serial_object.cpp); stub fallback below reproduces the exact

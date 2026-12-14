@@ -1,4 +1,6 @@
-// Consolidated polish TU (5 orphan singletons, -O2 -std=gnu++11 -ffunction-sections -fno-builtin-bzero):
+// Consolidated polish TU (5 first-party FUNCTION singletons, -O2
+// -std=gnu++11 -ffunction-sections -fno-builtin-bzero; no LIBRARY
+// rows here — QrencodeApp is first-party UI, not libqrencode):
 //   Config::getRegionDomains 0x000ecc9c | NetworkHot::initShowMsgPage 0x0010d0d4 |
 //   QrencodeApp::invertAndAddFive 0x001aa54c | AppClient::timeToString 0x001b199c |
 //   NimSendMsgCB 0x00256444

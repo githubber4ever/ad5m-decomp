@@ -5,6 +5,11 @@
 #include <string>
 #include <vector>
 
+// MqttManager + UpdateManager (33 first-party FUNCTION rows, -O2).
+// Attribution: mqtt::async_client::is_connected() @0x0004303c is
+// paho-mqtt-cpp 1.2 LIBRARY (bound in lib_batch8_mqttpp.cpp, inlined
+// here as a one-line forwarder to MQTTAsync_isConnected) — not a
+// first-party row in this TU; keep its LIBRARY tags out of this file.
 class QObject;
 
 struct QMetaObject {

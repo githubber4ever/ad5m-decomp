@@ -30,7 +30,14 @@
 // retag (no source binding change here needed for byte matching).
 // unwindCallback @0xcd2e8 is libgcc/eglibc _Unwind helper code
 // (LIBRARY upstream), likewise row kind="FUNCTION" pending retag.
-// All other rows are first-party FUNCTION (see DEPENDENCIES.md s.1).
+// All other rows are first-party FUNCTION (see DEPENDENCIES.md s.1),
+// including the NetworkHot/ExtruderTypeInfo qt_static_metacall rows
+// @0x0026af2c/@0x002701c8 (first-party moc TU fragments, RELOC
+// 140B/170B); their toml rows are verification-only (no file=/kind=/
+// symbol= binding yet) — toml owner to backfill. Note `source
+// register` on this file derives symbol="_Class::qt_static_metacall"
+// (demangled, single leading underscore) mismatching sibling
+// ff_batch7_moc.cpp rows, so do not re-register blindly.
 // Verified via `rebrew match-lib --dry-run`: archives fully bound
 // (libstdc++ 5, libgcc/libsupc++ 0 new); sourceless candidates not
 // yet in toml: eglibc 5 (__libc_csu_init/fini, __stat/__fstat/stat64)
