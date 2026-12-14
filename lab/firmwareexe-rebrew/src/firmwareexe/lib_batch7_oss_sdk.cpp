@@ -191,15 +191,21 @@ private:
     uint32_t m_requestPayer;         // +0x4c (RequestPayer enum)
 };
 
+// Upstream (model/DeleteObjectVersionsResult.h): DeletedObjectList
+// = std::vector<DeletedObject> (12B on arm32). Accessor @0x36506c
+// adds #16 (m_quiet @+0x0c, m_deletedObjects @+0x10); prior
+// std::string spelling kept the offset but mistyped the member.
+// DeletedObject is defined below; forward-declared for the vector.
+class DeletedObject;
 class DeleteObjectVersionsResult {
 public:
     bool Quiet() const;
-    const std::string &DeletedObjects() const;
+    const std::vector<DeletedObject> &DeletedObjects() const;
 private:
     uint8_t pad0_[0xc];
     bool m_quiet;
     uint8_t pad1_[0x3];
-    std::string m_deletedObjects;
+    std::vector<DeletedObject> m_deletedObjects;
 };
 
 class DeleteObjectsRequest {
@@ -223,15 +229,19 @@ private:
     uint32_t m_requestPayer;         // +0x48 (RequestPayer enum)
 };
 
+// Upstream (model/DeleteObjectsResult.h): keyList_ is
+// std::list<std::string> (8B on arm32). Accessor @0x366024 adds
+// #16 (m_quiet @+0x0c, m_keyList @+0x10); prior std::string
+// spelling kept the offset but mistyped the member.
 class DeleteObjectsResult {
 public:
     bool Quiet() const;
-    const std::string &keyList() const;
+    const std::list<std::string> &keyList() const;
 private:
     uint8_t pad0_[0xc];
     bool m_quiet;
     uint8_t pad1_[0x3];
-    std::string m_keyList;
+    std::list<std::string> m_keyList;
 };
 
 class DeletedObject {
@@ -247,6 +257,13 @@ private:
     bool m_deleteMarker;
 };
 
+// Stock layout (accessor adds in firmwareExe): strings at
+// +0x80/+0x84 (Modified/Unmodified @0x3161c4/@0x3161dc), vectors
+// at +0x88/@0x3161f4 and +0x94/@0x31620c, filePath @+0xa0
+// (@0x31612c), tempFilePath @+0xa4, responseHeaderParameters
+// @+0xb0 (@0x316224), filePathW @+0xc8, tempFilePathW @+0xcc.
+// Matching/Nonmatching are vector<string> (12B) @+0x88/+0x94;
+// the +0x80..+0x87 strings are 4B each (not 12B vectors).
 class DownloadObjectRequest {
 public:
     void setModifiedSinceConstraint(const std::string &v);
@@ -257,21 +274,19 @@ public:
     const std::wstring &FilePathW() const;
     const std::string &ModifiedSinceConstraint() const;
     const std::string &UnmodifiedSinceConstraint() const;
-    const std::string &MatchingETagsConstraint() const;
-    const std::string &NonmatchingETagsConstraint() const;
+    const std::vector<std::string> &MatchingETagsConstraint() const;
+    const std::vector<std::string> &NonmatchingETagsConstraint() const;
     const std::string &ResponseHeaderParameters() const;
     const std::wstring &TempFilePathW() const;
 private:
     uint8_t pad0_[0x6c];
     bool m_rangeIsSet;
     uint8_t pad1_[0x13];
-    std::string m_modifiedSinceConstraint;
-    std::string m_unmodifiedSinceConstraint;
-    std::string m_matchingETagsConstraint;
-    uint8_t pad2_[0x8];
-    std::string m_nonmatchingETagsConstraint;
-    uint8_t pad3_[0x8];
-    std::string m_filePath;
+    std::string m_modifiedSinceConstraint; // +0x80
+    std::string m_unmodifiedSinceConstraint; // +0x84
+    std::vector<std::string> m_matchingETagsConstraint; // +0x88 (12B)
+    std::vector<std::string> m_nonmatchingETagsConstraint; // +0x94 (12B)
+    std::string m_filePath; // +0xa0
     std::string m_tempFilePath;
     uint8_t pad4_[0x8];
     std::string m_responseHeaderParameters;
@@ -649,26 +664,13 @@ private:
     std::string m_channelName;
 };
 
-class MultiCopyObjectRequest {
-public:
-    const std::string &SrcBucket() const;
-    const std::string &SrcKey() const;
-    const std::string &MetaData() const;
-    const std::string &EncodingType() const;
-private:
-    uint8_t pad0_[0x6c];
-    std::string m_srcBucket;
-    std::string m_srcKey;
-    std::string m_encodingType;
-    std::string m_metaData;
-};
-
-
 // Sibling lib_batch9_oss_methods.cpp ObjectMetaData: two 24B
 // HeaderCollection maps at +0x00/+0x18 (C1 @0x2d7dac/D1
 // @0x2d7dd0); UserMetaData() @0x2da738 this+0x00, HttpMetaData()
 // @0x2da654 this+0x18. Return-type spelling is symbol-neutral
-// here (accessor returns a pointer in r0 at -O0).
+// here (accessor returns a pointer in r0 at -O0). Defined before
+// MultiCopyObjectRequest/PutObjectRequest/UploadObjectRequest
+// below, which hold ObjectMetaData by value (48B).
 struct caseInsensitiveLessMeta {
     bool operator()(const std::string &lhs, const std::string &rhs) const;
 };
@@ -682,6 +684,25 @@ public:
 private:
     HeaderCollectionMeta m_userMetaData; // +0x00 (24B)
     HeaderCollectionMeta m_httpMetaData; // +0x18 (24B)
+};
+
+// Upstream (model/MultiCopyObjectRequest.h): srcBucket_
+// @+0x6c, srcKey_ @+0x70, encodingType_ @+0x74, metaData_
+// ObjectMetaData (48B) @+0x78 (MetaData @0x316114 adds #120).
+// Prior std::string metaData spelling kept the offset but
+// mistyped the member.
+class MultiCopyObjectRequest {
+public:
+    const std::string &SrcBucket() const;
+    const std::string &SrcKey() const;
+    const ObjectMetaData &MetaData() const;
+    const std::string &EncodingType() const;
+private:
+    uint8_t pad0_[0x6c];
+    std::string m_srcBucket;
+    std::string m_srcKey;
+    std::string m_encodingType;
+    ObjectMetaData m_metaData; // +0x78 (48B)
 };
 
 // Object/OSS base cluster: ObjectMetaData..OssResumableBaseRequest.
@@ -797,23 +818,32 @@ private:
     std::string m_playUrl;
 };
 
+// Upstream (model/PutObjectRequest.h): content_ shared_ptr
+// @+0x40, metaData_ ObjectMetaData @+0x48 (MetaData @0x2d7810
+// adds #72). Prior std::string metaData spelling kept the
+// offset but mistyped the member.
 class PutObjectRequest {
 public:
-    std::string &MetaData();
+    ObjectMetaData &MetaData();
 private:
-    uint8_t pad0_[0x48];
-    std::string m_metaData;
+    uint8_t pad0_[0x40];
+    std::shared_ptr<std::iostream> m_content; // +0x40 (8B)
+    ObjectMetaData m_metaData; // +0x48 (48B)
 };
 
+// Upstream (model/PutObjectResult.h, OssObjectResult base):
+// ETag string @+0x10 (ETag @0x3665fc), crc64_ u64 @+0x14,
+// content_ shared_ptr @+0x20 (Content @0x366630 adds #32).
+// Prior pad[0xc]+string kept the offset but mistyped content_.
 class PutObjectResult {
 public:
     const std::string &ETag() const;
-    const std::string &Content() const;
+    const std::shared_ptr<std::iostream> &Content() const;
 private:
     uint8_t pad0_[0x10];
-    std::string m_ETag;
-    uint8_t pad1_[0xc];
-    std::string m_content;
+    std::string m_ETag; // +0x10
+    uint64_t m_crc64; // +0x14
+    std::shared_ptr<std::iostream> m_content; // +0x20 (8B)
 };
 
 class QosConfiguration {
@@ -870,21 +900,25 @@ private:
     TransferProgressSR m_transferProgress;     // +0x1c (20B -> +0x30)
 };
 
+// Upstream (ServiceResult.h): vptr +0x00, requestId_ string +0x04
+// (RequestId @0x315d7c adds #4), payload_ shared_ptr +0x08 (payload
+// @0x315d94 adds #8), headerCollection_ HeaderCollection map
+// (24B) +0x10 (headerCollection @0x315dac adds #16), responseCode_
+// int @+0x28. Prior string stubs at +0x08/+0x10 kept offsets but
+// mistyped both members.
 class ServiceResult {
 public:
     void setResponseCode(int v);
     void setRequestId(const std::string &v);
     const std::string &RequestId() const;
-    const std::string &payload() const;
-    const std::string &headerCollection() const;
+    const std::shared_ptr<std::iostream> &payload() const;
+    const HeaderCollectionMeta &headerCollection() const;
 private:
-    uint8_t pad0_[0x4];
-    std::string m_requestId;
-    std::string m_payload;
-    uint8_t pad1_[0x4];
-    std::string m_headerCollection;
-    uint8_t pad2_[0x14];
-    int m_responseCode;
+    uint8_t pad0_[0x4]; // vptr
+    std::string m_requestId; // +0x04
+    std::shared_ptr<std::iostream> m_payload; // +0x08 (8B)
+    HeaderCollectionMeta m_headerCollection; // +0x10 (24B -> +0x28)
+    int m_responseCode; // +0x28
 };
 
 class SignUtils {
@@ -923,19 +957,24 @@ private:
     std::string m_value;
 };
 
+// Upstream (model/UploadObjectRequest.h): filePath_ @+0x6c
+// (FilePath @0x31609c adds #108), content_ shared_ptr @+0x70,
+// metaData_ ObjectMetaData @+0x78 (MetaData @0x3160b4 adds
+// #120), encodingType_ @+0xa8 (EncodingType @0x325308 adds
+// #168), filePathW_ @+0xac. Prior string+pad spellings kept
+// every offset but mistyped content_/metaData_.
 class UploadObjectRequest {
 public:
     const std::string &FilePath() const;
-    const std::string &MetaData() const;
+    const ObjectMetaData &MetaData() const;
     const std::wstring &FilePathW() const;
     const std::string &EncodingType() const;
 private:
     uint8_t pad0_[0x6c];
-    std::string m_filePath;
-    uint8_t pad1_[0x8];
-    std::string m_metaData;
-    uint8_t pad2_[0x2c];
-    std::string m_encodingType;
+    std::string m_filePath; // +0x6c
+    std::shared_ptr<std::iostream> m_content; // +0x70 (8B)
+    ObjectMetaData m_metaData; // +0x78 (48B -> +0xa8)
+    std::string m_encodingType; // +0xa8
     std::wstring m_filePathW; // +0xac (FilePathW @0x3160cc adds #172)
 };
 
@@ -981,7 +1020,7 @@ private:
 
 // ADDRESS: FIRMWAREEXE 0x002d7810
 // SYMBOL: _ZN12AlibabaCloud3OSS16PutObjectRequest8MetaDataEv
-std::string &AlibabaCloud::OSS::PutObjectRequest::MetaData()
+ObjectMetaData &AlibabaCloud::OSS::PutObjectRequest::MetaData()
 {
     return m_metaData;
 }
@@ -1499,14 +1538,14 @@ const std::string &AlibabaCloud::OSS::ServiceResult::RequestId() const
 
 // ADDRESS: FIRMWAREEXE 0x00315d94
 // SYMBOL: _ZNK12AlibabaCloud3OSS13ServiceResult7payloadEv
-const std::string &AlibabaCloud::OSS::ServiceResult::payload() const
+const std::shared_ptr<std::iostream> &AlibabaCloud::OSS::ServiceResult::payload() const
 {
     return m_payload;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00315dac
 // SYMBOL: _ZNK12AlibabaCloud3OSS13ServiceResult16headerCollectionEv
-const std::string &AlibabaCloud::OSS::ServiceResult::headerCollection() const
+const HeaderCollectionMeta &AlibabaCloud::OSS::ServiceResult::headerCollection() const
 {
     return m_headerCollection;
 }
@@ -1541,7 +1580,7 @@ const std::string &AlibabaCloud::OSS::UploadObjectRequest::FilePath() const
 
 // ADDRESS: FIRMWAREEXE 0x003160b4
 // SYMBOL: _ZNK12AlibabaCloud3OSS19UploadObjectRequest8MetaDataEv
-const std::string &AlibabaCloud::OSS::UploadObjectRequest::MetaData() const
+const ObjectMetaData &AlibabaCloud::OSS::UploadObjectRequest::MetaData() const
 {
     return m_metaData;
 }
@@ -1569,7 +1608,7 @@ const std::string &AlibabaCloud::OSS::MultiCopyObjectRequest::SrcKey() const
 
 // ADDRESS: FIRMWAREEXE 0x00316114
 // SYMBOL: _ZNK12AlibabaCloud3OSS22MultiCopyObjectRequest8MetaDataEv
-const std::string &AlibabaCloud::OSS::MultiCopyObjectRequest::MetaData() const
+const ObjectMetaData &AlibabaCloud::OSS::MultiCopyObjectRequest::MetaData() const
 {
     return m_metaData;
 }
@@ -1618,14 +1657,14 @@ const std::string &AlibabaCloud::OSS::DownloadObjectRequest::UnmodifiedSinceCons
 
 // ADDRESS: FIRMWAREEXE 0x003161f4
 // SYMBOL: _ZNK12AlibabaCloud3OSS21DownloadObjectRequest23MatchingETagsConstraintEv
-const std::string &AlibabaCloud::OSS::DownloadObjectRequest::MatchingETagsConstraint() const
+const std::vector<std::string> &AlibabaCloud::OSS::DownloadObjectRequest::MatchingETagsConstraint() const
 {
     return m_matchingETagsConstraint;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0031620c
 // SYMBOL: _ZNK12AlibabaCloud3OSS21DownloadObjectRequest26NonmatchingETagsConstraintEv
-const std::string &AlibabaCloud::OSS::DownloadObjectRequest::NonmatchingETagsConstraint() const
+const std::vector<std::string> &AlibabaCloud::OSS::DownloadObjectRequest::NonmatchingETagsConstraint() const
 {
     return m_nonmatchingETagsConstraint;
 }
@@ -1982,7 +2021,7 @@ bool AlibabaCloud::OSS::DeleteObjectVersionsResult::Quiet() const
 
 // ADDRESS: FIRMWAREEXE 0x0036506c
 // SYMBOL: _ZNK12AlibabaCloud3OSS26DeleteObjectVersionsResult14DeletedObjectsEv
-const std::string &AlibabaCloud::OSS::DeleteObjectVersionsResult::DeletedObjects() const
+const std::vector<DeletedObject> &AlibabaCloud::OSS::DeleteObjectVersionsResult::DeletedObjects() const
 {
     return m_deletedObjects;
 }
@@ -2024,7 +2063,7 @@ bool AlibabaCloud::OSS::DeleteObjectsResult::Quiet() const
 
 // ADDRESS: FIRMWAREEXE 0x00366024
 // SYMBOL: _ZNK12AlibabaCloud3OSS19DeleteObjectsResult7keyListEv
-const std::string &AlibabaCloud::OSS::DeleteObjectsResult::keyList() const
+const std::list<std::string> &AlibabaCloud::OSS::DeleteObjectsResult::keyList() const
 {
     return m_keyList;
 }
@@ -2038,7 +2077,7 @@ const std::string &AlibabaCloud::OSS::PutObjectResult::ETag() const
 
 // ADDRESS: FIRMWAREEXE 0x00366630
 // SYMBOL: _ZNK12AlibabaCloud3OSS15PutObjectResult7ContentEv
-const std::string &AlibabaCloud::OSS::PutObjectResult::Content() const
+const std::shared_ptr<std::iostream> &AlibabaCloud::OSS::PutObjectResult::Content() const
 {
     return m_content;
 }
