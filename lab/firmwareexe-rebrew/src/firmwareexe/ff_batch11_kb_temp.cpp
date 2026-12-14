@@ -1019,18 +1019,18 @@ namespace Ui {
 class Keyboard {
 public:
     uint8_t pad0[0xfc];
-    QPushButton *specialUp;
-    QPushButton *specialDown;
+    QPushButton *specialUp;   // +0xfc (setupUi store; on_specialUp_clicked [ui,#0xfc])
+    QPushButton *specialDown; // +0x100
     // Carved per canonical keyboard_ui.cpp Ui::Keyboard (setupUi @0xe859c stores; pointer slots only):
     QPushButton *backSpecial;       // +0x104 "backSpecial"
     QPushButton *special_digital;   // +0x108 "special_digital"
     QPushButton *specialSpace;      // +0x10c "specialSpace"
     QWidget *widget;                // +0x110 "widget" (container parent)
-    QToolButton *hidePasswd; // +0x114: Ui_Keyboard::setupUi @0xe94ce stores 4th widget there; on_hidePasswd_clicked (0xe5498) setIcon target [ui,#0x114] (canonical keyboard_ui.cpp spells QPushButton*; pointer slot only)
-    QLineEdit *lineEdit;
+    QToolButton *hidePasswd; // +0x114: QToolButton ctor in Ui_Keyboard::setupUi (canonical keyboard_ui.cpp Ui::Keyboard spells QToolButton*); on_hidePasswd_clicked (0xe5498) setIcon target [ui,#0x114]
+    QLineEdit *lineEdit;            // +0x118 (setupUi objectName "pinyin"; Enter text() @0xe5af8)
     QPushButton *back2;             // +0x11c "back2" (canonical tail; ui never allocated here)
     QPushButton *pushButton_Enter;  // +0x120 "pushButton_Enter"
-    QWidget *tip;                   // +0x124 "tip"
+    QLabel *tip;                    // +0x124 "tip" (QLabel ctor in setupUi; canonical keyboard_ui.cpp Ui::Keyboard QLabel*)
 };
 }
 

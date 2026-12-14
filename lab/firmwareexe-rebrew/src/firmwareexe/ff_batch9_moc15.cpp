@@ -144,7 +144,26 @@ public:
 // qt_static_metacall IPA clone (.part.1 -> .part.0 in Linaro GCC
 // 4.9.4) and drops the wrapper's symbol name.
 static void _b9_seed(int c, int id) { (void)c; (void)id; }
-namespace Ui { class NetworkMode; }
+namespace Ui {
+// Ui_NetworkMode::setupUi @0x1e6f34 stores in order (canonical
+// ff_batch7_ui.cpp UiNetworkMode, sole owner of switchMode): slots
+// after switchMode (title_2/code/reflash) omitted here as this TU
+// only names the ui pointer; switchMode is QToolButton* (ctor PLT
+// 0x2efc8; enableSwitch @0x1e68a0 loads [ui,#0x10] setEnabled).
+// Widget classes are pointer-only here (never dereferenced through
+// these types in this TU), so offsets/codegen are unchanged.
+class QWidget;
+class QLabel;
+class QPushButton;
+class QToolButton;
+struct NetworkMode {
+    QWidget *heatWidget;     // +0x00 "heatWidget"
+    QLabel *description;     // +0x04 "description"
+    QPushButton *title;      // +0x08 "title"
+    QLabel *label;           // +0x0c "label"
+    QToolButton *switchMode; // +0x10 "switchMode"
+};
+}
 
 // Base is QDialog: _ZTI11NetworkMode base == _ZTI7QDialog and
 // staticMetaObject superdata == QDialog::staticMetaObject (see
@@ -204,6 +223,8 @@ public:
 #if __cplusplus >= 201103L && __SIZEOF_POINTER__ == 4
 static_assert(offsetof(NetworkMode, ui) == 0x14, "NetworkMode ui +0x14");
 static_assert(sizeof(NetworkMode) == 0x18, "NetworkMode sizeof 0x18");
+static_assert(offsetof(Ui::NetworkMode, switchMode) == 0x10, "Ui_NetworkMode switchMode +0x10");
+static_assert(offsetof(Ui::NetworkMode, heatWidget) == 0x00, "Ui_NetworkMode heatWidget +0x00");
 #endif
 // ADDRESS: FIRMWAREEXE 0x00270304
 // SYMBOL: _ZN11NetworkMode18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.1

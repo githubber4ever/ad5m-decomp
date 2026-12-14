@@ -591,11 +591,34 @@ void NetworkWifi::connectedEapWifi()
 // ============================================================
 // Canonical spelling per ff_batch11_print_wifi.cpp/print_ui.cpp:
 // s_0 +0x00, u0..u10 +0x04..+0x2c, s_1 +0x30, s_2 +0x34 (0x38 total).
+// EXCLUDE_OBJECT + Print::m_exclude per print_ui.cpp /
+// ff_batch9_struct_dtors.cpp (dtor @0x150340): print_ui canonical
+// Print carries QList<EXCLUDE_OBJECT> m_exclude at +0x424 (one
+// QListData* header word on ARM32). Declared here (layout-only:
+// no member is touched in this TU, so codegen is unchanged) so
+// Print's tail past m_printSetInfo (+0x3ec..+0x423) is not opaque;
+// pad_3e9 sized to m_printSetInfo start is unchanged.
+struct EXCLUDE_OBJECT {
+    std::string s_0;    // +0x00
+    uint8_t pad_04[0x10];
+    std::string s_1;    // +0x14
+};
+
+// QList header stub (one Data* word, 4B on ARM32; same shape as
+// print_ui.cpp QListData/QList). No list operation is called in
+// this TU, so mangling/codegen is unchanged.
+struct QListData_Ptr { void *d; };
+template <typename T>
+struct QList_Small {
+    QListData_Ptr *d;
+};
+typedef QList_Small<EXCLUDE_OBJECT> PrintExcludeList;
+
 struct PrintSetInfo {
-    std::string s_0;
-    int u0, u1, u2, u3, u4, u5, u6, u7, u8, u9, u10;
-    std::string s_1;
-    std::string s_2;
+    std::string s_0;    // +0x00 (4B pre-C++11 ABI string head)
+    int u0, u1, u2, u3, u4, u5, u6, u7, u8, u9, u10; // +0x04..+0x2c
+    std::string s_1;    // +0x30
+    std::string s_2;    // +0x34
 };
 
 // _ZTI5Print @0x3ddd2c (12B, .rodata) base _ZTI7QDialog;
@@ -650,12 +673,18 @@ public:
     float m_chamberFan;           // +0x3e4
     bool m_chamberFanFlag;        // +0x3e8
     uint8_t pad_3e9[0x03];
-    PrintSetInfo m_printSetInfo;  // +0x3ec
+    PrintSetInfo m_printSetInfo;  // +0x3ec (0x38 -> +0x424)
+    PrintExcludeList m_exclude;   // +0x424 (QList<EXCLUDE_OBJECT> header word; print_ui.cpp Print tail)
 
     void getPrintSetInfo(PrintSetInfo &info);
     void setPrintSetInfo(PrintSetInfo &info);
     void connectOrcaServer(bool enable);
 };
+// Print tail pins (print_ui.cpp canonical Print offsets; stub-base
+// pads keep absolute offsets): fail compile if the tail drifts.
+typedef char batch8_assert_printSetInfo[(offsetof(Print, m_printSetInfo) == 0x3ec) ? 1 : -1];
+typedef char batch8_assert_printExclude[(offsetof(Print, m_exclude) == 0x424) ? 1 : -1];
+typedef char batch8_assert_printExcludeObject_s1[(offsetof(EXCLUDE_OBJECT, s_1) == 0x14) ? 1 : -1];
 
 // ADDRESS: FIRMWAREEXE 0x0012f024
 // SYMBOL: _ZN5Print17connectOrcaServerEb
