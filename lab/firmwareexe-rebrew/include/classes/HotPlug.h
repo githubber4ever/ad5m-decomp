@@ -7,6 +7,15 @@
 class HotPlug : public QObject /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d8258, super=QObject)
 public:
+    // _ZN7HotPlug16staticMetaObjectE @0x003d8258, 16B OBJECT
+    // GLOBAL sec15 (.rodata) = {superdata _ZN7QObject16staticMetaObjectE
+    // @0x006a14b8, stringdata _ZL26qt_meta_stringdata_HotPlug
+    // @0x003d8268 (133B), data _ZL20qt_meta_data_HotPlug
+    // @0x003d82f0 (120B: rev6, methodCount 3 = 2 signals + 1 slot), extradata
+    // _ZN7HotPlug25staticMetaObjectExtraDataE @0x003d83b8 (8B)}.
+    // Declared-only here (scaffold header, no definition).
+    // No instHotPlug singleton in .symtab (no OBJECT symbol).
+    static const QMetaObject staticMetaObject;
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: usbNotifyEvent(QString,dev_action_t,QString)
     //   signal: cameraNotifyEvent(dev_action_t)

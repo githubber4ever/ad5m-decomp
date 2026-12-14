@@ -7,6 +7,18 @@
 class CustomTemp : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003df238, super=QDialog)
 public:
+    // _ZN10CustomTemp16staticMetaObjectE @0x003df238, 16B OBJECT
+    // GLOBAL sec15 (.rodata) = {superdata _ZN7QDialog16staticMetaObjectE
+    // @0x006a14c8, stringdata _ZL29qt_meta_stringdata_CustomTemp
+    // @0x003df248 (430B), data _ZL23qt_meta_data_CustomTemp
+    // @0x003df3f8 (440B: rev6, methodCount 19 = 1 signal + 18 slots), extradata
+    // _ZN10CustomTemp25staticMetaObjectExtraDataE @0x003df6d8 (8B)}.
+    // Declared-only here (scaffold header, no definition).
+    static const QMetaObject staticMetaObject;
+    // Singleton _ZN10CustomTemp14instCustomTempE
+    // @0x006a2190, 4B OBJECT GLOBAL sec26 (.bss) = CustomTemp*
+    // (.symtab-verified; zero-init, decl-only in this header).
+    static CustomTemp *instCustomTemp;
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_sendValue(int)
 
@@ -96,6 +108,12 @@ public:
     // slot[59] @ 0x0002e6e4: non-virtual thunk to QWidget::devType() const
     // slot[60] @ 0x0002ebb8: non-virtual thunk to QWidget::paintEngine() const
     // slot[61] @ 0x000303e8: non-virtual thunk to QWidget::metric(QPaintDevice::PaintDeviceMetric) const
+    // Secondary QPaintDevice vtable group (@ +0x08, offset -8):
+    // header words 0xfffffff8, _ZTI10CustomTemp @0x003df5c0,
+    // then D1 thunk _ZThn8_N10CustomTempD1Ev @0x0017db04,
+    // D0 thunk _ZThn8_N10CustomTempD0Ev @0x0017db20,
+    // QWidget::~QWidget thunks @0x0002e6e4/@0x0002ebb8/@0x000303e8.
+    // (264B total: 2 header + 57 primary + 2 header + 5 secondary.)
 
     // --- Discovered methods (.symtab) ---
     // 0x0017d094 (208 B) _ZN10CustomTemp19on_decrease_clickedEv

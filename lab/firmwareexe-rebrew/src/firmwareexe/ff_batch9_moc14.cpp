@@ -37,9 +37,10 @@
 // header word4 methodCount=2, word13 signalCount=0; methods
 // [0] changeConnectedStatus(), [1] on_switchEth_clicked() --
 // stub switch below uses the same indices).
-// Stub qt_metacall slot-0 mismatch documented pre-consolidation:
-// aligning to binary slot 2 flips this to NEAR_MATCHING 7/8B via
-// IPA clone renumbering; _b9_seed(caller) is that IPA trigger.
+// Stub hierarchy declares metaObject/qt_metacast slots 0/1 before
+// qt_metacall (slot 2), matching _ZTV10NetworkEth word order
+// (metaObject 0x26ae94 / qt_metacast 0x26aec0 / qt_metacall
+// 0x26aeec); verified EXACT 8B retained after alignment.
 #include <stdint.h>
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
@@ -47,6 +48,8 @@ struct QMetaObject {
 
 class QObject {
 public:
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_c);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 

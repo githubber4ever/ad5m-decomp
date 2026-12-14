@@ -7,6 +7,18 @@
 class PreBuild : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d7648, super=QDialog)
 public:
+    // _ZN8PreBuild16staticMetaObjectE @0x003d7648, 16B OBJECT
+    // GLOBAL sec15 (.rodata) = {superdata _ZN7QDialog16staticMetaObjectE
+    // @0x006a14c8, stringdata _ZL27qt_meta_stringdata_PreBuild
+    // @0x003d7658 (332B), data _ZL21qt_meta_data_PreBuild
+    // @0x003d77a4 (360B: rev6, methodCount 15 = 4 signals + 11 slots), extradata
+    // _ZN8PreBuild25staticMetaObjectExtraDataE @0x003d7a30 (8B)}.
+    // Declared-only here (scaffold header, no definition).
+    static const QMetaObject staticMetaObject;
+    // Singleton _ZN8PreBuild12instPreBuildE
+    // @0x006a1948, 4B OBJECT GLOBAL sec26 (.bss) = PreBuild*
+    // (.symtab-verified; zero-init, decl-only in this header).
+    static PreBuild *instPreBuild;
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_print(QString,bool,int)
     //   signal: sig_remove(QString)
@@ -92,6 +104,12 @@ public:
     // slot[59] @ 0x0002e6e4: non-virtual thunk to QWidget::devType() const
     // slot[60] @ 0x0002ebb8: non-virtual thunk to QWidget::paintEngine() const
     // slot[61] @ 0x000303e8: non-virtual thunk to QWidget::metric(QPaintDevice::PaintDeviceMetric) const
+    // Secondary QPaintDevice vtable group (@ +0x08, offset -8):
+    // header words 0xfffffff8, _ZTI8PreBuild @0x003d7918,
+    // then D1 thunk _ZThn8_N8PreBuildD1Ev @0x0009ba38,
+    // D0 thunk _ZThn8_N8PreBuildD0Ev @0x0009ba54,
+    // QWidget::~QWidget thunks @0x0002e6e4/@0x0002ebb8/@0x000303e8.
+    // (264B total: 2 header + 57 primary + 2 header + 5 secondary.)
 
     // --- Discovered methods (.symtab) ---
     // 0x000999dc (26 B) _ZN8PreBuild15flashCopyButtonEb

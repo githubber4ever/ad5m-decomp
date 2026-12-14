@@ -7,6 +7,18 @@
 class ShowFileList : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d4cc8, super=QDialog)
 public:
+    // _ZN12ShowFileList16staticMetaObjectE @0x003d4cc8, 16B OBJECT
+    // GLOBAL sec15 (.rodata) = {superdata _ZN7QDialog16staticMetaObjectE
+    // @0x006a14c8, stringdata _ZL31qt_meta_stringdata_ShowFileList
+    // @0x003d4cd8 (702B), data _ZL25qt_meta_data_ShowFileList
+    // @0x003d4f98 (680B: rev6, methodCount 31 = 3 signals + 28 slots), extradata
+    // _ZN12ShowFileList25staticMetaObjectExtraDataE @0x003d5368 (8B)}.
+    // Declared-only here (scaffold header, no definition).
+    static const QMetaObject staticMetaObject;
+    // Singleton _ZN12ShowFileList16instShowFileListE
+    // @0x006a18f8, 4B OBJECT GLOBAL sec26 (.bss) = ShowFileList*
+    // (.symtab-verified; zero-init, decl-only in this header).
+    static ShowFileList *instShowFileList;
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_copySuccessful()
     //   signal: sig_copyFail()
@@ -108,6 +120,12 @@ public:
     // slot[59] @ 0x0002e6e4: non-virtual thunk to QWidget::devType() const
     // slot[60] @ 0x0002ebb8: non-virtual thunk to QWidget::paintEngine() const
     // slot[61] @ 0x000303e8: non-virtual thunk to QWidget::metric(QPaintDevice::PaintDeviceMetric) const
+    // Secondary QPaintDevice vtable group (@ +0x08, offset -8):
+    // header words 0xfffffff8, _ZTI12ShowFileList @0x003d5250,
+    // then D1 thunk _ZThn8_N12ShowFileListD1Ev @0x00068ae4,
+    // D0 thunk _ZThn8_N12ShowFileListD0Ev @0x00068b00,
+    // QWidget::~QWidget thunks @0x0002e6e4/@0x0002ebb8/@0x000303e8.
+    // (264B total: 2 header + 57 primary + 2 header + 5 secondary.)
 
     // --- Discovered methods (.symtab) ---
     // 0x00067904 (26 B) _ZN12ShowFileList10disableBoxEv

@@ -7,6 +7,18 @@
 class NetworkWifi : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d9068, super=QDialog)
 public:
+    // _ZN11NetworkWifi16staticMetaObjectE @0x003d9068, 16B OBJECT
+    // GLOBAL sec15 (.rodata) = {superdata _ZN7QDialog16staticMetaObjectE
+    // @0x006a14c8, stringdata _ZL30qt_meta_stringdata_NetworkWifi
+    // @0x003d9078 (563B), data _ZL24qt_meta_data_NetworkWifi
+    // @0x003d92ac (520B: rev6, methodCount 23 = 1 signal + 22 slots), extradata
+    // _ZN11NetworkWifi25staticMetaObjectExtraDataE @0x003d95d8 (8B)}.
+    // Declared-only here (scaffold header, no definition).
+    static const QMetaObject staticMetaObject;
+    // Singleton _ZN11NetworkWifi15instNetworkWifiE
+    // @0x006a1e2c, 4B OBJECT GLOBAL sec26 (.bss) = NetworkWifi*
+    // (.symtab-verified; zero-init, decl-only in this header).
+    static NetworkWifi *instNetworkWifi;
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_hideOneLableDialog()
 
@@ -100,6 +112,12 @@ public:
     // slot[59] @ 0x0002e6e4: non-virtual thunk to QWidget::devType() const
     // slot[60] @ 0x0002ebb8: non-virtual thunk to QWidget::paintEngine() const
     // slot[61] @ 0x000303e8: non-virtual thunk to QWidget::metric(QPaintDevice::PaintDeviceMetric) const
+    // Secondary QPaintDevice vtable group (@ +0x08, offset -8):
+    // header words 0xfffffff8, _ZTI11NetworkWifi @0x003d94c4,
+    // then D1 thunk _ZThn8_N11NetworkWifiD1Ev @0x000e1bc0,
+    // D0 thunk _ZThn8_N11NetworkWifiD0Ev @0x000e1bdc,
+    // QWidget::~QWidget thunks @0x0002e6e4/@0x0002ebb8/@0x000303e8.
+    // (264B total: 2 header + 57 primary + 2 header + 5 secondary.)
 
     // --- Discovered methods (.symtab) ---
     // 0x000dc678 (24 B) _ZN11NetworkWifi19closeOneLabelDialogEv
