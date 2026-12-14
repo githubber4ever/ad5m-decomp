@@ -1,6 +1,7 @@
 // TU layout: anchor-only moc_NetworkEth TU (consolidated 2026-12-14).
-// Body lives in ff_batch11_dialogs.cpp (NetworkEth moc block @0x26aeb8,
-// adjacent to NetworkStatic moc @0x26b038; .symtab order .part.1
+// Bound body lives in this TU (NetworkEth::qt_static_metacall
+// @0x26aeb8 below, adjacent in .symtab to NetworkStatic moc
+// @0x26b038 in ff_batch11_dialogs.cpp; .symtab order .part.1
 // @0x26aea8 < qt_static_metacall @0x26aeb8 < qt_metacast @0x26aec0 <
 // qt_metacall @0x26aeec). Kept as single-anchor TU because rebrew
 // stored binding (file=, above) names 0x26aea8/0x26aeb8 to this file
@@ -20,9 +21,10 @@
 // that TU's flags it does not reproduce 0x26aeb8); this TU now holds
 // the single definition. No VA moved; bound EXACT/RELOC unchanged.
 // Anchor + stub hierarchy below retain EXACT 8B + RELOC .part.1
-// under default -O2 (no -ffunction-sections); dialogs copy is
-// unanchored duplicate (same pattern as former qt_metacall dup)
-// and was verified NOT byte-identical under dialogs flags.
+// under default -O2 (no -ffunction-sections); this is now the single
+// qt_static_metacall definition (the former dialogs duplicate was
+// removed, see above -- it was verified NOT byte-identical under
+// dialogs flags).
 // Layout evidence: _ZTI10NetworkEth @0x3da920 (12B .rodata,
 // base _ZTI7QDialog), _ZTV10NetworkEth @0x3da930 (264B .rodata:
 // 57 primary slots + 8B secondary header + 5 QWidget-base entries)
@@ -34,7 +36,7 @@
 // data _ZL23qt_meta_data_NetworkEth @0x3da8ac (100B LOCAL .rodata);
 // header word4 methodCount=2, word13 signalCount=0; methods
 // [0] changeConnectedStatus(), [1] on_switchEth_clicked() --
-// stub switch above uses the same indices).
+// stub switch below uses the same indices).
 // Stub qt_metacall slot-0 mismatch documented pre-consolidation:
 // aligning to binary slot 2 flips this to NEAR_MATCHING 7/8B via
 // IPA clone renumbering; _b9_seed(caller) is that IPA trigger.

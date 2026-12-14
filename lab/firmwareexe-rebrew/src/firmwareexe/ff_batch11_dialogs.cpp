@@ -1,10 +1,17 @@
 // Dialogs TU (class-grouped consolidation): bodies grouped by owning
-// class in VA order (section headers below give each class VA range);
-// VA contiguity per class verified in firmwareExe .symtab. moc
-// qt_static_metacall bodies (0x0026b038..0x00271890) also sit in VA
-// order at the end of the TU, after the last app body (0x0026494c),
-// so the whole TU reads in ascending VA order. All 53
-// functions share -O2 Qt flags (-ffunction-sections + Qt 4.8.6
+// class (section headers below give each class VA range; NetworkEth
+// ctor/dtor/setupUi are class-grouped ahead of its bound slots, so
+// the TU is class-grouped, not strictly VA-ascending);
+// VA contiguity per class verified in firmwareExe .symtab. The 53
+// bound anchors read VA-ascending (Home 0x00060c3c .. GuiderWifi moc
+// 0x00271890, moc block 0x0026b038..0x00271890 at TU end after the
+// last app body 0x0026494c). Three further NetworkEth bodies here
+// (~NetworkEth @0x0010bdd8 432B, NetworkEth ctor @0x0010bfac 2038B,
+// Ui_NetworkEth::setupUi @0x0010c7a4 2350B WEAK) carry no ADDRESS
+// anchor: no rebrew-functions.toml row names those VAs yet, and an
+// anchor on an unbound VA yields Invalid SIZE: 0 (cf. c5bd7781);
+// they stay unanchored until the metadata lane registers SIZE.
+// All 53 bound functions share -O2 Qt flags (-ffunction-sections + Qt 4.8.6
 // headers, see rebrew-functions.toml); do not merge -O0 TUs here
 // (-O0 ffsdk/ffupserver/OSS TUs keep their own files). SerialObject
 // 0xb6628/0xb6670 stay in ff_batch8_settings_ui.cpp/ff_batch7_extra.cpp
@@ -1205,11 +1212,12 @@ void Home::doTranslationLabel()
 
 
 // ================================================================
-// NetworkEth (0x0010b5b4-0x0010c7a4 + Ui setupUi 0x0010c7a4)
+// NetworkEth (unbound ctor/dtor/setupUi + bound slots below;
+// class range 0x0010b5b4-0x0010c7a4, see header)
 // ================================================================
 
-// ADDRESS: FIRMWAREEXE 0x0010bdd8
-// SYMBOL: _ZN10NetworkEthD1Ev
+// ~NetworkEth @0x0010bdd8 (432B, _ZN10NetworkEthD1Ev, no ADDRESS
+// anchor: unbound, cf. TU header).
 NetworkEth::~NetworkEth()
 {
     qDebug() << "../source/UI/networkEth.cpp" << "~NetworkEth";
@@ -1221,8 +1229,8 @@ NetworkEth::~NetworkEth()
     delete ui;
 }
 
-// ADDRESS: FIRMWAREEXE 0x0010bfac
-// SYMBOL: _ZN10NetworkEthC1EP7QWidget
+// NetworkEth ctor @0x0010bfac (2038B, _ZN10NetworkEthC1EP7QWidget,
+// no ADDRESS anchor: unbound, cf. TU header).
 NetworkEth::NetworkEth(QWidget *parent) : QDialog(parent), ui(new Ui_NetworkEth)
 {
     qDebug() << "../source/UI/networkEth.cpp" << "NetworkEth";
@@ -1261,8 +1269,9 @@ void Ui_NetworkEth::retranslateUi(QDialog *NetworkEth)
     switchEth->setText(QString());
 }
 
-// ADDRESS: FIRMWAREEXE 0x0010c7a4
-// SYMBOL: _ZN13Ui_NetworkEth7setupUiEP7QDialog
+// Ui_NetworkEth::setupUi @0x0010c7a4 (2350B WEAK,
+// _ZN13Ui_NetworkEth7setupUiEP7QDialog, no ADDRESS anchor: unbound,
+// cf. TU header).
 void Ui_NetworkEth::setupUi(QDialog *NetworkEth)
 {
     if (NetworkEth->objectName().isEmpty())
