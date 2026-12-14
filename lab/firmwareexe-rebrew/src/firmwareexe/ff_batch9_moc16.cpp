@@ -127,6 +127,14 @@ public:
 
 class DrawWidget : public QDialog {
 public:
+    // _ZN10DrawWidget16staticMetaObjectE: OBJECT GLOBAL sec15
+    // (.rodata) 16B @0x3e6c90, superdata _ZN7QDialog16staticMetaObjectE
+    // @0x6a14c8, stringdata _ZL29qt_meta_stringdata_DrawWidget 160B
+    // @0x3e6ca0, data _ZL23qt_meta_data_DrawWidget 220B @0x3e6d40
+    // (8 methods, flags slot=8; canonical moc_meta_object.cpp
+    // spelling; declared only here -- qt_static_metacall/qt_metacall
+    // below do not reference &staticMetaObject, codegen-neutral).
+    static const QMetaObject staticMetaObject;
     // _ZN10DrawWidget14instDrawWidgetE 4B GLOBAL @0x6a250c
     // (ff_batch11_print_wifi.cpp sole definition/use:
     // `DrawWidget::instDrawWidget = new DrawWidget(...)`).

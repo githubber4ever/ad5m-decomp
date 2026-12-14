@@ -172,6 +172,13 @@ class CameraControl;
 
 class CameraFacade : public QObject {
 public:
+    // _ZN12CameraFacade16staticMetaObjectE: OBJECT GLOBAL sec15
+    // (.rodata) 16B @0x3e5e20, superdata _ZTI7QObject SMO @0x6a14b8,
+    // stringdata _ZL31qt_meta_stringdata_CameraFacade 74B @0x3e5e30,
+    // data _ZL25qt_meta_data_CameraFacade 100B @0x3e5e7c (canonical
+    // moc_meta_object.cpp/ff_batch11_dialogs.cpp spelling; declared
+    // only here -- no use in this TU, codegen-neutral).
+    static const QMetaObject staticMetaObject;
     // Member map verified against the stock ctor
     // _ZN12CameraFacadeC1Ev @0x230e60 (ffsdk::Mutex ctors at
     // +0x08/+0x20/+0x38/+0x50/+0x68/+0x80, `strb 0,[r4,#0x9b]`,

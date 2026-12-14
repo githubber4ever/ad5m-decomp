@@ -275,14 +275,15 @@ public:
     void start();
 };
 
-class GlobalDomainManager {
+class GlobalDomainManager : public QObject { // _ZTI19GlobalDomainManager base _ZTI7QObject @0x6a14d8; _ZTV19GlobalDomainManager 56B @0x3e4e90 (moc_meta_object.cpp canonical spelling; declared-only here, m_domainMgr pointer use unchanged)
 public:
     void requestRefreshNow();
 };
 
-class AppClient {
+class AppClient : public QObject { // _ZTI9AppClient base _ZTI7QObject @0x6a14d8; _ZTV9AppClient 56B @0x3e4c70, staticMetaObject 16B .rodata @0x3e3770 (moc_app_client.cpp canonical spelling; real-Qt QObject base is 8B here so pad0 shrinks 8B->0 with m_isCnt staying +0x08 -- see below)
 public:
-    uint8_t pad0[0x08];
+    static const QMetaObject staticMetaObject;
+    uint8_t pad0[sizeof(QObject) == 8 ? 0 : 0x08];
     bool m_isCnt;                       // +0x08
     uint8_t pad1[0x2f3];
     GlobalDomainManager *m_domainMgr;   // +0x2fc (canonical app_client.cpp)
