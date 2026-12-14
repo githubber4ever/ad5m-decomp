@@ -42,6 +42,11 @@
 // (toml outside scope; rehome/rebind .cpp refusal re-probed
 // 2026-12-14, rebrew 6.154.0 -- see ff_batch9_final_o2.cpp header).
 // oss_sdk.cpp holds the remaining OSS classes at identical flags.
+// Consolidation (2026-12-14, AUTO_FIX): per-class body headers now
+// also name each upstream STT_FILE TU (e.g. OssRequest.cc x6
+// 0x2dc308.., Client.cc x5 0x350460.., SelectObjectRequest.cc x4
+// 0x3669b8..); no VA/body/flag moved (split needs match-lib/rehome
+// owning LIBRARY rows; see above).
 #include <stdint.h>
 #include <stddef.h>
 #include <string>
@@ -366,22 +371,22 @@ private:
     bool m_hasContentLength;               // +0x58, set true by setContentLength()
 };
 
-// --- PutObjectRequest (0x002d7828) ---
+// --- PutObjectRequest (0x002d7828) [PutObjectRequest.cc] ---
 // ADDRESS: FIRMWAREEXE 0x002d7828
 // SYMBOL: _ZNK12AlibabaCloud3OSS16PutObjectRequest4BodyEv
 std::shared_ptr<std::iostream> AlibabaCloud::OSS::PutObjectRequest::Body() const { return m_body; }
 
-// --- OssRequest (0x002dc308) ---
+// --- OssRequest (0x002dc308) [OssRequest.cc] ---
 // ADDRESS: FIRMWAREEXE 0x002dc308
 // SYMBOL: _ZNK12AlibabaCloud3OSS10OssRequest8validateEv
 int AlibabaCloud::OSS::OssRequest::validate() const { return 0; }
 
-// --- OssObjectRequest (0x002dc510) ---
+// --- OssObjectRequest (0x002dc510) [OssRequest.cc] ---
 // ADDRESS: FIRMWAREEXE 0x002dc510
 // SYMBOL: _ZN12AlibabaCloud3OSS16OssObjectRequest15setRequestPayerENS0_12RequestPayerE
 void AlibabaCloud::OSS::OssObjectRequest::setRequestPayer(RequestPayer v) { m_requestPayer = v; }
 
-// --- OssResumableBaseRequest (0x002dc85c..0x002dc9e8) ---
+// --- OssResumableBaseRequest (0x002dc85c..0x002dc9e8) [OssRequest.cc] ---
 // ADDRESS: FIRMWAREEXE 0x002dc85c
 // SYMBOL: _ZNK12AlibabaCloud3OSS23OssResumableBaseRequest8PartSizeEv
 uint64_t AlibabaCloud::OSS::OssResumableBaseRequest::PartSize() const { return m_partSize; }
@@ -398,32 +403,32 @@ void AlibabaCloud::OSS::OssResumableBaseRequest::setRequestPayer(RequestPayer v)
 // SYMBOL: _ZNK12AlibabaCloud3OSS23OssResumableBaseRequest12TrafficLimitEv
 uint64_t AlibabaCloud::OSS::OssResumableBaseRequest::TrafficLimit() const { return m_trafficLimit; }
 
-// --- ServiceRequest (0x002dd678) ---
+// --- ServiceRequest (0x002dd678) [ServiceRequest.cc] ---
 // ADDRESS: FIRMWAREEXE 0x002dd678
 // SYMBOL: _ZNK12AlibabaCloud3OSS14ServiceRequest4PathEv
 std::string AlibabaCloud::OSS::ServiceRequest::Path() const { return m_path; }
 
-// --- SetBucketAclRequest (0x00303968) ---
+// --- SetBucketAclRequest (0x00303968) [SetBucketAclRequest.cc] ---
 // ADDRESS: FIRMWAREEXE 0x00303968
 // SYMBOL: _ZN12AlibabaCloud3OSS19SetBucketAclRequest6setAclENS0_23CannedAccessControlListE
 void AlibabaCloud::OSS::SetBucketAclRequest::setAcl(CannedAccessControlList v) { m_acl = v; }
 
-// --- GetObjectByUrlRequest (0x00307330) ---
+// --- GetObjectByUrlRequest (0x00307330) [GetObjectByUrlRequest.cc] ---
 // ADDRESS: FIRMWAREEXE 0x00307330
 // SYMBOL: _ZNK12AlibabaCloud3OSS21GetObjectByUrlRequest4BodyEv
 std::shared_ptr<std::iostream> AlibabaCloud::OSS::GetObjectByUrlRequest::Body() const { return nullptr; }
 
-// --- DeleteObjectsRequest (0x00307538) ---
+// --- DeleteObjectsRequest (0x00307538) [DeleteObjectsRequest.cc] ---
 // ADDRESS: FIRMWAREEXE 0x00307538
 // SYMBOL: _ZN12AlibabaCloud3OSS20DeleteObjectsRequest15setRequestPayerENS0_12RequestPayerE
 void AlibabaCloud::OSS::DeleteObjectsRequest::setRequestPayer(RequestPayer v) { m_requestPayer = v; }
 
-// --- PutObjectByUrlRequest (0x00307d0c) ---
+// --- PutObjectByUrlRequest (0x00307d0c) [PutObjectByUrlRequest.cc] ---
 // ADDRESS: FIRMWAREEXE 0x00307d0c
 // SYMBOL: _ZNK12AlibabaCloud3OSS21PutObjectByUrlRequest4BodyEv
 std::shared_ptr<std::iostream> AlibabaCloud::OSS::PutObjectByUrlRequest::Body() const { return m_body; }
 
-// --- GetObjectRequest (0x00307f74..0x00307fac) ---
+// --- GetObjectRequest (0x00307f74..0x00307fac) [GetObjectRequest.cc] ---
 // ADDRESS: FIRMWAREEXE 0x00307f74
 // SYMBOL: _ZN12AlibabaCloud3OSS16GetObjectRequest8setRangeExx
 void AlibabaCloud::OSS::GetObjectRequest::setRange(long long a, long long b) { m_rangeStart = a; m_rangeEnd = b; m_hasRange = true; m_rangeIsStandardMode = false; }
@@ -432,22 +437,22 @@ void AlibabaCloud::OSS::GetObjectRequest::setRange(long long a, long long b) { m
 // SYMBOL: _ZN12AlibabaCloud3OSS16GetObjectRequest8setRangeExxb
 void AlibabaCloud::OSS::GetObjectRequest::setRange(long long a, long long b, bool standardMode) { m_rangeStart = a; m_rangeEnd = b; m_hasRange = true; m_rangeIsStandardMode = standardMode; }
 
-// --- RestoreObjectRequest (0x00308c80) ---
+// --- RestoreObjectRequest (0x00308c80) [RestoreObjectRequest.cc] ---
 // ADDRESS: FIRMWAREEXE 0x00308c80
 // SYMBOL: _ZN12AlibabaCloud3OSS20RestoreObjectRequest11setTierTypeENS0_8TierTypeE
 void AlibabaCloud::OSS::RestoreObjectRequest::setTierType(TierType v) { m_tierType = v; m_hasTierType = true; }
 
-// --- DeleteObjectVersionsRequest (0x00309060) ---
+// --- DeleteObjectVersionsRequest (0x00309060) [DeleteObjectVersionsRequest.cc] ---
 // ADDRESS: FIRMWAREEXE 0x00309060
 // SYMBOL: _ZN12AlibabaCloud3OSS27DeleteObjectVersionsRequest15setRequestPayerENS0_12RequestPayerE
 void AlibabaCloud::OSS::DeleteObjectVersionsRequest::setRequestPayer(RequestPayer v) { m_requestPayer = v; }
 
-// --- GeneratePresignedUrlRequest (0x0030ade4) ---
+// --- GeneratePresignedUrlRequest (0x0030ade4) [GeneratePresignedUrlRequest.cc] ---
 // ADDRESS: FIRMWAREEXE 0x0030ade4
 // SYMBOL: _ZN12AlibabaCloud3OSS27GeneratePresignedUrlRequest10setExpiresEx
 void AlibabaCloud::OSS::GeneratePresignedUrlRequest::setExpires(int64_t v) { m_metaData.setExpirationTime(std::to_string(v)); }
 
-// --- UploadPartRequest (0x0030b3f4..0x0030b494) ---
+// --- UploadPartRequest (0x0030b3f4..0x0030b494) [UploadPartRequest.cc] ---
 // ADDRESS: FIRMWAREEXE 0x0030b3f4
 // SYMBOL: _ZN12AlibabaCloud3OSS17UploadPartRequest16setContentLengthEy
 void AlibabaCloud::OSS::UploadPartRequest::setContentLength(unsigned long long v) { m_contentLength = v; m_hasContentLength = true; }
@@ -456,12 +461,12 @@ void AlibabaCloud::OSS::UploadPartRequest::setContentLength(unsigned long long v
 // SYMBOL: _ZNK12AlibabaCloud3OSS17UploadPartRequest4BodyEv
 std::shared_ptr<std::iostream> AlibabaCloud::OSS::UploadPartRequest::Body() const { return m_body; }
 
-// --- DownloadObjectRequest (0x00328e24) ---
+// --- DownloadObjectRequest (0x00328e24) [DownloadObjectRequest.cc] ---
 // ADDRESS: FIRMWAREEXE 0x00328e24
 // SYMBOL: _ZN12AlibabaCloud3OSS21DownloadObjectRequest8setRangeExx
 void AlibabaCloud::OSS::DownloadObjectRequest::setRange(long long a, long long b) { m_rangeStart = a; m_rangeEnd = b; m_hasRange = true; }
 
-// --- Signer (0x0035018c..0x003501c4) ---
+// --- Signer (0x0035018c..0x003501c4) [Signer.cc] ---
 // ADDRESS: FIRMWAREEXE 0x0035018c
 // SYMBOL: _ZNK12AlibabaCloud3OSS6Signer4nameEv
 std::string AlibabaCloud::OSS::Signer::name() const { return m_name; }
@@ -470,7 +475,7 @@ std::string AlibabaCloud::OSS::Signer::name() const { return m_name; }
 // SYMBOL: _ZNK12AlibabaCloud3OSS6Signer7versionEv
 std::string AlibabaCloud::OSS::Signer::version() const { return m_version; }
 
-// --- Client (0x00350460..0x00350c4c) ---
+// --- Client (0x00350460..0x00350c4c) [Client.cc] ---
 // ADDRESS: FIRMWAREEXE 0x00350460
 // SYMBOL: _ZNK12AlibabaCloud3OSS6Client11serviceNameEv
 std::string AlibabaCloud::OSS::Client::serviceName() const { return m_serviceName; }
@@ -491,12 +496,12 @@ bool AlibabaCloud::OSS::Client::isEnableRequest() const { return m_httpClient->i
 // SYMBOL: _ZNK12AlibabaCloud3OSS6Client20getRequestDateOffsetEv
 uint64_t AlibabaCloud::OSS::Client::getRequestDateOffset() const { return m_requestDateOffset; }
 
-// --- InventoryOSSBucketDestination (0x00358408) ---
+// --- InventoryOSSBucketDestination (0x00358408) [GetBucketInventoryConfigurationResult.cc] ---
 // ADDRESS: FIRMWAREEXE 0x00358408
 // SYMBOL: _ZN12AlibabaCloud3OSS29InventoryOSSBucketDestination9setFormatENS0_15InventoryFormatE
 void AlibabaCloud::OSS::InventoryOSSBucketDestination::setFormat(InventoryFormat v) { m_format = v; }
 
-// --- InventoryConfiguration (0x003586ec..0x00358708) ---
+// --- InventoryConfiguration (0x003586ec..0x00358708) [GetBucketInventoryConfigurationResult.cc] ---
 // ADDRESS: FIRMWAREEXE 0x003586ec
 // SYMBOL: _ZN12AlibabaCloud3OSS22InventoryConfiguration11setScheduleERKNS0_18InventoryFrequencyE
 void AlibabaCloud::OSS::InventoryConfiguration::setSchedule(const InventoryFrequency &v) { m_schedule = v; }
@@ -505,22 +510,22 @@ void AlibabaCloud::OSS::InventoryConfiguration::setSchedule(const InventoryFrequ
 // SYMBOL: _ZN12AlibabaCloud3OSS22InventoryConfiguration25setIncludedObjectVersionsERKNS0_31InventoryIncludedObjectVersionsE
 void AlibabaCloud::OSS::InventoryConfiguration::setIncludedObjectVersions(const InventoryIncludedObjectVersions &v) { m_includedObjectVersions = v; }
 
-// --- LifecycleRule (0x0035b708) ---
+// --- LifecycleRule (0x0035b708) [GetBucketLifecycleResult.cc] ---
 // ADDRESS: FIRMWAREEXE 0x0035b708
 // SYMBOL: _ZN12AlibabaCloud3OSS13LifecycleRule9setStatusENS0_10RuleStatusE
 void AlibabaCloud::OSS::LifecycleRule::setStatus(RuleStatus v) { m_status = v; }
 
-// --- LifeCycleExpiration (0x0036045c) ---
+// --- LifeCycleExpiration (0x0036045c) [LifecycleRule.cc] ---
 // ADDRESS: FIRMWAREEXE 0x0036045c
 // SYMBOL: _ZN12AlibabaCloud3OSS19LifeCycleExpiration20setCreatedBeforeDateERKSs
 void AlibabaCloud::OSS::LifeCycleExpiration::setCreatedBeforeDate(const std::string &v) { m_createdBeforeDate = v; m_createdBeforeDateFlags = 0; }
 
-// --- LifeCycleTransition (0x003604c4) ---
+// --- LifeCycleTransition (0x003604c4) [LifecycleRule.cc] ---
 // ADDRESS: FIRMWAREEXE 0x003604c4
 // SYMBOL: _ZN12AlibabaCloud3OSS19LifeCycleTransition15setStorageClassENS0_12StorageClassE
 void AlibabaCloud::OSS::LifeCycleTransition::setStorageClass(StorageClass v) { m_storageClass = v; }
 
-// --- SelectObjectRequest (0x003669b8..0x00366a44) ---
+// --- SelectObjectRequest (0x003669b8..0x00366a44) [SelectObjectRequest.cc] ---
 // ADDRESS: FIRMWAREEXE 0x003669b8
 // SYMBOL: _ZNK12AlibabaCloud3OSS19SelectObjectRequest24MaxSkippedRecordsAllowedEv
 uint64_t AlibabaCloud::OSS::SelectObjectRequest::MaxSkippedRecordsAllowed() const { return m_maxSkippedRecordsAllowed; }
@@ -537,22 +542,22 @@ void AlibabaCloud::OSS::SelectObjectRequest::setInputFormat(InputFormat &v) { m_
 // SYMBOL: _ZN12AlibabaCloud3OSS19SelectObjectRequest15setOutputFormatERNS0_12OutputFormatE
 void AlibabaCloud::OSS::SelectObjectRequest::setOutputFormat(OutputFormat &v) { m_outputFormat = &v; }
 
-// --- OutputFormat (0x0036a238) ---
+// --- OutputFormat (0x0036a238) [OutputFormat.cc] ---
 // ADDRESS: FIRMWAREEXE 0x0036a238
 // SYMBOL: _ZNK12AlibabaCloud3OSS12OutputFormat8validateEv
 int AlibabaCloud::OSS::OutputFormat::validate() const { return 0; }
 
-// --- CompleteMultipartUploadResult (0x0036c710) ---
+// --- CompleteMultipartUploadResult (0x0036c710) [CompleteMultipartUploadResult.cc] ---
 // ADDRESS: FIRMWAREEXE 0x0036c710
 // SYMBOL: _ZNK12AlibabaCloud3OSS29CompleteMultipartUploadResult5CRC64Ev
 uint64_t AlibabaCloud::OSS::CompleteMultipartUploadResult::CRC64() const { return m_crc64; }
 
-// --- ListPartsRequest (0x0036ed58) ---
+// --- ListPartsRequest (0x0036ed58) [ListPartsRequest.cc] ---
 // ADDRESS: FIRMWAREEXE 0x0036ed58
 // SYMBOL: _ZN12AlibabaCloud3OSS16ListPartsRequest19setPartNumberMarkerEj
 void AlibabaCloud::OSS::ListPartsRequest::setPartNumberMarker(unsigned int v) { m_partNumberMarker = v; m_hasPartNumberMarker = true; }
 
-// --- GetLiveChannelStatResult (0x003706b4..0x00370720) ---
+// --- GetLiveChannelStatResult (0x003706b4..0x00370720) [GetLiveChannelStatResult.cc] ---
 // ADDRESS: FIRMWAREEXE 0x003706b4
 // SYMBOL: _ZNK12AlibabaCloud3OSS24GetLiveChannelStatResult9FrameRateEv
 uint64_t AlibabaCloud::OSS::GetLiveChannelStatResult::FrameRate() const { return m_frameRate; }
@@ -569,7 +574,7 @@ uint64_t AlibabaCloud::OSS::GetLiveChannelStatResult::SampleRate() const { retur
 // SYMBOL: _ZNK12AlibabaCloud3OSS24GetLiveChannelStatResult14AudioBandWidthEv
 uint64_t AlibabaCloud::OSS::GetLiveChannelStatResult::AudioBandWidth() const { return m_audioBandWidth; }
 
-// --- GetLiveChannelInfoResult (0x00370be8..0x00370c04) ---
+// --- GetLiveChannelInfoResult (0x00370be8..0x00370c04) [GetLiveChannelInfoResult.cc] ---
 // ADDRESS: FIRMWAREEXE 0x00370be8
 // SYMBOL: _ZNK12AlibabaCloud3OSS24GetLiveChannelInfoResult12FragDurationEv
 uint64_t AlibabaCloud::OSS::GetLiveChannelInfoResult::FragDuration() const { return m_fragDuration; }
@@ -578,7 +583,7 @@ uint64_t AlibabaCloud::OSS::GetLiveChannelInfoResult::FragDuration() const { ret
 // SYMBOL: _ZNK12AlibabaCloud3OSS24GetLiveChannelInfoResult9FragCountEv
 uint64_t AlibabaCloud::OSS::GetLiveChannelInfoResult::FragCount() const { return m_fragCount; }
 
-// --- GenerateRTMPSignedUrlRequest (0x00371950) ---
+// --- GenerateRTMPSignedUrlRequest (0x00371950) [GenerateRTMPSignedUrlRequest.cc] ---
 // ADDRESS: FIRMWAREEXE 0x00371950
 // SYMBOL: _ZNK12AlibabaCloud3OSS28GenerateRTMPSignedUrlRequest7ExpiresEv
 uint64_t AlibabaCloud::OSS::GenerateRTMPSignedUrlRequest::Expires() const { return m_expires; }

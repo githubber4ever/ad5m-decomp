@@ -13,9 +13,16 @@
 // 0x0008ca3c..0x00090b0c, Config 0x000ec878, UpdateManager 0x00152de0,
 // GlobalApplication 0x001a9c20, CameraFacade 0x00230e60). Do not merge
 // with -O0 ffsdk/OSS library TUs.
-// Consolidated layout: single -O2 (-std=gnu++11) batch TU; all class
-// decls hoisted above, bodies in VA order grouped by owning class
-// (same clusters as above). Decl/body text unchanged by hoist.
+// Consolidated layout: single -O2 (-std=gnu++11) batch TU; decls
+// grouped by cluster in original-TU order below, bodies in VA order
+// under per-class headers. Consolidation (2026-12-14, AUTO_FIX):
+// MoreInfo cluster is consolidated first in both halves -- its
+// decl block (MoreInfoUi/GetConfigFile/QDialog/MoreInfo + Qt
+// widget stubs) follows the common stubs directly, ahead of the
+// Config/UpdateManager/GlobalApplication/CameraFacade
+// singletons, and its 4 bodies (0x8ca3c..0x90b0c, all STT_FILE
+// moreInfo.cpp, -O2 -std=gnu++11) lead the body block. No VA,
+// body, or flag moved across files.
 // STT_FILE provenance (cpp_elf_import.py tus, .symtab/$t ownership):
 // MoreInfo x4 -> moreInfo.cpp (../source/UI/moreInfo.cpp per
 // `rebrew source units`); Config::initWebConsoleInfo ->
@@ -327,11 +334,10 @@ public:
 };
 
 // ============================================================
-// Remaining class declarations (hoisted; bodies below in VA
-// order grouped by owning class: all decls above, only
-// ADDRESS/SYMBOL bodies follow. MoreInfo bodies call Config
-// getters via getConfigFile()->configFile(); Config body is in
-// VA order after the MoreInfo cluster (0x0008ca3c..0x00090b0c).
+// Singleton declarations (Config.cpp / UpdateManager.cpp /
+// GlobalApplication.cpp / CameraFacade.cpp clusters; bodies
+// below in VA order after the MoreInfo cluster. MoreInfo
+// bodies call Config getters via getConfigFile()->configFile().)
 // ============================================================
 
 class Config {

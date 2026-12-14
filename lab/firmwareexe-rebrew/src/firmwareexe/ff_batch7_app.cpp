@@ -651,9 +651,15 @@ public:
 };
 
 // ============================================================
-// Implementations
+// Implementations (VA order; per-class clusters headed)
+// Consolidated 2026-12-14: AppNetworkManager + VideoNetwork
+// (shared NetBuffer write-callback pair, -O2) and OrcaMulticast
+// triplet (0x20fe34..0x20ff14, STT_FILE orcaMulticast.cpp) now
+// carry per-class headers in VA order. Cross-file split needs
+// rehome preserving qualified names (see header); no VA moved.
 // ============================================================
 
+// --- main.cpp / AppClient free funcs ---
 // ADDRESS: FIRMWAREEXE 0x0003b87c
 // SYMBOL: _Z10allow_corev
 int allow_core()
@@ -665,6 +671,7 @@ int allow_core()
     return setrlimit(RLIMIT_CORE, &rl) < 0 ? -1 : 0;
 }
 
+// --- MainWindow (mainWindow.cpp) ---
 // ADDRESS: FIRMWAREEXE 0x000487e4
 // SYMBOL: _ZN10MainWindow15showGuiderStartEv
 void MainWindow::showGuiderStart()
@@ -674,6 +681,7 @@ void MainWindow::showGuiderStart()
     GuiderStart::instGuiderStart->setVisible(true);
 }
 
+// --- ShowFileList (showFileList.cpp) ---
 // ADDRESS: FIRMWAREEXE 0x0006e69c
 // SYMBOL: _ZN12ShowFileList16on_local_clickedEv
 void ShowFileList::on_local_clicked()
@@ -695,6 +703,7 @@ void ShowFileList::on_usb_clicked()
 // (preBuildCopy/preBuildRemove @0x6a2fc/0x6fbd4 stay anchored in
 // ff_batch9_app_o2c.cpp; see TU-boundary note at top of this file.)
 
+// --- MoreInfo (moreInfo.cpp) ---
 // ADDRESS: FIRMWAREEXE 0x000909f8
 // SYMBOL: _ZN8MoreInfo19on_pidStart_clickedEv
 void MoreInfo::on_pidStart_clicked()
@@ -703,6 +712,7 @@ void MoreInfo::on_pidStart_clicked()
     QTimer::singleShot(50, this, "1doPidStart()");
 }
 
+// --- SerialObject (SerialObject.cpp) ---
 // ADDRESS: FIRMWAREEXE 0x000b66ec
 // SYMBOL: _ZN12SerialObject14setHomedStatusESs
 void SerialObject::setHomedStatus(std::string status)
@@ -715,6 +725,7 @@ void SerialObject::setHomedStatus(std::string status)
     m_homedMutex.unlock();
 }
 
+// --- Config (Config.cpp) ---
 // ADDRESS: FIRMWAREEXE 0x000f22b4
 // SYMBOL: _ZN6Config15getFilamentTypeEv
 int Config::getFilamentType()
@@ -727,6 +738,7 @@ int Config::getFilamentType()
     return m_filamentType;
 }
 
+// --- NetworkStatic (networkStatic.cpp) ---
 // ADDRESS: FIRMWAREEXE 0x00112c20
 // SYMBOL: _ZN13NetworkStatic23on_switchStatic_clickedEv
 void NetworkStatic::on_switchStatic_clicked()
@@ -739,6 +751,7 @@ void NetworkStatic::on_switchStatic_clicked()
     }
 }
 
+// --- GuiderStart (guiderStart.cpp) ---
 // ADDRESS: FIRMWAREEXE 0x0018c594
 // SYMBOL: _ZN11GuiderStart15on_Next_clickedEv
 void GuiderStart::on_Next_clicked()
@@ -749,6 +762,7 @@ void GuiderStart::on_Next_clicked()
     close();
 }
 
+// --- GuiderFilament (guiderFilament.cpp) ---
 // ADDRESS: FIRMWAREEXE 0x0018d460
 // SYMBOL: _ZN14GuiderFilament15on_back_clickedEv
 void GuiderFilament::on_back_clicked()
@@ -768,6 +782,7 @@ void GuiderFilament::on_drop_clicked()
     close();
 }
 
+// --- MachineInfo (machineInfo.cpp) ---
 // ADDRESS: FIRMWAREEXE 0x0019d35c
 // SYMBOL: _ZN11MachineInfo21on_btnLicense_clickedEv
 void MachineInfo::on_btnLicense_clicked()
@@ -801,6 +816,7 @@ void MachineInfo::on_btnAccount_clicked()
 
 
 
+// --- LcdDisplay (LcdDisplay.cpp) ---
 // ADDRESS: FIRMWAREEXE 0x001a999c
 // SYMBOL: _ZN10LcdDisplay14initLcdDisplayEv
 void LcdDisplay::initLcdDisplay()
@@ -812,6 +828,7 @@ void LcdDisplay::initLcdDisplay()
     puts("echo 1 > /sys/kernel/debug/dispdbg/start");
 }
 
+// --- QrencodeApp (qrencodeApp.cpp) ---
 // ADDRESS: FIRMWAREEXE 0x001ad5bc
 // SYMBOL: _ZN11QrencodeApp11connectLostEv
 void QrencodeApp::connectLost()
@@ -824,6 +841,7 @@ void QrencodeApp::connectLost()
     }
 }
 
+// --- appClient.cpp free func ---
 // ADDRESS: FIRMWAREEXE 0x001bcc98
 // SYMBOL: _Z17getUserInfoThreadPv
 void *getUserInfoThread(void *arg)
@@ -839,6 +857,7 @@ void *getUserInfoThread(void *arg)
     return 0;
 }
 
+// --- AppNetworkManager (AppNetworkManager.cpp; shared NetBuffer pair) ---
 // ADDRESS: FIRMWAREEXE 0x001d3758
 // SYMBOL: _ZN17AppNetworkManager17write_func_commonEPvjjS0_
 size_t AppNetworkManager::write_func_common(void *ptr, size_t size, size_t nmemb, void *userdata)
@@ -874,6 +893,7 @@ size_t AppNetworkManager::write_func_download(void *ptr, size_t size, size_t nme
     return total;
 }
 
+// --- GlobalDomainManager (GlobalDomainManager.cpp) ---
 // ADDRESS: FIRMWAREEXE 0x001e4f78
 // SYMBOL: _ZN14region_domainsaSERKS_
 region_domains &region_domains::operator=(const region_domains &other)
@@ -886,6 +906,7 @@ region_domains &region_domains::operator=(const region_domains &other)
     return *this;
 }
 
+// --- VideoNetwork (videoNetwork.cpp; shared NetBuffer pair) ---
 // ADDRESS: FIRMWAREEXE 0x0020f874
 // SYMBOL: _ZN12VideoNetwork17write_func_commonEPvjjS0_
 size_t VideoNetwork::write_func_common(void *ptr, size_t size, size_t nmemb, void *userdata)
@@ -921,6 +942,7 @@ size_t VideoNetwork::write_func_download(void *ptr, size_t size, size_t nmemb, v
     return total;
 }
 
+// --- OrcaMulticast (orcaMulticast.cpp) ---
 // ADDRESS: FIRMWAREEXE 0x0020fe34
 // SYMBOL: _ZNK13OrcaMulticast11printerNameEv
 std::string OrcaMulticast::printerName() const
@@ -951,6 +973,7 @@ int OrcaMulticast::statusCode() const
     return 0;
 }
 
+// --- guiderWifi.cpp free func ---
 // ADDRESS: FIRMWAREEXE 0x0023b368
 // SYMBOL: _Z21pthreadGuiderScanWifiPv
 void *pthreadGuiderScanWifi(void *arg)
@@ -965,6 +988,7 @@ void *pthreadGuiderScanWifi(void *arg)
     return 0;
 }
 
+// --- NimManager (nimManager.cpp) ---
 // ADDRESS: FIRMWAREEXE 0x00254ed8
 // SYMBOL: _ZN10NimManager10setRegInfoE10NimRegInfo
 void NimManager::setRegInfo(NimRegInfo info)
