@@ -1089,7 +1089,10 @@ def scan_stock_archives(stock_dir: Path) -> list[dict[str, Any]]:
             if re.fullmatch(r"control-[0-9.]+\.tar(?:\.xz|\.gz)?", base):
                 fh = tf.extractfile(m)
                 if fh is not None:
-                    scan_control_tar(_read_capped(fh, m.name), ota_name, base)
+                    try:
+                        scan_control_tar(_read_capped(fh, m.name), ota_name, base)
+                    except (tarfile.TarError, ValueError, EOFError, OSError):
+                        continue
 
     for p in sorted(stock_dir.iterdir()):
         if not p.is_file():
@@ -1101,10 +1104,16 @@ def scan_stock_archives(stock_dir: Path) -> list[dict[str, Any]]:
                     if base.startswith("._"):
                         continue
                     if re.fullmatch(r"control-[0-9.]+\.tar(?:\.xz|\.gz)?", base):
-                        scan_control_tar(_zip_read_capped(zf, n), p.name, base)
+                        try:
+                            scan_control_tar(_zip_read_capped(zf, n), p.name, base)
+                        except (tarfile.TarError, ValueError, EOFError, OSError, zipfile.BadZipFile):
+                            continue
                     elif base.endswith((".tgz", ".tar", ".tar.gz")):
-                        with tarfile.open(fileobj=io.BytesIO(_zip_read_capped(zf, n)), mode="r:*") as tf:
-                            scan_ota_tar(tf, p.name)
+                        try:
+                            with tarfile.open(fileobj=io.BytesIO(_zip_read_capped(zf, n)), mode="r:*") as tf:
+                                scan_ota_tar(tf, p.name)
+                        except (tarfile.TarError, ValueError, EOFError, OSError, zipfile.BadZipFile):
+                            continue
         else:
             # Handles .tgz as well as Adventurer5MPro-3.1.4.rar (actually a POSIX tar archive)
             try:

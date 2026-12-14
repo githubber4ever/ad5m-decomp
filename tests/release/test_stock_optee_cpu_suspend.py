@@ -13,7 +13,14 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def _find_cross():
-    candidates = [os.environ.get('CROSS_COMPILE', ''),
+    env = os.environ.get('CROSS_COMPILE', '')
+    # PATH-relative CROSS_COMPILE (e.g. "arm-linux-gnueabi-") must win
+    # verbatim (canonical pattern in test_stock_optee_standby_clock.py);
+    # Path(prefix+'gcc').is_file() alone would miss it and silently
+    # fall through to the in-tree pinned path.
+    if env and shutil.which(env + 'gcc'):
+        return env
+    candidates = [env,
                   str(ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-')]
     # In a git worktree vendor/toolchains lives untracked in the primary
     # checkout; resolve its parent via the shared git dir so this gate
