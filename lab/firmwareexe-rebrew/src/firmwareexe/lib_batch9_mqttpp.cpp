@@ -61,6 +61,7 @@ struct MQTTProperties {
 
 class properties {
 public:
+    static const MQTTProperties DFLT_C_STRUCT;
     properties& operator=(const properties& rhs);
 #if __cplusplus >= 201103L
     properties& operator=(properties&& rhs);
