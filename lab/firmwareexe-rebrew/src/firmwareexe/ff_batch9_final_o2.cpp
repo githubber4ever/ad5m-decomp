@@ -345,12 +345,18 @@ void MoreInfo::updateEnvLockButtonText()
     }
 }
 
+// Stub-mode only: real QtCore/QString already declares
+// operator+(const char*, const QString&) (qstring.h), so defining it
+// here breaks Qt-mode builds with a redefinition error. In stub mode
+// this helper is inlined into on_zStart_clicked below either way.
+#if !(defined(__has_include) && __has_include(<QtCore/QString>))
 static inline QString operator+(const char *s1, const QString &s2)
 {
     QString t = QString::fromAscii(s1, -1);
     t.append(s2);
     return t;
 }
+#endif
 
 // ADDRESS: FIRMWAREEXE 0x0008f798
 // SYMBOL: _ZN8MoreInfo17on_zStart_clickedEv

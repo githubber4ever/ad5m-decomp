@@ -14,10 +14,15 @@
 // stub fallback preserves RELOC matches under the default no-Qt cflags
 // recorded in rebrew-functions.toml. Real QString is a single Data* (4B,
 // ARM32), matching the stub layout; real QMetaObject is 16B (see below).
-#if defined(__has_include) && __has_include(<QtCore/QString>) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>)
+// QtGui/QWidget+QDialog are required in Qt mode: most emitters derive
+// from QDialog, which QtCore alone does not declare (QObject-derived
+// emitters then also fail to convert `this` to QObject* for activate).
+#if defined(__has_include) && __has_include(<QtCore/QString>) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>) && __has_include(<QtGui/QWidget>) && __has_include(<QtGui/QDialog>)
 #include <QtCore/QString>
 #include <QtCore/QMetaObject>
 #include <QtCore/QObject>
+#include <QtGui/QWidget>
+#include <QtGui/QDialog>
 #else
 // Stock QObject (Qt 4.8.6 qobject.h): polymorphic, vptr@+0x00,
 // d_ptr@+0x04 (QObjectData*). Mirrors moc_metacall.cpp spine.
