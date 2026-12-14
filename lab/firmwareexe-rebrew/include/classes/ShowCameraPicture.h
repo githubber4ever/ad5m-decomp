@@ -1,6 +1,7 @@
 #ifndef REBREW_SCAFFOLD_SHOWCAMERAPICTURE_H
 #define REBREW_SCAFFOLD_SHOWCAMERAPICTURE_H
 
+#include <stdint.h>
 #include <QtGui/QDialog>
 #include <QtGui/QCheckBox>
 #include <QtGui/QPushButton>
@@ -240,5 +241,10 @@ private:
     // 0x0026cb28 (38 B) _ZN17ShowCameraPicture11qt_metacallEN11QMetaObject4CallEiPPv
     //   ShowCameraPicture::qt_metacall(QMetaObject::Call, int, void**);
 };
+
+// ILP32-only size pin (LP64 hosts widen pointers; cf. Keyboard.h).
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
+typedef char showcamerapicture_assert_size[(sizeof(ShowCameraPicture) == 0x80) ? 1 : -1];
+#endif
 
 #endif // REBREW_SCAFFOLD_SHOWCAMERAPICTURE_H

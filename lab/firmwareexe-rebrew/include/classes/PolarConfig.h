@@ -1,6 +1,7 @@
 #ifndef REBREW_SCAFFOLD_POLARCONFIG_H
 #define REBREW_SCAFFOLD_POLARCONFIG_H
 
+#include <stdint.h>
 #include <QtGui/QDialog>
 #include <QtCore/QString>
 
@@ -142,5 +143,10 @@ private:
     // 0x0026c40c (48 B) _ZN11PolarConfig11qt_metacallEN11QMetaObject4CallEiPPv
     //   PolarConfig::qt_metacall(QMetaObject::Call, int, void**);
 };
+
+// ILP32-only size pin (LP64 hosts widen pointers; cf. Keyboard.h).
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
+typedef char polarconfig_assert_size[(sizeof(PolarConfig) == 0x28) ? 1 : -1];
+#endif
 
 #endif // REBREW_SCAFFOLD_POLARCONFIG_H
