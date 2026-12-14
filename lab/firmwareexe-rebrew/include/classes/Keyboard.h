@@ -119,6 +119,7 @@ public:
     void on_pointNumber_clicked();
     void on_specialSpace_clicked();
     void on_point_clicked();
+    void on_pushButton_Enter_clicked();
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sendData(QString)
     //   signal: backDialog()

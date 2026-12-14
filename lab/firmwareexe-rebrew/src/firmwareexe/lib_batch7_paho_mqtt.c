@@ -106,6 +106,7 @@ extern void nextOrClose(void *c, int rc, char *message);
  * VAs above are even (function start); .symtab stores Thumb VA+1. */
 
 // ADDRESS: FIRMWAREEXE 0x0037fe10
+// SYMBOL: MQTTAsync_init_rand
 void MQTTAsync_init_rand(void)
 {
     struct timeval now = MQTTTime_start_clock();
@@ -113,18 +114,21 @@ void MQTTAsync_init_rand(void)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00382018
+// SYMBOL: MQTTAsync_setTraceLevel
 void MQTTAsync_setTraceLevel(int level)
 {
     Log_setTraceLevel(level);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0038201c
+// SYMBOL: MQTTAsync_setTraceCallback
 void MQTTAsync_setTraceCallback(void *callback)
 {
     Log_setTraceCallback(callback);
 }
 
 // ADDRESS: FIRMWAREEXE 0x003869fc
+// SYMBOL: MQTTProtocol_closeSession
 void MQTTProtocol_closeSession(MQTTClientSession *client, int sendwill)
 {
     (void)sendwill;
@@ -132,18 +136,21 @@ void MQTTProtocol_closeSession(MQTTClientSession *client, int sendwill)
 }
 
 // ADDRESS: FIRMWAREEXE 0x003910e4
+// SYMBOL: Thread_check_sem
 int Thread_check_sem(sem_t *sem)
 {
     return sem_trywait(sem) == 0;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0039311c
+// SYMBOL: ListZero
 void ListZero(List *newl)
 {
     memset(newl, '\0', sizeof(List));
 }
 
 // ADDRESS: FIRMWAREEXE 0x003937a4
+// SYMBOL: MQTTProperties_len
 int MQTTProperties_len(MQTTProperties *props)
 {
     int rc = 0;
@@ -156,6 +163,7 @@ int MQTTProperties_len(MQTTProperties *props)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00394654
+// SYMBOL: Base64_encodeLength
 size_t Base64_encodeLength(const unsigned char *in, size_t in_len)
 {
     size_t out_len;
@@ -165,6 +173,7 @@ size_t Base64_encodeLength(const unsigned char *in, size_t in_len)
 }
 
 // ADDRESS: FIRMWAREEXE 0x003969fc
+// SYMBOL: TreeAddIndex
 void TreeAddIndex(Tree *aTree, int (*compare)(void *, void *, int))
 {
     aTree->index[aTree->indexes].compare = compare;
@@ -172,6 +181,7 @@ void TreeAddIndex(Tree *aTree, int (*compare)(void *, void *, int))
 }
 
 // ADDRESS: FIRMWAREEXE 0x00396eb0
+// SYMBOL: TreeMinimum
 Node *TreeMinimum(Node *curnode)
 {
     if (curnode)
@@ -181,6 +191,7 @@ Node *TreeMinimum(Node *curnode)
 }
 
 // ADDRESS: FIRMWAREEXE 0x003975a0
+// SYMBOL: TreeIntCompare
 int TreeIntCompare(void *a, void *b, int value)
 {
     int i = *((int *)a);
@@ -190,6 +201,7 @@ int TreeIntCompare(void *a, void *b, int value)
 }
 
 // ADDRESS: FIRMWAREEXE 0x003975b8
+// SYMBOL: TreePtrCompare
 int TreePtrCompare(void *a, void *b, int value)
 {
     (void)value;
@@ -197,6 +209,7 @@ int TreePtrCompare(void *a, void *b, int value)
 }
 
 // ADDRESS: FIRMWAREEXE 0x003975cc
+// SYMBOL: TreeStringCompare
 int TreeStringCompare(void *a, void *b, int value)
 {
     (void)value;
