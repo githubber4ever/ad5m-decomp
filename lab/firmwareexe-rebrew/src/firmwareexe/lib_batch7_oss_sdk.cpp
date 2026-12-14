@@ -254,13 +254,13 @@ public:
     bool RangeIsSet() const;
     const std::string &FilePath() const;
     const std::string &TempFilePath() const;
-    const std::string &FilePathW() const;
+    const std::wstring &FilePathW() const;
     const std::string &ModifiedSinceConstraint() const;
     const std::string &UnmodifiedSinceConstraint() const;
     const std::string &MatchingETagsConstraint() const;
     const std::string &NonmatchingETagsConstraint() const;
     const std::string &ResponseHeaderParameters() const;
-    const std::string &TempFilePathW() const;
+    const std::wstring &TempFilePathW() const;
 private:
     uint8_t pad0_[0x6c];
     bool m_rangeIsSet;
@@ -276,8 +276,8 @@ private:
     uint8_t pad4_[0x8];
     std::string m_responseHeaderParameters;
     uint8_t pad5_[0x14];
-    std::string m_filePathW;
-    std::string m_tempFilePathW;
+    std::wstring m_filePathW;      // +0xc8 (upstream wstring)
+    std::wstring m_tempFilePathW; // +0xcc
 };
 
 class GeneratePresignedUrlRequest {
@@ -516,46 +516,52 @@ private:
     std::string m_createdBeforeDate; // +0x04
 };
 
-// Expiration() @0x35b68c this+0x00 (string, 4B); StorageClass()
-// +0x08 per lib_batch8_oss_sdk.cpp setStorageClass. The +0x04
-// word is pad-equivalent (no accessor names it in any TU).
+// Expiration() returns the LifeCycleExpiration slot at +0x00
+// (8B: Days word + CreatedBeforeDate string, sibling
+// lib_batch9_oss_methods.cpp); StorageClass() loads +0x08.
+// Prior std::string+pad spelling kept both offsets but mistyped
+// the slot; return-by-ref is pointer-sized at -O0 either way.
 class LifeCycleTransition {
 public:
     uint32_t StorageClass() const;
-    std::string &Expiration();
-    const std::string &Expiration() const;
+    LifeCycleExpiration &Expiration();
+    const LifeCycleExpiration &Expiration() const;
 private:
-    std::string m_expiration; // +0x00
-    uint8_t pad0_[0x4];
-    uint32_t m_storageClass; // +0x08
+    LifeCycleExpiration m_expiration; // +0x00 (8B)
+    uint32_t m_storageClass;          // +0x08
 };
 
-// Offsets verified by this TU's accessors (Expiration()
-// @0x35b6a0, AbortMultipartUpload() @0x35b6b8,
-// NoncurrentVersionExpiration() @0x35b758) and sibling
-// lib_batch9_oss_methods.cpp LifecycleRule (status word at
-// +0x08; slots at +0x0c/+0x20/+0x38). Slot types here stay
-// 4B strings (accessor return offsets identical); only the
-// +0x08 status slot is typed, symbol-neutral (word at -O0).
+// Canonical layout (sibling lib_batch9_oss_methods.cpp /
+// stock C1 @0x3604dc: structs at +0x0c/+0x20/+0x38, vectors at
+// +0x14/+0x28/+0x40, byte zeroed at +0x34): status @+0x08,
+// LifeCycleExpiration slots (8B) at +0x0c/+0x20/+0x38 with
+// vector<LifeCycleTransition> (12B) @+0x14 and vector<Tag>
+// (12B) @+0x28 between them, has-expiration byte @+0x34.
+class Tag;
+// Prior 4B-string+pad16 spelling kept accessor offsets
+// (+0x0c/+0x20/+0x38) but hid the vectors and mistyped the
+// +0x34 byte as the expired-object-delete-marker setter
+// target (stock strb @0x35b780 is +52 = +0x34, same slot).
 class LifecycleRule {
 public:
     void setExpiredObjectDeleteMarker(bool v);
     void setID(const std::string &v);
     void setPrefix(const std::string &v);
-    std::string &Expiration();
-    std::string &AbortMultipartUpload();
-    std::string &NoncurrentVersionExpiration();
+    LifeCycleExpiration &Expiration();
+    LifeCycleExpiration &AbortMultipartUpload();
+    LifeCycleExpiration &NoncurrentVersionExpiration();
 private:
     std::string m_id;          // +0x00
     std::string m_prefix;      // +0x04
     uint32_t m_status;         // +0x08 (RuleStatus, lib_batch9)
-    std::string m_expiration;  // +0x0c
-    uint8_t pad1_[0x10];
-    std::string m_abortMultipartUpload; // +0x20
-    uint8_t pad2_[0x10];
-    bool m_expiredObjectDeleteMarker; // +0x30
+    LifeCycleExpiration m_expiration; // +0x0c (8B)
+    std::vector<LifeCycleTransition> m_transitions; // +0x14 (12B)
+    LifeCycleExpiration m_abortMultipartUpload; // +0x20 (8B)
+    std::vector<Tag> m_tags; // +0x28 (12B)
+    bool m_hasExpiration;    // +0x34 (setExpiredObjectDeleteMarker target)
     uint8_t pad3_[0x3];
-    std::string m_noncurrentVersionExpiration; // +0x38
+    LifeCycleExpiration m_noncurrentVersionExpiration; // +0x38 (8B)
+    std::vector<LifeCycleTransition> m_noncurrentVersionTransitions; // +0x40
 };
 
 // Upstream Part (model/Part.h) and LiveChannelInfo
@@ -744,7 +750,7 @@ public:
     uint32_t ThreadNum() const;
     uint32_t RequestPayer() const;
     const std::string &CheckpointDir() const;
-    const std::string &CheckpointDirW() const;
+    const std::wstring &CheckpointDirW() const;
     const std::string &ObjectMtime() const;
     const std::string &VersionId() const;
 private:
@@ -755,7 +761,7 @@ private:
     unsigned long long m_objectSize;
     uint32_t m_threadNum;
     std::string m_checkpointDir;
-    std::string m_checkpointDirW;
+    std::wstring m_checkpointDirW; // +0x50 (upstream wstring)
     std::string m_objectMtime;
     uint32_t m_requestPayer;
     uint8_t pad1_[0x4];
@@ -889,15 +895,21 @@ private:
     std::string m_canonicalString;
 };
 
-// type() @0x3501ac returns the word at +0x04; sibling
-// lib_batch8_oss_sdk.cpp Signer has strings at +0x08/+0x0c --
-// no accessor in this TU reaches them, kept pad.
+// type() @0x3501ac loads the word at +0x04; version() @0x3501c4
+// returns this+0x0c (lib_batch8_oss_sdk.cpp Signer strings at
+// +0x08/+0x0c) and Signer is polymorphic (sibling
+// lib_batch9_oss_dtors_pic.cpp vtable): vptr +0x00, type enum
+// word +0x04, name/version strings +0x08/+0x0c. Declaring no
+// virtuals here keeps this TU's type() codegen identical;
+// the vptr word was the former pad0_[0x4].
 class Signer {
 public:
     uint32_t type() const;
 private:
-    uint8_t pad0_[0x4];
-    uint32_t m_type; // +0x04
+    uint8_t pad0_[0x4]; // vptr
+    uint32_t m_type;    // +0x04
+    std::string m_name;    // +0x08 (lib_batch8_oss_sdk.cpp)
+    std::string m_version; // +0x0c (lib_batch8_oss_sdk.cpp)
 };
 
 class Tag {
@@ -915,7 +927,7 @@ class UploadObjectRequest {
 public:
     const std::string &FilePath() const;
     const std::string &MetaData() const;
-    const std::string &FilePathW() const;
+    const std::wstring &FilePathW() const;
     const std::string &EncodingType() const;
 private:
     uint8_t pad0_[0x6c];
@@ -924,7 +936,7 @@ private:
     std::string m_metaData;
     uint8_t pad2_[0x2c];
     std::string m_encodingType;
-    std::string m_filePathW;
+    std::wstring m_filePathW; // +0xac (FilePathW @0x3160cc adds #172)
 };
 
 class UploadPartCopyRequest {
@@ -1109,7 +1121,7 @@ const std::string &AlibabaCloud::OSS::OssResumableBaseRequest::CheckpointDir() c
 
 // ADDRESS: FIRMWAREEXE 0x002dc94c
 // SYMBOL: _ZNK12AlibabaCloud3OSS23OssResumableBaseRequest14CheckpointDirWEv
-const std::string &AlibabaCloud::OSS::OssResumableBaseRequest::CheckpointDirW() const
+const std::wstring &AlibabaCloud::OSS::OssResumableBaseRequest::CheckpointDirW() const
 {
     return m_checkpointDirW;
 }
@@ -1536,7 +1548,7 @@ const std::string &AlibabaCloud::OSS::UploadObjectRequest::MetaData() const
 
 // ADDRESS: FIRMWAREEXE 0x003160cc
 // SYMBOL: _ZNK12AlibabaCloud3OSS19UploadObjectRequest9FilePathWEv
-const std::string &AlibabaCloud::OSS::UploadObjectRequest::FilePathW() const
+const std::wstring &AlibabaCloud::OSS::UploadObjectRequest::FilePathW() const
 {
     return m_filePathW;
 }
@@ -1578,7 +1590,7 @@ const std::string &AlibabaCloud::OSS::DownloadObjectRequest::TempFilePath() cons
 
 // ADDRESS: FIRMWAREEXE 0x0031615c
 // SYMBOL: _ZNK12AlibabaCloud3OSS21DownloadObjectRequest9FilePathWEv
-const std::string &AlibabaCloud::OSS::DownloadObjectRequest::FilePathW() const
+const std::wstring &AlibabaCloud::OSS::DownloadObjectRequest::FilePathW() const
 {
     return m_filePathW;
 }
@@ -1676,7 +1688,7 @@ const std::string &AlibabaCloud::OSS::GetObjectResult::Metadata() const
 
 // ADDRESS: FIRMWAREEXE 0x0032da64
 // SYMBOL: _ZNK12AlibabaCloud3OSS21DownloadObjectRequest13TempFilePathWEv
-const std::string &AlibabaCloud::OSS::DownloadObjectRequest::TempFilePathW() const
+const std::wstring &AlibabaCloud::OSS::DownloadObjectRequest::TempFilePathW() const
 {
     return m_tempFilePathW;
 }
@@ -1809,21 +1821,21 @@ void AlibabaCloud::OSS::Tag::setValue(const std::string &v)
 
 // ADDRESS: FIRMWAREEXE 0x0035b68c
 // SYMBOL: _ZN12AlibabaCloud3OSS19LifeCycleTransition10ExpirationEv
-std::string &AlibabaCloud::OSS::LifeCycleTransition::Expiration()
+LifeCycleExpiration &AlibabaCloud::OSS::LifeCycleTransition::Expiration()
 {
     return m_expiration;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0035b6a0
 // SYMBOL: _ZN12AlibabaCloud3OSS13LifecycleRule10ExpirationEv
-std::string &AlibabaCloud::OSS::LifecycleRule::Expiration()
+LifeCycleExpiration &AlibabaCloud::OSS::LifecycleRule::Expiration()
 {
     return m_expiration;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0035b6b8
 // SYMBOL: _ZN12AlibabaCloud3OSS13LifecycleRule20AbortMultipartUploadEv
-std::string &AlibabaCloud::OSS::LifecycleRule::AbortMultipartUpload()
+LifeCycleExpiration &AlibabaCloud::OSS::LifecycleRule::AbortMultipartUpload()
 {
     return m_abortMultipartUpload;
 }
@@ -1844,7 +1856,7 @@ void AlibabaCloud::OSS::LifecycleRule::setPrefix(const std::string &v)
 
 // ADDRESS: FIRMWAREEXE 0x0035b758
 // SYMBOL: _ZN12AlibabaCloud3OSS13LifecycleRule27NoncurrentVersionExpirationEv
-std::string &AlibabaCloud::OSS::LifecycleRule::NoncurrentVersionExpiration()
+LifeCycleExpiration &AlibabaCloud::OSS::LifecycleRule::NoncurrentVersionExpiration()
 {
     return m_noncurrentVersionExpiration;
 }
@@ -1853,7 +1865,7 @@ std::string &AlibabaCloud::OSS::LifecycleRule::NoncurrentVersionExpiration()
 // SYMBOL: _ZN12AlibabaCloud3OSS13LifecycleRule28setExpiredObjectDeleteMarkerEb
 void AlibabaCloud::OSS::LifecycleRule::setExpiredObjectDeleteMarker(bool v)
 {
-    m_expiredObjectDeleteMarker = v;
+    m_hasExpiration = v;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0035d4a4
@@ -1942,7 +1954,7 @@ const std::string &AlibabaCloud::OSS::LifeCycleExpiration::CreatedBeforeDate() c
 
 // ADDRESS: FIRMWAREEXE 0x00360b58
 // SYMBOL: _ZNK12AlibabaCloud3OSS19LifeCycleTransition10ExpirationEv
-const std::string &AlibabaCloud::OSS::LifeCycleTransition::Expiration() const
+const LifeCycleExpiration &AlibabaCloud::OSS::LifeCycleTransition::Expiration() const
 {
     return m_expiration;
 }
