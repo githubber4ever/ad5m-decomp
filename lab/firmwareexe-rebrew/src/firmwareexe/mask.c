@@ -4,9 +4,16 @@
 // Mask_mask0..7 0x2d57c4..0x2d5a78, Mask_calcN1N3 0x2d5b04,
 // Mask_evaluateSymbol 0x2d5b8c, Mask_writeFormatInformation
 // 0x002d5d38, Mask_makeMask 0x002d5dd0, Mask_mask 0x002d5e24 --
-// bodies below in VA order. One C flag set (-O2, per
-// rebrew-functions.toml verification cflags); already
-// consolidated (stock libqrencode mask.c CU), do not merge
+// bodies below in VA order. Attribution: first 10 rows bound
+// LIBRARY (file=mask.c, note "libqrencode 4.0.2 (mask.c)",
+// -O2 verification cflags: 9 EXACT + Mask_evaluateSymbol RELOC);
+// last 3 rows sourceless LIBRARY (kind=LIBRARY, no file=,
+// note "libqrencode 4.0.2", match-lib cflags -O2 -DHAVE_CONFIG_H,
+// all RELOC) -- `library bind-source --dry-run` clean for all 3
+// under their `_Mask_*` spellings below (rebrew renames: stock
+// toml name/symbol stay plain `Mask_*`; `_` avoids collision
+// with the bound rows' symbols). Do not retag as FUNCTION.
+// Already consolidated (stock libqrencode mask.c CU), do not merge
 // with C++ batch TUs or lib_batch7_paho_mqtt.c. Local helpers
 // Mask_calcN2/Mask_calcRunLengthH/V (inlined into
 // Mask_evaluateSymbol @0x2d5b8c, no .symtab rows) and the
