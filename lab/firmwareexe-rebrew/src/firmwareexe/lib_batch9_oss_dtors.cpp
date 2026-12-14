@@ -150,13 +150,16 @@ class ObjectSummary {
 public:
     ~ObjectSummary();
 private:
-    std::string m0_;
-    std::string m1_;
-    uint8_t p0_[8];
-    std::string m2_;
-    std::string m3_;
-    std::string m4_;
-    Owner owner_;
+    // Upstream model/ListObjectsResult.h (older SDK in stock: no
+    // trailing restoreInfo string -- D1 @0x2ee6d0 destroys owner
+    // +0x1c first, then +0x18/+0x14/+0x10/+0x04/+0x00, no +0x20).
+    std::string m_key_;          // +0x00
+    std::string m_eTag_;         // +0x04
+    int64_t m_size_;             // +0x08 (trivial, skipped by D1)
+    std::string m_lastModified_; // +0x10
+    std::string m_storageClass_; // +0x14
+    std::string m_type_;         // +0x18
+    Owner owner_;                // +0x1c
 };
 // ADDRESS: FIRMWAREEXE 0x002ee6d0
 // SYMBOL: _ZN12AlibabaCloud3OSS13ObjectSummaryD1Ev
@@ -166,6 +169,12 @@ class TransferState {
 public:
     ~TransferState();
 private:
+    // Upstream src/http/CurlHttpClient.cc TransferState: owner/curl/
+    // request/response ptrs +0x00..0x0f, transferred/total int64
+    // +0x10..0x1f, firstRecvData +0x20, recvBodyPos +0x24 (8B,
+    // align 4), progress handler +0x2c? -- proven anchor is only
+    // D1 @0x2f67b4 bl std::function D1 at +0x38, so leading block
+    // stays opaque bytes; do not subdivide without accessor proof.
     uint8_t p0_[56];
     // D1 @0x2f67b4 bl _ZNSt8functionIFvjxxPvEED1Ev at +0x38 (16B).
     std::function<void(unsigned long, long, long, void *)> m_handler_; // +0x38
@@ -191,21 +200,34 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS3UrlD1Ev
 AlibabaCloud::OSS::Url::~Url() {}
 
+// Upstream src/resumable/ResumableDownloader.h PartRecord.
 class PartRecord {
+public:
+    int32_t m_partNumber_; // +0x00
+    int64_t m_offset_;     // +0x04 (align 4) -- trivial, no dtor code
+    int64_t m_size_;       // +0x0c
+    uint64_t m_crc64_;     // +0x14 (sizeof 0x1c)
 };
 
 class DownloadRecord {
 public:
     ~DownloadRecord();
 private:
-    std::string m0_;
-    std::string m1_;
-    std::string m2_;
-    std::string m3_;
-    std::string m4_;
-    uint8_t p0_[20];
-    std::vector<PartRecord> parts_;
-    std::string m5_;
+    // Upstream ResumableDownloader.h DownloadRecord; D1 @0x3164bc
+    // destroys md5Sum +0x34, parts +0x28, then strings at
+    // +0x10/+0x0c/+0x08/+0x04/+0x00 (uint64 fields trivial).
+    std::string m_opType_;    // +0x00
+    std::string m_bucket_;   // +0x04
+    std::string m_key_;      // +0x08
+    std::string m_filePath_; // +0x0c
+    std::string m_mtime_;    // +0x10
+    uint8_t pad0_[4];        // +0x14 (align m_size_ to 0x18)
+    uint64_t m_size_;        // +0x18
+    uint64_t m_partSize_;    // +0x20
+    std::vector<PartRecord> m_parts_; // +0x28
+    std::string m_md5Sum_;   // +0x34
+    int64_t m_rangeStart_;   // +0x38 (trivial tail)
+    int64_t m_rangeEnd_;     // +0x40
 };
 // ADDRESS: FIRMWAREEXE 0x003164bc
 // SYMBOL: _ZN12AlibabaCloud3OSS14DownloadRecordD1Ev
@@ -215,15 +237,19 @@ class MultiCopyRecord {
 public:
     ~MultiCopyRecord();
 private:
-    std::string m0_;
-    std::string m1_;
-    std::string m2_;
-    std::string m3_;
-    std::string m4_;
-    std::string m5_;
-    std::string m6_;
-    uint8_t p0_[20];
-    std::string m7_;
+    // Upstream src/resumable/ResumableCopier.h; D1 @0x31666c
+    // destroys md5Sum +0x30, then strings +0x18..+0x00.
+    std::string m_opType_;    // +0x00
+    std::string m_uploadID_;  // +0x04
+    std::string m_srcBucket_; // +0x08
+    std::string m_srcKey_;    // +0x0c
+    std::string m_bucket_;   // +0x10
+    std::string m_key_;      // +0x14
+    std::string m_mtime_;    // +0x18
+    uint8_t pad0_[4];        // +0x1c (align m_size_ to 0x20)
+    uint64_t m_size_;        // +0x20
+    uint64_t m_partSize_;    // +0x28
+    std::string m_md5Sum_;   // +0x30
 };
 // ADDRESS: FIRMWAREEXE 0x0031666c
 // SYMBOL: _ZN12AlibabaCloud3OSS15MultiCopyRecordD1Ev
@@ -246,14 +272,17 @@ class UploadRecord {
 public:
     ~UploadRecord();
 private:
-    std::string m0_;
-    std::string m1_;
-    std::string m2_;
-    std::string m3_;
-    std::string m4_;
-    std::string m5_;
-    uint8_t p0_[16];
-    std::string m6_;
+    // Upstream src/resumable/ResumableUploader.h; D1 @0x316d44
+    // destroys md5Sum +0x28, then strings +0x14..+0x00.
+    std::string m_opType_;    // +0x00
+    std::string m_uploadID_;  // +0x04
+    std::string m_filePath_;  // +0x08
+    std::string m_bucket_;   // +0x0c
+    std::string m_key_;      // +0x10
+    std::string m_mtime_;    // +0x14
+    uint64_t m_size_;        // +0x18 (align 4 here, no pad)
+    uint64_t m_partSize_;    // +0x20
+    std::string m_md5Sum_;   // +0x28
 };
 // ADDRESS: FIRMWAREEXE 0x00316d44
 // SYMBOL: _ZN12AlibabaCloud3OSS12UploadRecordD1Ev
@@ -323,14 +352,18 @@ class ObjectVersionSummary {
 public:
     ~ObjectVersionSummary();
 private:
-    std::string m0_;
-    std::string m1_;
-    std::string m2_;
-    std::string m3_;
-    std::string m4_;
-    std::string m5_;
-    uint8_t p0_[12];
-    Owner owner_;
+    // Upstream model/ListObjectVersionsResult.h; D1 @0x31e3f0
+    // destroys owner +0x24, then strings +0x14..+0x00.
+    std::string m_key_;          // +0x00
+    std::string m_versionId_;    // +0x04
+    std::string m_eTag_;         // +0x08
+    std::string m_lastModified_; // +0x0c
+    std::string m_storageClass_; // +0x10
+    std::string m_type_;         // +0x14
+    int64_t m_size_;             // +0x18 (trivial)
+    bool m_isLatest_;            // +0x20 (trivial)
+    uint8_t pad0_[3];            // +0x21..+0x23
+    Owner owner_;                // +0x24
 };
 // ADDRESS: FIRMWAREEXE 0x0031e3f0
 // SYMBOL: _ZN12AlibabaCloud3OSS20ObjectVersionSummaryD1Ev
@@ -340,11 +373,14 @@ class DeleteMarkerSummary {
 public:
     ~DeleteMarkerSummary();
 private:
-    std::string m0_;
-    std::string m1_;
-    std::string m2_;
-    uint8_t p0_[4];
-    Owner owner_;
+    // Upstream model/ListObjectVersionsResult.h; D1 @0x31e4a0
+    // destroys owner +0x10, then strings +0x08/+0x04/+0x00.
+    std::string m_key_;          // +0x00
+    std::string m_versionId_;    // +0x04
+    std::string m_lastModified_; // +0x08
+    bool m_isLatest_;            // +0x0c (trivial)
+    uint8_t pad0_[3];            // +0x0d..+0x0f
+    Owner owner_;                // +0x10
 };
 // ADDRESS: FIRMWAREEXE 0x0031e4a0
 // SYMBOL: _ZN12AlibabaCloud3OSS19DeleteMarkerSummaryD1Ev
@@ -369,9 +405,11 @@ class MultipartUpload {
 public:
     ~MultipartUpload();
 private:
-    std::string m0_;
-    std::string m1_;
-    std::string m2_;
+    // Upstream model/ListMultipartUploadsResult.h (public fields);
+    // D1 @0x31e5b8 destroys +0x08/+0x04/+0x00.
+    std::string m_key_;      // +0x00 (Key)
+    std::string m_uploadId_; // +0x04 (UploadId)
+    std::string m_initiated_; // +0x08 (Initiated)
 };
 // ADDRESS: FIRMWAREEXE 0x0031e5b8
 // SYMBOL: _ZN12AlibabaCloud3OSS15MultipartUploadD1Ev
@@ -381,9 +419,11 @@ class LiveRecord {
 public:
     ~LiveRecord();
 private:
-    std::string m0_;
-    std::string m1_;
-    std::string m2_;
+    // Upstream model/GetLiveChannelHistoryResult.h struct;
+    // D1 @0x31e6c0 destroys +0x08/+0x04/+0x00.
+    std::string m_startTime_;  // +0x00 (startTime)
+    std::string m_endTime_;    // +0x04 (endTime)
+    std::string m_remoteAddr_; // +0x08 (remoteAddr)
 };
 // ADDRESS: FIRMWAREEXE 0x0031e6c0
 // SYMBOL: _ZN12AlibabaCloud3OSS10LiveRecordD1Ev
@@ -404,10 +444,11 @@ class SignUtils {
 public:
     ~SignUtils();
 private:
-    // CanonicalString() 0x3556b4 returns +4 (batch7 name
-    // m_canonicalString); dtor 0x355690 destroys +4 then +0, so
-    // +0x00 also owns storage (unnamed in any TU - keep opaque).
-    std::string m0_;                 // +0x00
+    // Upstream src/utils/SignUtils.h: signVersion_ +0x00,
+    // canonicalString_ +0x04; CanonicalString() 0x3556b4 returns
+    // +4 (batch7 m_canonicalString); dtor 0x355690 destroys +4
+    // then +0.
+    std::string m_signVersion_;      // +0x00
     std::string m_canonicalString_;  // +0x04
 };
 // ADDRESS: FIRMWAREEXE 0x00355690
@@ -418,13 +459,16 @@ class Bucket {
 public:
     ~Bucket();
 private:
-    std::string m0_;
-    std::string m1_;
-    std::string m2_;
-    std::string m3_;
-    std::string m4_;
-    uint8_t p0_[4];
-    Owner owner_;
+    // Upstream model/Bucket.h; D1 @0x35f120 destroys owner +0x18,
+    // then strings +0x10/+0x0c/+0x08/+0x04/+0x00 (storageClass
+    // enum at +0x14 trivial).
+    std::string m_location_;       // +0x00
+    std::string m_name_;           // +0x04
+    std::string m_creationDate_;   // +0x08
+    std::string m_intranetEndpoint_; // +0x0c
+    std::string m_extranetEndpoint_; // +0x10
+    StorageClass m_storageClass_;  // +0x14 (trivial)
+    Owner owner_;                  // +0x18
 };
 // ADDRESS: FIRMWAREEXE 0x0035f120
 // SYMBOL: _ZN12AlibabaCloud3OSS6BucketD1Ev
