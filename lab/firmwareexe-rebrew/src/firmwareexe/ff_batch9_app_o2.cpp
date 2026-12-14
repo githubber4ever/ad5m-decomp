@@ -220,9 +220,17 @@ public:
     AliLiveUrlGenerator(std::string a, std::string b, std::string c, std::string d);
 };
 
+#if __cplusplus >= 201103L
+#define ALI_LIVE_MOVE(s) std::move(s)
+#else
+#define ALI_LIVE_MOVE(s) s
+#endif
+
 // ADDRESS: FIRMWAREEXE 0x002622e0
 // SYMBOL: _ZN19AliLiveUrlGeneratorC1ESsSsSsSs
 AliLiveUrlGenerator::AliLiveUrlGenerator(std::string a, std::string b, std::string c, std::string d)
-    : m_pushDomain(std::move(a)), m_playDomain(std::move(b)), m_pushKey(std::move(c)), m_playKey(std::move(d))
+    : m_pushDomain(ALI_LIVE_MOVE(a)), m_playDomain(ALI_LIVE_MOVE(b)), m_pushKey(ALI_LIVE_MOVE(c)), m_playKey(ALI_LIVE_MOVE(d))
 {
 }
+
+#undef ALI_LIVE_MOVE

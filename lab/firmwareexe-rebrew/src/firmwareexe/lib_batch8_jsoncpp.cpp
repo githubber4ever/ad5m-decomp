@@ -58,7 +58,9 @@ public:
         ~CommentInfo();
     };
 
+#if __cplusplus >= 201103L
     Value(Value &&other);
+#endif
     void initBasic(ValueType type, bool allocated = false);
     void swap(Value &other);
     void removeMember(const char *key);
@@ -429,6 +431,7 @@ Json::Value::CommentInfo::~CommentInfo()
         Json::releaseStringValue(comment_, 0);
 }
 
+#if __cplusplus >= 201103L
 // ADDRESS: FIRMWAREEXE 0x002ae630
 // SYMBOL: _ZN4Json5ValueC2EOS0_
 Json::Value::Value(Json::Value &&other)
@@ -436,6 +439,7 @@ Json::Value::Value(Json::Value &&other)
     initBasic(nullValue);
     swap(other);
 }
+#endif
 
 // ADDRESS: FIRMWAREEXE 0x002b10cc
 // SYMBOL: _ZN4Json5Value12removeMemberERKSs
