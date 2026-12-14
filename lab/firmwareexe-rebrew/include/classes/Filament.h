@@ -44,9 +44,13 @@ public:
     // Layout (canonical ff_batch10_ui_core.cpp/flashforge_ui.cpp):
     // Ui::Filament* ui +0x14 (Ui_Filament::setupUi @0x8c3bc takes
     // QDialog*), bool m_operationFilament +0x18 (setOperationFilament
-    // strb [this,#0x18] @0x8b490), sizeof 0x1c.
+    // strb [this,#0x18] @0x8b490), sizeof 0x1c: bool at +0x18 rounds
+    // to 4B alignment, so +0x19..+0x1b are trailing alignment pad
+    // (no store/load evidenced in ctor @0x8bd90 after str [r4,#0x14]
+    // @0x8bdb4 or dtor @0x8b494; never invent a name for pad).
     Ui::Filament *ui;          // +0x14
     bool m_operationFilament;  // +0x18
+    uint8_t pad_19[0x1c - 0x19]; // +0x19..+0x1b alignment pad to sizeof 0x1c
     Filament(QWidget *parent = 0);
     void setOperationFilament(bool op);
     void initUnloadWidget();

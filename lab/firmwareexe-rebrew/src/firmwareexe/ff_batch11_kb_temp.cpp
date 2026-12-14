@@ -12,6 +12,7 @@
 #include <QtGui/QTabWidget>
 #include <QtGui/QFrame>
 #include <QtCore/QTimer>
+#include <QtCore/QMutex>
 #include <unistd.h>
 // TU layout: class-owned blocks in firmwareExe .symtab VA order
 // (Settings 0x75674-0x7bcb4, Keyboard 0xe53c0-0xe6d58, SetTempDialog
@@ -82,8 +83,15 @@ enum APIType {
     APIType_5 = 5
 };
 
+// Canonical Icon_Type (ff_batch11_dialogs.cpp, same 0/1/2 set as
+// SelectDialog; _ZN13ConfirmDialogC1E9Icon_Type7QStringS1_P7QWidget
+// @0xd06ac, setLabelText @0xd0294). Only Icon_Type_1 is passed in
+// this TU (checkGoHome @0x77304); values 0/2 pinned so the type
+// matches sibling TUs, no body emits them here.
 enum Icon_Type {
-    Icon_Type_1 = 1
+    Icon_Type_0 = 0,
+    Icon_Type_1 = 1,
+    Icon_Type_2 = 2
 };
 
 // _ZTI12SerialObject @0x3d820c (12B, .rodata) base word 0x6a14d8 =
@@ -168,7 +176,11 @@ public:
     // (12B, .rodata) base _ZTI7QDialog @0x6a17f0.
     static AutoCloseDialog *instAutoCloseDialog;
     Ui::AutoCloseDialog *ui; // +0x14 (ff_batch7_ui.cpp UiLabel4* ui +0x14)
-    uint8_t pad_18[4];       // +0x18..+0x1b trailing; sizeof 0x1c preserved (new AutoCloseDialog allocation size in this TU)
+    // +0x18 QString (ctor @0x198c54 str shared_null @0x6a1598 +
+    // ldrex-inc @0x198c8c; dtor @0x198a70 ldrex-dec/free via
+    // [this,#0x18] @0x198b8a/@0x198ba0); verified 4B Qt4 d-pointer
+    // type at this offset, sizeof 0x1c preserved.
+    QString m_field_18;      // +0x18 QString (4B d-pointer; sizeof 0x1c)
     AutoCloseDialog(QString msg, int sec, QWidget *parent = 0);
 };
 
@@ -429,6 +441,13 @@ public:
     bool m_calibrating;
     uint8_t pad_1e9[0x1f0 - 0x1e9];
     bool m_cameraWidgetInited;    // +0x1f0: set only by initSettingCameraWidget (0x75b2c), cleared by other init*Widget, gates changeCameraPage (0x78f56)
+    // Tail per canonical Settings (include/classes/Settings.h,
+    // settings_ui.cpp; ctor @0x80934 QMutex this+0x1f4, alloc
+    // mov.w r0,#0x1f8 @0x80924): sizeof 0x1f8, not 0x1f1.
+    bool m_isCameraInit;          // +0x1f1: tested @0x75db4, set @0x75de4
+    bool m_cameraOpenRequested;   // +0x1f2: set @0x75ddc before openCamera
+    uint8_t pad_1f3;              // +0x1f3 alignment pad to QMutex
+    QMutex m_cameraMutex;         // +0x1f4 (4B d-pointer; lock/unlock @0x78984)
 
     void initSettingCalibrationWidget();
     void initSettingFilterWidget();
@@ -1121,6 +1140,10 @@ typedef char kb11_assert_set_meshLabels[(offsetof(Settings, m_meshLabels) == 0x1
 typedef char kb11_assert_set_level[(offsetof(Settings, m_levelChecked) == 0x1dc) ? 1 : -1];
 typedef char kb11_assert_set_calibrating[(offsetof(Settings, m_calibrating) == 0x1e8) ? 1 : -1];
 typedef char kb11_assert_set_camInited[(offsetof(Settings, m_cameraWidgetInited) == 0x1f0) ? 1 : -1];
+typedef char kb11_assert_set_isCameraInit[(offsetof(Settings, m_isCameraInit) == 0x1f1) ? 1 : -1];
+typedef char kb11_assert_set_camMutex[(offsetof(Settings, m_cameraMutex) == 0x1f4) ? 1 : -1];
+typedef char kb11_assert_set_sizeof[(sizeof(Settings) == 0x1f8) ? 1 : -1];
+typedef char kb11_assert_acd_field18_sizeof[(sizeof(AutoCloseDialog) == 0x1c) ? 1 : -1];
 typedef char kb11_assert_ui_set_boxLevel[(offsetof(Ui::Settings, boxLevel) == 0xc8) ? 1 : -1];
 typedef char kb11_assert_ui_set_tabCamera[(offsetof(Ui::Settings, tabCamera) == 0x1a4) ? 1 : -1];
 typedef char kb11_assert_ui_set_cameraSwitch[(offsetof(Ui::Settings, cameraSwitch) == 0x1b0) ? 1 : -1];

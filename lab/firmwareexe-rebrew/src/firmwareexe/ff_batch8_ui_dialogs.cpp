@@ -635,15 +635,25 @@ void UpdateMainDialog::showCheckProgress()
 class GuiderFilament : public QDialog {
 public:
     static const QMetaObject staticMetaObject; // _ZN14GuiderFilament16staticMetaObjectE @0x3e09e8 16B .rodata, super _ZN7QDialog16staticMetaObjectE
-    // Head per ff_batch11_dialogs.cpp GuiderFilament (ui +0x14,
-    // m_timer +0x18, m_serial +0x1c, m_targetTemp +0x20, pad to +0x40;
-    // only singleton/setVisible used here, offsets unchanged).
+    // Canonical data tail per ff_batch11_dialogs.cpp GuiderFilament
+    // (ui +0x14, m_timer +0x18, m_serial +0x1c, m_targetTemp +0x20,
+    // m_retryCount +0x24, m_elapsedSec +0x28, m_isIdle +0x2c,
+    // m_state +0x34, m_stateCountdown +0x38, m_extrudeAmount +0x3c;
+    // sizeof 0x40; cf. ff_batch9_moc20.cpp same spelling). Only
+    // singleton/setVisible bodies live here and touch none of the
+    // tail, so typing it is layout-only; was pad1[0x40-0x24].
     uint8_t pad0[0x14 - sizeof(QDialog)];
     Ui::GuiderFilament *ui; // +0x14
     QTimer *m_timer;        // +0x18
     SerialObject *m_serial; // +0x1c
     int m_targetTemp;       // +0x20
-    uint8_t pad1[0x40 - 0x24];
+    int m_retryCount;       // +0x24 (doLoadProgress @0x18debc: ++,[+0x24]>2)
+    int m_elapsedSec;       // +0x28 (doLoadProgress @0x18debc: ++/s)
+    bool m_isIdle;          // +0x2c
+    uint8_t pad_2d[0x34 - 0x2d]; // +0x2d..+0x33 alignment to m_state
+    int m_state;            // +0x34
+    int m_stateCountdown;   // +0x38 (showFilamentType per-type; --,<=0)
+    int m_extrudeAmount;    // +0x3c (showFilamentType per-type)
     GuiderFilament(QWidget *parent = 0);
     // _ZTI14GuiderFilament base == _ZTI7QDialog (not QWidget); singleton
     // _ZN14GuiderFilament18instGuiderFilamentE @0x006a2228 size 4 .bss
