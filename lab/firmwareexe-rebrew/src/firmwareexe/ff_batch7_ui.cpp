@@ -434,11 +434,13 @@ struct UiUpdateFirmware { // sole owner: UpdateFirmwareDialog @0x1804e8
     // widget@+0 (QWidget 0x313e8), title@+4 (QLabel 0x30cd8),
     // cancel@+8 (QToolButton 0x2efc8), ok@+12 (QToolButton),
     // label@+16 (QLabel), records@+20 (QLabel),
-    // description@+24 (QTextEdit 0x2f52c). Cross-check:
+    // description@+24 (QTextEdit 0x2f52c), title_3@+28 (QLabel),
+    // forceUpgrade@+32 (QToolButton). Cross-check:
     // flashforge_ui.cpp setForeUpgrade @0x1804f0 reads [ui,#8]/
-    // [ui,#0xc]/[ui,#0x20] as cancel/ok/forceUpgrade; slots after
-    // description (title_3@+28, forceUpgrade@+32) omitted here as
-    // unused by this TU (all slots 4B pointers, offsets unchanged).
+    // [ui,#0xc]/[ui,#0x20] as cancel/ok/forceUpgrade. Full layout
+    // canonical per flashforge_ui.cpp Ui_UpdateFirmwareDialog
+    // (title_3/forceUpgrade tail completed here; all slots 4B
+    // pointers, offsets unchanged, codegen-neutral in this TU).
     QWidget *widget;        // +0 "widget"
     QLabel *title;          // +4 "title"
     QToolButton *cancel;    // +8 "cancel"
@@ -446,6 +448,8 @@ struct UiUpdateFirmware { // sole owner: UpdateFirmwareDialog @0x1804e8
     QLabel *label;          // +16 "label"
     QLabel *records;        // +20 "records"
     QTextEdit *description; // +24 "description" (setupUi @0x180b0c; 0x1804e8: ldr [ui,#0x18])
+    QLabel *title_3;        // +28 "title_3" (flashforge_ui.cpp canonical tail)
+    QToolButton *forceUpgrade; // +32 "forceUpgrade" (setForeUpgrade @0x1804f0 [ui,#0x20])
 };
 
 class UpdateFirmwareDialog : public QDialog { // _ZTI20UpdateFirmwareDialog @0x3df9d0 base _ZTI7QDialog; SMO @0x3df8d8 super QDialog
@@ -791,9 +795,14 @@ public:
 void UncompressPrint::setLabelText(QString text) { ui->showMessage->setText(text); }
 
 struct UiRecoveryProgress { // sole owner: RecoveryProgressDialog @0x253038
+    // Ui_RecoveryProgressDialog::setupUi @0x253708; setLabelText
+    // @0x253038 loads [ui,#8] (ldr r0,[r3,#8] @0x25303a), setValue
+    // @0x253040 loads [ui,#4] progressBar. Only slots dereferenced
+    // by this TU named; further setupUi slots omitted (all 4B
+    // pointers, offsets unchanged).
     QWidget *widget;           // +0 "widget" (setupUi @0x253708)
-    QProgressBar *progressBar; // +4 "progressBar" (setupUi @0x253708)
-    QLabel *label;             // +8 "label"
+    QProgressBar *progressBar; // +4 "progressBar" (setupUi @0x253708; setValue [ui,#4])
+    QLabel *label;             // +8 "label" (setLabelText [ui,#8] @0x25303a)
 };
 
 class RecoveryProgressDialog : public QDialog { // _ZTI22RecoveryProgressDialog @0x3e7498 base _ZTI7QDialog; SMO @0x3e7418 super QDialog

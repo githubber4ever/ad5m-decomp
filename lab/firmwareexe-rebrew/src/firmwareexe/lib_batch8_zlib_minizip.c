@@ -556,12 +556,14 @@ static const uint32_t crc_table[2048] = {
 };
 
 // ADDRESS: FIRMWAREEXE 0x002a3548
+// SYMBOL: get_crc_table
 const uint32_t *get_crc_table(void)
 {
     return crc_table;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002a6518
+// SYMBOL: adler32
 unsigned long adler32(unsigned long adler, const unsigned char *buf, size_t len)
 {
     return adler32_z(adler, buf, len);

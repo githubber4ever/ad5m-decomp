@@ -59,7 +59,7 @@ struct StatusDetail {
     std::string support;           // +0x3c
     int printProgress;             // +0x40
     int duration;                  // +0x44
-    struct Pair { int curTemp; int targetTemp; }; // canonical Pair (ff_batch8_structs.cpp/ff_batch8_final_o0.cpp CurTemps/TargetTemps ints; dtor codegen-neutral)
+    struct Pair { int first; int second; }; // canonical Pair per ff_batch8_structs.cpp:147 (CurTemps/TargetTemps int[2]; status2json @0x002c875c appends both words; position-only names, dtor codegen-neutral)
     Pair curTemps;                 // +0x48 (CurTemps int array)
     Pair targetTemps;              // +0x50 (TargetTemps int array)
     int platformCurTemp;           // +0x58
