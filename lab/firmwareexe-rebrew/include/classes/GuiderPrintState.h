@@ -14,13 +14,59 @@
 // @0x0026d7e0 RELOC in moc_metacast.cpp; D1/D2 @0x001973ac (416 B)
 // and C1/C2 @0x00197570 (568 B) have no source binding yet
 // (firstparty-matching lane). Header stays scaffold-only.
+// Stock Ui_GuiderPrintState @0x001977a8 (_ZN19Ui_GuiderPrintState7setupUiEP7QDialog,
+// WEAK): slots per ff_batch7_ui.cpp UiGuiderPrintState (setupUi
+// store + setObjectName at each slot; setLabelText @0x19736c loads
+// ui+0x20 showMessage). Spelled as the stock class (not Ui::
+// struct) per the mangled symbol.
+#include <QtCore/QMetaObject>
+#include <QtCore/QString>
+#include <QtGui/QDialog>
+#include <QtGui/QLabel>
+#include <QtGui/QWidget>
+
+class QToolButton;
+class Ui_GuiderPrintState {
+public:
+    QWidget *errorWidget;   // +0x00 "errorWidget" (QWidget)
+    QLabel *msg;            // +0x04 "msg"
+    QToolButton *again;     // +0x08 "again"
+    QLabel *title;          // +0x0c "title"
+    QWidget *successWidget; // +0x10 "successWidget"
+    QToolButton *home;      // +0x14 "home"
+    QLabel *title_2;        // +0x18 "title_2"
+    QLabel *label;          // +0x1c "label"
+    QLabel *showMessage;    // +0x20 "showMessage" (setLabelText loads [ui,#0x20])
+    void setupUi(QDialog *);
+};
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e1348, 12B OBJECT GLOBAL sec15 .rodata) & vtable (_ZTV @ 0x003e1358, 264B OBJECT GLOBAL sec15 .rodata: primary 57 slots + secondary +8 group below)
 class GuiderPrintState : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e1288, super=QDialog via _ZN7QDialog16staticMetaObjectE @ 0x006a14c8 16B .bss; qt_meta_stringdata_GuiderPrintState @ 0x003e1298 56B LOCAL .rodata, qt_meta_data_GuiderPrintState @ 0x003e12d0 100B LOCAL .rodata; 2 slots on_home_clicked=0/on_again_clicked=1 per qt_metacall @ 0x0026d7e0)
 public:
+    // _ZN16GuiderPrintState16staticMetaObjectE @0x003e1288, 16B OBJECT
+    // GLOBAL sec15 (.rodata) = {superdata _ZN7QDialog16staticMetaObjectE
+    // @0x006a14c8, stringdata _ZL35qt_meta_stringdata_GuiderPrintState
+    // @0x003e1298 (56B), data _ZL29qt_meta_data_GuiderPrintState
+    // @0x003e12d0 (100B), extradata
+    // _ZN16GuiderPrintState25staticMetaObjectExtraDataE @0x003e1460 (8B)}.
+    // Declared-only here (scaffold header, no definition).
+    static const QMetaObject staticMetaObject;
+    // Singleton _ZN16GuiderPrintState20instGuiderPrintStateE
+    // @0x006a2250, 4B OBJECT GLOBAL sec26 (.bss) (decl-only here).
+    static GuiderPrintState *instGuiderPrintState;
+    // QDialog head ends +0x14; ctor @0x197570 news Ui (0x24) ->
+    // str [this,#0x14] (ff_batch7_ui.cpp / ff_batch10_ui_core.cpp
+    // GuiderPrintState: ui +0x14, sizeof 0x18).
+    Ui_GuiderPrintState *ui; // +0x14
+    GuiderPrintState(QWidget *parent = 0, bool flag = false);
+    ~GuiderPrintState();
+    void setLabelText(QString text);
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   on_home_clicked()
     //   slot:   on_again_clicked()
+    void on_home_clicked();
+    void on_again_clicked();
 
     // --- Virtual table slots ---
     // slot[ 0] @ 0x0026d788: GuiderPrintState::metaObject() const

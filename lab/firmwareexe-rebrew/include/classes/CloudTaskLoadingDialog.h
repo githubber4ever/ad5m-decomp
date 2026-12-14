@@ -11,10 +11,49 @@
 // RELOC in ff_batch9_qwidget_thunks.cpp; D1/D2 @0x00265474 (424 B)
 // and C1/C2 @0x00265640 (1788 B) have no source binding yet
 // (firstparty-matching lane). Header stays scaffold-only.
+// Stock Ui_CloudTaskLoadingDialog (setupUi inlined in ctor
+// @0x00265640): new(12) @0x265658 -> three pointer slots, ctor
+// stores @0x265836/@0x2658da/@0x2659ae, setObjectName strings
+// "widget" @0x39e884 (QWidget C1 0x313e8 @0x26582e),
+// "label_text" @0x3d2b18 (QLabel C1 0x30cd8 @0x2658d2),
+// "label" @0x39ed8c (QLabel C1 @0x2659a6). No Ui_* setupUi symbol
+// in .symtab (inlined only).
+#include <QtCore/QMetaObject>
+#include <QtGui/QDialog>
+#include <QtGui/QLabel>
+#include <QtGui/QWidget>
+
+class Ui_CloudTaskLoadingDialog {
+public:
+    QWidget *widget;     // +0x00 "widget"
+    QLabel *label_text;  // +0x04 "label_text"
+    QLabel *label;       // +0x08 "label"
+    void setupUi(QDialog *);
+};
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e8070, 12B OBJECT GLOBAL sec15 .rodata) & vtable (_ZTV @ 0x003e8080, 264B OBJECT GLOBAL sec15 .rodata: primary 57 slots + secondary +8 group below)
 class CloudTaskLoadingDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e7ff0, super=QDialog via _ZN7QDialog16staticMetaObjectE @ 0x006a14c8 16B .bss; qt_meta_stringdata_CloudTaskLoadingDialog @ 0x003e8000 24B LOCAL .rodata, qt_meta_data_CloudTaskLoadingDialog @ 0x003e8018 60B LOCAL .rodata; 0 signals/0 slots per qt4-metaobjects.json)
 public:
+    // _ZN22CloudTaskLoadingDialog16staticMetaObjectE @0x003e7ff0, 16B OBJECT
+    // GLOBAL sec15 (.rodata) = {superdata _ZN7QDialog16staticMetaObjectE
+    // @0x006a14c8, stringdata _ZL41qt_meta_stringdata_CloudTaskLoadingDialog
+    // @0x003e8000 (24B), data _ZL35qt_meta_data_CloudTaskLoadingDialog
+    // @0x003e8018 (60B), extradata
+    // _ZN22CloudTaskLoadingDialog25staticMetaObjectExtraDataE @0x003e8188 (8B)}.
+    // Declared-only here (scaffold header, no definition).
+    static const QMetaObject staticMetaObject;
+    // Singleton _ZN22CloudTaskLoadingDialog26instCloudTaskLoadingDialogE
+    // @0x006a25c4, 4B OBJECT GLOBAL sec26 (.bss) = CloudTaskLoadingDialog*
+    // (.symtab-verified; zero-init, decl-only in this header).
+    static CloudTaskLoadingDialog *instCloudTaskLoadingDialog;
+    // QDialog head ends +0x14; ctor @0x265640 news Ui (12B) ->
+    // str [this,#0x14] @0x26566a (ff_batch11_mainwindow.cpp
+    // CloudTaskLoadingDialog: ui +0x14, padTail preserves sizeof
+    // 0x1c, no second derived field evidenced in ctor/dtor).
+    Ui_CloudTaskLoadingDialog *ui; // +0x14
+    CloudTaskLoadingDialog(QWidget *parent = 0);
+    ~CloudTaskLoadingDialog();
     // --- Virtual table slots ---
     // slot[ 0] @ 0x00272270: CloudTaskLoadingDialog::metaObject() const
     // slot[ 1] @ 0x00272284: CloudTaskLoadingDialog::qt_metacast(char const*)

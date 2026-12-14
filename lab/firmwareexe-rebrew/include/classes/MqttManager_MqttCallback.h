@@ -12,8 +12,42 @@
 // the -O3 -fPIC paho-mqtt-cpp base (mqtt::callback) with the
 // -O2 Qt MqttManager TU; header stays scaffold-only.
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x0039842c, 12B OBJECT GLOBAL sec15 .rodata) & vtable (_ZTV @ 0x00398320, 32B OBJECT GLOBAL sec15 .rodata: 6 slots, no secondary group)
-class MqttManager::MqttCallback : public mqtt::callback /* +0x0 */ {
+#include <memory>
+#include <string>
+
+namespace mqtt {
+class message;
+class delivery_token;
+class callback {
 public:
+    // Inline-empty per ff_batch7_extra.cpp canonical base (original
+    // weak stubs are 2B bx lr; non-inline decls make D1/D0
+    // non-trivial 32B vs stock 2B/12B). message_arrived/
+    // delivery_complete by value per .symtab (ESt10shared_ptr...).
+    virtual ~callback() {}
+    virtual void connected(const std::string &) {}
+    virtual void connection_lost(const std::string &) {}
+    virtual void message_arrived(std::shared_ptr<const message>) {}
+    virtual void delivery_complete(std::shared_ptr<delivery_token>) {}
+};
+} // namespace mqtt
+
+class MqttManager {
+public:
+    // _ZTIN11MqttManager12MqttCallbackE @0x39842c base
+    // _ZTIN4mqtt8callbackE @0x398180; _ZTV @0x398320 slots
+    // D1/D0/connected(base,inherited)/connection_lost/
+    // message_arrived/delivery_complete. No derived members:
+    // vptr-only (sizeof 4B on ARM32), per flashforge_ui.cpp /
+    // ff_batch7_extra.cpp canonical MqttCallback spellings.
+    class MqttCallback : public mqtt::callback {
+    public:
+        void connection_lost(const std::string &cause);
+        void message_arrived(std::shared_ptr<const mqtt::message> msg);
+        void delivery_complete(std::shared_ptr<mqtt::delivery_token> tok);
+        virtual ~MqttCallback();
+    };
+};
     // --- Virtual table slots ---
     // slot[ 0] @ 0x00042ff8: MqttManager::MqttCallback::~MqttCallback()
     // slot[ 1] @ 0x00043004: MqttManager::MqttCallback::~MqttCallback()
@@ -35,6 +69,6 @@ public:
     //   MqttManager::MqttCallback::~MqttCallback();
     // 0x00043004 (12 B) _ZN11MqttManager12MqttCallbackD0Ev
     //   MqttManager::MqttCallback::~MqttCallback();
-};
+    // (record-only listing; canonical class above)
 
 #endif // REBREW_SCAFFOLD_MQTTMANAGER_MQTTCALLBACK_H

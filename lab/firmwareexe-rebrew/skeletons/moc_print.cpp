@@ -1,5 +1,6 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'moc_print.cpp'
- * Total: 17 funcs (2,414 B), unmatched: 3 funcs */
+ * Total: 17 funcs (2,414 B), unmatched: 3 funcs
+ * Canonical header: include/classes/Print.h. */
 
 // ADDRESS: 0x00032fa4
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0

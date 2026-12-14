@@ -11,8 +11,32 @@
 // not parse (stray '#'/'::'/'()'). The closure is only describable
 // inside OrcaServer::doOrcaServer(); no declaration is emitted
 // here (cf. sibling #5/#11 headers).
+#include <string>
+
+namespace httplib {
+class Request;
+class Response;
+class ContentReader;
+} // namespace httplib
+
+class OrcaServer {
+public:
+    // Closure type #4 for doOrcaServer() (by order of appearance:
+    // #1 Response&, #2 Response&+errmsg&, #3 Response&, #4
+    // Response&+ContentReader&). No captures: _ZTI @0x3c64a8 is a
+    // plain __si_class_type_info w/o base; sibling lambda#2 binding
+    // (this+Request*/Response* only) confirms captureless shape.
+    // Record-only tag struct below carries no layout claim.
+    void doOrcaServer();
+};
 struct OrcaServer_doOrcaServer_lambda_httplib_Request_const_httplib_Response_httplib_ContentReader_const_4_tag {
 public:
+    // Captureless lambda#4 closure (operator()(Request const&,
+    // Response&, ContentReader const&) const @0x265?? -- see
+    // .symtab _ZZN10OrcaServer12doOrcaServerEvEUlRKN7httplib7RequestERNS0_8ResponseERKNS0_13ContentReaderEE2_*
+    // entries; body binding is firstparty-matching lane).
+    void operator()(const httplib::Request &, httplib::Response &,
+                    const httplib::ContentReader &) const;
 };
 
 #endif // REBREW_SCAFFOLD_ORCASERVER_DOORCASERVER_LAMBDA_HTTPLIB_REQUEST_CONST_HTTPLIB_RESPONSE_HTTPLIB_CONTENTREADER_CONST_4_H

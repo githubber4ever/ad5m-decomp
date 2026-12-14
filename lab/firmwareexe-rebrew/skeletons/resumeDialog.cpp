@@ -1,5 +1,8 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'resumeDialog.cpp'
- * Total: 9 funcs (4,388 B), unmatched: 5 funcs */
+ * Total: 9 funcs (4,388 B), unmatched: 5 funcs
+ * Canonical header: include/classes/ResumeDialog.h
+ * (QDialog, slot on_close_clicked; setLabelText(Icon_Type,QString)
+ * @0x2477b4). */
 
 // ADDRESS: 0x000390f4
 // SYMBOL: _GLOBAL__sub_I__ZN12ResumeDialog16instResumeDialogE

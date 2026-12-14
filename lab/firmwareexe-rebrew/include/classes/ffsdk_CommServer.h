@@ -15,8 +15,54 @@
 // the binary (no D1/D0 entries); slots 2/3 are
 // __cxa_pure_virtual. Header stays scaffold-only.
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x0060aaf8, 8B OBJECT GLOBAL sec15 .rodata) & vtable (_ZTV @ 0x0060aac0, 24B OBJECT GLOBAL sec15 .rodata)
-class ffsdk::CommServer {
+#include <stdint.h>
+#include <string>
+
+namespace ffsdk {
+struct DeviceEvent;
+class Mutex;
+class CommServer {
 public:
+    // Enumerators MODE_CMD/MODE_DATA at 0/1 per ffsdk.cpp canonical
+    // (mode() @0x272594 returns m_mode; setMode @0x2725ac stores arg).
+    enum CommMode {
+        MODE_CMD = 0,
+        MODE_DATA = 1
+    };
+    class CommListener {
+    public:
+        // Vptr-only (sizeof 4B, ffsdk_CommServer_CommListener.h);
+        // statics MachineStatusMsg @0x6a07c0 / MotionModeMsg @0x6a07e0.
+        static std::string MachineStatusMsg;
+        static std::string MotionModeMsg;
+        CommListener();
+        virtual ~CommListener();
+        virtual void cmdReceived(const std::string &ip, int port,
+                                 const std::string &cmd, std::string &rsp,
+                                 bool &handled);
+        virtual void dataReceived(const char *data, int len, bool &ok) = 0;
+        virtual void deviceEvent(const DeviceEvent &event);
+        virtual int cmd_default(const std::string &ip, int port,
+                                const std::string &cmd, std::string &rsp);
+    };
+    CommServer();
+    virtual ~CommServer();
+    virtual int start() = 0;
+    virtual int stop() = 0;
+    // Head per ctor @0x2724f0: vptr +0x00, mode 0 str [this,#4]
+    // @0x272502, new Mutex(0x18) str [this,#8] @0x272514, listener 0
+    // str [this,#0xc] @0x27251a (ffsdk.cpp CommServer layout).
+    CommMode m_mode;          // +0x04
+    Mutex *m_mutex;           // +0x08 (ffsdk::Mutex*)
+    CommListener *m_listener; // +0x0c
+    int mode() const;
+    void setMode(CommMode mode);
+    void setListener(CommListener *listener);
+    void parseCommand(const std::string &ip, std::string &cmd, int &code, std::string &param);
+    void notifyDeviceRemoved(const DeviceEvent &event);
+    void notifyListener(const char *data, int len);
+    void notifyListener(const std::string &ip, int port,
+                        const std::string &cmd, std::string &rsp);
     // --- Virtual table slots ---
     // slot[ 0] @ 0x0060aac8: 0x00000000 (null in binary; D1/D2 @ 0x00272538 and D0 @ 0x00272574 exist in .symtab but are not in this base vtable -- cf. derived NetworkServer _ZTV @ 0x0060b830 slots 0/1 populated)
     // slot[ 1] @ 0x0060aad0: 0x00000000 (null in binary, same note as slot 0)
@@ -49,5 +95,6 @@ public:
     // 0x002728e0 (64 B) _ZN5ffsdk10CommServer14notifyListenerERKSsiS2_RSs
     //   ffsdk::CommServer::notifyListener(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, int, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
 };
+} // namespace ffsdk
 
 #endif // REBREW_SCAFFOLD_FFSDK_COMMSERVER_H

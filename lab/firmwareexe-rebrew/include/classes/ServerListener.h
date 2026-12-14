@@ -15,6 +15,27 @@
 // dataReceived @0x000ffc64 (708 B) have no source binding yet
 // (firstparty-matching lane). Header stays scaffold-only.
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003da2d8, 32B OBJECT GLOBAL sec15 .rodata) & vtable (_ZTV @ 0x003da2f8, 96B OBJECT GLOBAL sec15 .rodata: primary 14 slots + secondary CommListener +8 group below)
+#include <stdint.h>
+#include <string>
+#include <QtCore/QMetaObject>
+#include <QtCore/QString>
+#include <QtCore/QTimer>
+#include <QtCore/QFile>
+#include <QtCore/QObject>
+
+#include "ffsdk_CommServer.h"
+
+enum Icon_Type {
+    ICON_NONE = 0
+};
+enum Machine_Status {
+    MACHINE_IDLE = 0
+};
+class OrcaMulticast {
+public:
+    enum ConnectStatus { STATUS_NONE = 0 };
+};
+
 class ServerListener : public QObject /* +0x0 */, public ffsdk::CommServer::CommListener /* +0x8 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d9fb8, super=QObject via _ZN7QObject16staticMetaObjectE @ 0x006a14b8 16B .bss; qt_meta_stringdata_ServerListener @ 0x003d9fc8 443B LOCAL .rodata, qt_meta_data_ServerListener @ 0x003da184 320B LOCAL .rodata; 11 signals indices 0-10, slots slot_checkSendFile=11/slot_checkHeartBeat=12 per qt4-metaobjects.json)
 public:
@@ -30,10 +51,74 @@ public:
     //   signal: sig_showMemoryList()
     //   signal: sig_fileTransferProcessUpdated(int)
     //   signal: sig_changePrinterName()
+    void sig_cloudstartprint(QString _t1, bool _t2, bool _t3, bool _t4);
+    void sig_printAction(std::string _t1);
+    void sig_printSpeed(int _t1);
+    void sig_M601();
+    void sig_M602();
+    void sig_cloudDownloadProgressClose();
+    void sig_cloudDownloadProgressShow(QString _t1, QString _t2, bool _t3);
+    void sig_dialogOneButtonShow(Icon_Type _t1, QString _t2);
+    void sig_showMemoryList();
+    void sig_fileTransferProcessUpdated(int _t1);
+    void sig_changePrinterName();
 
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   slot_checkSendFile()
     //   slot:   slot_checkHeartBeat()
+    void slot_checkSendFile();
+    void slot_checkHeartBeat();
+
+    // Layout per polar_flash_client.cpp ServerListener (ctor
+    // @0xfa7e4: QObject 8B + CommListener vptr @+0x08, members
+    // @+0x0c; +0x14..+0x7b const char* status-name slots each
+    // ctor-stored with a distinct .rodata literal; bool @+0x7c
+    // per set/getMulticaseCntStatus strb/ldrb @0xfa770/@0xfa78e;
+    // m_printerName assign @0xfa7ac; QFile ctor/dtor @+0xa8;
+    // QTimer news @faithful faa44/faaa2; heatBeatMutex @+0xc8 per
+    // add.w in setHeatBeatValue). Member types here use real Qt
+    // headers; offsets identical to the canonical TU spelling.
+    static const QMetaObject staticMetaObject;
+    ServerListener();
+    ~ServerListener();
+    uint32_t m_listenerWord0c;      // +0x0c
+    uint32_t m_listenerWord10;      // +0x10
+    const char *m_statusNames[26];  // +0x14..+0x7b
+    bool m_multicastCntStatus;      // +0x7c
+    uint8_t pad1[0x03];             // +0x7d..+0x7f
+    OrcaMulticast *m_multicast;     // +0x80
+    std::string m_printerName;      // +0x84
+    std::string m_string88;         // +0x88
+    uint32_t m_word8c;              // +0x8c
+    void *m_pair90[2];              // +0x90..+0x97
+    void *m_pair98[2];              // +0x98..+0x9f
+    void *m_pairA0[2];              // +0xa0..+0xa7
+    QFile m_file;                   // +0xa8..+0xb3
+    QTimer *m_timerA;               // +0xb4
+    QTimer *m_timerB;               // +0xb8
+    int m_heatBeatValue;            // +0xbc
+    uint32_t m_wordC0;              // +0xc0
+    uint32_t m_wordC4;              // +0xc4
+    // ffsdk::Mutex (pthread_mutex_t 24B) per polar_flash_client.cpp.
+    struct MutexStorage { uint8_t bytes[0x18]; };
+    MutexStorage m_heatBeatMutex;   // +0xc8 (-> +0xe0)
+    MutexStorage m_multicastMutex;  // +0xe0 (-> +0xf8)
+    uint8_t padF8[0x18];            // +0xf8..+0x10f
+    bool m_flag110;                 // +0x110
+    uint8_t pad111[0x03];           // +0x111..+0x113
+    uint32_t m_word114;             // +0x114
+    QString m_qstring118;           // +0x118
+    void initOrcaMulticast();
+    void setHeatBeatValue();
+    int getHeatBeatValue();
+    void setMulticaseCntStatus(bool status);
+    bool getMulticaseCntStatus();
+    void changePrinterName(std::string name);
+    void setMulticaseStatus(OrcaMulticast::ConnectStatus status);
+    void setConnectMode(unsigned char mode);
+    void setBindStatus(unsigned char status);
+    virtual void cmdReceived(const std::string &ip, int port, const std::string &cmd, std::string &rsp, bool &handled);
+    virtual void dataReceived(const char *data, int len, bool &ok);
 
     // --- Virtual table slots ---
     // slot[ 0] @ 0x0026a4ac: ServerListener::metaObject() const

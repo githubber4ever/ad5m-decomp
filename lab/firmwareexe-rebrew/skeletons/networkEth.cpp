@@ -1,5 +1,8 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'networkEth.cpp'
- * Total: 12 funcs (7,280 B), unmatched: 5 funcs */
+ * Total: 12 funcs (7,280 B), unmatched: 5 funcs
+ * Canonical layout: include/classes/NetworkEth.h
+ * (Ui_NetworkEth 6 slots +0x00..+0x14, ui +0x14, m_timer +0x18,
+ * instNetworkEth @0x6a2024; bodies in ff_batch11_dialogs.cpp). */
 
 // ADDRESS: 0x00032738
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0

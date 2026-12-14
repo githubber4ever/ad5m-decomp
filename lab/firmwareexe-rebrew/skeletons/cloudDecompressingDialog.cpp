@@ -1,5 +1,8 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'cloudDecompressingDialog.cpp'
- * Total: 8 funcs (2,454 B), unmatched: 3 funcs */
+ * Total: 8 funcs (2,454 B), unmatched: 3 funcs
+ * Canonical header: include/classes/CloudDecompressingDialog.h
+ * (QDialog, instCloudDecompressingDialog singleton; layout
+ * recovery is firstparty-matching lane). */
 
 // ADDRESS: 0x000395c4
 // SYMBOL: _GLOBAL__sub_I__ZN24CloudDecompressingDialog28instCloudDecompressingDialogE
