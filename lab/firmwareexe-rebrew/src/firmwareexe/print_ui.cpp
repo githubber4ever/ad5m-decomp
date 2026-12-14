@@ -620,13 +620,6 @@ void Print::on_chamberInc_clicked()
     resetChamberFan();
 }
 
-// ADDRESS: FIRMWAREEXE 0x001479d8
-// SYMBOL: _ZN5Print18completeDialogNextEv
-void Print::completeDialogNext()
-{
-    continuePrint();
-}
-
 // ADDRESS: FIRMWAREEXE 0x0013b0bc
 // SYMBOL: _ZN5Print26on_coolRightFanDec_clickedEv
 void Print::on_coolRightFanDec_clicked()
@@ -643,6 +636,13 @@ void Print::on_coolRightFanInc_clicked()
     m_coolFanFlag = true;
     m_coolFan = m_coolFan + 0.1;
     resetCoollingFan();
+}
+
+// ADDRESS: FIRMWAREEXE 0x001479d8
+// SYMBOL: _ZN5Print18completeDialogNextEv
+void Print::completeDialogNext()
+{
+    continuePrint();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026b8c4

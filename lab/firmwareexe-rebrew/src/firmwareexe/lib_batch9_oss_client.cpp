@@ -1,3 +1,4 @@
+// TU layout (consolidation anchor): OssClient library TU, 131 rows VA-contiguous 0x002de1fc..0x002e161c (all RELOC); keep whole. Print initPrintStep/trim in print_ui.cpp stay bound to ff_batch10_ui_core.cpp pending rehome.
 #include <stdint.h>
 #include <stddef.h>
 #include <string>
