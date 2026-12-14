@@ -335,7 +335,6 @@ int unzSetOffset64(unzFile file, ZPOS64_T offset)
 static int decrypt_byte(unsigned long *pkeys, const unsigned long *pcrc_32_tab)
 {
     unsigned temp;
-    (void)pcrc_32_tab;
     temp = ((unsigned)(*(pkeys + 2)) & 0xffff) | 2;
     return (int)(((temp * (temp ^ 1)) >> 8) & 0xff);
 }
