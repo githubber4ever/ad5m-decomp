@@ -29,8 +29,14 @@ import unittest
 
 
 BOOT0_OFFSET = 8192
+BOOT0_MIN_LENGTH = 512
+BOOT0_MAX_LENGTH = 256 * 1024
+# pack-stock-boot0.py pads to 0x2000/0x4000 then overwrites offset 16
+# with the padded length, so on disk the field is a multiple of 0x2000.
+BOOT0_MIN_ALIGNMENT = 0x2000
 CHECKSUM_STAMP = 0x5F0A6C39
 TOC_OFFSET = 12582912
+TOC_MAX_LENGTH = 8 * 1024 * 1024
 TOC_MAGIC = 0x89119800
 TOC_END_MAGIC = 0x3B45494D
 ITEM_END_MAGIC = 0x3B454949
@@ -43,8 +49,12 @@ OUTPUT_NAMES = {'u-boot': 'u-boot.bin', 'optee': 'optee.bin', 'dtb': 'dtb.bin'}
 
 class _Extractor:
     BOOT0_OFFSET = BOOT0_OFFSET
+    BOOT0_MIN_LENGTH = BOOT0_MIN_LENGTH
+    BOOT0_MAX_LENGTH = BOOT0_MAX_LENGTH
+    BOOT0_MIN_ALIGNMENT = BOOT0_MIN_ALIGNMENT
     CHECKSUM_STAMP = CHECKSUM_STAMP
     TOC_MAGIC = TOC_MAGIC
+    TOC_MAX_LENGTH = TOC_MAX_LENGTH
     MEMBERS = MEMBERS
     ITEM_SIZE = ITEM_SIZE
 
@@ -72,7 +82,14 @@ class _Extractor:
         if boot0[4:12] != b'eGON.BT0':
             raise ValueError('boot0: bad magic')
         stored, length = struct.unpack_from('<II', boot0, 12)
-        if length < 64 or length % 4 != 0 or length > 0x10000:
+        # Bounds mirror _verify_boot0 (build-stock-disk-image.py) and
+        # pack-stock-boot0.py: at least a full load header, at most the
+        # verifier ceiling, and a multiple of the packer's 0x2000 padding
+        # (on disk offset 16 holds padded length, not the alignment) --
+        # a shorter "valid" length would truncate the checksum region.
+        if (length < BOOT0_MIN_LENGTH or length % 4 != 0
+                or length > BOOT0_MAX_LENGTH
+                or length % BOOT0_MIN_ALIGNMENT != 0):
             raise ValueError('boot0: invalid length')
         if len(data) < BOOT0_OFFSET + length:
             raise ValueError('truncated: boot0 beyond end of image')
@@ -92,7 +109,8 @@ class _Extractor:
             raise ValueError('toc1: bad end magic')
         if items_nr != len(MEMBERS):
             raise ValueError('toc1: unexpected item count')
-        if toc_length < HEADER_STRUCT.size + items_nr * ITEM_SIZE or toc_length % 4 != 0:
+        if (toc_length < HEADER_STRUCT.size + items_nr * ITEM_SIZE
+                or toc_length % 4 != 0 or toc_length > TOC_MAX_LENGTH):
             raise ValueError('toc1: invalid length')
         if len(data) < TOC_OFFSET + toc_length:
             raise ValueError('truncated: toc1 beyond end of image')
@@ -110,6 +128,10 @@ class _Extractor:
             # Item wire order after the name (pack-stock-toc1.py):
             # data_offset, data_len, encrypt, type, run_addr, index.
             start, size, encrypt, mtype, run_addr = rec[1], rec[2], rec[3], rec[4], rec[5]
+            if size == 0:
+                # pack() refuses empty payloads; an empty member range is
+                # indistinguishable from a missing payload downstream.
+                raise ValueError(f'toc1: member {expected} has empty payload')
             if encrypt != 0 or run_addr != 0 or rec[6] != 0:
                 raise ValueError(f'toc1: member {expected} not a plain unencrypted item')
             if rec[-1] != ITEM_END_MAGIC:
@@ -159,9 +181,11 @@ def checksum(data, offset):
 
 
 def image():
-    boot0 = bytearray(256)
+    # 0x2000 matches pack-stock-boot0.py alignments and clears the
+    # _verify_boot0 512 B minimum; a 256 B fixture no longer extracts.
+    boot0 = bytearray(0x2000)
     boot0[4:12] = b'eGON.BT0'
-    struct.pack_into('<II', boot0, 16, len(boot0), 48)
+    struct.pack_into('<II', boot0, 12, 0, len(boot0))
     checksum(boot0, 12)
     toc = bytearray(4096)
     toc[:16] = b'sunxi-package\0\0\0'
@@ -218,9 +242,32 @@ class StockBootExtractTest(unittest.TestCase):
         self.assertFalse(self.output.exists())
 
     def test_boot0_length_rejected(self):
-        struct.pack_into('<I', self.boot0, 16, 0x20000)
+        # Each case keeps a valid checksum so only the length gate rejects.
+        for bad_length in (0x40004, 256, 512, 0x2004):
+            with self.subTest(length=hex(bad_length)):
+                boot0, _ = image()
+                struct.pack_into('<I', boot0, 16, bad_length)
+                checksum(boot0, 12)
+                self.boot0 = boot0
+                self.write()
+                output = self.root / f'ref-{bad_length:x}'
+                with self.assertRaisesRegex(ValueError, 'boot0: invalid length'):
+                    EXTRACTOR.extract(self.source, output)
+                self.assertFalse(output.exists())
+
+    def test_empty_member_rejected(self):
+        struct.pack_into('<I', self.toc, 64 + 64 + 4, 0)
+        checksum(self.toc, 20)
         self.write()
-        with self.assertRaisesRegex(ValueError, 'boot0: invalid length'):
+        with self.assertRaisesRegex(ValueError, 'empty payload'):
+            EXTRACTOR.extract(self.source, self.output)
+        self.assertFalse(self.output.exists())
+
+    def test_oversized_toc_length_rejected(self):
+        struct.pack_into('<I', self.toc, 36, EXTRACTOR.TOC_MAX_LENGTH + 4)
+        checksum(self.toc, 20)
+        self.write()
+        with self.assertRaisesRegex(ValueError, 'toc1: invalid length'):
             EXTRACTOR.extract(self.source, self.output)
         self.assertFalse(self.output.exists())
 
