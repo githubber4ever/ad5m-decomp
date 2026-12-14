@@ -374,6 +374,11 @@ def main() -> int:
     if output_resolved == input_resolved or input_resolved in output_resolved.parents:
         print(f"error: Output {args.output} is inside input directory {args.input_dir}; refusing to overwrite payload files", file=sys.stderr)
         return 1
+    # Auditing against the output itself would compare the just-written
+    # image to itself and always report a perfect match.
+    if args.audit is not None and args.audit.resolve() == output_resolved:
+        print(f"error: --audit {args.audit} is the output file; refusing to audit the image against itself", file=sys.stderr)
+        return 1
 
     try:
         image = build_boot_resource(args.input_dir, stock_layout=args.stock_layout)

@@ -428,6 +428,11 @@ static void run_iap_download(void) {
                                 ((uint32_t)payload[off + 3U] << 24);
                 if (!flash_program_word(write_addr + off, word)) {
                     prog_ok = 0;
+                    /* Retry must re-erase this frame's pages: partially
+                     * programmed words cannot be restored by re-programming
+                     * (flash bits only go 1->0), so a plain retry would AND
+                     * the retry onto the partial data and ACK corrupt bytes. */
+                    erased_up_to = write_addr;
                     break;
                 }
             }
