@@ -134,9 +134,9 @@ class QLabel;
 namespace Ui {
 struct SetFanDialog {
     uint8_t pad_00[0x04];
-    QLabel *label_04; // +0x04 QLabel* per ff_batch11_dialogs.cpp Ui::SetFanDialog (fwd-declared)
+    QLabel *labelChamberFan; // +0x04 QLabel* per ff_batch11_dialogs.cpp Ui::SetFanDialog (fwd-declared)
     // (was void*: ptr-sized stub; chamber slots in that TU call
-    // ui->label_04->setText() -- see on_chamberDec/Inc @0x19a3d8+.
+    // ui->labelChamberFan->setText() -- see on_chamberDec/Inc @0x19a3d8+.
     // This TU touches no Ui member, so codegen is unchanged.)
 };
 }

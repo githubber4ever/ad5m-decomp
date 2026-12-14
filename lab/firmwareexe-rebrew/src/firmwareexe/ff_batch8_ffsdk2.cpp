@@ -40,6 +40,7 @@
 #include <vector>
 #include <algorithm>
 #include <functional>
+#include <time.h> // time_t (4B on ARM32) for ffupserver buildTime slots
 
 namespace ffsdk {
 
@@ -62,8 +63,13 @@ public:
 
 class CommServer {
 public:
+    // Canonical enumerators per ffsdk.cpp/ff_batch8_ffsdk.cpp/
+    // ff_batch10_o0_sdk.cpp: MODE_CMD=0 (mode()==MODE_CMD there,
+    // ctor @0x2724f0 stores 0 at +0x04) / MODE_DATA=1
+    // (setMode(MODE_DATA) there). Former MODE_NONE named same 0 slot.
     enum CommMode {
-        MODE_NONE = 0
+        MODE_CMD = 0,
+        MODE_DATA = 1
     };
 
     struct DeviceEvent;
@@ -126,7 +132,7 @@ void ffsdk::CommServer::notifyListener(const char *data, int len)
         m_listener->dataReceived(data, len, closed);
         if (closed) {
             fprintf(stderr, "src/CommServer.cpp[%d]: CommServer::notifyListener, endFlag: true\n", 142);
-            setMode(MODE_NONE);
+            setMode(MODE_CMD);
         }
     }
 }
@@ -296,7 +302,10 @@ struct StatusDetail {
     std::string support;           // +0x3c
     int printProgress;             // +0x40
     int duration;                  // +0x44
-    struct Pair { int a; int b; };
+    // Canonical Pair per ff_batch8_structs.cpp/ff_batch8_final_o0.cpp
+    // (status2json @0x2c875c CurTemps/TargetTemps int arrays):
+    // curTemps.{curTemp,targetTemp} / targetTemps likewise.
+    struct Pair { int curTemp; int targetTemp; };
     Pair curTemps;                 // +0x48
     Pair targetTemps;            // +0x50
     int platformCurTemp;         // +0x58
@@ -428,7 +437,7 @@ struct PkgVersionInfo {
     int patch;        // +0x0c
     int appId;        // +0x10
     int platform;     // +0x14
-    int buildTime;    // +0x18 time_t slot (4B on ARM32; <time.h> not included here)
+    time_t buildTime; // +0x18 (time_t, 4B ARM32/glibc-2.19; canonical ff_batch8_structs.cpp)
 };
 
 struct CheckParam {
@@ -467,7 +476,7 @@ struct DownloadParam {
 struct PackageInfo {
     PackageType type;              // +0x00
     int forceUpdate;               // +0x04
-    int buildTime;                 // +0x08 time_t slot (4B; <time.h> not included)
+    time_t buildTime;              // +0x08 (time_t, 4B ARM32/glibc-2.19; canonical ff_batch8_structs.cpp)
     std::string ver;               // +0x0c
     std::string md5;               // +0x10
     std::string url;               // +0x14
