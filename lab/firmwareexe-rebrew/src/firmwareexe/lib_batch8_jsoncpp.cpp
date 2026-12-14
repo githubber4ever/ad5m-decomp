@@ -248,24 +248,43 @@ private:
     Kind kind_;
 };
 
-class StyledWriter {
+class Writer {
 public:
+    // _ZTVN4Json6WriterE @0x6168f0 (20B): 0,_ZTIN4Json6WriterE
+    // @0x6169c0 (8B, no base),0,0,__cxa_pure_virtual -- pure
+    // virtual dtor + pure write(Value) at word4. Declaration-only:
+    // D1/C1 bodies in lib_batch7_jsoncpp.cpp (WriterD1 @0x2c304c
+    // stores vptr only, no members).
+    virtual ~Writer() = 0;
+    virtual std::string write(const Value &root) = 0;
+};
+
+class StyledWriter : public Writer {
+public:
+    // _ZTIN4Json12StyledWriterE @0x61697c (12B) base=_ZTI6Writer;
+    // _ZTVN4Json12StyledWriterE @0x6168c0 (20B): word4=
+    // _ZN4Json12StyledWriter5writeERKNS_5ValueE. D1 @0x2c7000:
+    // vptr@0, indentString_ dtor@20, document_ dtor@16,
+    // vector dtor@4 (childValues_), bl WriterD1 -- so the former
+    // flat layout (childValues_@0, rightMargin_@12, document_@16)
+    // dropped the vptr word and shifted childValues_/rightMargin_;
+    // document_/indentString_ offsets coincidentally survived.
+    // C1 @0x2c34e0: WriterC1, vptr@0, vectorC1@4, stringC1@16
+    // (document_), stringC1@20 (indentString_), 74@24
+    // (rightMargin_), 3@28 (indentation_ bitfield word), 0@32
+    // (addChildValues_/indented_ bits). Former flat prefix put
+    // childValues_@0/rightMargin_@12/document_@16/indent@20.
+    std::string write(const Value &root);
     void writeIndent();
     void writeWithIndent(const std::string &value);
 private:
-    // Upstream jsoncpp StyledWriter (jsoncpp.cpp Ctor/writeIndent):
-    // document_ accumulated string, indentString_ current indent.
-    // Binary writeIndent @0x2c3e40: string ops at this+0x10
-    // (document_) and this+0x14 (indentString_); writeWithIndent
-    // @0x2c3eb4 appends to this+0x10. Prefix per upstream
-    // StyledWriter: childValues_ (Offsets vector, 0x0c) +0x00,
-    // rightMargin_ (uint32) +0x0c -- untouched by this TU, declared
-    // (not pad) so the layout is canonical; offsets unchanged.
-    struct Offsets { uint32_t m_; uint32_t n_; uint32_t index_; };
-    Offsets childValues_;  // +0x00 (12B vector payload in upstream)
-    uint32_t rightMargin_; // +0x0c
+    struct Offsets { uint32_t begin_; uint32_t end_; uint32_t capacity_; };
+    Offsets childValues_;  // +0x04 (12B vector payload)
     std::string document_;    // +0x10
     std::string indentString_; // +0x14 (writeIndent appends to this)
+    uint32_t rightMargin_; // +0x18 (74 in C1)
+    uint32_t tail_;        // +0x1c (3 in C1; bits word)
+    uint32_t bitsByte_;    // +0x20 (0 byte in C1; packed bits)
 };
 
 class StyledStreamWriter {
@@ -291,25 +310,37 @@ private:
     uint32_t bits_;               // +0x1c (addChildValues_:1 + indented_:1)
 };
 
-class BuiltStyledStreamWriter {
+class StreamWriter {
 public:
+    // _ZTVN4Json12StreamWriterE @0x616920 (20B): 0,ZTI@0x616a04
+    // (8B, no base),0,0,pure -- pure dtor + pure
+    // write(Value,ostream*) word4. C1 @0x2c5d54: vptr@0, 0@4
+    // (sout_). Declaration-only (bodies lib_batch7_jsoncpp.cpp).
+    virtual ~StreamWriter() = 0;
+    virtual void write(const Value &value, std::ostream *out) = 0;
+    class Factory {
+    public:
+        // _ZTVN4Json12StreamWriter7FactoryE @0x616938 (20B):
+        // 0,ZTI@0x616a24(8B),D1@0x2c5dc1,D0,pure newStreamWriter.
+        virtual ~Factory();
+        virtual StreamWriter *newStreamWriter() const = 0;
+    };
+private:
+    std::ostream *sout_; // +0x04 (StreamWriterC1 stores 0)
+};
+
+class BuiltStyledStreamWriter : public StreamWriter {
+public:
+    // _ZTIN4Json23BuiltStyledStreamWriterE @0x61694c (12B)
+    // base=_ZTIN4Json12StreamWriterE; _ZTV @0x6168a8 (20B) word4=
+    // write(Value,ostream*). C1 @0x2c4f10: StreamWriterC1, vptr@0,
+    // vector@8, indentString@20, 74@24, indentation@28, cs@32,
+    // colon@36, null@40, ending@44, bits@48, precisionType@52,
+    // precision@56. Former flat class (void* vptr_+sout_ prefix,
+    // no base, no virtuals) emitted no _ZTV/_ZTI for this class.
+    void write(const Value &value, std::ostream *out);
     void indent();
 private:
-    // Upstream jsoncpp.cpp BuiltStyledStreamWriter : StreamWriter
-    // (StreamWriter = vptr +0x00, sout_ +0x04; lib_batch7_jsoncpp.cpp
-    // canonical base): ChildValues childValues_ +0x08 (vector 0x0c),
-    // indentString_ +0x14, rightMargin_ +0x18, indentation_ +0x1c,
-    // cs_ +0x20, colonSymbol_ +0x24, nullSymbol_ +0x28,
-    // endingLineFeedSymbol_ +0x2c, bitfields addChildValues_:1/
-    // indented_:1/useSpecialFloats_:1 + precision_ word packed at
-    // +0x30 (writeWithIndent @0x2c59f8: ldrb [this+0x30], ubfx #1,#1
-    // = indented_ bit1). Former pad0_[20]/pad1_[16] hid those slots;
-    // former needIndent_ is the packed word, not a plain bool.
-    // Kept flat (no StreamWriter base) so indent() (+0x14/+0x1c only)
-    // codegen stays byte-identical; offsets unchanged: sout_ slot
-    // +0x04 inside the 20B prefix, tail words +0x20..+0x30 typed.
-    void *vptr_;                // +0x00 (StreamWriter vtable)
-    std::ostream *sout_;        // +0x04 (StreamWriter::sout_)
     struct ChildValues { uint32_t begin_; uint32_t end_; uint32_t capacity_; };
     ChildValues childValues_;     // +0x08 (vector<JSONCPP_STRING>, 12B)
     std::string indentString_;    // +0x14 (indent 0x2c5a40: this+20)
@@ -319,10 +350,17 @@ private:
     std::string colonSymbol_;     // +0x24
     std::string nullSymbol_;      // +0x28
     std::string endingLineFeedSymbol_; // +0x2c
-    uint32_t bits_;               // +0x30 (addChildValues_/indented_/useSpecialFloats_ bitfields + precision_)
+    uint32_t bits_;               // +0x30 (addChildValues_/indented_/useSpecialFloats_ bitfields)
+    uint32_t precisionType_;     // +0x34 (C1 @0x2c4fd2 stores arg here)
+    uint32_t precision_;         // +0x38 (C1 @0x2c4fda stores arg here)
 };
 
 class CharReader {
+    // Stock CharReader is abstract (ZTV @0x616588 20B: 0,0,0,pure
+    // -- pure dtor + pure parse word4); nested Factory below is
+    // the polymorphic surface this TU uses. Kept declaration-only
+    // (no members) so Factory mangling stays Json::CharReader::
+    // Factory without emitting a conflicting CharReader vtable.
 public:
     class Factory {
     public:
@@ -334,15 +372,6 @@ public:
         // (newCharReader, pure).
         virtual ~Factory();
         virtual CharReader *newCharReader() const = 0;
-    };
-};
-
-class StreamWriter {
-public:
-    class Factory {
-    public:
-        virtual ~Factory();
-        virtual StreamWriter *newStreamWriter() const = 0;
     };
 };
 class StreamWriterBuilder : public StreamWriter::Factory {
