@@ -21,6 +21,17 @@
 // of them here needs rebrew-functions.toml rebinding (outside scope);
 // this TU deliberately stays an 11-row VA-sorted subset, not the
 // whole original UpdateServerImpl.cpp TU.
+// Re-verified 2026-12-14 (scoped consolidation lane): splitting the
+// 8 UpdateServerImpl rows (@0x2cb548..0x2ce70c) from the 3
+// NetworkManager rows (@0x2d2740..0x2d2c08) into class-owned
+// update_server_impl.cpp / network_manager.cpp is blocked by the
+// same .cpp rebind barrier as ff_batch9_moc10.cpp (`source rehome`
+// without :NAME refuses C++ methods; with :NAME it rewrites
+// name/symbol to unqualified forms and the anchor check then skips
+// the rows; `source binding rebind` refuses .cpp replacements as
+// outside discovery roots). All 11 rows share -O0 -std=gnu++11, so
+// flags are compatible; the barrier is tooling, not layout. Keep
+// this VA-sorted subset until the toml-owning lane rebinds.
 
 #include <stdint.h>
 #include <stddef.h>

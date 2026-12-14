@@ -29,6 +29,14 @@
 // no unrestricted unions, so std::string/Json::Value slots stay 4B/24B
 // raw arrays. Note +0x268 is m_platformAppUrl (setPlatformAppUrl writes
 // raw+0x268 and raw+0x274), not ff_batch10_small's m_s0_copy.
+// Re-verified 2026-12-14 (scoped consolidation lane): renaming this
+// getter half to config.cpp (STT_FILE Config.cpp) is blocked by the
+// same .cpp rebind barrier as ff_batch9_moc10.cpp (`source rehome`
+// refuses Config::getPlatformAppUrl even for the current file;
+// `source binding rebind` refuses .cpp replacements as outside
+// discovery roots). Flags/layout are already documented above as
+// the reason getters/setters stay split; the rename additionally
+// needs the toml-owning lane. Keep the ff_batch8_config_get.cpp binding.
 #include <stdint.h>
 #include <stddef.h>
 #include <pthread.h>

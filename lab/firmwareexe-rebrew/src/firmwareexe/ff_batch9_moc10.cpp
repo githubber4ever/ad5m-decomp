@@ -19,6 +19,16 @@
 // and 0x0026d9b8 is then refused ("already belongs to 0x26d998").
 // Until the toml-owning lane rebinds both rows together, keep this
 // binding; test here 2/2 (0x26d998 RELOC, 0x26d9b8 EXACT).
+// Re-verified 2026-12-14 (scoped consolidation lane): file-rename +
+// short-name rehome of both VAs rewrites name/symbol to the
+// unqualified forms and rebrew test then skips both rows ("its
+// source's address anchor names another function"), and
+// `rebrew source binding rebind` refuses every .cpp replacement
+// ("outside the target/shared source discovery roots", reproduced
+// on the current ff_batch9_moc10.cpp and on moc_show_camera_picture.cpp
+// itself; C rebind on ioapi.c passes discovery). Plain
+// -O2/-std=gnu++11 and VA contiguity are not the barrier; the
+// .cpp discovery/rebind path is. Keep the ff_batch9_moc10.cpp binding.
 #include <stdint.h>
 
 // Real Qt 4.8.6 headers when built with the Qt include path (same
