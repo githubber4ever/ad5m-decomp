@@ -589,7 +589,7 @@ public:
     static CloudDownLoadProgress *instCloudDownLoadProgress;
 };
 
-class CloudDecompressingDialog : public QDialog { // _ZTI22CloudDecompressingDialog base _ZTI7QDialog
+class CloudDecompressingDialog : public QDialog { // _ZTI24CloudDecompressingDialog @0x3e8214 (12B OBJECT GLOBAL sec15) base _ZTI7QDialog
 public:
     // FirmwareExe .symtab: _ZN24CloudDecompressingDialog28instCloudDecompressingDialogE
     // @0x6a25c8 4B OBJECT GLOBAL .bss (same 4B singleton pattern as
