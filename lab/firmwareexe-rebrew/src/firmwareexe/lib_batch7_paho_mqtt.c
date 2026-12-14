@@ -5,7 +5,8 @@
 // freeMessage 0x3821a4 .. sleep 0x382900; Tree*/List* 0x3910e4..
 // 0x3975cc) -- collected here only because they share one verified
 // flag set, not VA contiguity: stock -O2 (rebrew-functions.toml
-// verification cflags for the 13 bound LIBRARY rows), with per-function
+// verification cflags for the 13 bound LIBRARY rows; 8 further rows
+// below are RELOC-verified, bind-source dry-run clean), with per-function
 // -O2 -fno-merge-constants -ffunction-sections at freeMessage
 // (0x3821a4) and sleep (0x382900) only -- see notes at those VAs.
 // (Upstream match-lib dry-run with -O3 -DNDEBUG -fPIC also matches
@@ -370,9 +371,10 @@ extern int Paho_thread_unlock_mutex(void *mutex);
 
 // MQTTAsync_lock_mutex/unlock_mutex (0x003829a8/0x003829cc, 36B each
 // in binary): bodies verified RELOC 36/36B via `rebrew test --va
-// <VA> --size 36` (8 further paho rows at 0x382020..0x382900 are
-// likewise RELOC-verified but lack file/kind=LIBRARY in toml --
-// binding them needs `library bind-source`, outside this lane).
+// <VA> --size 36` (8 further paho rows at 0x382020..0x3829cc are
+// likewise RELOC-verified; `library bind-source --dry-run` with
+// native _MQTTAsync_* symbols previews clean for all 8 -- apply
+// in metadata lane, toml outside this TU's scope).
 // ADDRESS: FIRMWAREEXE 0x003829a8
 void MQTTAsync_lock_mutex(void *mutex)
 {
