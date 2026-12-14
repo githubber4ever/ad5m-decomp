@@ -473,6 +473,16 @@ public:
     int value;
 };
 
+// UiLabel4 view per ff_batch7_ui.cpp (canonical OneLableDialog
+// ui type): widget@+0, label@+4; ctor new(8) @0xe4ae8 stored
+// at [this,#20] @0xe4afa, setLabelText @0xe48e0 ldr [this,#20]
+// then [ui,#4] -> QLabel::setText. Local spelling: this TU's
+// real-Qt build has no Ui::OneLableDialog declared elsewhere.
+struct UiLabel4_OneLable {
+    QWidget *widget; // +0x00 "widget" (setupUi store)
+    QLabel *label;   // +0x04 "label" (setLabelText @0xe48e0)
+};
+
 class OneLableDialog : public QDialog { // _ZTI14OneLableDialog base _ZTI7QDialog
 public:
     // ui +0x14 (ctor @0xe4afa str [r5,#20]; setLabelText @0xe48e0
@@ -480,7 +490,7 @@ public:
     // UiLabel4), QString message +0x18 (ctor @0xe4b00 str
     // shared_null @0x6a1598 at [r5,#24]); total 0x1c. No member
     // access here beyond construction; offsets unchanged.
-    void *ui;           // +0x14 (UiLabel4* in ff_batch7_ui.cpp)
+    UiLabel4_OneLable *ui; // +0x14 (UiLabel4* in ff_batch7_ui.cpp)
     QString m_message;  // +0x18 (ctor arg stored, shared_null init)
     static OneLableDialog *instOneLableDialog;
     OneLableDialog(QString msg, QWidget *parent = 0);
