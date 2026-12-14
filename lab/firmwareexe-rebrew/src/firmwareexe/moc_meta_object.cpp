@@ -6,6 +6,13 @@
 // qt_static_metacall dispatches live in ff_batch9_mocNN.cpp /
 // ff_batch10_net_cloud2.cpp, qt_metacall in moc_metacall.cpp and
 // qt_metacast in moc_metacast.cpp. Keep this TU metaObject-only (see below).
+// Consolidation verdict (verified, re-run): the one VA-contiguous
+// merge candidate in writable scope -- GuiderFilament metaObject
+// @0x0026d430 into ff_batch9_moc20.cpp (0x26d444/0x26d488, plain -O2,
+// STT_FILE moc_guiderFilament.cpp) -- was tested and refused by
+// rebrew ("address anchor conflicts with the stored source
+// binding"; `source rehome` refuses C++ rows). No bodies moved;
+// all 85 rows stay bound here.
 // First-party FlashForge FUNCTIONs: moc-generated metaObject()
 // accessors (moc_*.cpp counts as first-party per DEPENDENCIES.md),
 // not LIBRARY -- every row bound here is kind="FUNCTION" (85 RELOC).
