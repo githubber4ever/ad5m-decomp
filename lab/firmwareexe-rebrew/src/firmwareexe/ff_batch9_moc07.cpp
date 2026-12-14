@@ -128,6 +128,15 @@ void GuiderStart::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id,
 // when a same-TU qt_metacall calls it; declaration-only left a single
 // 26B body (EXTRACT_ERROR/SIZE_MISMATCH). Stock dispatcher anchor
 // 0x0026d408 stays in moc_metacall.cpp; no ADDRESS anchor here.
+// Consolidation re-verified 2026-12-14: stock moc_guiderStart TU is
+// VA-contiguous @0x0026d3a8..0x0026d408+38B (metaObject in
+// moc_meta_object.cpp, qt_metacast in moc_metacast.cpp), all plain
+// -O2. Folding qt_metacall here via `rebrew source rehome` moves the
+// toml binding but the row name `qt_metacall` then extracts as
+// `_qt_metacall` (EXTRACT_ERROR) and this plain-call body measures
+// NEAR_MATCHING 37/38B vs RELOC in moc_metacall.cpp, whose
+// __builtin_expect + qt_static_metacall_part0 shim spelling is
+// load-bearing. Keep split until rebrew keys C++ methods by symbol.
 int GuiderStart::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);

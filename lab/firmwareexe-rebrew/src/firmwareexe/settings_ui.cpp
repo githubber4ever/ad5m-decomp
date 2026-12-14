@@ -56,6 +56,13 @@
 // but sourceless in toml (no file=/kind= binding yet) — toml
 // owner to backfill; never match-lib or retag as LIBRARY. Every
 // bound row carries an ADDRESS anchor in this TU.
+// Consolidation re-verified 2026-12-14: `rebrew source rehome
+// --dry-run 0x000756d8=src/firmwareexe/settings_ui.cpp` (and
+// 0x7586c/0x75b14) errors "no function row at FIRMWAREEXE.0x756d8":
+// the three rows are size/status/verification-only sourceless
+// entries with no file= binding, so there is no row to rehome
+// until the toml owner backfills file/kind/symbol. Their bodies
+// already live in this TU under plain -O2; do not rebind by hand.
 #if 0
 #include <QtCore/QString>
 #include <QtCore/QMetaObject>

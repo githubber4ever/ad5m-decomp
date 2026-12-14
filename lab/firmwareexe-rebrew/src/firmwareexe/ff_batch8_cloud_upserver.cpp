@@ -16,7 +16,9 @@
 // share this file's -O0 flags and contiguous VA (0x002c7070..0x002d26e4), but
 // splitting this file into cloudclient.cpp/ffupserver.cpp needs `rebrew source
 // rehome`, which refuses C++ method names (see ff_batch8_singletons.cpp
-// header), so keep bindings here; do not merge -O2 rows in.
+// header; re-verified 2026-12-14: `rehome --dry-run
+// 0x002c738c=src/firmwareexe/ffupserver.cpp` errors "does not define
+// CloudClient::getTimeout"), so keep bindings here; do not merge -O2 rows in.
 // Consolidation re-verified 2026-12-14: CameraFacade::
 // qt_static_metacall @0x002715f4 binds in ff_batch8_app_helpers.cpp
 // (VA sits in the ffsdk -O0 cluster 0x002723f0-, not 0x002c738c-;
