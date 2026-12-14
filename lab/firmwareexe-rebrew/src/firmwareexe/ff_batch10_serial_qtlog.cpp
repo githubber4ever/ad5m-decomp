@@ -90,12 +90,22 @@ class Serial : public QObject {
 public:
     // Stock SMO _ZN6Serial16staticMetaObjectE @0x3d7ae8 (16B .rodata
     // sec15 OBJECT GLOBAL): {super _ZN7QObject16staticMetaObjectE
-    // @0x6a14b8, stringdata _ZL25qt_meta_stringdata_Serial @0x3d7af8
-    // (34B), data _ZL19qt_meta_data_Serial @0x3d7b1c (80B: 1 signal
+    // @0x6a14b8 (16B .bss sec26), stringdata
+    // _ZL25qt_meta_stringdata_Serial @0x3d7af8 (34B LOCAL),
+    // data _ZL19qt_meta_data_Serial @0x3d7b1c (80B LOCAL: header
+    // word4 methodCount=1, word5 methodsOffset=14, word13
+    // signalCount=1; sole method flags 0x05 signal,
     // `sig_bedMesh(QString)` at meta word14 name offset 12; `msg`
     // at stringdata offset 8 is that record's tag string, word15),
-    // extra @0x3d7bb8}. Decl only here (ctor TU, cf.
-    // moc_meta_object.cpp metaObject()): definition owned by moc TU.
+    // extradata _ZN6Serial25staticMetaObjectExtraDataE @0x3d7bb8
+    // (8B GLOBAL HIDDEN .rodata: {0, null}). _ZTI6Serial @0x3d7b74
+    // (12B __si_class_type_info, name _ZTS6Serial @0x3d7b6c 8B)
+    // base _ZTI7QObject @0x6a1278; _ZTV6Serial @0x3d7b80 (56B:
+    // offset-to-top 0, _ZTI, D1/D0, then 7 inherited QObject slots
+    // -- metaObject/qt_metacast/qt_metacall are slots 0-2 before
+    // the dtors in the address-point layout). Decl only here
+    // (ctor TU, cf. moc_meta_object.cpp metaObject()): definition
+    // owned by moc TU.
     static const QMetaObject staticMetaObject;
     int m_fd;                    // +0x08
     std::string m_dev;           // +0x0c

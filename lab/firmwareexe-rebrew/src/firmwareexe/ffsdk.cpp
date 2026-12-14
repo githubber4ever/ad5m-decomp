@@ -314,9 +314,13 @@ Mutex *ffsdk::MutexLocker::mutex() const
     return m_mutex;
 }
 
-// _ZN5ffsdk13NetworkServer8crcTableE: GLOBAL OBJECT @0x6a2808, .bss
-// (ndx 26), 1024B = uint32_t[256]; NetworkServer ctor fills it and
-// crc32 loads 0x6a2808 via MOVW/MOVT. No g_crc32_table symbol exists.
+// _ZN5ffsdk13NetworkServer8crcTableE: OBJECT GLOBAL @0x6a2808, .bss
+// (ndx 26), size 1024B = uint32_t[256] (uint32_t == unsigned int on
+// ARM32, so the ff_batch9_o0_sdk2.cpp `unsigned int crcTable[256]`
+// spelling mangles identically); NetworkServer ctor fills it and
+// crc32 loads 0x6a2808 via MOVW/MOVT. No g_crc32_table symbol
+// exists. Decl only here: definition (zero-init .bss, no atexit)
+// lives with the ctor TU, cf. ff_batch9_o0_sdk2.cpp.
 class NetworkServer : public CommServer {
 public:
     static uint32_t crcTable[256];

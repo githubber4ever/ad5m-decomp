@@ -74,16 +74,26 @@ struct UiDelayDialog {
 
 class DelayDialog : public QDialog {
 public:
-    // _ZN11DelayDialog16staticMetaObjectE @0x3e05f8 (16B .rodata,
-    // superdata _ZN7QDialog16staticMetaObjectE @0x6a14c8 .bss);
-    // _ZTI11DelayDialog @0x3e06d4 base _ZTI7QDialog @0x6a17f0.
+    // _ZN11DelayDialog16staticMetaObjectE @0x3e05f8 (16B .rodata sec15,
+    // GLOBAL): {super _ZN7QDialog16staticMetaObjectE @0x6a14c8 (.bss
+    // sec26, 16B), stringdata _ZL30qt_meta_stringdata_DelayDialog
+    // @0x3e0608 (67B), data _ZL24qt_meta_data_DelayDialog @0x3e064c
+    // (120B: header word4 methodCount=3, word5 methodsOffset=14,
+    // word13 signalCount=0; all 3 method flags 0x08=private slots),
+    // extradata _ZN11DelayDialog25staticMetaObjectExtraDataE @0x3e07e8};
+    // _ZTI11DelayDialog @0x3e06d4 (12B __si_class_type_info) base
+    // _ZTI7QDialog @0x6a17f0, name _ZTS11DelayDialog @0x3e06c8.
     static const QMetaObject staticMetaObject;
     // Singleton _ZN11DelayDialog15instDelayDialogE @0x6a2200 (4B .bss
     // sec26 OBJECT GLOBAL). Def below: no other TU defines it.
     // Stock _GLOBAL__sub_I__ZN11DelayDialog15instDelayDialogE
-    // @0x380ad (54B) is named for this symbol but inits ICON_PATH
-    // (_ZL9ICON_PATH @0x6a21fc, ":/res/icon/") + atexit of its
-    // QString dtor (@0x3ca11), not this zero-init pointer.
+    // @0x380ad (54B, odd thumb addr) is named for this symbol but
+    // its body inits _ZL9ICON_PATH @0x6a21fc (4B std::string rep,
+    // .bss) from the ":/res/icon/" literal @0x397850 via the
+    // QString ctor @0x2fce4 (@0x3ca11 is the QString dtor passed
+    // to __cxa_atexit @0x30ce4, not inlined here), not this
+    // zero-init pointer -- so instDelayDialog needs no initializer
+    // and no atexit registration in this TU.
     static DelayDialog *instDelayDialog;
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
@@ -102,8 +112,9 @@ public:
 };
 
 // _ZN11DelayDialog15instDelayDialogE: 4B .bss OBJECT GLOBAL @0x6a2200
-// (firmwareExe .symtab sec26). Zero-init pointer, no initializer;
-// stock TU's _GLOBAL__sub_I (@0x380ad) inits ICON_PATH, see above.
+// (firmwareExe .symtab sec26, size 4). Zero-init pointer, no
+// initializer; stock TU's _GLOBAL__sub_I (@0x380ad) inits
+// _ZL9ICON_PATH, see above.
 DelayDialog *DelayDialog::instDelayDialog;
 
 // ADDRESS: FIRMWAREEXE 0x0026d334

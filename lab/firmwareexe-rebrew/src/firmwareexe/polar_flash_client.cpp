@@ -223,7 +223,13 @@ public:
     int m_polarState; // +0x190
 
     void setMainMachineStatus(Machine_Status status);
-    static MainWindow *instMainWindow; // _ZN10MainWindow14instMainWindowE @0x6a1878, size 4, .bss
+    // _ZN10MainWindow14instMainWindowE: OBJECT GLOBAL @0x6a1878,
+    // .bss sec26, size 4 (MainWindow*). Decl only here (all TUs
+    // declare the same 4B pointer type; no void*/other-size
+    // spelling exists in .symtab); definition owned by the
+    // MainWindow TU (stock _GLOBAL__sub_I_...instMainWindowE
+    // @0x358f1, 390B).
+    static MainWindow *instMainWindow;
 };
 
 namespace ffsdk {
@@ -278,10 +284,19 @@ public:
 } // namespace ffsdk
 
 // _ZL33qt_meta_stringdata_ServerListener @0x3d9fc8 (.rodata, 443B):
-// full moc string table (methods 0-7 signals, 8-12 slots per
-// qt_meta_data_ServerListener @0x3da184, 13 methods). Only the
+// full moc string table (methods 0-10 signals, 11-12 slots per
+// qt_meta_data_ServerListener @0x3da184 header word13 signalCount=11,
+// word4 methodCount=13; method flags 0x05 signals 0-10, 0x0a slots
+// 11-12 -- verified from .rodata words at 0x3da1b8+). Only the
 // class-name prefix is named here; qt_metacast compares against
-// it, so trailing strings need no TU-local copy.
+// it, so trailing strings need no TU-local copy. QMetaObject
+// layout (16B .rodata sec15 @0x3d9fb8): {super _ZN7QObject16staticMetaObjectE
+// @0x6a14b8 (.bss), stringdata @0x3d9fc8, data @0x3da184,
+// extradata _ZN14ServerListener25staticMetaObjectExtraDataE @0x3da358}.
+// _ZTI14ServerListener @0x3da2d8 is 32B (not 12B): __si_class_type_info
+// base _ZTI7QObject @0x6a1278, then __vmi_class_type_info flag 2 with
+// bases _ZTI7QObject + _ZTI...CommListener @0x60ab18 (multiple
+// inheritance QObject+CommListener; primary vtable @0x3da2f8 96B).
 static const char qt_meta_stringdata_ServerListener[] = "ServerListener\0";
 
 class ServerListener : public QObject, public ffsdk::CommServer::CommListener {
@@ -562,6 +577,15 @@ int ServerListener::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 // FlashClient (flashclient.cpp + moc_flashclient.cpp, moc VA 0x0026a950+)
 // =========================================================================
 
+// _ZL30qt_meta_stringdata_FlashClient @0x3da390 (.rodata, 636B):
+// header word4 methodCount=22, word13 signalCount=11 (flags 0x05
+// methods 0-10 signals == activate indices 0-10 below, 0x0a slots
+// 11-21). SMO _ZN11FlashClient16staticMetaObjectE @0x3da380 (16B):
+// {super _ZN7QObject16staticMetaObjectE @0x6a14b8, stringdata
+// @0x3da390, data _ZL24qt_meta_data_FlashClient @0x3da60c (500B),
+// extradata _ZN11FlashClient25staticMetaObjectExtraDataE @0x3da858
+// (8B HIDDEN)}; _ZTI11FlashClient @0x3da810 (12B, _ZTS @0x3da800)
+// base _ZTI7QObject; _ZTV11FlashClient @0x3da820 (56B).
 static const char qt_meta_stringdata_FlashClient[] = "FlashClient\0";
 
 class FlashClient : public QObject {
@@ -811,6 +835,15 @@ int FlashClient::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 // PolarClient (polarclient.cpp + moc_polarclient.cpp, moc VA 0x0026c43c+)
 // =========================================================================
 
+// _ZL30qt_meta_stringdata_PolarClient @0x3de330 (.rodata, 762B):
+// header word4 methodCount=28, word13 signalCount=11 (flags 0x05
+// methods 0-10 signals == activate indices 0-10 below, 0x0a slots
+// 11-27). SMO _ZN11PolarClient16staticMetaObjectE @0x3de320 (16B):
+// {super _ZN7QObject16staticMetaObjectE @0x6a14b8, stringdata
+// @0x3de330, data _ZL24qt_meta_data_PolarClient @0x3de62c (620B),
+// extradata _ZN11PolarClient25staticMetaObjectExtraDataE @0x3de8f0
+// (8B HIDDEN)}; _ZTI11PolarClient @0x3de8a8 (12B, _ZTS @0x3de898)
+// base _ZTI7QObject; _ZTV11PolarClient @0x3de8b8 (56B).
 static const char qt_meta_stringdata_PolarClient[] = "PolarClient\0";
 
 class PolarClient : public QObject {

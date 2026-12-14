@@ -465,9 +465,12 @@ public:
     bool m_isTestServer;                                                      // +0xe2
     pthread_attr_t m_threadAttr;                                             // +0xe4 (36B)
 
-    // .bss 0x6a2cc8, 12B _ZN10ffupserver16UpdateServerImpl11httpHeadersE
-    // (vector<string>; ctor pushes Content-Type/Connection, canonical
-    // ff_batch10_o0_sdk2.cpp). Decl only: definition lives there.
+    // .bss sec26 @0x6a2cc8, OBJECT GLOBAL size 12B (= old-ABI
+    // std::vector<std::string> _M_start/_M_finish/_M_end_of_storage)
+    // _ZN10ffupserver16UpdateServerImpl11httpHeadersE (ctor pushes
+    // Content-Type/Connection, canonical ff_batch10_o0_sdk2.cpp;
+    // stock _GLOBAL__sub_I__ZN10ffupserver16UpdateServerImpl11httpHeadersE
+    // @0x2cef99 inits it). Decl only: definition lives there.
     static std::vector<std::string> httpHeaders;
 
     void setErrorCB(const std::function<void(int, const std::string &)> &cb);
