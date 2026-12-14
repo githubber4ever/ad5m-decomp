@@ -1,7 +1,14 @@
 #ifndef REBREW_SCAFFOLD_GUIDERWIFI_H
 #define REBREW_SCAFFOLD_GUIDERWIFI_H
 
-// Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e6928) & vtable (_ZTV @ 0x003e6938)
+// Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e6928, 12B OBJECT sec15
+// (.rodata)) & vtable (_ZTV @ 0x003e6938, 264B OBJECT sec15 (.rodata)).
+// Qt4 meta-object: staticMetaObject @0x003e64c0 (16B, sec15) =
+// {super _ZN7QDialog16staticMetaObjectE, stringdata
+// _ZL29qt_meta_stringdata_GuiderWifi @0x003e64d0 (555B, sec15),
+// data _ZL23qt_meta_data_GuiderWifi @0x003e66fc (540B, sec15;
+// rev6, methodCount 24, signalCount 1), extraData
+// _ZN10GuiderWifi25staticMetaObjectExtraDataE @0x003e6a40 (8B)}.
 class GuiderWifi : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e64c0, super=QDialog)
 public:
@@ -91,6 +98,17 @@ public:
     // slot[54] @ 0x00030754: QDialog::done(int)
     // slot[55] @ 0x0002f3a8: QDialog::accept()
     // slot[56] @ 0x0002f8fc: QDialog::reject()
+    // Secondary QPaintDevice vtable group (offset-to-top -8, for
+    // the QWidget subobject at +8; _ZTV10GuiderWifi @0x003e6938
+    // 264B OBJECT sec15 (.rodata) = 8B header + 57 primary +
+    // 8B secondary header + 5 entries):
+    // slot[57] @ 0xfffffff8: <secondary vtable: offset-to-top -8>
+    // slot[58] @ 0x003e6928: _ZTI10GuiderWifi
+    // slot[59] @ 0x00238fe4: non-virtual thunk to GuiderWifi::~GuiderWifi() [D1] (_ZThn8_N10GuiderWifiD1Ev)
+    // slot[60] @ 0x00239000: non-virtual thunk to GuiderWifi::~GuiderWifi() [D0] (_ZThn8_N10GuiderWifiD0Ev)
+    // slot[61] @ 0x0002e6e4: non-virtual thunk to QWidget::devType() const
+    // slot[62] @ 0x0002ebb8: non-virtual thunk to QWidget::paintEngine() const
+    // slot[63] @ 0x000303e8: non-virtual thunk to QWidget::metric(QPaintDevice::PaintDeviceMetric) const
 
     // --- Discovered methods (.symtab) ---
     // 0x00237600 (316 B) _ZN10GuiderWifi10doInitWifiEv
@@ -131,6 +149,10 @@ public:
     //   GuiderWifi::~GuiderWifi();
     // 0x00238fec (18 B) _ZN10GuiderWifiD0Ev
     //   GuiderWifi::~GuiderWifi();
+    // 0x00238fe4 (8 B) _ZThn8_N10GuiderWifiD1Ev
+    //   non-virtual thunk to GuiderWifi::~GuiderWifi();
+    // 0x00239000 (8 B) _ZThn8_N10GuiderWifiD0Ev
+    //   non-virtual thunk to GuiderWifi::~GuiderWifi();
     // 0x00239008 (1756 B) _ZN10GuiderWifi11itemClickedEP16QTableWidgetItem
     //   GuiderWifi::itemClicked(QTableWidgetItem*);
     // 0x002396e4 (436 B) _ZN10GuiderWifi8timerOutEv

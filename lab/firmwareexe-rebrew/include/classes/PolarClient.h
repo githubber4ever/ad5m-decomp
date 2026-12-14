@@ -1,7 +1,14 @@
 #ifndef REBREW_SCAFFOLD_POLARCLIENT_H
 #define REBREW_SCAFFOLD_POLARCLIENT_H
 
-// Auto-scaffolded from ELF RTTI (_ZTI @ 0x003de8a8) & vtable (_ZTV @ 0x003de8b8)
+// Auto-scaffolded from ELF RTTI (_ZTI @ 0x003de8a8, 12B OBJECT sec15
+// (.rodata)) & vtable (_ZTV @ 0x003de8b8, 56B OBJECT sec15 (.rodata)).
+// Qt4 meta-object: staticMetaObject @0x003de320 (16B, sec15) =
+// {super _ZN7QObject16staticMetaObjectE, stringdata
+// _ZL30qt_meta_stringdata_PolarClient @0x003de330 (762B, sec15),
+// data _ZL24qt_meta_data_PolarClient @0x003de62c (620B, sec15;
+// rev6, methodCount 28, signalCount 11), extraData
+// _ZN11PolarClient25staticMetaObjectExtraDataE @0x003de8f0 (8B)}.
 class PolarClient : public QObject /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003de320, super=QObject)
 public:

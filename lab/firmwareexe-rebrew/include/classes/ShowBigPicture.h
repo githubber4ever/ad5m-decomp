@@ -1,7 +1,14 @@
 #ifndef REBREW_SCAFFOLD_SHOWBIGPICTURE_H
 #define REBREW_SCAFFOLD_SHOWBIGPICTURE_H
 
-// Auto-scaffolded from ELF RTTI (_ZTI @ 0x003dee4c) & vtable (_ZTV @ 0x003dee58)
+// Auto-scaffolded from ELF RTTI (_ZTI @ 0x003dee4c, 12B OBJECT sec15
+// (.rodata)) & vtable (_ZTV @ 0x003dee58, 264B OBJECT sec15 (.rodata)).
+// Qt4 meta-object: staticMetaObject @0x003decc0 (16B, sec15) =
+// {super _ZN7QDialog16staticMetaObjectE, stringdata
+// _ZL33qt_meta_stringdata_ShowBigPicture @0x003decd0 (159B, sec15),
+// data _ZL27qt_meta_data_ShowBigPicture @0x003ded70 (200B, sec15;
+// rev6, methodCount 7, signalCount 2), extraData
+// _ZN14ShowBigPicture25staticMetaObjectExtraDataE @0x003def60 (8B)}.
 class ShowBigPicture : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003decc0, super=QDialog)
 public:
@@ -74,6 +81,17 @@ public:
     // slot[54] @ 0x00030754: QDialog::done(int)
     // slot[55] @ 0x0002f3a8: QDialog::accept()
     // slot[56] @ 0x0002f8fc: QDialog::reject()
+    // Secondary QPaintDevice vtable group (offset-to-top -8, for
+    // the QWidget subobject at +8; _ZTV14ShowBigPicture
+    // @0x003dee58 264B OBJECT sec15 (.rodata) = 8B header +
+    // 57 primary + 8B secondary header + 5 entries):
+    // slot[57] @ 0xfffffff8: <secondary vtable: offset-to-top -8>
+    // slot[58] @ 0x003dee4c: _ZTI14ShowBigPicture
+    // slot[59] @ 0x00176698: non-virtual thunk to ShowBigPicture::~ShowBigPicture() [D1] (_ZThn8_N14ShowBigPictureD1Ev)
+    // slot[60] @ 0x001766b4: non-virtual thunk to ShowBigPicture::~ShowBigPicture() [D0] (_ZThn8_N14ShowBigPictureD0Ev)
+    // slot[61] @ 0x0002e6e4: non-virtual thunk to QWidget::devType() const
+    // slot[62] @ 0x0002ebb8: non-virtual thunk to QWidget::paintEngine() const
+    // slot[63] @ 0x000303e8: non-virtual thunk to QWidget::metric(QPaintDevice::PaintDeviceMetric) const
 
     // --- Discovered methods (.symtab) ---
     // 0x00175f7c (4 B) _ZN14ShowBigPicture15on_back_clickedEv
@@ -96,6 +114,10 @@ public:
     //   ShowBigPicture::~ShowBigPicture();
     // 0x001766a0 (18 B) _ZN14ShowBigPictureD0Ev
     //   ShowBigPicture::~ShowBigPicture();
+    // 0x00176698 (8 B) _ZThn8_N14ShowBigPictureD1Ev
+    //   non-virtual thunk to ShowBigPicture::~ShowBigPicture();
+    // 0x001766b4 (8 B) _ZThn8_N14ShowBigPictureD0Ev
+    //   non-virtual thunk to ShowBigPicture::~ShowBigPicture();
     // 0x001766bc (1386 B) _ZN14ShowBigPictureC1E7QStringP7QWidget
     //   ShowBigPicture::ShowBigPicture(QString, QWidget*);
     // 0x001766bc (1386 B) _ZN14ShowBigPictureC2E7QStringP7QWidget

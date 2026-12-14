@@ -1,7 +1,10 @@
 #ifndef REBREW_SCAFFOLD_MQTT_DELIVERY_TOKEN_H
 #define REBREW_SCAFFOLD_MQTT_DELIVERY_TOKEN_H
 
-// Auto-scaffolded from ELF RTTI (_ZTI @ 0x0069e600) & vtable (_ZTV @ 0x0069e638)
+// Auto-scaffolded from ELF RTTI (_ZTI @ 0x0069e600, 12B OBJECT sec22
+// (.data.rel.ro)) & vtable (_ZTVN4mqtt14delivery_tokenE @ 0x0069e638,
+// 68B OBJECT sec22 (.data.rel.ro); weak, header+15 slots, no
+// secondary group)
 class mqtt::delivery_token : public mqtt::token /* +0x0 */ {
 public:
     // --- Virtual table slots ---

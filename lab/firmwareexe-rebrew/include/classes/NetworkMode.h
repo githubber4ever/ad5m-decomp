@@ -1,7 +1,14 @@
 #ifndef REBREW_SCAFFOLD_NETWORKMODE_H
 #define REBREW_SCAFFOLD_NETWORKMODE_H
 
-// Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e52f4) & vtable (_ZTV @ 0x003e5300)
+// Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e52f4, 12B OBJECT sec15
+// (.rodata)) & vtable (_ZTV @ 0x003e5300, 264B OBJECT sec15 (.rodata)).
+// Qt4 meta-object: staticMetaObject @0x003e5210 (16B, sec15) =
+// {super _ZN7QDialog16staticMetaObjectE, stringdata
+// _ZL30qt_meta_stringdata_NetworkMode @0x003e5220 (74B, sec15),
+// data _ZL24qt_meta_data_NetworkMode @0x003e526c (120B, sec15;
+// rev6, methodCount 3, signalCount 0), extraData
+// _ZN11NetworkMode25staticMetaObjectExtraDataE @0x003e5408 (8B)}.
 class NetworkMode : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e5210, super=QDialog)
 public:
@@ -68,6 +75,17 @@ public:
     // slot[54] @ 0x00030754: QDialog::done(int)
     // slot[55] @ 0x0002f3a8: QDialog::accept()
     // slot[56] @ 0x0002f8fc: QDialog::reject()
+    // Secondary QPaintDevice vtable group (offset-to-top -8, for
+    // the QWidget subobject at +8; _ZTV11NetworkMode @0x003e5300
+    // 264B OBJECT sec15 (.rodata) = 8B header + 57 primary +
+    // 8B secondary header + 5 entries):
+    // slot[57] @ 0xfffffff8: <secondary vtable: offset-to-top -8>
+    // slot[58] @ 0x003e52f4: _ZTI11NetworkMode
+    // slot[59] @ 0x001e6a50: non-virtual thunk to NetworkMode::~NetworkMode() [D1] (_ZThn8_N11NetworkModeD1Ev)
+    // slot[60] @ 0x001e6a6c: non-virtual thunk to NetworkMode::~NetworkMode() [D0] (_ZThn8_N11NetworkModeD0Ev)
+    // slot[61] @ 0x0002e6e4: non-virtual thunk to QWidget::devType() const
+    // slot[62] @ 0x0002ebb8: non-virtual thunk to QWidget::paintEngine() const
+    // slot[63] @ 0x000303e8: non-virtual thunk to QWidget::metric(QPaintDevice::PaintDeviceMetric) const
 
     // --- Discovered methods (.symtab) ---
     // 0x001e63a0 (414 B) _ZN11NetworkMode13createPrintIdEv
@@ -84,6 +102,10 @@ public:
     //   NetworkMode::~NetworkMode();
     // 0x001e6a58 (18 B) _ZN11NetworkModeD0Ev
     //   NetworkMode::~NetworkMode();
+    // 0x001e6a50 (8 B) _ZThn8_N11NetworkModeD1Ev
+    //   non-virtual thunk to NetworkMode::~NetworkMode();
+    // 0x001e6a6c (8 B) _ZThn8_N11NetworkModeD0Ev
+    //   non-virtual thunk to NetworkMode::~NetworkMode();
     // 0x001e6a74 (1216 B) _ZN11NetworkModeC2EP7QWidget
     //   NetworkMode::NetworkMode(QWidget*);
     // 0x001e6a74 (1216 B) _ZN11NetworkModeC1EP7QWidget
