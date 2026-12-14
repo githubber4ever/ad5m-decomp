@@ -30,14 +30,119 @@ public:
 };
 } // namespace ffsdk
 
-class QString {
-public:
-    void *d;
-    static void *fromAscii_helper(const char *str, int size);
-    QString(const char *str) : d(fromAscii_helper(str, -1)) {}
-    ~QString();
+#ifndef QT_NO_EXCEPTIONS
+#define QT_NO_EXCEPTIONS
+#endif
+#if defined(__has_include) && __has_include(<QtCore/QString>)
+#include <QtCore/QString>
+#include <QtCore/QTextStream>
+#include <QtCore/QDebug>
+#include <QtCore/QByteArray>
+#else
+// QBasicAtomicInt stub mirroring upstream qatomic semantics
+// (ref()/deref() via GCC __atomic builtins emit the stock
+// ldrex/add.w|sub.w/strex/teq loop with no inline asm here).
+struct QBasicAtomicInt {
+    int _v;
+    void ref() { __atomic_add_fetch(&_v, 1, __ATOMIC_RELAXED); }
+    bool deref() { return __atomic_sub_fetch(&_v, 1, __ATOMIC_RELAXED) != 0; }
+    operator int() const { return _v; }
 };
 
+void qFree(void *ptr);
+class QByteArray {
+public:
+    struct Data {
+        QBasicAtomicInt ref;
+        int alloc, size;
+        char *data;
+        char array[1];
+    };
+    Data *d;
+    static Data shared_null;
+    QByteArray() : d(&shared_null) { d->ref.ref(); }
+    ~QByteArray() { if (!d->ref.deref()) qFree(d); }
+    void realloc(int size);
+    void detach() { if (d->ref != 1 || d->data != d->array) realloc(d->size); }
+    char *data() { detach(); return d->data; }
+    const char *data() const { return d->data; }
+};
+class QString {
+public:
+    struct Data {
+        QBasicAtomicInt ref;
+        int alloc, size;
+        void *data;
+    };
+    Data *d; // +0x00 (4B, qstring.h Data*)
+    static Data shared_null;
+    QString() : d(&shared_null) { d->ref.ref(); }
+    static void *fromAscii_helper(const char *str, int size);
+    QString(const char *str) : d((Data *)fromAscii_helper(str, -1)) {}
+    static QString fromAscii(const char *str, int size = -1);
+    static void free(Data *p);
+    QByteArray toLocal8Bit() const;
+    ~QString() { if (!d->ref.deref()) free(d); }
+};
+
+// qCritical()/QDebug inline expansions (upstream qdebug.h under
+// QT_NO_EXCEPTIONS: stock ~QDebug has cleanup-only landing pads).
+// Layout matches upstream: QTextStream 8B (vptr+d_ptr), Stream
+// 24B {ts,buffer,ref,type,space,message_output} with buffer+8,
+// ref+12, type+16, space+20, message_output+21 (new(24) in stock).
+enum QtMsgType { QtDebugMsg, QtWarningMsg, QtCriticalMsg, QtFatalMsg };
+template <typename Enum> class QFlags;
+template <typename Enum>
+class QFlags {
+public:
+    int i;
+    QFlags(Enum f) : i(f) {}
+    QFlags(const QFlags &f) : i(f.i) {}
+};
+class QIODevice {
+public:
+    enum OpenModeFlag { NotOpen = 0x0, ReadOnly = 0x1, WriteOnly = 0x2, ReadWrite = ReadOnly | WriteOnly };
+};
+class QTextStream {
+    void *vptr_;
+    void *d_ptr; // +0x04
+public:
+    QTextStream(QString *string, QFlags<QIODevice::OpenModeFlag> openMode);
+    ~QTextStream();
+    QTextStream &operator<<(const QString &s);
+    QTextStream &operator<<(const char *c);
+    QTextStream &operator<<(char c);
+};
+void qt_message_output(QtMsgType msgType, const char *msg);
+class QDebug {
+public:
+    struct Stream {
+        QTextStream ts;
+        QString buffer;
+        int ref;
+        QtMsgType type;
+        bool space;
+        bool message_output;
+        Stream(QtMsgType t) : ts(&buffer, QFlags<QIODevice::OpenModeFlag>(QIODevice::WriteOnly)), ref(1), type(t), space(true), message_output(true) {}
+    } *stream;
+    QDebug(QtMsgType t) : stream(new Stream(t)) {}
+    ~QDebug() {
+        if (!--stream->ref) {
+            if (stream->message_output) {
+                qt_message_output(stream->type, stream->buffer.toLocal8Bit().data());
+            }
+            delete stream;
+        }
+    }
+    QDebug &maybeSpace() { if (stream->space) stream->ts << ' '; return *this; }
+    QDebug &operator<<(const char *t) { stream->ts << QString::fromAscii(t); return maybeSpace(); }
+    QDebug &operator<<(bool t) { stream->ts << (t ? "true" : "false"); return maybeSpace(); }
+};
+static inline QDebug qCritical() { return QDebug(QtCriticalMsg); }
+static inline QDebug qDebug() { return QDebug(QtDebugMsg); }
+#endif
+
+#if !defined(__has_include) || !__has_include(<QtCore/QString>)
 template <typename T>
 class QList {
 public:
@@ -74,6 +179,7 @@ public:
     virtual void disconnectNotify(const char *signal);
     virtual int devType() const;
 };
+#endif
 class QWidget : public QObject {
 public:
     virtual void setVisible(bool visible); // vtable +0x34 (slot 13)
@@ -122,13 +228,6 @@ public:
     enum ProcessEventsFlag { AllEvents = 0x00 };
 };
 
-template <typename Enum>
-class QFlags {
-public:
-    int i;
-    QFlags(Enum f) : i(f) {}
-    QFlags(const QFlags &f) : i(f.i) {}
-};
 
 class QCoreApplication {
 public:
@@ -138,11 +237,40 @@ public:
 class QMainWindow : public QWidget {
 };
 
+class OutputHttp {
+public:
+    void clearStreamerClient();
+    void stopHttpServerPthread();
+};
+
+class Config {
+public:
+    void setCameraStatus(bool v);
+    void setCameraVideoStatus(bool v);
+};
+
+class GetConfigFile {
+public:
+    Config *configFile();
+};
+
+extern GetConfigFile *getConfigFile();
+
 class MainWindow : public QMainWindow { // _ZTI10MainWindow base _ZTI11QMainWindow
 public:
     static MainWindow *instMainWindow;
     bool getNetworkConnectStatus();
     bool sendRtmpH264Frame(unsigned char *data, int len);
+    // +0x16c word read as int by InputCamera::setRtmpStreamStatus
+    // @0x21eabc (ldr [inst,#0x16c] -> m_streamFlag); canonical
+    // MainWindow layout (main_window.cpp) spells the same slot
+    // RTMPControl* m_rtmpControl. 4B slot, identical offset.
+#if defined(__has_include) && __has_include(<QtCore/QString>)
+    uint8_t pad16c[0x164]; // real QObject head 8B vs stub 4B
+#else
+    uint8_t pad16c[0x168];
+#endif
+    int m_rtmpFlag; // +0x16c
 };
 
 struct CameraClientInfo {
@@ -394,7 +522,11 @@ void PlayCameraVideo::setEnableBtn(bool enable)
 // pad0 keeps m_rtmpStreamStatus at +0x20 (real QObject is 8B).
 class InputCamera : public QObject {
 public:
-    uint8_t pad0[0x1c];
+#if defined(__has_include) && __has_include(<QtCore/QString>)
+    uint8_t pad0[0x18]; // real QObject is 8B (vptr+d_ptr)
+#else
+    uint8_t pad0[0x1c]; // stub QObject is 4B (vptr only)
+#endif
     bool m_rtmpStreamStatus;    // +0x20
     uint8_t pad1[3];
     ffsdk::Mutex m_rtmpMutex;   // +0x24 (24B -> 0x3c)
@@ -449,6 +581,9 @@ public:
     bool getCameraThreadExited();
     void sendVideoStreamError();
     void sendFrame(unsigned char *data, int len);
+    void setRtmpStreamStatus(bool status);
+    void transforImageError(bool error);
+    void stopCamera();
 };
 
 // ADDRESS: FIRMWAREEXE 0x0021dc44
@@ -582,14 +717,41 @@ void InputCamera::sendFrame(unsigned char *data, int len)
     }
 }
 
+#if defined(__has_include) && __has_include(<QtCore/QString>)
+// ADDRESS: FIRMWAREEXE 0x0021e930
+// SYMBOL: _ZN11InputCamera19setRtmpStreamStatusEb
+void InputCamera::setRtmpStreamStatus(bool status)
+{
+    qDebug() << "../source/videoStreamer/InputCamera.cpp" << "setRtmpStreamStatus" << "isPush: " << status;
+    transforImageError(false);
+    m_rtmpMutex.lock();
+    if (status) {
+        m_canSendFrame = true;
+        m_rtmpStreamStatus = true;
+        m_streamFlag = MainWindow::instMainWindow->m_rtmpFlag;
+    } else {
+        m_canSendFrame = false;
+        m_rtmpStreamStatus = false;
+        m_streamFlag = 0;
+        sleep(1);
+    }
+    m_rtmpMutex.unlock();
+}
+#endif
+
 // _ZTI13CameraControl @0x3e5dd4 12B si_class (base _ZTI7QObject
 // @0x6a14d8), _ZTV13CameraControl @0x3e5de0 56 .rodata, SMO
 // @0x3e5d68 16B super QObject. Pad keeps m_inputCamera at +0x88.
 class CameraControl : public QObject {
 public:
-    uint8_t pad0[0x84];
+#if defined(__has_include) && __has_include(<QtCore/QString>)
+    uint8_t pad0[0x80]; // real QObject is 8B (vptr+d_ptr)
+#else
+    uint8_t pad0[0x84]; // stub QObject is 4B (vptr only)
+#endif
     InputCamera *m_inputCamera; // +0x88
-    uint8_t pad1[0x20];
+    OutputHttp *m_outputHttp;   // +0x8c (clear/closeCamera ldr [this,#0x8c])
+    uint8_t pad1[0x1c];
     bool m_stopSnapshot;        // +0xac
     uint8_t pad2[3];
     ffsdk::Mutex m_stopMutex;   // +0xb0
@@ -605,6 +767,8 @@ public:
     void clearCameraStreamer();
     void setRtmpStreamStatus(bool status);
     int openCamera();
+    void closeCamera();
+    void destroyInputAndOutputClass();
 };
 
 // ADDRESS: FIRMWAREEXE 0x0022f720
@@ -688,6 +852,40 @@ int CameraControl::setCameraCaptureWaitTime(int waitTime)
     return 0;
 }
 
+#if defined(__has_include) && __has_include(<QtCore/QString>)
+// ADDRESS: FIRMWAREEXE 0x0022f7c4
+// SYMBOL: _ZN13CameraControl19clearCameraStreamerEv
+void CameraControl::clearCameraStreamer()
+{
+    qCritical() << "../source/videoStreamer/CameraControl.cpp" << "clearCameraStreamer";
+    if (m_inputCamera && m_outputHttp) {
+        m_outputHttp->clearStreamerClient();
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0022fb14
+// SYMBOL: _ZN13CameraControl11closeCameraEv
+void CameraControl::closeCamera()
+{
+    qCritical() << "../source/videoStreamer/CameraControl.cpp" << "closeCamera";
+    if (m_inputCamera && m_outputHttp) {
+        m_outputHttp->stopHttpServerPthread();
+        m_inputCamera->stopCamera();
+        destroyInputAndOutputClass();
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0022fea8
+// SYMBOL: _ZN13CameraControl19setRtmpStreamStatusEb
+void CameraControl::setRtmpStreamStatus(bool status)
+{
+    qDebug() << "../source/videoStreamer/CameraControl.cpp" << "setRtmpStreamStatus" << "isPush: " << status;
+    if (m_inputCamera) {
+        m_inputCamera->setRtmpStreamStatus(status);
+    }
+}
+#endif
+
 // _ZTI12CameraFacade @0x3e5ef0 12B si_class (base _ZTI7QObject
 // @0x6a14d8), _ZTV12CameraFacade @0x3e5f00 56 .rodata, SMO
 // @0x3e5e20 16B super QObject. Pad keeps m_openMutex at +0x20.
@@ -705,7 +903,11 @@ public:
     // canonical offsets above. Tests below lock +0x98 byte via
     // m_runningMutex and +0x9c m_control. m_shotThreadStarted
     // (+0x9b) named per singletons (ctor strb 0 @0x230eb0).
+#if defined(__has_include) && __has_include(<QtCore/QString>)
+    // real QObject head is 8B; no pad needed
+#else
     uint8_t pad0[4];               // +0x04..+0x07 (stub d_ptr space)
+#endif
     ffsdk::Mutex pad_mtx0;         // +0x08 (unnamed Mutex slot; 24B -> +0x20)
     ffsdk::Mutex m_openMutex;      // +0x20 (24B -> 0x38)
     ffsdk::Mutex m_shotMutex;      // +0x38 (doShotPicture MutexLocker @0x231f26)
@@ -720,6 +922,7 @@ public:
     void sig_mainCameraStatus(bool status);
     void sig_cameraHappendError();
     void emitSigOpenCamera();
+    void emitSigCloseCamera();
     void emitSigOpenError();
     void clearCameraStreamer();
     void setCameraRunning(bool running);
@@ -728,6 +931,7 @@ public:
     bool getCameraErrorStatus();
     void cameraHappendError();
     int openCamera();
+    void closeCamera();
 };
 
 // ADDRESS: FIRMWAREEXE 0x00230f20
@@ -812,3 +1016,44 @@ int CameraFacade::openCamera()
     return ret;
 }
 
+
+#if defined(__has_include) && __has_include(<QtCore/QString>)
+// ADDRESS: FIRMWAREEXE 0x00230fb4
+// SYMBOL: _ZN12CameraFacade18emitSigCloseCameraEv
+void CameraFacade::emitSigCloseCamera()
+{
+    qDebug() << "../source/videoStreamer/CameraFacade.cpp" << "emitSigCloseCamera";
+    getConfigFile()->configFile()->setCameraStatus(false);
+    getConfigFile()->configFile()->setCameraVideoStatus(false);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0023115c
+// SYMBOL: _ZN12CameraFacade17emitSigOpenCameraEv
+void CameraFacade::emitSigOpenCamera()
+{
+    qDebug() << "../source/videoStreamer/CameraFacade.cpp" << "emitSigOpenCamera";
+    setCameraRunning(true);
+    getConfigFile()->configFile()->setCameraStatus(true);
+    m_control->stopShotnapPicture(false);
+    sig_mainCameraStatus(true);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00231364
+// SYMBOL: _ZN12CameraFacade11closeCameraEv
+void CameraFacade::closeCamera()
+{
+    qDebug() << "../source/videoStreamer/CameraFacade.cpp" << "closeCamera";
+    m_openMutex.lock();
+    m_runningMutex.lock();
+    m_cameraRunning = false;
+    m_runningMutex.unlock();
+    m_control->stopShotnapPicture(true);
+    if (m_control) {
+        m_control->closeCamera();
+    }
+    emitSigCloseCamera();
+    sync();
+    m_openMutex.unlock();
+}
+
+#endif

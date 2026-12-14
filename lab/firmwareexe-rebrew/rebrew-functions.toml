@@ -26275,26 +26275,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0021dc44".verification]
-source_hash = "7b5b98d58a23c3593161b4e96b4f0e23468ec6325f18e1d8a35e38989cd66b4d"
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
 reference_hash = "5ce24337e7a4d77bc8844e15761f3f5c0fff59c387f13045eca4f24f4c3723bc"
 reference_size = "92"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x21dc44"
 context_hash = ""
 defines = "(none)"
-input_hash = "1a76fc7485b05100175e210cafd73166066934d5bbced088d928e50a5f71c8c8"
+input_hash = "47a2b38d43765187540c8835547a6f9364f7602167a0b846b15c655ccd4806a5"
 aligned_pairs = 28
 target_instructions = 32
 candidate_instructions = 32
 hunks = 4
 similarity = 87.5
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
 ["FIRMWAREEXE.0x0021dca0"]
 size = 30
 file = "src/firmwareexe/camera_ui.cpp"
@@ -26307,26 +26307,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0021dca0".verification]
-source_hash = "7b5b98d58a23c3593161b4e96b4f0e23468ec6325f18e1d8a35e38989cd66b4d"
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
 reference_hash = "e7afbdd2da4b01870c5cb150a76f69a0b88b4a46e93a695327101aecdee672b7"
 reference_size = "30"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x21dca0"
 context_hash = ""
 defines = "(none)"
-input_hash = "f49b9ddfcf9a24bf72862fa009092f8d2f2cc77560f17df865e59d520bdc95d6"
+input_hash = "7a6854143deb306cfbde3bce3262f1d976a517c913133cfd7473a218ef910d65"
 aligned_pairs = 9
 target_instructions = 11
 candidate_instructions = 11
 hunks = 2
 similarity = 81.818181
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
 ["FIRMWAREEXE.0x0021dcc0"]
 size = 30
 file = "src/firmwareexe/camera_ui.cpp"
@@ -26339,26 +26339,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0021dcc0".verification]
-source_hash = "7b5b98d58a23c3593161b4e96b4f0e23468ec6325f18e1d8a35e38989cd66b4d"
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
 reference_hash = "5d418b79a373ad7e4770a91180fac8e225cd3a2eb6e2db092bd22931224d67e0"
 reference_size = "30"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x21dcc0"
 context_hash = ""
 defines = "(none)"
-input_hash = "2e854fbf134096d0cc1b10e14496773f12d0a3608bbc08241e3a20c8884044a0"
+input_hash = "349f9f14437f7eeccce8abeabfbf5a26cd1a08688f5320cdf54f2ebe20782b17"
 aligned_pairs = 8
 target_instructions = 10
 candidate_instructions = 10
 hunks = 2
 similarity = 80.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
 ["FIRMWAREEXE.0x0021dce0"]
 size = 28
 file = "src/firmwareexe/camera_ui.cpp"
@@ -26371,26 +26371,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0021dce0".verification]
-source_hash = "7b5b98d58a23c3593161b4e96b4f0e23468ec6325f18e1d8a35e38989cd66b4d"
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
 reference_hash = "0c47f8d2d8e1f3128db7620569fee2726780eb18939d39c9a0b8bcf5881e7c93"
 reference_size = "28"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x21dce0"
 context_hash = ""
 defines = "(none)"
-input_hash = "f4fed33558ac664ce35e32b513597f941aa0dd4566e593b49ed70c226935424c"
+input_hash = "85e50f073abeda04d1001eec234092c5c2e85a1ef28a70cbf4844190518f9d9c"
 aligned_pairs = 8
 target_instructions = 10
 candidate_instructions = 10
 hunks = 2
 similarity = 80.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
 ["FIRMWAREEXE.0x0021ded8"]
 size = 30
 file = "src/firmwareexe/camera_ui.cpp"
@@ -26403,26 +26403,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0021ded8".verification]
-source_hash = "7b5b98d58a23c3593161b4e96b4f0e23468ec6325f18e1d8a35e38989cd66b4d"
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
 reference_hash = "b313eb181393acc81aec9a242f3bec4923ccb6178e57437184b249ad1c468e16"
 reference_size = "30"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x21ded8"
 context_hash = ""
 defines = "(none)"
-input_hash = "0a4d50fc3cd586a7d1ac478f0f9a0c80816b65d280ef7413de9fd3be580d9390"
+input_hash = "0abaa0e6f810d5e9d5ded19bc5841a01e12cb1482265e936c4624b37bad122c2"
 aligned_pairs = 8
 target_instructions = 10
 candidate_instructions = 10
 hunks = 2
 similarity = 80.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
 ["FIRMWAREEXE.0x0021def8"]
 size = 28
 file = "src/firmwareexe/camera_ui.cpp"
@@ -26435,26 +26435,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0021def8".verification]
-source_hash = "7b5b98d58a23c3593161b4e96b4f0e23468ec6325f18e1d8a35e38989cd66b4d"
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
 reference_hash = "c51c7f72632a540f5ca87bae53c063d9be9b597c81d8cb0c33adb7ac4cb72068"
 reference_size = "28"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x21def8"
 context_hash = ""
 defines = "(none)"
-input_hash = "9e3b8bcd3ee7648d93a6af96b6cfca0c334c3f7c4e5160e2c4b423b327a0e7c2"
+input_hash = "4247f183db48fb07ba9c2e54f8c5458995ee2804e7705af273369191afceb3aa"
 aligned_pairs = 8
 target_instructions = 10
 candidate_instructions = 10
 hunks = 2
 similarity = 80.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
 ["FIRMWAREEXE.0x0021df14"]
 size = 28
 file = "src/firmwareexe/camera_ui.cpp"
@@ -26467,26 +26467,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0021df14".verification]
-source_hash = "7b5b98d58a23c3593161b4e96b4f0e23468ec6325f18e1d8a35e38989cd66b4d"
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
 reference_hash = "6dcbcb6501e3b2366b2268c0dea286fa479084b810343eff06a1f2f1eb32e22b"
 reference_size = "28"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x21df14"
 context_hash = ""
 defines = "(none)"
-input_hash = "0b5f6c39e83c10c741ee404802a515f99cb116a2ae4921e6f754eff019340477"
+input_hash = "9e6768a7383a6e892074d198420f21e30b3e490202ea4f5fa391621614f02f47"
 aligned_pairs = 10
 target_instructions = 10
 candidate_instructions = 10
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
 ["FIRMWAREEXE.0x0021df30"]
 size = 28
 file = "src/firmwareexe/camera_ui.cpp"
@@ -26499,26 +26499,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0021df30".verification]
-source_hash = "7b5b98d58a23c3593161b4e96b4f0e23468ec6325f18e1d8a35e38989cd66b4d"
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
 reference_hash = "9ac62eae93f01d1957ab9742a192924411215d9c196b646c552023d8f0f9b9fd"
 reference_size = "28"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x21df30"
 context_hash = ""
 defines = "(none)"
-input_hash = "f80abcd6ea56b942278de13690d982b575ed2cf365793582f4bec46bcf921caf"
+input_hash = "d56b66eb6468789e0bf27eddbde8f22eb73361b09d710ec6f5ffd800f72f7b85"
 aligned_pairs = 10
 target_instructions = 10
 candidate_instructions = 10
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
 ["FIRMWAREEXE.0x0021df4c"]
 size = 28
 file = "src/firmwareexe/camera_ui.cpp"
@@ -26531,26 +26531,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0021df4c".verification]
-source_hash = "7b5b98d58a23c3593161b4e96b4f0e23468ec6325f18e1d8a35e38989cd66b4d"
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
 reference_hash = "747f69ba6c9d7276fc6a43d02667bf9315797198e6627cae0833774ac9443470"
 reference_size = "28"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x21df4c"
 context_hash = ""
 defines = "(none)"
-input_hash = "2e906881553c2b6135678640e785c906d70d17f28c3059de2bdc1e5cdb15ebf2"
+input_hash = "380a4167afd07689d7dbe64657bb4a3262ee53cb7087027ba87588441a95f5eb"
 aligned_pairs = 10
 target_instructions = 10
 candidate_instructions = 10
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
 ["FIRMWAREEXE.0x0021df68"]
 size = 30
 file = "src/firmwareexe/camera_ui.cpp"
@@ -26563,26 +26563,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0021df68".verification]
-source_hash = "7b5b98d58a23c3593161b4e96b4f0e23468ec6325f18e1d8a35e38989cd66b4d"
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
 reference_hash = "f54c7a6cdd32ed9b95749cfbe11815249f8335cf56fc603a8e3d20d7c052d785"
 reference_size = "30"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x21df68"
 context_hash = ""
 defines = "(none)"
-input_hash = "755b2d40ce1902d7224a25078adfb10d9f5d7307db0a37e06d970db1933c20cd"
+input_hash = "9197ecfc6ecb7cce05249de63646a24a9d7342f98cbb4570d5064b759d3c37f1"
 aligned_pairs = 10
 target_instructions = 10
 candidate_instructions = 10
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
 ["FIRMWAREEXE.0x0021df88"]
 size = 28
 file = "src/firmwareexe/camera_ui.cpp"
@@ -26595,26 +26595,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0021df88".verification]
-source_hash = "7b5b98d58a23c3593161b4e96b4f0e23468ec6325f18e1d8a35e38989cd66b4d"
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
 reference_hash = "ed3e8ca46e961003ac88e599d6d7dbd7dafba64802d12cbde37acd7ddc2bd7cc"
 reference_size = "28"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x21df88"
 context_hash = ""
 defines = "(none)"
-input_hash = "a282800a9bb885d5f5cf5d430768a316f7ca0f1b26a5f0c8b9ce5702404f438c"
+input_hash = "3a28572cd88d756b4b5aac672340e71c228ee7be37e49d5ee524cce3d4b06230"
 aligned_pairs = 10
 target_instructions = 10
 candidate_instructions = 10
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
 ["FIRMWAREEXE.0x0021e8c8"]
 size = 104
 file = "src/firmwareexe/camera_ui.cpp"
@@ -26627,26 +26627,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0021e8c8".verification]
-source_hash = "7b5b98d58a23c3593161b4e96b4f0e23468ec6325f18e1d8a35e38989cd66b4d"
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
 reference_hash = "297e388c1e12841606887552549d45383de620d2f1b5467a862c59de6b65154c"
 reference_size = "104"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x21e8c8"
 context_hash = ""
 defines = "(none)"
-input_hash = "faf3af3ce00a4b657ccd2f0a536743f98481ae91cb6c4f3f4be8c5e247b7618b"
+input_hash = "9fab7577533ffd33359bd19b84556eafca956370f9d811151c1f320a3a461e29"
 aligned_pairs = 30
 target_instructions = 35
 candidate_instructions = 35
 hunks = 4
 similarity = 85.714285
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
 ["FIRMWAREEXE.0x0022f720"]
 size = 30
 file = "src/firmwareexe/camera_ui.cpp"
@@ -26659,26 +26659,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0022f720".verification]
-source_hash = "7b5b98d58a23c3593161b4e96b4f0e23468ec6325f18e1d8a35e38989cd66b4d"
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
 reference_hash = "26a00be4a8dd1ba25cfa5cdc7c1274bf23d28ee3b3adcc5e9f6ba54c64f2a312"
 reference_size = "30"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x22f720"
 context_hash = ""
 defines = "(none)"
-input_hash = "adf09039cb0b4ec921394efcfc1f03f070ac1fb26cb3c2fc4a54f187442d6145"
+input_hash = "1469c3072b23754dbca765b7787f3518d5c31d4515d286270e67681af353dd67"
 aligned_pairs = 10
 target_instructions = 10
 candidate_instructions = 10
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
 ["FIRMWAREEXE.0x0022f740"]
 size = 28
 file = "src/firmwareexe/camera_ui.cpp"
@@ -26691,26 +26691,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0022f740".verification]
-source_hash = "7b5b98d58a23c3593161b4e96b4f0e23468ec6325f18e1d8a35e38989cd66b4d"
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
 reference_hash = "fe7c71ac16bd6654af28aabcfe8dea6fe998532b9e3221544cf1698b3ab6220e"
 reference_size = "28"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x22f740"
 context_hash = ""
 defines = "(none)"
-input_hash = "7416d229526ca4e44437bc3fda4c3b3c8210728aeae29e5f8fdc92491813f4d1"
+input_hash = "c6e262441b33aa8053b696cd8576e07c67e7503f7d2379686b37045dc91a0cab"
 aligned_pairs = 10
 target_instructions = 10
 candidate_instructions = 10
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
 ["FIRMWAREEXE.0x0022f75c"]
 size = 12
 file = "src/firmwareexe/camera_ui.cpp"
@@ -26723,26 +26723,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0022f75c".verification]
-source_hash = "7b5b98d58a23c3593161b4e96b4f0e23468ec6325f18e1d8a35e38989cd66b4d"
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
 reference_hash = "2c7432844a7baf149fb05eb9a3f4ef987616915482272ac57107435bb4b227ae"
 reference_size = "12"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x22f75c"
 context_hash = ""
 defines = "(none)"
-input_hash = "2c3935b662b2726abf6b1e07be910bc0b923961b30fb4a96143ed00a7033cde1"
+input_hash = "097d174a962a92c26f0efa5f6156e57742fe136bdeff01a59323d2e92e96cf6c"
 aligned_pairs = 4
 target_instructions = 4
 candidate_instructions = 4
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
 ["FIRMWAREEXE.0x0022f768"]
 size = 12
 file = "src/firmwareexe/camera_ui.cpp"
@@ -26755,26 +26755,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0022f768".verification]
-source_hash = "7b5b98d58a23c3593161b4e96b4f0e23468ec6325f18e1d8a35e38989cd66b4d"
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
 reference_hash = "3318eb6c51249f3889f469566253797f95cba31f601bbde28c619284fff884b8"
 reference_size = "12"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x22f768"
 context_hash = ""
 defines = "(none)"
-input_hash = "b0a8026b7baa14d7c64a608088f13d4276985c5350c0db78317818a5b695ffc1"
+input_hash = "d9125c49842c51a1e040b027ac05c92fb62ee732355c51f6349c934ade27986b"
 aligned_pairs = 4
 target_instructions = 4
 candidate_instructions = 4
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
 ["FIRMWAREEXE.0x0022f774"]
 size = 20
 file = "src/firmwareexe/camera_ui.cpp"
@@ -26787,26 +26787,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0022f774".verification]
-source_hash = "7b5b98d58a23c3593161b4e96b4f0e23468ec6325f18e1d8a35e38989cd66b4d"
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
 reference_hash = "7a33304753c52569d05a491c2b0605e8aebb7f1d54fbae20066bcd8cf9812ea9"
 reference_size = "20"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x22f774"
 context_hash = ""
 defines = "(none)"
-input_hash = "2e4dc0ab45a61e52e10df34506adb28d1c42ffc2bc124c7d269b737418a36be2"
+input_hash = "030d97523df211bc453322336ee5639f0130ff78acc133cf03fd1e2a6480f499"
 aligned_pairs = 8
 target_instructions = 8
 candidate_instructions = 8
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
 ["FIRMWAREEXE.0x0022f788"]
 size = 20
 file = "src/firmwareexe/camera_ui.cpp"
@@ -26819,26 +26819,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0022f788".verification]
-source_hash = "7b5b98d58a23c3593161b4e96b4f0e23468ec6325f18e1d8a35e38989cd66b4d"
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
 reference_hash = "d21c17927ac5e71f1b33b01b3ce220d9ad65fb5537e026bb3bf507e52d129c9a"
 reference_size = "20"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x22f788"
 context_hash = ""
 defines = "(none)"
-input_hash = "7e65589070cf0de3e9f3cf8d2fceba202856a88a1ca83e7f4a4b1195a4a52b2a"
+input_hash = "3c19a6b1289d3639976596ecbb304ad33b671c3833542ff317dc74893289b9fd"
 aligned_pairs = 8
 target_instructions = 8
 candidate_instructions = 8
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
 ["FIRMWAREEXE.0x0022f79c"]
 size = 20
 file = "src/firmwareexe/camera_ui.cpp"
@@ -26851,26 +26851,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0022f79c".verification]
-source_hash = "7b5b98d58a23c3593161b4e96b4f0e23468ec6325f18e1d8a35e38989cd66b4d"
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
 reference_hash = "36d45f036c4b74e7e4228356efd854770f2e1feaeba283c790b4e4270ee5f94c"
 reference_size = "20"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x22f79c"
 context_hash = ""
 defines = "(none)"
-input_hash = "93de79143b61779eb8a26620e4396a646accb9d071c09d464e38ab21e9763b5a"
+input_hash = "4dc3353b8f228c0d28aa5675fff7b928814740e91ef57b3511a5a6bd438b441e"
 aligned_pairs = 8
 target_instructions = 8
 candidate_instructions = 8
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
 ["FIRMWAREEXE.0x0022f7b0"]
 size = 20
 file = "src/firmwareexe/camera_ui.cpp"
@@ -26883,26 +26883,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x0022f7b0".verification]
-source_hash = "7b5b98d58a23c3593161b4e96b4f0e23468ec6325f18e1d8a35e38989cd66b4d"
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
 reference_hash = "109dbe3e98a851faf1a43135e9bc220c57417085c93360fb18a6bc83d7a1b0ef"
 reference_size = "20"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x22f7b0"
 context_hash = ""
 defines = "(none)"
-input_hash = "82f2eddaf4f8a1caad98af6fd83cb908295f5a71abd1149332c5164ce3f4943c"
+input_hash = "ba983a98e22f4ac4e49b9f7509caf4db448684e3cccc16b46c253618454452a6"
 aligned_pairs = 8
 target_instructions = 8
 candidate_instructions = 8
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
 ["FIRMWAREEXE.0x00230f20"]
 size = 48
 file = "src/firmwareexe/camera_ui.cpp"
@@ -26915,26 +26915,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x00230f20".verification]
-source_hash = "7b5b98d58a23c3593161b4e96b4f0e23468ec6325f18e1d8a35e38989cd66b4d"
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
 reference_hash = "250108af3bd5669b45dc20356660cc2acdd83b98a5c774a576fd8fd5330639fa"
 reference_size = "48"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x230f20"
 context_hash = ""
 defines = "(none)"
-input_hash = "2b26c53fe14246667e6e13fa913c469a4dec4c524e6263ff772f5dc72de739d8"
+input_hash = "846e4a55d81d2e8d9e2138aabc63a185777eb2a00ea1ed02ac9adbd423ffc5cb"
 aligned_pairs = 16
 target_instructions = 16
 candidate_instructions = 16
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
 ["FIRMWAREEXE.0x00230f50"]
 size = 12
 file = "src/firmwareexe/camera_ui.cpp"
@@ -26947,26 +26947,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x00230f50".verification]
-source_hash = "7b5b98d58a23c3593161b4e96b4f0e23468ec6325f18e1d8a35e38989cd66b4d"
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
 reference_hash = "116be2f3e4e277e36b90b59199a7e5b724a66286ad38a76bb8b246b0ecf738f4"
 reference_size = "12"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x230f50"
 context_hash = ""
 defines = "(none)"
-input_hash = "f7a8f1d75f9952fc1d3e7a7da826802bd9d5aa2d3aadb998603a8de7fa5e5e08"
+input_hash = "7e1fe5dfdf113b7adaa044f81f803d5b799ec271098b38ba40c9928d07a700d2"
 aligned_pairs = 4
 target_instructions = 4
 candidate_instructions = 4
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
 ["FIRMWAREEXE.0x00230f5c"]
 size = 30
 file = "src/firmwareexe/camera_ui.cpp"
@@ -26979,26 +26979,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x00230f5c".verification]
-source_hash = "7b5b98d58a23c3593161b4e96b4f0e23468ec6325f18e1d8a35e38989cd66b4d"
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
 reference_hash = "4892234d047c1ea12a128e14a87770d67ef643e2d8ae4ffa1658175708e823a5"
 reference_size = "30"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x230f5c"
 context_hash = ""
 defines = "(none)"
-input_hash = "ee4764b8605951a29753196b0fd42529b617a72b719680033de5c62150a1e244"
+input_hash = "e1f39a8fba8d05e8faef9b53a16cd6df6369b5337a935e02296e3641cc30a556"
 aligned_pairs = 10
 target_instructions = 10
 candidate_instructions = 10
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
 ["FIRMWAREEXE.0x00230f7c"]
 size = 28
 file = "src/firmwareexe/camera_ui.cpp"
@@ -27011,26 +27011,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x00230f7c".verification]
-source_hash = "7b5b98d58a23c3593161b4e96b4f0e23468ec6325f18e1d8a35e38989cd66b4d"
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
 reference_hash = "e01c5ff52e9b591f4f2be7d97a082151fbf86003cb447426c2acd7888aecda18"
 reference_size = "28"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x230f7c"
 context_hash = ""
 defines = "(none)"
-input_hash = "458160109bd898ed8ac7c89600676661cab63fb65156e51d411771beea6f3171"
+input_hash = "7e3e6f7f52e7d70ad3fd2e329db9acd0a9dfdf9f42c9673c62f23a55595dcf3c"
 aligned_pairs = 10
 target_instructions = 10
 candidate_instructions = 10
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
 ["FIRMWAREEXE.0x00230f98"]
 size = 12
 file = "src/firmwareexe/camera_ui.cpp"
@@ -27043,26 +27043,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x00230f98".verification]
-source_hash = "7b5b98d58a23c3593161b4e96b4f0e23468ec6325f18e1d8a35e38989cd66b4d"
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
 reference_hash = "f59aea4a7f759f8c8dc809298c61fc973305b29905ac02fc6ac3234e46f34f8f"
 reference_size = "12"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x230f98"
 context_hash = ""
 defines = "(none)"
-input_hash = "b8f2d9072c5a55f599d618d7d4ed54b945192d35040ccf43c384b12eae3b1e03"
+input_hash = "7cb2db6e3f53ad3c1daf913c8136da45cc654d9db910702aa1c2838ad88599e9"
 aligned_pairs = 4
 target_instructions = 4
 candidate_instructions = 4
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
 ["FIRMWAREEXE.0x00230fa4"]
 size = 12
 file = "src/firmwareexe/camera_ui.cpp"
@@ -27075,26 +27075,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x00230fa4".verification]
-source_hash = "7b5b98d58a23c3593161b4e96b4f0e23468ec6325f18e1d8a35e38989cd66b4d"
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
 reference_hash = "c32cd6c89c270fc8a117031409601e2a7a27479a0327a8a93e50dca2319746ce"
 reference_size = "12"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x230fa4"
 context_hash = ""
 defines = "(none)"
-input_hash = "a2dd40741d804d2b2b5f508592c3a2400c7902c41d6ec638ad72904a9ea19092"
+input_hash = "3ea68c4c15c2b1c8cfde82f1f627e613d13d9908333133365ae2a12af93f889c"
 aligned_pairs = 4
 target_instructions = 4
 candidate_instructions = 4
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
 ["FIRMWAREEXE.0x00230fb0"]
 size = 4
 file = "src/firmwareexe/camera_ui.cpp"
@@ -27107,26 +27107,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x00230fb0".verification]
-source_hash = "7b5b98d58a23c3593161b4e96b4f0e23468ec6325f18e1d8a35e38989cd66b4d"
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
 reference_hash = "975c303473edf52961119a53cb2f517ab4dc16bdf448c01f76b9316dc1db224a"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x230fb0"
 context_hash = ""
 defines = "(none)"
-input_hash = "e0aef1b3bb348f055f0d29232e9134c0451ddefc0b44856f729c894904a99d77"
+input_hash = "c10c3c8373389f0a622f3a5f07e6b17a7fa64c6308a402a46eb455c5d76f3c84"
 aligned_pairs = 1
 target_instructions = 1
 candidate_instructions = 1
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
 ["FIRMWAREEXE.0x00231324"]
 size = 64
 file = "src/firmwareexe/camera_ui.cpp"
@@ -27139,26 +27139,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x00231324".verification]
-source_hash = "7b5b98d58a23c3593161b4e96b4f0e23468ec6325f18e1d8a35e38989cd66b4d"
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
 reference_hash = "d0af5d967eb27e6e877ceb26042bc60c3e864e7898f96c69d22de27763ab7a16"
 reference_size = "64"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x231324"
 context_hash = ""
 defines = "(none)"
-input_hash = "05c035c47b3ecc6bc6cdbc2d7b061da5756faea5e6edcf1a5943b6a43d779d30"
+input_hash = "bec221a2568fb5a10a8f7afad9f6e579ad6efea10b17773ed62928bf45611b82"
 aligned_pairs = 23
 target_instructions = 23
 candidate_instructions = 23
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:02+00:00"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
 ["FIRMWAREEXE.0x0016cc14"]
 size = 26
 file = "src/firmwareexe/camera_ui.cpp"
@@ -27171,26 +27171,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x0016cc14".verification]
-source_hash = "7b5b98d58a23c3593161b4e96b4f0e23468ec6325f18e1d8a35e38989cd66b4d"
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
 reference_hash = "d9d0aaaffbd2ef04f03210fedd1532e2a3a0b93dbe0ad53b836369190300c226"
 reference_size = "26"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x16cc14"
 context_hash = ""
 defines = "(none)"
-input_hash = "5b8eb766bd173433db7200ba3ebae59eb16e23c0714145a2be6836a349494539"
+input_hash = "955c7b4a506197a4f23ffb01a0079e6b25c9f0bc758157c0d41cb9fe275bfb36"
 aligned_pairs = 8
 target_instructions = 9
 candidate_instructions = 9
 hunks = 1
 similarity = 88.888888
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:01+00:00"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
 ["FIRMWAREEXE.0x0016cc30"]
 size = 28
 file = "src/firmwareexe/camera_ui.cpp"
@@ -27203,26 +27203,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x0016cc30".verification]
-source_hash = "7b5b98d58a23c3593161b4e96b4f0e23468ec6325f18e1d8a35e38989cd66b4d"
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
 reference_hash = "e5191df2d7f6202741e6673f0eb4037d2ac478656a633dcd936797e4f04dbbca"
 reference_size = "28"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x16cc30"
 context_hash = ""
 defines = "(none)"
-input_hash = "e738e79567c68bc055853f5769dbd85d411eb6c66f0e05a2b76524128e7abebf"
+input_hash = "cda2f5f8906992a5bfb81ad74f40ad274681b2be18a90835f92754f10f97b81d"
 aligned_pairs = 9
 target_instructions = 10
 candidate_instructions = 10
 hunks = 1
 similarity = 90.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:01+00:00"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
 ["FIRMWAREEXE.0x0016cc4c"]
 size = 46
 file = "src/firmwareexe/camera_ui.cpp"
@@ -27235,26 +27235,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x0016cc4c".verification]
-source_hash = "7b5b98d58a23c3593161b4e96b4f0e23468ec6325f18e1d8a35e38989cd66b4d"
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
 reference_hash = "85744348e670c3b32c9275d2808801126f08c44b10de05edf991a3d230b04779"
 reference_size = "46"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x16cc4c"
 context_hash = ""
 defines = "(none)"
-input_hash = "d2f0d543cd9d9bed57ccdfcbd5a97f10f21d1fed22a281dcb3407de85ee725f9"
+input_hash = "01144e2f8517c0b5a80caba9153cabe4804a725ead8f3a0bc00d7d873d8be124"
 aligned_pairs = 11
 target_instructions = 16
 candidate_instructions = 16
 hunks = 3
 similarity = 68.75
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:01+00:00"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
 ["FIRMWAREEXE.0x0016cca4"]
 size = 4
 file = "src/firmwareexe/camera_ui.cpp"
@@ -27267,26 +27267,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x0016cca4".verification]
-source_hash = "7b5b98d58a23c3593161b4e96b4f0e23468ec6325f18e1d8a35e38989cd66b4d"
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
 reference_hash = "3d8f27a8f7bc2d4f485a8023a54fa9528e1e37704afbf63098a0e0b99a3e7fca"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x16cca4"
 context_hash = ""
 defines = "(none)"
-input_hash = "0df19e0ba8d2f92227edb1a26cadf3c49de2d5b4da4c0b0baf3a353a32161fbe"
+input_hash = "d3c12d096a34dcc3137aaa09a046c397ecf7eb8179f85bdaac63a97c65b45a98"
 aligned_pairs = 1
 target_instructions = 1
 candidate_instructions = 1
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:01+00:00"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
 ["FIRMWAREEXE.0x0016cca8"]
 size = 4
 file = "src/firmwareexe/camera_ui.cpp"
@@ -27299,26 +27299,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x0016cca8".verification]
-source_hash = "7b5b98d58a23c3593161b4e96b4f0e23468ec6325f18e1d8a35e38989cd66b4d"
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
 reference_hash = "82f4f8187a805cbd8d59c0ce68df475a66a74bc669b2fe930da9e71feb7bed5b"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x16cca8"
 context_hash = ""
 defines = "(none)"
-input_hash = "e1671aeaaa7cdc054b0cebabcac9759c52a1599bb8b443232c4984c7a8204e2a"
+input_hash = "a01fc3c3abb565ce66fd4c7a0acc0da704b97477317c33de67cf4626b20844c8"
 aligned_pairs = 1
 target_instructions = 1
 candidate_instructions = 1
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:01+00:00"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
 ["FIRMWAREEXE.0x0016cfe0"]
 size = 84
 file = "src/firmwareexe/camera_ui.cpp"
@@ -27331,26 +27331,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x0016cfe0".verification]
-source_hash = "7b5b98d58a23c3593161b4e96b4f0e23468ec6325f18e1d8a35e38989cd66b4d"
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
 reference_hash = "e7948aeec130b140c2c78c5b90a7054c1c7bd2221454166fae5b2c9193b95749"
 reference_size = "84"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x16cfe0"
 context_hash = ""
 defines = "(none)"
-input_hash = "36059f7576f41865ecb02e777543fbf8c25e2f323cd9cad7f001ae055635f683"
+input_hash = "18fc75ad3ad1e1251cbc208c2a8bad2b182ff71e8d27afb622d57f1bb6b1ee78"
 aligned_pairs = 32
 target_instructions = 34
 candidate_instructions = 34
 hunks = 2
 similarity = 94.117647
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:01+00:00"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
 ["FIRMWAREEXE.0x0016d0a8"]
 size = 74
 file = "src/firmwareexe/camera_ui.cpp"
@@ -27363,26 +27363,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x0016d0a8".verification]
-source_hash = "7b5b98d58a23c3593161b4e96b4f0e23468ec6325f18e1d8a35e38989cd66b4d"
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
 reference_hash = "0f3b9fcce5bcb29e994de5a642a6b5ecb076e1eafcc9afe85adf156dfb4ecef7"
 reference_size = "74"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x16d0a8"
 context_hash = ""
 defines = "(none)"
-input_hash = "57c08efcb504ffa200fc72ae65d0ffd8462656b41f2924a6da9d56684bbf953d"
+input_hash = "e7a6ad891dc23bd93f709d43a78ded7c7de28842ebd21dea4ac4dd7add08889d"
 aligned_pairs = 27
 target_instructions = 29
 candidate_instructions = 29
 hunks = 2
 similarity = 93.103448
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:01+00:00"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
 ["FIRMWAREEXE.0x001725e0"]
 size = 4
 file = "src/firmwareexe/camera_ui.cpp"
@@ -27395,26 +27395,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x001725e0".verification]
-source_hash = "7b5b98d58a23c3593161b4e96b4f0e23468ec6325f18e1d8a35e38989cd66b4d"
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
 reference_hash = "6a6d0865bb1f9c00f1397de068b664092be94ff04aae84d39bb8eb880556df64"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x1725e0"
 context_hash = ""
 defines = "(none)"
-input_hash = "163424e0db42d985a58a3f0ee6a4f2aec15933fc7e6d8bbc9d7e334a1d85e0b7"
+input_hash = "8701ab697eac11c441621a4c7ba5fc4e3ee406a09a7f92dac97b1206de0703f2"
 aligned_pairs = 1
 target_instructions = 1
 candidate_instructions = 1
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:01+00:00"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
 ["FIRMWAREEXE.0x001726a8"]
 size = 4
 file = "src/firmwareexe/camera_ui.cpp"
@@ -27427,26 +27427,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x001726a8".verification]
-source_hash = "7b5b98d58a23c3593161b4e96b4f0e23468ec6325f18e1d8a35e38989cd66b4d"
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
 reference_hash = "6a6d0865bb1f9c00f1397de068b664092be94ff04aae84d39bb8eb880556df64"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x1726a8"
 context_hash = ""
 defines = "(none)"
-input_hash = "04e42fc3353e1cc782d6bed8b3b5d7aa503e2b1bd5236185fec83eeb238e7aa6"
+input_hash = "aedd50c121b963c31305bb79f0cb27ad9f0ee28221cbe6ab65a8385f03c9fea4"
 aligned_pairs = 1
 target_instructions = 1
 candidate_instructions = 1
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:01+00:00"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
 ["FIRMWAREEXE.0x001785e8"]
 size = 4
 file = "src/firmwareexe/camera_ui.cpp"
@@ -27459,26 +27459,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x001785e8".verification]
-source_hash = "7b5b98d58a23c3593161b4e96b4f0e23468ec6325f18e1d8a35e38989cd66b4d"
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
 reference_hash = "d4cdec0aee61ad2fbbbe330a7649b274cd26553255b069068205f8d0d9f6889d"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x1785e8"
 context_hash = ""
 defines = "(none)"
-input_hash = "41ff283efd4e1eeac8afb19f99dd8c9aef00be28152e97946ea336eecde42fb9"
+input_hash = "cc6f77fa02b9538d8bf66268e829c20193f46bf8217ab64414c687ec49c18375"
 aligned_pairs = 0
 target_instructions = 1
 candidate_instructions = 1
 hunks = 1
 similarity = 0.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:01+00:00"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
 ["FIRMWAREEXE.0x00178718"]
 size = 4
 file = "src/firmwareexe/camera_ui.cpp"
@@ -27491,26 +27491,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x00178718".verification]
-source_hash = "7b5b98d58a23c3593161b4e96b4f0e23468ec6325f18e1d8a35e38989cd66b4d"
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
 reference_hash = "e26a9a7602b1af1423353c26dea78801f958d6a4e799d92390c2256738a75f7c"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x178718"
 context_hash = ""
 defines = "(none)"
-input_hash = "32100249058a0601e09b7e52bc61214424af80e19a40ef404b36f9c9633ed05f"
+input_hash = "4cf173247291b0b93a4ca1a8806720f46a07cab3763a61a34291de277bb774a9"
 aligned_pairs = 1
 target_instructions = 1
 candidate_instructions = 1
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:01+00:00"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
 ["FIRMWAREEXE.0x0017871c"]
 size = 4
 file = "src/firmwareexe/camera_ui.cpp"
@@ -27523,26 +27523,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x0017871c".verification]
-source_hash = "7b5b98d58a23c3593161b4e96b4f0e23468ec6325f18e1d8a35e38989cd66b4d"
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
 reference_hash = "4439c31f779e733c5cc1397a89c682df506def5c1a406e321d84e9a91c227ef3"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x17871c"
 context_hash = ""
 defines = "(none)"
-input_hash = "0c2b30cd02bfe62ee1e01931f84d7313fe76e2ad948149a75c8b82462f7b1ef0"
+input_hash = "c71dd0e0bd80dd77b8f764d03a73e1bc8a5652e1535b62bb216448aa53e7380a"
 aligned_pairs = 1
 target_instructions = 1
 candidate_instructions = 1
 hunks = 0
 similarity = 100.0
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:01+00:00"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
 ["FIRMWAREEXE.0x001787f4"]
 size = 54
 file = "src/firmwareexe/camera_ui.cpp"
@@ -27555,26 +27555,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x001787f4".verification]
-source_hash = "7b5b98d58a23c3593161b4e96b4f0e23468ec6325f18e1d8a35e38989cd66b4d"
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
 reference_hash = "ae97cfd2f3bef3d481b267817f8a8d9ee1493b5c1d61e52d50678bcc9582e80d"
 reference_size = "54"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x1787f4"
 context_hash = ""
 defines = "(none)"
-input_hash = "49c6903512c443edcda0598235f30531a9fef7453c05234d1e78745426bbc23f"
+input_hash = "808bbb95fe9f9e7cc2481cafc2ca4aee8a8b96a03247f4c714cb857fd28fe03f"
 aligned_pairs = 17
 target_instructions = 21
 candidate_instructions = 21
 hunks = 3
 similarity = 80.95238
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:01+00:00"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
 ["FIRMWAREEXE.0x0017882c"]
 size = 48
 file = "src/firmwareexe/camera_ui.cpp"
@@ -27587,26 +27587,26 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:47+00:00"
 
 ["FIRMWAREEXE.0x0017882c".verification]
-source_hash = "7b5b98d58a23c3593161b4e96b4f0e23468ec6325f18e1d8a35e38989cd66b4d"
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
 reference_hash = "b697cec59628ca528367b4d8f965c64788bf01a49b08548e7b944d1bd557a7dd"
 reference_size = "48"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "de7a5479fc2248ad56daaf03761076879090840b13485a1c3b015ee950bd2ab8"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
 toolchain = "(default)"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
 module = "FIRMWAREEXE"
 va = "0x17882c"
 context_hash = ""
 defines = "(none)"
-input_hash = "012cb0106b1012aca990a49fe70af855228fe8c1ffc806d4d7c3a7f878764d17"
+input_hash = "e0c55a4085e614807f5640403d877802034207161daed72b06d621ee451d9194"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
 hunks = 4
 similarity = 78.947368
-writer = "verify"
 status = "RELOC"
-measured_at = "2026-12-13T06:57:01+00:00"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
 ["FIRMWAREEXE.0x0017d7d8"]
 size = 4
 file = "src/firmwareexe/printer_dialogs.cpp"
@@ -238358,3 +238358,243 @@ similarity = 80.405405
 status = "RELOC"
 writer = "test"
 measured_at = "2026-12-14T10:30:02+00:00"
+
+["FIRMWAREEXE.0x0022f7c4"]
+size = 414
+status = "RELOC"
+similarity = 80.536912
+updated_by = "test"
+updated_at = "2026-12-14T10:45:42+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
+
+["FIRMWAREEXE.0x0022f7c4".verification]
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
+reference_hash = "6aa215c2f8b42252bb0c1b09b3e77d04f24ad7a1e6221ba4e60280a595f9b2e6"
+reference_size = "414"
+headers_hash = "5b64141ffd0b5510844b4415d36a5941a0b931f62c01bdb8235ff83a2242ec11"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
+module = "FIRMWAREEXE"
+va = "0x22f7c4"
+context_hash = ""
+defines = "(none)"
+input_hash = "5e15b7095853c95d378b1c1ae267dc6fa8919030e6292fa59e018ac0bce66c5d"
+aligned_pairs = 120
+target_instructions = 149
+candidate_instructions = 149
+hunks = 25
+similarity = 80.536912
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
+
+[["FIRMWAREEXE.0x0022f7c4".status_history]]
+old_status = "SIZE_MISMATCH"
+new_status = "NEAR_MATCHING"
+changed_at = "2026-12-14T10:44:45.038681+00:00"
+updated_by = "test"
+
+[["FIRMWAREEXE.0x0022f7c4".status_history]]
+old_status = "NEAR_MATCHING"
+new_status = "RELOC"
+changed_at = "2026-12-14T10:45:42.817122+00:00"
+updated_by = "test"
+["FIRMWAREEXE.0x0022fb14"]
+size = 428
+status = "STUB"
+similarity = 80.51948
+updated_by = "test"
+updated_at = "2026-12-14T10:44:45+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
+
+["FIRMWAREEXE.0x0022fb14".verification]
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
+reference_hash = "194d49364f54163c14c301a552b3f6f95190d2d903be01e564bf0cc8b574e4ca"
+reference_size = "428"
+headers_hash = "5b64141ffd0b5510844b4415d36a5941a0b931f62c01bdb8235ff83a2242ec11"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
+module = "FIRMWAREEXE"
+va = "0x22fb14"
+context_hash = ""
+defines = "(none)"
+input_hash = "7ca0b0218765ce9a0fd37b34f7fe77429600a3fa6028263f914f4c194872dd23"
+aligned_pairs = 124
+target_instructions = 155
+candidate_instructions = 153
+hunks = 26
+similarity = 80.51948
+status = "STUB"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
+
+[["FIRMWAREEXE.0x0022fb14".status_history]]
+old_status = "SIZE_MISMATCH"
+new_status = "STUB"
+changed_at = "2026-12-14T10:44:45.039792+00:00"
+updated_by = "test"
+["FIRMWAREEXE.0x0022fea8"]
+size = 540
+status = "STUB"
+similarity = 75.703324
+updated_by = "test"
+updated_at = "2026-12-14T10:44:45+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
+
+["FIRMWAREEXE.0x0022fea8".verification]
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
+reference_hash = "69703b5399a2cba491a0de5d33c56873255c7d770df494ca0129fb4c392c69f0"
+reference_size = "540"
+headers_hash = "5b64141ffd0b5510844b4415d36a5941a0b931f62c01bdb8235ff83a2242ec11"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
+module = "FIRMWAREEXE"
+va = "0x22fea8"
+context_hash = ""
+defines = "(none)"
+input_hash = "2ca2ccd746a4db56cb2b8fad3e50f5852ccd3caf2cc794f50be63b095cb822dc"
+aligned_pairs = 148
+target_instructions = 197
+candidate_instructions = 194
+hunks = 36
+similarity = 75.703324
+status = "STUB"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
+
+[["FIRMWAREEXE.0x0022fea8".status_history]]
+old_status = "SIZE_MISMATCH"
+new_status = "STUB"
+changed_at = "2026-12-14T10:44:45.040911+00:00"
+updated_by = "test"
+["FIRMWAREEXE.0x0021e930"]
+size = 608
+status = "SIZE_MISMATCH"
+similarity = 69.72477
+updated_by = "test"
+updated_at = "2026-12-14T10:40:36+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
+
+["FIRMWAREEXE.0x0021e930".verification]
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
+reference_hash = "f0ae9a0d7a8c87e13ef88710f6a04be94e86852c42509f3291e0d91e2bbdb29f"
+reference_size = "608"
+headers_hash = "5b64141ffd0b5510844b4415d36a5941a0b931f62c01bdb8235ff83a2242ec11"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
+module = "FIRMWAREEXE"
+va = "0x21e930"
+context_hash = ""
+defines = "(none)"
+input_hash = "30aaa08ff828ee19c4ed4165e68b6b73a984463a2023a84319f4a2627ac92c80"
+aligned_pairs = 152
+target_instructions = 218
+candidate_instructions = 218
+hunks = 40
+similarity = 69.72477
+status = "SIZE_MISMATCH"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
+["FIRMWAREEXE.0x00230fb4"]
+size = 424
+status = "NEAR_MATCHING"
+similarity = 76.15894
+updated_by = "test"
+updated_at = "2026-12-14T10:44:45+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
+
+["FIRMWAREEXE.0x00230fb4".verification]
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
+reference_hash = "82aa1bfd617349777e8a309df6508c536b76fac81e9d540719c670a42f3c79af"
+reference_size = "424"
+headers_hash = "5b64141ffd0b5510844b4415d36a5941a0b931f62c01bdb8235ff83a2242ec11"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
+module = "FIRMWAREEXE"
+va = "0x230fb4"
+context_hash = ""
+defines = "(none)"
+input_hash = "ef2d50706991821ee7156a7322a8c24066878d43ca647717d6054ad2003d9145"
+aligned_pairs = 115
+target_instructions = 151
+candidate_instructions = 151
+hunks = 27
+similarity = 76.15894
+status = "NEAR_MATCHING"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
+
+[["FIRMWAREEXE.0x00230fb4".status_history]]
+old_status = "SIZE_MISMATCH"
+new_status = "NEAR_MATCHING"
+changed_at = "2026-12-14T10:44:45.050730+00:00"
+updated_by = "test"
+["FIRMWAREEXE.0x0023115c"]
+size = 456
+status = "STUB"
+similarity = 79.268292
+updated_by = "test"
+updated_at = "2026-12-14T10:44:45+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
+
+["FIRMWAREEXE.0x0023115c".verification]
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
+reference_hash = "fec74f3651fce998755e9854b662ac2061c2efac1cb5d2ca643960c3d4486889"
+reference_size = "456"
+headers_hash = "5b64141ffd0b5510844b4415d36a5941a0b931f62c01bdb8235ff83a2242ec11"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
+module = "FIRMWAREEXE"
+va = "0x23115c"
+context_hash = ""
+defines = "(none)"
+input_hash = "6d35306c9d4366ace17ee24ffe57de60080328a371dfc564d07ec77448183a32"
+aligned_pairs = 130
+target_instructions = 165
+candidate_instructions = 163
+hunks = 27
+similarity = 79.268292
+status = "STUB"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
+
+[["FIRMWAREEXE.0x0023115c".status_history]]
+old_status = "SIZE_MISMATCH"
+new_status = "STUB"
+changed_at = "2026-12-14T10:44:45.051778+00:00"
+updated_by = "test"
+["FIRMWAREEXE.0x00231364"]
+size = 472
+status = "SIZE_MISMATCH"
+similarity = 81.194029
+updated_by = "test"
+updated_at = "2026-12-14T10:40:36+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
+
+["FIRMWAREEXE.0x00231364".verification]
+source_hash = "459761c6c1062c561919777629f34f4e0cf9d0fc085d9e8a0bc34a1d63b3cc1d"
+reference_hash = "8bb080293f7e017c937734db5352aa2a31d5627cefee3a2f2981f2e05247c308"
+reference_size = "472"
+headers_hash = "5b64141ffd0b5510844b4415d36a5941a0b931f62c01bdb8235ff83a2242ec11"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
+module = "FIRMWAREEXE"
+va = "0x231364"
+context_hash = ""
+defines = "(none)"
+input_hash = "c36cbfd101aa24b536a7e3ac22b548d312ca06ac2438e70ea7665450683c6b3a"
+aligned_pairs = 136
+target_instructions = 168
+candidate_instructions = 167
+hunks = 27
+similarity = 81.194029
+status = "SIZE_MISMATCH"
+writer = "test"
+measured_at = "2026-12-14T10:45:42+00:00"
