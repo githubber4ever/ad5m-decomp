@@ -1,6 +1,7 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <string>
+#include <vector>
 
 // First-party FlashForge FUNCTIONs: every row bound to this file in
 // rebrew-functions.toml is kind="FUNCTION" (3 RELOC); Qt 4.8.6 types
@@ -94,6 +95,17 @@ class QTabWidget : public QWidget {
 public:
     void setCurrentIndex(int index); // _ZN10QTabWidget15setCurrentIndexEi
 };
+
+// Declared only to name ShowFileList's canonical tail slots below
+// (ff_batch11_print_wifi.cpp: m_clickBtns QPushButton*, m_checkBox
+// QCheckBox*). Pointer elements only; no body in this TU touches
+// them, so codegen is unchanged.
+class QCheckBox : public QAbstractButton {
+};
+
+namespace ffsdk {
+struct FileInfo; // canonical ff_batch11_print_wifi.cpp (12B vector element)
+} // namespace ffsdk
 
 // Ui::Settings (Ui_Settings::setupUi @0x834c4): +0x00 "tabWidget"
 // @0x3a0d44 stored [r4]; +0x1f4 "hideCamera" @0x3a2d8c stored
@@ -193,13 +205,34 @@ struct Ui_ShowFileList {
 
 class ShowFileList : public QDialog { // _ZTI12ShowFileList base _ZTI7QDialog
 public:
-    // Unified with ff_batch7_app.cpp (offsets unchanged).
+    // Unified with ff_batch7_app.cpp / ff_batch11_print_wifi.cpp
+    // (offsets unchanged). Head slots m_queue@+0x20, m_fromWhere@+0x2c,
+    // m_bSubDir@+0x32, m_curPath@+0x38 and tail m_clickBtns/m_bgFrames/
+    // m_checkBox/m_sortType/m_diskPath/m_bSelectMode named per the
+    // canonical print_wifi layout (slot_click_btn @0x67988,
+    // on_selectCancel @0x68420); no body in this TU touches them
+    // except m_selectedList/m_bPreBuildCopy/ui below, so codegen
+    // is unchanged.
     uint8_t pad0[0x10];
     QList<QString> m_selectedList; // +0x14
-    uint8_t pad18[0x1b];
+    uint8_t pad18[8];              // +0x18..+0x1f
+    std::vector<ffsdk::FileInfo> m_queue; // +0x20 (12B, canonical)
+    int m_fromWhere;               // +0x2c
+    uint8_t pad30[2];              // +0x30..+0x31
+    bool m_bSubDir;                // +0x32
     bool m_bPreBuildCopy;           // +0x33
-    uint8_t pad34[0xc]; // +0x34..+0x3f
+    uint8_t pad34[4];              // +0x34..+0x37
+    QString m_curPath;             // +0x38 (4B stub, as in ff_batch7_app.cpp)
+    uint8_t pad3c[4];              // +0x3c..+0x3f
     Ui_ShowFileList *ui; // +0x40
+    QPushButton *m_clickBtns[6];   // +0x44 (print_wifi canonical)
+    QWidget *m_bgFrames[6];        // +0x5c
+    QCheckBox *m_checkBox[6];      // +0x74
+    uint8_t pad8c[0xbc - 0x8c];    // +0x8c..+0xbb
+    int m_sortType;                // +0xbc
+    QString m_diskPath;            // +0xc0 (4B stub)
+    uint8_t padc4[0xd8 - 0xc4];    // +0xc4..+0xd7
+    bool m_bSelectMode;            // +0xd8
 
     void on_deleteBtn_clicked();
     void on_copyBtn_clicked();

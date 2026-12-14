@@ -326,6 +326,9 @@ struct SettingsUi {
     QLabel *hideCamera; // +0x1f4
 };
 
+class QCheckBox : public QAbstractButton {
+};
+
 class ShowFileList : public QDialog { // _ZTI12ShowFileList base _ZTI7QDialog
 public:
     // Unified with ff_batch9_app_o2c.cpp (offsets unchanged):
@@ -334,6 +337,9 @@ public:
     // ShowFileList (m_queue std::vector 12B @+0x20, m_fromWhere @+0x2c,
     // m_bSubDir @+0x32, m_curPath QString-stub 4B @+0x38 -- decl-only
     // stub, no body here touches them) -- pad sizes/offsets unchanged.
+    // Tail slots @+0x44..+0xd8 named per print_wifi canonical
+    // (slot_click_btn @0x67988, on_selectCancel @0x68420); no body
+    // here touches them, layout-only, offsets unchanged.
     uint8_t pad0[0x10];
     QList<QString> m_selectedList; // +0x14
     uint8_t pad18[8];              // +0x18..+0x1f
@@ -346,6 +352,14 @@ public:
     QString m_curPath;             // +0x38
     uint8_t pad3c[4];              // +0x3c..+0x3f
     Ui_ShowFileList *ui; // +0x40
+    QPushButton *m_clickBtns[6];   // +0x44
+    QWidget *m_bgFrames[6];        // +0x5c
+    QCheckBox *m_checkBox[6];      // +0x74
+    uint8_t pad8c[0xbc - 0x8c];    // +0x8c..+0xbb
+    int m_sortType;                // +0xbc
+    QString m_diskPath;            // +0xc0
+    uint8_t padc4[0xd8 - 0xc4];    // +0xc4..+0xd7
+    bool m_bSelectMode;            // +0xd8
     void initLocalFileWidget();
     void initUsbFileWidget();
     void on_local_clicked();

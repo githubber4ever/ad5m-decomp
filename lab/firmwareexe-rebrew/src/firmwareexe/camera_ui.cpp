@@ -693,13 +693,28 @@ int CameraControl::setCameraCaptureWaitTime(int waitTime)
 // @0x3e5e20 16B super QObject. Pad keeps m_openMutex at +0x20.
 class CameraFacade : public QObject {
 public:
-    uint8_t pad0[0x1c];
-    ffsdk::Mutex m_openMutex;    // +0x20 (24B -> 0x38)
-    uint8_t pad1[0x30];
-    ffsdk::Mutex m_runningMutex; // +0x68 (24B -> 0x80)
-    uint8_t pad2[0x18];
-    bool m_cameraRunning;        // +0x98
-    uint8_t pad3[3];
+    // Six-Mutex canonical map per ff_batch8_singletons.cpp (ctor
+    // @0x230e60 Mutex ctors at +0x08/+0x20/+0x38/+0x50/+0x68/+0x80;
+    // D1 @0x23153c reverse dtors): pad bytes below become typed
+    // 24B ffsdk::Mutex slots at identical offsets (+0x08/+0x38/
+    // +0x50/+0x80). m_shotMutex guards doShotPicture @0x231f18,
+    // m_shotThreadMutex guards +0x9b in startShotPictureThread
+    // @0x231a08. +0x08/+0x50 stay pad_mtx* (no locker names them).
+    // Stub-QObject base is vptr-only (4B); pad0[4] restores
+    // real-QObject 8B head so all six Mutex slots land at the
+    // canonical offsets above. Tests below lock +0x98 byte via
+    // m_runningMutex and +0x9c m_control. m_shotThreadStarted
+    // (+0x9b) named per singletons (ctor strb 0 @0x230eb0).
+    uint8_t pad0[4];               // +0x04..+0x07 (stub d_ptr space)
+    ffsdk::Mutex pad_mtx0;         // +0x08 (unnamed Mutex slot; 24B -> +0x20)
+    ffsdk::Mutex m_openMutex;      // +0x20 (24B -> 0x38)
+    ffsdk::Mutex m_shotMutex;      // +0x38 (doShotPicture MutexLocker @0x231f26)
+    ffsdk::Mutex pad_mtx3;         // +0x50 (unnamed Mutex slot)
+    ffsdk::Mutex m_runningMutex;   // +0x68 (24B -> 0x80)
+    ffsdk::Mutex m_shotThreadMutex; // +0x80 (startShotPictureThread MutexLocker @0x231a08)
+    bool m_cameraRunning;          // +0x98
+    uint8_t pad99[2];
+    bool m_shotThreadStarted;      // +0x9b
     CameraControl *m_control;    // +0x9c
 
     void sig_mainCameraStatus(bool status);
