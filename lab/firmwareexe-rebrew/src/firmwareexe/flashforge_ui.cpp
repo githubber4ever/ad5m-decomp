@@ -313,7 +313,114 @@ struct Ui_MoreInfo {
     QWidgetBase *tabWidget; // +0x00 "tabWidget"
     QWidgetBase *debug;     // +0x04 "debug"
     QWidgetBase *textEdit;  // +0x08 "textEdit"
-    uint8_t pad0[0x1b0 - 0x0c];
+    // Rest carved per canonical ff_batch11_moreinfo.cpp Ui::MoreInfo
+    // (setupUi @0x950e8 stores to +0x204; only pidSave accessed here,
+    // pointer spellings identical so codegen unchanged).
+    QWidgetBase *restart; // +0x0c
+    QWidgetBase *M112; // +0x10
+    QWidgetBase *restart2; // +0x14
+    QWidgetBase *chamberFan; // +0x18
+    QWidgetBase *clearScreen; // +0x1c
+    QWidgetBase *extruderHeaterFan; // +0x20
+    QWidgetBase *saveconfig; // +0x24
+    QWidgetBase *filter0Fan; // +0x28
+    QWidgetBase *filter1Fan; // +0x2c
+    QWidgetBase *filament; // +0x30
+    QWidgetBase *pcbFan; // +0x34
+    QWidgetBase *servo; // +0x38
+    QWidgetBase *pid; // +0x3c
+    QWidgetBase *switchEnv; // +0x40
+    QWidgetBase *envLock; // +0x44
+    QWidgetBase *zOffset; // +0x48
+    QWidgetBase *setOffset; // +0x4c
+    QWidgetBase *offset1; // +0x50
+    QWidgetBase *offset2; // +0x54
+    QWidgetBase *offset3; // +0x58
+    QWidgetBase *box_extruderTest_2; // +0x5c
+    QWidgetBase *h_nozzle_start; // +0x60
+    QWidgetBase *h_nozzle_t; // +0x64
+    QWidgetBase *h_nozzle_dec_t; // +0x68
+    QWidgetBase *h_nozzle_inc_t; // +0x6c
+    QWidgetBase *h_nozzle_stop; // +0x70
+    QWidgetBase *manual; // +0x74
+    QWidgetBase *btn0; // +0x78
+    QWidgetBase *btn1; // +0x7c
+    QWidgetBase *btn3; // +0x80
+    QWidgetBase *btn2; // +0x84
+    QWidgetBase *btn5; // +0x88
+    QWidgetBase *btn4; // +0x8c
+    QWidgetBase *btnPoint; // +0x90
+    QWidgetBase *btn8; // +0x94
+    QWidgetBase *btn7; // +0x98
+    QWidgetBase *btn6; // +0x9c
+    QWidgetBase *btn9; // +0xa0
+    QWidgetBase *lineEdit; // +0xa4
+    QWidgetBase *cmdLabel; // +0xa8
+    QWidgetBase *textEdit2; // +0xac
+    QWidgetBase *remove; // +0xb0
+    QWidgetBase *negative; // +0xb4
+    QWidgetBase *send; // +0xb8
+    QWidgetBase *btnSpace; // +0xbc
+    QWidgetBase *btnE; // +0xc0
+    QWidgetBase *btnF; // +0xc4
+    QWidgetBase *btnM; // +0xc8
+    QWidgetBase *btnG; // +0xcc
+    QWidgetBase *btnS; // +0xd0
+    QWidgetBase *btnT; // +0xd4
+    QWidgetBase *btnY; // +0xd8
+    QWidgetBase *btnX; // +0xdc
+    QWidgetBase *btnZ; // +0xe0
+    QWidgetBase *test; // +0xe4
+    QWidgetBase *box_platformTest; // +0xe8
+    QWidgetBase *bed_tip; // +0xec
+    QWidgetBase *bed_start; // +0xf0
+    QWidgetBase *bed_count; // +0xf4
+    QWidgetBase *bed_stop; // +0xf8
+    QWidgetBase *bed_dec; // +0xfc
+    QWidgetBase *bed_inc; // +0x100
+    QWidgetBase *bed_val; // +0x104
+    QWidgetBase *bed_t; // +0x108
+    QWidgetBase *bed_dec_t; // +0x10c
+    QWidgetBase *bed_inc_t; // +0x110
+    QWidgetBase *box_extruderTest; // +0x114
+    QWidgetBase *nozzle_tip; // +0x118
+    QWidgetBase *nozzle_start; // +0x11c
+    QWidgetBase *nozzle_count; // +0x120
+    QWidgetBase *nozzle_stop; // +0x124
+    QWidgetBase *nozzle_dec; // +0x128
+    QWidgetBase *nozzle_inc; // +0x12c
+    QWidgetBase *nozzle_val; // +0x130
+    QWidgetBase *nozzle_t; // +0x134
+    QWidgetBase *nozzle_dec_t; // +0x138
+    QWidgetBase *nozzle_inc_t; // +0x13c
+    QWidgetBase *tempLabel; // +0x140
+    QWidgetBase *box_changeCfg; // +0x144
+    QWidgetBase *getCfg; // +0x148
+    QWidgetBase *putCfg; // +0x14c
+    QWidgetBase *box_XYTest; // +0x150
+    QWidgetBase *xyStart; // +0x154
+    QWidgetBase *xyTip; // +0x158
+    QWidgetBase *xyCount; // +0x15c
+    QWidgetBase *xy_val; // +0x160
+    QWidgetBase *xyDec; // +0x164
+    QWidgetBase *xyInc; // +0x168
+    QWidgetBase *xyStop; // +0x16c
+    QWidgetBase *box_ZTest; // +0x170
+    QWidgetBase *zStart; // +0x174
+    QWidgetBase *zTip; // +0x178
+    QWidgetBase *zCount; // +0x17c
+    QWidgetBase *z_val; // +0x180
+    QWidgetBase *zDec; // +0x184
+    QWidgetBase *zInc; // +0x188
+    QWidgetBase *zStop; // +0x18c
+    QWidgetBase *box_filterFan; // +0x190
+    QWidgetBase *internelFan; // +0x194
+    QWidgetBase *external; // +0x198
+    QWidgetBase *filter_val; // +0x19c
+    QWidgetBase *filter_inc; // +0x1a0
+    QWidgetBase *filter_dec; // +0x1a4
+    QWidgetBase *box_PID; // +0x1a8
+    QWidgetBase *pidStart; // +0x1ac
     QWidgetBase *pidSave; // +0x1b0 "pidSave" (QPushButton* there)
 };
 
@@ -491,9 +598,24 @@ public:
     // spelled here (setShutDown touches only +0xa8); byte spans
     // only via named pads so offsets are unchanged.
     int m_fd;                   // +0x08
-    uint8_t pad_dev[0x18 - 0x0c]; // +0x0c m_dev/m_s2/m_s3 heads there
-    uint8_t pad_termios[0x90 - 0x18]; // +0x18..+0x90 termios pair there
-    uint8_t pad_buf[0xa8 - 0x90]; // +0x90..+0xa8 m_buf/counts/fd_set there
+    // Carved per canonical ff_batch9_dtors_extra.cpp Serial
+    // (ff_batch10_serial_qtlog.cpp ctor): std::string heads
+    // m_dev/m_s2/m_s3 @+0x0c/+0x10/+0x14 (4B stubs here, cf. _S in
+    // oss TUs), termios pair 60B each @+0x18/+0x54, m_buf @+0x90.
+    // Sub-object types not spelled (termios needs <termios.h> +
+    // std::string ctor calls that would change setShutDown codegen);
+    // named byte spans only, offsets identical.
+    uint8_t m_dev[4];   // +0x0c (std::string there)
+    uint8_t m_s2[4];    // +0x10 (std::string there)
+    uint8_t m_s3[4];    // +0x14 (std::string there)
+    uint8_t m_oldTermios[60]; // +0x18 (struct termios there)
+    uint8_t m_newTermios[60]; // +0x54 (struct termios there)
+    uint8_t m_buf_ptr[4];     // +0x90 (char* there)
+    int m_bufSize;            // +0x94 (ctor init 4096)
+    int m_bufPos;             // +0x98 (recv consumed offset)
+    int m_bufLen;             // +0x9c (recv buffered length)
+    int m_fdSet0;             // +0xa0 (fd_set word 0, init 5)
+    int m_fdSet1;             // +0xa4 (fd_set word 1)
     int m_shutDown;             // +0xa8
 
     void setShutDown(bool flag);
@@ -596,7 +718,88 @@ struct Ui_Print {
     // loads [ui,#0x140] @0x131458). Pointer spellings only here
     // (QWidgetBase* for every slot), offsets identical.
     QWidgetBase *widgetCalData; // +0x00 "widgetCalData"
-    uint8_t pad0[0x140 - 0x04];
+    // Rest carved per canonical print_ui.cpp/ff_batch11_print_wifi.cpp
+    // Ui_Print (setupUi @0x148ec0 objectNames + ctor PLTs to +0x1b4;
+    // only widgetTwo accessed here, pointer spellings identical).
+    QWidgetBase *dataWidget; // +0x04
+    QWidgetBase *min; // +0x08
+    QWidgetBase *max; // +0x0c
+    QWidgetBase *dataInfo; // +0x10
+    QWidgetBase *dataCancel; // +0x14
+    QWidgetBase *dataReply; // +0x18
+    QWidgetBase *widget; // +0x1c
+    QWidgetBase *point4; // +0x20
+    QWidgetBase *point5; // +0x24
+    QWidgetBase *point1; // +0x28
+    QWidgetBase *point3; // +0x2c
+    QWidgetBase *point2; // +0x30
+    QWidgetBase *point9; // +0x34
+    QWidgetBase *point6; // +0x38
+    QWidgetBase *point10; // +0x3c
+    QWidgetBase *point8; // +0x40
+    QWidgetBase *point7; // +0x44
+    QWidgetBase *point11; // +0x48
+    QWidgetBase *point12; // +0x4c
+    QWidgetBase *point13; // +0x50
+    QWidgetBase *point14; // +0x54
+    QWidgetBase *point15; // +0x58
+    QWidgetBase *point18; // +0x5c
+    QWidgetBase *point17; // +0x60
+    QWidgetBase *point19; // +0x64
+    QWidgetBase *point16; // +0x68
+    QWidgetBase *point20; // +0x6c
+    QWidgetBase *point23; // +0x70
+    QWidgetBase *point25; // +0x74
+    QWidgetBase *point24; // +0x78
+    QWidgetBase *point21; // +0x7c
+    QWidgetBase *point22; // +0x80
+    QWidgetBase *labelValueShow; // +0x84
+    QWidgetBase *labelRealStep; // +0x88
+    QWidgetBase *labelStepTotal; // +0x8c
+    QWidgetBase *labelValue; // +0x90
+    QWidgetBase *autoWarn; // +0x94
+    QWidgetBase *before; // +0x98
+    QWidgetBase *end; // +0x9c
+    QWidgetBase *set; // +0xa0
+    QWidgetBase *widgetAllPrint; // +0xa4
+    QWidgetBase *widgetPrint; // +0xa8
+    QWidgetBase *fileName; // +0xac
+    QWidgetBase *pause; // +0xb0
+    QWidgetBase *stop; // +0xb4
+    QWidgetBase *thumbnail; // +0xb8
+    QWidgetBase *resume; // +0xbc
+    QWidgetBase *progressBar; // +0xc0
+    QWidgetBase *status; // +0xc4
+    QWidgetBase *showProgress; // +0xc8
+    QWidgetBase *buildTimelabel; // +0xcc
+    QWidgetBase *exclude; // +0xd0
+    QWidgetBase *framePrePrint; // +0xd4
+    QWidgetBase *prePrint; // +0xd8
+    QWidgetBase *step1; // +0xdc
+    QWidgetBase *step2; // +0xe0
+    QWidgetBase *step3; // +0xe4
+    QWidgetBase *step4; // +0xe8
+    QWidgetBase *line; // +0xec
+    QWidgetBase *step1_tip; // +0xf0
+    QWidgetBase *step2_tip; // +0xf4
+    QWidgetBase *step3_tip; // +0xf8
+    QWidgetBase *step4_tip; // +0xfc
+    QWidgetBase *line2; // +0x100
+    QWidgetBase *line3; // +0x104
+    QWidgetBase *widgetADMPRO; // +0x108
+    QWidgetBase *platform; // +0x10c
+    QWidgetBase *extruderL; // +0x110
+    QWidgetBase *led; // +0x114
+    QWidgetBase *info; // +0x118
+    QWidgetBase *fan; // +0x11c
+    QWidgetBase *extruderT; // +0x120
+    QWidgetBase *bedT; // +0x124
+    QWidgetBase *widgetADM; // +0x128
+    QWidgetBase *platformAdm; // +0x12c
+    QWidgetBase *extruderAdm; // +0x130
+    QWidgetBase *infoAdm; // +0x134
+    QWidgetBase *bedTAdm; // +0x138
+    QWidgetBase *extruderTAdm; // +0x13c
     // +0x140, canonical Ui_Print field (print_ui.cpp
     // Ui_Print::widgetTwo_at_0x140, setupUi @0x148ec0 objectName
     // "widgetTwo" QWidget ctor; Print::on_info{,Adm}_clicked

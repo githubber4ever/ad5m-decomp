@@ -41,7 +41,7 @@ private:
     // codegen (map C1 at +0x00/+0x18, blx string PLT); the 20B
     // tail of the first map is a named pad.
     _M userMetaData_;
-    uint8_t p0_[20];
+    uint8_t userMetaData_tail_[20]; // +0x04..+0x18 (map tail, dtors TU MapCI 24B)
     _M metaData_; // +0x18 m_httpMetaData_
 };
 // ADDRESS: FIRMWAREEXE 0x002d7dac
@@ -87,8 +87,8 @@ AlibabaCloud::OSS::Tag::Tag() {}
 // DownloadRecord (0x00316464, 1 functions)
 // Upstream ResumableDownloader.h DownloadRecord: opType/bucket/key/
 // filePath/mtime strings (+0x00..+0x10), size/partSize uint64 @+0x18/
-// +0x20 (p0_[4] align splice @+0x14), parts vector @+0x28, md5Sum
-// @+0x34 (p1_[8] @+0x2c is the parts tail, not the range pair, which
+// +0x20 (pad_sizeAlign_[4] align splice @+0x14), parts vector @+0x28, md5Sum
+// @+0x34 (parts_tail_[8] @+0x2c is the parts tail, not the range pair, which
 // dtors TU places after md5Sum @+0x38/+0x40 and this TU omits).
 // Renames are offset-identical to m0_..m5_ (ctor calls string C1 at
 // each slot); no access in TU.
@@ -104,15 +104,15 @@ private:
     // +0x14..+0x28 carved per lib_batch9_oss_dtors.cpp DownloadRecord
     // (D1 @0x3164bc: m_size_/m_partSize_ uint64 @+0x18/+0x20 trivial,
     // m_parts_ @+0x28, m_md5Sum_ @+0x34). 8B words for the uint64 pair
-    // (align 4 in dtors TU via pad_sizeAlign_[4] @+0x14); p1_[8] below
+    // (align 4 in dtors TU via pad_sizeAlign_[4] @+0x14); parts_tail_[8] below
     // is the m_parts_ tail @+0x2c..+0x34 (dtors m_rangeStart_/
     // m_rangeEnd_ @+0x38/+0x40 past md5Sum omitted here: ctor touches
     // only through md5Sum).
-    uint8_t p0_[4];
+    uint8_t pad_sizeAlign_[4]; // +0x14 (dtors TU pad_sizeAlign_)
     uint64_t m_size_;     // +0x18
     uint64_t m_partSize_; // +0x20
     _M parts; // +0x28 m_parts_ (PartRecord vector per dtors TU D1 @0x3164bc)
-    uint8_t p1_[8]; // +0x2c..+0x34 (m_parts_ tail; md5Sum follows)
+    uint8_t parts_tail_[8]; // +0x2c..+0x34 (m_parts_ tail; md5Sum follows)
     _S md5Sum; // +0x34 m_md5Sum_ there
 };
 // ADDRESS: FIRMWAREEXE 0x00316464
@@ -122,7 +122,7 @@ AlibabaCloud::OSS::DownloadRecord::DownloadRecord() {}
 // MultiCopyRecord (0x0031660c, 1 functions)
 // Upstream ResumableCopier.h MultiCopyRecord: opType/uploadID/
 // srcBucket/srcKey/bucket/key/mtime strings (+0x00..+0x18), size/
-// partSize uint64 @+0x20/+0x28 (p0_[4] align splice @+0x1c), md5Sum
+// partSize uint64 @+0x20/+0x28 (pad_sizeAlign_[4] align splice @+0x1c), md5Sum
 // @+0x30. Offset-identical to former m0_..m7_; no access in TU.
 class MultiCopyRecord {
 public:
@@ -137,7 +137,7 @@ private:
     _S mtime;
     // Per lib_batch9_oss_dtors.cpp MultiCopyRecord (D1 @0x31666c:
     // m_size_/m_partSize_ uint64 @+0x20/+0x28, m_md5Sum_ @+0x30).
-    uint8_t p0_[4];
+    uint8_t pad_sizeAlign_[4]; // +0x1c (dtors TU pad_sizeAlign_)
     uint64_t m_size_;     // +0x20
     uint64_t m_partSize_; // +0x28
     _S md5Sum;
@@ -285,19 +285,19 @@ private:
     // @0x31c9f4: expiration +0x0c LifeCycleExpiration 8B, transitions
     // +0x14, abortMultipartUpload expiration +0x20, tags +0x28,
     // expiredDeleteMarker bool +0x34). _M heads keep ctor codegen;
-    // 8B expiration spans are _M head + 4B tail pad (p0_/p2_).
+    // 8B expiration spans are _M head + 4B tail pad (expiration_tail_/abortMultipartUpload_tail_).
     _M expiration_;
-    uint8_t p0_[4];
+    uint8_t expiration_tail_[4]; // +0x10..+0x14 (LifeCycleExpiration 8B span)
     _M transitionList_;
-    uint8_t p1_[8]; // +0x18..+0x20 (transitionList sub-object span)
+    uint8_t transitionList_tail_[8]; // +0x18..+0x20 (transitionList sub-object span)
     _M abortMultipartUpload_;
-    uint8_t p2_[4];
+    uint8_t abortMultipartUpload_tail_[4]; // +0x24..+0x28
     _M tagSet_;
-    uint8_t p3_[8]; // +0x2c..+0x34 (tagSet sub-object span)
+    uint8_t tagSet_tail_[8]; // +0x2c..+0x34 (tagSet sub-object span)
     uint8_t expiredObjectDeleteMarker_; // +0x34 bool
-    uint8_t p4_[3];
+    uint8_t pad_35_[3]; // +0x35..+0x37 (dtors TU alignment pad)
     _M noncurrentVersionExpiration_;
-    uint8_t p5_[4];
+    uint8_t noncurrentVersionExpiration_tail_[4]; // +0x3c..+0x40
     _M noncurrentVersionTransitionList_;
 };
 // ADDRESS: FIRMWAREEXE 0x003604dc
@@ -365,14 +365,14 @@ public:
 private:
     _S id_; // +0x00
     uint8_t isEnabled_; // +0x04 bool
-    uint8_t p0_[3];
+    uint8_t reserved05_[3]; // +0x05..+0x07 (methods TU m_reserved05)
     // filter_/destination_ per lib_batch9_oss_methods.cpp
     // InventoryConfiguration (m_filter @+0x08 4B, m_destination
     // @+0x0c 0x20 -> +0x2c). _M heads here: ctor emits only their
     // head calls in this TU's trimmed spelling (see class comment).
     _M filter_;
     _M destination_;
-    uint8_t p1_[28]; // +0x10..+0x2c (destination sub-object tail)
+    uint8_t destination_tail_[28]; // +0x10..+0x2c (destination sub-object tail)
     uint32_t schedule_;
     uint32_t includedObjectVersions_;
     _M optionalFields_;
@@ -417,7 +417,7 @@ private:
     // @0x31e3f0: m_size_ int64 @+0x18, m_isLatest_ bool @+0x20).
     int64_t m_size_;       // +0x18 (int64 per dtors TU)
     bool m_isLatest_;      // +0x20
-    uint8_t p0_[3];        // +0x21..+0x23 tail pad
+    uint8_t pad_21_[3];    // +0x21..+0x23 tail pad (dtors TU pad0_)
     Owner owner_;
 };
 // ADDRESS: FIRMWAREEXE 0x0036215c
@@ -427,7 +427,7 @@ AlibabaCloud::OSS::ObjectVersionSummary::ObjectVersionSummary() {}
 // DeleteMarkerSummary (0x003621b4, 1 functions)
 // Upstream ListObjectVersionsResult.h DeleteMarkerSummary: key_/
 // versionid_/lastModified_ strings @+0x00..+0x08, isLatest_ bool
-// @+0x0c (p0_ word), owner_ @+0x10.
+// @+0x0c (pad_0d_ word), owner_ @+0x10.
 class DeleteMarkerSummary {
 public:
     DeleteMarkerSummary();
@@ -438,7 +438,7 @@ private:
     // Per lib_batch9_oss_dtors.cpp DeleteMarkerSummary (D1
     // @0x31e4a0: m_isLatest_ bool @+0x0c).
     bool m_isLatest_; // +0x0c
-    uint8_t p0_[3];   // +0x0d..+0x0f tail pad
+    uint8_t pad_0d_[3]; // +0x0d..+0x0f tail pad (dtors TU pad0_)
     Owner owner_;
 };
 // ADDRESS: FIRMWAREEXE 0x003621b4

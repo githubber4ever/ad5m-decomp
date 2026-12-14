@@ -94,17 +94,47 @@ typedef struct RTMP {
     double m_fDuration;         // +0x70
     // +0x78..+0xe0 carved per canonical lib_batch7_rtmp.c RTMP
     // (m_msgCounter/m_polling/m_resplen/m_unackd + m_clientID AVal
-    // 8B @+0x88, m_read 48B @+0x90, m_write 32B @+0xc0). m_read/
-    // m_write sub-struct types are not spelled here (this TU touches
-    // only m_sb_socket/m_sb_timedout inside m_sb); byte spans only,
-    // so offsets of every accessed slot are unchanged.
+    // 8B @+0x88, m_read 48B @+0x90, m_write 32B @+0xc0); sub-object
+    // words spelled below (this TU touches only m_sb_socket/
+    // m_sb_timedout inside m_sb), offsets of accessed slots unchanged.
     int m_msgCounter;           // +0x78
     int m_polling;              // +0x7c
     int m_resplen;              // +0x80
     int m_unackd;               // +0x84
-    uint8_t m_clientID[8];      // +0x88 (upstream AVal: av_val+av_len)
-    uint8_t m_read[48];         // +0x90 (upstream RTMP_READ)
-    uint8_t m_write[32];        // +0xc0 (upstream RTMPPacket)
+    // AVal m_clientID @+0x88 carved per lib_batch7_rtmp.c
+    // (av_val/av_len 8B; not accessed here, byte span identical).
+    char *m_clientID_val;       // +0x88 (m_clientID.av_val)
+    int m_clientID_len;         // +0x8c (m_clientID.av_len)
+    // RTMP_READ m_read @+0x90 (48B) carved per lib_batch7_rtmp.c
+    // RTMP_READ (not accessed here; spelled as named words so the
+    // span is auditable, offsets identical to the former blob).
+    char *m_read_buf;           // +0x90 (m_read.buf)
+    char *m_read_bufpos;        // +0x94 (m_read.bufpos)
+    unsigned int m_read_buflen; // +0x98 (m_read.buflen)
+    uint32_t m_read_timestamp;  // +0x9c (m_read.timestamp)
+    uint8_t m_read_dataType;    // +0xa0 (m_read.dataType)
+    uint8_t m_read_flags;       // +0xa1 (m_read.flags)
+    int8_t m_read_status;       // +0xa2 (m_read.status)
+    uint8_t m_read_initialFrameType; // +0xa3 (m_read.initialFrameType)
+    uint32_t m_read_nResumeTS;  // +0xa4 (m_read.nResumeTS)
+    char *m_read_metaHeader;    // +0xa8 (m_read.metaHeader)
+    char *m_read_initialFrame;  // +0xac (m_read.initialFrame)
+    uint32_t m_read_nMetaHeaderSize; // +0xb0 (m_read.nMetaHeaderSize)
+    uint32_t m_read_nInitialFrameSize; // +0xb4 (m_read.nInitialFrameSize)
+    uint32_t m_read_nIgnoredFrameCounter; // +0xb8 (m_read.nIgnoredFrameCounter)
+    uint32_t m_read_nIgnoredFlvFrameCounter; // +0xbc (m_read.nIgnoredFlvFrameCounter)
+    // RTMPPacket m_write @+0xc0 (32B); same layout as RTMPPacket
+    // above (not accessed here; named words, offsets identical).
+    uint8_t m_write_headerType; // +0xc0 (m_write.m_headerType)
+    uint8_t m_write_packetType; // +0xc1 (m_write.m_packetType)
+    uint8_t m_write_hasAbsTimestamp; // +0xc2 (m_write.m_hasAbsTimestamp)
+    int m_write_nChannel;       // +0xc4 (m_write.m_nChannel)
+    uint32_t m_write_nTimeStamp; // +0xc8 (m_write.m_nTimeStamp)
+    int32_t m_write_nInfoField2; // +0xcc (m_write.m_nInfoField2)
+    uint32_t m_write_nBodySize; // +0xd0 (m_write.m_nBodySize)
+    uint32_t m_write_nBytesRead; // +0xd4 (m_write.m_nBytesRead)
+    void *m_write_chunk;        // +0xd8 (m_write.m_chunk)
+    char *m_write_body;         // +0xdc (m_write.m_body)
     // RTMPSockBuf m_sb @+0xe0 (lib_batch7_rtmp.c RTMPSockBuf:
     // sb_socket/sb_size/sb_start/sb_buf[16384]/sb_timedout/sb_ssl;
     // inlined here, see header). sb_timedout @+0x40ec is the
@@ -117,15 +147,46 @@ typedef struct RTMP {
     char m_sb_buf[16384];       // +0xec (m_sb.sb_buf)
     int m_sb_timedout;          // +0x40ec (m_sb.sb_timedout)
     void *m_sb_ssl;             // +0x40f0 (m_sb.sb_ssl)
-    // Link head @+0x40f4..+0x4184 (lib_batch7_rtmp.c RTMP_LNK,
-    // upstream rtmp.h): 15 AVal strings @Link+0x00..+0x78
-    // (hostname/sockshost/playpath0/playpath/tcUrl/swfUrl/pageUrl/
-    // app/auth/flashVer/subscribepath/usherToken/token/pubUser/
-    // pubPasswd), AMFObject extras @Link+0x78, edepth/seekTime/
-    // stopTime/lFlags @Link+0x80..+0x90. No accessor in this TU
-    // touches the head, so it stays one byte span (named per
-    // upstream, not subdivided without a caller here).
-    uint8_t m_link_head[0x4184 - 0x40f4]; // Link+0x00..+0x90
+    // Link head carved per canonical lib_batch7_rtmp.c RTMP_LNK
+    // (upstream rtmp.h). No accessor in this TU touches the head;
+    // AVal words spelled as val/len pairs, offsets identical to
+    // the former m_link_head blob.
+    char *m_link_hostname_val; // +0x40f4 (Link.hostname.av_val)
+    int m_link_hostname_len;  // +0x40f8 (Link.hostname.av_len)
+    char *m_link_sockshost_val; // +0x40fc (Link.sockshost.av_val)
+    int m_link_sockshost_len;  // +0x4100 (Link.sockshost.av_len)
+    char *m_link_playpath0_val; // +0x4104 (Link.playpath0.av_val)
+    int m_link_playpath0_len;  // +0x4108 (Link.playpath0.av_len)
+    char *m_link_playpath_val; // +0x410c (Link.playpath.av_val)
+    int m_link_playpath_len;  // +0x4110 (Link.playpath.av_len)
+    char *m_link_tcUrl_val; // +0x4114 (Link.tcUrl.av_val)
+    int m_link_tcUrl_len;  // +0x4118 (Link.tcUrl.av_len)
+    char *m_link_swfUrl_val; // +0x411c (Link.swfUrl.av_val)
+    int m_link_swfUrl_len;  // +0x4120 (Link.swfUrl.av_len)
+    char *m_link_pageUrl_val; // +0x4124 (Link.pageUrl.av_val)
+    int m_link_pageUrl_len;  // +0x4128 (Link.pageUrl.av_len)
+    char *m_link_app_val; // +0x412c (Link.app.av_val)
+    int m_link_app_len;  // +0x4130 (Link.app.av_len)
+    char *m_link_auth_val; // +0x4134 (Link.auth.av_val)
+    int m_link_auth_len;  // +0x4138 (Link.auth.av_len)
+    char *m_link_flashVer_val; // +0x413c (Link.flashVer.av_val)
+    int m_link_flashVer_len;  // +0x4140 (Link.flashVer.av_len)
+    char *m_link_subscribepath_val; // +0x4144 (Link.subscribepath.av_val)
+    int m_link_subscribepath_len;  // +0x4148 (Link.subscribepath.av_len)
+    char *m_link_usherToken_val; // +0x414c (Link.usherToken.av_val)
+    int m_link_usherToken_len;  // +0x4150 (Link.usherToken.av_len)
+    char *m_link_token_val; // +0x4154 (Link.token.av_val)
+    int m_link_token_len;  // +0x4158 (Link.token.av_len)
+    char *m_link_pubUser_val; // +0x415c (Link.pubUser.av_val)
+    int m_link_pubUser_len;  // +0x4160 (Link.pubUser.av_len)
+    char *m_link_pubPasswd_val; // +0x4164 (Link.pubPasswd.av_val)
+    int m_link_pubPasswd_len;  // +0x4168 (Link.pubPasswd.av_len)
+    int m_link_extras_num; // +0x416c (Link.extras.o_num AMFObject)
+    void *m_link_extras_props; // +0x4170 (Link.extras.o_props)
+    int m_link_edepth;      // +0x4174 (Link.edepth)
+    int m_link_seekTime;    // +0x4178 (Link.seekTime)
+    int m_link_stopTime;    // +0x417c (Link.stopTime)
+    int m_link_lFlags;      // +0x4180 (Link.lFlags)
     // RTMP_LNK tail @+0x40f4 (lib_batch7_rtmp.c RTMP_LNK, upstream
     // rtmp.h): swfAge @Link+0x90, protocol @Link+0x94, timeout
     // @Link+0x98. Stock RTMP_Init stores 30 @+0x4184/+0x418c; the
@@ -134,13 +195,19 @@ typedef struct RTMP {
     int m_link_swfAge;          // +0x4184 (Link.swfAge; RTMP_Init stores 30)
     int m_link_protocol;        // +0x4188 (Link.protocol)
     int m_link_timeout;         // +0x418c (Link.timeout; RTMP_Init stores 30)
-    // Link tail @+0x4190..+0x41f8 (lib_batch7_rtmp.c RTMP_LNK
-    // crypto tail @Link+0x9c..: pFlags @Link+0x9c (+0x4190),
-    // socksport/port @Link+0xa0/+0xa2, dh/rc4keyIn/rc4keyOut
-    // @Link+0xa4.., SWFSize, SWFHash, SWFVerificationResponse).
-    // RTMP_Init touches only through Link.timeout @+0x418c, so the
-    // tail stays one byte span to sizeof 0x41f8.
-    uint8_t link_tail[0x41f8 - 0x4190]; // Link+0x9c..0x104
+    // Link crypto tail carved per canonical lib_batch7_rtmp.c
+    // RTMP_LNK (upstream rtmp.h @Link+0x9c..; RTMP_Init touches only
+    // through Link.timeout @+0x418c, offsets identical).
+    int m_link_pFlags;          // +0x4190 (Link.pFlags)
+    unsigned short m_link_socksport; // +0x4194 (Link.socksport)
+    unsigned short m_link_port; // +0x4196 (Link.port)
+    void *m_link_dh;            // +0x4198 (Link.dh)
+    void *m_link_rc4keyIn;      // +0x419c (Link.rc4keyIn)
+    void *m_link_rc4keyOut;     // +0x41a0 (Link.rc4keyOut)
+    uint32_t m_link_SWFSize;    // +0x41a4 (Link.SWFSize)
+    uint8_t m_link_SWFHash[32]; // +0x41a8 (Link.SWFHash)
+    char m_link_SWFVerificationResponse[42]; // +0x41c8 (Link.SWFVerificationResponse)
+    uint8_t m_link_tail_pad[6]; // +0x41f2..0x41f8 (Link tail pad to sizeof)
 } RTMP;
 
 _Static_assert(sizeof(RTMP) == 0x41f8,
