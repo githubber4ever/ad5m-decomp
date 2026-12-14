@@ -11,7 +11,9 @@
 // WaitTempArrive::qt_metacall's canonical body is in moc_metacall.cpp
 // (0x26ceb4, __builtin_expect variant); the qt_metacall body below is
 // the moc04 TU-local copy emitted alongside qt_static_metacall in the
-// original moc unit. metaObject/qt_metacast live in moc_meta_object.cpp
+// original moc unit (dropping it breaks the .part.0 clone codegen of
+// the anchored pair above - verified by rebrew test). metaObject/
+// qt_metacast live in moc_meta_object.cpp
 // / moc_metacast.cpp. All -O2; do not merge -O0 units here.
 // Consolidation review: .symtab confirms one original moc_WaitTempArrive
 // unit emits metaObject @0x26ce54, qt_static_metacall .part.0 @0x26ce68,
