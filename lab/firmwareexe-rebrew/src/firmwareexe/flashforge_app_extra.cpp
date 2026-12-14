@@ -342,6 +342,9 @@ enum SetTempType {
 };
 
 class Home : public QDialog { // _ZTI4Home base _ZTI7QDialog (ff_batch9_moc17.cpp _ZTV4Home)
+    // Singleton: _ZN4Home8instHomeE @0x006a18e4, 4B OBJECT GLOBAL sec26 (.bss)
+    // (.symtab). Decl-only here (no access in this TU); typed Home* 4B.
+    static Home *instHome;
 // No data members accessed in this TU. Canonical head per
 // Home.h/ff_batch10_ui_core.cpp Home (sizeof 0x28; ctor
 // _ZN4HomeC1EP7QWidget @0x646f0: Ui alloc str [this+0x14],
@@ -409,6 +412,9 @@ void Home::on_ossInfo_clicked()
 
 class ShowFileList : public QDialog { // _ZTI12ShowFileList base _ZTI7QDialog
 public:
+    // Singleton: _ZN12ShowFileList16instShowFileListE @0x006a18f8, 4B OBJECT
+    // GLOBAL sec26 (.bss) (.symtab). Decl-only here; typed ShowFileList* 4B.
+    static ShowFileList *instShowFileList;
     // Canonical head per ff_batch11_print_wifi.cpp ShowFileList
     // (m_selectedList +0x14 QList 4B, m_queue +0x20 vector 12B,
     // m_fromWhere +0x2c, m_bSubDir +0x32, m_bPreBuildCopy +0x33,
@@ -509,6 +515,9 @@ struct Ui_PreBuild {
 
 class PreBuild : public QDialog { // _ZTI8PreBuild base _ZTI7QDialog
 public:
+    // Singleton: _ZN8PreBuild12instPreBuildE @0x006a1948, 4B OBJECT GLOBAL
+    // sec26 (.bss) (.symtab). Decl-only here; typed PreBuild* 4B.
+    static PreBuild *instPreBuild;
     uint8_t pad0[0x10];
     Ui_PreBuild *ui; // +0x14 (canonical, ff_batch11_print_wifi.cpp PreBuild ui +0x14)
     uint8_t pad_18[4];       // +0x18 (unattested slot, PreBuild.h)
@@ -661,8 +670,11 @@ void NetworkWifi::enableSwitch()
 // SetTempDialog
 // ============================================================
 
-class SetTempDialog : public QDialog {
+class SetTempDialog : public QDialog { // _ZTI13SetTempDialog base _ZTI7QDialog
 public:
+    // Singleton: _ZN13SetTempDialog17instSetTempDialogE @0x006a2054, 4B OBJECT
+    // GLOBAL sec26 (.bss) (.symtab). Decl-only here; typed SetTempDialog* 4B.
+    static SetTempDialog *instSetTempDialog;
     // Canonical head per ff_batch11_kb_temp.cpp SetTempDialog
     // (ui +0x14, m_maxTemp/m_minTemp/m_curTemp +0x18/+0x1c/+0x20;
     // Ui::SetTempDialog partial defined above). Stub QDialog
@@ -719,8 +731,11 @@ struct SetParameter {
 };
 } // namespace Ui
 
-class SetParameter : public QDialog {
+class SetParameter : public QDialog { // _ZTI12SetParameter base _ZTI7QDialog
 public:
+    // Singleton: _ZN12SetParameter16instSetParameterE @0x006a20cc, 4B OBJECT
+    // GLOBAL sec26 (.bss) (.symtab). Decl-only here; typed SetParameter* 4B.
+    static SetParameter *instSetParameter;
     // Canonical per ff_batch11_dialogs.cpp SetParameter (ui +0x14,
     // m_max +0x18, m_min +0x1c, m_cur +0x20; ui typed opaque here).
     // Stub QDialog base is 4B here vs 0x14 real, so pad0 is 0x10.
@@ -778,8 +793,11 @@ struct UpdateMainDialog {
 };
 } // namespace Ui
 
-class UpdateMainDialog : public QDialog {
+class UpdateMainDialog : public QDialog { // _ZTI16UpdateMainDialog base _ZTI7QDialog
 public:
+    // Singleton: _ZN16UpdateMainDialog20instUpdateMainDialogE @0x006a21b4, 4B
+    // OBJECT GLOBAL sec26 (.bss) (.symtab). Decl-only here; typed ptr 4B.
+    static UpdateMainDialog *instUpdateMainDialog;
     // Canonical per ff_batch8_ui_dialogs.cpp UpdateMainDialog ctor
     // 0x183300 (ui +0x20, m_timer +0x28, m_first +0x2c).
     uint8_t pad0[0x10]; // stub QDialog 4B vs 0x14 real (see SetParameter)
@@ -852,8 +870,11 @@ extern "C" void nim_client_logout(int logout_type, const char *json_extension, n
 // no NimManager::onLogoutCallback symbol exists in firmwareExe .symtab.
 void NimLogoutCB(const char *, const void *);
 
-class NimManager : public QObject {
+class NimManager : public QObject { // _ZTI10NimManager base _ZTI7QObject
 public:
+    // Singleton: _ZN10NimManager14instNimManagerE @0x006a2574, 4B OBJECT GLOBAL
+    // sec26 (.bss) (.symtab). Decl-only here; typed NimManager* 4B.
+    static NimManager *instNimManager;
     // Canonical per nim_manager.cpp (QObject 8B; m_regInfo_d/e
     // std::string targets of sendP2PDataMsg, m_b30 toggle there).
     // std::string is 4B on this target; only +0x28/+0x29/+0x34 are

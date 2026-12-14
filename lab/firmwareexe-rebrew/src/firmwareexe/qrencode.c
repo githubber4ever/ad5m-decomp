@@ -102,6 +102,13 @@ typedef char QRcode_size_12[(sizeof(QRcode) == 12) ? 1 : -1];
 typedef char QRinput_Struct_size_16[(sizeof(QRinput_Struct) == 16) ? 1 : -1];
 typedef char FrameFiller_size_28[(sizeof(FrameFiller) == 28) ? 1 : -1];
 typedef char FrameFiller_bit_at_0x14[(offsetof(FrameFiller, bit) == 0x14) ? 1 : -1];
+typedef char QRinput_size_28[(sizeof(QRinput) == 28) ? 1 : -1];
+typedef char QRinput_List_size_20[(sizeof(QRinput_List) == 20) ? 1 : -1];
+// Audit pin 2026-12-14: sibling lib_batch7_qrencode.c spells identical
+// QRcode/QRinput/FrameFiller layouts; QRinput getters in this TU read
+// version+0/level+4 only, so pins are layout-only (no codegen change).
+// .rodata lookup tables (qrspecCapacity 1148B, eccTable 1312B, etc.)
+// belong to sibling qrencode.c TUs, not referenced by these getters.
 
 // ADDRESS: FIRMWAREEXE 0x002d30cc
 // SYMBOL: FrameFiller_next

@@ -66,6 +66,11 @@ private:
     _MC<20> f3_;
 };
 static_assert(sizeof(ServiceRequest) == 48, "ServiceRequest sizeof pinned: default-ctor str [this,#44] @0x2dd65e");
+// Vtable/typeinfo pins (.symtab, audit 2026-12-14): _ZTVN12AlibabaCloud3OSS14ServiceRequestE
+// @0x3c0478, 28B sec15 (.rodata) WEAK = 2 hdr + D1/D0 + 3 pure slots; _ZTIN...14ServiceRequestE
+// @0x3c02bc, 8B sec15 = __class_type_info (root, no base). _ZTV...10OssRequestE @0x69c738,
+// 44B sec22 (.data.rel.ro) = 9 entries (D1/D0 + 7); its _ZTI @0x69c794, 12B, base=ServiceRequest.
+// This TU's _VBaseC<> shims declare only ~_VBaseC, so they emit no vtable here (RELOC ctors only).
 // ADDRESS: FIRMWAREEXE 0x002ea380
 // SYMBOL: _ZN12AlibabaCloud3OSS14ServiceRequestC1ERKS1_
 AlibabaCloud::OSS::ServiceRequest::ServiceRequest(const ServiceRequest& o) : f0_(o.f0_), f1_(o.f1_), f2_(o.f2_), f3_(o.f3_) {}
@@ -92,6 +97,8 @@ private:
     // Former _VBaseC0 (4B) understated sizeof; body bytes unchanged.
 };
 static_assert(sizeof(AlibabaCloud::OSS::OssBucketRequest) == 56, "OssBucketRequest sizeof 56: OssRequest base @0x2ea45a");
+// _ZTV...16OssBucketRequestE @0x69c708, 44B sec22 (9 entries); _ZTI @0x69c788, 12B,
+// base _ZTIN...10OssRequestE (audit 2026-12-14). Same 44B/9-entry shape as OssRequest above.
 // ADDRESS: FIRMWAREEXE 0x002ea444
 // SYMBOL: _ZN12AlibabaCloud3OSS16OssBucketRequestC1ERKS1_
 AlibabaCloud::OSS::OssBucketRequest::OssBucketRequest(const OssBucketRequest& o) : _VBaseC<52>(o) {}
@@ -107,6 +114,8 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS16OssObjectRequestC1ERKS1_
 AlibabaCloud::OSS::OssObjectRequest::OssObjectRequest(const OssObjectRequest& o) : _VBaseC<52>(o), f0_(o.f0_), f1_(o.f1_) {}
 
+// _ZTV...16OssObjectRequestE @0x69c6d8, 44B sec22 (9 entries); _ZTI @0x69c77c, 12B,
+// base _ZTIN...10OssRequestE (audit 2026-12-14). OssObjectRequest has own f0_/f1_ below.
 class PutObjectRequest : public _VBaseC<60> {
 public:
     PutObjectRequest(const PutObjectRequest&);
@@ -199,6 +208,7 @@ private:
 // lib_batch7_oss_sdk.cpp/lib_batch9_oss_ctors_def_pic.cpp
 // (m_responseCode @+0x28, setResponseCode str [r3,#40] @0x315e18).
 static_assert(sizeof(AlibabaCloud::OSS::ServiceResult) == 44, "ServiceResult sizeof 44: m_responseCode @+0x28 @0x315e18");
+// _ZTVN12AlibabaCloud3OSS13ServiceResultE @0x69d9d0, 16B sec22 = D1/D0 only (audit 2026-12-14).
 // ADDRESS: FIRMWAREEXE 0x003168f0
 // SYMBOL: _ZN12AlibabaCloud3OSS13ServiceResultC1ERKS1_
 AlibabaCloud::OSS::ServiceResult::ServiceResult(const ServiceResult& o) : f0_(o.f0_), f1_(o.f1_), f2_(o.f2_), f3_(o.f3_) {}
@@ -228,6 +238,9 @@ private:
     // members. Former _VBaseC0 (4B) understated sizeof.
 };
 static_assert(sizeof(AlibabaCloud::OSS::VoidResult) == 12, "VoidResult sizeof 12: OssResult base @0x31754a");
+// OssResult chain (.symtab, audit 2026-12-14): _ZTV...9OssResultE @0x3c0498, 16B sec15
+// WEAK (D1/D0 only); _ZTI...9OssResultE @0x3c02ec, 8B root. _ZTV...15OssObjectResultE
+// @0x3c04a8, 16B WEAK; _ZTI...15OssObjectResultE @0x3c0314, 12B, base=OssResult.
 // ADDRESS: FIRMWAREEXE 0x00317534
 // SYMBOL: _ZN12AlibabaCloud3OSS10VoidResultC1ERKS1_
 AlibabaCloud::OSS::VoidResult::VoidResult(const VoidResult& o) : _VBaseC<8>(o) {}
