@@ -368,8 +368,23 @@ public:
     //     (@0xec91c), +0x224 std::string @0xec92e
     // No .symtab getter/setter names these slots (web-console
     // user/pass are at +0x1bc/+0x1c0 per getWebConsoleUser
-    // @0xeee08 add.w #444), so no names are invented here.
-    uint8_t raw[0x2f0];
+    // @0xeee08 add.w #444); members below use offset names only.
+    // Typed members replace the former raw+offset reinterpret_cast
+    // punning in initWebConsoleInfo (byte-identical codegen verified).
+    uint8_t raw[0x1e0];
+    std::string m_info_str_1e0; // +0x1e0
+    std::string m_info_str_1e4; // +0x1e4
+    std::string m_info_str_1e8; // +0x1e8
+    int m_info_int_1ec[7]; // +0x1ec..+0x204
+    int m_info_int_208; // +0x208
+    std::string m_info_str_20c; // +0x20c
+    std::string m_info_str_210; // +0x210
+    std::string m_info_str_214; // +0x214
+    int m_info_int_218; // +0x218
+    std::string m_info_str_21c; // +0x21c
+    int m_info_int_220; // +0x220
+    std::string m_info_str_224; // +0x224
+    uint8_t raw2[0x2f0 - 0x228];
     ffsdk::Mutex m_mutex; // +0x2f0 (sizeof(Config)==0x308, see above)
     void initWebConsoleInfo();
     bool getUpdateTestEnv();
@@ -563,25 +578,25 @@ void Config::initWebConsoleInfo()
     // Pre-C++11 std::string is a single pointer (4B on ARM32): the
     // 0x1e0/0x1e4/0x1e8 slots are consecutive string members, packed
     // at 4B stride -- not a single string with subfield offsets.
-    reinterpret_cast<std::string *>(raw + 0x1e0)->assign("50-300 microns", 14);
-    reinterpret_cast<std::string *>(raw + 0x1e4)->assign("Bed 0-100 \xe2\x84\x83", 13);
-    reinterpret_cast<std::string *>(raw + 0x1e8)->assign("Nozzle 0-280 \xe2\x84\x83", 16);
-    *reinterpret_cast<uint32_t *>(raw + 0x1ec) = 0;
-    *reinterpret_cast<uint32_t *>(raw + 0x1f0) = 0;
-    *reinterpret_cast<uint32_t *>(raw + 0x1f4) = 0;
-    *reinterpret_cast<uint32_t *>(raw + 0x1f8) = 0;
-    *reinterpret_cast<uint32_t *>(raw + 0x1fc) = 0;
-    *reinterpret_cast<uint32_t *>(raw + 0x200) = 0;
-    *reinterpret_cast<uint32_t *>(raw + 0x204) = 0;
-    reinterpret_cast<std::string *>(raw + 0x20c)->assign("", 0);
-    reinterpret_cast<std::string *>(raw + 0x210)->assign("", 0);
-    reinterpret_cast<std::string *>(raw + 0x214)->assign("", 0);
-    *reinterpret_cast<uint32_t *>(raw + 0x218) = 200;
+    m_info_str_1e0.assign("50-300 microns", 14);
+    m_info_str_1e4.assign("Bed 0-100 \xe2\x84\x83", 13);
+    m_info_str_1e8.assign("Nozzle 0-280 \xe2\x84\x83", 16);
+    m_info_int_1ec[0] = 0;
+    m_info_int_1ec[1] = 0;
+    m_info_int_1ec[2] = 0;
+    m_info_int_1ec[3] = 0;
+    m_info_int_1ec[4] = 0;
+    m_info_int_1ec[5] = 0;
+    m_info_int_1ec[6] = 0;
+    m_info_str_20c.assign("", 0);
+    m_info_str_210.assign("", 0);
+    m_info_str_214.assign("", 0);
+    m_info_int_218 = 200;
     // .rodata @0x3ad768: \"idle\\0\\0\\0\\0general\"; n=7 reads \"idle\\0\\0\\0\" (0xec910).
-    reinterpret_cast<std::string *>(raw + 0x21c)->assign("idle\0\0\0general\0flashcloud", 7);
-    *reinterpret_cast<uint32_t *>(raw + 0x208) = 0;
-    *reinterpret_cast<uint32_t *>(raw + 0x220) = 0;
-    reinterpret_cast<std::string *>(raw + 0x224)->assign("1234", 4);
+    m_info_str_21c.assign("idle\0\0\0general\0flashcloud", 7);
+    m_info_int_208 = 0;
+    m_info_int_220 = 0;
+    m_info_str_224.assign("1234", 4);
 }
 
 // --- UpdateManager (UpdateManager.cpp) ---
