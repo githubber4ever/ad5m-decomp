@@ -84,7 +84,7 @@ public:
         unsigned short capacity : 1;
         unsigned short reserved : 11;
         unsigned short array[1];
-        inline bool deref() {
+        __attribute__((always_inline)) inline bool deref() {
             register int newValue;
             register int result;
             asm volatile("0:\n"
@@ -121,18 +121,16 @@ public:
     Data *d;
     QString() : d(&shared_null) { d->ref_atomic(); }
     QString(const QString &o) : d(o.d) { d->ref_atomic(); }
-    // Upstream Qt 4.8.6 qstring.h:880 verbatim negated form
-    // (cf. settings_ui.cpp): stock lays the deref-to-zero
-    // free() call in a shared cold block. The former
-    // __builtin_expect(deref,0) + fkeep-inline form is not
-    // upstream; neither form inlines in this TU (measured
-    // identical sizes) -- the four SIZE_MISMATCH rows here
-    // (initLogConfig/getSelectExtruderTemp/set+getOffsetBuild
-    // and getOffsetBuild; getInstance is RELOC since 43865eef)
-    // remain open, tracked in rebrew-functions.toml orphan
-    // size rows. Do not force always_inline: measured
-    // overshoot +24/+18B on set/getOffsetBuild.
-    ~QString() { if (!d->deref()) free(d); }
+    // Upstream Qt 4.8.6 qstring.h:880 verbatim negated form;
+    // always_inline here (stub-only) so the deref loop inlines
+    // at this TU's max-inline-insns-single=9 as in stock
+    // (getSelectExtruderTemp now size-exact; register
+    // allocation still differs). initLogConfig and
+    // set/getOffsetBuild remain SIZE_MISMATCH orphan rows:
+    // stock inlines the std::string/QDebug temporaries' dtors
+    // in the mainline but calls them out-of-line in EH
+    // landings, which always_inline cannot reproduce.
+    __attribute__((always_inline)) ~QString() { if (!d->deref()) free(d); }
     static QString fromAscii(const char *str, int size = -1);
     static void free(Data *data);
     inline int size() const { return d->size; }
@@ -171,7 +169,11 @@ class QDebug {
         bool message_output;
     } *stream;
 public:
-    __attribute__((always_inline)) inline QDebug(QtMsgType t) : stream(new Stream(t)) {}
+    // Plain inline (not always_inline): with always_inline the
+    // Stream alloc inlines on top of the always_inline ~QString
+    // EH copies and set/getOffsetBuild overshoot; plain inline
+    // keeps every other row in this TU byte-identical.
+    inline QDebug(QtMsgType t) : stream(new Stream(t)) {}
     ~QDebug();
     __attribute__((always_inline)) inline QDebug &maybeSpace() { if (__builtin_expect(stream->space, 0)) stream->ts << ' '; return *this; }
     __attribute__((always_inline)) inline QDebug &operator<<(const char *t) { stream->ts << QString::fromAscii(t); return maybeSpace(); }
