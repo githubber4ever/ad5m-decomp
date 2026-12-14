@@ -1,24 +1,25 @@
-// TU layout: Json (jsoncpp) library TU, -O0 -std=gnu++11 (43 bodies
-// verified on retest: 35 EXACT + 8 RELOC; 33 of them are bound
-// LIBRARY rows for this file in rebrew-functions.toml -- the 10
+// TU layout: Json (jsoncpp) library TU, -O0 -std=gnu++11 (46 bodies
+// verified on retest: 35 EXACT + 11 RELOC; 33 of them are bound
+// LIBRARY rows for this file in rebrew-functions.toml -- the 13
 // SYMBOL-anchored ValueIteratorBase/ValueConstIterator/ValueIterator/
-// Value::initBasic/Features::all/strictMode bodies at
-// 0x002ad7d8..0x002adbe0, 0x002b04a8, 0x002b6550/0x002b6584 have
-// no-kind test-created records (no name/file/kind binding), so
-// `rebrew status` does not count them as LIBRARY from this TU;
-// binding them needs a metadata repair via the rebrew CLI, not a
-// hand-edited toml). Correction 2026-12-14: those 10 records are
-// still unbound (no name/file/kind in rebrew-functions.toml) --
-// verified by VA audit: 40 ADDRESS anchors here, 30 bound LIBRARY
+// Value::initBasic/Features::all/strictMode/LogicError+RuntimeError
+// dtors/StreamWriter ctor bodies at 0x002ad7d8..0x002adbe0,
+// 0x002b04a8, 0x002b62e0/0x002b6330, 0x002b6550/0x002b6584,
+// 0x002c5d54 have no-kind test-created records (no name/file/kind
+// binding), so `rebrew status` does not count them as LIBRARY from
+// this TU; binding them needs a metadata repair via the rebrew CLI,
+// not a hand-edited toml). Correction 2026-12-14: those 13 records
+// are still unbound (no name/file/kind in rebrew-functions.toml) --
+// verified by VA audit: 43 ADDRESS anchors here, 30 bound LIBRARY
 // rows in this file plus the 3 anchorless CZString rows above
-// (0x002ae010/0x002ae0a8/0x002ae0d0) = 33 bound; the 10 unbound
+// (0x002ae010/0x002ae0a8/0x002ae0d0) = 33 bound; the 13 unbound
 // anchors test RELOC/EXACT via SYMBOL but stay uncounted until a
 // `rebrew metadata`/`library bind-source` repair binds them.
 // Re-verified 2026-12-14 (rebrew 6.154.0): `library bind-source`
 // refuses .cpp/C++ symbols ("requires a supported C symbol and .c
 // source") and `source binding rebind` refuses this TU ("outside
 // the target/shared source discovery roots"); `source anchors`
-// refuses the 10 unbound anchors. StaticString anchor corrected
+// refuses the 13 unbound anchors. StaticString anchor corrected
 // C2->C1 (_ZN4Json12StaticStringC1EPKc, stored toml symbol; .symtab
 // aliases C1/C2 at 0x002b25fc) -- tests EXACT under the stored name.
 // Bindings stay uncounted until rebrew gains C++ bind-source.
@@ -53,11 +54,12 @@
 // json_reader / json_writer below) is likewise a rehome-per-VA
 // operation; section banners keep the grouping explicit instead.
 // Live recheck 2026-12-14 (rebrew 6.154.0, --dry-run): rehome to
-// self errors "no function row at FIRMWAREEXE.0x2ad7d8" (the 10
+// self errors "no function row at FIRMWAREEXE.0x2ad7d8" (the 13
 // unbound anchors have no canonical row); `source anchors` errors
 // "existing anchor has no active canonical binding"; rebind errors
 // "replacement is outside the target/shared source discovery
-// roots". 40 anchors strictly VA-ordered 0x002ad7d8..0x002c3114,
+// roots". 43 anchors VA-ordered 0x002ad7d8..0x002c5d54 (dtor pair
+// 0x002b62e0/0x002b6330 sits before CommentInfo 0x002adde8),
 // uniform -O0 -std=gnu++11. No body move.
 
 #include <stdint.h>
