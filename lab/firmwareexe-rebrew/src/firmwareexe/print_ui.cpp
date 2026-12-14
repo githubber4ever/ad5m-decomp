@@ -2,7 +2,9 @@
 // --no-promote: 38/38 RELOC tested here, 40 anchors total;
 // filamentTotalCount @0x00138228 has no toml row (SKIP; size-0 lint);
 // body RELOC 296/296 via explicit --va/--size/--symbol test with Qt
-// -I flags (qDebug() << __FUNCTION__ << "filament total: " << file);
+// -I flags and with plain -O2 -std=gnu++11 stub headers (qDebug() <<
+// __FUNCTION__ << "filament total: " << file; plain -O2 gnu++98 stub
+// build is SIZE_MISMATCH 310B: EH-pad scheduling only, see atomics);
 // and 0x0013b0bc is RELOC via explicit --va test,
 // skipped by file-level test for the stale toml row noted below):
 // bodies in strict VA order, no VA moved, no duplicate VA (each VA has
@@ -269,10 +271,43 @@ public:
 };
 
 #ifdef PRINT_QT_STUBS
+// Qt 4.8.6 qatomic_armv6.h ref/deref loop (verbatim): __atomic_
+// builtins emit 16-bit adds/subs/cmp here, target is the wide
+// add.w/sub.w/teq.w ldrex/strex loop (ff_batch7_moc.cpp precedent).
 struct QBasicAtomicInt {
-    int _v;
-    void ref() { __atomic_add_fetch(&_v, 1, __ATOMIC_RELAXED); }
-    bool deref() { return __atomic_sub_fetch(&_v, 1, __ATOMIC_RELAXED) != 0; }
+    volatile int _v;
+    bool ref() __attribute__((always_inline)) {
+        register int newValue;
+        register int result;
+        asm volatile("0:\n"
+                     "ldrex %[newValue], [%[_q_value]]\n"
+                     "add %[newValue], %[newValue], #1\n"
+                     "strex %[result], %[newValue], [%[_q_value]]\n"
+                     "teq %[result], #0\n"
+                     "bne 0b\n"
+                     : [newValue] "=&r" (newValue),
+                       [result] "=&r" (result),
+                       "+m" (_v)
+                     : [_q_value] "r" (&_v)
+                     : "cc", "memory");
+        return newValue != 0;
+    }
+    bool deref() __attribute__((always_inline)) {
+        register int newValue;
+        register int result;
+        asm volatile("0:\n"
+                     "ldrex %[newValue], [%[_q_value]]\n"
+                     "sub %[newValue], %[newValue], #1\n"
+                     "strex %[result], %[newValue], [%[_q_value]]\n"
+                     "teq %[result], #0\n"
+                     "bne 0b\n"
+                     : [newValue] "=&r" (newValue),
+                       [result] "=&r" (result),
+                       "+m" (_v)
+                     : [_q_value] "r" (&_v)
+                     : "cc", "memory");
+        return newValue != 0;
+    }
     operator int() const { return _v; }
 };
 void qFree(void *ptr);
@@ -297,7 +332,7 @@ public:
     QString() : d(&shared_null) { d->ref.ref(); }
     static Data *fromAscii_helper(const char *str, int size = -1);
     inline QString(const char *ch) : d(fromAscii_helper(ch)) {}
-    QString(const QString &other);
+    QString(const QString &other) : d(other.d) { d->ref.ref(); }
     ~QString() { if (!d->ref.deref()) free(d); }
     static void free(Data *p);
     static QString fromAscii(const char *str, int size = -1);
