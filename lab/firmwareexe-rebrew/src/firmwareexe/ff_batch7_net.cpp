@@ -3,8 +3,9 @@
 // VA order grouped by owning class (ClientAPI 0x00150994,
 // PolarClient/DownLoadFile 0x0016af54, AppClient threads +
 // AppNetworkManager/HttpCmdManager/GlobalDomainManager
-// 0x001b9920..0x001e4f68, OrcaMulticast 0x0020fe64..0x0021032c,
-// VideoNetwork 0x0020f914, RTMPControl get/setIsConnect
+// 0x001b9920..0x001e4f68, VideoNetwork 0x0020f914,
+// OrcaMulticast 0x0020fe64..0x0021032c,
+// RTMPControl get/setIsConnect
 // 0x00226594/0x002265b0 before X264Encode 0x002265d0; OrcaMulticast
 // setters in VA order setBindStatus 0x00210118 before
 // setConnectMode 0x0021032c). Per-class companions (moc trio,
@@ -286,7 +287,9 @@ public:
 // Canonical layout per ff_batch8_ui_dialogs.cpp ClientAPI ctor
 // 0x1508a8: fd=-1 @+0x08, buf=new char[4096] @+0x0c, bufSize=4096
 // @+0x10, len/pos zeroed @+0x14/+0x18, m_str empty-string @+0x1c.
-// This TU defines clientClose/clientSend only.
+// This TU defines clientClose/clientSend (default cflags) plus
+// the Qt-gated static startRead/startWrite and startOpen below;
+// clientRecv is declared only (body in the canonical TU).
 class ClientAPI : public QClientApiBase {
 public:
     int m_fd;        // +0x08 (ctor str -1 @0x1508c4)

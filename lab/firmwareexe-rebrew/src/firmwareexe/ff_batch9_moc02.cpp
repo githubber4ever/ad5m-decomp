@@ -1,4 +1,4 @@
-// TU layout (consolidated): moc_Filament.cpp -O2 generated meta-object
+// TU layout (consolidated): moc_filament.cpp -O2 generated meta-object
 // TU (firmwareExe .symtab STT_FILE moc_filament.cpp): qt_static_metacall
 // .part.0 0x00268194 + full symbol 0x002681ac, adjacent pair. The full
 // moc unit also emitted metaObject 0x00268180 (moc_meta_object.cpp),
