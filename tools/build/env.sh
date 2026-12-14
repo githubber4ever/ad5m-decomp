@@ -5,7 +5,11 @@
 # bad substitution and $0 is the shell, not this file).
 if [ -z "${BASH_SOURCE:-}" ]; then
     echo "env.sh: must be sourced from bash (BASH_SOURCE unavailable)" >&2
-    return 1
+    # `return` only stops the caller when the caller checks `$?` (e.g.
+    # `sh -c '. env.sh; rest'` continues with empty vars, defeating the
+    # guard). Exit the shell so sourcing from sh/dash fails loudly;
+    # bash callers always take the BASH_SOURCE path below.
+    exit 1
 fi
 # Executed (not sourced) under bash BASH_SOURCE is set, so the guard above
 # passes and the exports evaporate with the child shell. Fail loudly instead.
