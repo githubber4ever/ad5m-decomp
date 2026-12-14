@@ -1,5 +1,6 @@
 #include <stddef.h>
 #include <stdint.h>
+#include <stdlib.h>
 
 /* .rodata global (.symtab: zip_copyright @0x615530, 79B, sec 15;
  * twin of unzip.c unz_copyright @0x6154d4/81B). */
@@ -8,10 +9,34 @@ _Static_assert(sizeof(zip_copyright) == 79, "zip_copyright 79B .rodata (sec 15)"
 
 typedef uint64_t ZPOS64_T;
 
+/* Upstream minizip datablock (zip.c:122-129): next +0x00, avail
+ * +0x04, filled +0x08, unused +0x0c, data +0x10; sizeof 4096
+ * (SIZEDATA_INDATABLOCK 4080). Stock allocate stores next/filled
+ * 0 and avail 4080 at those offsets; add_data appends at
+ * data+filled (+0x10+filled). */
+#define SIZEDATA_INDATABLOCK (4096 - (4 * 4))
+#define ZIP_OK (0)
+#define ZIP_INTERNALERROR (-104)
+
+typedef struct linkedlist_datablock_internal_s {
+    struct linkedlist_datablock_internal_s *next_datablock; /* +0x00 */
+    unsigned long avail_in_this_block;  /* +0x04 */
+    unsigned long filled_in_this_block; /* +0x08 */
+    unsigned long unused;               /* +0x0c */
+    unsigned char data[SIZEDATA_INDATABLOCK]; /* +0x10 */
+} linkedlist_datablock_internal;
+
 typedef struct linkedlist_data_s {
-    void *first_block;
-    void *last_block;
+    linkedlist_datablock_internal *first_block;
+    linkedlist_datablock_internal *last_block;
 } linkedlist_data;
+
+#if defined(__SIZEOF_LONG__) && __SIZEOF_LONG__ == 4
+_Static_assert(sizeof(linkedlist_datablock_internal) == 4096, "datablock 4096B");
+_Static_assert(offsetof(linkedlist_datablock_internal, avail_in_this_block) == 0x04, "avail +0x04");
+_Static_assert(offsetof(linkedlist_datablock_internal, filled_in_this_block) == 0x08, "filled +0x08");
+_Static_assert(offsetof(linkedlist_datablock_internal, data) == 0x10, "data +0x10");
+#endif
 
 typedef unsigned long (*zip_read_file_func)(void *opaque, void *stream, void *buf, unsigned long size);
 typedef unsigned long (*zip_write_file_func)(void *opaque, void *stream, const void *buf, unsigned long size);
@@ -151,6 +176,8 @@ typedef struct unz_file_info64_internal_s {
     ZPOS64_T offset_curfile; /* +0xd8 in unz64_s (upstream unz_file_info64_internal, 0x08) */
 } unz_file_info64_internal;
 extern int unz64local_GetCurrentFileInfoInternal(unzFile file, unz_file_info64 *pfile_info, unz_file_info64_internal *pfile_info_internal, char *szFileName, unsigned long fileNameBufferSize, void *extraField, unsigned long extraFieldBufferSize, char *szComment, unsigned long commentBufferSize);
+static linkedlist_datablock_internal *allocate_new_datablock(void);
+static void free_datablock(linkedlist_datablock_internal *ldi);
 
 typedef struct file_in_zip64_read_info_s file_in_zip64_read_info_s;
 /* Canonical twin layout per unzip.c (same FILE block, stock alloc
@@ -312,11 +339,87 @@ static void init_keys(const char *password, unsigned long *keys, const unsigned 
     }
 }
 
+// ADDRESS: FIRMWAREEXE 0x002a9f84
+// SYMBOL: allocate_new_datablock
+static linkedlist_datablock_internal *allocate_new_datablock(void)
+{
+    linkedlist_datablock_internal *ldi;
+    ldi = (linkedlist_datablock_internal *)malloc(sizeof(linkedlist_datablock_internal));
+    if (ldi != NULL) {
+        ldi->next_datablock = NULL;
+        ldi->filled_in_this_block = 0;
+        ldi->avail_in_this_block = SIZEDATA_INDATABLOCK;
+    }
+    return ldi;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002a9fbc
+// SYMBOL: free_datablock
+static void free_datablock(linkedlist_datablock_internal *ldi)
+{
+    linkedlist_datablock_internal *ldi_next;
+    while (ldi != NULL) {
+        ldi_next = ldi->next_datablock;
+        if (ldi != NULL)
+            free(ldi);
+        ldi = ldi_next;
+    }
+}
+
 // ADDRESS: FIRMWAREEXE 0x002a9fe8
 // SYMBOL: init_linkedlist
 static void init_linkedlist(linkedlist_data *ll)
 {
     ll->first_block = ll->last_block = NULL;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002aa008
+// SYMBOL: free_linkedlist
+static void free_linkedlist(linkedlist_data *ll)
+{
+    free_datablock(ll->first_block);
+    ll->first_block = ll->last_block = NULL;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002aa030
+// SYMBOL: add_data_in_datablock
+static int add_data_in_datablock(linkedlist_data *ll, const void *buf, unsigned long len)
+{
+    linkedlist_datablock_internal *ldi;
+    unsigned char *buf_c;
+    unsigned long copied;
+    unsigned long i;
+    unsigned char *dest;
+    if (ll == NULL)
+        return ZIP_INTERNALERROR;
+    if (ll->last_block == NULL) {
+        ll->first_block = ll->last_block = allocate_new_datablock();
+        if (ll->first_block == NULL)
+            return ZIP_INTERNALERROR;
+    }
+    ldi = ll->last_block;
+    buf_c = (unsigned char *)buf;
+    while (len > 0) {
+        if (ldi->avail_in_this_block == 0) {
+            ldi->next_datablock = allocate_new_datablock();
+            if (ldi->next_datablock == NULL)
+                return ZIP_INTERNALERROR;
+            ldi = ldi->next_datablock;
+            ll->last_block = ldi;
+        }
+        if (ldi->avail_in_this_block < len)
+            copied = ldi->avail_in_this_block;
+        else
+            copied = len;
+        dest = &ldi->data[ldi->filled_in_this_block];
+        for (i = 0; i < copied; i++)
+            dest[i] = buf_c[i];
+        ldi->filled_in_this_block += copied;
+        ldi->avail_in_this_block -= copied;
+        buf_c += copied;
+        len -= copied;
+    }
+    return ZIP_OK;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002aa128
