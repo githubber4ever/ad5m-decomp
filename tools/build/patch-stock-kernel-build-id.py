@@ -81,16 +81,18 @@ def main():
                 os.fsync(output.fileno())
             except OSError:
                 # Partial write: remove the file this run created so no
-                # truncated Image survives a failed patch.
+                # truncated Image survives a failed patch. Keep created
+                # set until the unlink succeeds so the outer handler
+                # retries it if this attempt fails.
                 try:
                     output.close()
                 except OSError:
                     pass
                 try:
                     args.output.unlink()
+                    created = False
                 except OSError:
                     pass
-                created = False
                 raise
     except (OSError, ValueError) as error:
         # Never leave a partial output behind a failed patch, and never
