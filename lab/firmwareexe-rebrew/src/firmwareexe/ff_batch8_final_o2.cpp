@@ -428,11 +428,13 @@ namespace WIFINAMESPACE {
 bool isCountryKeyLine(const std::string &line);
 }
 // Stock .symtab: _ZN13WIFINAMESPACEL16isCountryKeyLineERKSs
-// @0x000d378f (76B, .text) -- file-local (unnamed-namespace)
+// @0x000d3791 (76B, .text) -- file-local (unnamed-namespace)
 // spelling; this TU emits the external _ZN13WIFINAMESPACE16...
-// spelling and rebrew binds by VA. Do not "fix" the ADDRESS to
-// the Thumb-masked 0x000d378e: rebrew expects the odd (Thumb) VA.
-// ADDRESS: FIRMWAREEXE 0x000d378f
+// spelling and rebrew binds by VA. ADDRESS must be the toml key
+// 0x000d3790 (Thumb-masked VA, size=76 in rebrew-functions.toml);
+// the odd 0x000d378f has no toml row, so rebrew derives SIZE 0
+// and SKIPs with "Invalid SIZE: 0". Verified: 0xd3790 RELOC 76/76B.
+// ADDRESS: FIRMWAREEXE 0x000d3790
 // SYMBOL: _ZN13WIFINAMESPACE16isCountryKeyLineERKSs
 bool WIFINAMESPACE::isCountryKeyLine(const std::string &line)
 {
