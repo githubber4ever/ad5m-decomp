@@ -114,6 +114,12 @@ enum Filament_Type {
 // yield .part.1/.part.8). Its qt_metacall caller body is present only
 // to trigger that split; the 0x0026b234 binding stays in
 // moc_metacall.cpp, so the caller carries no ADDRESS anchor here.
+// Toml rows @0x0026b120/@0x0026b1d4 carry demangled symbol
+// "_SetTempDialog::qt_static_metacall" (register artifact, both
+// rows identical) vs mangled SYMBOL anchors below; file test passes
+// via ADDRESS+SYMBOL anchors. Correct symbols are mangled
+// _ZN13SetTempDialog18qt_static_metacall...ppv[.part.0] (see below)
+// — toml owner to fix via CLI, do not re-register blindly.
 
 // --- SetTempDialog (moc) ---
 class SetTempDialog : public QDialog {

@@ -26,18 +26,23 @@
 // Attribution: qInit/qCleanupResources_language and the
 // __dest_class__ dtor in this TU are stock Qt 4.8.6 rcc-generated code
 // (qrc_language.cpp, LIBRARY in upstream terms); their
-// rebrew-functions.toml rows are kind="FUNCTION" pending a reviewed
-// retag (no source binding change here needed for byte matching).
+// rebrew-functions.toml rows are kind="FUNCTION" (mistagged, must be
+// retagged LIBRARY by toml owner; byte matching unaffected).
 // unwindCallback @0xcd2e8 is libgcc/eglibc _Unwind helper code
-// (LIBRARY upstream), likewise row kind="FUNCTION" pending retag.
-// All other rows are first-party FUNCTION (see DEPENDENCIES.md s.1),
-// including the NetworkHot/ExtruderTypeInfo qt_static_metacall rows
-// @0x0026af2c/@0x002701c8 (first-party moc TU fragments, RELOC
-// 140B/170B); their toml rows are verification-only (no file=/kind=/
-// symbol= binding yet) — toml owner to backfill. Note `source
-// register` on this file derives symbol="_Class::qt_static_metacall"
-// (demangled, single leading underscore) mismatching sibling
-// ff_batch7_moc.cpp rows, so do not re-register blindly.
+// (LIBRARY upstream), likewise row kind="FUNCTION" (mistagged).
+// `library bind-source` refuses .cpp (C-only) and `library adopt`
+// needs a stock-archive match, so neither CLI retags these rows;
+// `source binding rebind` errors "outside discovery roots" on this
+// file. Retag needs a toml-capable CLI verb. All other rows are
+// first-party FUNCTION (see DEPENDENCIES.md s.1), including the
+// NetworkHot/ExtruderTypeInfo qt_static_metacall rows @0x0026af2c/
+// @0x002701c8 (first-party moc fragments, RELOC 140B/170B); their
+// toml rows are file-less verdicts (size/status only). Bind only via
+// `orphans drop <va>` + `source register` + single-VA
+// `rebrew test --va/--symbol/--size` restore (naked register drops
+// SIZE and breaks file test; register also derives demangled
+// "_Class::qt_static_metacall" symbols, cf. SetTempDialog rows in
+// ff_batch7_moc.cpp, so do not re-register blindly).
 // Verified via `rebrew match-lib --dry-run`: archives fully bound
 // (libstdc++ 5, libgcc/libsupc++ 0 new); sourceless candidates not
 // yet in toml: eglibc 5 (__libc_csu_init/fini, __stat/__fstat/stat64)

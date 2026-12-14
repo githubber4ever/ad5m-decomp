@@ -10,11 +10,15 @@
 // Companions in ff_batch8_ffsdk*.cpp / ff_batch9_o0_sdk*.cpp /
 // ff_batch11_o0_socket.cpp stay bound there (toml), not moved here.
 // Attribution: all 15 rows here are first-party ffsdk FUNCTION; the
-// boost::regex overload @0x0027b1a0 and ZipImpl::uncompress @0x0027cdac
-// are RELOC byte-match verdicts (516B/186B) whose toml rows carry no
-// file=/kind=/symbol= binding yet (verification-only rows) — toml
-// owner to backfill, no source change needed. Third-party callees
-// (boost regex_search, minizip unz*) stay LIBRARY in their own TUs.
+// boost::regex overload @0x0027b1a0 (516B) and ZipImpl::uncompress
+// @0x0027cdac (186B) pass RELOC via file test + SYMBOL anchors, but
+// their rebrew-functions.toml rows are file-less verdicts (size/
+// status/verification only, no file=/kind=/symbol=). Bind only via
+// `orphans drop <va>` then `source register` on this file, then a
+// single-VA `rebrew test --va/--symbol/--size --cflags -O0` to restore
+// the verdict; naked `source register` replaces size/status with
+// unbound rows and breaks the file test (needs SIZE). Third-party
+// callees (boost regex_search, minizip unz*) stay LIBRARY in own TUs.
 
 #include <stdint.h>
 #include <stddef.h>
