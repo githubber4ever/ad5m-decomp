@@ -5,7 +5,6 @@
 #include <cassert>
 #include <cstdlib>
 #include <string>
-#include <stdlib.h>
 #include <map>
 
 // TU layout: one class-owned TU for AlibabaCloud::OSS::Json --
@@ -23,6 +22,9 @@
 // lib_batch8_oss_jsoncpp.cpp (same VAs, non-PIC flags) - do not
 // merge across namespaces or across the -fPIC boundary without
 // a rebrew rebind.
+// STT_FILE audit 2026-12-14: all 52 anchors (0x33a0e4..0x341cdc)
+// map to single stock jsoncpp.cpp TU; already class-owned
+// (Value/CommentInfo/CZString + StaticString grouped VA-ordered).
 
 namespace AlibabaCloud {
 namespace OSS {

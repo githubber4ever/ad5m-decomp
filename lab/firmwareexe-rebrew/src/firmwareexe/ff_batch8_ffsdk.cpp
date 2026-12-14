@@ -28,6 +28,11 @@
 // record_function_identity(overwrite_name=True) to match anchor names
 // (ffsdk::FileManager::FileManager / ffsdk::FileInfo::FileInfo /
 // ffsdk::FileInfo::operator=); all 27 anchors now test RELOC at -O0.
+// STT_FILE audit 2026-12-14: 27 anchors span 8 stock TUs
+// (FileManager 12, IOBase 4, MutexLocker 4, NetworkSocket 2, Zip 2,
+// CommServer 1, Utils 1, FileHandle 1) all -O0; split per class
+// would need source rehome (short-name truncates qualified names,
+// see ff_batch9_app_o2c.cpp) — kept as single -O0 ffsdk TU, VA-ordered.
 // FileHandle ctor/handle/autoClose/setAutoClose (0x002a2cec/0x002a2d38/
 // 0x002a2d50/0x002a2d68) are anchored only in ffsdk_file_handle.cpp
 // (same -O0 flags); this TU anchors only ~FileHandle 0x002a2d14.
@@ -43,11 +48,6 @@ class Utils {
 public:
     static bool isThreadExists(unsigned long tid);
 };
-
-// Utils is declared here (forward) because FileManager::~FileManager
-// below calls it; its sole body lives in VA order after
-// NetworkSocket (0x0027aaf0 < 0x0027b62c < 0x0027c12c) — consolidated
-// class-owned placement, decl-first for the caller above.
 
 struct FileInfo;
 

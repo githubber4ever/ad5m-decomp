@@ -30,6 +30,12 @@
 // moc_metacall.cpp), so this TU stays the qt_static_metacall
 // fragment only; bodies below stay in VA order (part.0, full,
 // then unbound qt_metacall bridge).
+// Re-probed 2026-12-14: STT_FILE moc_weightAdjust.cpp owns both
+// anchored VAs (0x26d28c part.0 + 0x26d2c4) at -O2; short-name
+// `source rehome 0x26d28c=.../moc_weightadjust.cpp:qt_static_metacall`
+// dry-runs but truncates rows to symbol=_qt_static_metacall
+// (breaks `rebrew test`), qualified forms refused — same blocker
+// as ff_batch9_app_o2c.cpp. Rename waits on toml/config owner.
 
 #include <stddef.h>
 

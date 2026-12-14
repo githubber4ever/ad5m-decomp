@@ -33,6 +33,10 @@
 // file kept as the single -O2 free-function remainder TU.
 // Section numbers below were scrambled (5,2,8,6,7,1,4); renumbered to
 // VA order 1..7 (comment-only, no codegen change).
+// Re-probed 2026-12-14: STT_FILE map confirms 7 distinct original
+// TUs (common/powerSavingModeFile/Base64/appClient/drawWidget/
+// OssLogUploader/ZipImpl) for the 9 anchors; no two share a class
+// TU, so no merge target exists without toml rehome.
 #define __NO_CTYPE 1
 #include <stdint.h>
 #include <stddef.h>
@@ -329,14 +333,6 @@ static __attribute__((used)) size_t onWriteData(void *buffer, size_t size, size_
 // _ZL12decrypt_bytePmPKj mangling (C twin returns int) while emitting
 // identical -O0 code (uxtb + mov r0).
 
-// ZipImpl zip-crypto trio (LIBRARY twins, not first-party):
-// ZipImpl.cpp STT_FILE head; byte-identical to pinned zlib 1.2.11
-// contrib/minizip crypt.h helpers bound as EXACT library rows in
-// unzip.c/zip.c (decrypt_byte 0x002a9ce0, update_keys
-// 0x002a6fd0/0x002a9d14) and sourceless verdict rows 0x0027c18c (EXACT
-// 50B) / 0x0027c254 init_keys (RELOC 90B). Static copies stay in this
-// first-party -O2 TU; kind retag needs rebrew library/metadata on
-// rebrew-functions.toml (out of scope here). Do not duplicate.
 // ADDRESS: FIRMWAREEXE 0x0027c18c
 // SYMBOL: _ZL12decrypt_bytePmPKj
 static __attribute__((used, optimize("O0"))) unsigned char decrypt_byte(unsigned long *pkeys, const unsigned int *key)
