@@ -4,6 +4,22 @@
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x0069c590) & vtable (_ZTV @ 0x0069c578)
 // _ZTI base _ZTIN12AlibabaCloud3OSS13RetryStrategyE @ 0x0069c5c4; base is
 // 4B (single vptr) per RetryStrategy ctor @0x002d68b8 (stores vptr only).
+// Base declared complete here (no RetryStrategy.h in this lab; spelling
+// mirrors lib_batch9_oss_ctors_def_pic.cpp: pure dtor + shouldRetry /
+// calcDelayTimeMs pure virtuals, _ZTV...13RetryStrategyE 24B
+// NULL,NULL,pure,pure) so this header is self-contained.
+namespace AlibabaCloud {
+namespace OSS {
+class Error;
+class RetryStrategy {
+public:
+    virtual ~RetryStrategy() = 0;
+    virtual bool shouldRetry(const Error &, long) const = 0;
+    virtual long calcDelayTimeMs(const Error &, long) const = 0;
+};
+} // namespace OSS
+} // namespace AlibabaCloud
+
 class DefaultRetryStrategy : public AlibabaCloud::OSS::RetryStrategy /* +0x0 */ {
 public:
     // C1Ell @0x002d68e4 stores ctor args r1/r2 at +0x04/+0x08 (str [r3,#4] /
