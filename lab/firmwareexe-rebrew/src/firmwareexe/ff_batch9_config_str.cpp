@@ -28,10 +28,12 @@
 // crosses files.
 // Binding ledger: 51 ADDRESS rows here vs 46 file=-bound toml rows
 // -- initLogConfig/getSelectExtruderTemp/setOffsetBuild/
-// getOffsetBuild are SIZE_MISMATCH orphan rows (no file= binding,
-// tracked in rebrew-functions.toml) and getInstance is RELOC
-// name-bound (no file= row); per-file `rebrew test` still checks
-// all 51 ADDRESS rows. Do not add file= rows by hand.
+// getOffsetBuild are SIZE_MISMATCH orphan rows (no file= binding;
+// VA-only toml rows, tracked by the near-miss owner) and
+// getInstance is RELOC name-bound (no file= row); per-file
+// `rebrew test` checks all 51 ADDRESS rows (47 RELOC + those 4
+// SIZE_MISMATCH at consolidation time). Do not add file= rows by
+// hand (rebrew-functions.toml is tool-owned).
 // Local Qt stubs (mirrors ff_batch11_mainwindow.cpp / ff_batch9_final_o2.cpp
 // pattern): this TU's stored cflags carry no Qt include path, and the real
 // qdebug.h inline ~QDebug teardown does not match firmwareExe, which calls

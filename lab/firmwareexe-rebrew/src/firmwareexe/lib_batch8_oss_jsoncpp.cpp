@@ -11,9 +11,10 @@
 #include <ostream>
 
 // AlibabaCloud::OSS::Json (bundled jsoncpp) TU, -O0 -std=gnu++11
-// -fno-exceptions (42 library-attributed rows in rebrew-functions.toml:
-// 2 EXACT 0x00339a00/0x00339af8, 40 RELOC; 38 ADDRESS: rows here + 4
-// InRange instantiations bound by bare-VA comment below). Non-PIC twin
+// -fno-exceptions (42 file=-bound library rows in
+// rebrew-functions.toml: 2 EXACT 0x00339a00/0x00339af8, 40 RELOC;
+// 38 ADDRESS: anchors here + 4 InRange instantiations bound by
+// bare-VA comment). Non-PIC twin
 // of lib_batch9_oss_jsoncpp.cpp (-fPIC subset); do not merge across the
 // PIC boundary, and do not merge -O0 with -O2 Qt TUs. No first-party rows.
 // TU layout (consolidation review): class-owned sections inside the

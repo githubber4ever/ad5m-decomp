@@ -96,12 +96,16 @@ public:
     ~QString();
 };
 #endif
-// TU boundary: moc_SerialObject TU, 29 rows -O2
-// (rebrew-functions.toml), signal bodies 0x00268dd0..0x002696bc
+// TU boundary: moc_SerialObject TU, 29 file=-bound rows -O2
+// (rebrew-functions.toml) + qt_static_metacall @0x00268fac
+// (30 anchored rows; the metacall row carries no file= binding and
+// is verified via its ADDRESS: anchor, with -std=gnu++11 + Qt
+// include path cflags), signal bodies 0x00268dd0..0x002696bc
 // in strict VA order (header comment: 34 methods, signals 0..28).
 // Keep moc_* separate from serialobject.cpp bodies; do not merge
-// -O0 TUs here. Body sections: print lifecycle, fan values,
-// api/query responses, and recovery dialog, in strict VA order.
+// -O0 TUs here. Body sections: print lifecycle, qt_static_metacall,
+// fan values, api/query responses, and recovery dialog, in strict
+// VA order.
 class SerialObject : public QObject {
 public:
     static const QMetaObject staticMetaObject;
@@ -143,9 +147,9 @@ public:
 };
 
 // Body sections (grouped by family, VA order): print lifecycle
-// 0x00268dd0..0x00268f8c, fan values 0x00269598..0x00269604,
-// api/query/readM25 0x00269628..0x00269678, recovery dialog
-// 0x00269698..0x002696bc.
+// 0x00268dd0..0x00268f8c, qt_static_metacall 0x00268fac, fan values
+// 0x00269598..0x00269604, api/query/readM25 0x00269628..0x00269678,
+// recovery dialog 0x00269698..0x002696bc.
 // --- Print lifecycle (0x00268dd0..0x00268f8c) ---
 // ADDRESS: FIRMWAREEXE 0x00268dd0
 // SYMBOL: _ZN12SerialObject16sendPrintPersentEfb
@@ -288,6 +292,52 @@ void SerialObject::getPaValue(QString _t1, QString _t2)
     QMetaObject::activate(this, &staticMetaObject, 18, _a);
 }
 
+// ADDRESS: FIRMWAREEXE 0x00268fac
+// SYMBOL: _ZN12SerialObject18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+void SerialObject::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        SerialObject *_t = static_cast<SerialObject *>(_o);
+        switch (_id) {
+        case 0: _t->sendPrintPersent((*reinterpret_cast< float(*)>(_a[1])), (*reinterpret_cast< bool(*)>(_a[2]))); break;
+        case 1: _t->showSerialError((*reinterpret_cast< QString(*)>(_a[1])), (*reinterpret_cast< QString(*)>(_a[2])), (*reinterpret_cast< bool(*)>(_a[3]))); break;
+        case 2: _t->printCancel(); break;
+        case 3: _t->printStartSendGcode(); break;
+        case 4: _t->printGcodeLoaded(); break;
+        case 5: _t->printCompleted(); break;
+        case 6: _t->printHappendError(); break;
+        case 7: _t->printPause(); break;
+        case 8: _t->printPauseFinish(); break;
+        case 9: _t->printResume(); break;
+        case 10: _t->printResumeFinish((*reinterpret_cast< bool(*)>(_a[1]))); break;
+        case 11: _t->printRightExtruder(); break;
+        case 12: _t->printLeftExtruder(); break;
+        case 13: _t->printRealLayer((*reinterpret_cast< int(*)>(_a[1]))); break;
+        case 14: _t->printRealSpeed((*reinterpret_cast< int(*)>(_a[1]))); break;
+        case 15: _t->bedMeshInfo((*reinterpret_cast< QString(*)>(_a[1]))); break;
+        case 16: _t->filamentTotal((*reinterpret_cast< float(*)>(_a[1]))); break;
+        case 17: _t->powerOff(); break;
+        case 18: _t->getPaValue((*reinterpret_cast< QString(*)>(_a[1])), (*reinterpret_cast< QString(*)>(_a[2]))); break;
+        case 19: _t->coolLeftFanValue((*reinterpret_cast< float(*)>(_a[1]))); break;
+        case 20: _t->coolRightFanValue((*reinterpret_cast< float(*)>(_a[1]))); break;
+        case 21: _t->chamberFanValue((*reinterpret_cast< float(*)>(_a[1]))); break;
+        case 22: _t->clearFanValue((*reinterpret_cast< float(*)>(_a[1]))); break;
+        case 23: _t->sigApiResponse((*reinterpret_cast< QString(*)>(_a[1]))); break;
+        case 24: _t->sigQueryResponse((*reinterpret_cast< QString(*)>(_a[1]))); break;
+        case 25: _t->readM25(); break;
+        case 26: _t->sigDelayCmd((*reinterpret_cast< QString(*)>(_a[1]))); break;
+        case 27: _t->openRecoveryProgressDialog((*reinterpret_cast< int(*)>(_a[1]))); break;
+        case 28: _t->closeRecoveryProgressDialog(); break;
+        case 29: _t->slot_bedMeshInfo((*reinterpret_cast< QString(*)>(_a[1]))); break;
+        case 30: _t->hostHappendError(); break;
+        case 31: _t->doApiResponse((*reinterpret_cast< QString(*)>(_a[1]))); break;
+        case 32: _t->doQueryResponse((*reinterpret_cast< QString(*)>(_a[1]))); break;
+        case 33: _t->doDelayCmd((*reinterpret_cast< QString(*)>(_a[1]))); break;
+        default: ;
+        }
+    }
+}
+
 // --- Fan values (0x00269598..0x00269604) ---
 // ADDRESS: FIRMWAREEXE 0x00269598
 // SYMBOL: _ZN12SerialObject16coolLeftFanValueEf
@@ -367,50 +417,4 @@ void SerialObject::openRecoveryProgressDialog(int _t1)
 void SerialObject::closeRecoveryProgressDialog()
 {
     QMetaObject::activate(this, &staticMetaObject, 28, 0);
-}
-
-// ADDRESS: FIRMWAREEXE 0x00268fac
-// SYMBOL: _ZN12SerialObject18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
-void SerialObject::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
-{
-    if (_c == QMetaObject::InvokeMetaMethod) {
-        SerialObject *_t = static_cast<SerialObject *>(_o);
-        switch (_id) {
-        case 0: _t->sendPrintPersent((*reinterpret_cast< float(*)>(_a[1])), (*reinterpret_cast< bool(*)>(_a[2]))); break;
-        case 1: _t->showSerialError((*reinterpret_cast< QString(*)>(_a[1])), (*reinterpret_cast< QString(*)>(_a[2])), (*reinterpret_cast< bool(*)>(_a[3]))); break;
-        case 2: _t->printCancel(); break;
-        case 3: _t->printStartSendGcode(); break;
-        case 4: _t->printGcodeLoaded(); break;
-        case 5: _t->printCompleted(); break;
-        case 6: _t->printHappendError(); break;
-        case 7: _t->printPause(); break;
-        case 8: _t->printPauseFinish(); break;
-        case 9: _t->printResume(); break;
-        case 10: _t->printResumeFinish((*reinterpret_cast< bool(*)>(_a[1]))); break;
-        case 11: _t->printRightExtruder(); break;
-        case 12: _t->printLeftExtruder(); break;
-        case 13: _t->printRealLayer((*reinterpret_cast< int(*)>(_a[1]))); break;
-        case 14: _t->printRealSpeed((*reinterpret_cast< int(*)>(_a[1]))); break;
-        case 15: _t->bedMeshInfo((*reinterpret_cast< QString(*)>(_a[1]))); break;
-        case 16: _t->filamentTotal((*reinterpret_cast< float(*)>(_a[1]))); break;
-        case 17: _t->powerOff(); break;
-        case 18: _t->getPaValue((*reinterpret_cast< QString(*)>(_a[1])), (*reinterpret_cast< QString(*)>(_a[2]))); break;
-        case 19: _t->coolLeftFanValue((*reinterpret_cast< float(*)>(_a[1]))); break;
-        case 20: _t->coolRightFanValue((*reinterpret_cast< float(*)>(_a[1]))); break;
-        case 21: _t->chamberFanValue((*reinterpret_cast< float(*)>(_a[1]))); break;
-        case 22: _t->clearFanValue((*reinterpret_cast< float(*)>(_a[1]))); break;
-        case 23: _t->sigApiResponse((*reinterpret_cast< QString(*)>(_a[1]))); break;
-        case 24: _t->sigQueryResponse((*reinterpret_cast< QString(*)>(_a[1]))); break;
-        case 25: _t->readM25(); break;
-        case 26: _t->sigDelayCmd((*reinterpret_cast< QString(*)>(_a[1]))); break;
-        case 27: _t->openRecoveryProgressDialog((*reinterpret_cast< int(*)>(_a[1]))); break;
-        case 28: _t->closeRecoveryProgressDialog(); break;
-        case 29: _t->slot_bedMeshInfo((*reinterpret_cast< QString(*)>(_a[1]))); break;
-        case 30: _t->hostHappendError(); break;
-        case 31: _t->doApiResponse((*reinterpret_cast< QString(*)>(_a[1]))); break;
-        case 32: _t->doQueryResponse((*reinterpret_cast< QString(*)>(_a[1]))); break;
-        case 33: _t->doDelayCmd((*reinterpret_cast< QString(*)>(_a[1]))); break;
-        default: ;
-        }
-    }
 }
