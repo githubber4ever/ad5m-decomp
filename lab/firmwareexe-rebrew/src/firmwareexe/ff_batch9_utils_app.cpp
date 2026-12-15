@@ -522,10 +522,10 @@ int QtLog::saveLog(QtMsgType type, const QString &msg)
 // GuiderQrencode @0x0024066c (guiderQrencode.cpp TU; sibling
 // QrencodeApp twin in ff_batch10_serial_free2.cpp has conversion
 // guards, this variant constructs gray directly in return slot).
-// First-party FUNCTION, not LIBRARY: toml row sourceless
+// First-party, not library: toml row sourceless
 // verdict-only (no kind/file/symbol), C++ bind-source block
 // (see TU header); do not --apply match-lib from this TU, which
-// would mis-tag the 9 bound FUNCTION rows.
+// would mis-tag the 9 bound first-party rows.
 // ADDRESS: FIRMWAREEXE 0x0024066c
 // SYMBOL: _ZN14GuiderQrencode18convertToGrayImageERK6QImage
 QImage GuiderQrencode::convertToGrayImage(const QImage &src)

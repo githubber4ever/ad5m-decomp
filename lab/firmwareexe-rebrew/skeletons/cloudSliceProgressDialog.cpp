@@ -11,8 +11,8 @@
 
 /* Auto-scaffolded TU skeleton from STT_FILE 'cloudSliceProgressDialog.cpp'
  * Total: 10 funcs (3,164 B), unmatched: 4 funcs
- * LIBRARY attribution (2026-12-14): no LIBRARY rows here. All 4 are
- * first-party FUNCTION, not LIBRARY: _GLOBAL__sub_I @0x394f8 (148B
+ * Attribution (2026-12-14): no library rows here. All 4 are
+ * first-party, not library: _GLOBAL__sub_I @0x394f8 (148B
  * singleton-init, nm), D1 @0x264a5c (424B), ctor C2 @0x264c28 (768B;
  * D0 @0x264c0c is the ff_batch7_dtors.cpp FUNCTION anchor), and
  * Ui::setupUi @0x264f48 (1322B WEAK, moc-generated first-party, nm).
