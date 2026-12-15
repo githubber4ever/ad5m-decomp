@@ -21,9 +21,9 @@
 // SYMBOL: _ZN13ConfirmDialog12setLabelTextE9Icon_Type7QString
 // DEMANGLED: ConfirmDialog::setLabelText(Icon_Type, QString)  (566 B)
 
-// ADDRESS: FIRMWAREEXE 0x000d04e9
+// ADDRESS: FIRMWAREEXE 0x000d04e8
 // SYMBOL: _ZN13ConfirmDialogD1Ev
-// DEMANGLED: ConfirmDialog::~ConfirmDialog()  (416 B; nm .symtab D1/D2 @0x000d04e9, D0 @0x000d0691 -- Thumb LSB set)
+// DEMANGLED: ConfirmDialog::~ConfirmDialog()  (416 B; nm -S .symtab D1/D2 @0x000d04e8 size 0x1a0, D0 @0x000d0690 -- VA even, Thumb LSB in value only)
 
 // ADDRESS: FIRMWAREEXE 0x000d06ac
 // SYMBOL: _ZN13ConfirmDialogC1E9Icon_Type7QStringS1_P7QWidget

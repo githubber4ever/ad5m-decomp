@@ -16,7 +16,7 @@ struct wifi_ap_t {               // sizeof 0x14 (28B list alloc = 8B node hdr + 
     std::string ssid;            // +0x00 (4B pre-dual-ABI string; dtor @0xdb7c8 ldr [r5,#0])
     int signalStrength;          // +0x04 percent 0..100 (clamped @0xd4eb2; compare_dbm @0xdc12a ldr [node+16]=payload+4; scalar copy str [r4,#12] @0xd4e20 is payload+4: node=alloc+8, +12-8=+4)
     int frequency;               // +0x08 (toInt @0xd4cf6; scalar copy str [r4,#16] @0xd4e22 is payload+8: +16-8=+8; not destroyed)
-    std::string s_1;             // +0x0c (dtor @0xdb7e0 ldr [r5,#12]; string-copy ctor @0xd4e24 dst node+20=payload+12; "bssid / frequency" @0x3aae68 is the parse-split key, not a member name)
+    std::string bssid;           // +0x0c (dtor @0xdb7e0 ldr [r5,#12]; string-copy ctor @0xd4e24 dst node+20=payload+12; parseScanResults @0xd4a6c: "bssid / frequency" @0x3aae68 split of aux field -> temp [sp,0x30] via sp+0x38 copy @0xd49xx/@0xd4d66, then stored @0xd4fa4 to node+20=payload+12; debug "SSid:"@0x3aaea8 concat @0xd4f34 prints temp [sp,0x54] offset -12)
     std::string auth;            // +0x10 (" auth:" @0x3aaebc; dtor ldr [r0,#16] @0xdb7c8 destroys +16/+12/+0 only; string-copy @0xd4e30 dst node+24=payload+16)
 };
 enum WifiLockFlag { LOCK_FLAG_0 = 0 };
@@ -60,15 +60,19 @@ class Wifi;
 // Layout verified with Linaro GCC 4.9.4: sizeof 0x7c, ui +0x14,
 // m_apList +0x28, m_connectedSsid +0x38, m_wifiInfo +0x3c, m_wifi +0x64.
 // wifi_ap_t fields corrected: was pad_04[8]/s_1@+12/s_2@+16; binary
-// is ssid@0/strength(int)@4/frequency(int)@8/s_1(string)@12/auth@16,
+// is ssid@0/strength(int)@4/frequency(int)@8/bssid(string)@12/auth@16,
 // sizeof 0x14 (parseScanResults @0xd4a6c 28B alloc incl. 8B
 // list-node header; dtor @0xdb7c8 destroys strings at +0/+12/+16
 // only -- ldr [r5,#0]/[r5,#12]/[r0,#16]; scalar copies @0xd4e20/
 // @0xd4e22 store [node,#12]/[node,#16], i.e. payload+4/+8).
 // Canonical TUs ff_batch11_print_wifi.cpp (pad_04 kept there for
-// dtor-cleanup emission) and printer_dialogs.cpp (s_1@+12) agree
-// on these offsets; only the +0x08 member name/type differs
+// dtor-cleanup emission) and printer_dialogs.cpp agree on these
+// offsets; only the +0x08 member name/type differs
 // (frequency int here, per printer_dialogs.cpp hermeneutics).
+// bssid naming (2026-12-15 re-verified vs disassembly): aux token
+// after freq split ("bssid / frequency" @0x3aae68, @0xd4ba8) flows
+// [sp,0x30]->[sp,0x38] @0xd4d66, stored to node+20 (payload+12)
+// @0xd4fa4; debug concat @0xd4f34 loads [sp,0x54]-12. Former s_1.
 class GuiderWifi : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e64c0, super=QDialog)
     // .symtab: instGuiderWifi @0x6a24e4 4B .bss sec26; staticMetaObject
@@ -293,5 +297,21 @@ public:
     // 0x00271ad0 (48 B) _ZN10GuiderWifi11qt_metacallEN11QMetaObject4CallEiPPv
     //   GuiderWifi::qt_metacall(QMetaObject::Call, int, void**);
 };
+
+// Offset-verified wifi_ap_t / GuiderWifi layout pins (ARM32, ILP32 only;
+// matches parseScanResults 28B node alloc = 8B header + 0x14 payload).
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
+typedef char gw_assert_ap_size[(sizeof(WIFINAMESPACE::wifi_ap_t) == 0x14) ? 1 : -1];
+typedef char gw_assert_ap_ssid[(offsetof(WIFINAMESPACE::wifi_ap_t, ssid) == 0x00) ? 1 : -1];
+typedef char gw_assert_ap_strength[(offsetof(WIFINAMESPACE::wifi_ap_t, signalStrength) == 0x04) ? 1 : -1];
+typedef char gw_assert_ap_freq[(offsetof(WIFINAMESPACE::wifi_ap_t, frequency) == 0x08) ? 1 : -1];
+typedef char gw_assert_ap_bssid[(offsetof(WIFINAMESPACE::wifi_ap_t, bssid) == 0x0c) ? 1 : -1];
+typedef char gw_assert_ap_auth[(offsetof(WIFINAMESPACE::wifi_ap_t, auth) == 0x10) ? 1 : -1];
+typedef char gw_assert_gw_size[(sizeof(GuiderWifi) == 0x7c) ? 1 : -1];
+typedef char gw_assert_gw_ui_off[(offsetof(GuiderWifi, ui) == 0x14) ? 1 : -1];
+typedef char gw_assert_gw_aps[(offsetof(GuiderWifi, m_apList) == 0x28) ? 1 : -1];
+typedef char gw_assert_gw_conn_ssid[(offsetof(GuiderWifi, m_connectedSsid) == 0x38) ? 1 : -1];
+typedef char gw_assert_gw_wifi[(offsetof(GuiderWifi, m_wifi) == 0x64) ? 1 : -1];
+#endif
 
 #endif // REBREW_SCAFFOLD_GUIDERWIFI_H

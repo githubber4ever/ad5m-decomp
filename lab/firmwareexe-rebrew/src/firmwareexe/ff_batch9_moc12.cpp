@@ -250,7 +250,7 @@ static QString ICON_PATH = QString(":/res/icon/");
 // Dialog D1 candidates from in-scope skeletons (confirmDialog.cpp/
 // showFirmwareLogs.cpp/polarConfig.cpp; cf. ff_batch11_kb_temp.cpp
 // dialog D1 pattern). Staged copies anchored below but unbound:
-// D1 (nm .symtab, Thumb LSB set) @0x000d04e9/0x00184ba9/0x0015ca29
+// D1 (nm -S .symtab: even VAs) @0x000d04e8/0x00184ba8/0x0015ca28
 // have no toml rows (only D0 @0x000d0690/0x00184d70/0x0015cc20 bound
 // in ff_batch7_dtors.cpp), so rebrew skips them (SKIP no SIZE) until
 // the toml lane registers SIZE/cflags. ADDRESS anchors below keep
@@ -281,6 +281,13 @@ static QString ICON_PATH = QString(":/res/icon/");
 // 416B) -- delta is the full EH landing-pad tail (__cxa_begin/end
 // catch) stock lacks; -fno-exceptions gives 396/428/476B. Neither
 // spelling promotes until the toml lane registers flags.
+// Layout correction 2026-12-15 (objdump vs binary): ShowFirmwareLogs
+// ctor @0x184d8c stores Ui alloc [this,#20]=+0x14 then shared_null
+// [this,#24]=+0x18 (QString member, detach ldr [r6,#24] @0x184cc2 in D1);
+// setDescription @0x184fb0 only does ui->label@Ui+0x14 setText (ldr
+// [r7,#20] @0x1850fe, ldr [r3,#20] @0x185102), no this+0x18 store.
+// PolarConfig: +0x18 int m_polarCloudStatus + pad_1c (canonical
+// PolarConfig.h) replaces pad_18_1c; +0x20/+0x24 m_account/m_pinCode.
 struct Ui_ConfirmDialog {};
 struct Ui_ShowFirmwareLogs {};
 struct Ui_PolarConfig {};
@@ -300,9 +307,10 @@ public:
 class PolarConfig : public QDialog {
 public:
     Ui_PolarConfig *ui;      // +0x14
-    void *pad_18_1c[2];      // +0x18, +0x1c
-    QString m_text20;        // +0x20 (detached second)
-    QString m_text24;        // +0x24 (detached first)
+    int m_polarCloudStatus;  // +0x18 (canonical PolarConfig.h; full-word)
+    uint8_t pad_1c[4];       // +0x1c..+0x1f
+    QString m_account;       // +0x20 (canonical; detached second in D1)
+    QString m_pinCode;       // +0x24 (canonical; detached first in D1)
     static PolarConfig *instPolarConfig;
     virtual ~PolarConfig();
 };

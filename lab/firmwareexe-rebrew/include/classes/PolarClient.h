@@ -39,6 +39,10 @@ public:
     // @0x15f3b8 stores; QObject base 0x08B, sizeof 0x110).
     DownLoadFile *m_downloadFile;     // +0x08 new in ctor
     bool m_downloadFileFlag;          // +0x0c ctor strb 0
+    // No binary-evidenced name for +0x10/+0x14 (ctor empty-rep only;
+    // no metaObject/UI string, no semantic access in canonical TU):
+    // keep offset name per task rule (never guess). Same for the
+    // 18-string run at +0xa4 and string at +0xf0 below.
     std::string strings_0x10[2];      // +0x10/+0x14 empty-rep inited
     std::string m_printerJobId;       // +0x18
     bool m_printingFlag;              // +0x1c
@@ -53,16 +57,16 @@ public:
     std::string m_polarCloudAccount;  // +0x30
     std::string m_polarCloudPINCode;  // +0x34
     std::string m_polarCloudSerialNo; // +0x38
-    int m_timerWord3c;                // +0x3c
+    int m_timerWord3c;                // +0x3c (no separate access evidenced)
     QTimer *m_statusTimer;            // +0x40
     pthread_mutex_t m_videoMutex;     // +0x44 size 0x18 to +0x5c
     pthread_mutex_t m_dlMutex;        // +0x5c size 0x18 to +0x74
     pthread_mutex_t m_jobMutex;       // +0x74 size 0x18 to +0x8c
-    pthread_mutex_t m_mutex_8c;       // +0x8c size 0x18 to +0xa4
-    std::string strings_0xa4[18];     // +0xa4..+0xe8 empty-rep inited
+    pthread_mutex_t m_mutex_8c;       // +0x8c size 0x18 to +0xa4 (mutex_init @0x15f440; no lock-site name evidenced)
+    std::string strings_0xa4[18];     // +0xa4..+0xe8 empty-rep inited (no evidenced name)
     bool m_sendingVideoFlag;          // +0xec
     uint8_t pad_ed[0x03];             // +0xed..+0xef
-    std::string string_0xf0;          // +0xf0
+    std::string string_0xf0;          // +0xf0 (no evidenced name)
     bool m_sendingVideo;              // +0xf4
     uint8_t pad_f5[0x03];             // +0xf5..+0xf7
     QTimer *m_networkTimer;           // +0xf8
@@ -275,5 +279,18 @@ public:
     // 0x0026ca28 (48 B) _ZN11PolarClient11qt_metacallEN11QMetaObject4CallEiPPv
     //   PolarClient::qt_metacall(QMetaObject::Call, int, void**);
 };
+
+// Offset-verified layout pins (ARM32, ILP32 only; QObject base 0x08).
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
+typedef char pc_assert_size[(sizeof(PolarClient) == 0x110) ? 1 : -1];
+typedef char pc_assert_dl[(offsetof(PolarClient, m_downloadFile) == 0x08) ? 1 : -1];
+typedef char pc_assert_jobid[(offsetof(PolarClient, m_printerJobId) == 0x18) ? 1 : -1];
+typedef char pc_assert_acct[(offsetof(PolarClient, m_polarCloudAccount) == 0x30) ? 1 : -1];
+typedef char pc_assert_timer[(offsetof(PolarClient, m_statusTimer) == 0x40) ? 1 : -1];
+typedef char pc_assert_video_mutex[(offsetof(PolarClient, m_videoMutex) == 0x44) ? 1 : -1];
+typedef char pc_assert_strings_a4[(offsetof(PolarClient, strings_0xa4) == 0xa4) ? 1 : -1];
+typedef char pc_assert_net_timer[(offsetof(PolarClient, m_networkTimer) == 0xf8) ? 1 : -1];
+typedef char pc_assert_client[(offsetof(PolarClient, m_client) == 0x100) ? 1 : -1];
+#endif
 
 #endif // REBREW_SCAFFOLD_POLARCLIENT_H

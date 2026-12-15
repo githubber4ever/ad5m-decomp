@@ -34,9 +34,9 @@
 // SYMBOL: _ZN11PolarConfig11eventFilterEP7QObjectP6QEvent
 // DEMANGLED: PolarConfig::eventFilter(QObject*, QEvent*)  (956 B)
 
-// ADDRESS: FIRMWAREEXE 0x0015ca29
+// ADDRESS: FIRMWAREEXE 0x0015ca28
 // SYMBOL: _ZN11PolarConfigD1Ev
-// DEMANGLED: PolarConfig::~PolarConfig()  (496 B; nm .symtab D1/D2 @0x0015ca29, D0 @0x0015cc21 -- Thumb LSB set; header ~PolarConfig @0x0015cc20 is D0)
+// DEMANGLED: PolarConfig::~PolarConfig()  (496 B; nm -S .symtab D1/D2 @0x0015ca28 size 0x1f0, D0 @0x0015cc20 -- VA even, Thumb LSB in value only; header ~PolarConfig @0x0015cc20 is D0)
 
 // ADDRESS: FIRMWAREEXE 0x0015cc3c
 // SYMBOL: _ZN11PolarConfig22disconnectedPolarCloudEv
@@ -53,6 +53,10 @@
 // ADDRESS: FIRMWAREEXE 0x0015d39c
 // SYMBOL: _ZN11PolarConfig11polarSwitchEv
 // DEMANGLED: PolarConfig::polarSwitch()  (1688 B)
+
+// ADDRESS: FIRMWAREEXE 0x0015da34
+// SYMBOL: _ZN11PolarConfig29on_polarSelectShowBtn_clickedEv
+// DEMANGLED: PolarConfig::on_polarSelectShowBtn_clicked()  (4 B; nm -S @0x0015da34 size 4, bound body in ff_batch7_ui.cpp -- listed so skeleton covers full STT_FILE run)
 
 // ADDRESS: FIRMWAREEXE 0x0015da38
 // SYMBOL: _ZN11PolarConfigC1EP7QWidget
