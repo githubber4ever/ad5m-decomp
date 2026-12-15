@@ -108,6 +108,8 @@ void qt_message_output(QtMsgType msgType, const char *buf);
 // @0xf47e0 movw/movt loads: appUrl@0x3adde0, sliceWeb@0x3ade04,
 // web@0x3ade10, version@0x39792c, report@0x3ade14 for +0x00..+0x10).
 struct region_domains {
+    // operator= staged below (bound in ff_batch7_app.cpp).
+    region_domains &operator=(const region_domains &other);
     std::string appUrl;
     std::string sliceWeb;
     std::string web;
@@ -235,6 +237,11 @@ public:
     uint64_t nextFailBackoffMs();
     region_domains getDomains();
     void stop();
+    // Staged domainThread body below (bound in ff_batch7_net.cpp):
+    // threadLoop is the stock worker entry it dispatches to
+    // (ff_batch7_net.cpp class decl; body bound in its own TU).
+    void threadLoop();
+    static void *domainThread(void *arg);
 };
 
 // ================================================================
@@ -366,4 +373,44 @@ GlobalDomainManager::~GlobalDomainManager()
     stop();
     delete m_net;
     m_net = 0;
+}
+
+// Staged consolidation (this run): default-flags GDM fragments whose
+// bound rows carry project-default -O2 (no Qt -I), matching this TU's
+// verdict-only rows (ctor/isPullDue: -O2 -std=gnu++11 -ffunction-sections
+// private cflags), so unanchored staging here is codegen-compatible:
+//   domainsEqual @0x001de8e8 (ff_batch9_app_o2.cpp, RELOC 152B;
+//     -std=gnu++11, string compares only -- no Qt types)
+//   region_domains::operator= @0x001e4f78 (ff_batch7_app.cpp, RELOC 58B)
+//   GlobalDomainManager::domainThread @0x001e4f68 (ff_batch7_net.cpp,
+//     RELOC 14B; needs threadLoop decl added below)
+// The ff_batch11_serial_app.cpp GDM bodies (setDeviceInfo/isLanded/
+// getApiDomain/sleepUntilDue/resetEmptyDataCount, Qt-include cflags)
+// are NOT staged here: this TU's QMutexLocker stub (non-atomic) +
+// default-flag rows cannot reproduce their -ffunction-sections Qt
+// codegen; they stay bound in ff_batch11_serial_app.cpp (verified
+// RELOC there this run). Bound anchors stay in the batch TUs above;
+// do not anchor these copies (duplicate VA). nextRandom @0x001df264
+// already has an anchored body in ff_batch7_net.cpp (no toml row).
+static __attribute__((used)) bool domainsEqual(const region_domains &a, const region_domains &b)
+{
+    return a.appUrl == b.appUrl && a.sliceWeb == b.sliceWeb && a.web == b.web && a.version == b.version && a.report == b.report;
+}
+
+region_domains &region_domains::operator=(const region_domains &other)
+{
+    appUrl = other.appUrl;
+    sliceWeb = other.sliceWeb;
+    web = other.web;
+    version = other.version;
+    report = other.report;
+    return *this;
+}
+
+void *GlobalDomainManager::domainThread(void *arg)
+{
+    if (!arg)
+        pthread_exit(0);
+    static_cast<GlobalDomainManager *>(arg)->threadLoop();
+    pthread_exit(0);
 }
