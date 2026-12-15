@@ -21,6 +21,6 @@
  * stays separate from this moc TU. Keep skeleton: it documents
  * the generated TU boundary, not a missing class TU. */
 
-// ADDRESS: 0x00039c7c
+// ADDRESS: FIRMWAREEXE 0x00039c7c
 // SYMBOL: _GLOBAL__sub_I__ZN10NetworkHot18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 // DEMANGLED: _GLOBAL__sub_I__ZN10NetworkHot18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv  (54 B)

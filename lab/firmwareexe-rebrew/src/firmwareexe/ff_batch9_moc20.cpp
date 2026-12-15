@@ -200,12 +200,17 @@ void GuiderFilament::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _
 // Unanchored staged qt_metacall body (bound row 0x0026d4c4/42B stays
 // in moc_metacall.cpp): stock bl @0x26d4e4 targets this TU's
 // qt_static_metacall.part.1 @0x26d444. Direct test of this body
-// (explicit --va/--symbol/--size 42) is NEAR_MATCHING 41/42B (byte
-// 34 reloc target differs), while the bound moc_metacall.cpp body
-// is RELOC; anchoring here would regress the row, so keep staged
-// unanchored. Same-file `source rehome` also refuses this C++
-// method ("does not define GuiderFilament::qt_metacall"); a future
-// move needs a toml-owner rebind plus fixing the bl target.
+// (explicit --va/--symbol/--size 42) is NEAR_MATCHING 41/42B: byte
+// 34 is the bl reloc displacement (verified --instructions:
+// rebuilt bl targets the local .part.1 label at TU offset 0, i.e.
+// distance depends on this TU's function layout, while stock
+// targets VA 0x26d444). The bound moc_metacall.cpp body instead
+// calls the undefined qt_static_metacall_part0_a shim, whose reloc
+// masks by symbol, so it is RELOC; anchoring the staged body here
+// would regress the row to NEAR_MATCHING, so keep it unanchored.
+// Same-file `source rehome` also refuses this C++ method ("does
+// not define GuiderFilament::qt_metacall"); a future move needs a
+// toml-owner rebind plus making the bl target a masked symbol.
 int GuiderFilament::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);

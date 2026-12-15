@@ -19,6 +19,6 @@
  * from class TUs. Keep skeleton: it documents the generated TU
  * boundary, not a missing class TU. */
 
-// ADDRESS: 0x0003adb8
+// ADDRESS: FIRMWAREEXE 0x0003adb8
 // SYMBOL: _GLOBAL__sub_I__Z23qInitResources_languagev
 // DEMANGLED: _GLOBAL__sub_I__Z23qInitResources_languagev  (68 B)
