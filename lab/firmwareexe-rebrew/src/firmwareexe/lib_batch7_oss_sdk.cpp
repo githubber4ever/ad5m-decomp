@@ -120,6 +120,14 @@ private:
 // CompleteMultipartUploadResult defined below with OssResult
 // cluster (: OssObjectResult, _ZTV 16B WEAK @0x69d750).
 
+// Stock layout (setter adds in firmwareExe): strings at
+// +0x08/+0x0c/+0x10/+0x14 (setRequestId @0x333324 adds #8,
+// setVersionId @0x333308 adds #12, setEtag @0x3332d0 adds #16,
+// setLastModified @0x3332ec adds #20; default ctor @0x368458
+// constructs +0x10/+0x14/+0x18 -- note +0x18 string is constructed
+// but never set by these four setters, matching upstream
+// CopyObjectResult.h member order/date fields). pad0_ covers the
+// OssObjectResult head (vptr + result_ map at +0x04, 8B total).
 class CopyObjectResult {
 public:
     void setEtag(const std::string &v);
@@ -127,28 +135,32 @@ public:
     void setVersionId(const std::string &v);
     void setRequestId(const std::string &v);
 private:
-    uint8_t pad0_[0x8];
-    std::string m_requestId;
-    std::string m_versionId;
-    std::string m_ETag;
-    std::string m_lastModified;
+    uint8_t pad0_[0x8]; // OssObjectResult head
+    std::string m_requestId;     // +0x08 (setRequestId @0x333324: adds #8)
+    std::string m_versionId;     // +0x0c (setVersionId @0x333308: adds #12)
+    std::string m_ETag;          // +0x10 (setEtag @0x3332d0: adds #16)
+    std::string m_lastModified;  // +0x14 (setLastModified @0x3332ec: adds #20)
 };
 
+// Stock layout: DeleteMarker @0x362d8c ldrb [this,#16], so
+// m_deleteMarker sits at +0x10 after the 16B OssResult head.
 class DeleteObjectResult {
 public:
     bool DeleteMarker() const;
 private:
-    uint8_t pad0_[0x10];
-    bool m_deleteMarker;
+    uint8_t pad0_[0x10]; // OssResult head
+    bool m_deleteMarker; // +0x10 (DeleteMarker @0x362d8c: ldrb #16)
 };
 
+// Stock layout: Key @0x3094d0 returns this+0, VersionId
+// @0x3094e4 returns this+4 (adds #4); 8B total (two 4B strings).
 class ObjectIdentifier {
 public:
     const std::string &Key() const;
     const std::string &VersionId() const;
 private:
-    std::string m_key;
-    std::string m_versionId;
+    std::string m_key;       // +0x00 (Key @0x3094d0: returns this)
+    std::string m_versionId; // +0x04 (VersionId @0x3094e4: adds #4)
 };
 
 class DeleteObjectVersionsRequest {
