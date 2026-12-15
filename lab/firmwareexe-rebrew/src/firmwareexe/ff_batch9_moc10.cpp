@@ -187,8 +187,14 @@ public:
 class QLabel;
 class QToolButton;
 class QWidget;
-namespace Ui {
-struct SetFanDialog {
+// Stock type is global ::Ui_SetFanDialog (setupUi symbol
+// _ZN15Ui_SetFanDialog7setupUiEP7QDialog @0x19ac20 WEAK, W in
+// symtab), not Ui::SetFanDialog -- canonical
+// include/classes/SetFanDialog.h spelling (typedef alias below
+// keeps Ui::SetFanDialog name for sibling-TU parity; layout and
+// all 4B ptr offsets unchanged, this TU touches no Ui member).
+class Ui_SetFanDialog {
+public:
     // Full layout per canonical include/classes/SetFanDialog.h
     // (Ui_SetFanDialog::setupUi @0x19ac20, 8 ptr slots +0x00..+0x1c,
     // objdump-verified str + setObjectName .rodata VA + PLT ctor
@@ -207,7 +213,10 @@ struct SetFanDialog {
     QToolButton *clearFanSwitch; // +0x14 "clearFanSwitch" (QToolButtonC1 @0x3bcc84)
     QToolButton *chamberDec;     // +0x18 "chamberDec" (QToolButtonC1 @0x3b375c)
     QToolButton *toolButton;     // +0x1c "toolButton" (QToolButtonC1 @0x3b0674)
+    void setupUi(QDialog *);     // _ZN15Ui_SetFanDialog7setupUiEP7QDialog (decl-only here; body in dialog TU)
 };
+namespace Ui {
+typedef ::Ui_SetFanDialog SetFanDialog;
 }
 class SerialObject;
 
@@ -242,7 +251,7 @@ public:
     // was absent, misstating .rodata storage vs SetFanDialog.h.
     static const void *const staticMetaObjectExtraData[2]; // 8B .rodata
     typedef char staticMetaObjectExtraData_size_must_be_8B[(sizeof(staticMetaObjectExtraData) == 8) ? 1 : -1];
-    Ui::SetFanDialog *ui; // +0x14 (ctor str [this,#20] @0x19a9d4)
+    ::Ui_SetFanDialog *ui; // +0x14 (ctor str [this,#20] @0x19a9d4; canonical ::Ui_SetFanDialog per SetFanDialog.h)
     // +0x18: ctor strb 0,[this,#24] @0x19ab34 (1B zero-init slot,
     // semantic name unattested in any TU/.symtab -- do not guess;
     // canonical include/classes/SetFanDialog.h spelling).

@@ -6,7 +6,13 @@
  *    QList<QPair<QString,QString>>::free .isra.28 @0x0016cb88 (108B)
  * Probed 2026-12-15: staged-Qt QList<QString>::free 0x46B identical
  * modulo relocs; match-lib returns 0 (.isra clones). Keep unbound.
- * _GLOBAL__sub_I @0x00037b38 (148B) is first-party TU-startup. */
+ * _GLOBAL__sub_I @0x00037b38 (148B) is first-party TU-startup.
+ * Canonical layout: include/classes/ShowCameraPicture.h (QDialog
+ * 0x14 head, m_selectedList +0x18, m_pairList +0x1c, ui +0x20,
+ * m_files +0x24, m_mode +0x30, m_curPath +0x34, m_picBtns +0x38,
+ * m_checkBoxes +0x48, m_labels +0x58, m_page +0x6c,
+ * m_bSelectMode +0x7c, m_bSelectAll +0x7d, sizeof 0x80;
+ * _ZTI @0x3deba4, _ZTV @0x3debb0). Bodies below anchor there. */
 
 // ADDRESS: FIRMWAREEXE 0x00037b38
 // SYMBOL: _GLOBAL__sub_I__Z20CameraCopyProgressCBii

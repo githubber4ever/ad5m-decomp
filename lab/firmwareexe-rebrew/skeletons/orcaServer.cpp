@@ -7,7 +7,11 @@
  *    _Base_manager instantiations (32), _M_set_length_and_sharable
  *    .part.30 @0x001e79e4 (12B), _M_dispose @0x001e7e1c
  * OrcaServer::* methods taking httplib/std args are first-party.
- * _GLOBAL__sub_I @0x00038b2c (274B) is first-party TU-startup. */
+ * _GLOBAL__sub_I @0x00038b2c (274B) is first-party TU-startup.
+ * Canonical layout: include/classes/OrcaServer.h (QObject-derived
+ * signal/slot contract; interior httplib span spelled only in
+ * orca_server.cpp TU, not the shared header; _ZTI @0x3e5bac,
+ * _ZTV @0x3e5bb8). Bodies below anchor against that header. */
 
 // ADDRESS: FIRMWAREEXE 0x00032af0
 // SYMBOL: _ZN7httplib6detail18stream_line_reader6appendEc.part.105

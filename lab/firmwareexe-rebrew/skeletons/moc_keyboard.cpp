@@ -4,7 +4,10 @@
  * --emit-skeletons); qt_static_metacall 0x0026a29c (386B) matched
  * RELOC (moc_static_metacall_qstring.cpp) and was removed 2026-12-14.
  * Sole remainder is the _GLOBAL__sub_I static initializer (54B, STT_FILE
- * local, no toml row). Not a Qt LIBRARY template: first-party TU-startup. */
+ * local, no toml row). Not a Qt LIBRARY template: first-party TU-startup.
+ * Canonical layout: include/classes/Keyboard.h (QDialog head 0x14,
+ * ui +0x14, Table_Diaplay_Mode MODE_DIGITAL..MODE_SIGN; _ZTI
+ * @0x3d9e98, _ZTV @0x3d9ea8). Moc bodies anchor there. */
 
 // ADDRESS: FIRMWAREEXE 0x00039b28
 // SYMBOL: _GLOBAL__sub_I__ZN8Keyboard18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv

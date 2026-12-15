@@ -7,7 +7,10 @@
  * _M_dispose (already bound); .part.0/.isra clones stay unmatchable by
  * symbol-mode match-lib. Keep unbound LIBRARY, never FUNCTION.
  * std::* in ServerListener method signatures is first-party, not LIBRARY.
- * _GLOBAL__sub_I @0x00036f68 (274B) is first-party TU-startup. */
+ * _GLOBAL__sub_I @0x00036f68 (274B) is first-party TU-startup.
+ * Canonical layout: include/classes/ServerListener.h (QObject +
+ * ffsdk::CommServer::CommListener @+0x8; _ZTI @0x3da2d8 32B,
+ * _ZTV @0x3da2f8 96B). Bodies below anchor against that header. */
 
 // ADDRESS: FIRMWAREEXE 0x00036f68
 // SYMBOL: _GLOBAL__sub_I__ZN14ServerListenerC2Ev

@@ -113,6 +113,16 @@ public:
 // slots only).
 class QPushButton;
 class QCheckBox;
+class QLabel;
+// Qt 4.8.6 qpair.h: QPair<T1,T2> { T1 first; T2 second; }; only
+// spelled here so QList<QPair<QString,QString>> below matches the
+// canonical ShowCameraPicture.h m_pairList type (4B QList slot);
+// this moc TU defines no ctor/dtor, so no QPair/QList code emits.
+template <typename T1, typename T2>
+struct QPair {
+    T1 first;
+    T2 second;
+};
 class QString {
 public:
     struct Data *d; // +0x00 (4B, qstring.h Data *d)
@@ -183,14 +193,15 @@ public:
     static ShowCameraPicture *instShowCameraPicture;
     uint8_t pad0[0x14];                 // +0x04..+0x17 (stub QObject vptr at +0x00; stock QWidget/QObject words)
     QList<QString> m_selectedList;      // +0x18 (4B; camera_ui.cpp initWidgetShow QList::clear)
-    uint8_t pad1[4];                    // +0x1c..+0x1f
+    QList<QPair<QString, QString> > m_pairList; // +0x1c (4B; canonical ShowCameraPicture.h: ctor shared_null @0x1726ec, QList<QPair<...>>D1 @0x172950/@0x16d750 -- was pad1 here, same slot)
     Ui_ShowCameraPicture *ui;           // +0x20
     std::vector<CameraFileItem> m_files; // +0x24 (12B)
     ShowCameraImageVideo m_mode;        // +0x30
-    uint8_t pad3[4];
+    QString m_curPath;                  // +0x34 (4B; canonical ShowCameraPicture.h: shared_null str.w [this,#52] @0x17271e, QStringD1 cleanup @0x172970/dtor @0x16d69e -- was pad3 here, same slot)
     QPushButton *m_picBtns[4];          // +0x38 (canonical camera_ui.cpp/print_wifi TU)
     QCheckBox *m_checkBoxes[4];          // +0x48 (canonical camera_ui.cpp/print_wifi TU)
-    uint8_t pad4[0x6c - 0x58];
+    QLabel *m_labels[4];                // +0x58 (16B; canonical ShowCameraPicture.h: ctor ui loads @0x1727fc..@0x172804, visibleBtn @0x16cc7c -- was pad4 head here, same span)
+    uint8_t pad4[0x6c - 0x68];          // +0x68..+0x6b (canonical pad_68, ctor zero @0x17280c; unnamed)
     int m_page;                         // +0x6c
     uint8_t pad5[0x7c - 0x70];
     bool m_bSelectMode;                 // +0x7c
@@ -217,6 +228,9 @@ public:
 // so pins must fail loudly if the stub pad0 ever drifts -- the
 // canonical pins in ShowCameraPicture.h cannot compile here).
 typedef char ShowCameraPicture_m_selectedList_at_0x18[__builtin_offsetof(ShowCameraPicture, m_selectedList) == 0x18 ? 1 : -1];
+typedef char ShowCameraPicture_m_pairList_at_0x1c[__builtin_offsetof(ShowCameraPicture, m_pairList) == 0x1c ? 1 : -1];
+typedef char ShowCameraPicture_m_curPath_at_0x34[__builtin_offsetof(ShowCameraPicture, m_curPath) == 0x34 ? 1 : -1];
+typedef char ShowCameraPicture_m_labels_at_0x58[__builtin_offsetof(ShowCameraPicture, m_labels) == 0x58 ? 1 : -1];
 typedef char ShowCameraPicture_ui_at_0x20[__builtin_offsetof(ShowCameraPicture, ui) == 0x20 ? 1 : -1];
 typedef char ShowCameraPicture_m_mode_at_0x30[__builtin_offsetof(ShowCameraPicture, m_mode) == 0x30 ? 1 : -1];
 typedef char ShowCameraPicture_m_picBtns_at_0x38[__builtin_offsetof(ShowCameraPicture, m_picBtns) == 0x38 ? 1 : -1];

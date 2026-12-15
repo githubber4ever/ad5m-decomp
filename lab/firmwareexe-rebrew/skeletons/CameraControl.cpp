@@ -7,7 +7,12 @@
  * RELOC in camera_ui.cpp and were removed 2026-12-14
  * (firmwareexe-qt-and-types lane). All 8 entries below are first-party
  * CameraControl (incl. _GLOBAL__sub_I @0x00038dc4, 54B); no LIBRARY
- * cluster (Qt/STL templates) remains in this TU. */
+ * cluster (Qt/STL templates) remains in this TU.
+ * Canonical layout: include/classes/CameraControl.h (QObject 8B,
+ * m_inputCamera +0x88, m_outputHttp +0x8c, ffsdk::Mutex m_mtx1
+ * +0x90, QString m_stopText +0xa8, bool m_stopSnapshot +0xac,
+ * ffsdk::Mutex m_stopMutex +0xb0, sizeof 0xc8; _ZTI @0x3e5dd4,
+ * _ZTV @0x3e5de0). Bodies below anchor against that header. */
 
 // ADDRESS: FIRMWAREEXE 0x00038dc4
 // SYMBOL: _GLOBAL__sub_I__ZN13CameraControlC2Ev

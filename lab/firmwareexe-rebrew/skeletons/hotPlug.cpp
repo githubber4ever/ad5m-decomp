@@ -6,7 +6,11 @@
  * code; route via rebrew match-lib against staged Qt headers, do not
  * hand-match as FUNCTION. Remaining 7 entries are first-party.
  * Probed 2026-12-15: staged-Qt QList<QString>::free 0x46B identical
- * modulo relocs; match-lib returns 0 (target .isra.13 clone). */
+ * modulo relocs; match-lib returns 0 (target .isra.13 clone).
+ * Canonical layout: include/classes/HotPlug.h (QObject 8B,
+ * pthread_t m_thread +0x08, QString m_devName +0x0c, dev_action_t
+ * DEV_ADD=0/DEV_REMOVE=1/DEV_ACTION_2=2; _ZTI @0x3d8374,
+ * _ZTV @0x3d8380). Bodies below anchor against that header. */
 
 // ADDRESS: FIRMWAREEXE 0x00036220
 // SYMBOL: _GLOBAL__sub_I__ZN7HotPlugC2EP7QObject
