@@ -291,7 +291,13 @@ struct Ui_ShowFileList;
 // Home
 // ============================================================
 
-class AppClient {
+// Canonical RTTI base (_ZTI9AppClient base _ZTI7QObject,
+// include/classes/AppClient.h); methods are .symtab-evidenced
+// (_ZN9AppClient20ossSendLocalFileListEi @0x1cd7b4 etc.).
+// Pointer-only here: the QObject base adds no member (stub Qt
+// head 8B) and Home derefs m_appClient only, so codegen is
+// unchanged (cf. main_window.cpp AppClient:QObject).
+class AppClient : public QObject {
 public:
     void ossSendLocalFileList(int count);
     void ossRemoveLocalFileList();

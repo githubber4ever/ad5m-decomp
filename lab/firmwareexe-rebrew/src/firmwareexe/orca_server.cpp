@@ -280,12 +280,22 @@ static const char qt_meta_stringdata_OrcaServer[1255] =
 // - ErrorDialog: binary singleton _ZN11ErrorDialog15instErrorDialogE
 //   @0x6a24d0 (.bss, 4B OBJECT); getStatusString @0x1e82d8 loads it
 //   and tests for null only (no member deref).
-class SerialObject {
+// Canonical RTTI bases (_ZTI12SerialObject base _ZTI7QObject,
+// _ZTI11ErrorDialog base _ZTI7QDialog; include/classes/
+// SerialObject.h / ErrorDialog.h). Pointer-only here (m_serial
+// +0x1a8 deref of the non-virtual sendGcodeCmd
+// _ZN12SerialObject12sendGcodeCmdE7QStringb7APITypebb @0xba024,
+// and instErrorDialog @0x6a24d0 null test only): the bases add
+// no member accessed in this TU, so no offset/codegen change.
+class SerialObject : public QObject {
 public:
     QString sendGcodeCmd(QString cmd, bool wait, APIType type, bool a, bool b);
 };
 
-class ErrorDialog {
+class QDialog : public QWidget {
+};
+
+class ErrorDialog : public QDialog {
 public:
     static ErrorDialog *instErrorDialog;
 };
