@@ -1,5 +1,5 @@
-// MainWindow batch TU: 53 bound bodies + 22 VA-ordered bodies
-// below (53 ADDRESS anchors, strict VA order; the 22 unbound
+// MainWindow batch TU: 53 bound bodies + 25 VA-ordered bodies
+// below (53 ADDRESS anchors, strict VA order; the 25 unbound
 // bodies carry no anchor, see audit below), all in stock
 // mainWindow.cpp (anchored range 0x00044968..0x0005b82c), -O2 Qt
 // flags in rebrew-functions.toml (same flag family as
@@ -35,6 +35,14 @@
 // Bodies re-sorted 2026-12-14 into strict VA order (75 bodies,
 // 0x44968..0x5b82c): tail inversions interleaved at stock VA
 // positions, bodies byte-identical, no VA added/removed/duped.
+// Bodies re-sorted 2026-12-14 (lane-16): the 3 near-miss bodies
+// added after that sort (checkAppTip 0x44b60, doMainAppDisconnect-
+// Failed 0x4563c, dialogOneButtonShow 0x53dd4) were out of VA order
+// while the header claimed strict order at 75 bodies; moved
+// byte-identical to stock VA positions (78 bodies, 53 anchored
+// RELOC unchanged, verified this run). No VA added/removed/duped;
+// cross-TU merge to main_window.cpp still needs toml+target edits
+// outside this run's scope.
 // Library-attribution audit 2026-12-14, re-verified lane-16
 // 2026-12-14, re-verified 2026-12-14 (lane-16 repeat): the 22
 // unbound bodies (0x49674..0x59a0c, 4,872B by nm -S) are
@@ -66,7 +74,8 @@
 // third-party symbol is anchored
 // here, and no LIBRARY row is bound to this TU (53 rows all
 // FUNCTION/RELOC). Registering the 22 rows (`source register`,
-// dry-run functions=75) writes rebrew-functions.toml, outside
+// dry-run functions=75 then; now 78 with the 3 near-miss bodies
+// above, still unbound) writes rebrew-functions.toml, outside
 // this lane's writable scope; still pending there.
 // match-lib dry-runs this run (toml writes outside scope, no
 // --apply taken): libgcc.a 0 new, libstdc++.a 5 already-LIBRARY
@@ -1022,6 +1031,14 @@ public:
 // zero duplicate VAs: this TU's row for 0x44cb0 in rebrew-functions.toml
 // carries no file= and resolves via main_window.cpp.
 
+// ADDRESS: FIRMWAREEXE 0x00044968
+// SYMBOL: _ZN10MainWindow14doErrorKlipperE7QString
+void MainWindow::doErrorKlipper(QString msg)
+{
+    OneLableDialog::instOneLableDialog = new OneLableDialog(msg, 0);
+    OneLableDialog::instOneLableDialog->show();
+}
+
 // MainWindow::checkAppTip @0x00044b60 (276B, _ZN10MainWindow11checkAppTipEv; no ADDRESS anchor:
 // unbound near-miss, cf. TU header -- GCC 4.9 hoists the shared tr() temp differently).
 void MainWindow::checkAppTip()
@@ -1034,29 +1051,6 @@ void MainWindow::checkAppTip()
         }
         ConfirmDialog::instConfirmDialog->show();
     }
-}
-
-// MainWindow::doMainAppDisconnectFailed @0x0004563c (296B, _ZN10MainWindow25doMainAppDisconnectFailedEv; no ADDRESS anchor:
-// unbound near-miss, cf. TU header).
-void MainWindow::doMainAppDisconnectFailed()
-{
-    if (QrencodeApp::instQrencodeApp) {
-        QrencodeApp::instQrencodeApp->showExistOutFailed();
-    }
-    if (ConfirmDialog::instConfirmDialog) {
-        ConfirmDialog::instConfirmDialog->setLabelText(Icon_Type_3, tr("Unbinding failed"));
-    } else {
-        ConfirmDialog::instConfirmDialog = new ConfirmDialog(Icon_Type_3, tr("Unbinding failed"), ConfirmDialog::tr("Ok"), 0);
-    }
-    ConfirmDialog::instConfirmDialog->show();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00044968
-// SYMBOL: _ZN10MainWindow14doErrorKlipperE7QString
-void MainWindow::doErrorKlipper(QString msg)
-{
-    OneLableDialog::instOneLableDialog = new OneLableDialog(msg, 0);
-    OneLableDialog::instOneLableDialog->show();
 }
 
 // ADDRESS: FIRMWAREEXE 0x00044e48
@@ -1084,6 +1078,21 @@ bool MainWindow::getWifiNoNetStatus()
 {
     QMutexLocker locker(&m_wifiNoNetMutex);
     return m_wifiNoNetStatus;
+}
+
+// MainWindow::doMainAppDisconnectFailed @0x0004563c (296B, _ZN10MainWindow25doMainAppDisconnectFailedEv; no ADDRESS anchor:
+// unbound near-miss, cf. TU header).
+void MainWindow::doMainAppDisconnectFailed()
+{
+    if (QrencodeApp::instQrencodeApp) {
+        QrencodeApp::instQrencodeApp->showExistOutFailed();
+    }
+    if (ConfirmDialog::instConfirmDialog) {
+        ConfirmDialog::instConfirmDialog->setLabelText(Icon_Type_3, tr("Unbinding failed"));
+    } else {
+        ConfirmDialog::instConfirmDialog = new ConfirmDialog(Icon_Type_3, tr("Unbinding failed"), ConfirmDialog::tr("Ok"), 0);
+    }
+    ConfirmDialog::instConfirmDialog->show();
 }
 
 // ADDRESS: FIRMWAREEXE 0x00046204
@@ -1396,19 +1405,6 @@ void MainWindow::doMainNimLoginFailed()
     }
 }
 
-// MainWindow::dialogOneButtonShow @0x00053dd4 (344B, _ZN10MainWindow19dialogOneButtonShowE9Icon_Type7QString; no ADDRESS anchor:
-// unbound near-miss, cf. TU header).
-void MainWindow::dialogOneButtonShow(Icon_Type icon, QString msg)
-{
-    qDebug() << "../source/mainWindow.cpp" << __func__;
-    if (ConfirmDialog::instConfirmDialog) {
-        ConfirmDialog::instConfirmDialog->setLabelText(icon, msg);
-    } else {
-        ConfirmDialog::instConfirmDialog = new ConfirmDialog(icon, msg, tr("Ok"), 0);
-    }
-    ConfirmDialog::instConfirmDialog->show();
-}
-
 // ADDRESS: FIRMWAREEXE 0x0004e20c
 // SYMBOL: _ZN10MainWindow18doMainNimConnectedEv
 void MainWindow::doMainNimConnected()
@@ -1672,6 +1668,19 @@ void MainWindow::slot_disconnected()
     if (CloudTaskLoadingDialog::instCloudTaskLoadingDialog) {
         CloudTaskLoadingDialog::instCloudTaskLoadingDialog->close();
     }
+}
+
+// MainWindow::dialogOneButtonShow @0x00053dd4 (344B, _ZN10MainWindow19dialogOneButtonShowE9Icon_Type7QString; no ADDRESS anchor:
+// unbound near-miss, cf. TU header).
+void MainWindow::dialogOneButtonShow(Icon_Type icon, QString msg)
+{
+    qDebug() << "../source/mainWindow.cpp" << __func__;
+    if (ConfirmDialog::instConfirmDialog) {
+        ConfirmDialog::instConfirmDialog->setLabelText(icon, msg);
+    } else {
+        ConfirmDialog::instConfirmDialog = new ConfirmDialog(icon, msg, tr("Ok"), 0);
+    }
+    ConfirmDialog::instConfirmDialog->show();
 }
 
 // ADDRESS: FIRMWAREEXE 0x000552a4
