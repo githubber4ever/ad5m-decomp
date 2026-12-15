@@ -20,6 +20,11 @@ public:
     // _ZN24CloudSliceProgressDialog25staticMetaObjectExtraDataE @0x003e7fe8 (8B)}.
     // Declared-only here (scaffold header, no definition).
     static const QMetaObject staticMetaObject;
+    // _ZN24CloudSliceProgressDialog25staticMetaObjectExtraDataE
+    // @0x003e7fe8, 8B OBJECT GLOBAL HIDDEN .rodata = {0,
+    // qt_static_metacall @0x002721e1} (nm --print-size; Qt 4.8.6 moc
+    // extra-data block, paired with SMO @0x003e7df8 16B). Decl-only.
+    static const void *const staticMetaObjectExtraData[2];
     // Singleton _ZN24CloudSliceProgressDialog28instCloudSliceProgressDialogE
     // @0x006a25bc, 4B OBJECT GLOBAL sec26 (.bss) = CloudSliceProgressDialog*
     // (.symtab-verified; zero-init, decl-only in this header).
@@ -40,6 +45,7 @@ public:
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a); // @0x002721e0 (30B)
     virtual void closeEvent(QCloseEvent *e); // stock _ZTV slot32 override
     void sig_cancelSlice();
     void setProgressValue(int value);

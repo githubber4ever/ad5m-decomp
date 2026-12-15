@@ -189,7 +189,10 @@ public:
     int close();
     static int close(int fd);
     int reopen();
+    void tcflush();
+    std::string errmsg();
     void setShutDown(bool flag);
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a); // @0x00268cc8 (124B)
     void sig_bedMesh(QString _t1); // sole Qt4 signal, canonical ff_batch10_serial_qtlog.cpp
 };
 

@@ -20,6 +20,11 @@ public:
     // extradata _ZN14WaitTempArrive25staticMetaObjectExtraDataE @0x003df8d0 (8B)}.
     // Declared-only here (scaffold header, no definition).
     static const QMetaObject staticMetaObject;
+    // _ZN14WaitTempArrive25staticMetaObjectExtraDataE @0x003df8d0,
+    // 8B OBJECT GLOBAL HIDDEN .rodata = {0, qt_static_metacall
+    // @0x0026ce81} (nm --print-size; Qt 4.8.6 moc extra-data block,
+    // paired with SMO @0x003df6e0 16B). Decl-only here.
+    static const void *const staticMetaObjectExtraData[2];
     // Singleton _ZN14WaitTempArrive18instWaitTempArriveE
     // @0x006a21a4, 4B OBJECT GLOBAL sec26 (.bss) = WaitTempArrive*
     // (.symtab-verified skeleton decl; zero-init, decl-only here).
@@ -39,6 +44,7 @@ public:
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a); // @0x0026ce80 (8B; .part.0 @0x0026ce68)
     void on_close_clicked();
     void slot_move();
     void slot_timer();

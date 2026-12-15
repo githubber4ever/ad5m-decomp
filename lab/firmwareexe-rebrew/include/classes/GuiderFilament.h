@@ -30,6 +30,11 @@ public:
     // extradata _ZN14GuiderFilament25staticMetaObjectExtraDataE @0x003e0d08 (8B)}.
     // Declared-only here (scaffold header, no definition).
     static const QMetaObject staticMetaObject;
+    // _ZN14GuiderFilament25staticMetaObjectExtraDataE @0x003e0d08, 8B
+    // OBJECT GLOBAL HIDDEN .rodata = {0, qt_static_metacall
+    // @0x0026d489} (nm --print-size; Qt 4.8.6 moc extra-data block,
+    // paired with SMO @0x003e09e8 16B). Decl-only here.
+    static const void *const staticMetaObjectExtraData[2];
     // Singleton _ZN14GuiderFilament18instGuiderFilamentE
     // @0x006a2228, 4B OBJECT GLOBAL sec26 (.bss) = GuiderFilament*
     // (.symtab-verified; zero-init, decl-only in this header).
@@ -61,12 +66,13 @@ public:
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a); // @0x0026d488 (16B; .part.1 @0x0026d444)
     void initWidget();
     void on_cancel_clicked();
     void on_print_clicked();
     void on_load_clicked();
     void showFilamentType(Filament_Type type);
-    void confirmType(Filament_Type type, int unused);
+    void confirmType(Filament_Type type, int temp); // canonical ff_batch7_extra.cpp: m_targetTemp = temp
     void closeWidget();
     void on_drop_clicked();
     void doLoadProgress();

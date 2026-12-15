@@ -2,6 +2,7 @@
 #define REBREW_SCAFFOLD_SERIAL_H
 
 #include <stddef.h>
+#include <sys/types.h>
 #include <QtCore/QObject>
 #include <QtCore/QString>
 #include <string>
@@ -20,6 +21,11 @@ public:
     // Declared-only here (scaffold header, no definition). No
     // _ZN6Serial...inst... singleton exists in .symtab (none claimed).
     static const QMetaObject staticMetaObject;
+    // _ZN6Serial25staticMetaObjectExtraDataE @0x003d7bb8, 8B OBJECT
+    // GLOBAL HIDDEN .rodata = {0, qt_static_metacall @0x00268cc9}
+    // (nm --print-size; Qt 4.8.6 moc extra-data block, paired with
+    // SMO @0x003d7ae8 16B). Decl-only here.
+    static const void *const staticMetaObjectExtraData[2];
     // Verified layout (canonical ff_batch10_serial_qtlog.cpp Serial):
     // QObject head vptr@+0x00/d_ptr@+0x04; m_fd@+0x08; strings
     // m_dev/m_s2/m_s3@+0x0c/+0x10/+0x14 (ctor params _ZN6SerialC1E
@@ -55,8 +61,13 @@ public:
     void tcflush();
     void setShutDown(bool flag);
     std::string errmsg();
-    int read(int fd, void *buf, unsigned int len);
-    int write(int fd, const void *buf, unsigned int len);
+    // Static ::read/::write wrappers _ZN6Serial4readEiPvj @0xb31e8 /
+    // _ZN6Serial5writeEiPKvj @0xb33a8 (canonical
+    // ff_batch10_serial_qtlog.cpp: static ssize_t, EINTR retry);
+    // former non-static int spelling misstated both.
+    static ssize_t read(int fd, void *buf, size_t count);
+    static ssize_t write(int fd, const void *buf, size_t count);
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a); // @0x00268cc8 (124B)
     int recvLine(char *buf, int len);
     void dataReceivedScan(std::string &s);
     void send(const std::string &s);

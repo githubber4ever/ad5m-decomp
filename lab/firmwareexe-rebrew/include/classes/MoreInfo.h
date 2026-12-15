@@ -21,6 +21,11 @@ public:
     // extradata _ZN8MoreInfo25staticMetaObjectExtraDataE @0x003d7390 (8B)}.
     // Declared-only here (scaffold header, no definition).
     static const QMetaObject staticMetaObject;
+    // _ZN8MoreInfo25staticMetaObjectExtraDataE @0x003d7390, 8B OBJECT
+    // GLOBAL HIDDEN .rodata = {0, qt_static_metacall @0x0026821d}
+    // (nm --print-size; Qt 4.8.6 moc extra-data block, paired with
+    // SMO @0x003d6218 16B). Decl-only here.
+    static const void *const staticMetaObjectExtraData[2];
     // Singleton _ZN8MoreInfo12instMoreInfoE
     // @0x006a1934, 4B OBJECT GLOBAL sec26 (.bss) = MoreInfo*
     // (.symtab-verified; zero-init, decl-only in this header).
@@ -54,6 +59,7 @@ public:
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a); // @0x0026821c (902B)
     // Qt4 meta-object declarations (qt_meta_data_MoreInfo @0x3d6a64:
     // methodCount 100 = 1 signal + 99 slots, signalCount 1;
     // qt_meta_stringdata_MoreInfo @0x3d6228 2108B). All void(); sole
