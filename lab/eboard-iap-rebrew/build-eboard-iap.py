@@ -50,6 +50,9 @@ def run_wine(cmd: list[str], env: dict[str, str], verbose: bool = False) -> None
     except subprocess.TimeoutExpired:
         print(f"error: timed out after 600s: {' '.join(cmd)}", file=sys.stderr)
         sys.exit(2)
+    except OSError as exc:
+        print(f"error: cannot run {' '.join(cmd)}: {exc}", file=sys.stderr)
+        sys.exit(2)
     if res.returncode != 0:
         sys.stderr.write(res.stdout)
         sys.stderr.write(res.stderr)

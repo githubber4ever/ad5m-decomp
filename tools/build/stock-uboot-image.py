@@ -93,6 +93,9 @@ def pack(core, dtb, reference):
     if packed_size != len(reference):
         raise ValueError(f'source payload needs {packed_size} bytes; stock span is '
                          f'{len(reference)}; refusing to truncate or force the size')
+    if packed_size > BOOT_SLOT_SIZE:
+        raise ValueError(f'source payload needs {packed_size} bytes; exceeds the '
+                         f'{BOOT_SLOT_SIZE}-byte boot slot')
     image = bytearray(core + dtb + b'\xff' * (packed_size - content_size))
     struct.pack_into('<II', image, 20, packed_size, packed_size)
     struct.pack_into('<I', image, 12, checksum(image))
