@@ -206,6 +206,7 @@ public:
 // void*) changes no offset or emitted code.
 #if defined(__has_include) && __has_include(<QtCore/QString>)
 #include <QtCore/QString>
+#include <QtCore/QMetaObject>
 #else
 class QString {
 public:
@@ -331,6 +332,8 @@ public:
     // OBJECT GLOBAL sec26 (.bss), size 4. No g_mainWindow symbol exists;
     // Home::on_fileList_clicked loads 0x6a1878 (movw 0x1878/movt 0x6a).
     static MainWindow *instMainWindow;
+    float getNozzleRightRealTemp();
+    float getBedRealTemp();
 };
 
 // SetTempType (Home.h/SetTempDialog.h canonical; TEMP_EXTRUDER_L=2,
@@ -367,6 +370,15 @@ public:
     bool m_tvocOrangeShown; // +0x24 (ctor strb 1 @0x64886; Home.h)
     bool m_tvocGreenShown;  // +0x25 (ctor strb 1 @0x6488e; Home.h)
     uint8_t pad_26[0x28 - 0x26]; // +0x26..+0x27 (sizeof = 0x28)
+#if defined(__has_include) && __has_include(<QtCore/QString>) && __has_include(<QtCore/QMetaObject>)
+    static const QMetaObject staticMetaObject;
+    static inline QString tr(const char *s, const char *c = 0)
+    {
+        return staticMetaObject.tr(s, c);
+    }
+#endif
+    bool checkNozzleTemperature();
+    bool checkBedTemperature();
     void on_extruderL_clicked();
     void on_platform_clicked();
     void on_extruderAdm_clicked();

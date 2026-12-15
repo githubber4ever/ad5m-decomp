@@ -45415,7 +45415,7 @@ updated_by = "verify"
 updated_at = "2026-12-13T01:41:34+00:00"
 
 ["FIRMWAREEXE.0x00062288".verification]
-source_hash = "f2dae7dca0ef76ad5bc2289562efb00b81ee7f637edbda696a0517eddb2011f1"
+source_hash = "60d03ea9a3e7ed2599aec4f9209e998d92c10340573651a68b09c08d45776760"
 reference_hash = "12c758901ce0f638474d5e9135fe19675a3a0730e8f6cafcf0f129055673128a"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -45426,7 +45426,7 @@ module = "FIRMWAREEXE"
 va = "0x62288"
 context_hash = ""
 defines = "(none)"
-input_hash = "5b340f39e6e8865d5643be183a55e7beef56c5f452941b3d3824043319178e83"
+input_hash = "162e76169ea2a68b02bfb57e6f29fc9e990318326dcd78624d8f2411c982292b"
 aligned_pairs = 0
 target_instructions = 1
 candidate_instructions = 1
@@ -45434,7 +45434,7 @@ hunks = 1
 similarity = 0.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T20:03:54+00:00"
+measured_at = "2026-12-15T00:38:36+00:00"
 ["FIRMWAREEXE.0x0006228c"]
 size = 4
 file = "src/firmwareexe/flashforge_app_extra.cpp"
@@ -45447,7 +45447,7 @@ updated_by = "verify"
 updated_at = "2026-12-13T01:41:34+00:00"
 
 ["FIRMWAREEXE.0x0006228c".verification]
-source_hash = "f2dae7dca0ef76ad5bc2289562efb00b81ee7f637edbda696a0517eddb2011f1"
+source_hash = "60d03ea9a3e7ed2599aec4f9209e998d92c10340573651a68b09c08d45776760"
 reference_hash = "b401802475194a1daaaa8f9c76d050008c57c4f579161e884655d31a683de4ca"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -45458,7 +45458,7 @@ module = "FIRMWAREEXE"
 va = "0x6228c"
 context_hash = ""
 defines = "(none)"
-input_hash = "bf2ccb988006ae9dc576898d39341ea4dd986a1393025f4fa1e4918d4ca2f444"
+input_hash = "906818bb516340fb2c6dd444100c7674517fd3a2557a7ab57e18fa6a26e488eb"
 aligned_pairs = 0
 target_instructions = 1
 candidate_instructions = 1
@@ -45466,7 +45466,7 @@ hunks = 1
 similarity = 0.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T20:03:54+00:00"
+measured_at = "2026-12-15T00:38:36+00:00"
 ["FIRMWAREEXE.0x00062290"]
 size = 20
 file = "src/firmwareexe/flashforge_app_extra.cpp"
@@ -45479,7 +45479,7 @@ updated_by = "verify"
 updated_at = "2026-12-13T01:41:34+00:00"
 
 ["FIRMWAREEXE.0x00062290".verification]
-source_hash = "f2dae7dca0ef76ad5bc2289562efb00b81ee7f637edbda696a0517eddb2011f1"
+source_hash = "60d03ea9a3e7ed2599aec4f9209e998d92c10340573651a68b09c08d45776760"
 reference_hash = "4ed65913d31bda4a327bd51056ca74e4d6cc4c0bd7b2de23844c1af926a37841"
 reference_size = "20"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -45490,7 +45490,7 @@ module = "FIRMWAREEXE"
 va = "0x62290"
 context_hash = ""
 defines = "(none)"
-input_hash = "7302e45dd7ad1e0f624ac406fdb69a232a5f6d297e8d1fa24e103bb7b39a762a"
+input_hash = "101b6002f84f077d0ee66ebac318146c24cb5ed4f17d3e7320ead14b0e22a8f0"
 aligned_pairs = 3
 target_instructions = 6
 candidate_instructions = 6
@@ -45498,7 +45498,7 @@ hunks = 3
 similarity = 50.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T20:03:54+00:00"
+measured_at = "2026-12-15T00:38:36+00:00"
 ["FIRMWAREEXE.0x000622a4"]
 size = 18
 file = "src/firmwareexe/flashforge_app_extra.cpp"
@@ -45511,7 +45511,7 @@ updated_by = "verify"
 updated_at = "2026-12-13T01:41:34+00:00"
 
 ["FIRMWAREEXE.0x000622a4".verification]
-source_hash = "f2dae7dca0ef76ad5bc2289562efb00b81ee7f637edbda696a0517eddb2011f1"
+source_hash = "60d03ea9a3e7ed2599aec4f9209e998d92c10340573651a68b09c08d45776760"
 reference_hash = "4c469de57561538cceea65faa0a840160a2635be0d2ba144d9d542dbf8e6337d"
 reference_size = "18"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -45522,7 +45522,7 @@ module = "FIRMWAREEXE"
 va = "0x622a4"
 context_hash = ""
 defines = "(none)"
-input_hash = "7ab418ab6520b67062f0a748b1b4a6ba7808367fffdd39e6e2cdf593f5618380"
+input_hash = "ebee28e9538074ae7c3271541c53355c21a480d488ba80a3e77feffa2d35837e"
 aligned_pairs = 2
 target_instructions = 5
 candidate_instructions = 5
@@ -45530,7 +45530,7 @@ hunks = 2
 similarity = 40.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T20:03:54+00:00"
+measured_at = "2026-12-15T00:38:36+00:00"
 ["FIRMWAREEXE.0x000622b8"]
 size = 18
 file = "src/firmwareexe/flashforge_app_extra.cpp"
@@ -45543,7 +45543,7 @@ updated_by = "verify"
 updated_at = "2026-12-13T01:41:34+00:00"
 
 ["FIRMWAREEXE.0x000622b8".verification]
-source_hash = "f2dae7dca0ef76ad5bc2289562efb00b81ee7f637edbda696a0517eddb2011f1"
+source_hash = "60d03ea9a3e7ed2599aec4f9209e998d92c10340573651a68b09c08d45776760"
 reference_hash = "6183dadfbe0d5c37beed676c8b8a59cd7d9d18aeb3c433b7590742cdc223596d"
 reference_size = "18"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -45554,7 +45554,7 @@ module = "FIRMWAREEXE"
 va = "0x622b8"
 context_hash = ""
 defines = "(none)"
-input_hash = "180a286988bc8f60c3501cc393ed4825810ed728852cedb10d1d4e6e59a2beed"
+input_hash = "832234b2d1081537f36d8366c44957d4d2c641c637bcef1c8e28b0150fe93088"
 aligned_pairs = 2
 target_instructions = 5
 candidate_instructions = 5
@@ -45562,7 +45562,7 @@ hunks = 2
 similarity = 40.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T20:03:54+00:00"
+measured_at = "2026-12-15T00:38:36+00:00"
 ["FIRMWAREEXE.0x00067904"]
 size = 26
 file = "src/firmwareexe/flashforge_app_extra.cpp"
@@ -45575,7 +45575,7 @@ updated_by = "verify"
 updated_at = "2026-12-13T01:41:34+00:00"
 
 ["FIRMWAREEXE.0x00067904".verification]
-source_hash = "f2dae7dca0ef76ad5bc2289562efb00b81ee7f637edbda696a0517eddb2011f1"
+source_hash = "60d03ea9a3e7ed2599aec4f9209e998d92c10340573651a68b09c08d45776760"
 reference_hash = "1b12e377e1801435b82df2f1a8246669b8e43fc26c1d016c3aa8c2d32088936f"
 reference_size = "26"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -45586,7 +45586,7 @@ module = "FIRMWAREEXE"
 va = "0x67904"
 context_hash = ""
 defines = "(none)"
-input_hash = "9f5ec655b0ca512d2a0f4ee80e56dce75c58384e53ca34f4cc8fb2af536eca3b"
+input_hash = "ec44208dd42b769494439a88bd679057f1dcd2bef10a0a5991ed2c2acce34f59"
 aligned_pairs = 8
 target_instructions = 9
 candidate_instructions = 9
@@ -45594,7 +45594,7 @@ hunks = 1
 similarity = 88.888888
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T20:03:54+00:00"
+measured_at = "2026-12-15T00:38:36+00:00"
 ["FIRMWAREEXE.0x00067940"]
 size = 28
 file = "src/firmwareexe/flashforge_app_extra.cpp"
@@ -45607,7 +45607,7 @@ updated_by = "verify"
 updated_at = "2026-12-13T01:41:34+00:00"
 
 ["FIRMWAREEXE.0x00067940".verification]
-source_hash = "f2dae7dca0ef76ad5bc2289562efb00b81ee7f637edbda696a0517eddb2011f1"
+source_hash = "60d03ea9a3e7ed2599aec4f9209e998d92c10340573651a68b09c08d45776760"
 reference_hash = "9a89a3cfe92306145c98e3750f3669bde2457d38affcb7e787b4cda81f3238e2"
 reference_size = "28"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -45618,7 +45618,7 @@ module = "FIRMWAREEXE"
 va = "0x67940"
 context_hash = ""
 defines = "(none)"
-input_hash = "854d1d048ec11d99f74d921849c93cba56eb050653547b363600e4dc9c4670df"
+input_hash = "49c9d730d13e4943bbd8e898dca346fe5072afdfe66439638b88104be53efd47"
 aligned_pairs = 9
 target_instructions = 10
 candidate_instructions = 10
@@ -45626,7 +45626,7 @@ hunks = 1
 similarity = 90.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T20:03:54+00:00"
+measured_at = "2026-12-15T00:38:36+00:00"
 ["FIRMWAREEXE.0x0006e698"]
 size = 4
 file = "src/firmwareexe/flashforge_app_extra.cpp"
@@ -45639,7 +45639,7 @@ updated_by = "verify"
 updated_at = "2026-12-13T01:41:34+00:00"
 
 ["FIRMWAREEXE.0x0006e698".verification]
-source_hash = "f2dae7dca0ef76ad5bc2289562efb00b81ee7f637edbda696a0517eddb2011f1"
+source_hash = "60d03ea9a3e7ed2599aec4f9209e998d92c10340573651a68b09c08d45776760"
 reference_hash = "42d11e4200a5a52cd1db0527b24da97f6694f2379880e07347c16a2a8b532bec"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -45650,7 +45650,7 @@ module = "FIRMWAREEXE"
 va = "0x6e698"
 context_hash = ""
 defines = "(none)"
-input_hash = "cc5eb37a96228ebe66dc0e898699148da7ee94b999230ee50e431e5889768475"
+input_hash = "960396d41a00501df8b01128066505082432512b157edb1075a89f0af26ea3ef"
 aligned_pairs = 0
 target_instructions = 1
 candidate_instructions = 1
@@ -45658,7 +45658,7 @@ hunks = 1
 similarity = 0.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T20:03:54+00:00"
+measured_at = "2026-12-15T00:38:36+00:00"
 ["FIRMWAREEXE.0x0006e7d0"]
 size = 10
 file = "src/firmwareexe/flashforge_app_extra.cpp"
@@ -45671,7 +45671,7 @@ updated_by = "verify"
 updated_at = "2026-12-13T01:41:34+00:00"
 
 ["FIRMWAREEXE.0x0006e7d0".verification]
-source_hash = "f2dae7dca0ef76ad5bc2289562efb00b81ee7f637edbda696a0517eddb2011f1"
+source_hash = "60d03ea9a3e7ed2599aec4f9209e998d92c10340573651a68b09c08d45776760"
 reference_hash = "3ca6b8902219f0dabe6b8b33b377831a6750000796db993694020890f1732d5a"
 reference_size = "10"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -45682,7 +45682,7 @@ module = "FIRMWAREEXE"
 va = "0x6e7d0"
 context_hash = ""
 defines = "(none)"
-input_hash = "616f306667707d5aa2cec9245ff77ae12e567874bc24333338adf65b5c7af2ef"
+input_hash = "f1d14a8e7487dab775dde504de8b9ae74a504db3626f90908ad28a4a4ec93334"
 aligned_pairs = 3
 target_instructions = 4
 candidate_instructions = 4
@@ -45690,7 +45690,7 @@ hunks = 1
 similarity = 75.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T20:03:54+00:00"
+measured_at = "2026-12-15T00:38:36+00:00"
 ["FIRMWAREEXE.0x000999dc"]
 size = 26
 file = "src/firmwareexe/flashforge_app_extra.cpp"
@@ -45703,7 +45703,7 @@ updated_by = "verify"
 updated_at = "2026-12-13T01:41:34+00:00"
 
 ["FIRMWAREEXE.0x000999dc".verification]
-source_hash = "f2dae7dca0ef76ad5bc2289562efb00b81ee7f637edbda696a0517eddb2011f1"
+source_hash = "60d03ea9a3e7ed2599aec4f9209e998d92c10340573651a68b09c08d45776760"
 reference_hash = "064e3787b579901bbb81e3a3182b98730e35537be4d2a022d0390032ffa6b6f6"
 reference_size = "26"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -45714,7 +45714,7 @@ module = "FIRMWAREEXE"
 va = "0x999dc"
 context_hash = ""
 defines = "(none)"
-input_hash = "24b8d0633847f6d19870fb0de708b962c9b7e8aaca4abfd2d4e5261ef9de00ca"
+input_hash = "260dc7ec7ab71699a779d0e6157a53f76ad28cbabe480a82e6aea9f400cd6819"
 aligned_pairs = 10
 target_instructions = 11
 candidate_instructions = 11
@@ -45722,7 +45722,7 @@ hunks = 1
 similarity = 90.90909
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T20:03:54+00:00"
+measured_at = "2026-12-15T00:38:36+00:00"
 ["FIRMWAREEXE.0x000999fc"]
 size = 22
 file = "src/firmwareexe/flashforge_app_extra.cpp"
@@ -45735,7 +45735,7 @@ updated_by = "verify"
 updated_at = "2026-12-13T01:41:34+00:00"
 
 ["FIRMWAREEXE.0x000999fc".verification]
-source_hash = "f2dae7dca0ef76ad5bc2289562efb00b81ee7f637edbda696a0517eddb2011f1"
+source_hash = "60d03ea9a3e7ed2599aec4f9209e998d92c10340573651a68b09c08d45776760"
 reference_hash = "8806f6dfa193f5a661071929bad4ee8840c994ebef7eee19f64bd8ffb60d686d"
 reference_size = "22"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -45746,7 +45746,7 @@ module = "FIRMWAREEXE"
 va = "0x999fc"
 context_hash = ""
 defines = "(none)"
-input_hash = "3d399586e4926d3c4c6d243aba6d00c0abb89101b690e7dab63244c4cd749639"
+input_hash = "87578fe8e0127cd5e4134563adb4958ac87f400947454f67757c385a96e4c521"
 aligned_pairs = 8
 target_instructions = 9
 candidate_instructions = 9
@@ -45754,7 +45754,7 @@ hunks = 1
 similarity = 88.888888
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T20:03:54+00:00"
+measured_at = "2026-12-15T00:38:36+00:00"
 ["FIRMWAREEXE.0x00099a14"]
 size = 4
 file = "src/firmwareexe/flashforge_app_extra.cpp"
@@ -45767,7 +45767,7 @@ updated_by = "verify"
 updated_at = "2026-12-13T01:41:34+00:00"
 
 ["FIRMWAREEXE.0x00099a14".verification]
-source_hash = "f2dae7dca0ef76ad5bc2289562efb00b81ee7f637edbda696a0517eddb2011f1"
+source_hash = "60d03ea9a3e7ed2599aec4f9209e998d92c10340573651a68b09c08d45776760"
 reference_hash = "94860836b5479b644b67e8aa3aa586e651728a3e9929988accde5c855350918c"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -45778,7 +45778,7 @@ module = "FIRMWAREEXE"
 va = "0x99a14"
 context_hash = ""
 defines = "(none)"
-input_hash = "1c37f30a9acb9d3ee19bd2447771cc8f45bd72673334f94b8e102c19f6f8b9e7"
+input_hash = "5a47faae86668d88657947d1c565295ccef22d5c5a8d8acd875cf150e421e847"
 aligned_pairs = 0
 target_instructions = 1
 candidate_instructions = 1
@@ -45786,7 +45786,7 @@ hunks = 1
 similarity = 0.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T20:03:54+00:00"
+measured_at = "2026-12-15T00:38:36+00:00"
 ["FIRMWAREEXE.0x0009a0dc"]
 size = 4
 file = "src/firmwareexe/flashforge_app_extra.cpp"
@@ -45799,7 +45799,7 @@ updated_by = "verify"
 updated_at = "2026-12-13T01:41:34+00:00"
 
 ["FIRMWAREEXE.0x0009a0dc".verification]
-source_hash = "f2dae7dca0ef76ad5bc2289562efb00b81ee7f637edbda696a0517eddb2011f1"
+source_hash = "60d03ea9a3e7ed2599aec4f9209e998d92c10340573651a68b09c08d45776760"
 reference_hash = "adf98bbd6c90f971ddbd238ea00fc417b03aced9f114d5a20346b7675a48d000"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -45810,7 +45810,7 @@ module = "FIRMWAREEXE"
 va = "0x9a0dc"
 context_hash = ""
 defines = "(none)"
-input_hash = "99bbdeb00b5597ce6b0e5ca727e82560f34015c954895d96015d87b7ea706dcf"
+input_hash = "d056291754b0d1a12598e36b5edf5252ef461728cd61ede4a9a331e7fc35fdd0"
 aligned_pairs = 0
 target_instructions = 1
 candidate_instructions = 1
@@ -45818,7 +45818,7 @@ hunks = 1
 similarity = 0.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T20:03:54+00:00"
+measured_at = "2026-12-15T00:38:36+00:00"
 ["FIRMWAREEXE.0x000dc750"]
 size = 16
 file = "src/firmwareexe/flashforge_app_extra.cpp"
@@ -45831,7 +45831,7 @@ updated_by = "verify"
 updated_at = "2026-12-13T01:41:34+00:00"
 
 ["FIRMWAREEXE.0x000dc750".verification]
-source_hash = "f2dae7dca0ef76ad5bc2289562efb00b81ee7f637edbda696a0517eddb2011f1"
+source_hash = "60d03ea9a3e7ed2599aec4f9209e998d92c10340573651a68b09c08d45776760"
 reference_hash = "9f7baeba3bf9898b2b914e6dfe8c713126698d4e3cc838ea385c8309b704c817"
 reference_size = "16"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -45842,7 +45842,7 @@ module = "FIRMWAREEXE"
 va = "0xdc750"
 context_hash = ""
 defines = "(none)"
-input_hash = "8ff70137aa648120d92a4959100beb27e2bf8f5ee7e431fd8acbc152e72f5e0b"
+input_hash = "6b871f29f8bbbd5e5a1ac6197592f5b2de71f372ea02d753c8c55de18a3e49a5"
 aligned_pairs = 5
 target_instructions = 6
 candidate_instructions = 6
@@ -45850,7 +45850,7 @@ hunks = 1
 similarity = 83.333333
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T20:03:54+00:00"
+measured_at = "2026-12-15T00:38:36+00:00"
 ["FIRMWAREEXE.0x000dc760"]
 size = 10
 file = "src/firmwareexe/flashforge_app_extra.cpp"
@@ -45863,7 +45863,7 @@ updated_by = "verify"
 updated_at = "2026-12-13T01:41:34+00:00"
 
 ["FIRMWAREEXE.0x000dc760".verification]
-source_hash = "f2dae7dca0ef76ad5bc2289562efb00b81ee7f637edbda696a0517eddb2011f1"
+source_hash = "60d03ea9a3e7ed2599aec4f9209e998d92c10340573651a68b09c08d45776760"
 reference_hash = "1fec8c02f8a0dc13f198462d74fc211cd21c78420785568d5332ceec68edc335"
 reference_size = "10"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -45874,7 +45874,7 @@ module = "FIRMWAREEXE"
 va = "0xdc760"
 context_hash = ""
 defines = "(none)"
-input_hash = "26cc61513e4d4c3d6911ade3f336a89ff6ca2628d3aa12112b73885bd68fde36"
+input_hash = "06176439a7b23a8aaa2fb8e8ece6b6fa87083dac2acc2450ac43ed9654617130"
 aligned_pairs = 3
 target_instructions = 4
 candidate_instructions = 4
@@ -45882,7 +45882,7 @@ hunks = 1
 similarity = 75.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T20:03:54+00:00"
+measured_at = "2026-12-15T00:38:36+00:00"
 ["FIRMWAREEXE.0x00116820"]
 size = 4
 file = "src/firmwareexe/flashforge_app_extra.cpp"
@@ -45895,7 +45895,7 @@ updated_by = "verify"
 updated_at = "2026-12-13T01:41:34+00:00"
 
 ["FIRMWAREEXE.0x00116820".verification]
-source_hash = "f2dae7dca0ef76ad5bc2289562efb00b81ee7f637edbda696a0517eddb2011f1"
+source_hash = "60d03ea9a3e7ed2599aec4f9209e998d92c10340573651a68b09c08d45776760"
 reference_hash = "b810213dac873811d72eb2014749573c24a494adb9a7776567ac8aca748f5344"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -45906,7 +45906,7 @@ module = "FIRMWAREEXE"
 va = "0x116820"
 context_hash = ""
 defines = "(none)"
-input_hash = "fee5eb7ef4fed30898af0869635ded26e8bff09fb58703a1b0774d4c6f4475fd"
+input_hash = "89d1b72a8cb396b72e409c964421f991a3f661d44c768563a11560a18ca6e66c"
 aligned_pairs = 0
 target_instructions = 1
 candidate_instructions = 1
@@ -45914,7 +45914,7 @@ hunks = 1
 similarity = 0.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T20:03:54+00:00"
+measured_at = "2026-12-15T00:38:36+00:00"
 ["FIRMWAREEXE.0x00116824"]
 size = 20
 file = "src/firmwareexe/flashforge_app_extra.cpp"
@@ -45927,7 +45927,7 @@ updated_by = "verify"
 updated_at = "2026-12-13T01:41:34+00:00"
 
 ["FIRMWAREEXE.0x00116824".verification]
-source_hash = "f2dae7dca0ef76ad5bc2289562efb00b81ee7f637edbda696a0517eddb2011f1"
+source_hash = "60d03ea9a3e7ed2599aec4f9209e998d92c10340573651a68b09c08d45776760"
 reference_hash = "c3e35fb06cd96c9f759d57920c9a9dc9c572d82606ef8fc354e165951868814d"
 reference_size = "20"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -45938,7 +45938,7 @@ module = "FIRMWAREEXE"
 va = "0x116824"
 context_hash = ""
 defines = "(none)"
-input_hash = "9f325e3e0025cdac866442089ab4ff14e1a3b77d5f6100edd885c73bf53d9dcf"
+input_hash = "35ac6ab38dafbd5be88a43804d59cfb043bc3f6f19b883f20c957721aa424606"
 aligned_pairs = 6
 target_instructions = 7
 candidate_instructions = 7
@@ -45946,7 +45946,7 @@ hunks = 1
 similarity = 85.714285
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T20:03:54+00:00"
+measured_at = "2026-12-15T00:38:36+00:00"
 ["FIRMWAREEXE.0x001283c0"]
 size = 20
 file = "src/firmwareexe/flashforge_app_extra.cpp"
@@ -45959,7 +45959,7 @@ updated_by = "verify"
 updated_at = "2026-12-13T01:41:34+00:00"
 
 ["FIRMWAREEXE.0x001283c0".verification]
-source_hash = "f2dae7dca0ef76ad5bc2289562efb00b81ee7f637edbda696a0517eddb2011f1"
+source_hash = "60d03ea9a3e7ed2599aec4f9209e998d92c10340573651a68b09c08d45776760"
 reference_hash = "acac944676e49477f03adbe0d1142a7cfa6a3301889ded6df765e8ca69a54ec2"
 reference_size = "20"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -45970,7 +45970,7 @@ module = "FIRMWAREEXE"
 va = "0x1283c0"
 context_hash = ""
 defines = "(none)"
-input_hash = "6f955581d575eff5314a65c653c7ac612ef1be9ffb77bda905406b0f2d21966c"
+input_hash = "6ae021051a7cce5a0aa717475e01f62e2522a2ae966bc145487f963002172bef"
 aligned_pairs = 6
 target_instructions = 7
 candidate_instructions = 7
@@ -45978,7 +45978,7 @@ hunks = 1
 similarity = 85.714285
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T20:03:54+00:00"
+measured_at = "2026-12-15T00:38:36+00:00"
 ["FIRMWAREEXE.0x001283d4"]
 size = 4
 file = "src/firmwareexe/flashforge_app_extra.cpp"
@@ -45991,7 +45991,7 @@ updated_by = "verify"
 updated_at = "2026-12-13T01:41:34+00:00"
 
 ["FIRMWAREEXE.0x001283d4".verification]
-source_hash = "f2dae7dca0ef76ad5bc2289562efb00b81ee7f637edbda696a0517eddb2011f1"
+source_hash = "60d03ea9a3e7ed2599aec4f9209e998d92c10340573651a68b09c08d45776760"
 reference_hash = "4785751c0230f5b26606bb528df05145489b6851adb7bcfb9b4b43cdc64022f9"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -46002,7 +46002,7 @@ module = "FIRMWAREEXE"
 va = "0x1283d4"
 context_hash = ""
 defines = "(none)"
-input_hash = "5a3e31e36b1f8c6c9deb678fa1499b225cf7065839543f5d2e35630558ac2318"
+input_hash = "1b2a9b5b224631a1dfaa210688f332594184facafcfd7542720da7acdd71e644"
 aligned_pairs = 0
 target_instructions = 1
 candidate_instructions = 1
@@ -46010,7 +46010,7 @@ hunks = 1
 similarity = 0.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T20:03:54+00:00"
+measured_at = "2026-12-15T00:38:36+00:00"
 ["FIRMWAREEXE.0x001823d8"]
 size = 4
 file = "src/firmwareexe/flashforge_app_extra.cpp"
@@ -46023,7 +46023,7 @@ updated_by = "verify"
 updated_at = "2026-12-13T01:41:34+00:00"
 
 ["FIRMWAREEXE.0x001823d8".verification]
-source_hash = "f2dae7dca0ef76ad5bc2289562efb00b81ee7f637edbda696a0517eddb2011f1"
+source_hash = "60d03ea9a3e7ed2599aec4f9209e998d92c10340573651a68b09c08d45776760"
 reference_hash = "2add4cb207fdfbc37db8b781539e31439a2d291afdab04cae612ded0e10b0a8e"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -46034,7 +46034,7 @@ module = "FIRMWAREEXE"
 va = "0x1823d8"
 context_hash = ""
 defines = "(none)"
-input_hash = "0975396d5d5b0434288d63409891fc1ed25ae1aa7aa0d0129651f513f8b63115"
+input_hash = "068acaeb3558a44894101fa766b7faa20af184364cb35ab22d01d3e15f33ef04"
 aligned_pairs = 1
 target_instructions = 1
 candidate_instructions = 1
@@ -46042,7 +46042,7 @@ hunks = 0
 similarity = 100.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T20:03:54+00:00"
+measured_at = "2026-12-15T00:38:36+00:00"
 ["FIRMWAREEXE.0x001824c0"]
 size = 4
 file = "src/firmwareexe/flashforge_app_extra.cpp"
@@ -46055,7 +46055,7 @@ updated_by = "verify"
 updated_at = "2026-12-13T01:41:34+00:00"
 
 ["FIRMWAREEXE.0x001824c0".verification]
-source_hash = "f2dae7dca0ef76ad5bc2289562efb00b81ee7f637edbda696a0517eddb2011f1"
+source_hash = "60d03ea9a3e7ed2599aec4f9209e998d92c10340573651a68b09c08d45776760"
 reference_hash = "0d86d442f1060c52a883e7835a7d7a34231e53a215662be848089313a26cc1e1"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -46066,7 +46066,7 @@ module = "FIRMWAREEXE"
 va = "0x1824c0"
 context_hash = ""
 defines = "(none)"
-input_hash = "9b9c8cdfb6e06b9b81281b44b849b90b8b9d3ddc8c5e400b15fb1bb24a768818"
+input_hash = "bc5d9d49ea33ddec00aafbe310cbfb0f79d5d8e11ae9195da32a60608713aa14"
 aligned_pairs = 1
 target_instructions = 1
 candidate_instructions = 1
@@ -46074,7 +46074,7 @@ hunks = 0
 similarity = 100.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T20:03:54+00:00"
+measured_at = "2026-12-15T00:38:36+00:00"
 ["FIRMWAREEXE.0x001824c4"]
 size = 4
 file = "src/firmwareexe/flashforge_app_extra.cpp"
@@ -46087,7 +46087,7 @@ updated_by = "verify"
 updated_at = "2026-12-13T01:41:34+00:00"
 
 ["FIRMWAREEXE.0x001824c4".verification]
-source_hash = "f2dae7dca0ef76ad5bc2289562efb00b81ee7f637edbda696a0517eddb2011f1"
+source_hash = "60d03ea9a3e7ed2599aec4f9209e998d92c10340573651a68b09c08d45776760"
 reference_hash = "5c6214f0b06c354c4dccca4ee75ea4b8d0d81391f25ad96010dcd9182652efd8"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -46098,7 +46098,7 @@ module = "FIRMWAREEXE"
 va = "0x1824c4"
 context_hash = ""
 defines = "(none)"
-input_hash = "d98f4c3a05b914b423aa372951634f44e55c34cd331fd41dd6d86d9f0af557c7"
+input_hash = "1eaf8af84fc20c61431e3395c0dd58b62a0ff9fbb9ac11e7eb5a608b6c1fa2fb"
 aligned_pairs = 0
 target_instructions = 1
 candidate_instructions = 1
@@ -46106,7 +46106,7 @@ hunks = 1
 similarity = 0.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T20:03:54+00:00"
+measured_at = "2026-12-15T00:38:36+00:00"
 ["FIRMWAREEXE.0x001824c8"]
 size = 4
 file = "src/firmwareexe/flashforge_app_extra.cpp"
@@ -46119,7 +46119,7 @@ updated_by = "verify"
 updated_at = "2026-12-13T01:41:34+00:00"
 
 ["FIRMWAREEXE.0x001824c8".verification]
-source_hash = "f2dae7dca0ef76ad5bc2289562efb00b81ee7f637edbda696a0517eddb2011f1"
+source_hash = "60d03ea9a3e7ed2599aec4f9209e998d92c10340573651a68b09c08d45776760"
 reference_hash = "57bb0c6f4f8167b5a78d600a38bda9ebc02894d2830566c83fa56a7bcec85790"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -46130,7 +46130,7 @@ module = "FIRMWAREEXE"
 va = "0x1824c8"
 context_hash = ""
 defines = "(none)"
-input_hash = "e27b7d8db9393a397835fc2dc07152515fdc0ded9562e2b0efae199f2a448f8c"
+input_hash = "492c60c9d7a0a30383d8e6849a975ef4ba880cfaff91085dd670478a327e7d4d"
 aligned_pairs = 0
 target_instructions = 1
 candidate_instructions = 1
@@ -46138,7 +46138,7 @@ hunks = 1
 similarity = 0.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T20:03:54+00:00"
+measured_at = "2026-12-15T00:38:36+00:00"
 ["FIRMWAREEXE.0x001824cc"]
 size = 20
 file = "src/firmwareexe/flashforge_app_extra.cpp"
@@ -46151,7 +46151,7 @@ updated_by = "verify"
 updated_at = "2026-12-13T01:41:34+00:00"
 
 ["FIRMWAREEXE.0x001824cc".verification]
-source_hash = "f2dae7dca0ef76ad5bc2289562efb00b81ee7f637edbda696a0517eddb2011f1"
+source_hash = "60d03ea9a3e7ed2599aec4f9209e998d92c10340573651a68b09c08d45776760"
 reference_hash = "21c924c23a20d06270138ec196e98aa283cd2e482066023f51b9eb46c3e5cedc"
 reference_size = "20"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -46162,7 +46162,7 @@ module = "FIRMWAREEXE"
 va = "0x1824cc"
 context_hash = ""
 defines = "(none)"
-input_hash = "cfe5a27e2d29ca593b9f44e9fc7ca17d389f2fc3fb82b1602914ed93b54de15a"
+input_hash = "6c7b115e352c3d0abd5f7a49f1e59e48ccae52cba1a8a6dcfd0c40f92882d018"
 aligned_pairs = 5
 target_instructions = 7
 candidate_instructions = 7
@@ -46170,7 +46170,7 @@ hunks = 2
 similarity = 71.428571
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T20:03:54+00:00"
+measured_at = "2026-12-15T00:38:36+00:00"
 ["FIRMWAREEXE.0x00254f30"]
 size = 18
 file = "src/firmwareexe/flashforge_app_extra.cpp"
@@ -46183,7 +46183,7 @@ updated_by = "verify"
 updated_at = "2026-12-13T01:41:35+00:00"
 
 ["FIRMWAREEXE.0x00254f30".verification]
-source_hash = "f2dae7dca0ef76ad5bc2289562efb00b81ee7f637edbda696a0517eddb2011f1"
+source_hash = "60d03ea9a3e7ed2599aec4f9209e998d92c10340573651a68b09c08d45776760"
 reference_hash = "ee7f262bc635ac55ae8d071fe8e7515b01ebfab7a7bbe542fc11096fad40a376"
 reference_size = "18"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -46194,7 +46194,7 @@ module = "FIRMWAREEXE"
 va = "0x254f30"
 context_hash = ""
 defines = "(none)"
-input_hash = "97893e0d5d7938f3265c642ca722470c26ecd698d381a0952413357a028ef4b2"
+input_hash = "98d0e65c6f0217f78d7d25fa3d9267e84254433888a19df909dc196da7548a4d"
 aligned_pairs = 3
 target_instructions = 6
 candidate_instructions = 6
@@ -46202,7 +46202,7 @@ hunks = 3
 similarity = 50.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T20:03:54+00:00"
+measured_at = "2026-12-15T00:38:36+00:00"
 ["FIRMWAREEXE.0x00254fdc"]
 size = 10
 file = "src/firmwareexe/flashforge_app_extra.cpp"
@@ -46215,7 +46215,7 @@ updated_by = "verify"
 updated_at = "2026-12-13T01:41:35+00:00"
 
 ["FIRMWAREEXE.0x00254fdc".verification]
-source_hash = "f2dae7dca0ef76ad5bc2289562efb00b81ee7f637edbda696a0517eddb2011f1"
+source_hash = "60d03ea9a3e7ed2599aec4f9209e998d92c10340573651a68b09c08d45776760"
 reference_hash = "93b37c4ee32a725b494d70f54fdef84aea50c089e12fff5c9bcd8be79173b430"
 reference_size = "10"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -46226,7 +46226,7 @@ module = "FIRMWAREEXE"
 va = "0x254fdc"
 context_hash = ""
 defines = "(none)"
-input_hash = "49784b82d1d4fb74edda6bd6feb32337b477f4bfb35be374a49b2c802210533d"
+input_hash = "d758eb9eca5454d343fcf06c94d0e987ee22928d635978fbb21ddd6fdb57cedf"
 aligned_pairs = 3
 target_instructions = 3
 candidate_instructions = 3
@@ -46234,7 +46234,7 @@ hunks = 0
 similarity = 100.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T20:03:54+00:00"
+measured_at = "2026-12-15T00:38:36+00:00"
 ["FIRMWAREEXE.0x00254fe8"]
 size = 24
 file = "src/firmwareexe/flashforge_app_extra.cpp"
@@ -46247,7 +46247,7 @@ updated_by = "verify"
 updated_at = "2026-12-13T01:41:35+00:00"
 
 ["FIRMWAREEXE.0x00254fe8".verification]
-source_hash = "f2dae7dca0ef76ad5bc2289562efb00b81ee7f637edbda696a0517eddb2011f1"
+source_hash = "60d03ea9a3e7ed2599aec4f9209e998d92c10340573651a68b09c08d45776760"
 reference_hash = "5375dd4733bb4ef56a33ff4b919929a27781f916c310b3514b202a76c74e5606"
 reference_size = "24"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -46258,7 +46258,7 @@ module = "FIRMWAREEXE"
 va = "0x254fe8"
 context_hash = ""
 defines = "(none)"
-input_hash = "03e81e2e8c97446555e5757bbf76788bc06ad461020826020b3a706bf02995df"
+input_hash = "66a05b09d2579a9c4de47dddc40c82d0668a628ab4acb185ca4fd1dec7977196"
 aligned_pairs = 6
 target_instructions = 9
 candidate_instructions = 9
@@ -46266,7 +46266,7 @@ hunks = 3
 similarity = 66.666666
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-13T20:03:54+00:00"
+measured_at = "2026-12-15T00:38:36+00:00"
 ["FIRMWAREEXE.0x0003b87c"]
 size = 40
 file = "src/firmwareexe/ff_batch7_app.cpp"
@@ -245578,3 +245578,62 @@ similarity = 80.379746
 status = "RELOC"
 writer = "test"
 measured_at = "2026-12-15T00:31:38+00:00"
+
+["FIRMWAREEXE.0x00061e40"]
+size = 414
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
+status = "SIZE_MISMATCH"
+similarity = 36.18421
+updated_by = "test"
+updated_at = "2026-12-15T00:38:36+00:00"
+
+["FIRMWAREEXE.0x00061e40".verification]
+source_hash = "60d03ea9a3e7ed2599aec4f9209e998d92c10340573651a68b09c08d45776760"
+reference_hash = "23301219c8dd2a2c43b865e23b5366f905f834923e58fcf9bf3f144e8544b665"
+reference_size = "414"
+headers_hash = "27b3217acea5d09b27d6c00ee7b05b27642d449e34a00ce4aa72ac1275eae2ba"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
+module = "FIRMWAREEXE"
+va = "0x61e40"
+context_hash = ""
+defines = "(none)"
+input_hash = "e1c32ab194eb26631b7adf25d63e3aa62626d5db463cf724cddfe6b6f120b2d0"
+aligned_pairs = 55
+target_instructions = 144
+candidate_instructions = 160
+hunks = 30
+similarity = 36.18421
+status = "SIZE_MISMATCH"
+writer = "test"
+measured_at = "2026-12-15T00:38:36+00:00"
+["FIRMWAREEXE.0x00061fe0"]
+size = 414
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
+status = "SIZE_MISMATCH"
+similarity = 36.18421
+updated_by = "test"
+updated_at = "2026-12-15T00:38:36+00:00"
+
+["FIRMWAREEXE.0x00061fe0".verification]
+source_hash = "60d03ea9a3e7ed2599aec4f9209e998d92c10340573651a68b09c08d45776760"
+reference_hash = "16a6867ddb3c34215fa22b008a4e4d92cb8ad1acec4cfccbbb4151e20f7357b8"
+reference_size = "414"
+headers_hash = "27b3217acea5d09b27d6c00ee7b05b27642d449e34a00ce4aa72ac1275eae2ba"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
+module = "FIRMWAREEXE"
+va = "0x61fe0"
+context_hash = ""
+defines = "(none)"
+input_hash = "6e70f16b307c00ed2c6982c38334513078620770bba48d9c08d42c5e1f9eed62"
+aligned_pairs = 55
+target_instructions = 144
+candidate_instructions = 160
+hunks = 30
+similarity = 36.18421
+status = "SIZE_MISMATCH"
+writer = "test"
+measured_at = "2026-12-15T00:38:36+00:00"
