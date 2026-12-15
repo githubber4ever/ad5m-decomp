@@ -390,6 +390,10 @@ int AMF3ReadInteger(const char *data, int32_t *valp)
 // missing binding (qrencode/tinyxml2 twin convention). No ADDRESS
 // anchor: rebind blocked in this lane (toml + lib_batch7_rtmp.c
 // outside writable scope; see its header on cross-file rehome).
+// #line pins __LINE__ to upstream amf.c:470 for assert(str != 0);
+// without it this TU emits line 398, dropping the body to
+// NEAR_MATCHING 107/108B (byte 98: mov.w r2 line imm).
+#line 465 "amf.c"
 int
 AMF3ReadString(const char *data, AVal *str)
 {
