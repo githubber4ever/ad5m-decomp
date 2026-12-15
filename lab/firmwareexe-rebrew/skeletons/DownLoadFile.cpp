@@ -1,9 +1,10 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'DownLoadFile.cpp'
- * Total: 14 funcs (3,556 B), unmatched: 7 funcs */
-
-// ADDRESS: 0x00032914
-// SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0
-// DEMANGLED: std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Rep::_M_dispose(std::allocator<char> const&) [clone .part.0]  (68 B)
+ * Total: 13 funcs (3,488 B), unmatched: 6 funcs
+ * Sync note: dropped the _ZNSs4_Rep10_M_disposeERKSaIcE.part.0
+ * row -- the STT_FILE-attributed copy at 0x00032915 (68 B, .text
+ * sec13, LOCAL FUNC per .symtab) is a compiler clone emitted in
+ * nearly every TU (40+ copies), not a DownLoadFile function, so
+ * it must not be bound/reconstructed as one */
 
 // ADDRESS: 0x00037ae8
 // SYMBOL: _GLOBAL__sub_I__ZN12DownLoadFileC2Ell

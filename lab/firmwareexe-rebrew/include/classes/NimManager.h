@@ -14,6 +14,10 @@ public:
     // @0x003e7798 (173B), data @0x003e7848 (rev6, methodCount 9,
     // signalCount 7), extradata @0x003e7990 (8B)}. Declared-only here.
     static const QMetaObject staticMetaObject;
+    // _ZN10NimManager25staticMetaObjectExtraDataE @0x003e7990, 8B
+    // OBJECT GLOBAL HIDDEN (.rodata): {0, qt_static_metacall
+    // @0x00271e38}. Declared-only here.
+    static const void *const staticMetaObjectExtraData[2];
     // Singleton _ZN10NimManager14instNimManagerE @0x006a2574, 4B OBJECT
     // GLOBAL (.bss) = NimManager* (.symtab-verified; decl-only here).
     static NimManager *instNimManager;

@@ -21,6 +21,11 @@ public:
     // stringdata @0x003e4cc0 (44B), data @0x003e4cec (rev6, methodCount 1,
     // signalCount 1), extradata @0x003e4d98 (8B)}. Declared-only here.
     static const QMetaObject staticMetaObject;
+    // _ZN14HttpCmdManager25staticMetaObjectExtraDataE @0x003e4d98, 8B
+    // OBJECT GLOBAL HIDDEN (.rodata): {0, qt_static_metacall
+    // @0x0026fee0} -- SMO word4 points here (see ff_batch8_final_o2
+    // CameraFacade pattern). Declared-only here.
+    static const void *const staticMetaObjectExtraData[2];
     // --- Canonical member layout (QObject 8B head; offsets per
     // ff_batch10_net_cloud.cpp HttpCmdManager, cross-checked vs
     // ctor @0x001d5a40 / start @0x001dada4 / isMqttOnline

@@ -214,6 +214,10 @@ public:
     // Declared-only here (qt_metacall below dispatches via
     // qt_static_metacall; no odr-use of the SMO in this TU).
     static const QMetaObject staticMetaObject;
+    // _ZN11NetworkMode25staticMetaObjectExtraDataE @0x3e5408 (8B
+    // OBJECT GLOBAL HIDDEN .rodata): {0, qt_static_metacall
+    // @0x270310}. Declared-only here, same as SMO above.
+    static const void *const staticMetaObjectExtraData[2];
     uint8_t pad0[0x14 - sizeof(QDialog)]; // +0x08..+0x13 QWidget/QPaintDevice storage (see above); 0x0c stub / 0 real Qt
     // Stock singleton: _ZN11NetworkMode15instNetworkModeE @0x6a239c
     // (4B OBJECT GLOBAL sec26, .bss; settings_ui.cpp/ff_batch11_mainwindow.cpp

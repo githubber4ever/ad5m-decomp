@@ -13,6 +13,10 @@ public:
     // stringdata @0x003dff20 (37B), data @0x003dff48 (rev6, methodCount 1,
     // signalCount 0), extradata @0x003e00c0 (8B)}. Declared-only here.
     static const QMetaObject staticMetaObject;
+    // _ZN16ShowFirmwareLogs25staticMetaObjectExtraDataE @0x003e00c0,
+    // 8B OBJECT GLOBAL HIDDEN (.rodata): {0, qt_static_metacall
+    // @0x0026d0b4}. Declared-only here.
+    static const void *const staticMetaObjectExtraData[2];
     // Singleton _ZN16ShowFirmwareLogs20instShowFirmwareLogsE @0x006a21d0,
     // 4B OBJECT GLOBAL (.bss) = ShowFirmwareLogs* (.symtab-verified).
     static ShowFirmwareLogs *instShowFirmwareLogs;

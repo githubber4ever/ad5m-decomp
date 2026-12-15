@@ -57,6 +57,10 @@ public:
     // @0x003dccb8 (2281B), data @0x003dd5a4 (rev6, methodCount 93,
     // signalCount 11), extradata @0x003dde40 (8B)}. Declared-only here.
     static const QMetaObject staticMetaObject;
+    // _ZN5Print25staticMetaObjectExtraDataE @0x003dde40, 8B OBJECT
+    // GLOBAL HIDDEN (.rodata): {0, qt_static_metacall @0x0026ba1c}.
+    // Declared-only here.
+    static const void *const staticMetaObjectExtraData[2];
     // Singleton _ZN5Print9instPrintE @0x006a20fc, 4B OBJECT GLOBAL (.bss)
     // = Print* (.symtab-verified; decl-only here).
     static Print *instPrint;

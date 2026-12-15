@@ -970,8 +970,11 @@ public:
     int m_showListCount;       // +0x74 (getShowList remaining count @0x239b0a)
     bool m_isConnecting;       // +0x78 (ff_batch11_dialogs.cpp canonical)
 
-    // Signal per qt_meta_data_GuiderWifi (methodCount 24,
+    // Signal per qt_meta_data_GuiderWifi @0x3e66fc (methodCount 24,
     // signalCount 1, index 0; ff_batch11_dialogs.cpp/printer_dialogs.cpp).
+    // Body _ZN10GuiderWifi22sig_hideOneLableDialogEv @0x271a94 (16B
+    // .text) is `QMetaObject::activate(this,&staticMetaObject,0,0)`
+    // in moc_ui_signals.cpp -- activate index 0 == qt_meta signal 0.
     void sig_hideOneLableDialog(); // signal, index 0
     // Remaining qt_meta slots (include/classes/GuiderWifi.h:
     // closeMovieDialog, changeUIForWIFIConnected/Failed/Connecting,
