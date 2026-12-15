@@ -439,6 +439,17 @@ public:
 };
 #endif // __has_include(<QtCore/QString>)
 
+// Stock _ZN12SerialObject5m_devE @0x6a19c0 (4B .bss sec26, GLOBAL
+// OBJECT): static QString initialized by
+// _GLOBAL__sub_I__ZN12SerialObject5m_devE @0x36088 (memset 4B +
+// QString::QString() + __cxa_atexit dtor). Declared in both
+// branches above (canonical header in the Qt branch, local stub
+// class otherwise) but defined in no TU; define it here so the
+// spliced build owns the storage instead of relying on the stock
+// .bss copy. No body in this TU references m_dev, so bound-row
+// codegen is unchanged.
+QString SerialObject::m_dev;
+
 // ADDRESS: FIRMWAREEXE 0x000b5500
 void SerialObject::slot_bedMeshInfo(QString)
 {

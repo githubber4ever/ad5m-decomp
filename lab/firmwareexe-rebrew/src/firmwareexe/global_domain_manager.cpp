@@ -200,6 +200,20 @@ static inline uint64_t nowMs() {
 class GlobalDomainManager : public QObject {
 public:
     static const QMetaObject staticMetaObject;
+    // Stock vtable slots 0-2 are the derived moc functions
+    // (_ZNK19GlobalDomainManager10metaObjectEv @0x27002c,
+    // qt_metacast @0x270158, qt_metacall @0x270184; _ZTV @0x3e4e90
+    // 56B), not QObject's. Declaring the overrides here (canonical
+    // ff_batch10_net_cloud.cpp spelling) makes the first
+    // non-inline virtual external, so this TU references
+    // _ZTV19GlobalDomainManager instead of emitting a local
+    // truncated vtable from its staged ~GlobalDomainManager body
+    // below (key-function rule). Declared-only: bodies stay in
+    // moc_* TUs; bound ctor/isPullDue/nextFailBackoffMs codegen
+    // is untouched (vptr store targets the external symbol).
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *clname);
+    virtual int qt_metacall(QMetaObject::Call c, int id, void **a);
     virtual ~GlobalDomainManager();
     void sigDomainChanged(std::string apiDomain);
     void sigAccountCleared();
