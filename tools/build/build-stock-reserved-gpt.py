@@ -225,31 +225,51 @@ def main() -> int:
             print(f"ERROR: cannot read {path}: {exc.strerror or exc}", file=sys.stderr)
             raise SystemExit(2) from exc
 
+    # Read the verify reference before writing anything, and reject an
+    # output that aliases any input (incl. via symlink): writing first
+    # would clobber the reference and a self-compare would always PASS.
     boot0 = _read(args.boot0)
     boot0_backup = _read(args.boot0_backup) if args.boot0_backup else None
     toc1_primary = _read(args.toc1_primary)
     toc1_backup = _read(args.toc1_backup)
+    ref = _read(args.verify) if args.verify is not None else None
+
+    def _same_file(a: Path, b: Path) -> bool:
+        try:
+            return a.resolve() == b.resolve() or (a.exists() and b.exists() and a.samefile(b))
+        except OSError:
+            return a.resolve() == b.resolve()
+
+    inputs = [args.boot0, args.toc1_primary, args.toc1_backup]
+    if args.boot0_backup is not None:
+        inputs.append(args.boot0_backup)
+    if args.verify is not None:
+        inputs.append(args.verify)
+    for src in inputs:
+        if _same_file(args.output, src):
+            print(f"ERROR: output {args.output} would overwrite input {src}", file=sys.stderr)
+            return 2
 
     try:
         image = build_reserved_gpt(boot0, toc1_primary, toc1_backup, boot0_backup)
     except ValueError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
+
+    if ref is not None and image != ref:
+        diffs = sum(1 for a, b in zip(image, ref) if a != b) + abs(len(image) - len(ref))
+        first_diff = next((i for i, (a, b) in enumerate(zip(image, ref)) if a != b), min(len(image), len(ref)))
+        print(f"FAIL: {diffs} differing bytes vs {args.verify} (first diff at 0x{first_diff:x})", file=sys.stderr)
+        return 1
+
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_bytes(image)
 
     digest = hashlib.sha256(image).hexdigest()
     print(f"Wrote {args.output} ({len(image)} bytes, SHA-256 {digest})")
 
-    if args.verify is not None:
-        ref = _read(args.verify)
-        if image == ref:
-            print(f"PASS: 100% byte-identical to {args.verify} ({len(ref)} bytes)")
-            return 0
-        diffs = sum(1 for a, b in zip(image, ref) if a != b) + abs(len(image) - len(ref))
-        first_diff = next((i for i, (a, b) in enumerate(zip(image, ref)) if a != b), min(len(image), len(ref)))
-        print(f"FAIL: {diffs} differing bytes vs {args.verify} (first diff at 0x{first_diff:x})", file=sys.stderr)
-        return 1
+    if ref is not None:
+        print(f"PASS: 100% byte-identical to {args.verify} ({len(ref)} bytes)")
 
     return 0
 
