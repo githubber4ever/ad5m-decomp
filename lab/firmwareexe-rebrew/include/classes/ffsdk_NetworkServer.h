@@ -85,11 +85,11 @@ public:
     // m_conns+0x2c (ffsdk.cpp/ff_batch9_o0_sdk2.cpp canonical; tail was
     // omitted here, understating sizeof). Ctor @0x278f58 constructs
     // the +0x2c vector via _ZNSt6vectorImSaImEEC1Ev @0x279f18, i.e.
-    // std::vector<pthread_t> canonical in defining TUs.
-    // not vector<pthread_t> — pthread_t here is also 4B unsigned
-    // long, so layout/size is unchanged, only the spelling
-    // (and any rebrew-matched vector ctor) differs. sizeof in
-    // this header spelling is 0x38 (12B vector).
+    // std::vector<pthread_t> canonical in defining TUs
+    // (pthread_t is 4B unsigned long here, mangling as `m`;
+    // layout/size unchanged, only the spelling and any
+    // rebrew-matched vector ctor differ accordingly).
+    // sizeof in this header spelling is 0x38 (12B vector).
     // Virtual start/stop override
     // CommServer pure slots 2/3 (_ZTV @0x60b830 slots @0x2790c4/@0x27917c).
     bool m_flag;     // +0x10
