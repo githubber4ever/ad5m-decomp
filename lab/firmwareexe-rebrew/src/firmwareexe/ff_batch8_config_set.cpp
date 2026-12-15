@@ -32,6 +32,12 @@
 // self still errors "does not define Config::setLeftExtruderXOffset"
 // (C++ methods unrecognized); 69 anchored VAs strictly VA-ordered
 // 0x000ed010..0x000f4928, uniform -O2 -std=gnu++11. No body move.
+// Consolidation recheck 2026-12-15 (rebrew 6.154.0): planner
+// maps Config.cpp->config.cpp (183 matched, 69 bound here,
+// -O2, 5 cflags variants incl. -ffunction-sections/--param);
+// rehome 0xed010 to this file (bare and mangled-name) still
+// errors "does not define ...", getter/str/config.cpp are
+// not writable here, so no merge; 69 anchors VA-ordered.
 
 namespace ffsdk {
 class Mutex {

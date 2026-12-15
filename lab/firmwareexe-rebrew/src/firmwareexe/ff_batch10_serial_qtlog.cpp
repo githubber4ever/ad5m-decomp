@@ -39,6 +39,14 @@
 // "does not define License::qt_static_metacall"); anchored VAs
 // stay strictly VA-ordered, flags uniform -O2 -std=gnu++11
 // -ffunction-sections. No body move.
+// Consolidation recheck 2026-12-15 (rebrew 6.154.0): planner
+// (cpp_elf_import.py consolidate) maps Serial.cpp->serial.cpp
+// (13 matched, 5 bound here, -O2) and QtLog.cpp->qtlog.cpp
+// (6 matched, 2 bound here, -O2); rehome for 0xb2dc8 to this file
+// (bare and :_ZN6SerialC2ERKSsS1_S1_) still errors "does not
+// define Serial::Serial"/"_ZN6SerialC2ERKSsS1_S1_", and the
+// destinations serial.cpp/qtlog.cpp are not writable here, so
+// no split; 7 anchors VA-ordered, per-file test 7 RELOC.
 #ifndef QT_NO_EXCEPTIONS
 #define QT_NO_EXCEPTIONS 1
 #endif

@@ -11,6 +11,11 @@
 // self errors "does not define License::qt_static_metacall";
 // anchors 0x0026d908 < 0x0026d928 strictly VA-ordered, project-
 // default -O2. Distinct moc unit: not merged with moc08/moc10.
+// Consolidation recheck 2026-12-15 (rebrew 6.154.0): planner
+// maps moc_license.cpp->moc_license.cpp (5 matched, 2 bound
+// here, -O2); rehome 0x26d908 to moc_license.cpp errors "is
+// not a file" (destination not writable here), so no rename;
+// 2 anchors VA-ordered, per-file test 1 RELOC + 1 EXACT.
 #include <stdint.h>
 
 // Real Qt 4.8.6 headers when built with the Qt include path (same
