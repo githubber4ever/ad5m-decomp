@@ -163,11 +163,11 @@ class Home;
 // numberClear@+0x54 (on_numberClear ldr [ui,#0x54] @0x1175b8).
 // All slots 4B pointers; spelling the +0x00..+0x10 and
 // +0x20..+0x50 heads (was pad0/pad1) changes no offset/codegen
-// in this TU (only close/sig_sendValue bodies here). +0x10 is
-// the setupUi "label" QLabel -- kept named `label` at +0x10 and
-// the +0x1c slot named `temp` per setupUi; the ff_batch11 canonical
-// called +0x1c `label` because it dereferences it as the temp
-// display, so `label` (+0x1c) alias is noted, not renamed.
+// in this TU (only close/sig_sendValue bodies here). Two distinct
+// QLabel slots: +0x10 is setupUi "label" (named `label` here);
+// +0x1c is setupUi "temp" (named `temp` here). ff_batch11_kb_temp.cpp
+// calls +0x1c `label` (it derefs it as the temp display); that TU-local
+// spelling does not rename +0x10 here.
 class SetTempDialog {
 public:
     QWidget *widget;         // +0x00 "widget" (setupUi @0x118378)

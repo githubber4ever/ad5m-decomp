@@ -18,7 +18,7 @@
 // Metadata lag: rebrew-functions.toml classifies 46 of the 47 rows as
 // LIBRARY for this file; 0x00317dc0 (GetBucketStatResult move ctor,
 // WEAK 92B in .symtab) has RELOC + cflags but no kind/file/symbol
-// fields yet (verified 2026-12-14: toml line 233934 carries size/
+// fields yet (verified 2026-12-14: toml block ["FIRMWAREEXE.0x00317dc0"] carries size/
 // cflags/status only; `rebrew match-lib --source-dir <this TU>
 // --dry-run` with the PIC cflags above RELOC-matches it, and
 // `rebrew test --no-promote <this TU>` passes it, so the body below
