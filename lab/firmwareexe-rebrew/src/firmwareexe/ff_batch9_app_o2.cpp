@@ -2,6 +2,7 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <fcntl.h>
 #include <signal.h>
 #include <unistd.h>
@@ -10,6 +11,13 @@
 #include <string>
 #include <queue>
 #include <utility>
+// Real Qt 4.8.6 QMutex (lockInline/unlockInline atomics) for
+// getInstance; guarded so this TU still compiles under the
+// pre-existing rows' cflags (no Qt -I) unchanged.
+#if defined(__has_include) && __has_include(<QtCore/QMutex>)
+#include <QtCore/QMutex>
+#define REBREW_HAVE_QT_MUTEX 1
+#endif
 
 // TU boundary (consolidation review): free-function / fragment TU, six
 // unrelated rows @0xa218c..0x2622e0 (restartWifiDevice 0xa218c/0x5e B,
@@ -171,7 +179,18 @@ public:
     pthread_t m_thread;    // +0x3c
     pthread_mutex_t m_mutex; // +0x40
 
+    buzzerPlay(std::string pwm);
     bool start();
+    static buzzerPlay *getInstance(std::string pwm);
+
+    // Stock _ZN10buzzerPlay9voiceListE @0x6a0594, 36B .data (8 tune
+    // pointers + NULL); PlayerThreadHandler loads voiceList[id] @0x1a96b0.
+    // Decl-only (stock .data table, ff_batch10_ui_core.cpp twin).
+    struct ToneEntry {
+        int frequency; // +0x00
+        int duration;  // +0x04
+    };
+    static const ToneEntry *voiceList[9];
 };
 
 // ADDRESS: FIRMWAREEXE 0x001a8f04
@@ -184,6 +203,121 @@ bool buzzerPlay::start()
         return false;
     m_isPlaying = true;
     return true;
+}
+
+// Stock singletons _ZZN10buzzerPlay11getInstanceESsE6Imutex @0x6a22d0
+// (guard _ZGVZN10buzzerPlay11getInstanceESsE6Imutex @0x6a22cc) and
+// _ZZN10buzzerPlay11getInstanceESsE6buzzer @0x6a22d4: Meyers pattern
+// with recursive QMutex (ctor arg 1 @0x1a9488), fast-path return
+// @0x1a947a, double-checked `new buzzerPlay(pwm)` (88B @0x1a952c).
+// Real Qt 4.8.6 QMutex header: lock()/unlock() inline atomics
+// @0x1a94ba/@0x1a94ea match stock with zero inline asm.
+
+// ADDRESS: FIRMWAREEXE 0x001a9458
+// SYMBOL: _ZN10buzzerPlay11getInstanceESs
+buzzerPlay *buzzerPlay::getInstance(std::string pwm)
+{
+#if !defined(REBREW_HAVE_QT_MUTEX)
+    return 0;
+#else
+    static QMutex Imutex;
+    static buzzerPlay *buzzer = 0;
+    if (!buzzer) {
+        QMutexLocker locker(&Imutex);
+        if (!buzzer) {
+            buzzer = new buzzerPlay(pwm);
+        }
+    }
+    return buzzer;
+#endif
+}
+
+// Second pop_front call site (stop() twin in ff_batch10_ui_core.cpp):
+// keeps _M_pop_front_aux out-of-line in this TU, as stock.
+void __attribute__((used)) _buzzerPlay_pop_front_helper(std::deque<buzzerPlay::TuneId> &q)
+{
+    q.pop_front();
+}
+
+// ADDRESS: FIRMWAREEXE 0x001a95bc
+// SYMBOL: _Z19PlayerThreadHandlerPv
+void *PlayerThreadHandler(void *arg)
+{
+    buzzerPlay *self = static_cast<buzzerPlay *>(arg);
+    int exportFd = open(self->m_exportPath.c_str(), 1);
+    write(exportFd, "6", 1);
+    close(exportFd);
+    int enableFd = open(self->m_devPath.c_str(), 2);
+    int periodFd = -1;
+    int dutyFd = -1;
+    if (enableFd < 0) {
+        fwrite("enable fd open failed\n", 1, 22, stderr);
+        close(enableFd);
+        goto cleanup;
+    }
+    periodFd = open(self->m_periodPath.c_str(), 2);
+    if (periodFd < 0) {
+        fwrite("period  fd open failed\n", 1, 23, stderr);
+        close(periodFd);
+        goto cleanup;
+    }
+    dutyFd = open(self->m_dutyCyclePath.c_str(), 2);
+    if (dutyFd < 0) {
+        fwrite("Duty fd open failed\n", 1, 20, stderr);
+        close(dutyFd);
+        goto cleanup;
+    }
+    for (;;) {
+        pthread_testcancel();
+        usleep(200000);
+        pthread_mutex_lock(&self->m_mutex);
+        if (!self->m_isPlaying) {
+            pthread_mutex_unlock(&self->m_mutex);
+            close(dutyFd);
+            close(periodFd);
+            close(enableFd);
+            return (void *)0;
+        }
+        if (self->m_queue.size() == 0) {
+            pthread_mutex_unlock(&self->m_mutex);
+            continue;
+        }
+        buzzerPlay::TuneId tuneId = self->m_queue.front();
+        const buzzerPlay::ToneEntry *tune = buzzerPlay::voiceList[tuneId];
+        self->m_queue.pop();
+        pthread_mutex_unlock(&self->m_mutex);
+        if (!tune) {
+            continue;
+        }
+        const buzzerPlay::ToneEntry *tone = tune;
+        while (true) {
+            if (tone->frequency == 0 && tone->duration == 0) {
+                break;
+            }
+            if (tone->frequency > 0) {
+                char buf[100];
+                int period = 1000000000 / tone->frequency;
+                sprintf(buf, "%d", period);
+                write(periodFd, buf, strlen(buf));
+                sprintf(buf, "%d", period >> 1);
+                write(dutyFd, buf, strlen(buf));
+                write(enableFd, "1", 1);
+            }
+            usleep(tone->duration * 1000);
+            if (tone->frequency > 0) {
+                write(enableFd, "0", 1);
+            }
+            ++tone;
+        }
+    }
+cleanup:
+    pthread_mutex_lock(&self->m_mutex);
+    self->m_isPlaying = false;
+    close(dutyFd);
+    close(periodFd);
+    close(enableFd);
+    pthread_mutex_unlock(&self->m_mutex);
+    return (void *)-1;
 }
 
 // ============================================================
