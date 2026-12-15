@@ -174,20 +174,28 @@ public:
 // here (moc TU touches none of them) so the class shape matches
 // the canonical TU; no codegen change.
 class QLabel;
+class QToolButton;
 class QWidget;
 namespace Ui {
 struct SetFanDialog {
-    // +0x00 QWidget* (was opaque pad_00): Ui_SetFanDialog::setupUi
-    // @0x19ac20 news 20B + QWidget ctor (PLT GOT 0x69faa8
+    // Full layout per canonical include/classes/SetFanDialog.h
+    // (Ui_SetFanDialog::setupUi @0x19ac20, 8 ptr slots +0x00..+0x1c,
+    // objdump-verified str + setObjectName .rodata VA + PLT ctor
+    // per slot). +0x00 QWidget* (was opaque pad_00): setupUi news
+    // 20B + QWidget ctor (PLT GOT 0x69faa8
     // _ZN7QWidgetC1EPS_6QFlagsIN2Qt10WindowTypeEE), stores [r4,#0]
-    // @0x19ace8, setObjectName("onePagewidget" @0x3a6278) and sets
-    // geometry on it. Name is the evidenced objectName (cf.
-    // Ui_Home member names per ff_batch11_dialogs.cpp).
-    QWidget *onePagewidget; // +0x00
-    QLabel *labelChamberFan; // +0x04 QLabel* per ff_batch11_dialogs.cpp Ui::SetFanDialog (fwd-declared)
-    // (was void*: ptr-sized stub; chamber slots in that TU call
-    // ui->labelChamberFan->setText() -- see on_chamberDec/Inc @0x19a3d8+.
-    // This TU touches no Ui member, so codegen is unchanged.)
+    // @0x19ace8, setObjectName("onePagewidget" @0x3a6278). Interior
+    // slots were truncated/void* here; spelling them changes no
+    // offset (all 4B ptrs) and this TU touches no Ui member, so
+    // codegen is unchanged.
+    QWidget *onePagewidget;      // +0x00 "onePagewidget" (QWidgetC1 @0x19ace8/@0x3a6278)
+    QLabel *labelChamberFan;     // +0x04 "labelChamberFan" (QLabelC1 @0x3b3774)
+    QLabel *chamberFan;          // +0x08 "chamberFan" (QLabelC1 @0x39e884)
+    QToolButton *chamberInc;     // +0x0c "chamberInc" (QToolButtonC1 @0x3b3768)
+    QLabel *clearFan;            // +0x10 "clearFan" (QLabelC1 @0x3bcc34)
+    QToolButton *clearFanSwitch; // +0x14 "clearFanSwitch" (QToolButtonC1 @0x3bcc84)
+    QToolButton *chamberDec;     // +0x18 "chamberDec" (QToolButtonC1 @0x3b375c)
+    QToolButton *toolButton;     // +0x1c "toolButton" (QToolButtonC1 @0x3b0674)
 };
 }
 class SerialObject;
@@ -237,6 +245,8 @@ typedef char SetFanDialog_m_chamberSpeed_at_0x1c[__builtin_offsetof(SetFanDialog
 typedef char SetFanDialog_m_serial_at_0x20[__builtin_offsetof(SetFanDialog, m_serial) == 0x20 ? 1 : -1];
 typedef char Ui_SetFanDialog_onePagewidget_at_0x00[__builtin_offsetof(Ui::SetFanDialog, onePagewidget) == 0x00 ? 1 : -1];
 typedef char Ui_SetFanDialog_labelChamberFan_at_0x04[__builtin_offsetof(Ui::SetFanDialog, labelChamberFan) == 0x04 ? 1 : -1];
+typedef char Ui_SetFanDialog_toolButton_at_0x1c[__builtin_offsetof(Ui::SetFanDialog, toolButton) == 0x1c ? 1 : -1];
+typedef char Ui_SetFanDialog_size_0x20[sizeof(Ui::SetFanDialog) == 0x20 ? 1 : -1];
 // ADDRESS: FIRMWAREEXE 0x0026d998
 // SYMBOL: _ZN12SetFanDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0
 // ADDRESS: FIRMWAREEXE 0x0026d9b8

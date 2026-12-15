@@ -5,6 +5,7 @@
 #include <QtGui/QDialog>
 #include <QtGui/QLabel>
 #include <QtGui/QPushButton>
+#include <QtGui/QToolButton>
 #include <QtGui/QWidget>
 
 // Canonical shared header (consolidated 2026-12-14, firmwareexe-qt-and-types
@@ -56,16 +57,44 @@ enum SetTempType {
 };
 
 namespace Ui {
-// Partial layout per ff_batch11_kb_temp.cpp (numberClear @+0x54 via
-// on_numberClear_{pressed,released} ldr [ui,#0x54]; label @+0x1c via
-// on_decrease/increase ldr/str through ui). Interior widgets are
-// unattested in the canonical TU and stay pad -- do not guess names.
+// Full layout per Ui_SetTempDialog::setupUi @0x1182b0 (flashforge_
+// app_extra.cpp canonical Ui twin): store [ui,#off] before
+// setObjectName, ctor PLT in parens (QWidget 0x313e8, QLabel
+// 0x30cd8, QToolButton 0x2efc8) -- widget@+0x00, title@+0x04,
+// cancel@+0x08, ok@+0x0c, label@+0x10, decrease@+0x14,
+// increase@+0x18, temp@+0x1c (on_decrease ldr r1,[r3,#28]
+// @0x116636 through ui+0x1c; ff_batch11_kb_temp.cpp dereferences
+// this slot as its `label`), stop@+0x20, widgetNumber@+0x24,
+// number1@+0x28, number2@+0x2c, number3@+0x30, number6@+0x34,
+// number4@+0x38, number5@+0x3c, number9@+0x40, number7@+0x44,
+// number8@+0x48, number0@+0x4c, numberDelete@+0x50,
+// numberClear@+0x54 (on_numberClear_{pressed,released} ldr
+// [ui,#0x54] @0x1175b8; QPushButton* per ff_batch11 canonical).
+// All slots 4B pointers; sizeof(Ui::SetTempDialog)==0x58.
 class SetTempDialog {
 public:
-    unsigned char pad0[0x1c];
-    QLabel *label;             // +0x1c
-    unsigned char pad1[0x54 - 0x20];
-    QPushButton *numberClear;  // +0x54
+    QWidget *widget;         // +0x00 "widget" (setupUi @0x118378)
+    QLabel *title;           // +0x04 "title" (setupUi @0x118418)
+    QToolButton *cancel;     // +0x08 "cancel" (setupUi @0x1184e2)
+    QToolButton *ok;         // +0x0c "ok" (setupUi @0x118588)
+    QLabel *label;           // +0x10 "label" (setupUi @0x118632)
+    QToolButton *decrease;   // +0x14 "decrease" (setupUi @0x11880e)
+    QToolButton *increase;   // +0x18 "increase" (setupUi @0x1188a4)
+    QLabel *temp;            // +0x1c "temp" (setupUi @0x118944)
+    QToolButton *stop;       // +0x20 "stop" (setupUi @0x1189e8)
+    QWidget *widgetNumber;   // +0x24 "widgetNumber" (setupUi @0x118a92)
+    QToolButton *number1;    // +0x28 "number1" (setupUi @0x118b2c)
+    QToolButton *number2;    // +0x2c "number2" (setupUi @0x118bcc)
+    QToolButton *number3;    // +0x30 "number3" (setupUi @0x118c6c)
+    QToolButton *number6;    // +0x34 "number6" (setupUi @0x118d10)
+    QToolButton *number4;    // +0x38 "number4" (setupUi @0x118db0)
+    QToolButton *number5;    // +0x3c "number5" (setupUi @0x118e54)
+    QToolButton *number9;    // +0x40 "number9" (setupUi @0x118ef4)
+    QToolButton *number7;    // +0x44 "number7" (setupUi @0x118f98)
+    QToolButton *number8;    // +0x48 "number8" (setupUi @0x11903c)
+    QToolButton *number0;    // +0x4c "number0" (setupUi @0x1190e0)
+    QToolButton *numberDelete; // +0x50 "numberDelete" (setupUi @0x119180)
+    QPushButton *numberClear;  // +0x54 "numberClear" (setupUi @0x119286)
 };
 }
 
@@ -239,5 +268,8 @@ typedef char SetTempDialog_m_maxTemp_at_0x18[__builtin_offsetof(SetTempDialog, m
 typedef char SetTempDialog_m_minTemp_at_0x1c[__builtin_offsetof(SetTempDialog, m_minTemp) == 0x1c ? 1 : -1];
 typedef char SetTempDialog_m_curTemp_at_0x20[__builtin_offsetof(SetTempDialog, m_curTemp) == 0x20 ? 1 : -1];
 typedef char SetTempDialog_size_0x24[sizeof(SetTempDialog) == 0x24 ? 1 : -1];
+typedef char Ui_SetTempDialog_temp_at_0x1c[__builtin_offsetof(Ui::SetTempDialog, temp) == 0x1c ? 1 : -1];
+typedef char Ui_SetTempDialog_numberClear_at_0x54[__builtin_offsetof(Ui::SetTempDialog, numberClear) == 0x54 ? 1 : -1];
+typedef char Ui_SetTempDialog_size_0x58[sizeof(Ui::SetTempDialog) == 0x58 ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_SETTEMPDIALOG_H

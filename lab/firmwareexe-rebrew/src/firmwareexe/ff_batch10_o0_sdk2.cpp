@@ -45,6 +45,7 @@
 #include <string>
 #include <vector>
 #include <functional>
+#include <map>
 
 extern "C" {
 enum CURLcode {
@@ -76,25 +77,39 @@ enum ValueType {
 
 class Value {
 public:
+    class CZString {
+    public:
+        const char *cstr_;
+        unsigned int storage_;
+        bool operator<(const CZString &other) const;
+    };
+    typedef std::map<CZString, Value> ObjectValues;
+    struct CommentInfo {
+        char *comment_;
+        ~CommentInfo();
+    };
     // Canonical Json::Value layout (jsoncpp.cpp / lib_batch7_jsoncpp.cpp
     // / lib_batch8_jsoncpp.cpp): value_ union 8B @+0x00, bits_
     // bitfield word @+0x08, comments_ @+0x0c, start_ @+0x10,
     // limit_ @+0x14; sizeof 0x18. Same 24B span the former
     // uint64_t m_pad[3] held, so -O0 bodies here are codegen-identical;
-    // named so this TU reads identically to canonical TUs.
+    // named so this TU reads identically to canonical TUs. map_/
+    // comments_ typed to canonical ObjectValues*/CommentInfo*
+    // (jsoncpp.cpp ValueHolder, ff_batch10_small.cpp) -- same 4B
+    // slots, no access in this TU, no codegen change.
     union {
         int64_t int_;
         uint64_t uint_;
         double real_;
         bool bool_;
         char *string_;
-        void *map_;
+        ObjectValues *map_;
     } value_;
     struct {
         unsigned int value_type_ : 8;
         unsigned int allocated_ : 1;
     } bits_;
-    void *comments_;
+    CommentInfo *comments_;
     ptrdiff_t start_;
     ptrdiff_t limit_;
 

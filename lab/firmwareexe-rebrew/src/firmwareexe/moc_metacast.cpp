@@ -132,6 +132,7 @@ struct QMetaObject {
     static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
 };
 
+struct QObjectData;
 class QObject {
 public:
     // Stock slot order (_ZTV6Serial @0x3d7b80 56B, _ZTV10CustomTemp
@@ -147,9 +148,12 @@ public:
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~QObject();
-    void *d_ptr; // +0x04 (QObject size 0x08 on ARM32; keeps NimManager
-                 // padReg/m_regInfo_d at canonical +0x08/+0x1c, matching
-                 // nim_manager.cpp / moc_meta_object.cpp stubs)
+    // Real Qt 4.8.6 qobject.h: QScopedPointer<QObjectData> d_ptr
+    // +0x04 (4B ptr-sized wrapper; QObjectData* here, same offset/size).
+    // Keeps NimManager padReg/m_regInfo_d at canonical +0x08/+0x1c,
+    // matching nim_manager.cpp / moc_meta_object.cpp stubs.
+    struct QScopedPointer { QObjectData *d; };
+    QScopedPointer d_ptr; // +0x04 (QObject size 0x08 on ARM32)
 };
 
 class QWidget : public QObject {

@@ -96,6 +96,7 @@ class QChildEvent;
 // moc_meta_object.cpp, so no vtable is emitted in this TU),
 // preserving activate/static_metacall codegen. Event-slot parameter
 // types match .symtab UND names as in ff_batch8_singletons.cpp.
+struct QObjectData;
 class QObject {
 public:
     virtual const QMetaObject *metaObject() const;
@@ -109,6 +110,13 @@ public:
     virtual void customEvent(QEvent *);
     virtual void connectNotify(const char *);
     virtual void disconnectNotify(const char *);
+    // Real Qt 4.8.6 qobject.h: QScopedPointer<QObjectData> d_ptr
+    // +0x04 (4B ptr-sized wrapper; QObjectData* here, same offset/size
+    // as ff_batch9_moc10.cpp canonical stub). Declared-only: no code
+    // in this TU touches d_ptr, so codegen is unchanged. Formerly
+    // omitted, understating QObject as 4B (vptr only) vs stock 8B.
+    struct QScopedPointer { QObjectData *d; };
+    QScopedPointer d_ptr; // +0x04
 };
 // QString stub (4B) preserves offsets/mangling; inline copy/dtor
 // mirror Qt 4.8.6 qstring.h:725,880 and qatomic_armv6.h/QBasicAtomicInt
