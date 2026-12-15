@@ -217,6 +217,15 @@ public:
     void close(); // UND _ZN7QWidget5closeEv
 };
 
+// Stock QDialog: QDialog-derived classes below (_ZTI<cls> base slot
+// -> _ZTI7QDialog @0x6a17f0, 12B .bss; e.g. MoreInfo, WaitMovieDialog,
+// WeightAdjust). Empty stub adds no data members, so derived member
+// offsets (+0x14 ui etc., QWidgetData prefix modelled in owning TUs)
+// are unchanged. Defined here, before WaitMovieDialog/MainWindow,
+// so both singletons can name their stock bases.
+class QDialog : public QWidget {};
+class QMainWindow : public QWidget {};
+
 // Stock MoreInfo updateEnvButtonText/updateEnvLockButtonText calls:
 // setText via QAbstractButton (UND _ZN15QAbstractButton7setTextERK7QString,
 // GOT 0x69fb90, PLT 0x316b0 @0x8ca6e) and setStyleSheet via QWidget
@@ -268,7 +277,13 @@ public:
     void checkLevelPinStatus();
 };
 
-class MainWindow {
+// Stock base is QMainWindow: _ZTI10MainWindow @0x3d47fc (12B
+// .rodata) base slot -> _ZTI11QMainWindow @0x6a12f8 (12B .bss);
+// _ZN10MainWindow16staticMetaObjectE @0x3d2c20 (16B) superdata is
+// QMainWindow's; _ZTV10MainWindow 256B is QMainWindow-derived.
+// Pointer-only use here (instMainWindow load + non-virtual calls),
+// so codegen is unchanged; former baseless stub misstated _ZTI/SMO.
+class MainWindow : public QMainWindow {
 public:
     static MainWindow *instMainWindow; // _ZN10MainWindow14instMainWindowE @0x6a1878, 4B OBJECT GLOBAL .bss sec26
     bool getHomeCompleted();
@@ -282,7 +297,14 @@ public:
 // [anchor,#4]/[anchor] instead of stock movw/movt pairs
 // (0x6a1878 / 0x6a1dfc). Pointer-only use here, so no other
 // codegen changes.
-class WaitMovieDialog : public QWidget {
+// Stock base is QDialog: _ZTI15WaitMovieDialog @0x3d8a4c (12B
+// .rodata) base slot -> _ZTI7QDialog @0x6a17f0;
+// _ZN15WaitMovieDialog16staticMetaObjectE @0x3d89d8 (16B) superdata
+// is QDialog's; _ZTV15WaitMovieDialog 264B is QDialog-derived.
+// Pointer-only use here (close() is the inherited non-virtual
+// _ZN7QWidget5closeEv), so codegen is unchanged; former QWidget
+// base misstated _ZTI/SMO (all other TUs spell QDialog).
+class WaitMovieDialog : public QDialog {
 public:
     static WaitMovieDialog *instWaitMovieDialog; // _ZN15WaitMovieDialog19instWaitMovieDialogE @0x6a1dfc, 4B OBJECT GLOBAL .bss sec26
 };
@@ -464,8 +486,8 @@ extern GetConfigFile *getConfigFile();
 // @0x3d6218 (16B) superdata is QDialog's (cf. canonical
 // ff_batch11_moreinfo.cpp). Empty stub adds no data members, so
 // MoreInfo member offsets below (ui +0x14, m_serial +0x18) are unchanged.
-class QDialog : public QWidget {};
-
+// (QDialog stub now defined above beside QWidget, before
+// WaitMovieDialog; not redefined here.)
 class MoreInfo : public QDialog {
 public:
     uint8_t pad0[0x0c];
@@ -578,7 +600,8 @@ public:
 }
 
 // _ZTI13UpdateManager @0x3de018 base=_ZTI7QObject (0x6a14d8);
-// _ZTV13UpdateManager @0x3de028 slots meta/cast/call/D1/D0;
+// _ZTV13UpdateManager @0x3de028 slots meta/cast/call/D1/D0 (slot3
+// raw word names D1; D2 is the same-VA alias @0x1553dd);
 // ctor @0x155a89 calls QObjectC2. QObject layout (vptr+0, d_ptr+4)
 // occupies head of pad0; member offsets unchanged.
 // Field names/types canonical per mqtt_update_mgr.cpp UpdateManager:

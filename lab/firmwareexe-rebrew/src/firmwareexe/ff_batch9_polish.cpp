@@ -66,7 +66,10 @@ struct QMetaObject {
 class QObject {
 public:
     // Slot order per _ZTV9AppClient/_ZTV10NimManager (56B): metaObject,
-    // qt_metacast, qt_metacall, D1, D0. Key function (metaObject) is
+    // qt_metacast, qt_metacall, D2 (slot3 raw word; D1==D2 alias VA),
+    // D0, then event/eventFilter/timerEvent/childEvent/customEvent/
+    // connectNotify/disconnectNotify (slots 5-11, cf. ff_batch10 stub).
+    // Key function (metaObject) is
     // defined in moc_meta_object.cpp, so no vtable is emitted here.
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
