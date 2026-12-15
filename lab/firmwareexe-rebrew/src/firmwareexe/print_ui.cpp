@@ -1,5 +1,5 @@
 // Consolidation re-verified 2026-12-14 (rebrew per-file
-// --no-promote: 38/38 RELOC tested here, 40 anchors total;
+// --no-promote: 39/39 RELOC tested here, 40 anchors total;
 // filamentTotalCount @0x00138228 now has a toml row (296B RELOC via
 // explicit --va/--size/--symbol test with Qt -I flags; plain -O2
 // stub build remains SIZE_MISMATCH 310B: EH-pad scheduling only);
@@ -1190,9 +1190,11 @@ __attribute__((used, noinline)) static void print_cool_dec_pad4() {}
 // Toml row FIRMWAREEXE.0x0013b0bc still carries the stale
 // unqualified identity from ff_batch9_utils_app.cpp (name
 // on_coolRightFanDec_clicked, symbol _on_coolRightFanDec_clicked),
-// so `rebrew test print_ui.cpp` skips this anchor (38/39 tested).
+// so `rebrew test print_ui.cpp` skips this anchor (39/40 tested).
 // Anchor below matches firmwareExe .symtab (60B) and the body is
-// RELOC 60/60 via explicit --symbol test; fixing the row needs
+// RELOC-NORMALIZED MATCH 60/60 via explicit --va/--symbol/--size 60
+// test (without --size it truncates to the stale 56B annotation);
+// fixing the row needs
 // `source binding rebind`, which refuses .cpp here (see header).
 // ADDRESS: FIRMWAREEXE 0x0013b0bc
 // SYMBOL: _ZN5Print26on_coolRightFanDec_clickedEv
