@@ -92,8 +92,22 @@ public:
     virtual void disconnectNotify(const char *);
 };
 
+class QPostEventList;
+class QWSEvent;
 class QApplication : public QObject {
 public:
+    // Stock QApplication adds AP12 notify (overridden by
+    // GlobalApplication), AP13 compressEvent, AP14 qwsEventFilter
+    // after inherited QObject AP0..11 (classes-rtti.json
+    // _ZTV17GlobalApplication @0x3e3300 68B: slot5 QApplication::event,
+    // slot12 GlobalApplication::notify @0x1a9cf4, slot13
+    // QApplication::compressEvent, slot14 QApplication::qwsEventFilter).
+    // Without these, this TU emitted a 56B truncated
+    // _ZTV17GlobalApplication (verified by .o symtab audit).
+    virtual bool event(QEvent *); // AP5 override, stock QApplication::event
+    virtual bool notify(QObject *, QEvent *); // AP12
+    virtual bool compressEvent(QEvent *, QObject *, QPostEventList *); // AP13
+    virtual bool qwsEventFilter(QWSEvent *); // AP14
     virtual ~QApplication();
 };
 
@@ -565,12 +579,12 @@ void ShowFileList::getQueueListFile(std::vector<ffsdk::FileInfo> &out)
 // identical to the defining TU instead of an anonymous pad.
 // Canonical per ff_batch10_serial_qtlog.cpp: Serial derives QObject
 // (_ZTI6Serial -> _ZTI7QObject, _ZTV6Serial 56B slots metaObject/
-// qt_metacast/qt_metacall/D1/D0). This TU's QObject stub above has
-// only a virtual dtor (no d_ptr member, no moc trio), so deriving
-// would put m_fd at +0x04 and shift &m_oldTermios by -4, breaking
-// errmsg/close (they load fd at +0x08 and termios at +0x18). Keep
-// the flat pad spelling that preserves those offsets; the vptr/d_ptr
-// words are never accessed by these two bodies.
+// qt_metacast/qt_metacall/D2/D0, D1 alias same VA 0xb30c8).
+// This TU's QObject stub above is vptr-only (no d_ptr member), so
+// deriving would put m_fd at +0x04 and shift &m_oldTermios by -4,
+// breaking errmsg/close (they load fd at +0x08 and termios at
+// +0x18). Keep the flat pad spelling that preserves those offsets;
+// the vptr/d_ptr words are never accessed by these two bodies.
 class Serial {
 public:
     void *vptr; // +0x00 QObject vptr (flat head, see NOTE above)
@@ -661,6 +675,17 @@ public:
     void *d_ptr;          // +0x04 (QObject::d_ptr, qobject.h:320)
     QTimer *m_timer;      // +0x08
     ffsdk::Mutex m_mutex; // +0x0c
+    // Overrides at AP0..2/AP12 (stock _ZNK17GlobalApplication10metaObjectEv
+    // @0x26e008, qt_metacast @0x26e028, qt_metacall @0x26e054,
+    // notify @0x1a9cf4) so the key function is external and this TU
+    // emits the full 68B _ZTV17GlobalApplication (slot5 inherited
+    // QApplication::event, slots13/14 QApplication compress/qws)
+    // instead of a 56B QObject-only truncated vtable. Declared-only:
+    // bodies stay in moc_*/ff_batch9_final_o2.cpp TUs.
+    virtual const QMetaObject *metaObject() const; // AP0 override
+    virtual void *qt_metacast(const char *); // AP1 override
+    virtual int qt_metacall(QMetaObject::Call, int, void **); // AP2 override
+    virtual bool notify(QObject *, QEvent *); // AP12 override
     virtual ~GlobalApplication();
 };
 

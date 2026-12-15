@@ -71,7 +71,8 @@ struct QMetaObject {
 class QObject {
 public:
     // Primary-vtable head per _ZTV11DelayDialog @0x3e06e0 (264B):
-    // slot0 metaObject, 1 qt_metacast, 2 qt_metacall, 3 D1, 4 D0.
+    // slot0 metaObject, 1 qt_metacast, 2 qt_metacall, 3 D2 (D1 alias
+    // same VA 0x18bb1c, classes-rtti.json), 4 D0.
     // Real Qt 4.8.6 qobject.h:320 `QScopedPointer<QObjectData> d_ptr`
     // (4B ptr-sized wrapper at +0x04); scoped-pointer spelling
     // below is layout-identical (unused by this TU's bodies).
@@ -161,14 +162,16 @@ public:
     // sec26 OBJECT GLOBAL). Def below: no other TU defines it.
     // Stock _GLOBAL__sub_I__ZN11DelayDialog15instDelayDialogE
     // @0x380ad (54B, odd thumb addr) is named for this symbol but
-    // its body inits _ZL9ICON_PATH @0x6a21fc (4B std::string rep,
-    // .bss) from the ":/res/icon/" literal @0x397850 via the
-    // QString ctor @0x2fce4 (@0x3ca11 is the QString dtor passed
-    // to __cxa_atexit @0x30ce4, not inlined here), not this
+    // its body inits a TU-local _ZL9ICON_PATH @0x6a21fc (4B
+    // std::string rep, .bss sec26; disasm: movw/movt 0x6a21fc,
+    // str r0,[r3,#0] -- one of many same-named LOCAL copies; the
+    // .symtab _ZL9ICON_PATH entry at 0x6a27f4 is a different TU's
+    // copy, so do not resolve this VA via that name) from the
+    // ":/res/icon/" literal @0x397850 via the QString ctor
+    // @0x2fce4 (movw 0xca11 + movt 3 in the _GLOBAL__sub_I body
+    // passes the QString dtor to __cxa_atexit @0x30ce4), not this
     // zero-init pointer -- so instDelayDialog needs no initializer
-    // and no atexit registration in this TU. (That _GLOBAL__sub_I
-    // initializes the moc_delayDialog.cpp TU-local _ZL9ICON_PATH
-    // @0x6a21fc, 4B; the many other TU-local copies share the name.)
+    // and no atexit registration in this TU.
     static DelayDialog *instDelayDialog;
     // Staged unanchored metaObject (bound row 0x0026d320 stays in
     // moc_meta_object.cpp): inline body here must read the scoped
@@ -178,7 +181,7 @@ public:
     virtual void *qt_metacast(const char *_clname);
     // Vtable slot order (_ZTV11DelayDialog @0x3e06e0, 264B;
     // classes-rtti.json): 0 metaObject, 1 qt_metacast,
-    // 2 qt_metacall, 3 D1, 4 D0. qt_metacall must precede
+    // 2 qt_metacall, 3 D2/D1, 4 D0. qt_metacall must precede
     // ~DelayDialog or slots 2/3-4 swap.
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~DelayDialog();
