@@ -8,14 +8,14 @@
 
 // This TU is the single class-owned home for the whole
 // ssio::message hierarchy (sio_message.h: message +
-// int/double/string/object_message; 38 anchored bodies (26 ssio::
-// + 12 std::_Sp_counted_ptr instantiations forced by the
+// int/double/string/object_message; 43 anchored bodies (26 ssio::
+// + 17 std::_Sp_counted_ptr instantiations forced by the
 // shared_ptr helpers below; all kind="FUNCTION" in
 // rebrew-functions.toml incl. the std:: instantiations -- they
 // are first-party-template instantiations, not toolchain
 // libstdc++ LIBRARY rows, cf. update_server.cpp),
 // VA-contiguous 0x0016af70-0x0016b754 in firmwareExe .symtab, all
-// -O2 -std=gnu++11 (38/38 toml rows, verified flag-homogeneous),
+// -O2 -std=gnu++11 (verified flag-homogeneous),
 // no other TU defines these ssio:: symbols).
 // Consolidation barrier (verified 2026-12-15): renaming to
 // sio_message.cpp (original STT_FILE name) needs a rebrew
@@ -25,7 +25,7 @@
 // must run the rehome, then re-run rebrew test --all.
 // Consolidation re-verified 2026-12-14 (rebrew 6.154.0, lane-15):
 // .symtab audit (thumb VAs 0x0016af71-0x0016b755, even anchors
-// 0x0016af70-0x0016b754) confirms all 38 anchors here, no
+// 0x0016af70-0x0016b754) confirms all anchors here, no
 // duplicates, no sibling TU defines these ssio:: symbols.
 // Definitions are grouped by class (message, then each derived
 // class with its layout), VA-ordered within each class section
@@ -222,17 +222,17 @@ const std::map<std::string, ssio::message::ptr> &ssio::message::get_map() const 
 // SYMBOL: _ZN4ssio11int_messageD0Ev
 ssio::int_message::~int_message() {}
 
+// ADDRESS: FIRMWAREEXE 0x0016afb0
+// SYMBOL: _ZNSt15_Sp_counted_ptrIPN4ssio11int_messageELN9__gnu_cxx12_Lock_policyE2EED1Ev
 // ADDRESS: FIRMWAREEXE 0x0016aff0
 // SYMBOL: _ZNSt15_Sp_counted_ptrIPN4ssio11int_messageELN9__gnu_cxx12_Lock_policyE2EE14_M_get_deleterERKSt9type_info
 // ADDRESS: FIRMWAREEXE 0x0016b054
 // SYMBOL: _ZNSt15_Sp_counted_ptrIPN4ssio11int_messageELN9__gnu_cxx12_Lock_policyE2EED0Ev
 // ADDRESS: FIRMWAREEXE 0x0016b060
 // SYMBOL: _ZNSt15_Sp_counted_ptrIPN4ssio11int_messageELN9__gnu_cxx12_Lock_policyE2EE10_M_destroyEv
-// _M_dispose @0x16afe4 (12B, EXACT via rebrew test --va --size 12
-// --no-promote): noinline dtor declaration above keeps delete
-// opaque (vptr+4 tail call), matching stock; unanchored pending
-// toml SIZE registration (no row yet, anchoring breaks default
-// file test with Invalid size: 0).
+// _M_dispose @0x16afe4 unanchored (no toml row): noinline dtor keeps delete opaque.
+// noinline dtor declaration keeps delete opaque (vptr+4 tail
+// call), matching stock.
 std::shared_ptr<ssio::int_message> make_int_message_helper(int64_t v) {
     return std::shared_ptr<int_message>(new int_message(v));
 }
@@ -257,8 +257,9 @@ double ssio::int_message::get_double() const {
 // SYMBOL: _ZN4ssio14double_messageD0Ev
 ssio::double_message::~double_message() {}
 
-// _M_dispose @0x16afd4 (12B, EXACT via rebrew test --va --size 12):
-// unanchored pending toml SIZE registration (no row yet).
+// ADDRESS: FIRMWAREEXE 0x0016afac
+// SYMBOL: _ZNSt15_Sp_counted_ptrIPN4ssio14double_messageELN9__gnu_cxx12_Lock_policyE2EED1Ev
+// _M_dispose @0x16afd4 unanchored (no toml row yet).
 // ADDRESS: FIRMWAREEXE 0x0016afe0
 // SYMBOL: _ZNSt15_Sp_counted_ptrIPN4ssio14double_messageELN9__gnu_cxx12_Lock_policyE2EE14_M_get_deleterERKSt9type_info
 // ADDRESS: FIRMWAREEXE 0x0016b040
@@ -283,6 +284,8 @@ double ssio::double_message::get_double() const {
 // SYMBOL: _ZN4ssio14string_messageD0Ev
 inline ssio::string_message::~string_message() {}
 
+// ADDRESS: FIRMWAREEXE 0x0016afa8
+// SYMBOL: _ZNSt15_Sp_counted_ptrIPN4ssio14string_messageELN9__gnu_cxx12_Lock_policyE2EED1Ev
 // _M_dispose @0x16afc4 (12B stock vptr+4 opaque tail call)
 // intentionally unanchored: inline dtor above (required for
 // 108B D0) devirtualizes delete here (132B push{r4,lr} body);
@@ -320,6 +323,10 @@ ssio::message::ptr ssio::string_message::create(const std::string &v) {
 // SYMBOL: _ZN4ssio14object_messageD0Ev
 ssio::object_message::~object_message() {}
 
+// ADDRESS: FIRMWAREEXE 0x0016afa4
+// SYMBOL: _ZNSt15_Sp_counted_ptrIPN4ssio14object_messageELN9__gnu_cxx12_Lock_policyE2EED1Ev
+// ADDRESS: FIRMWAREEXE 0x0016b018
+// SYMBOL: _ZNSt15_Sp_counted_ptrIPN4ssio14object_messageELN9__gnu_cxx12_Lock_policyE2EED0Ev
 // ADDRESS: FIRMWAREEXE 0x0016afb4
 // SYMBOL: _ZNSt15_Sp_counted_ptrIPN4ssio14object_messageELN9__gnu_cxx12_Lock_policyE2EE10_M_disposeEv
 // ADDRESS: FIRMWAREEXE 0x0016afc0
@@ -348,7 +355,7 @@ const std::map<std::string, ssio::message::ptr> &ssio::object_message::get_map()
 // emission of each instantiation's vtable slots. Stock VAs
 // (.symtab, W): _M_dispose 12B, _M_get_deleter 4B, _M_destroy
 // 8B, D0 12B per derived class (object D0 @0x16b018, D1/D2
-// @0x16af94-adjacent already registered stub, left alone).
+// @0x16af94-adjacent D1/D0 anchors added 2026-12-15.)
 
 // Layout pins (ARM32, -O2): base message 8B (vptr+_flag), derived
 // sizes per create/alloc evidence in header; _v at +0x08 in each
