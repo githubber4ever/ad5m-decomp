@@ -21,7 +21,9 @@
 // source binding yet (firstparty-matching lane). Header stays
 // scaffold-only.
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003da2d8, 32B OBJECT GLOBAL sec15 .rodata) & vtable (_ZTV @ 0x003da2f8, 96B OBJECT GLOBAL sec15 .rodata: primary 14 slots + secondary CommListener +8 group below)
+#include <stddef.h>
 #include <stdint.h>
+#include <pthread.h>
 #include <string>
 #include <QtCore/QMetaObject>
 #include <QtCore/QString>
@@ -30,6 +32,25 @@
 #include <QtCore/QObject>
 
 #include "ffsdk_CommServer.h"
+
+// Complete ffsdk::Mutex for OrcaMulticast value member below:
+// canonical sole member pthread_mutex_t (24B ARM32) per ffsdk.cpp
+// (m_mutex @+0x00; lock/unlock/tryLock wrappers). Decl-only here;
+// definitions stay in ffsdk.cpp. ffsdk_CommServer.h forward-
+// declares Mutex inside namespace ffsdk, so this definition must
+// match that declaration (no second forward decl needed).
+namespace ffsdk {
+class Mutex {
+public:
+    pthread_mutex_t m_mutex; // +0x00 (0x18)
+    Mutex();
+    ~Mutex();
+    void lock();
+    bool tryLock();
+    void unlock();
+    pthread_mutex_t *mutex();
+};
+} // namespace ffsdk
 
 // Icon_Type enumerators Icon_Type_0/1/2 per canonical
 // ConfirmDialog.h/ErrorDialog.h headers and ff_batch11_dialogs.cpp
@@ -49,9 +70,44 @@ enum Machine_Status {
     Machine_Status_Idle = 0,
     Machine_Status_CloudLoading = 16
 };
+// Canonical layout per ff_batch7_net.cpp/ff_batch9_dtors_extra.cpp
+// (ctor @0x210d9c strh +0x10..0x1e, strb +0x20/+0x21; getConnectMode
+// ldrb @0x20fe64, getBindStatus @0x20fe84, status ldr @+0x50
+// @0x20fed4, Mutex(this+0x24)). Enum is empty: statusCode compares
+// 1/2/3 with 0 fallthrough, but no enumerator names survive in
+// qt_meta/nm (ff_batch7_net.cpp) -- STATUS_NONE was invented and
+// is dropped; the int-sized enum preserves +0x50 width.
 class OrcaMulticast {
 public:
-    enum ConnectStatus { STATUS_NONE = 0 };
+    enum ConnectStatus {};
+    std::string m_printerName;    // +0x00
+    std::string s1;               // +0x04
+    std::string s2;               // +0x08
+    std::string s3;               // +0x0c
+    uint16_t m_u16_10;            // +0x10
+    uint16_t m_mcastSock;         // +0x12 (ldrh @0x215c60)
+    uint16_t m_bcastSock;         // +0x14 (ldrh @0x212a66)
+    uint16_t m_u16_16;            // +0x16
+    uint16_t m_u16_18;            // +0x18
+    uint16_t m_u16_1a;            // +0x1a
+    uint16_t m_u16_1c;            // +0x1c
+    uint16_t m_u16_1e;            // +0x1e
+    uint8_t m_connectMode;        // +0x20
+    uint8_t m_bindStatus;         // +0x21
+    uint8_t m_pad1[2];            // +0x22..+0x23
+    mutable ffsdk::Mutex m_mutex; // +0x24 (0x18 -> +0x3c)
+    pthread_t m_tid;              // +0x3c
+    int m_fd1;                    // +0x40
+    int m_fd2;                    // +0x44
+    int m_fd3;                    // +0x48
+    int m_fd4;                    // +0x4c
+    ConnectStatus m_status;       // +0x50
+    uint8_t getConnectMode();
+    uint8_t getBindStatus();
+    ConnectStatus status() const;
+    void setStatus(ConnectStatus s);
+    void setConnectMode(unsigned char mode);
+    void setBindStatus(unsigned char bindStatus);
 };
 
 class ServerListener : public QObject /* +0x0 */, public ffsdk::CommServer::CommListener /* +0x8 */ {
@@ -111,14 +167,12 @@ public:
     void *m_pair90[2];              // +0x90..+0x97
     void *m_pair98[2];              // +0x98..+0x9f
     void *m_pairA0[2];              // +0xa0..+0xa7
-    // QFile storage only: real Qt4 QFile is larger than 8B on
-    // ARM32; polar_flash_client.cpp spells an 8B QObject-head
-    // stub (ctor/close/dtor at this+0xa8) plus pad_after_file.
-    // With <QtCore/QFile> included here, a QFile value member
-    // makes sizeof(ServerListener) exceed the +0x118 tail;
-    // pointer-only includers (none in-tree; scaffold-only)
-    // must not allocate ServerListener through this spelling.
-    QFile m_file;                   // +0xa8..+0xaf (8B Qt4 head: vptr+d_ptr)
+    // QFile storage: stock Qt 4.8.6 QFile is 8B on ARM32
+    // (QIODevice: vptr+d_ptr; probe-verified sizeof(QFile)==8
+    // with Linaro 4.9.4 + build/upstream-libs headers), matching
+    // the polar_flash_client.cpp stub head; pad_after_file is a
+    // genuine ServerListener word, not QFile tail.
+    QFile m_file;                   // +0xa8..+0xaf
     uint32_t pad_after_file;        // +0xb0..+0xb3 (ServerListener word; was folded into QFile)
     QTimer *m_timerA;               // +0xb4
     QTimer *m_timerB;               // +0xb8
@@ -336,5 +390,18 @@ public:
     // 0x0026a920 (48 B) _ZN14ServerListener11qt_metacallEN11QMetaObject4CallEiPPv
     //   ServerListener::qt_metacall(QMetaObject::Call, int, void**);
 };
+
+// Offset pins (fail compile on drift; emit no code): ctor
+// @0xfa7e4 members @+0x0c, QFile @+0xa8, timers @+0xb4/+0xb8,
+// heatBeatMutex @+0xc8 (setHeatBeatValue), QString tail @+0x118;
+// OrcaMulticast per ff_batch7_net.cpp layout above.
+typedef char serverlistener_assert_file[( __builtin_offsetof(ServerListener, m_file) == 0xa8) ? 1 : -1];
+typedef char serverlistener_assert_timerA[( __builtin_offsetof(ServerListener, m_timerA) == 0xb4) ? 1 : -1];
+typedef char serverlistener_assert_heatbeat[( __builtin_offsetof(ServerListener, m_heatBeatMutex) == 0xc8) ? 1 : -1];
+typedef char serverlistener_assert_qstring[( __builtin_offsetof(ServerListener, m_qstring118) == 0x118) ? 1 : -1];
+typedef char serverlistener_assert_size[(sizeof(ServerListener) == 0x11c) ? 1 : -1];
+typedef char serverlistener_assert_orca_size[(sizeof(OrcaMulticast) == 0x54) ? 1 : -1];
+typedef char serverlistener_assert_orca_mutex[( __builtin_offsetof(OrcaMulticast, m_mutex) == 0x24) ? 1 : -1];
+typedef char serverlistener_assert_orca_status[( __builtin_offsetof(OrcaMulticast, m_status) == 0x50) ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_SERVERLISTENER_H

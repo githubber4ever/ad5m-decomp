@@ -169,4 +169,12 @@ public:
     //   GuiderPrintState::qt_metacall(QMetaObject::Call, int, void**);
 };
 
+// Offset pins (fail compile on drift; emit no code): ui str
+// [this,#0x14] (ctor @0x197570, Ui new 0x24), setLabelText loads
+// [ui,#0x20] @0x19736c.
+typedef char guiderprintstate_assert_ui[( __builtin_offsetof(GuiderPrintState, ui) == 0x14) ? 1 : -1];
+typedef char guiderprintstate_assert_size[(sizeof(GuiderPrintState) == 0x18) ? 1 : -1];
+typedef char guiderprintstate_assert_showmessage[( __builtin_offsetof(Ui_GuiderPrintState, showMessage) == 0x20) ? 1 : -1];
+typedef char guiderprintstate_assert_ui_size[(sizeof(Ui_GuiderPrintState) == 0x24) ? 1 : -1];
+
 #endif // REBREW_SCAFFOLD_GUIDERPRINTSTATE_H

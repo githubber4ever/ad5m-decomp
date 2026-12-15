@@ -117,4 +117,11 @@ public:
 };
 } // namespace ffsdk
 
+// Offset pins (fail compile on drift; emit no code): ctor
+// @0x2724f0 mode/new-Mutex/listener stores @+0x04/+0x08/+0x0c.
+typedef char commserver_assert_mode[( __builtin_offsetof(ffsdk::CommServer, m_mode) == 0x04) ? 1 : -1];
+typedef char commserver_assert_mutex[( __builtin_offsetof(ffsdk::CommServer, m_mutex) == 0x08) ? 1 : -1];
+typedef char commserver_assert_listener[( __builtin_offsetof(ffsdk::CommServer, m_listener) == 0x0c) ? 1 : -1];
+typedef char commserver_assert_size[(sizeof(ffsdk::CommServer) == 0x10) ? 1 : -1];
+
 #endif // REBREW_SCAFFOLD_FFSDK_COMMSERVER_H

@@ -154,11 +154,17 @@ public:
     void unlock();
 };
 
+// Canonical per ffsdk.cpp MutexLocker (ctor init-list stores
+// m_mutex; sole member Mutex* @+0x00; declaring ctor/dtor here
+// emits no bodies, only &m_mutex caller codegen in getFanInfo).
 class MutexLocker {
 public:
     Mutex *m_mutex;
     MutexLocker(Mutex *m);
     ~MutexLocker();
+    void lock();
+    void unlock();
+    Mutex *mutex() const;
 };
 }
 
@@ -238,13 +244,17 @@ typedef char serial_assert_oldTermios[(offsetof(Serial, m_oldTermios) == 0x18) ?
 typedef char serial_assert_m_shutDown[(offsetof(Serial, m_shutDown) == 0xa8) ? 1 : -1];
 typedef char serial_assert_size[(sizeof(Serial) == 0xac) ? 1 : -1];
 
-class CameraRun {
-public:
+// Canonical layout per ff_batch8_ui_dialogs.cpp/ff_batch9_struct_dtors2.cpp
+// (ctor @0xf8378: m_dev "/dev/video0" @+0x00, m_fd -1 @+0x04, sizeof 8).
+// This TU only calls stopMjpgStreamer(); spelling members is
+// codegen-neutral (no member access/allocation here).
+struct CameraRun {
+    std::string m_dev; // +0x00
+    int m_fd;          // +0x04
     void stopMjpgStreamer();
 };
 
-class Utils {
-public:
+struct Utils {
     static bool isThreadExists(unsigned long tid);
 };
 

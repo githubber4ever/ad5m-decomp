@@ -85,4 +85,9 @@ public:
     //   MqttManager::MqttCallback::~MqttCallback();
     // (record-only listing; canonical class above)
 
+// Offset pin (fail compile on drift; emit no code): vptr-only
+// derived (no members) per _ZTV @0x398320 / flashforge_ui.cpp.
+typedef char mqttcallback_assert_size[(sizeof(MqttManager::MqttCallback) == 4) ? 1 : -1];
+typedef char mqttcallback_assert_base_size[(sizeof(mqtt::callback) == 4) ? 1 : -1];
+
 #endif // REBREW_SCAFFOLD_MQTTMANAGER_MQTTCALLBACK_H

@@ -8,8 +8,9 @@
  * would double-claim the VA. Its toml row is a file-less RELOC
  * verdict pending the toml owner's rebind to that TU; no body
  * moved. Remaining entries are genuinely unmatched.
- * Consolidation (lane-27): tu-coverage 15/17 matched (216 B
- * remaining = the two VAs below). Bound siblings in print_ui.cpp:
+ * Consolidation (lane-27): tu-coverage 14/17 matched; with the
+ * removed qt_static_metacall claim above, 2 VAs remain listed
+ * (216 B = the two VAs below). Bound siblings in print_ui.cpp:
  * metaObject @0x26b8c4, sig_* @0x26b8d8..0x26b9f8.
  * Attribution correction: @0x32fa4 _Rep::_M_dispose.part.0 is a
  * libstdc++ GCC 4.9.4 weak clone (LIBRARY), not a moc_print TU

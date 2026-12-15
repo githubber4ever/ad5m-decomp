@@ -39,12 +39,12 @@
  * trace_destination_name, trace_callback (+16, written by
  * Log_setTraceCallback @0x38f73c). Types per upstream Log.c/Log.h:
  * trace_destination is FILE*, *_name slots are char*, lines_written
- * is int, trace_callback is Log_traceCallback* (Log.h:89
- * `typedef void Log_traceCallback(enum LOG_LEVELS, const char*)`;
- * enum spelled int here -- same layout/codegen, RELOC-verified).
- * The upstream enum name is not evidenced by the binary's own
- * layout (only slot order/types above are), so no enum is
- * spelled in this projection.
+ * is int, trace_callback is Log_traceCallback*. Upstream
+ * paho-mqtt-c Log.h spells the level param `enum LOG_LEVELS`,
+ * but the submodule source is not initialized in this worktree
+ * and the binary evidences only slot order/types, so the param
+ * stays `int` here (same ABI/codegen, RELOC-verified); no
+ * LOG_LEVELS enumerator is claimed without that header.
  * Size/section unchanged (5 words). */
 typedef void Log_traceCallback(int level, const char *message);
 static struct {

@@ -151,4 +151,14 @@ public:
     //   CloudTaskLoadingDialog::qt_metacall(QMetaObject::Call, int, void**);
 };
 
+// Offset pins (fail compile on drift; emit no code): ui str
+// [this,#0x14] @0x26566a, alloc 28 @0x5b8de, Ui stores
+// @0x265836/@0x2658da/@0x2659ae.
+typedef char cloudtask_assert_ui[( __builtin_offsetof(CloudTaskLoadingDialog, ui) == 0x14) ? 1 : -1];
+typedef char cloudtask_assert_size[(sizeof(CloudTaskLoadingDialog) == 0x1c) ? 1 : -1];
+typedef char cloudtask_assert_ui_widget[( __builtin_offsetof(Ui_CloudTaskLoadingDialog, widget) == 0x00) ? 1 : -1];
+typedef char cloudtask_assert_ui_label_text[( __builtin_offsetof(Ui_CloudTaskLoadingDialog, label_text) == 0x04) ? 1 : -1];
+typedef char cloudtask_assert_ui_label[( __builtin_offsetof(Ui_CloudTaskLoadingDialog, label) == 0x08) ? 1 : -1];
+typedef char cloudtask_assert_ui_size[(sizeof(Ui_CloudTaskLoadingDialog) == 12) ? 1 : -1];
+
 #endif // REBREW_SCAFFOLD_CLOUDTASKLOADINGDIALOG_H

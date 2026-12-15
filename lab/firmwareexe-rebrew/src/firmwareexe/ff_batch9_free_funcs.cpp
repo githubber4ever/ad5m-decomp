@@ -183,21 +183,32 @@ public:
 // non-virtual) and no vtable is emitted here (key function
 // metaObject lives in moc_meta_object.cpp), so anchored codegen
 // is unchanged (verified byte-identical .o disasm).
+// Canonical stub per ff_batch7_moc.cpp/moc_meta_object.cpp:
+// stock 16B QMetaObject (superdata/stringdata/data/extraData) +
+// full Call enum; d_ptr is QObjectData* (Qt 4.8.6 qobject.h), not
+// void*. Decl-only (no moc body follows), so anchored codegen
+// (pthreadM105 only) is unchanged.
 struct QMetaObject {
+    const QMetaObject *superdata;
+    const char *stringdata;
+    const unsigned int *data;
+    const void *extraData;
     enum Call {
         InvokeMetaMethod, ReadProperty, WriteProperty, ResetProperty,
         QueryPropertyDesignable, QueryPropertyScriptable,
         QueryPropertyStored, QueryPropertyEditable, QueryPropertyUser,
         CreateInstance
     };
+    static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
 };
+class QObjectData;
 class QObject {
 public:
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *);
     virtual int qt_metacall(QMetaObject::Call, int, void **);
     virtual ~QObject();
-    void *d_ptr; // +0x04 QObjectData*
+    QObjectData *d_ptr; // +0x04
 };
 class SerialObject : public QObject {
 public:
