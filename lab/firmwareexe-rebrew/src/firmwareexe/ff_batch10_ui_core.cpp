@@ -1349,6 +1349,12 @@ public:
     void on_btnPolish_pressed();
 };
 
+// ============================================================
+// MainWindow (0x00044a88..0x000589b4, 18 bound bodies here;
+// stock TU mainWindow.cpp, moc twin moc_main_window.cpp stays
+// separate per moc_* policy)
+// ============================================================
+
 // MainWindow::guiderPrintResult (0x000449e0) is anchored only in
 // ff_batch8_ui_extra.cpp; unanchored duplicate formerly here removed.
 
@@ -1387,9 +1393,9 @@ void MainWindow::checkAppTip()
     }
     QString msg = tr("Please upgrade the slicer software to version V1.7.3 or later.");
     if (ConfirmDialog::instConfirmDialog) {
-        ConfirmDialog::instConfirmDialog->setLabelText(ICON_TYPE_1, msg);
+        ConfirmDialog::instConfirmDialog->setLabelText(Icon_Type_1, msg);
     } else {
-        ConfirmDialog::instConfirmDialog = new ConfirmDialog(ICON_TYPE_1, msg, ConfirmDialog::tr("Ok"), 0);
+        ConfirmDialog::instConfirmDialog = new ConfirmDialog(Icon_Type_1, msg, ConfirmDialog::tr("Ok"), 0);
     }
     ConfirmDialog::instConfirmDialog->show();
 }
