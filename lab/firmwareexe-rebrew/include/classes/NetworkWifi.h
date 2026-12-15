@@ -132,11 +132,13 @@ public:
     void startSearchWifi();
     void getWifiScanResult(int _t1);
     // Non-void helpers (.symtab; NOT in staticMetaObject): trim()
-    // takes the string by value (_ZN11NetworkWifi4trimESs);
-    // getPasswordBySSID returns QString (_ZN11NetworkWifi17getPasswordBySSIDERKSsS1_
-    // @0x000dc834). Declared only; bodies unbound.
-    void trim(std::string s);
-    QString getPasswordBySSID(const std::string &ssid, const std::string &password);
+    // returns std::string by value, takes const& (_ZN11NetworkWifi4trimERKSs
+    // @0x000dc78c, RELOC in ff_batch11_print_wifi.cpp);
+    // getPasswordBySSID is void(const string&, const string&)
+    // (_ZN11NetworkWifi17getPasswordBySSIDERKSsS1_ @0x000dc834).
+    // Declared only; getPassword body unbound.
+    std::string trim(const std::string &str);
+    void getPasswordBySSID(const std::string &ssid, const std::string &password);
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_hideOneLableDialog()
 
