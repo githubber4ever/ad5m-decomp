@@ -188,7 +188,13 @@ _Bool ff_swtimer_check(struct ff_swtimer *t) {
 extern void uart5_dma_send_10(void);
 extern void uart4_dma_send_10(void);
 extern uint8_t ff_uart5_pending_h7;
-extern uint8_t ff_uart5_tx_buf[16];
+/* Stock TX buffer is uart5_tx_buf[12] (defined mcu_boot/
+ * compile_time_request.c:692, initialized {'H','1'}; ff_uart_dma.c
+ * and ff_gpio_write.c agree). The former `ff_uart5_tx_buf[16]`
+ * invented a distinct 16B global with no definition anywhere;
+ * build-stock-mcu.py already aliased ff_uart5_tx_buf=uart5_tx_buf
+ * for the full link, proving they are one object. */
+extern uint8_t uart5_tx_buf[12];
 
 #ifdef BOARD_EBOARD
 #define GPIOB ((GPIO_Module *)0x40010c00UL)
@@ -234,9 +240,9 @@ void ff_swtimer_poll(void) {
 #else
         if (ff_uart5_pending_h7) {
             ff_uart5_pending_h7 = 0;
-            ff_uart5_tx_buf[0] = 'H';
-            ff_uart5_tx_buf[1] = '7';
-            ff_uart5_tx_buf[2] = ' ';
+            uart5_tx_buf[0] = 'H';
+            uart5_tx_buf[1] = '7';
+            uart5_tx_buf[2] = ' ';
             uart5_dma_send_10();
         }
         uart4_dma_send_10();

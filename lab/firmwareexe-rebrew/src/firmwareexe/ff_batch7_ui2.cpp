@@ -140,7 +140,7 @@ public:
 };
 
 // _ZTI15WaitMovieDialog @0x3d8a4c base _ZTI7QDialog @0x6a17f0 (12B,
-// TI word @+8 verified in .rodata); _ZTV15WaitMovieDialog @0x3d8a58
+// sec26/.bss; TI word @+8 verified in .rodata); _ZTV15WaitMovieDialog @0x3d8a58
 // 264B slot0 metaObject, slot1 qt_metacast, slot2 qt_metacall,
 // slot3 D1, slot4 D0, slot13 setVisible. Stub QDialog adds no
 // virtuals over QWidget, so hide()/close()/setVisible/accept slot
@@ -275,7 +275,7 @@ struct Ui_Home {
 };
 
 // _ZTI4Home @0x3d4bac (12B, .rodata): TI base word @+8 =
-// _ZTI7QDialog @0x6a17f0 (verified in firmwareExe .rodata), cf.
+// _ZTI7QDialog @0x6a17f0 (12B, sec26/.bss; word verified in .rodata), cf.
 // ff_batch11_dialogs.cpp Home:public QDialog, Ui::Home* ui@+0x14.
 // This TU's stub QDialog adds no virtuals over QWidget, so either
 // base emits ui@+0x14 + setVisible@+0x34 identically (verified:
@@ -365,8 +365,8 @@ enum Filament_Type {
 };
 
 // Canonical layout per ff_batch11_dialogs.cpp LoadFilament
-// (_ZTI12LoadFilament @0x3db8f0 base _ZTI7QWidget @0x6a1188,
-// .bss 32B; TI word+8=0x6a1188 verified): ui@+0x14,
+// (_ZTI12LoadFilament @0x3db8f0 (12B, .rodata) base _ZTI7QWidget
+// @0x6a1188 (32B, sec26/.bss); TI word+8=0x6a1188 verified): ui@+0x14,
 // m_timer@+0x18, m_serial@+0x1c, m_targetTemp@+0x20, m_retryCount@+0x24,
 // m_elapsedSec@+0x28, m_isIdle@+0x2c, m_state@+0x34, m_filType@+0x40.
 // LoadFilament::on_again_clicked @0x11b944 stores [this+0x34],
@@ -501,8 +501,8 @@ public:
     void on_close_clicked();
 };
 // Canonical layout per ff_batch11_dialogs.cpp ChangeFilament
-// (_ZTI14ChangeFilament @0x3e2dc0 base _ZTI7QWidget @0x6a1188,
-// .bss 32B; TI word+8=0x6a1188 verified): ui@+0x14,
+// (_ZTI14ChangeFilament @0x3e2dc0 (12B, .rodata) base _ZTI7QWidget
+// @0x6a1188 (32B, sec26/.bss); TI word+8=0x6a1188 verified): ui@+0x14,
 // m_timer@+0x18, m_serial@+0x1c, m_targetTemp@+0x20, m_retryCount@+0x24,
 // m_elapsedSec@+0x28, m_isIdle@+0x2c, m_filType@+0x34, m_state@+0x38,
 // m_extrudeAmount@+0x3c, m_feedRate@+0x40 (showFilamentType @0x1a5800
