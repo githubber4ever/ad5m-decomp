@@ -64,6 +64,7 @@
 // ADDRESS: 0x00130ca4
 // SYMBOL: _ZN5Print10resetSpeedEv
 // DEMANGLED: Print::resetSpeed()  (746 B)
+
 // ADDRESS: 0x00131228
 // SYMBOL: _ZN5Print28doOpenRecoveryProgressDialogEi
 // DEMANGLED: Print::doOpenRecoveryProgressDialog(int)  (482 B)

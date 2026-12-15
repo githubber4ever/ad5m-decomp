@@ -287,6 +287,16 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: archive not found: {args.ota_archive}", file=sys.stderr)
         return 2
 
+    # Validate --expected-sha256 before extracting: a malformed digest is
+    # a usage error (even with --allow-any-sha256) and must not waste a
+    # full archive unpack or mask an extraction failure behind it.
+    expected = args.expected_sha256
+    if expected is not None:
+        expected = expected.strip().lower()
+        if not re.fullmatch(r"[0-9a-f]{64}", expected):
+            print(f"error: --expected-sha256 must be 64 hex characters: {args.expected_sha256!r}", file=sys.stderr)
+            return 2
+
     try:
         data = extract_firmwareexe(args.ota_archive)
     except _archive_errors as exc:
@@ -294,14 +304,6 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     digest = hashlib.sha256(data).hexdigest()
 
-    expected = args.expected_sha256
-    if expected is not None:
-        # Validate even with --allow-any-sha256: a malformed digest is a
-        # usage error, not something to silently ignore.
-        expected = expected.strip().lower()
-        if not re.fullmatch(r"[0-9a-f]{64}", expected):
-            print(f"error: --expected-sha256 must be 64 hex characters: {args.expected_sha256!r}", file=sys.stderr)
-            return 2
     if expected is None and not args.allow_any_sha256:
         stem = args.ota_archive.name
         for suffix in (".tar.gz", ".tar.xz", ".tar.bz2", ".tgz", ".tar", ".zip"):
@@ -329,9 +331,13 @@ def main(argv: list[str] | None = None) -> int:
         # (rebrew bindings point at it). Same-directory temp keeps
         # os.replace on one filesystem.
         tmp = args.output.with_suffix(args.output.suffix + ".tmp")
-        tmp.write_bytes(data)
-        os.chmod(tmp, 0o755)
-        os.replace(tmp, args.output)
+        try:
+            tmp.write_bytes(data)
+            os.chmod(tmp, 0o755)
+            os.replace(tmp, args.output)
+        except OSError:
+            tmp.unlink(missing_ok=True)
+            raise
     except OSError as exc:
         print(f"error: cannot write {args.output}: {exc}", file=sys.stderr)
         return 1

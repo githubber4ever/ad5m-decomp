@@ -21,8 +21,8 @@
 // rows: no kind/note/symbol/file, so `rebrew status` LIBRARY
 // count excludes them) and OSS pair @0x003365dc/@0x00338e54
 // (38B each, already LIBRARY match-lib rows, -fPIC cflags, no
-// file= bind). Upstream re-probe blocked this run: third_party/
-// aliyun-oss-cpp-sdk submodule uninitialized in this worktree:
+// file= bind). Upstream re-probe requires the third_party/
+// aliyun-oss-cpp-sdk submodule initialized (make setup-submodules):
 //   Json json_value.cpp/json_reader.cpp/json_writer.cpp FILE
 //   blocks (0x002ad71c..0x002c7050) and AlibabaCloud::OSS::Json
 //   jsoncpp.cpp FILE block (0x002fe338..0x00349f48, OSS SDK's
