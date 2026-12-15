@@ -216,6 +216,14 @@ public:
     bool field_0x24;       // +0x24 (ctor strb 0 @0xd28e2; unnamed in binary)
     bool field_0x25;       // +0x25 (ctor strb 0 @0xd28e6; unnamed in binary)
     uint8_t pad_26[0x28 - 0x26]; // +0x26..+0x27
+    // _ZN15WaitMovieDialog16staticMetaObjectE @0x003d89d8 (16B .rodata;
+    // used only via metaObject()/qt_metacall in moc TUs) and its
+    // extra-data _ZN15WaitMovieDialog25staticMetaObjectExtraDataE
+    // @0x003d8b60, 8B OBJECT GLOBAL HIDDEN .rodata sec15
+    // = {0, qt_static_metacall @0x00269ac5} (SMO word3; lone void*
+    // typed it 4B). Decl-only here; no use in this TU.
+    static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2];
     static WaitMovieDialog *instWaitMovieDialog;
     WaitMovieDialog(QString msg, QWidget *parent = 0);
 };
@@ -427,6 +435,11 @@ public:
     int m_servoAngle;         // 0x28 (on_servo_clicked: if >270 set 10; +=10/step)
 
     static const QMetaObject staticMetaObject;
+    // _ZN8MoreInfo25staticMetaObjectExtraDataE @0x003d7390, 8B OBJECT
+    // GLOBAL HIDDEN .rodata sec15 = {0, qt_static_metacall @0x0026821d}
+    // (Qt4 moc extra-data block, SMO word3; lone void* typed it 4B).
+    // Decl-only here, as staticMetaObject above.
+    static const void *const staticMetaObjectExtraData[2];
     static inline QString tr(const char *s, const char *c = 0) {
         return staticMetaObject.tr(s, c);
     }
@@ -1212,6 +1225,10 @@ public:
     // sibling MoreInfo declares its own at @0x3d6218). Declared-only
     // here (no tr()/metaObject use in this TU), so no code emitted.
     static const QMetaObject staticMetaObject;
+    // _ZN11MachineInfo25staticMetaObjectExtraDataE @0x003e2bf8, 8B
+    // OBJECT GLOBAL HIDDEN .rodata sec15 = {0, qt_static_metacall
+    // @0x0026da29} (SMO word3; lone void* typed it 4B). Decl-only.
+    static const void *const staticMetaObjectExtraData[2];
     Ui::MachineInfo *ui;      // 0x14
     // SerialObject *m_serial @+0x18 (machine_info.cpp ctor 0x19ff0c
     // getInstance store, on_btnFilament 0x19e9c0 load); unused here.

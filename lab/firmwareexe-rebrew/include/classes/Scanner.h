@@ -149,6 +149,10 @@ public:
     // 0x0026d248 (48 B) _ZN7Scanner11qt_metacallEN11QMetaObject4CallEiPPv
     //   Scanner::qt_metacall(QMetaObject::Call, int, void**);
     static const QMetaObject staticMetaObject;
+    // _ZN7Scanner25staticMetaObjectExtraDataE @0x003e0310, 8B OBJECT
+    // GLOBAL HIDDEN .rodata sec15 = {0, qt_static_metacall @0x0026d129}
+    // (Qt4 moc extra-data block, SMO word3; lone void* typed it 4B).
+    static const void *const staticMetaObjectExtraData[2];
     static Scanner *instScanner;
     Scanner(QString text, QWidget *parent);
     ~Scanner();

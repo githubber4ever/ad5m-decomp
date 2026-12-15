@@ -412,6 +412,10 @@ public:
     // 0x0026de5c (48 B) _ZN11MachineInfo11qt_metacallEN11QMetaObject4CallEiPPv
     //   MachineInfo::qt_metacall(QMetaObject::Call, int, void**);
     static const QMetaObject staticMetaObject;
+    // _ZN11MachineInfo25staticMetaObjectExtraDataE @0x003e2bf8, 8B OBJECT
+    // GLOBAL HIDDEN .rodata sec15 = {0, qt_static_metacall @0x0026da29}
+    // (Qt4 moc extra-data block, SMO word3; lone void* typed it 4B).
+    static const void *const staticMetaObjectExtraData[2];
     static MachineInfo *instMachineInfo;
     static QTranslator *translator;
     MachineInfo(QWidget *parent);
