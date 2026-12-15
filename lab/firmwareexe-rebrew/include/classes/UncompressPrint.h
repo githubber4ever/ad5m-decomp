@@ -15,8 +15,9 @@ struct UncompressPrint {
 };
 }
 
-// TU provenance (lane-17 consolidation): class TU uncompressPrint.cpp
-// -- setLabelText @0x252714 file-bound in ff_batch7_ui.cpp, D0
+// TU provenance (lane-17 consolidation, re-verified 2026-12-15):
+// class TU uncompressPrint.cpp (4/7) -- setLabelText @0x252714
+// file-bound in ff_batch7_ui.cpp, D0
 // @0x2528f0 in ff_batch7_dtors.cpp; D1/D2 @0x25271c and ctor
 // @0x25290c have no toml row. Moc TU moc_uncompressPrint.cpp (4/5):
 // qt_static_metacall @0x271cf4 (ff_batch7_moc.cpp, EXACT),

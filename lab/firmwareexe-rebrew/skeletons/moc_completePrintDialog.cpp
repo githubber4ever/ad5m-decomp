@@ -10,7 +10,11 @@
  * qt_metacall @0x2717ac (moc_metacall.cpp) -- all -O2, toml-verified.
  * Class TU completePrintDialog.cpp (setLabelText @0x2352dc et al.)
  * stays separate from this moc TU. Keep skeleton: it documents the
- * generated TU boundary, not a missing class TU. */
+ * generated TU boundary, not a missing class TU.
+ * Re-verified lane-17 2026-12-15: toml file-binds metaObject
+ * @0x271714 / qt_metacast @0x271780 / qt_metacall @0x2717ac /
+ * sig_next @0x271760 / sig_close @0x271770 / qt_static_metacall
+ * @0x271728 in the moc_* split TUs named above. No move taken. */
 
 // ADDRESS: FIRMWAREEXE 0x0003a8f4
 // SYMBOL: _GLOBAL__sub_I__ZN19CompletePrintDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv

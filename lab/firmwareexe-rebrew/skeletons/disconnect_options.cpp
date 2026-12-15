@@ -6,7 +6,9 @@
  * include/classes/mqtt_token.h scaffold). No src/firmwareexe body
  * for the funcs below and no toml row for any func below (nm -S:
  * update_c_struct @0x379324 26B .. v5 @0x37984c 68B, D1/D2 weak
- * @0x43304 132B; submodules third_party/paho.mqtt.cpp empty in
+ * W @0x00043304 132B re-verified this run -- still no toml row
+ * at 0x00043304 (toml 0x00343304 is an unrelated OSS tuple);
+ * submodules third_party/paho.mqtt.cpp empty in
  * this worktree, so match-lib --source-dir not runnable here --
  * do not hand-tag FUNCTION); set_token @0x37950c is the exception
  * -- sourceless match-lib LIBRARY/RELOC row (316B, paho-mqtt-cpp

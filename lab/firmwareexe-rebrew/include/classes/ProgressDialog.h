@@ -18,8 +18,9 @@ struct ProgressDialog {
 };
 }
 
-// TU provenance (lane-17 consolidation): class TU progressdialog.cpp
-// (7/12 matched) -- setButtonText @0xd2a4c / setLabelText @0xd2a54 /
+// TU provenance (lane-17 consolidation, re-verified 2026-12-15):
+// class TU progressdialog.cpp (7/12 matched) -- setButtonText
+// @0xd2a4c / setLabelText @0xd2a54 /
 // on_ok_clicked @0xd2ab0 file-bound in ff_batch7_ui.cpp; setValue
 // @0xd2a5c anchored there (toml RELOC row, no file= bind); setMax
 // @0xd2ab4 body in ff_batch10_utils.cpp Qt-gated section (toml

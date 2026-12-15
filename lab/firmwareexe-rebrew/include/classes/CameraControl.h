@@ -26,8 +26,9 @@ public:
 class InputCamera;
 class OutputHttp;
 
-// TU provenance (lane-17 consolidation): class TU CameraControl.cpp
-// (10/20 matched per tu-coverage) -- small accessors/setters +
+// TU provenance (lane-17 consolidation, re-verified 2026-12-15):
+// class TU CameraControl.cpp (10/20 matched per tu-coverage.txt) --
+// small accessors/setters +
 // clearCameraStreamer/closeCamera/setRtmpStreamStatus bodies in
 // camera_ui.cpp (those three toml RELOC rows carry no file= bind,
 // bodies anchored there); destroyInputAndOutputClass @0x22f964,

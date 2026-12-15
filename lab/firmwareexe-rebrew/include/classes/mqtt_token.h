@@ -36,7 +36,8 @@ class unsubscribe_response;
 // lib_batch8_mqttpp.cpp; TU consolidation (lane-17): do not merge
 // token bodies into first-party Qt TUs, and do not confuse with
 // disconnect_options (skeletons/disconnect_options.cpp, paho TU,
-// no toml rows yet).
+// no toml rows yet; re-verified 2026-12-15 -- only set_token
+// @0x37950c carries a sourceless LIBRARY row, rest rowless).
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x0069e988) & vtable (_ZTV @ 0x0069e990)
 // Former spelling `class mqtt::token` at namespace scope did not

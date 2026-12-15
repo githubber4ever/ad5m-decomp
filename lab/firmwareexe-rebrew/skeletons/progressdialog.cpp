@@ -24,7 +24,12 @@
  * _GLOBAL__sub_I below is static-init glue.
  * Layout (include/classes/ProgressDialog.h, ff_batch7_ui.cpp):
  * ui +0x14 (Ui::ProgressDialog widget/progressBar/label/ok at
- * +0/+4/+8/+12), m_max +0x18 (setValue). */
+ * +0/+4/+8/+12), m_max +0x18 (setValue).
+ * Re-verified lane-17 2026-12-15: ff_batch7_ui.cpp anchors
+ * setButtonText/setLabelText/setValue/on_ok_clicked; D0 in
+ * ff_batch7_dtors.cpp; moc siblings toml-bound as described.
+ * `source register ff_batch10_utils.cpp --dry-run` = 11 fns
+ * (toml write, out of scope). No move taken. */
 
 // ADDRESS: FIRMWAREEXE 0x000363e4
 // SYMBOL: _GLOBAL__sub_I__ZN14ProgressDialog18instProgressDialogE

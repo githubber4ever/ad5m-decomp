@@ -41,8 +41,9 @@ struct ErrorDialog {
 };
 }
 
-// TU provenance (lane-17 consolidation): class TU errorDialog.cpp
-// (4/9 matched) -- on_close_clicked @0x2366d4 file-bound in
+// TU provenance (lane-17 consolidation, re-verified 2026-12-15):
+// class TU errorDialog.cpp (4/9 matched) -- on_close_clicked
+// @0x2366d4 file-bound in
 // ff_batch7_ui2.cpp, D0 @0x236890 in ff_batch7_dtors.cpp;
 // setLabelText @0x23650c, D1/D2 @0x2366e8, ctor @0x2368ac have no
 // toml row (see skeletons/errorDialog.cpp). Moc TU

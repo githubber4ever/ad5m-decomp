@@ -28,7 +28,8 @@
 // writes rebrew-functions.toml and edits main_window.cpp -- both
 // outside this lane's writable scope. Keep both bindings here until a
 // toml-scoped lane rehomes them; do not duplicate bodies.
-// Consolidation re-verified 2026-12-14 lane-17 (rebrew 6.154.0):
+// Consolidation re-verified 2026-12-14 lane-17, re-verified
+// 2026-12-15 lane-17 (rebrew 6.154.0):
 // `source rehome 0x000457d4=src/firmwareexe/ff_batch8_singletons.cpp
 // :startOpenShotPicture --dry-run` = same-file no-op
 // (changed=false); qualified form still refuses ("does not define

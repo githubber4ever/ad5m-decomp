@@ -53,8 +53,8 @@ struct Language {
 };
 }
 
-// TU provenance (lane-17 consolidation): class TU language.cpp
-// (30/35 matched) -- pressed/clicked bodies in
+// TU provenance (lane-17 consolidation, re-verified 2026-12-15):
+// class TU language.cpp (30/35 matched) -- pressed/clicked bodies in
 // language_filament_ui.cpp (e.g. on_btnPortuguese_clicked
 // @0x126e88 / on_toolButton_clicked @0x126f8c file-bound there;
 // pressed rows RELOC without file= bind), D0 @0x127138 in

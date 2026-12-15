@@ -13,7 +13,12 @@
  * ff_batch10_net_cloud.cpp, qt_metacast @0x2689b4, qt_metacall
  * @0x2689e0 per .symtab) lives in src/firmwareexe moc_* split TUs.
  * Nested MqttCallback layout is spelled in ff_batch7_extra.cpp --
- * do not duplicate. */
+ * do not duplicate.
+ * Re-verified lane-17 2026-12-15: toml binds metaObject
+ * @0x268610 / qt_metacast @0x2689b4 / qt_metacall @0x2689e0 in
+ * mqtt_update_mgr.cpp (not a moc_* split TU; correction to the
+ * line above), qt_static_metacall @0x2686b8 in
+ * ff_batch10_net_cloud.cpp. No move taken. */
 
 // ADDRESS: FIRMWAREEXE 0x00032f60
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0

@@ -11,7 +11,11 @@
  * (see classes/UncompressPrint.h inventory). Sibling
  * moc_uncompressDialog.cpp (UncompressDialog @0x271cac..0x271cf0) is
  * the distinct TU -- keep separate, do not merge the VA-adjacent
- * UncompressPrint/UncompressDialog moc clusters. */
+ * UncompressPrint/UncompressDialog moc clusters.
+ * Re-verified lane-17 2026-12-15: toml binds qt_static_metacall
+ * @0x271cf4 EXACT in ff_batch7_moc.cpp, metaObject @0x271cf8 in
+ * moc_meta_object.cpp, qt_metacast @0x271d0c in moc_metacast.cpp,
+ * qt_metacall @0x271d38 in moc_metacall.cpp. No move taken. */
 
 // ADDRESS: FIRMWAREEXE 0x0003ab34
 // SYMBOL: _GLOBAL__sub_I__ZN15UncompressPrint18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv

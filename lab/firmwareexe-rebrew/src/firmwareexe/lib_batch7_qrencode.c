@@ -17,7 +17,8 @@
 // cluster tracked in mask.c). Section banners below keep that
 // grouping explicit. Never merge with C++ batch TUs.
 // Consolidation re-verified 2026-12-14, re-verified lane-16
-// 2026-12-14 (rebrew 6.154.0): rehome to qrencode.c dry-run refuses
+// 2026-12-14, re-verified lane-17 2026-12-15 (rebrew 6.154.0):
+// rehome to qrencode.c dry-run refuses
 // ("does not define QRcode_encodeString8bit" -- body lives only here)
 // while same-file/library rows accept this .c TU (0x2d3798 -> here,
 // changed=true); splitting to per-upstream-file TUs still needs

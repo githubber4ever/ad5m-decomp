@@ -11,7 +11,11 @@
  * -- keep moc_* split. _GLOBAL__sub_I below is static-init glue.
  * Distinct from UncompressPrint (uncompressPrint.cpp skeleton,
  * classes/UncompressPrint.h; moc TU moc_uncompressPrint.cpp) --
- * similar VA cluster 0x251xxx/0x252xxx must not merge into one TU. */
+ * similar VA cluster 0x251xxx/0x252xxx must not merge into one TU.
+ * Re-verified lane-17 2026-12-15: setLabelText @0x251df0 in
+ * ff_batch7_ui.cpp, D0 @0x251fcc in ff_batch7_dtors.cpp; moc
+ * siblings toml-bound (qt_static_metacall EXACT ff_batch7_moc.cpp).
+ * D1/ctor still rowless. No move taken. */
 
 // ADDRESS: FIRMWAREEXE 0x0003912c
 // SYMBOL: _GLOBAL__sub_I__ZN16UncompressDialog20instUncompressDialogE

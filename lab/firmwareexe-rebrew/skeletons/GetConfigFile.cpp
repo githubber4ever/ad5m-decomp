@@ -9,7 +9,12 @@
  * @0xf8368 in ff_batch7_controllers.cpp; do not add a second body
  * here. Original TU name kept for provenance only -- rejoining
  * into a GetConfigFile.cpp TU needs toml rehome writes + edits to
- * those three TUs, all outside this lane's writable scope. */
+ * those three TUs, all outside this lane's writable scope.
+ * Consolidation re-verified lane-17 2026-12-15 (rebrew 6.154.0):
+ * anchor grep confirms D1/D2+configFile in flashforge_ui.cpp
+ * (@0xf82fc/@0xf8374), ctor+getConfigFile in ff_batch7_extra.cpp
+ * (@0xf8358/@0xf8300), getConfig @0xf8368 in
+ * ff_batch7_controllers.cpp; no body added here, no VA moved. */
 
 // ADDRESS: FIRMWAREEXE 0x00036ee0
 // SYMBOL: _GLOBAL__sub_I__Z13getConfigFilev

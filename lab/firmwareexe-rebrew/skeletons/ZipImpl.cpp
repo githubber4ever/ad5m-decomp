@@ -10,7 +10,11 @@
  * owns the SIZE_MISMATCH diff, first-party-matching owns
  * uncompressFile. String overloads compress @0x27c2c4 /
  * uncompress @0x27cdac in the same -O0 TU; do not merge -O0
- * ffsdk TUs with -O2 Qt TUs. */
+ * ffsdk TUs with -O2 Qt TUs.
+ * Re-verified lane-17 2026-12-15: ff_batch10_o0_sdk.cpp anchors
+ * compress @0x27c554 / compressFile @0x27c98c / compress(3-str)
+ * @0x27c2c4 / uncompress @0x27cdac; uncompressFile @0x27ce68
+ * decl+call only there (no body). No move taken. */
 
 // ADDRESS: FIRMWAREEXE 0x0027c554
 // SYMBOL: _ZN5ffsdk7ZipImpl8compressEPvRKSsS3_S3_

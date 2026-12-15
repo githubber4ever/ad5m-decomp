@@ -38,10 +38,12 @@
 // 0x00216f0c=src/firmwareexe/ff_batch10_utils.cpp (source file
 // must define it first) + deleting the body from the
 // out-of-scope ff_batch7_controllers.cpp -- not a plain move.
-// Consolidation re-verified 2026-12-14 lane-17 (rebrew 6.154.0):
-// `source rehome 0x216f0c=src/firmwareexe/ff_batch10_utils.cpp
-// --dry-run` still refuses "does not define
-// Utils::isThreadExists"; rehome of the four unbound rows above
+// Consolidation re-verified 2026-12-14 lane-17, re-verified
+// 2026-12-15 lane-17 (rebrew 6.154.0): `source rehome
+// 0x216f0c=src/firmwareexe/ff_batch10_utils.cpp --dry-run`
+// still refuses "does not define Utils::isThreadExists";
+// `source register ff_batch10_utils.cpp --dry-run` = 11 fns
+// (toml write, out of scope); rehome of the four unbound rows above
 // (0x216ce4/0x216f20/0xd2ab4/0x1a9d58) refuses "no function row";
 // applying any rebind writes rebrew-functions.toml (+
 // ff_batch7_controllers.cpp for isThreadExists), both outside

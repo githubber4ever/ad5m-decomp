@@ -17,7 +17,11 @@
  * (ff_batch7_moc.cpp), qt_metacast @0x26e09c
  * (moc_metacast.cpp), qt_metacall @0x26e0c8 (ff_batch7_moc.cpp,
  * not moc_metacall.cpp) per toml -- keep the moc_* split TUs
- * separate from this class TU. */
+ * separate from this class TU.
+ * Re-verified lane-17 2026-12-15: toml binds metaObject @0x26e07c
+ * (moc_meta_object.cpp), qt_static_metacall @0x26e090 +
+ * qt_metacall @0x26e0c8 (ff_batch7_moc.cpp), qt_metacast
+ * @0x26e09c (moc_metacast.cpp); ctor/D1 still rowless. No move. */
 
 // ADDRESS: FIRMWAREEXE 0x00038738
 // SYMBOL: _GLOBAL__sub_I__ZN10LcdProtect14instLcdProtectE
