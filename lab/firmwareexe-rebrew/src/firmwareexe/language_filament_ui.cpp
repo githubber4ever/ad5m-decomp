@@ -164,7 +164,8 @@ public:
 // 0x001248c0..0x00126f8c (pressed 0x001248c0..0x00126ba0 before
 // clicked 0x00126e88..0x00126f8c, contiguous in language.cpp
 // .symtab range; previously pressed bodies trailed clicked out
-// of VA order).
+// of VA order). Unanchored Language dtor 0x00126f90 / ctor
+// 0x00127154 trail on_toolButton_clicked 0x00126f8c.
 // Original per-class TUs (.symtab FILE symbols): selectFilament.cpp
 // (FUNC range covering 0x001195d8..0x001196e4) and language.cpp
 // (0x001248c0..0x00126f8c); moc twins moc_selectFilament.cpp
@@ -880,6 +881,13 @@ void Language::on_btnPolish_clicked()
     close();
 }
 
+// ADDRESS: FIRMWAREEXE 0x00126f8c
+// SYMBOL: _ZN8Language21on_toolButton_clickedEv
+void Language::on_toolButton_clicked()
+{
+    close();
+}
+
 // ~Language @0x00126f90 (D1, 416B, _ZN8LanguageD1Ev; no ADDRESS
 // anchor: unbound, cf. ff_batch7_extra.cpp dialog-D1 pattern --
 // qDebug file+"~Language" (strings ../source/dialog/language.cpp
@@ -913,11 +921,4 @@ Language::Language(QWidget *parent) : QDialog(parent), ui(new Ui::Language)
     move(0, 0);
 #endif
     initWidget();
-}
-
-// ADDRESS: FIRMWAREEXE 0x00126f8c
-// SYMBOL: _ZN8Language21on_toolButton_clickedEv
-void Language::on_toolButton_clicked()
-{
-    close();
 }

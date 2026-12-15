@@ -75,14 +75,13 @@ class XMLVisitor;
 // Visit* 0x0034df70..): StrPair 0x00349fa4..0x00349ff0, XMLUtil
 // 0x0034a79c..0x0034aa30, XMLComment 0x0034b6a8..0x0034b728,
 // XMLDeclaration 0x0034b820..0x0034b8a0, XMLUnknown
-// 0x0034b998..0x0034ba18, XMLPrinter Print/Write/Putc
-// 0x0034d598..0x0034d654, XMLPrinter::Visit* 0x0034df70..0x0034dff0,
-// XMLVisitor dtor 0x0034e130, XMLText 0x0034e570..0x0034e5a4,
-// XMLPrinter::Write(const char*) 0x0034eab8, XMLVisitor ctor
-// 0x0034eadc, LongFits...::Fits 0x0034f1dc. Class-owned grouping
-// is preserved wherever the stock TU was already contiguous;
-// the two split classes (XMLPrinter, XMLVisitor) follow VA
-// order across the intervening groups, as in the stock TU.
+// 0x0034b998..0x0034ba18, XMLPrinter Print/Write/Putc/Visit*/
+// Write(const char*) 0x0034d598..0x0034eab8, XMLVisitor dtor+
+// ctor 0x0034e130/0x0034eadc, XMLText 0x0034e570..0x0034e5a4,
+// LongFits...::Fits 0x0034f1dc. Split classes XMLPrinter/
+// XMLVisitor are regrouped class-owned contiguous here (no
+// codegen dependence on sibling order: all bodies are
+// out-of-line definitions; VA anchors unchanged).
 // Original TU (.symtab FILE tinyxml2.cpp): FUNC range covering
 // StrPair/XMLUtil/XMLComment/XMLDeclaration/XMLUnknown/XMLPrinter/
 // XMLVisitor/XMLText/LongFits contiguously (0x00349f68..0x0034ce98
@@ -648,10 +647,22 @@ bool AlibabaCloud::OSS::tinyxml2::XMLPrinter::Visit(const XMLUnknown& unknown) {
     return true;
 }
 
-// --- XMLVisitor (dtor; ctor at 0x0034eadc below) ---
+// --- XMLPrinter (Write(const char*) overload) ---
+// ADDRESS: FIRMWAREEXE 0x0034eab8
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter5WriteEPKc
+void AlibabaCloud::OSS::tinyxml2::XMLPrinter::Write(const char* data) {
+    Write(data, strlen(data));
+}
+
+// --- XMLVisitor ---
 // ADDRESS: FIRMWAREEXE 0x0034e130
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLVisitorD1Ev
 AlibabaCloud::OSS::tinyxml2::XMLVisitor::~XMLVisitor() {}
+
+// --- XMLVisitor (ctor) ---
+// ADDRESS: FIRMWAREEXE 0x0034eadc
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLVisitorC1Ev
+AlibabaCloud::OSS::tinyxml2::XMLVisitor::XMLVisitor() {}
 
 // --- XMLText ---
 // ADDRESS: FIRMWAREEXE 0x0034e570
@@ -661,18 +672,6 @@ AlibabaCloud::OSS::tinyxml2::XMLText::XMLText(XMLDocument* doc) : XMLNode(doc), 
 // ADDRESS: FIRMWAREEXE 0x0034e5a4
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27XMLTextD1Ev
 AlibabaCloud::OSS::tinyxml2::XMLText::~XMLText() {}
-
-// --- XMLPrinter (Write(const char*) overload) ---
-// ADDRESS: FIRMWAREEXE 0x0034eab8
-// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter5WriteEPKc
-void AlibabaCloud::OSS::tinyxml2::XMLPrinter::Write(const char* data) {
-    Write(data, strlen(data));
-}
-
-// --- XMLVisitor (ctor) ---
-// ADDRESS: FIRMWAREEXE 0x0034eadc
-// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLVisitorC1Ev
-AlibabaCloud::OSS::tinyxml2::XMLVisitor::XMLVisitor() {}
 
 // --- LongFitsIntoSizeTMinusOne<true> ---
 // ADDRESS: FIRMWAREEXE 0x0034f1dc

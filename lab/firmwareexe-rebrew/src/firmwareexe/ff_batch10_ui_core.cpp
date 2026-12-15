@@ -2033,7 +2033,9 @@ void MainWindow::guiderCompleteGoBuild()
 }
 
 // ============================================================
-// MoreInfo (0x0008edb4..0x000901e8, 4 bound bodies here)
+// MoreInfo (0x0008df14..0x00090694, 4 bound bodies here;
+// unanchored on_send_clicked 0x0008df14 precedes bound
+// on_getCfg 0x0008edb4 in VA order)
 // ============================================================
 
 class MoreInfo : public QDialog {
@@ -2070,6 +2072,17 @@ public:
     void on_extruderHeaterFan_clicked();
     void on_xyStart_clicked();
 };
+
+// Staged copy (no ADDRESS anchor): MoreInfo::on_send_clicked
+// 0x0008df14 _ZN8MoreInfo15on_send_clickedEv (248B per .symtab) --
+// toml lane must register SIZE/cflags before anchoring; anchored
+// now it SKIP-no-SIZEs and emits a lint error for zero size.
+void MoreInfo::on_send_clicked()
+{
+    QString str = ui->lineEdit->text();
+    QString ret = m_serial->sendGcodeCmd(str, true, API_TYPE_0, false, false);
+    ui->textEdit2->append(ret + "->" + ret);
+}
 
 // ADDRESS: FIRMWAREEXE 0x0008edb4
 // SYMBOL: _ZN8MoreInfo17on_getCfg_clickedEv
@@ -2160,16 +2173,6 @@ void MoreInfo::on_pcbFan_clicked()
     m_pcbFanOn = !m_pcbFanOn;
 }
 
-// Staged copy (no ADDRESS anchor): MoreInfo::on_send_clicked
-// 0x0008df14 _ZN8MoreInfo15on_send_clickedEv (248B per .symtab) --
-// toml lane must register SIZE/cflags before anchoring; anchored
-// now it SKIP-no-SIZEs and emits a lint error for zero size.
-void MoreInfo::on_send_clicked()
-{
-    QString str = ui->lineEdit->text();
-    QString ret = m_serial->sendGcodeCmd(str, true, API_TYPE_0, false, false);
-    ui->textEdit2->append(ret + "->" + ret);
-}
 
 // Staged copy (no ADDRESS anchor): MoreInfo::on_servo_clicked
 // 0x000902f0 _ZN8MoreInfo16on_servo_clickedEv (268B per .symtab) --
