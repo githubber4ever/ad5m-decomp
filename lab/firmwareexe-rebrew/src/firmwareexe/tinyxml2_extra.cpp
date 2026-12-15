@@ -1432,7 +1432,8 @@ void AlibabaCloud::OSS::tinyxml2::XMLElement::DeleteAttribute(XMLAttribute *attr
 // Stock XMLDocument::_errorNames definition (see declaration above):
 // ErrorIDToName loads it via movw/movt + R_ARM_THM_MOVW_ABS_NC/MOVT_ABS
 // against this symbol (stock: PC-relative ldr/add at 0x0034d368).
-const char *AlibabaCloud::OSS::tinyxml2::XMLDocument::_errorNames[] = {
+// Stock bind HIDDEN (.symtab 0x6a0ee0, 84B .data sec25).
+__attribute__((visibility("hidden"))) const char *AlibabaCloud::OSS::tinyxml2::XMLDocument::_errorNames[] = {
     "XML_SUCCESS",
     "XML_NO_ATTRIBUTE",
     "XML_WRONG_ATTRIBUTE_TYPE",

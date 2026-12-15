@@ -416,6 +416,9 @@ public:
         virtual CharReader *newCharReader() const = 0;
     };
     CharReader();
+    // Pure decl; out-of-line def below is __attribute__((weak)):
+    // stock D1/D0/D2 + _ZTV/_ZTI are WEAK (.symtab 0x69df50/0x69df74)
+    // despite pure slot content.
     virtual ~CharReader() = 0;
     // Binary _ZTV...10CharReaderE (0x69df50, 20B): NULL, NULL, pure virtual;
     // OurCharReader ZTV slot 2 == parse(const char *, const char *,
@@ -426,7 +429,7 @@ public:
 
 // ADDRESS: FIRMWAREEXE 0x00341d10
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json10CharReaderD1Ev
-AlibabaCloud::OSS::Json::CharReader::~CharReader() {}
+__attribute__((weak)) AlibabaCloud::OSS::Json::CharReader::~CharReader() {}
 
 // ADDRESS: FIRMWAREEXE 0x00341f98
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json10CharReaderC1Ev

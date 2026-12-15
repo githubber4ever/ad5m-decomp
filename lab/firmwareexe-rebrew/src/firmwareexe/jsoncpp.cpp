@@ -310,6 +310,8 @@ public:
     // (_ZN4Json12RuntimeErrorD2Ev @0x002b6331)/D0 (@0x002b6361) +
     // Exception::what; explicit virtual dtor decl matches sibling
     // lib_batch7_jsoncpp.cpp (bodies/rows there), was implicit only.
+    // Out-of-line def below is __attribute__((weak)): stock
+    // D1/D0/D2 + _ZTV/_ZTI are WEAK (.symtab 0x615f08/0x615f34).
     virtual ~RuntimeError() throw();
 };
 
@@ -320,6 +322,8 @@ public:
     // (_ZN4Json10LogicErrorD2Ev @0x002b62e1)/D0 (@0x002b6311) +
     // Exception::what; explicit virtual dtor decl matches sibling
     // lib_batch7_jsoncpp.cpp (bodies/rows there), was implicit only.
+    // Out-of-line def below is __attribute__((weak)): stock
+    // D1/D0/D2 + _ZTV/_ZTI are WEAK (.symtab 0x615ef0/0x615f34).
     virtual ~LogicError() throw();
 };
 
@@ -1081,11 +1085,11 @@ Json::PathArgument::PathArgument(PathArgument &&other)
 
 // ADDRESS: FIRMWAREEXE 0x002b62e0
 // SYMBOL: _ZN4Json10LogicErrorD2Ev
-Json::LogicError::~LogicError() throw() {}
+__attribute__((weak)) Json::LogicError::~LogicError() throw() {}
 
 // ADDRESS: FIRMWAREEXE 0x002b6330
 // SYMBOL: _ZN4Json12RuntimeErrorD2Ev
-Json::RuntimeError::~RuntimeError() throw() {}
+__attribute__((weak)) Json::RuntimeError::~RuntimeError() throw() {}
 
 // json_reader.cpp FILE block (0x002b6524..): Features decl grouped
 // with its definitions; the Value/StaticString cluster above
