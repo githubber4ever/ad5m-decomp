@@ -350,18 +350,23 @@ class Home : public QDialog { // _ZTI4Home base _ZTI7QDialog (ff_batch9_moc17.cp
 // _ZN4HomeC1EP7QWidget @0x646f0: Ui alloc str [this+0x14],
 // SerialObject::getInstance() str [this+0x18] @0x648a4,
 // SetTempType 0 str [this+0x1c] @0x64884, QMovie new str
-// [this+0x20] @0x648e6; +0x24/+0x25 bool toggles ctor strb 1
-// @0x64886/@0x6488e have no evidenced name, so they stay a pad
-// they already were inside padTail -- same size, no codegen
-// change). Ui::Home* is opaque here (pointer-sized, no member
-// access in this TU); QMovie/SerialObject pointer-sized too.
+// [this+0x20] @0x648e6). Ui::Home* is opaque here
+// (pointer-sized, no member access in this TU);
+// QMovie/SerialObject pointer-sized too.
 public:
     uint8_t pad0[0x10]; // stub QDialog 4B vs 0x14 real
     Ui::Home *ui;   // +0x14 (ff_batch11_mainwindow.cpp canonical Ui::Home*)
     SerialObject *m_serial; // +0x18 (Home.h; ff_batch10_ui_core.cpp m_serial +0x18; was padTail)
     SetTempType m_tempType; // +0x1c (Home.h; ctor str @0x64884; was padTail)
     QMovie *m_movie;        // +0x20 (Home.h; ctor new+store @0x648e6; was padTail)
-    uint8_t padTail[0x28 - 0x24]; // +0x24..+0x28 (unnamed bool toggles, Home.h field_0x24/25)
+    // TVOC gif shown-flags (Home.h canonical,
+    // ff_batch9_moc17.cpp/ff_batch10_ui_core.cpp): ctor strb 1
+    // @0x64886/+0x25 @0x6488e; getTemperature entry ldrb +0x24
+    // @0x6171e gates green/orange branches. Same 2B+tail-pad
+    // size as former padTail, no member accessed here.
+    bool m_tvocOrangeShown; // +0x24 (ctor strb 1 @0x64886; Home.h)
+    bool m_tvocGreenShown;  // +0x25 (ctor strb 1 @0x6488e; Home.h)
+    uint8_t pad_26[0x28 - 0x26]; // +0x26..+0x27 (sizeof = 0x28)
     void on_extruderL_clicked();
     void on_platform_clicked();
     void on_extruderAdm_clicked();
