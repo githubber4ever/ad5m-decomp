@@ -8,6 +8,8 @@
 #include <mutex>
 #include <condition_variable>
 #include <atomic>
+#include <vector>
+#include <list>
 
 // Consolidated TU: OSS PIC (-O0 -fPIC -std=gnu++11 -fno-exceptions)
 // destructors in VA order (0x002d6864..0x00371a18), all rows sharing
@@ -84,6 +86,37 @@ typedef std::map<std::string, std::string, caseInsensitiveLess> HeaderCollection
 // _ZNSsD1Ev via PLT 0x322b0 at this+0x30/+0x34; no _ZN...OSS2_MD1Ev in
 // firmwareExe .symtab). Typedef keeps the _M spelling at member sites.
 typedef std::string _M;
+
+// Stock ObjectMetaData (D1 @0x2d7dd0; HttpMetaData()/UserMetaData() in
+// lib_batch7_oss_sdk.cpp): two HeaderCollection maps (24B each, 48B
+// total). Members formerly typed _M (4B string stub) emitted the
+// string dtor instead of the ObjectMetaData dtor at stock offsets.
+class ObjectMetaData {
+public:
+    ~ObjectMetaData();
+private:
+    HeaderCollection m_userMetaData;
+    HeaderCollection m_httpMetaData;
+};
+
+// Element types whose vector/list dtor manglings appear in stock D1s
+// below (complete types required: incomplete vector element fails
+// _Vector_base dtor instantiation under GCC 4.9.4). Storage beyond
+// the dtor-bearing head is not accessed by any D1 in this TU.
+struct ObjectIdentifier {
+    ~ObjectIdentifier();
+    _M key_;
+    _M versionId_;
+};
+struct CORSRule {
+    ~CORSRule();
+    _M m_allowedOrigin;
+};
+struct MultipartUpload {
+    ~MultipartUpload();
+    _M m_key;
+};
+typedef std::shared_ptr<std::iostream> IStreamPtr;
 
 // Stock TI bases (.symtab _ZTIN...9OssResultE 8B root; _ZTV... 16B):
 // OssResult{bool+pad,_M requestId} 12B, OssObjectResult:+_M versionId 16B.
@@ -279,9 +312,8 @@ public:
 private:
     _M bucket_;     // +0x10 (upstream GetObjectResult.h)
     _M key_;        // +0x14
-    _M metaDataLo_; // +0x18 ObjectMetaData userMetaData_ (MetaData=map, 44B span incl. p1_)
-    uint8_t p1_[44];
-    _M content_; // +0x48 shared_ptr<istream> (stock D1 0x2f1304)
+    ObjectMetaData m_metadata; // +0x18 (48B -> +0x48; stock D1 0x2f1304)
+    IStreamPtr content_; // +0x48 shared_ptr<ISd> (stock D1 calls shared_ptr<ISd> D1 there)
 };
 // ADDRESS: FIRMWAREEXE 0x002f1304
 // SYMBOL: _ZN12AlibabaCloud3OSS15GetObjectResultD1Ev
@@ -420,11 +452,11 @@ public:
     virtual ~SetBucketRefererRequest();
 private:
     // Ctor (string, vector<string>, bool) per oss_client TU: bool
-    // block flag +0x38, referer list span +0x3c. List head _M at
-    // +0x40 (8B stock span) keeps the stock D1 call identical.
+    // block flag +0x38, referer vector<string> at +0x3c (stock D1
+    // 0x2f174c calls vector<string> D1 there, 12B).
     bool m_blockReferer_;
     uint8_t m_reserved39_[3];
-    _M m_refererList_;
+    std::vector<std::string> m_refererList_;
 };
 // ADDRESS: FIRMWAREEXE 0x002f174c
 // SYMBOL: _ZN12AlibabaCloud3OSS23SetBucketRefererRequestD1Ev
@@ -435,9 +467,9 @@ public:
     virtual ~SetBucketCorsRequest();
 private:
     // Per lib_batch9_oss_methods.cpp: std::list<CORSRule>
-    // m_corsRules at +0x38 (Ctor 0x3040a0 joins list C1 there).
-    // _M keeps the 4B sized stub; name only, D1 codegen same.
-    _M m_corsRules_;
+    // m_corsRules at +0x38 (Ctor 0x3040a0 joins list C1 there;
+    // stock D1 0x2f17b4 calls list<CORSRule> D1 there, 8B).
+    std::list<CORSRule> m_corsRules_;
 };
 // ADDRESS: FIRMWAREEXE 0x002f17b4
 // SYMBOL: _ZN12AlibabaCloud3OSS20SetBucketCorsRequestD1Ev
@@ -574,24 +606,24 @@ public:
     virtual ~GetObjectRequest();
 private:
     // Upstream GetObjectRequest.h (+0x40): range_[2] i64 + bool +
-    // pad = 20B; modifiedSince_/unmodifiedSince_/process_ strings
-    // at +0x54/+0x58/+0x5c (stock D1 0x2f1d80); matchingETags_ +
-    // nonmatchingETags_ vectors at +0x68/+0x74; responseHeaderParameters_
-    // map span to +0x9c; trafficLimit_ u64; rangeIsStandardMode_
-    // + pad + userAgent_ string at +0x9c.
+    // pad = 20B; modifiedSince_/unmodifiedSince_ strings at
+    // +0x54/+0x58; vector<string> members at +0x5c/+0x68 and
+    // responseHeaderParameters_ map at +0x78 (stock D1 0x2f1d80:
+    // vector D1s at +0x5c/+0x68, string at +0x74, map D1 at +0x78);
+    // trafficLimit_ u64 at +0x90, rangeIsStandardMode_ + pad +
+    // userAgent_ string at +0x9c.
     int64_t range_[2];        // +0x40..+0x48 (upstream order)
     bool rangeIsSet_;         // +0x48
     uint8_t pad0[3];
     _M modifiedSince_;    // +0x54
     _M unmodifiedSince_;  // +0x58
-    _M process_;          // +0x5c stock offset (upstream order differs)
-    uint8_t pad1a[8];     // +0x60..+0x67 vector tail pad
-    _M matchingETags_;    // +0x68 (vector<string>)
-    uint8_t pad2[8];      // +0x6c..+0x73 vector tail pad
-    _M nonmatchingETags_; // +0x74 (vector<string>)
-    _M m5_;               // +0x78 (responseHeaderParameters_ map head; span via p3_)
-    uint8_t trafficLimit_[8];  // +0x80..+0x88 within map span (upstream u64)
-    uint8_t p3_[24];
+    std::vector<std::string> process_;     // +0x5c (12B vector<string>)
+    std::vector<std::string> matchingETags_; // +0x68 (12B vector<string>)
+    _M nonmatchingETags_; // +0x74 (string)
+    std::map<std::string, std::string> m5_; // +0x78 (24B map; responseHeaderParameters_)
+    uint64_t trafficLimit_;  // +0x90
+    bool rangeIsStandardMode_; // +0x98
+    uint8_t pad3_[3];
     _M userAgent_; // +0x9c
 };
 // ADDRESS: FIRMWAREEXE 0x002f1d80
@@ -604,13 +636,13 @@ public:
 private:
     // Canonical layout per lib_batch9_oss_methods.cpp (clearKeyList
     // clears the list at +0x40): m_quiet bool +0x38, encodingType
-    // string +0x3c, keyList at +0x40. Member names match the
-    // methods TU spelling (no trailing _); _M at +0x40 keeps the
-    // 4B sized stub (stock list is 8B), D1 codegen same.
+    // string +0x3c, keyList list<string> at +0x40 (stock D1
+    // 0x2f1e24 calls list<string> D1 there, 8B). Member names
+    // match the methods TU spelling (no trailing _).
     bool m_quiet;
     uint8_t m_reserved39[0x3];
     _M m_encodingType;
-    _M m_keyList;
+    std::list<std::string> m_keyList;
 };
 // ADDRESS: FIRMWAREEXE 0x002f1e24
 // SYMBOL: _ZN12AlibabaCloud3OSS20DeleteObjectsRequestD1Ev
@@ -622,13 +654,13 @@ public:
 private:
     // Canonical layout per lib_batch9_oss_methods.cpp (addObject
     // pushes onto the vector at +0x40): m_quiet bool +0x38,
-    // encodingType string +0x3c, objects at +0x40. Member names
-    // match the methods TU spelling (no trailing _); _M at +0x40
-    // keeps the 4B stub (stock vector is 12B); D1 codegen same.
+    // encodingType string +0x3c, objects vector<ObjectIdentifier>
+    // at +0x40 (stock D1 0x2f1e94 calls that vector D1 there, 12B).
+    // Member names match the methods TU spelling.
     bool m_quiet;
     uint8_t m_reserved39[0x3];
     _M m_encodingType;
-    _M m_objects;
+    std::vector<ObjectIdentifier> m_objects;
 };
 // ADDRESS: FIRMWAREEXE 0x002f1e94
 // SYMBOL: _ZN12AlibabaCloud3OSS27DeleteObjectVersionsRequestD1Ev
@@ -661,12 +693,10 @@ public:
 private:
     // Layout per lib_batch9_oss_client.cpp ctor
     // (std::string const&, std::shared_ptr<std::iostream> const&,
-    // [ObjectMetaData const&]): url_ string +0x30, body_
-    // shared_ptr<istream> 8B span +0x34..+0x3b. bodyHi_ _M stub at
-    // +0x38 keeps the stock D1 member-dtor call byte-identical.
-    _M url_;
-    uint8_t bodyLo_[4];
-    _M bodyHi_;
+    // [ObjectMetaData const&]): stock D1 0x2f1fc8 calls
+    // shared_ptr<ISd> D1 at +0x30 and ObjectMetaData D1 at +0x38.
+    IStreamPtr m_body_;
+    ObjectMetaData m_metaData_;
 };
 // ADDRESS: FIRMWAREEXE 0x002f1fc8
 // SYMBOL: _ZN12AlibabaCloud3OSS21PutObjectByUrlRequestD1Ev
@@ -688,12 +718,12 @@ private:
     // [this,#96]), userAgent_ string @+0x68 (setUserAgent
     // @0x30b43c), contentMd5_ string @+0x6c + bool @+0x70
     // (setContentMd5 @0x30b458). Sizes/types unchanged: the
-    // _M slots at +0x48/+0x68/+0x6c keep the D1 member-dtor
-    // calls (shared_ptr/string/string) byte-identical.
+    // Types keep the D1 member-dtor calls (shared_ptr at +0x48,
+    // strings at +0x68/+0x6c) identical to stock D1 0x2f2038.
     uint8_t m_partNumber_[4];              // +0x40 partNumber_
     _M m_uploadId_;                        // +0x44 uploadId_
-    _M m_content_;                         // +0x48 content_ (shared_ptr slot)
-    uint8_t m_reserved4c_[28];             // +0x4c..: contentLength_ @+0x50, trafficLimit_ @+0x60 inside
+    IStreamPtr m_content_;                 // +0x48 content_ (8B shared_ptr<ISd>)
+    uint8_t m_reserved4c_[24];             // +0x50..: contentLength_ @+0x50, trafficLimit_ @+0x60 inside
     _M m_userAgent_;                       // +0x68 userAgent_
     _M m_contentMd5_;                      // +0x6c contentMd5_
 };
@@ -745,26 +775,17 @@ private:
     // (setCopySource @0x30a568 assigns [this,#64]/[this,#68];
     // C1 @0x30a4b4 constructs both there) and metaData_
     // ObjectMetaData @+0x48 (same C1 calls its C1 at +72).
-    // _M slots keep the D1 @0x2f2160 member-dtor calls at
-    // identical offsets with unchanged types/sizes.
+    // Stock D1 @0x2f2160 calls ObjectMetaData D1 at +0x48.
     _M m_srcBucket_; // +0x40 srcBucket_
     _M m_srcKey_;    // +0x44 srcKey_
-    _M m_metaData_;  // +0x48 metaData_ (ObjectMetaData slot)
+    ObjectMetaData m_metaData_; // +0x48 metaData_ (48B)
 };
 // ADDRESS: FIRMWAREEXE 0x002f2160
 // SYMBOL: _ZN12AlibabaCloud3OSS17CopyObjectRequestD1Ev
 __attribute__((weak)) AlibabaCloud::OSS::CopyObjectRequest::~CopyObjectRequest() {}
 
-class ObjectIdentifier {
-public:
-    ~ObjectIdentifier();
-private:
-    // Upstream model/DeleteObjectVersionsRequest.h, confirmed by
-    // lib_batch9_oss_ctors_cm.cpp ObjectIdentifier copy ctor:
-    // key_ then versionId_ (both 4B string slots).
-    _M key_;
-    _M versionId_;
-};
+// ObjectIdentifier defined with the element types above (vector
+// member in DeleteObjectVersionsRequest needs the complete type).
 // ADDRESS: FIRMWAREEXE 0x002f453c
 // SYMBOL: _ZN12AlibabaCloud3OSS16ObjectIdentifierD1Ev
 __attribute__((weak)) AlibabaCloud::OSS::ObjectIdentifier::~ObjectIdentifier() {}
@@ -1041,9 +1062,8 @@ private:
     _M nextKeyMarker_;
     _M nextUploadIdMarker_;
     uint8_t p1_[8];
-    _M commonPrefixes_;
-    uint8_t p2_[8];
-    _M multipartUploadList_;
+    std::vector<std::string> commonPrefixes_; // +0x2c (12B; stock D1 0x31f2dc)
+    std::vector<MultipartUpload> multipartUploadList_; // +0x38 (12B)
 };
 // ADDRESS: FIRMWAREEXE 0x0031f2dc
 // SYMBOL: _ZN12AlibabaCloud3OSS26ListMultipartUploadsResultD1Ev
@@ -1436,7 +1456,7 @@ private:
     _M srcBucket_;
     _M srcKey_;
     _M encodingType_;
-    _M metaData_;
+    ObjectMetaData metaData_; // stock D1 0x320558 calls ObjectMetaData D1 (+0x78)
 };
 // ADDRESS: FIRMWAREEXE 0x00320558
 // SYMBOL: _ZN12AlibabaCloud3OSS22MultiCopyObjectRequestD1Ev
