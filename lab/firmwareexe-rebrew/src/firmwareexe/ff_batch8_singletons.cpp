@@ -42,7 +42,14 @@
 // anchor by design), not a third-party LIBRARY weak symbol;
 // std::unique_ptr/reset helpers it calls stay UND/sourceless.
 // Whole-file test: 3/3 RELOC (104B/13, 128B/17, 96B/11 relocs),
-// re-verified this run.
+// re-verified 2026-12-15 (this run, --no-promote).
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): zero
+// LIBRARY rows bound here (3 file= FUNCTION/RELOC rows above);
+// toolchain probes (libstdc++.a 5/170B already LIBRARY,
+// libc_nonshared.a 5/96B untomled, libgcc.a 0; upstream dry-runs
+// zlib 29/-O3, libqrencode 32, librtmp 56, paho-mqtt-c
+// 156/-O3 -fPIC -- all already LIBRARY) touch none of this TU's
+// VAs. Do not hand-edit toml.
 
 namespace ffsdk {
 

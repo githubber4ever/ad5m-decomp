@@ -58,6 +58,14 @@
 // ff_batch11_mainwindow.cpp unbound 22, pending there, not a
 // LIBRARY mis-tag. Whole-file test: all defined symbols RELOC,
 // incl. qt_static_metacall 5886B/608 relocs, re-verified this run.
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): zero
+// LIBRARY rows bound here (54 file= FUNCTION/RELOC rows; the
+// qt_static_metacall row stays kind-less sourceless per above);
+// toolchain probes (libstdc++.a 5/170B already LIBRARY,
+// libc_nonshared.a 5/96B untomled, libgcc.a 0; upstream dry-runs
+// zlib 29/-O3, libqrencode 32, librtmp 56, paho-mqtt-c
+// 156/-O3 -fPIC -- all already LIBRARY) touch none of this TU's
+// VAs. Do not hand-edit toml.
 #if defined(__has_include) && __has_include(<QtCore/QString>) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>)
 #include <QtCore/QString>
 #include <QtCore/QMetaObject>

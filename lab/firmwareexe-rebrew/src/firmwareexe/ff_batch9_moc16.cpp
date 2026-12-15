@@ -32,8 +32,16 @@
 // symbols live sourceless in toml). qt_metacall @0x00271c10 stays
 // bound in moc_metacall.cpp (no anchor here, key-function hop
 // only). Whole-file test: 2/2 pass, re-verified 2026-12-15
-// (this run, --no-promote). match-lib dry-run 2026-12-15:
-// libstdc++.a 5 already-recorded LIBRARY (170B), libgcc.a 0 new.
+// (this run, --no-promote). match-lib dry-runs re-verified
+// 2026-12-15 (toml outside writable scope, --dry-run only):
+// libstdc++.a 5 already-recorded LIBRARY (170B; note 0x5dbd0/
+// 0x1f3370 std::ctype rows still mis-noted `Qt 4.8.6` in toml,
+// actually libstdc++ 0073_ctype.o -- fix needs toml-owner
+// --apply, see ff_batch11_mainwindow.cpp), libgcc.a 0 new,
+// libc_nonshared.a 5 still-unmatched sourceless (96B, no toml
+// row); upstream dry-runs zlib 29/-O3, libqrencode 32, librtmp
+// 56, paho-mqtt-c 156/-O3 -fPIC -- all already LIBRARY, none
+// touching this TU's VAs. Do not hand-edit toml.
 
 struct QMetaObject {
     // Full Qt 4.8.6 qobjectdefs.h Call (InvokeMetaMethod=0 ..

@@ -39,11 +39,17 @@
 // (file= row) still needs a toml write (`source register` dry-run:
 // functions=26), outside this lane's writable scope.
 // DEPENDENCIES.md libqrencode 4.0.2 -O2 agrees; no repin needed.
-// Unmatched-cluster check this run (nm -S vs toml): zero
-// unmatched QRcode_/QRinput_/BitStream_/QRspec_/MQRspec_/Mask_
-// symbols remain -- the other ~54 libqrencode symbols are
-// sourceless LIBRARY/RELOC rows (updated_by=match), so no body
-// here is missing and none is mis-tagged FUNCTION.
+// Unmatched-cluster check re-verified 2026-12-15 (nm -S vs toml):
+// zero unmatched QRcode_/QRinput_/BitStream_/QRspec_/MQRspec_/
+// Mask_/Split_/FrameFiller_ symbols remain (99 such defined
+// non-zero symbols in firmwareExe, all 99 kind=LIBRARY in toml;
+// the 6-prefix subset alone undercounts them) -- the remainder
+// beyond this TU's 22 file= rows are sourceless LIBRARY/RELOC
+// rows (updated_by=match), so no body here is missing and none
+// is mis-tagged FUNCTION. Source-dir dry-run re-verified
+// 2026-12-15 (third_party/libqrencode, --dry-run only): 32
+// matched (3 EXACT + 29 RELOC, 3,350B), all 32 already LIBRARY;
+// no --apply taken (toml outside this lane's writable scope).
 
 typedef struct {
     int version;
