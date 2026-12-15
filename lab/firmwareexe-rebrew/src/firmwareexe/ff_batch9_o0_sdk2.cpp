@@ -102,8 +102,10 @@ class Mutex;
 // to Mutex*/CommListener* per ff_batch8_ffsdk2.cpp/ff_batch10_o0_sdk.cpp
 // (were void*; pointer size identical, offsets unchanged).
 // Vtable evidence: _ZTVN5ffsdk10CommServerE @0x60aac0 (24B .rodata)
-// = [offset0, _ZTI@0x60aaf8, D1=0, D0=0, __cxa_pure_virtual,
-// __cxa_pure_virtual] (slots 4/5 = pure start/stop); declaring only
+// = [offset0, _ZTI@0x60aaf8, D1@0x272539, D0@0x272575,
+// __cxa_pure_virtual@0x314dc, __cxa_pure_virtual@0x314dc]
+// (slots 2/3 = D1/D0 _ZN5ffsdk10CommServerD1Ev/D0Ev in .symtab,
+// slots 4/5 = pure start/stop); declaring only
 // ~CommServer would emit an 16B vtable (D1/D0 only) and shift every
 // derived virtual call by one slot. Same layout as
 // ff_batch8_ffsdk2.cpp/ff_batch10_o0_sdk.cpp CommServer.

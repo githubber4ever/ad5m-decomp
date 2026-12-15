@@ -70,9 +70,11 @@ struct QMetaObject {
 class QObject {
 public:
     // Stock Qt 4.8.6 slot order (_ZTV17ShowCameraPicture @0x3debb0
-    // primary vtable words 2..6 = metaObject 0x26ca59, qt_metacast
-    // 0x26cafd, qt_metacall 0x26cb29, D1 0x16d459, D0 0x16d7c5;
-    // correctly qt_metacall is slot 2/+0x08, not slot 0). This
+    // OBJECT 264 .rodata, primary vtable words 2..6 =
+    // metaObject _ZNK17ShowCameraPicture10metaObjectEv @0x26ca59,
+    // qt_metacast @0x26cafd, qt_metacall @0x26cb29, D1 0x16d459,
+    // D0 0x16d7c5; correctly qt_metacall is slot 2/+0x08, not
+    // slot 0). This
     // qt_metacall-only stub intentionally keeps the former order:
     // reordering to the full spine (metaObject/qt_metacast added,
     // ~QObject last) flips the HIDDEN wrapper qt_static_metacall
@@ -155,7 +157,7 @@ enum ShowCameraImageVideo {
     ShowCamera_Video = 1
 };
 
-class ShowCameraPicture : public QDialog { // _ZTI17ShowCameraPicture base _ZTI7QDialog
+class ShowCameraPicture : public QDialog { // _ZTI17ShowCameraPicture @0x3deba4 OBJECT 12 .rodata (words {__si_class_type_info vtable 0x6a1508, name 0x3deb90 "17ShowCameraPicture", base _ZTI7QDialog @0x6a17f0 OBJECT 12 .bss sec26})
 public:
     static const QMetaObject staticMetaObject;
     // _ZN17ShowCameraPicture25staticMetaObjectExtraDataE @0x3decb8
