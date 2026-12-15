@@ -51,6 +51,16 @@
 // 2026-12-15 (third_party/libqrencode, --dry-run only): 32
 // matched (3 EXACT + 29 RELOC, 3,350B), all 32 already LIBRARY;
 // no --apply taken (toml outside this lane's writable scope).
+// Consolidation lane 2026-12-15 (lane-16, rebrew 6.154.0):
+// verified this run: 26 anchored bodies strict VA order
+// 0x2d317c..0x2d61ec across qrencode.c/qrinput.c/bitstream.c/
+// mmask.c section banners, zero duplicate VAs vs scoped TUs;
+// whole-file test passes (Mask_mask0..3 EXACT, rest RELOC).
+// Splitting to per-upstream-file TUs (qrencode.c etc.) still
+// needs rehome writes to rebrew-functions.toml + edits to
+// qrencode.c/mask.c (outside writable scope); dry-run rehome of
+// sourceless twin 0x2d3798 to this file accepts (changed), but
+// applying writes toml. No VA moved; grouped -O2 TU stays.
 
 typedef struct {
     int version;

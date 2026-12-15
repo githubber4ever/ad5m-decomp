@@ -45,6 +45,18 @@
 // byte-identical to stock VA positions (78 bodies). No VA
 // added/removed/duped; cross-TU merge to main_window.cpp still
 // needs toml+target edits outside this run's scope.
+// Consolidation lane 2026-12-15 (lane-16, rebrew 6.154.0): planner
+// (`tools/cpp_elf_import.py consolidate`, filter mainWindow.cpp)
+// reports this TU's 75 VAs movable=75 to mainwindow.cpp (195
+// matched / 300 TU funcs, all -O2, dup-VAs=0); dry-run rehome to
+// that target refuses ("is not a file") and to main_window.cpp
+// refuses ("does not define MainWindow::doErrorKlipper") -- real
+// merge needs creating/rewriting the target TU + toml-owner
+// rehome writes, both outside this lane's writable scope.
+// Verified this run: 75 anchored bodies strict VA order
+// 0x44968..0x5b82c (78 incl. 3 unanchored near-miss), zero
+// duplicate VAs vs the other scoped TUs; whole-file test passes.
+// No VA moved; TU remains the VA-ordered MainWindow complement.
 // Library-attribution audit 2026-12-14, re-verified lane-16
 // 2026-12-14, re-verified 2026-12-14 (lane-16 repeat): the 22
 // audited unbound bodies (0x49674..0x59a0c, 4,872B by nm -S; 25

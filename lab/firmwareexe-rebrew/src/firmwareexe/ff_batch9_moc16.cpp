@@ -54,6 +54,14 @@
 // short-name rehome dry-runs for 0x271c10 to this file above.
 // Moc TU stays separate from class drawwidget.cpp per planner
 // moc naming (moc_draw_widget.cpp != drawwidget.cpp).
+// Consolidation lane 2026-12-15 (lane-16, rebrew 6.154.0): planner
+// re-run confirms moc_drawWidget.cpp -> moc_draw_widget.cpp
+// matched=5 movable=2 (this TU's pair 0x271ba8/0x271bdc),
+// home=3, dup-VAs=0; dry-run rehome to moc_draw_widget.cpp
+// refuses ("is not a file" -- target outside writable scope).
+// Verified this run: 2 anchored bodies strict VA order, zero
+// duplicate VAs vs scoped TUs; whole-file test 2/2 pass. No VA
+// moved; rename+fold of 0x271c10 still needs toml-owner lane.
 
 struct QMetaObject {
     // Full Qt 4.8.6 qobjectdefs.h Call (InvokeMetaMethod=0 ..

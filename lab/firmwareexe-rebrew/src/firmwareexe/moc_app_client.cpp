@@ -66,6 +66,17 @@
 // zlib 29/-O3, libqrencode 32, librtmp 56, paho-mqtt-c
 // 156/-O3 -fPIC -- all already LIBRARY) touch none of this TU's
 // VAs. Do not hand-edit toml.
+// Consolidation lane 2026-12-15 (lane-16, rebrew 6.154.0):
+// verified this run: 55 anchored bodies strict VA order
+// 0x26e1a4..0x26fe50 (54 emitters/sig_* + qt_static_metacall +
+// sig_excludeObjectsCmd), zero duplicate VAs vs scoped TUs;
+// whole-file test passes. Added missing format=3 // SYMBOL:
+// lines to the 53 emitters + sig_excludeObjectsCmd (54 toml
+// symbols verbatim; this TU previously carried SYMBOL only on
+// qt_static_metacall, unlike sibling moc_serial_object.cpp) --
+// comment-only, bodies/flags/bindings unchanged. Folding
+// qt_metacast/qt_metacall in still needs toml-owner rehome
+// (dry-run above corrupts name); no VA moved.
 #if defined(__has_include) && __has_include(<QtCore/QString>) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>)
 #include <QtCore/QString>
 #include <QtCore/QMetaObject>
@@ -329,6 +340,7 @@ public:
 };
 
 // ADDRESS: FIRMWAREEXE 0x0026e1a4
+// SYMBOL: _ZN9AppClient15sig_printActionESs
 void AppClient::sig_printAction(std::string action)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&action)) };
@@ -336,6 +348,7 @@ void AppClient::sig_printAction(std::string action)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e1c4
+// SYMBOL: _ZN9AppClient19sig_printStateClearESs
 void AppClient::sig_printStateClear(std::string action)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&action)) };
@@ -343,12 +356,14 @@ void AppClient::sig_printStateClear(std::string action)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e1e4
+// SYMBOL: _ZN9AppClient14sig_regSuccessEv
 void AppClient::sig_regSuccess()
 {
     QMetaObject::activate(this, &staticMetaObject, 2, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e1f4
+// SYMBOL: _ZN9AppClient14emitRetryTimesEi
 void AppClient::emitRetryTimes(int times)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&times)) };
@@ -356,18 +371,21 @@ void AppClient::emitRetryTimes(int times)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e218
+// SYMBOL: _ZN9AppClient17emitStartCheckMd5Ev
 void AppClient::emitStartCheckMd5()
 {
     QMetaObject::activate(this, &staticMetaObject, 4, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e228
+// SYMBOL: _ZN9AppClient15emitEndCheckMd5Ev
 void AppClient::emitEndCheckMd5()
 {
     QMetaObject::activate(this, &staticMetaObject, 5, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e238
+// SYMBOL: _ZN9AppClient16emitStateControlESs
 void AppClient::emitStateControl(std::string video)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&video)) };
@@ -375,12 +393,14 @@ void AppClient::emitStateControl(std::string video)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e258
+// SYMBOL: _ZN9AppClient20emitRemoveFromServerEv
 void AppClient::emitRemoveFromServer()
 {
     QMetaObject::activate(this, &staticMetaObject, 7, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e268
+// SYMBOL: _ZN9AppClient18emitChangeUserInfoESsSs
 void AppClient::emitChangeUserInfo(std::string name, std::string avatar)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&name)), const_cast<void*>(reinterpret_cast<const void*>(&avatar)) };
@@ -388,6 +408,7 @@ void AppClient::emitChangeUserInfo(std::string name, std::string avatar)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e288
+// SYMBOL: _ZN9AppClient17emitCameraControlESs
 void AppClient::emitCameraControl(std::string video)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&video)) };
@@ -395,6 +416,7 @@ void AppClient::emitCameraControl(std::string video)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e2a8
+// SYMBOL: _ZN9AppClient16emitLightControlESs
 void AppClient::emitLightControl(std::string status)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&status)) };
@@ -402,6 +424,7 @@ void AppClient::emitLightControl(std::string status)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e2c8
+// SYMBOL: _ZN9AppClient10emitReNameESs
 void AppClient::emitReName(std::string rename)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&rename)) };
@@ -409,6 +432,7 @@ void AppClient::emitReName(std::string rename)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e2e8
+// SYMBOL: _ZN9AppClient15emitCalibrationESsSs
 void AppClient::emitCalibration(std::string level, std::string vibration)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&level)), const_cast<void*>(reinterpret_cast<const void*>(&vibration)) };
@@ -416,6 +440,7 @@ void AppClient::emitCalibration(std::string level, std::string vibration)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e308
+// SYMBOL: _ZN9AppClient12emitPowerOffESsi
 void AppClient::emitPowerOff(std::string off, int timeout)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&off)), const_cast<void*>(reinterpret_cast<const void*>(&timeout)) };
@@ -423,6 +448,7 @@ void AppClient::emitPowerOff(std::string off, int timeout)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e32c
+// SYMBOL: _ZN9AppClient20emitCircleFanControlESsSs
 void AppClient::emitCircleFanControl(std::string internal, std::string external)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&internal)), const_cast<void*>(reinterpret_cast<const void*>(&external)) };
@@ -430,6 +456,7 @@ void AppClient::emitCircleFanControl(std::string internal, std::string external)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e34c
+// SYMBOL: _ZN9AppClient22emitTemperatureControlEiiii
 void AppClient::emitTemperatureControl(int bed, int right, int left, int chamber)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&bed)), const_cast<void*>(reinterpret_cast<const void*>(&right)), const_cast<void*>(reinterpret_cast<const void*>(&left)), const_cast<void*>(reinterpret_cast<const void*>(&chamber)) };
@@ -437,6 +464,7 @@ void AppClient::emitTemperatureControl(int bed, int right, int left, int chamber
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e384
+// SYMBOL: _ZN9AppClient10emitNewjobESsSsSsSsSsbb
 void AppClient::emitNewjob(std::string id, std::string filepath, std::string filename, std::string thumbPath, std::string md5, bool printNow, bool leveling)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&id)), const_cast<void*>(reinterpret_cast<const void*>(&filepath)), const_cast<void*>(reinterpret_cast<const void*>(&filename)), const_cast<void*>(reinterpret_cast<const void*>(&thumbPath)), const_cast<void*>(reinterpret_cast<const void*>(&md5)), const_cast<void*>(reinterpret_cast<const void*>(&printNow)), const_cast<void*>(reinterpret_cast<const void*>(&leveling)) };
@@ -444,6 +472,7 @@ void AppClient::emitNewjob(std::string id, std::string filepath, std::string fil
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e3b8
+// SYMBOL: _ZN9AppClient15emitPrintActionESsSs
 void AppClient::emitPrintAction(std::string id, std::string action)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&id)), const_cast<void*>(reinterpret_cast<const void*>(&action)) };
@@ -451,6 +480,7 @@ void AppClient::emitPrintAction(std::string id, std::string action)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e3d8
+// SYMBOL: _ZN9AppClient19emitPrintSetControlEfiii
 void AppClient::emitPrintSetControl(float zoffset, int speed, int chamber, int coolling)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&zoffset)), const_cast<void*>(reinterpret_cast<const void*>(&speed)), const_cast<void*>(reinterpret_cast<const void*>(&chamber)), const_cast<void*>(reinterpret_cast<const void*>(&coolling)) };
@@ -458,24 +488,28 @@ void AppClient::emitPrintSetControl(float zoffset, int speed, int chamber, int c
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e410
+// SYMBOL: _ZN9AppClient19emitLocalFileUpdateEv
 void AppClient::emitLocalFileUpdate()
 {
     QMetaObject::activate(this, &staticMetaObject, 19, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e420
+// SYMBOL: _ZN9AppClient16emitUpdateDetailEv
 void AppClient::emitUpdateDetail()
 {
     QMetaObject::activate(this, &staticMetaObject, 20, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e430
+// SYMBOL: _ZN9AppClient30sig_cloudDownloadProgressCloseEv
 void AppClient::sig_cloudDownloadProgressClose()
 {
     QMetaObject::activate(this, &staticMetaObject, 21, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e440
+// SYMBOL: _ZN9AppClient30sig_cloudDownloadProgressValueEi
 void AppClient::sig_cloudDownloadProgressValue(int val)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&val)) };
@@ -483,6 +517,7 @@ void AppClient::sig_cloudDownloadProgressValue(int val)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e464
+// SYMBOL: _ZN9AppClient29sig_cloudDownloadProgressShowE7QStringS0_b
 void AppClient::sig_cloudDownloadProgressShow(QString a, QString b, bool flag)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&a)), const_cast<void*>(reinterpret_cast<const void*>(&b)), const_cast<void*>(reinterpret_cast<const void*>(&flag)) };
@@ -490,6 +525,7 @@ void AppClient::sig_cloudDownloadProgressShow(QString a, QString b, bool flag)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e490
+// SYMBOL: _ZN9AppClient32sig_cloudDownloadErrorDialogShowE9Icon_Type7QString
 void AppClient::sig_cloudDownloadErrorDialogShow(Icon_Type icon, QString msg)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&icon)), const_cast<void*>(reinterpret_cast<const void*>(&msg)) };
@@ -497,6 +533,7 @@ void AppClient::sig_cloudDownloadErrorDialogShow(Icon_Type icon, QString msg)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e4b4
+// SYMBOL: _ZN9AppClient19sig_cloudstartprintE7QStringbbb
 void AppClient::sig_cloudstartprint(QString _t1, bool isLocalPrint, bool isPrintNow, bool isLevel)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&isLocalPrint)), const_cast<void*>(reinterpret_cast<const void*>(&isPrintNow)), const_cast<void*>(reinterpret_cast<const void*>(&isLevel)) };
@@ -504,18 +541,21 @@ void AppClient::sig_cloudstartprint(QString _t1, bool isLocalPrint, bool isPrint
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e4ec
+// SYMBOL: _ZN9AppClient23sig_DownloadUserSuccessEv
 void AppClient::sig_DownloadUserSuccess()
 {
     QMetaObject::activate(this, &staticMetaObject, 26, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e4fc
+// SYMBOL: _ZN9AppClient20sig_DownloadUserFailEv
 void AppClient::sig_DownloadUserFail()
 {
     QMetaObject::activate(this, &staticMetaObject, 27, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e50c
+// SYMBOL: _ZN9AppClient20sigGetUserInfoResultEi
 void AppClient::sigGetUserInfoResult(int ret)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&ret)) };
@@ -523,72 +563,84 @@ void AppClient::sigGetUserInfoResult(int ret)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e530
+// SYMBOL: _ZN9AppClient21tellMainFlashUserNameEv
 void AppClient::tellMainFlashUserName()
 {
     QMetaObject::activate(this, &staticMetaObject, 29, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e540
+// SYMBOL: _ZN9AppClient21tellMainFlashUserThumEv
 void AppClient::tellMainFlashUserThum()
 {
     QMetaObject::activate(this, &staticMetaObject, 30, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e550
+// SYMBOL: _ZN9AppClient21tellMainClearUserThumEv
 void AppClient::tellMainClearUserThum()
 {
     QMetaObject::activate(this, &staticMetaObject, 31, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e560
+// SYMBOL: _ZN9AppClient16tellMainExistOutEv
 void AppClient::tellMainExistOut()
 {
     QMetaObject::activate(this, &staticMetaObject, 32, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e570
+// SYMBOL: _ZN9AppClient24tellMainFlashMachineInfoEv
 void AppClient::tellMainFlashMachineInfo()
 {
     QMetaObject::activate(this, &staticMetaObject, 33, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e580
+// SYMBOL: _ZN9AppClient20tellExistOutFinishedEv
 void AppClient::tellExistOutFinished()
 {
     QMetaObject::activate(this, &staticMetaObject, 34, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e590
+// SYMBOL: _ZN9AppClient18tellMainDisconnectEv
 void AppClient::tellMainDisconnect()
 {
     QMetaObject::activate(this, &staticMetaObject, 35, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e5a0
+// SYMBOL: _ZN9AppClient24tellMainDisconnectFailedEv
 void AppClient::tellMainDisconnectFailed()
 {
     QMetaObject::activate(this, &staticMetaObject, 36, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e5b0
+// SYMBOL: _ZN9AppClient15tellMainConnectEv
 void AppClient::tellMainConnect()
 {
     QMetaObject::activate(this, &staticMetaObject, 37, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e5c0
+// SYMBOL: _ZN9AppClient22tellMainNimLoginFailedEv
 void AppClient::tellMainNimLoginFailed()
 {
     QMetaObject::activate(this, &staticMetaObject, 38, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e5d0
+// SYMBOL: _ZN9AppClient18tellMainRegTimeOutEv
 void AppClient::tellMainRegTimeOut()
 {
     QMetaObject::activate(this, &staticMetaObject, 39, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e5e0
+// SYMBOL: _ZN9AppClient15systemNoticeMsgE7QStringS0_
 void AppClient::systemNoticeMsg(QString a, QString b)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&a)), const_cast<void*>(reinterpret_cast<const void*>(&b)) };
@@ -596,6 +648,7 @@ void AppClient::systemNoticeMsg(QString a, QString b)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e600
+// SYMBOL: _ZN9AppClient16privateNoticeMsgE7QStringS0_S0_
 void AppClient::privateNoticeMsg(QString _t1, QString _t2, QString _t3)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)), const_cast<void*>(reinterpret_cast<const void*>(&_t3)) };
@@ -603,12 +656,14 @@ void AppClient::privateNoticeMsg(QString _t1, QString _t2, QString _t3)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e624
+// SYMBOL: _ZN9AppClient14sigConnectLostEv
 void AppClient::sigConnectLost()
 {
     QMetaObject::activate(this, &staticMetaObject, 42, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e634
+// SYMBOL: _ZN9AppClient24emitCloudSliceQueueStartESsi
 void AppClient::emitCloudSliceQueueStart(std::string sliceTaskId, int queueNumber)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&sliceTaskId)), const_cast<void*>(reinterpret_cast<const void*>(&queueNumber)) };
@@ -616,6 +671,7 @@ void AppClient::emitCloudSliceQueueStart(std::string sliceTaskId, int queueNumbe
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e658
+// SYMBOL: _ZN9AppClient19emitCloudSliceStartESs
 void AppClient::emitCloudSliceStart(std::string sliceTaskId)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&sliceTaskId)) };
@@ -623,6 +679,7 @@ void AppClient::emitCloudSliceStart(std::string sliceTaskId)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e678
+// SYMBOL: _ZN9AppClient25emitCloudSliceQueueUpdateEi
 void AppClient::emitCloudSliceQueueUpdate(int queueNumber)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&queueNumber)) };
@@ -630,6 +687,7 @@ void AppClient::emitCloudSliceQueueUpdate(int queueNumber)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e69c
+// SYMBOL: _ZN9AppClient28emitCloudSliceProgressUpdateEi
 void AppClient::emitCloudSliceProgressUpdate(int progress)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&progress)) };
@@ -637,12 +695,14 @@ void AppClient::emitCloudSliceProgressUpdate(int progress)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e6c0
+// SYMBOL: _ZN9AppClient25emitCloudSliceCancelQueueEv
 void AppClient::emitCloudSliceCancelQueue()
 {
     QMetaObject::activate(this, &staticMetaObject, 47, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e6d0
+// SYMBOL: _ZN9AppClient25emitCloudSliceCancelSliceESs
 void AppClient::emitCloudSliceCancelSlice(std::string sliceTaskId)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&sliceTaskId)) };
@@ -650,18 +710,21 @@ void AppClient::emitCloudSliceCancelSlice(std::string sliceTaskId)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e6f0
+// SYMBOL: _ZN9AppClient17emitCloudSliceEndEv
 void AppClient::emitCloudSliceEnd()
 {
     QMetaObject::activate(this, &staticMetaObject, 49, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e700
+// SYMBOL: _ZN9AppClient23emitCloudSliceCompletedEv
 void AppClient::emitCloudSliceCompleted()
 {
     QMetaObject::activate(this, &staticMetaObject, 50, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e710
+// SYMBOL: _ZN9AppClient22emitCloudSliceTaskSameESs
 void AppClient::emitCloudSliceTaskSame(std::string sliceTaskId)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&sliceTaskId)) };
@@ -669,6 +732,7 @@ void AppClient::emitCloudSliceTaskSame(std::string sliceTaskId)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026e730
+// SYMBOL: _ZN9AppClient28emitCloudSliceStartDeviceRetESsSs
 void AppClient::emitCloudSliceStartDeviceRet(std::string sliceTaskId, std::string status)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&sliceTaskId)), const_cast<void*>(reinterpret_cast<const void*>(&status)) };
@@ -792,6 +856,7 @@ void AppClient::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, v
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026fe50
+// SYMBOL: _ZN9AppClient21sig_excludeObjectsCmdESs
 void AppClient::sig_excludeObjectsCmd(std::string _t1)
 {
     void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };

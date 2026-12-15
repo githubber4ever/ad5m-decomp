@@ -3,20 +3,26 @@
 #include <pthread.h>
 #include <memory>
 
-// TU layout: ffsdk::Singleton<CameraFacade>::instance (0x00060998,
-// weak template instantiation, FUNCTION not LIBRARY) +
-// MainWindow::startOpenShotPicture (0x000457d4) / startCamera (0x00055754),
-// all -O2 -std=gnu++11 (rebrew-functions.toml). Not one original TU:
-// VAs are disjoint and non-contiguous in firmwareExe (0x457d4 sits in
-// the MainWindow cluster with isCameraOpBusy/cameraOpenDelay/
-// startPolarCloud; 0x55754 sits between slot_cameraNotifyEvent and
-// slot_usbNotifyEvent; 0x60998 is a weak Singleton instantiation
-// between QList/vector dtors, emitted wherever first used). The two
-// MainWindow methods stay grouped together below and the Singleton
-// instantiation stays in its own section; merging either into the
-// main_window.cpp cluster would need edits outside this file's
-// ownership boundary, so this file remains the Singleton<CameraFacade>
-// instantiation cluster that the two MainWindow methods call into.
+// TU layout (consolidation review): this file groups, under one
+// -O2 -std=gnu++11 flag set (rebrew-functions.toml), two disjoint
+// clusters that stock emitted elsewhere -- (a) the weak
+// ffsdk::Singleton<CameraFacade>::instance instantiation
+// (0x00060998, FUNCTION not LIBRARY; explicit instantiation
+// section immediately below its class stubs) and (b) the two
+// MainWindow methods startOpenShotPicture (0x000457d4) /
+// startCamera (0x00055754) (anchored section at file end, VA
+// order). Not one original TU: VAs are disjoint and non-contiguous
+// in firmwareExe (0x457d4 sits in the mainWindow.cpp STT_FILE
+// cluster; 0x55754 sits between slot_cameraNotifyEvent and
+// slot_usbNotifyEvent there; 0x60998 is a weak instantiation
+// emitted wherever first used). The two MainWindow methods stay
+// grouped together below (they call into the Singleton cluster)
+// and the Singleton instantiation stays in its own section;
+// folding either cluster into the class-owned main_window.cpp /
+// mainwindow.cpp TU needs a toml-owner rehome plus edits to that
+// target file (outside this lane's writable scope), so both
+// bindings stay here until such a lane rehomes them; do not
+// duplicate bodies into the target (duplicate-VA definition).
 // Consolidation re-verified 2026-12-13, re-verified 2026-12-14,
 // re-verified lane-16 2026-12-14 (rebrew 6.154.0): duplicating both
 // bodies into main_window.cpp under its -O2 -ffunction-sections Qt
@@ -265,9 +271,10 @@ static_assert(offsetof(CameraFacade, m_shotThreadStarted) == 0x9b, "CameraFacade
 static_assert(offsetof(CameraFacade, m_control) == 0x9c, "CameraFacade m_control +0x9c");
 #endif
 
-// 0x00060998 (ffsdk::Singleton<CameraFacade>::instance; explicit
-// instantiation is not a definition, so no ADDRESS anchor here -
-// anchor lives in rebrew-functions.toml)
+// ---- Cluster (a): Singleton<CameraFacade> weak instantiation ----
+// 0x00060998 (ffsdk::Singleton<CameraFacade>::instanceEv, 96B W;
+// explicit instantiation is not a definition, so no ADDRESS anchor
+// here -- binding lives in rebrew-functions.toml file= this file).
 template CameraFacade *ffsdk::Singleton<CameraFacade>::instance();
 
 // Config/GetConfigFile declarations mirror ff_batch11_mainwindow.cpp
@@ -329,6 +336,7 @@ public:
     void startCamera();
 };
 
+// ---- Cluster (b): MainWindow methods (stock mainWindow.cpp TU) ----
 // ADDRESS: FIRMWAREEXE 0x000457d4
 // SYMBOL: _ZN10MainWindow20startOpenShotPictureEv
 void MainWindow::startOpenShotPicture()
