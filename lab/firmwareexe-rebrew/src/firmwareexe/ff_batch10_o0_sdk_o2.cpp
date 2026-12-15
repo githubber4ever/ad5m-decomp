@@ -85,7 +85,10 @@ public:
     FanRunInfo();
     ~FanRunInfo();
 };
+// ILP32-only pin (LP64 host widens pthread_mutex_t; cf. ff_batch9_moc03.cpp).
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
 typedef char FanRunInfo_size_must_be_0x24[sizeof(FanRunInfo) == 0x24 ? 1 : -1];
+#endif
 
 namespace std {
 template <>
