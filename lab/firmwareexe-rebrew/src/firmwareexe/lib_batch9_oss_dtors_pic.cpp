@@ -39,6 +39,14 @@
 // "Qt 4.8.6" -- the last two are Qt-header inline bodies in the
 // archive member, not libstdc++-owned rows; do not retag),
 // libgcc.a 0 matched — no new LIBRARY rows from those archives.
+// libc_nonshared.a re-checked dry-run 2026-12-15 (Linaro 4.9.4
+// arm-linux-gnueabi/libc/usr/lib/libc_nonshared.a): 5 matched
+// (1 EXACT + 4 RELOC, 96B: __libc_csu_init 0x003975d0 64B RELOC,
+// __libc_csu_fini 0x00397610 2B EXACT, __stat 0x00397614 10B RELOC,
+// __fstat 0x00397620 10B RELOC, stat64 0x0039762c 10B RELOC) with
+// no rebrew-functions.toml rows at all — sourceless LIBRARY
+// candidates for the toml lane via match-lib --apply (never
+// hand-edit toml); libsupc++.a 0 matched. None is FUNCTION here.
 // match-lib recheck 2026-12-14 (rebrew 6.154.0, --dry-run
 // --source-dir this TU at -O0 -fno-exceptions -fPIC): 245 matched
 // (10 EXACT + 235 RELOC, 12426B), every one already LIBRARY-bound
