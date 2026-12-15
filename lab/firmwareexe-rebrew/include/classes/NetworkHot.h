@@ -19,7 +19,7 @@ public:
     static const QMetaObject staticMetaObject;
     // _ZN10NetworkHot25staticMetaObjectExtraDataE @0x3dac88 8B HIDDEN .rodata (SMO word3;
     // Qt 4.8.6 moc extra-data block, paired with SMO @0x3daa40 16B).
-    static const void *staticMetaObjectExtraData;
+    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall@0x26af2d} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B)
     // Verified layout (real Qt 4.8.6: QDialog ends +0x14, sizeof
     // 0x38 per showNetworkHotspot _Znwj; ctor @0x00110478):
     // m_wifi +0x14 (settings_ui.cpp/ff_batch9_polish.cpp canonical,
