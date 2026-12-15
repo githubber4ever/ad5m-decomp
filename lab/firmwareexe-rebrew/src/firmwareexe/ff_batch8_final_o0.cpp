@@ -19,7 +19,7 @@
 // writable scope, so blocks stay grouped by class (-O0 only,
 // never merged with -O2 Qt TUs), VA-ordered. Per-file test:
 // 4 RELOC, unchanged.
-// LIBRARY audit 2026-12-14 (rebrew 6.154.0, --dry-run only):
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only):
 // `match-lib --source-dir <this TU> --cflags -O0 -std=gnu++11`
 // matches 41 (12 EXACT + 29 RELOC, 2172B): the 4 FUNCTION rows
 // above, 19 already-sourceless LIBRARY std::* weak helpers
@@ -28,12 +28,15 @@
 // helpers from the std::function members (all _ZNSt8function... /
 // _ZSt4move/_ZSt4swap specializations, 778B total: 4 EXACT
 // @0x002cf3cc/0x002cf50c/0x002d0cb0/0x002d14a0 + 14 RELOC
-// @0x002cefec..0x002d14b4). Recording the 18 needs the toml
-// owner's `match-lib --apply` at -O0 -std=gnu++11 (note
+// @0x002cefec..0x002d14b4; all 18 verified absent from
+// rebrew-functions.toml 2026-12-15). Recording the 18 needs the
+// toml owner's `match-lib --apply` at -O0 -std=gnu++11 (note
 // 'libstdc++ (GCC 4.9.4)'); never --apply from this TU (would
 // mis-tag the 4 FUNCTION rows LIBRARY). Plain default cflags
 // (-O2, no -std=gnu++11) fail to compile this TU (std::function
 // not declared) -- pin the per-row -O0 -std=gnu++11 flags.
+// Re-verified 2026-12-15: per-file `rebrew test` 4 RELOC unchanged;
+// libstdc++.a archive probe hits only the 5 already-recorded rows.
 #include <stdint.h>
 #include <stddef.h>
 #include <stdio.h>

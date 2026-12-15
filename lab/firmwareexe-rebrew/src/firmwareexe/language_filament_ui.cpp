@@ -136,12 +136,23 @@ public:
 // those per VA from the SYMBOL annotation lines below (stock symtab
 // symbols `_ZN8Language21on_btnChinese_pressedEv` etc.), not guessed
 // names; do not match-lib these VAs against Qt/third_party.
-// LIBRARY audit 2026-12-14 (rebrew 6.154.0, --dry-run only, at
-// -O2 -std=gnu++11): 38 RELOC (10070B) = 24 bound FUNCTION rows
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only, at
+// -O2 -std=gnu++11): 40 RELOC (10106B) = 24 bound FUNCTION rows
 // here + the 13 pressed orphans above + 1 already-sourceless
-// LIBRARY (_ZN7QStringD1Ev @0x0003ca10, 36B, note 'Qt 4.8.6').
+// LIBRARY (_ZN7QStringD1Ev @0x0003ca10, 36B, note 'Qt 4.8.6')
+// + 2 D0 dtors bound to ff_batch7_dtors.cpp (_ZN14SelectFilamentD0Ev
+// @0x00119890 + _ZN8LanguageD0Ev @0x00127138, 18B each) -- emission
+// overlap only, VA ownership stays with the sibling TU.
 // 0 no-row candidates, 0 new LIBRARY rows: Qt 4.8.6 is DT_NEEDED
 // and these VAs are first-party FUNCTION orphans, never LIBRARY.
+// Toolchain-archive cross-check (Linaro 4.9.4 libstdc++.a): its
+// only 5 target matches (170B) are already-recorded LIBRARY rows
+// (@0x00033054/0x00033184 .part.2/.part.3, @0x00042fec, plus
+// std::ctype do_widen/do_narrow @0x0005dbd0/0x001f3370 mis-noted
+// 'Qt 4.8.6' in the toml -- toml owner to retag to libstdc++);
+// libgcc.a matches 0. Upstream flag-grid probes (zlib -O3, qrencode
+// -O2, rtmpdump -O2, tinyxml2 -O0 -fPIC -fno-exceptions) likewise
+// hit only already-recorded LIBRARY rows, 0 FUNCTION conflicts.
 // The 13 orphans carry size+cflags+RELOC+similarity only (no
 // file/kind/symbol/name); binding them is the toml owner's
 // `source register`/rename lane from the SYMBOL anchors below.

@@ -45,6 +45,13 @@
 // -O2); the flag-split tail in ff_batch11_print_wifi.cpp cannot
 // merge here without breaking codegen (above), so no code
 // moves in this lane.
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only, at
+// -O2 -std=gnu++11): 14 matched (10 EXACT + 4 RELOC, 62B) =
+// exactly the 14 bound first-party FUNCTION rows above; 0
+// no-row candidates, 0 LIBRARY rows emitted (stub-Qt TU, Qt
+// 4.8.6 is DT_NEEDED). Never --apply from this TU (would
+// mis-tag all 14 FUNCTION rows LIBRARY); per-file `rebrew test`
+// 10 EXACT + 4 RELOC unchanged.
 // Hand-rolled QString stub (one Data* d,
 // 4B on ARM32; Qt 4.8.6 QString::Data is the refcounted string
 // header, cf. ff_batch10_ui_core.cpp canonical stub) kept over

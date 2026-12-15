@@ -105,7 +105,7 @@ class XMLVisitor;
 // Consolidation: rename to tinyxml2_oss.cpp needs a new file +
 // toml rebind (10 sourceless rows above) outside allowed paths;
 // bodies stay VA-ordered within this single -O0 -fPIC TU.
-// LIBRARY audit 2026-12-14 (rebrew 6.154.0, --dry-run only):
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only):
 // upstream `match-lib --source-dir
 // ../../third_party/aliyun-oss-cpp-sdk/sdk/src/external/tinyxml2/tinyxml2.cpp
 // --include ../../third_party/aliyun-oss-cpp-sdk/sdk/src/external
