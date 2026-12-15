@@ -729,7 +729,17 @@ void NetworkWifi::enableSwitch()
 // (flashforge_app_extra.cpp|moc_network_wifi.cpp). Declaration
 // above stays (no body emitted from this TU). Meta evidence:
 // _ZL30qt_meta_stringdata_NetworkWifi @0x3d9078 (563B),
-// _ZL24qt_meta_data_NetworkWifi @0x3d92ac (520B, 23 methods).
+// _ZL24qt_meta_data_NetworkWifi @0x3d92ac (520B, 23 methods):
+// revision 6, 23 methods (1 signal sig_hideOneLableDialog index 0
+// activated with null argv), 22 slots. staticMetaObject
+// (_ZN11NetworkWifi16staticMetaObjectE @0x3d9068, 16B) =
+// {&QDialog::staticMetaObject 0x6a14c8, stringdata, data,
+// _ZN11NetworkWifi25staticMetaObjectExtraDataE @0x3d95d8 (8B,
+// sec15; word[3] verified in file bytes, and 0x3d94d0 is
+// _ZTV11NetworkWifi, 264B)}. Case 3 (no-arg overload) constructs
+// QString("") from the empty .rodata string @0x3a7d10. Case 2/14
+// pass (*reinterpret_cast<QString*>(_a[1])) by value. Cases
+// 8/9/10/22 pass QTableWidgetItem* / int from _a[1].
 
 // ============================================================
 // SetTempDialog
