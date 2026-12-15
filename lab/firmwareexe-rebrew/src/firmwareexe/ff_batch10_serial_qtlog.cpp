@@ -243,6 +243,11 @@ public:
     // (ctor TU, cf. moc_meta_object.cpp metaObject()): definition
     // owned by moc TU.
     static const QMetaObject staticMetaObject;
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData; // 8B .rodata {0,0} sec15 @0x3d7bb8 GLOBAL HIDDEN (SMO word3); cf. include/classes/Serial.h
     int m_fd;                    // +0x08
     std::string m_dev;           // +0x0c
     std::string m_s2;            // +0x10
