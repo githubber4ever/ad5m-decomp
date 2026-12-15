@@ -724,6 +724,7 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~CameraFacade();
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B) // _ZN12CameraFacade25staticMetaObjectExtraDataE 8B GLOBAL HIDDEN .rodata sec15 @0x3e5f38 (SMO word3)
 };
 
 namespace ffsdk {
@@ -1015,6 +1016,7 @@ public:
     QMutex m_cameraMutex;       // +0x1f4 (4B d-pointer)
 
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B) // _ZN8Settings25staticMetaObjectExtraDataE 8B GLOBAL HIDDEN .rodata sec15 @0x3d6018 (SMO word3)
     static QString tr(const char *s, const char *c = 0) { return staticMetaObject.tr(s, c, 0); }
     // _ZN8Settings12instSettingsE: OBJECT GLOBAL 4B .bss @0x6a190c
     // (stock _GLOBAL__sub_I__ZN8Settings12instSettingsE @0x35c21);
@@ -1145,6 +1147,7 @@ public:
     int m_minTemp;      // +0x1c
     int m_curTemp;      // +0x20
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B) // _ZN10CustomTemp25staticMetaObjectExtraDataE 8B GLOBAL HIDDEN .rodata sec15 @0x3df6d8 (SMO word3)
     // _ZTV10CustomTemp @0x3df5d0 (264B) slots 0-4 overrides;
     // declaration-only (bodies in moc/dtor TUs). Signal index 0
     // below matches qt_meta_data_CustomTemp @0x3df3f8 (440B,

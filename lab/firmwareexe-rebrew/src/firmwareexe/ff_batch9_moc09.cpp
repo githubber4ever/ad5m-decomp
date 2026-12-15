@@ -183,6 +183,7 @@ public:
     // License::metaObject), matching sibling moc TUs (moc10/moc19);
     // was undeclared, unlike Serial in ff_batch10_serial_qtlog.cpp.
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B) // _ZN7License25staticMetaObjectExtraDataE 8B GLOBAL HIDDEN .rodata sec15 @0x3e19e0 (SMO word3)
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };

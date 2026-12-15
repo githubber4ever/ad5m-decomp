@@ -109,6 +109,7 @@ public:
 class SerialObject : public QObject {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B) // _ZN12SerialObject25staticMetaObjectExtraDataE 8B GLOBAL HIDDEN .rodata sec15 @0x3d8250 (SMO word3)
     void sendPrintPersent(float _t1, bool _t2);
     void showSerialError(QString _t1, QString _t2, bool _t3);
     void printCancel();
