@@ -74,13 +74,14 @@ struct QMetaObject {
 // = _ZTI12QApplication): only the qt_metacall slot reachable from
 // GlobalApplication::qt_metacall matters here, and stock calls it
 // via PLT direct call (@0x26e05a blx 0x314b8), not a vtable slot.
+class QObjectData;
 class QObject {
 public:
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *name);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~QObject();
-    void *d_ptr; // +0x04 QObjectData*
+    QObjectData *d_ptr; // +0x04 (Qt 4.8.6 qobject.h; was void*, same 4B slot)
 };
 
 // Stock: QDialog derives QWidget; QWidget : QObject+QPaintDevice

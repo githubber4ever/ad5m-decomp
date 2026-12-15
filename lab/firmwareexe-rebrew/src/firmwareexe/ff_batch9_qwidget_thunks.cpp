@@ -38,6 +38,20 @@
 // matches, so keep stubs here (cf. ff_batch7_ui.cpp widget
 // stubs); QObject d_ptr@+0x04 and QPaintDevice painters
 // (ushort, qpaintdevice.h) are the offset-verified fragments.
+struct QMetaObject {
+    const QMetaObject *superdata;
+    const char *stringdata;
+    const unsigned int *data;
+    const void *extraData;
+    enum Call {
+        InvokeMetaMethod, ReadProperty, WriteProperty, ResetProperty,
+        QueryPropertyDesignable, QueryPropertyScriptable,
+        QueryPropertyStored, QueryPropertyEditable, QueryPropertyUser,
+        CreateInstance
+    };
+    static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
+};
+class QObjectData;
 class QObject {
 public:
     // Stock virtual order per _ZTV7QObject/_ZTV10MainWindow (and
@@ -49,14 +63,20 @@ public:
     // vtables. No virtual call in this TU goes through these
     // slots (only _ZThn8_ dtor thunks are anchored), so thunk
     // codegen must stay RELOC-identical -- verified by rebrew test.
-    struct QMetaObjectStub {
-        enum Call { InvokeMetaMethod = 0 };
-    };
-    virtual const QMetaObjectStub *metaObject() const;
+    // Canonical 16B QMetaObject (superdata/stringdata/data/extraData)
+    // + full Call enum: the former nested QMetaObjectStub::Call
+    // mangled qt_metacall to the phantom
+    // _ZN7QObject11qt_metacallENS_15QMetaObjectStub4CallEiPPv
+    // (absent from firmwareExe .symtab; stock is
+    // _ZN7QObject11qt_metacallEN11QMetaObject4CallEiPPv). d_ptr is
+    // QObjectData* per Qt 4.8.6 qobject.h (was void* here, same 4B
+    // slot at +0x04, conflicting type spelling vs mqtt_update_mgr.cpp
+    // canonical stub).
+    virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *name);
-    virtual int qt_metacall(QMetaObjectStub::Call _c, int _id, void **_a);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~QObject();
-    void *d_ptr; // +0x04 QObjectData* (qobject.h, after vptr)
+    QObjectData *d_ptr; // +0x04 (qobject.h, after vptr)
 };
 
 class QPaintDevice {

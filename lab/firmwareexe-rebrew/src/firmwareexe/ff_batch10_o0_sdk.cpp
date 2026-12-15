@@ -151,6 +151,27 @@ bool regex_search(const std::basic_string<charT, ST, SA> &s,
 
 } // namespace boost
 
+// Stock tm_zip_s is ::tm_zip_s (minizip zip.c, global scope), not
+// ffsdk::tm_zip_s: binary symbol
+// _ZN5ffsdk7ZipImpl8fileTimeERKSsR8tm_zip_s @0x27d5cc (definition in
+// ff_batch9_o0_sdk2.cpp, same global spelling) demangles with
+// ::tm_zip_s&. Declaring it inside namespace ffsdk below mangled
+// ZipImpl::fileTime calls to the phantom
+// _ZN5ffsdk7ZipImpl8fileTimeERKSsRNS_8tm_zip_sE (absent from
+// .symtab). Declared here at global scope (36B layout); unqualified
+// uses inside namespace ffsdk resolve to ::tm_zip_s.
+struct tm_zip_s {
+    unsigned int tm_sec;
+    unsigned int tm_min;
+    unsigned int tm_hour;
+    unsigned int tm_mday;
+    unsigned int tm_mon;
+    unsigned int tm_year;
+    unsigned int tm_unused1;
+    unsigned int tm_unused2;
+    unsigned int tm_unused3;
+};
+
 namespace ffsdk {
 
 struct DeviceEvent; // ffsdk::DeviceEvent (ffsdk.cpp); param type of
@@ -191,18 +212,6 @@ struct unz_global_info_s {
     unsigned long size_comment;
 };
 typedef struct unz_global_info_s unz_global_info;
-
-struct tm_zip_s {
-    unsigned int tm_sec;
-    unsigned int tm_min;
-    unsigned int tm_hour;
-    unsigned int tm_mday;
-    unsigned int tm_mon;
-    unsigned int tm_year;
-    unsigned int tm_unused1;
-    unsigned int tm_unused2;
-    unsigned int tm_unused3;
-};
 
 struct unz_file_info_s {
     unsigned int version_made_by;      /* +0x00 */
