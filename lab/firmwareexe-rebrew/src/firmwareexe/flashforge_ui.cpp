@@ -7,7 +7,7 @@
 // rebinding file= entries in rebrew-functions.toml (outside this
 // lane's writable scope) and must not merge -O0 ffsdk TUs with
 // -O2 Qt TUs. This TU keeps only its residual bound VAs, in strict
-// VA order (verified monotonic: 55 ADDRESS anchors, no duplicates).
+// VA order (verified monotonic: 57 ADDRESS anchors, no duplicates).
 // Class blocks (original .o by .symtab STT_FILE/VA contiguity):
 // MqttManager::MqttCallback residual (delivery_complete @0x3d1c8 is
 // VA-interior to mqttManager.cpp's MqttManager span
@@ -23,7 +23,7 @@
 // (getAppConnection @0x1b1108) and Guider* residuals. None of
 // these blocks may absorb sibling-bound VAs without a toml
 // rehome; do not hand-edit toml or duplicate ADDRESS anchors.
-// Flag audit (2026-12-14): this TU's 55 rows carry no per-row
+// Flag audit (2026-12-14): this TU's 57 rows carry no per-row
 // cflags in rebrew-functions.toml (project-default -O2 from
 // rebrew-project.toml, no -ffunction-sections/-std pin), unlike
 // ff_batch10_ui_core.cpp (-O2 -std=gnu++11 -ffunction-sections,
@@ -42,7 +42,7 @@
 // absorbs this file, and every move needs a toml rehome plus a
 // new target file, both outside this lane's scope. Blocks stay
 // in VA order here; do not absorb sibling blocks without rehome.
-// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): zero LIBRARY rows bound here (55 FUNCTION first-party rows);
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): zero LIBRARY rows bound here (57 FUNCTION first-party rows);
 // toolchain-archive probes (libstdc++.a 5/170B already LIBRARY,
 // libc_nonshared.a 5/96B untomled, libgcc.a 0; upstream source-dir
 // dry-runs zlib 29/-O3, libqrencode 32/-O2, librtmp 56/-O2,
