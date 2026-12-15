@@ -33,18 +33,19 @@
 // moc_maintenanceDialog.cpp -> moc_maintenance_dialog.cpp
 // conflict-free (5/5 matched, -O2-only, movable here
 // 0x0026df4c/0x0026df64; companions bound in moc_meta_object.cpp/
-// moc_metacast.cpp/moc_metacall.cpp), yet no `rebrew` binary is
-// on PATH here and folding companions in would duplicate bound
-// VAs, so this TU stays as the 2-anchor .part.0/non-.part split
-// until a toml-scoped lane rehomes all five. Bodies unchanged;
-// re-verified by direct Linaro 4.9.4 compile at stock sizes.
-// Re-probed 2026-12-15 (rebrew 6.154.0 on PATH via .venv): short-name
-// rehome dry-runs as same-file no-op for both anchors, but a live
-// member rehome rewrites the toml symbol to _qt_static_metacall
-// (cf. global_domain_manager.cpp barrier) and folding the three
-// companions in needs moc_meta_object.cpp (in scope, but its
-// metaObject body does not define qt_static_metacall) plus
-// moc_metacast.cpp/moc_metacall.cpp (outside scope). No VA moved.
+// moc_metacast.cpp/moc_metacall.cpp), yet rebrew 6.154.0 (on
+// PATH via .venv) refuses the member rehome (same-file dry-run
+// for 0x0026df4c: "does not define
+// MaintenanceDialog::qt_static_metacall") and folding companions
+// in would duplicate bound VAs, so this TU stays as the
+// 2-anchor .part.0/non-.part split until a toml-scoped lane
+// rehomes all five. Bodies unchanged; re-verified by direct
+// Linaro 4.9.4 compile at stock sizes.
+// Re-probed 2026-12-15 (rebrew 6.154.0 on PATH via .venv): same
+// refusal as above stands; folding the three companions in
+// needs moc_meta_object.cpp (its metaObject body does not
+// define qt_static_metacall) plus moc_metacast.cpp/
+// moc_metacall.cpp (outside scope). No VA moved.
 
 #include <stdint.h>
 #include <stddef.h>

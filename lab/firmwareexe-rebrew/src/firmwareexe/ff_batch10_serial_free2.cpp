@@ -66,9 +66,11 @@
 // CrashBacktrace.cpp -> crashbacktrace.cpp as conflict-free
 // (5/5 matched, -O2-only, movable 0xcd1c4/0xcd284/0xcd2e8/0xcd328/
 // 0xcd3b4 across ff_batch10_serial_free2.cpp:3 + ff_batch9_app_o2.cpp:1
-// + ff_batch9_free_funcs.cpp:1), yet no `rebrew` binary is on PATH
-// here and the toml CLI refuses .cpp rebinds (see ff_batch8_config_get.cpp
-// / ff_batch9_moc08.cpp notes above), so splitting section 1 into its own
+// + ff_batch9_free_funcs.cpp:1), yet rebrew 6.154.0 (on PATH via .venv)
+// still refuses C++-member rehome/bind-source (see
+// ff_batch8_config_get.cpp / ff_batch9_moc08.cpp notes below;
+// free-func section-1 rows rehome same-file as a no-op dry-run),
+// so splitting section 1 into its own
 // TU would orphan its 3 bound rows. Same barrier blocks the
 // single-function sections 2-5 (Wifi exec_cmd_get_output 1 of 59,
 // QrencodeApp convertToGrayImage 1 of 30, Base64 1 of 3,
@@ -82,10 +84,12 @@
 // bodies unchanged. Re-verified by direct Linaro 4.9.4 compile:
 // all 15 anchors present at stock sizes (13 bound above + the 2
 // sourceless AliLiveUrlGenerator RELOC rows @0x262bc0/0x262f3c).
-// Re-probed 2026-12-15 (this run): same CrashBacktrace/
-// moc_selectDialog plans still need toml writes + new TU paths
-// outside this lane's scope (`rehome --dry-run` to new TU:
-// "is not a file"); sections 1-5 stay. Verified this run:
+// Re-probed 2026-12-15 (this run, rebrew 6.154.0 via .venv):
+// same-file rehome dry-runs are no-ops for the section-1 free
+// functions (0xcd1c4/0xcd328/0xcd3b4) but member rows are refused
+// ("does not define ...::exec_cmd_get_output" etc.) and
+// split-offs still need toml writes + new TU paths outside this
+// lane's scope; sections 1-5 stay. Verified this run:
 // 15/15 RELOC (rebrew test --no-promote).
 
 // ============================================================
