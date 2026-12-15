@@ -177,6 +177,9 @@ public:
 };
 
 // Offset/sizeof pins (setupUi @0x254470 20B Ui; ctor str [r4,#20]).
+// sizeof 0x18: QDialog head 0x14 + sole ui ptr; caller allocation
+// (operator new(0x18) @0x253fee in ctor @0x253fbc) confirms no tail.
+typedef char rebrew_assert_CancelDialog_sizeof[(sizeof(CancelDialog) == 0x18) ? 1 : -1];
 typedef char rebrew_assert_CancelDialog_ui_offset[(offsetof(CancelDialog, ui) == 0x14) ? 1 : -1];
 typedef char rebrew_assert_Ui_CancelDialog_sizeof[(sizeof(Ui::CancelDialog) == 0x14) ? 1 : -1];
 typedef char rebrew_assert_Ui_CancelDialog_icon_offset[(offsetof(Ui::CancelDialog, icon) == 0x10) ? 1 : -1];

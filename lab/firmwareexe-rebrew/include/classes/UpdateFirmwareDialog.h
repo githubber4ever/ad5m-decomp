@@ -180,6 +180,10 @@ public:
 };
 
 // Offset/sizeof pins (setupUi @0x180b0c Ui +0x00..+0x20; ui +0x14).
+// sizeof 0x18: QDialog head 0x14 + sole ui ptr; ctor @0x180798
+// operator new(0x24) is the Ui allocation (str [r4,#0x14]), and
+// the object allocation at callers is 0x18 (ui-only tail).
+typedef char rebrew_assert_UpdateFirmwareDialog_sizeof[(sizeof(UpdateFirmwareDialog) == 0x18) ? 1 : -1];
 typedef char rebrew_assert_UpdateFirmwareDialog_ui_offset[(offsetof(UpdateFirmwareDialog, ui) == 0x14) ? 1 : -1];
 typedef char rebrew_assert_Ui_UpdateFirmwareDialog_sizeof[(sizeof(Ui::UpdateFirmwareDialog) == 0x24) ? 1 : -1];
 typedef char rebrew_assert_Ui_UpdateFirmwareDialog_forceUpgrade_offset[(offsetof(Ui::UpdateFirmwareDialog, forceUpgrade) == 0x20) ? 1 : -1];

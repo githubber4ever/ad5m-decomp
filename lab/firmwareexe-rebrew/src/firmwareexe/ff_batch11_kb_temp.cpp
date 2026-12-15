@@ -1955,37 +1955,105 @@ void ExtruderTypeInfo::on_btnType4_pressed()
 // cf. ff_batch7_extra.cpp dialog D1 pattern). File strings verified
 // in .rodata (__func__ objects @0x3cc790/~ErrorDialog,
 // 0x3b0724/~LoadFilament, 0x3b0d74/~UnloadFilament); inst globals
-// @0x6a24d0/@0x6a207c/@0x6a2090, ui@+0x14. Load/Unload D1 also
+// @0x6a24d0/@0x6a207c/@0x6a2090,
+// ui@+0x14. Load/Unload D1 also
 // disconnects m_timer @0x32114 (QObject::disconnect PLT) before
 // deleting it; the m_serial slot at this+0x10 is the timer's own
 // virtual disconnect in both VAs. Empty ~Class() stubs in
 // moc_metacall.cpp are vtable-only; these are the real bodies
 // pending toml-owner binding. ---
-struct Ui_ErrorDialog {};
-struct Ui_LoadFilament {};
-struct Ui_UnloadFilament {};
+// Canonical Ui types (scoped headers): Ui::ErrorDialog 20B
+// (include/classes/ErrorDialog.h: widget/title/close/label/icon
+// +0x00..+0x10, setupUi @0x236d60); Ui::LoadFilament /
+// Ui::UnloadFilament complete tails per include/classes/
+// LoadFilament.h (ui +0x14..m_filType +0x40, sizeof 0x44) and
+// ff_batch11_dialogs.cpp UnloadFilament twin (ui +0x14,
+// m_timer +0x18, m_serial +0x1c, m_targetTemp +0x20,
+// m_retryCount +0x24, m_elapsedSec +0x28, m_isIdle +0x2c,
+// pad_2d +0x2d..+0x33, m_state +0x34; UnloadFilament.h carries
+// no data members, tail from canonical dialogs TU). Former
+// `struct Ui_* {}` empty stubs + pad0 hid these offsets; bodies
+// below touch only ui/m_timer/inst* (all already at evidenced
+// offsets), so the spelling change is layout-identical.
+namespace Ui {
+struct ErrorDialog {
+    QWidget *widget;     // +0x00 "widget" (setupUi @0x236d60)
+    QLabel *title;       // +0x04 "title"
+    QToolButton *close;  // +0x08 "close"
+    QLabel *label;       // +0x0c "label"
+    QLabel *icon;        // +0x10 "icon"
+};
+struct LoadFilament {
+    uint8_t pad_00[0x08];
+    QWidget *close;              // +0x08 (setupUi @0x11bdf0)
+    QLabel *description;         // +0x0c
+    QPushButton *showFilamentType; // +0x10
+    QPushButton *start;          // +0x14
+    QWidget *labelImage;         // +0x18
+    QWidget *step1;              // +0x1c "step1"
+    QWidget *step2;              // +0x20 "step2"
+    QWidget *step3;              // +0x24 "step3"
+    QWidget *again;              // +0x28
+};
+struct UnloadFilament {
+    uint8_t pad_00[0x08];
+    QWidget *close;              // +0x08 (setupUi @0x120768)
+    QLabel *description;         // +0x0c
+    QWidget *showFilamentType;   // +0x10
+    QPushButton *start;          // +0x14
+    QWidget *labelImage;         // +0x18
+    QWidget *tipFilament;        // +0x1c
+    QWidget *filamentWidget;     // +0x20
+    QPushButton *btnPA_CF;       // +0x24 "btnPA_CF"
+    QPushButton *btnPETG;        // +0x28 "btnPETG"
+    QPushButton *btnPA;          // +0x2c "btnPA"
+    QPushButton *btnPAHT;        // +0x30 "btnPAHT"
+    QPushButton *btnPLA;         // +0x34 "btnPLA"
+    QPushButton *btnPET_CF;      // +0x38 "btnPET_CF"
+    QPushButton *btnPETG_CF;     // +0x3c "btnPETG_CF"
+    QPushButton *btnPLA_CF;      // +0x40 "btnPLA_CF"
+    QPushButton *btnABS;         // +0x44 "btnABS"
+    QWidget *defineType;         // +0x48 "defineType"
+    QWidget *step;               // +0x4c
+};
+}
 class ErrorDialog : public QDialog {
 public:
     void *pad0[(0x14 - sizeof(QDialog)) / sizeof(void *)];
-    Ui_ErrorDialog *ui; // +0x14
+    Ui::ErrorDialog *ui; // +0x14
     static ErrorDialog *instErrorDialog;
     virtual ~ErrorDialog();
 };
 class LoadFilament : public QWidget {
 public:
     void *pad0[(0x14 - sizeof(QWidget)) / sizeof(void *)];
-    Ui_LoadFilament *ui;    // +0x14
+    Ui::LoadFilament *ui;    // +0x14
     QTimer *m_timer;        // +0x18
     SerialObject *m_serial; // +0x1c
+    int m_targetTemp;       // +0x20 (LoadFilament.h; ctor store)
+    int m_retryCount;       // +0x24 (doLoadProgress ++,>2)
+    int m_elapsedSec;       // +0x28 (doLoadProgress ++/s)
+    bool m_isIdle;          // +0x2c
+    uint8_t pad_2d[0x34 - 0x2d]; // +0x2d..+0x33 alignment pad
+    int m_state;            // +0x34
+    int m_stateCountdown;   // +0x38 (initWidget=40 @0x11abb8)
+    int m_extrudeAmount;    // +0x3c (=0x12c @0x11a638)
+    int m_filType;          // +0x40 Filament_Type (showFilamentType store; int-sized here, no enum needed for D1)
     static LoadFilament *instLoadFilament;
     virtual ~LoadFilament();
 };
 class UnloadFilament : public QWidget {
 public:
     void *pad0[(0x14 - sizeof(QWidget)) / sizeof(void *)];
-    Ui_UnloadFilament *ui;  // +0x14
+    Ui::UnloadFilament *ui;  // +0x14
     QTimer *m_timer;        // +0x18
     SerialObject *m_serial; // +0x1c
+    int m_targetTemp;       // +0x20 (ff_batch11_dialogs.cpp twin)
+    int m_retryCount;       // +0x24 (doLoadProgress @0x11e91c ++,>2)
+    int m_elapsedSec;       // +0x28 (doLoadProgress @0x11e91c ++/s)
+    bool m_isIdle;          // +0x2c
+    uint8_t pad_2d[0x34 - 0x2d]; // +0x2d..+0x33 alignment pad
+    int m_state;            // +0x34
     static UnloadFilament *instUnloadFilament;
     virtual ~UnloadFilament();
 };

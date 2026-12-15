@@ -48,12 +48,27 @@ public:
     // _ZL41qt_meta_stringdata_RecoveryProgressDialog @0x3e7428 24B
     // .rodata.
     static RecoveryProgressDialog *instRecoveryProgressDialog;
-    // Layout (canonical ff_batch7_ui.cpp): UiRecoveryProgress* ui
-    // +0x14 (setupUi @0x253708), int m_max +0x18 (setValue @0x253040
-    // divides by [this,#0x18]; ctor stores 100 at +0x18). Zero meta
-    // methods, so setLabelText/setValue are plain (non-slot) helpers.
+    // Layout: Ui* ui +0x14 (setupUi @0x253708), int m_max +0x18
+    // (setValue @0x253040 divides by [this,#0x18]; ctor stores 1
+    // at +0x18 @0x2535f6, progressBar setMaximum(100) @0x253608),
+    // then two QString members +0x1c/+0x20: ctor stores
+    // QString::shared_null (0x6a1598) + ldrex-inc into
+    // [this,#0x1c]/[this,#0x20] @0x253474/@0x253488 (reverse member
+    // init order), D1 derefs/cleans [this,#0x20] then [this,#0x1c]
+    // @0x253356/@0x253372 before QDialog dtor. Names m_text/
+    // m_title follow ctor-arg order (QString text, QWidget*):
+    // second QString (+0x20) is constructed first-initialized
+    // last? Member reverse-destruction proves +0x20 declared
+    // after +0x1c; exact source names unrecovered (no access in
+    // recovered bodies), so evidenced m_text (+0x1c, matches
+    // setLabelText arg) / m_str (+0x20, second ctor QString temp)
+    // are placeholders pending DWARF/name evidence -- offsets/types
+    // are binary-proven, names are not. Zero meta methods, so
+    // setLabelText/setValue are plain (non-slot) helpers.
     Ui::RecoveryProgressDialog *ui; // +0x14
     int m_max;                      // +0x18
+    QString m_text;                 // +0x1c (ctor shared_null @0x253474; D1 @0x253372)
+    QString m_str;                  // +0x20 (ctor shared_null @0x253488; D1 @0x253356)
     RecoveryProgressDialog(QString text, QWidget *parent = 0);
     void setLabelText(QString text);
     void setValue(int value);
@@ -153,9 +168,13 @@ public:
     //   RecoveryProgressDialog::qt_metacall(QMetaObject::Call, int, void**);
 };
 
-// Offset/sizeof pins (setupUi @0x253708 12B Ui; ui +0x14, m_max +0x18).
+// Offset/sizeof pins (setupUi @0x253708 12B Ui; ui +0x14, m_max +0x18,
+// QStrings +0x1c/+0x20; sizeof 0x24 = 0x14 head + 4+4+4+4 tail).
+typedef char rebrew_assert_RecoveryProgressDialog_sizeof[(sizeof(RecoveryProgressDialog) == 0x24) ? 1 : -1];
 typedef char rebrew_assert_RecoveryProgressDialog_ui_offset[(offsetof(RecoveryProgressDialog, ui) == 0x14) ? 1 : -1];
 typedef char rebrew_assert_RecoveryProgressDialog_m_max_offset[(offsetof(RecoveryProgressDialog, m_max) == 0x18) ? 1 : -1];
+typedef char rebrew_assert_RecoveryProgressDialog_m_text_offset[(offsetof(RecoveryProgressDialog, m_text) == 0x1c) ? 1 : -1];
+typedef char rebrew_assert_RecoveryProgressDialog_m_str_offset[(offsetof(RecoveryProgressDialog, m_str) == 0x20) ? 1 : -1];
 typedef char rebrew_assert_Ui_RecoveryProgressDialog_sizeof[(sizeof(Ui::RecoveryProgressDialog) == 0x0c) ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_RECOVERYPROGRESSDIALOG_H
