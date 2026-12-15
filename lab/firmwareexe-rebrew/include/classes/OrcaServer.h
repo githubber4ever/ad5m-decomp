@@ -12,13 +12,22 @@
 // (Icon_Type_0/1/2). Spelled locally (not #included) so this
 // header stays includable without ConfirmDialog.h's own
 // ARM32-only offset asserts; do not redefine in includers.
-#ifndef REBREW_ICON_TYPE_DEFINED
+// ConfirmDialog.h defines Icon_Type unguarded, so a local
+// re-spelling collides in the Orca-first order. On ARM32 (its
+// asserts' target) include it instead of respelling; elsewhere
+// keep the local enum and skip when ConfirmDialog.h came first
+// (its LP64 asserts fail standalone in any case).
+#if !defined(REBREW_ICON_TYPE_DEFINED) && !defined(REBREW_SCAFFOLD_CONFIRMDIALOG_H)
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
+#include "ConfirmDialog.h"
+#else
 #define REBREW_ICON_TYPE_DEFINED
 enum Icon_Type {
     Icon_Type_0 = 0,
     Icon_Type_1 = 1,
     Icon_Type_2 = 2
 };
+#endif
 #endif
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e5bac) & vtable (_ZTV @ 0x003e5bb8)
