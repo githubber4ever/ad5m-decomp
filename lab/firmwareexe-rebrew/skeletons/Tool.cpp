@@ -88,7 +88,7 @@ QString Tool::strToUtf_8(const QString &str)
             ++i;
         }
     }
-    return QString::fromAscii(buf, -1);
+    return QString(buf);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0015bc40
@@ -128,6 +128,8 @@ int vpclose(FILE *fp);
 // SYMBOL: _Z6vpopenPKcS0_
 FILE *vpopen(const char *cmd, const char *mode)
 {
+    FILE *fp = 0;
+    pid_t pid;
     if (!((mode[0] == 'r' || mode[0] == 'w') && mode[1] == '\0')) {
         errno = EINVAL;
         return 0;
@@ -141,35 +143,12 @@ FILE *vpopen(const char *cmd, const char *mode)
     int fd[2];
     if (pipe(fd) != 0)
         return 0;
-    pid_t pid = vfork();
+    pid = vfork();
     if (pid < 0)
         return 0;
-    if (pid == 0) {
-        // child: read-end -> stdin (dup2(fd[0],0)); write-end -> stdout
-        // (dup2(fd[1],1)), per stock @0x15bd36..0x15be5e (dup2 targets
-        // 0/1, single close after dup2 when != target, loop from 0).
-        if (mode[0] == 'r') {
-            close(fd[1]);
-            if (fd[0] != 0) {
-                dup2(fd[0], 0);
-                close(fd[0]);
-            }
-        } else {
-            close(fd[0]);
-            if (fd[1] != 1) {
-                dup2(fd[1], 1);
-                close(fd[1]);
-            }
-        }
-        for (int i = 0; i < vpopen_statics.maxfd; ++i) {
-            if (vpopen_statics.childpid[i] > 0)
-                close(i);
-        }
-        execl("/bin/sh", "sh", "-c", cmd, (char *)0);
-        _exit(127);
-    }
+    if (pid == 0)
+        goto child;
     // parent
-    FILE *fp;
     if (mode[0] == 'r') {
         close(fd[1]);
         fp = fdopen(fd[0], mode);
@@ -177,6 +156,32 @@ FILE *vpopen(const char *cmd, const char *mode)
         close(fd[0]);
         fp = fdopen(fd[1], mode);
     }
+    goto done;
+child:
+    // child (stock @0x15bd36..0x15be5e): mode 'r' -> close(fd[1])+
+    // dup2(fd[0],0); else close(fd[0])+dup2(fd[1],1) (each dup2 guarded
+    // fd!=target, single close of source after dup2), then close
+    // inherited childpid fds, execl("/bin/sh","sh","-c",cmd,0), _exit(127).
+    if (mode[0] == 'r') {
+        close(fd[1]);
+        if (fd[0] != 0) {
+            dup2(fd[0], 0);
+            close(fd[0]);
+        }
+    } else {
+        close(fd[0]);
+        if (fd[1] != 1) {
+            dup2(fd[1], 1);
+            close(fd[1]);
+        }
+    }
+    for (int i = 0; i < vpopen_statics.maxfd; ++i) {
+        if (vpopen_statics.childpid[i] > 0)
+            close(i);
+    }
+    execl("/bin/sh", "sh", "-c", cmd, (char *)0);
+    _exit(127);
+done:
     if (fp == 0)
         return 0;
     vpopen_statics.childpid[fileno(fp)] = pid;
