@@ -117,27 +117,9 @@ public:
     void notifyDeviceRemoved(const DeviceEvent &event);
 };
 
-// Class-owned block (consolidated): CommListener::cmd_default body
-// sits immediately after the CommServer/CommListener declarations
-// above (was orphan comment detached from any class header).
-// VA 0x00272440 is bound in ffsdk.cpp and intentionally carries no
-// ADDRESS annotation here; the definition is kept because this TU
-// drives the -O0 measurement for that VA (see toml source_hash).
-// Symbol: _ZN5ffsdk10CommServer12CommListener11cmd_defaultERKSsiS3_RSs
-int ffsdk::CommServer::CommListener::cmd_default(const std::string &ip, int port,
-                                                  const std::string &cmd, std::string &rsp)
-{
-    char buf[1024];
-    snprintf(buf, 1024, "CMD %s%i ", ip.c_str(), port);
-    rsp = buf;
-    if (!cmd.empty()) {
-        rsp.append(cmd);
-        rsp.append(" ");
-    }
-    rsp.append("Received.\r\n");
-    rsp.append("ok\r\n");
-    return 0;
-}
+// CommListener::cmd_default @0x00272440 has its sole anchored
+// definition in ffsdk.cpp (same -O0 ffsdk family); decl-only here
+// (no duplicate body, no ADDRESS anchor in this TU).
 
 // ADDRESS: FIRMWAREEXE 0x0027284c
 // SYMBOL: _ZN5ffsdk10CommServer19notifyDeviceRemovedERKNS_11DeviceEventE
