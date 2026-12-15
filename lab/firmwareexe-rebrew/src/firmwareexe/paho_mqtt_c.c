@@ -772,10 +772,12 @@ int64_t MQTTTime_difftime(struct timeval new_t, struct timeval old_t)
 
 // Elapsed calls start_clock directly (now is its noinline wrapper)
 // so elapsed keeps stock inlining while writeContinue calls now.
+// Upstream ELAPSED_TIME_TYPE is uint64_t (MQTTTime.h:40), DIFF is
+// int64_t above; same 64-bit ARM32 return pair, signedness only.
 // ADDRESS: FIRMWAREEXE 0x00386cd0
-int64_t MQTTTime_elapsed(struct timeval milliseconds)
+uint64_t MQTTTime_elapsed(struct timeval milliseconds)
 {
-    return MQTTTime_difftime(MQTTTime_start_clock(), milliseconds);
+    return (uint64_t)MQTTTime_difftime(MQTTTime_start_clock(), milliseconds);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00386d30
@@ -999,10 +1001,12 @@ int intcompare(void *a, void *b)
     return *(int *)a == *(int *)b;
 }
 
+// Upstream b64_size_t is unsigned int (Base64.h:26); identical to
+// size_t on ARM32, spelled exactly here.
 // ADDRESS: FIRMWAREEXE 0x00394610
-size_t Base64_decodeLength(const char *in, size_t in_len)
+unsigned int Base64_decodeLength(const char *in, unsigned int in_len)
 {
-    size_t pad = 0;
+    unsigned int pad = 0;
 
     if (in && in_len > 1)
         pad += (in[in_len - 2] == '=' ? 1 : 0);
