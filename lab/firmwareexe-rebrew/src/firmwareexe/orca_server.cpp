@@ -1,8 +1,10 @@
 // OrcaServer cohesive TU (27 anchored bodies, 26 toml-bound
 // rows, -O2): impl subset 0x001e8204-0x001e82b8 (doReName/
 // setUploadProgress/setCurrentDownloadProgress/
-// getCurrentDownloadProgress; remaining orcaServer.cpp impl
-// 0x001e7fdc..0x1f2600 is unmatched elsewhere) + moc signals/
+// getCurrentDownloadProgress) + doLightControl @0x001e7fdc and
+// getStatusString @0x001e82d8 (source-recovered unanchored
+// near-miss bodies below; SIZE registration pending toml lane)
+// + moc signals/
 // metaObject 0x00270378-0x00270628 + qt_static_metacall
 // 0x00270660 + metacast/metacall 0x002714ac/0x002714d8
 // (moc_orcaServer.cpp STT_FILE). qt_meta_stringdata_OrcaServer
@@ -87,8 +89,10 @@ public:
     };
     Data *d;
     QString(const QString &other) : d(other.d) { d->ref.ref(); }
+    QString(const char *ch);
     ~QString() { if (!d->ref.deref()) free(d); }
     static void free(Data *dd);
+    static Data *fromAscii_helper(const char *, int);
 };
 #endif
 
@@ -185,6 +189,8 @@ public:
 class QMainWindow : public QWidget {
 };
 
+enum APIType { APIType_0 = 0 };
+
 class MainWindow : public QMainWindow {
 public:
     // Binary singleton _ZN10MainWindow14instMainWindowE @0x6a1878
@@ -192,6 +198,16 @@ public:
     // No g_mainWindow symbol exists in firmwareExe .symtab.
     static MainWindow *instMainWindow;
     void setPrinterName();
+    void setOpenLed(bool open);
+    int getMainMachineStatus();
+};
+
+// Binary singleton _ZN11ErrorDialog15instErrorDialogE @0x6a24d0
+// (.bss, 4B OBJECT): getStatusString @0x1e82d8 loads it and tests
+// for null only (no member deref); declared pointer-only here.
+class ErrorDialog {
+public:
+    static ErrorDialog *instErrorDialog;
 };
 
 /* Binary _ZL29qt_meta_stringdata_OrcaServer @0x3e5420, 1255B
@@ -266,7 +282,10 @@ static const char qt_meta_stringdata_OrcaServer[] =
 // (0xb8d60, fromAscii @0x3a7d10) at +0x1a8 and doLightControl/
 // doCircleFanControl @0x1e7fdc deref it (+0x14 QString arg);
 // layout bytes only, no member accessed in this TU.
-class SerialObject;
+class SerialObject {
+public:
+    QString sendGcodeCmd(QString cmd, bool wait, APIType type, bool a, bool b);
+};
 
 // httplib::Server subobject footprint: OrcaServer dtor @0x1e8c32
 // calls _ZN7httplib6ServerD1Ev(this+8), and that dtor's last
@@ -343,6 +362,7 @@ public:
     void doPrintSetControl(float _t1, int _t2, int _t3, int _t4);
     void doCameraControl(std::string _t1);
     void doChangeUserInfo(std::string _t1, std::string _t2);
+    std::string getStatusString();
     void setUploadProgress(int cur, int total);
     void setCurrentDownloadProgress(int val);
     void getCurrentDownloadProgress(int &val);
@@ -369,6 +389,20 @@ public:
 };
 
 // OrcaServer impl subset (orcaServer.cpp TU, -O2; VA order).
+// doLightControl @0x001e7fdc (_ZN10OrcaServer14doLightControlESs):
+// candidate 306B vs 262B stock (close-branch QString deref inline
+// vs stock out-of-line D1); anchor+register SIZE pending toml lane.
+void OrcaServer::doLightControl(std::string _t1)
+{
+    if (_t1.compare("open") == 0) {
+        MainWindow::instMainWindow->setOpenLed(true);
+        m_serial->sendGcodeCmd("SET_LED LED=chamber_led WHITE=1", true, APIType_0, false, false);
+    } else if (_t1.compare("close") == 0) {
+        MainWindow::instMainWindow->setOpenLed(false);
+        m_serial->sendGcodeCmd("SET_LED LED=chamber_led WHITE=0", true, APIType_0, false, false);
+    }
+}
+
 // ADDRESS: FIRMWAREEXE 0x001e8204
 // SYMBOL: _ZN10OrcaServer8doReNameESs
 void OrcaServer::doReName(std::string name)
@@ -402,6 +436,35 @@ void OrcaServer::getCurrentDownloadProgress(int &val)
     m_progressMutex.lock();
     val = m_downloadProgress;
     m_progressMutex.unlock();
+}
+
+// getStatusString @0x001e82d8 (_ZN10OrcaServer15getStatusStringEv):
+// candidate 348B vs 360B stock; anchor+register SIZE pending toml lane.
+std::string OrcaServer::getStatusString()
+{
+    if (ErrorDialog::instErrorDialog)
+        return std::string("error");
+    switch (MainWindow::instMainWindow->getMainMachineStatus()) {
+    case 0: return std::string("ready");
+    case 1: return std::string("busy");
+    case 2: return std::string("pause");
+    case 3: return std::string("pausing");
+    case 4: return std::string("canceling");
+    case 5: return std::string("printing");
+    case 6: return std::string("heating");
+    case 7: return std::string("printing");
+    case 8: return std::string("error");
+    case 9: return std::string("cancel");
+    case 10: return std::string("calibrate_doing");
+    case 11: return std::string("ready");
+    case 12: return std::string("ready");
+    case 13: return std::string("completed");
+    case 14: return std::string("downloading");
+    case 15: return std::string("cloud_slicing");
+    case 16: return std::string("sending");
+    case 17: return std::string("unzipping");
+    default: return std::string("ready");
+    }
 }
 
 // moc_orcaServer.cpp TU (-O2; VA order): metaObject/signals/metacall.
