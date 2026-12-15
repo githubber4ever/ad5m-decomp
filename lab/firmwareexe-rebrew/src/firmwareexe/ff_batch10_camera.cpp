@@ -5,6 +5,10 @@
 #include <sys/stat.h>
 #include <sys/time.h>
 #include <sys/ioctl.h>
+#include <sys/mman.h>
+#include <errno.h>
+#include <string.h>
+#include <stdlib.h>
 #include <iostream>
 #include <string>
 
@@ -34,6 +38,12 @@ static const char *__attribute__((used)) s_camera10_rodata_anchor_fn() { return 
 // via the __has_include branch below).
 // Per-file `rebrew test src/firmwareexe/ff_batch10_camera.cpp
 // --no-promote` passes all 7 RELOC (164/296/262/420/504/548/564B).
+// startCaptureImageError 0x21f4a8 (672B) verified RELOC via
+// one-off --symbol/--size/--cflags Qt-include test 2026-12-15;
+// getCameraFrameFormat 0x21f748 + setCameraFrameFormat 0x21fb14
+// bodies added same day are ADDRESS-only pending SIZE register
+// backfill (setCameraFrameFormat still near-miss: width/height
+// load pairing + cold-block layout, obj 480 vs 476B).
 // Do not hand-edit toml. Class stub reconciled with camera_ui.cpp
 // (fuller InputCamera). InputCamera.cpp TU provenance (25 matched
 // functions: 14 in camera_ui.cpp, 7 here, 2 in flashforge_ui.cpp,
@@ -355,6 +365,10 @@ public:
     void stopCameraThread();
     void transforImageError(bool error);
     int getCameraCaptureFps();
+    int startCaptureImageError();
+    int setCameraFrameFormat();
+    int getCameraFrameFormat();
+    int closeCameraDevice();
 };
 
 // ADDRESS: FIRMWAREEXE 0x0021dcfc
@@ -435,6 +449,66 @@ int InputCamera::getCameraCaptureFps()
     } else {
         qCritical() << "../source/videoStreamer/InputCamera.cpp" << __func__ << "Unable to get fps.";
         ret = -1;
+    }
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0021f4a8
+// SYMBOL: _ZN11InputCamera22startCaptureImageErrorEv
+int InputCamera::startCaptureImageError()
+{
+    if (m_fd > 0) {
+        int type = 1;
+        if (ioctl(m_fd, 0x40045613, &type) == -1) {
+            qCritical() << "../source/videoStreamer/InputCamera.cpp" << __func__ << "ioctl VIDIOC_STREAMOFF error: " << strerror(errno);
+        }
+    }
+    if (m_mmapStarts) {
+        struct mmap_start {
+            void *start;
+            size_t length;
+        };
+        munmap(((struct mmap_start *)m_mmapStarts)[0].start,
+               ((struct mmap_start *)m_mmapStarts)[0].length);
+        munmap(((struct mmap_start *)m_mmapStarts)[1].start,
+               ((struct mmap_start *)m_mmapStarts)[1].length);
+        free(m_mmapStarts);
+        m_mmapStarts = 0;
+    }
+    closeCameraDevice();
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0021f748
+// SYMBOL: _ZN11InputCamera19getCameraFrameFormatEv
+int InputCamera::getCameraFrameFormat()
+{
+    qCritical() << "../source/videoStreamer/InputCamera.cpp" << __func__ << "Unable to get format.";
+    int ret = ioctl(m_fd, 0xc0cc5604, &m_fmt);
+    if (ret == -1) {
+        qCritical() << "fmt.type:   " << m_fmt.type;
+        qCritical() << "pix.height: " << m_fmt.height;
+        qCritical() << "pix.width:  " << m_fmt.width;
+        qCritical() << "pix.field:  " << m_fmt.field;
+    }
+    return ret;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0021fb14
+// SYMBOL: _ZN11InputCamera20setCameraFrameFormatEv
+int InputCamera::setCameraFrameFormat()
+{
+    qCritical() << "../source/videoStreamer/InputCamera.cpp" << __func__;
+    m_fmt.pixelformat = 0x47504a4d;
+    m_fmt.width = m_frameWidth;
+    m_fmt.type = 1;
+    m_fmt.height = m_frameHeight;
+    m_fmt.field = 4;
+    int ret = ioctl(m_fd, 0xc0cc5605, &m_fmt);
+    if (ret == -1) {
+        getCameraFrameFormat();
+    } else {
+        ret = 0;
     }
     return ret;
 }
