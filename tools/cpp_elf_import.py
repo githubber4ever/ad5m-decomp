@@ -23,6 +23,13 @@ automatically:
                     and unbound VAs, and emits the exact ``rebrew source
                     rehome`` commands plus per-target verification commands.
                     Never edits sources, metadata, or the toml itself.
+  7. ``next``       — Ranked unmatched first-party candidate queue for the
+                    matching lanes: demangled-owner library filter (Qt /
+                    libstdc++ templates / boost / Json / mqtt / AlibabaCloud
+                    OSS / paho C / rtmp / zlib / libqrencode), clone-suffix
+                    and ``_GLOBAL__sub_I`` exclusion, cohesive owner-cluster
+                    grouping, and ``--min-size``/``--max-size`` banding
+                    (default 16 B..1,500 B per the matching review brief).
 
 Zero third-party dependencies beyond ``pyelftools`` and ``c++filt`` (or
 ``arm-none-eabi-c++filt``).
@@ -428,6 +435,192 @@ def extract_tus(
         for tu in tus:
             tu.functions.sort(key=lambda x: x.va)
     return tus
+
+
+# ---------------------------------------------------------------------------
+# 1c. First-party candidate queue (`next`): unmatched FUNCTIONs by owner
+# ---------------------------------------------------------------------------
+
+# Demangled owners that are third-party library code, never first-party
+# FlashForge FUNCTIONs (route to firmwareexe-library-attribution instead).
+# Matched against ``_demangled_owner`` output (defined below, resolved at
+# call time) plus the raw demangled prefix for free functions. ``Q[A-Z]``
+# covers Qt classes (QList/QMap/QString/...); templated std containers
+# (``std::vector<MainWindowBar>``) carry the first-party type in their
+# arguments, so a blanket ``std::`` owner must still be library — first-party
+# code reaches std templates only via explicit instantiation in a batch TU,
+# which ``tus`` already accounts for under its own TU.
+_LIBRARY_OWNER_PREFIXES = (
+    "std::", "__gnu_cxx::", "boost::", "Json::", "tinyxml2::",
+    "AlibabaCloud::", "mqtt::", "MQTT", "httplib::", "Poco::", "Aws::",
+    "Ui::", "Ui_", "typeinfo", "vtable for",
+)
+_LIBRARY_OWNER_EXACT = {
+    "QObject", "QFreeList", "__cxxabiv1", "__gcov", "_GLOBAL__sub_I",
+    "__libc_csu_init", "__libc_csu_fini",
+    # _demangled_owner strips the return type and leaves bare "std"/"boost"
+    # for free templates (void std::_Destroy<T>(...), T&& std::forward<T>(...)).
+    "std", "boost", "__gnu_cxx", "Json", "mqtt", "httplib", "tinyxml2",
+}
+# Compiler-generated bodies with no hand-matchable source: static-init
+# helpers, atexit callbacks (__tcf_N), allocation stubs, and mangled
+# names c++filt could not demangle (still starting _Z...).
+_COMPILER_GENERATED_PREFIXES = (
+    "__static_initialization_and_destruction_", "__tcf_", "__do_global_",
+    "operator delete", "operator new",
+)
+_CLONE_SUFFIX_RX = re.compile(r"\.(?:isra|part|constprop|clone)\.\d+$")
+_LIBRARY_TU_BASENAMES = {
+    "instances.cpp", "json_reader.cpp", "json_value.cpp", "json_writer.cpp",
+    "jsoncpp.cpp", "tinyxml2.cpp", "async_client.cpp", "rtmp.c", "amf.c",
+    "parseurl.c", "hashswf.c", "log.c",
+}
+# STT_FILE basenames that are unambiguously vendored C libraries even when
+# their functions demangle to plain C names (no owner). First-party C TUs in
+# firmwareExe are none on the Qt/C++ side; ``MainWindow`` etc. are all .cpp.
+_LIBRARY_TU_SUFFIXES = (".cc",)
+
+
+def _is_library_demangled(demangled: str, symbol: str = "") -> bool:
+    """True when a demangled name is third-party library code.
+
+    Covers Qt (``Q*`` owners and free ``operator`` templates), libstdc++
+    (``std::``/``__gnu_cxx::`` owners, incl. return-type-prefixed
+    ``void std::vector<...>``), boost, Json, mqtt/MQTT C API, AlibabaCloud
+    OSS, rtmp, and qrencode free functions. Global-initializer stubs
+    (``_GLOBAL__sub_I*``) are never hand-matchable FUNCTIONs.
+    """
+    dm = demangled or symbol
+    if dm.startswith("_GLOBAL__sub_I"):
+        return True
+    if dm.startswith(_COMPILER_GENERATED_PREFIXES):
+        return True
+    # Undemangled mangled name (c++filt missing/failed): owner unknown,
+    # never queue it as a confident first-party candidate.
+    if symbol.startswith("_Z") and dm == symbol:
+        return True
+    owner = _demangled_owner(dm) or ""
+    # Return-type prefixed: "void std::vector<...>::_M_emplace_back_aux"
+    # _demangled_owner already strips one leading return type at depth 0,
+    # but free-function templates keep the owner in the head; fall through
+    # to prefix checks on the whole string as well.
+    for cand in (owner, dm):
+        if cand.startswith(_LIBRARY_OWNER_PREFIXES):
+            return True
+        if cand in _LIBRARY_OWNER_EXACT:
+            return True
+        # Qt class owner: Q + uppercase (QList, QMap, QString, QWidget...).
+        # First-party FlashForge classes never start with Q followed by
+        # uppercase except the Qt library itself (QrencodeApp is Q+r —
+        # lowercase second letter, correctly kept first-party).
+        # Leaf is at ::-depth 0; rsplit on raw text would take the last
+        # template argument (QList<WIFINAMESPACE::WifiInfo*> -> "WifiInfo*>").
+        # Take the text before the first "<" or "::" at depth 0 instead.
+        leaf = cand
+        for sep in ("<", "::"):
+            idx = leaf.find(sep)
+            if idx != -1:
+                leaf = leaf[:idx]
+        leaf = leaf.strip()
+        # Drop a leading return type ("void QList<...>" style owners are
+        # already stripped by _demangled_owner; dm may still carry it).
+        if " " in leaf:
+            leaf = leaf.rsplit(" ", 1)[-1]
+        if len(leaf) >= 2 and leaf[0] == "Q" and leaf[1].isupper():
+            return True
+    if dm.startswith(("RTMP_", "QRcode_", "qrencode_", "deflate", "inflate")):
+        return True
+    # paho MQTT C free functions (MQTTAsync_create, MQTTClient_publish...)
+    if re.match(r"^MQTT[A-Z]", dm):
+        return True
+    return False
+
+
+def _is_clone_symbol(symbol: str) -> bool:
+    return bool(_CLONE_SUFFIX_RX.search(symbol or ""))
+
+
+def _is_library_tu(tu_file: str) -> bool:
+    name = Path(tu_file).name
+    if name in _LIBRARY_TU_BASENAMES:
+        return True
+    if name.endswith(_LIBRARY_TU_SUFFIXES):
+        return True
+    # Vendored C libraries ship as .c TUs (paho, rtmpdump, zlib/minizip,
+    # libqrencode). qrc_*.cpp / string_collection.cpp stay first-party
+    # candidates (their unmatched bodies are _GLOBAL__sub_I / mqtt::,
+    # filtered by owner instead).
+    if name.endswith(".c"):
+        return True
+    return False
+
+
+@dataclass
+class Candidate:
+    va: int
+    size: int
+    symbol: str
+    demangled: str
+    bind: str
+    status: str
+    tu_file: str
+    owner: str = ""
+
+
+def build_candidate_queue(
+    tus: list[TranslationUnit],
+    *,
+    min_size: int = 16,
+    max_size: int = 1500,
+    statuses: tuple[str, ...] = ("UNMATCHED",),
+) -> list[Candidate]:
+    """Ranked first-party unmatched candidates, smallest-owner-cluster first.
+
+    Excludes library TUs/owners, GCC clone suffixes (``.isra.N`` etc. —
+    compiler-generated, never a hand-matchable body), and
+    ``_GLOBAL__sub_I`` initializers. Ranking: owner-cluster candidate
+    count descending (cohesive class clusters first, per the matching
+    brief), then size ascending, then VA — so ``--limit 40`` yields one
+    class's small methods rather than 40 unrelated singletons.
+    """
+    cands: list[Candidate] = []
+    for tu in tus:
+        if _is_library_tu(tu.file):
+            continue
+        for fn in tu.functions:
+            if fn.status not in statuses:
+                continue
+            if not (min_size <= fn.size <= max_size):
+                continue
+            if _is_clone_symbol(fn.symbol):
+                continue
+            dm = fn.demangled or fn.symbol
+            if _is_library_demangled(dm, fn.symbol):
+                continue
+            owner = _demangled_owner(dm) or ""
+            cands.append(Candidate(
+                va=fn.va, size=fn.size, symbol=fn.symbol, demangled=dm,
+                bind=fn.bind, status=fn.status, tu_file=tu.file, owner=owner,
+            ))
+    cluster: dict[str, int] = defaultdict(int)
+    for c in cands:
+        cluster[c.owner or c.tu_file] += 1
+    cands.sort(key=lambda c: (-cluster[c.owner or c.tu_file], c.size, c.va))
+    return cands
+
+
+def summarize_candidates(cands: list[Candidate]) -> dict[str, Any]:
+    by_owner: dict[str, int] = defaultdict(int)
+    by_tu: dict[str, int] = defaultdict(int)
+    for c in cands:
+        by_owner[c.owner or "<free>"] += 1
+        by_tu[c.tu_file] += 1
+    return {
+        "candidates": len(cands),
+        "candidate_bytes": sum(c.size for c in cands),
+        "owners": dict(sorted(by_owner.items(), key=lambda kv: -kv[1])),
+        "tus": dict(sorted(by_tu.items(), key=lambda kv: -kv[1])),
+    }
 
 
 def emit_tu_skeletons(tus: list[TranslationUnit], out_dir: Path, module: str) -> int:
@@ -1836,7 +2029,7 @@ def main() -> int:
     p_tus.add_argument("--rebrew-toml", type=Path, default=None)
     p_tus.add_argument("--filter", default=None, help="Regex filter on STT_FILE path")
     p_tus.add_argument("--top", type=int, default=30, help="Show top N TUs by remaining bytes (0 = all)")
-    p_tus.add_argument("--emit-skeletons", type=Path, default=None, help="Write per-TU .cpp skeletons to directory")
+    p_tus.add_argument("--emit-skeletons", type=Path, default=None, help="Write per-TU .cpp skeletons to directory (emission always covers every filtered TU; --top bounds only JSON/table output)")
     p_tus.add_argument("--module", default="FIRMWAREEXE", help="Rebrew module tag for skeletons")
     p_tus.add_argument("--json", action="store_true")
 
@@ -1868,6 +2061,17 @@ def main() -> int:
     p_con.add_argument("--top", type=int, default=0, help="Show top N plans by movable count (0 = all)")
     p_con.add_argument("--emit-markdown", type=Path, default=None, help="Write human-readable plan markdown to path")
     p_con.add_argument("--json", action="store_true")
+
+    p_next = sub.add_parser("next", help="Ranked unmatched first-party candidate queue (library/clone-filtered, owner-clustered)")
+    p_next.add_argument("elf", type=Path)
+    p_next.add_argument("--rebrew-toml", type=Path, default=None)
+    p_next.add_argument("--filter", default=None, help="Regex filter on STT_FILE TU name")
+    p_next.add_argument("--owner", default=None, help="Regex filter on demangled owner class (e.g. ^MainWindow$)")
+    p_next.add_argument("--min-size", type=int, default=16)
+    p_next.add_argument("--max-size", type=int, default=1500)
+    p_next.add_argument("--status", action="append", dest="statuses", help="Status to include (repeatable; default UNMATCHED)")
+    p_next.add_argument("--limit", type=int, default=40, help="Max candidates to print (0 = all)")
+    p_next.add_argument("--json", action="store_true")
 
     args = ap.parse_args()
     if not args.elf.is_file():
@@ -2088,6 +2292,35 @@ def main() -> int:
                 print(f"DWARF: {len(dw['cus'])} CUs, {len(dw['structs'])} structs, {len(dw['functions'])} functions")
                 for st in dw["structs"][:20]:
                     print(f"  struct {st.name} ({st.byte_size} B, {len(st.fields)} fields)")
+            return 0
+
+        if args.cmd == "next":
+            statuses = load_rebrew_statuses(args.rebrew_toml)
+            tus = extract_tus(img, statuses, file_filter=args.filter, demangle=True)
+            want = tuple(args.statuses) if args.statuses else ("UNMATCHED",)
+            cands = build_candidate_queue(
+                tus, min_size=args.min_size, max_size=args.max_size, statuses=want,
+            )
+            if args.owner:
+                orx = re.compile(args.owner, re.IGNORECASE)
+                cands = [c for c in cands if orx.search(c.owner or "")]
+            summary = summarize_candidates(cands)
+            show = cands[: args.limit] if args.limit > 0 else cands
+            if args.json:
+                print(json.dumps(
+                    {"summary": summary, "candidates": [asdict(c) for c in show]},
+                    indent=2,
+                ))
+            else:
+                print(f"=== First-party candidates: {summary['candidates']:,} funcs ({summary['candidate_bytes']:,} B, {args.min_size}..{args.max_size} B, status={','.join(want)}) ===")
+                for owner, n in list(summary["owners"].items())[:15]:
+                    print(f"  owner {owner}: {n}")
+                print(f"{'VA':>10}  {'Size':>6}  {'TU':<28}  {'Owner':<24}  Symbol")
+                print("-" * 120)
+                for c in show:
+                    print(f"0x{c.va:08x}  {c.size:6d}  {c.tu_file:<28}  {c.owner:<24}  {c.demangled}")
+                if len(show) < len(cands):
+                    print(f"... ({len(cands) - len(show)} more; --limit 0 shows all)")
             return 0
 
     return 0

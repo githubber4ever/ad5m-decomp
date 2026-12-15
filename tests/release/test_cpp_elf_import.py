@@ -357,6 +357,23 @@ def test_qt4_metaobject(synthetic_elf: Path) -> None:
 
 def _load_tool_module():
     import importlib.util
+
+    # elftools lives in the interpreter _find_python picks, which may
+    # differ from the pytest interpreter; make it importable here too, so
+    # direct-module tests pass standalone (not only after a _run_tool test
+    # has populated sys.path as a side effect).
+    global _PYTHON
+    if _PYTHON is None:
+        _PYTHON = _find_python()
+    site = subprocess.run(
+        [_PYTHON, "-c", "import elftools, os; print(os.path.dirname(os.path.dirname(elftools.__file__)))"],
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=30,
+    ).stdout.strip()
+    if site not in sys.path:
+        sys.path.insert(0, site)
     spec = importlib.util.spec_from_file_location("cpp_elf_import", TOOL)
     assert spec is not None and spec.loader is not None
     mod = importlib.util.module_from_spec(spec)
@@ -430,6 +447,89 @@ def test_dwarf_structs_and_header(synthetic_elf: Path, tmp_path: Path) -> None:
             timeout=60,
         )
         assert probe.returncode == 0, probe.stderr
+
+
+def test_next_candidate_queue_filters_library_and_clusters() -> None:
+    mod = _load_tool_module()
+
+    def fn(va: int, size: int, symbol: str, demangled: str, status: str = "UNMATCHED"):
+        return mod.TUFunction(va=va, size=size, symbol=symbol, demangled=demangled, bind="STB_GLOBAL", status=status)
+
+    tus = [
+        mod.TranslationUnit(file="mainWindow.cpp", functions=[
+            fn(0x1000, 240, "_ZN10MainWindow12on_filament_clickedEv", "MainWindow::on_filament_clicked()"),
+            fn(0x1100, 276, "_ZN10MainWindow11checkAppTipEv", "MainWindow::checkAppTip()"),
+            fn(0x1200, 50, "_ZN5QListI7QStringE4freeEPN9QListData4DataE", "QList<QString>::free(QListData::Data*)"),
+            fn(0x1300, 60, "_ZNSs4_Rep10_M_disposeERKSaIcE.part.0", "std::basic_string::_Rep::_M_dispose(std::allocator<char> const&) [clone .part.0]"),
+            fn(0x1400, 40, "_GLOBAL__sub_I__ZN10MainWindowC1Ev", "_GLOBAL__sub_I__ZN10MainWindowC1Ev"),
+            fn(0x1500, 8, "_ZN10MainWindow3fooEv", "MainWindow::foo()"),  # below 16 B band
+            fn(0x1600, 2000, "_ZN10MainWindow3barEv", "MainWindow::bar()"),  # above 1500 B band
+            fn(0x1700, 100, "_ZN10MainWindow4doneEv", "MainWindow::done()", status="RELOC"),
+        ]),
+        mod.TranslationUnit(file="common.cpp", functions=[
+            fn(0x2000, 172, "_Z10strToUtf_8RK7QString", "strToUtf_8(QString const&)"),
+            fn(0x2100, 208, "_Z16getEtcMacAddressv", "getEtcMacAddress()"),
+        ]),
+        # Library TU: excluded wholesale even for plain names.
+        mod.TranslationUnit(file="json_value.cpp", functions=[
+            fn(0x3000, 78, "_ZN4Json5Value4swapERS0_", "Json::Value::swap(Json::Value&)"),
+        ]),
+        mod.TranslationUnit(file="async_client.cpp", functions=[
+            fn(0x3100, 188, "_ZN4mqtt12async_client9add_tokenERKSt10shared_ptrINS_5tokenEE", "mqtt::async_client::add_token(std::shared_ptr<mqtt::token> const&)"),
+        ]),
+        mod.TranslationUnit(file="OssClient.cc", functions=[
+            fn(0x3200, 100, "_ZN15AlibabaCloud3OSS3OSS9fooEv", "AlibabaCloud::OSS::foo()"),
+        ]),
+    ]
+    q = mod.build_candidate_queue(tus)
+    vas = [c.va for c in q]
+    # Both clusters tie at 2; size breaks the tie (172 < 208 < 240 < 276).
+    assert vas == [0x2000, 0x2100, 0x1000, 0x1100], vas
+    assert [c.owner for c in q] == ["", "", "MainWindow", "MainWindow"]
+    s = mod.summarize_candidates(q)
+    assert s["candidates"] == 4 and s["owners"]["MainWindow"] == 2
+    # Wider band / status is opt-in, never the default.
+    q2 = mod.build_candidate_queue(tus, min_size=0, max_size=5000, statuses=("UNMATCHED", "RELOC"))
+    assert 0x1700 in [c.va for c in q2] and 0x1500 in [c.va for c in q2]
+
+    # Library-owner classifier: Qt/std/boost/Json/mqtt out, first-party in.
+    for lib in (
+        "QList<QString>::free(QListData::Data*)",
+        "void std::_Destroy<ffsdk::FileInfo>(ffsdk::FileInfo*)",
+        "std::vector<ffsdk::FileInfo>::push_back(ffsdk::FileInfo const&)",
+        "Json::Value::begin() const",
+        "mqtt::async_client::publish(int)",
+        "boost::regex_error::raise() const",
+        "AlibabaCloud::OSS::Client::getBucket()",
+        "virtual thunk to mqtt::async_client::set_callback(mqtt::callback&)",
+        "__static_initialization_and_destruction_0(int, int)",
+    ):
+        assert mod._is_library_demangled(lib), lib
+    for fp in (
+        "MainWindow::checkAppTip()",
+        "QrencodeApp::clearUserThum()",
+        "WIFINAMESPACE::Wifi::getDisConnect()",
+        "ffsdk::FileManager::copy(std::basic_string const&)",
+        "PolarClient::polarCloudStop()",
+        "strToUtf_8(QString const&)",
+        "getEtcMacAddress()",
+    ):
+        assert not mod._is_library_demangled(fp), fp
+    assert mod._is_library_tu("instances.cpp")
+    assert mod._is_library_tu("OssClient.cc")
+    assert mod._is_library_tu("rtmp.c")
+    assert not mod._is_library_tu("mainWindow.cpp")
+    assert not mod._is_library_tu("common.cpp")
+
+
+def test_next_cli_on_synthetic_elf(synthetic_elf: Path) -> None:
+    res = _run_tool("next", str(synthetic_elf), "--json", "--limit", "0")
+    data = json.loads(res.stdout)
+    assert "summary" in data and "candidates" in data
+    for c in data["candidates"]:
+        assert 16 <= c["size"] <= 1500
+        assert not c["demangled"].startswith("_GLOBAL__sub_I")
+        assert ".isra." not in c["symbol"] and ".part." not in c["symbol"]
 
 
 @pytest.mark.skipif(not FIRMWARE_EXE.is_file(), reason="stock firmwareExe not present")
