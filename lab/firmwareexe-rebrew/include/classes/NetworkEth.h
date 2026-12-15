@@ -46,7 +46,7 @@ public:
     // QDialog head ends +0x14; ctor @0x10bfac news Ui_NetworkEth
     // -> str [this+0x14], QTimer new -> str [this+0x18]
     // (ff_batch11_dialogs.cpp NetworkEth: ui +0x14, m_timer +0x18;
-    // changeConnectedStatus @0x10babc hops m_timer+0x18 ->
+    // changeConnectedStatus @0x10b9b5 hops m_timer+0x18 ->
     // Ui +0x00 heatWidget setStyleSheet). No further members.
     Ui_NetworkEth *ui; // +0x14
     QTimer *m_timer;   // +0x18

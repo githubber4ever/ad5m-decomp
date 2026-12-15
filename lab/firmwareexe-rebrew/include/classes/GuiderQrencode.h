@@ -33,9 +33,9 @@ public:
     QLabel *accountIcon;      // +0x20 "accountIcon" (QLabelC1)
     QLabel *accountName;      // +0x24 "accountName" (QLabelC1)
     QToolButton *out;         // +0x28 "out" (QToolButtonC1)
-    QToolButton *next;        // +0x2c "Next" (QToolButtonC1 @0x399630)
-    QLabel *title;            // +0x30 "title" (QLabelC1 @0x398a84)
-    QPushButton *drop;        // +0x34 "drop" (QPushButtonC1 @0x3999d8)
+    QToolButton *next;        // +0x2c "Next" (@0x399630 .rodata name)
+    QLabel *title;            // +0x30 "title" (@0x398a84 .rodata name)
+    QPushButton *drop;        // +0x34 "drop" (@0x3999d8 .rodata name)
     void setupUi(QWidget *);
 };
 namespace Ui {

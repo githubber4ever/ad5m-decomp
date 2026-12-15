@@ -493,7 +493,7 @@ int QtLog::getFileSize()
 // Stock formulation (PLT/GOT-verified against firmwareExe):
 //   line = currentDateTimeUtc().toString("yyyy...")  -- assign
 //     fromAscii temporary into null QString (shared_null ref
-//     inc at 0xccce22, fromAscii @0x3a8df0), then toString PLT
+//     inc ldrex at 0xccce2e, fromAscii @0x3a8df0), then toString PLT
 //   line.append(fromAscii(" <DEBUG> ")) etc per switch arm
 //     (append(QString) PLT 0x3185c, fromAscii 0x2fab4 each arm;
 //     default arm " <UNKNOWN> " via bhi.w to 0xcd0be)

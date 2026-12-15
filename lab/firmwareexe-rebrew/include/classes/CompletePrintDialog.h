@@ -15,7 +15,7 @@
 // sharing this enum. Prior 0..2 contradicted both.
 // Sole derived member is `ui` below: ctor @0x2356a4 stores the
 // 24B (0x18) Ui_CompletePrintDialog allocation at [this+0x14]
-// (str r0,[r4,#20] @0x2356d2) and calls setupUi(this) @0x235860;
+// (str r0,[r4,#20] @0x2356d2) and calls setupUi(this) (bl @0x2357cc);
 // D1 @0x2354e0 reads ui at +0x14 (ldr r0,[r6,#20] @0x2355f0) and
 // deletes it. QDialog head is 0x14 (QObject 8B + QPaintDevice
 // head + data at +0x10), so ui is the first derived member; no
