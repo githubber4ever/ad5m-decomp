@@ -9,6 +9,12 @@
 // mqtt_update_mgr.cpp. Keep this _GLOBAL__sub_I skeleton as the
 // unmatched remainder; generated moc_* methods stay separated
 // from the class TU. Do not hand-edit toml to bind it.
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): zero LIBRARY rows bound here (first-party FUNCTION moc/tu-init only);
+// toolchain-archive probes (libstdc++.a 5/170B already LIBRARY,
+// libc_nonshared.a 5/96B untomled, libgcc.a 0; upstream source-dir
+// dry-runs zlib 29/-O3, libqrencode 32/-O2, librtmp 56/-O2,
+// paho-mqtt-c 156/-O3 -fPIC -- all already LIBRARY) touch none of
+// this TU's VAs. Do not hand-edit toml.
 
 // Meta/vtable evidence (firmwareExe .symtab, sec15 .rodata unless
 // noted): _ZN13UpdateManager16staticMetaObjectE @0x3ddf28 (16B) =

@@ -46,6 +46,12 @@ static const char *__attribute__((used)) s_camera10_rodata_anchor_fn() { return 
 // split; keep this -ffunction-sections cluster as its own
 // class-owned TU (do not merge -O0 ffsdk TUs here).
 // moc_InputCamera companions stay with their plain -O2 homes
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): zero LIBRARY rows bound here (3 FUNCTION/RELOC first-party rows);
+// toolchain-archive probes (libstdc++.a 5/170B already LIBRARY,
+// libc_nonshared.a 5/96B untomled, libgcc.a 0; upstream source-dir
+// dry-runs zlib 29/-O3, libqrencode 32/-O2, librtmp 56/-O2,
+// paho-mqtt-c 156/-O3 -fPIC -- all already LIBRARY) touch none of
+// this TU's VAs. Do not hand-edit toml.
 // (qt_static_metacall 0x271508 EXACT in ff_batch7_moc.cpp,
 // metaObject 0x27150c, qt_metacast 0x271520, qt_metacall 0x27154c).
 // Return types: int here is binary-proven (setSnapshotDir -1 path

@@ -11,6 +11,12 @@
 // print_ui.cpp); pulling them here needs toml rehome (out of
 // scope). moc_setTempDialog.cpp is 6/7 matched (tu-coverage).
 // Keep skeleton outside src/; do not hand-edit toml.
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): zero LIBRARY rows bound here (first-party FUNCTION only);
+// toolchain-archive probes (libstdc++.a 5/170B already LIBRARY,
+// libc_nonshared.a 5/96B untomled, libgcc.a 0; upstream source-dir
+// dry-runs zlib 29/-O3, libqrencode 32/-O2, librtmp 56/-O2,
+// paho-mqtt-c 156/-O3 -fPIC -- all already LIBRARY) touch none of
+// this TU's VAs. Do not hand-edit toml.
 
 // Meta/vtable evidence (firmwareExe .symtab, sec15 .rodata unless
 // noted): _ZN13SetTempDialog16staticMetaObjectE @0x3daed0 (16B) =

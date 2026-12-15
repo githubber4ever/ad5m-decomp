@@ -19,6 +19,12 @@
 // bodies unchanged. Attribution: bound rows here are first-party
 // FUNCTION, not LIBRARY (HttpCmdManager::qt_static_metacall
 // @0x0026fee0 is sourceless pending a FUNCTION bind; see its note).
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): zero LIBRARY rows bound here (74 FUNCTION first-party moc rows; HttpCmdManager::qt_static_metacall sourceless pending FUNCTION bind, never LIBRARY);
+// toolchain-archive probes (libstdc++.a 5/170B already LIBRARY,
+// libc_nonshared.a 5/96B untomled, libgcc.a 0; upstream source-dir
+// dry-runs zlib 29/-O3, libqrencode 32/-O2, librtmp 56/-O2,
+// paho-mqtt-c 156/-O3 -fPIC -- all already LIBRARY) touch none of
+// this TU's VAs. Do not hand-edit toml.
 // Bases/super-calls follow ff_batch9_qwidget_thunks.cpp (59f6d5c: _ZTI +
 // staticMetaObject superdata vs firmwareExe): QDialog/QWidget/QMainWindow/
 // QApplication-derived classes dispatch via that base's qt_metacall, not

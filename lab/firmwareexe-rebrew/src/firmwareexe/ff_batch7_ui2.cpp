@@ -9,6 +9,12 @@
 // ascending (0x64c8c..0x264f28) with cohesive clusters Home+Copy,
 // dialog accept/close, filament Load/Change, Guider flow, DrawWidget,
 // CloudSlice pair. No bodies moved; trailer pad1 comment corrected
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): zero LIBRARY rows bound here (32 FUNCTION first-party dialog rows);
+// toolchain-archive probes (libstdc++.a 5/170B already LIBRARY,
+// libc_nonshared.a 5/96B untomled, libgcc.a 0; upstream source-dir
+// dry-runs zlib 29/-O3, libqrencode 32/-O2, librtmp 56/-O2,
+// paho-mqtt-c 156/-O3 -fPIC -- all already LIBRARY) touch none of
+// this TU's VAs. Do not hand-edit toml.
 // (Ui::* owns +0x14, see CloudSlice* classes above).
 #include <stdint.h>
 

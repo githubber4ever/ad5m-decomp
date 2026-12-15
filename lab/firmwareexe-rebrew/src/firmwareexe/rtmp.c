@@ -20,6 +20,12 @@ extern void __assert_fail(const char *, const char *, unsigned int,
 // accessors follow 0x24bab0.., then the __assert_fail
 // anchor prime recreates stock .rodata pooling for the handshake
 // helpers at 0x24b588..0x24b63c, with RTMP_Init 0x24bbc0 last.
+// // LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): 28 LIBRARY toml rows bound here (librtmp, already recorded; upstream librtmp dry-run 56/-O2 all already LIBRARY, 0 new);
+// toolchain-archive probes (libstdc++.a 5/170B already LIBRARY,
+// libc_nonshared.a 5/96B untomled, libgcc.a 0; upstream source-dir
+// dry-runs zlib 29/-O3, libqrencode 32/-O2, librtmp 56/-O2,
+// paho-mqtt-c 156/-O3 -fPIC -- all already LIBRARY) touch none of
+// this TU's VAs. Do not hand-edit toml.
 // Do not VA-sort across the anchor prime -- the __func__ pool order
 // (and thus EXACT/RELOC) regresses.
 
