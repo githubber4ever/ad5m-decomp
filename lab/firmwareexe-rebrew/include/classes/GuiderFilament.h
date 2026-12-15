@@ -162,6 +162,13 @@ public:
     // slot[54] @ 0x00030754: QDialog::done(int)
     // slot[55] @ 0x0002f3a8: QDialog::accept()
     // slot[56] @ 0x0002f8fc: QDialog::reject()
+    // slot[57] @ 0xfffffff8: <QPaintDevice secondary vtable: offset-to-top -8>
+    // slot[58] @ 0x003e0bf4: _ZTI14GuiderFilament
+    // slot[59] @ 0x0018de98: non-virtual thunk to GuiderFilament::~GuiderFilament() [D1]
+    // slot[60] @ 0x0018deb4: non-virtual thunk to GuiderFilament::~GuiderFilament() [D0]
+    // slot[61] @ 0x0002e6e4: non-virtual thunk to QWidget::devType() const
+    // slot[62] @ 0x0002ebb8: non-virtual thunk to QWidget::paintEngine() const
+    // slot[63] @ 0x000303e8: non-virtual thunk to QWidget::metric(QPaintDevice::PaintDeviceMetric) const
 
     // --- Discovered methods (.symtab) ---
     // 0x0018d238 (550 B) _ZN14GuiderFilament10initWidgetEv
