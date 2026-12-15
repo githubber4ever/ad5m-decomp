@@ -151,6 +151,11 @@ struct UiUpdateFirmware {
 };
 class UpdateFirmwareDialog : public QDialog {
 public:
+    // Declared-only per canonical moc stubs (moc_main_window.cpp):
+    // stock _ZN20UpdateFirmwareDialog16staticMetaObjectE @0x3df8d8
+    // OBJECT 16 .rodata sec15, definition lives in the key-function
+    // TU; no reference is emitted from this TU.
+    static const QMetaObject staticMetaObject;
     UiUpdateFirmware *ui; // +0x14 (QDialog head 0x14, per ff_batch7_ui.cpp)
     void on_ok_clicked();
     void on_forceUpgrade_clicked();

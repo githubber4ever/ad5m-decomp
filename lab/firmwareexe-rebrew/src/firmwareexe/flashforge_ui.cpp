@@ -642,6 +642,15 @@ public:
     // at +0 inside pad0) is codegen-neutral for setShutDown, which
     // only stores +0xa8. Key function (metaObject) is defined in
     // moc_meta_object.cpp, so no vtable is emitted from this TU.
+    // staticMetaObject declared-only per canonical moc stubs
+    // (moc_main_window.cpp): stock _ZN6Serial16staticMetaObjectE
+    // @0x3d7ae8 OBJECT 16 .rodata sec15 {super
+    // _ZN7QObject16staticMetaObjectE @0x6a14b8,
+    // _ZL25qt_meta_stringdata_Serial @0x3d7af8 OBJECT 34,
+    // _ZL19qt_meta_data_Serial @0x3d7b1c OBJECT 80 (rev6, 1 signal
+    // sig_bedMesh(QString) local index 0), extra
+    // _ZN6Serial25staticMetaObjectExtraDataE @0x3d7bb8 OBJECT 8}.
+    static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
