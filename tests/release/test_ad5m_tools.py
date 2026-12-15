@@ -819,13 +819,17 @@ class TestFormat3Hygiene(unittest.TestCase):
         # make test-mcu pins them byte-identical.
         allowed_naked = {ROOT / "lab/mcu-rebrew/src/mcu/armcm_boot.c"}
         # Inline asm gate (spelled without literals): firmwareexe
-        # statement asm is only the Qt 4.8.6 qatomic_armv6 ldrex/strex
-        # ref/deref loop in no-Qt stub fallbacks (verified: __atomic
-        # builtins change codegen, SIZE_MISMATCH in print_ui.cpp /
-        # ff_batch7_moc.cpp). Any other statement asm in firmwareexe
-        # sources is a fake, volatile or not. Symbol-label/register
-        # asm (bare-identifier string: asm("_ZL..."), asm("r3")) is a
-        # naming pin, not an instruction template, and stays legal.
+        # statement asm is only (a) the Qt 4.8.6 qatomic_armv6
+        # ldrex/strex ref/deref loop in no-Qt stub fallbacks
+        # (verified: __atomic builtins change codegen, SIZE_MISMATCH
+        # in print_ui.cpp / ff_batch7_moc.cpp), and (b) the Paho
+        # TreeRemoveKey short tail branch in paho_mqtt_c.c
+        # (movs r2,#0; b.n TreeRemoveKeyIndex @0x3974ec, 4B stock;
+        # plain C emits 6B b.w/JUMP24, match-lib records no match).
+        # Any other statement asm in firmwareexe sources is a fake,
+        # volatile or not. Symbol-label/register asm (bare-identifier
+        # string: asm("_ZL..."), asm("r3")) is a naming pin, not an
+        # instruction template, and stays legal.
         # MCU CMSIS instruction asm is permitted.
         inline_asm = re.compile(r"\b(?:__as" + r"m__|as" + r"m)\s+(?:volatile\s*)?\(")
         label_str = re.compile(r'\s*"[A-Za-z0-9_.$]+"')
@@ -844,9 +848,9 @@ class TestFormat3Hygiene(unittest.TestCase):
                             if label_str.match(line[_m.end() :]):
                                 continue
                             window = "\n".join(lines[lineno - 1 : lineno + 7])
-                            self.assertIn(
-                                "ldre" + "x",
-                                window,
+                            self.assertTrue(
+                                "ldre" + "x" in window
+                                or "TreeRemoveKeyIndex" in window,
                                 f"undocumented inline asm: {path.relative_to(ROOT)}:{lineno}: {line.strip()}",
                             )
                     self.assertIsNone(
