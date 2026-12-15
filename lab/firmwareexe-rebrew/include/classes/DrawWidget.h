@@ -44,6 +44,11 @@ public:
     // Real Qt 4.8.6 QList/QMutex are single-pointer (4B ARM32).
     static DrawWidget *instDrawWidget;
     static const QMetaObject staticMetaObject;
+    // _ZN10DrawWidget25staticMetaObjectExtraDataE @0x003e6f40,
+    // 8B OBJECT GLOBAL HIDDEN .rodata = {0,
+    // qt_static_metacall @0x00271bdd}; SMO word4 @0x003e6c90+12.
+    // Declared-only (ProgressDialog.h spelling).
+    static const void *const staticMetaObjectExtraData[2];
     Ui_DrawWidget *ui;               // +0x14 (ctor new 0x24, str [this,#20])
     float m_scaleX;                  // +0x18 (ctor 2.0f; QPainter::scale sx)
     float m_scaleY;                  // +0x1c (ctor 1.8f; QPainter::scale sy)

@@ -52,6 +52,11 @@ public:
     // allocate OrcaServer. Icon_Type is spelled above (canonical
     // unscoped enum per ConfirmDialog.h; mangling below).
     static const QMetaObject staticMetaObject;
+    // _ZN10OrcaServer25staticMetaObjectExtraDataE @0x003e5bf0,
+    // 8B OBJECT GLOBAL HIDDEN .rodata = {0,
+    // qt_static_metacall @0x00270661}; SMO word4 @0x003e5410+12.
+    // Declared-only (ProgressDialog.h spelling).
+    static const void *const staticMetaObjectExtraData[2];
     void sig_printStateClear(std::string _t1);
     void sig_printAction(std::string _t1);
     void sig_regSuccess();

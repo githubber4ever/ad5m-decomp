@@ -21,6 +21,11 @@ public:
     // below; no further member evidenced (ctor args not stored).
     static AutoCloseDialog *instAutoCloseDialog;
     static const QMetaObject staticMetaObject;
+    // _ZN15AutoCloseDialog25staticMetaObjectExtraDataE @0x003e17c8,
+    // 8B OBJECT GLOBAL HIDDEN .rodata = {0,
+    // qt_static_metacall @0x0026d895}; SMO word4 @0x003e1620+12.
+    // Declared-only (ProgressDialog.h spelling).
+    static const void *const staticMetaObjectExtraData[2];
     Ui::AutoCloseDialog *ui; // +0x14
     AutoCloseDialog(QString text, int secs, QWidget *parent = 0);
     void setLabelText(QString text);

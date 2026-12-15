@@ -23,6 +23,11 @@ public:
     // std::vector<_Vector_base> weak instantiations in using TUs
     // are libstdc++ (GCC 4.9.4) library code, not first-party.
     static const QMetaObject staticMetaObject;
+    // _ZN9PrintList25staticMetaObjectExtraDataE @0x003d7ae0,
+    // 8B OBJECT GLOBAL HIDDEN .rodata = {0,
+    // qt_static_metacall @0x00268c6d}; SMO word4 @0x003d7a38+12.
+    // Declared-only (ProgressDialog.h spelling).
+    static const void *const staticMetaObjectExtraData[2];
     QReadWriteLock m_lock; // +0x08
     struct StrVec {
         void **_M_start;          // +0x0c

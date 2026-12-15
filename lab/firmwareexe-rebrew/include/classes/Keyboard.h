@@ -60,6 +60,11 @@ public:
     static QString CapKeyCode[26];
     static Keyboard *instKeyboard;
     static const QMetaObject staticMetaObject;
+    // _ZN8Keyboard25staticMetaObjectExtraDataE @0x003d9fb0,
+    // 8B OBJECT GLOBAL HIDDEN .rodata = {0,
+    // qt_static_metacall @0x0026a29d}; SMO word4 @0x003d9770+12.
+    // Declared-only (ProgressDialog.h spelling).
+    static const void *const staticMetaObjectExtraData[2];
     Ui::Keyboard *ui;                    // +0x14
     Table_Diaplay_Mode m_displayMode;    // +0x18
     int m_specialPage;                   // +0x1c

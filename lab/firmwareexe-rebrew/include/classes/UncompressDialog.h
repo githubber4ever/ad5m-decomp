@@ -20,6 +20,11 @@ public:
     // ff_batch7_ui). setLabelText @0x00251df0 per .symtab below;
     // no further member evidenced (ctor arg not stored).
     static const QMetaObject staticMetaObject;
+    // _ZN16UncompressDialog25staticMetaObjectExtraDataE
+    // @0x003e7280, 8B OBJECT GLOBAL HIDDEN .rodata = {0,
+    // qt_static_metacall @0x00271cad}; SMO word4 @0x003e70f8+12.
+    // Declared-only (ProgressDialog.h spelling).
+    static const void *const staticMetaObjectExtraData[2];
     static UncompressDialog *instUncompressDialog;
     Ui::UncompressDialog *ui; // +0x14
     UncompressDialog(QString text, QWidget *parent = 0);
