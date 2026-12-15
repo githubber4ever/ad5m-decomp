@@ -2,9 +2,10 @@
  * Total: 13 funcs (9,416 B), unmatched: 5 funcs.
  * LIBRARY attribution (re-probed 2026-12-15, rebrew 6.154.0):
  * _M_dispose @0x00032848 is third-party LIBRARY, not first-party:
- * same symbol at 8 other VAs is toml LIBRARY (libstdc++ (GCC
- * 4.9.4) / boost 1.58.0 / paho-mqtt-cpp 1.2.0 / Qt 4.8.6 notes;
- * libstdc++.a archive emits _M_dispose clones), and this VA has
+ * same symbol at 14 other VAs is toml LIBRARY (libstdc++ (GCC
+ * 4.9.4) x4 / boost 1.58.0 x5 / paho-mqtt-cpp 1.2.0 x4 / Qt 4.8.6
+ * x1 notes; libstdc++.a archive emits _M_dispose clones), and
+ * this VA has
  * no toml row yet. _GLOBAL__sub_I @0x00037924 is a CRT/TU
  * initializer, not a ClientAPI FUNCTION (no toml row; cf. other
  * _GLOBAL__sub_I LIBRARY rows). Do not tag either as first-party
