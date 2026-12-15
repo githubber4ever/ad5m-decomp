@@ -296,7 +296,7 @@ public:
     void *m_notifyCtx;                     // +0x118
     pthread_mutex_t m_notifyMutex;         // +0x11c
     bool m_connStatus;                     // +0x134
-    uint8_t align_135[3];                  // +0x135..0x137
+    uint8_t pad_connStatus135[3]; // +0x135..0x137 (align m_connCb; canonical ff_batch8_final_o0.cpp/ffupserver.cpp spelling, was align_135)
     void (*m_connCb)(void *);              // +0x138
     void *m_connCtx;                       // +0x13c
     pthread_mutex_t m_connMutex;           // +0x140
