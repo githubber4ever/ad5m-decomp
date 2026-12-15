@@ -209,7 +209,7 @@ public:
     // _ZL22qt_meta_data_AppClient 1980B @0x3e4498}). Declared only
     // here (include/classes/AppClient.h canonical spelling;
     // activate emitters below never reference it, codegen-neutral).
-    static const void *staticMetaObjectExtraData;
+    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B)
     void sig_printAction(std::string action);
     void sig_printStateClear(std::string action);
     void sig_regSuccess();

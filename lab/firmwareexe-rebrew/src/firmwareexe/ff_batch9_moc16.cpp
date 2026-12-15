@@ -161,7 +161,7 @@ public:
     // @0x3e6c90 16B above). Declared only here (canonical
     // ff_batch9_moc03.cpp FlashConfig spelling; metacall bodies
     // below never reference it, codegen-neutral).
-    static const void *staticMetaObjectExtraData;
+    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B)
     // _ZN10DrawWidget14instDrawWidgetE 4B GLOBAL @0x6a250c
     // (ff_batch11_print_wifi.cpp sole definition/use:
     // `DrawWidget::instDrawWidget = new DrawWidget(...)`).
