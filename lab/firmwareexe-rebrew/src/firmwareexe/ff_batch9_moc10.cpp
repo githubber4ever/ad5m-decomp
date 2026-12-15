@@ -233,6 +233,15 @@ public:
     // .rodata sec15; QMetaObject is 4 ptrs (super/stringdata/data/
     // extradata) = 16B.
     typedef char staticMetaObject_size_must_be_16B[(sizeof(staticMetaObject) == 16) ? 1 : -1];
+    // _ZN12SetFanDialog25staticMetaObjectExtraDataE @0x003e1c20, 8B
+    // OBJECT GLOBAL HIDDEN .rodata sec15 = {0, qt_static_metacall
+    // @0x0026d9b9}; SMO word3 extradata (Qt 4.8.6 moc extra-data
+    // block). Typed as 2-const-void* array = 8B (canonical
+    // include/classes/AppClient.h etc.); lone void* would be 4B.
+    // Decl-only here (moc TU touches no statics), codegen-neutral;
+    // was absent, misstating .rodata storage vs SetFanDialog.h.
+    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata
+    typedef char staticMetaObjectExtraData_size_must_be_8B[(sizeof(staticMetaObjectExtraData) == 8) ? 1 : -1];
     Ui::SetFanDialog *ui; // +0x14 (ctor str [this,#20] @0x19a9d4)
     // +0x18: ctor strb 0,[this,#24] @0x19ab34 (1B zero-init slot,
     // semantic name unattested in any TU/.symtab -- keep pad name,
