@@ -16,7 +16,9 @@ def _has_binutils(prefix):
     # This gate runs gcc/readelf/ld/nm/objcopy; gcc alone is not
     # sufficient (a partial toolchain would fail mid-test instead
     # of skipping/falling back, cf. test_stock_optee_standby_runtime).
-    return all(shutil.which(prefix + t) for t in ('gcc', 'ld', 'objcopy', 'nm', 'readelf'))
+    # An empty prefix must not pass: shutil.which('gcc') would find
+    # the host x86 binutils instead of skipping.
+    return bool(prefix) and all(shutil.which(prefix + t) for t in ('gcc', 'ld', 'objcopy', 'nm', 'readelf'))
 
 
 def _find_cross():

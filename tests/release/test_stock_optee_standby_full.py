@@ -17,8 +17,9 @@ def _has_binutils(prefix):
     # build-stock-optee-standby.sh requires gcc/ld/nm/objcopy and
     # this gate also runs nm/gcc directly; gcc alone is not
     # sufficient (a partial toolchain would fail mid-test instead
-    # of skipping).
-    return all(shutil.which(prefix + t) for t in ('gcc', 'ld', 'nm', 'objcopy'))
+    # of skipping). An empty prefix must not pass: shutil.which('gcc')
+    # would find the host x86 binutils instead of skipping.
+    return bool(prefix) and all(shutil.which(prefix + t) for t in ('gcc', 'ld', 'nm', 'objcopy'))
 
 
 def _resolve_cross():
