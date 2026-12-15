@@ -1019,7 +1019,7 @@ int ffsdk::ZipImpl::compress(void *handle, const std::string &src, const std::st
     if (type == TYPE_FILE) {
         std::string file(src);
         std::string name(filename);
-        if (!name.empty()) {
+        if (name.empty()) {
             file = FileManager::filePath(src);
             name = FileManager::fileName(src);
         }
@@ -1027,15 +1027,15 @@ int ffsdk::ZipImpl::compress(void *handle, const std::string &src, const std::st
     } else if (type == TYPE_DIR) {
         std::string dirFile(src);
         std::string dirName(filename);
-        if (!dirName.empty()) {
+        if (dirName.empty()) {
             dirFile = FileManager::filePath(src);
             dirName = FileManager::fileName(src);
         }
         DIR *dir = opendir(path.c_str());
         if (dir == 0) {
             fprintf(stderr, "src/ZipImpl.cpp[%d]: opendir (%s) error, %s\n", 118, path.c_str(), strerror(*__errno_location()));
-            return -1;
-        }
+            ret = -1;
+        } else {
         bool isEmptyDir = true;
         struct dirent64 *entry;
         while ((entry = readdir64(dir)) != 0) {
@@ -1050,8 +1050,9 @@ int ffsdk::ZipImpl::compress(void *handle, const std::string &src, const std::st
         closedir(dir);
         if (isEmptyDir) {
             std::string emptyDir = dirFile + "/";
-            std::string emptyPassword = "";
+            std::string emptyPassword("");
             ret = compressFile(handle, emptyDir, dirName, emptyPassword, true);
+        }
         }
         return ret;
     }
