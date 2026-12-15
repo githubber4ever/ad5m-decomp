@@ -72,21 +72,13 @@ public:
 
 class SerialObject;
 
-class Print : public QDialog {
-public:
-    // _ZN5Print16staticMetaObjectE @0x3dcca8 16B OBJECT GLOBAL
-    // .rodata sec15 {super _ZN7QDialog16staticMetaObjectE,
-    // stringdata _ZL24qt_meta_stringdata_Print 2281B,
-    // data _ZL18qt_meta_data_Print 1920B, extra}; canonical
-    // print_ui.cpp spelling (was undeclared here).
-    static const QMetaObject staticMetaObject;
-    // _ZN5Print25staticMetaObjectExtraDataE @0x3dde40 8B OBJECT
-    // GLOBAL HIDDEN .rodata sec15 = {0, qt_static_metacall}
-    // (SMO word3); lone void* would type it 4B.
-    static const void *const staticMetaObjectExtraData[2];
-    static Print *instPrint;
-};
+// Canonical class-owned header (include/classes/Print.h):
+// identical singleton/staticMetaObject spelling (instPrint,
+// _ZN5Print16staticMetaObjectE @0x3dcca8); replaces the former
+// local duplicate declaration (verified by rebrew test).
+#include "../../include/classes/Print.h"
 
+namespace Ui { class SelectDialog; }
 class SelectDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
@@ -98,8 +90,11 @@ public:
     static SelectDialog *instSelectDialog;
     // Icon_Type per ff_batch11_dialogs.cpp canonical enum (stock
     // ctor @0xcf34c first-arg store); ui +0x14 gives sizeof 0x18
-    // (new #24 in closeWidget @0x1a65d0), matching stock.
-    void *ui; // +0x14
+    // (new #24 in closeWidget @0x1a65d0), matching stock. Typed
+    // Ui::SelectDialog* per ff_batch11_dialogs.cpp:448 /
+    // ff_batch11_mainwindow.cpp:636 canonical (was void* here;
+    // same 4B slot, unaccessed in this TU, so codegen unchanged).
+    Ui::SelectDialog *ui; // +0x14
     static const void *const staticMetaObjectExtraData[2]; // _ZN12SelectDialog25staticMetaObjectExtraDataE @0x3d8590 8B HIDDEN .rodata (SMO word3)
     SelectDialog(Icon_Type type, QString msg, QString okText, QString cancelText, QWidget *parent = 0);
 };
@@ -114,46 +109,14 @@ public:
 // closeWidget below touches only m_isIdle/m_state/m_timer/
 // m_serial; typing the remaining slots (former pad_20/pad_2d and
 // void* ui) is offset-identical, so codegen is unchanged.
-enum Filament_Type {
-    Filament_Type_0 = 0,
-    Filament_Type_1 = 1,
-    Filament_Type_2 = 2,
-    Filament_Type_3 = 3,
-    Filament_Type_4 = 4,
-    Filament_Type_5 = 5,
-    Filament_Type_6 = 6,
-    Filament_Type_7 = 7,
-    Filament_Type_8 = 8,
-    Filament_Type_9 = 9,
-    Filament_Type_10 = 10,
-    Filament_Type_11 = 11,
-    Filament_Type_12 = 12
-};
-namespace Ui { class ChangeFilament; }
-class ChangeFilament : public QWidget {
-public:
-    static const QMetaObject staticMetaObject;
-    static inline QString tr(const char *s, const char *c = 0)
-    {
-        return staticMetaObject.tr(s, c);
-    }
-
-    static const void *const staticMetaObjectExtraData[2]; // _ZN14ChangeFilament25staticMetaObjectExtraDataE @0x3e2ecc 8B HIDDEN .rodata (SMO word3 @0x3e2c00+12)
-    Ui::ChangeFilament *ui; // +0x14
-    QTimer *m_timer; // +0x18
-    SerialObject *m_serial; // +0x1c
-    int m_targetTemp; // +0x20
-    int m_retryCount; // +0x24
-    int m_elapsedSec; // +0x28
-    bool m_isIdle; // +0x2c
-    uint8_t pad_2d[0x34 - 0x2d];
-    Filament_Type m_filType; // +0x34
-    int m_state; // +0x38
-    int m_extrudeAmount; // +0x3c
-    int m_feedRate; // +0x40
-    void initWidget();
-    void closeWidget();
-};
+// Canonical class-owned header (include/classes/ChangeFilament.h):
+// identical member offsets/names (ui +0x14, m_timer +0x18,
+// m_serial +0x1c, m_isIdle +0x2c, m_state +0x38) and the
+// initWidget/closeWidget declarations; replaces the former local
+// duplicate layout + local Filament_Type enum (verified by
+// rebrew test). closeWidget below is layout-load-bearing only
+// for m_isIdle/m_state/m_timer/m_serial.
+#include "../../include/classes/ChangeFilament.h"
 
 // Canonical class-owned header (include/classes/SerialObject.h):
 // identical member offsets/names (m_flagSpeed +0x174 etc.) and the

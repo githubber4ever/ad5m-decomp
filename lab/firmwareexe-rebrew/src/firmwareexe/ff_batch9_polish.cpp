@@ -259,8 +259,14 @@ public:
 
 // Binary: _ZTI9AppClient base is _ZTI7QObject (0x6a14d8),
 // _ZTV9AppClient 56B, _ZL28qt_meta_stringdata_AppClient 3352B.
+// staticMetaObject decls per canonical include/classes/AppClient.h
+// (_ZN9AppClient16staticMetaObjectE @0x3e3770 16B, ExtraData
+// @0x3e4ca8 8B); declaration-only here (this TU defines only
+// timeToString, so codegen is unchanged, verified by rebrew test).
 class AppClient : public QObject {
 public:
+    static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2];
     std::string timeToString(long t);
 };
 
@@ -268,8 +274,13 @@ public:
 // (QObject head +0x00..+0x07, m_regInfo +0x08, m_connectStatus
 // +0x28, m_kickout +0x29, m_b30 +0x30, m_delayLogin +0x34); only
 // the called method is declared here, so offsets are unaffected.
+// staticMetaObject decls per canonical include/classes/NimManager.h
+// (_ZN10NimManager16staticMetaObjectE @0x3e7788 16B, ExtraData
+// @0x3e7990 8B); declaration-only here (no codegen change).
 class NimManager : public QObject {
 public:
+    static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2];
     void doNimSendMsgCB(std::string s);
 };
 
