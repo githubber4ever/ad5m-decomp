@@ -5,6 +5,7 @@
 // decls/bodies live in src/firmwareexe TUs (see
 // rebrew-functions.toml). Do not implement here without
 // toml rebind (rehome truncates C++ names).
+#include <QtCore/QObject>
 #include "classes/CameraFacade.h"
 
 
