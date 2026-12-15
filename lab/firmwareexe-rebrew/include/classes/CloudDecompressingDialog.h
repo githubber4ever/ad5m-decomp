@@ -123,10 +123,28 @@ public:
     //   CloudDecompressingDialog::qt_metacall(QMetaObject::Call, int, void**);
 };
 
+// Offset-verified pins (real Qt bases; fail compile on drift).
+// ILP32-only: LP64 hosts widen pointers/strings and shift offsets.
+// __builtin_offsetof on polymorphic Qt classes warns
+// (-Winvalid-offsetof); diagnostic pragma localizes suppression.
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
+#if defined(__clang__)
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Winvalid-offsetof"
+#elif defined(__GNUC__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
 typedef char rebrew_assert_clouddecompressingdialog_qdialog_end[(sizeof(QDialog) == 0x14) ? 1 : -1];
 typedef char rebrew_assert_clouddecompressingdialog_ui[( __builtin_offsetof(CloudDecompressingDialog, ui) == 0x14) ? 1 : -1];
 typedef char rebrew_assert_clouddecompressingdialog_size[(sizeof(CloudDecompressingDialog) == 0x18) ? 1 : -1];
 typedef char rebrew_assert_clouddecompressingdialog_ui_size[(sizeof(UiCloudDecompressingDialog) == 0x0c) ? 1 : -1];
 typedef char rebrew_assert_clouddecompressingdialog_ui_loading[( __builtin_offsetof(UiCloudDecompressingDialog, label_loading) == 0x08) ? 1 : -1];
+#if defined(__clang__)
+#pragma clang diagnostic pop
+#elif defined(__GNUC__)
+#pragma GCC diagnostic pop
+#endif
+#endif // ILP32
 
 #endif // REBREW_SCAFFOLD_CLOUDDECOMPRESSINGDIALOG_H

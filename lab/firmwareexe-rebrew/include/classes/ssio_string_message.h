@@ -54,9 +54,27 @@ public:
 };
 } // namespace ssio
 
+// Offset-verified pins (fail compile on drift).
+// ILP32-only: LP64 hosts widen pointers/strings and shift offsets.
+// __builtin_offsetof on polymorphic classes warns
+// (-Winvalid-offsetof); diagnostic pragma localizes suppression.
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
+#if defined(__clang__)
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Winvalid-offsetof"
+#elif defined(__GNUC__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
 typedef char rebrew_assert_ssio_string_message_sizeof[(sizeof(ssio::string_message) == 12) ? 1 : -1];
 typedef char rebrew_assert_ssio_string_message_v[( __builtin_offsetof(ssio::string_message, _v) == 0x08) ? 1 : -1];
 typedef char rebrew_assert_ssio_string_message_base[(sizeof(ssio::message) == 8) ? 1 : -1];
 typedef char rebrew_assert_ssio_string_message_flag[(ssio::message::flag_string == 2) ? 1 : -1];
+#if defined(__clang__)
+#pragma clang diagnostic pop
+#elif defined(__GNUC__)
+#pragma GCC diagnostic pop
+#endif
+#endif // ILP32
 
 #endif // REBREW_SCAFFOLD_SSIO_STRING_MESSAGE_H

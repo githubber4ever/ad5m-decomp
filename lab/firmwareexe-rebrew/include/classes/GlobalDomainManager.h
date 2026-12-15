@@ -185,6 +185,18 @@ public:
     //   GlobalDomainManager::qt_metacall(QMetaObject::Call, int, void**);
 };
 
+// Offset-verified pins (real Qt bases; fail compile on drift).
+// ILP32-only: LP64 hosts widen pointers/strings and shift offsets.
+// __builtin_offsetof on polymorphic Qt classes warns
+// (-Winvalid-offsetof); diagnostic pragma localizes suppression.
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
+#if defined(__clang__)
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Winvalid-offsetof"
+#elif defined(__GNUC__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
 typedef char rebrew_assert_globaldomainmanager_qobject_end[(sizeof(QObject) == 0x08) ? 1 : -1];
 typedef char rebrew_assert_globaldomainmanager_stop[( __builtin_offsetof(GlobalDomainManager, m_stop) == 0x08) ? 1 : -1];
 typedef char rebrew_assert_globaldomainmanager_mutex[( __builtin_offsetof(GlobalDomainManager, m_mutex) == 0x14) ? 1 : -1];
@@ -193,5 +205,11 @@ typedef char rebrew_assert_globaldomainmanager_net[( __builtin_offsetof(GlobalDo
 typedef char rebrew_assert_globaldomainmanager_size[(sizeof(GlobalDomainManager) == 0x60) ? 1 : -1];
 typedef char rebrew_assert_region_domains_size[(sizeof(region_domains) == 0x14) ? 1 : -1];
 typedef char rebrew_assert_region_domains_report[( __builtin_offsetof(region_domains, report) == 0x10) ? 1 : -1];
+#if defined(__clang__)
+#pragma clang diagnostic pop
+#elif defined(__GNUC__)
+#pragma GCC diagnostic pop
+#endif
+#endif // ILP32
 
 #endif // REBREW_SCAFFOLD_GLOBALDOMAINMANAGER_H
