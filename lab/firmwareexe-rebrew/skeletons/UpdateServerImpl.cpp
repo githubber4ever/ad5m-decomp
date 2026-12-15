@@ -1,5 +1,13 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'UpdateServerImpl.cpp'
- * Total: 341 funcs (28,630 B), unmatched: 298 funcs */
+ * Total: 341 funcs (28,630 B), unmatched: 298 funcs
+ * LIBRARY audit 2026-12-15: first-party ffupserver bodies are
+ * FUNCTION (bound copies in ff_batch8_final_o0.cpp etc.); the
+ * emitted std::* weak helpers interleaved here (std::function /
+ * std::vector specializations @0x002cefec..) are LIBRARY
+ * ('libstdc++ (GCC 4.9.4)'), already recorded sourceless for the
+ * TU-local ones via ff_batch8_final_o0.cpp match-lib probe
+ * (41 matched, -O0 -std=gnu++11). Recording the rest needs a
+ * toml-scoped `match-lib --apply`, never FUNCTION. Inventory only. */
 
 // ADDRESS: 0x002cdb94
 // SYMBOL: _ZN10ffupserver16UpdateServerImpl17parserPackageInfoERNS_11PackageInfoERKN4Json5ValueE

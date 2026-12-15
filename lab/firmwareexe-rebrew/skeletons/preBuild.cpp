@@ -3,7 +3,11 @@
  * Canonical layout: include/classes/PreBuild.h; bound slots live
  * in src/firmwareexe/ff_batch11_print_wifi.cpp (on_remove/on_copy/
  * on_btnBoxLevel) and Print::ui helpers. Ui type is Ui_PreBuild
- * (_ZN11Ui_PreBuild7setupUiEP7QDialog @0xa0c60, 5250B). Inventory only. */
+ * (_ZN11Ui_PreBuild7setupUiEP7QDialog @0xa0c60, 5250B). Inventory only.
+ * LIBRARY audit 2026-12-15: PreBuild::* / Ui_PreBuild::* bodies are
+ * first-party FUNCTION; the interleaved std clone
+ * (_M_dispose.part.0 @0x00099994) is LIBRARY ('libstdc++ (GCC
+ * 4.9.4)'), never FUNCTION. Inventory only. */
 
 // ADDRESS: 0x00035edc
 // SYMBOL: _GLOBAL__sub_I__ZN8PreBuild12instPreBuildE

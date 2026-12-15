@@ -1,5 +1,12 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'static_mutex.cpp'
- * Total: 4 funcs (208 B), unmatched: 4 funcs */
+ * Total: 4 funcs (208 B), unmatched: 4 funcs
+ * LIBRARY audit 2026-12-15: all 4 are third-party Boost 1.58.0
+ * (boost::scoped_static_mutex_lock, dynamically-linked Boost below
+ * DT_NEEDED per DEPENDENCIES.md; these weak/inline copies are
+ * statically emitted in firmwareExe). No toml rows exist for
+ * 0x002a2c18..0x002a2ca0; recording them needs a toml-scoped
+ * `match-lib --apply` against a Boost 1.58 TU (note 'boost 1.58.0'),
+ * never FUNCTION. Inventory only here. */
 
 // ADDRESS: 0x002a2c18
 // SYMBOL: _ZN5boost24scoped_static_mutex_lockC2ERNS_12static_mutexEb

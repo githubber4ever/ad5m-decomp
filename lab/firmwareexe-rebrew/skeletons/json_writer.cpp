@@ -1,5 +1,14 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'json_writer.cpp'
- * Total: 115 funcs (19,212 B), unmatched: 88 funcs */
+ * Total: 115 funcs (19,212 B), unmatched: 88 funcs
+ * LIBRARY audit 2026-12-15: third-party jsoncpp (vendored in
+ * aliyun-oss-cpp-sdk) Json::* writers + emitted std::* weak helpers
+ * (unique_ptr/tuple/get/moves from StreamWriterBuilder). Bound
+ * copies live in src/firmwareexe/lib_batch7/8/9_jsoncpp.cpp +
+ * jsoncpp_extra.cpp (kind=LIBRARY note 'jsoncpp
+ * (aliyun-oss-cpp-sdk)'); remaining unmatched here need a
+ * toml-scoped `match-lib --apply` against the pinned
+ * aliyun-oss-cpp-sdk submodule (currently uninitialized), never
+ * FUNCTION. Inventory only. */
 
 // ADDRESS: 0x002c24f4
 // SYMBOL: _ZN4JsonL12uintToStringEyRPc

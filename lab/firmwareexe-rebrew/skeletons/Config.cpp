@@ -11,7 +11,12 @@
  * ff_batch8_config_get/_set + ff_batch9_config_str until a
  * toml-scoped rehome; do not duplicate the bodies here).
  * Bound remainder lives in src/firmwareexe/ff_batch8_config_get.cpp
- * / ff_batch8_config_set.cpp. Inventory only. */
+ * / ff_batch8_config_set.cpp. Inventory only.
+ * LIBRARY audit 2026-12-15: Config::* bodies above are first-party
+ * FUNCTION; interleaved std::* clones (_M_dispose.part.1
+ * @0x000ec1fc, basic_fstream::close.part.7 @0x000ec244,
+ * deque<Json::Reader::ErrorInfo> helper @0x000ec258) are LIBRARY
+ * ('libstdc++ (GCC 4.9.4)'), never FUNCTION. Inventory only. */
 
 // ADDRESS: 0x00036dec
 // SYMBOL: _GLOBAL__sub_I__ZN6Config17m_singletonConfigE

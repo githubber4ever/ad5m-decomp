@@ -5,17 +5,24 @@
 //   QtLog   0x000cc98c-0x000cccd0
 // QtLog/ctor/open() rows -O2 -std=gnu++11 -ffunction-sections (verified in
 // rebrew-functions.toml); static open(path,flags) @0xb3568 needs the staged
-// Qt include + -DQT_NO_EXCEPTIONS flags (qWarning EINTR loop); its toml row
-// is absent, so whole-file test SKIPs it (SIZE/cflags registration pending).
-// Without Qt -I the FF_SERIAL_QT_QDEBUG=0 fallback compiles the EINTR
-// retry without the qWarning() call, so the body is shorter than the
-// 440B stock function -- do not cite the fallback build as a match.
+// Qt include + -DQT_NO_EXCEPTIONS flags (qWarning EINTR loop). Its toml
+// row now exists (440B RELOC, Qt -I cflags recorded in
+// rebrew-functions.toml), so whole-file test binds it; without Qt -I the
+// FF_SERIAL_QT_QDEBUG=0 fallback compiles the EINTR retry without the
+// qWarning() call, so the body is shorter than the 440B stock function
+// -- do not cite the fallback build as a match.
 // Per-VA verify 2026-12-14 (rebrew 6.154.0): rebrew test this file
 // --va 0xb3568 --size 440 with row cflags plus Qt -I paths
 // (../../build/upstream-libs/qt-4.8.6/include{,/QtCore,/QtGui}) ->
 // RELOC-NORMALIZED MATCH 440/440B (30 relocs), --no-promote; without
-// Qt -I it is SIZE_MISMATCH (40B stub branch). Registration still
-// needs a toml-scoped run (never hand-edit rebrew-functions.toml).
+// Qt -I it is SIZE_MISMATCH (40B stub branch).
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only, at
+// -O2 -std=gnu++11 -ffunction-sections): 5 RELOC (1214B) = 4 bound
+// FUNCTION rows here (Serial ctor/open, QtLog ctor/shiftFiles) + 1
+// already-sourceless LIBRARY (_ZNSs4_Rep10_M_disposeERKSaIcE.part.0
+// @0x000325a0, note 'libstdc++ (GCC 4.9.4)'). 0 new LIBRARY rows:
+// Serial/QtLog bodies are first-party FUNCTION, never LIBRARY; the
+// remaining weak std helpers from this TU are already recorded.
 // VA ranges are non-adjacent distinct classes. Splitting to serial.cpp/qtlog.cpp
 // needs `rebrew source rehome` for the 4 VAs; do not hand-edit the toml.
 // _ZTV6Serial 0x3d7b80 56B; QtLog canonical in ff_batch9_dtors_extra.cpp/ff_batch9_utils_app.cpp.
