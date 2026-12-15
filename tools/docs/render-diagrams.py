@@ -77,16 +77,16 @@ def svg_header(width: int, height: int, title: str, defs: str = "") -> list[str]
         f"  <title>{esc(title)}</title>",
         "  <defs>",
         '    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">',
-        '      <stop offset="0%" stop-color="#0f172a"/>',
+        f'      <stop offset="0%" stop-color="{C_BG}"/>',
         '      <stop offset="100%" stop-color="#0b1324"/>',
         "    </linearGradient>",
         '    <marker id="arrowDown" viewBox="0 0 10 10" refX="5" refY="8" '
         'markerWidth="7" markerHeight="7" orient="auto">',
-        '      <path d="M1,1 L5,9 L9,1 z" fill="#64748b"/>',
+        f'      <path d="M1,1 L5,9 L9,1 z" fill="{C_SLATE_ACCENT}"/>',
         "    </marker>",
         '    <marker id="arrowRight" viewBox="0 0 10 10" refX="8" refY="5" '
         'markerWidth="7" markerHeight="7" orient="auto">',
-        '      <path d="M1,1 L9,5 L1,9 z" fill="#64748b"/>',
+        f'      <path d="M1,1 L9,5 L1,9 z" fill="{C_SLATE_ACCENT}"/>',
         "    </marker>",
         '    <marker id="arrowRightSky" viewBox="0 0 10 10" refX="8" refY="5" '
         'markerWidth="7" markerHeight="7" orient="auto">',
@@ -241,7 +241,7 @@ def render_stack_architecture() -> str:
             )
         )
 
-    out.append(f'  <line x1="40" y1="88" x2="{W - 40}" y2="88" stroke="#1e293b" stroke-width="1.5"/>')
+    out.append(f'  <line x1="40" y1="88" x2="{W - 40}" y2="88" stroke="{C_CARD}" stroke-width="1.5"/>')
 
     layers: list[StackLayer] = [
         StackLayer(
@@ -430,7 +430,7 @@ def render_stack_architecture() -> str:
     # Vertical boot-flow label on left rail
     out.append(
         f'  <text x="24" y="{top_y + 440}" font-family="{FONT_MONO}" font-size="11" '
-        f'font-weight="700" fill="#64748b" text-anchor="middle" letter-spacing="3" '
+        f'font-weight="700" fill="{C_SLATE_ACCENT}" text-anchor="middle" letter-spacing="3" '
         f'transform="rotate(-90 24 {top_y + 440})">BOOT &amp; EXECUTION FLOW</text>'
     )
 
@@ -602,7 +602,7 @@ def render_stack_architecture() -> str:
         y2 = layer_centers[i + 1] - 22
         out.append(
             f'  <line x1="{rail_x}" y1="{y1:.1f}" x2="{rail_x}" y2="{y2:.1f}" '
-            f'stroke="#64748b" stroke-width="2" marker-end="url(#arrowDown)"/>'
+            f'stroke="{C_SLATE_ACCENT}" stroke-width="2" marker-end="url(#arrowDown)"/>'
         )
 
     # Footer
@@ -666,7 +666,7 @@ def render_emmc_partition_map() -> str:
             size=11,
         )
     )
-    out.append(f'  <line x1="40" y1="88" x2="{W - 40}" y2="88" stroke="#1e293b" stroke-width="1.5"/>')
+    out.append(f'  <line x1="40" y1="88" x2="{W - 40}" y2="88" stroke="{C_CARD}" stroke-width="1.5"/>')
 
     # --- Top Visual Segmented Partition Bar (readable weighted widths) ---
     bar_x = 40
@@ -700,14 +700,14 @@ def render_emmc_partition_map() -> str:
 
     segments = [
         # (name, sub, size_txt, lba_start, width_px, fill, stroke, text_fg)
-        ("Reserved", "MBR/GPT · boot0 · TOC1", "36 MiB", "0", 176, "#312e81", "#818cf8", "#e0e7ff"),
-        ("p1", "boot-resource", "35.3 MiB", "73,728", 126, "#0c4a6e", "#38bdf8", "#e0f2fe"),
-        ("p2/p3", "env ×2", "2 MiB", "142,604", 82, "#134e4a", "#2dd4bf", "#ccfbf1"),
-        ("p4", "boot.img", "34.4 MiB", "146,700", 112, "#3b0764", "#a78bfa", "#f3e8ff"),
-        ("p5", "dsp0", "1 MiB", "217,100", 72, "#7c2d12", "#fb923c", "#ffedd5"),
-        ("p6", "rootfs (ext4)", "1.28 GiB", "219,148", 220, "#14532d", "#22c55e", "#dcfce7"),
+        ("Reserved", "MBR/GPT · boot0 · TOC1", "36 MiB", "0", 176, "#312e81", C_INDIGO, "#e0e7ff"),
+        ("p1", "boot-resource", "35.3 MiB", "73,728", 126, "#0c4a6e", C_SKY, "#e0f2fe"),
+        ("p2/p3", "env ×2", "2 MiB", "142,604", 82, "#134e4a", C_TEAL, "#ccfbf1"),
+        ("p4", "boot.img", "34.4 MiB", "146,700", 112, "#3b0764", C_VIOLET, "#f3e8ff"),
+        ("p5", "dsp0", "1 MiB", "217,100", 72, "#7c2d12", C_ORANGE, "#ffedd5"),
+        ("p6", "rootfs (ext4)", "1.28 GiB", "219,148", 220, "#14532d", C_GREEN, "#dcfce7"),
         ("p7", "UDISK (ext4 · /data/)", "6.07 GiB", "2,840,588", 326, "#1e3a5f", "#60a5fa", "#dbeafe"),
-        ("Bak GPT", "33 sec", "16.5 KiB", "15,269,855", 86, "#334155", "#94a3b8", "#f1f5f9"),
+        ("Bak GPT", "33 sec", "16.5 KiB", "15,269,855", 86, C_BG_BORDER, C_TEXT_MUTED, "#f1f5f9"),
     ]
     if sum(s[4] for s in segments) != bar_w:
         raise ValueError("eMMC segment widths must fill bar_w")
@@ -784,12 +784,12 @@ def render_emmc_partition_map() -> str:
     w_boot = 18
     w_p6 = int(round(strip_w * 0.172))
     w_p7 = strip_w - w_boot - w_p6
-    out.append(f'  <rect x="{strip_x}" y="{ts_y}" width="{w_boot}" height="12" rx="3" fill="#818cf8"/>')
-    out.append(f'  <rect x="{strip_x + w_boot + 2}" y="{ts_y}" width="{w_p6 - 2}" height="12" rx="3" fill="#22c55e"/>')
+    out.append(f'  <rect x="{strip_x}" y="{ts_y}" width="{w_boot}" height="12" rx="3" fill="{C_INDIGO}"/>')
+    out.append(f'  <rect x="{strip_x + w_boot + 2}" y="{ts_y}" width="{w_p6 - 2}" height="12" rx="3" fill="{C_GREEN}"/>')
     out.append(f'  <rect x="{strip_x + w_boot + w_p6 + 2}" y="{ts_y}" width="{w_p7 - 2}" height="12" rx="3" fill="#3b82f6"/>')
     # Non-overlapping true-scale inline legend row below strip
     leg_y = ts_y + 27
-    out.append(f'  <circle cx="{strip_x + 5}" cy="{leg_y - 3.5}" r="4" fill="#818cf8"/>')
+    out.append(f'  <circle cx="{strip_x + 5}" cy="{leg_y - 3.5}" r="4" fill="{C_INDIGO}"/>')
     out.append(
         text_el(
             strip_x + 15,
@@ -800,7 +800,7 @@ def render_emmc_partition_map() -> str:
             font=FONT_MONO,
         )
     )
-    out.append(f'  <circle cx="{strip_x + 290}" cy="{leg_y - 3.5}" r="4" fill="#22c55e"/>')
+    out.append(f'  <circle cx="{strip_x + 290}" cy="{leg_y - 3.5}" r="4" fill="{C_GREEN}"/>')
     out.append(
         text_el(
             strip_x + 300,
@@ -1002,7 +1002,7 @@ def render_emmc_partition_map() -> str:
             "LBA 15,269,855 .. 15,269,887",
             "Mirrors 128-entry partition array +",
             "backup header with recomputed CRC32",
-            "#94a3b8",
+            C_TEXT_MUTED,
         ),
         (
             "IMG",
@@ -1071,8 +1071,8 @@ def render_emmc_partition_map() -> str:
                 fs_w,
                 22,
                 fs,
-                bg="#0f172a",
-                border="#334155",
+                bg=C_BG,
+                border=C_BG_BORDER,
                 fg=C_TEXT_SEC,
                 size=10,
                 weight="600",
@@ -1195,7 +1195,7 @@ def render_emmc_partition_map() -> str:
     )
     out.append(
         f'  <rect x="{fb1_x + 322:.1f}" y="{fb1_y}" width="{fb1_w - 322:.1f}" height="32" rx="5" '
-        f'fill="{C_TRACK}" stroke="#334155" stroke-width="1" stroke-dasharray="3 3"/>'
+        f'fill="{C_TRACK}" stroke="{C_BG_BORDER}" stroke-width="1" stroke-dasharray="3 3"/>'
     )
     out.append(
         text_el(
@@ -1298,7 +1298,7 @@ def render_emmc_partition_map() -> str:
     )
     out.append(
         f'  <rect x="{fb2_x + 426:.1f}" y="{fb2_y}" width="{fb2_w - 426:.1f}" height="32" rx="5" '
-        f'fill="{C_TRACK}" stroke="#334155" stroke-width="1" stroke-dasharray="3 3"/>'
+        f'fill="{C_TRACK}" stroke="{C_BG_BORDER}" stroke-width="1" stroke-dasharray="3 3"/>'
     )
     out.append(
         text_el(
@@ -1369,7 +1369,7 @@ def render_debug_and_recovery_flow() -> str:
             fill=C_TEXT_MUTED,
         )
     )
-    out.append(f'  <line x1="40" y1="88" x2="{W - 40}" y2="88" stroke="#1e293b" stroke-width="1.5"/>')
+    out.append(f'  <line x1="40" y1="88" x2="{W - 40}" y2="88" stroke="{C_CARD}" stroke-width="1.5"/>')
 
     # --- Top Hardware Interconnect Strip ---
     strip_y = 104
@@ -1392,7 +1392,7 @@ def render_debug_and_recovery_flow() -> str:
     )
 
     nodes = [
-        (58, strip_y + 32, 224, 40, "Host PC / Lab Bench", "USB · 3.3V UART · SWD Probe", "#334155", C_TEXT),
+        (58, strip_y + 32, 224, 40, "Host PC / Lab Bench", "USB · 3.3V UART · SWD Probe", C_BG_BORDER, C_TEXT),
         (364, strip_y + 32, 240, 40, "Allwinner T113-S3 SoC", "Dual Cortex-A7 · eMMC 7.8 GiB", C_SKY_BD, C_SKY),
         (718, strip_y + 32, 226, 40, "Mainboard N32G455", "Cortex-M4 · Steppers / Bed", C_INDIGO_BD, C_INDIGO),
         (1002, strip_y + 32, 220, 40, "Extruder N32G455", "Cortex-M4 · Hotend / Loadcell", C_AMBER_BD, C_AMBER_TXT),
@@ -1626,7 +1626,7 @@ def render_debug_and_recovery_flow() -> str:
                     20,
                     tag,
                     bg=C_TRACK,
-                    border="#334155",
+                    border=C_BG_BORDER,
                     fg=acc if acc != C_AMBER else C_AMBER_TXT,
                     size=9.5,
                     weight="600",
@@ -1686,7 +1686,7 @@ def render_debug_and_recovery_flow() -> str:
         for cond, action in col["decisions"]:
             out.append(
                 f'  <rect x="{x + 26:.1f}" y="{dy - 13}" width="118" height="22" rx="5" '
-                f'fill="{C_CARD}" stroke="#334155" stroke-width="1"/>'
+                f'fill="{C_CARD}" stroke="{C_BG_BORDER}" stroke-width="1"/>'
             )
             out.append(
                 text_el(
@@ -1701,7 +1701,7 @@ def render_debug_and_recovery_flow() -> str:
             )
             out.append(
                 f'  <line x1="{x + 146:.1f}" y1="{dy - 2}" x2="{x + 168:.1f}" y2="{dy - 2}" '
-                f'stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowRight)"/>'
+                f'stroke="{C_SLATE_ACCENT}" stroke-width="1.5" marker-end="url(#arrowRight)"/>'
             )
             out.append(
                 text_el(
@@ -1776,7 +1776,7 @@ def render_memory_mmio_map() -> str:
             size=10.5,
         )
     )
-    out.append(f'  <line x1="40" y1="88" x2="{W - 40}" y2="88" stroke="#1e293b" stroke-width="1.5"/>')
+    out.append(f'  <line x1="40" y1="88" x2="{W - 40}" y2="88" stroke="{C_CARD}" stroke-width="1.5"/>')
 
     col_y = 104
     col_h = 944
@@ -1895,7 +1895,7 @@ def render_memory_mmio_map() -> str:
             "Linux Kernel (zImage / uImage entry)",
             "Stock BSP Linux 5.4.61 · kernel_addr = 0x40008000",
             "#102a43",
-            "#38bdf8",
+            C_SKY,
             "#e0f2fe",
             "LINUX",
             C_SKY,
