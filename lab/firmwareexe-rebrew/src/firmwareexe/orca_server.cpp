@@ -392,9 +392,20 @@ public:
 };
 
 // OrcaServer impl subset (orcaServer.cpp TU, -O2; VA order).
-// doLightControl @0x001e7fdc (_ZN10OrcaServer14doLightControlESs):
-// candidate 306B vs 262B stock (close-branch QString deref inline
-// vs stock out-of-line D1); anchor+register SIZE pending toml lane.
+// doLightControl @0x001e7fdc (_ZN10OrcaServer14doLightControlESs,
+// 262B stock): deliberately unanchored (no ADDRESS/SYMBOL lines, no
+// toml row -- registration writes rebrew-functions.toml, outside
+// this lane's writable scope). Candidate is 308B (0x134, Qt-include
+// cflags): stock inlines the first QString dtor deref loop but calls
+// out-of-line QString::~QString (_ZN7QStringD1Ev @0x3ca10) in the
+// close branch + the _t1 cleanup landing pad, and emits no landing
+// pad for its own outgoing calls; the real Qt 4.8.6 inline dtor used
+// here inlines both branches and adds a landing pad (+46B). Forcing
+// the out-of-line shape in-source would need a non-inline dtor decl,
+// which breaks qt_static_metacall's 3658B RELOC match (it relies on
+// the inline refcount sequence in every QString-by-value case) --
+// do not "fix" by decl change. Strings verified vs stock .rodata:
+// open/close compares + SET_LED ... WHITE=1/0 fromAscii args.
 void OrcaServer::doLightControl(std::string _t1)
 {
     if (_t1.compare("open") == 0) {
@@ -441,8 +452,22 @@ void OrcaServer::getCurrentDownloadProgress(int &val)
     m_progressMutex.unlock();
 }
 
-// getStatusString @0x001e82d8 (_ZN10OrcaServer15getStatusStringEv):
-// candidate 348B vs 360B stock; anchor+register SIZE pending toml lane.
+// getStatusString @0x001e82d8 (_ZN10OrcaServer15getStatusStringEv,
+// 360B stock incl. 4B literal pool @0x1e843c): deliberately
+// unanchored (no ADDRESS/SYMBOL lines, no toml row -- registration
+// writes rebrew-functions.toml, outside this lane's writable scope).
+// Candidate is 348B (0x15c + pool word): stock constructs each case
+// string into a stack temp (add r0,sp,#4) then swaps its pointer
+// word into the return slot (str [r4] at +0x60; error branch is the
+// converse: direct into the return slot, temp allocator at sp,#4),
+// while GCC 4.9.4 here constructs each case directly into the
+// return slot (mov r0,r4 per block) and the error branch via temp
+// (+return) -- net -12B. Case->string map
+// verified instruction-by-instruction vs stock tbb table
+// (0x15,0x7d,0x5d,0x4d,0x55,0x09,0x1d,0x09,0x2d,0x35,0x3d,0x15,0x15,
+// 0x45,0x65,0x6d,0x25,0x75): 5/7 printing, 8 error, 11/12 ready,
+// default (>17) ready -- identical to the switch below; the gap is
+// return-value construction shape, not a wrong string.
 std::string OrcaServer::getStatusString()
 {
     if (ErrorDialog::instErrorDialog)
