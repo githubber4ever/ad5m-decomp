@@ -55,10 +55,14 @@
 // (all already LIBRARY-bound, incl. _M_dispose .part.2/.part.3
 // 0x33054/0x33184, _Sp_counted_base 0x42fec, ctype do_widen/
 // do_narrow -- latter two note="Qt 4.8.6" in toml, sourceless
-// weak rows, not this TU); libgcc.a 0; libc_nonshared.a 5
-// (__libc_csu_init/fini, __stat/__fstat/stat64 @0x3975d0..)
-// have no toml entry yet -- recording them needs
-// match-lib --apply (writes rebrew-functions.toml, outside
+// weak rows, not this TU); libgcc.a 0 matches; libc_nonshared.a
+// 5 matches (96B, dry-run 2026-12-15: __libc_csu_init
+// @0x3975d0 64B RELOC, __libc_csu_fini @0x397610 2B EXACT,
+// __stat @0x397614 10B RELOC, __fstat @0x397620 10B RELOC,
+// stat64 @0x39762c 10B RELOC) have no toml entry yet --
+// recording them needs `rebrew match-lib --archive
+// libc_nonshared.a --note 'eglibc 2.19 libc_nonshared
+// (GCC 4.9.4)' --apply` (writes rebrew-functions.toml, outside
 // this lane's writable scope), not a hand edit here.
 
 extern unsigned long adler32_z(unsigned long adler, const unsigned char *buf, size_t len);

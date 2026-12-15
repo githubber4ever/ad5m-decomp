@@ -8,10 +8,15 @@
  * slots @0x1e6540/@0x1e68b0/@0x1e6a74/@0x1e6f34, _GLOBAL__sub_I
  * @0x38a98, stray _M_dispose.part.0 @0x32aac) have no toml row/anchor;
  * keep separate until bodies exist.
- * LIBRARY attribution (2026-12-14): @0x32aac (68B LOCAL .part.0,
- * nm-verified) is libstdc++ (GCC 4.9.4)
- * LIBRARY, never FUNCTION; register only via `rebrew match-lib
- * --archive libstdc++.a` in toml-owning lane, never anchor as body.
+ * LIBRARY attribution (2026-12-14, re-verified 2026-12-15): @0x32aac
+ * (68B LOCAL .part.0, nm-verified) is libstdc++ (GCC 4.9.4) LIBRARY,
+ * never FUNCTION; never anchor as body. NOTE: `rebrew match-lib
+ * --archive libstdc++.a` dry-run (GCC 4.9.4 archive, 2026-12-15) does
+ * NOT match this 68B clone (only the 76B .part.2/.part.3 clones
+ * @0x33054/@0x33184, already LIBRARY-bound sourceless); the bound
+ * 68B siblings (@0x325a0 Qt 4.8.6, @0x3288c boost 1.58.0) registered
+ * via source matches. Register @0x32aac via a source --flag-grid
+ * match in the toml-owning lane, not archive-only.
  * Remaining 6 rows are first-party FUNCTION, not LIBRARY. */
 
 // LIBRARY libstdc++ (GCC 4.9.4) std::string _Rep dispose clone -- never FUNCTION.
