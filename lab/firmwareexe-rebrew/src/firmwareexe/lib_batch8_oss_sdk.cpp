@@ -33,6 +33,14 @@
 // "Qt 4.8.6" in toml, out of scope); the 4 verdict-only rows
 // above still lack kind/note/file in toml — bind via
 // `rebrew match-lib --apply` on this TU (toml outside scope).
+// Re-verified 2026-12-14 (AUTO_FIX, rebrew 6.154.0): bound-flag
+// dry-run still 67 (42 EXACT + 25 RELOC, 2106B), 0 new; all 20
+// weak helpers already LIBRARY sourceless. Archive probes:
+// libgcc.a 0, libc_nonshared.a 5 CRT rows 0x003975d0..0x0039762c
+// (96B) still unmatched in toml. Upstream adler32.c -O3 RELOC
+// 4B and minizip unzip.c -O0/-Ithird_party/zlib 21 (10 EXACT +
+// 11 RELOC, 1904B) likewise already LIBRARY — no new match-lib
+// --apply needed from this TU; toml writes out of scope.
 // Cohesive single-namespace TU; definitions in firmwareExe .symtab VA order
 // (0x002d7828..0x00371950), grouped under per-class section headers below;
 // class declarations above stay grouped by owner.

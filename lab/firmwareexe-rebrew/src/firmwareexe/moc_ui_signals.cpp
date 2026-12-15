@@ -21,6 +21,11 @@
 // rebrew 6.154.0, see ff_batch9_final_o2.cpp). Default -O2 cflags
 // (toml). Bodies unchanged; do not merge -O0 bodies. All class
 // decls hoisted above; bodies in VA order (33 classes).
+// LIBRARY attribution re-probed 2026-12-14 (AUTO_FIX, rebrew
+// 6.154.0, bound -O2): match-lib --dry-run matches all 68 bound
+// emitters (0 EXACT + 68 RELOC, 1470B), all first-party FUNCTION
+// in toml (moc-generated FlashForge signals, not Qt LIBRARY);
+// 0 new LIBRARY, 0 emitted weak helpers beyond the 68.
 
 #include <string>
 #include <pthread.h>

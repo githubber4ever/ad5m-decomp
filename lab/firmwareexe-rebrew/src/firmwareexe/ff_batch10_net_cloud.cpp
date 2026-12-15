@@ -44,6 +44,13 @@
 // see ff_batch9_polish.cpp) and @0x0005dbd0 note="Qt 4.8.6"
 // (stale: std::ctype, libstdc++). No first-party VA here is
 // mis-tagged LIBRARY; toml note fixes are outside this TU.
+// Re-probed 2026-12-14 (AUTO_FIX, rebrew 6.154.0, bound
+// -O2 -std=gnu++11 -ffunction-sections): now 29 matched (1 EXACT +
+// 28 RELOC, 9472B) = 18 bound anchors + HttpCmdManager D0
+// @0x001d7d14 / GlobalDomainManager D0 @0x001dfe20 + dispose/ctype
+// helpers above + MqttManager sig emitters @0x00268624..0x002689a4
+// (canonical binds in mqtt_update_mgr.cpp, emit-only here). All
+// already correctly tagged FUNCTION/LIBRARY in toml; 0 new.
 // All class decls hoisted above in body/VA order (support decls
 // FanRunInfo/ffsdk::Singleton<FanRunInfo>, AppNetworkManager/region_domains/nowMs
 // interleaved at first use; decl text unchanged by the reorder).

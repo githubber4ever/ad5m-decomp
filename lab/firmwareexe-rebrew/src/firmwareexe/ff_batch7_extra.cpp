@@ -56,6 +56,13 @@
 // @0x00042ff8/D0 @0x00043004 (first-party, bound here/flashforge_ui)
 // and FanRunInfo/VideoNetwork dtors bound in dtors TUs — correct
 // LIBRARY/FUNCTION split, no VA is mis-tagged from this TU.
+// Re-probed 2026-12-14 (AUTO_FIX, rebrew 6.154.0, bound -O2):
+// match-lib --dry-run matches 21 (6 EXACT + 15 RELOC, 668B) = the
+// 6 mqtt::callback LIBRARY rows above + MqttCallback D2/D0 +
+// 13 bound FUNCTION rows; 8 bound FUNCTION rows are NEAR_MATCHING
+// under `rebrew test` (getConfigFile, SelectFilament/LoadFilament/
+// GuiderFilament/ChangeFilament confirmType variants, MachineInfo
+// slot_debug) and do not match-lib, correctly not LIBRARY. 0 new.
 
 // Qt::ConnectionType stub only in no-Qt mode; in Qt mode the
 // <QtCore/QString> include below pulls qnamespace.h defining it

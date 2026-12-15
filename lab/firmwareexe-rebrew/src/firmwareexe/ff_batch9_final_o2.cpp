@@ -1,12 +1,16 @@
-// TU layout (final -O2 batch): 8 first-party FUNCTION rows
-// (-O2 -std=gnu++11 over project-default cflags; no LIBRARY rows bound
-// here — ffsdk/QObject/QTimer stubs below are decl-only).
+// TU layout (final -O2 batch): 8 first-party FUNCTION rows bound
+// here + 4 unbound WeightAdjust bodies below (SKIP, no SIZE; see
+// WeightAdjust block) (-O2 -std=gnu++11 over project-default
+// cflags; no LIBRARY rows bound here — ffsdk/QObject/QTimer stubs
+// below are decl-only).
 // LIBRARY attribution (re-probed 2026-12-14, rebrew 6.154.0):
-// toolchain libstdc++.a dry-run matches 5 rows incl. std::ctype
-// do_widen/do_narrow @0x0005dbd0/0x001f3370, still toml-noted
-// "Qt 4.8.6" (belongs to libstdc++ (GCC 4.9.4); toml outside scope,
-// fix via `rebrew match-lib --archive libstdc++.a --apply`).
-// libgcc.a matches 0. <functional> below requires -std=gnu++11
+// toolchain libstdc++.a dry-run matches 5 rows (3 EXACT + 2 RELOC,
+// 170B: _M_dispose part.2/3, _Sp_counted_base _M_destroy, std::ctype
+// do_widen/do_narrow @0x0005dbd0/0x001f3370), ctype pair still
+// toml-noted "Qt 4.8.6" (belongs to libstdc++ (GCC 4.9.4); toml
+// outside scope, fix via `rebrew match-lib --archive libstdc++.a
+// --apply`). libgcc.a matches 0. <functional> below requires
+// -std=gnu++11
 // (toml cflags carry it; bare project cflags lack it and fail on
 // std::function/std::bind in UpdateManager cluster).
 // Note: compiling this TU also emits one weak libstdc++ template,
@@ -757,16 +761,22 @@ int UpdateManager::checkUpdateFromUpdateSever()
 }
 
 // --- WeightAdjust (weightAdjust.cpp cluster, VA order) ---
-// 4 bodies matched RELOC under Qt-include cflags only (verified
-// 2026-12-14, AUTO_FIX consolidation): goMove 366B, on_H2S500 324B,
-// on_H3S200 324B, on_Point 512B with -O2 -std=gnu++11
-// -I../../build/upstream-libs/qt-4.8.6/include. Under stub-QString
-// flags they shrink (234B goMove) -- real QString copy/dtor inlines
-// differ. No toml row binds these VAs yet (rehome/rebind refuse
-// .cpp, see header), so they stay unanchored-unbound here; do not
-// merge with -O0 ffsdk TUs. Remaining weightAdjust.cpp rows
-// (getWeightValue @0x189850, on_H1 @0x189978, on_moveUp/Down,
-// dtor/ctor/setupUi) stay in skeletons/weightAdjust.cpp.
+// 3 bodies RELOC and goMove NEAR_MATCHING under Qt-include cflags
+// only (re-probed 2026-12-14, rebrew 6.154.0, --va/--size override):
+// on_H2S500/on_H3S200 324B RELOC, on_Point 512B RELOC, goMove 366B
+// NEAR_MATCHING 346/366B (obj 366B, similarity 74.6, not RELOC) with
+// -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/
+// qt-4.8.6/include{,/Qt{Core,Gui,Network}}. Under this TU's bound
+// stub-QString flags the 8 bound rows RELOC but WeightAdjust bodies
+// SKIP (no SIZE): goMove obj 246B vs symtab 366B (not 234B as noted
+// here previously). No toml row binds these VAs yet (rehome/rebind
+// refuse .cpp, see header) and anchored-unbound VAs yield Invalid
+// SIZE-0 (cf. ff_batch11_dialogs.cpp), so they stay without size
+// annotations until the metadata lane registers them under Qt
+// cflags; do not merge with -O0 ffsdk TUs. Remaining
+// weightAdjust.cpp rows (getWeightValue @0x189850, on_H1
+// @0x189978, on_moveUp/Down, dtor/ctor/setupUi) stay in
+// skeletons/weightAdjust.cpp.
 // ADDRESS: FIRMWAREEXE 0x001896e0
 // SYMBOL: _ZN12WeightAdjust6goMoveEv
 void WeightAdjust::goMove()

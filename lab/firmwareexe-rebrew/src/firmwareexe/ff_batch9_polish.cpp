@@ -16,6 +16,10 @@
 //   Config::getRegionDomains 0x000ecc9c | NetworkHot::initShowMsgPage 0x0010d0d4 |
 //   QrencodeApp::invertAndAddFive 0x001aa54c | AppClient::timeToString 0x001b199c |
 //   NimSendMsgCB 0x00256444
+// Re-probed 2026-12-14 (AUTO_FIX, rebrew 6.154.0, bound flags):
+// match-lib --dry-run still 7 (5 FUNCTION + dispose + region_domains
+// dtor @0x000f7f04 bound in ff_batch9_struct_dtors.cpp), 0 new;
+// libstdc++.a still 5/170B (ctype pair mis-noted Qt, see above).
 // These 5 were never one original TU (STT_FILE per cpp_elf_import.py
 // tus): Config::getRegionDomains -> Config.cpp; NetworkHot ->
 // networkHot.cpp; QrencodeApp -> qrencodeApp.cpp; AppClient ->
