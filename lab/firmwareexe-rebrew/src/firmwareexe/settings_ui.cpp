@@ -63,6 +63,12 @@
 // rehome` errors "no function row" for address-only rows. Never
 // match-lib or retag as LIBRARY. Every bound row carries an
 // ADDRESS anchor in this TU.
+// Consolidation re-verified 2026-12-15 (rebrew 6.154.0): register
+// dry-run still 37 functions; CustomTemp short-name rehome to
+// moc_metacall.cpp dry-runs but that TU is outside writable scope
+// and the block must stay first here for the IPA .part.0 clone
+// (see definition below); Settings remainder in ff_batch9/11
+// likewise outside scope. No VA moved, no duplicate anchors.
 #if 0
 #include <QtCore/QString>
 #include <QtCore/QMetaObject>

@@ -49,6 +49,11 @@
 // methods under UpdateServerImpl.cpp -- distinct original TUs,
 // merged here only for binding locality (see rehome refusal above);
 // do not split without a working C++-method rehome.
+// Consolidation re-verified 2026-12-15 (rebrew 6.154.0): qualified
+// rehome to ffupserver.cpp still refuses ("does not define
+// CloudClient::getTimeout" / short-name ":getTimeout" likewise);
+// stock split into cloudclient.cpp/ffupserver.cpp needs new files
+// outside this lane's writable scope plus that rehome. Keep merged.
 #include <stdint.h>
 #include <stddef.h>
 #include <stdio.h>

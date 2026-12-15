@@ -30,6 +30,12 @@
 // @0x0026d3dc in moc_metacast.cpp, qt_metacall @0x0026d408 in
 // moc_metacall.cpp); the four-file split above is a bindings
 // constraint, not the original TU boundary.
+// Consolidation re-verified 2026-12-15 (rebrew 6.154.0): short-name
+// rehome of 0x0026d3bc to moc_metacall.cpp:qt_static_metacall now
+// dry-runs, but moc_metacall.cpp is outside this lane's writable
+// scope and its qt_metacall block uses the load-bearing
+// __builtin_expect + part0-shim spelling (NEAR_MATCHING there vs
+// RELOC split, per note below); keep split, do not fold here.
 // Qt 4.8.6 QMetaObject is 16B (superdata/stringdata/data/extradata
 // per polar_flash_client.cpp/settings_ui.cpp); the former enum-only
 // stub had no layout. No data member is touched here, so offsets

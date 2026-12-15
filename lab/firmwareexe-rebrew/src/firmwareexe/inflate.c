@@ -15,6 +15,10 @@
 // 0x2a51f8, inflateSetDictionary 0x2a5264, inflateSync 0x2a53c8,
 // inflateCopy 0x2a55a0) are sourceless LIBRARY (zlib 1.2.11) —
 // never rebind here or retag as FUNCTION.
+// Consolidation re-verified 2026-12-15: already class-owned stock
+// TU (inflate.c, -O3, 8 LIBRARY EXACT rows); sibling zlib TUs
+// (crc32/adler32/zutil/minizip) are distinct STT_FILEs at other
+// flags -- merging them here would mix -O3 with -O0/-O2. No move.
 
 #include <stddef.h>
 #include <stdint.h>

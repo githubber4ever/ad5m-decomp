@@ -42,6 +42,11 @@
 // caseSensitiveLess 0x2db66c (30B RELOC) comparators declared
 // below are likewise sourceless LIBRARY (note aliyun-oss-cpp-sdk,
 // -O0 -fPIC) — declaration-only here, never define inline.
+// Consolidation re-verified 2026-12-15: 25 D1 bodies span 8 upstream
+// TUs but share -O0 non-PIC flags and are WEAK (no STT_FILE), so
+// splitting by upstream TU is unverifiable from the binary; the
+// -fPIC (lib_batch9_oss_dtors_pic.cpp) and D0
+// (lib_batch8_oss_dtors.cpp) splits stay separate. No move.
 
 namespace AlibabaCloud {
 namespace OSS {
