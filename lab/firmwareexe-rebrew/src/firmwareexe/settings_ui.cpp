@@ -227,7 +227,8 @@ public:
     struct Data {
         int ref;
         // Qt 4.8.6 qatomic_armv6.h QBasicAtomicInt::ref/deref (no dmb);
-        // __atomic_* emits 16-bit subs/cmp, absent in target.
+        // __atomic_* emits 16-bit subs/cmp, absent in target (verified:
+        // SIZE_MISMATCH 312/404B, 105/656B, 98/940B when substituted).
         inline void ref_atomic() {
             register int newValue;
             register int result;
