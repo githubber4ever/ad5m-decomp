@@ -6,6 +6,6 @@
 // not a first-party member and not third-party library code;
 // generated moc_* methods stay first-party.
 
-// ADDRESS: 0x0003ad04
+// ADDRESS: FIRMWAREEXE 0x0003ad04
 // SYMBOL: _GLOBAL__sub_I__ZN22CloudTaskLoadingDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 // DEMANGLED: _GLOBAL__sub_I__ZN22CloudTaskLoadingDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv  (54 B)

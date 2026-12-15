@@ -1862,8 +1862,8 @@ void MainWindow::changeMainwindow(MainWidget w)
         closeInfoWidget();
         if (Print::instPrint != 0) {
             closeHomeWidget();
-            reinterpret_cast<QWidget *>(Print::instPrint)->show();
-            ui->gridLayout->addWidget(reinterpret_cast<QWidget *>(Print::instPrint), 1, 1);
+            Print::instPrint->show();
+            ui->gridLayout->addWidget(Print::instPrint, 1, 1);
         } else {
             if (!Home::instHome) {
                 Home::instHome = new Home(0);
@@ -1874,7 +1874,7 @@ void MainWindow::changeMainwindow(MainWidget w)
         break;
     case 1:
         if (Print::instPrint != 0) {
-            reinterpret_cast<QWidget *>(Print::instPrint)->hide();
+            Print::instPrint->hide();
         }
         closeHomeWidget();
         closeSettingsWidget();
@@ -1888,7 +1888,7 @@ void MainWindow::changeMainwindow(MainWidget w)
         break;
     case 2:
         if (Print::instPrint != 0) {
-            reinterpret_cast<QWidget *>(Print::instPrint)->hide();
+            Print::instPrint->hide();
         }
         closeHomeWidget();
         closeFileListWidget();
@@ -1902,7 +1902,7 @@ void MainWindow::changeMainwindow(MainWidget w)
         break;
     case 3:
         if (Print::instPrint != 0) {
-            reinterpret_cast<QWidget *>(Print::instPrint)->hide();
+            Print::instPrint->hide();
         }
         closeHomeWidget();
         closeFileListWidget();
@@ -1918,7 +1918,7 @@ void MainWindow::changeMainwindow(MainWidget w)
         break;
     case 5:
         if (Print::instPrint != 0) {
-            reinterpret_cast<QWidget *>(Print::instPrint)->hide();
+            Print::instPrint->hide();
         }
         closeHomeWidget();
         closeFileListWidget();
@@ -1937,8 +1937,8 @@ void MainWindow::changeMainwindow(MainWidget w)
         closeInfoWidget();
         if (Print::instPrint != 0) {
             closeHomeWidget();
-            reinterpret_cast<QWidget *>(Print::instPrint)->show();
-            ui->gridLayout->addWidget(reinterpret_cast<QWidget *>(Print::instPrint), 1, 1);
+            Print::instPrint->show();
+            ui->gridLayout->addWidget(Print::instPrint, 1, 1);
         } else {
             if (!Home::instHome) {
                 Home::instHome = new Home(0);

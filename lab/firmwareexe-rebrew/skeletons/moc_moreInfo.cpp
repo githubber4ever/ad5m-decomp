@@ -6,10 +6,10 @@
 // both are first-party (Qt moc generated), not
 // third-party library code. Do not tag qt_static_metacall as library.
 
-// ADDRESS: 0x000397a0
+// ADDRESS: FIRMWAREEXE 0x000397a0
 // SYMBOL: _GLOBAL__sub_I__ZN8MoreInfo18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 // DEMANGLED: _GLOBAL__sub_I__ZN8MoreInfo18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv  (80 B)
 
-// ADDRESS: 0x0026821c
+// ADDRESS: FIRMWAREEXE 0x0026821c
 // SYMBOL: _ZN8MoreInfo18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 // DEMANGLED: MoreInfo::qt_static_metacall(QObject*, QMetaObject::Call, int, void**)  (902 B)

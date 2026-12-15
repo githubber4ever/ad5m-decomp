@@ -14,10 +14,10 @@
 // Register the 0x37ddec row via match-lib --apply (toml outside
 // scope); do not tag either row as first-party.
 
-// ADDRESS: 0x0003321c
+// ADDRESS: FIRMWAREEXE 0x0003321c
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.2
 // DEMANGLED: std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Rep::_M_dispose(std::allocator<char> const&) [clone .part.2]  (76 B)
 
-// ADDRESS: 0x0037ddec
+// ADDRESS: FIRMWAREEXE 0x0037ddec
 // SYMBOL: _ZN4mqtt5token10on_successEP21MQTTAsync_successData
 // DEMANGLED: mqtt::token::on_success(MQTTAsync_successData*)  (600 B)
