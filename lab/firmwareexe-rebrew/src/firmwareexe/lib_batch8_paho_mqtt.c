@@ -27,8 +27,8 @@
  * 2026-12-15 re-verification (`match-lib --dry-run --json` over
  * third_party/paho.mqtt.c/src): default -O2 probe matches
  * 73 (41 EXACT, 32 RELOC, 3408B): 38 LIBRARY with file=,
- * 27 file-less LIBRARY verdicts, 8 still FUNCTION in toml
- * (MQTTAsyncUtils, 1282B, bound in paho_mqtt_c.c; retag is
+ * 27 file-less LIBRARY verdicts, 9 still FUNCTION in toml
+ * (MQTTAsyncUtils, 1454B in 9 rows, bound in paho_mqtt_c.c; retag is
  * toml-owner via match-lib --apply, which refuses existing rows).
  * --flag-grid winner is -O3 -fPIC (156: 38 EXACT, 118 RELOC,
  * 22264B) -- upstream flags, not this TU's bound -O2 -fPIC. */
