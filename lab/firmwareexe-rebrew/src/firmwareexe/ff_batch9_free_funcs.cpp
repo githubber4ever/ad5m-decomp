@@ -16,13 +16,18 @@
 //   SerialObject.cpp    0x0bd690            pthreadM105 (SerialObject
 //                       thread helper; STT_FILE SerialObject.cpp,
 //                       not a free-standing TU)
-//   <libgcc unwind>     0x0cd2e8            unwindCallback (static)
-//   popen.cpp fragment  0x15be60            vpclose only (vpopen
-//                       @0x15bd2c, its writer, lives in its own TU)
+//   CrashBacktrace.cpp  0x0cd2e8            unwindCallback (static;
+//                       anchor $t @0xcd1c4 CrashBacktrace.cpp, block
+//                       0xcd1c4..0xcd3ec; libgcc-unwind note below is
+//                       about the helper's role, not its TU)
+//   Tool.cpp fragment   0x15be60            vpclose only (vpopen
+//                       @0x15bd2c, its writer, lives in its own TU;
+//                       anchor $t @0x15bb90 Tool.cpp: vpclose/vpopen
+//                       are Tool.cpp TU bodies, not a popen.cpp TU)
 // Consolidation review 2026-12-14 (STT_FILE + .symtab + toml):
 // all six rows share plain -O2 (no -std override, no -fPIC);
 // splitting into per-original-TU files (qrc_language.cpp,
-// SerialObject fragment, popen fragment) would need a
+// SerialObject fragment, Tool.cpp fragment) would need a
 // `rebrew source rehome` per VA, but `source binding rebind`
 // on this file errors "replacement is outside the target/shared
 // source discovery roots" (verified dry-run) and `source
@@ -252,7 +257,7 @@ static __attribute__((used)) _Unwind_Reason_Code unwindCallback(_Unwind_Context 
 }
 
 // ============================================================
-// vpclose (popen.cpp TU fragment; vpopen writer in its own TU)
+// vpclose (Tool.cpp TU fragment; vpopen writer in its own TU)
 // ============================================================
 
 // Stock vpopen file-statics are LOCAL .bss in declaration order:
