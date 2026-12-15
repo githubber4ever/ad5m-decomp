@@ -521,9 +521,10 @@ int QtLog::saveLog(QtMsgType type, const QString &msg)
         if (openLog() < 0)
             return 0 - errno;
     }
-    if (getFileSize() < 0)
+    int fileSize = getFileSize();
+    if (fileSize < 0)
         return 0 - errno;
-    if (getFileSize() >= m_maxSize) {
+    if (fileSize >= m_maxSize) {
         if (m_fd >= 0) {
             close(m_fd);
             m_fd = -1;
