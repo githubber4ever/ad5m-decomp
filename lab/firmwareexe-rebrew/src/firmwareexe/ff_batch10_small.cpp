@@ -790,42 +790,60 @@ ServerListener::~ServerListener()
 class UrlSaveBase64 {
 public:
     static const std::string g_Base64Chars;
-    static void base64Decode(const std::string &in, std::string &out);
+    static int base64Decode(const std::string &in, std::string &out);
 };
-const std::string UrlSaveBase64::g_Base64Chars =
-    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+// _ZN13UrlSaveBase6413g_Base64CharsE: GLOBAL OBJECT @0x6a2470 (movw
+// 0x2470/movt 0x6a in stock find calls), size 4, "-_" variant;
+// declaration only (defined in its own TU, cf. ff_batch10_serial_free2.cpp
+// UrlSaveBase64::base64Encode twin) so GCC does not fold the rep.
+
+static inline bool is_base64(unsigned char c)
+{
+    return ((isalnum)(c) || (c == '+') || (c == '/'));
+}
 
 // ADDRESS: FIRMWAREEXE 0x0020f688
 // SYMBOL: _ZN13UrlSaveBase6412base64DecodeERKSsRSs
-void UrlSaveBase64::base64Decode(const std::string &in, std::string &out)
+int UrlSaveBase64::base64Decode(const std::string &encoded_string, std::string &ret)
 {
-    out.assign("", 0);
-    int count = 0;
-    char tmp[3];
-    char buf[4];
-    size_t len = in.size();
-    for (size_t i = 0; i < len; ++i) {
-        char c = in[i];
-        if (c == '=') break;
-        if (!isalnum(c) && (c & 0xfb) != 0x2b) break;
-        buf[count++] = c;
-        if (count == 4) {
-            for (int j = 0; j < 4; ++j)
-                buf[j] = g_Base64Chars.find(buf[j], 0);
-            tmp[0] = (buf[0] << 2) | ((unsigned char)buf[1] >> 4);
-            tmp[1] = (((unsigned char)buf[1] & 0xf) << 4) | ((unsigned char)buf[2] >> 2);
-            tmp[2] = (((unsigned char)buf[2] << 6) | (unsigned char)buf[3]);
-            for (int j = 0; j < 3; ++j) out.push_back(tmp[j]);
-            count = 0;
+    int in_len = encoded_string.size();
+    int i = 0;
+    int j = 0;
+    int in_ = 0;
+    unsigned char char_array_4[4], char_array_3[3];
+
+    ret = "";
+    while (in_len-- && (encoded_string[in_] != '=') && is_base64(encoded_string[in_])) {
+        char_array_4[i++] = encoded_string[in_];
+        in_++;
+        if (i == 4) {
+            for (i = 0; i < 4; i++)
+                char_array_4[i] = g_Base64Chars.find(char_array_4[i]);
+
+            char_array_3[0] = (char_array_4[0] << 2) + ((char_array_4[1] & 0x30) >> 4);
+            char_array_3[1] = ((char_array_4[1] & 0xf) << 4) + ((char_array_4[2] & 0x3c) >> 2);
+            char_array_3[2] = ((char_array_4[2] & 0x3) << 6) + char_array_4[3];
+
+            for (i = 0; i < 3; i++)
+                ret += char_array_3[i];
+            i = 0;
         }
     }
-    if (count == 0) return;
-    for (int j = count; j < 4; ++j) buf[j] = 0;
-    for (int j = 0; j < 4; ++j)
-        buf[j] = g_Base64Chars.find(buf[j], 0);
-    if (count == 1) return;
-    tmp[0] = (buf[0] << 2) | ((unsigned char)buf[1] >> 4);
-    tmp[1] = (((unsigned char)buf[1] & 0xf) << 4) | ((unsigned char)buf[2] >> 2);
-    tmp[2] = (((unsigned char)buf[2] << 6) | (unsigned char)buf[3]);
-    for (int j = 0; j < 3; ++j) out.push_back(tmp[j]);
+
+    if (i) {
+        for (j = i; j < 4; j++)
+            char_array_4[j] = 0;
+
+        for (j = 0; j < 4; j++)
+            char_array_4[j] = g_Base64Chars.find(char_array_4[j]);
+
+        char_array_3[0] = (char_array_4[0] << 2) + ((char_array_4[1] & 0x30) >> 4);
+        char_array_3[1] = ((char_array_4[1] & 0xf) << 4) + ((char_array_4[2] & 0x3c) >> 2);
+        char_array_3[2] = ((char_array_4[2] & 0x3) << 6) + char_array_4[3];
+
+        for (j = 0; j < i - 1; j++)
+            ret += char_array_3[j];
+    }
+
+    return 0;
 }
