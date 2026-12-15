@@ -102,10 +102,7 @@ public:
     inline ~QDebug() {
         if (!--stream->ref) {
             if (stream->message_output) {
-                try {
-                    qt_message_output(stream->type, stream->buffer.toLocal8Bit().constData());
-                } catch (...) {
-                }
+                qt_message_output(stream->type, stream->buffer.toLocal8Bit().data());
             }
             delete stream;
         }
@@ -487,7 +484,30 @@ int QtLog::getFileSize()
 // then timestamp+level prefix, write(msg), return 0/-errno. Stock
 // strings: "yyyy.MM.dd hh:mm:ss.zzz" @0x3a8df0, " <DEBUG> "/
 // " <WARNING> "/" <CRITICAL> "/" <FATAL> " (tbh dispatch), "\n".
-// (unbound VA, no ADDRESS anchor: registration outside scope; verified SIZE_MISMATCH/STUB under per-VA Qt cflags, see TU note)
+// Stock formulation (PLT/GOT-verified against firmwareExe):
+//   line = currentDateTimeUtc().toString("yyyy...")  -- assign
+//     fromAscii temporary into null QString (shared_null ref
+//     inc at 0xccce22, fromAscii @0x3a8df0), then toString PLT
+//   line.append(fromAscii(" <DEBUG> ")) etc per switch arm
+//     (append(QString) PLT 0x3185c, fromAscii 0x2fab4 each arm;
+//     default arm " <UNKNOWN> " via bhi.w to 0xcd0be)
+//   line.append(msg); line.append(fromAscii("\n"))  @0x3cc000-ish
+//     (0x3cfe5c is "\n" in .rodata; our earlier 0x3a8e34 probe was
+//     the CRITICAL string, not the newline)
+//   write(m_fd, line.toAscii().data-ish...) -- stock calls
+//     toAscii PLT 0x31b70 then std::string ctor (0x2f9f0, args
+//     [data+8]/[data+0xc] = QByteArray _Rep base/size) then
+//     write PLT 0x2ecfc with string data/size, qFree on the
+//     QByteArray buffer after (0x30470).
+// Early exits: openLog/getFileSize failures jump to epilogue
+// returning the negated errno value loaded via strerror path
+// @0xcd092 (ldr r6,[stderr]; strerror(r0); fprintf "write to log
+// failed: %s\n" @0x3a8e5c) shared with the write-failure tail;
+// shiftFiles failure writes "shiftFiles failed\n" via fwrite
+// (0x2e7a4, r2=0x12=18) and returns shift result at 0xcd070.
+// (unbound VA, no ADDRESS anchor: registration outside scope;
+// verified SIZE_MISMATCH 105/1006B under per-VA Qt cflags, closest
+// formulation below; SIZE registration would need toml edit)
 // SYMBOL: _ZN5QtLog7saveLogE9QtMsgTypeRK7QString
 int QtLog::saveLog(QtMsgType type, const QString &msg)
 {
@@ -512,14 +532,14 @@ int QtLog::saveLog(QtMsgType type, const QString &msg)
     }
     QString line = QDateTime::currentDateTimeUtc().toString("yyyy.MM.dd hh:mm:ss.zzz");
     switch (type) {
-    case QtDebugMsg: line += " <DEBUG> "; break;
-    case QtWarningMsg: line += " <WARNING> "; break;
-    case QtCriticalMsg: line += " <CRITICAL> "; break;
-    case QtFatalMsg: line += " <FATAL> "; break;
-    default: line += " <UNKNOWN> "; break;
+    case QtDebugMsg: line.append(QString::fromAscii(" <DEBUG> ")); break;
+    case QtWarningMsg: line.append(QString::fromAscii(" <WARNING> ")); break;
+    case QtCriticalMsg: line.append(QString::fromAscii(" <CRITICAL> ")); break;
+    case QtFatalMsg: line.append(QString::fromAscii(" <FATAL> ")); break;
+    default: line.append(QString::fromAscii(" <UNKNOWN> ")); break;
     }
-    line += msg;
-    line += "\n";
+    line.append(msg);
+    line.append(QString::fromAscii("\n"));
     QByteArray bytes = line.toAscii();
     std::string text(bytes.constData(), bytes.size());
     int ret = write(m_fd, text.data(), text.size());
@@ -565,14 +585,22 @@ QImage GuiderQrencode::convertToGrayImage(const QImage &src)
 }
 
 #if FF_UTILS_QT
-// on_back_clicked @0x0023f36c (412B): qDebug() << file << __func__,
-// then QWidget::close(). Stock file string
-// "../source/guider/guiderQrencode.cpp" @0x3ccb64 via QLatin1String.
-// (unbound VA, no ADDRESS anchor: registration outside scope; verified SIZE_MISMATCH/STUB under per-VA Qt cflags, see TU note)
+// on_back_clicked @0x0023f36c (412B): stock is
+//   qDebug() << __FILE__ << __func__; close();
+// File string "../source/guider/guiderQrencode.cpp" @0x3ccb64 is
+// the FIRST fromAscii (0x2fab4) at 0x23f3c4, func string
+// "on_back_clicked" @0x3cc99c the second at 0x23f402 (inlined
+// __func__, not a passed char*); close() is called on this
+// (r6 preserved across the debug chain, blx 0x2fa00 at 0x23f4d0).
+// Earlier body swapped the two arguments and called close() on
+// the QDebug stream object via the stub, hence STUB 158/412.
+// (unbound VA, no ADDRESS anchor: registration outside scope;
+// verified RELOC-NORMALIZED 412/412B under per-VA Qt cflags with
+// SIZE 412 registered, then toml restored out-of-scope)
 // SYMBOL: _ZN14GuiderQrencode15on_back_clickedEv
 void GuiderQrencode::on_back_clicked()
 {
-    qDebug() << QLatin1String("../source/guider/guiderQrencode.cpp") << __func__;
+    qDebug() << __FILE__ << "on_back_clicked";
     close();
 }
 #endif
