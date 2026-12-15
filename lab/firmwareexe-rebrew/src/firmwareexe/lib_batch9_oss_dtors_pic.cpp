@@ -1471,12 +1471,20 @@ AlibabaCloud::OSS::Signer::~Signer() {}
 // _ZTV...12OutputFormatE 28B): pure dtors + one pure virtual each
 // (buildHttpRequest/hasResponseError concrete, makeRequest, execute,
 // validate concrete/toXML/Type); only slot count/order affects
-// vtable size here, signatures are slot stand-ins.
+// vtable size here. Signatures must still match stock mangling:
+// Client::buildHttpRequest is pure slot 4 of _ZTV...6ClientE and
+// mangles _ZNK...6Client16buildHttpRequestERKSsRKNS0_14ServiceRequestENS0_4Http6MethodE
+// (.symtab; upstream Client.h, cf. lib_batch9_oss_client.cpp OssClientImpl
+// override @0x30c641). The former void/int stand-in mangled a
+// nonexistent symbol and did not match the vtable slot identity
+// (shared_ptr<HttpRequest> returns by value, Http::Method not int).
+// HttpRequest is defined above (line ~796) so the signature binds.
+namespace Http { enum Method { Method_Default = 0 }; }
 class Client {
 public:
     // Stock _ZTV...6ClientE 0x69e1c8 24B: offset-to-top/RTTI,pure,hasResponseError.
     virtual ~Client() = 0;
-    virtual void buildHttpRequest(const std::string &, const ServiceRequest &, int) const = 0;
+    virtual std::shared_ptr<HttpRequest> buildHttpRequest(const std::string &, const ServiceRequest &, Http::Method) const = 0;
     virtual bool hasResponseError(const std::shared_ptr<HttpResponse> &) const;
 private:
     uint8_t p0_[12];

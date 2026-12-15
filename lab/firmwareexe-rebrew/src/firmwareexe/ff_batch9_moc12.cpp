@@ -58,10 +58,11 @@
 #include <QtGui/QDialog>
 #else
 struct QMetaObject {
-    // Stock Qt 4.8.6 QMetaObject is 16B OBJECT .rodata sec15
-    // (moc05 canonical spelling): superdata/stringdata/data/extraData
+    // Stock Qt 4.8.6 QMetaObject is 16B OBJECT (moc05 canonical
+    // spelling): superdata/stringdata/data/extraData
     // at +0x00/+0x04/+0x08/+0x0c, superdata word =
-    // _ZN7QDialog16staticMetaObjectE @0x6a14c8. The former 4B
+    // _ZN7QDialog16staticMetaObjectE @0x6a14c8, 16B OBJECT GLOBAL
+    // sec26 (.bss) per .symtab, not .rodata. The former 4B
     // pointers-only stub understated sizeof(QMetaObject).
     const QMetaObject *superdata;   // +0x00
     const char *stringdata;         // +0x04
