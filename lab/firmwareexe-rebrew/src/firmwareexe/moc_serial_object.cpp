@@ -169,10 +169,11 @@ public:
 };
 
 // Body sections (grouped by family, VA order): print lifecycle
-// 0x00268dd0..0x00268f8c, qt_static_metacall 0x00268fac, fan values
+// 0x00268dd0..0x00268f8c plus qt_static_metacall 0x00268fac in the
+// same section (it dispatches printed signals 0..18), fan values
 // 0x00269598..0x00269604, api/query/readM25 0x00269628..0x00269678,
 // recovery dialog 0x00269698..0x002696bc.
-// --- Print lifecycle (0x00268dd0..0x00268f8c) ---
+// --- Print lifecycle + qt_static_metacall (0x00268dd0..0x00268fac) ---
 // ADDRESS: FIRMWAREEXE 0x00268dd0
 // SYMBOL: _ZN12SerialObject16sendPrintPersentEfb
 void SerialObject::sendPrintPersent(float _t1, bool _t2)

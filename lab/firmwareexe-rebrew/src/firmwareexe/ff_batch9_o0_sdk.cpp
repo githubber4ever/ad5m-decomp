@@ -413,10 +413,8 @@ int ffsdk::ZipImpl::uncompress(const std::string &src, const std::string &target
 
 } // namespace ffsdk
 
-// ============================================================
-// StatusDetail tail (default ctor, copy ctor, copy assignment;
-// name-bound rows, no ADDRESS: anchors -- see below)
-// ============================================================
+// --- StatusDetail (0x002ca0f0..0x002ca7b4; default ctor, copy ctor,
+// copy assignment; name-bound rows, no ADDRESS: anchors -- see below) ---
 
 // Member names canonical per ff_batch8_structs.cpp StatusDetail
 // (status2json @0x2c875c JSON keys mapped 1:1 to offsets; types/sizes
