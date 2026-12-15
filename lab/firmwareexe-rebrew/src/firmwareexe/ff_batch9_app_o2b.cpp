@@ -4,7 +4,8 @@
 // Stock STT_FILE: Settings slots belong to settings.cpp (df line 877;
 // setCalibraton .part.4 clone @0x00075460 + showMoveBoundaryWarning
 // static @0x000754a4 are settings.cpp locals), downloadProgress
-// static clone _ZL16downloadProgressPvdddd @0x0015ee68 is a
+// static clone _ZL16downloadProgressPvdddd @0x0015ee69 (Thumb bit
+// set in .symtab; even code address 0x0015ee68) is a
 // PolarClient.cpp local (df line 1328; global twin @0x001020f0).
 // All share -O2 -ffunction-sections (rebrew-functions.toml) but no Qt
 // includes, so they must not merge with the -O2 Qt-include TUs
