@@ -19,6 +19,18 @@
 // (out-of-scope) target -- not done from this file alone.
 // VA gap 0x002eb7c8..0x0031658c is other OSS TUs in .symtab, not a
 // missing cluster in this PIC copy/move-ctor TU.
+// STT_FILE sections inside this file (tus + consolidate plan
+// re-run 2026-12-15, 0 conflicts): OssClient.cc bodies
+// 0x002ea380..0x002eb7c8 (9), OssClientImpl.cc bodies
+// 0x0031658c..0x0031ad70 (36), ResumableCopier.cc body
+// 0x00333358 (1), HttpMessage.cc body 0x00352854 (1) -- banners
+// below mark each boundary. Folding into ossclient.cc/
+// ossclientimpl.cc/resumablecopier.cc/httpmessage.cc targets
+// needs per-VA `rebrew source rehome` (never hand-edit toml)
+// plus moving bodies to out-of-scope targets -- not done from
+// this file alone. All 47 share one -O0 -fPIC cflags set
+// (toml verification, incl. the unbound 0x00317dc0 row); never
+// merge the non-PIC sibling or any -O2 TU here.
 #include <stdint.h>
 #include <stddef.h>
 #include <utility>
@@ -78,6 +90,11 @@ private:
     // Copy-ctor call offset (+28) unchanged.
     _MC<20> f3_;
 };
+// ============================================================
+// OssClient.cc (STT_FILE OssClient.cc, 9 bodies here:
+// 0x002ea380..0x002eb7c8; target ossclient.cc needs per-VA
+// rehome + body move -- out of scope, stay under this banner)
+// ============================================================
 static_assert(sizeof(ServiceRequest) == 48, "ServiceRequest sizeof pinned: default-ctor str [this,#44] @0x2dd65e");
 // Vtable/typeinfo pins (.symtab, audit 2026-12-14): _ZTVN12AlibabaCloud3OSS14ServiceRequestE
 // @0x3c0478, 28B sec15 (.rodata) WEAK = 2 hdr + D1/D0 + 3 pure slots; _ZTIN...14ServiceRequestE
@@ -196,6 +213,11 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS20UploadPartCopyResultC1EOS1_
 AlibabaCloud::OSS::UploadPartCopyResult::UploadPartCopyResult(UploadPartCopyResult&& o) : _VBaseC<12>(o), f0_(static_cast<_MM<4>&&>(o.f0_)), f1_(static_cast<_MM<4>&&>(o.f1_)), f2_(static_cast<_MM<4>&&>(o.f2_)) {}
 
+// ============================================================
+// OssClientImpl.cc (STT_FILE OssClientImpl.cc, 36 bodies here:
+// 0x0031658c..0x0031ad70; target ossclientimpl.cc needs per-VA
+// rehome + body move -- out of scope, stay under this banner)
+// ============================================================
 // _ZTV...22MultiCopyObjectRequestE @0x69dc50, 44B sec22 (9 entries: D1/D0 + 7);
 // _ZTI @0x69dc7c, 12B, base _ZTIN...23OssResumableBaseRequestE @0x69c770
 // (classes-rtti.json: OssResumableBaseRequest -> OssRequest). _VBaseC<104>
@@ -636,6 +658,12 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS21ListLiveChannelResultC1EOS1_
 AlibabaCloud::OSS::ListLiveChannelResult::ListLiveChannelResult(ListLiveChannelResult&& o) : _VBaseC<8>(o), f0_(static_cast<_MM<4>&&>(o.f0_)), f1_(static_cast<_MM<4>&&>(o.f1_)), f2_(static_cast<_MM<4>&&>(o.f2_)), f3_(static_cast<_MM<12>&&>(o.f3_)), f4_(o.f4_), f5_(o.f5_) {}
 
+// ============================================================
+// ResumableCopier.cc (STT_FILE ResumableCopier.cc, 1 body here:
+// 0x00333358 HeadObjectRequest; target resumablecopier.cc needs
+// per-VA rehome + body move -- out of scope)
+// ============================================================
+
 class HeadObjectRequest : public _VBaseC<60> {
 public:
     HeadObjectRequest(const HeadObjectRequest&);
@@ -652,6 +680,12 @@ static_assert(sizeof(AlibabaCloud::OSS::HeadObjectRequest) == 64, "HeadObjectReq
 // ADDRESS: FIRMWAREEXE 0x00333358
 // SYMBOL: _ZN12AlibabaCloud3OSS17HeadObjectRequestC1ERKS1_
 AlibabaCloud::OSS::HeadObjectRequest::HeadObjectRequest(const HeadObjectRequest& o) : _VBaseC<60>(o) {}
+
+// ============================================================
+// HttpMessage.cc (STT_FILE HttpMessage.cc, 1 body here:
+// 0x00352854 HttpMessage copy ctor; target httpmessage.cc
+// needs per-VA rehome + body move -- out of scope)
+// ============================================================
 
 class HttpMessage {
 public:

@@ -17,6 +17,16 @@
 // targets -- not done from this file alone. STT_FILE re-verified
 // 2026-12-15 via tools/cpp_elf_import.py tus (qrencode.c 23/23,
 // qrinput.c 33/33).
+// Class/TU sections inside this file (consolidate plan re-run
+// 2026-12-15, 0 conflicts): qrencode.c bodies
+// 0x002d30cc,0x002d3834,0x002d39c8,0x002d39e8 (STT_FILE qrencode.c)
+// and qrinput.c bodies 0x002d3b28..0x002d4634 (8 bodies, STT_FILE
+// qrinput.c; movable per plan: 7 more in lib_batch7_qrencode.c to
+// qrinput.c, 14 qrencode.c RELOC there to qrencode.c -- targets
+// out of scope here, bodies stay grouped by banner below).
+// Both sections share one -O2 LIBRARY/EXACT cflags family
+// (toml verification cflags identical for all 12 rows); never
+// merge -O0 or C++ TUs into this file.
 #include <stddef.h>
 
 // Canonical upstream libqrencode 4.0.2 QRcode (qrencode.h), same
@@ -121,6 +131,12 @@ typedef char QRinput_List_size_20[(sizeof(QRinput_List) == 20) ? 1 : -1];
 // .rodata lookup tables (qrspecCapacity 1148B, eccTable 1312B, etc.)
 // belong to sibling qrencode.c TUs, not referenced by these getters.
 
+// ============================================================
+// qrencode.c (STT_FILE qrencode.c, 4 bodies here:
+// 0x002d30cc..0x002d39e8; FrameFiller_next is upstream static,
+// spelled external here only so rebrew binds the VA)
+// ============================================================
+
 // ADDRESS: FIRMWAREEXE 0x002d30cc
 // SYMBOL: FrameFiller_next
 // Upstream libqrencode 4.0.2 spells this static; external here so
@@ -217,6 +233,13 @@ void QRcode_clearCache(void)
 {
     return;
 }
+
+// ============================================================
+// qrinput.c (STT_FILE qrinput.c, 8 bodies here:
+// 0x002d3b28..0x002d4634; getters/estimators/Struct_setParity --
+// split to a qrinput.c target file needs per-VA rebrew rehome,
+// out of scope, bodies stay under this banner)
+// ============================================================
 
 // ADDRESS: FIRMWAREEXE 0x002d3b28
 // SYMBOL: QRinput_isSplittableMode
