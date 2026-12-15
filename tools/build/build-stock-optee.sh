@@ -65,7 +65,8 @@ else
     # resolve via the gcc companion so sha256_files/toolchain.txt below work,
     # mirroring build-stock-optee-standby.sh. Slash prefixes pass through.
     case "$cross" in
-        */*) ;;
+        /*) ;;
+        */*) cross=$(abs_path "$cross") ;;
         *) _gcc_path=$(command -v "${cross}gcc" 2>/dev/null || true)
            if [[ -n "$_gcc_path" ]]; then cross="$(dirname "$_gcc_path")/${cross}"; fi
            unset _gcc_path ;;

@@ -18,12 +18,14 @@ except ModuleNotFoundError as _elf_error:
     # instead of silently skipping (cf. test_stock_build_id.py).
     import importlib.util as _ilu
     import sys as _sys
+    import sysconfig as _sysconfig
     if _ilu.find_spec('elftools') is None:
         for _candidate in (
+                '/usr/lib/python3/dist-packages',
                 f'/usr/lib/python{_sys.version_info.major}.{_sys.version_info.minor}/dist-packages',
                 f'/usr/lib/python{_sys.version_info.major}/dist-packages',
                 f'/usr/local/lib/python{_sys.version_info.major}.{_sys.version_info.minor}/dist-packages',
-                '/usr/lib/python3/dist-packages'):
+                *_sysconfig.get_paths().values()):
             if _candidate not in _sys.path and Path(_candidate, 'elftools').is_dir():
                 _sys.path.append(_candidate)
                 break
