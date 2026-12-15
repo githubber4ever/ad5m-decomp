@@ -12,16 +12,17 @@
 // paho-mqtt-cpp 1.2 LIBRARY (bound in lib_batch8_mqttpp.cpp, inlined
 // here as a one-line forwarder to MQTTAsync_isConnected) — not a
 // first-party row in this TU; keep its LIBRARY tags out of this file.
-// match-lib probe 2026-12-14: upstream paho.mqtt.c src (--source-dir
-// third_party/paho.mqtt.c/src, -O2 project cflags) dry-run matches
-// 74 symbols (41 EXACT + 33 RELOC); 9 VAs (MQTTAsync_freeCommand1
-// @0x3822b0, unpersistCommand.isra.1 @0x382744,
-// unpersistCommandsAndMessages @0x382de0, writeContinue @0x38363c,
-// emptyMessageQueue @0x38396c, NULLPublishResponses @0x3857f8,
-// NULLPublishCommands @0x385850, setRetryLoopInterval @0x385ab4,
-// disconnect1 @0x385af0) have no toml row yet -- apply via
-// `rebrew match-lib --apply --note "paho.mqtt.c 1.3.13"` from the
-// toml-owning lane; do not hand-edit toml or anchor them here.
+// match-lib probe 2026-12-14, re-verified 2026-12-15: upstream
+// paho.mqtt.c src (--source-dir third_party/paho.mqtt.c/src, -O2
+// project cflags) matches 74 symbols (41 EXACT + 33 RELOC, 3580B);
+// 9 VAs have no toml row yet (MQTTAsync_freeCommand1 @0x3822b0,
+// unpersistCommand.isra.1 @0x382744, unpersistCommandsAndMessages
+// @0x382de0, writeContinue @0x38363c, emptyMessageQueue @0x38396c,
+// NULLPublishResponses @0x3857f8, NULLPublishCommands @0x385850,
+// setRetryLoopInterval @0x385ab4, disconnect1 @0x385af0; all RELOC,
+// 1454B) -- apply via `rebrew match-lib --apply --note
+// "paho.mqtt.c 1.3.13"` from the toml-owning lane; do not hand-edit
+// toml or anchor them here.
 class QObject;
 // QString/QChar/QList stubs for versionDetail are below
                // (after MQTTAsync_isConnected decl).

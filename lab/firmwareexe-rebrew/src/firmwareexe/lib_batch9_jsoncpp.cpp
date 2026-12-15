@@ -22,7 +22,14 @@
 // rebrew gains C++ bind-source; bodies stay here and test via
 // ADDRESS/SYMBOL anchors. Do not hand-edit toml rows. match-lib
 // --source-dir with the stored -O0 -std=gnu++11 -fno-exceptions
-// cflags matches 70 symbols from this TU (61 RELOC + 9 EXACT).)
+// cflags matches 70 symbols from this TU (61 RELOC + 9 EXACT,
+// re-verified 2026-12-15); 5 previously rowless std::* weak
+// instantiations are match-lib --apply candidates for the toml
+// lane (move<Json::Value&> @0x002b2750 EXACT 20B,
+// move<Value::ValueCache> @0x002b290c EXACT 20B, swap<ValueCache>
+// @0x002b2920 RELOC 60B, move<ValueHolder> @0x002b295c EXACT 20B,
+// swap<ValueHolder> @0x002b2970 RELOC 72B; 3 EXACT + 2 RELOC, 192B),
+// note "jsoncpp 1.8.4".)
 // Anchored definitions VA-ordered under one hoisted layout
 // block (all Json classes declared above, no interleaved decls);
 // distinct from

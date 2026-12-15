@@ -4,9 +4,14 @@
 // kindless test verdicts with no kind/file/note -- LIBRARY upstream
 // Aliyun OSS, not FUNCTION mis-tags; promoting them needs the
 // toml-owning lane's metadata CLI write, not this TU. Dry-run
-// match-lib of this TU at stored -O0 flags: 292 matched
-// (77 EXACT + 215 RELOC, 13682B) incl. weak/std instantiations,
-// probe only, do not --apply). VAs span 0x002dc31c..0x003604a8
+// match-lib of this TU at stored -O0 -std=gnu++11 -fno-exceptions
+// flags (re-verified 2026-12-15): 301 matched (81 EXACT + 220 RELOC,
+// 14008B) incl. weak/std instantiations; 5 previously rowless
+// symbols are match-lib --apply candidates for the toml lane
+// (OssRequestC2 @0x002dc108 RELOC 76B, Parameters @0x002dc25c EXACT
+// 34B, payload @0x002dc338 RELOC 60B, OssObjectRequest::specialHeaders
+// @0x002dc574 RELOC 148B, specialParameters @0x002dc608 RELOC 132B;
+// 1 EXACT + 4 RELOC, 450B). VAs span 0x002dc31c..0x003604a8
 // across many small OSS classes; each class's other methods live in the
 // other lib_batch9_oss_* TUs by VA cluster - do not merge across -O0/-O2.
 // Class bodies here are deliberately partial (one/two methods per
