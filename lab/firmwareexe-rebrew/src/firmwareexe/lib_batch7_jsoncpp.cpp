@@ -8,7 +8,7 @@
 #include <stdexcept>
 #include <string>
 #include <string.h>
-#include <utility> // std::move (C++11 path below; declared under gnu++98 too)
+#include <utility> // std::move (C++11 path below; declared under gnu++98 too; header note below)
 
 // TU layout: two original jsoncpp TUs consolidated here, both
 // -O0 -std=gnu++11 -fno-exceptions (all 46 file-bound rows in
@@ -83,9 +83,13 @@
 // unexecuted: splitting Section 1 per stock FILE or merging
 // with jsoncpp.cpp (-O0, no -fno-exceptions) needs per-VA
 // `rebrew source rehome` (toml, out of scope) + rebind.
-// Value::operator= is genuine C++11 move-assignment (`Value&&`);
-// every TOML row pinning this TU compiles -std=gnu++11, so no
-// asm label is needed to reach _ZN4Json5ValueaSEOS0_.
+// Value::operator= is genuine C++11 move-assignment (`Value&&`)
+// under -std=gnu++11 toml rows; under default gnu++98 flags it
+// spells by-value (REBREW_JSON_VALUE_MOVE_PARAM, identical
+// mangling) so `rebrew test` compiles this TU standalone.
+// decodePrefixedString moved to strict VA order at TU top
+// (0x002ad6d4 before release* 0x002ad71c/0x002ad730) 2026-12-15
+// lane-13; SKIP/no-size rows unchanged (no toml row).
 // Consolidation verdict (2026-12-14): two original TUs, one file is
 // final -- Json (0x002ad71c..0x002c7050) and OSS Json
 // (0x002fe338..0x00349f48) are VA-disjoint, same -O0 -std=gnu++11
@@ -130,8 +134,24 @@ enum ValueType {
 
 static __attribute__((used)) void releasePrefixedStringValue(char *value);
 static __attribute__((used)) void releaseStringValue(char *value, unsigned int length);
+static void decodePrefixedString(bool isPrefixed, const char *buffer,
+                                 unsigned int *length, const char **value);
 
 } // namespace Json
+
+// ADDRESS: FIRMWAREEXE 0x002ad6d4
+// SYMBOL: _ZN4JsonL20decodePrefixedStringEbPKcPjPS1_
+static void Json::decodePrefixedString(bool isPrefixed, const char *buffer,
+                                 unsigned int *length, const char **value)
+{
+    if (!isPrefixed) {
+        *length = strlen(buffer);
+        *value = buffer;
+    } else {
+        *length = *reinterpret_cast<const unsigned int *>(buffer);
+        *value = buffer + 4;
+    }
+}
 
 // ADDRESS: FIRMWAREEXE 0x002ad71c
 // SYMBOL: _ZN4JsonL26releasePrefixedStringValueEPc
@@ -308,7 +328,7 @@ public:
     // r0=path with no `this`. Mangling
     // _ZN4Json4Path11invalidPathERKSsi is identical either way;
     // the non-static spelling compiles to the 20B OSS shape
-    // (SIZE_MISMATCH 20/18B in rebrew test).
+    // (size mismatch 20/18B in rebrew test).
     static void invalidPath(const std::string &path, int location);
 };
 
@@ -478,21 +498,8 @@ public:
 };
 
 // ---- Json member definitions in stock VA order (jsoncpp.cpp TU, -O0 -std=gnu++11 -fno-exceptions;
-// release* helpers above stay at TU top as qualified out-of-line definitions) ----
-// ADDRESS: FIRMWAREEXE 0x002ad6d4
-// SYMBOL: _ZN4JsonL20decodePrefixedStringEbPKcPjPS1_
-static void decodePrefixedString(bool isPrefixed, const char *buffer,
-                                 unsigned int *length, const char **value)
-{
-    if (!isPrefixed) {
-        *length = strlen(buffer);
-        *value = buffer;
-    } else {
-        *length = *reinterpret_cast<const unsigned int *>(buffer);
-        *value = buffer + 4;
-    }
-}
-
+// decodePrefixedString + release* helpers above in VA order (qualified out-of-line definitions);
+// decodePrefixedString body moved there 2026-12-15 lane-13) ----
 // ADDRESS: FIRMWAREEXE 0x002adaa8
 // SYMBOL: _ZN4Json18ValueConstIteratorC2Ev
 Json::ValueConstIterator::ValueConstIterator()
@@ -842,7 +849,7 @@ public:
     // 18B static @0x2b214c framing 2 args (sub sp,#12). Mangling
     // _ZN12AlibabaCloud3OSS4Json4Path11invalidPathERKSsi is identical
     // either way; the prior `static` spelling compiled to the 7B
-    // Json shape (SIZE_MISMATCH 7/18B in rebrew test).
+    // Json shape (size mismatch 7/18B in rebrew test).
     void invalidPath(const std::string &path, int location);
 };
 

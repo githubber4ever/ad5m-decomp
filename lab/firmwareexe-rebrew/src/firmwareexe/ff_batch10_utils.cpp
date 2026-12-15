@@ -224,9 +224,12 @@ std::vector<std::string> Utils::split(const std::string &str)
 }
 
 // ============================================================
-// Qt-gated dialog slots (lane-17): ProgressDialog::setMax
-// @0x000d2ab4 (428B) + LcdProtect::on_btnClose_clicked
-// @0x001a9d58 (412B). Both stock bodies are
+// Qt-gated dialog slots (lane-17, VA-order verified 2026-12-15
+// lane-13: 0x000d2ab4 < 0x001a9d58 ascending within section;
+// section follows Utils block at 0x00216f20 by flag group, not
+// global VA order -- do not reorder across the #if gate):
+// ProgressDialog::setMax @0x000d2ab4 (428B) +
+// LcdProtect::on_btnClose_clicked @0x001a9d58 (412B). Both stock bodies are
 // `qCritical() << "../source/dialog/<file>.cpp" << __func__`
 // (+ `<< max` for setMax) then one action (m_max=max /
 // close()). Sibling bodies setButtonText/setLabelText/
