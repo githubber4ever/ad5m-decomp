@@ -142,7 +142,7 @@ class CommServer {
 public:
     class CommListener {
     public:
-        virtual ~CommListener();
+        virtual ~CommListener() = default;
         virtual void cmdReceived(const std::string &cmd, int id, const std::string &arg, std::string &resp, bool &ok);
         // Pure in stock _ZTVN5ffsdk10CommServer12CommListenerE
         // @0x60aad8 (32B): [D1=0, D0=0, cmdReceived, __cxa_pure_virtual,
@@ -285,7 +285,10 @@ public:
 };
 
 class QTimer;
-class OrcaMulticast;
+class OrcaMulticast {
+public:
+    void stop();
+};
 class QFile {
 public:
     QFile();
@@ -807,13 +810,23 @@ void Config::setUpdateTestEnv(bool v)
     qDebug() << __func__ << 2559 << "testEnv =" << v << ", bootstrapUrl =" << bootstrapUrl.c_str() << ", appUrl =" << appUrl.c_str();
 }
 
-// ServerListener _ZThn8_ thunks @0x000ffc40/_D1Ev and
-// @0x000ffc5c/_D0Ev (8B each): no ADDRESS/SYMBOL anchors -- two
-// anchors on one definition make bindings skip both records
-// ("address anchor names another function"); rows bind by toml
-// file/symbol/size instead (cf. ff_batch9_qwidget_thunks.cpp).
+// ServerListener ~ServerListener D1/D2 @0x000ffb60 (224B: stop +
+// close in body, QFile/Mutex/string member dtors in reverse
+// declaration order, QObject base last) and _ZThn8_ thunks
+// @0x000ffc40/_D1Ev, @0x000ffc5c/_D0Ev (8B each): no
+// ADDRESS/SYMBOL anchors -- anchors on one definition make
+// bindings skip records ("address anchor names another
+// function"); rows bind by toml file/symbol/size instead
+// (cf. ff_batch9_qwidget_thunks.cpp). D1 stands at 256B here:
+// the +0x118 QString member's stub dtor inlines (+32B) where
+// stock runs no tail dtor; dropping the member (or moving the
+// stub dtor out-of-line) flips the qDebug setters' EH landings
+// to inline atomic derefs and breaks their RELOC rows, so the
+// member stays until the tail spelling is settled upstream.
 ServerListener::~ServerListener()
 {
+    m_multicast->stop();
+    m_file.close();
 }
 
 class UrlSaveBase64 {
