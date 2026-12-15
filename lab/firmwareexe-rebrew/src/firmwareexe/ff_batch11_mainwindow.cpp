@@ -569,9 +569,11 @@ public:
     // +0x08 word, std::string slots m_str_0c/m_str_14("/data")/
     // m_str_20[12]/m_str_50[5]/m_str_68[7]/m_str_90.. (ctor empty-rep
     // 0x6a12ac, not QString shared_null 0x6a1598), raw word gaps
-    // +0x10/+0x18/+0x1c/+0x64/+0x84..+0x8c/+0x98/+0xb0/+0xb4/+0xd8,
-    // +0xe0 int m_downloadProgress, +0xe4 pthread_mutex_t
-    // m_statusMutex, +0xfc pthread_mutex_t m_dlMutex. Only cloudRun
+    // +0x10/+0x18/+0x1c/+0x64/+0x84..+0x8c/+0x98/+0xac/+0xb0/+0xb4/
+    // +0xb8..0xd7 (m_wordsB8[8], memset 32B @0x102c54)/+0xd8/+0xdc,
+    // +0xe0 int m_downloadProgress, +0xe4 pthread_mutex_t (24B)
+    // m_statusMutex, +0xfc pthread_mutex_t (24B) m_dlMutex, 0x114.
+    // Only cloudRun
     // called here (m_flashClient->cloudRun), so no interior access
     // and no codegen change.
     void cloudRun();
@@ -812,7 +814,12 @@ public:
     // cloudConnectedSuccessful below stores 1 on cloudRun). Same 4B slot;
     // former m_cloudRunFlag here was the same storage, less specific.
     int m_cloudState;               // +0x130 (alias m_cloudRunFlag, superseded)
-    uint8_t pad2b2[0x04];           // +0x134..+0x138
+    // +0x134 int m_downloadProgress per ff_batch8_ui_extra.cpp /
+    // ff_batch10_ui_core.cpp MainWindow view (showCloudDownloadProgress
+    // @0x460a0 max-tracks this slot across Flash/App/Orca branches;
+    // cloudProgressShow zeroes it with +0x138). Former pad2b2 was the
+    // same 4B slot, unnamed. Splitting keeps all later offsets.
+    int m_downloadProgress;         // +0x134 (cloudProgressShow zeroes)
     // +0x138 canonical name m_appDownloading per ff_batch8_ui_extra.cpp
     // (showCloudDownloadProgress @0x460a0 ldrb gates AppClient branch;
     // appProgressShow @0x53b6a sets this byte only on app path;

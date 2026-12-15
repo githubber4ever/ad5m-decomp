@@ -3,6 +3,15 @@
 // QObject-derived, nested AckItem per
 // std::vector<HttpCmdManager::AckItem> symbols @0x001de110/
 // @0x001de2c0 below). Method list below per .symtab.
+// STT_FILE remainder is only the 4 symbols actually in this
+// original TU (696 B total: _GLOBAL__sub_I @0x38994 54B,
+// _M_dispose.part.4 @0x1d565c 70B, joinHeaders @0x1d56a4 116B,
+// deque _M_destroy_data_aux.isra.75 @0x1d5718 456B). The
+// HttpCmdManager:: method bodies below (@0x1d5a40+) are listed
+// for the lane that owns them (decompilation), not as unmatched
+// rows of this STT_FILE TU; do not rebind without toml.
+// joinHeaders (116B @0x1d56a4) is the free helper buildCommonHeaders
+// calls with the headers vector; it was missing from this list.
 /* Auto-scaffolded TU skeleton from STT_FILE 'HttpCmdManager.cpp'
  * Total: 26 funcs (37,478 B), unmatched: 19 funcs */
 
@@ -17,6 +26,10 @@
 // ADDRESS: 0x001d5718
 // SYMBOL: _ZNSt5dequeIN4Json6Reader9ErrorInfoESaIS2_EE19_M_destroy_data_auxESt15_Deque_iteratorIS2_RS2_PS2_ES8_.isra.75
 // DEMANGLED: std::deque<Json::Reader::ErrorInfo, std::allocator<Json::Reader::ErrorInfo> >::_M_destroy_data_aux(std::_Deque_iterator<Json::Reader::ErrorInfo, Json::Reader::ErrorInfo&, Json::Reader::ErrorInfo*>, std::_Deque_iterator<Json::Reader::ErrorInfo, Json::Reader::ErrorInfo&, Json::Reader::ErrorInfo*>) [clone .isra.75]  (456 B)
+
+// ADDRESS: 0x001d56a4
+// SYMBOL: _ZL11joinHeadersRKSt6vectorISsSaISsEE
+// DEMANGLED: joinHeaders(std::vector<std::basic_string<char> > const&)  (116 B)
 
 // ADDRESS: 0x001d5a40
 // SYMBOL: _ZN14HttpCmdManagerC1EP7QObject

@@ -124,14 +124,23 @@ public:
 };
 
 // Canonical member layout (ff_batch11_dialogs.cpp ctor @0x0011bb68,
-// initWidget @0x0011ab64, doLoadProgress @0x0011ad54; real-Qt
-// QWidget head 0x14): ui +0x14 (Ui::LoadFilament*), m_timer +0x18
-// (QTimer*), m_serial +0x1c (SerialObject*), m_targetTemp +0x20,
-// m_retryCount +0x24, m_elapsedSec +0x28, m_isIdle +0x2c, pad +0x2d..0x33,
-// m_state +0x34, m_stateCountdown +0x38, m_extrudeAmount +0x3c,
-// m_filType +0x40 (Filament_Type). Singleton instLoadFilament
-// @0x6a207c (4B .bss). Header body stays comment-only (no src/
+// initWidget @0x0011ab64 (m_stateCountdown=40 @0x11abb8),
+// doLoadProgress @0x0011ad54, showFilamentType @0x0011a5fc;
+// real-Qt QWidget head 0x14, sizeof 0x44):
+//   ui +0x14 (Ui::LoadFilament*), m_timer +0x18 (QTimer*),
+//   m_serial +0x1c (SerialObject*), m_targetTemp +0x20 (int,
+//   ctor store), m_retryCount +0x24 (int; doLoadProgress ++,>2),
+//   m_elapsedSec +0x28 (int; doLoadProgress ++/s, >0x190/>0x258),
+//   m_isIdle +0x2c (bool), pad +0x2d..0x33,
+//   m_state +0x34 (int), m_stateCountdown +0x38 (int;
+//   doLoadProgress --,<=0 -> 0/state=5 @0x11b334),
+//   m_extrudeAmount +0x3c (int=0x12c @0x11a638; "G1 E.. F.."),
+//   m_filType +0x40 (Filament_Type; showFilamentType store).
+// Tail order is Load-only: ChangeFilament swaps +0x34/+0x40.
+// Singleton instLoadFilament @0x6a207c (4B GLOBAL .bss sec26,
+// nm-verified). Header body stays comment-only (no src/
 // includer): memberful spelling lives in ff_batch11_dialogs.cpp;
 // ff_batch11_mainwindow.cpp keeps a pointer-only stub (only
-// inst*/close used there, interior unaccessed).
+// inst*/close used there, interior unaccessed). Declaration-only
+// evidence above; rebrew test on every src/ TU is the gate.
 #endif // REBREW_SCAFFOLD_LOADFILAMENT_H

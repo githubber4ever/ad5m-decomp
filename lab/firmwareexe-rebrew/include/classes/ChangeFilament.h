@@ -124,16 +124,26 @@ public:
 };
 
 // Canonical member layout (ff_batch11_dialogs.cpp ctor @0x001a6cb4,
-// doLoadProgress @0x001a5ee4; real-Qt QWidget head 0x14):
-// ui +0x14 (Ui::ChangeFilament*), m_timer +0x18 (QTimer*),
-// m_serial +0x1c (SerialObject*), m_targetTemp +0x20,
-// m_retryCount +0x24, m_elapsedSec +0x28, m_isIdle +0x2c,
-// pad +0x2d..0x33, m_filType +0x34 (Filament_Type),
-// m_state +0x38, m_extrudeAmount +0x3c, m_feedRate +0x40.
-// NOTE interior order differs from LoadFilament (+0x34 slot).
-// Singleton instChangeFilament @0x6a22c0 (4B .bss). Header body
-// stays comment-only (sole includer is skeletons/moc_changeFilament.cpp,
-// which does not compile this TU): memberful spelling lives in
-// ff_batch11_dialogs.cpp; ff_batch11_mainwindow.cpp keeps a
-// pointer-only stub (only inst*/close used there).
+// doLoadProgress @0x001a5ee4, showFilamentType @0x001a5800; real-Qt
+// QWidget head 0x14, sizeof 0x44):
+//   ui +0x14 (Ui::ChangeFilament*), m_timer +0x18 (QTimer*),
+//   m_serial +0x1c (SerialObject*), m_targetTemp +0x20 (int,
+//   ctor store), m_retryCount +0x24 (int; doLoadProgress ++,>2),
+//   m_elapsedSec +0x28 (int; doLoadProgress ++/s, >0x190/>0x258),
+//   m_isIdle +0x2c (bool), pad +0x2d..0x33,
+//   m_filType +0x34 (Filament_Type; showFilamentType store),
+//   m_state +0x38 (int), m_extrudeAmount +0x3c (int;
+//   showFilamentType per-type), m_feedRate +0x40 (int=0x12c;
+//   doLoadProgress "G1 E300 F"+this @0x1a5fd6).
+// NOTE interior order differs from LoadFilament (+0x34 is m_state
+// there, m_filType is +0x40): do not unify the two tails.
+// Singleton instChangeFilament @0x6a22c0 (4B GLOBAL .bss sec26,
+// nm-verified). Sole compilable includer is
+// skeletons/moc_changeFilament.cpp (comment-only TU, never
+// compiled by rebrew test); ff_batch11_dialogs.cpp carries the
+// memberful spelling (verbatim offsets above) and
+// ff_batch11_mainwindow.cpp keeps a pointer-only stub (only
+// inst*/close used there). Declaration-only spelling below: no
+// vtable is emitted for this class here, and rebrew test on
+// every src/ includer TU is the drift gate.
 #endif // REBREW_SCAFFOLD_CHANGEFILAMENT_H

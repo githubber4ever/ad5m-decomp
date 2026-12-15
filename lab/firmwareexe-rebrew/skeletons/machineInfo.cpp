@@ -4,6 +4,11 @@
 // ui +0x14, m_serial +0x18, m_backTimer +0x1c, sizeof 0x20 (see
 // header tail). Memberful spellings live in
 // ff_batch11_moreinfo.cpp/machine_info.cpp twins.
+// STT_FILE note (this run): firmwareExe .symtab lists only 2
+// FUNCs under STT_FILE 'machineInfo.cpp' (_GLOBAL__sub_I
+// @0x38528 150B + _M_dispose.part.0 @0x19b548 70B); the
+// MachineInfo::/Ui_ bodies below are listed for the owning lane,
+// not as this TU's unmatched rows. Do not rebind without toml.
 /* Auto-scaffolded TU skeleton from STT_FILE 'machineInfo.cpp'
  * Total: 100 funcs (41,722 B), unmatched: 30 funcs */
 

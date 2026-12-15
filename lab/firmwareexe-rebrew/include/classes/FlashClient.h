@@ -157,20 +157,29 @@ public:
 };
 
 // Canonical member layout (polar_flash_client.cpp ctor @0x00102b64,
-// delaySetStatus @0x00102140; real-Qt QObject 8B base):
-//   +0x0c.. std::string slots m_str_0c/m_str_14("/data")/m_str_20[12]/
-//          m_str_50[5]/m_str_68[7]/m_str_90.. (ctor empty-rep 0x6a12ac,
-//          not QString shared_null 0x6a1598); word gaps +0x08/+0x10/
-//          +0x18/+0x1c/+0x64/+0x84..+0x8c/+0x98/+0xb0/+0xb4/+0xd8 raw.
-//   +0xe0 int m_downloadProgress (set/getCurrentDownloadProgress
-//          @0x102b20/@0x102b40 lock m_dlMutex)
-//   +0xe4 pthread_mutex_t m_statusMutex (ctor init @0x102db4)
-//   +0xfc pthread_mutex_t m_dlMutex (ctor init @0x102dbe)
+// delaySetStatus @0x00102140; real-Qt QObject 8B base, sizeof 0x114):
+//   m_word08 +0x08 (raw u32), m_str_0c +0x0c (std::string,
+//   PrinterInfo+0 copy), m_word10 +0x10, m_str_14 +0x14
+//   (std::string "/data" literal @0x39e2f8), m_word18 +0x18,
+//   m_word1c +0x1c, m_str_20[12] +0x20..0x4f, m_str_50[5]
+//   +0x50..0x63, m_word64 +0x64 (raw, delaySetStatus ldr/str
+//   @0x102182), m_str_68[7] +0x68..0x83, m_word84/88/8c
+//   +0x84..0x8f (3 raw words staged @0x1021cc), m_str_90 +0x90,
+//   m_str_94 +0x94, m_word98 +0x98 (raw @0x1021f2), m_str_9c
+//   +0x9c, m_str_a0[3] +0xa0..0xab, m_wordAc +0xac (zeroed),
+//   m_wordB0 +0xb0, m_wordB4 +0xb4, m_wordsB8[8] +0xb8..0xd7
+//   (memset 32B zero @0x102c54), m_wordD8 +0xd8, m_str_dc +0xdc
+//   (empty-rep 0x6a12ac, not QString shared_null 0x6a1598).
+//   m_downloadProgress +0xe0 (int; set/getCurrentDownloadProgress
+//   @0x102b20/@0x102b40 lock m_dlMutex),
+//   m_statusMutex +0xe4 (pthread_mutex_t 24B; ctor init @0x102db4),
+//   m_dlMutex +0xfc (pthread_mutex_t 24B; ctor init @0x102dbe).
 // Signals/slots above per qt_meta_data; methods cloudRun/start/
 // changeStatus/... per .symtab list. Header body stays
 // comment-only (no src/ includer): memberful spelling lives in
-// polar_flash_client.cpp; pointer-only stubs in
-// ff_batch11_mainwindow.cpp (cloudRun) / ff_batch8_ui_extra.cpp
-// (setPrinterBusy/Ready/getCurrentDownloadProgress) keep this
-// interior unaccessed; do not redefine the class there.
+// polar_flash_client.cpp (verbatim offsets above); pointer-only
+// stubs in ff_batch11_mainwindow.cpp (cloudRun) /
+// ff_batch8_ui_extra.cpp (setPrinterBusy/Ready/
+// getCurrentDownloadProgress) keep this interior unaccessed;
+// do not redefine the class there.
 #endif // REBREW_SCAFFOLD_FLASHCLIENT_H

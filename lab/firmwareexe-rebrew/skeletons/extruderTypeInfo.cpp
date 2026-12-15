@@ -1,5 +1,8 @@
 // Canonical layout: include/classes/ExtruderTypeInfo.h (SMO @0x003e4ed0
 // 16B .rodata, _ZTI @0x003e50f4; Ui_ExtruderTypeInfo::setupUi @0x001e5d4c).
+// STT_FILE note (this run): .symtab lists only 1 FUNC under
+// STT_FILE 'extruderTypeInfo.cpp' (_GLOBAL__sub_I @0x38a04 148B);
+// bodies below are for the owning lane, not TU rows.
 /* Auto-scaffolded TU skeleton from STT_FILE 'extruderTypeInfo.cpp'
  * Total: 17 funcs (5,236 B), unmatched: 5 funcs */
 

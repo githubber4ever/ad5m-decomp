@@ -124,9 +124,14 @@ public:
 // Ctor: ResumeDialog(Icon_Type, QString, QString, QWidget*)
 // @0x00247b44 (1202B). SMO 16B @0x003e6f48 super QDialog.
 // Dtor bodies @0x00247980/@0x00247b28 touch ui only (delete ui).
-// Singleton instResumeDialog @0x6a2514 (4B .bss, per print_ui.cpp).
-// Header body stays comment-only (no src/ includer): memberful
-// spelling lives in the ctor/setLabelText TU; pointer-only stubs
-// (print_ui.cpp inst/close, ff_batch7_ui.cpp on_close_clicked)
-// keep the interior unaccessed.
+// Singleton instResumeDialog @0x6a2514 (4B GLOBAL .bss sec26,
+// nm-verified; spelling in print_ui.cpp). Memberful spelling
+// (ui Ui_ResumeDialog* +0x14, sizeof 0x18, 5-slot Ui view above)
+// lives in ff_batch7_ui.cpp's UiResumeDialog/ResumeDialog pair
+// and is cross-checked against setupUi @0x247ff8 (20B alloc,
+// five str [r4,#imm] stores) and setLabelText @0x2477b4
+// ([ui,#12] setText/@0x2478a6, [ui,#16] setVisible/@0x24782e).
+// Header body stays comment-only (no src/ includer): pointer-only
+// stub in print_ui.cpp (inst only) and ff_batch7_ui.cpp
+// (on_close_clicked) keep the interior otherwise unaccessed.
 #endif // REBREW_SCAFFOLD_RESUMEDIALOG_H

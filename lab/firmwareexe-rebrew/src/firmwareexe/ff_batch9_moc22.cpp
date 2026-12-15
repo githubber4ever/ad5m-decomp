@@ -40,7 +40,11 @@
 // dispatcher @0x0026ccdc stays in moc_metacall.cpp; sig_* emitters
 // @0x0026cc90/0x0026cca0 stay in moc_ui_signals.cpp, qt_metacast
 // @0x0026ccb0 in moc_metacast.cpp, and app slots stay in
-// camera_ui.cpp. _b9_seed below pins the
+// camera_ui.cpp. Settings decl below is the full 66-method
+// qt4-metaobjects.txt order (8 signals cases 0..7 + 58 slots,
+// qt_meta_data_Settings rev6); cases 43 (doRecommendX) / 44
+// (doRecommendY) dispatch via _t->doRecommendX/Y() here.
+// _b9_seed below pins the
 // PlayCameraVideo .part.1 clone numbering, so do not inline it.
 // review-loop: keep - body/declaration order here is load-bearing:
 // reordering PlayCameraVideo::qt_static_metacall after the

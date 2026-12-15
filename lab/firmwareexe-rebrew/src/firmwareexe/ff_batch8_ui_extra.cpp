@@ -124,8 +124,10 @@ class QToolButton : public QWidget {};
 
 // Canonical: include/classes/FlashClient.h (QObject-derived,
     // SMO @0x3da380, ctor @0x102b64: std::string slots from +0x0c,
-    // m_downloadProgress +0xe0, m_statusMutex +0xe4, m_dlMutex +0xfc
-    // per polar_flash_client.cpp). Stub-Qt TU keeps this
+    // m_downloadProgress +0xe0, m_statusMutex +0xe4 (24B),
+    // m_dlMutex +0xfc (24B), sizeof 0x114 + m_word08..m_str_a0[3]/
+    // m_wordsB8[8] gaps per polar_flash_client.cpp memberful
+    // interior). Stub-Qt TU keeps this
     // non-polymorphic pointer-only decl (methods non-virtual,
     // m_flashClient +0x2e0 pinned below); no codegen change.
 class FlashClient {

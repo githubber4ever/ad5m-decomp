@@ -166,10 +166,18 @@ public:
 // spelling of both memberful twins (ff_batch8_ui_dialogs.cpp /
 // ff_batch11_dialogs.cpp) is kept; do not invent a semantic name),
 // pad +0x1e..0x1f, ui +0x20
-// (Ui::UpdateMainDialog*), m_showProgressBar +0x24,
-// m_findNewFirmware +0x25, pad +0x26..0x27, m_timer +0x28
-// (QTimer*), m_first +0x2c. Singleton instUpdateMainDialog
-// @0x006a21b4 (4B .bss). SMO 16B @0x003dfaf0 super QDialog.
-// Header body stays comment-only (no src/ includer): adding real
-// members here without Qt headers would break includers.
+// (Ui::UpdateMainDialog*), m_showProgressBar +0x24 (bool;
+// updateProcess sig_showProgressBar gate), m_findNewFirmware
+// +0x25 (bool; updateProcess sig_findNewFirmware gate), pad
+// +0x26..0x27, m_timer +0x28 (QTimer*), m_first +0x2c (bool;
+// showCheckProgress consume-once gate). sizeof 0x30.
+// m_serial +0x14 (SerialObject*; ctor getInstance store),
+// m_movie +0x18 (QMovie*; ctor new(8)). Both memberful twins
+// (ff_batch8_ui_dialogs.cpp pad0[0x14-sizeof(QDialog)] head /
+// ff_batch11_dialogs.cpp pad_1c head) spell this verbatim;
+// pointer-only stubs elsewhere access no interior. Singleton
+// instUpdateMainDialog @0x006a21b4 (4B GLOBAL .bss sec26,
+// nm-verified). SMO 16B @0x003dfaf0 super QDialog. Header body
+// stays comment-only (no src/ includer): adding real members
+// here without Qt headers would break includers.
 #endif // REBREW_SCAFFOLD_UPDATEMAINDIALOG_H
