@@ -34,9 +34,9 @@
 // SYMBOL: _ZN11PolarConfig11eventFilterEP7QObjectP6QEvent
 // DEMANGLED: PolarConfig::eventFilter(QObject*, QEvent*)  (956 B)
 
-// ADDRESS: 0x0015ca28
+// ADDRESS: 0x0015ca29
 // SYMBOL: _ZN11PolarConfigD1Ev
-// DEMANGLED: PolarConfig::~PolarConfig()  (496 B)
+// DEMANGLED: PolarConfig::~PolarConfig()  (496 B; nm .symtab D1/D2 @0x0015ca29, D0 @0x0015cc21 -- Thumb LSB set; header ~PolarConfig @0x0015cc20 is D0)
 
 // ADDRESS: 0x0015cc3c
 // SYMBOL: _ZN11PolarConfig22disconnectedPolarCloudEv

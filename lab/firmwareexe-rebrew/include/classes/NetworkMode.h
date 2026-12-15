@@ -4,6 +4,8 @@
 #include <QtGui/QDialog>
 #include <QtGui/QLabel>
 #include <QtGui/QPushButton>
+#include <QtGui/QToolButton>
+#include <stddef.h>
 
 // TU boundary (consolidation review): types-only header, no
 // ownership. Bound bodies stay in their current TUs (no VA moved;
@@ -32,15 +34,26 @@ class NetworkMode : public QDialog /* +0x0 */ {
     static NetworkMode *instNetworkMode;
     static const QMetaObject staticMetaObject;
 public:
-    // Verified layout (canonical TU: settings_ui.cpp Ui::NetworkMode
-    // setupUi; QDialog base 0x14B, ui ptr at +0x14).
+    // Verified layout (canonical TUs: ff_batch7_ui.cpp
+    // UiNetworkMode sole owner + ff_batch9_moc15.cpp
+    // Ui::NetworkMode, both from Ui_NetworkMode::setupUi
+    // @0x1e6f34 store order; settings_ui.cpp ctor records the
+    // 32B Ui alloc (new 32) @0x1e6a9a; QDialog base 0x14B, ui
+    // ptr at +0x14). switchMode is QToolButton at +0x10:
+    // enableSwitch @0x1e68a0 loads [ui,#0x10] for setEnabled
+    // (QToolButtonC1 PLT 0x2efc8 in setupUi). Slots after
+    // switchMode (title_2@+0x14, code@+0x18, reflash@+0x1c, all
+    // QPushButton per ff_batch7_ui.cpp) complete the 0x20 Ui.
     struct Ui {
-        QWidget *widget;          // +0x00 objectName "widget"
-        QLabel *showMode;         // +0x04 objectName "showMode"
-        QPushButton *switchMode;  // +0x08 objectName "switchMode"
-        QLabel *netInfo;          // +0x0c objectName "netInfo"
-        QWidget *widgetMode;      // +0x10 objectName "widgetMode"
-    };  // sizeof 0x14
+        QWidget *heatWidget;      // +0x00 objectName "heatWidget" (QWidgetC1 0x313e8)
+        QLabel *description;      // +0x04 objectName "description" (QLabelC1 0x30cd8)
+        QPushButton *title;       // +0x08 objectName "title" (QPushButtonC1 0x322c8)
+        QLabel *label;            // +0x0c objectName "label"
+        QToolButton *switchMode;  // +0x10 objectName "switchMode" (QToolButtonC1 0x2efc8)
+        QPushButton *title_2;     // +0x14 objectName "title_2"
+        QPushButton *code;        // +0x18 objectName "code"
+        QPushButton *reflash;     // +0x1c objectName "reflash"
+    };  // sizeof 0x20 (32B alloc in ctor @0x1e6a9a)
     Ui *ui;                       // +0x14 allocated in ctor
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   on_switchMode_clicked()
@@ -151,5 +164,17 @@ public:
     // 0x00270350 (38 B) _ZN11NetworkMode11qt_metacallEN11QMetaObject4CallEiPPv
     //   NetworkMode::qt_metacall(QMetaObject::Call, int, void**);
 };
+
+// Offset-verified layout pins (staged Qt 4.8.6 headers, ARM32):
+// QDialog base 0x14 + Ui* = sizeof 0x18 (settings_ui.cpp
+// _Znwj #24 in showNetworkMode @0x78236); Ui 8 pointers = 0x20
+// (32B alloc in ctor). ILP32-only: LP64 hosts widen pointers.
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
+typedef char nm_assert_size[(sizeof(NetworkMode) == 0x18) ? 1 : -1];
+typedef char nm_assert_ui_size[(sizeof(NetworkMode::Ui) == 0x20) ? 1 : -1];
+typedef char nm_assert_ui_off[(offsetof(NetworkMode, ui) == 0x14) ? 1 : -1];
+typedef char nm_assert_switch[(offsetof(NetworkMode::Ui, switchMode) == 0x10) ? 1 : -1];
+typedef char nm_assert_heat[(offsetof(NetworkMode::Ui, heatWidget) == 0x00) ? 1 : -1];
+#endif
 
 #endif // REBREW_SCAFFOLD_NETWORKMODE_H

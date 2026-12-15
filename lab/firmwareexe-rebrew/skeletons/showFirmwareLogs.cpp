@@ -17,9 +17,9 @@
 // SYMBOL: _GLOBAL__sub_I__ZN16ShowFirmwareLogs20instShowFirmwareLogsE
 // DEMANGLED: _GLOBAL__sub_I__ZN16ShowFirmwareLogs20instShowFirmwareLogsE  (54 B)
 
-// ADDRESS: 0x00184ba8
+// ADDRESS: 0x00184ba9
 // SYMBOL: _ZN16ShowFirmwareLogsD1Ev
-// DEMANGLED: ShowFirmwareLogs::~ShowFirmwareLogs()  (448 B)
+// DEMANGLED: ShowFirmwareLogs::~ShowFirmwareLogs()  (448 B; nm .symtab D1/D2 @0x00184ba9, D0 @0x00184d71 -- Thumb LSB set)
 
 // ADDRESS: 0x00184d8c
 // SYMBOL: _ZN16ShowFirmwareLogsC1EP7QWidget

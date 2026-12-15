@@ -76,9 +76,9 @@
 // SYMBOL: _ZN13UpdateManager23startCheckUpdatePthreadEv
 // DEMANGLED: UpdateManager::startCheckUpdatePthread()  (1118 B)
 
-// ADDRESS: 0x001553dc
+// ADDRESS: 0x001553dd
 // SYMBOL: _ZN13UpdateManagerD2Ev
-// DEMANGLED: UpdateManager::~UpdateManager()  (1686 B)
+// DEMANGLED: UpdateManager::~UpdateManager()  (1686 B; nm .symtab D1/D2 @0x001553dd, D0 @0x00155a75 -- Thumb LSB set)
 
 // ADDRESS: 0x00155a88
 // SYMBOL: _ZN13UpdateManagerC1Ev

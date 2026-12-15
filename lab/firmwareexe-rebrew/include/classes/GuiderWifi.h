@@ -13,11 +13,11 @@
 
 namespace WIFINAMESPACE {
 struct wifi_ap_t {               // sizeof 0x14 (28B list alloc = 8B node hdr + 20B payload @0xd4dfa)
-    std::string ssid;            // +0x00 (4B pre-dual-ABI string; dtor @0xdb7c8)
-    int signalStrength;          // +0x04 percent 0..100 (clamped @0xd4eb2; compare_dbm @0xdc12a ldr [node+16]=payload+4)
-    std::string bssid;           // +0x08 (copy @0xd4e06; "bssid / frequency" @0x3aae68)
-    int frequency;               // +0x0c (toInt @0xd4cf6 -> node+0x0c @0xd4e20)
-    std::string auth;            // +0x10 (" auth:" @0x3aaebc; dtor destroys +0/+8/+16 only)
+    std::string ssid;            // +0x00 (4B pre-dual-ABI string; dtor @0xdb7c8 ldr [r5,#0])
+    int signalStrength;          // +0x04 percent 0..100 (clamped @0xd4eb2; compare_dbm @0xdc12a ldr [node+16]=payload+4; scalar copy str [r4,#12] @0xd4e20 is payload+4: node=alloc+8, +12-8=+4)
+    int frequency;               // +0x08 (toInt @0xd4cf6; scalar copy str [r4,#16] @0xd4e22 is payload+8: +16-8=+8; not destroyed)
+    std::string s_1;             // +0x0c (dtor @0xdb7e0 ldr [r5,#12]; string-copy ctor @0xd4e24 dst node+20=payload+12; "bssid / frequency" @0x3aae68 is the parse-split key, not a member name)
+    std::string auth;            // +0x10 (" auth:" @0x3aaebc; dtor ldr [r0,#16] @0xdb7c8 destroys +16/+12/+0 only; string-copy @0xd4e30 dst node+24=payload+16)
 };
 enum WifiLockFlag { LOCK_FLAG_0 = 0 };
 enum eap_method { EAP_METHOD_0 = 0 };
@@ -60,9 +60,15 @@ class Wifi;
 // Layout verified with Linaro GCC 4.9.4: sizeof 0x7c, ui +0x14,
 // m_apList +0x28, m_connectedSsid +0x38, m_wifiInfo +0x3c, m_wifi +0x64.
 // wifi_ap_t fields corrected: was pad_04[8]/s_1@+12/s_2@+16; binary
-// is ssid@0/strength(int)@4/bssid@8/freq(int)@12/auth@16, sizeof 0x14
-// (parseScanResults @0xd4a6c 28B alloc incl. 8B list-node header;
-// dtor @0xdb7c8 destroys strings at +0/+8/+16 only).
+// is ssid@0/strength(int)@4/frequency(int)@8/s_1(string)@12/auth@16,
+// sizeof 0x14 (parseScanResults @0xd4a6c 28B alloc incl. 8B
+// list-node header; dtor @0xdb7c8 destroys strings at +0/+12/+16
+// only -- ldr [r5,#0]/[r5,#12]/[r0,#16]; scalar copies @0xd4e20/
+// @0xd4e22 store [node,#12]/[node,#16], i.e. payload+4/+8).
+// Canonical TUs ff_batch11_print_wifi.cpp (pad_04 kept there for
+// dtor-cleanup emission) and printer_dialogs.cpp (s_1@+12) agree
+// on these offsets; only the +0x08 member name/type differs
+// (frequency int here, per printer_dialogs.cpp hermeneutics).
 class GuiderWifi : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e64c0, super=QDialog)
     // .symtab: instGuiderWifi @0x6a24e4 4B .bss sec26; staticMetaObject

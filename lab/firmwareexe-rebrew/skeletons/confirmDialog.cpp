@@ -21,9 +21,9 @@
 // SYMBOL: _ZN13ConfirmDialog12setLabelTextE9Icon_Type7QString
 // DEMANGLED: ConfirmDialog::setLabelText(Icon_Type, QString)  (566 B)
 
-// ADDRESS: 0x000d04e8
+// ADDRESS: 0x000d04e9
 // SYMBOL: _ZN13ConfirmDialogD1Ev
-// DEMANGLED: ConfirmDialog::~ConfirmDialog()  (416 B)
+// DEMANGLED: ConfirmDialog::~ConfirmDialog()  (416 B; nm .symtab D1/D2 @0x000d04e9, D0 @0x000d0691 -- Thumb LSB set)
 
 // ADDRESS: 0x000d06ac
 // SYMBOL: _ZN13ConfirmDialogC1E9Icon_Type7QStringS1_P7QWidget
