@@ -66,10 +66,16 @@ class _Extractor:
 
     @staticmethod
     def _read(source):
-        if str(source).endswith('.gz'):
-            with gzip.open(source, 'rb') as fh:
+        # Sniff gzip magic instead of trusting the suffix: a reference
+        # image renamed to .GZ/.gzip/.img was previously read raw and
+        # rejected with a misleading 'boot0: bad magic'.
+        path = Path(source)
+        with path.open('rb') as fh:
+            magic = fh.read(2)
+        if magic == b'\x1f\x8b':
+            with gzip.open(path, 'rb') as fh:
                 return fh.read()
-        return Path(source).read_bytes()
+        return path.read_bytes()
 
     def extract(self, source, output):
         output = Path(output)
@@ -138,6 +144,11 @@ class _Extractor:
                 raise ValueError(f'toc1: member {expected} bad end magic')
             if start + size > toc_length:
                 raise ValueError(f'toc1: member {expected} range beyond toc1')
+            # Payloads live after the header+item array (pack-stock-toc1.py
+            # data_offset is toc-relative past all items); a member aimed
+            # at the header/items would extract metadata as payload.
+            if start < HEADER_STRUCT.size + items_nr * ITEM_SIZE:
+                raise ValueError(f'toc1: member {expected} overlaps header')
             for (s, e) in spans:
                 if start < e and s < start + size:
                     raise ValueError(f'toc1: member {expected} overlaps another member')
