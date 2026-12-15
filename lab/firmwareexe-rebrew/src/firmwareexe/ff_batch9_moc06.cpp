@@ -23,6 +23,16 @@
 // without :NAME refuses DelayDialog::qt_static_metacall).
 // Dispatcher @0x0026d380 in moc_metacall.cpp is only caller-
 // anchored here via unanchored qt_metacall below; keep split.
+// Consolidation re-verified 2026-12-15 (rebrew 6.154.0): both
+// blockers unchanged on live dry-runs (`source rehome
+// 0x0026d334=src/firmwareexe/ff_batch9_moc06.cpp` -> "does not
+// define DelayDialog::qt_static_metacall"; `source binding
+// rebind 0x0026d334 ...` -> "outside the target/shared source
+// discovery roots"), and the class-owned target
+// moc_delaydialog.cpp does not exist and is outside this lane's
+// writable scope, so the ff_batch9_moc06.cpp name and the split
+// moc_* layout stay; `rebrew test` on this file --no-promote
+// re-confirms RELOC 24/24B + EXACT 8/8B, zero duplicate VAs.
 // Consolidation (staged body, ff_batch9_moc11.cpp GuiderQrencode
 // precedent): metaObject @0x0026d320 is staged unanchored below
 // (bound row stays in moc_meta_object.cpp until a toml-owner

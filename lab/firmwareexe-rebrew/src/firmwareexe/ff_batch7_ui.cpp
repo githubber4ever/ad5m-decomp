@@ -63,6 +63,20 @@ class QDialog : public QWidget {
 // SerialObject, MainWindow) sits above its one owning cluster so
 // a future per-class split moves declaration with bodies.
 // No body moved across files; toml unchanged.
+// Consolidation re-verified 2026-12-15 (rebrew 6.154.0,
+// REBREW_TOOLCHAIN_OVERLAY_DIR=toolchains): `cpp_elf_import.py
+// consolidate --rebrew-toml rebrew-functions.toml` still plans
+// every cluster here to a class-owned target outside this lane
+// (filament/moreInfo/selectDialog/progressdialog/delayDialog/
+// resumeDialog/... .cpp, none writable here) and `source rehome`
+// still refuses C++ methods ("does not define
+// DelayDialog::setLabelText" on its own home file), `source
+// binding rebind` still refuses .cpp replacements ("outside the
+// target/shared source discovery roots"), so no VA moves, no new
+// file, no toml write is possible in this scope; `rebrew test
+// src/firmwareexe/ff_batch7_ui.cpp --no-promote` re-confirms
+// 52/52 anchored bodies (50 bound, 296B + 2 setValue 82B each)
+// with zero duplicate VAs.
 // Attribution: first-party UI slots (not library rows). 50 of 52
 // anchored bodies are kind="FUNCTION" bound to this file in
 // rebrew-functions.toml (48 RELOC + 2 EXACT, 296B);
