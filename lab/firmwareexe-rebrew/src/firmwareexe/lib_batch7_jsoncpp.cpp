@@ -202,8 +202,10 @@ public:
 // Value&& (RRefParam) under -std=gnu++11 toml rows.
 #if __cplusplus >= 201103L
 #define REBREW_JSON_VALUE_MOVE_PARAM &&
+#define REBREW_JSON_MOVE(x) std::move(x)
 #else
 #define REBREW_JSON_VALUE_MOVE_PARAM
+#define REBREW_JSON_MOVE(x) x
 #endif
 
 class Value {
@@ -517,7 +519,7 @@ Json::ValueIterator::ValueIterator()
 // ADDRESS: FIRMWAREEXE 0x002adc34
 // SYMBOL: _ZN4Json9ExceptionC1ESs
 Json::Exception::Exception(std::string msg)
-    : msg_(msg)
+    : msg_(REBREW_JSON_MOVE(msg))
 {
 }
 
