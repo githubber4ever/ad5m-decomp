@@ -146,9 +146,12 @@ public:
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
+// ILP32-only pins (LP64 hosts widen pointers; cf. scoped headers).
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
 typedef char FlashConfig_size_must_be_0x20[sizeof(FlashConfig) == 0x20 ? 1 : -1];
 typedef char QMetaObject_size_must_be_0x10[sizeof(QMetaObject) == 0x10 ? 1 : -1];
 typedef char FlashConfigExtraData_size_must_be_0x08[sizeof(FlashConfig::QMetaObjectExtraData) == 0x08 ? 1 : -1];
+#endif
 // ADDRESS: FIRMWAREEXE 0x0026b54c
 // SYMBOL: _ZN11FlashConfig18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0
 // ADDRESS: FIRMWAREEXE 0x0026b564
