@@ -13,7 +13,7 @@
 // "GuiderStart\0\0on_Next_clicked()\0on_back_clicked()\0on_drop_clicked()\0\0";
 // qt_meta_data_GuiderStart @0x3e0844 (120B): revision 6, methodCount 3,
 // matching the slot indices 0..2 and _id<3/_id-=3 below. Sibling TUs
-// (ff_batch7_ui2.cpp:433, printer_dialogs.cpp:734) now agree on
+// (ff_batch7_ui2.cpp:566, printer_dialogs.cpp:751) now agree on
 // QDialog; do not respell any of them as QWidget or this chain away
 // from QDialog without re-running rebrew test (moc07
 // qt_static_metacall is EXACT/.part.0 RELOC here; qt_metacall

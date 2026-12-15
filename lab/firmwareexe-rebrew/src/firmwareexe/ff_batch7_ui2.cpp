@@ -282,7 +282,7 @@ public:
 // slot3 D1, slot4 D0, slot13 setVisible. Stub QDialog adds no
 // virtuals over QWidget, so hide()/close()/setVisible/accept slot
 // offsets (+0x10/+0x34/+0xdc) are unchanged; spelled QDialog (not
-// QWidget, as ff_batch11_dialogs.cpp:294) so TI base matches stock.
+// QWidget, as ff_batch11_dialogs.cpp:392) so TI base matches stock.
 struct UiWaitMovieDialog;
 class WaitMovieDialog : public QDialog {
 public:

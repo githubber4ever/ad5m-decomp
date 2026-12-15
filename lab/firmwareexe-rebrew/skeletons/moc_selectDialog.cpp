@@ -24,7 +24,7 @@
 // qt_metacall 0x269909, D1/D2 0xcf189, D0 0xcf331, ...] -- D1/D0 at
 // slots 3/4. Singleton _ZN12SelectDialog16instSelectDialogE
 // @0x6a1dd0 (4B sec26 .bss OBJECT GLOBAL; 16-char member length --
-// "instSelectDialog" is 16 chars, cf. ff_batch7_ui2.cpp:322 decl).
+// "instSelectDialog" is 16 chars, cf. ff_batch7_ui2.cpp:455 decl).
 
 // ADDRESS: FIRMWAREEXE 0x00039920
 // SYMBOL: _GLOBAL__sub_I__ZN12SelectDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
