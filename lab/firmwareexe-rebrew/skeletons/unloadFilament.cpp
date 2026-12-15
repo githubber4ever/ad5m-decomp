@@ -8,7 +8,21 @@
 // 18 slots); ExtraData @0x3dbe74 8B OBJECT GLOBAL .rodata.
 
 /* Auto-scaffolded TU skeleton from STT_FILE 'unloadFilament.cpp'
- * Total: 28 funcs (20,044 B), unmatched: 8 funcs */
+ * Total: 28 funcs (20,044 B), unmatched: 8 funcs
+ * Consolidation audit (tu-coverage: unloadFilament.cpp 20/28
+ * matched; moc_unloadFilament.cpp 5/6): rows stay in this
+ * skeleton -- no hand body to move in this lane, and bound
+ * siblings must not merge across TUs: showFilamentType/
+ * doLoadProgress/initWidget/ctor/Ui setupUi+retranslateUi are
+ * unmatched first-party bodies (firmwareexe-firstparty-matching
+ * owns them); already-bound UnloadFilament bodies live in their
+ * own flag-compatible TUs (closeWidget/on_start_clicked/
+ * moveCenter in ff_batch11_dialogs.cpp, slots in
+ * printer_dialogs.cpp, moc emitters in ff_batch9_moc19.cpp/
+ * moc_metacast.cpp/moc_metacall.cpp/moc_meta_object.cpp) and
+ * rebinding needs `rebrew source rehome` by the toml owner.
+ * Class TU stays separate from moc_unloadFilament.cpp; do not
+ * merge with -O0 ffsdk or -fPIC library TUs. */
 
 // ADDRESS: 0x0003755c
 // SYMBOL: _GLOBAL__sub_I__ZN14UnloadFilament18instUnloadFilamentE

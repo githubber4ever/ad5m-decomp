@@ -22,7 +22,17 @@
  * jsoncpp type from aliyun-oss-cpp-sdk bundled jsoncpp; LIBRARY,
  * never FUNCTION). No toml row for any anchor below; bind
  * first-party rows via `rebrew source register`, library rows via
- * `rebrew match-lib` -- never hand-edit rebrew-functions.toml. */
+ * `rebrew match-lib` -- never hand-edit rebrew-functions.toml.
+ * Consolidation audit (tu-coverage: GlobalDomainManager.cpp
+ * 15/32 matched; moc_GlobalDomainManager.cpp 6/6 fully matched):
+ * the 15 first-party rows below (urlEncode + 14 class bodies) are
+ * unmatched first-party bodies -- no hand body to move in this
+ * lane (firmwareexe-firstparty-matching owns decompiling them);
+ * the 2 library clones stay LIBRARY (firmwareexe-library-
+ * attribution / match-lib owns them). Bound siblings stay in
+ * their own TUs; class TU stays separate from the fully-bound
+ * moc_GlobalDomainManager.cpp emitters. Do not merge with -O0
+ * ffsdk, -fPIC, or moc_* TUs, and do not hand-edit toml to rebind. */
 
 // ADDRESS: 0x000389cc
 // SYMBOL: _GLOBAL__sub_I__ZN19GlobalDomainManagerC2EP7QObject

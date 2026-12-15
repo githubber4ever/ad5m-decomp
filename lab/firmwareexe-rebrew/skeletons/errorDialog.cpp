@@ -13,7 +13,19 @@
 // @0x3e64b8 8B OBJECT GLOBAL .rodata.
 
 /* Auto-scaffolded TU skeleton from STT_FILE 'errorDialog.cpp'
- * Total: 9 funcs (4,386 B), unmatched: 5 funcs */
+ * Total: 9 funcs (4,386 B), unmatched: 5 funcs
+ * Consolidation audit (tu-coverage: errorDialog.cpp 4/9 matched;
+ * moc_errorDialog.cpp 5/6): rows stay in this skeleton -- no hand
+ * body to move in this lane, and bound siblings must not merge
+ * across TUs: setLabelText/~ErrorDialog/ctor/Ui setupUi are
+ * unmatched first-party bodies (firmwareexe-firstparty-matching
+ * owns them); already-bound ErrorDialog bodies live in their own
+ * TUs (on_close_clicked in ff_batch7_ui2.cpp, sigClose emitter
+ * in moc_ui_signals.cpp, qt_metacast in moc_metacast.cpp,
+ * qt_static_metacall in ff_batch7_moc.cpp) and rebinding needs
+ * `rebrew source rehome` by the toml owner. Class TU stays
+ * separate from moc_errorDialog.cpp; do not merge with -O0
+ * ffsdk or -fPIC library TUs. */
 
 // ADDRESS: 0x00038f00
 // SYMBOL: _GLOBAL__sub_I__ZN11ErrorDialog15instErrorDialogE

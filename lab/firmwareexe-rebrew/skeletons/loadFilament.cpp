@@ -8,7 +8,19 @@
 // slots); ExtraData @0x3db9fc 8B OBJECT GLOBAL .rodata.
 
 /* Auto-scaffolded TU skeleton from STT_FILE 'loadFilament.cpp'
- * Total: 17 funcs (9,684 B), unmatched: 7 funcs */
+ * Total: 17 funcs (9,684 B), unmatched: 7 funcs
+ * Consolidation audit (tu-coverage: loadFilament.cpp 10/17 matched;
+ * moc_loadFilament.cpp 4/5): rows stay in this skeleton -- no hand
+ * body to move in this lane, and bound siblings must not merge
+ * across TUs: showFilamentType/doLoadProgress/Ui setupUi are
+ * unmatched first-party bodies (firmwareexe-firstparty-matching
+ * owns them); LoadFilament::closeWidget @0x11b3e0 already has an
+ * unanchored candidate body in ff_batch11_dialogs.cpp (380B, no
+ * ADDRESS anchor -- anchoring needs a binding-owned toml row,
+ * never hand-edit rebrew-functions.toml); ~LoadFilament already
+ * bound in ff_batch7_dtors.cpp. Class TU stays separate from
+ * moc_loadFilament.cpp (-O2 moc emitters in moc_* TUs); do not
+ * merge with -O0 ffsdk or -fPIC library TUs. */
 
 // ADDRESS: 0x000374c8
 // SYMBOL: _GLOBAL__sub_I__ZN12LoadFilament16instLoadFilamentE
