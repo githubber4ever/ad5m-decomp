@@ -21,7 +21,7 @@ public:
     // @0x17db50); m_maxTemp/m_minTemp/m_curTemp int slots follow in
     // the canonical sibling spelling (ff_batch11_kb_temp.cpp
     // CustomTemp: ui/max/min/cur); keep offsets pinned below.
-    // Stock Ui type is Ui_CustomTemp (_ZN13Ui_CustomTemp7setupUiE
+    // Stock Ui type is Ui_CustomTemp (_ZN13Ui_CustomTemp7setupUiEP7QDialog
     // @0x17e310, 4716B; ctor new(24) @0x17db50 stores to [this+0x14]
     // @0x17db4e, setupUi loaded [this+0x14] @0x17dc4a -- 24B = 6
     // ptr slots per ff_batch11_kb_temp.cpp Ui::CustomTemp body view;

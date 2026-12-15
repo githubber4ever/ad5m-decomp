@@ -33,11 +33,12 @@ public:
     // (.symtab-verified; zero-init, decl-only in this header).
     static PreBuild *instPreBuild;
     // Verified member tail (canonical sibling ff_batch11_print_wifi.cpp
-    // PreBuild; ctor _ZN8PreBuildC1EP7QWidget @0x9affc stores Ui ptr
+    // PreBuild; ctor _ZN8PreBuildC1E18ShowFilesFromWhere7QStringP7QWidget
+    // @0x9affc stores Ui ptr
     // at +0x14 (str [r5,#20] @0x9b02c) after new Ui::PreBuild(0x6c)
     // @0x9b01c): explicit pads keep unattested slots at their
     // evidenced offsets; do not rename pads without binary evidence.
-    // Stock Ui type is Ui_PreBuild (_ZN11Ui_PreBuild7setupUiE
+    // Stock Ui type is Ui_PreBuild (_ZN11Ui_PreBuild7setupUiEP7QDialog
     // @0xa0c60; canonical sibling ff_batch11_print_wifi.cpp member).
     struct Ui_PreBuild;
     Ui_PreBuild *ui;             // +0x14 (Ui_PreBuild*)

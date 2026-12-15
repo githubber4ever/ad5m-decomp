@@ -13,7 +13,8 @@
 // ffsdk::FileInfo element type of m_queue below (canonical
 // ff_batch11_print_wifi.cpp: type +0x00, size +0x04, mtime +0x08,
 // name +0x0c, user +0x10; getQueueListFile(vector<FileInfo>&)
-// _ZN12ShowFileList15getQueueListFileE... @0x68688). Forward
+// _ZN12ShowFileList16getQueueListFileERSt6vectorIN5ffsdk8FileInfoESaIS2_EE
+// @0x68688, 12B). Forward
 // declaration suffices for the std::vector member spelling.
 namespace ffsdk {
 struct FileInfo;
@@ -75,8 +76,8 @@ public:
     bool m_flag3c;                        // +0x3c (strb 0 @0x6e3e0)
     bool m_flag3d;                        // +0x3d (strb 0 @0x6e3a6)
     uint8_t pad_3e[2];                    // +0x3e
-    // Stock Ui type is Ui_ShowFileList (_ZN15Ui_ShowFileList7setupUiE
-    // @0x72d24; canonical sibling ff_batch11_print_wifi.cpp member).
+    // Stock Ui type is Ui_ShowFileList (_ZN15Ui_ShowFileList7setupUiEP7QDialog
+    // @0x72d24, 6392B; canonical sibling ff_batch11_print_wifi.cpp member).
     struct Ui_ShowFileList;
     Ui_ShowFileList *ui;                  // +0x40 (Ui_ShowFileList*)
     QPushButton *m_clickBtns[6];          // +0x44
