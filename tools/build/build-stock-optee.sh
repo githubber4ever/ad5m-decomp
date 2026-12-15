@@ -46,19 +46,30 @@ for filename, expected, label in (
         raise SystemExit(label + ' SHA-256 mismatch')
 PYPREFLIGHT
 if [[ -z "${CROSS_COMPILE:-}" ]]; then
-    # Worktrees share toolchains via primary checkout (cf. tools/setup.sh PRIMARY_ROOT).
-    _toolchain_rel="vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-"
-    cross="$repo/$_toolchain_rel"
+    # Mirror build-stock-optee-standby.sh: vendor/, then build/, then the
+    # primary checkout's vendor/ and build/ (worktrees share toolchains
+    # via primary, cf. tools/setup.sh PRIMARY_ROOT). Previously only
+    # vendor/ + primary vendor/ were tried, so a build/-only staged
+    # toolchain (link-worktree-build layout) false-failed here.
+    _toolchain_name="gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-"
+    cross="$repo/vendor/toolchains/$_toolchain_name"
+    if [[ ! -x "${cross}gcc" && -x "$repo/build/toolchains/${_toolchain_name}gcc" ]]; then
+        cross="$repo/build/toolchains/$_toolchain_name"
+    fi
     if [[ ! -x "${cross}gcc" ]]; then
         _common_dir=$(git -C "$repo" rev-parse --git-common-dir 2>/dev/null || true)
         if [[ -n "$_common_dir" ]]; then
             _primary=$(dirname "$(cd "$repo" && cd "$_common_dir" 2>/dev/null && pwd)")
-            if [[ -n "$_primary" && "$_primary" != "$repo" && -x "$_primary/$_toolchain_rel"gcc ]]; then
-                cross="$_primary/$_toolchain_rel"
+            if [[ -n "$_primary" && "$_primary" != "$repo" ]]; then
+                if [[ -x "$_primary/vendor/toolchains/${_toolchain_name}gcc" ]]; then
+                    cross="$_primary/vendor/toolchains/$_toolchain_name"
+                elif [[ -x "$_primary/build/toolchains/${_toolchain_name}gcc" ]]; then
+                    cross="$_primary/build/toolchains/$_toolchain_name"
+                fi
             fi
         fi
     fi
-    unset _toolchain_rel _common_dir _primary
+    unset _toolchain_name _common_dir _primary
 else
     cross="$CROSS_COMPILE"
     # Bare prefix (e.g. "arm-linux-gnueabi-") names tools on PATH, not files:

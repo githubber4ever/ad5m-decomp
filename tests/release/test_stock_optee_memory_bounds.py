@@ -84,10 +84,19 @@ def _find_cross() -> str:
 _PRIMARY = _primary_root()
 CROSS = _find_cross()
 # Worktrees share recorded builds via primary checkout (cf. tools/link-worktree-build.py);
-# fall back to primary build/ when local build/ lacks the recorded artifacts.
-_BUILD_ROOT = (_PRIMARY / 'build') if _PRIMARY and (
-    _PRIMARY / 'build/stock-optee-memory-bounds/source-a/build/core/arch/arm/mm/core_mmu.o'
-).is_file() else ROOT / 'build'
+# fall back to primary build/ only when it holds every artifact the gate
+# needs. Previously core_mmu.o alone selected primary/build, so a primary
+# with that object but no tee_misc.o/stock reference false-skipped the
+# gate even when the local build/ artifacts were complete.
+def _has_memory_bounds_artifacts(build_root: Path) -> bool:
+    base = build_root / 'stock-optee-memory-bounds/source-a/build'
+    return ((base / 'core/arch/arm/mm/core_mmu.o').is_file()
+            and (base / 'core/kernel/tee_misc.o').is_file()
+            and (build_root / 'stock-toc-reconstruction/optee.reference.bin').is_file())
+
+
+_BUILD_ROOT = (_PRIMARY / 'build') if _PRIMARY and _has_memory_bounds_artifacts(
+    _PRIMARY / 'build') else ROOT / 'build'
 BUILD = _BUILD_ROOT / 'stock-optee-memory-bounds/source-a'
 STOCK = _BUILD_ROOT / 'stock-toc-reconstruction/optee.reference.bin'
 
