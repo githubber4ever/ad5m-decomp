@@ -156,4 +156,16 @@ public:
     //   NimManager::qt_metacall(QMetaObject::Call, int, void**);
 };
 
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+typedef char rebrew_assert_NimManager_m_regInfo_d_0x1c[
+    (__builtin_offsetof(NimManager, m_regInfo_d) == 0x1c) ? 1 : -1];
+typedef char rebrew_assert_NimManager_m_connectStatus_0x28[
+    (__builtin_offsetof(NimManager, m_connectStatus) == 0x28) ? 1 : -1];
+typedef char rebrew_assert_NimManager_m_delayLogin_0x34[
+    (__builtin_offsetof(NimManager, m_delayLogin) == 0x34) ? 1 : -1];
+typedef char rebrew_assert_NimManager_sizeof_0x38[
+    (sizeof(NimManager) == 0x38) ? 1 : -1];
+#pragma GCC diagnostic pop
+
 #endif // REBREW_SCAFFOLD_NIMMANAGER_H

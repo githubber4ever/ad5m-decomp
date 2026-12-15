@@ -124,4 +124,12 @@ public:
     //   ShowFirmwareLogs::qt_metacall(QMetaObject::Call, int, void**);
 };
 
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+typedef char rebrew_assert_ShowFirmwareLogs_ui_0x14[
+    (__builtin_offsetof(ShowFirmwareLogs, ui) == 0x14) ? 1 : -1];
+typedef char rebrew_assert_ShowFirmwareLogs_sizeof_0x18[
+    (sizeof(ShowFirmwareLogs) == 0x18) ? 1 : -1];
+#pragma GCC diagnostic pop
+
 #endif // REBREW_SCAFFOLD_SHOWFIRMWARELOGS_H

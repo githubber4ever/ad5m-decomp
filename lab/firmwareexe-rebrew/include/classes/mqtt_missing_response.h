@@ -40,4 +40,9 @@ public:
 };
 } // namespace mqtt
 
+typedef char rebrew_assert_mqtt_missing_response_sizeof_0x14[
+    (sizeof(mqtt::missing_response) == 0x14) ? 1 : -1];
+typedef char rebrew_assert_mqtt_exception_sizeof_0x14[
+    (sizeof(mqtt::exception) == 0x14) ? 1 : -1];
+
 #endif // REBREW_SCAFFOLD_MQTT_MISSING_RESPONSE_H

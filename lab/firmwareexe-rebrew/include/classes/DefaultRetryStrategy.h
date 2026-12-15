@@ -54,4 +54,14 @@ public:
     //   DefaultRetryStrategy::~DefaultRetryStrategy();
 };
 
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+typedef char rebrew_assert_DefaultRetryStrategy_m_scaleFactor_0x04[
+    (__builtin_offsetof(DefaultRetryStrategy, m_scaleFactor) == 0x04) ? 1 : -1];
+typedef char rebrew_assert_DefaultRetryStrategy_m_maxRetries_0x08[
+    (__builtin_offsetof(DefaultRetryStrategy, m_maxRetries) == 0x08) ? 1 : -1];
+typedef char rebrew_assert_DefaultRetryStrategy_sizeof_0x0c[
+    (sizeof(DefaultRetryStrategy) == 0x0c) ? 1 : -1];
+#pragma GCC diagnostic pop
+
 #endif // REBREW_SCAFFOLD_DEFAULTRETRYSTRATEGY_H

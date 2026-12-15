@@ -11,6 +11,8 @@
 // canonical ff_batch10_net_cloud.cpp HttpCmdManager m_mutex).
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e4d50) & vtable (_ZTV @ 0x003e4d60)
+class AppNetworkManager;
+
 class HttpCmdManager : public QObject /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6: staticMetaObject @ 0x003e4cb0, qt_meta_data @ 0x003e4cec, qt_meta_stringdata @ 0x003e4cc0, super=QObject)
 public:
@@ -40,7 +42,7 @@ public:
     uint32_t m_u38;               // +0x38 (name not evidenced)
     uint64_t m_u40;               // +0x40 (name not evidenced)
     uint64_t m_u48;               // +0x48 (name not evidenced)
-    void *m_net;                  // +0x50 AppNetworkManager* canonical (void* here)
+    AppNetworkManager *m_net;     // +0x50 (new AppNetworkManager(10) in ctor @0x001d5a40; canonical ff_batch10_net_cloud.cpp)
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sigCmdMsg(std::string)
 
@@ -106,5 +108,21 @@ public:
     // 0x00270000 (44 B) _ZN14HttpCmdManager11qt_metacallEN11QMetaObject4CallEiPPv
     //   HttpCmdManager::qt_metacall(QMetaObject::Call, int, void**);
 };
+
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+typedef char rebrew_assert_HttpCmdManager_m_stop_0x08[
+    (__builtin_offsetof(HttpCmdManager, m_stop) == 0x08) ? 1 : -1];
+typedef char rebrew_assert_HttpCmdManager_m_mutex_0x14[
+    (__builtin_offsetof(HttpCmdManager, m_mutex) == 0x14) ? 1 : -1];
+typedef char rebrew_assert_HttpCmdManager_m_baseUrl_0x24[
+    (__builtin_offsetof(HttpCmdManager, m_baseUrl) == 0x24) ? 1 : -1];
+typedef char rebrew_assert_HttpCmdManager_m_cmdLastMsgId_0x30[
+    (__builtin_offsetof(HttpCmdManager, m_cmdLastMsgId) == 0x30) ? 1 : -1];
+typedef char rebrew_assert_HttpCmdManager_m_net_0x50[
+    (__builtin_offsetof(HttpCmdManager, m_net) == 0x50) ? 1 : -1];
+typedef char rebrew_assert_HttpCmdManager_sizeof_0x58[
+    (sizeof(HttpCmdManager) == 0x58) ? 1 : -1];
+#pragma GCC diagnostic pop
 
 #endif // REBREW_SCAFFOLD_HTTPCMDMANAGER_H

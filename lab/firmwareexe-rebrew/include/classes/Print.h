@@ -1,8 +1,11 @@
 #ifndef REBREW_SCAFFOLD_PRINT_H
 #define REBREW_SCAFFOLD_PRINT_H
 
+#include <QtCore/QList>
 #include <QtCore/QMutex>
 #include <QtGui/QDialog>
+#include <stdint.h>
+#include <string>
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003ddd2c) & vtable (_ZTV @ 0x003ddd38)
 
@@ -25,6 +28,26 @@ enum SetTempType { TEMP_EXTRUDER_L = 2, TEMP_PLATFORM = 3 };
 // (ff_batch10_ui_core.cpp, ff_batch11_print_wifi.cpp); forward
 // declared here as the ui member type pointee.
 namespace Ui { class Print; }
+
+// EXCLUDE_OBJECT / PrintSetInfo canonical spellings (print_ui.cpp:
+// EXCLUDE_OBJECT b_04/s_2/s_3/b_10 strb+ldmia evidence @0x13ca48;
+// PrintSetInfo s_1@+0x30 per ff_batch11_print_wifi.cpp). Sizes
+// 0x18 / 0x38 ARM32, pinned below and in canonical TUs.
+struct EXCLUDE_OBJECT {
+    std::string s_0;    // +0x00
+    bool b_04;          // +0x04 (strb @0x13ca58/@0x13ba2a)
+    std::string s_2;    // +0x08 (ldmia/stmia copy @0x13ca48/@0x13ba1a)
+    std::string s_3;    // +0x0c
+    bool b_10;          // +0x10 (strb @0x13ca62/@0x13ba34)
+    uint8_t reserved_11[0x03];
+    std::string s_1;    // +0x14
+};
+struct PrintSetInfo {
+    std::string s_0;    // +0x00
+    int u0, u1, u2, u3, u4, u5, u6, u7, u8, u9, u10; // +0x04..+0x2c
+    std::string s_1;    // +0x30
+    std::string s_2;    // +0x34
+};
 
 class Print : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6: staticMetaObject @ 0x003dcca8, qt_meta_data @ 0x003dd5a4, qt_meta_stringdata @ 0x003dccb8, super=QDialog)
@@ -80,10 +103,8 @@ public:
     float m_chamberFan;              // +0x3e4
     bool m_chamberFanFlag;           // +0x3e8
     uint8_t pad_3e9[0x3ec - 0x3e9];  // +0x3e9..+0x3eb
-    // m_printSetInfo +0x3ec (PrintSetInfo 0x38B) and m_exclude +0x424
-    // (QList<EXCLUDE_OBJECT>) are spelled in canonical TUs only;
-    // omitted here to avoid pulling PrintSetInfo/QList into this
-    // scaffold (no TU odr-uses them through this header).
+    PrintSetInfo m_printSetInfo;     // +0x3ec (0x38B; canonical TUs)
+    QList<EXCLUDE_OBJECT> m_exclude; // +0x424 (sizeof 0x428)
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: beforeM114(QString)
     //   signal: endM114(QString)
@@ -538,5 +559,23 @@ public:
     // 0x0026c138 (48 B) _ZN5Print11qt_metacallEN11QMetaObject4CallEiPPv
     //   Print::qt_metacall(QMetaObject::Call, int, void**);
 };
+
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+typedef char rebrew_assert_Print_ui_0x2c[
+    (__builtin_offsetof(Print, ui) == 0x2c) ? 1 : -1];
+typedef char rebrew_assert_Print_m_mutex_0x50[
+    (__builtin_offsetof(Print, m_mutex) == 0x50) ? 1 : -1];
+typedef char rebrew_assert_Print_m_serial_0x60[
+    (__builtin_offsetof(Print, m_serial) == 0x60) ? 1 : -1];
+typedef char rebrew_assert_Print_m_tempType_0x118[
+    (__builtin_offsetof(Print, m_tempType) == 0x118) ? 1 : -1];
+typedef char rebrew_assert_Print_m_printSetInfo_0x3ec[
+    (__builtin_offsetof(Print, m_printSetInfo) == 0x3ec) ? 1 : -1];
+typedef char rebrew_assert_Print_m_exclude_0x424[
+    (__builtin_offsetof(Print, m_exclude) == 0x424) ? 1 : -1];
+typedef char rebrew_assert_Print_sizeof_0x428[
+    (sizeof(Print) == 0x428) ? 1 : -1];
+#pragma GCC diagnostic pop
 
 #endif // REBREW_SCAFFOLD_PRINT_H
