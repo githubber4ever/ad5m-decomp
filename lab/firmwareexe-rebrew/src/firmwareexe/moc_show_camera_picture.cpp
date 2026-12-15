@@ -106,7 +106,26 @@ class QCheckBox;
 class QString {
 public:
     struct Data *d; // +0x00 (4B, qstring.h Data *d)
+    // Real Qt 4.8.6 qstring.h: QString(const char*) delegates to
+    // fromAscii_helper(str,-1); ~QString() declared so the TU's
+    // file-local ICON_PATH below earns the stock __aeabi_atexit
+    // registration in _GLOBAL__sub_I (see ICON_PATH note). Bodies
+    // below touch no QString member, so codegen is unchanged.
+    static Data *fromAscii_helper(const char *str, int size);
+    QString(const char *str) : d(fromAscii_helper(str, -1)) {}
+    ~QString();
 };
+// Stock moc_showCameraPicture.cpp TU owns a file-local ICON_PATH
+// (_ZL9ICON_PATH, 4B .bss; 173 copies in .symtab, no GLOBAL
+// _Z9ICON_PATH) initialized from ":/res/icon/" (@0x397850) -- the
+// sole dynamic initializer in _GLOBAL__sub_I
+// _ZN17ShowCameraPicture18qt_static_metacall... @0x3a074 (54B:
+// fromAscii_helper + str + __aeabi_atexit tail). Defined here so
+// that initializer is emitted with the stock qt_static_metacall
+// naming (first emitted symbol in this TU is qt_static_metacall
+// below; ICON_PATH precedes it textually but is file-local, cf.
+// ff_batch11_dialogs.cpp ICON_PATH precedent).
+static QString ICON_PATH = QString(":/res/icon/");
 template <typename T>
 class QList {
 public:
