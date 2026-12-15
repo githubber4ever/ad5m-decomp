@@ -138,7 +138,8 @@
 // staged qt-4.8.6 qdebug.h: stock bodies insert QLatin1String
 // operands via QString::fromAscii with NO surrounding quotes
 // (readyKlipper @0x49674: fromAscii PLT @0x496d0 r1=addr,r2=-1,
-// then __func__ via _ZN6QDebuglsEPKc @0x49704 -- no '"' stores),
+// then __func__ via _ZN6QDebuglsEPKc (PLT stub @0x49704;
+// .symtab @0x3cbe1 82B) -- no '"' stores),
 // whereas qdebug.h:114 wraps QLatin1String in '"'...'"'. Swapping
 // to the real header grows every qDebug chain in this TU.
 // Stream layout/+0x08 buffer/+0x0c ref/+0x10 type/+0x14 space/
@@ -225,8 +226,10 @@ enum dev_action_t {
 };
 
 class CameraControl;
-class CameraFacade : public QObject {
+class CameraFacade : public QObject { // _ZTI12CameraFacade @0x3e5ef0 base _ZTI7QObject @0x6a14d8; _ZTV12CameraFacade 56B @0x3e5f00; SMO @0x3e5e20 {super _ZN7QObject16staticMetaObjectE @0x6a14b8, _ZL31qt_meta_stringdata_CameraFacade 74B @0x3e5e30, _ZL25qt_meta_data_CameraFacade 100B @0x3e5e7c, extra @0x3e5f38} .symtab sec15 (ff_batch8_singletons.cpp canonical spelling; declared-only here -- no SMO use in this TU, methods below are non-virtual calls on the singleton pointer)
 public:
+    static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B) // _ZN12CameraFacade25staticMetaObjectExtraDataE 8B GLOBAL HIDDEN .rodata sec15 @0x3e5f38 (SMO word3)
     // Six-Mutex canonical layout per camera_ui.cpp /
     // ff_batch8_singletons.cpp (real-Qt QObject is 8B, so pad0 is
     // 0x18 here vs 0x1c in the stub-Qt TU): ctor @0x230e60 runs
@@ -261,8 +264,10 @@ public:
     void startShotPictureThread();
 };
 
-class RTMPControl : public QObject {
+class RTMPControl : public QObject { // _ZTI11RTMPControl @0x3e5d1c base _ZTI7QObject @0x6a14d8; _ZTV11RTMPControl 56B @0x3e5d28; SMO @0x3e5cb0 {super _ZN7QObject16staticMetaObjectE @0x6a14b8, _ZL30qt_meta_stringdata_RTMPControl 13B @0x3e5cc0, _ZL24qt_meta_data_RTMPControl 60B @0x3e5cd0, extra @0x3e5d60} .symtab sec15 (declared-only here; pointer-only member use in this TU)
 public:
+    static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B) // _ZN11RTMPControl25staticMetaObjectExtraDataE 8B GLOBAL HIDDEN .rodata sec15 @0x3e5d60 (SMO word3)
 };
 
 enum APIType {
@@ -363,8 +368,10 @@ public:
     void closeLoopFan();
 };
 
-class HotPlug : public QObject {
+class HotPlug : public QObject { // _ZTI7HotPlug @0x3d8374 base _ZTI7QObject @0x6a14d8; _ZTV7HotPlug 56B @0x3d8380; SMO @0x3d8258 {super _ZN7QObject16staticMetaObjectE @0x6a14b8, _ZL26qt_meta_stringdata_HotPlug 133B @0x3d8268, _ZL20qt_meta_data_HotPlug 120B @0x3d82f0, extra @0x3d83b8} .symtab sec15 (ff_batch11_print_wifi.cpp canonical spelling; declared-only here)
 public:
+    static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B) // _ZN7HotPlug25staticMetaObjectExtraDataE 8B GLOBAL HIDDEN .rodata sec15 @0x3d83b8 (SMO word3)
     // Canonical per ff_batch11_print_wifi.cpp (slot_mountfailed
     // @0xcd4dc reads QString at +0xc; ctor zeroes thread at +8):
     // pthread_t m_thread +8, QString m_devName +0xc, total 0x10.

@@ -125,11 +125,31 @@ public:
 class QWidget : public QObject {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    // Stock slot5 override (include/classes/DrawWidget.h:5
+    // QWidget::event @0x2f33c; .symtab _ZN7QWidget5eventEP6QEvent):
+    // QObject::event above owns slot5 for direct QObject
+    // classes (CameraFacade slot5), but DrawWidget's vtable
+    // slot5 is QWidget::event. Redeclaring event here keeps
+    // the slot (no new slot), so DrawWidget's prefix stays
+    // 264B and qt_metacall hop below is unchanged.
+    virtual bool event(QEvent *);
 };
 
 class QDialog : public QWidget {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    // Stock slot6 override is QDialog::eventFilter
+    // (DrawWidget.h slot6 @0x31f34). Redeclared here so the
+    // stub hierarchy's slot6 owner matches stock; slot
+    // position unchanged (declared-only, codegen-neutral).
+    virtual bool eventFilter(QObject *, QEvent *);
+    // Stock slot54 override (DrawWidget.h slot54 QDialog::done
+    // @0x317fc): first QDialog-specific virtual beyond the
+    // QWidget block. Declared here (slot position after the
+    // QWidget virtuals, as in stock Qt 4.8.6 qdialog.h) so a
+    // future done() definition mangles as _ZN7QDialog4doneEi;
+    // declared-only in this TU, qt_metacall hop unchanged.
+    virtual void done(int);
 };
 
 // _b9_dummy0/1 externs removed: no such symbols in firmwareExe
