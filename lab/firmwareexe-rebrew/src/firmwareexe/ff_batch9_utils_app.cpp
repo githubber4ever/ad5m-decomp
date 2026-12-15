@@ -28,14 +28,14 @@
 // below, whose toml row is sourceless verdict-only (RELOC, no
 // kind/file/symbol; same C++ bind-source block as the zip-crypto
 // twins in ff_batch10_serial_free.cpp), definitions VA-ordered
-// strict ascending except convertToGrayImage @0x0024066c which sits
-// between getFileSize and changePrinterName per its guiderQrencode
-// TU cluster; class decls hoisted in one layout block so bodies
-// can follow .symtab order):
+// strict ascending (@0x000aa764..0x0027233c; Qt-guarded unanchored
+// saveLog @0x000ccdd4 + on_back_clicked @0x0023f36c sit in VA order
+// between their anchored neighbours); class decls hoisted above so
+// bodies can follow .symtab order):
 // PrintList::PrintList @0x000aa764, QtLog openLog/closeLog/getFileSize
-// @0x000ccc10..0x000ccc80, GuiderQrencode::convertToGrayImage
-// @0x0024066c (sourceless, see below), QrencodeApp::changePrinterName
-// @0x001af01c,
+// @0x000ccc10..0x000ccc80, QrencodeApp::changePrinterName
+// @0x001af01c, GuiderQrencode::convertToGrayImage @0x0024066c
+// (sourceless, see below),
 // PRINTFLOG @0x00251dec (EXACT, 2B; setCrashLogPath @0x000cd3b4
 // consolidated into CrashBacktrace cluster ff_batch10_serial_free2.cpp),
 // resource init/cleanup @0x002722fc..0x0027233c.
@@ -55,6 +55,12 @@
 // original qrencodeApp.cpp STT_FILE TU (plain -O2 throughout);
 // a rehome attempt (2026-12-14) corrupted the toml symbols via
 // the :NAME form and was reverted. Keep split (see that TU).
+// Within-file: changePrinterName @0x001af01c now sits in strict VA
+// order between QtLog getFileSize @0x000ccc80 and GuiderQrencode
+// convertToGrayImage @0x0024066c (was after on_back_clicked
+// @0x0023f36c); QrencodeApp DECL stays in the hoisted layout block
+// above, so this is a body reorder only -- no binding, cflags or
+// codegen change (verified RELOC 18/18B after the move).
 // Attribution (2026-12-14): all anchored rows here are first-party
 // FUNCTION, never LIBRARY -- incl. GuiderQrencode::convertToGrayImage
 // @0x24066c (sourceless verdict-only toml row, see its anchor).
@@ -550,7 +556,15 @@ int QtLog::saveLog(QtMsgType type, const QString &msg)
 }
 #endif
 
-// QrencodeApp @0x001af01c
+// ADDRESS: FIRMWAREEXE 0x001af01c
+// SYMBOL: _ZN11QrencodeApp17changePrinterNameEv
+void QrencodeApp::changePrinterName()
+{
+    if (ui->qrcodeWidget->data->widget_attributes & 0x8000) {
+        createQrencode();
+    }
+}
+
 // GuiderQrencode @0x0024066c (guiderQrencode.cpp TU; sibling
 // QrencodeApp twin in ff_batch10_serial_free2.cpp has conversion
 // guards, this variant constructs gray directly in return slot).
@@ -604,15 +618,6 @@ void GuiderQrencode::on_back_clicked()
     close();
 }
 #endif
-
-// ADDRESS: FIRMWAREEXE 0x001af01c
-// SYMBOL: _ZN11QrencodeApp17changePrinterNameEv
-void QrencodeApp::changePrinterName()
-{
-    if (ui->qrcodeWidget->data->widget_attributes & 0x8000) {
-        createQrencode();
-    }
-}
 
 // C helpers @0x00251dec
 // ============================================================
