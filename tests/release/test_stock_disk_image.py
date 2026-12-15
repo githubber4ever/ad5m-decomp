@@ -31,7 +31,7 @@ if not DSP_INPUTS.is_dir() and not _STOCK_INPUTS_ENV:
     try:
         _common = subprocess.check_output(
             ["git", "rev-parse", "--git-common-dir"],
-            cwd=ROOT, text=True, stderr=subprocess.DEVNULL,
+            cwd=ROOT, text=True, stderr=subprocess.DEVNULL, timeout=10,
         ).strip()
     except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired, OSError):
         _common = ""

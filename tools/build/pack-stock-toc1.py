@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Pack the AD5M's three-member, unencrypted sunxi-package TOC1 container."""
 import argparse
+import os
 from pathlib import Path
+import stat
 import struct
 
 
@@ -72,6 +74,24 @@ def pack(uboot, optee, dtb):
     return result
 
 
+def _read_regular(path):
+    # O_NONBLOCK+fstat on the open fd (not a path stat) rejects a
+    # FIFO/device before read() can block forever, and caps the read
+    # at MAX_LENGTH+1 so an oversized input is refused without
+    # loading it whole (pack() rejects >MAX_LENGTH anyway; cf.
+    # patch-stock-kernel-build-id.py).
+    fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK)
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise ValueError(f'{path}: must be a regular file')
+        with os.fdopen(fd, 'rb') as stream:
+            fd = -1
+            return stream.read(MAX_LENGTH + 1)
+    finally:
+        if fd >= 0:
+            os.close(fd)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('uboot', type=Path)
@@ -81,7 +101,7 @@ def main():
     args = parser.parse_args()
     output = None
     try:
-        packed = pack(*(path.read_bytes() for path in (args.uboot, args.optee, args.dtb)))
+        packed = pack(*(_read_regular(path) for path in (args.uboot, args.optee, args.dtb)))
         # 'xb' guarantees the file did not exist before this run, so a
         # failed write may safely unlink the partial output it created.
         with args.output.open('xb') as output:
