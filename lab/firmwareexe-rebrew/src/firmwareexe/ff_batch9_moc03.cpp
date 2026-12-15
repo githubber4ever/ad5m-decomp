@@ -122,7 +122,9 @@ class FlashClient;
 class FlashConfig : public QWidget {
 public:
     Ui::FlashConfig *ui; // +0x14 (ff_batch11_dialogs.cpp Ui::FlashConfig*)
-    bool m_cloudStatus;        // +0x18 (FlashConfig.h)
+    int m_cloudStatus;         // +0x18 (FlashConfig.h: word accesses
+                               // ldr/str [this,#24] @0x122692/@0x122738,
+                               // cmp #0/#1 -- not strb/ldrb bool)
     FlashClient *m_flashClient; // +0x1c (FlashConfig.h)
     void on_switchStatus_clicked();
     void printerNameChange();

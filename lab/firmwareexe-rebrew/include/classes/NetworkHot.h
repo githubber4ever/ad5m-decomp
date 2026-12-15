@@ -35,7 +35,11 @@ public:
     // into +0x28 when it is 5 @0x10de48, then mirrors each into
     // its Ui label (ui+0x08 name / ui+0x10 password, ff_batch9_
     // polish.cpp Ui_NetworkHot) via setText(this+0x24/+0x28)
-    // @0x10ddc6/@0x10df1e; no getter names them. m_passwordVisible
+    // @0x10ddc6/@0x10df1e; getSSIDName/getPassword return the
+    // value members (ctor shared_null stores @0x1104aa [this,#28]
+    // and [this,#32] @0x1104be; the former header comment's
+    // add.w #28/#32 evidence was sp-relative, not this-relative).
+    // m_passwordVisible
     // bool +0x2c (ctor strb.w #0 [r4,#44] @0x110840;
     // on_hidePasswd_pressed @0x10d188 toggles it ldrb/strb,
     // receiveData tests it @0x10df46/@0x10e0e8 to show the

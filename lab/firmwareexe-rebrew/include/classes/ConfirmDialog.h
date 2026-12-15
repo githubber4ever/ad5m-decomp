@@ -8,12 +8,20 @@
 namespace Ui { class ConfirmDialog; }
 
 // Icon_Type enumerators attested in ff_batch11_dialogs.cpp
-// (Icon_Type_0/1/2); ctor symbol _ZN13ConfirmDialogC1E9Icon_Type...
-// @0x000d06ac mangles the unscoped enum name.
+// (Icon_Type_0/1/2) and ff_batch11_mainwindow.cpp (Icon_Type_3,
+// passed to ConfirmDialog ctor/setLabelText for "Unbinding
+// failed"); ctor symbol _ZN13ConfirmDialogC1E9Icon_Type...
+// @0x000d06ac mangles the unscoped enum name. setLabelText
+// @0x000d0294 cmp r1,#4 / bhi default + tbb dispatch proves
+// values 0..4 are all valid (4 has its own case @0xd044a
+// mirroring case 0); callers pass only 1 and 3, so 4's stock
+// name is unattested and kept numeric.
 enum Icon_Type {
     Icon_Type_0 = 0,
     Icon_Type_1 = 1,
-    Icon_Type_2 = 2
+    Icon_Type_2 = 2,
+    Icon_Type_3 = 3,
+    Icon_Type_4 = 4
 };
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d864c) & vtable (_ZTV @ 0x003d8658)
