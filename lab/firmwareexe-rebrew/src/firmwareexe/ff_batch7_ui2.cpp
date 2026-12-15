@@ -532,7 +532,7 @@ class SerialObject;
 
 class LoadFilament : public QWidget {
 public:
-    Ui::LoadFilament *ui; // +0x14 (canonical Ui::*; void* here: only
+    Ui::LoadFilament *ui; // +0x14 (canonical Ui::*; only
                            // on_again_clicked is defined in this TU)
     QTimer *m_timer;      // +0x18
     SerialObject *m_serial; // +0x1c (canonical SerialObject*)

@@ -300,16 +300,17 @@ static inline int qRound(float d)
     return d >= 0.0f ? int(d + 0.5f) : int(d - int(d - 1) + 0.5f) + int(d - 1);
 }
 #endif
+class Ui_GuiderQrencode;
 class GuiderQrencode : public QWidgetStub {
 public:
     // Canonical member is ::Ui_GuiderQrencode* ui (GuiderQrencode.h,
-    // ctor @0x242700 str [this,#20]); spelled void* here only because
-    // convertToGrayImage @0x24066c never touches ui and the canonical
-    // Ui type needs the full header include path absent in this TU.
-    // Name kept `ui` (not ui_stub) to match canonical header. Offset
-    // pinned below (QWidgetStub head is flat words, so ui is +0x14
-    // by construction; pin fails compile if head layout drifts).
-    void *ui; // +0x14 (canonical ::Ui_GuiderQrencode* in GuiderQrencode.h)
+    // ctor @0x242700 str [this,#20]; stock setupUi symbol
+    // _ZN17Ui_GuiderQrencode7setupUiEP7QWidget proves the global
+    // ::Ui_* spelling, not Ui::). Forward-declared pointer here
+    // (incomplete type suffices: convertToGrayImage @0x24066c never
+    // touches ui, offset pinned below) -- former void* spelling
+    // discarded the evidenced type/size (4B pointer, same offset).
+    ::Ui_GuiderQrencode *ui; // +0x14
     QImage convertToGrayImage(const QImage &src);
 #if FF_UTILS_QT
     void on_back_clicked();
@@ -416,6 +417,17 @@ public:
     // (60B, 0 methods), extra @0x3d7ae0}. Decl only here (ctor TU,
     // cf. moc_meta_object.cpp metaObject()).
     static const QMetaObject staticMetaObject;
+    // _ZN9PrintList25staticMetaObjectExtraDataE @0x3d7ae0, 8B OBJECT
+    // GLOBAL HIDDEN sec15 (.rodata) = {0, qt_static_metacall
+    // @0x268c6d} (verified .rodata words + SMO word4 @0x3d7a38+12);
+    // cf. classes/PrintList.h. Real Qt 4.8.6 type
+    // QMetaObjectExtraData {objects*, static_metacall} (8B ARM32,
+    // qobjectdefs.h). Decl only here (ctor TU).
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     QReadWriteLock m_lock; // +0x08 (4B, single Private* d; qreadwritelock.h)
     // Member at +0x0c is the libstdc++ _Vector_base triple
     // _M_start/_M_finish/_M_end_of_storage (3 words - also the Qt4
