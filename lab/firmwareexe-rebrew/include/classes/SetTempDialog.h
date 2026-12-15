@@ -195,6 +195,13 @@ public:
     // slot[54] @ 0x00030754: QDialog::done(int)
     // slot[55] @ 0x0002f3a8: QDialog::accept()
     // slot[56] @ 0x0002f8fc: QDialog::reject()
+    // slot[57] @ 0xfffffff8: <QPaintDevice secondary vtable: offset-to-top -8>
+    // slot[58] @ 0x003db280: _ZTI13SetTempDialog
+    // slot[59] @ 0x001178d4: _ZThn8_N13SetTempDialogD1Ev (D1/D2 thunk)
+    // slot[60] @ 0x001178f0: _ZThn8_N13SetTempDialogD0Ev (D0 thunk)
+    // slot[61] @ 0x0002e6e4: _ZThn8_NK7QWidget7devTypeEv (non-virtual thunk to QWidget::devType() const)
+    // slot[62] @ 0x0002ebb8: _ZThn8_NK7QWidget11paintEngineEv (non-virtual thunk to QWidget::paintEngine() const)
+    // slot[63] @ 0x000303e8: _ZThn8_NK7QWidget6metricEN12QPaintDevice17PaintDeviceMetricE (non-virtual thunk to QWidget::metric(QPaintDevice::PaintDeviceMetric) const)
 
     // --- Discovered methods (.symtab) ---
     // 0x0011662c (208 B) _ZN13SetTempDialog19on_decrease_clickedEv
