@@ -56,6 +56,9 @@ public:
     // Stock Language TU inlines ~QString (atomic deref + free fallthrough
     // after each setStyleSheet in on_btn*_pressed; cf. ff_batch8_ui_dialogs.cpp
     // stub). Data::deref mirrors Qt 4.8.6 qatomic_armv6.h (no dmb emitted).
+    // The inline ldrex/strex loop below is the stub spelling of
+    // upstream qatomic_armv6.h; __atomic_sub_fetch collapses the
+    // pressed bodies (74B vs 742B stock), so it is not equivalent here.
     struct Data {
         int ref;
         int alloc, size;
