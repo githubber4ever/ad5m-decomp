@@ -6,8 +6,11 @@
 // instantiations @0x001a9898/0x001a98c0/0x001a9974 below are libstdc++
 // (GCC 4.9.4) LIBRARY, never FUNCTION -- emitted from <deque> for
 // buzzerPlay::TuneId. No toml row at these VAs yet; register via
-// match-lib --apply only. buzzerPlay::getInstance/PlayerThreadHandler
-// stay first-party FUNCTION (ff_batch10_ui_core.cpp owns layout).
+// match-lib --apply only. buzzerPlay::getInstance @0x001a9458 and
+// PlayerThreadHandler @0x001a95bc stay first-party FUNCTION rows
+// with no src/ body yet (ff_batch10_ui_core.cpp owns the buzzerPlay
+// layout + ctor/play/stop bodies only; getInstance is not defined
+// there), so first-party-matching owns their bodies.
 
 // LIBRARY libstdc++ (GCC 4.9.4) std::string _Rep dispose clone -- never FUNCTION.
 // ADDRESS: 0x001a8ebc

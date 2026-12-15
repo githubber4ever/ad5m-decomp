@@ -96,7 +96,7 @@ struct PolarDownloadCtx {
     int m_downloadProgress;          // +0x28 (was m_progress)
     int m_currentPrintState;         // +0x2c (PolarClient ctor str 0 @0x15f486;
                                      // polar_flash_client.cpp canonical name)
-    // Canonical PolarClient names per polar_flash_client.cpp:1323-1325
+    // Canonical PolarClient names per polar_flash_client.cpp:1378-1380
     // (was strings_0x30[3]): +0x30 account, +0x34 PIN, +0x38 serialNo
     // from polarCloudStart getter assigns @0x15fd14/@0x15fd3e/@0x15fd60.
     std::string m_polarCloudAccount;   // +0x30
@@ -141,7 +141,7 @@ void *PlayerThreadHandler(void *arg);
 // +0x00..0x0f four std::string (m_exportPath "…/export",
 // m_devPath "…/enable", m_periodPath "…/period",
 // m_dutyCyclePath "…/duty_cycle" -- ctor @0x1a919c assigns those
-// sysfs suffixes per pwmchip, ff_batch10_ui_core.cpp:1598),
+// sysfs suffixes per pwmchip, ff_batch10_ui_core.cpp:2264-2291),
 // +0x10 m_isPlaying (start() tests/sets it), +0x14 std::queue
 // (0x28B) -> pthread_t at +0x3c, +0x40 pthread_mutex_t.
 // Names m_str0/m_str2/m_str3 kept in ff_batch10_ui_core.cpp twin
@@ -159,7 +159,7 @@ public:
     // queue replaces the former 0x2b pad; start() touches only
     // +0x10/+0x3c, so its codegen is unchanged (verified: queue is
     // 0x28B, thread lands at +0x3c). PWM sysfs suffixes evidenced by
-    // ctor assignments in ff_batch10_ui_core.cpp:1598-1614.
+    // ctor assignments in ff_batch10_ui_core.cpp:2270-2290.
     std::string m_exportPath;    // +0x00 (was m_str0; "…/export")
     std::string m_devPath;       // +0x04 ("…/enable")
     std::string m_periodPath;    // +0x08 (was m_str2; "…/period")

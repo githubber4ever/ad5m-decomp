@@ -7,8 +7,10 @@
 
 // Tag only: ctor ClearFilament(ExtruderType,QWidget*) @0x121ae0
 // overwrites r1 with parent, arg not stored (see ui note below);
-// mangling uses the tag, no enumerator is evidenced here.
-enum ExtruderType { EXTRUDER_TYPE_0 = 0 };
+// mangling uses the tag. Value 0 is EXTRUDER_LEFT per the Print
+// twins (print_ui.cpp:596-598, ff_batch11_print_wifi.cpp:1369);
+// no second enumerator is evidenced in any TU, so none is named.
+enum ExtruderType { EXTRUDER_LEFT = 0 };
 
 namespace Ui {
 class ClearFilament;

@@ -515,7 +515,6 @@ public:
     void on_btnExtruderType2_pressed();
     void on_btnExtruderType2_clicked();
     void on_btnExtruderType2_released();
-    void on_btnLcd_pressed();
     void on_btnLcd_clicked();
     void on_btnLcdSwitch_clicked();
 public:
