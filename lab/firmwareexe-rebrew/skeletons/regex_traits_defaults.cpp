@@ -161,34 +161,45 @@ const char *get_default_syntax(unsigned char h)
     return &_syntax_str_0[0];
 }
 
-static const char *_error_strings[21] = {
-    "Success",
-    "No match",
-    "Invalid regular expression.",
-    "Invalid collation character.",
-    "Invalid character class name, collating name, or character range.",
-    "Invalid or unterminated escape sequence.",
-    "Invalid back reference: specified capturing group does not exist.",
-    "Unmatched [ or [^ in character class declaration.",
-    "Unmatched marking parenthesis ( or \\(.",
-    "Unmatched quantified repeat operator { or \\{.",
-    "Invalid content of repeat range.",
-    "Invalid range end in character class",
-    "Out of memory.",
-    "Invalid preceding regular expression prior to repetition operator.",
-    "Premature end of regular expression",
-    "Regular expression is too large.",
-    "Unmatched ) or \\)",
-    "Empty regular expression.",
-    "The complexity of matching the regular expression exceeded predefined bounds.  Try refactoring the regular expression to make each choice made by the state machine unambiguous.  This exception is thrown to prevent \"eternal\" matches that take an indefinite period time to locate.",
-    "Ran out of stack space trying to match the regular expression.",
-    "Invalid or unterminated Perl (?...) sequence.",
-};
+// Stock table is a function-local static in .rodata (sec15):
+// _ZZN5boost9re_detail24get_default_error_stringE...EE24s_default_error_messages
+// @0x61270c, 88B OBJECT LOCAL = 22 pointers (entries 0..21 incl. the
+// terminator slot "Unknown error." @0x612794), not a TU-scope array
+// plus a literal. get_default_error_string @0x2a2994 (48B): cmp #21 /
+// ble -> load table[e]; else movw/movt 0x611e64 ("Unknown error."
+// string, also entry 21). Declaring the table function-local keeps
+// GCC emitting it in .rodata with the stock _ZZ symbol; the former
+// TU-scope _error_strings[21] landed in .data.rel.ro and could never
+// match the stock .rodata object.
 const char *get_default_error_string(regex_constants::error_type e)
 {
+    static const char *const s_default_error_messages[22] = {
+        "Success",
+        "No match",
+        "Invalid regular expression.",
+        "Invalid collation character.",
+        "Invalid character class name, collating name, or character range.",
+        "Invalid or unterminated escape sequence.",
+        "Invalid back reference: specified capturing group does not exist.",
+        "Unmatched [ or [^ in character class declaration.",
+        "Unmatched marking parenthesis ( or \\(.",
+        "Unmatched quantified repeat operator { or \\{.",
+        "Invalid content of repeat range.",
+        "Invalid range end in character class",
+        "Out of memory.",
+        "Invalid preceding regular expression prior to repetition operator.",
+        "Premature end of regular expression",
+        "Regular expression is too large.",
+        "Unmatched ) or \\)",
+        "Empty regular expression.",
+        "The complexity of matching the regular expression exceeded predefined bounds.  Try refactoring the regular expression to make each choice made by the state machine unambiguous.  This exception is thrown to prevent \"eternal\" matches that take an indefinite period time to locate.",
+        "Ran out of stack space trying to match the regular expression.",
+        "Invalid or unterminated Perl (?...) sequence.",
+        "Unknown error.",
+    };
     if (e > regex_constants::error_terminator)
-        return "Unknown error.";
-    return _error_strings[e];
+        return s_default_error_messages[21];
+    return s_default_error_messages[e];
 }
 
 static const unsigned short _combining_src[76] = {
