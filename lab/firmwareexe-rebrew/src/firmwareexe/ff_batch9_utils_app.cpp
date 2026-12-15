@@ -36,7 +36,11 @@
 // @0x000ccc10..0x000ccc80, QrencodeApp::changePrinterName
 // @0x001af01c, GuiderQrencode::convertToGrayImage @0x0024066c
 // (sourceless, see below),
-// PRINTFLOG @0x00251dec (EXACT, 2B; setCrashLogPath @0x000cd3b4
+// PRINTFLOG @0x00251dec (EXACT, 2B; STT_FILE rtmp.c -- last func in
+// that TU's .symtab VA range @0x24af28..0x251dec, not a utils helper;
+// rtmp.c home is bound in rtmp.c/lib_batch7_rtmp.c, `rehome
+// 0x251dec=rtmp.c` refuses "does not define PRINTFLOG" (dest lacks
+// body here), so keep anchor here; setCrashLogPath @0x000cd3b4
 // consolidated into CrashBacktrace cluster ff_batch10_serial_free2.cpp),
 // resource init/cleanup @0x002722fc..0x0027233c.
 // QtLog ctor/shiftFiles @0x000cc98c/@0x000cccd0 live in
@@ -50,6 +54,17 @@
 // -ffunction-sections cflags, but `source rehome` refuses C++ method
 // names and `source binding rebind` refuses .cpp targets (see
 // ff_batch8_singletons.cpp header), so keep bindings split.
+// Consolidation re-probed 2026-12-15 (rebrew 6.154.0, --dry-run):
+// `source rehome 0xccc10=ff_batch10_serial_qtlog.cpp` refuses
+// "does not define QtLog::openLog"; `0x251dec=rtmp.c` refuses
+// "does not define PRINTFLOG"; qrc_resource.cpp destination
+// (qInit/qCleanup :NAME forms dry-run clean, but dest_class D1
+// @0x27233c has no parseable :NAME -- `::` splits the PATH:NAME
+// spec) would split qrc_resource TU 2+1 and strand its 3 static
+// resource arrays, so all 10 anchors stay here exactly once.
+// Per-class homes (qtlog.cpp/printlist.cpp/guiderqrencode.cpp/
+// qrencodeapp.cpp/qrc_resource.cpp) likewise refuse C++ bodies
+// (see ff_batch9_moc02.cpp moc_filament probe).
 // QrencodeApp is the same shape: changePrinterName here +
 // updateUserInfo/on_refresh_clicked in ff_batch7_ui2.cpp are one
 // original qrencodeApp.cpp STT_FILE TU (plain -O2 throughout);

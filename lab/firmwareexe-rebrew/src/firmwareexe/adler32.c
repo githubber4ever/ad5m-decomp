@@ -23,6 +23,10 @@
 // stays bound in lib_batch8_zlib_minizip.c -- do not rebind here).
 // This TU --dry-run at toml cflags: 3 matched (no adler32 wrapper,
 // by design). Plain -O2/-O3 without _LARGEFILE64 drops combine*.
+// Consolidation re-probed 2026-12-15: consolidate plan for
+// STT_FILE adler32.c is conflicted (mixed -O3 here vs -O2 wrapper
+// @0x2a6518 in lib_batch8_zlib_minizip.c, movable=1) -- never
+// merge across opt levels; wrapper stays in its -O2 TU.
 
 typedef unsigned char Bytef;
 typedef unsigned int uInt;

@@ -24,6 +24,11 @@
 // scattering 92 one-symbol stubs across 92 class TUs for no TU gain.
 // Verified:
 // rebrew test --no-promote here 92/92 RELOC. Keep single TU.
+// Consolidation re-probed 2026-12-15: each D0Ev is the sole
+// scoped row in its STT_FILE plan (e.g. mainWindow movable=124
+// across 15 sources) -- per-class homes are outside this TU's
+// scope and `source rehome` refuses C++ destructors (see
+// ff_batch9_moc02.cpp probe), so 92 stubs stay here.
 //
 // D0Ev body shape (verified vs stock .text/.symtab, e.g.
 // _ZN11MqttManagerD0Ev @0x3e474 18B: push{r4,lr}; mov r4,r0;

@@ -25,6 +25,14 @@
 // XMLPrinter bodies emit here, the other 56 rows are explicit
 // template instantiations below (toml-bound, no ADDRESS anchor).
 // No first-party rows in this TU; do not retag.
+// Re-probed 2026-12-15 (rebrew 6.154.0, --dry-run): whole-file
+// `source rehome --from lib_batch8_tinyxml2.cpp --to
+// tinyxml2.cpp` refuses "does not define
+// AlibabaCloud::OSS::tinyxml2::XMLPrinter::PrintSpace" (dest TU
+// lacks these bodies; tinyxml2.cpp/tinyxml2_extra.cpp/
+// lib_batch7/lib_batch9_oss_tinyxml2.cpp splits are the same
+// STT_FILE tinyxml2.cpp TU at -O0, 355 matched -- consolidate
+// plan movable=147 -- but no scoped move target exists).
 // match-lib recheck 2026-12-14 (rebrew 6.154.0, --dry-run
 // --source-dir third_party/aliyun-oss-cpp-sdk/sdk/src/external/
 // tinyxml2/tinyxml2.cpp --include .../sdk/src/external

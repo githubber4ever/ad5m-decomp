@@ -11,6 +11,14 @@
 // Ui::Filament* ui +0x14; moc trio slots 0-2 per _ZTV8Filament).
 // Flags per toml (default -O2). Bodies unchanged; keep moc separated
 // from the dialog TU.
+// Consolidation re-probed 2026-12-15 (rebrew 6.154.0, --dry-run):
+// identical copy at moc_filament.cpp + `source rehome
+// 0x268194/0x2681ac=moc_filament.cpp` refuses "does not define
+// Filament::qt_static_metacall"; whole-file `--from
+// ff_batch9_moc02.cpp --to moc_filament.cpp` refuses identically;
+// :NAME (mangled/demangled) forms split on `::` in PATH:NAME.
+// Keep both anchors here exactly once until rehome learns C++
+// method definitions (cf. ff_batch9_utils_app.cpp qrc probe).
 // Attribution (2026-12-14): both anchored rows are first-party
 // FUNCTION (moc-generated), never LIBRARY. Qt 4.8.6 is DT_NEEDED;
 // its weak/template helpers are LIBRARY candidates for match-lib
