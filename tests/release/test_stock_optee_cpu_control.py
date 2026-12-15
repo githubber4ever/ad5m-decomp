@@ -12,6 +12,13 @@ ROOT = Path(__file__).resolve().parents[2]
 _TOOLCHAIN_SUFFIX = 'gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'
 
 
+def _has_binutils(prefix):
+    # This gate runs gcc/objcopy/readelf; gcc alone is not sufficient
+    # (a partial toolchain would fail mid-test instead of skipping,
+    # cf. test_stock_optee_standby_clock).
+    return bool(prefix) and all(shutil.which(prefix + t) for t in ('gcc', 'objcopy', 'readelf'))
+
+
 def _find_cross() -> str:
     """Pinned Linaro 5.3.1 prefix, honouring CROSS_COMPILE like the build scripts.
 
@@ -32,30 +39,26 @@ def _find_cross() -> str:
         common = subprocess.check_output(
             ['git', 'rev-parse', '--git-common-dir'], cwd=ROOT, text=True,
             stderr=subprocess.DEVNULL, timeout=10).strip()
-    except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired):
+    except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired, OSError):
         common = ''
     if common:
-        primary = (ROOT / common).resolve().parent if not Path(common).is_absolute() else Path(common).resolve().parent
+        common_path = Path(common)
+        if not common_path.is_absolute():
+            common_path = ROOT / common_path
+        primary = common_path.resolve().parent
         candidates.append(str(primary / 'vendor/toolchains' / _TOOLCHAIN_SUFFIX))
         candidates.append(str(primary / 'build/toolchains' / _TOOLCHAIN_SUFFIX))
     for prefix in candidates:
-        if prefix and (Path(prefix + 'gcc').is_file() or shutil.which(prefix + 'gcc')):
+        if prefix and _has_binutils(prefix):
             return prefix
-    return candidates[1]
+    return candidates[0] or candidates[1]
 
 
 CROSS = _find_cross()
 SOURCE = ROOT / 'vendor/optee/standby-host-src/cpu-control.S'
 
 
-def _has_binutils():
-    # Test also runs objcopy/readelf; gcc alone is not sufficient
-    # (partial toolchain install would otherwise fail instead of skip,
-    # cf. test_stock_optee_arisc_wakeup.py).
-    return all(shutil.which(CROSS + t) for t in ('gcc', 'objcopy', 'readelf'))
-
-
-@unittest.skipUnless(_has_binutils() and shutil.which('qemu-arm'),
+@unittest.skipUnless(_has_binutils(CROSS) and shutil.which('qemu-arm'),
                      'pinned Linaro 5.3.1 compiler+binutils and qemu-arm required')
 class CpuControlTests(unittest.TestCase):
     def test_instruction_bytes_unwind_and_modeled_register_paths(self):

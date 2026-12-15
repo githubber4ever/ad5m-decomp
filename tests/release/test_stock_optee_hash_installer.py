@@ -29,7 +29,7 @@ def _find_cross() -> str:
         common = subprocess.check_output(
             ['git', 'rev-parse', '--git-common-dir'], cwd=ROOT, text=True,
             stderr=subprocess.DEVNULL, timeout=10).strip()
-    except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired):
+    except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired, OSError):
         common = ''
     if common:
         # git-common-dir is relative to cwd (ROOT) in a worktree; resolve
@@ -41,17 +41,24 @@ def _find_cross() -> str:
         candidates.append(str(primary / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'))
         candidates.append(str(primary / 'build/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'))
     for prefix in candidates:
-        if prefix and (Path(prefix + 'gcc').is_file() or shutil.which(prefix + 'gcc')):
+        if prefix and _has_binutils(prefix):
             return prefix
-    return candidates[1]
+    return candidates[0] or candidates[1]
+
+
+def _has_binutils(prefix):
+    # This gate runs gcc/objcopy/readelf; gcc alone is not sufficient
+    # (a partial toolchain would fail mid-test instead of skipping,
+    # cf. test_stock_optee_standby_clock).
+    return bool(prefix) and all(shutil.which(prefix + t) for t in ('gcc', 'objcopy', 'readelf'))
 
 
 CROSS = _find_cross()
 PATCH = ROOT / 'vendor/optee/stock-patches/0005-source-hash-installer.patch'
 
 
-@unittest.skipUnless(shutil.which(CROSS + 'gcc') and shutil.which('qemu-arm'),
-                     'pinned Linaro 5.3.1 (vendor/toolchains or build/toolchains) and qemu-arm required')
+@unittest.skipUnless(_has_binutils(CROSS) and shutil.which('qemu-arm'),
+                     'pinned Linaro 5.3.1 compiler+binutils (vendor/toolchains or build/toolchains) and qemu-arm required')
 class HashInstallerTests(unittest.TestCase):
     def test_copy_count_logging_and_allocation_failure(self):
         text = PATCH.read_text().split('+++ b/core/arch/arm/plat-sun8iw20p1/hash_install_asm.S\n', 1)[1]

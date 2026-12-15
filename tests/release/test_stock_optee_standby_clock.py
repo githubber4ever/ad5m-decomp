@@ -16,7 +16,7 @@ def _has_binutils(prefix):
     # This gate runs gcc/ld/nm/objcopy/readelf; gcc alone is not
     # sufficient (a partial toolchain would fail mid-test instead of
     # skipping, cf. test_stock_optee_standby_runtime).
-    return all(shutil.which(prefix + t) for t in ('gcc', 'ld', 'nm', 'objcopy', 'readelf'))
+    return bool(prefix) and all(shutil.which(prefix + t) for t in ('gcc', 'ld', 'nm', 'objcopy', 'readelf'))
 
 
 def _find_cross():
@@ -32,6 +32,9 @@ def _find_cross():
         return env
     candidates = [env,
                   str(ROOT / 'vendor/toolchains/'
+                      'gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/'
+                      'arm-linux-gnueabi-'),
+                  str(ROOT / 'build/toolchains/'
                       'gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/'
                       'arm-linux-gnueabi-')]
     # In a git worktree vendor/toolchains lives untracked in the primary
@@ -52,6 +55,9 @@ def _find_cross():
             common_path = ROOT / common_path
         primary = common_path.resolve().parent
         candidates.append(str(primary / 'vendor/toolchains/'
+                              'gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/'
+                              'arm-linux-gnueabi-'))
+        candidates.append(str(primary / 'build/toolchains/'
                               'gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/'
                               'arm-linux-gnueabi-'))
     for prefix in candidates:

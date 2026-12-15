@@ -12,6 +12,14 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / 'vendor/optee/standby-src'
 
 
+def _has_binutils(prefix):
+    # This gate runs gcc/ld/objcopy/readelf/nm; gcc alone is not sufficient
+    # (a partial toolchain would fail mid-test instead of skipping/falling back,
+    # cf. test_stock_optee_standby_clock).
+    return bool(prefix) and all(shutil.which(prefix + t)
+                                 for t in ('gcc', 'ld', 'objcopy', 'readelf', 'nm'))
+
+
 def _find_cross():
     # Mirror sibling standby tests / build-stock-optee-standby.sh:
     # honour $CROSS_COMPILE (incl. PATH-relative prefixes), then the
@@ -19,7 +27,7 @@ def _find_cross():
     # in a linked worktree. Previously env/build/ were ignored, so a
     # build/-only or env toolchain false-skipped this gate.
     env = os.path.expandvars(os.path.expanduser(os.environ.get('CROSS_COMPILE', '')))
-    if env and shutil.which(env + 'gcc') and shutil.which(env + 'readelf'):
+    if env and _has_binutils(env):
         return env
     pinned = ('vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-'
               'gnueabi/bin/arm-linux-gnueabi-')
@@ -45,7 +53,7 @@ def _find_cross():
                                   'gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-'
                                   'gnueabi/bin/arm-linux-gnueabi-'))
     for prefix in candidates:
-        if prefix and Path(prefix + 'gcc').is_file() and Path(prefix + 'readelf').is_file():
+        if prefix and _has_binutils(prefix):
             return prefix
     return env or candidates[1]
 
@@ -55,14 +63,7 @@ FLAGS = ['-O2', '-marm', '-march=armv7-a', '-mtune=cortex-a9', '-ffreestanding',
          '-fno-builtin', '-fno-unwind-tables', '-ffunction-sections', '-fno-section-anchors']
 
 
-def _has_binutils():
-    # Test runs gcc/ld/objcopy/readelf/nm; gcc alone is not sufficient
-    # (cf. cpu_off).
-    return all(shutil.which(CROSS + t)
-               for t in ('gcc', 'ld', 'objcopy', 'readelf', 'nm'))
-
-
-@unittest.skipUnless(_has_binutils() and shutil.which('qemu-arm')
+@unittest.skipUnless(_has_binutils(CROSS) and shutil.which('qemu-arm')
                      and shutil.which('patch'),
                      'pinned Linaro 5.3.1 compiler+binutils, qemu-arm, and patch required')
 class StandbyPmicSetupTests(unittest.TestCase):

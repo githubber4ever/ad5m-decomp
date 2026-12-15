@@ -12,31 +12,43 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def _has_binutils(prefix):
+    # This gate runs gcc/objcopy/readelf; gcc alone is not sufficient
+    # (a partial toolchain would fail mid-test instead of skipping,
+    # cf. test_stock_optee_standby_clock).
+    return bool(prefix) and all(shutil.which(prefix + t) for t in ('gcc', 'objcopy', 'readelf'))
+
+
 def _find_cross():
     env = os.path.expandvars(os.path.expanduser(os.environ.get('CROSS_COMPILE', '')))
     # PATH-relative CROSS_COMPILE (e.g. "arm-linux-gnueabi-") must win
     # verbatim (canonical pattern in test_stock_optee_standby_clock.py);
     # Path(prefix+'gcc').is_file() alone would miss it and silently
     # fall through to the in-tree pinned path.
-    if env and shutil.which(env + 'gcc'):
+    if env and _has_binutils(env):
         return env
     candidates = [env,
-                  str(ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-')]
+                  str(ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'),
+                  str(ROOT / 'build/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-')]
     # In a git worktree vendor/toolchains lives untracked in the primary
     # checkout; resolve its parent via the shared git dir so this gate
     # runs instead of silently skipping (cf. standby_clock test).
     try:
         common = subprocess.check_output(['git', 'rev-parse', '--git-common-dir'],
                                          cwd=ROOT, text=True, stderr=subprocess.DEVNULL, timeout=10).strip()
-    except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired):
+    except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired, OSError):
         common = ''
     if common:
-        primary = (ROOT / common).resolve().parent if not Path(common).is_absolute() else Path(common).resolve().parent
+        common_path = Path(common)
+        if not common_path.is_absolute():
+            common_path = ROOT / common_path
+        primary = common_path.resolve().parent
         candidates.append(str(primary / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'))
+        candidates.append(str(primary / 'build/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'))
     for prefix in candidates:
-        if prefix and Path(prefix + 'gcc').is_file():
+        if prefix and _has_binutils(prefix):
             return prefix
-    return candidates[0] or candidates[1]
+    return env or candidates[1]
 
 
 CROSS = _find_cross()
@@ -44,8 +56,8 @@ SOURCE = ROOT / 'vendor/optee/standby-host-src/cpu-suspend.S'
 
 
 @unittest.skipUnless(
-    shutil.which(CROSS + 'gcc') and shutil.which('qemu-arm'),
-    'pinned compiler and QEMU required',
+    _has_binutils(CROSS) and shutil.which('qemu-arm'),
+    'pinned Linaro 5.3.1 compiler+binutils and qemu-arm required',
 )
 class CpuSuspendTests(unittest.TestCase):
     def test_bytes_unwind_and_modeled_suspend(self):

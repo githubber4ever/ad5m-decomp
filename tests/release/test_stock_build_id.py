@@ -40,15 +40,20 @@ else:
         MODEL = None
 
 
+def _has_toolchain(prefix):
+    return bool(prefix) and all(shutil.which(prefix + tool) for tool in ('as', 'ld'))
+
+
 def _find_cross():
     env = os.path.expandvars(os.path.expanduser(os.environ.get('CROSS_COMPILE', '')))
     # PATH-relative CROSS_COMPILE (e.g. "arm-linux-gnueabi-") must win
     # verbatim; Path(prefix+'as').is_file() alone would miss it and
     # silently fall through to the in-tree pinned path.
-    if env and shutil.which(env + 'as') and shutil.which(env + 'ld'):
+    if env and _has_toolchain(env):
         return env
     candidates = [env,
-                  str(ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-')]
+                  str(ROOT / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'),
+                  str(ROOT / 'build/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-')]
     # In a git worktree vendor/toolchains lives untracked in the primary
     # checkout; resolve its parent via the shared git dir so this gate
     # runs instead of silently skipping (cf. standby_clock test).
@@ -56,7 +61,7 @@ def _find_cross():
         common = subprocess.check_output(['git', 'rev-parse', '--git-common-dir'],
                                          cwd=ROOT, text=True, stderr=subprocess.DEVNULL,
                                          timeout=10).strip()
-    except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired):
+    except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired, OSError):
         common = ''
     if common:
         # git-common-dir is relative to cwd (ROOT) in a worktree; resolve
@@ -67,8 +72,9 @@ def _find_cross():
             common_path = ROOT / common_path
         primary = common_path.resolve().parent
         candidates.append(str(primary / 'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'))
+        candidates.append(str(primary / 'build/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-'))
     for prefix in candidates:
-        if prefix and Path(prefix + 'as').is_file():
+        if prefix and _has_toolchain(prefix):
             return prefix
     return candidates[0] or candidates[1]
 
@@ -76,11 +82,7 @@ def _find_cross():
 CROSS = _find_cross()
 
 
-def _has_toolchain():
-    return all(shutil.which(CROSS + tool) for tool in ('as', 'ld'))
-
-
-@unittest.skipUnless(MODEL and _has_toolchain(), 'requires pyelftools and pinned toolchain (vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi)')
+@unittest.skipUnless(MODEL and _has_toolchain(CROSS), 'requires pyelftools and pinned toolchain (vendor/toolchains or build/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi)')
 class BuildIdTest(unittest.TestCase):
     def test_linker_digest_and_debug_mutation(self):
         with tempfile.TemporaryDirectory() as directory:
