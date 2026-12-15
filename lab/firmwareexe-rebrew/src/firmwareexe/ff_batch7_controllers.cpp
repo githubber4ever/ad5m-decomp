@@ -31,6 +31,16 @@
 // FanRunInfo*; struct FanRunInfoPtr wrapper lives in
 // serial_object.cpp) is dropped as dead. No function crosses files:
 // moving an owner group to its class TU would need rebrew rebinds.
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): zero
+// LIBRARY rows bound here (36 FUNCTION rows: 34 RELOC + 2 EXACT,
+// 564B; first-party thread-entrypoint/controller bodies, never
+// LIBRARY -- std::string/QDialog helpers called below stay LIBRARY
+// in their own TUs, Qt 4.8.6 is DT_NEEDED). Toolchain-archive
+// probes (libstdc++.a 5/170B already LIBRARY, libc_nonshared.a
+// 5/96B still untomled, libgcc.a/libsupc++.a 0; upstream source-dir
+// dry-runs zlib 29/-O3, libqrencode 32/-O2, librtmp 56/-O2,
+// paho-mqtt-c 156/-O3 -fPIC -- all already LIBRARY) touch none of
+// this TU's VAs. Do not hand-edit toml.
 
 extern "C" int tcflush(int fd, int queue_selector);
 

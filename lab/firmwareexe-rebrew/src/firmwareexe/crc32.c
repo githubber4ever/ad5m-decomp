@@ -5,6 +5,17 @@
 // zutil.c -- splitting zlib by the -O3/-O2/-O0 boundary is required.
 // The gf2_matrix_* helpers are TU-local statics of crc32_combine_
 // (verified by rebrew test on this file alone: EXACT 400/400B).
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): 1
+// LIBRARY row bound here (crc32_combine_ @0x002a33b8, EXACT 400B,
+// note "zlib 1.2.11 (crc32.c)", -O3; never FUNCTION/GAME). Upstream
+// third_party/zlib --flag-grid dry-run (29 matched 15392B, -O3)
+// does not return this VA (crc32_combine_ has no upstream symbol
+// match there; the TU-local binding above is the match, verified
+// EXACT 400/400B by `rebrew test` on this file alone). Toolchain-
+// archive probes (libstdc++.a 5/170B already LIBRARY, ctype pair
+// mis-noted "Qt 4.8.6" -- archive member 0073_ctype.o proves
+// libstdc++; libc_nonshared.a 5/96B still untomled, libgcc.a/
+// libsupc++.a 0) touch none of this TU's VAs. Do not hand-edit toml.
 
 #include <stddef.h>
 #include <stdint.h>

@@ -43,6 +43,15 @@
 // 0x2723c4, ffsdk::FileManager 0x273eb0..0x2751bc, Utils
 // 0x27b484..0x27b554, ZipImpl 0x27c450, StatusDetail 0x2ca0f0..0x2ca7b4,
 // ffupserver::UpdateServerImpl 0x2ce4b4. Keep -O0/-O2 separate.
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): zero
+// LIBRARY rows bound here (14 file= FUNCTION/RELOC rows, 2960B;
+// first-party ffsdk/StatusDetail/ffupserver bodies, never LIBRARY
+// -- minizip unz* callees below stay LIBRARY in their own TUs).
+// Toolchain-archive probes (libstdc++.a 5/170B already LIBRARY,
+// libc_nonshared.a 5/96B still untomled, libgcc.a/libsupc++.a 0;
+// upstream source-dir dry-runs zlib 29/-O3, libqrencode 32/-O2,
+// librtmp 56/-O2, paho-mqtt-c 156/-O3 -fPIC -- all already
+// LIBRARY) touch none of this TU's VAs. Do not hand-edit toml.
 
 // ffsdk declarations (grouped; bodies below in strict VA order):
 // CommServer::CommListener, FileType/FileInfo/FileManager,

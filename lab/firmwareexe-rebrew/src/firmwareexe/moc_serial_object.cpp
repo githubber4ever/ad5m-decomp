@@ -106,6 +106,16 @@ public:
 // -O0 TUs here. Body sections: print lifecycle, qt_static_metacall,
 // fan values, api/query responses, and recovery dialog, in strict
 // VA order.
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): zero
+// LIBRARY rows bound here (29 file= FUNCTION/RELOC rows, 756B;
+// first-party moc_SerialObject signal/metacall bodies, never
+// LIBRARY -- Qt 4.8.6 is DT_NEEDED, its weak/template helpers are
+// LIBRARY candidates against staged Qt headers in their own TUs).
+// Toolchain-archive probes (libstdc++.a 5/170B already LIBRARY,
+// libc_nonshared.a 5/96B still untomled, libgcc.a/libsupc++.a 0;
+// upstream source-dir dry-runs zlib 29/-O3, libqrencode 32/-O2,
+// librtmp 56/-O2, paho-mqtt-c 156/-O3 -fPIC -- all already
+// LIBRARY) touch none of this TU's VAs. Do not hand-edit toml.
 class SerialObject : public QObject {
 public:
     static const QMetaObject staticMetaObject;

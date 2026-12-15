@@ -34,6 +34,17 @@
 // `rebrew test` checks all 51 ADDRESS rows (47 RELOC + those 4
 // SIZE_MISMATCH at consolidation time). Do not add file= rows by
 // hand (rebrew-functions.toml is tool-owned).
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): zero
+// LIBRARY rows bound here (46 file= FUNCTION/RELOC rows, 10262B;
+// Config/PolarClient/AppPostStatus/OrcaServer first-party bodies,
+// never LIBRARY -- Qt 4.8.6 stubs below are DT_NEEDED surface, and
+// the 4 SIZE_MISMATCH orphans above are first-party near-misses,
+// not library clusters). Toolchain-archive probes (libstdc++.a
+// 5/170B already LIBRARY, libc_nonshared.a 5/96B still untomled,
+// libgcc.a/libsupc++.a 0); upstream source-dir dry-runs zlib
+// 29/-O3, libqrencode 32/-O2, librtmp 56/-O2, paho-mqtt-c
+// 156/-O3 -fPIC -- all already LIBRARY -- touch none of this TU's
+// VAs. Do not hand-edit toml.
 // Local Qt stubs (mirrors ff_batch11_mainwindow.cpp / ff_batch9_final_o2.cpp
 // pattern): this TU's stored cflags carry no Qt include path, and the real
 // qdebug.h inline ~QDebug teardown does not match firmwareExe, which calls

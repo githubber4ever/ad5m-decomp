@@ -37,6 +37,17 @@
 // namespace ("explicit qualification in declaration", verified),
 // and unqualified spellings inside fail that check and skip the
 // rows. Flags/bodies/annotations unchanged; -O0 non-PIC only.
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): 42
+// file=-bound LIBRARY rows here (2 EXACT + 40 RELOC, 1528B, note
+// "jsoncpp (embedded in aliyun-oss-cpp-sdk)", -O0 non-PIC; zero
+// FUNCTION rows -- AlibabaCloud::OSS::Json::* is third-party
+// jsoncpp, never first-party). Toolchain-archive probes
+// (libstdc++.a 5/170B already LIBRARY, libc_nonshared.a 5/96B
+// still untomled, libgcc.a/libsupc++.a 0; upstream source-dir
+// dry-runs zlib 29/-O3, libqrencode 32/-O2, librtmp 56/-O2,
+// paho-mqtt-c 156/-O3 -fPIC -- all already LIBRARY) touch none of
+// this TU's bound VAs except via the weak emissions above. Do not
+// hand-edit toml.
 namespace AlibabaCloud {
 namespace OSS {
 namespace Json {
