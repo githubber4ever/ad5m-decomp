@@ -1003,6 +1003,14 @@ int ffsdk::ZipImpl::compress(const std::string &src, const std::string &dst, con
 
 // ADDRESS: FIRMWAREEXE 0x0027c554
 // SYMBOL: _ZN5ffsdk7ZipImpl8compressEPvRKSsS3_S3_
+// Near-match (SIZE_MISMATCH, 1068B vs stock 1074B; re-verified
+// `--no-promote` --va 0x27c554): FILE-branch compressFile args are
+// (handle, file, name) per stock call regs (r2=file@+0x1c,
+// r3=name@+0x18); loop/empty temps are inlined so -O0 slots land
+// on stock (path@+0x20, file@+0x1c, name@+0x18, dirFile@+0x14,
+// dirName@+0x10). Remaining gap is EH landing pads for the stock
+// entryName/sub/emptyDir/emptyPassword locals; do not re-add them
+// (each shifts the five slots +4B and regresses to ~58%).
 int ffsdk::ZipImpl::compress(void *handle, const std::string &src, const std::string &filename, const std::string &zipFileName)
 {
     if (handle == 0) {
@@ -1023,7 +1031,7 @@ int ffsdk::ZipImpl::compress(void *handle, const std::string &src, const std::st
             file = FileManager::filePath(src);
             name = FileManager::fileName(src);
         }
-        ret = compressFile(handle, name, file, zipFileName, false);
+        ret = compressFile(handle, file, name, zipFileName, false);
     } else if (type == TYPE_DIR) {
         std::string dirFile(src);
         std::string dirName(filename);
@@ -1043,15 +1051,11 @@ int ffsdk::ZipImpl::compress(void *handle, const std::string &src, const std::st
                 continue;
             }
             isEmptyDir = false;
-            std::string entryName(entry->d_name);
-            std::string sub = Utils::combine(dirName, entryName);
-            ret = compress(handle, dirFile, sub, zipFileName);
+            ret = compress(handle, dirFile, Utils::combine(dirName, entry->d_name), zipFileName);
         }
         closedir(dir);
         if (isEmptyDir) {
-            std::string emptyDir = dirFile + "/";
-            std::string emptyPassword("");
-            ret = compressFile(handle, emptyDir, dirName, emptyPassword, true);
+            ret = compressFile(handle, dirFile + "/", dirName, "", true);
         }
         }
         return ret;
