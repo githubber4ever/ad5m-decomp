@@ -128,6 +128,12 @@ public:
 };
 #endif
 
+// Stock QImage is global ::QImage (convertToGrayImage mangling
+// _ZN14GuiderQrencode18convertToGrayImageERK6QImage @0x24066c,
+// .symtab-verified; a nested QImage decl inside GuiderQrencode
+// would mangle to ...ERKNS_6QImageE, absent from firmwareExe).
+class QImage;
+
 // Stock type is global ::Ui_GuiderQrencode
 // (_ZN17Ui_GuiderQrencode7setupUiEP7QWidget @0x242b90; canonical
 // include/classes/GuiderQrencode.h / flashforge_ui.cpp, where
@@ -201,7 +207,8 @@ public:
     // @0x241464, convertToGrayImage
     // _ZN14GuiderQrencode18convertToGrayImageERK6QImage @0x24066c,
     // showUserName(bool) @0x240068 / showUserThum(bool) @0x2407c8.
-    class QImage;
+    // QImage is global ::QImage (fwd-declared above; nested decl
+    // here mangled to absent ...ERKNS_6QImageE -- verified).
     QImage convertToGrayImage(const QImage &src);
     void base64Encode(const unsigned char *bytes_to_encode, unsigned int in_len);
     void rsaEncrypt(std::string plain, std::string &encrypted);
