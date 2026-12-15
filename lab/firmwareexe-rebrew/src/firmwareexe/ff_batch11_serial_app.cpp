@@ -313,9 +313,12 @@ public:
     // (+0x128..+0x198 was pad4 here; no body in this TU touches
     // these, so expanding to the typed canonical fields is
     // codegen-neutral -- same offsets/sizes).
-    pthread_mutex_t m_fileNameMutex; // +0x128 (canonical ffsdk::Mutex
-                                     // slot in serial_object.cpp; 24B
-                                     // pthread_mutex_t, declared-only here)
+    uint8_t pad4[0x18];             // +0x128..+0x13f (serial_object.cpp/
+                                    // ff_batch11_qt_core.cpp SerialObject
+                                    // pad4; no this+0x128 access in
+                                    // load/savePowerCfgFile, serialOpen/
+                                    // Close, startPrintPthread,
+                                    // testReadPrint, initPrinterFan)
     int m_printFileTemperature;     // +0x140
     uint8_t pad5a[0x30];            // +0x144..+0x173
     bool m_flagSpeed;               // +0x174
