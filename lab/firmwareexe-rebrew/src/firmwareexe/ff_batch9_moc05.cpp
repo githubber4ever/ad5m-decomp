@@ -202,7 +202,7 @@ int UpdateFirmwareDialog::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
     if (_id < 0)
         return _id;
     if (_c == QMetaObject::InvokeMetaMethod) {
-        if (_id < 3)
+        if (__builtin_expect(_id < 3, 1))
             qt_static_metacall(this, _c, _id, _a);
         _id -= 3;
     }
