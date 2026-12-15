@@ -74,7 +74,7 @@ class Language : public QDialog /* +0x0 */ {
     static Language *instLanguage;
     static const QMetaObject staticMetaObject;
     // _ZN8Language25staticMetaObjectExtraDataE @0x3dc860 8B HIDDEN .rodata (SMO word3; Qt 4.8.6 moc extra-data block, paired with SMO @0x3dc200 16B).
-    static const void *staticMetaObjectExtraData;
+    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B)
 public:
     // Layout (language_filament_ui.cpp canonical): ctor @0x127154
     // stores Ui_Language* at +0x14 (str [r4,#20] @0x127178; real

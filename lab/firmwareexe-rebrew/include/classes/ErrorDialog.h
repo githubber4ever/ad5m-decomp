@@ -51,7 +51,7 @@ class ErrorDialog : public QDialog /* +0x0 */ {
     static ErrorDialog *instErrorDialog;
     static const QMetaObject staticMetaObject;
     // _ZN11ErrorDialog25staticMetaObjectExtraDataE @0x3e64b8 8B HIDDEN .rodata (SMO word3; Qt 4.8.6 moc extra-data block, paired with SMO @0x3e62f0 16B).
-    static const void *staticMetaObjectExtraData;
+    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B)
 public:
     // Layout (skeletons/errorDialog.cpp, cf. CancelDialog.h):
     // ctor @0x2368ac new 20B Ui, str [this,#20] -> ui +0x14

@@ -36,7 +36,7 @@ class ProgressDialog : public QDialog /* +0x0 */ {
     static ProgressDialog *instProgressDialog;
     static const QMetaObject staticMetaObject;
     // _ZN14ProgressDialog25staticMetaObjectExtraDataE @0x3d8d18 8B HIDDEN .rodata (SMO word3; Qt 4.8.6 moc extra-data block, paired with SMO @0x3d8b68 16B).
-    static const void *staticMetaObjectExtraData;
+    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B)
 public:
     Ui::ProgressDialog *ui; // +0x14 (ctor @0xd2e60)
     int m_max;              // +0x18 (setValue [this,#0x18])
