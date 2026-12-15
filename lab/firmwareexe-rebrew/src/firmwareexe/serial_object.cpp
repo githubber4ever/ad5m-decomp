@@ -836,7 +836,12 @@ void SerialObject::setNozzleHeat(int temp)
 #if defined(__has_include) && __has_include(<QtCore/QString>)
 // ADDRESS: FIRMWAREEXE 0x000c1d10
 // SYMBOL: _ZN12SerialObject11resumeBuildEv
-void SerialObject::resumeBuild()
+// Stock loads __FUNCTION__ via ldr [pc] literal pool (file string
+// via movw/movt); TU-wide merged constants (triggered by the
+// m_dev definition above) switch it to movw/movt .LANCHOR1 (+8B,
+// STUB 155/412). Per-function no-merge-constants restores the
+// stock split materialization, as for MQTTAsync_freeMessage.
+__attribute__((optimize("no-merge-constants"))) void SerialObject::resumeBuild()
 {
     qDebug() << "../source/serial/SerialObject.cpp" << __FUNCTION__;
     m_buildPaused = false;
