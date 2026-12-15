@@ -208,9 +208,16 @@ public:
 #include <QtCore/QString>
 #include <QtCore/QMetaObject>
 #else
+struct QMetaObject {
+    enum Call { InvokeMetaMethod = 0 };
+    static int activate(QObject *, const QMetaObject *, int, void **);
+};
 class QString {
 public:
     void *d;
+    QString(const char *);
+    ~QString();
+    QString(const QString &);
 };
 #endif
 
@@ -265,6 +272,7 @@ struct FileInfo {
 } // namespace ffsdk
 typedef char FfsdkMutex_size_0x18[sizeof(ffsdk::Mutex) == 0x18 ? 1 : -1];
 
+class QTableWidgetItem;
 class QMovie; // pointer-only (ff_batch8_ui_dialogs.cpp canonical)
 class SerialObject; // pointer-only (ff_batch8_ui_dialogs.cpp canonical)
 
@@ -661,8 +669,31 @@ public:
     // Keyboard ctor/read evidence; renames no emitted code (0 store).
     int m_connectState; // +0x84
 
-    void closeKeyboard();
-    void enableSwitch();
+    static const QMetaObject staticMetaObject;
+    void sig_hideOneLableDialog();
+    void closeMovieDialog();
+    void changeUIForWIFIConnected(QString text);
+    void changeUIForWIFIConnected();
+    void changeUIForWIFIConnectFailed(QString text);
+    void changeUIForWIFIDisconnect();
+    void changeUIForWIFIConnecting();
+    void getInitWIFIList();
+    void itemClicked(QTableWidgetItem *t1);
+    void itemDoClicked(QTableWidgetItem *t1);
+    void itemDoubleClicked(QTableWidgetItem *t1);
+    void on_down_pressed();
+    void on_up_pressed();
+    void on_switchWifi_clicked();
+    void receiveData(QString text);
+    void closeKeyboard() __attribute__((noinline));
+    void handleReceiveData();
+    void timerOut();
+    void hideOneLableDialog();
+    void connectedEapWifi();
+    void enableSwitch() __attribute__((noinline));
+    void startSearchWifi();
+    void getWifiScanResult(int t1);
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
 typedef char NetworkWifi_ui_at_0x14[__builtin_offsetof(NetworkWifi, ui) == 0x14 ? 1 : -1];
 typedef char NetworkWifi_state_at_0x84[__builtin_offsetof(NetworkWifi, m_connectState) == 0x84 ? 1 : -1];
@@ -681,6 +712,42 @@ void NetworkWifi::closeKeyboard()
 void NetworkWifi::enableSwitch()
 {
     ui->switchWifi->setEnabled(true);
+}
+
+// _ZL30qt_meta_stringdata_NetworkWifi @0x3d9078 (563B), _ZL24qt_meta_data_NetworkWifi @0x3d92ac (520B): revision 6, 23 methods (1 signal sig_hideOneLableDialog index 0 activated with null argv), 22 slots. staticMetaObject (_ZN11NetworkWifi16staticMetaObjectE @0x3d9068, 16B) = {&QDialog::staticMetaObject 0x6a14c8, stringdata, data, _ZN11NetworkWifi25staticMetaObjectExtraDataE @0x3d94d0 (8B)}. Case 3 (no-arg overload) constructs QString("") from the empty .rodata string @0x3a7d10. Case 2/14 pass (*reinterpret_cast<QString*>(_a[1])) by value. Cases 8/9/10/22 pass QTableWidgetItem* / int from _a[1].
+// ADDRESS: FIRMWAREEXE 0x00269fd4
+// SYMBOL: _ZN11NetworkWifi18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+void NetworkWifi::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        NetworkWifi *_t = static_cast<NetworkWifi *>(_o);
+        switch (_id) {
+        case 0: QMetaObject::activate(_t, &staticMetaObject, 0, 0); break;
+        case 1: _t->closeMovieDialog(); break;
+        case 2: _t->changeUIForWIFIConnected((*reinterpret_cast< QString(*)>(_a[1]))); break;
+        case 3: _t->changeUIForWIFIConnected(QString("")); break;
+        case 4: _t->changeUIForWIFIConnectFailed((*reinterpret_cast< QString(*)>(_a[1]))); break;
+        case 5: _t->changeUIForWIFIDisconnect(); break;
+        case 6: _t->changeUIForWIFIConnecting(); break;
+        case 7: _t->getInitWIFIList(); break;
+        case 8: _t->itemClicked((*reinterpret_cast< QTableWidgetItem *(*)>(_a[1]))); break;
+        case 9: _t->itemDoClicked((*reinterpret_cast< QTableWidgetItem *(*)>(_a[1]))); break;
+        case 10: _t->itemDoubleClicked((*reinterpret_cast< QTableWidgetItem *(*)>(_a[1]))); break;
+        case 11: _t->on_down_pressed(); break;
+        case 12: _t->on_up_pressed(); break;
+        case 13: _t->on_switchWifi_clicked(); break;
+        case 14: _t->receiveData((*reinterpret_cast< QString(*)>(_a[1]))); break;
+        case 15: _t->closeKeyboard(); break;
+        case 16: _t->handleReceiveData(); break;
+        case 17: _t->timerOut(); break;
+        case 18: _t->hideOneLableDialog(); break;
+        case 19: _t->connectedEapWifi(); break;
+        case 20: _t->enableSwitch(); break;
+        case 21: _t->startSearchWifi(); break;
+        case 22: _t->getWifiScanResult((*reinterpret_cast< int(*)>(_a[1]))); break;
+        default: ;
+        }
+    }
 }
 
 // ============================================================
