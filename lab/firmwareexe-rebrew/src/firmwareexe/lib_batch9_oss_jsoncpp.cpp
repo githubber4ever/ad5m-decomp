@@ -430,7 +430,8 @@ public:
     };
     CharReader();
     // Pure decl; out-of-line def below is __attribute__((weak)):
-    // stock D1/D0/D2 + _ZTV/_ZTI are WEAK (.symtab 0x69df50/0x69df74)
+    // stock D1/D0/D2 + _ZTV/_ZTI are WEAK (.symtab _ZTV 0x69df50 /
+    // _ZTI 0x69df8c, TI word1 in ZTV dump; 0x69df74 has no symbol)
     // despite pure slot content.
     virtual ~CharReader() = 0;
     // Binary _ZTV...10CharReaderE (0x69df50, 20B): NULL, NULL, pure virtual;

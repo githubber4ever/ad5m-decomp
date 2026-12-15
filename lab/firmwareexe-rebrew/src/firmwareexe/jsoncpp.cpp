@@ -377,7 +377,8 @@ public:
     // Exception::what; explicit virtual dtor decl matches sibling
     // lib_batch7_jsoncpp.cpp (bodies/rows there), was implicit only.
     // Out-of-line def below is __attribute__((weak)): stock
-    // D1/D0/D2 + _ZTV/_ZTI are WEAK (.symtab 0x615f08/0x615f34).
+    // D1/D0/D2 + _ZTV/_ZTI are WEAK (.symtab _ZTV 0x615f08 / _ZTI
+    // 0x615f58, TI word1 in ZTV dump).
     virtual ~RuntimeError() throw();
 };
 

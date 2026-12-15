@@ -246,10 +246,11 @@ public:
     // `sig_bedMesh(QString)` at meta word14 name offset 12; `msg`
     // at stringdata offset 8 is that record's tag string, word15),
     // extradata _ZN6Serial25staticMetaObjectExtraDataE @0x3d7bb8
-    // (8B GLOBAL HIDDEN .rodata: {0, null}). _ZTI6Serial @0x3d7b74
+    // (8B GLOBAL HIDDEN .rodata: {0, qt_static_metacall @0x268cc8},
+    // word1 thumb 0x268cc9 per .rodata dump). _ZTI6Serial @0x3d7b74
     // (12B __si_class_type_info, name _ZTS6Serial @0x3d7b6c 8B)
-    // base _ZTI7QObject @0x6a14d8 (8B .bss sec26; 0x6a1278 is the
-    // __vmi_class_type_info vtable+8); _ZTV6Serial @0x3d7b80 (56B:
+    // base _ZTI7QObject @0x6a14d8 (8B .bss sec26, TI word2 dump);
+    // _ZTV6Serial @0x3d7b80 (56B:
     // offset-to-top 0, _ZTI, D1/D0, then 7 inherited QObject slots
     // -- metaObject/qt_metacast/qt_metacall are slots 0-2 before
     // the dtors in the address-point layout). Decl only here
@@ -260,7 +261,7 @@ public:
         const QMetaObject **objects;
         void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
     };
-    static const QMetaObjectExtraData staticMetaObjectExtraData; // 8B .rodata {0,0} sec15 @0x3d7bb8 GLOBAL HIDDEN (SMO word3); cf. include/classes/Serial.h
+    static const QMetaObjectExtraData staticMetaObjectExtraData; // 8B .rodata {0,qt_static_metacall} sec15 @0x3d7bb8 GLOBAL HIDDEN (SMO word3); cf. include/classes/Serial.h
     int m_fd;                    // +0x08
     std::string m_dev;           // +0x0c
     std::string m_s2;            // +0x10
