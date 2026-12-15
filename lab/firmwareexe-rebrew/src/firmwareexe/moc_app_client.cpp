@@ -239,7 +239,15 @@ public:
     // _ZL22qt_meta_data_AppClient 1980B @0x3e4498}). Declared only
     // here (include/classes/AppClient.h canonical spelling;
     // activate emitters below never reference it, codegen-neutral).
-    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B)
+    // Real Qt4.8.6 type QMetaObjectExtraData {objects*,static_metacall}
+    // 8B ARM32 (qobjectdefs.h:478); binary words {0,0x26e751} match.
+    // Canonical struct spelling (include/classes/AppClient.h,
+    // ff_batch9_moc16.cpp); prior void*const[2] was 8B but untyped.
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData; // 8B .rodata {0,qt_static_metacall}
     void sig_printAction(std::string action);
     void sig_printStateClear(std::string action);
     void sig_regSuccess();

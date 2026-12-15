@@ -241,7 +241,7 @@ class CameraControl;
 class CameraFacade : public QObject { // _ZTI12CameraFacade @0x3e5ef0 base _ZTI7QObject @0x6a14d8; _ZTV12CameraFacade 56B @0x3e5f00; SMO @0x3e5e20 {super _ZN7QObject16staticMetaObjectE @0x6a14b8, _ZL31qt_meta_stringdata_CameraFacade 74B @0x3e5e30, _ZL25qt_meta_data_CameraFacade 100B @0x3e5e7c, extra @0x3e5f38} .symtab sec15 (ff_batch8_singletons.cpp canonical spelling; declared-only here -- no SMO use in this TU, methods below are non-virtual calls on the singleton pointer)
 public:
     static const QMetaObject staticMetaObject;
-    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B) // _ZN12CameraFacade25staticMetaObjectExtraDataE 8B GLOBAL HIDDEN .rodata sec15 @0x3e5f38 (SMO word3)
+    static const QMetaObjectExtraData staticMetaObjectExtraData; // 8B .rodata {0,qt_static_metacall} real Qt4 type (qobjectdefs.h:478); prior void*const[2] 8B untyped // _ZN12CameraFacade25staticMetaObjectExtraDataE 8B GLOBAL HIDDEN .rodata sec15 @0x3e5f38 (SMO word3)
     // Six-Mutex canonical layout per camera_ui.cpp /
     // ff_batch8_singletons.cpp (real-Qt QObject is 8B, so pad0 is
     // 0x18 here vs 0x1c in the stub-Qt TU): ctor @0x230e60 runs
@@ -279,7 +279,7 @@ public:
 class RTMPControl : public QObject { // _ZTI11RTMPControl @0x3e5d1c base _ZTI7QObject @0x6a14d8; _ZTV11RTMPControl 56B @0x3e5d28; SMO @0x3e5cb0 {super _ZN7QObject16staticMetaObjectE @0x6a14b8, _ZL30qt_meta_stringdata_RTMPControl 13B @0x3e5cc0, _ZL24qt_meta_data_RTMPControl 60B @0x3e5cd0, extra @0x3e5d60} .symtab sec15 (declared-only here; pointer-only member use in this TU)
 public:
     static const QMetaObject staticMetaObject;
-    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B) // _ZN11RTMPControl25staticMetaObjectExtraDataE 8B GLOBAL HIDDEN .rodata sec15 @0x3e5d60 (SMO word3)
+    static const QMetaObjectExtraData staticMetaObjectExtraData; // 8B .rodata {0,qt_static_metacall} real Qt4 type (qobjectdefs.h:478); prior void*const[2] 8B untyped // _ZN11RTMPControl25staticMetaObjectExtraDataE 8B GLOBAL HIDDEN .rodata sec15 @0x3e5d60 (SMO word3)
 };
 
 enum APIType {
@@ -357,7 +357,7 @@ extern void *threadSnapShotVideo(void *arg);
 class SerialObject : public QObject { // _ZTI12SerialObject @0x3d820c base _ZTI7QObject @0x6a14d8; _ZTV12SerialObject 56B @0x3d8218 (moc_meta_object.cpp canonical spelling); canonical layout serial_object.cpp
 public:
     static const QMetaObject staticMetaObject; // 16B .rodata @0x3d7bc0 {super _ZN7QObject16staticMetaObjectE @0x6a14b8, _ZL31qt_meta_stringdata_SerialObject 840B @0x3d7bd0, _ZL25qt_meta_data_SerialObject 740B @0x3d7f18, extra _ZN12SerialObject25staticMetaObjectExtraDataE @0x3d8250}; declared-only here
-    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B) // 8B GLOBAL HIDDEN .rodata sec15 @0x3d8250 (SMO word3)
+    static const QMetaObjectExtraData staticMetaObjectExtraData; // 8B .rodata {0,qt_static_metacall} real Qt4 type (qobjectdefs.h:478); prior void*const[2] 8B untyped // 8B GLOBAL HIDDEN .rodata sec15 @0x3d8250 (SMO word3)
     static SerialObject *getInstance(const QString &path, int baud);
     void setRightFilamentDetect(bool enable);
     QString sendGcodeCmd(QString cmd, bool wait, APIType type, bool b1, bool b2);
@@ -369,7 +369,7 @@ public:
 class HotPlug : public QObject { // _ZTI7HotPlug @0x3d8374 base _ZTI7QObject @0x6a14d8; _ZTV7HotPlug 56B @0x3d8380; SMO @0x3d8258 {super _ZN7QObject16staticMetaObjectE @0x6a14b8, _ZL26qt_meta_stringdata_HotPlug 133B @0x3d8268, _ZL20qt_meta_data_HotPlug 120B @0x3d82f0, extra @0x3d83b8} .symtab sec15 (ff_batch11_print_wifi.cpp canonical spelling; declared-only here)
 public:
     static const QMetaObject staticMetaObject;
-    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B) // _ZN7HotPlug25staticMetaObjectExtraDataE 8B GLOBAL HIDDEN .rodata sec15 @0x3d83b8 (SMO word3)
+    static const QMetaObjectExtraData staticMetaObjectExtraData; // 8B .rodata {0,qt_static_metacall} real Qt4 type (qobjectdefs.h:478); prior void*const[2] 8B untyped // _ZN7HotPlug25staticMetaObjectExtraDataE 8B GLOBAL HIDDEN .rodata sec15 @0x3d83b8 (SMO word3)
     // Canonical per ff_batch11_print_wifi.cpp (slot_mountfailed
     // @0xcd4dc reads QString at +0xc; ctor zeroes thread at +8):
     // pthread_t m_thread +8, QString m_devName +0xc, total 0x10.
@@ -382,14 +382,14 @@ public:
 class GlobalDomainManager : public QObject { // _ZTI19GlobalDomainManager @0x3e4e80 base _ZTI7QObject @0x6a14d8; _ZTV19GlobalDomainManager 56B @0x3e4e90 (moc_meta_object.cpp canonical spelling; declared-only here, m_domainMgr pointer use unchanged)
 public:
     static const QMetaObject staticMetaObject; // 16B .rodata @0x3e4da0 {super _ZN7QObject16staticMetaObjectE @0x6a14b8, _ZL38qt_meta_stringdata_GlobalDomainManager 82B @0x3e4db0, _ZL32qt_meta_data_GlobalDomainManager 100B @0x3e4e04 (2 signals: sigDomainChanged idx0, sigAccountCleared idx1), extra _ZN19GlobalDomainManager25staticMetaObjectExtraDataE @0x3e4ec8}; declared-only here
-    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B) // 8B GLOBAL HIDDEN .rodata sec15 @0x3e4ec8 (SMO word3)
+    static const QMetaObjectExtraData staticMetaObjectExtraData; // 8B .rodata {0,qt_static_metacall} real Qt4 type (qobjectdefs.h:478); prior void*const[2] 8B untyped // 8B GLOBAL HIDDEN .rodata sec15 @0x3e4ec8 (SMO word3)
     void requestRefreshNow();
 };
 
 class AppClient : public QObject { // _ZTI9AppClient base _ZTI7QObject @0x6a14d8; _ZTV9AppClient 56B @0x3e4c70, staticMetaObject 16B .rodata @0x3e3770 (moc_app_client.cpp canonical spelling; real-Qt QObject base is 8B here so pad0 shrinks 8B->0 with m_isCnt staying +0x08 -- see below)
 public:
     static const QMetaObject staticMetaObject;
-    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B) // _ZN9AppClient25staticMetaObjectExtraDataE 8B GLOBAL HIDDEN .rodata sec15 @0x3e4ca8 (SMO word3 extradata={0,0x26e751}); declared-only here
+    static const QMetaObjectExtraData staticMetaObjectExtraData; // 8B .rodata {0,qt_static_metacall} real Qt4 type (qobjectdefs.h:478); prior void*const[2] 8B untyped // _ZN9AppClient25staticMetaObjectExtraDataE 8B GLOBAL HIDDEN .rodata sec15 @0x3e4ca8 (SMO word3 extradata={0,0x26e751}); declared-only here
     uint8_t pad0[sizeof(QObject) == 8 ? 0 : 0x08];
     bool m_isCnt;                       // +0x08
     uint8_t pad1[0x2f3];
@@ -418,7 +418,7 @@ class Wifi;
 class OrcaServer : public QObject { // _ZTI10OrcaServer @0x3e5bac base _ZTI7QObject @0x6a14d8; _ZTV10OrcaServer 56B @0x3e5bb8; _ZL29qt_meta_stringdata_OrcaServer 1255B @0x3e5420, _ZL23qt_meta_data_OrcaServer 660B @0x3e5908; delete in startOrcaServerAlwayOpen dispatches via vtable
 public:
     static const QMetaObject staticMetaObject; // 16B .rodata @0x3e5410 {super _ZN7QObject16staticMetaObjectE @0x6a14b8, stringdata @0x3e5420, data @0x3e5908, extra _ZN10OrcaServer25staticMetaObjectExtraDataE @0x3e5bf0}; declared-only here
-    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B) // 8B GLOBAL HIDDEN .rodata sec15 @0x3e5bf0 (SMO word3)
+    static const QMetaObjectExtraData staticMetaObjectExtraData; // 8B .rodata {0,qt_static_metacall} real Qt4 type (qobjectdefs.h:478); prior void*const[2] 8B untyped // 8B GLOBAL HIDDEN .rodata sec15 @0x3e5bf0 (SMO word3)
     void setLanMode(bool lan);
     void stopServer();
     // signals received via disconnect(SIGNAL(...)) in startOrcaServerAlwayOpen
@@ -786,7 +786,7 @@ class MainWindow : public QMainWindow { // _ZTI10MainWindow 12B @0x3d47fc base _
 public:
     static MainWindow *instMainWindow; // _ZN10MainWindow14instMainWindowE 4B GLOBAL .bss sec26 @0x6a1878
     static const QMetaObject staticMetaObject;
-    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B) // _ZN10MainWindow25staticMetaObjectExtraDataE 8B GLOBAL HIDDEN .rodata sec15 @0x3d4908 (SMO word3 extradata={0,0x266895}); declared-only here
+    static const QMetaObjectExtraData staticMetaObjectExtraData; // 8B .rodata {0,qt_static_metacall} real Qt4 type (qobjectdefs.h:478); prior void*const[2] 8B untyped // _ZN10MainWindow25staticMetaObjectExtraDataE 8B GLOBAL HIDDEN .rodata sec15 @0x3d4908 (SMO word3 extradata={0,0x266895}); declared-only here
     static inline QString tr(const char *s, const char *c = 0)
     {
         return staticMetaObject.tr(s, c);

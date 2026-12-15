@@ -207,7 +207,14 @@ public:
     // only here -- no use in this TU, codegen-neutral).
     static const QMetaObject staticMetaObject;
     // _ZN12CameraFacade25staticMetaObjectExtraDataE @0x3e5f38 8B HIDDEN .rodata (SMO word3; paired with SMO @0x3e5e20 16B).
-    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B)
+    // Real Qt4.8.6 QMetaObjectExtraData {objects*,static_metacall} 8B
+    // (qobjectdefs.h:478); binary words {0,0x2715f5} match. Canonical
+    // struct spelling (ff_batch9_moc16.cpp); prior void*const[2] 8B untyped.
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData; // 8B .rodata {0,qt_static_metacall}
     // Member map verified against the stock ctor
     // _ZN12CameraFacadeC1Ev @0x230e60 (ffsdk::Mutex ctors at
     // +0x08/+0x20/+0x38/+0x50/+0x68/+0x80, `strb 0,[r4,#0x9b]`,
@@ -329,7 +336,13 @@ class MainWindow : public QMainWindow { // _ZTI10MainWindow @0x3d47fc base _ZTI1
 public:
     static const QMetaObject staticMetaObject;
     // _ZN10MainWindow25staticMetaObjectExtraDataE @0x3d4908 8B HIDDEN .rodata (SMO word3 extradata={0,0x266895}; paired with SMO @0x3d2c20 16B).
-    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B)
+    // Real Qt4.8.6 QMetaObjectExtraData {objects*,static_metacall} 8B
+    // (qobjectdefs.h:478); canonical struct spelling (ff_batch9_moc16.cpp).
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData; // 8B .rodata {0,qt_static_metacall}
     void openCamera();
     void slot_cameraNotifyEvent(dev_action_t act);
     void startOpenShotPicture();
