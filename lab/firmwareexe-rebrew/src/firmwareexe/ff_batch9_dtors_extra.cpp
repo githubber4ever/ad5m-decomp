@@ -109,7 +109,7 @@ struct QMetaObject {
     const QMetaObject *superdata;
     const char *stringdata;
     const unsigned int *data;
-    const void *extradata;
+    const void *extraData;
     // Full Qt 4.8.6 qobjectdefs.h Call order (10 values, upstream
     // third_party/qt qobjectdefs.h:458 CreateInstance last); prior
     // 9-value stub truncated CreateInstance (value 9). Only

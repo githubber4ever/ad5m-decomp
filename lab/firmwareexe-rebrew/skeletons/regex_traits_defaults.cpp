@@ -25,11 +25,12 @@
 #include <wctype.h>
 #include <string.h>
 
+// Explicit-specialization declaration up front (definition at tail,
+// VA order 0x2a2bf0 last): without it the tail definition follows
+// implicit instantiation of std::operator== by the string compares
+// in lookup_default_collate_name, which GCC rejects.
 namespace std {
-template <> bool operator==(const char *a, const basic_string<char> &b)
-{
-    return b.compare(a) == 0;
-}
+template <> bool operator==(const char *a, const basic_string<char> &b);
 } // namespace std
 
 namespace boost {
@@ -358,4 +359,11 @@ unsigned char get_default_syntax_type(char c)
 
 } // namespace re_detail
 } // namespace boost
+
+namespace std {
+template <> bool operator==(const char *a, const basic_string<char> &b)
+{
+    return b.compare(a) == 0;
+}
+} // namespace std
 
