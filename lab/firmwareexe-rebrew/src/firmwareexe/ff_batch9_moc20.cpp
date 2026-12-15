@@ -162,6 +162,13 @@ public:
     void on_drop_clicked();
     void on_back2_clicked();
     void on_print_clicked();
+    // _ZTV14GuiderFilament @0x3e0c00 264B sec15 (.rodata): slots
+    // 0 metaObject @0x26d431, 1 qt_metacast, 2 qt_metacall,
+    // 3 D1 @0x18dcd9 (448B, D1==D2 alias), 4 D0 @0x18dea1 (18B);
+    // secondary QDialog table thunks _ZThn8_ D1 @0x18de99 / D0
+    // @0x18deb5. Destructor decl-only here (body in class TU);
+    // absent decl made moc TU emit no D1/D0 vtable slots.
+    virtual ~GuiderFilament();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 // ADDRESS: FIRMWAREEXE 0x0026d430
 // SYMBOL: _ZNK14GuiderFilament10metaObjectEv

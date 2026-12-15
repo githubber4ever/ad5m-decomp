@@ -30,7 +30,16 @@ public:
     // (qt_meta_data_RecoveryProgressDialog @0x3e7440 60B,
     // methodCount=0), so no signal/slot is declared here.
     static const QMetaObject staticMetaObject; // _ZN22RecoveryProgressDialog16staticMetaObjectE @0x3e7418 16B .rodata
-    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B)
+    // _ZN22RecoveryProgressDialog25staticMetaObjectExtraDataE
+    // @0x3e75b0, 8B OBJECT GLOBAL sec15 (.rodata) = {0,
+    // qt_static_metacall} (SMO word3). Real Qt 4.8.6 type is
+    // QMetaObjectExtraData {objects*, static_metacall} (8B ARM32),
+    // not void*const[2]; decl-only here.
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     // Singleton _ZN22RecoveryProgressDialog26instRecoveryProgressDialogE
     // @0x6a2558, 4B OBJECT GLOBAL sec26 (.bss) =
     // RecoveryProgressDialog* (zero-init; canonical print_ui.cpp).

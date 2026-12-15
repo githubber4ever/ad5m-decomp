@@ -6,7 +6,8 @@
 // no inst* singleton symbol in .symtab).
 // _ZTI19GlobalDomainManager @0x3e4e80 12B .rodata;
 // staticMetaObject @0x3e4da0 16B .rodata (super _ZN7QObject16staticMetaObjectE
-// @0x6a14b8 .bss); qt_meta_stringdata_GlobalDomainManager
+// @0x6a14b8 16B OBJECT GLOBAL sec26 (.bss), imported Qt object);
+// qt_meta_stringdata_GlobalDomainManager
 // @0x3e4db0 82B, qt_meta_data_GlobalDomainManager @0x3e4e04 100B
 // (rev6, methodCount 2 signals sigDomainChanged/sigAccountCleared);
 // ExtraData @0x3e4ec8 8B OBJECT GLOBAL .rodata.

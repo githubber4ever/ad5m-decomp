@@ -43,7 +43,16 @@ public:
     // vtable slots 0-4 (_ZTV12CancelDialog @0x3e7678 264B: D1==D2
     // alias @0x253df8 (416B), D0 @0x253fa0 (18B)).
     static const QMetaObject staticMetaObject; // _ZN12CancelDialog16staticMetaObjectE @0x3e75b8 16B .rodata
-    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B)
+    // _ZN12CancelDialog25staticMetaObjectExtraDataE @0x3e7780, 8B
+    // OBJECT GLOBAL sec15 (.rodata) = {0, qt_static_metacall}
+    // (SMO word3). Real Qt 4.8.6 type is QMetaObjectExtraData
+    // {objects*, static_metacall} (8B ARM32), not void*const[2];
+    // decl-only here (definition in moc TU).
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     // Singleton _ZN12CancelDialog16instCancelDialogE @0x6a2560,
     // 4B OBJECT GLOBAL sec26 (.bss) = CancelDialog* (zero-init;
     // canonical print_ui.cpp). ExtraData
@@ -52,7 +61,7 @@ public:
     // @0x3e75c8 46B .rodata.
     static CancelDialog *instCancelDialog;
     // Layout (QDialog head 0x14 on ARM32 Qt 4.8.6): ctor
-    // _ZN12CancelDialogC1E9Icon_Type7QStringS1_P7QWidget @0x253fbc
+    // _ZN12CancelDialogC1E9Icon_Type7QStringS1_P7QWidget @0x253fbd
     // `movs r0,#20; bl operator new; str r0,[r4,#20]` allocates the
     // 20B Ui_CancelDialog and stores it at this+0x14; setLabelText
     // @0x253c08 loads [this,#20] then [ui,#16]/[ui,#12]. No further
