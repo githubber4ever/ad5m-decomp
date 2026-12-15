@@ -1,6 +1,7 @@
 #ifndef REBREW_SCAFFOLD_PREBUILD_H
 #define REBREW_SCAFFOLD_PREBUILD_H
 
+#include <stdint.h>
 #include <QtGui/QDialog>
 #include <QtCore/QString>
 
@@ -255,6 +256,8 @@ public:
     //   PreBuild::qt_metacall(QMetaObject::Call, int, void**);
 };
 
+// ILP32-only: LP64 hosts widen pointers and shift offsets.
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
 #if defined(__clang__)
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
@@ -274,5 +277,6 @@ typedef char PreBuild_bLevel_at_0x7c[__builtin_offsetof(PreBuild, m_bLevel) == 0
 #elif defined(__GNUC__)
 #pragma GCC diagnostic pop
 #endif
+#endif // ILP32
 
 #endif // REBREW_SCAFFOLD_PREBUILD_H

@@ -1,6 +1,7 @@
 #ifndef REBREW_SCAFFOLD_SHOWFILELIST_H
 #define REBREW_SCAFFOLD_SHOWFILELIST_H
 
+#include <stdint.h>
 #include <QtCore/QString>
 #include <QtCore/QList>
 #include <QtGui/QCheckBox>
@@ -407,6 +408,8 @@ public:
     //   ShowFileList::qt_metacall(QMetaObject::Call, int, void**);
 };
 
+// ILP32-only: LP64 hosts widen pointers and shift offsets.
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
 #if defined(__clang__)
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
@@ -429,5 +432,6 @@ typedef char ShowFileList_size_dc[sizeof(ShowFileList) == 0xdc ? 1 : -1];
 #elif defined(__GNUC__)
 #pragma GCC diagnostic pop
 #endif
+#endif // ILP32
 
 #endif // REBREW_SCAFFOLD_SHOWFILELIST_H

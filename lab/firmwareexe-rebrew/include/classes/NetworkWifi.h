@@ -1,6 +1,7 @@
 #ifndef REBREW_SCAFFOLD_NETWORKWIFI_H
 #define REBREW_SCAFFOLD_NETWORKWIFI_H
 
+#include <stdint.h>
 #include <QtCore/QList>
 #include <QtCore/QString>
 #include <QtCore/QTimer>
@@ -342,6 +343,8 @@ public:
     //   NetworkWifi::qt_metacall(QMetaObject::Call, int, void**);
 };
 
+// ILP32-only: LP64 hosts widen pointers and shift offsets.
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
 #if defined(__clang__)
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
@@ -362,5 +365,6 @@ typedef char NetworkWifi_size_88[sizeof(NetworkWifi) == 0x88 ? 1 : -1];
 #elif defined(__GNUC__)
 #pragma GCC diagnostic pop
 #endif
+#endif // ILP32
 
 #endif // REBREW_SCAFFOLD_NETWORKWIFI_H

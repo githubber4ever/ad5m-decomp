@@ -115,6 +115,8 @@ public:
     //   HotPlug::qt_metacall(QMetaObject::Call, int, void**);
 };
 
+// ILP32-only: LP64 hosts widen pointers and shift offsets.
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
 #if defined(__clang__)
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
@@ -134,5 +136,6 @@ typedef char HotPlug_devAction2_two[DEV_ACTION_2 == 2 ? 1 : -1];
 #elif defined(__GNUC__)
 #pragma GCC diagnostic pop
 #endif
+#endif // ILP32
 
 #endif // REBREW_SCAFFOLD_HOTPLUG_H
