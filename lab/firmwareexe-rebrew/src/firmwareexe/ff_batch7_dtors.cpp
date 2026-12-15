@@ -45,6 +45,12 @@
 // @0x23f6b0, CloudSliceProgressDialogD0Ev @0x264c0c. The _ZdlPv
 // PLT callee is DT_NEEDED libstdc++/libgcc glue, not the D0 body;
 // do not match-lib these VAs against toolchain archives.
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): zero LIBRARY rows bound here (92 FUNCTION/RELOC first-party D0Ev rows);
+// toolchain-archive probes (libstdc++.a 5/170B already LIBRARY,
+// libc_nonshared.a 5/96B untomled, libgcc.a 0; upstream source-dir
+// dry-runs zlib 29/-O3, libqrencode 32/-O2, librtmp 56/-O2,
+// paho-mqtt-c 156/-O3 -fPIC -- all already LIBRARY) touch none of
+// this TU's VAs. Do not hand-edit toml.
 
 class MqttManager {
 public:

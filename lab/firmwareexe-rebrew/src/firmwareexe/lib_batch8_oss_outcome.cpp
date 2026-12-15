@@ -52,6 +52,12 @@
 // this TU emits have no firmwareExe counterpart
 // (explicit-instantiation tail instantiates the full Outcome
 // member set; stock kept only instantiated/cloned rows).
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): 208 LIBRARY rows bound here (kind="LIBRARY", note="aliyun-oss-cpp-sdk (master)", toml file=list above; re-verified this TU's own archive dry-run 333 hits = 141 EXACT + 192 RELOC, 208 bound + 125 sourceless LIBRARY, zero FUNCTION-tagged);
+// toolchain-archive probes (libstdc++.a 5/170B already LIBRARY,
+// libc_nonshared.a 5/96B untomled, libgcc.a 0; upstream source-dir
+// dry-runs zlib 29/-O3, libqrencode 32/-O2, librtmp 56/-O2,
+// paho-mqtt-c 156/-O3 -fPIC -- all already LIBRARY) touch none of
+// this TU's bound VAs except via the weak emissions above. Do not hand-edit toml.
 
 namespace AlibabaCloud {
 namespace OSS {

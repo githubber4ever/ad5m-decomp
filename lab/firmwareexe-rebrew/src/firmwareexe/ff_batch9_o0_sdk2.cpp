@@ -21,6 +21,12 @@
 // Do not merge with -O2 Qt TUs. Class declarations for all eight bodies
 // are hoisted above the bodies (ZipImpl/FileInfo/AsyncEntryListParam/
 // FileManager after IOBase); only bodies follow, in VA order.
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): zero LIBRARY rows bound here (8 FUNCTION/RELOC first-party ffsdk/CloudClient/NetworkManager rows; curl callees are DT_NEEDED libcurl glue, not these bodies);
+// toolchain-archive probes (libstdc++.a 5/170B already LIBRARY,
+// libc_nonshared.a 5/96B untomled, libgcc.a 0; upstream source-dir
+// dry-runs zlib 29/-O3, libqrencode 32/-O2, librtmp 56/-O2,
+// paho-mqtt-c 156/-O3 -fPIC -- all already LIBRARY) touch none of
+// this TU's VAs. Do not hand-edit toml.
 
 #include <stdint.h>
 #include <stddef.h>

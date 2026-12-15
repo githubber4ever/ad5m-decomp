@@ -93,6 +93,12 @@
 // -ffunction-sections, in ff_batch8_structs.cpp are -O0, in
 // ff_batch7_*.cpp plain -O2 -- flag-incompatible with the
 // -std=gnu++11 + Qt -I group here).
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): zero LIBRARY rows bound here (5 file= FUNCTION rows + 7 size/cflags-only rows, all first-party Serial/QtLog/ffupserver/OrcaMulticast/GlobalDomainManager bodies, never LIBRARY);
+// toolchain-archive probes (libstdc++.a 5/170B already LIBRARY,
+// libc_nonshared.a 5/96B untomled, libgcc.a 0; upstream source-dir
+// dry-runs zlib 29/-O3, libqrencode 32/-O2, librtmp 56/-O2,
+// paho-mqtt-c 156/-O3 -fPIC -- all already LIBRARY) touch none of
+// this TU's VAs. Do not hand-edit toml.
 #if !FF_HAVE_REAL_QT
 struct QMetaObject {
     // Qt 4.8.6 QMetaObject is 16B in stock (every

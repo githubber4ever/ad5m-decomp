@@ -46,7 +46,7 @@ static const char *__attribute__((used)) s_camera10_rodata_anchor_fn() { return 
 // split; keep this -ffunction-sections cluster as its own
 // class-owned TU (do not merge -O0 ffsdk TUs here).
 // moc_InputCamera companions stay with their plain -O2 homes
-// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): zero LIBRARY rows bound here (3 FUNCTION/RELOC first-party rows);
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): zero LIBRARY rows bound here (7 bodies: 3 file= FUNCTION/RELOC rows + 4 source= rows with no kind= -- first-party either way, never LIBRARY);
 // toolchain-archive probes (libstdc++.a 5/170B already LIBRARY,
 // libc_nonshared.a 5/96B untomled, libgcc.a 0; upstream source-dir
 // dry-runs zlib 29/-O3, libqrencode 32/-O2, librtmp 56/-O2,
