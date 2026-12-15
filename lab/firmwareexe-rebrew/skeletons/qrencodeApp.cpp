@@ -1,6 +1,12 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'qrencodeApp.cpp'
  * Total: 30 funcs (24,816 B), unmatched: 19 funcs */
-// Canonical layout: src/firmwareexe/ff_batch7_ui2.cpp QrencodeApp (QWidget base 0x14).
+// Canonical layout: src/firmwareexe/ff_batch9_utils_app.cpp QrencodeApp
+// (QWidget base 0x14; fuller typed block + setupUi @0x1af598) with
+// src/firmwareexe/flashforge_ui.cpp Ui_QrencodeApp (setupUi slot map);
+// ff_batch7_ui2.cpp holds only the updateUserInfo/on_refresh_clicked
+// trio under a pad-only decl. TU consolidation (2026-12-15): the
+// fuller blocks already live in the utils_app/flashforge_ui TUs, so
+// no rehome is done here (destinations out of scope; toml untouched).
 // LIBRARY attribution (2026-12-14): _ZNSs4_Rep10_M_dispose clone
 // @0x00032a24 (68 B, LOCAL .part.1) is libstdc++ (GCC 4.9.4) LIBRARY,
 // never FUNCTION; _GLOBAL__sub_I @0x00038770 is compiler static-init

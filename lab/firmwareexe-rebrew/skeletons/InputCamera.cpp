@@ -1,6 +1,15 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'InputCamera.cpp'
  * Total: 45 funcs (35,346 B), unmatched: 23 funcs */
 // Canonical layout: src/firmwareexe/camera_ui.cpp InputCamera (QObject base 0x08).
+// TU consolidation (2026-12-15): InputCamera.cpp STT_FILE rows split
+// across camera_ui.cpp (14, plain -O2 incl. sendVideoStreamError
+// 0x21e690 + setRtmpStreamStatus 0x21e930 at -O2 -std=gnu++11
+// -ffunction-sections), ff_batch10_camera.cpp (7,
+// -O2 -std=gnu++11 -ffunction-sections incl. getCameraCaptureFps
+// 0x21f274 below), flashforge_ui.cpp (2), ff_batch7_controllers.cpp
+// (1), ff_batch7_dtors.cpp (1). Do not fold into one TU: the two
+// flag groups would mix. camera_thread @0x225274 is a free function
+// with no src/ body yet (see ff_batch10_camera.cpp TU note).
 // LIBRARY attribution (2026-12-14): _ZNSs4_Rep10_M_dispose clone
 // @0x00032cfc (68 B, LOCAL .part.1) is libstdc++ (GCC 4.9.4) LIBRARY,
 // never FUNCTION; _GLOBAL__sub_I @0x00038cf4 is compiler static-init

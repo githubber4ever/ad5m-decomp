@@ -1,6 +1,13 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'updateMainDialog.cpp'
  * Total: 21 funcs (13,068 B), unmatched: 7 funcs */
-// Canonical layout: src/firmwareexe/ff_batch8_ui_dialogs.cpp UpdateMainDialog; moc in ff_batch9_moc23.cpp.
+// Canonical layout: src/firmwareexe/ff_batch8_ui_dialogs.cpp UpdateMainDialog
+// (showCheckProgress @0x183284 only); fuller typed blocks in
+// ff_batch11_dialogs.cpp (updateProgress/updateBtn/on_btnUpdate) and
+// flashforge_ui.cpp (show/hideProgressBar); moc in ff_batch9_moc23.cpp.
+// TU consolidation (2026-12-15): no rehome here -- the 6 unmatched
+// rows below (findNewFirmware/on_btnRecord_clicked/dtor/updateProcess/
+// ctor/setupUi) have no toml file= bind and ui_signals/dtors homes
+// for moc companions would need toml rehome (out of scope).
 // Attribution (2026-12-14): UpdateMainDialog::* / Ui_UpdateMainDialog::setupUi
 // are first-party FUNCTION (-O2); moc qt_static_metacall rows in
 // ff_batch9_moc23.cpp (0x0026cf78 RELOC + 0x0026d004 EXACT) are likewise
