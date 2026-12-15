@@ -57,6 +57,7 @@
 #include <QtGui/QWidget>
 #include <QtGui/QDialog>
 #include <QtCore/QString>
+#include <QtCore/QDebug>
 #define FF_MOC12_REAL_QT 1
 #else
 struct QMetaObject {
@@ -239,4 +240,86 @@ void LcdProtect::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, 
     }
 }
 static QString ICON_PATH = QString(":/res/icon/");
+
+// ------------------------------------------------------------------
+// Dialog D1 candidates from in-scope skeletons (confirmDialog.cpp/
+// showFirmwareLogs.cpp/polarConfig.cpp; cf. ff_batch11_kb_temp.cpp
+// dialog D1 pattern). Staged copies anchored below but unbound:
+// D1 @0x000d04e8/0x00184ba8/0x0015ca28 have no toml rows (only D0
+// thunks bound in ff_batch7_dtors.cpp), so rebrew skips them
+// (SKIP no SIZE) until the toml lane registers SIZE/cflags.
+// Real-Qt branch only (qDebug stream
+// PLTs _Znwj/QTextStream-fromAscii/ls-Ec/ls-QString/dtor + QString
+// free; stub branch has no QDebug). Layouts are disassembly-pinned:
+// ConfirmDialog ui@+0x14 delete + instConfirmDialog=0 @0x6a1de0;
+// ShowFirmwareLogs ui@+0x14 delete, QString@+0x18 detach (dtor
+// cleanup after ui delete), instShowFirmwareLogs=0 @0x6a21d0;
+// PolarConfig instPolarConfig->close() if set @0x6a1de0 then =0,
+// ui@+0x14 delete, QString@+0x24/@+0x20 detach in that order,
+// instPolarConfig=0 @0x6a2128. Strings verified in .rodata:
+// confirmDialog.cpp/~ConfirmDialog @0x3a9b78/0x3a9898,
+// showFirmwareLogs.cpp/~ShowFirmwareLogs @0x3ba748/0x3ba29c,
+// polarConfig.cpp/~PolarConfig @0x3b5bc0/0x3b596c (__func__ objects).
+// PolarConfig's close target: disasm loads [0x6a1de0] (the
+// instConfirmDialog slot address) before calling QWidget::close
+// (PLT 0x2fa00) and zeroing [r4,#0]; modelled verbatim below
+// pending toml-lane adjudication of the shared slot spelling.
+// Candidate sizes at project -O2 real-Qt: 472/484/532B vs stock
+// 416/448/496B (ff_batch11_kb_temp ErrorDialog precedent: 452 vs
+// 416B) -- delta is the full EH landing-pad tail (__cxa_begin/end
+// catch) stock lacks; -fno-exceptions gives 396/428/476B. Neither
+// spelling promotes until the toml lane registers flags.
+struct Ui_ConfirmDialog {};
+struct Ui_ShowFirmwareLogs {};
+struct Ui_PolarConfig {};
+class ConfirmDialog : public QDialog {
+public:
+    Ui_ConfirmDialog *ui; // +0x14
+    static ConfirmDialog *instConfirmDialog;
+    virtual ~ConfirmDialog();
+};
+class ShowFirmwareLogs : public QDialog {
+public:
+    Ui_ShowFirmwareLogs *ui; // +0x14
+    QString m_logText;       // +0x18 (detach cleanup in D1 tail)
+    static ShowFirmwareLogs *instShowFirmwareLogs;
+    virtual ~ShowFirmwareLogs();
+};
+class PolarConfig : public QDialog {
+public:
+    Ui_PolarConfig *ui;      // +0x14
+    void *pad_18_1c[2];      // +0x18, +0x1c
+    QString m_text20;        // +0x20 (detached second)
+    QString m_text24;        // +0x24 (detached first)
+    static PolarConfig *instPolarConfig;
+    virtual ~PolarConfig();
+};
+// ADDRESS: FIRMWAREEXE 0x000d04e8
+// SYMBOL: _ZN13ConfirmDialogD1Ev
+ConfirmDialog::~ConfirmDialog()
+{
+    qDebug() << "../source/dialog/confirmDialog.cpp" << "~ConfirmDialog";
+    delete ui;
+    instConfirmDialog = 0;
+}
+// ADDRESS: FIRMWAREEXE 0x00184ba8
+// SYMBOL: _ZN16ShowFirmwareLogsD1Ev
+ShowFirmwareLogs::~ShowFirmwareLogs()
+{
+    qDebug() << "../source/dialog/showFirmwareLogs.cpp" << "~ShowFirmwareLogs";
+    delete ui;
+    instShowFirmwareLogs = 0;
+}
+// ADDRESS: FIRMWAREEXE 0x0015ca28
+// SYMBOL: _ZN11PolarConfigD1Ev
+PolarConfig::~PolarConfig()
+{
+    qDebug() << "../source/UI/polarConfig.cpp" << "~PolarConfig";
+    if (ConfirmDialog::instConfirmDialog) {
+        ConfirmDialog::instConfirmDialog->close();
+        ConfirmDialog::instConfirmDialog = 0;
+    }
+    delete ui;
+    instPolarConfig = 0;
+}
 #endif
