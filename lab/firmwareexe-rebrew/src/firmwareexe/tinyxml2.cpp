@@ -14,8 +14,12 @@
 // XMLText, XMLComment, XMLDeclaration, XMLUnknown, XMLAttribute,
 // XMLElement, XMLDocument): 55 ADDRESS anchors verified EXACT/RELOC
 // by `rebrew test src/firmwareexe/tinyxml2.cpp --no-promote`.
-// Consolidation recheck 2026-12-14 (rebrew 6.154.0): no body can move
-// in without creating a duplicate definition or orphaning a toml row.
+// Consolidation recheck 2026-12-15 (rebrew 6.154.0, overlay set;
+// planner `consolidate --filter tinyxml2`: 355 matched, 147 movable,
+// 68 sourceless LIBRARY, 4 cflags variants all -O0): no body can move
+// in without copying it (rehome dry-run: this TU "does not define"
+// each sibling symbol) while the sibling anchor stays, i.e. a
+// duplicate VA definition + orphaned toml row.
 // tinyxml2_extra.cpp / lib_batch7_tinyxml2.cpp share flags
 // (-O0 -std=gnu++11 -fno-exceptions, bound rows verified RELOC/EXACT
 // in place) but are separate TUs in this run's scope: their bodies

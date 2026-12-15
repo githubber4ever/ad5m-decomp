@@ -50,14 +50,18 @@ typedef char ZErrmsgSizePin[sizeof(z_errmsg) == 40 ? 1 : -1];
 // zlibVersion (0x2a61f0, 0xa B) and zError (0x2a6200, 0x12 B), whose
 // bodies live in lib_batch7_zlib_minizip.c (with zcalloc/zcfree at
 // 0x002a6214/0x002a621c; bound there at -O2, LIBRARY, RELOC).
-// Consolidation recheck 2026-12-14 (rebrew 6.154.0, toolchain overlay
-// set): rebind of each sibling VA here still fails dry-run with
-// "must compile one unambiguous definition of '<name>'" while the
-// sibling body stays in lib_batch7_zlib_minizip.c, `source rehome`
-// would write rebrew-functions.toml (outside writable scope), and
-// lib_batch7_zlib_minizip.c itself is outside this lane's writable
-// scope; the five-function zutil.c TU therefore stays split until
-// both files move together in one toml-lane change.
+// Consolidation recheck 2026-12-15 (rebrew 6.154.0, toolchain overlay
+// set; planner `consolidate --filter zutil`: 5 matched, 4 movable,
+// 1 already home, all -O2): `source rehome
+// 0x002a61f0=src/firmwareexe/zutil.c --dry-run` errors "does not
+// define zlibVersion" (and likewise for the other three sibling
+// VAs) because the bodies are not in this TU; copying them in
+// would duplicate the four VAs anchored in
+// lib_batch7_zlib_minizip.c. The toml rehome that would finish
+// the merge lies outside this lane's writable scope, and
+// lib_batch7_zlib_minizip.c itself is outside scope; the
+// five-function zutil.c TU therefore stays split until both
+// files move together in one toml-lane change.
 
 // ADDRESS: FIRMWAREEXE 0x002a61fc
 // SYMBOL: zlibCompileFlags
