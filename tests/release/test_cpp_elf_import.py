@@ -503,6 +503,15 @@ def test_next_candidate_queue_filters_library_and_clusters() -> None:
         "AlibabaCloud::OSS::Client::getBucket()",
         "virtual thunk to mqtt::async_client::set_callback(mqtt::callback&)",
         "__static_initialization_and_destruction_0(int, int)",
+        # Return-type-prefixed / owner-less LIBRARY helpers in firmwareExe
+        # (matched Qt 4.8.6 / libstdc++ rows): multi-word return type
+        # defeats single-strip owner parsing; free helpers have no owner.
+        "unsigned int const& std::max<unsigned int>(unsigned int const&, unsigned int const&)",
+        "qStringComparisonHelper(QString const&, char const*)",
+        "operator+(QString const&, char const*)",
+        "void* qMetaTypeConstructHelper<std::basic_string<char, std::char_traits<char>, std::allocator<char> > >(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const*)",
+        "void qMetaTypeDeleteHelper<std::basic_string<char>*>(std::basic_string<char>*)",
+        "__gthread_active_p()",
     ):
         assert mod._is_library_demangled(lib), lib
     for fp in (
@@ -513,6 +522,14 @@ def test_next_candidate_queue_filters_library_and_clusters() -> None:
         "PolarClient::polarCloudStop()",
         "strToUtf_8(QString const&)",
         "getEtcMacAddress()",
+        # First-party free functions taking Qt args must not be read as
+        # Qt-owned from their last argument type (firmwareExe common.cpp /
+        # hotPlug.cpp unmatched FUNCTION candidates).
+        "ParseXYZEFField(QString, QString)",
+        "read3mfConfig(QString, QMap<int, MFConfig>&)",
+        "getMountPoint(QString const&, QString&)",
+        "mountDev(QString const&, QString&)",
+        "createQrenCode(QString, int)",
     ):
         assert not mod._is_library_demangled(fp), fp
     assert mod._is_library_tu("instances.cpp")

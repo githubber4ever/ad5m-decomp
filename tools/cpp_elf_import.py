@@ -500,11 +500,66 @@ def _is_library_demangled(demangled: str, symbol: str = "") -> bool:
     if symbol.startswith("_Z") and dm == symbol:
         return True
     owner = _demangled_owner(dm) or ""
-    # Return-type prefixed: "void std::vector<...>::_M_emplace_back_aux"
-    # _demangled_owner already strips one leading return type at depth 0,
-    # but free-function templates keep the owner in the head; fall through
-    # to prefix checks on the whole string as well.
-    for cand in (owner, dm):
+    # Effective owner: _demangled_owner strips one leading return type at
+    # depth 0, but multi-word returns ("unsigned int const& std::max<...>")
+    # leave a prefix on the owner and free-function templates have no
+    # owner at all. Normalise both before the prefix/exact/Qt checks:
+    # strip leading return-type words from the owner, and for owner-less
+    # names take the function head (text before the depth-0 "(" that
+    # _demangled_owner already located) minus any return type.
+    eff_owner = owner
+    while " " in eff_owner:
+        # Owner has no depth-0 space for a plain class (template args are
+        # at depth >0), so a depth-0 space separates return type(s);
+        # multi-word returns need repeated stripping ("unsigned int
+        # const& std::max" -> "std" after two rounds).
+        depth = 0
+        cut = -1
+        for i, ch in enumerate(eff_owner):
+            if ch == "<":
+                depth += 1
+            elif ch == ">":
+                depth = max(0, depth - 1)
+            elif ch == " " and depth == 0:
+                cut = i
+                break
+        if cut == -1:
+            break
+        eff_owner = eff_owner[cut + 1 :]
+    if eff_owner:
+        cands = (eff_owner,)
+    else:
+        # Free function: function name is the last word of the head.
+        # Qt/stl free helpers (qMetaType*Helper, operator+, std::max) must
+        # not be inferred from *argument* types: taking the text after
+        # the last space of the whole demangled string misreads
+        # getMountPoint(QString const&, QString&) as a QString owner.
+        depth = 0
+        paren = len(dm)
+        for i, ch in enumerate(dm):
+            if ch == "<":
+                depth += 1
+            elif ch == ">":
+                depth = max(0, depth - 1)
+            elif ch == "(" and depth == 0:
+                paren = i
+                break
+        head = dm[:paren]
+        # Function name: last depth-0 word of the head (return type may
+        # be "void*", "unsigned int const&", ...; template args may
+        # contain spaces at depth >0, e.g. qMetaTypeConstructHelper<T>).
+        depth = 0
+        last_space = -1
+        for i, ch in enumerate(head):
+            if ch == "<":
+                depth += 1
+            elif ch == ">":
+                depth = max(0, depth - 1)
+            elif ch == " " and depth == 0:
+                last_space = i
+        fname = head[last_space + 1 :].strip() if last_space != -1 else head.strip()
+        cands = (fname, head.strip())
+    for cand in cands:
         if cand.startswith(_LIBRARY_OWNER_PREFIXES):
             return True
         if cand in _LIBRARY_OWNER_EXACT:
@@ -513,21 +568,28 @@ def _is_library_demangled(demangled: str, symbol: str = "") -> bool:
         # First-party FlashForge classes never start with Q followed by
         # uppercase except the Qt library itself (QrencodeApp is Q+r —
         # lowercase second letter, correctly kept first-party).
-        # Leaf is at ::-depth 0; rsplit on raw text would take the last
-        # template argument (QList<WIFINAMESPACE::WifiInfo*> -> "WifiInfo*>").
-        # Take the text before the first "<" or "::" at depth 0 instead.
+        # Only the owner (or a qualified free-function head) counts —
+        # never an argument type. Leaf is before "<"/"::" at depth 0.
         leaf = cand
         for sep in ("<", "::"):
             idx = leaf.find(sep)
             if idx != -1:
                 leaf = leaf[:idx]
         leaf = leaf.strip()
-        # Drop a leading return type ("void QList<...>" style owners are
-        # already stripped by _demangled_owner; dm may still carry it).
-        if " " in leaf:
-            leaf = leaf.rsplit(" ", 1)[-1]
         if len(leaf) >= 2 and leaf[0] == "Q" and leaf[1].isupper():
             return True
+    # Owner-less Qt/libstdc++ free helpers whose names are unambiguous
+    # library internals (matched LIBRARY rows in firmwareExe).
+    head0 = cands[0] if cands else ""
+    if head0.startswith(("qMetaType", "qStringComparisonHelper", "__gthread_", "__cxa_", "__aeabi_")):
+        return True
+    if head0.startswith("operator") and "QString" in dm:
+        return True
+    if "::" in (cands[-1] if cands else ""):
+        qualified = cands[-1]
+        for pref in _LIBRARY_OWNER_PREFIXES:
+            if qualified.startswith(pref) or f" {pref}" in qualified:
+                return True
     if dm.startswith(("RTMP_", "QRcode_", "qrencode_", "deflate", "inflate")):
         return True
     # paho MQTT C free functions (MQTTAsync_create, MQTTClient_publish...)
