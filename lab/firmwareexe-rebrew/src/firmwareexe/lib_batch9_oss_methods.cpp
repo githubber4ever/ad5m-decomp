@@ -180,6 +180,17 @@ const int ARG_ERROR_CHECK_POINT_DIR_NONEXIST = 101031;
 const int ARG_ERROR_PATH_NOT_SUPPORT_WSTRING_TYPE = 101068;
 const int ARG_ERROR_LIVECHANNEL_BAD_CHANNELNAME_PARAM = 101047;
 const int32_t PartSizeLowerLimit = 100 * 1024; // Const.h
+// .symtab: each ARG_ERROR_* / PartSizeLowerLimit is a LOCAL 4B
+// OBJECT in .rodata (sec 15, internal-linkage const int above).
+typedef char arg_error_size_must_be_4B[
+    (sizeof(ARG_ERROR_BUCKET_NAME) == 4 &&
+     sizeof(ARG_ERROR_OBJECT_NAME) == 4 &&
+     sizeof(ARG_ERROR_CHECK_PART_SIZE_LOWER) == 4 &&
+     sizeof(ARG_ERROR_CHECK_THREAD_NUM_LOWER) == 4 &&
+     sizeof(ARG_ERROR_CHECK_POINT_DIR_NONEXIST) == 4 &&
+     sizeof(ARG_ERROR_PATH_NOT_SUPPORT_WSTRING_TYPE) == 4 &&
+     sizeof(ARG_ERROR_LIVECHANNEL_BAD_CHANNELNAME_PARAM) == 4 &&
+     sizeof(PartSizeLowerLimit) == 4) ? 1 : -1];
 
 // ModelError.h: GetModelErrorMsg(int) returns a const char*
 // (string literal / per-code message); OssRequest.cc

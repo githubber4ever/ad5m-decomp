@@ -665,6 +665,14 @@ std::string Config::DEFAULT_BOOTSTRAP_URL;
 std::string Config::DEFAULT_PLATFORM_APP_URL;
 std::string Config::DEFAULT_PLATFORM_HEALTHX_URL;
 std::string Config::TEST_PLATFORM_APP_URL;
+// .symtab: each Config URL static above is a 4B OBJECT (.bss);
+// std::string is 4B under Linaro 4.9.4 ARM32 (single ptr).
+typedef char Config_url_static_size_must_be_4B[
+    (sizeof(Config::TEST_BOOTSTRAP_URL) == 4 &&
+     sizeof(Config::DEFAULT_BOOTSTRAP_URL) == 4 &&
+     sizeof(Config::DEFAULT_PLATFORM_APP_URL) == 4 &&
+     sizeof(Config::DEFAULT_PLATFORM_HEALTHX_URL) == 4 &&
+     sizeof(Config::TEST_PLATFORM_APP_URL) == 4) ? 1 : -1];
 
 // ADDRESS: FIRMWAREEXE 0x000ecc30
 // SYMBOL: _ZN6Config15getBootstrapUrlEv

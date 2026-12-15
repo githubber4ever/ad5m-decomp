@@ -212,6 +212,10 @@ public:
     // Declared-only (canonical moc_meta_object.cpp): stock
     // _ZN12SetFanDialog16staticMetaObjectE @0x3e19e8, 16B .rodata.
     static const QMetaObject staticMetaObject;
+    // .symtab: _ZN12SetFanDialog16staticMetaObjectE 16B OBJECT
+    // .rodata sec15; QMetaObject is 4 ptrs (super/stringdata/data/
+    // extradata) = 16B.
+    typedef char staticMetaObject_size_must_be_16B[(sizeof(staticMetaObject) == 16) ? 1 : -1];
     Ui::SetFanDialog *ui; // +0x14 (ctor str [this,#20] @0x19a9d4)
     // +0x18: ctor strb 0,[this,#24] @0x19ab34 (1B zero-init slot,
     // semantic name unattested in any TU/.symtab -- keep pad name,
