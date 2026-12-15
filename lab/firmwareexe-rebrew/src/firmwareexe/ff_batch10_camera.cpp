@@ -39,11 +39,11 @@ static const char *__attribute__((used)) s_camera10_rodata_anchor_fn() { return 
 // 7 RELOC (164/296/262/420/504/548/564B) pre-2026-12-15 additions.
 // The last 3 (startCaptureImageError 0x21f4a8 672B,
 // getCameraFrameFormat 0x21f748 972B, setCameraFrameFormat
-// 0x21fb14 476B; sizes vs firmwareExe .symtab FUNC rows) are
-// ADDRESS-only pending SIZE register backfill (no toml rows) by
-// the toml-owning lane: startCaptureImageError was verified
-// RELOC via one-off --symbol/--size/--cflags Qt-include test
-// 2026-12-15; getCameraFrameFormat SYMBOL corrected to the
+// 0x21fb14 476B; sizes vs firmwareExe .symtab FUNC rows) now
+// carry toml rows via `rebrew test --va/--size/--cflags`
+// (Qt-include flags): startCaptureImageError RELOC 672B;
+// getCameraFrameFormat/setCameraFrameFormat SIZE_MISMATCH with
+// blockers recorded (see rebrew-functions.toml). SYMBOL corrected to the
 // symtab spelling _ZN11InputCamera20... (this TU formerly
 // spelled 19..., not in .symtab, so no object symbol ever
 // matched) and its first qCritical removed -- stock 0x21f748
