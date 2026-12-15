@@ -5,6 +5,6 @@
  * not RELOC-promotable from that TU); only the _GLOBAL__sub_I
  * initializer remains listed here.) */
 
-// ADDRESS: 0x00039bb0
+// ADDRESS: FIRMWAREEXE 0x00039bb0
 // SYMBOL: _GLOBAL__sub_I__ZN11FlashClient18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 // DEMANGLED: _GLOBAL__sub_I__ZN11FlashClient18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv  (54 B)

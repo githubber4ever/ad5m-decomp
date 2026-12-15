@@ -15,34 +15,34 @@
  * str r0,[r5,#0x1c] @0x18979c after QString::toFloat on the "Z:"
  * field; on_Point_clicked @0x18a098 same), m_timer+0x20, sizeof 0x24. */
 
-// ADDRESS: 0x00038018
+// ADDRESS: FIRMWAREEXE 0x00038018
 // SYMBOL: _GLOBAL__sub_I__ZN12WeightAdjust16instWeightAdjustE
 // DEMANGLED: _GLOBAL__sub_I__ZN12WeightAdjust16instWeightAdjustE  (148 B)
 
-// ADDRESS: 0x00189850
+// ADDRESS: FIRMWAREEXE 0x00189850
 // SYMBOL: _ZN12WeightAdjust14getWeightValueEv
 // DEMANGLED: WeightAdjust::getWeightValue()  (292 B)
 
-// ADDRESS: 0x00189978
+// ADDRESS: FIRMWAREEXE 0x00189978
 // SYMBOL: _ZN12WeightAdjust13on_H1_clickedEv
 // DEMANGLED: WeightAdjust::on_H1_clicked()  (368 B)
 
-// ADDRESS: 0x00189d70
+// ADDRESS: FIRMWAREEXE 0x00189d70
 // SYMBOL: _ZN12WeightAdjust17on_moveUp_clickedEv
 // DEMANGLED: WeightAdjust::on_moveUp_clicked()  (808 B)
 
-// ADDRESS: 0x0018a298
+// ADDRESS: FIRMWAREEXE 0x0018a298
 // SYMBOL: _ZN12WeightAdjust19on_moveDown_clickedEv
 // DEMANGLED: WeightAdjust::on_moveDown_clicked()  (812 B)
 
-// ADDRESS: 0x0018a5c4
+// ADDRESS: FIRMWAREEXE 0x0018a5c4
 // SYMBOL: _ZN12WeightAdjustD2Ev
 // DEMANGLED: WeightAdjust::~WeightAdjust()  (432 B)
 
-// ADDRESS: 0x0018a798
+// ADDRESS: FIRMWAREEXE 0x0018a798
 // SYMBOL: _ZN12WeightAdjustC1EP7QWidget
 // DEMANGLED: WeightAdjust::WeightAdjust(QWidget*)  (948 B)
 
-// ADDRESS: 0x0018ab4c
+// ADDRESS: FIRMWAREEXE 0x0018ab4c
 // SYMBOL: _ZN15Ui_WeightAdjust7setupUiEP7QDialog
 // DEMANGLED: Ui_WeightAdjust::setupUi(QDialog*)  (3428 B)
