@@ -70,13 +70,17 @@ public:
     // slot[51] @ 0x00030ac8: QWidget::fontChange(QFont const&)
     // slot[52] @ 0x0002e714: QWidget::windowActivationChange(bool)
     // slot[53] @ 0x00031838: QWidget::languageChange()
-    // secondary vtable (QObject subobject -8) @ _ZTV+0xe8: offset
-    // 0xfffffff8, _ZTI12LoadFilament @0x003db8f0,
-    // _ZThn8_N12LoadFilamentD1Ev @0x0011bb44,
-    // _ZThn8_N12LoadFilamentD0Ev @0x0011bb60,
-    // _ZThn8_NK7QWidget7devTypeEv @0x0002e6e4,
-    // _ZThn8_NK7QWidget11paintEngineEv @0x0002ebb8,
-    // _ZThn8_NK7QWidget6metricEN12QPaintDevice17PaintDeviceMetricE @0x000303e8
+    // Secondary QPaintDevice vtable (offset-to-top -8, for the
+    // QWidget subobject at +8; _ZTV12LoadFilament @0x003db900
+    // 252B OBJECT sec15 (.rodata) = 8B header + 54 primary +
+    // 8B secondary header @ _ZTV+0xe0 + 5 entries @ _ZTV+0xe8):
+    // slot[54] @ 0xfffffff8: <secondary vtable: offset-to-top -8>
+    // slot[55] @ 0x003db8f0: _ZTI12LoadFilament
+    // slot[56] @ 0x0011bb44: non-virtual thunk to LoadFilament::~LoadFilament() [D1] (_ZThn8_N12LoadFilamentD1Ev)
+    // slot[57] @ 0x0011bb60: non-virtual thunk to LoadFilament::~LoadFilament() [D0] (_ZThn8_N12LoadFilamentD0Ev)
+    // slot[58] @ 0x0002e6e4: non-virtual thunk to QWidget::devType() const
+    // slot[59] @ 0x0002ebb8: non-virtual thunk to QWidget::paintEngine() const
+    // slot[60] @ 0x000303e8: non-virtual thunk to QWidget::metric(QPaintDevice::PaintDeviceMetric) const
 
     // --- Discovered methods (.symtab) ---
     // 0x0011a5fc (1384 B) _ZN12LoadFilament16showFilamentTypeE13Filament_Typeb

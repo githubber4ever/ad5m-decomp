@@ -83,13 +83,17 @@ public:
     // slot[54] @ 0x00030754: QDialog::done(int)
     // slot[55] @ 0x0002f3a8: QDialog::accept()
     // slot[56] @ 0x0002f8fc: QDialog::reject()
-    // secondary vtable (QObject subobject -8) @ _ZTV+0x108: offset
-    // 0xfffffff8, _ZTI16UpdateMainDialog @0x003dfdf0,
-    // _ZThn8_N16UpdateMainDialogD1Ev @0x001826bc,
-    // _ZThn8_N16UpdateMainDialogD0Ev @0x001826d8,
-    // _ZThn8_NK7QWidget7devTypeEv @0x0002e6e4,
-    // _ZThn8_NK7QWidget11paintEngineEv @0x0002ebb8,
-    // _ZThn8_NK7QWidget6metricEN12QPaintDevice17PaintDeviceMetricE @0x000303e8
+    // Secondary QPaintDevice vtable (offset-to-top -8, for the
+    // QWidget subobject at +8; _ZTV16UpdateMainDialog @0x003dfe00
+    // 264B OBJECT sec15 (.rodata) = 8B header + 57 primary +
+    // 8B secondary header @ _ZTV+0xec + 5 entries @ _ZTV+0xf4):
+    // slot[57] @ 0xfffffff8: <secondary vtable: offset-to-top -8>
+    // slot[58] @ 0x003dfdf0: _ZTI16UpdateMainDialog
+    // slot[59] @ 0x001826bc: non-virtual thunk to UpdateMainDialog::~UpdateMainDialog() [D1] (_ZThn8_N16UpdateMainDialogD1Ev)
+    // slot[60] @ 0x001826d8: non-virtual thunk to UpdateMainDialog::~UpdateMainDialog() [D0] (_ZThn8_N16UpdateMainDialogD0Ev)
+    // slot[61] @ 0x0002e6e4: non-virtual thunk to QWidget::devType() const
+    // slot[62] @ 0x0002ebb8: non-virtual thunk to QWidget::paintEngine() const
+    // slot[63] @ 0x000303e8: non-virtual thunk to QWidget::metric(QPaintDevice::PaintDeviceMetric) const
 
     // --- Discovered methods (.symtab) ---
     // 0x001818c0 (468 B) _ZN16UpdateMainDialog14updateProgressEv
