@@ -19,6 +19,11 @@
 // TU (inflate.c, -O3, 8 LIBRARY EXACT rows); sibling zlib TUs
 // (crc32/adler32/zutil/minizip) are distinct STT_FILEs at other
 // flags -- merging them here would mix -O3 with -O0/-O2. No move.
+// LIBRARY re-probe 2026-12-15 (rebrew 6.154.0, --dry-run --json):
+// third_party/zlib -O3 matched=29 (13 EXACT + 16 RELOC, 15392B),
+// all already LIBRARY, 0 new; minizip zip.c 44/-O0, unzip.c 34/-O0,
+// ioapi.c 16/-O0 likewise all already LIBRARY. The 8 rows here
+// stay LIBRARY zlib 1.2.11 (inflate.c), never FUNCTION.
 
 #include <stddef.h>
 #include <stdint.h>

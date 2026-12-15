@@ -26,6 +26,12 @@
 // dry-runs zlib 29/-O3, libqrencode 32/-O2, librtmp 56/-O2,
 // paho-mqtt-c 156/-O3 -fPIC -- all already LIBRARY) touch none of
 // this TU's VAs. Do not hand-edit toml.
+// Re-verified 2026-12-15 (rebrew 6.154.0, --dry-run --json):
+// minizip zip.c 44/-O0, unzip.c 34/-O0, ioapi.c 16/-O0, tinyxml2.cpp
+// 357/-O0 -fPIC, jsoncpp.cpp 1189/-O0 -fPIC, paho-mqtt-cpp
+// async_client.cpp 86/-O3 -fPIC -std=gnu++11 -- all already
+// LIBRARY, 0 new; none touch this TU's VAs. Qt 4.8.6 is DT_NEEDED
+// (moc stubs declaration-only), never LIBRARY here.
 // (moc_metacall.cpp outside this pass's owned files), so keep split.
 // The stock moc_guiderStart TU (STT_FILE moc_guiderStart.cpp,
 // readelf-verified 2026-12-14: metaObject @0x0026d3a8 through

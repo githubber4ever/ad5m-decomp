@@ -47,6 +47,13 @@
 // splitting by upstream TU is unverifiable from the binary; the
 // -fPIC (lib_batch9_oss_dtors_pic.cpp) and D0
 // (lib_batch8_oss_dtors.cpp) splits stay separate. No move.
+// LIBRARY re-probe 2026-12-15 (rebrew 6.154.0, --dry-run --json):
+// aliyun-oss-sdk single-TU probe (model/Bucket.cc -O0 -fPIC
+// -fno-exceptions) matched its 2 D1 rows here, already LIBRARY;
+// sibling probes tinyxml2.cpp 357/-O0 -fPIC and jsoncpp.cpp
+// 1189/-O0 -fPIC likewise all already LIBRARY, 0 new. The 25 rows
+// here stay LIBRARY aliyun-oss-cpp-sdk (master), never FUNCTION;
+// caseInsensitive/caseSensitiveLess stay declaration-only (above).
 
 namespace AlibabaCloud {
 namespace OSS {

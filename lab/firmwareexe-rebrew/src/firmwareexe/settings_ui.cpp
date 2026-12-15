@@ -80,6 +80,15 @@
 // and the block must stay first here for the IPA .part.0 clone
 // (see definition below); Settings remainder in ff_batch9/11
 // likewise outside scope. No VA moved, no duplicate anchors.
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run --json): zero
+// LIBRARY rows bound here (34 FUNCTION rows above). Toolchain
+// archives: libstdc++.a 5/170B already LIBRARY, libgcc.a/libsupc++.a
+// 0, libc_nonshared.a 5/96B untomled (CRT stubs, toml-lane only);
+// upstream probes zlib 29/-O3, libqrencode 32/-O2, librtmp 56/-O2,
+// paho-mqtt-c 156/-O3 -fPIC, minizip 44+34+16/-O0, tinyxml2
+// 357/-O0 -fPIC, jsoncpp 1189/-O0 -fPIC, paho-mqtt-cpp
+// async_client.cpp 86/-O3 -fPIC -std=gnu++11 -- all already
+// LIBRARY, 0 new, none touch this TU's VAs. Do not hand-edit toml.
 #if 0
 #include <QtCore/QString>
 #include <QtCore/QMetaObject>
