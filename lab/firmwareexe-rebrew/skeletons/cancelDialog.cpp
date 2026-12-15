@@ -1,7 +1,7 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'cancelDialog.cpp'
  * Total: 10 funcs (4,404 B), unmatched: 5 funcs */
 // Canonical: include/classes/CancelDialog.h. Unmatched here (no
-// toml binding for any VA below, checked 2026-12-14); CancelDialog
+// toml binding for any VA below, rechecked 2026-12-15); CancelDialog
 // decls/bodies are split across print_ui.cpp/ff_batch7_ui2.cpp/
 // moc_* stubs. Do not implement here without toml rebind (rehome
 // truncates C++ names, see ff_batch9_app_o2c.cpp).

@@ -3,7 +3,7 @@
 // Third-party boost::regex (cf. lib_batch8_oss_dtors.cpp): upstream
 // Boost 1.58.0 headers (boost/regex.hpp); do not redeclare
 // mem_block_cache ad-hoc. No toml row exists for any VA below
-// (checked 2026-12-14; the sole boost row in this VA cluster,
+// (rechecked 2026-12-15; the sole boost row in this VA cluster,
 // _ZThn16_..._D1Ev @0x002a24f4, is bound separately). No Boost
 // headers are staged in this repo (third_party/ has no boost/
 // submodule; build/upstream-libs/ has only qt-4.8.6), so matching

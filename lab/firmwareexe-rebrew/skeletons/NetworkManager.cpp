@@ -6,7 +6,8 @@
 // with RequestParam) lives in ff_batch10_o0_sdk2.cpp and is a different class.
 // Unmatched here: ::NetworkManager::post @0x002cac6c, ::download @0x002cae28
 // (curl -O0 cluster, cf. get). Do not redeclare ad-hoc here.
-// No toml row exists for any VA below (checked 2026-12-14): the
+// No toml row exists for any VA below (rechecked 2026-12-15;
+// libstdc++.a --dry-run: 5 matches, none at these VAs): the
 // __normal_iterator operator++/operator-> rows (@0x002cb05c/@0x002cb08c)
 // are libstdc++ weak instantiations unmatched by the
 // match-lib --archive libstdc++.a dry-run, so they carry no LIBRARY

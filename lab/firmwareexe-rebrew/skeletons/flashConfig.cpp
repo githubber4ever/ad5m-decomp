@@ -2,7 +2,8 @@
  * Total: 11 funcs (8,138 B), unmatched: 6 funcs */
 // Canonical: include/classes/FlashConfig.h.
 // Note: _M_dispose .part.0 @0x00032804 below is a libstdc++ clone,
-// not FlashConfig; it has no toml row (checked 2026-12-14). Sibling
+// not FlashConfig; it has no toml row (rechecked 2026-12-15 vs
+// libstdc++.a --dry-run: .part.2/.part.3 match, .part.0 does not). Sibling
 // clones at other VAs are LIBRARY rows in rebrew-functions.toml
 // (e.g. .part.2 @0x33054, .part.0 @0x330a0, .part.3 @0x33184), but
 // this VA matched no archive member, so it stays unmatched here.

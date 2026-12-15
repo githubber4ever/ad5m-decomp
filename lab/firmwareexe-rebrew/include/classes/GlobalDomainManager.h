@@ -28,11 +28,17 @@ public:
     // sigDomainChanged(0)/sigAccountCleared(1). Declared-only here.
     static const QMetaObject staticMetaObject;
     // Canonical layout (global_domain_manager.cpp, sole ctor def;
-    // ff_batch10_net_cloud.cpp defines no GlobalDomainManager bodies
-    // for the ctor or the rows below -- verified 2026-12-14 against
-    // rebrew-functions.toml: only nextRandom/calcNextRefreshMs/
-    // ~GlobalDomainManager/stop/start carry bound rows, the rest are
-    // scaffold-only declarations; real Qt QObject base ends +0x08):
+    // verified 2026-12-15 against rebrew-functions.toml: bound
+    // file= rows are setDeviceInfo/isLanded/getApiDomain/
+    // sleepUntilDue (ff_batch11_serial_app.cpp), calcNextRefreshMs/
+    // ~GlobalDomainManager D2 (ff_batch10_net_cloud.cpp),
+    // nextFailBackoffMs (global_domain_manager.cpp), D0
+    // (ff_batch7_dtors.cpp), domainThread (ff_batch7_net.cpp) and
+    // the five moc_* rows; ctor/isPullDue/nextRandom carry only
+    // sourceless partial rows (no file= binding); getDomains/
+    // parseDomainResponse/stop/start/doPullOnce/threadLoop and
+    // the remaining methods below have no toml row at all;
+    // real Qt QObject base ends +0x08):
     // m_stop+0x08, m_thread+0x0c, m_threadStarted +0x10, m_mutex+0x14,
     // strings +0x18..+0x24 (m_deviceId via "sn=" @0x1e3116, m_model via
     // "model=" @0x1e2b7e, m_fwVersion via "fw_version=" @0x1e2bda; +0x18

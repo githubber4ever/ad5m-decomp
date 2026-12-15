@@ -6,7 +6,7 @@
 // init (80B) + STL clone, no free-standing definition here.
 // The STL clone (_M_dispose .part.0 @0x0027038c) is a libstdc++
 // instantiation, not an OrcaServer body; no toml row exists for
-// this VA (checked 2026-12-14); cf. flashConfig.cpp.
+// this VA (rechecked 2026-12-15 vs libstdc++.a --dry-run); cf. flashConfig.cpp.
 #include "classes/OrcaServer.h"
 
 // ADDRESS: 0x0003a8a4
