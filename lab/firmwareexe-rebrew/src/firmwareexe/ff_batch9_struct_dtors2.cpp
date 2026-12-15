@@ -23,6 +23,7 @@ struct CameraRun {
     int m_fd;          // +0x04
     ~CameraRun();
 };
+typedef char CameraRun_size_must_be_0x08[sizeof(CameraRun) == 0x08 ? 1 : -1];
 // ADDRESS: FIRMWAREEXE 0x000f83bc
 // SYMBOL: _ZN9CameraRunD1Ev
 CameraRun::~CameraRun() {}
@@ -69,6 +70,7 @@ struct StatusDetail {
     int estimateLengthRight;       // +0x68
     int estimateLengthLeft;        // +0x6c (sizeof = 0x70, ff_batch8_structs.cpp)
 };
+typedef char StatusDetail_size_must_be_0x70[sizeof(StatusDetail) == 0x70 ? 1 : -1];
 
 struct PrinterStatus {
     std::string registrationCode;  // +0x00 (status2json @0x002c875c)
@@ -82,6 +84,7 @@ struct PrinterStatus {
     std::string snapshot;          // +0x8c (sizeof = 0x90)
     ~PrinterStatus();
 };
+typedef char PrinterStatus_size_must_be_0x90[sizeof(PrinterStatus) == 0x90 ? 1 : -1];
 // ADDRESS: FIRMWAREEXE 0x0010afb4
 // SYMBOL: _ZN13PrinterStatusD1Ev
 PrinterStatus::~PrinterStatus() {}
@@ -107,6 +110,7 @@ struct AppPrintingInfo {
     std::string s5;      // +0x50 (s100)
     ~AppPrintingInfo();
 };
+typedef char AppPrintingInfo_size_must_be_0x54[sizeof(AppPrintingInfo) == 0x54 ? 1 : -1];
 // ADDRESS: FIRMWAREEXE 0x001d19e8
 // SYMBOL: _ZN15AppPrintingInfoD1Ev
 AppPrintingInfo::~AppPrintingInfo() {}

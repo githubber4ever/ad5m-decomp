@@ -78,6 +78,7 @@ public:
     FanRunInfo();
     ~FanRunInfo();
 };
+typedef char FanRunInfo_size_must_be_0x24[sizeof(FanRunInfo) == 0x24 ? 1 : -1];
 
 namespace std {
 template <>
