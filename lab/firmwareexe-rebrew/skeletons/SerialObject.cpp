@@ -1,7 +1,13 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'SerialObject.cpp'
- * Total: 117 funcs (96,210 B), unmatched: 50 funcs
+ * Total: 117 funcs (96,210 B), unmatched: 49 funcs
  * Canonical class layout: include/classes/SerialObject.h
- * (offset-verified RTTI/Qt-meta layout; use it, do not redeclare). */
+ * (offset-verified RTTI/Qt-meta layout; use it, do not redeclare).
+ * Consolidation note 2026-12-15: resumeBuild @0x000c1d10 (412B)
+ * now RELOC-matching anchored in src/firmwareexe/serial_object.cpp
+ * (real-Qt section, file test RELOC 412/412B); removed from the
+ * unmatched list below. Its toml row is still file-less
+ * (RELOC verdict only), so binding needs a toml-owner register,
+ * never a hand-edit. Remaining 49 stay unmatched. */
 
 // ADDRESS: FIRMWAREEXE 0x00036088
 // SYMBOL: _GLOBAL__sub_I__ZN12SerialObject5m_devE
@@ -154,10 +160,6 @@
 // ADDRESS: FIRMWAREEXE 0x000c1788
 // SYMBOL: _ZN12SerialObject25setRecoveryExcludeObjectsERK7QString
 // DEMANGLED: SerialObject::setRecoveryExcludeObjects(QString const&)  (1416 B)
-
-// ADDRESS: FIRMWAREEXE 0x000c1d10
-// SYMBOL: _ZN12SerialObject11resumeBuildEv
-// DEMANGLED: SerialObject::resumeBuild()  (412 B)
 
 // ADDRESS: FIRMWAREEXE 0x000c1eac
 // SYMBOL: _ZN12SerialObject10pauseBuildEv
