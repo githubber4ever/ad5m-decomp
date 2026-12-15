@@ -14,7 +14,9 @@ ROOT = Path(__file__).resolve().parents[2]
 def _has_binutils(prefix):
     # This gate runs gcc/objcopy/readelf; gcc alone is not sufficient
     # (a partial toolchain would fail mid-test instead of skipping).
-    return all(shutil.which(prefix + t) for t in ('gcc', 'objcopy', 'readelf'))
+    # An empty prefix must not pass: shutil.which('gcc') would find
+    # the host x86 binutils instead of skipping (cf. standby_twi gate).
+    return bool(prefix) and all(shutil.which(prefix + t) for t in ('gcc', 'objcopy', 'readelf'))
 
 
 def _find_cross():
