@@ -1,7 +1,51 @@
 // Qt 4.8.6 moc_preBuild.cpp — PreBuild::qt_static_metacall (recovered from staticMetaObject).
+// Re-verified 2026-12-15: recorded row @0x268a54 carries
+// -I../../build/upstream-libs/qt-4.8.6/include; plain -O2 dry-run
+// match-lib failed compile (QtCore/QObject missing). Fixed with the
+// __has_include stub fallback used by sibling moc TUs
+// (ff_batch7_moc/ff_batch9_moc04): real headers when -I present,
+// minimal stub otherwise so this TU compiles under both flag sets.
 
+#if defined(__has_include) && __has_include(<QtCore/QObject>) && __has_include(<QtCore/QString>)
 #include <QtCore/QObject>
 #include <QtCore/QString>
+#else
+struct QMetaObject {
+    const QMetaObject *superdata;
+    const char *stringdata;
+    const unsigned int *data;
+    const void *extradata;
+    enum Call {
+        InvokeMetaMethod = 0,
+        ReadProperty,
+        WriteProperty,
+        ResetProperty,
+        QueryPropertyDesignable,
+        QueryPropertyScriptable,
+        QueryPropertyStored,
+        QueryPropertyEditable,
+        QueryPropertyUser,
+        CreateInstance
+    };
+    static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
+};
+class QString {
+public:
+    struct Data;
+    Data *d;
+    QString(const QString &other);
+    ~QString();
+    QString &operator=(const QString &other);
+};
+class QObject {
+public:
+    void *d_ptr;
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *);
+    virtual int qt_metacall(QMetaObject::Call, int, void **);
+    virtual ~QObject();
+};
+#endif
 
 // Canonical base chain per _ZTI8PreBuild @0x3d7918 -> _ZTI7QDialog
 // (include/classes/PreBuild.h; staticMetaObject superdata

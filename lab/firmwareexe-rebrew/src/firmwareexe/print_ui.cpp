@@ -1,8 +1,6 @@
-// Consolidation re-verified 2026-12-14 (rebrew per-file
-// --no-promote: 39/39 RELOC tested here, 40 anchors total;
-// filamentTotalCount @0x00138228 now has a toml row (296B RELOC via
-// explicit --va/--size/--symbol test with Qt -I flags; plain -O2
-// stub build remains SIZE_MISMATCH 310B: EH-pad scheduling only);
+// Consolidation re-verified 2026-12-15 (rebrew per-file
+// --no-promote: filamentTotalCount @0x00138228 is RELOC 296/296B
+// under plain -O2 here; prior SIZE_MISMATCH 310B note superseded);
 // and 0x0013b0bc is RELOC via explicit --va test,
 // skipped by file-level test for the stale toml row noted below):
 // bodies in strict VA order, no VA moved, no duplicate VA (each VA has
