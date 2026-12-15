@@ -68,11 +68,10 @@
 // (3 EXACT, 29 RELOC, 3350B; 2 LIBRARY-tomled + 30 file-less
 // LIBRARY verdicts), librtmp 56 (21 EXACT, 35 RELOC, 6798B;
 // 28 LIBRARY-tomled + 28 file-less LIBRARY verdicts); paho-mqtt-c
-// 74 (41 EXACT, 33 RELOC, 3580B): 35 LIBRARY-tomled, 27 file-less
-// LIBRARY verdicts, 3 file-less no-kind RELOC verdicts, 9 absent
-// -- the 12 not yet LIBRARY-tomled (9 absent + 3 no-kind,
-// MQTTAsyncUtils) are sourceless candidates for toml owner via
-// `match-lib --apply`.
+// re-verified 2026-12-15 (dry-run --json): 73 (41 EXACT, 32 RELOC,
+// 3408B): 38 LIBRARY with file=, 27 file-less LIBRARY verdicts,
+// 8 still FUNCTION in toml (MQTTAsyncUtils, 1282B, in paho_mqtt_c.c;
+// retag is toml-owner via `match-lib --apply`).
 // paho-mqtt-c --flag-grid winner -O3 -fPIC matches 156 (38 EXACT,
 // 118 RELOC, 22264B) -- upstream flags, distinct from bound TUs.
 // paho-mqtt-cpp source-dir matches 0 over the default -O2

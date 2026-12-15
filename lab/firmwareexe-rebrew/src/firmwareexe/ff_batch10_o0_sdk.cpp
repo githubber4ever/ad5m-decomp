@@ -24,8 +24,9 @@
 // Full anchor inventory (18 anchors, VA-ordered): 13 bound above
 // plus 5 file-less toml verdicts -- Utils::split @0x0027b1a0
 // (RELOC 516B), ZipImpl::compress @0x0027c2c4 (RELOC 396B),
-// ZipImpl::compress (4-string) @0x0027c554 (SIZE_MISMATCH 1074B;
-// near-miss lane owns the gap, see its note), ZipImpl::
+// ZipImpl::compress (4-string) @0x0027c554 (SIZE_MISMATCH:
+// toml verdict 1074B, stock symtab 1078B @0x27c555, live
+// candidate 838B; near-miss lane owns gap, see its note), ZipImpl::
 // compressFile @0x0027c98c (RELOC 1056B), ZipImpl::uncompress
 // @0x0027cdac (RELOC 186B). All 18 share this TU's -O0 flags.
 
