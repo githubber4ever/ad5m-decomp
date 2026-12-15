@@ -431,7 +431,7 @@ enum dev_action_t {
 class HotPlug : public QObject {
 public:
     // _ZN7HotPlug16staticMetaObjectE @0x3d8258 (16B .rodata sec15);
-    // _ZTV7HotPlug @0x3d8380 (56B) slots 0-4 moc/D1/D0. Decl-only.
+    // _ZTV7HotPlug @0x3d8380 (56B) slots 0-4 moc/D2/D0. Decl-only.
     static const QMetaObject staticMetaObject;
     // firmwareExe HotPlug::slot_mountfailed (0xcd4dc) reads the
     // QString d-pointer at this+0xc ([r0,#0xc] then [r3,#8] isEmpty
@@ -528,7 +528,7 @@ struct Ui_PreBuild {
 class PreBuild : public QDialog {
 public:
     // _ZN8PreBuild16staticMetaObjectE @0x3d7648 (16B .rodata sec15);
-    // _ZTV8PreBuild @0x3d7928 (264B) slots 0-4 moc/D1/D0. Decl-only.
+    // _ZTV8PreBuild @0x3d7928 (264B) slots 0-4 moc/D2/D0. Decl-only.
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *);
@@ -907,7 +907,7 @@ public:
     // sec15, superdata/stringdata/data @0x3d89e8 17B/@0x3d89fc 60B
     // rev6 0 methods, extradata @0x3d8b60); _ZTV15WaitMovieDialog
     // @0x3d8a58 (264B) slots 0-4 metaObject/qt_metacast/qt_metacall/
-    // D1/D0. Declaration-only (sole definition in moc TU); inst
+    // D2/D0. Declaration-only (sole definition in moc TU); inst
     // @0x6a1dfc (.bss 4B). Naming it pins the .symtab identity for
     // slot_copyFinished/slot_copyFail singleton uses below.
     static const QMetaObject staticMetaObject;
@@ -965,7 +965,7 @@ void PlayCameraVideo::slot_copyFail()
 class NetworkWifi : public QDialog {
 public:
     // _ZN11NetworkWifi16staticMetaObjectE @0x3d9068 (16B .rodata
-    // sec15); _ZTV11NetworkWifi @0x3d94d0 (264B) slots 0-4 moc/D1/D0.
+    // sec15); _ZTV11NetworkWifi @0x3d94d0 (264B) slots 0-4 moc/D2/D0.
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *);
@@ -1317,7 +1317,7 @@ typedef char EXCLUDE_OBJECT_size_must_be_0x18[sizeof(EXCLUDE_OBJECT) == 0x18 ? 1
 class DrawWidget : public QDialog {
 public:
     // _ZN10DrawWidget16staticMetaObjectE @0x3e6c90 (16B .rodata sec15);
-    // _ZTV10DrawWidget @0x3e6e38 (264B) slots 0-4 moc/D1/D0. Decl-only.
+    // _ZTV10DrawWidget @0x3e6e38 (264B) slots 0-4 moc/D2/D0. Decl-only.
     static const QMetaObject staticMetaObject;
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *);
