@@ -150,6 +150,15 @@
 // -fno-exceptions 357/24244B, jsoncpp.cpp (aliyun) same flags
 // 1189/83306B. Scoped TUs test --no-promote pass (jsoncpp
 // 35E+11R, oss_dtors 25R, config_set 69R, moc11 2R).
+// Consolidation recheck 2026-12-15 (lane-9, rebrew 6.154.0):
+// planner jsoncpp.cpp->jsoncpp.cpp 1006 matched/76 movable/
+// 52 home/878 sourceless LIBRARY, all -O0, 0 conflicts, 0 dups.
+// Global Json::* here co-locates json_value/json_reader/
+// json_writer FILE blocks (43 anchors VA-ordered
+// 0x2ad7d8..0x2c5d54, unanchored helpers grouped per FILE block,
+// -O0 uniform). Splitting/merging -fno-exceptions siblings needs
+// rehome-per-VA (toml + siblings outside writable scope); -O0
+// boundary stands. Per-file test 35 EXACT + 11 RELOC, zero asm.
 
 #include <stdint.h>
 #include <stddef.h>

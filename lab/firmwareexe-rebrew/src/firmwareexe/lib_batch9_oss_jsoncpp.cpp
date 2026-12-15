@@ -45,6 +45,16 @@
 // LIBRARY audit 2026-12-15 (lane-9, rebrew 6.154.0, --dry-run):
 // reproduced 44 (5 EXACT + 39 RELOC, 1784B), all LIBRARY-bound; no
 // new row. Per-file test (--no-promote) still 1 EXACT + 14 RELOC.
+// Consolidation recheck 2026-12-15 (lane-9, rebrew 6.154.0):
+// planner jsoncpp.cpp (OSS copy) 1006 matched, 15 bound here,
+// all -O0, 0 conflicts; this file is only the -fPIC fragment
+// (-O0 -gnu++11 -fno-exceptions -fPIC) of single STT_FILE
+// jsoncpp.cpp. Non-PIC siblings lib_batch7/8 interleave VAs;
+// merging across PIC boundary needs rehome-per-VA (toml +
+// siblings outside writable scope), never plain move. In-file
+// grouping already class-owned VA-ordered (Value cluster,
+// Writer/Stream/CharReader/Builders/PathArgument banners);
+// 14 anchors 0x339ac8..0x347f94, 1 EXACT + 14 RELOC, zero asm.
 
 #include <stdint.h>
 #include <stddef.h>

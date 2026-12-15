@@ -20,6 +20,14 @@
 // match-lib (-O2) reproduced both rows (30B RELOC + 8B EXACT) as
 // bound FUNCTION -- moc output is first-party, never LIBRARY.
 // Per-file test (--no-promote) still 1 RELOC + 1 EXACT.
+// Consolidation recheck 2026-12-15 (lane-9, rebrew 6.154.0):
+// planner moc_license.cpp->moc_license.cpp 5 matched/2 movable/
+// 3 home (moc_meta_object/moc_metacast/moc_metacall), all -O2,
+// 0 conflicts. Live rehome (--dry-run) 0x0026d908 to this file
+// still errors "does not define License::qt_static_metacall";
+// moc_license.cpp + sibling moc holders outside writable scope.
+// Keep moc fragment separated per ownership (not merged with
+// moc08/moc10); 2 anchors VA-ordered, 1 RELOC + 1 EXACT. No move.
 #include <stdint.h>
 
 // Real Qt 4.8.6 headers when built with the Qt include path (same

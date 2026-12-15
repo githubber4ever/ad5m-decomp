@@ -73,6 +73,18 @@
 // @0x000325a0 LIBRARY (toml note reads 'Qt 4.8.6', not
 // 'libstdc++ (GCC 4.9.4)' as written above -- toml-lane fix).
 // Per-file test 7 RELOC unchanged; no new LIBRARY row.
+// Consolidation recheck 2026-12-15 (lane-9, rebrew 6.154.0):
+// planner (filtered Serial/QtLog): Serial.cpp->serial.cpp
+// 13 matched/12 movable/1 home, QtLog.cpp->qtlog.cpp 6/6/0,
+// all -O2, 0 conflicts, 0 duplicate VAs; this file listed
+// conflict-free emptied only if every movable VA rehomes.
+// Live rehome probes (--dry-run, bare VA and :NAME forms) still
+// error "does not define Serial::Serial" and Serial::open(path)
+// row lacks canonical name/file, so toml rebinding stays blocked;
+// destinations serial.cpp/qtlog.cpp + sibling holders are outside
+// writable scope. Bodies stay grouped by class (Serial
+// 0xb2dc8..0xb3720, QtLog 0xcc98c..0xcccd0) VA-ordered; 7 anchors,
+// per-file test 7 RELOC, zero inline asm. No VA/body moved.
 #ifndef QT_NO_EXCEPTIONS
 #define QT_NO_EXCEPTIONS 1
 #endif

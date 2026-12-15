@@ -58,6 +58,17 @@
 // LIBRARY audit 2026-12-15 (lane-9, rebrew 6.154.0, --dry-run):
 // reproduced 84 (7 EXACT + 77 RELOC, 5050B), all LIBRARY-bound;
 // per-file test (--no-promote) still 7 EXACT + 80 RELOC.
+// Consolidation recheck 2026-12-15 (lane-9, rebrew 6.154.0):
+// planner tinyxml2.cpp->tinyxml2.cpp 355 matched/147 movable/
+// 140 home/68 sourceless LIBRARY, all -O0, 0 conflicts, 0 dups;
+// 85 bound here + 55 canonical tinyxml2.cpp. This TU already one
+// class-owned TU in strict VA order (per-class banners; XMLNode/
+// XMLElement weak copies 0x315a30/0x315a4c + XMLElement tail
+// 0x34e730.. in VA order) at -O0 -fno-exceptions non-PIC.
+// Merging lib_batch7/8/9 + canonical needs rehome-per-VA across
+// PIC/exceptions splits (toml + siblings outside writable scope);
+// never merge -O0 PIC/non-PIC across flags. 87 anchors VA-ordered
+// 0x315a30..0x34e8b0, 7 EXACT + 80 RELOC, zero inline asm. No move.
 
 namespace AlibabaCloud {
 namespace OSS {

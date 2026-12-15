@@ -47,6 +47,14 @@
 // reproduced live; `--from ff_batch8_config_set.cpp --to
 // config.cpp` refuses "config.cpp is not a file" (target must
 // exist first and lives outside writable scope). No move.
+// Consolidation recheck 2026-12-15 (lane-9): filtered planner
+// Config.cpp->config.cpp 183 matched/182 movable/1 home, all
+// -O2, 0 conflicts, 0 duplicate VAs, sources incl. getter/
+// config_str/small/struct_dtors halves (69 bound here); live
+// rehome 0x000ed010 to this file still errors "does not define
+// Config::setLeftExtruderXOffset"; 5 cflags variants incl.
+// -ffunction-sections must not merge. Setter half stays
+// VA-ordered 0xed010..0xf4928; 69 anchors, 69 RELOC, zero asm.
 
 namespace ffsdk {
 class Mutex {
