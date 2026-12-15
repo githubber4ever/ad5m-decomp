@@ -20,6 +20,20 @@
 // (0x1ded40-0x1df420). Split into those stock names needs toml
 // source-bound rebind via rebrew tooling (never hand-edit toml) plus
 // rehome; block order below must not change meanwhile (see below).
+// Consolidation plan (tools/cpp_elf_import.py consolidate, read-only,
+// 2026-12-13): conflict-free, all -O2. SerialObject.cpp -> serialobject.cpp
+// movable here: 0xb5508,0xb5598,0xb5628,0xb56b8,0xb5744,0xb5a10,0xb5ab0,
+// 0xb5b34,0xb5bb8,0xb5c3c,0xb5cc0,0xb5d44,0xb78c0,0xbb3a0,0xbb474,0xbb7f0,
+// 0xbb860,0xbb8d0,0xbb940,0xbda50 (20; target already_home 36 in
+// serial_object.cpp -- plain-cflags companions stay there, do not merge
+// flag variants without per-VA re-verify). Remaining rows here target:
+// FlashClient/PolarClient/AppClient emit slots, GlobalDomainManager
+// (0x1ded40-0x1df420), HttpCmdManager 0x1d5964. Actual moves need
+// rebrew source rehome per VA into new serialobject.cpp etc. plus
+// moving bodies -- blocked here because destination files and
+// rebrew-functions.toml are outside this lane writable scope; until
+// then this TU stays as the verified -O2 Qt cluster. moc_SerialObject/
+// moc_Serial already home (moc_serial_object.cpp/moc_serial.cpp, 0 movable).
 // Definition order below is load-bearing within this TU (verified:
 // reordering blocks, even moving the unrelated setDeviceInfo block
 // earlier, flips AppClient::getIpAddress 0x001b1cb0 RELOC->SIZE_MISMATCH

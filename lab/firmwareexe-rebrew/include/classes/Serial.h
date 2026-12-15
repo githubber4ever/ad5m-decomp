@@ -24,8 +24,16 @@ public:
     // _ZN6Serial25staticMetaObjectExtraDataE @0x003d7bb8, 8B OBJECT
     // GLOBAL HIDDEN .rodata = {0, qt_static_metacall @0x00268cc9}
     // (nm --print-size; Qt 4.8.6 moc extra-data block, paired with
-    // SMO @0x003d7ae8 16B). Decl-only here.
-    static const void *const staticMetaObjectExtraData[2];
+    // SMO @0x003d7ae8 16B). Real type per Qt 4.8.6 qobjectdefs.h
+    // is QMetaObjectExtraData {objects*, static_metacall} (8B
+    // ARM32; cf. ff_batch9_moc03.cpp FlashConfig precedent) --
+    // the former `void *const[2]` spelling misstated the type.
+    // Decl-only here.
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     // Verified layout (canonical ff_batch10_serial_qtlog.cpp Serial):
     // QObject head vptr@+0x00/d_ptr@+0x04; m_fd@+0x08; strings
     // m_dev/m_s2/m_s3@+0x0c/+0x10/+0x14 (ctor params _ZN6SerialC1E

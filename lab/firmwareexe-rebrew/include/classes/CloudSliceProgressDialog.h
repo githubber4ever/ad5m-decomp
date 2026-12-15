@@ -23,8 +23,16 @@ public:
     // _ZN24CloudSliceProgressDialog25staticMetaObjectExtraDataE
     // @0x003e7fe8, 8B OBJECT GLOBAL HIDDEN .rodata = {0,
     // qt_static_metacall @0x002721e1} (nm --print-size; Qt 4.8.6 moc
-    // extra-data block, paired with SMO @0x003e7df8 16B). Decl-only.
-    static const void *const staticMetaObjectExtraData[2];
+    // extra-data block, paired with SMO @0x003e7df8 16B). Real
+    // type per Qt 4.8.6 qobjectdefs.h is QMetaObjectExtraData
+    // {objects*, static_metacall} (8B ARM32; cf.
+    // ff_batch9_moc03.cpp precedent) -- the former
+    // `void *const[2]` spelling misstated the type. Decl-only.
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     // Singleton _ZN24CloudSliceProgressDialog28instCloudSliceProgressDialogE
     // @0x006a25bc, 4B OBJECT GLOBAL sec26 (.bss) = CloudSliceProgressDialog*
     // (.symtab-verified; zero-init, decl-only in this header).

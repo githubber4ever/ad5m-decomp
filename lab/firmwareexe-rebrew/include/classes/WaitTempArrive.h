@@ -23,8 +23,16 @@ public:
     // _ZN14WaitTempArrive25staticMetaObjectExtraDataE @0x003df8d0,
     // 8B OBJECT GLOBAL HIDDEN .rodata = {0, qt_static_metacall
     // @0x0026ce81} (nm --print-size; Qt 4.8.6 moc extra-data block,
-    // paired with SMO @0x003df6e0 16B). Decl-only here.
-    static const void *const staticMetaObjectExtraData[2];
+    // paired with SMO @0x003df6e0 16B). Real type per Qt 4.8.6
+    // qobjectdefs.h is QMetaObjectExtraData {objects*,
+    // static_metacall} (8B ARM32; cf. ff_batch9_moc03.cpp
+    // precedent) -- the former `void *const[2]` spelling
+    // misstated the type. Decl-only here.
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     // Singleton _ZN14WaitTempArrive18instWaitTempArriveE
     // @0x006a21a4, 4B OBJECT GLOBAL sec26 (.bss) = WaitTempArrive*
     // (.symtab-verified skeleton decl; zero-init, decl-only here).

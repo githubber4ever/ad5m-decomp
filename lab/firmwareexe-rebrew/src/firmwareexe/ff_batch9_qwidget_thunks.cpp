@@ -124,6 +124,18 @@ public:
     }; \
     Name::~Name() {}
 
+// Consolidation plan (cpp_elf_import.py consolidate, read-only,
+// 2026-12-13): per-original-TU movable thunks here (all -O2, plain
+// cflags): moreInfo.cpp 0x92530/0x92538/0x9254c, guiderFilament.cpp
+// 0x18de98/0x18deb4, cloudSliceProgressDialog.cpp 0x264c04/0x264c20,
+// flashConfig.cpp 0x122574/0x12257c/0x122590, waitTempArrive.cpp
+// 0x17fbc4/0x17fbe0, polarConfig.cpp 0x15cc18/0x15cc20/0x15cc34,
+// clearFilament.cpp 0x121abc/0x121ac4/0x121ad8. Actual moves need
+// rebrew source rehome per VA into new class TUs (moreinfo.cpp,
+// guiderfilament.cpp, cloudsliceprogressdialog.cpp, flashconfig.cpp,
+// waittemparrive.cpp, polarconfig.cpp, clearfilament.cpp) plus body
+// moves -- blocked here because destinations and rebrew-functions.toml
+// are outside this lane writable scope.
 // TU boundary (consolidation review): thunk-kind batch TU, not one
 // original class TU. Verified in firmwareExe .symtab (STT_FILE
 // locals + nm -S): 146 thunks span 73 original TUs (mainWindow.cpp

@@ -66,6 +66,17 @@
 // _ZTI7QObject @0x6a14d8 for QObject; metaObject is a DT_NEEDED
 // libQtCore.so.4 import). RELOC compare masks reloc targets, so
 // the reference verifies byte-wise; do not define it here.
+// Consolidation plan (cpp_elf_import.py consolidate, read-only,
+// 2026-12-13): Serial.cpp -> serial.cpp movable here: 0xb2ed0 (close),
+// 0xb30c8 (D1); companions in ff_batch10_serial_qtlog.cpp (5),
+// ff_batch7_controllers.cpp (2), ff_batch8_app_helpers.cpp (2),
+// flashforge_ui.cpp (1), ff_batch7_dtors.cpp (1) -- all -O2, cflags
+// variants differ only in -std=gnu++11/-ffunction-sections (pick one
+// canonical set per VA at rehome time). moc_Serial.cpp already home
+// in moc_serial.cpp (0 movable). Actual move needs rebrew source
+// rehome 0x000b2ed0/0x000b30c8 into new serial.cpp plus body move --
+// blocked here because destination and rebrew-functions.toml are
+// outside this lane writable scope.
 // TU boundary (consolidation review): cohesive D1Ev owning-dtor TU
 // (5 toml file= rows + 7 ADDRESS-only rows verified below; flags per
 // split above, VA order per comment above). Original STT_FILE
