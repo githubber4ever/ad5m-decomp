@@ -651,9 +651,7 @@ QImage GuiderQrencode::convertToGrayImage(const QImage &src)
 // (r6 preserved across the debug chain, blx 0x2fa00 at 0x23f4d0).
 // Earlier body swapped the two arguments and called close() on
 // the QDebug stream object via the stub, hence STUB 158/412.
-// (unbound VA, no ADDRESS anchor: registration outside scope;
-// verified RELOC-NORMALIZED 412/412B under per-VA Qt cflags with
-// SIZE 412 registered, then toml restored out-of-scope)
+// ADDRESS: FIRMWAREEXE 0x0023f36c
 // SYMBOL: _ZN14GuiderQrencode15on_back_clickedEv
 void GuiderQrencode::on_back_clicked()
 {
