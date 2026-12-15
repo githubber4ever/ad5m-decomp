@@ -126,6 +126,13 @@ public:
     void on_message_arrived(void *, char *, int, MQTTAsync_message *);
     void on_update_connection(void *, MQTTAsync_connectData *);
     // --- Discovered methods (.symtab) ---
+    // LIBRARY audit 2026-12-15: 105 discovered VAs below; only 28
+    // carry LIBRARY rows in rebrew-functions.toml (24 sourceless
+    // `paho-mqtt-cpp 1.2.0` + 4 bound in lib_batch8_mqttpp.cpp as
+    // `paho-mqtt-cpp 1.2`); the other 77 (incl. disconnect
+    // @0x00043388, add_token @0x00372184) have no toml row yet --
+    // paho-mqtt-cpp 1.2.0 LIBRARY pending toml-owner match-lib
+    // --apply, never first-party FUNCTION. Decl-only here.
     // 0x0004303c (16 B) _ZNK4mqtt12async_client12is_connectedEv
     //   mqtt::async_client::is_connected() const;
     // 0x0004304c (24 B) _ZTv0_n76_NK4mqtt12async_client12is_connectedEv

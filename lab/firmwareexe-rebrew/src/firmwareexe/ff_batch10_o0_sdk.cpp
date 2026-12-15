@@ -1025,10 +1025,12 @@ int ffsdk::ZipImpl::compress(const std::string &src, const std::string &dst, con
 // empty temps are inlined so -O0 slots land on stock (path@+0x20,
 // file@+0x1c, name@+0x18, dirFile@+0x14, dirName@+0x10). Stock
 // empty-dir compressFile is (handle, dirFile, dirName+"/", "",
-// true). Verified variants: bare `return -1` + no closedir
-// drops to 524 matched; named sub/emptyDir locals drop to
-// 631. Stock EH cleanup (r5 state, _Unwind_Resume tail)
-// unreachable with inlined temps.
+// true). Verified variants: bare `return -1` drops to 524
+// matched (re-checked 2026-12-15); named sub/emptyDir locals
+// drop to ~750. Stock has no closedir call (dir leaked, PLT
+// scan clean) and an EH cleanup tail (r5 state machine,
+// __cxa_end_cleanup @PLT 0x316d4) unreachable with inlined
+// temps -- 12B SIZE_MISMATCH gap stays toml/verdict-only.
 int ffsdk::ZipImpl::compress(void *handle, const std::string &src, const std::string &filename, const std::string &zipFileName)
 {
     if (handle == 0) {

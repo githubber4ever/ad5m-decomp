@@ -16,6 +16,8 @@
 // ADDRESS: FIRMWAREEXE 0x000b5290
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.3
 // DEMANGLED: std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Rep::_M_dispose(std::allocator<char> const&) [clone .part.3]  (70 B)
+// LIBRARY libstdc++ (GCC 4.9.4) clone, not first-party SerialObject;
+// sourceless pending toml-owner match-lib --archive --apply, do not body here.
 
 // ADDRESS: FIRMWAREEXE 0x000b52d8
 // SYMBOL: _ZNKSt14default_deleteI10FanRunInfoEclEPS0_.isra.23

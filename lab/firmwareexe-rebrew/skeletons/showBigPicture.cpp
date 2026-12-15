@@ -6,6 +6,8 @@
 // ADDRESS: FIRMWAREEXE 0x00032958
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0
 // DEMANGLED: std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Rep::_M_dispose(std::allocator<char> const&) [clone .part.0]  (68 B)
+// LIBRARY libstdc++ (GCC 4.9.4) clone, not first-party ShowBigPicture;
+// sourceless pending toml-owner match-lib --archive --apply, do not body here.
 
 // ADDRESS: FIRMWAREEXE 0x00037bcc
 // SYMBOL: _GLOBAL__sub_I__Z30BigCameraPictureCopyProgressCBii
