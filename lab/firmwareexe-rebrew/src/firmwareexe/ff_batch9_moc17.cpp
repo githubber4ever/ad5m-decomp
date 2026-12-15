@@ -236,6 +236,11 @@ public:
     // Declared-only here (moc TU accesses no singleton).
     static Home *instHome;
     static const QMetaObject staticMetaObject;
+    // _ZN4Home25staticMetaObjectExtraDataE @0x3d4cc0, 8B OBJECT
+    // GLOBAL HIDDEN .rodata sec15 = {0, qt_static_metacall
+    // @0x2679dd} (SMO word3; include/classes/Home.h canonical --
+    // lone void* would type it 4B). Decl-only here (moc TU).
+    static const void *const staticMetaObjectExtraData[2];
     // No member is accessed in this TU. Real Qt QWidget ends
     // @+0x14 (d_ptr @+0x04, QPaintDevice vptr2 @+0x08, data
     // @+0x10); both arms now spell that word (real QPaintDevice

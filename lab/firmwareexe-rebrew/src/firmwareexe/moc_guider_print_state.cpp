@@ -210,6 +210,12 @@ public:
     // ff_batch8_ui_extra users resolve. Zero-init .bss.
     static GuiderPrintState *instGuiderPrintState;
     static const QMetaObject staticMetaObject;
+    // _ZN16GuiderPrintState25staticMetaObjectExtraDataE @0x3e1460,
+    // 8B OBJECT GLOBAL HIDDEN .rodata sec15 = {0,
+    // qt_static_metacall @0x26d7ad} (SMO word3;
+    // include/classes/GuiderPrintState.h canonical -- lone
+    // void* would type it 4B). Decl-only here (moc TU).
+    static const void *const staticMetaObjectExtraData[2];
     // Layout (no member accessed in this TU): ff_batch7_ui.cpp
     // canonical GuiderPrintState has ::Ui_GuiderPrintState *ui @+0x14
     // and setLabelText loads ui+0x14; stock new(24) in
