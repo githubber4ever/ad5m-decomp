@@ -50,6 +50,16 @@
 // @0x001f3370, _S_construct @0x000b2d5c, _M_dispose.part.0
 // @0x000325a0); the fix is `rebrew metadata <va> --note
 // 'libstdc++ (GCC 4.9.4)'` (toml-owning lane, not done from this TU).
+// Re-verified 2026-12-15 (rebrew 6.154.0, --dry-run --json):
+// libstdc++.a matched=5 (3 EXACT + 2 RELOC, 170B:
+// _M_dispose.part.2 @0x33054/76B RELOC, .part.3 @0x33184/76B
+// RELOC, _M_destroy @0x42fec/10B EXACT, do_widen @0x5dbd0/4B
+// EXACT, do_narrow @0x1f3370/4B EXACT), each already a LIBRARY
+// row (--apply adds 0 bytes); libgcc.a/libsupc++.a matched=0.
+// libc_nonshared.a matched=5 (1 EXACT + 4 RELOC, 96B) as
+// above, still no toml rows (--apply pending toml lane). The
+// 4 mis-noted rows remain note="Qt 4.8.6" in the toml
+// (grep-verified this run); no row bound here is first-party.
 
 // Stock clientAPI.cpp was built against Qt configured with
 // QT_NO_EXCEPTIONS (qglobal.h: QT_TRY/QT_CATCH become if/else, so
