@@ -889,14 +889,29 @@ void GuiderLevelPrint::on_drop_clicked()
 // == completePrintDialog.cpp: CompletePrintDialog 0x002354a4..0x002354cc (decl with bodies below)
 // Stock base is QDialog (_ZTI19CompletePrintDialog base _ZTI7QDialog,
 // ff_batch9_qwidget_thunks.cpp), not QWidget.
+enum Icon_Type { Icon_Type_0 = 0, Icon_Type_1 = 1, Icon_Type_2 = 2, Icon_Type_3 = 3 };
+
 class CompletePrintDialog : public QDialog {
 public:
     void sig_next();
     void sig_close();
 
+    struct UiView {
+        QWidget *widget;
+        QLabel *title;
+        QLabel *label;
+        QLabel *icon;
+        void *close;
+        void *next;
+    };
+    UiView *ui; // +0x14 (setupUi store @0x235b58; stub-branch
+                // bodies above never touch it, size-neutral there)
+
     void setStateClear();
     void on_close_clicked();
     void on_next_clicked();
+    void setLabelText(Icon_Type type, QString text);
+    virtual ~CompletePrintDialog();
 };
 
 // ADDRESS: FIRMWAREEXE 0x002354a4
@@ -1187,6 +1202,89 @@ SetFanDialog::~SetFanDialog()
     qCritical() << "../source/dialog/setFanDialog.cpp" << "~SetFanDialog";
     SetFanDialog **instSlot = reinterpret_cast<SetFanDialog **>(reinterpret_cast<char *>(&ICON_PATH) + 16);
     Ui::SetFanDialog *oldUi = ui;
+    *instSlot = 0;
+    delete oldUi;
+}
+
+// CompletePrintDialog (completePrintDialog.cpp TU), real-Qt branch
+// only: setLabelText @0x2352dc / D1 @0x2354e0 tail-hosted with the
+// sibling dtors above (stub-branch CompletePrintDialog at the
+// VA-ordered section owns setStateClear/on_*_clicked under the
+// default no-Qt cflags; these two VAs record the Qt cflags set).
+// The stub-section class above already mangles as
+// CompletePrintDialog, so this branch declares the Ui head +
+// Icon_Type and defines the two bodies against that class via
+// the QDialog-derived head: ui is the first derived member in
+// the real-Qt layout (+0x14, include/classes/
+// CompletePrintDialog.h); the stub class has no data members,
+// so the bodies reach ui through a layout-identical view.
+// Ui head per CompletePrintDialog.h (setupUi @0x235b58 stores
+// widget/title/label/icon/close/next at
+// +0x00/+0x04/+0x08/+0x0c/+0x10/+0x14); setLabelText loads icon
+// [ui,#12] and label [ui,#8]. PLT evidence (stock GOT):
+// 0x314ac QWidget::move(const QPoint&) on [ui,#8] label with
+// QPoint{8,90}/{8,40} by value, 0x2fce4 QString::fromAscii
+// temp, 0x2fe38 QWidget::setStyleSheet, 0x300f8
+// QLabel::setText. Icon_Type decl lives with the class above.
+// Remaining delta (SIZE_MISMATCH 458/456B, 173/173 insns):
+// GCC 4.9 BB reordering places the short case-2 block after
+// case 0 (duplicating the epilogue tail) where stock keeps
+// source order 0,1,2,3,default with case 2 falling through;
+// per-block QBasicAtomicInt::deref branch form follows layout.
+
+class Ui_CompletePrintDialog {
+public:
+    QWidget *widget;
+    QLabel *title;
+    QLabel *label;
+    QLabel *icon;
+    QToolButton *close;
+    QToolButton *next;
+};
+
+// ADDRESS: FIRMWAREEXE 0x002352dc
+// SYMBOL: _ZN19CompletePrintDialog12setLabelTextE9Icon_Type7QString
+void CompletePrintDialog::setLabelText(Icon_Type type, QString text)
+{
+    switch (type) {
+    case Icon_Type_0:
+        ui->icon->setVisible(true);
+        ui->label->move(QPoint(8, 90));
+        ui->icon->setStyleSheet("QLabel{background-image: url(:/res/icon/dialog/success.png);background-repeat: no-repeat;background-position: center;}");
+        break;
+    case Icon_Type_1:
+        ui->icon->setVisible(true);
+        ui->label->move(QPoint(8, 90));
+        ui->icon->setStyleSheet("QLabel{background-image: url(:/res/icon/dialog/success.png);background-repeat: no-repeat;background-position: center;}");
+        break;
+    case Icon_Type_2:
+        ui->icon->setVisible(false);
+        ui->label->move(QPoint(8, 40));
+        break;
+    case Icon_Type_3:
+        ui->icon->setVisible(true);
+        ui->label->move(QPoint(8, 90));
+        ui->icon->setStyleSheet("QLabel{background-image: url(:/res/icon/dialog/fail.png);background-repeat: no-repeat;background-position: center;}");
+        break;
+    default:
+        ui->icon->setVisible(true);
+        ui->label->move(QPoint(8, 90));
+        ui->icon->setStyleSheet("QLabel{background-image: url(:/res/icon/dialog/success.png);background-repeat: no-repeat;background-position: center;}");
+        break;
+    }
+    ui->label->setText(text);
+}
+
+// ADDRESS: FIRMWAREEXE 0x002354e0
+// SYMBOL: _ZN19CompletePrintDialogD1Ev
+CompletePrintDialog::~CompletePrintDialog()
+{
+    qCritical() << "../source/dialog/completePrintDialog.cpp" << "~CompletePrintDialog";
+    UiView *oldUi = ui;
+    // instCompletePrintDialog @0x6a24c8; in this TU's layout the
+    // ICON_PATH anchor sits 4B below it (stock: movw/movt
+    // 0x6a24c4 then str [r3,#4]), unlike the +16 siblings.
+    CompletePrintDialog **instSlot = reinterpret_cast<CompletePrintDialog **>(reinterpret_cast<char *>(&ICON_PATH) + 4);
     *instSlot = 0;
     delete oldUi;
 }
