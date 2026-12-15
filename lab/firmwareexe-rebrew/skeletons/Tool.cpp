@@ -17,7 +17,7 @@
 // open_max()+calloc when childpid null). system(): result.clear(),
 // vpopen(cmd,"r"), fgets(1024B) lines w/ trailing '\n' stripped
 // pushed as std::string, vpclose, return count; vpopen null ->
-// qDebug() file/func/line/"open: "/strerror, return -1.
+// qCritical() file/func/line/"open: "/strerror, return -1.
 #include <QtCore/QChar>
 #include <QtCore/QDebug>
 #include <QtCore/QString>
@@ -55,7 +55,8 @@ QString Tool::strToUtf_8(const QString &str)
     int j = 0;
     while (i < str.length()) {
         if (str.at(i) == QChar('\\')) {
-            buf[j] = (char)str.mid(i + 2, 2).toUShort(0, 16);
+            QString part = str.mid(i + 2, 2);
+            buf[j] = (char)part.toUShort(0, 16);
             ++j;
             i += 4;
         } else {
@@ -167,13 +168,13 @@ int Tool::system(const char *cmd, std::vector<std::string> &result)
     result.clear();
     FILE *fp = vpopen(cmd, "r");
     if (fp == 0) {
-        qDebug() << "../source/common/Tool.cpp" << "system" << 158 << "open: " << strerror(errno);
+        qCritical() << "../source/common/Tool.cpp" << "system" << 158 << "open: " << strerror(errno);
         return -1;
     }
     char buf[1024];
     while (fgets(buf, sizeof(buf), fp) != 0) {
         int len = strlen(buf);
-        if (len > 0 && buf[len - 1] == '\n')
+        if (buf[len - 1] == '\n')
             buf[len - 1] = '\0';
         result.push_back(std::string(buf));
     }
