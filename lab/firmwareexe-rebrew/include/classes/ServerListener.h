@@ -9,9 +9,9 @@
 // sig_* emitters @0x0026a4c0..0x0026a8d0 there too; qt_static_metacall
 // @0x0026a5bc (734 B) has no toml row yet -- moc_ServerListener.cpp
 // TU 14/16, firstparty-matching lane), D0 @0x000ffc48 RELOC in
-// ff_batch7_dtors.cpp, secondary thunks @0x000ffc40/@0x000ffc5c/
-// @0x001020a0/@0x000fff28 RELOC in ff_batch10_small.cpp /
-// ff_batch9_qwidget_thunks.cpp, secondary deviceEvent
+// ff_batch7_dtors.cpp, secondary thunks @0x000ffc40/@0x000ffc5c
+// RELOC in ff_batch10_small.cpp, @0x001020a0/@0x000fff28 RELOC
+// in ff_batch9_qwidget_thunks.cpp, secondary deviceEvent
 // @0x0027242c EXACT in ffsdk.cpp (CommListener TU, not
 // ServerListener); cmd_default @0x00272440 (174 B) is a file-less
 // RELOC verdict (-O0 -std=gnu++11) whose body is anchor-bound from
