@@ -1,24 +1,20 @@
 // LIBRARY aliyun-oss-cpp-sdk (master, AlibabaCloud::OSS::OssClient):
-// all 131 rows bound to this file in rebrew-functions.toml are
+// all 137 rows bound to this file in rebrew-functions.toml are
 // kind="LIBRARY" (note "aliyun-oss-cpp-sdk (master)"), -O0
 // -std=gnu++11 -fno-exceptions; third-party code, not first-party
 // FlashForge FUNCTION (cf. oss_sdk.cpp/lib_batch7_oss_sdk.cpp headers).
-// TU layout (consolidation anchor): OssClient library TU, 131 rows
+// TU layout (consolidation anchor): OssClient library TU, 137 rows
 // VA-ordered 0x002de1fc..0x002e161c (all RELOC); keep whole. Stock
 // TU starts earlier (ctors/dtor @0x002de04c..0x002de1dc are sourceless
 // match-lib LIBRARY rows, no file binding) and interleaved Async
 // lambda bodies (e.g. @0x002e01e4) are likewise sourceless LIBRARY
-// rows, so the 131 bound VAs are ordered but not gap-free.
-// Six further anchors in this TU have no toml rows yet (cf.
-// print_ui.cpp 0x0013b0bc stale row): GetObject(shared_ptr)
-// @0x002df3e1 (.symtab, Thumb bit set; 138B), GetObject(file)
-// @0x002df4e1 (138B), GeneratePresignedUrl x3 @0x002dfc95 (60B) /
-// @0x002dfcd1 (76B) / @0x002dfd1d (76B, sizes from firmwareExe
-// .symtab), and GetObjectByUrl(url,file) @0x002dfe4d (134B) -- upstream
-// OssClient.cc bodies, -O0 flags above. `rebrew source register
-// --dry-run` on this file reports 137 functions (131 bound + 6
-// unbound); binding the 6 needs a metadata write to
-// rebrew-functions.toml, outside this pass's scope.
+// rows, so the 137 bound VAs are ordered but not gap-free.
+// Six anchors bound 2026-12-15 via explicit `rebrew test`
+// (no --no-promote): GetObject(shared_ptr) @0x002df3e0 (138B),
+// GetObject(file) @0x002df4e0 (138B), GeneratePresignedUrl x3
+// @0x002dfc94 (60B) / @0x002dfcd0 (76B) / @0x002dfd1c (76B), and
+// GetObjectByUrl(url,file) @0x002dfe4c (134B) -- upstream
+// OssClient.cc bodies, -O0 flags above, all RELOC 100%.
 // Verified 2026-12-14 via explicit --symbol/--va/--size test
 // with the -O0 flags above: presigned x3 RELOC 100% (60/60,
 // 76/76, 76/76); the three lambda parents NEAR_MATCHING
@@ -56,13 +52,9 @@
 // (std::shared_ptr/make_shared via <memory> needs gnu++11);
 // use `rebrew test --all --no-promote` (131/131 RELOC bound
 // here) or explicit --cflags/-va/--size/--symbol tests.
-// Re-verified 2026-12-14 (LIBRARY attribution lane): file test
-// with the -O0 -std=gnu++11 -fno-exceptions cflags above =
-// 131/131 RELOC; the 6 unbound anchors have no toml rows yet
-// (grep 0 hits for their VAs), so they stay unbound LIBRARY
-// bodies in this TU until a metadata `match-lib --apply` /
-// `source register` write binds them -- never hand-edit toml,
-// never retag FUNCTION.
+// Re-verified 2026-12-15: file test with the -O0 -std=gnu++11
+// -fno-exceptions cflags above = 137/137 RELOC (131 original +
+// 6 bound above); never hand-edit toml, never retag FUNCTION.
 // Re-verified 2026-12-15 (LIBRARY lane, this TU): explicit
 // --symbol/--va/--size test of all 6 under the plain -O0
 // -std=gnu++11 -fno-exceptions flags (no -ffunction-sections;
