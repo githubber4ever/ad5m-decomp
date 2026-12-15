@@ -1,8 +1,8 @@
 // TU layout (final -O2 batch): 8 first-party FUNCTION rows bound
-// here + 4 unbound WeightAdjust bodies below (SKIP, no SIZE; see
-// WeightAdjust block) (-O2 -std=gnu++11 over project-default
-// cflags; no LIBRARY rows bound here — ffsdk/QObject/QTimer stubs
-// below are decl-only).
+// here + 6 WeightAdjust bodies below (4 RELOC + getWeightValue/
+// on_H1_clicked SIZE_MISMATCH, see WeightAdjust block)
+// (-O2 -std=gnu++11 over project-default cflags; no LIBRARY rows
+// bound here — ffsdk/QObject/QTimer stubs below are decl-only).
 // LIBRARY attribution (re-probed 2026-12-14, rebrew 6.154.0):
 // toolchain libstdc++.a dry-run matches 5 rows (3 EXACT + 2 RELOC,
 // 170B: _M_dispose part.2/3, _Sp_counted_base _M_destroy, std::ctype
@@ -31,7 +31,7 @@
 // --apply, toml outside TU).
 // ADDRESS/SYMBOL annotations in VA order: MoreInfo
 // 0x0008ca3c..0x00090b0c, Config 0x000ec878, UpdateManager 0x00152de0,
-// WeightAdjust 0x001896e0..0x0018a098 (4 unbound bodies, see block
+// WeightAdjust 0x001896e0..0x0018a098 (6 bodies, see block
 // below), GlobalApplication 0x001a9c20, CameraFacade 0x00230e60).
 // Do not merge with -O0 ffsdk/OSS library TUs.
 // Consolidated layout: single -O2 (-std=gnu++11) batch TU; decls
@@ -839,8 +839,10 @@ int UpdateManager::checkUpdateFromUpdateSever()
 }
 
 // --- WeightAdjust (weightAdjust.cpp cluster, VA order) ---
-// All 4 bodies RELOC under Qt-include cflags only
-// (re-probed 2026-12-15, --va/--size override, --no-promote):
+// 4 bodies RELOC under Qt-include cflags; getWeightValue/
+// on_H1_clicked SIZE_MISMATCH under both flag sets (re-probed
+// 2026-12-15, --va/--size override, --no-promote; toml rows now
+// bind all 6 with Qt cflags below):
 // on_H2S500/on_H3S200 324B RELOC, on_Point 512B RELOC, goMove 366B
 // RELOC 366/366B with -O2 -std=gnu++11 -ffunction-sections
 // -I../../build/upstream-libs/qt-4.8.6/include{,/Qt{Core,Gui,
@@ -849,11 +851,12 @@ int UpdateManager::checkUpdateFromUpdateSever()
 // MainWindow/WaitMovieDialog singletons were defined in this TU
 // (.LANCHOR pair); decl-only singletons above restore stock
 // movw/movt pairs. Under this TU's bound stub-QString flags the
-// 8 bound rows RELOC but WeightAdjust bodies SKIP (no toml row
-// binds these VAs yet; anchored-unbound VAs yield Invalid SIZE-0,
-// cf. ff_batch11_dialogs.cpp), so they stay unbound until the
-// metadata lane registers them under Qt cflags; do not merge
-// with -O0 ffsdk TUs. Remaining
+// 8 bound rows RELOC and the 4 RELOC WeightAdjust rows above
+// also RELOC; getWeightValue (0x189850, stock 292B, candidate
+// 230B) and on_H1_clicked (0x189978, stock 368B, candidate 264B)
+// SIZE_MISMATCH under both flag sets -- named-temp/cache variants
+// probed 2026-12-15 all stay SIZE_MISMATCH (see per-body notes).
+// Do not merge with -O0 ffsdk TUs. Remaining
 // weightAdjust.cpp rows (on_moveUp/Down, dtor/ctor/setupUi)
 // stay in skeletons/weightAdjust.cpp. getWeightValue
 // @0x189850 + on_H1_clicked @0x189978 added 2026-12-15 below
@@ -885,10 +888,12 @@ void WeightAdjust::getWeightValue()
     // @0x1898b2: stmia {r4=0x66='f', r6=1}), operator+(tr,number)
     // (copy-ctor ref-inc @0x1898a6 + append PLT 0x3185c @0x1898cc),
     // label->setText(result) (PLT 0x300f8 @0x1898dc). Candidate
-    // 230/292B: stock materializes a default QString() temp
-    // (shared_null ref-inc @0x18987c) between tr() and number()
-    // whose dtor runs after setText (@0x1898c8 block); GCC folds
-    // it — near-miss lane item, 230/292B verified.
+    // 230/292B under both flag sets (stock is 292B, 97 insns;
+    // candidate 79 insns): stock materializes a default QString()
+    // temp (shared_null ref-inc @0x18987c) between tr() and
+    // number() whose dtor runs after setText (@0x1898c8 block);
+    // GCC folds it. Named-result/append/two-temp variants probed
+    // 2026-12-15 stay SIZE_MISMATCH — near-miss lane item.
     int v = MainWindow::instMainWindow->getWeightValue();
     ui->label->setText(tr("Weight: ") + QString::number((double)v, 'f', 1));
 }
@@ -902,10 +907,13 @@ void WeightAdjust::on_H1_clicked()
     // instConfirmDialog @0x6a1de0: setLabelText(1,tr(...)) or
     // new ConfirmDialog(1,tr("Level probe..."),tr("Ok"),0);
     // then show() via vtbl+0x34, repaint(), processEvents(0).
-    // Candidate 264/368B: stock loads instConfirmDialog into
-    // r5 and keeps tr() temp in sp+0xc across setLabelText
-    // (hsi copy @0x18998c + ref-inc) with early-return prologue;
-    // candidate defers load to r4 — near-miss lane item.
+    // Candidate 264/368B under both flag sets (stock is 368B,
+    // 127 insns; candidate 94 insns): stock loads
+    // instConfirmDialog into r5 and keeps tr() temp in sp+0xc
+    // across setLabelText (copy @0x18998c + ref-inc) with
+    // early-return prologue; candidate defers load to r4.
+    // Named-msg/cache-inst/negated variants probed 2026-12-15
+    // stay SIZE_MISMATCH — near-miss lane item.
     if (m_serial->checkLevelPinStatus())
         return;
     if (ConfirmDialog::instConfirmDialog == 0) {
