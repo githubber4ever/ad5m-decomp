@@ -2,7 +2,9 @@
 #include <stdint.h>
 
 /* TU layout: minizip unzip.c consolidated home, -O0 (toml rows;
-   31 of 33 anchored rows are LIBRARY "minizip (zlib 1.2.11)";
+   31 of 33 anchored rows are LIBRARY "minizip (zlib 1.2.11)" --
+   34 anchored bodies here, 14 file=-bound (all LIBRARY) + 20
+   anchor-only verdicts incl. the twin-matched helpers below;
    unz64local_GetCurrentFileInfoInternal 0x002a8164 and
    unz64local_CheckCurrentFileCoherencyHeader 0x002a8d90 are
    kindless test verdicts -- upstream minizip, not FUNCTION

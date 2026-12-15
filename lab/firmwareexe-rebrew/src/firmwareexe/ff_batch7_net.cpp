@@ -1,5 +1,5 @@
 // TU layout (consolidated in place; no bodies moved across files):
-// -O2 net/clients remainder cluster, bodies in strict firmwareExe
+// -O2 net/clients remainder cluster, bodies in firmwareExe
 // VA order grouped by owning class (ClientAPI 0x00150994,
 // PolarClient/DownLoadFile 0x0016af54, AppClient threads +
 // AppNetworkManager/HttpCmdManager/GlobalDomainManager
@@ -8,27 +8,31 @@
 // RTMPControl get/setIsConnect
 // 0x00226594/0x002265b0 before X264Encode 0x002265d0; OrcaMulticast
 // setters in VA order setBindStatus 0x00210118 before
-// setConnectMode 0x0021032c). Per-class companions (moc trio,
+// setConnectMode 0x0021032c; urlEncode @0x001deb48 tail-hosted
+// after X264Encode in its Qt-gated block below, VA inversion
+// tolerated as a flag-group boundary). Per-class companions (moc trio,
 // destructors, slots) are bound in moc_metacast.cpp /
 // ff_batch7_dtors.cpp / ff_batch7_moc.cpp and class TUs elsewhere - not
 // moved here. Compiler flags are NOT uniform: the 22 rows bound
-// here (file= this TU) use the default -O2 cflags, while the
-// remaining 7 anchored rows are size-only (no file=/symbol= in the
+// here (file= this TU) use the default -O2 cflags, while 7 of the
+// remaining 8 anchored rows are size-only (no file=/symbol= in the
 // toml) -- startRead/startWrite/startOpen/setBindStatus/
 // setConnectMode carry Qt-gated per-row cflags (-O2 -std=gnu++11
 // with the Qt include path, + -ffunction-sections for the
 // ClientAPI trio) and nextRandom/X264Encode carry no cflags
-// override (default -O2). Bodies unchanged; do not merge with -O0
-// ffsdk TUs.
-// Attribution audit (match-lib): all 29 anchored bodies here are
+// override (default -O2); urlEncode @0x001deb48 is source-bound
+// (source= this TU, Qt-gated -O2 -std=gnu++11 -ffunction-sections
+// per-row cflags) but carries no file= row. Bodies unchanged; do
+// not merge with -O0 ffsdk TUs.
+// Attribution audit (match-lib): all 30 anchored bodies here are
 // first-party FUNCTION (ClientAPI/AppNetworkManager/HttpCmdManager/
 // GlobalDomainManager/VideoNetwork/OrcaMulticast/RTMPControl); none
 // is a third-party LIBRARY symbol (this TU calls librtmp/Qt
 // QMutex/curl only via UND refs, defines no RTMP_*/std::/QList
 // symbols). The Nim*CB callbacks formerly here now live in
 // nim_manager.cpp (7 rows bound to that file in the toml; the 7
-// size-only rows above resolve via ADDRESS anchors, and the 22
-// rows bound to this file are the default -O2 rows above).
+// size-only rows above plus urlEncode resolve via ADDRESS anchors,
+// and the 22 rows bound to this file are the default -O2 rows above).
 // nextRandom @0x001df264 and X264Encode @0x002265d0 are size-only
 // rows (68B/154B) that byte-match (EXACT/RELOC) via their ADDRESS
 // anchors below; startRead @0x001509d4 (452B), startWrite
