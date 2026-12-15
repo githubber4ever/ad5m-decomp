@@ -348,7 +348,7 @@ class QToolButton;
 // every slot str [r4,#off] pairs with the setObjectName string
 // loaded just before it and the widget ctor PLT (0x313e8 QWidget,
 // 0x322c8 QPushButton, 0x2efc8 QToolButton, 0x30cd8 QLabel; ctor
-// PLT identity per ff_batch7_ui.cpp:722 / ff_batch9_final_o2.cpp:200).
+// PLT identity per ff_batch7_ui.cpp:626-628 / ff_batch9_final_o2.cpp:296-298).
 // The former pad[0x50] hid slots +0x04..+0x50; all pointer-sized,
 // so widgetTwo stays +0x54 and Home::on_info* codegen unchanged
 // (ui->widgetOne/widgetTwo setVisible @+0x34). Tail matches

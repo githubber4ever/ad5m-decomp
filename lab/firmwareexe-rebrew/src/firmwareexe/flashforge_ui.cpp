@@ -54,7 +54,7 @@ class QMovie;
 // Qt 4.8.6 qmutex.h:98 QMutexData *d (4B ARM32, fwd class at :58);
 // value stub (no ctor/dtor declared so no bodies emit here) so
 // Print::m_mutex below is the canonical QMutex value
-// (print_ui.cpp:784, include/classes/Print.h:71), not uint8_t[4]
+// (print_ui.cpp:784, include/classes/Print.h:75), not uint8_t[4]
 // or a pointer slot; offset/size identical, no body touches it.
 class QMutexData;
 class QMutex {
@@ -907,7 +907,7 @@ public:
     Ui_Print *ui;          // +0x2c
     uint8_t pad1[0x50 - 0x30];
     QMutex m_mutex;        // +0x50 QMutex value 4B (print_ui.cpp:784,
-                           // include/classes/Print.h:71 canonical)
+                           // include/classes/Print.h:75 canonical)
     uint8_t pad2[0x60 - 0x54];
     SerialObject *m_serial; // +0x60 (SerialObject* there)
     uint8_t pad3[0x65 - 0x64];
