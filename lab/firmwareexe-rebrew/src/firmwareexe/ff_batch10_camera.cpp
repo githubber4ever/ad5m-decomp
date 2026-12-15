@@ -3,6 +3,7 @@
 #include <pthread.h>
 #include <unistd.h>
 #include <sys/stat.h>
+#include <sys/time.h>
 #include <sys/ioctl.h>
 #include <iostream>
 #include <string>
@@ -166,14 +167,27 @@ struct V4l2RequestBuffers {
 // mapVideoBufferToUserSpace 0x224204: index=0@+0x2b8, type=1@
 // +0x2bc, memory=1@+0x2e8, offset@+0x2ec, length@+0x2f0 fed to
 // mmap). Untouched middle/tail words stay pad.
+struct V4l2BufferTimecode {
+    uint32_t type;      // +0x00
+    uint32_t flags;     // +0x04
+    uint8_t frames[4];  // +0x08
+    uint8_t pad0[4];    // +0x0c..+0x0f (12B total)
+};
+
 struct V4l2Buffer {
-    uint32_t index;    // +0x00
-    uint32_t type;     // +0x04
-    uint8_t pad0[0x28]; // +0x08..+0x2f (bytesused/flags/field/timestamp/...)
-    uint32_t memory;   // +0x30
-    uint32_t offset;   // +0x34
-    uint32_t length;   // +0x38
-    uint8_t pad1[0x08]; // +0x3c..+0x43 (68B total)
+    uint32_t index;     // +0x00
+    uint32_t type;      // +0x04
+    uint32_t bytesused; // +0x08 (kernel v4l2_buffer)
+    uint32_t flags;     // +0x0c
+    uint32_t field;     // +0x10
+    struct timeval timestamp; // +0x14 (8B on ARM32)
+    V4l2BufferTimecode timecode; // +0x1c (12B)
+    uint32_t sequence;  // +0x28
+    uint32_t memory;    // +0x30
+    uint32_t offset;    // +0x34 (m.offset union word)
+    uint32_t length;    // +0x38
+    uint32_t reserved2; // +0x3c
+    uint32_t reserved;  // +0x40 (68B total)
 };
 
 struct CameraClientInfo;

@@ -196,9 +196,13 @@ public:
 // inconsistent with the evidenced 4B OBJECT). Same 4B size and
 // +16 load codegen (verified RELOC unchanged).
 #if !FF_BATCH7_UI2_HAS_QT_HEADERS
-// Qt 4.8.6 qstring.h: QString holds single Data* d (4B ARM32);
-// stub fallback only (real <QtCore/QString> above when available).
-class QString { void *d; };
+// Qt 4.8.6 qstring.h:618 Data *d (struct Data @0x14B, ref/alloc/
+// size/data/flags tail in moc_main_window.cpp stub); 4B ARM32.
+// Stub fallback only (real <QtCore/QString> above when available).
+class QString {
+    struct Data;
+    Data *d;
+};
 #endif
 extern QString g_iconPathAnchorShowFileList __asm__("_ZL9ICON_PATH");
 extern QString g_iconPathAnchorShowCameraPicture __asm__("_ZL9ICON_PATH");
@@ -571,15 +575,20 @@ public:
 class Ui_DrawWidget;
 struct EXCLUDE_OBJECT;
 #if !FF_BATCH7_UI2_HAS_QT_HEADERS
-// Qt 4.8.6 qlist.h: union { QListData p; QListData::Data *d; }
+// Qt 4.8.6 qlist.h:118 union { QListData p; QListData::Data *d; }
 // (single 4B Data* on ARM32); stub fallback only. Named d keeps
 // the evidenced +0x28 word; p alias documents the stock union.
+class QMutexData;
 template <typename T>
 class QList {
 public:
+    struct Data;
+    struct QListData {
+        Data *d;
+    };
     union {
-        void *p;
-        void *d;
+        QListData p;
+        Data *d;
     };
 };
 // Qt 4.8.6 qmutex.h:66-68 RecursionMode { NonRecursive, Recursive },
@@ -595,7 +604,7 @@ public:
     void lock();
     void unlock();
 private:
-    void *d; // QMutexData* (4B ARM32)
+    QMutexData *d; // qmutex.h:98 (4B ARM32)
 };
 #endif
 

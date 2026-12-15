@@ -37,37 +37,61 @@
 #include <stddef.h>
 #include <string>
 #include <termios.h>
+#include <vector>
 
 class QPaintEvent;
 class QTimer;
 class QMovie;
-// Qt 4.8.6 qmutex.h: QMutex holds single QMutexData* d (4B ARM32);
-// forward-declared so Print::m_mutex below carries the canonical
-// QMutex type (print_ui.cpp/ff_batch11_print_wifi.cpp Print,
-// include/classes/Print.h) instead of uint8_t[4]. Pointer-free
-// member spelling is size-identical; no body here touches it.
-// Value stub (single void* d, 4B ARM32, no ctor/dtor declared so
-// no bodies emit here) so Print::m_mutex below is the canonical
-// QMutex value (print_ui.cpp:748, include/classes/Print.h:48),
-// not a pointer slot; offset/size identical, no body touches it.
+// Qt 4.8.6 qmutex.h:98 QMutexData *d (4B ARM32, fwd class at :58);
+// value stub (no ctor/dtor declared so no bodies emit here) so
+// Print::m_mutex below is the canonical QMutex value
+// (print_ui.cpp:748, include/classes/Print.h:48), not uint8_t[4]
+// or a pointer slot; offset/size identical, no body touches it.
+class QMutexData;
 class QMutex {
-    void *d;
+    QMutexData *d;
 };
 class SerialObject;
 class Ui_Filament;
-// Qt 4.8.6 qstring.h/qlist.h: QString holds single Data* d and
-// QList<T> holds single Data* d (4B ARM32 each). Trivial stub
-// spellings (no ctor/dtor declared) so ShowFileList/
+struct Ui_ShowFileList;
+// Canonical ShowFileList::m_queue element (ff_batch11_print_wifi.cpp
+// ffsdk::FileInfo: type@+0x00 size@+0x04 mtime@+0x08 name@+0x0c
+// user@+0x10; getQueueListFile vector<FileInfo>& @0x68688). Fwd-decl
+// suffices for the std::vector member spelling below (12B header).
+namespace ffsdk {
+struct FileInfo;
+}
+// Canonical ShowCameraPicture element/enum (camera_ui.cpp /
+// include/classes/ShowCameraPicture.h: CameraFileItem 20B element,
+// m_files vector<CameraFileItem> @+0x24; ShowCameraImageVideo
+// m_mode @+0x30, Image=0/Video=1, currentRootPath cmp #1 @0x16cc4c).
+struct CameraFileItem {
+    uint8_t data[20];
+};
+enum ShowCameraImageVideo {
+    ShowCamera_Image = 0,
+    ShowCamera_Video = 1
+};
+// Qt 4.8.6 qstring.h:618 Data *d (struct Data :603, 4B) and
+// qlist.h:118 union { QListData p; QListData::Data *d; } (4B).
+// Trivial stub spellings (no ctor/dtor declared) so ShowFileList/
 // ShowCameraPicture below carry the canonical QString/QList
 // value types (include/classes/ShowFileList.h m_selectedList
 // +0x14, m_curPath +0x38) instead of uint8_t[4]; same 4B slots,
-// no body in this TU touches them. Cf. ff_batch7_ui2.cpp stub.
+// no body in this TU touches them. Cf. ff_batch7_ui2.cpp stub
+// (moc_show_camera_picture.cpp QList union shape).
 class QString {
-    void *d;
+    struct Data;
+    Data *d;
 };
 template <typename T>
 class QList {
-    void *d;
+    struct Data;
+    struct QListData { Data *d; };
+    union {
+        QListData p;
+        Data *d;
+    };
 };
 
 namespace std {
@@ -230,9 +254,9 @@ public:
     // ff_batch7_app.cpp ShowFileList (QDialog-derived, ui @+0x40):
     // m_selectedList @+0x14, m_queue @+0x20, m_fromWhere @+0x2c,
     // m_bSubDir @+0x32, m_bPreBuildCopy @+0x33, m_curPath @+0x38.
-    // Sub-object types (QList/vector/QString there) are not spelled
-    // here (bodies touch only the +0x44.. arrays); byte spans only
-    // via named pads, offsets/sizes identical.
+    // Vec/Ui types now spelled canonically (12B vector header, Ui*
+    // @+0x40); bodies here touch only the +0x44.. arrays, so
+    // spelling is size/offset-identical and codegen-neutral.
     // QWidgetBase vptr (+0x00..0x03) + pad0[0x10] makes the QDialog
     // head 0x14B total (stock _ZTI12ShowFileList base _ZTI7QDialog);
     // pad0[0x14] here shifted every head member +4 (m_selectedList
@@ -242,7 +266,7 @@ public:
     uint8_t pad0[0x10];
     QList<QString> m_selectedList; // +0x14 (QList<QString> value, 4B)
     uint8_t pad18[0x20 - 0x18];
-    uint8_t m_queue[12];       // +0x20 (std::vector<ffsdk::FileInfo> there)
+    std::vector<ffsdk::FileInfo> m_queue; // +0x20 (12B header)
     int m_fromWhere;           // +0x2c
     uint8_t pad30[2];          // +0x30..+0x31
     bool m_bSubDir;            // +0x32
@@ -250,7 +274,7 @@ public:
     uint8_t pad34[4];          // +0x34..+0x37
     QString m_curPath;         // +0x38 (QString value, 4B)
     uint8_t pad3c[4];          // +0x3c..+0x3f
-    uint8_t *ui;               // +0x40 (Ui_ShowFileList* there)
+    Ui_ShowFileList *ui;     // +0x40 (ctor new 0xac str @0x6e2e0)
     // Canonical per ff_batch11_print_wifi.cpp / ff_batch7_app.cpp
     // ShowFileList (QDialog-derived, ui at +0x40): m_clickBtns
     // QPushButton* +0x44, m_bgFrames QWidget* +0x5c, m_checkBox
@@ -624,7 +648,7 @@ public:
     // Serial (QObject head vptr@+0/d_ptr@+0x04, m_fd@+0x08 evidenced
     // by tcflush ldr [r0,#8] @0xb2eac, m_shutDown@+0xa8). Spellings
     // only between accessed slots; setShutDown stores +0xa8, unchanged.
-    void *m_d_ptr;              // +0x04 (QObject d_ptr; vptr at +0x00)
+    void *d_ptr;                // +0x04 (QObject d_ptr, qobject.h:320; canonical ff_batch9_dtors_extra.cpp)
     // Interior per canonical ff_batch9_dtors_extra.cpp Serial
     // (QObject head, m_fd @+0x08 tcflush ldr [r0,#8] @0xb2eac,
     // m_dev/m_s2/m_s3 string heads @+0x0c/+0x10/+0x14, termios pair
@@ -960,14 +984,14 @@ public:
     // ShowCameraPicture (QDialog-derived, ui @+0x20):
     // m_selectedList @+0x18 (kept pad there: real QList regresses
     // rows, per that TU), m_files @+0x24 (12B), m_mode @+0x30.
-    // Sub-object types are not spelled here (bodies touch only
-    // the +0x38.. arrays); byte spans only via named pads,
-    // offsets/sizes identical.
+    // Vec/enum types now spelled canonically (12B vector header,
+    // ShowCameraImageVideo); bodies here touch only the +0x38..
+    // arrays, so spelling is size/offset-identical, codegen-neutral.
     uint8_t pad0[0x18];
     QList<QString> m_selectedList; // +0x18 (QList<QString> value, 4B)
     uint8_t pad1c[0x24 - 0x1c];
-    uint8_t m_files[12];       // +0x24 (std::vector<CameraFileItem> there)
-    uint8_t m_mode[4];         // +0x30 (ShowCameraImageVideo there)
+    std::vector<CameraFileItem> m_files; // +0x24 (12B header)
+    ShowCameraImageVideo m_mode;         // +0x30
     uint8_t pad34[0x38 - 0x34];
     // Canonical per ff_batch11_print_wifi.cpp / camera_ui.cpp /
     // moc_show_camera_picture.cpp ShowCameraPicture (QDialog-derived,
