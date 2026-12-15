@@ -30,6 +30,8 @@ public:
     // .symtab: instWaitMovieDialog @0x6a1dfc 4B .bss sec26; staticMetaObject @0x3d89d8 16B .rodata sec15; qt_meta_stringdata @0x3d89e8 17B, qt_meta_data @0x3d89fc 60B.
     static WaitMovieDialog *instWaitMovieDialog;
     static const QMetaObject staticMetaObject;
+    // _ZN15WaitMovieDialog25staticMetaObjectExtraDataE @0x3d8b60 8B OBJECT GLOBAL HIDDEN .rodata sec15 = {0, qt_static_metacall @0x269ac5} (SMO word3 @0x3d89d8+12; canonical ProgressDialog/Serial spelling, lone void* typed it 4B).
+    static const void *const staticMetaObjectExtraData[2];
     // QDialog head ends +0x14; canonical tail per ctor
     // @0xd2320 (ff_batch11_qt_core.cpp / ff_batch11_moreinfo.cpp,
     // identical spellings, sizeof 0x28): ui str [this+0x14],

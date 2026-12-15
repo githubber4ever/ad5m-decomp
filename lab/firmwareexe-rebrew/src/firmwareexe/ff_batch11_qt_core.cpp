@@ -95,6 +95,8 @@ class AppClient : public QObject {
     // members and no virtual, so codegen is unchanged (verified).
 public:
     static const QMetaObject staticMetaObject;
+    // _ZN9AppClient25staticMetaObjectExtraDataE @0x3e4ca8 8B OBJECT GLOBAL HIDDEN .rodata sec15 = {0, qt_static_metacall @0x26e751} (SMO word3 @0x3e3770+12; canonical spelling per moc_app_client.cpp:223, lone void* typed it 4B).
+    static const void *const staticMetaObjectExtraData[2];
     static inline QString tr(const char *s, const char *c = 0)
     {
         return staticMetaObject.tr(s, c);

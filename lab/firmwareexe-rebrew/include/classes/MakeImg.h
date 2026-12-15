@@ -28,6 +28,8 @@ public:
     // .symtab: instMakeImg @0x6a22c8 4B .bss sec26; staticMetaObject @0x3e30e0 16B .rodata sec15; qt_meta_stringdata @0x3e30f0 9B, qt_meta_data @0x3e30fc 60B.
     static MakeImg *instMakeImg;
     static const QMetaObject staticMetaObject;
+    // _ZN7MakeImg25staticMetaObjectExtraDataE @0x3e3258 8B OBJECT GLOBAL HIDDEN .rodata sec15 = {0, qt_static_metacall @0x26dfc1} (SMO word3 @0x3e30e0+12; canonical ProgressDialog/Serial spelling, lone void* typed it 4B).
+    static const void *const staticMetaObjectExtraData[2];
     // QDialog head ends +0x14: ctor @0x1a8ac0 str [r4,#0x14] after
     // movs #4 Ui alloc @0x1a8ae0. Sole member (no other store in
     // ctor @0x1a8ac0 / dtor @0x1a88fc).

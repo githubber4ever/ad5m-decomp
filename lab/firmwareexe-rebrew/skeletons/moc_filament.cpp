@@ -2,7 +2,7 @@
 // SMO @0x3d6020; .symtab/qt_meta_data @0x3d6074 rev6: 3 slots
 // on_load_clicked/on_unload_clicked/on_clear_clicked, dispatch in
 // ff_batch7_ui.cpp to initLoadWidget/initUnloadWidget/
-// initClearWidget helpers; qt_static_metacall stub @0x39768).
+// initClearWidget helpers; qt_static_metacall @0x2681ad 8B GLOBAL HIDDEN (SMO extradata {0,@0x2681ad} @0x3d6210); @0x39769 below is _GLOBAL__sub_I glue, not the stub.
 /* Auto-scaffolded TU skeleton from STT_FILE 'moc_filament.cpp'
  * Total: 6 funcs (188 B), unmatched: 1 funcs
  * Consolidation (re-verified 2026-12-14): sole unmatched row is

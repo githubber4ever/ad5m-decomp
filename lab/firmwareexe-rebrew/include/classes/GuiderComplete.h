@@ -31,6 +31,8 @@ public:
     // .symtab: instGuiderComplete @0x6a2264 4B .bss sec26; staticMetaObject @0x3e1468 16B .rodata sec15; qt_meta_stringdata @0x3e1478 35B, qt_meta_data @0x3e149c 80B.
     static GuiderComplete *instGuiderComplete;
     static const QMetaObject staticMetaObject;
+    // _ZN14GuiderComplete25staticMetaObjectExtraDataE @0x3e1618 8B OBJECT GLOBAL HIDDEN .rodata sec15 = {0, qt_static_metacall @0x26d821} (SMO word3 @0x3e1468+12; canonical ProgressDialog/Serial spelling, lone void* typed it 4B).
+    static const void *const staticMetaObjectExtraData[2];
     // QDialog head ends +0x14: ctor @0x1982da movs #0x14 (Ui alloc),
     // str [r4,#0x14] @0x1982e8; dtor @0x198210 ldr [r6,#0x14]
     // then delete ui. No other member store in ctor/dtor or

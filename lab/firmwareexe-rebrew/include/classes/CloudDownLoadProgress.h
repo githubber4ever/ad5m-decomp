@@ -35,6 +35,8 @@ public:
     // .symtab: instCloudDownLoadProgress @0x6a20e4 4B .bss sec26; staticMetaObject @0x3dcac0 16B .rodata sec15; qt_meta_stringdata @0x3dcad0 60B, qt_meta_data @0x3dcb0c 100B.
     static CloudDownLoadProgress *instCloudDownLoadProgress;
     static const QMetaObject staticMetaObject;
+    // _ZN21CloudDownLoadProgress25staticMetaObjectExtraDataE @0x3dcca0 8B OBJECT GLOBAL HIDDEN .rodata sec15 = {0, qt_static_metacall @0x26b84d} (SMO word3 @0x3dcac0+12; canonical ProgressDialog/Serial spelling, lone void* typed it 4B).
+    static const void *const staticMetaObjectExtraData[2];
     // QDialog head ends +0x14: ui str [this+0x14] in ctor
     // @0x12e360 (new #0x14 @0x12e358); +0x18/+0x1c are
     // QString members (ctor stores QString::shared_null @0x6a1598
