@@ -165,5 +165,24 @@ public:
     // 0x002715dc (4 B) _ZN13CameraControl11qt_metacallEN11QMetaObject4CallEiPPv
     //   CameraControl::qt_metacall(QMetaObject::Call, int, void**);
 };
+// Offset-verified pins (real Qt bases; fail compile on drift).
+// ILP32-only: LP64 hosts widen pointers/strings and shift offsets.
+// __builtin_offsetof on polymorphic Qt classes warns
+// (-Winvalid-offsetof); diagnostic pragma localizes suppression.
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+typedef char cameracontrol_assert_qobject_end[(sizeof(QObject) == 0x08) ? 1 : -1];
+typedef char cameracontrol_assert_mutex[(sizeof(ffsdk::Mutex) == 0x18) ? 1 : -1];
+typedef char cameracontrol_assert_qstring[(sizeof(QString) == 0x04) ? 1 : -1];
+typedef char cameracontrol_assert_input[( __builtin_offsetof(CameraControl, m_inputCamera) == 0x88) ? 1 : -1];
+typedef char cameracontrol_assert_output[( __builtin_offsetof(CameraControl, m_outputHttp) == 0x8c) ? 1 : -1];
+typedef char cameracontrol_assert_mtx1[( __builtin_offsetof(CameraControl, m_mtx1) == 0x90) ? 1 : -1];
+typedef char cameracontrol_assert_stoptext[( __builtin_offsetof(CameraControl, m_stopText) == 0xa8) ? 1 : -1];
+typedef char cameracontrol_assert_stopflag[( __builtin_offsetof(CameraControl, m_stopSnapshot) == 0xac) ? 1 : -1];
+typedef char cameracontrol_assert_stopmutex[( __builtin_offsetof(CameraControl, m_stopMutex) == 0xb0) ? 1 : -1];
+typedef char cameracontrol_assert_size[(sizeof(CameraControl) == 0xc8) ? 1 : -1];
+#pragma GCC diagnostic pop
+#endif
 
 #endif // REBREW_SCAFFOLD_CAMERACONTROL_H

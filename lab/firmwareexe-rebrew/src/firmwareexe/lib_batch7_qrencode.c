@@ -129,6 +129,23 @@ typedef struct {
     int oddbits;
     int count;
 } MQRRawCode;
+/* Offset-verified pins vs include/dwarf_types.h (DWARF sizes:
+   _QRcode_List 8, _QRinput 28, _QRinput_List 20,
+   _QRinput_Struct 16; RSblock/QRRawCode/MQRRawCode are
+   file-local upstream qrencode.c types). ILP32-only: LP64
+   hosts widen pointers and shift offsets. */
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
+typedef char qr_assert_qrcode[(sizeof(QRcode) == 12) ? 1 : -1];
+typedef char qr_assert_qrcode_list[(sizeof(QRcode_List) == 8) ? 1 : -1];
+typedef char qr_assert_bitstream[(sizeof(BitStream) == 12) ? 1 : -1];
+typedef char qr_assert_qrinput[(sizeof(QRinput) == 28) ? 1 : -1];
+typedef char qr_assert_qrinput_list[(sizeof(QRinput_List) == 20) ? 1 : -1];
+typedef char qr_assert_qrinput_inputlist[(sizeof(QRinput_InputList) == 8) ? 1 : -1];
+typedef char qr_assert_qrinput_struct[(sizeof(QRinput_Struct) == 16) ? 1 : -1];
+typedef char qr_assert_rsblock[(sizeof(RSblock) == 16) ? 1 : -1];
+typedef char qr_assert_qrraw[(sizeof(QRRawCode) == 36) ? 1 : -1];
+typedef char qr_assert_mqrraw[(sizeof(MQRRawCode) == 32) ? 1 : -1];
+#endif
 extern QRinput *QRinput_new2(int version, QRecLevel level);
 extern QRcode *QRcode_encodeStringReal(const char *string, int version, QRecLevel level, int mqr, QRencodeMode hint, int casesensitive);
 extern QRcode *QRcode_encodeDataReal(const unsigned char *data, int length, int version, QRecLevel level, int mqr);

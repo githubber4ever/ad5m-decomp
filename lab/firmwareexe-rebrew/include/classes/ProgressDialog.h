@@ -147,5 +147,19 @@ public:
     // 0x00269b58 (38 B) _ZN14ProgressDialog11qt_metacallEN11QMetaObject4CallEiPPv
     //   ProgressDialog::qt_metacall(QMetaObject::Call, int, void**);
 };
+// Offset-verified pins (real Qt bases; fail compile on drift).
+// ILP32-only: LP64 hosts widen pointers and shift offsets.
+// __builtin_offsetof on polymorphic Qt classes warns
+// (-Winvalid-offsetof); diagnostic pragma localizes suppression.
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+typedef char progressdialog_assert_qdialog_end[(sizeof(QDialog) == 0x14) ? 1 : -1];
+typedef char progressdialog_assert_ui[( __builtin_offsetof(ProgressDialog, ui) == 0x14) ? 1 : -1];
+typedef char progressdialog_assert_m_max[( __builtin_offsetof(ProgressDialog, m_max) == 0x18) ? 1 : -1];
+typedef char progressdialog_assert_ui_size[(sizeof(Ui::ProgressDialog) == 0x10) ? 1 : -1];
+typedef char progressdialog_assert_size[(sizeof(ProgressDialog) == 0x1c) ? 1 : -1];
+#pragma GCC diagnostic pop
+#endif
 
 #endif // REBREW_SCAFFOLD_PROGRESSDIALOG_H

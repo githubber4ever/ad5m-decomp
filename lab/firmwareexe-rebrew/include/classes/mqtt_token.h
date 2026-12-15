@@ -24,7 +24,10 @@ class unsubscribe_response;
 // Canonical layout (lib_batch8_mqttpp.cpp token, LIBRARY/RELOC
 // there, kind=LIBRARY "paho-mqtt-cpp 1.2" -- library-attribution
 // lane owns this spelling, not a first-party TU): vptr +0x00,
-// lock_ +0x04 (24B), cond_ +0x1c (48B), type_ +0x50, cli_ +0x54,
+// lock_ +0x04 (24B), cond_ +0x20 (48B, 4B align pad at +0x1c:
+// condition_variable is 8B-aligned on arm32 libstdc++, so it
+// cannot sit at +0x1c; probed with Linaro 4.9.4 -- lock_ ends
+// +0x1c, cond_ lands +0x20, type_ still +0x50), type_ +0x50, cli_ +0x54,
 // rc_ +0x58, reasonCode_ +0x5c, errMsg_ +0x60, msgId_ +0x64,
 // topics_ +0x68, userContext_ +0x70, listener_ +0x74,
 // nExpected_ +0x78, complete_ +0x7c. Offsets forced by getters
@@ -79,7 +82,7 @@ public:
     static void on_success5(void *context, MQTTAsync_successData5 *rsp);
 private:
     mutable std::mutex lock_;              // +0x04 (24B)
-    mutable std::condition_variable cond_; // +0x1c (48B)
+    mutable std::condition_variable cond_; // +0x20 (48B; +0x1c is align pad, cond_ is 8B-aligned)
     Type type_;               // +0x50 (token::Type; 0/1/3 dispatches above)
     iasync_client *cli_;    // +0x54
     int rc_;                // +0x58
@@ -98,10 +101,13 @@ private:
     // get_connect_response @0x37d810 loading [this,#0x80]
     // (@0x37d86c); sibling getters dispatch on type_ +0x50
     // (0/1/3, @0x37d820/@0x37d9e4/@0x37dbe8). std::unique_ptr<T> is
-    // 4B on arm32 libstdc++ (single pointer), so sizeof(token) is
-    // 0x8c -- matches the delivery_token base extent (its msg_
-    // shared_ptr then sits at +0x8c/+0x90, get_message @0x375d6c
-    // ldr [r1,#0x90]/[r1,#0x8c]). Spelled as raw pointers here
+    // 4B on arm32 libstdc++ (single pointer), so the last member
+    // ends at +0x8c -- but token is 8B-aligned (via cond_), so
+    // sizeof(token) rounds to 0x90 and delivery_token::msg_ still
+    // sits at object +0x8c (shared_ptr ctor places it right after
+    // the base extent, get_message @0x375d6c ldr [r1,#0x90]/
+    // [r1,#0x8c]); sizeof(token)==0x90 probed with Linaro 4.9.4.
+    // Spelled as raw pointers here
     // (same 4B slots, no ownership invention): this header
     // forward-declares the response classes only, so
     // std::unique_ptr<incomplete> members would be ill-formed in
@@ -204,5 +210,16 @@ private:
     //   mqtt::token::on_success5(void*, MQTTAsync_successData5*);
 };
 } // namespace mqtt
+// Offset-verified pins (fail compile on drift). ILP32-only: LP64
+// hosts widen pointers/strings and shift offsets. Private members
+// are pinned via public-API-free sizeof/alignof only (cond_
+// offset is implied by lock_ end + alignof + type_ offset, all
+// checked here without offsetof on private names).
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
+typedef char mqtt_token_assert_mutex[(sizeof(std::mutex) == 24) ? 1 : -1];
+typedef char mqtt_token_assert_cond[(sizeof(std::condition_variable) == 48) ? 1 : -1];
+typedef char mqtt_token_assert_cond_align[(alignof(std::condition_variable) == 8) ? 1 : -1];
+typedef char mqtt_token_assert_size[(sizeof(mqtt::token) == 0x90) ? 1 : -1];
+#endif
 
 #endif // REBREW_SCAFFOLD_MQTT_TOKEN_H
