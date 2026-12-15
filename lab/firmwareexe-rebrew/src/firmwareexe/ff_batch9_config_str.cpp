@@ -90,16 +90,20 @@ public:
         // newValue != 0 (qatomic_armv6.h:113-149 ldrex/add|sub/strex
         // loop: ref() !=0, deref() !=0), so ~QString's
         // `if (!d->ref.deref()) free(d)` (qstring.h:880) frees only
-        // when the count reaches 0. This stub uses plain int +
-        // __atomic builtins (zero inline asm; relaxed emits the
-        // same ldrex/strex loop with no dmb, as the asm did).
-        // Earlier prose claimed relaxed emits "the same loop" --
-        // verified 2026-12-15 against qatomic_armv6.h above.
+        // when the count reaches 0. This stub uses the upstream
+        // asm verbatim (qatomic_armv6.h ref/deref): __atomic
+        // relaxed instead emits narrow subs/adds+cmp, stock is
+        // wide sub.w/add.w+teq, so the asm is required for the
+        // orphan rows' encodings (verified 2026-12-15).
         __attribute__((always_inline)) inline bool deref() {
-            return __atomic_sub_fetch(&ref, 1, __ATOMIC_RELAXED) != 0;
+            register int newValue; register int result;
+            asm volatile("0:\n ldrex %[newValue], [%[_q_value]]\n sub %[newValue], %[newValue], #1\n strex %[result], %[newValue], [%[_q_value]]\n teq %[result], #0\n bne 0b\n" : [newValue] "=&r" (newValue), [result] "=&r" (result), "+m" (ref) : [_q_value] "r" (&ref) : "cc", "memory");
+            return newValue != 0;
         }
         inline void ref_atomic() {
-            (void)__atomic_add_fetch(&ref, 1, __ATOMIC_RELAXED);
+            register int newValue; register int result;
+            asm volatile("0:\n ldrex %[newValue], [%[_q_value]]\n add %[newValue], %[newValue], #1\n strex %[result], %[newValue], [%[_q_value]]\n teq %[result], #0\n bne 0b\n" : [newValue] "=&r" (newValue), [result] "=&r" (result), "+m" (ref) : [_q_value] "r" (&ref) : "cc", "memory");
+            (void)newValue;
         }
     };
     static Data shared_null;
@@ -174,7 +178,10 @@ public:
     // keeps every other row in this TU byte-identical.
     inline QDebug(QtMsgType t) : stream(new Stream(t)) {}
     ~QDebug();
-    __attribute__((always_inline)) inline QDebug &maybeSpace() { if (__builtin_expect(stream->space, 0)) stream->ts << ' '; return *this; }
+    // qdebug.h:93 verbatim (no __builtin_expect upstream); the
+    // expect(0) marked the post-<< path cold and flipped the
+    // ~QString free layout away from stock cbnz-skip form.
+    __attribute__((always_inline)) inline QDebug &maybeSpace() { if (stream->space) stream->ts << ' '; return *this; }
     __attribute__((always_inline)) inline QDebug &operator<<(const char *t) { stream->ts << QString::fromAscii(t); return maybeSpace(); }
 };
 __attribute__((always_inline)) inline QDebug qDebug() { return QDebug(QtDebugMsg); }
