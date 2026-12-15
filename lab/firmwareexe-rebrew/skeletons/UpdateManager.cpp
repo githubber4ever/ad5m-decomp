@@ -10,9 +10,11 @@
  * mqtt_update_mgr.cpp owns the 0x00152d04..0x00152eec accessor run,
  * getPackageUpdateInfo @0x00154510, versionDetail @0x00154824,
  * startInstallUpdatePackets @0x0015a244 and the moc block
- * 0x0026c270..0x0026c314 (decl-only remainder note there lists
- * ff_batch9_final_o2.cpp/ff_batch10_net_cloud.cpp/
- * update_manager.cpp for the rest); dtor @0x001553dc's tail
+ * 0x0026c270..0x0026c314 (decl-only remainder there lists
+ * ff_batch9_final_o2.cpp/ff_batch10_net_cloud.cpp for the rest;
+ * no src/firmwareexe/update_manager.cpp exists -- re-verified
+ * 2026-12-15, moc block anchored @0x0026c270 in mqtt_update_mgr.cpp);
+ * dtor @0x001553dc's tail
  * (~UpdateManager D1/D0) is in ff_batch7_dtors.cpp. Unmatched
  * bodies below (decompressPacketToTempDir @0x00152f14,
  * renameTempDirToVersionDir @0x001534e8, upgradeFirewareToPrinter

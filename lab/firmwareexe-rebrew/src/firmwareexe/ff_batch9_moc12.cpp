@@ -245,25 +245,32 @@ static QString ICON_PATH = QString(":/res/icon/");
 // Dialog D1 candidates from in-scope skeletons (confirmDialog.cpp/
 // showFirmwareLogs.cpp/polarConfig.cpp; cf. ff_batch11_kb_temp.cpp
 // dialog D1 pattern). Staged copies anchored below but unbound:
-// D1 @0x000d04e8/0x00184ba8/0x0015ca28 have no toml rows (only D0
-// thunks bound in ff_batch7_dtors.cpp), so rebrew skips them
-// (SKIP no SIZE) until the toml lane registers SIZE/cflags.
+// D1 (nm .symtab, Thumb LSB set) @0x000d04e9/0x00184ba9/0x0015ca29
+// have no toml rows (only D0 @0x000d0690/0x00184d70/0x0015cc20 bound
+// in ff_batch7_dtors.cpp), so rebrew skips them (SKIP no SIZE) until
+// the toml lane registers SIZE/cflags. ADDRESS anchors below keep
+// the even (LSB-cleared) form used throughout the tree.
 // Real-Qt branch only (qDebug stream
 // PLTs _Znwj/QTextStream-fromAscii/ls-Ec/ls-QString/dtor + QString
 // free; stub branch has no QDebug). Layouts are disassembly-pinned:
 // ConfirmDialog ui@+0x14 delete + instConfirmDialog=0 @0x6a1de0;
 // ShowFirmwareLogs ui@+0x14 delete, QString@+0x18 detach (dtor
 // cleanup after ui delete), instShowFirmwareLogs=0 @0x6a21d0;
-// PolarConfig instPolarConfig->close() if set @0x6a1de0 then =0,
-// ui@+0x14 delete, QString@+0x24/@+0x20 detach in that order,
-// instPolarConfig=0 @0x6a2128. Strings verified in .rodata:
+// PolarConfig @0x15cb2c: if *0x6a1de0 (instConfirmDialog slot) set,
+// QWidget::close(PLT 0x2fa00) then zero *0x6a1de0; ui@+0x14 delete
+// (ldr [r5,#20] @0x15cb4a); movw/movt 0x6a2118 + str [r3,#16]
+// zeroing 0x6a2128 (instPolarConfig slot); QString@+0x24 detach
+// (ldr [r5,#36]) then +0x20 (ldr [r5,#32]) -- in that order.
+// Strings verified in .rodata:
 // confirmDialog.cpp/~ConfirmDialog @0x3a9b78/0x3a9898,
 // showFirmwareLogs.cpp/~ShowFirmwareLogs @0x3ba748/0x3ba29c,
 // polarConfig.cpp/~PolarConfig @0x3b5bc0/0x3b596c (__func__ objects).
-// PolarConfig's close target: disasm loads [0x6a1de0] (the
-// instConfirmDialog slot address) before calling QWidget::close
-// (PLT 0x2fa00) and zeroing [r4,#0]; modelled verbatim below
-// pending toml-lane adjudication of the shared slot spelling.
+// PolarConfig's close target is the ConfirmDialog singleton slot
+// 0x6a1de0 (re-verified 2026-12-15 against .symtab: 0x6a1de0 B
+// _ZN13ConfirmDialog17instConfirmDialogE, 0x6a2128 B
+// _ZN11PolarConfig15instPolarConfigE), NOT instPolarConfig;
+// modelled verbatim below pending toml-lane adjudication of the
+// shared slot spelling.
 // Candidate sizes at project -O2 real-Qt: 472/484/532B vs stock
 // 416/448/496B (ff_batch11_kb_temp ErrorDialog precedent: 452 vs
 // 416B) -- delta is the full EH landing-pad tail (__cxa_begin/end
