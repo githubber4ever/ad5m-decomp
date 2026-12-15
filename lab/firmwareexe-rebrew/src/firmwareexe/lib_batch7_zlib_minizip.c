@@ -164,9 +164,12 @@ int zipCloseFileInZip(zipFile file)
 // (VA order, matching the existing fread..ferror group) makes this
 // TU the complete ioapi.c home. toml rows stay sourceless until a
 // toml-owner `rebrew library bind-source 0x2ad150 <this file>
-// --symbol _fopen_file_func` run (dry-runs pass for all 7
-// sourceless rows this run; plain symbol refuses, underscore
-// native symbol required); do not hand-edit.
+// --symbol _fopen_file_func` run (dry-run re-verified 2026-12-15:
+// "Would bind 0x2ad150 to src/firmwareexe/lib_batch7_zlib_minizip.c
+// (_fopen_file_func)"; plain symbol refuses, underscore native
+// symbol required -- toml-owner write still pending, rows at
+// 0x2ad150/0x2ad1c4/0x2ad2a4/... verified sourceless LIBRARY
+// (no file=) this run); do not hand-edit.
 // Mode/seek constants from upstream ioapi.h: READ=1 via
 // READWRITEFILTER=3 mask, EXISTING=4, CREATE=8; SEEK_SET=0/CUR=1/END=2.
 // fopen64_file_func uses fopen64 (glibc largefile alias, _LARGEFILE64);

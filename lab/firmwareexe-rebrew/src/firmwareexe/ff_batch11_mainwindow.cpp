@@ -78,14 +78,25 @@
 // dry-run functions=75 then; now 78 with the 3 near-miss bodies
 // above, still unbound) writes rebrew-functions.toml, outside
 // this lane's writable scope; still pending there.
-// match-lib dry-runs this run (toml writes outside scope, no
-// --apply taken): libgcc.a 0 new, libstdc++.a 5 already-LIBRARY
-// (0x33054/0x33184 .part, 0x42fec, 0x5dbd0/0x1f3370 -- the last
-// two mis-noted `Qt 4.8.6` in toml, actually std::ctype via
-// libstdc++), libc_nonshared.a 5 unmatched (__libc_csu_init/
-// fini, __stat/__fstat/stat64 @0x3975d0..0x39762c, 96B) --
-// registering those 5 needs the same toml write; pending there,
-// not mis-tagged FUNCTION anywhere in this TU.
+// match-lib dry-runs re-verified 2026-12-15 (toml writes outside
+// this lane's scope, no --apply taken; `rebrew match-lib --archive
+// <libstdc++.a|libgcc.a|libc_nonshared.a> --note ... --dry-run`
+// in lab/firmwareexe-rebrew with REBREW_TOOLCHAIN_OVERLAY_DIR):
+// libgcc.a 0 matched, libstdc++.a 5 already-LIBRARY (0x33054/
+// 0x33184 .part RELOC 76B, 0x42fec EXACT 10B, 0x5dbd0/0x1f3370
+// std::ctype do_widen/do_narrow EXACT 4B each -- the last two
+// mis-noted `Qt 4.8.6` in toml, actually libstdc++ 0073_ctype.o;
+// note fix needs a toml-owner `match-lib --apply` rewrite, NOT
+// a hand-edit), libc_nonshared.a 5 still-unmatched sourceless
+// (__libc_csu_init 0x3975d0 RELOC 64B, __libc_csu_fini 0x397610
+// EXACT 2B, __stat 0x397614/__fstat 0x397620/stat64 0x39762c
+// RELOC 10B each, 96B total; no toml row for any of the five) --
+// registering those 5 needs the same toml-owner --apply write;
+// pending there, not mis-tagged FUNCTION anywhere in this TU.
+// zlib flag-grid dry-run (third_party/zlib, -O3 winning cflags)
+// re-matches this TU-adjacent zutil wrappers (zlibVersion/zError/
+// zcalloc/zcfree) already LIBRARY-bound in lib_batch7_zlib_minizip.c
+// at -O2; no new attribution taken here.
 #include <QtCore/QCoreApplication>
 #include <QtCore/QMetaObject>
 #include <QtCore/QMutex>
