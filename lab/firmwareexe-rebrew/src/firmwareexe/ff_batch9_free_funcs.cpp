@@ -55,29 +55,32 @@
 // NetworkHot/ExtruderTypeInfo qt_static_metacall rows @0x0026af2c/
 // @0x002701c8 (first-party moc fragments, RELOC 140B/170B) moved to
 // ff_batch7_moc.cpp; their toml rows were file-less verdicts.
-// Verified via `rebrew match-lib --dry-run --json` (recheck
-// 2026-12-14, in-tree Linaro 4.9.4 archives):
+// Verified via `rebrew match-lib --dry-run --json` (archive
+// recheck lane-27, in-tree Linaro 4.9.4 archives):
 // libstdc++.a 5 (3 EXACT, 2 RELOC, 170B: _Rep_M_dispose part.2/.3,
 // _Sp_counted_base _M_destroy, ctype do_widen/do_narrow);
 // libc_nonshared.a 5 (1 EXACT, 4 RELOC, 96B: __libc_csu_init/fini,
 // __stat/__fstat/stat64 -- archive symbols bind firmwareExe names
 // stat/__fstat/stat64; __stat target name is stat).
-// Source-dir dry-runs (default -O2 probe): zlib 7 (1 EXACT, 6 RELOC,
-// 60B; all 7 already LIBRARY-tomled), libqrencode 32 (3 EXACT, 29
-// RELOC, 3350B; 2 LIBRARY-tomled + 30 file-less LIBRARY verdicts),
-// librtmp 56 (21 EXACT, 35 RELOC, 6798B; 28 LIBRARY-tomled + 28
-// file-less LIBRARY verdicts); paho-mqtt-c 74 (41 EXACT, 33 RELOC,
-// 3580B): 35 LIBRARY-tomled, 27 file-less LIBRARY verdicts, 3
-// file-less no-kind RELOC verdicts, 9 absent -- the 12 not yet
-// LIBRARY-tomled (9 absent + 3 no-kind, MQTTAsyncUtils) are
-// sourceless candidates for toml owner via `match-lib --apply`.
+// Source-dir dry-runs (2026-12-14 note, not re-runnable in this
+// worktree: third_party/ submodules are uninitialized empty dirs,
+// so no source-dir probe was re-run lane-27): zlib 7 (1 EXACT,
+// 6 RELOC, 60B; all 7 already LIBRARY-tomled), libqrencode 32
+// (3 EXACT, 29 RELOC, 3350B; 2 LIBRARY-tomled + 30 file-less
+// LIBRARY verdicts), librtmp 56 (21 EXACT, 35 RELOC, 6798B;
+// 28 LIBRARY-tomled + 28 file-less LIBRARY verdicts); paho-mqtt-c
+// 74 (41 EXACT, 33 RELOC, 3580B): 35 LIBRARY-tomled, 27 file-less
+// LIBRARY verdicts, 3 file-less no-kind RELOC verdicts, 9 absent
+// -- the 12 not yet LIBRARY-tomled (9 absent + 3 no-kind,
+// MQTTAsyncUtils) are sourceless candidates for toml owner via
+// `match-lib --apply`.
 // paho-mqtt-c --flag-grid winner -O3 -fPIC matches 156 (38 EXACT,
 // 118 RELOC, 22264B) -- upstream flags, distinct from bound TUs.
 // paho-mqtt-cpp source-dir matches 0 over the default -O2
 // single-flag probe (its bound TUs use per-file flags/includes,
 // so 0 here is a probe result, not absence).
 // libgcc.a, libgcc_eh.a and libsupc++.a exist in the pinned
-// Linaro 4.9.4 tree but match 0 (dry-run, recheck 2026-12-14):
+// Linaro 4.9.4 tree but match 0 (dry-run, archive recheck lane-27):
 // there is no libgcc match to record via `match-lib --apply`.
 // Toml state (verified 2026-12-14): the three _Rep/_Sp rows are already
 // sourceless LIBRARY rows noted "libstdc++ (GCC 4.9.4)"; the two

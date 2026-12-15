@@ -24,11 +24,13 @@
  * 26 plain--O2 rows. No VA-contiguous same-flag destination
  * exists in scope, so the three bodies stay here VA-ordered;
  * re-verified RELOC 3/3 after this note.
- * Re-verified 2026-12-14 (`match-lib --dry-run`): default -O2
- * probe matches 74 (41 EXACT, 33 RELOC, 3580B): 35 already
- * LIBRARY-tomled, 27 file-less LIBRARY verdicts, 3 file-less
- * no-kind RELOC verdicts, 9 absent from toml (MQTTAsyncUtils
- * sourceless candidates for toml owner via match-lib --apply).
+ * 2026-12-14 note (`match-lib --dry-run`, not re-runnable
+ * lane-27: third_party/paho.mqtt.c is an uninitialized empty
+ * submodule dir in this worktree): default -O2 probe matches
+ * 74 (41 EXACT, 33 RELOC, 3580B): 35 already LIBRARY-tomled,
+ * 27 file-less LIBRARY verdicts, 3 file-less no-kind RELOC
+ * verdicts, 9 absent from toml (MQTTAsyncUtils sourceless
+ * candidates for toml owner via match-lib --apply).
  * --flag-grid winner is -O3 -fPIC (156: 38 EXACT, 118 RELOC,
  * 22264B) -- upstream flags, not this TU's bound -O2 -fPIC. */
 

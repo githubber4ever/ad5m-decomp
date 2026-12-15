@@ -13,9 +13,11 @@
  * Attribution: the 3 listed bodies are paho-mqtt-cpp 1.2.0
  * LIBRARY functions (mqtt::will_options, upstream), not
  * first-party FlashForge FUNCTION; they remain toml-absent
- * pending match-lib --apply by the toml owner (submodule
- * sources not initialized in this worktree, so no new match
- * claimed here).
+ * (re-verified lane-27: no toml row for @0x37ed14/@0x37f5b0/
+ * @0x37f760) pending match-lib --apply by the toml owner
+ * (submodule sources not initialized in this worktree --
+ * third_party/paho.mqtt.cpp is an empty dir -- so no new
+ * match claimed here).
  * Consolidation (lane-27): tu-coverage 10/14 matched (1,168 B
  * remaining incl. the removed clone's TU slot). No toml rows for
  * the 3 listed VAs; do not merge -O3 -fPIC paho TU with -O2 Qt.

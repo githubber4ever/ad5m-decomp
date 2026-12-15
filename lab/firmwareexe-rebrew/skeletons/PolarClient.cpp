@@ -14,14 +14,20 @@
  * are stale verdicts pending the toml owner's rebind to
  * ff_batch10_ssio.cpp, not PolarClient work.
  * The _M_dispose rows @0x0016afc4/@0x0016afd4/@0x0016afe4 remain
- * listed: the ssio TU emits them at non-matching sizes, so
- * they are genuinely unmatched (object _M_dispose @0x0016afb4
- * is EXACT in the ssio TU). Remaining entries are
- * PolarClient.cpp STT_FILE bodies plus template instantiations
+ * listed: the ssio TU emits them at non-matching sizes
+ * (re-verified lane-27: int/double/object emit 12 B matching
+ * stock, so @0x16afe4/@0x16afd4 are size-matching candidates
+ * pending toml-owner anchoring; string_message emits 132 B vs
+ * stock 12 B, so @0x16afc4 stays genuinely unmatched; object
+ * _M_dispose @0x0016afb4 is EXACT in the ssio TU). Remaining
+ * entries are PolarClient.cpp STT_FILE bodies plus template
+ * instantiations
  * emitted in that TU; decompiling them is
  * firmwareexe-firstparty-matching scope, not TU consolidation.
  * Attribution notes: @0x15eeb8 _Rep::_M_dispose.part.8 (70 B) is a
- * libstdc++ GCC 4.9.4 weak clone (LIBRARY), not a PolarClient body;
+ * libstdc++ GCC 4.9.4 LOCAL clone (LIBRARY; toml-absent,
+ * re-verified lane-27 -- not the archive-matched .part.2/.3
+ * rows), not a PolarClient body;
  * the std::_Function_base/_Function_handler/_Rb_tree/vector/map
  * instantiations below likewise are libstdc++ weak templates
  * (LIBRARY) emitted in this TU, while the PolarClient::* bodies

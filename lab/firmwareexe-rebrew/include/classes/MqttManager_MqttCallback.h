@@ -6,7 +6,9 @@
 // delivery_complete @0x0003d1c8 EXACT and D1/D2 @0x00042ff8 EXACT
 // bind in flashforge_ui.cpp, D0 @0x00043004 RELOC in
 // ff_batch7_extra.cpp, callback::connected @0x00042fdc EXACT in
-// lib_batch8_mqttpp.cpp; connection_lost @0x00042a1c (468 B) and
+// lib_batch8_mqttpp.cpp (toml kind=LIBRARY note "paho-mqtt-cpp
+// 1.2"; re-verified lane-27, byte matching unaffected);
+// connection_lost @0x00042a1c (468 B) and
 // message_arrived @0x00042bf0 (592 B) have no source binding yet
 // (firstparty-matching lane, mqttManager.cpp TU). Do not merge
 // the -O3 -fPIC paho-mqtt-cpp base (mqtt::callback) with the
