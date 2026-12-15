@@ -19,21 +19,31 @@
 #define REBREW_HAVE_QT_MUTEX 1
 #endif
 
-// TU boundary (consolidation review): free-function / fragment TU, six
-// unrelated rows @0xa218c..0x2622e0 (restartWifiDevice 0xa218c/0x5e B,
-// crashHandler 0xcd284/0x64 B, downloadProgress 0x15ee68/0x4e B,
-// buzzerPlay::start 0x1a8f04/0x2c B, domainsEqual 0x1de8e8/0x98 B,
+// TU boundary (consolidation review, re-verified 2026-12-15):
+// free-function / fragment TU, eight anchored rows
+// @0xa218c..0x2622e0 (restartWifiDevice 0xa218c/0x5e B, crashHandler
+// 0xcd284/0x64 B, downloadProgress 0x15ee68/0x4e B, buzzerPlay::start
+// 0x1a8f04/0x2c B, buzzerPlay::getInstance 0x1a9458/0x162 B,
+// PlayerThreadHandler 0x1a95bc/0x23a B, domainsEqual 0x1de8e8/0x98 B,
 // AliLiveUrlGenerator ctor 0x2622e0/0x28 B -- all verified nm -S;
 // crashHandler sits 0xc0 B past writeCrashToFd 0xcd1c4 in
-// ff_batch10_serial_free2.cpp), all -O2 -std=gnu++11. No two rows share
-// a class TU with a scoped destination: buzzerPlay siblings live in
+// ff_batch10_serial_free2.cpp), all -O2 -std=gnu++11. In-TU
+// consolidation: the three buzzer.cpp STT_FILE rows (start /
+// getInstance / PlayerThreadHandler, VA-contiguous 0x1a8f04..
+// 0x1a95bc) now share one typed buzzerPlay section below (canonical
+// queue at +0x14, per ff_batch10_ui_core.cpp ctor/play/stop);
+// getInstance/PlayerThreadHandler are verification-only orphans
+// (`source rehome` dry-run 2026-12-15: "no function row at
+// FIRMWAREEXE.0x1a9458"/"...0x1a95bc"; start: "does not define
+// buzzerPlay::start" -- same C++-member blindness as elsewhere),
+// so they verify here unbound and stay first-party FUNCTION, never
+// LIBRARY. No two remaining rows share a class TU with a scoped
+// destination: buzzerPlay ctor/play/stop siblings live in
 // ff_batch10_ui_core.cpp and AliLiveUrlGenerator siblings in
 // ff_batch10_serial_free2.cpp (both outside this lane's writable
 // scope; moving one row needs a `rebrew source rehome` update in the
-// same change — rebrew-functions.toml and both destination files are
-// out of scope here). buzzerPlay layout below is now the typed
-// canonical one (queue at +0x14), verified to keep start() at
-// 44/44B RELOC. Keep as-is until rehome is in scope.
+// same change -- rebrew-functions.toml and both destination files
+// are out of scope here). Keep as-is until rehome is in scope.
 // ============================================================
 // restartWifiDevice
 // ============================================================

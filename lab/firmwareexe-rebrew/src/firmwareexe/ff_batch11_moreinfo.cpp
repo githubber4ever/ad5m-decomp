@@ -107,6 +107,14 @@
 // 468B unchanged (see audit above). Attribution unchanged: 99
 // FUNCTION bound, 0 LIBRARY anchored here. Toml binding of the 2
 // orphans still needs a toml-writing rebrew lane (out of scope).
+// Consolidation re-probed 2026-12-15 (rebrew 6.154.0, --dry-run):
+// `source rehome 0x0008f530=src/.../ff_batch11_moreinfo.cpp` still
+// reports "no function row at FIRMWAREEXE.0x8f530" (orphans have
+// no row to rebind) and `rebrew test` on this TU still verifies
+// 101 RELOC -- so the MoreInfo/MachineInfo split into stock
+// moreinfo.cpp + machine_info.cpp remains blocked on a
+// toml-writing rehome (rebrew-functions.toml out of scope here),
+// not on layout or compiler flags (both runs -O2 Qt).
 
 // Stock moreInfo.cpp/machineInfo.cpp each own a file-local ICON_PATH
 // (_ZL9ICON_PATH, 4B in .bss sec26; 173 such copies in .symtab, no global

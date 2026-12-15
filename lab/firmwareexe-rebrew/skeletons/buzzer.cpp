@@ -1,7 +1,15 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'buzzer.cpp'
  * Total: 11 funcs (2,762 B), unmatched: 6 funcs */
 // Canonical layout: src/firmwareexe/ff_batch10_ui_core.cpp buzzerPlay
-// (queue +0x14). Stub row: ff_batch9_app_o2.cpp buzzerPlay::start().
+// (queue +0x14; ctor/play/stop). Consolidated here (2026-12-15):
+// all three buzzer.cpp first-party rows -- buzzerPlay::start
+// @0x1a8f04 (RELOC) plus getInstance @0x1a9458 / PlayerThreadHandler
+// @0x1a95bc (verification-only orphans, `source rehome` dry-run:
+// "no function row" for the two orphans, "does not define
+// buzzerPlay::start" for start) -- live in the single buzzerPlay
+// section of ff_batch9_app_o2.cpp, VA-contiguous and -O2
+// -std=gnu++11 throughout; joining ff_batch10_ui_core.cpp still
+// needs a toml rehome (out of scope).
 // LIBRARY attribution (re-verified 2026-12-15): _ZNSs4_Rep10_M_dispose
 // clone @0x001a8ebc (70 B, LOCAL .part.0) and the three std::deque weak
 // instantiations @0x001a9898/0x001a98c0/0x001a9974 are libstdc++
@@ -16,10 +24,12 @@
 // at @0x0003b17c, already LIBRARY), so it still needs a buzzer-TU
 // probe. Toolchain libstdc++.a archive probe: 5 already-recorded
 // rows only (170B), 0 new. buzzerPlay::getInstance @0x001a9458 and
-// PlayerThreadHandler @0x001a95bc stay first-party FUNCTION rows
-// with no src/ body yet (ff_batch10_ui_core.cpp owns the buzzerPlay
-// layout + ctor/play/stop bodies only; getInstance is not defined
-// there), so first-party-matching owns their bodies.
+// PlayerThreadHandler @0x001a95bc stay first-party FUNCTION rows;
+// corrective note (2026-12-15): both DO have src/ bodies -- in
+// ff_batch9_app_o2.cpp's buzzerPlay section (getInstance skips as
+// "no SIZE" there because it has no toml row; PlayerThreadHandler
+// likewise) -- so first-party-matching owns no missing body here,
+// and ff_batch10_ui_core.cpp owns only ctor/play/stop.
 
 // LIBRARY libstdc++ (GCC 4.9.4) std::string _Rep dispose clone -- never FUNCTION.
 // ADDRESS: FIRMWAREEXE 0x001a8ebc

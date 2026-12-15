@@ -39,6 +39,12 @@
 // `source organize review` on the pair stays
 // safe_to_reorganize=false. No rebrew path moves these two rows
 // without corrupting their qualified names, so keep this TU.
+// Re-probed 2026-12-15 (rebrew 6.154.0, --dry-run): even a
+// self-rehome of the anchored body fails --
+// `0x0026cf78=src/firmwareexe/ff_batch9_moc23.cpp` reports "does
+// not define UpdateMainDialog::qt_static_metacall" -- confirming
+// the blocker is rebrew's C++-member binding, not this TU's
+// layout; the 2 rows still verify RELOC+EXACT here, unchanged.
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
     // Stock _ZN16UpdateMainDialog16staticMetaObjectE @0x3dfaf0, 16B (.rodata).
