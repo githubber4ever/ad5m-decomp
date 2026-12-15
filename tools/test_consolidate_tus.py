@@ -152,6 +152,37 @@ class TestBuildPlans:
         assert [e.va for e in p.unbound] == [0x1010]
         assert any("no source binding" in c for c in p.conflicts)
 
+    def test_verification_cflags_used_when_top_level_missing(self):
+        # Rows verified without promotion carry cflags only nested under
+        # verification; trusting the project default (-O2) for an -O0 row
+        # would hide a mixed-opt conflict.
+        tu = _tu("Utils.cpp", [_fn(0x1000, 0x10, "a"), _fn(0x1010, 0x10, "b")])
+        bindings = self._bindings({0x1000: "ff_batch8_ffsdk.cpp", 0x1010: "ff_batch8_ffsdk.cpp"})
+        rows = {0x1000: {"cflags": O0},
+                0x1010: {"verification": {"cflags": O2}}}
+        p = mod.build_consolidation_plans([tu], bindings, rows, default_cflags=O2)[0]
+        assert p.opt_levels == {"-O0": 1, "-O2": 1}
+        assert any("never merge -O0 with -O2" in c for c in p.conflicts)
+        assert mod._row_cflags({"cflags": O0, "verification": {"cflags": O2}}) == O0
+        assert mod._row_cflags({"verification": {"cflags": O2}}) == O2
+        assert mod._row_cflags({}) == ""
+
+    def test_sourceless_library_rows_do_not_conflict(self):
+        # Upstream match-lib rows (kind=LIBRARY, no file=/anchor) sit in
+        # nearly every original TU; they must not block consolidating the
+        # first-party bodies around them.
+        tu = _tu("mainWindow.cpp", [_fn(0x1000, 0x10, "a"), _fn(0x1010, 0x10, "b")])
+        bindings = self._bindings({0x1000: "ff_batch11_mainwindow.cpp"})
+        rows = {0x1000: {"cflags": O2, "kind": "FUNCTION"},
+                0x1010: {"cflags": O2, "kind": "LIBRARY"}}
+        p = mod.build_consolidation_plans([tu], bindings, rows)[0]
+        assert p.unbound == [] and p.conflicts == []
+        assert [e.va for e in p.sourceless_library] == [0x1010]
+        assert [e.va for e in p.movable] == [0x1000]
+        d = mod.plan_to_dict(p, None)
+        assert d["sourceless_library_count"] == 1 and d["unbound_count"] == 0
+        assert mod.summarize_plans([p])["sourceless_library_functions"] == 1
+
     def test_duplicate_va_anchor_conflicts(self):
         tu = _tu("mainWindow.cpp", [_fn(0x1000, 0x10, "a")])
         bindings = {0x1000: mod.SourceBinding(va=0x1000, source_file="ff_batch1_a.cpp|ff_batch1_b.cpp")}

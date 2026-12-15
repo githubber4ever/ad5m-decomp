@@ -484,6 +484,23 @@ def parse_source_bindings(src_dir: Path) -> dict[int, SourceBinding]:
     return out
 
 
+def _row_cflags(row: dict[str, Any]) -> str:
+    """Effective cflags for a toml row.
+
+    Promoted rows record cflags at top level; rows verified without a
+    promotion often carry them only under ``verification.cflags`` (the
+    measured flags). Both record the flags the bytes were matched with,
+    so the nested value is the fallback, never an override.
+    """
+    top = str(row.get("cflags") or "")
+    if top:
+        return top
+    ver = row.get("verification")
+    if isinstance(ver, dict):
+        return str(ver.get("cflags") or "")
+    return ""
+
+
 def load_rebrew_rows(toml_path: Path | None) -> dict[int, dict[str, Any]]:
     """Return ``{va: row}`` for every dict row in a rebrew-functions.toml."""
     if toml_path is None or not toml_path.is_file():
@@ -590,6 +607,7 @@ class ConsolidationPlan:
     movable: list[ConsolidationEntry]
     already_home: list[ConsolidationEntry]
     unbound: list[ConsolidationEntry]
+    sourceless_library: list[ConsolidationEntry]
     conflicts: list[str]
     entries: list[ConsolidationEntry] = field(default_factory=list)
 
@@ -602,12 +620,12 @@ def _entry_for(fn: TUFunction, va_file: dict[int, SourceBinding],
     src = binding.source_file if binding else ""
     toml_file = Path(str(row.get("file", ""))).name if row.get("file") else ""
     current = src.split("|")[0] if src else toml_file
-    cf = normalize_cflags(str(row.get("cflags", "")), default_cflags)
+    cf = normalize_cflags(_row_cflags(row), default_cflags)
     return ConsolidationEntry(
         va=va, size=fn.size, status=fn.status, symbol=fn.symbol,
         demangled=fn.demangled or fn.symbol, source_file=src,
         toml_file=toml_file, current_file=current,
-        cflags=str(row.get("cflags", "")), opt=opt_level(cf),
+        cflags=_row_cflags(row), opt=opt_level(cf),
         kind=str(row.get("kind", "")),
     )
 
@@ -630,6 +648,10 @@ def build_consolidation_plans(
     merged). Moc TUs (``moc_*.cpp`` originals) always plan to their own
     moc target file, never into the class TU. Unmatched functions are
     counted but never planned: they have no verified body to move.
+    Sourceless ``LIBRARY`` rows (upstream ``match-lib`` matches with no
+    reconstructed source file) are counted separately: they are expected
+    to have no binding and never block a plan; only unbound first-party
+    rows conflict.
     """
     plans: list[ConsolidationPlan] = []
     for tu in tus:
@@ -656,6 +678,7 @@ def build_consolidation_plans(
         movable: list[ConsolidationEntry] = []
         already: list[ConsolidationEntry] = []
         unbound: list[ConsolidationEntry] = []
+        sourceless_library: list[ConsolidationEntry] = []
         conflicts: list[str] = []
         if len(opts) > 1:
             conflicts.append(
@@ -673,7 +696,7 @@ def build_consolidation_plans(
                 conflicts.append(f"0x{e.va:08x}: duplicate VA anchor in {e.source_file}")
                 continue
             if not e.current_file:
-                unbound.append(e)
+                (sourceless_library if e.kind == "LIBRARY" else unbound).append(e)
                 continue
             if e.current_file == target:
                 already.append(e)
@@ -694,6 +717,7 @@ def build_consolidation_plans(
             contiguous=contiguous, opt_levels=dict(opts),
             cflags_variants=dict(cf_vars), sources=dict(sources),
             movable=movable, already_home=already, unbound=unbound,
+            sourceless_library=sourceless_library,
             conflicts=conflicts, entries=entries,
         ))
     plans.sort(key=lambda p: (-len(p.movable), -p.matched_count, p.original_tu))
@@ -740,6 +764,7 @@ def summarize_plans(plans: list[ConsolidationPlan]) -> dict[str, Any]:
         "movable_functions": sum(len(p.movable) for p in plans),
         "already_home_functions": sum(len(p.already_home) for p in plans),
         "unbound_functions": sum(len(p.unbound) for p in plans),
+        "sourceless_library_functions": sum(len(p.sourceless_library) for p in plans),
         "conflicted_plans": sum(1 for p in plans if p.conflicts),
         "moc_plans": sum(1 for p in plans if p.is_moc),
         "estimated_tu_reduction_conflict_free": len(reduced),
@@ -763,6 +788,7 @@ def plan_to_dict(plan: ConsolidationPlan, src_dir: Path | None) -> dict[str, Any
         "movable_count": len(plan.movable),
         "already_home_count": len(plan.already_home),
         "unbound_count": len(plan.unbound),
+        "sourceless_library_count": len(plan.sourceless_library),
         "conflicts": plan.conflicts,
         "flag_warnings": (
             [f"{len(plan.cflags_variants)} normalised cflags variants at one opt level "
@@ -785,7 +811,7 @@ def emit_consolidation_markdown(plans: list[ConsolidationPlan], src_dir: Path | 
         "",
         f"- Plans: {s['plans']} ({s['moc_plans']} moc, {s['conflicted_plans']} conflicted)",
         f"- Movable: {s['movable_functions']} funcs; already home: {s['already_home_functions']}; "
-        f"unbound: {s['unbound_functions']}",
+        f"unbound: {s['unbound_functions']} (sourceless LIBRARY: {s['sourceless_library_functions']})",
         f"- Estimated TU reduction (conflict-free plans only): {s['estimated_tu_reduction_conflict_free']}",
         "",
     ]
@@ -1939,6 +1965,7 @@ def main() -> int:
                 print(f"  Movable funcs    : {summary['movable_functions']:,}")
                 print(f"  Already home     : {summary['already_home_functions']:,}")
                 print(f"  Unbound funcs    : {summary['unbound_functions']:,}")
+                print(f"  Sourceless LIB   : {summary['sourceless_library_functions']:,}")
                 print(f"  Duplicate VAs    : {len(summary['duplicate_vas_across_tus'])}")
                 print(f"  Est. TU reduction: {summary['estimated_tu_reduction_conflict_free']} (conflict-free plans only)")
                 show = plans[: args.top] if args.top > 0 else plans
