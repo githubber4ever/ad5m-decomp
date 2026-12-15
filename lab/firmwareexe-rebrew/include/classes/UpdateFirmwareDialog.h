@@ -41,6 +41,7 @@ public:
     // vtable slots 0-4 (_ZTV20UpdateFirmwareDialog @0x3df9e0 264B:
     // D1==D2 alias @0x180540 (564B), D0 @0x18077c (18B)).
     static const QMetaObject staticMetaObject; // _ZN20UpdateFirmwareDialog16staticMetaObjectE @0x3df8d8 16B .rodata
+    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B)
     // Singleton _ZN20UpdateFirmwareDialog24instUpdateFirmwareDialogE
     // @0x6a21b0, 4B OBJECT GLOBAL sec26 (.bss) =
     // UpdateFirmwareDialog* (zero-init; moc skeleton evidence:

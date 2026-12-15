@@ -37,6 +37,7 @@ public:
     // vtable slots 0-4 (_ZTV7License @0x3e18d8 264B: D1==D2 alias
     // @0x19924c (424B), D0 @0x1993fc (18B)).
     static const QMetaObject staticMetaObject; // _ZN7License16staticMetaObjectE @0x3e17d0 16B .rodata
+    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B)
     // Singleton _ZN7License11instLicenseE @0x6a2280, 4B OBJECT
     // GLOBAL sec26 (.bss) = License* (zero-init; canonical
     // ff_batch7_app.cpp). ExtraData
