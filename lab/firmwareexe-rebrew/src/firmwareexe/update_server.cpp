@@ -109,8 +109,7 @@ public:
     bool m_checking;                                                        // +0xe1 (strb.w 0,[this,#0xe1] @0x2cb5c6)
     bool m_isTestServer; // +0xe2 (strb.w ctor bool arg2,[this,#0xe2]
                          // @0x2cb5ce; tested @0x2cb5d2)
-    uint8_t pad_threadAttr[0xe4 - 0xe3]; // +0xe3: 1B pad to m_threadAttr
-                                         // alignment (explicit, canonical)
+    // +0xe3: implicit 1B alignment pad before m_threadAttr (no member)
     pthread_attr_t m_threadAttr;                                            // +0xe4 (canonical ff_batch10_o0_sdk2.cpp)
 
     // .bss sec26 @0x6a2cc8, 12B OBJECT GLOBAL
@@ -149,8 +148,7 @@ static_assert(offsetof(UpdateServerImpl, m_downloadParam) == 0x8c, "UpdateServer
 static_assert(offsetof(UpdateServerImpl, m_stopDownload) == 0xe0, "UpdateServerImpl m_stopDownload +0xe0");
 static_assert(offsetof(UpdateServerImpl, m_checking) == 0xe1, "UpdateServerImpl m_checking +0xe1");
 static_assert(offsetof(UpdateServerImpl, m_isTestServer) == 0xe2, "UpdateServerImpl m_isTestServer +0xe2");
-static_assert(offsetof(UpdateServerImpl, pad_threadAttr) == 0xe3, "UpdateServerImpl pad_threadAttr +0xe3");
-static_assert(offsetof(UpdateServerImpl, m_threadAttr) == 0xe4, "UpdateServerImpl m_threadAttr +0xe4");
+static_assert(offsetof(UpdateServerImpl, m_threadAttr) == 0xe4, "UpdateServerImpl m_threadAttr +0xe4 (implicit pad +0xe3)");
 static_assert(offsetof(UpdateServerImpl, m_errorCb) == 0x14, "UpdateServerImpl m_errorCb +0x14");
 static_assert(offsetof(UpdateServerImpl, m_checkMutex) == 0x60, "UpdateServerImpl m_checkMutex +0x60");
 static_assert(offsetof(UpdateServerImpl, m_checkThread) == 0x78, "UpdateServerImpl m_checkThread +0x78");

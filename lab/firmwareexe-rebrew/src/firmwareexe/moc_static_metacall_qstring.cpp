@@ -3,9 +3,14 @@
 
 #include <QtCore/QObject>
 #include <QtCore/QString>
+#include <QtGui/QDialog>
 
 // ---------------------------------------------------------------------------
 // Keyboard (moc_keyboard.cpp)
+// Canonical base is QDialog (include/classes/Keyboard.h: _ZTI base
+// chain, super=QDialog); this TU spells QObject only because the
+// dispatch bodies touch no members and emit no vtable (moc05
+// precedent) -- base spelling here is codegen-neutral.
 // ---------------------------------------------------------------------------
 class Keyboard : public QObject {
 public:
@@ -109,8 +114,10 @@ void Keyboard::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, vo
 
 // ---------------------------------------------------------------------------
 // ShowFileList (moc_showFileList.cpp)
+// Canonical base QDialog (include/classes/ShowFileList.h); dispatch
+// body touches no members, so base spelling is codegen-neutral.
 // ---------------------------------------------------------------------------
-class ShowFileList : public QObject {
+class ShowFileList : public QDialog { // canonical: include/classes/ShowFileList.h (_ZTI -> _ZTI7QDialog)
 public:
     static const QMetaObject staticMetaObject;
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);

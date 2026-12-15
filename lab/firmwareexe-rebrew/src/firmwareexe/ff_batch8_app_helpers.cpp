@@ -448,6 +448,13 @@ public:
     void clear();
 };
 
+// Canonical ShowFilesFromWhere (include/classes/ShowFileList.h,
+// ff_batch10_ui_core.cpp, ff_batch8_settings_ui.cpp): only =1
+// (LOCAL) is evidenced in-tree, so no enumerators are invented.
+enum ShowFilesFromWhere {
+    SHOW_FILES_LOCAL = 1
+};
+
 class ShowFileList {
 public:
     // Canonical per ff_batch11_print_wifi.cpp ShowFileList: QDialog
@@ -459,35 +466,35 @@ public:
     // getQueueListFile @0x00068688 touches. QDialog head kept flat
     // (this TU's QWidget stub layout is not the stock QWidget head;
     // see License note below) so ui/m_queue offsets cannot shift.
+    // Member names/types match include/classes/ShowFileList.h
+    // (m_dialogHead is that header's flat QDialog-head span);
+    // m_curPath/m_diskPath stay pointer-sized words here because
+    // QString is forward-declared only in this TU (no Qt include
+    // path in its recorded cflags) -- sizeof/offsets unchanged.
     uint8_t m_dialogHead[0x14];    // +0x00..0x13 QDialog head (opaque span, no derived member evidenced here)
     QList<QString> m_selectedList; // +0x14 QList<QString> (4B)
-    uint8_t m_pad18[0x08];         // +0x18..0x1f (gap before m_queue +0x20)
+    uint8_t pad_18[0x08];         // +0x18..0x1f (gap before m_queue +0x20)
     std::vector<ffsdk::FileInfo> m_queue; // +0x20 (canonical name per ff_batch11_print_wifi.cpp)
     // Trailing members per canonical ff_batch11_print_wifi.cpp
     // ShowFileList (m_fromWhere +0x2c .. m_bSelectMode +0xd8);
     // declared-only here (getQueueListFile touches only m_queue
     // @+0x20), so sizeof/offsets match the defining TU without
     // changing this TU's codegen.
-    int m_fromWhere;      // +0x2c
-    uint8_t m_pad30[2];   // +0x30 (gap before m_bSubDir +0x32)
+    ShowFilesFromWhere m_fromWhere; // +0x2c (ctor arg; tests 0/1/2 in siblings)
+    uint8_t pad_30[2];   // +0x30 (gap before m_bSubDir +0x32)
     bool m_bSubDir;       // +0x32
     bool m_bPreBuildCopy; // +0x33
-    uint8_t m_pad34[4];   // +0x34 (gap before m_curPath +0x38)
-    // Canonical QString-by-value members (ff_batch11_print_wifi.cpp
-    // m_curPath/m_diskPath QString +0x38/+0xc0) are kept as a plain
-    // 4B word here: QString is forward-declared only in this TU
-    // (no Qt include path in its recorded cflags), so pointer-sized
-    // storage under the canonical-adjacent names preserves layout.
-    QString *m_curPathPtr; // +0x38 (canonical QString m_curPath word)
-    uint8_t m_pad3c[4];   // +0x3c (gap before ui +0x40)
+    uint8_t pad_34[4];   // +0x34 (gap before m_curPath +0x38)
+    QString *m_curPath; // +0x38 (canonical QString m_curPath word; see above)
+    uint8_t pad_3c[4];   // +0x3c (gap before ui +0x40)
     Ui_ShowFileList *ui;  // +0x40 (canonical Ui_ShowFileList*)
     QPushButton *m_clickBtns[6]; // +0x44 (canonical QPushButton*[6])
     QWidget *m_bgFrames[6];      // +0x5c (canonical QWidget*[6])
     QCheckBox *m_checkBox[6];    // +0x74 (canonical QCheckBox*[6], ff_batch11_print_wifi.cpp)
-    uint8_t m_pad8c[0xbc - 0x8c]; // +0x8c (gap before m_sortType +0xbc)
+    uint8_t pad_8c[0xbc - 0x8c]; // +0x8c (gap before m_sortType +0xbc)
     int m_sortType;       // +0xbc
-    QString *m_diskPathPtr; // +0xc0 (canonical QString m_diskPath word)
-    uint8_t m_padc4[0xd8 - 0xc4]; // +0xc4 (gap before m_bSelectMode +0xd8)
+    QString *m_diskPath; // +0xc0 (canonical QString m_diskPath word; see above)
+    uint8_t pad_c4[0xd8 - 0xc4]; // +0xc4 (gap before m_bSelectMode +0xd8)
     bool m_bSelectMode;   // +0xd8
     void getQueueListFile(std::vector<ffsdk::FileInfo> &out);
 };
@@ -516,8 +523,8 @@ void ShowFileList::getQueueListFile(std::vector<ffsdk::FileInfo> &out)
 // words are never accessed by these two bodies.
 class Serial {
 public:
-    void *m_vptr; // +0x00 QObject vptr (flat head, see NOTE above)
-    void *m_dptr; // +0x04 QObject::d_ptr
+    void *vptr; // +0x00 QObject vptr (flat head, see NOTE above)
+    void *d_ptr; // +0x04 QObject::d_ptr
     int m_fd;                    // +0x08
     std::string m_dev;           // +0x0c (ff_batch10_serial_qtlog ctor arg dev)
     std::string m_s2;            // +0x10 (ctor arg s2, name per defining TU)
@@ -597,11 +604,11 @@ void License::on_up_pressed()
 // Canonical layout per ff_batch9_final_o2.cpp GlobalApplication ctor
 // @0x001a9c20: m_timer = new QTimer(0) at +0x08 (setInterval/connect/
 // start), m_mutex at +0x0c; +0x04 slot is inherited QObject d_ptr
-// (this TU spells it m_dptr, defining TU keeps it implicit -- same
+// (this TU spells it d_ptr, defining TU keeps it implicit -- same
 // offsets either way, cf. ClientAPI in ff_batch8_ui_dialogs.cpp).
 class GlobalApplication : public QApplication {
 public:
-    void *m_dptr;         // +0x04 (QObject::d_ptr)
+    void *d_ptr;          // +0x04 (QObject::d_ptr, qobject.h:320)
     QTimer *m_timer;      // +0x08
     ffsdk::Mutex m_mutex; // +0x0c
     virtual ~GlobalApplication();
