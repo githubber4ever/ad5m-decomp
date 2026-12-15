@@ -245,11 +245,24 @@ public:
     // _ZN12SetFanDialog25staticMetaObjectExtraDataE @0x003e1c20, 8B
     // OBJECT GLOBAL HIDDEN .rodata sec15 = {0, qt_static_metacall
     // @0x0026d9b9}; SMO word3 extradata (Qt 4.8.6 moc extra-data
-    // block). Typed as 2-const-void* array = 8B (canonical
-    // include/classes/AppClient.h etc.); lone void* would be 4B.
+    // block). Real type is QMetaObjectExtraData {objects*,
+    // static_metacall} (qobjectdefs.h, 8B ARM32), canonical per
+    // ff_batch11_dialogs.cpp SetFanDialog -- the former
+    // void*const[2] was a conflicting cross-TU type for this
+    // symbol (same 8B size/mangling, codegen-neutral; lone
+    // void* would be 4B). When real Qt headers are included
+    // ::QMetaObjectExtraData already exists, so reuse it.
     // Decl-only here (moc TU touches no statics), codegen-neutral;
     // was absent, misstating .rodata storage vs SetFanDialog.h.
-    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata
+#if defined(__has_include) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>) && __has_include(<QtGui/QWidget>) && __has_include(<QtGui/QDialog>)
+    static const ::QMetaObjectExtraData staticMetaObjectExtraData; // 8B .rodata
+#else
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData; // 8B .rodata
+#endif
     typedef char staticMetaObjectExtraData_size_must_be_8B[(sizeof(staticMetaObjectExtraData) == 8) ? 1 : -1];
     ::Ui_SetFanDialog *ui; // +0x14 (ctor str [this,#20] @0x19a9d4; canonical ::Ui_SetFanDialog per SetFanDialog.h)
     // +0x18: ctor strb 0,[this,#24] @0x19ab34 (1B zero-init slot,

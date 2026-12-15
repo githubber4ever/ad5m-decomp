@@ -92,7 +92,7 @@ struct QMetaObject {
     };
     const QMetaObject *superdata;
     const char *stringdata;
-    const unsigned int *data;
+    const uint32_t *data;
     const void *extradata;
 };
 
@@ -314,9 +314,17 @@ public:
     static const QMetaObject staticMetaObject;
     // _ZN14ServerListener25staticMetaObjectExtraDataE @0x3da358
     // (8B .rodata sec15, GLOBAL HIDDEN): [0, qt_static_metacall];
-    // array type gives 8B (lone void* typed it 4B, cf.
-    // polar_flash_client.cpp:564/ff_batch9_moc10.cpp SetFanDialog).
-    static const void *const staticMetaObjectExtraData[2];
+    // real Qt 4.8.6 type QMetaObjectExtraData {objects*,
+    // static_metacall} (qobjectdefs.h, 8B ARM32; binary words
+    // {0, 0x26a5bd}), canonical per polar_flash_client.cpp
+    // ServerListener -- the former void*const[2] was a conflicting
+    // cross-TU type for this symbol (same 8B size/mangling, so
+    // codegen-neutral; lone void* would type it 4B).
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     // Canonical layout recovered from ServerListener ctor
     // @0xfa7e4 (polar_flash_client.cpp ServerListener, same
     // spelling): bases QObject 8B + CommListener vptr @+0x08,
