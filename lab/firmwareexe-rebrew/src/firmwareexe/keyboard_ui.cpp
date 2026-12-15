@@ -518,7 +518,8 @@ Keyboard *Keyboard::instKeyboard;
 // refcount + PLT fromAscii/append/QIcon (see QStringInlineCopy
 // spelling below, same qatomic_armv6 ldrex/strex loops). Layout
 // matches QString (single d pointer at +0); free goes through
-// operator delete (declared just above QStringTmp below).
+// operator delete (single file-scope decl here, reused by
+// QStringInlineCopy in the moc section below).
 void operator delete(void *);
 struct QStringTmp {
     QString::Data *d; // +0x00 (QString layout; was void*)
@@ -855,12 +856,13 @@ const QMetaObject *Keyboard::metaObject() const
 // inline assembler; relaxed emits the same qatomic_armv6
 // ldrex/strex loop with no dmb); free goes through operator delete.
 // _ZdlPv (operator delete(void*), UND _ZdlPv@GLIBCXX_3.4 in
-// firmwareExe .dynsym) declared once at file scope: the former
-// `extern void _ZdlPv(void*)` mangled in C++ to _Z6_ZdlPvPv (not
-// the stock symbol) despite its name; spelling the real operator
-// emits the exact UND reloc (verified: arm-linux-gnueabi-g++
-// 4.9.4 `U _ZdlPv` vs `U _Z6_ZdlPvPv`, identical call bytes).
-void operator delete(void *);
+// firmwareExe .dynsym) declared once at file scope above
+// QStringTmp (single decl serves both TU-local spellings): the
+// former `extern void _ZdlPv(void*)` mangled in C++ to
+// _Z6_ZdlPvPv (not the stock symbol) despite its name; spelling
+// the real operator emits the exact UND reloc (verified:
+// arm-linux-gnueabi-g++ 4.9.4 `U _ZdlPv` vs `U _Z6_ZdlPvPv`,
+// identical call bytes).
 struct QStringInlineCopy {
     QString::Data *d; // +0x00 (QString layout; was void*)
     explicit QStringInlineCopy(const QString &other) : d(other.d) {

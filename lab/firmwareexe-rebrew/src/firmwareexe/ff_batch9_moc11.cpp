@@ -22,6 +22,10 @@
 // toml-owner rebinds of their rows in moc_meta_object.cpp/
 // moc_metacast.cpp/moc_metacall.cpp. All targets outside this
 // lane's writable scope, so bodies stay put, anchors unchanged.
+// Intra-file consolidation 2026-12-15 (this lane): sole
+// instGuiderQrencode definition moved from between the
+// qt_metacast staging and its anchors up next to its declaration
+// above (definition emits no code; anchors/bodies unchanged).
 // Fresh probe 2026-12-15 (this lane): self-rehome of 0x271b14 to
 // this file still errors "does not define
 // GuiderQrencode::qt_static_metacall"; `--from ff_batch9_moc11.cpp
@@ -183,6 +187,10 @@ public:
     // defined only here -- cf. Keyboard::instKeyboard in
     // keyboard_ui.cpp). Zero-init .bss: no ctor/atexit needed.
     static GuiderQrencode *instGuiderQrencode;
+    // Sole definition in this TU (declared in
+    // ff_batch11_dialogs.cpp/ff_batch11_mainwindow.cpp).
+    // _ZN14GuiderQrencode18instGuiderQrencodeE @0x6a24f8, 4B
+    // OBJECT GLOBAL sec26 (.bss): zero-init singleton pointer.
     // +0x14 (QWidget head 0x14 above; ctor @0x242701: new 0x38 ->
     // str [this,#0x14], setupUi(this) @0x24281c). Ui struct itself
     // is 0x38 (setupUi stores widgets +0x00..+0x34, flashforge_ui).
@@ -223,6 +231,8 @@ public:
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
+// Sole definition (see declaration above): zero-init .bss.
+GuiderQrencode *GuiderQrencode::instGuiderQrencode;
 template <typename T>
 struct ForceMetaObject {
     static const QMetaObject *emit(const T *self) { return self->metaObject(); }
@@ -261,11 +271,9 @@ typedef char gq_assert_extra_data[(sizeof(GuiderQrencode::staticMetaObjectExtraD
 // The qt_metacall definition below is a TU-local bridge only (no
 // ADDRESS anchor, no TOML row here): it preserves the stock slot
 // order for the stub compile and must not gain an anchor here.
-// Stock _ZN14GuiderQrencode18instGuiderQrencodeE @0x6a24f8, 4B OBJECT
-// GLOBAL sec26 (.bss): zero-init singleton pointer. Sole definition
-// (declared in ff_batch11_dialogs.cpp/ff_batch11_mainwindow.cpp).
-GuiderQrencode *GuiderQrencode::instGuiderQrencode;
-
+// Singleton definition hoisted into the declaration block above
+// (next to its sole declaration; .bss anchor order unchanged --
+// verified 2026-12-15 by per-file rebrew test, see banner).
 static const char qt_meta_stringdata_GuiderQrencode[] = "GuiderQrencode";
 // Unanchored staged body (bound row 0x00271b40 stays in
 // moc_metacast.cpp): kept so the class TU is complete; rebrew
