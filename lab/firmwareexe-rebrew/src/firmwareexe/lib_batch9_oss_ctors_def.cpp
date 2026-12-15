@@ -8,6 +8,14 @@
 // -- do not merge with -O2 Qt TUs. Rejoining sibling OSS TUs needs
 // rebinding file= entries in rebrew-functions.toml (outside this
 // lane's writable scope); -O0 flags must not merge with -O2 Qt TUs.
+// Planner audit (tools/cpp_elf_import.py consolidate, STT_FILE):
+// this TU's 26 default-ctor VAs scatter across OssClientImpl.cc (5),
+// ResumableUploader.cc (1), Client.cc (1), GetBucketLifecycleResult.cc
+// (1), PutObjectRequest.cc (2 incl. ObjectMetaData @0x2d7dac) and
+// other OSS model TUs, each conflicted by unbound match-lib rows -
+// consolidating needs per-TU rehome + new target files, outside
+// this lane's scope. Keep VA order; -O0 PIC sibling
+// lib_batch9_oss_ctors_def_pic.cpp (-fPIC) stays separate.
 #include <stdint.h>
 #include <stddef.h>
 

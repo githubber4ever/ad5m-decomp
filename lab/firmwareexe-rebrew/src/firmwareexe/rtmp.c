@@ -31,6 +31,13 @@ extern void __assert_fail(const char *, const char *, unsigned int,
 //   +0x03 (implicit pad)     +0x14 m_nBytesRead
 //   +0x04 m_nChannel         +0x18 m_chunk
 //                            +0x1c m_body              sizeof = 0x20
+typedef struct RTMPChunk {
+    int c_headerSize;               // +0x00
+    int c_chunkSize;                // +0x04
+    char *c_chunk;                  // +0x08
+    char c_header[18];              // +0x0c (RTMP_MAX_HEADER_SIZE)
+} RTMPChunk;
+
 typedef struct RTMPPacket {
     uint8_t m_headerType;       // +0x00
     uint8_t m_packetType;       // +0x01
@@ -40,14 +47,97 @@ typedef struct RTMPPacket {
     int32_t m_nInfoField2;      // +0x0c
     uint32_t m_nBodySize;       // +0x10
     uint32_t m_nBytesRead;      // +0x14
-    void *m_chunk;              // +0x18
+    struct RTMPChunk *m_chunk; // +0x18 (upstream RTMPChunk*; was void*)
     char *m_body;               // +0x1c
 } RTMPPacket;
 
+// Canonical librtmp sub-objects (upstream rtmp.h, identical spelling
+// in lib_batch7_rtmp.c): consolidates this TU's former flat
+// m_sb_*/m_link_*/m_read_*/m_write_* word lists into the named
+// sub-structs they were carved from. Byte spans/offsets unchanged
+// (pinned by _Static_asserts below RTMP); accessed slots keep their
+// stock offsets, so EXACT/RELOC codegen is unchanged.
+typedef struct AVal {
+    char *av_val;
+    int av_len;
+} AVal;
+
+typedef struct AMFObject {
+    int o_num;
+    struct AMFObjectProperty *o_props;
+} AMFObject;
+
+typedef struct RTMP_METHOD {
+    AVal name;
+    int num;
+} RTMP_METHOD;
+
+typedef struct RTMP_READ {
+    char *buf;                  // +0x90 (m_read.buf)
+    char *bufpos;               // +0x94
+    unsigned int buflen;        // +0x98
+    uint32_t timestamp;         // +0x9c
+    uint8_t dataType;           // +0xa0
+    uint8_t flags;              // +0xa1
+    int8_t status;              // +0xa2
+    uint8_t initialFrameType;   // +0xa3
+    uint32_t nResumeTS;         // +0xa4
+    char *metaHeader;           // +0xa8
+    char *initialFrame;         // +0xac
+    uint32_t nMetaHeaderSize;   // +0xb0
+    uint32_t nInitialFrameSize; // +0xb4
+    uint32_t nIgnoredFrameCounter;     // +0xb8
+    uint32_t nIgnoredFlvFrameCounter;  // +0xbc
+} RTMP_READ;
+
+typedef struct RTMPSockBuf {
+    int sb_socket;            // +0xe0 (m_sb.sb_socket)
+    int sb_size;              // +0xe4
+    char *sb_start;           // +0xe8
+    char sb_buf[16384];       // +0xec
+    int sb_timedout;          // +0x40ec
+    void *sb_ssl;             // +0x40f0
+} RTMPSockBuf;
+
+typedef struct RTMP_LNK {
+    AVal hostname;       // +0x40f4
+    AVal sockshost;      // +0x40fc
+    AVal playpath0;      // +0x4104
+    AVal playpath;       // +0x410c
+    AVal tcUrl;          // +0x4114
+    AVal swfUrl;         // +0x411c
+    AVal pageUrl;        // +0x4124
+    AVal app;            // +0x412c
+    AVal auth;           // +0x4134
+    AVal flashVer;       // +0x413c
+    AVal subscribepath;  // +0x4144
+    AVal usherToken;     // +0x414c
+    AVal token;          // +0x4154
+    AVal pubUser;        // +0x415c
+    AVal pubPasswd;      // +0x4164
+    AMFObject extras;    // +0x416c
+    int edepth;          // +0x4174
+    int seekTime;        // +0x4178
+    int stopTime;        // +0x417c
+    int lFlags;          // +0x4180
+    int swfAge;          // +0x4184 (RTMP_Init stores 30)
+    int protocol;        // +0x4188 (Link.protocol)
+    int timeout;         // +0x418c (RTMP_Init stores 30)
+    int pFlags;          // +0x4190
+    unsigned short socksport; // +0x4194
+    unsigned short port;      // +0x4196
+    void *dh;            // +0x4198
+    void *rc4keyIn;      // +0x419c
+    void *rc4keyOut;     // +0x41a0
+    uint32_t SWFSize;    // +0x41a4
+    uint8_t SWFHash[32]; // +0x41a8
+    char SWFVerificationResponse[42]; // +0x41c8
+} RTMP_LNK;
+
 // RTMP layout used by this TU. Verified pads sum to the commented offsets:
-//   +0x14 m_nBufferMS        +0xe0 m_sb_socket (RTMPSockBuf field, inlined
-//   +0x70 m_fDuration         here rather than modelled as a sub-struct)
-//   +0x40ec m_sb_timedout    +0x4188 m_link_protocol (Link.protocol)
+//   +0x14 m_nBufferMS        +0xe0 m_sb.sb_socket
+//   +0x70 m_fDuration         +0x40ec m_sb.sb_timedout
+//   +0x4188 Link.protocol
 // lib_batch7_rtmp.c (the other TU defining RTMP/RTMPSockBuf) accesses the
 // same +0x14 slot as m_nBufferMS (RTMP_UpdateBufferMS) and the +0x34 slot
 // as m_nClientBW2 (upstream librtmp rtmp.h; RTMP_Init stores 2 there
@@ -84,11 +174,11 @@ typedef struct RTMP {
     uint8_t m_bSendCounter;     // +0x37
     int m_numInvokes;           // +0x38
     int m_numCalls;             // +0x3c
-    void *m_methodCalls;        // +0x40 (upstream RTMP_METHOD*; 4B slot)
+    RTMP_METHOD *m_methodCalls; // +0x40 (upstream RTMP_METHOD*)
     int m_channelsAllocatedIn;  // +0x44
     int m_channelsAllocatedOut; // +0x48
-    void *m_vecChannelsIn;      // +0x4c (upstream RTMPPacket**; 4B slot)
-    void *m_vecChannelsOut;     // +0x50
+    RTMPPacket **m_vecChannelsIn;  // +0x4c
+    RTMPPacket **m_vecChannelsOut; // +0x50
     int *m_channelTimestamp;    // +0x54
     // Upstream librtmp rtmp.h double quartet @+0x58..+0x78, per the
     // canonical lib_batch7_rtmp.c RTMP spelling (m_fAudioCodecs/
@@ -100,126 +190,30 @@ typedef struct RTMP {
     double m_fVideoCodecs;      // +0x60 (RTMP_Init stores 252.0)
     double m_fEncoding;         // +0x68 (pad1c slot; untouched by RTMP_Init)
     double m_fDuration;         // +0x70
-    // +0x78..+0xe0 carved per canonical lib_batch7_rtmp.c RTMP
-    // (m_msgCounter/m_polling/m_resplen/m_unackd + m_clientID AVal
-    // 8B @+0x88, m_read 48B @+0x90, m_write 32B @+0xc0); sub-object
-    // words spelled below (this TU touches only m_sb_socket/
-    // m_sb_timedout inside m_sb), offsets of accessed slots unchanged.
     int m_msgCounter;           // +0x78
     int m_polling;              // +0x7c
     int m_resplen;              // +0x80
     int m_unackd;               // +0x84
-    // AVal m_clientID @+0x88 carved per lib_batch7_rtmp.c
-    // (av_val/av_len 8B; not accessed here, byte span identical).
-    char *m_clientID_val;       // +0x88 (m_clientID.av_val)
-    int m_clientID_len;         // +0x8c (m_clientID.av_len)
-    // RTMP_READ m_read @+0x90 (48B) carved per lib_batch7_rtmp.c
-    // RTMP_READ (not accessed here; spelled as named words so the
-    // span is auditable, offsets identical to the former blob).
-    char *m_read_buf;           // +0x90 (m_read.buf)
-    char *m_read_bufpos;        // +0x94 (m_read.bufpos)
-    unsigned int m_read_buflen; // +0x98 (m_read.buflen)
-    uint32_t m_read_timestamp;  // +0x9c (m_read.timestamp)
-    uint8_t m_read_dataType;    // +0xa0 (m_read.dataType)
-    uint8_t m_read_flags;       // +0xa1 (m_read.flags)
-    int8_t m_read_status;       // +0xa2 (m_read.status)
-    uint8_t m_read_initialFrameType; // +0xa3 (m_read.initialFrameType)
-    uint32_t m_read_nResumeTS;  // +0xa4 (m_read.nResumeTS)
-    char *m_read_metaHeader;    // +0xa8 (m_read.metaHeader)
-    char *m_read_initialFrame;  // +0xac (m_read.initialFrame)
-    uint32_t m_read_nMetaHeaderSize; // +0xb0 (m_read.nMetaHeaderSize)
-    uint32_t m_read_nInitialFrameSize; // +0xb4 (m_read.nInitialFrameSize)
-    uint32_t m_read_nIgnoredFrameCounter; // +0xb8 (m_read.nIgnoredFrameCounter)
-    uint32_t m_read_nIgnoredFlvFrameCounter; // +0xbc (m_read.nIgnoredFlvFrameCounter)
-    // RTMPPacket m_write @+0xc0 (32B); same layout as RTMPPacket
-    // above (not accessed here; named words, offsets identical).
-    uint8_t m_write_headerType; // +0xc0 (m_write.m_headerType)
-    uint8_t m_write_packetType; // +0xc1 (m_write.m_packetType)
-    uint8_t m_write_hasAbsTimestamp; // +0xc2 (m_write.m_hasAbsTimestamp)
-    int m_write_nChannel;       // +0xc4 (m_write.m_nChannel)
-    uint32_t m_write_nTimeStamp; // +0xc8 (m_write.m_nTimeStamp)
-    int32_t m_write_nInfoField2; // +0xcc (m_write.m_nInfoField2)
-    uint32_t m_write_nBodySize; // +0xd0 (m_write.m_nBodySize)
-    uint32_t m_write_nBytesRead; // +0xd4 (m_write.m_nBytesRead)
-    void *m_write_chunk;        // +0xd8 (m_write.m_chunk)
-    char *m_write_body;         // +0xdc (m_write.m_body)
-    // RTMPSockBuf m_sb @+0xe0 (lib_batch7_rtmp.c RTMPSockBuf:
-    // sb_socket/sb_size/sb_start/sb_buf[16384]/sb_timedout/sb_ssl;
-    // inlined here, see header). sb_timedout @+0x40ec is the
-    // sb_buf[16384] tail slot (SockBuf @+0xe0: socket/size/start +
-    // buf[16384] -> timedout @+0x400c rel). Fields carved with
-    // canonical names; byte spans identical to the former pads.
-    int m_sb_socket;            // +0xe0 (m_sb.sb_socket)
-    int m_sb_size;              // +0xe4 (m_sb.sb_size)
-    char *m_sb_start;           // +0xe8 (m_sb.sb_start)
-    char m_sb_buf[16384];       // +0xec (m_sb.sb_buf)
-    int m_sb_timedout;          // +0x40ec (m_sb.sb_timedout)
-    void *m_sb_ssl;             // +0x40f0 (m_sb.sb_ssl)
-    // Link head carved per canonical lib_batch7_rtmp.c RTMP_LNK
-    // (upstream rtmp.h). No accessor in this TU touches the head;
-    // AVal words spelled as val/len pairs, offsets identical to
-    // the former m_link_head blob.
-    char *m_link_hostname_val; // +0x40f4 (Link.hostname.av_val)
-    int m_link_hostname_len;  // +0x40f8 (Link.hostname.av_len)
-    char *m_link_sockshost_val; // +0x40fc (Link.sockshost.av_val)
-    int m_link_sockshost_len;  // +0x4100 (Link.sockshost.av_len)
-    char *m_link_playpath0_val; // +0x4104 (Link.playpath0.av_val)
-    int m_link_playpath0_len;  // +0x4108 (Link.playpath0.av_len)
-    char *m_link_playpath_val; // +0x410c (Link.playpath.av_val)
-    int m_link_playpath_len;  // +0x4110 (Link.playpath.av_len)
-    char *m_link_tcUrl_val; // +0x4114 (Link.tcUrl.av_val)
-    int m_link_tcUrl_len;  // +0x4118 (Link.tcUrl.av_len)
-    char *m_link_swfUrl_val; // +0x411c (Link.swfUrl.av_val)
-    int m_link_swfUrl_len;  // +0x4120 (Link.swfUrl.av_len)
-    char *m_link_pageUrl_val; // +0x4124 (Link.pageUrl.av_val)
-    int m_link_pageUrl_len;  // +0x4128 (Link.pageUrl.av_len)
-    char *m_link_app_val; // +0x412c (Link.app.av_val)
-    int m_link_app_len;  // +0x4130 (Link.app.av_len)
-    char *m_link_auth_val; // +0x4134 (Link.auth.av_val)
-    int m_link_auth_len;  // +0x4138 (Link.auth.av_len)
-    char *m_link_flashVer_val; // +0x413c (Link.flashVer.av_val)
-    int m_link_flashVer_len;  // +0x4140 (Link.flashVer.av_len)
-    char *m_link_subscribepath_val; // +0x4144 (Link.subscribepath.av_val)
-    int m_link_subscribepath_len;  // +0x4148 (Link.subscribepath.av_len)
-    char *m_link_usherToken_val; // +0x414c (Link.usherToken.av_val)
-    int m_link_usherToken_len;  // +0x4150 (Link.usherToken.av_len)
-    char *m_link_token_val; // +0x4154 (Link.token.av_val)
-    int m_link_token_len;  // +0x4158 (Link.token.av_len)
-    char *m_link_pubUser_val; // +0x415c (Link.pubUser.av_val)
-    int m_link_pubUser_len;  // +0x4160 (Link.pubUser.av_len)
-    char *m_link_pubPasswd_val; // +0x4164 (Link.pubPasswd.av_val)
-    int m_link_pubPasswd_len;  // +0x4168 (Link.pubPasswd.av_len)
-    int m_link_extras_num; // +0x416c (Link.extras.o_num AMFObject)
-    void *m_link_extras_props; // +0x4170 (Link.extras.o_props)
-    int m_link_edepth;      // +0x4174 (Link.edepth)
-    int m_link_seekTime;    // +0x4178 (Link.seekTime)
-    int m_link_stopTime;    // +0x417c (Link.stopTime)
-    int m_link_lFlags;      // +0x4180 (Link.lFlags)
-    // RTMP_LNK tail @+0x40f4 (lib_batch7_rtmp.c RTMP_LNK, upstream
-    // rtmp.h): swfAge @Link+0x90, protocol @Link+0x94, timeout
-    // @Link+0x98. Stock RTMP_Init stores 30 @+0x4184/+0x418c; the
-    // former m_link_timeout1/m_link_protocol/m_link_timeout2 names
-    // are replaced by the upstream Link field names.
-    int m_link_swfAge;          // +0x4184 (Link.swfAge; RTMP_Init stores 30)
-    int m_link_protocol;        // +0x4188 (Link.protocol)
-    int m_link_timeout;         // +0x418c (Link.timeout; RTMP_Init stores 30)
-    // Link crypto tail carved per canonical lib_batch7_rtmp.c
-    // RTMP_LNK (upstream rtmp.h @Link+0x9c..; RTMP_Init touches only
-    // through Link.timeout @+0x418c, offsets identical).
-    int m_link_pFlags;          // +0x4190 (Link.pFlags)
-    unsigned short m_link_socksport; // +0x4194 (Link.socksport)
-    unsigned short m_link_port; // +0x4196 (Link.port)
-    void *m_link_dh;            // +0x4198 (Link.dh)
-    void *m_link_rc4keyIn;      // +0x419c (Link.rc4keyIn)
-    void *m_link_rc4keyOut;     // +0x41a0 (Link.rc4keyOut)
-    uint32_t m_link_SWFSize;    // +0x41a4 (Link.SWFSize)
-    uint8_t m_link_SWFHash[32]; // +0x41a8 (Link.SWFHash)
-    char m_link_SWFVerificationResponse[42]; // +0x41c8 (Link.SWFVerificationResponse)
-    uint8_t m_link_tail_pad[6]; // +0x41f2..0x41f8 (Link tail pad to sizeof)
+    AVal m_clientID;            // +0x88
+    RTMP_READ m_read;           // +0x90 (48B)
+    RTMPPacket m_write;         // +0xc0 (32B)
+    RTMPSockBuf m_sb;           // +0xe0
+    RTMP_LNK Link;              // +0x40f4 (RTMP_LNK; tail pad to sizeof
+                                // 0x41f8 is RTMP_LNK's own alignment pad)
 } RTMP;
 
 _Static_assert(sizeof(RTMP) == 0x41f8,
                "RTMP size must match RTMP_Init memset extent");
+_Static_assert(sizeof(RTMP_READ) == 48, "RTMP_READ size");
+_Static_assert(sizeof(RTMPPacket) == 0x20, "RTMPPacket size");
+_Static_assert(offsetof(RTMP, m_read) == 0x90, "RTMP_m_read");
+_Static_assert(offsetof(RTMP, m_write) == 0xc0, "RTMP_m_write");
+_Static_assert(offsetof(RTMP, m_sb) == 0xe0, "RTMP_m_sb");
+_Static_assert(offsetof(RTMP, m_sb.sb_timedout) == 0x40ec, "RTMP_m_sb_timedout");
+_Static_assert(offsetof(RTMP, Link) == 0x40f4, "RTMP_Link");
+_Static_assert(offsetof(RTMP, Link.protocol) == 0x4188, "RTMP_Link_protocol");
+_Static_assert(offsetof(RTMP, Link.timeout) == 0x418c, "RTMP_Link_timeout");
+_Static_assert(offsetof(RTMP, Link.swfAge) == 0x4184, "RTMP_Link_swfAge");
 
 // ADDRESS: FIRMWAREEXE 0x0024b134
 // SYMBOL: GetDigestOffset2
@@ -271,7 +265,7 @@ int RTMP_LibVersion(void)
 // SYMBOL: RTMP_EnableWrite
 void RTMP_EnableWrite(RTMP *r)
 {
-    r->m_link_protocol |= RTMP_FEATURE_WRITE_U;
+    r->Link.protocol |= RTMP_FEATURE_WRITE_U;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0024bc50
@@ -285,21 +279,21 @@ double RTMP_GetDuration(RTMP *r)
 // SYMBOL: RTMP_IsConnected
 int RTMP_IsConnected(RTMP *r)
 {
-    return r->m_sb_socket != -1;
+    return r->m_sb.sb_socket != -1;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0024bc64
 // SYMBOL: RTMP_Socket
 int RTMP_Socket(RTMP *r)
 {
-    return r->m_sb_socket;
+    return r->m_sb.sb_socket;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0024bc6c
 // SYMBOL: RTMP_IsTimedout
 int RTMP_IsTimedout(RTMP *r)
 {
-    return r->m_sb_timedout;
+    return r->m_sb.sb_timedout;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0024bc74
@@ -385,13 +379,13 @@ void RTMP_Init(RTMP *r)
     r->m_fAudioCodecs = 3191.0;
     r->m_nClientBW = 2500000;
     r->m_nServerBW = 2500000;
-    r->m_sb_socket = -1;
+    r->m_sb.sb_socket = -1;
     r->m_inChunkSize = 128;
     r->m_outChunkSize = 128;
     r->m_nBufferMS = 30000;
     r->m_nClientBW2 = 2;
     r->m_fVideoCodecs = 252.0;
-    r->m_link_timeout = 30;
-    r->m_link_swfAge = 30;
+    r->Link.timeout = 30;
+    r->Link.swfAge = 30;
 }
 

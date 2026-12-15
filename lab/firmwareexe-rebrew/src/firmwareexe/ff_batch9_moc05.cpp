@@ -1,7 +1,14 @@
 // UpdateFirmwareDialog moc TU (qt_static_metacall only,
-// 0x0026cef0/0x0026cf08, -O2). metaObject in moc_meta_object.cpp
-// (0x0026cedc), qt_metacast in moc_metacast.cpp (0x0026cf10),
-// qt_metacall in moc_metacall.cpp (0x0026cf3c). Do not merge:
+// 0x0026cef0/0x0026cf08, -O2). Original TU per STT_FILE provenance
+// (tools/cpp_elf_import.py consolidate): moc_updateFirmwareDialog.cpp
+// -> target moc_update_firmware_dialog.cpp (movable=2, already_home=3
+// in moc_meta_object/moc_metacast/moc_metacall.cpp, conflict-free,
+// contiguous 0x0026cedc..0x0026cf3c, -O2 throughout). Consolidation
+// to that target needs `rebrew source rehome` on the toml (outside
+// this lane's writable scope) plus physical move of metaObject/
+// qt_metacast/qt_metacall bodies from their sibling TUs (also
+// outside scope); until then this file stays the sole owner of
+// 0x0026cef0/0x0026cf08. Do not merge qt_metacall here:
 // moc_metacall.cpp uses qt_static_metacall_part0 extern +
 // __builtin_expect, this TU defines the real static - merging
 // changes .part.0 placement. qt_metacall body below duplicates

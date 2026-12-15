@@ -33,6 +33,15 @@
 // VA interleaving alone does not justify merging: flags differ
 // and both bindings are toml-owned, so these blocks stay split
 // until a rehome unifies flags and file= rows together.
+// Planner audit (tools/cpp_elf_import.py consolidate, STT_FILE):
+// this TU's blocks are each movable to a distinct original TU
+// (updateFirmwareDialog.cpp 1 func @0x1804f0, Config.cpp 1,
+// Serial.cpp 1, keyboard.cpp 2, showFileList.cpp 5, print.cpp 6,
+// moreInfo.cpp 6 residual, appClient.cpp 2, mqttManager.cpp 2
+// conflicted by -O2/-O3 mix there) - no single class target
+// absorbs this file, and every move needs a toml rehome plus a
+// new target file, both outside this lane's scope. Blocks stay
+// in VA order here; do not absorb sibling blocks without rehome.
 #include <stdint.h>
 #include <stddef.h>
 #include <string>
