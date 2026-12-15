@@ -141,10 +141,14 @@ struct QMetaObject {
     const char *stringdata;
     const uint32_t *data;
     const void *extradata;
+    // Full Qt 4.8.6 QMetaObject::Call (qobjectdefs.h, 10 values,
+    // CreateInstance=9; cf. ff_batch9_moc12.cpp canonical stub).
+    // Mangling carries only the enum name, so this is codegen-neutral.
     enum Call { InvokeMetaMethod = 0, ReadProperty = 1, WriteProperty = 2,
                 ResetProperty = 3, QueryPropertyDesignable = 4,
                 QueryPropertyScriptable = 5, QueryPropertyStored = 6,
-                QueryPropertyEditable = 7, QueryPropertyUser = 8 };
+                QueryPropertyEditable = 7, QueryPropertyUser = 8,
+                CreateInstance = 9 };
     QString tr(const char *s, const char *c) const;
 };
 
