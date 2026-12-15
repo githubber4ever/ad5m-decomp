@@ -88,7 +88,7 @@ public:
     // Proven in .symtab block below + canonical TUs
     // (orca_server.cpp getStatusString body; main_window.cpp/
     // ff_batch11_mainwindow.cpp setLanMode/stopServer callers):
-    // setLanMode(bool) @0x001e8c40, stopServer() @0x001e8cd0,
+    // setLanMode(bool) @0x001e8c88, stopServer() @0x001e8d54,
     // getStatusString() @0x001e82d8 (std::string return).
     void setLanMode(bool lan);
     void stopServer();
