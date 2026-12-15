@@ -3,6 +3,48 @@
 
 #include <QtCore/QMetaObject>
 #include <QtCore/QObject>
+#include <QtCore/QString>
+
+#include <pthread.h>
+#include <stdint.h>
+#include <string>
+
+// Icon_Type (canonical enum spelling per CancelDialog.h et al.,
+// same values 0/1/2; duplicated here declaration-only to keep this
+// header self-contained without pulling sibling scaffold headers).
+enum Icon_Type {
+    Icon_Type_0 = 0,
+    Icon_Type_1 = 1,
+    Icon_Type_2 = 2
+};
+struct AppRegInfo;
+struct AppPostStatus;
+struct AppPrintingInfo;
+struct GcodeFileInfo;
+class GlobalDomainManager;
+class HttpCmdManager;
+class MqttManager;
+class NimManager;
+namespace ffsdk {
+class Mutex {
+public:
+    pthread_mutex_t m_mutex; // +0x00 (24B ARM32)
+    void lock();
+    void unlock();
+};
+} // namespace ffsdk
+// Field names from .rodata debug strings in setDelayVideoInfo
+// @0x1c21b8 (app_client.cpp canonical): jobID @0x3c238c (+0x00),
+// authToken @0x3c23a8 (+0x04), deviceId @0x3c23c8 (+0x08); +0x0c
+// copied @0x1c2224 never logged, +0x10 ctor-init only -- both keep
+// offset names, no evidenced semantic name.
+struct AppDelayVideoInfo {
+    std::string jobID;     // +0x00
+    std::string authToken; // +0x04
+    std::string deviceId;  // +0x08
+    std::string s_3;       // +0x0c (copied, never logged)
+    std::string s_4;       // +0x10 (ctor-init only)
+};
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e4c60) & vtable (_ZTV @ 0x003e4c70)
 // LIBRARY audit 2026-12-15: AppClient (FlashForge QObject, signals
@@ -586,11 +628,207 @@ public:
     //   ffsdk::Mutex m_postStatusMutex;   // +0x408 (0x18)
     //   bool m_connected;                 // +0x440
     //   bool m_getUserInfoRunning;        // +0x441
-    // Inter-member padding is unnamed reserved storage in
-    // app_client.cpp (pad0..pad8); typed members need complete
-    // AppDelayVideoInfo/NimManager/MqttManager/HttpCmdManager/
-    // GlobalDomainManager/pthread_mutex_t/ffsdk::Mutex types, so
-    // this RTTI header stays declaration-only (no src/ includer).
+    // Typed layout (ARM32, QObject head 8B; canonical
+    // app_client.cpp carve, same offsets; pads are the unnamed
+    // reserved storage between evidenced members):
+    //   uint8_t reserved_08[0x204-0x08];   // +0x08 bool m_isCnt folded
+    //     (m_isCnt is first slot; kept in pad comment above)
+    //   AppDelayVideoInfo m_delayVideoInfo; // +0x204 (0x14 -> 0x218)
+    //   uint8_t reserved_218[0x268-0x218];
+    //   bool m_nimBind;                   // +0x268
+    //   bool m_nimOnline;                 // +0x269
+    //   uint8_t reserved_26a[0x270-0x26a];
+    //   NimManager *m_nimManager;         // +0x270
+    //   uint8_t reserved_274[0x24];
+    //   MqttManager *m_mqttManager;       // +0x298
+    //   HttpCmdManager *m_httpCmdManager; // +0x29c
+    //   uint8_t reserved_2a0[0x28];
+    //   std::string m_strUploadStatus;    // +0x2c8
+    //   std::string m_str2cc;             // +0x2cc
+    //   uint8_t reserved_2d0[0x04];
+    //   int m_downloadProgress;           // +0x2d4
+    //   uint8_t reserved_2d8[0x04];
+    //   bool m_quickPost;                 // +0x2dc
+    //   uint8_t reserved_2dd[0x03];
+    //   std::string m_baseUrl;            // +0x2e0
+    //   pthread_mutex_t m_baseUrlMutex;   // +0x2e4 (0x18 -> 0x2fc)
+    //   GlobalDomainManager *m_domainMgr; // +0x2fc
+    //   uint8_t reserved_300[0x04];
+    //   pthread_mutex_t m_regMutex;       // +0x304 (0x18 -> 0x31c)
+    //   uint8_t reserved_31c[0x18];
+    //   pthread_mutex_t m_quickPostMutex; // +0x334 (0x18 -> 0x34c)
+    //   uint8_t reserved_34c[0x34];
+    //   pthread_mutex_t m_downloadMutex;  // +0x380 (0x18 -> 0x398)
+    //   uint8_t reserved_398[0x18];
+    //   ffsdk::Mutex m_jobMutex;          // +0x3b0 (0x18 -> 0x3c8)
+    //   std::string m_jobId;              // +0x3c8
+    //   uint8_t reserved_3cc[0x04];
+    //   std::string m_sliceTaskId;        // +0x3d0
+    //   uint8_t reserved_3d4[0x400-0x3d4];
+    //   int m_retryTimes;                 // +0x400
+    //   bool m_postStatusThreadExit;      // +0x404
+    //   uint8_t reserved_405[0x03];
+    //   ffsdk::Mutex m_postStatusMutex;   // +0x408 (0x18 -> 0x420)
+    //   uint8_t reserved_420[0x20];
+    //   bool m_connected;                 // +0x440
+    //   bool m_getUserInfoRunning;        // +0x441 (sizeof 0x442+pad)
+    // NOTE: m_isCnt (+0x08) is spelled as a typed member below;
+    // pads start after it. Decl-only (no includer in src/).
+    bool m_isCnt;                       // +0x08
+    uint8_t reserved_09_[0x204 - 0x09]; // +0x09..+0x203
+    AppDelayVideoInfo m_delayVideoInfo; // +0x204 (0x14 -> 0x218)
+    uint8_t reserved_218_[0x268 - 0x218]; // +0x218..+0x267
+    bool m_nimBind;                     // +0x268
+    bool m_nimOnline;                   // +0x269
+    uint8_t reserved_26a_[0x270 - 0x26a]; // +0x26a..+0x26f
+    NimManager *m_nimManager;           // +0x270
+    uint8_t reserved_274_[0x24];        // +0x274..+0x297
+    MqttManager *m_mqttManager;         // +0x298
+    HttpCmdManager *m_httpCmdManager;   // +0x29c
+    uint8_t reserved_2a0_[0x28];        // +0x2a0..+0x2c7
+    std::string m_strUploadStatus;      // +0x2c8
+    std::string m_str2cc;               // +0x2cc
+    uint8_t reserved_2d0_[0x04];        // +0x2d0..+0x2d3
+    int m_downloadProgress;             // +0x2d4
+    uint8_t reserved_2d8_[0x04];        // +0x2d8..+0x2db
+    bool m_quickPost;                   // +0x2dc
+    uint8_t reserved_2dd_[0x03];        // +0x2dd..+0x2df
+    std::string m_baseUrl;              // +0x2e0
+    pthread_mutex_t m_baseUrlMutex;     // +0x2e4 (0x18 -> 0x2fc)
+    GlobalDomainManager *m_domainMgr;   // +0x2fc
+    uint8_t reserved_300_[0x04];        // +0x300..+0x303
+    pthread_mutex_t m_regMutex;         // +0x304 (0x18 -> 0x31c)
+    uint8_t reserved_31c_[0x18];        // +0x31c..+0x333
+    pthread_mutex_t m_quickPostMutex;   // +0x334 (0x18 -> 0x34c)
+    uint8_t reserved_34c_[0x34];        // +0x34c..+0x37f
+    pthread_mutex_t m_downloadMutex;    // +0x380 (0x18 -> 0x398)
+    uint8_t reserved_398_[0x18];        // +0x398..+0x3af
+    ffsdk::Mutex m_jobMutex;            // +0x3b0 (0x18 -> 0x3c8)
+    std::string m_jobId;                // +0x3c8
+    uint8_t reserved_3cc_[0x04];        // +0x3cc..+0x3cf
+    std::string m_sliceTaskId;          // +0x3d0
+    uint8_t reserved_3d4_[0x400 - 0x3d4]; // +0x3d4..+0x3ff
+    int m_retryTimes;                   // +0x400
+    bool m_postStatusThreadExit;        // +0x404
+    uint8_t reserved_405_[0x03];        // +0x405..+0x407
+    ffsdk::Mutex m_postStatusMutex;     // +0x408 (0x18 -> 0x420)
+    uint8_t reserved_420_[0x20];        // +0x420..+0x43f
+    bool m_connected;                   // +0x440
+    bool m_getUserInfoRunning;          // +0x441
+    // Declared signals (moc emitters .symtab @0x26e1a4..0x26fe50,
+    // decl-only here; types per staticMetaObject above):
+    void sig_printAction(std::string _t1);
+    void sig_printStateClear(std::string _t1);
+    void sig_regSuccess();
+    void emitRetryTimes(int _t1);
+    void emitStartCheckMd5();
+    void emitEndCheckMd5();
+    void emitStateControl(std::string _t1);
+    void emitRemoveFromServer();
+    void emitChangeUserInfo(std::string _t1, std::string _t2);
+    void emitCameraControl(std::string _t1);
+    void emitLightControl(std::string _t1);
+    void emitReName(std::string _t1);
+    void emitCalibration(std::string _t1, std::string _t2);
+    void emitPowerOff(std::string _t1, int _t2);
+    void emitCircleFanControl(std::string _t1, std::string _t2);
+    void emitTemperatureControl(int _t1, int _t2, int _t3, int _t4);
+    void emitNewjob(std::string _t1, std::string _t2, std::string _t3, std::string _t4, std::string _t5, bool _t6, bool _t7);
+    void emitPrintAction(std::string _t1, std::string _t2);
+    void emitPrintSetControl(float _t1, int _t2, int _t3, int _t4);
+    void emitLocalFileUpdate();
+    void emitUpdateDetail();
+    void sig_cloudDownloadProgressClose();
+    void sig_cloudDownloadProgressValue(int _t1);
+    void sig_cloudDownloadProgressShow(QString _t1, QString _t2, bool _t3);
+    void sig_cloudDownloadErrorDialogShow(Icon_Type _t1, QString _t2);
+    void sig_cloudstartprint(QString _t1, bool _t2, bool _t3, bool _t4);
+    void sig_DownloadUserSuccess();
+    void sig_DownloadUserFail();
+    void sigGetUserInfoResult(int _t1);
+    void tellMainFlashUserName();
+    void tellMainFlashUserThum();
+    void tellMainClearUserThum();
+    void tellMainExistOut();
+    void tellMainFlashMachineInfo();
+    void tellExistOutFinished();
+    void tellMainDisconnect();
+    void tellMainDisconnectFailed();
+    void tellMainConnect();
+    void tellMainNimLoginFailed();
+    void tellMainRegTimeOut();
+    void systemNoticeMsg(QString _t1, QString _t2);
+    void privateNoticeMsg(QString _t1, QString _t2, QString _t3);
+    void sigConnectLost();
+    void emitCloudSliceQueueStart(std::string _t1, int _t2);
+    void emitCloudSliceStart(std::string _t1);
+    void emitCloudSliceQueueUpdate(int _t1);
+    void emitCloudSliceProgressUpdate(int _t1);
+    void emitCloudSliceCancelQueue();
+    void emitCloudSliceCancelSlice(std::string _t1);
+    void emitCloudSliceEnd();
+    void emitCloudSliceCompleted();
+    void emitCloudSliceTaskSame(std::string _t1);
+    void emitCloudSliceStartDeviceRet(std::string _t1, std::string _t2);
+    void sig_excludeObjectsCmd(std::string _t1);
+    // Declared slots (staticMetaObject + .symtab, decl-only here):
+    void doRemoveFromServer();
+    void doRegSuccess();
+    void parseResponse(std::string _t1, std::string _t2);
+    void slotDomainChanged(std::string _t1);
+    void slotAccountCleared();
+    void slotMqttMsg(std::string _t1);
+    void slotHttpCmdMsg(std::string _t1);
+    void doNimConnected();
+    void doNimLogoutPre();
+    void doNimLogouted();
+    void doNimUpdateMsg();
+    void slotSystemNoticeMsg(std::string _t1, std::string _t2);
+    void slotSPrivateNoticeMsg(std::string _t1, std::string _t2, std::string _t3);
+    void doNimDisconnected();
+    void doConnectLost();
+    void doNimLoginFailed();
+    void doCloudSliceTaskSame(std::string _t1);
+    void doCloudSliceStartDeviceRet(std::string _t1, std::string _t2);
+    void doCloudSliceCancel(std::string _t1, std::string _t2);
+    void doDeviceSliceCancel();
+    void doStartCheckMd5();
+    void doEndCheckMd5();
+    void doStateControl(std::string _t1);
+    void doLightControl(std::string _t1);
+    void doReName(std::string _t1);
+    void doCalibration(std::string _t1, std::string _t2);
+    void doPowerOff(std::string _t1, int _t2);
+    void doCircleFanControl(std::string _t1, std::string _t2);
+    void doTemperatureControl(int _t1, int _t2, int _t3, int _t4);
+    void doNewjob(std::string _t1, std::string _t2, std::string _t3, std::string _t4, std::string _t5, bool _t6, bool _t7);
+    void doPrintAction(std::string _t1, std::string _t2);
+    void doPrintSetControl(float _t1, int _t2, int _t3, int _t4);
+    void doCameraControl(std::string _t1);
+    void doDownloadUserSuccess();
+    void doDownloadUserFail();
+    void doChangeUserInfo(std::string _t1, std::string _t2);
+    void doLocalFileUpdate();
+    void threadLocalFileUpdate();
+    void setLocalFileUpdateStatus(bool _t1);
+    void slotExistOutFinished();
+    void slotCheckExistFromServer();
+    void slotCheckLocalPrintId();
 };
+
+// ILP32-only pins (LP64 hosts widen pointers/pthread types):
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+typedef char AppClient_assert_m_isCnt[(__builtin_offsetof(AppClient, m_isCnt) == 0x08) ? 1 : -1];
+typedef char AppClient_assert_m_delayVideoInfo[(__builtin_offsetof(AppClient, m_delayVideoInfo) == 0x204) ? 1 : -1];
+typedef char AppClient_assert_m_strUploadStatus[(__builtin_offsetof(AppClient, m_strUploadStatus) == 0x2c8) ? 1 : -1];
+typedef char AppClient_assert_m_baseUrl[(__builtin_offsetof(AppClient, m_baseUrl) == 0x2e0) ? 1 : -1];
+typedef char AppClient_assert_m_domainMgr[(__builtin_offsetof(AppClient, m_domainMgr) == 0x2fc) ? 1 : -1];
+typedef char AppClient_assert_m_jobId[(__builtin_offsetof(AppClient, m_jobId) == 0x3c8) ? 1 : -1];
+typedef char AppClient_assert_m_connected[(__builtin_offsetof(AppClient, m_connected) == 0x440) ? 1 : -1];
+typedef char AppClient_assert_delay_size[(sizeof(AppDelayVideoInfo) == 0x14) ? 1 : -1];
+#pragma GCC diagnostic pop
+#endif
 
 #endif // REBREW_SCAFFOLD_APPCLIENT_H

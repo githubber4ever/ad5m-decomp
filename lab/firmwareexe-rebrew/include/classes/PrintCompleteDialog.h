@@ -48,6 +48,13 @@ public:
     // Sole derived member: ctor @0xd1684 new(24) then
     // str [this,#20] -> ui at +0x14 (QDialog head 0x14).
     Ui_PrintCompleteDialog *ui; // +0x14
+    // Declared signals (.symtab _ZN19PrintCompleteDialog11sig_confirmEv
+    // @0x269a38, 8sig_next @0x269a48, 9sig_close @0x269a58; moc emitters
+    // in moc_ui_signals.cpp; on_*_clicked bodies call them,
+    // printer_dialogs.cpp @0xd146c..). Decl-only here (no includer).
+    void sig_confirm();
+    void sig_next();
+    void sig_close();
     void on_confirm_clicked();
     void on_next_clicked();
     void on_close_clicked();

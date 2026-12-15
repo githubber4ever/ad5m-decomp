@@ -290,11 +290,32 @@ public:
 // -O0 -std=gnu++11 cflags are unchanged (no VA moved between files).
 
 // --- FileManager / asyncCopy (FileManager.cpp) ---
+// Full member set per canonical ff_batch8_ffsdk.cpp (same layout,
+// same TU family; this TU's subset omitted the instance members and
+// entryList overloads evidenced in .symtab: rename 2-arg
+// _ZN5ffsdk11FileManager6renameERKSsS2_ @0x2746b8, copy
+// _ZN5ffsdk11FileManager4copyERKSsS2_RKSt8functionIFviiEE @0x274748,
+// entryList static @0x274c8c + instance @0x273e74). Decl-only here
+// (ctors/dtor/entryList bodies live in ff_batch8_ffsdk.cpp); adding
+// declarations emits no code at -O0.
+struct FileInfo;
 class FileManager {
 public:
+    std::string m_fileName; // +0x00 (ctor @0x273c00 string-init)
+    pthread_t m_thread;     // +0x04 (ctor str 0 @0x273c14)
+
+    FileManager();
+    FileManager(const std::string &fileName);
+    ~FileManager();
     static int rename(const std::string &oldPath, const std::string &newPath);
+    static int rename(const std::string &oldPath);
     static int copy(const std::string &src, const std::string &dst,
                     const std::function<void(int, int)> &progressCb);
+    static int copy(const std::string &src,
+                    const std::function<void(int, int)> &progressCb);
+    static int entryList(std::vector<FileInfo> &list, const std::string &path,
+                         bool a, bool b, bool c,
+                         const std::string &filter, const std::vector<std::string> &exts);
 };
 
 enum FileType {
@@ -346,8 +367,11 @@ struct AsyncEntryListParam {
 };
 
 // --- Utils (Utils.cpp) ---
+// isThreadExists per canonical ff_batch8_ffsdk.cpp Utils (used by
+// FileManager dtor @0x273c44); decl-only here, body there.
 class Utils {
 public:
+    static bool isThreadExists(unsigned long tid);
     static std::string leftTrim(const std::string &str);
     static std::string rightTrim(const std::string &str);
     static std::string trim(const std::string &str);

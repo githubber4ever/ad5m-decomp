@@ -3,6 +3,8 @@
 
 #include <stdint.h>
 
+#include <stddef.h>
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x0069e904) & vtable (_ZTV @ 0x0069e948)
 // Stock _ZTVN4mqtt15server_responseE 16B @0x69e948 (.data.rel.ro,
 // WEAK): [0, _ZTI@0x69e904, D1@0x37e3f8, D0@0x37e41c] = concrete
@@ -40,6 +42,11 @@ public:
     // const returns props_ +0x04; get_message() const returns
     // rsp_ +0x14 pair.
     bool is_success() const;
+    // Non-virtual accessors (decl only; bodies in paho TU, no
+    // .symtab symbol in firmwareExe -- inlined in stock):
+    // get_properties() returns props_ +0x04; get_message() returns
+    // rsp_ pair +0x14. Spelled here so derived connect_response
+    // (mqtt_connect_response.h) can name them; layout unchanged.
     struct MQTTPropertiesLayout {
         uint32_t count;      // +0x00
         uint32_t max_count;  // +0x04

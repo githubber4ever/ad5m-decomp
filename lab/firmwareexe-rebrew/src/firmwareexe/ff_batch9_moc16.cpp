@@ -140,6 +140,15 @@ public:
 // 4.9.4) and drops the EXACT row's symbol name.
 class Ui_DrawWidget;
 struct EXCLUDE_OBJECT;
+// Real-Qt swap blocked (probed 2026-12-15): this TU's toml rows
+// (0x271ba8/0x271bdc) carry plain -O2 cflags with no
+// -I../../build/upstream-libs/qt-4.8.6/include, and toml is
+// never hand-edited; <QtGui/QDialog> cannot resolve under rebrew
+// test. Direct arm-g++ probe with real headers (reserved_08
+// dropped, real QDialog 0x14 head) gave byte-identical .o
+// (136B text, same nm/disasm) -- so the swap is codegen-neutral
+// once a toml-scoped lane adds the -I flag. Until then the
+// offset-identical stubs below stay (QList/QMutex 4B ARM32).
 template <typename T>
 class QList {
 public:
