@@ -879,3 +879,80 @@ OssLogUploader::OssLogUploader(QObject *parent) : QObject(parent)
 {
     curl_global_init(3);
 }
+
+// --- Dialog D1s (skeleton TUs guiderStart/selectDialog/
+// cloudSliceQueueDialog/networkMode; 416B stock each) ---
+// Unbound bodies (no ADDRESS anchor, cf. ff_batch11_dialogs.cpp
+// ~NetworkEth pattern): qDebug() << file << "~Class"; delete ui;
+// instClass = 0; implicit QDialog D2 tail. File strings verified
+// in .rodata (../source/guider/guiderStart.cpp etc.), inst
+// globals @0x6a2214/@0x6a1dd0/@0x6a25a8/@0x6a239c, ui@+0x14.
+// qDebug guard: real Qt only; stub arm keeps delete/inst shape.
+struct Ui_GuiderStart {};
+struct Ui_SelectDialog {};
+struct Ui_CloudSliceQueueDialog {};
+struct Ui_NetworkMode {};
+class GuiderStart : public QDialog {
+public:
+    void *pad0[(0x14 - sizeof(QDialog)) / sizeof(void *)];
+    Ui_GuiderStart *ui; // +0x14
+    static GuiderStart *instGuiderStart;
+    virtual ~GuiderStart();
+};
+class SelectDialog : public QDialog {
+public:
+    void *pad0[(0x14 - sizeof(QDialog)) / sizeof(void *)];
+    Ui_SelectDialog *ui; // +0x14
+    static SelectDialog *instSelectDialog;
+    virtual ~SelectDialog();
+};
+class CloudSliceQueueDialog : public QDialog {
+public:
+    void *pad0[(0x14 - sizeof(QDialog)) / sizeof(void *)];
+    Ui_CloudSliceQueueDialog *ui; // +0x14
+    static CloudSliceQueueDialog *instCloudSliceQueueDialog;
+    virtual ~CloudSliceQueueDialog();
+};
+class NetworkMode : public QDialog {
+public:
+    void *pad0[(0x14 - sizeof(QDialog)) / sizeof(void *)];
+    Ui_NetworkMode *ui; // +0x14
+    static NetworkMode *instNetworkMode;
+    virtual ~NetworkMode();
+};
+// ~SelectDialog @0x000cf188 (416B, _ZN12SelectDialogD1Ev, unbound).
+SelectDialog::~SelectDialog()
+{
+#if defined(__has_include) && __has_include(<QtCore/QDebug>)
+    qDebug() << "../source/dialog/selectDialog.cpp" << "~SelectDialog";
+#endif
+    delete ui;
+    instSelectDialog = 0;
+}
+// ~GuiderStart @0x0018c608 (416B, _ZN11GuiderStartD1Ev, unbound).
+GuiderStart::~GuiderStart()
+{
+#if defined(__has_include) && __has_include(<QtCore/QDebug>)
+    qDebug() << "../source/guider/guiderStart.cpp" << "~GuiderStart";
+#endif
+    delete ui;
+    instGuiderStart = 0;
+}
+// ~NetworkMode @0x001e68b0 (416B, _ZN11NetworkModeD1Ev, unbound).
+NetworkMode::~NetworkMode()
+{
+#if defined(__has_include) && __has_include(<QtCore/QDebug>)
+    qDebug() << "../source/UI/networkMode.cpp" << "~NetworkMode";
+#endif
+    delete ui;
+    instNetworkMode = 0;
+}
+// ~CloudSliceQueueDialog @0x00263cf0 (416B, _ZN21CloudSliceQueueDialogD1Ev, unbound).
+CloudSliceQueueDialog::~CloudSliceQueueDialog()
+{
+#if defined(__has_include) && __has_include(<QtCore/QDebug>)
+    qDebug() << "../source/dialog/cloudSliceQueueDialog.cpp" << "~CloudSliceQueueDialog";
+#endif
+    delete ui;
+    instCloudSliceQueueDialog = 0;
+}
