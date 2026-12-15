@@ -523,10 +523,9 @@ public:
     // +0x18 m_serial (SerialObject::getInstance() store @0x19ff0c).
     // +0x1c m_backTimer QTimer* (new QTimer(this) @0x19ff1c;
     // on_back_pressed/released start/stop, slot_debug stop).
-    // sizeof 0x20 (new #32 @0x58998). Remaining 79 slots are
-    // declared in ff_batch11_moreinfo.cpp/machine_info.cpp twins;
-    // only signal/param slots are declared here to avoid duplicating
-    // their full slot lists (see header slot comments above).
+    // sizeof 0x20 (new #32 @0x58998). All 79 Qt4 slots in the
+    // header list above are declared above (bodies in
+    // ff_batch11_moreinfo.cpp/machine_info.cpp twins).
     Ui::MachineInfo *ui;
     SerialObject *m_serial;
     QTimer *m_backTimer;
