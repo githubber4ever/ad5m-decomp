@@ -126,7 +126,18 @@ class SerialObject;
 class GuiderFilament : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
-    static const void *const staticMetaObjectExtraData[2]; // _ZN14GuiderFilament25staticMetaObjectExtraDataE @0x3e0d08 8B HIDDEN .rodata (SMO word3)
+    // _ZN14GuiderFilament25staticMetaObjectExtraDataE @0x3e0d08, 8B
+    // OBJECT GLOBAL HIDDEN .rodata = {0, qt_static_metacall @0x26d489}
+    // (SMO word3). Real Qt 4.8.6 type is QMetaObjectExtraData
+    // {objects*, static_metacall} (8B ARM32; canonical
+    // include/classes/GuiderFilament.h, cf. ff_batch9_moc03.cpp
+    // precedent) -- the former `void *const[2]` misstated the type.
+    // Decl-only here (definition lives in the moc TU).
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     // Canonical data tail per ff_batch11_dialogs.cpp GuiderFilament
     // (ui +0x14, m_timer +0x18, m_serial +0x1c, m_targetTemp +0x20,
     // m_retryCount +0x24, m_elapsedSec +0x28, m_isIdle +0x2c,

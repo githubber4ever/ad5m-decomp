@@ -33,7 +33,10 @@ public:
     // 16B total (ldrd [r0,#8] @0x16af88 get_double).
     double _v; // +0x08 (canonical ff_batch10_ssio.cpp; 16B total)
     double_message(double v); // : message(flag_double), _v(v)
-    virtual ~double_message();
+    // noinline parity with canonical ff_batch10_ssio.cpp int_message
+    // and ssio_int_message.h: keep _M_dispose opaque (delete goes
+    // through vptr+4 tail call to the 12B D0 @0x16b000, not inlined).
+    __attribute__((noinline)) virtual ~double_message();
     virtual double get_double() const;
     // --- Virtual table slots ---
     // slot[ 0] @ 0x0016afa0: ssio::double_message::~double_message()
