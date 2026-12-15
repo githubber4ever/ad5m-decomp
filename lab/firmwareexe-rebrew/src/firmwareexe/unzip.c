@@ -703,17 +703,14 @@ static ZPOS64_T unz64local_SearchCentralDir64(const unz_filefunc64_32_def *pzlib
 }
 
 // unzOpenInternal body below byte-matches stock (1388B, .symtab) at
-// this TU canonical -O0 flags (RELOC 1388/1388 verified via explicit
-// VA+size+symbol+cflags test); no toml row carries its extent yet
-// (metadata-lane registration outside this TU), so it carries no
-// ADDRESS anchor (anchoring an unbound VA yields Invalid size 0 /
-// SKIP; cf. global_domain_manager.cpp getDomains). Bare VA retained:
-// unzOpenInternal @0x002a798c (1388B, no ADDRESS anchor). Stock is
+// this TU canonical -O0 flags. Stock is
 // LOCAL `t` (upstream `local`, no callers in this TU: unzOpen wrappers
 // live in zip.c/lib_batch7), so static restores the stock binding; a
 // GLOBAL def would instead emit R_ARM_THM_CALL relocs at internal
 // call sites if ever called here.
-static unzFile unzOpenInternal(const void *path, const unz_filefunc64_32_def *pzlib_filefunc64_32_def, int is64bitOpenFunction)
+// ADDRESS: FIRMWAREEXE 0x002a798c
+// SYMBOL: unzOpenInternal
+__attribute__((used)) static unzFile unzOpenInternal(const void *path, const unz_filefunc64_32_def *pzlib_filefunc64_32_def, int is64bitOpenFunction)
 {
     unz64_s s;
     ZPOS64_T central_pos;

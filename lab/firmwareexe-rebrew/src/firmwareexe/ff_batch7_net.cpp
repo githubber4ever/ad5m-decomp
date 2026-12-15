@@ -1035,6 +1035,25 @@ int RTMPControl::X264Encode(unsigned char *img, int *result)
     return 0;
 }
 
+#if defined(__has_include) && __has_include(<QtCore/QUrl>)
+// urlEncode @0x001deb48 (242B stock, GlobalDomainManager.cpp TU):
+// QString::fromAscii(input.data(), input.length()) at sp+4, two
+// default QByteArray() args at sp+8/sp+12 sharing the shared_null
+// Data* @0x6a1654 (ref-inc'd twice), QUrl::toPercentEncoding into
+// sp+0, then std::string(encoded.constData(), encoded.size()) into the
+// hidden return slot. EH pads destroy in reverse (result, include,
+// exclude, QString).
+#include <QtCore/QByteArray>
+#include <QtCore/QUrl>
+// ADDRESS: FIRMWAREEXE 0x001deb48
+// SYMBOL: _ZL9urlEncodeRKSs
+__attribute__((used)) static std::string urlEncode(const std::string &input)
+{
+    QByteArray encoded = QUrl::toPercentEncoding(QString::fromAscii(input.data(), static_cast<int>(input.length())));
+    return std::string(encoded.constData(), encoded.size());
+}
+#endif
+
 // NimDisconnectCB @0x2551b0 / NimLogoutCB @0x255360 consolidated
 // into nim_manager.cpp (same nimManager.cpp TU, -O2); rehome
 // rebinds their toml file= entries there. See nim_manager.cpp.
