@@ -63,6 +63,18 @@
 // bodies in this TU until a metadata `match-lib --apply` /
 // `source register` write binds them -- never hand-edit toml,
 // never retag FUNCTION.
+// Re-verified 2026-12-15 (LIBRARY lane, this TU): explicit
+// --symbol/--va/--size test of all 6 under the plain -O0
+// -std=gnu++11 -fno-exceptions flags (no -ffunction-sections;
+// the section attribute above supplies the reloc) = RELOC
+// 138/138, 138/138, 60/60, 76/76, 76/76, 134/134; file test
+// then reports 137/137 RELOC. They remain unbound in this TU:
+// a promoting `rebrew test` writes verification-only rows
+// (no kind=/file=/note=, so status still counts them as
+// first-party), and `library bind-source` refuses C++
+// (.c-only), so binding them as kind="LIBRARY" still needs a
+// metadata-owner write -- never hand-edit toml, never retag
+// FUNCTION.
 // Print initPrintStep/trim in print_ui.cpp stay bound to ff_batch10_ui_core.cpp pending rehome.
 // Consolidation re-verified 2026-12-14 (rebrew test --all
 // --no-promote: 131/131 RELOC bound here; the 6 further anchors
