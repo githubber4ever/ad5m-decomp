@@ -4,20 +4,18 @@
 #include <vector>
 
 // Consolidation re-verified 2026-12-15 (rebrew --no-promote = pass):
-// already class-grouped -O2 Qt TU (28 anchored bodies, VA-ordered
-// 0x00062288-0x00269fd4 across Home/ShowFileList/PreBuild/
-// NetworkWifi/SetTempDialog/SetParameter/UpdateMainDialog/
-// NimManager sections below, no other in-scope TU defines these
-// symbols). Matched per review lane: 27 first-party FUNCTION
-// RELOC rows plus NetworkWifi::qt_static_metacall @0x00269fd4
-// RELOC (510B, sourceless toml row: no kind/file/name/symbol yet,
-// like OSS PIC 0x00317dc0; `rebrew match-lib --dry-run` on this TU
-// RELOC-matches all 28 and `rebrew test --no-promote` passes, so
-// bodies are byte-correct; classify via a future CLI run whose
-// writable scope includes the toml -- never tag these FlashForge
-// FUNCTIONs as LIBRARY). No merge here: splitting per class or
-// renaming would need a rebrew rehome per VA (never hand-edited
-// toml) + target files out of writable scope this run; -O0
+// already class-grouped -O2 Qt TU (27 anchored bodies after
+// de-duplication below, VA-ordered 0x00062288-0x00254fe8 across
+// Home/ShowFileList/PreBuild/NetworkWifi/SetTempDialog/
+// SetParameter/UpdateMainDialog/NimManager sections; remaining
+// symbols unique to this TU). Matched per review lane: 27
+// first-party FUNCTION RELOC rows (NetworkWifi::qt_static_metacall
+// @0x00269fd4 RELOC 510B now anchored only in moc_network_wifi.cpp,
+// its STT_FILE moc_networkWifi.cpp home; duplicate anchored copy
+// removed here -- see NetworkWifi section note). Never tag these
+// FlashForge FUNCTIONs as LIBRARY. No further merge here: splitting
+// per class or renaming would need a rebrew rehome per VA (never
+// hand-edited toml) + target files out of writable scope; -O0
 // ffsdk/OSS TUs stay separate. Bodies stay put, no VA moved.
 // STT_FILE spans 8 original TUs here, not one: home.cpp,
 // showFileList.cpp, preBuild.cpp, networkWifi.cpp, setTempDialog.cpp,
@@ -26,8 +24,8 @@
 // Multi-class app-extra TU (consolidated slot thunks): Home
 // (0x00062288-0x000622b8), ShowFileList (0x00067904-0x0006e7d0),
 // PreBuild (0x000999dc-0x0009a0dc), NetworkWifi (0x000dc750-0x000dc760
-// plus qt_static_metacall @0x00269fd4, moc dispatcher placed after
-// the NetworkWifi slot thunks; VA order holds within the class),
+// slot thunks only; moc dispatcher @0x00269fd4 lives in
+// moc_network_wifi.cpp),
 // SetTempDialog (0x00116820-0x00116824), SetParameter
 // (0x001283c0-0x001283d4), UpdateMainDialog (0x001823d8-0x001824cc),
 // NimManager (0x00254f30-0x00254fe8) in VA order. All share -O2 Qt flags (see
@@ -723,41 +721,15 @@ void NetworkWifi::enableSwitch()
     ui->switchWifi->setEnabled(true);
 }
 
-// _ZL30qt_meta_stringdata_NetworkWifi @0x3d9078 (563B), _ZL24qt_meta_data_NetworkWifi @0x3d92ac (520B): revision 6, 23 methods (1 signal sig_hideOneLableDialog index 0 activated with null argv), 22 slots. staticMetaObject (_ZN11NetworkWifi16staticMetaObjectE @0x3d9068, 16B) = {&QDialog::staticMetaObject 0x6a14c8, stringdata, data, _ZN11NetworkWifi25staticMetaObjectExtraDataE @0x3d94d0 (8B)}. Case 3 (no-arg overload) constructs QString("") from the empty .rodata string @0x3a7d10. Case 2/14 pass (*reinterpret_cast<QString*>(_a[1])) by value. Cases 8/9/10/22 pass QTableWidgetItem* / int from _a[1].
-// ADDRESS: FIRMWAREEXE 0x00269fd4
-// SYMBOL: _ZN11NetworkWifi18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
-void NetworkWifi::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
-{
-    if (_c == QMetaObject::InvokeMetaMethod) {
-        NetworkWifi *_t = static_cast<NetworkWifi *>(_o);
-        switch (_id) {
-        case 0: QMetaObject::activate(_t, &staticMetaObject, 0, 0); break;
-        case 1: _t->closeMovieDialog(); break;
-        case 2: _t->changeUIForWIFIConnected((*reinterpret_cast< QString(*)>(_a[1]))); break;
-        case 3: _t->changeUIForWIFIConnected(QString("")); break;
-        case 4: _t->changeUIForWIFIConnectFailed((*reinterpret_cast< QString(*)>(_a[1]))); break;
-        case 5: _t->changeUIForWIFIDisconnect(); break;
-        case 6: _t->changeUIForWIFIConnecting(); break;
-        case 7: _t->getInitWIFIList(); break;
-        case 8: _t->itemClicked((*reinterpret_cast< QTableWidgetItem *(*)>(_a[1]))); break;
-        case 9: _t->itemDoClicked((*reinterpret_cast< QTableWidgetItem *(*)>(_a[1]))); break;
-        case 10: _t->itemDoubleClicked((*reinterpret_cast< QTableWidgetItem *(*)>(_a[1]))); break;
-        case 11: _t->on_down_pressed(); break;
-        case 12: _t->on_up_pressed(); break;
-        case 13: _t->on_switchWifi_clicked(); break;
-        case 14: _t->receiveData((*reinterpret_cast< QString(*)>(_a[1]))); break;
-        case 15: _t->closeKeyboard(); break;
-        case 16: _t->handleReceiveData(); break;
-        case 17: _t->timerOut(); break;
-        case 18: _t->hideOneLableDialog(); break;
-        case 19: _t->connectedEapWifi(); break;
-        case 20: _t->enableSwitch(); break;
-        case 21: _t->startSearchWifi(); break;
-        case 22: _t->getWifiScanResult((*reinterpret_cast< int(*)>(_a[1]))); break;
-        default: ;
-        }
-    }
-}
+// NetworkWifi::qt_static_metacall @0x00269fd4 (510B, STT_FILE
+// moc_networkWifi.cpp, RELOC): canonical anchored body lives in
+// moc_network_wifi.cpp (same VA/symbol, RELOC 510/510B verified
+// there), so the duplicate anchored copy formerly here is removed
+// -- consolidate plan flags this VA as duplicate-anchor conflict
+// (flashforge_app_extra.cpp|moc_network_wifi.cpp). Declaration
+// above stays (no body emitted from this TU). Meta evidence:
+// _ZL30qt_meta_stringdata_NetworkWifi @0x3d9078 (563B),
+// _ZL24qt_meta_data_NetworkWifi @0x3d92ac (520B, 23 methods).
 
 // ============================================================
 // SetTempDialog
