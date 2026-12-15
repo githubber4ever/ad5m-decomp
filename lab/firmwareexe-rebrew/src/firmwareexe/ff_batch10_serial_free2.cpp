@@ -185,8 +185,12 @@ extern "C" void registerCrashHandlers()
 }
 
 // _ZL9s_logPath @0x6a1bbc, size 512, .bss LOCAL (setCrashLogPath
-// literal pool 0x6a1bbb+1, bound 511).
-static char s_logPath[512];
+// literal pool 0x6a1bbb+1, bound 511). Single stock buffer shared
+// with crashHandler (ff_batch9_app_o2.cpp, same CrashBacktrace.cpp
+// STT_FILE): asm label binds the one LOCAL symbol; a plain static
+// definition here would emit a second TU-local copy that
+// crashHandler could never write (ff_batch9_app_o2.cpp precedent).
+extern char s_logPath[512] asm("_ZL9s_logPath");
 
 // ADDRESS: FIRMWAREEXE 0x000cd3b4
 extern "C" void setCrashLogPath(const char *path)
