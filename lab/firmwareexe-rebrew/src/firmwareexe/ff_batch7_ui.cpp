@@ -766,8 +766,22 @@ void NetworkMode::enableSwitch() { ui->switchMode->setEnabled(true); }
 // SYMBOL: _ZN11NetworkMode18on_reflash_clickedEv
 void NetworkMode::on_reflash_clicked() { createPrintId(); }
 
+// Ui_ResumeDialog view per canonical include/classes/ResumeDialog.h
+// (setupUi @0x247ff8, 20B: widget@+0x00 "widget", title@+0x04 "title"
+// QLabel, close@+0x08 "close" QToolButton, label@+0x0c "label" QLabel,
+// icon@+0x10 "icon" QLabel). Only the ui pointer slot is used by this
+// TU's on_close_clicked body; view is layout-only (pointer slots).
+struct UiResumeDialog {
+    QWidget *widget;      // +0x00 "widget"
+    QLabel *title;        // +0x04 "title"
+    QToolButton *close;   // +0x08 "close"
+    QLabel *label;        // +0x0c "label" (setLabelText [ui,#12] @0x2478a6)
+    QLabel *icon;         // +0x10 "icon" (setLabelText [ui,#16] @0x24782e)
+};
+
 class ResumeDialog : public QDialog { // _ZTI12ResumeDialog @0x3e6fdc base _ZTI7QDialog; SMO @0x3e6f48 super QDialog
 public:
+    UiResumeDialog *ui; // +0x14 (ctor new(20) str [r4,#20] @0x247b72)
     void on_close_clicked();
 };
 

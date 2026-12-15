@@ -21,9 +21,20 @@
  * the initializer _GLOBAL__sub_I__ZN12ResumeDialog18qt_static_metacall...
  * as in stock.
  */
+// Real Qt 4.8.6 headers when built with the Qt include path
+// (__has_include pattern as ff_batch7_ui.cpp); stub fallback
+// preserves the 54B RELOC match under the default no-Qt cflags.
+// Verified 54/54 RELOC with both spellings.
+#if defined(__has_include) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>)
+#include <QtCore/QMetaObject>
+#include <QtCore/QObject>
 #include <QtCore/QString>
+#else
+#include <QtCore/QString>
+#endif
 #include <stdint.h>
 
+#if !(defined(__has_include) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>))
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
 };
@@ -31,6 +42,7 @@ class QObject {
 public:
     virtual ~QObject();
 };
+#endif
 
 static QString ICON_PATH(":/res/icon/");
 

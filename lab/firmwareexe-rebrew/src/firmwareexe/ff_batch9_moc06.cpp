@@ -118,13 +118,16 @@ public:
 class QLabel;
 class QToolButton;
 // QWidget defined above (QDialog base); no redundant fwd-decl here.
-// Ui::DelayDialog slots per Ui::DelayDialog::setupUi @0x18bf3c:
-// [ui+0]="widget", [ui+4]="close", [ui+8]="confirm" (QToolButton
-// stylesheet @0x18c158), [ui+0xc]="label" (DelayDialog::setLabelText
-// @0x18b8b0: ldr r3,[r0,#0x14]; ldr r0,[r3,#0xc]). Same layout as
-// UiLabel12 in ff_batch7_ui.cpp (label at +0x0c); only this TU's
-// moc dispatcher body is anchored here, so names cannot affect it.
-struct UiDelayDialog {
+// Stock type is global Ui_DelayDialog
+// (_ZN14Ui_DelayDialog7setupUiEP7QDialog @0x18bf3c WEAK, 16B;
+// canonical include/classes/DelayDialog.h). Slots per that
+// setupUi: [ui+0]="widget", [ui+4]="close", [ui+8]="confirm"
+// (QToolButton stylesheet @0x18c158), [ui+0xc]="label"
+// (DelayDialog::setLabelText @0x18b8b0: ldr r3,[r0,#0x14];
+// ldr r0,[r3,#0xc]). Same layout as UiLabel12 in ff_batch7_ui.cpp
+// (label at +0x0c); only this TU's moc dispatcher body is anchored
+// here, so the name cannot affect its codegen.
+struct Ui_DelayDialog {
     QWidget *widget;      // +0x00 "widget"
     QToolButton *close;   // +0x04 "close"
     QToolButton *confirm; // +0x08 "confirm"
@@ -171,7 +174,7 @@ public:
     virtual ~DelayDialog();
     // Ui pointer at +0x14 (setLabelText 0x18b8b0: ldr r3,[r0,#20];
     // ctor 0x18bce0 str [r4,#20]); QWidget pad above lands it there.
-    UiDelayDialog *ui; // +0x14 (Ui::DelayDialog*; ff_batch7_ui.cpp UiLabel12 view)
+    Ui_DelayDialog *ui; // +0x14 (stock Ui_DelayDialog*; ff_batch7_ui.cpp UiLabel12 view)
     // moc slot order per qt_meta_data_DelayDialog (0x3e064c, 3 methods)
     // and qt_static_metacall disasm (0x26d334):
     // _id 0 -> on_close_clicked, 1 -> on_confirm_clicked, 2 -> slot_delay.
