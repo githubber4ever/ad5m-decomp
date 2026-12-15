@@ -68,9 +68,7 @@ import hashlib
 import calendar
 import json
 from pathlib import Path
-import re
 import stat
-import struct
 import sys
 from zipfile import ZipFile
 

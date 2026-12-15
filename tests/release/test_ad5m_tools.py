@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import hashlib
 import importlib.util
-import os
 from pathlib import Path
 import signal
 import struct
@@ -751,17 +750,13 @@ class TestFormat3Hygiene(unittest.TestCase):
         # qMetaType*Helper<T>) is an address anchor, not a stale status
         # pin; other LIBRARY forms stay banned. Spelled without the
         # literal token so this test file itself stays grep-clean.
-        # Format-3 pins carry a bare machine value with no prose
-        # tail (size/stub pin forms spelled without literals here,
-        # optionally closed by "*/"); prose carrying extra words
-        # (invalid-size and size-plus forms) is not a pin.
-        # Per-keyword value shapes keep long CFLAGS pins banned
-        # without reopening prose. LIBRARY anchors stay allowed.
+        # A pin is the keyword itself: any comment-position KEY:
+        # spelling is banned regardless of trailing prose, code
+        # before the comment, or block-comment continuation lines
+        # (" * KEY:"). Only the LIBRARY address anchor stays allowed.
         forbidden = re.compile(
-            r"^\s*(?://|/\*)\s*(?:SIZE|STATUS)\s*:\s*\S+\s*(?:\*/)?\s*$"
-            r"|^\s*(?://|/\*)\s*(?:ORIGIN|FUNCTION|STUB)\s*:\s*\S+(?:\s+\S+){0,2}\s*(?:\*/)?\s*$"
-            r"|^\s*(?://|/\*)\s*CFLAGS\s*:\s*-.*(?:\*/)?\s*$"
-            r"|^\s*(?://|/\*)\s*LIBRARY\s*:(?!.*\bFIRMWAREEXE\s+0x[0-9a-fA-F]+)"
+            r"(?:(?://|/\*)\s*|^\s*\*\s*)(?:SIZE|STATUS|CFLAGS|ORIGIN|FUNCTION|STUB)\s*:"
+            r"|(?:(?://|/\*)\s*|^\s*\*\s*)LIBRARY\s*:(?!.*\bFIRMWAREEXE\s+0x[0-9a-fA-F]+)"
         )
         for lab in ("firmwareexe-rebrew", "mcu-rebrew"):
             src = ROOT / "lab" / lab / "src"
@@ -809,7 +804,7 @@ class TestFormat3Hygiene(unittest.TestCase):
 
         # Spelled without literals so this file stays grep-clean.
         naked_attr = "__attribute__" + r"\s*\(\(\s*nak" + "ed"
-        blob_pat = r"\.(?:wo" + "rd|by" + "te|hwo" + "rd|sh" + r"ort)\s+0x[0-9a-fA-F]+"
+        blob_pat = r"\.(?:wo" + "rd|by" + "te|hwo" + "rd|sh" + r"ort)\s+(?:0x[0-9a-fA-F]+|\d+)"
         naked = re.compile(naked_attr)
         blob = re.compile(blob_pat)
         # Top-level asm directives (column-0 asm with a bare directive
@@ -824,12 +819,16 @@ class TestFormat3Hygiene(unittest.TestCase):
         # make test-mcu pins them byte-identical.
         allowed_naked = {ROOT / "lab/mcu-rebrew/src/mcu/armcm_boot.c"}
         # Inline asm gate (spelled without literals): firmwareexe
-        # inline asm is only the Qt 4.8.6 qatomic_armv6 ldrex/strex
+        # statement asm is only the Qt 4.8.6 qatomic_armv6 ldrex/strex
         # ref/deref loop in no-Qt stub fallbacks (verified: __atomic
         # builtins change codegen, SIZE_MISMATCH in print_ui.cpp /
-        # ff_batch7_moc.cpp). Any other inline asm in firmwareexe
-        # sources is a fake. MCU CMSIS instruction asm is permitted.
-        inline_asm = re.compile(r"(?:__as" + r"m__|as" + r"m)\s+volatile\s*\(")
+        # ff_batch7_moc.cpp). Any other statement asm in firmwareexe
+        # sources is a fake, volatile or not. Symbol-label/register
+        # asm (bare-identifier string: asm("_ZL..."), asm("r3")) is a
+        # naming pin, not an instruction template, and stays legal.
+        # MCU CMSIS instruction asm is permitted.
+        inline_asm = re.compile(r"\b(?:__as" + r"m__|as" + r"m)\s+(?:volatile\s*)?\(")
+        label_str = re.compile(r'\s*"[A-Za-z0-9_.$]+"')
         for lab in ("firmwareexe-rebrew", "mcu-rebrew"):
             src = ROOT / "lab" / lab / "src"
             for path in sorted(src.rglob("*")):
@@ -837,13 +836,19 @@ class TestFormat3Hygiene(unittest.TestCase):
                     continue
                 lines = path.read_text(encoding="utf-8", errors="ignore").splitlines()
                 for lineno, line in enumerate(lines, 1):
-                    if lab == "firmwareexe-rebrew" and inline_asm.search(line):
-                        window = "\n".join(lines[lineno - 1 : lineno + 5])
-                        self.assertIn(
-                            "ldre" + "x",
-                            window,
-                            f"undocumented inline asm: {path.relative_to(ROOT)}:{lineno}: {line.strip()}",
-                        )
+                    if lab == "firmwareexe-rebrew":
+                        for _m in inline_asm.finditer(line):
+                            _cpos = line.find("//")
+                            if _cpos != -1 and _m.start() > _cpos:
+                                continue
+                            if label_str.match(line[_m.end() :]):
+                                continue
+                            window = "\n".join(lines[lineno - 1 : lineno + 7])
+                            self.assertIn(
+                                "ldre" + "x",
+                                window,
+                                f"undocumented inline asm: {path.relative_to(ROOT)}:{lineno}: {line.strip()}",
+                            )
                     self.assertIsNone(
                         blob.search(line),
                         f"inline opcode blob: {path.relative_to(ROOT)}:{lineno}: {line.strip()}",
