@@ -202,14 +202,6 @@ public:
     int getMainMachineStatus();
 };
 
-// Binary singleton _ZN11ErrorDialog15instErrorDialogE @0x6a24d0
-// (.bss, 4B OBJECT): getStatusString @0x1e82d8 loads it and tests
-// for null only (no member deref); declared pointer-only here.
-class ErrorDialog {
-public:
-    static ErrorDialog *instErrorDialog;
-};
-
 /* Binary _ZL29qt_meta_stringdata_OrcaServer @0x3e5420, 1255B
  * (.rodata sec15): classname + 29 method signatures/tags in
  * qt_meta_data_OrcaServer order (19 signals, indices 0-18). */
@@ -278,13 +270,24 @@ static const char qt_meta_stringdata_OrcaServer[] =
 // 0x6a14b8, stringdata 0x3e5420 (1255B), data 0x3e5908 (660B, 30
 // methods/19 signals), extradata 0x3e5bf0}; activate indices 0-18
 // below match qt_meta_data_* method order exactly.
-// Forward-only: ctor @0x1e8484 stores SerialObject::getInstance()
-// (0xb8d60, fromAscii @0x3a7d10) at +0x1a8 and doLightControl/
-// doCircleFanControl @0x1e7fdc deref it (+0x14 QString arg);
-// layout bytes only, no member accessed in this TU.
+// Sole-owner decl-only types used by this TU's bodies, grouped
+// with the class layout (consolidation, codegen-neutral: no
+// member/vtable emission; only the OrcaServer bodies below
+// reference them):
+// - SerialObject: ctor @0x1e8484 stores SerialObject::getInstance()
+//   (0xb8d60, fromAscii @0x3a7d10) at +0x1a8 and doLightControl/
+//   doCircleFanControl @0x1e7fdc deref it (+0x14 QString arg).
+// - ErrorDialog: binary singleton _ZN11ErrorDialog15instErrorDialogE
+//   @0x6a24d0 (.bss, 4B OBJECT); getStatusString @0x1e82d8 loads it
+//   and tests for null only (no member deref).
 class SerialObject {
 public:
     QString sendGcodeCmd(QString cmd, bool wait, APIType type, bool a, bool b);
+};
+
+class ErrorDialog {
+public:
+    static ErrorDialog *instErrorDialog;
 };
 
 // httplib::Server subobject footprint: OrcaServer dtor @0x1e8c32

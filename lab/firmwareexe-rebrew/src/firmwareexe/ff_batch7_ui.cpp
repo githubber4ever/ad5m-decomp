@@ -112,12 +112,17 @@ public:
 
 class QTabWidget; // pointer slot only in MoreInfoUi below (ff_batch11_moreinfo.cpp canonical QTabWidget*)
 
-// Consolidated QToolButton definition (was forward-declared at the
-// ShowBigPicture cluster and defined only above UiMaintenanceDialog):
-// single complete type now serves UiUpdateFirmware, UiGuiderPrintState,
-// UiMaintenanceDialog and UiNetworkMode pointer slots. No member added;
-// QToolButton ctor cited at UiMaintenanceDialog below (PLT 0x2efc8).
+// Consolidated button widgets: single complete types serve
+// UiUpdateFirmware, UiGuiderPrintState, UiMaintenanceDialog and
+// UiNetworkMode pointer slots. No member added; QToolButton ctor
+// cited at UiMaintenanceDialog below (PLT 0x2efc8), QPushButton
+// ctor at UiNetworkMode below (PLT 0x322c8). QPushButton was a
+// late forward-decl above UiNetworkMode; consolidated here with
+// QToolButton (pointer slot only, offsetof unchanged).
 class QToolButton : public QWidget {
+};
+
+class QPushButton : public QWidget {
 };
 
 // SerialObject/MainWindow decl-only stubs sit adjacent to their
@@ -728,11 +733,6 @@ public:
 // ADDRESS: FIRMWAREEXE 0x001e5534
 // SYMBOL: _ZN16ExtruderTypeInfo21on_toolButton_clickedEv
 void ExtruderTypeInfo::on_toolButton_clicked() { close(); }
-
-// Forward decl for the ctor-evidenced Qt widget type used only as a
-// pointer slot below (4B pointer, so naming it cannot drift
-// offsets/codegen). QToolButton complete type is above.
-class QPushButton;
 
 struct UiNetworkMode { // sole owner: NetworkMode @0x1e68a0
     // Ui_NetworkMode::setupUi @0x1e6f34 stores in order
