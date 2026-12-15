@@ -8,6 +8,7 @@
 #include <stdexcept>
 #include <string>
 #include <string.h>
+#include <utility> // std::move (C++11 path below; declared under gnu++98 too)
 
 // TU layout: two original jsoncpp TUs consolidated here, both
 // -O0 -std=gnu++11 -fno-exceptions (all 46 file-bound rows in
@@ -176,6 +177,15 @@ public:
     virtual ~LogicError() throw();
 };
 
+// Default-flag (gnu++98) spell: by-value mangles identically to
+// move-assign for the bound _ZN4Json5ValueaSEOS0_ row; genuine
+// Value&& (RRefParam) under -std=gnu++11 toml rows.
+#if __cplusplus >= 201103L
+#define REBREW_JSON_VALUE_MOVE_PARAM &&
+#else
+#define REBREW_JSON_VALUE_MOVE_PARAM
+#endif
+
 class Value {
 public:
     class CZString {
@@ -212,7 +222,7 @@ public:
     CommentInfo *comments_;
     ptrdiff_t start_;
     ptrdiff_t limit_;
-    Value &operator=(Value &&other);
+    Value &operator=(Value REBREW_JSON_VALUE_MOVE_PARAM other);
     void swapPayload(Value &other);
     void swap(Value &other);
     bool operator<(const Value &other) const;
@@ -500,7 +510,7 @@ Json::ValueIterator::ValueIterator()
 // ADDRESS: FIRMWAREEXE 0x002adc34
 // SYMBOL: _ZN4Json9ExceptionC1ESs
 Json::Exception::Exception(std::string msg)
-    : msg_(std::move(msg))
+    : msg_(msg)
 {
 }
 
@@ -531,7 +541,7 @@ Json::LogicError::LogicError(const std::string &msg)
 
 // ADDRESS: FIRMWAREEXE 0x002ae6ec
 // SYMBOL: _ZN4Json5ValueaSEOS0_
-Value &Json::Value::operator=(Value &&other)
+Value &Json::Value::operator=(Value REBREW_JSON_VALUE_MOVE_PARAM other)
 {
     other.swap(*this);
     return *this;

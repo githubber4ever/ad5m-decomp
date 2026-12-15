@@ -289,11 +289,18 @@ class OrcaMulticast {
 public:
     void stop();
 };
+// QFile head per polar_flash_client.cpp QFile:QObject (vptr +0x00,
+// +0x04 d_ptr) spelled non-polymorphically here: inheriting the
+// polymorphic QObject stub changed Config-setter inlining
+// (189/392B) in this TU. +0x08 tail keeps the 12B footprint
+// (+0xa8..+0xb3) so ServerListener offsets are unchanged.
 class QFile {
 public:
     QFile();
     ~QFile();
-    uint8_t opaque[12];
+    void *m_vptr;      // +0x00 (QObject vptr; polar QFile:QObject)
+    void *m_d_ptr;     // +0x04 (QScopedPointer<QObjectData>)
+    uint32_t m_tail;   // +0x08..+0x0b
     void close();
 };
 
@@ -331,11 +338,11 @@ public:
     void *m_pair98[2];              // +0x98..+0x9f
     void *m_pairA0[2];              // +0xa0..+0xa7
     QFile m_file;                   // +0xa8..+0xb3
-    QTimer *m_timerA;               // +0xb4
-    QTimer *m_timerB;               // +0xb8
+    QTimer *m_checkSendFileTimer;   // +0xb4 (was m_timerA; polar canonical name)
+    QTimer *m_checkHeartBeatTimer;  // +0xb8 (was m_timerB; polar canonical name)
     int m_heatBeatValue;            // +0xbc
-    uint32_t m_wordC0;              // +0xc0
-    uint32_t m_wordC4;              // +0xc4
+    int m_heatBeatLastValue;        // +0xc0 (was m_wordC0; polar canonical)
+    int m_heatBeatRepeatCount;      // +0xc4 (was m_wordC4; polar canonical)
     ffsdk::Mutex m_heatBeatMutex;   // +0xc8 (24B -> +0xe0)
     ffsdk::Mutex m_multicastMutex;  // +0xe0 (24B -> +0xf8)
     uint8_t padF8[0x18];            // +0xf8..+0x10f
