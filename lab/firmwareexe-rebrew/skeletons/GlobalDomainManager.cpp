@@ -21,13 +21,20 @@
  * _ZNSt5dequeIN4Json6Reader9ErrorInfoE..._M_destroy_data_aux.isra.33
  * @0x1de980 (libstdc++ deque<Json::Reader::ErrorInfo> instantiation,
  * jsoncpp type from aliyun-oss-cpp-sdk bundled jsoncpp; LIBRARY,
- * never FUNCTION). No toml row for any anchor below; bind
- * first-party rows via `rebrew source register`, library rows via
- * `rebrew match-lib` -- never hand-edit rebrew-functions.toml.
+ * never FUNCTION). No toml row for the 16 anchors below except
+ * urlEncode @0x1deb48 (RELOC 81.48% via ff_batch7_net.cpp,
+ * verified 2026-12-15; kindless row, source=ff_batch7_net.cpp);
+ * bind remaining first-party rows via `rebrew source register`,
+ * library rows via `rebrew match-lib` -- never hand-edit
+ * rebrew-functions.toml. Pinned libstdc++.a archive dry-run
+ * (libstdc++ (GCC 4.9.4)) yields only 5 further matches repo-wide,
+ * so the 2 library clones above stay sourceless-LIBRARY pending
+ * a template-instantiation TU, not archive extraction.
  * Consolidation audit (tu-coverage: GlobalDomainManager.cpp
  * 15/32 matched; moc_GlobalDomainManager.cpp 6/6 fully matched):
- * the 15 first-party rows below (urlEncode + 14 class bodies) are
- * unmatched first-party bodies -- no hand body to move in this
+ * the 15 first-party rows below (urlEncode + 14 class bodies,
+ * urlEncode now RELOC-bound in ff_batch7_net.cpp) are
+ * unmatched-or-bound first-party bodies -- no hand body to move in this
  * lane (firmwareexe-firstparty-matching owns decompiling them);
  * the 2 library clones stay LIBRARY (firmwareexe-library-
  * attribution / match-lib owns them). Bound siblings stay in

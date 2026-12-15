@@ -14,13 +14,25 @@
  * Total: 151 funcs (21,964 B), unmatched: 79 funcs
  * Attribution: the 78 mqtt::async_client bodies below are third-party
  * Paho MQTT C++ LIBRARY (third_party/paho.mqtt.cpp v1.2.0), never
- * first-party FUNCTION; they carry no toml row here (sourceless
- * LIBRARY pending `rebrew match-lib` per third_party pin, cf.
- * lib_batch8_mqttpp.cpp notes "paho-mqtt-cpp 1.2.0"). The first
- * anchor @0x3302c is already LIBRARY RELOC in toml (.isra.160
- * default_delete<thread_queue<...>> clone, 40B); the remaining
+ * first-party FUNCTION. Verified 2026-12-15 dry-run:
+ * `rebrew match-lib --source-dir
+ * ../../third_party/paho.mqtt.cpp/src/async_client.cpp --dry-run
+ * --note "paho-mqtt-cpp 1.2.0" -I ../../third_party/paho.mqtt.cpp/src
+ * -I ../../third_party/paho.mqtt.c/src --cflags "-march=armv7-a
+ * -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb
+ * -mtls-dialect=gnu -O3 -DNDEBUG -fPIC -std=c++11 -DOPENSSL"`
+ * matches 86 (22 EXACT, 64 RELOC, 5762 B) incl. this TU's 79
+ * anchors; rows are sourceless LIBRARY in toml (no file binding
+ * here -- skeleton carries no code, do not anchor bodies here).
+ * The first anchor @0x3302c is LIBRARY RELOC in toml (.isra.160
+ * default_delete<thread_queue<...>> clone, 40B, per binary
+ * symtab nm 0003302d; toml row symbol says .isra.158, a
+ * match-lib clone-numbering artifact -- skeleton SYMBOL below
+ * follows the binary symtab); the remaining
  * std::/mqtt::thread_queue/promise helpers interleaved in this TU
- * are libstdc++ LIBRARY clones, not FlashForge code. */
+ * are libstdc++ LIBRARY clones, not FlashForge code. Remaining
+ * unmatched in TU are libstdc++ clones (archive dry-run against
+ * pinned libstdc++.a yields only 5 further matches repo-wide). */
 
 // ADDRESS: FIRMWAREEXE 0x0003302c
 // SYMBOL: _ZNKSt14default_deleteIN4mqtt12thread_queueISt10shared_ptrIKNS0_7messageEESt5dequeIS5_SaIS5_EEEEEclEPS9_.isra.160
