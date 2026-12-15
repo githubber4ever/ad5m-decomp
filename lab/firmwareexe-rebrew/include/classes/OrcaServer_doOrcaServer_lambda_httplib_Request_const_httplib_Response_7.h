@@ -21,6 +21,10 @@
 // 2026-12-15); _5 header owns the true #7 closure (EE5_). No
 // includer references either tag (grep-verified 2026-12-15);
 // renaming cannot break a TU.
+// Attribution: this closure type is first-party FlashForge
+// code (OrcaServer::doOrcaServer body), not cpp-httplib LIBRARY;
+// httplib::Request/Response are reference parameters only.
+// Do not retag any VA reached via this header as LIBRARY.
 struct OrcaServer_doOrcaServer_lambda7_tag {
 };
 

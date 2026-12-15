@@ -21,12 +21,22 @@
 // Do not merge with -O2 Qt TUs. Class declarations for all eight bodies
 // are hoisted above the bodies (ZipImpl/FileInfo/AsyncEntryListParam/
 // FileManager after IOBase); only bodies follow, in VA order.
-// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): zero LIBRARY rows bound here (8 FUNCTION/RELOC first-party ffsdk/CloudClient/NetworkManager rows; curl callees are DT_NEEDED libcurl glue, not these bodies);
-// toolchain-archive probes (libstdc++.a 5/170B already LIBRARY,
-// libc_nonshared.a 5/96B untomled, libgcc.a 0; upstream source-dir
-// dry-runs zlib 29/-O3, libqrencode 32/-O2, librtmp 56/-O2,
-// paho-mqtt-c 156/-O3 -fPIC -- all already LIBRARY) touch none of
-// this TU's VAs. Do not hand-edit toml.
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only, re-verified): zero LIBRARY rows bound here (8 FUNCTION/RELOC first-party ffsdk/CloudClient/NetworkManager rows; curl callees are DT_NEEDED libcurl glue, not these bodies);
+// toolchain-archive probes (libstdc++.a 5/170B already LIBRARY:
+// _M_dispose .part.2 @0x33054/.part.3 @0x33184,
+// _Sp_counted_base _M_destroy @0x42fec, ctype do_widen
+// @0x5dbd0/do_narrow @0x1f3370 -- the ctype pair is mis-noted
+// "Qt 4.8.6" in toml, toml owner to retag libstdc++;
+// libgcc.a 0; upstream source-dir dry-runs zlib 29/-O3,
+// libqrencode 32/-O2, librtmp 56/-O2, paho-mqtt-c 156/-O3 -fPIC
+// -- all already LIBRARY) touch none of this TU's VAs.
+// libc_nonshared.a (eglibc 2.19, arm-linux-gnueabi/libc/usr/lib)
+// dry-run: 5/96B (__libc_csu_init @0x3975d0, __libc_csu_fini
+// @0x397610, __stat @0x397614, __fstat @0x397620, stat64
+// @0x39762c) with NO toml row at any of those VAs -- untomled
+// sourceless CRT helpers until the toml lane runs
+// `match-lib --apply`; do not cite them as LIBRARY rows and do
+// not hand-edit toml here.
 
 // Consolidation re-probe 2026-12-15 (rebrew 6.154.0, --dry-run +
 // tools/cpp_elf_import.py consolidate): bare rehome to a new

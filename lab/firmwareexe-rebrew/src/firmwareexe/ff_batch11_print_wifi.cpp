@@ -46,13 +46,26 @@
 // 0x26ba1c; toml rows carry cflags/status only, see
 // rebrew-functions.toml) -- do not cite them as bound rows.
 // Weak/library symbols emitted by this TU against staged Qt 4.8.6
-// headers (match-lib --dry-run -I build/upstream-libs/qt-4.8.6/
-// include: 53 matched, 4 EXACT + 49 RELOC) stay LIBRARY in toml,
-// never FUNCTION here: e.g. QStringD1 0x3ca10, QList<QString>
-// D2/detach_helper/free, QMutex::unlockInline 0x432d0 (Qt 4.8.6)
-// and std::string _M_dispose part @0x3288c, std::_List_base
-// <wifi_ap_t>::_M_clear @0xdb9c8 (libstdc++ GCC 4.9.4). EXCLUDE_OBJECT
-// D1 @0x150340 is first-party (defined in ff_batch9_struct_dtors.cpp).
+// headers (LIBRARY audit 2026-12-15, rebrew 6.154.0: `match-lib
+// --dry-run --cflags "<base> -O2 -ffunction-sections
+// -I../../build/upstream-libs/qt-4.8.6/include"` on this TU: 52
+// matched, 4 EXACT + 48 RELOC, 5,688B; toolchain-archive probes
+// libstdc++.a 5/170B, libgcc.a 0, upstream zlib 29/-O3,
+// libqrencode 32/-O2, librtmp 56/-O2, paho-mqtt-c 156/-O3 -fPIC
+// already LIBRARY) stay LIBRARY in toml, never FUNCTION here:
+// e.g. QStringD1 0x3ca10, QList<QString> D2/detach_helper/free,
+// QMutex::unlockInline 0x432d0 (Qt 4.8.6, toml kind=LIBRARY
+// verified) and std::string _M_dispose part @0x3288c (toml
+// kind=LIBRARY but note="boost 1.58.0" is stale: libstdc++ 4.9.4
+// _Rep clone, cf. ff_batch9_polish.cpp; toml owner to retag).
+// Two emitted weak helpers have NO toml row at any VA (verified
+// 2026-12-15): std::_List_base<wifi_ap_t>::_M_clear @0xdb9c8
+// (libstdc++ GCC 4.9.4) and QList<EXCLUDE_OBJECT> D1 @0x1503e4
+// (Qt 4.8.6 template); both stay unmatched sourceless until the
+// toml lane runs `match-lib --apply` for them -- do not cite
+// them as LIBRARY rows. EXCLUDE_OBJECT D1 @0x150340 is
+// first-party FUNCTION (defined in ff_batch9_struct_dtors.cpp,
+// toml file= that TU), distinct from the QList template above.
 // Print::mainDoPrintSetControl (0x13b028) is
 // defined once, anchored in ff_batch8_ui_extra.cpp; see Print block.
 #include <QtCore/QList>

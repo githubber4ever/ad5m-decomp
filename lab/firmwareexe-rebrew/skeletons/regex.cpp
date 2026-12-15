@@ -11,6 +11,15 @@
 // in DEPENDENCIES.md are the dynamic Boost libs and do not cover
 // this statically linked TU.
 // mem_block_cache layout (upstream): void* m_next @+0x00, void* m_block @+0x04, void* m_end @+0x08.
+// Attribution integrity (rechecked 2026-12-15): every VA below is
+// boost 1.58.0 LIBRARY (regex_error/re_detail/exception_detail);
+// the sole toml row in this cluster, _ZThn16_...D1Ev @0x2a24f4
+// (8B RELOC, note boost 1.58.0), is kind=LIBRARY -- correct.
+// The remaining 36 VAs have no toml row and must not be defined
+// here as first-party FUNCTION; they stay unmatched until Boost
+// 1.58.0 is staged and match-lib --apply runs. Do not confuse
+// with libstdc++ _M_dispose clones mis-noted boost in toml at
+// @0x3288c etc. (those are libstdc++, see flashConfig.cpp).
 
 // ADDRESS: 0x002a1fcc
 // SYMBOL: _ZN5boost11regex_errorC1ERKSsNS_15regex_constants10error_typeEi

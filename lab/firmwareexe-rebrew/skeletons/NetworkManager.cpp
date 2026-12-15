@@ -10,8 +10,12 @@
 // libstdc++.a --dry-run: 5 matches, none at these VAs): the
 // __normal_iterator operator++/operator-> rows (@0x002cb05c/@0x002cb08c)
 // are libstdc++ weak instantiations unmatched by the
-// match-lib --archive libstdc++.a dry-run, so they carry no LIBRARY
-// row; post/download above are first-party FUNCTION candidates.
+// match-lib --archive libstdc++.a dry-run (5 matches elsewhere:
+// _M_dispose .part.2/.part.3, _Sp_counted_base, ctype pair), so
+// they carry no LIBRARY row; post/download above are first-party
+// FUNCTION candidates (curl DT_NEEDED glue is callees, not these
+// bodies). No VA below is mis-tagged: FUNCTION candidates stay
+// FUNCTION, weak STL stays unmatched sourceless LIBRARY-pending.
 
 // ADDRESS: 0x002cac6c
 // SYMBOL: _ZN14NetworkManager4postERKSsRKSt6vectorISsSaISsEES1_RSs
