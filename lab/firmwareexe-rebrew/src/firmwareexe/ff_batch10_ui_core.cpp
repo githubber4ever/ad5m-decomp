@@ -142,10 +142,17 @@ public:
         other.d = tmp;
         return *this;
     }
-    QString(const QString &other);
+    // Qt 4.8.6 qstring.h inline copy ctor (ldrex/add.w/strex/teq
+    // refcount loop inlined at call sites, e.g. on_send_clicked
+    // @0x8df14; the const char* operator+ path stays PLT-copy).
+    inline QString(const QString &other) : d(other.d)
+    {
+        __atomic_add_fetch(&d->ref, 1, __ATOMIC_RELAXED);
+    }
     ~QString();
     QString &operator=(const QString &other);
     QString &append(const QString &s);
+    static QString number(int n, int base = 10);
     inline QString &operator+=(const QString &s) { return append(s); }
     int indexOf(const QString &s, int from = 0, Qt::CaseSensitivity cs = Qt::CaseSensitive) const;
     inline bool contains(const QString &s, Qt::CaseSensitivity cs = Qt::CaseSensitive) const {
@@ -156,6 +163,15 @@ public:
 inline const QString operator+(const char *s1, const QString &s2)
 {
     QString t(QString::fromAscii(s1));
+    t += s2;
+    return t;
+}
+
+// Stock weak _ZplRK7QStringS1_ @0x5dd18 (Qt 4.8.6 qstring.h inline
+// free operator+: copy s1, append s2; copy loop inlines at sites).
+inline const QString operator+(const QString &s1, const QString &s2)
+{
+    QString t(s1);
     t += s2;
     return t;
 }
@@ -900,6 +916,10 @@ public:
     QLabel *xyTip;                  // +0x158
     QLabel *xyCount;                // +0x15c
     QLineEdit *xy_val;              // +0x160 "xyValue"
+    // Slots +0x164..0x198 (z/pid/temp widgets) unaccessed in this
+    // TU; only filter_val is reached (on_internelFan/external).
+    uint8_t mi_pad2[0x19c - 0x164]; // +0x164..0x19b
+    QLineEdit *filter_val;          // +0x19c "filter_value"
 };
 
 class MachineInfo {
@@ -2038,6 +2058,10 @@ public:
     }
 
     void on_pcbFan_clicked();
+    void on_send_clicked();
+    void on_servo_clicked();
+    void on_internelFan_clicked();
+    void on_external_clicked();
     void on_putCfg_clicked();
     void on_getCfg_clicked();
     void on_extruderHeaterFan_clicked();
@@ -2131,6 +2155,47 @@ void MoreInfo::on_pcbFan_clicked()
         ui->textEdit->append("PCB Fan ->" + ret);
     }
     m_pcbFanOn = !m_pcbFanOn;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0008df14
+// SYMBOL: _ZN8MoreInfo15on_send_clickedEv
+void MoreInfo::on_send_clicked()
+{
+    QString str = ui->lineEdit->text();
+    QString ret = m_serial->sendGcodeCmd(str, true, API_TYPE_0, false, false);
+    ui->textEdit2->append(ret + "->" + ret);
+}
+
+// ADDRESS: FIRMWAREEXE 0x000902f0
+// SYMBOL: _ZN8MoreInfo16on_servo_clickedEv
+void MoreInfo::on_servo_clicked()
+{
+    if (m_servoAngle > 270)
+        m_servoAngle = 10;
+    QString str = "SET_SERVO SERVO=my_servo ANGLE=" + QString().number(m_servoAngle, 10);
+    QString ret = m_serial->sendGcodeCmd(str, true, API_TYPE_0, false, false);
+    ui->textEdit->append("PCB Fan ->" + ret);
+    m_servoAngle += 10;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0009058c
+// SYMBOL: _ZN8MoreInfo22on_internelFan_clickedEv
+void MoreInfo::on_internelFan_clicked()
+{
+    QString str = "SET_SERVO SERVO=my_servo ANGLE=" + ui->filter_val->text();
+    m_serial->sendGcodeCmd(str, true, API_TYPE_0, false, false);
+    m_serial->sendGcodeCmd("SET_FAN_SPEED FAN=internal_fan SPEED=0", true, API_TYPE_0, false, false);
+    m_serial->sendGcodeCmd("SET_FAN_SPEED FAN=external_fan SPEED=1", true, API_TYPE_0, false, false);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00090694
+// SYMBOL: _ZN8MoreInfo19on_external_clickedEv
+void MoreInfo::on_external_clicked()
+{
+    QString str = "SET_SERVO SERVO=my_servo ANGLE=" + ui->filter_val->text();
+    m_serial->sendGcodeCmd(str, true, API_TYPE_0, false, false);
+    m_serial->sendGcodeCmd("SET_FAN_SPEED FAN=internal_fan SPEED=1", true, API_TYPE_0, false, false);
+    m_serial->sendGcodeCmd("SET_FAN_SPEED FAN=external_fan SPEED=1", true, API_TYPE_0, false, false);
 }
 
 // ============================================================
