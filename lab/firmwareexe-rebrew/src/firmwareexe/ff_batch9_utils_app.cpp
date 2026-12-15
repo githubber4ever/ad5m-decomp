@@ -23,9 +23,9 @@
 // are #if-guarded out in stub mode.
 #endif
 
-// TU layout (plain -O2 utils/app cluster, 10 anchored rows -- 9 bound
-// FUNCTION rows in rebrew-functions.toml plus convertToGrayImage
-// below, whose toml row is sourceless verdict-only (RELOC, no
+// TU layout (plain -O2 utils/app cluster, 11 anchored rows -- 9 bound
+// FUNCTION rows in rebrew-functions.toml plus convertToGrayImage +
+// on_back_clicked below, whose toml rows are sourceless verdict-only (RELOC, no
 // kind/file/symbol; same C++ bind-source block as the zip-crypto
 // twins in ff_batch10_serial_free.cpp), definitions VA-ordered
 // strict ascending (@0x000aa764..0x0027233c; Qt-guarded unanchored
@@ -34,8 +34,8 @@
 // bodies can follow .symtab order):
 // PrintList::PrintList @0x000aa764, QtLog openLog/closeLog/getFileSize
 // @0x000ccc10..0x000ccc80, QrencodeApp::changePrinterName
-// @0x001af01c, GuiderQrencode::convertToGrayImage @0x0024066c
-// (sourceless, see below),
+// @0x001af01c, GuiderQrencode on_back_clicked @0x0023f36c (Qt-guarded)
+// + convertToGrayImage @0x0024066c (both sourceless, see below),
 // PRINTFLOG @0x00251dec (EXACT, 2B; STT_FILE rtmp.c -- last func in
 // that TU's .symtab VA range @0x24af28..0x251dec, not a utils helper;
 // rtmp.c home is bound in rtmp.c/lib_batch7_rtmp.c, `rehome
@@ -61,7 +61,7 @@
 // (qInit/qCleanup :NAME forms dry-run clean, but dest_class D1
 // @0x27233c has no parseable :NAME -- `::` splits the PATH:NAME
 // spec) would split qrc_resource TU 2+1 and strand its 3 static
-// resource arrays, so all 10 anchors stay here exactly once.
+// resource arrays, so all 11 anchors stay here exactly once.
 // Per-class homes (qtlog.cpp/printlist.cpp/guiderqrencode.cpp/
 // qrencodeapp.cpp/qrc_resource.cpp) likewise refuse C++ bodies
 // (see ff_batch9_moc02.cpp moc_filament probe).
@@ -76,10 +76,14 @@
 // @0x0023f36c); QrencodeApp DECL stays in the hoisted layout block
 // above, so this is a body reorder only -- no binding, cflags or
 // codegen change (verified RELOC 18/18B after the move).
+// GuiderQrencode pair likewise VA-ordered 2026-12-15: Qt-guarded
+// on_back_clicked @0x0023f36c now precedes convertToGrayImage
+// @0x0024066c (was inverted after it); decl stays hoisted, body
+// reorder only -- no binding/cflags/codegen change (11/11 preserved).
 // LIBRARY re-audit 2026-12-15 (lane 28): libstdc++.a 5/170B,
 // libgcc.a 0, libqrencode 32/-O2 --dry-runs touch none of this
-// TU's 10 anchors; convertToGrayImage @0x24066c toml row stays
-// sourceless verdict-only RELOC (no kind/file/symbol).
+// TU's 11 anchors; convertToGrayImage @0x24066c + on_back_clicked
+// @0x23f36c toml rows stay sourceless verdict-only RELOC.
 // Attribution (2026-12-14, re-verified 2026-12-15): all anchored rows here are first-party
 // FUNCTION, never LIBRARY -- incl. GuiderQrencode::convertToGrayImage
 // @0x24066c (sourceless verdict-only toml row, see its anchor).
@@ -619,6 +623,25 @@ void QrencodeApp::changePrinterName()
 // verdict-only (no kind/file/symbol), C++ bind-source block
 // (see TU header); do not --apply match-lib from this TU, which
 // would mis-tag the 9 bound first-party rows.
+#if FF_UTILS_QT
+// on_back_clicked @0x0023f36c (412B): stock is
+//   qDebug() << __FILE__ << __func__; close();
+// File string "../source/guider/guiderQrencode.cpp" @0x3ccb64 is
+// the FIRST fromAscii (0x2fab4) at 0x23f3c4, func string
+// "on_back_clicked" @0x3cc99c the second at 0x23f402 (inlined
+// __func__, not a passed char*); close() is called on this
+// (r6 preserved across the debug chain, blx 0x2fa00 at 0x23f4d0).
+// Earlier body swapped the two arguments and called close() on
+// the QDebug stream object via the stub, hence STUB 158/412.
+// ADDRESS: FIRMWAREEXE 0x0023f36c
+// SYMBOL: _ZN14GuiderQrencode15on_back_clickedEv
+void GuiderQrencode::on_back_clicked()
+{
+    qDebug() << __FILE__ << "on_back_clicked";
+    close();
+}
+#endif
+
 // ADDRESS: FIRMWAREEXE 0x0024066c
 // SYMBOL: _ZN14GuiderQrencode18convertToGrayImageERK6QImage
 QImage GuiderQrencode::convertToGrayImage(const QImage &src)
@@ -644,25 +667,6 @@ QImage GuiderQrencode::convertToGrayImage(const QImage &src)
     }
     return gray;
 }
-
-#if FF_UTILS_QT
-// on_back_clicked @0x0023f36c (412B): stock is
-//   qDebug() << __FILE__ << __func__; close();
-// File string "../source/guider/guiderQrencode.cpp" @0x3ccb64 is
-// the FIRST fromAscii (0x2fab4) at 0x23f3c4, func string
-// "on_back_clicked" @0x3cc99c the second at 0x23f402 (inlined
-// __func__, not a passed char*); close() is called on this
-// (r6 preserved across the debug chain, blx 0x2fa00 at 0x23f4d0).
-// Earlier body swapped the two arguments and called close() on
-// the QDebug stream object via the stub, hence STUB 158/412.
-// ADDRESS: FIRMWAREEXE 0x0023f36c
-// SYMBOL: _ZN14GuiderQrencode15on_back_clickedEv
-void GuiderQrencode::on_back_clicked()
-{
-    qDebug() << __FILE__ << "on_back_clicked";
-    close();
-}
-#endif
 
 // C helpers @0x00251dec
 // ============================================================

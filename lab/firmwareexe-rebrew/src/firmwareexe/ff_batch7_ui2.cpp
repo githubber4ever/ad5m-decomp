@@ -1,4 +1,4 @@
-// TU: ff_batch7_ui2.cpp - VA-ordered dialog slot/closeEvent remainder cluster (all -O2; do not merge -O0 ffsdk bodies here). Classes here are the slot-only remainders of their canonical class TUs: Home, SelectDialog, ConfirmDialog, NetworkWifi, NetworkStatic, LoadFilament, ChangeFilament, CloudDownLoadProgress, UpdateFirmwareDialog, DelayDialog, GuiderStart, GuiderPrintState, GuiderComplete, License, QrencodeApp, GuiderQrencode, ErrorDialog, DrawWidget, CancelDialog, CloudSliceQueueDialog, CloudSliceProgressDialog, free callbacks CopyProgressCBResult and CameraCopyProgressCB (ShowFileList/ShowCameraPicture TUs) consolidated 2026-12-15 into flashforge_ui.cpp beside their class blocks (definitions+anchors moved; extern declarations retained here). Canonical fuller layouts live in ff_batch11_dialogs.cpp; GuiderStart::on_Next_clicked in ff_batch7_app.cpp; GuiderPrintState::setLabelText in ff_batch7_ui.cpp; DrawWidget in ff_batch11_print_wifi.cpp; destructors in ff_batch7_dtors.cpp; non-virtual thunks in ff_batch9_qwidget_thunks.cpp; moc dispatch in ff_batch9_moc07.cpp / moc_guider_print_state.cpp / ff_batch9_moc16.cpp. Cohesive clusters below (section banners follow .symtab VA contiguity): (1) Home+CopyProgressCBResult @0x64c8c..0x6ac68, (2) accept/close dialog slots @0xcf16c..0x112738, (3) filament dialogs LoadFilament/ChangeFilament (shared m_timer/m_serial/m_filType layout), (4) Guider flow GuiderStart/GuiderPrintState/GuiderComplete @0x18c5d8..0x1980e4, (5) DrawWidget @0x2444c4..0x244518, (6) CloudSlice closeEvent pair @0x264230/@0x264f28. Bodies stay VA-ordered here and are not moved across files except the two free callbacks above (rehomeable plain names, same -O2 group): per-class members already span those TUs, and C++-method rehome refuses plain form (see ff_batch9_moc07.cpp audit).
+// TU: ff_batch7_ui2.cpp - VA-ordered dialog slot/closeEvent remainder cluster (all -O2; do not merge -O0 ffsdk bodies here). Classes here are the slot-only remainders of their canonical class TUs: Home, SelectDialog, ConfirmDialog, NetworkWifi, NetworkStatic, LoadFilament, ChangeFilament, CloudDownLoadProgress, UpdateFirmwareDialog, DelayDialog, GuiderStart, GuiderPrintState, GuiderComplete, License, QrencodeApp, GuiderQrencode, ErrorDialog, DrawWidget, CancelDialog, CloudSliceQueueDialog, CloudSliceProgressDialog, free callbacks CopyProgressCBResult and CameraCopyProgressCB (ShowFileList/ShowCameraPicture TUs) consolidated 2026-12-15 into flashforge_ui.cpp beside their class blocks (definitions+anchors moved; extern declarations retained here). Canonical fuller layouts live in ff_batch11_dialogs.cpp; GuiderStart::on_Next_clicked in ff_batch7_app.cpp; GuiderPrintState::setLabelText in ff_batch7_ui.cpp; DrawWidget in ff_batch11_print_wifi.cpp; destructors in ff_batch7_dtors.cpp; non-virtual thunks in ff_batch9_qwidget_thunks.cpp; moc dispatch in ff_batch9_moc07.cpp / moc_guider_print_state.cpp / ff_batch9_moc16.cpp. Cohesive clusters below (section banners follow .symtab VA contiguity): (1) Home @0x64c8c..0x6ac68 (CopyProgressCBResult decl retained, body in flashforge_ui.cpp), (2) accept/close dialog slots @0xcf16c..0x112738, (3) filament dialogs LoadFilament/ChangeFilament (shared m_timer/m_serial/m_filType layout), (4) Guider flow GuiderStart/GuiderPrintState/GuiderComplete @0x18c5d8..0x1980e4, (5) DrawWidget @0x2444c4..0x244518, (6) CloudSlice closeEvent pair @0x264230/@0x264f28. Bodies stay VA-ordered here and are not moved across files except the two free callbacks above (rehomeable plain names, same -O2 group): per-class members already span those TUs, and C++-method rehome refuses plain form (see ff_batch9_moc07.cpp audit).
 // Consolidation review: .symtab VA audit — every body here is a
 // slot-only remainder whose canonical class TU (ctor/dtor/Ui/setupUi/
 // moc) lives in ff_batch11_dialogs.cpp / ff_batch11_print_wifi.cpp /
@@ -9,17 +9,17 @@
 // ascending (0x64c8c..0x264f28) with cohesive clusters Home+Copy,
 // dialog accept/close, filament Load/Change, Guider flow, DrawWidget,
 // CloudSlice pair. No bodies moved; trailer pad1 comment corrected
-// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): zero LIBRARY rows bound here (32 FUNCTION first-party dialog rows);
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): zero LIBRARY rows bound here (30 FUNCTION first-party dialog rows bound + anchored here; the 2 free callbacks below were consolidated into flashforge_ui.cpp 2026-12-15, hence was 32);
 // toolchain-archive probes (libstdc++.a 5/170B already LIBRARY,
 // libgcc.a 0, libsupc++.a 0, libssp_nonshared.a 0, libatomic.a 0;
 // upstream source-dir dry-runs zlib 29/-O3, libqrencode 32/-O2,
 // librtmp 56/-O2, paho-mqtt-c 156/-O3 -fPIC -- all already LIBRARY)
 // touch none of this TU's VAs; match-lib of this TU at stored -O2
-// matches exactly its 32 FUNCTION rows, zero rowless VAs. The
+// matches exactly its 30 FUNCTION rows, zero rowless VAs. The
 // libc_nonshared.a 5/96B hits previously noted here belong to the
 // lib_batch7_rtmp.c lane (archive absent from Linaro 4.9.4 tree),
 // not to this TU. Do not hand-edit toml; never --apply from here
-// (would mis-tag the 32 FUNCTION rows LIBRARY).
+// (would mis-tag the 30 FUNCTION rows LIBRARY).
 // (Ui::* owns +0x14, see CloudSlice* classes above).
 #include <stdint.h>
 
