@@ -246675,3 +246675,300 @@ measured_at = "2026-12-15T04:02:26+00:00"
 ["FIRMWAREEXE.0x0020f688"]
 size = 490
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11"
+
+["FIRMWAREEXE.0x003822b0"]
+file = "src/firmwareexe/paho_mqtt_c.c"
+name = "MQTTAsync_freeCommand1"
+kind = "FUNCTION"
+symbol = "_MQTTAsync_freeCommand1"
+size = 254
+updated_by = "test"
+updated_at = "2026-12-15T04:50:14+00:00"
+status = "RELOC"
+similarity = 82.222222
+
+["FIRMWAREEXE.0x003822b0".verification]
+source_hash = "0bb90fdfe82a345037ac84ac3cb9d3c047237ced42ba70b7b04524caa6464858"
+reference_hash = "47b30af1d6b4393940fc5765510c941858d103c583a7f0337c37b8a584f19768"
+reference_size = "254"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+module = "FIRMWAREEXE"
+va = "0x3822b0"
+context_hash = ""
+defines = "(none)"
+input_hash = "6de097cea943bdc5de5b8e3c821d20cb732cf0c8ac263bf36cf59f68965bdf92"
+aligned_pairs = 74
+target_instructions = 90
+candidate_instructions = 90
+hunks = 14
+similarity = 82.222222
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-15T04:50:14+00:00"
+["FIRMWAREEXE.0x00382744"]
+file = "src/firmwareexe/paho_mqtt_c.c"
+name = "MQTTAsync_unpersistCommand_isra"
+kind = "FUNCTION"
+symbol = "_MQTTAsync_unpersistCommand_isra"
+size = 172
+updated_by = "test"
+updated_at = "2026-12-15T04:50:29+00:00"
+status = "RELOC"
+similarity = 79.104477
+
+["FIRMWAREEXE.0x00382744".verification]
+source_hash = "0bb90fdfe82a345037ac84ac3cb9d3c047237ced42ba70b7b04524caa6464858"
+reference_hash = "c032850c3ebb7ff856d62c5c0811846f3b7655b538bac2dba03b5359ae8e4640"
+reference_size = "172"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+module = "FIRMWAREEXE"
+va = "0x382744"
+context_hash = ""
+defines = "(none)"
+input_hash = "a7b5ffe8ba51c3f90aa7fbdee5757127f74aeee86b0197395b138179ca7e05fa"
+aligned_pairs = 53
+target_instructions = 67
+candidate_instructions = 67
+hunks = 8
+similarity = 79.104477
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-15T04:50:29+00:00"
+["FIRMWAREEXE.0x00382de0"]
+file = "src/firmwareexe/paho_mqtt_c.c"
+name = "MQTTAsync_unpersistCommandsAndMessages"
+kind = "FUNCTION"
+symbol = "_MQTTAsync_unpersistCommandsAndMessages"
+size = 336
+updated_by = "test"
+updated_at = "2026-12-15T04:50:44+00:00"
+status = "RELOC"
+similarity = 82.539682
+
+["FIRMWAREEXE.0x00382de0".verification]
+source_hash = "0bb90fdfe82a345037ac84ac3cb9d3c047237ced42ba70b7b04524caa6464858"
+reference_hash = "2e2d021676cbe0b4deae413e1aade5fa3353f10f98c6b1cf19492264b973daae"
+reference_size = "336"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+module = "FIRMWAREEXE"
+va = "0x382de0"
+context_hash = ""
+defines = "(none)"
+input_hash = "dd28c885a5f7c8011335fdde2db83e1e38d984f5371f17fa4daab5e792be5055"
+aligned_pairs = 104
+target_instructions = 126
+candidate_instructions = 126
+hunks = 21
+similarity = 82.539682
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-15T04:50:44+00:00"
+["FIRMWAREEXE.0x0038363c"]
+file = "src/firmwareexe/paho_mqtt_c.c"
+name = "MQTTAsync_writeContinue"
+kind = "FUNCTION"
+symbol = "_MQTTAsync_writeContinue"
+size = 60
+updated_by = "test"
+updated_at = "2026-12-15T04:51:02+00:00"
+status = "RELOC"
+similarity = 80.0
+
+["FIRMWAREEXE.0x0038363c".verification]
+source_hash = "0bb90fdfe82a345037ac84ac3cb9d3c047237ced42ba70b7b04524caa6464858"
+reference_hash = "df1655109d2792667cf42be60e1d328840c3f30f8c9cde10134a3ee30b444da8"
+reference_size = "60"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+module = "FIRMWAREEXE"
+va = "0x38363c"
+context_hash = ""
+defines = "(none)"
+input_hash = "98251301b4b11538dc8253c920e1de79389d7a9a2da8be55b1c32a36749e01ce"
+aligned_pairs = 16
+target_instructions = 20
+candidate_instructions = 20
+hunks = 4
+similarity = 80.0
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-15T04:51:02+00:00"
+["FIRMWAREEXE.0x0038396c"]
+file = "src/firmwareexe/paho_mqtt_c.c"
+name = "MQTTAsync_emptyMessageQueue"
+kind = "FUNCTION"
+symbol = "_MQTTAsync_emptyMessageQueue"
+size = 136
+updated_by = "test"
+updated_at = "2026-12-15T04:51:20+00:00"
+status = "RELOC"
+similarity = 83.673469
+
+["FIRMWAREEXE.0x0038396c".verification]
+source_hash = "0bb90fdfe82a345037ac84ac3cb9d3c047237ced42ba70b7b04524caa6464858"
+reference_hash = "4c931a598fb81e515d8d64852eb5a09ed82e17d0df36aa7c3ee260b72c07690f"
+reference_size = "136"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+module = "FIRMWAREEXE"
+va = "0x38396c"
+context_hash = ""
+defines = "(none)"
+input_hash = "b7ac912bc29f86f475fa648021ce7424a7ed5fd214931ff8a40b2ed70d291308"
+aligned_pairs = 41
+target_instructions = 49
+candidate_instructions = 49
+hunks = 5
+similarity = 83.673469
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-15T04:51:20+00:00"
+["FIRMWAREEXE.0x003857f8"]
+file = "src/firmwareexe/paho_mqtt_c.c"
+name = "MQTTAsync_NULLPublishResponses"
+kind = "FUNCTION"
+symbol = "_MQTTAsync_NULLPublishResponses"
+size = 88
+updated_by = "test"
+updated_at = "2026-12-15T04:51:38+00:00"
+status = "RELOC"
+similarity = 94.444444
+
+["FIRMWAREEXE.0x003857f8".verification]
+source_hash = "0bb90fdfe82a345037ac84ac3cb9d3c047237ced42ba70b7b04524caa6464858"
+reference_hash = "5ec2f0acae21029d22eaeb166c9f45161a5b266ef79b06c4b3ed5d42ab9f044e"
+reference_size = "88"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+module = "FIRMWAREEXE"
+va = "0x3857f8"
+context_hash = ""
+defines = "(none)"
+input_hash = "f5e57c4305ed1324671ac092d98edd65267ca35f3f6f9ad8457e7067d98c77ce"
+aligned_pairs = 34
+target_instructions = 36
+candidate_instructions = 36
+hunks = 1
+similarity = 94.444444
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-15T04:51:38+00:00"
+["FIRMWAREEXE.0x00385850"]
+file = "src/firmwareexe/paho_mqtt_c.c"
+name = "MQTTAsync_NULLPublishCommands"
+kind = "FUNCTION"
+symbol = "_MQTTAsync_NULLPublishCommands"
+size = 120
+updated_by = "test"
+updated_at = "2026-12-15T04:52:07+00:00"
+status = "RELOC"
+similarity = 91.111111
+
+["FIRMWAREEXE.0x00385850".verification]
+source_hash = "0bb90fdfe82a345037ac84ac3cb9d3c047237ced42ba70b7b04524caa6464858"
+reference_hash = "4de8f8d2cff57aa37e76c768fbd9df539875588b6f91e450164e982d0f245d3a"
+reference_size = "120"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+module = "FIRMWAREEXE"
+va = "0x385850"
+context_hash = ""
+defines = "(none)"
+input_hash = "a6fe1a0bdcc2a0302dfa5a5efcf54dc384e42e27365b0e6e6d34d8c9c4078f16"
+aligned_pairs = 41
+target_instructions = 45
+candidate_instructions = 45
+hunks = 3
+similarity = 91.111111
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-15T04:52:07+00:00"
+["FIRMWAREEXE.0x00385ab4"]
+file = "src/firmwareexe/paho_mqtt_c.c"
+name = "setRetryLoopInterval"
+kind = "FUNCTION"
+symbol = "_setRetryLoopInterval"
+size = 60
+updated_by = "test"
+updated_at = "2026-12-15T04:52:21+00:00"
+status = "RELOC"
+similarity = 71.428571
+
+["FIRMWAREEXE.0x00385ab4".verification]
+source_hash = "0bb90fdfe82a345037ac84ac3cb9d3c047237ced42ba70b7b04524caa6464858"
+reference_hash = "3a4a5d7f7563f15d26d0307770e3eb35ef295c4965481075f48c07a2e0bb3dc8"
+reference_size = "60"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+module = "FIRMWAREEXE"
+va = "0x385ab4"
+context_hash = ""
+defines = "(none)"
+input_hash = "ade4e5a4e1b59317f7ff4cb07df4ad8dbc541c627e422de40f1c56a41e791514"
+aligned_pairs = 15
+target_instructions = 21
+candidate_instructions = 21
+hunks = 3
+similarity = 71.428571
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-15T04:52:21+00:00"
+["FIRMWAREEXE.0x00385af0"]
+file = "src/firmwareexe/paho_mqtt_c.c"
+name = "MQTTAsync_disconnect1"
+kind = "FUNCTION"
+symbol = "_MQTTAsync_disconnect1"
+size = 228
+updated_by = "test"
+updated_at = "2026-12-15T04:52:36+00:00"
+status = "RELOC"
+similarity = 94.565217
+
+["FIRMWAREEXE.0x00385af0".verification]
+source_hash = "0bb90fdfe82a345037ac84ac3cb9d3c047237ced42ba70b7b04524caa6464858"
+reference_hash = "d8d5e074aa7d0274b7132721c4c82e41f608e4c991235ff85826bae451161be6"
+reference_size = "228"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2"
+module = "FIRMWAREEXE"
+va = "0x385af0"
+context_hash = ""
+defines = "(none)"
+input_hash = "ec90194fe52b8b5910a004162fcf8bf98a324b2c1ab596d0e424269622e6aa71"
+aligned_pairs = 87
+target_instructions = 92
+candidate_instructions = 92
+hunks = 4
+similarity = 94.565217
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-15T04:52:36+00:00"
+["FIRMWAREEXE.0x0039759c"]
+file = "src/firmwareexe/paho_mqtt_c.c"
+name = "TreeRemoveKey"
+kind = "FUNCTION"
+symbol = "_TreeRemoveKey"
+blocker = "movs r2,#0; b.n 0x3974ec (stock 4B) vs candidate movs r2,#0; b.w TreeRemoveKeyIndex (6B object, linker-relaxes only at link; --linked unavailable on host-native linaro toolchain)"
+updated_by = "blocker"
+updated_at = "2026-12-15T04:52:44+00:00"
