@@ -244,21 +244,25 @@ void __attribute__((used)) _buzzerPlay_pop_front_helper(std::deque<buzzerPlay::T
 void *PlayerThreadHandler(void *arg)
 {
     buzzerPlay *self = static_cast<buzzerPlay *>(arg);
+    int enableFd;
+    int periodFd;
+    int dutyFd;
     int exportFd = open(self->m_exportPath.c_str(), 1);
     write(exportFd, "6", 1);
     close(exportFd);
-    int enableFd = open(self->m_devPath.c_str(), 2);
-    int periodFd = -1;
-    int dutyFd = -1;
+    enableFd = open(self->m_devPath.c_str(), 2);
     if (enableFd < 0) {
         fwrite("enable fd open failed\n", 1, 22, stderr);
         close(enableFd);
+        periodFd = -1;
+        dutyFd = -1;
         goto cleanup;
     }
     periodFd = open(self->m_periodPath.c_str(), 2);
     if (periodFd < 0) {
         fwrite("period  fd open failed\n", 1, 23, stderr);
         close(periodFd);
+        dutyFd = -1;
         goto cleanup;
     }
     dutyFd = open(self->m_dutyCyclePath.c_str(), 2);
@@ -282,34 +286,35 @@ void *PlayerThreadHandler(void *arg)
             pthread_mutex_unlock(&self->m_mutex);
             continue;
         }
-        buzzerPlay::TuneId tuneId = self->m_queue.front();
-        const buzzerPlay::ToneEntry *tune = buzzerPlay::voiceList[tuneId];
+        const buzzerPlay::ToneEntry *tune = buzzerPlay::voiceList[self->m_queue.front()];
         self->m_queue.pop();
         pthread_mutex_unlock(&self->m_mutex);
-        if (!tune) {
+        const buzzerPlay::ToneEntry *p = tune;
+        if (p == 0) {
             continue;
         }
-        const buzzerPlay::ToneEntry *tone = tune;
-        while (true) {
-            if (tone->frequency == 0 && tone->duration == 0) {
+            for (;;) {
+            if (p->duration == 0) {
                 break;
             }
-            if (tone->frequency > 0) {
+            usleep(p->duration * 1000);
+            if ((++p)->frequency == 0) {
+                continue;
+            }
+            if (p->frequency > 0) {
                 char buf[100];
-                int period = 1000000000 / tone->frequency;
+                int period = 1000000000 / p->frequency;
                 sprintf(buf, "%d", period);
                 write(periodFd, buf, strlen(buf));
                 sprintf(buf, "%d", period >> 1);
                 write(dutyFd, buf, strlen(buf));
                 write(enableFd, "1", 1);
-            }
-            usleep(tone->duration * 1000);
-            if (tone->frequency > 0) {
+                usleep(p->duration * 1000);
                 write(enableFd, "0", 1);
             }
-            ++tone;
         }
     }
+
 cleanup:
     pthread_mutex_lock(&self->m_mutex);
     self->m_isPlaying = false;
