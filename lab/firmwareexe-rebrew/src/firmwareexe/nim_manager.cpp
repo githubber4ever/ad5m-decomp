@@ -59,6 +59,11 @@
 // @0x254f20..0x25500c, disconnectNim @0x255014, nimLogoutSucess
 // @0x2551b8 (Qt-gated, RELOC-verified below), and those two callbacks
 // in strict VA order (NimDisconnectCB @0x2551b0 before nimLogoutSucess).
+// Consolidation re-probed 2026-12-15 (rebrew 6.154.0, --dry-run):
+// same-file `source rehome 0x254f20=nim_manager.cpp` refuses
+// "does not define NimManager::getNimCntStatus" (C++-method
+// barrier, cf. ff_batch10_o0_sdk2.cpp/ff_batch7_net.cpp); keep
+// all 9 anchors here exactly once until rehome learns methods.
 // TU: nim_manager.cpp — original NimManager class TU (see TU-boundary
 // note above; sendP2PDataMsg also in ff_batch10_net_cloud.cpp).
 // Canonical NimManager member layout (QObject-derived, vptr at +0;

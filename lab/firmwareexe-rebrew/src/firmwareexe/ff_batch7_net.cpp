@@ -64,6 +64,14 @@
 // above, still no toml rows (--apply pending toml lane). The
 // 4 mis-noted rows remain note="Qt 4.8.6" in the toml
 // (grep-verified this run); no row bound here is first-party.
+// Consolidation re-probed 2026-12-15 (rebrew 6.154.0, --dry-run):
+// same-file `source rehome 0x150994=ff_batch7_net.cpp` refuses
+// "does not define ClientAPI::clientClose" (C++-method barrier,
+// cf. ff_batch10_o0_sdk2.cpp), and moving urlEncode
+// @0x001deb48 into VA order (before VideoNetwork) breaks the
+// ClientAPI trio (SIZE_MISMATCH startRead/startWrite, verified
+// this run and reverted): the tail-hosted Qt-gated block is
+// load-bearing. Keep all 30 anchors here exactly once.
 
 // Stock clientAPI.cpp was built against Qt configured with
 // QT_NO_EXCEPTIONS (qglobal.h: QT_TRY/QT_CATCH become if/else, so

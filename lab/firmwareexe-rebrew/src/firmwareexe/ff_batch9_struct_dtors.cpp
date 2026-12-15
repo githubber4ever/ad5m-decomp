@@ -29,8 +29,10 @@
 // per-struct above, and toml bindings are unchanged):
 //   app-info @0x434e8..0x60588: MqttMgrRegInfo, PrinterInfo, AppRegInfo,
 //     current_version (mismatched-owner dtors, each own class);
-//   unclustered gap-fillers @0x74980/@0xdb7c8: ffsdk::FileInfo,
+//   unclustered gap-fillers @0x74980/@0xcc87c/@0xdb7c8: ffsdk::FileInfo,
 //     WIFINAMESPACE::wifi_ap_t (between app-info and config clusters);
+//     RecoveryPrintInfo @0xcc87c is the Qt-gated unanchored entry
+//     between them (31 anchored rows + 1 unanchored body);
 //   config dtors @0xf7518..0xf8084: general/flash/polar/printeros/
 //     network/web_console/webConsole/app_user/region_domains/
 //     platform_config (Settings/Config TU neighbourhood in .symtab,
@@ -45,10 +47,12 @@
 //     AppLocalIDInfo, OssUploadInfo, NimRegInfo (contiguous);
 //     unclustered HttpCmdManager::AckItem @0x1ddf90 last (gap 0xbaf4).
 // Attribution: first-party struct dtors (not library rows). All 31
-// rows here are kind="FUNCTION" in rebrew-functions.toml (RELOC,
-// -O2 -std=gnu++11); their std::string members instantiate
-// libstdc++ library dtors in libstdc++'s own TUs — no library rows
-// bound here.
+// anchored rows here are kind="FUNCTION" in rebrew-functions.toml
+// (RELOC, -O2 -std=gnu++11); the RecoveryPrintInfo body above is
+// deliberately unanchored (no toml row, no ADDRESS anchor, Qt-gated
+// -- see its block comment) and is not counted in the 31. Their
+// std::string members instantiate libstdc++ library dtors in
+// libstdc++'s own TUs — no library rows bound here.
 
 // --- cluster: app-info @0x434e8..0x60588 (own-class dtors) ---
 // Canonical names per MqttManager::setRegInfo @0x3e488 (binary):
