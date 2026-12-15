@@ -10,10 +10,12 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def _find_cross():
-    env = os.path.expandvars(os.path.expanduser(os.environ.get('BOOT0_RUNTIME_CROSS', '')))
-    if env:
-        # Explicit override wins verbatim (incl. PATH-relative); see
-        # test_stock_optee_standby_descriptor._find_cross.
+    env = os.path.expandvars(os.path.expanduser(os.environ.get(
+        'BOOT0_RUNTIME_CROSS', os.environ.get('CROSS_COMPILE', ''))))
+    # Explicit override wins when usable (incl. PATH-relative); a bogus
+    # override must not silently skip when the pinned in-tree toolchain
+    # is available. Mirrors test_stock_optee_standby_clock._find_cross.
+    if env and shutil.which(env + 'gcc'):
         return env
     rels = [
         'vendor/toolchains/gcc-linaro-7.2.1-2017.11-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-',
@@ -41,12 +43,12 @@ def _find_cross():
     for cand in candidates:
         if Path(str(cand) + 'gcc').is_file():
             return str(cand)
-    # No pinned toolchain: return the preferred in-tree prefix verbatim
-    # so skipUnless skips instead of silently using any PATH
-    # arm-linux-gnueabi-gcc (wrong version for the 7.2.0 lib1funcs).
-    # Mirrors test_stock_optee_standby_descriptor._find_cross; an
-    # explicit BOOT0_RUNTIME_CROSS above still wins verbatim.
-    return str(candidates[0])
+    # No usable override or pinned toolchain: return the env override
+    # verbatim if given (so skipUnless honours PATH-relative prefixes),
+    # else the preferred in-tree prefix, so skipUnless skips instead of
+    # silently using any PATH arm-linux-gnueabi-gcc (wrong version for
+    # the 7.2.0 lib1funcs).
+    return env or str(candidates[0])
 
 
 CROSS = _find_cross()

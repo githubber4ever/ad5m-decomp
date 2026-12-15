@@ -40,8 +40,17 @@ except ModuleNotFoundError as _elf_error:
         raise ModuleNotFoundError(
             "pyelftools (elftools) is required: pip install pyelftools"
         ) from _elf_error
-from rebrew.compiler.toolchain import cached_image_digest, run_toolchain
-from rebrew.compiler.toolchain_spec import ToolchainSpec
+try:
+    from rebrew.compiler.toolchain import cached_image_digest, run_toolchain
+    from rebrew.compiler.toolchain_spec import ToolchainSpec
+except ModuleNotFoundError as _rebrew_error:
+    if _rebrew_error.name != "rebrew":
+        raise
+    raise ModuleNotFoundError(
+        "rebrew is required: run via 'uv run --script "
+        "lab/dsp-rebrew/rebuild-kernel.py ...' (PEP 723 pin) or use the "
+        "project .venv interpreter"
+    ) from _rebrew_error
 
 HERE = Path(__file__).resolve().parent
 

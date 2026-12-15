@@ -10,6 +10,12 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / 'vendor/optee/standby-src/descriptor.S'
 
 
+def _has_binutils(prefix):
+    # Test runs gcc/objcopy/readelf/nm; gcc alone is not sufficient
+    # (a partial toolchain would fail mid-test instead of skipping).
+    return bool(prefix) and all(shutil.which(prefix + t) for t in ('gcc', 'objcopy', 'readelf', 'nm'))
+
+
 def _find_cross():
     import os
     # Honour $VAR/~ in STANDBY_CROSS/CROSS_COMPILE like cpu_control and
@@ -17,10 +23,10 @@ def _find_cross():
     # never resolves via shutil.which and would skip despite a valid gcc.
     env = os.path.expandvars(os.path.expanduser(
         os.environ.get('STANDBY_CROSS', os.environ.get('CROSS_COMPILE', ''))))
-    if env:
-        # Explicit override wins verbatim (incl. PATH-relative) so
-        # skipUnless can find it on PATH instead of silently falling
-        # through to the in-tree pinned toolchain.
+    # Explicit override wins when usable (incl. PATH-relative); a bogus
+    # override must not silently skip when the pinned in-tree toolchain
+    # is available. Mirrors test_stock_optee_standby_clock._find_cross.
+    if env and _has_binutils(env):
         return env
     rels = [
         'vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-',
@@ -47,16 +53,12 @@ def _find_cross():
     for cand in candidates:
         if Path(str(cand) + 'gcc').is_file():
             return str(cand)
-    return str(candidates[0])
+    # No usable override or pinned toolchain: preserve env verbatim so
+    # skipUnless can honour PATH-relative prefixes.
+    return env or str(candidates[0])
 
 
 CROSS = _find_cross()
-
-
-def _has_binutils(prefix):
-    # Test runs gcc/objcopy/readelf/nm; gcc alone is not sufficient
-    # (a partial toolchain would fail mid-test instead of skipping).
-    return all(shutil.which(prefix + t) for t in ('gcc', 'objcopy', 'readelf', 'nm'))
 
 
 @unittest.skipUnless(_has_binutils(CROSS) and shutil.which('qemu-arm'),

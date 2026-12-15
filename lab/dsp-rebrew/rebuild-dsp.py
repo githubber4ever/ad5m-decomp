@@ -15,9 +15,18 @@ import subprocess
 from dataclasses import replace
 from pathlib import Path
 
-from rebrew import __version__ as REBREW_VERSION
-from rebrew.compiler.toolchain import cached_image_digest, run_toolchain, unshare_image_id
-from rebrew.compiler.toolchain_spec import ToolchainSpec
+try:
+    from rebrew import __version__ as REBREW_VERSION
+    from rebrew.compiler.toolchain import cached_image_digest, run_toolchain, unshare_image_id
+    from rebrew.compiler.toolchain_spec import ToolchainSpec
+except ModuleNotFoundError as _rebrew_error:
+    if _rebrew_error.name != "rebrew":
+        raise
+    raise ModuleNotFoundError(
+        "rebrew is required: run via 'uv run --script "
+        "lab/dsp-rebrew/rebuild-dsp.py ...' (PEP 723 pin) or use the "
+        "project .venv interpreter"
+    ) from _rebrew_error
 
 HERE = Path(__file__).resolve().parent
 IMAGE = "reforge/xtensa-xcc:14.04-ri2020.4-aw_axi_cfg0"
