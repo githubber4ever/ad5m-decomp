@@ -216,9 +216,12 @@ void MainWindow::errorKlipper(QString msg)
 // --- ChangeFilament::closeWidget (stock @0x001a6570, 380B;
 // candidate 372B, kept unanchored -- no toml row at this VA and
 // `rebrew source rehome` refuses it (no function row), so do not
-// add an ADDRESS anchor here: instruction stream matches except
-// the Print-check polarity and the exception-cleanup island
-// layout, 8B short; near-miss owner tracks the fix) ---
+// add an ADDRESS anchor here: call order matches stock
+// (accepted: setOperationFilament before the Print-null
+// setPrinterStatus cross-jump @0x1a66c0; else: Print-null
+// setPrinterStatus @0x1a66b6 before setOperationFilament) --
+// the 8B shortfall is the EH cleanup island layout only;
+// near-miss owner tracks the fix) ---
 void ChangeFilament::closeWidget()
 {
     if (!m_isIdle && m_state != 5) {

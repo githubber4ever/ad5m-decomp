@@ -4,7 +4,8 @@
 // ffsdk_NetworkServer.h for the first-party NetworkServer owner).
 // No first-party NetworkServer method body is unmatched here, so
 // no layout is asserted in this skeleton.
-// LIBRARY attribution (re-verified 2026-12-14): explicit
+// LIBRARY attribution (re-verified 2026-12-15, dry-run 78
+// matched / 3,120 B): explicit
 // instantiation `template class std::vector<unsigned long>;`
 // compiled with Linaro GCC 4.9.4 (`-march=armv7-a -mtune=cortex-a9
 // -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O0
