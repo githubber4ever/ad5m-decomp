@@ -26,9 +26,9 @@
 #include <QtCore/QString>
 #include <QtGui/QDialog>
 #include <QtGui/QLabel>
+#include <QtGui/QToolButton>
 #include <QtGui/QWidget>
 
-class QToolButton;
 class Ui_GuiderPrintState {
 public:
     QWidget *errorWidget;   // +0x00 "errorWidget" (QWidget)

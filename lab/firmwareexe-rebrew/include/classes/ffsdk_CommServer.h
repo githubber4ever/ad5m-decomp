@@ -59,6 +59,8 @@ public:
         // duplicate m_listenerWord0c/+0x10). Canonical derived TU
         // (polar_flash_client.cpp) keeps the base vptr-only and
         // spells those slots as ServerListener members.
+        // Verified probe: adding m_a/m_b here shifts every
+        // ServerListener offset pin (m_file/timers) +8.
     };
     CommServer();
     virtual ~CommServer();

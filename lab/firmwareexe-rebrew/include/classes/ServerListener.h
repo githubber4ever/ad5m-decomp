@@ -33,12 +33,15 @@
 
 #include "ffsdk_CommServer.h"
 
-// Complete ffsdk::Mutex for OrcaMulticast value member below:
-// canonical sole member pthread_mutex_t (24B ARM32) per ffsdk.cpp
-// (m_mutex @+0x00; lock/unlock/tryLock wrappers). Decl-only here;
-// definitions stay in ffsdk.cpp. ffsdk_CommServer.h forward-
-// declares Mutex inside namespace ffsdk, so this definition must
-// match that declaration (no second forward decl needed).
+// Complete ffsdk::Mutex for OrcaMulticast/ServerListener value
+// members below: canonical sole member pthread_mutex_t (24B ARM32)
+// per ffsdk.cpp (m_mutex @+0x00; lock/unlock/tryLock wrappers) and
+// polar_flash_client.cpp ServerListener spellings
+// (m_heatBeatMutex/m_multicastMutex are ffsdk::Mutex values there,
+// locked via &m_mutex adds @0xc8). Decl-only here; definitions stay
+// in ffsdk.cpp. ffsdk_CommServer.h forward-declares Mutex inside
+// namespace ffsdk, so this definition must match that declaration
+// (no second forward decl needed).
 namespace ffsdk {
 class Mutex {
 public:
@@ -102,6 +105,10 @@ public:
     int m_fd3;                    // +0x48
     int m_fd4;                    // +0x4c
     ConnectStatus m_status;       // +0x50
+    // Canonical per polar_flash_client.cpp OrcaMulticast +
+    // ff_batch7_net.cpp (setPrinterName stores into m_printerName
+    // @+0x00; ServerListener::changePrinterName @0xfa79c calls it).
+    void setPrinterName(const std::string &name);
     uint8_t getConnectMode();
     uint8_t getBindStatus();
     ConnectStatus status() const;
@@ -179,10 +186,12 @@ public:
     int m_heatBeatValue;            // +0xbc
     uint32_t m_wordC0;              // +0xc0
     uint32_t m_wordC4;              // +0xc4
-    // ffsdk::Mutex (pthread_mutex_t 24B) per polar_flash_client.cpp.
-    struct MutexStorage { uint8_t bytes[0x18]; };
-    MutexStorage m_heatBeatMutex;   // +0xc8 (-> +0xe0)
-    MutexStorage m_multicastMutex;  // +0xe0 (-> +0xf8)
+    // ffsdk::Mutex values (pthread_mutex_t 24B) per
+    // polar_flash_client.cpp ServerListener (lock/unlock on
+    // m_heatBeatMutex/m_multicastMutex); replaces the former
+    // opaque MutexStorage byte blobs with the evidenced type.
+    ffsdk::Mutex m_heatBeatMutex;   // +0xc8 (-> +0xe0)
+    ffsdk::Mutex m_multicastMutex;  // +0xe0 (-> +0xf8)
     uint8_t padF8[0x18];            // +0xf8..+0x10f
     bool m_flag110;                 // +0x110
     uint8_t pad111[0x03];           // +0x111..+0x113
