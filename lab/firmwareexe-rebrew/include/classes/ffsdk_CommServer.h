@@ -42,6 +42,16 @@ public:
         static const char *MachineStatusMsg[8];
         static const char *MotionModeMsg[8];
         CommListener();
+        // _ZTVN5ffsdk10CommServer12CommListenerE @0x60aad8 (32B
+        // .rodata, ZTI @0x60ab18): slots 0/1 (virtual dtor D1/D0)
+        // are null in the binary (no CommListener D1/D2/D0 symbol
+        // in .symtab), slot[2]=cmdReceived @0x2723f0-code 0x2723f1
+        // (58B concrete), slot[3]=__cxa_pure_virtual (dataReceived
+        // pure; no base body, ServerListener override @0xffc64),
+        // slot[4]=deviceEvent @0x27242c, slot[5]=cmd_default
+        // @0x272440. Order/purity below match exactly (probe-emitted
+        // vtable .rel.rodata: cmdReceived@+0x10, pure@+0x14,
+        // deviceEvent@+0x18, cmd_default@+0x1c, dtor slots zero).
         virtual ~CommListener();
         virtual void cmdReceived(const std::string &ip, int port,
                                  const std::string &cmd, std::string &rsp,

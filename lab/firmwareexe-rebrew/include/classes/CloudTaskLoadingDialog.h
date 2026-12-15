@@ -61,6 +61,15 @@ public:
     uint8_t padTail[0x1c - 0x18];   // +0x18..+0x1c (sizeof pin)
     CloudTaskLoadingDialog(QWidget *parent = 0);
     ~CloudTaskLoadingDialog();
+    // Qt4 moc trio redeclared (vtable slots 0-2; bodies in
+    // moc_meta_object/moc_metacast/moc_metacall TUs -- without
+    // these a vtable-emitting includer inherits QDialog slots).
+    // qt_static_metacall @0x27226c (2B EXACT) dispatches 0 methods
+    // per qt_meta_data_CloudTaskLoadingDialog @0x3e8018 (60B).
+    const QMetaObject *metaObject() const;
+    void *qt_metacast(const char *);
+    int qt_metacall(QMetaObject::Call, int, void **);
+    static void qt_static_metacall(QObject *, QMetaObject::Call, int, void **);
     // --- Virtual table slots ---
     // slot[ 0] @ 0x00272270: CloudTaskLoadingDialog::metaObject() const
     // slot[ 1] @ 0x00272284: CloudTaskLoadingDialog::qt_metacast(char const*)

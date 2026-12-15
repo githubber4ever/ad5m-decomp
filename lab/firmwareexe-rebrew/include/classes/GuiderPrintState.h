@@ -65,6 +65,15 @@ public:
     GuiderPrintState(QWidget *parent = 0, bool flag = false);
     ~GuiderPrintState();
     void setLabelText(QString text);
+    // Qt4 moc trio redeclared (vtable slots 0-2; bodies in
+    // moc_meta_object/moc_metacast/moc_guider_print_state TUs.
+    // Without these a vtable-emitting includer inherits
+    // QDialog/QObject slots; moc_guider_print_state.cpp already
+    // spells this trio on its TU-local class for the same reason).
+    const QMetaObject *metaObject() const;
+    void *qt_metacast(const char *);
+    int qt_metacall(QMetaObject::Call, int, void **);
+    static void qt_static_metacall(QObject *, QMetaObject::Call, int, void **);
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   on_home_clicked()
     //   slot:   on_again_clicked()

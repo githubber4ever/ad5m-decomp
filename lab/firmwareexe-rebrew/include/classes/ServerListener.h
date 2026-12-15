@@ -162,6 +162,21 @@ public:
     static const QMetaObject staticMetaObject;
     ServerListener();
     ~ServerListener();
+    // Qt4 moc trio redeclared (vtable slots 0-2; without these the
+    // header inherits QObject::metaObject/qt_metacast/qt_metacall,
+    // so any TU emitting _ZTV14ServerListener (-fsyntax/-c probe:
+    // .rel.rodata slots 0-2 bound _ZNK7QObject10metaObjectEv /
+    // _ZN7QObject11qt_metacastE.. / qt_metacall) fills slots 0-2
+    // with QObject bodies instead of ServerListener's. Stock:
+    // metaObject @0x26a4ac (20B) _ZNK14ServerListener10metaObjectEv,
+    // qt_metacast @0x26a8e0 (64B), qt_metacall @0x26a920 (48B);
+    // qt_static_metacall @0x26a5bc (734B HIDDEN) dispatches
+    // qt_meta_data_ServerListener @0x3da184 (320B .rodata:
+    // signalCount=11 idx 0-10, slots 11-12).
+    const QMetaObject *metaObject() const;
+    void *qt_metacast(const char *);
+    int qt_metacall(QMetaObject::Call, int, void **);
+    static void qt_static_metacall(QObject *, QMetaObject::Call, int, void **);
     uint32_t m_listenerWord0c;      // +0x0c
     uint32_t m_listenerWord10;      // +0x10
     const char *m_statusNames[26];  // +0x14..+0x7b
