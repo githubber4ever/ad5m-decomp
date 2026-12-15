@@ -322,9 +322,16 @@ class FlashConfig : public QWidget {
 public:
     // Stock sizeof 0x20 (_Znwj #32 in showFlashCloud @0x76196);
     // ctor @0x122a68: Ui alloc (new 40) stored [this+0x14]
-    // @0x122a8c, QStrings at +0x18/+0x1c (str [r4,#24] if needed;
-    // m_registerCode/m_printerName per ff_batch11_dialogs.cpp
-    // setRegisterCode/printerNameChange + ELF header ctor stores).
+    // @0x122a8c, int m_cloudStatus at +0x18 (str r1=0 [r4,#24]
+    // @0x122be0 after getFlashCloudStatus; on_switchStatus toggles
+    // [this,#24] @0x122692/@0x122738) and FlashClient* m_flashClient
+    // at +0x1c (str [r4,#28] @0x122cc6 from MainWindow+0x2e0;
+    // on_switchStatus ldr [this,#28] @0x1227f4 -> clouldStop call).
+    // Canonical per include/classes/FlashConfig.h; former QString
+    // m_registerCode/m_printerName spelling contradicted those
+    // plain word stores (register-code QString is Ui-widget data,
+    // not a direct member). Account QString lives at ui+0x18
+    // ([r4,#20] then [r2,#24] @0x122cc0), not this+0x18.
     // Stub QWidget ends +0x08, real Qt +0x14: pad_qwidget shrinks
     // 0x0c under real Qt so ui stays +0x14 either arm. Typed fields
     // never accessed in this TU (singleton + close/show only), so
@@ -337,8 +344,8 @@ public:
 #endif
     ];
     Ui::FlashConfig *ui; // +0x14 (ctor str [r4,#20] @0x122a8c)
-    QString m_registerCode; // +0x18
-    QString m_printerName;  // +0x1c (sizeof = 0x20)
+    int m_cloudStatus;   // +0x18 (ctor/D1-proven plain word; no QString dtor here)
+    void *m_flashClient; // +0x1c (FlashClient*; void* keeps decl-only TU free of FlashClient layout)
     FlashConfig(QWidget *parent);
     static FlashConfig *instFlashConfig; // _ZN11FlashConfig15instFlashConfigE
 };
@@ -357,10 +364,13 @@ public:
     // setPolarCloudPINCode(this+0x24) @0x15d246 (add.w #36
     // @0x15d20c). Ui widgets passed to setText: [ui+0x24] with
     // this+0x24 @0x15dcfc and [ui+0x28] with this+0x20 @0x15dcf0.
-    // +0x18 is a single int/bool word (str r1=0 [r4,#24]
-    // @0x15dbcc, zeroed [r4,#24] @0x15ddb8); +0x1c never stored in
-    // ctor @0x15da38..0x15e038 nor D1 @0x15ca28 (only ui+0x1c read
-    // in polarSwitch-path), so +0x18..+0x1f stay one pad slot.
+    // +0x18 is bool m_switchState (strb r1=0 [r4,#24] @0x15dbbc in
+    // ctor; on_polarSwitch_clicked toggles [this,#24] @0x15d1b0;
+    // canonical include/classes/PolarConfig.h); +0x1c is int
+    // m_polarStatus (str r1=1 [this,#28] in on_polarSwitchBtn_clicked
+    // @0x15d014 via [r5,#28], then getPolarCloudStatus result stored
+    // [this,#28] @0x15d048 branching on it). Former opaque pad tail
+    // hid both proven typed words.
     // Stub QDialog ends +0x08, real Qt +0x14: pad_qdialog shrinks
     // 0x0c under real Qt so ui stays +0x14 either arm.
     uint8_t pad_qdialog[
@@ -371,7 +381,8 @@ public:
 #endif
     ];
     Ui::PolarConfig *ui; // +0x14 (ctor str [r4,#20] @0x15da60)
-    uint8_t pad_ui_tail[0x08]; // +0x18..+0x1f (see above; +0x18 word, +0x1c unstored)
+    bool m_switchState;  // +0x18..+0x1b word reservation (bool byte + 3 pad to align QString)
+    int m_polarStatus;   // +0x1c (get/setPolarCloudStatus-proven int; see above)
     QString m_account; // +0x20 (get/setPolarCloudAccount, ctor/D1 above)
     QString m_pinCode; // +0x24 (sizeof = 0x28; get/setPolarCloudPINCode)
     PolarConfig(QWidget *parent);
