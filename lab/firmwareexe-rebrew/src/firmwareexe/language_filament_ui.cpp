@@ -131,6 +131,15 @@ public:
 // those per VA from the SYMBOL annotation lines below (stock symtab
 // symbols `_ZN8Language21on_btnChinese_pressedEv` etc.), not guessed
 // names; do not match-lib these VAs against Qt/third_party.
+// LIBRARY audit 2026-12-14 (rebrew 6.154.0, --dry-run only, at
+// -O2 -std=gnu++11): 38 RELOC (10070B) = 24 bound FUNCTION rows
+// here + the 13 pressed orphans above + 1 already-sourceless
+// LIBRARY (_ZN7QStringD1Ev @0x0003ca10, 36B, note 'Qt 4.8.6').
+// 0 no-row candidates, 0 new LIBRARY rows: Qt 4.8.6 is DT_NEEDED
+// and these VAs are first-party FUNCTION orphans, never LIBRARY.
+// The 13 orphans carry size+cflags+RELOC+similarity only (no
+// file/kind/symbol/name); binding them is the toml owner's
+// `source register`/rename lane from the SYMBOL anchors below.
 // Bodies grouped class-owned in VA order: SelectFilament
 // 0x001195d8..0x001196e4, then Language pressed+clicked
 // 0x001248c0..0x00126f8c (pressed 0x001248c0..0x00126ba0 before

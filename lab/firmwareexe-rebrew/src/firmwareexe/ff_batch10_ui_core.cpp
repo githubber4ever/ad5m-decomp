@@ -19,6 +19,23 @@
 // Print residuals 0x0012f334/0x00131960, MachineInfo 0x0019c134,
 // buzzerPlay 0x001a8f30..0x001a97f8, GuiderWifi 0x00237600.
 // All 30 rows: -O2 -std=gnu++11 -ffunction-sections (rebrew-functions.toml).
+// LIBRARY audit 2026-12-14 (rebrew 6.154.0, --dry-run only):
+// `match-lib --source-dir <this TU> --cflags -O2 -std=gnu++11
+// -ffunction-sections` matches 34 RELOC (16462B): the 30 FUNCTION
+// rows above, 1 already-sourceless LIBRARY
+// (_ZNSs4_Rep10_M_disposeERKSaIcE.part.1 @0x0003288c, 68B, note
+// 'boost 1.58.0' cf. .part.2/.part.3 noted 'libstdc++ (GCC 4.9.4)'
+// -- toml owner to verify/retag), and 3 no-toml-row libstdc++ weak
+// helpers emitted via buzzerPlay's deque<TuneId> member:
+// _ZNSt11_Deque_baseIN10buzzerPlay6TuneIdESaIS1_EED2Ev @0x001a9898
+// (40B), ...17_M_initialize_mapEj @0x001a98c0 (178B),
+// _ZNSt5dequeIN10buzzerPlay6TuneIdESaIS1_EE16_M_pop_front_auxEv
+// @0x001a9974 (30B), all RELOC. Recording those 3 needs the toml
+// owner's `match-lib --apply` at the flags above (note
+// 'libstdc++ (GCC 4.9.4)'); never --apply from this TU (would
+// mis-tag the 30 FUNCTION rows LIBRARY). Toolchain-archive probe
+// (`--archive libstdc++.a`, Linaro 4.9.4) matches only the 5
+// already-recorded rows (170B), 0 new; libgcc.a matches 0.
 // Consolidation boundary: cross-file rehome to e.g.
 // mainwindow.cpp/machineinfo.cpp needs new files + toml rebind
 // via `rebrew source rehome` (never hand moves), so class blocks

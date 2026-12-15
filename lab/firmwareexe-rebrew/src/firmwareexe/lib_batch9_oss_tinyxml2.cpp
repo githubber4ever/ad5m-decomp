@@ -105,6 +105,22 @@ class XMLVisitor;
 // Consolidation: rename to tinyxml2_oss.cpp needs a new file +
 // toml rebind (10 sourceless rows above) outside allowed paths;
 // bodies stay VA-ordered within this single -O0 -fPIC TU.
+// LIBRARY audit 2026-12-14 (rebrew 6.154.0, --dry-run only):
+// upstream `match-lib --source-dir
+// ../../third_party/aliyun-oss-cpp-sdk/sdk/src/external/tinyxml2/tinyxml2.cpp
+// --include ../../third_party/aliyun-oss-cpp-sdk/sdk/src/external
+// --cflags -O0 -fPIC -fno-exceptions` (--include must be the
+// external/ parent so <tinyxml2/tinyxml2.h> resolves; the
+// tinyxml2/ dir itself fails) matches 357 (95 EXACT + 262 RELOC,
+// 24244B), all already LIBRARY rows: 26 bound to this TU, 228
+// bound to sibling tinyxml2 TUs, 103 sourceless -- 0 new rows,
+// 0 FUNCTION conflicts. This TU at its row flags matches 41
+// (1 EXACT + 40 RELOC, 2218B): same 26 bound + the 10 sourceless
+// rows above + 5 D0 dtors bound to lib_batch7_tinyxml2.cpp
+// (@0x0034b708/0x0034b880/0x0034b9f8/0x0034e15c/0x0034e5d8) --
+// emission overlap only, VA ownership stays with the sibling TU.
+// Non-PIC -O0 -fno-exceptions matches fewer (286), so -fPIC is
+// the winning class for this TU's rows.
 
 template<bool>
 struct LongFitsIntoSizeTMinusOne {

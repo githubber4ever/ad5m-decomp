@@ -9,6 +9,21 @@
 // rebind outside allowed paths; blocks stay grouped by class here
 // (CloudClient 0x2c72c0..0x2c73c8, then ffupserver::UpdateServerImpl
 // 0x2cb870 + 0x2ce560 download). All 4 rows RELOC, same -O0 flags.
+// LIBRARY audit 2026-12-14 (rebrew 6.154.0, --dry-run only):
+// `match-lib --source-dir <this TU> --cflags -O0 -std=gnu++11`
+// matches 41 (12 EXACT + 29 RELOC, 2172B): the 4 FUNCTION rows
+// above, 19 already-sourceless LIBRARY std::* weak helpers
+// (e.g. _ZNSt14_Function_baseC1Ev @0x002753bc EXACT 26B, note
+// 'libstdc++ (GCC 4.9.4)'), and 18 no-toml-row libstdc++ weak
+// helpers from the std::function members (all _ZNSt8function... /
+// _ZSt4move/_ZSt4swap specializations, 778B total: 4 EXACT
+// @0x002cf3cc/0x002cf50c/0x002d0cb0/0x002d14a0 + 14 RELOC
+// @0x002cefec..0x002d14b4). Recording the 18 needs the toml
+// owner's `match-lib --apply` at -O0 -std=gnu++11 (note
+// 'libstdc++ (GCC 4.9.4)'); never --apply from this TU (would
+// mis-tag the 4 FUNCTION rows LIBRARY). Plain default cflags
+// (-O2, no -std=gnu++11) fail to compile this TU (std::function
+// not declared) -- pin the per-row -O0 -std=gnu++11 flags.
 #include <stdint.h>
 #include <stddef.h>
 #include <stdio.h>
