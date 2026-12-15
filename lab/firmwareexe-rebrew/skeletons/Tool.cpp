@@ -1,4 +1,20 @@
-// Tool.cpp reconstruction (STT_FILE Tool.cpp, 7 funcs, 1832B):
+// Tool.cpp reconstruction (STT_FILE Tool.cpp, 7 funcs, 1832B;
+// consolidation/TU audit 2026-12-15, rebrew 6.154.0): original TU
+// ../source/common/Tool.cpp (rebrew source units). Bound rows:
+// ctor @0x15bb90 (flashforge_ui.cpp), open_max @0x15bce8
+// (ff_batch8_app_helpers.cpp), vpclose @0x15be60
+// (ff_batch9_free_funcs.cpp) -- 3/7 matched per tu-coverage.txt.
+// The 4 bodies below (strToUtf_8/isDigitStr/vpopen/system) have
+// no toml rows; explicit --va/--size/--symbol tests (real Qt
+// -I, project -O2 -std=gnu++11) measure NEAR/SIZE/STUB (strToUtf
+// 160/172B, isDigitStr 144B emitted vs 166B stock, vpopen STUB,
+// system 1066B emitted vs 1030B stock), so they stay skeletons
+// for firmwareexe-near-miss-and-exact; do not anchor/promote
+// here and do not merge into flashforge_ui.cpp without a toml
+// rehome (same C++-method rehome refusal as ff_batch9_moc11.cpp).
+// Qt includes are __has_include-guarded (moc_* pattern): under
+// bare project cflags (no Qt -I) the file then fails only on the
+// Tool bodies' QString use, not on missing headers.
 // Tool ctor @0x15bb90 bound in flashforge_ui.cpp (no members);
 // Tool::strToUtf_8 @0x15bb94, Tool::isDigitStr @0x15bc40, open_max
 // @0x15bce8 + vpopen @0x15bd2c + vpclose @0x15be60 (popen.c fragment;
@@ -18,10 +34,16 @@
 // vpopen(cmd,"r"), fgets(1024B) lines w/ trailing '\n' stripped
 // pushed as std::string, vpclose, return count; vpopen null ->
 // qCritical() file/func/line/"open: "/strerror, return -1.
+// __has_include guard per ff_batch9_moc11.cpp/moc_guider_print_state.cpp:
+// bare project cflags carry no Qt -I (unlike the -I tests above).
+#if defined(__has_include) && __has_include(<QtCore/QChar>) && \
+    __has_include(<QtCore/QDebug>) && __has_include(<QtCore/QString>) && \
+    __has_include(<QtCore/QTextStream>)
 #include <QtCore/QChar>
 #include <QtCore/QDebug>
 #include <QtCore/QString>
 #include <QtCore/QTextStream>
+#endif
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>

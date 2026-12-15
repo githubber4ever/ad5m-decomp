@@ -5,6 +5,13 @@
 // decls/bodies live in src/firmwareexe TUs (see
 // rebrew-functions.toml). Do not implement here without
 // toml rebind (rehome truncates C++ names).
+// Consolidation recheck 2026-12-15 (rebrew 6.154.0): STT_FILE
+// moc_setTempDialog.cpp (7 funcs, 6 matched per tu-coverage.txt).
+// Matched metacall bodies live in src/firmwareexe moc TUs,
+// signal emitter in moc_ui_signals.cpp; sole VA below
+// (_GLOBAL__sub_I @0x39cec) has no toml row, so it stays
+// skeleton-only until a toml-scoped lane binds it. Keep moc
+// unit separate from SetTempDialog app bodies.
 #include "classes/SetTempDialog.h"
 
 

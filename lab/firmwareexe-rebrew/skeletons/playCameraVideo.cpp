@@ -5,6 +5,15 @@
 // decls/bodies live in src/firmwareexe TUs (see
 // rebrew-functions.toml). Do not implement here without
 // toml rebind (rehome truncates C++ names).
+// Consolidation recheck 2026-12-15 (rebrew 6.154.0): STT_FILE
+// playCameraVideo.cpp (24 funcs, 12 matched per tu-coverage.txt);
+// matched bodies live in camera_ui.cpp (PlayCameraVideo ctor/
+// slots at 0x178xxx), signal emitters in moc_ui_signals.cpp and
+// metacall halves in ff_batch9_moc*/moc_*.cpp. Remaining 12 VAs
+// below (dtor/finishPlayVideo/playVideo/setupUi + _M_dispose
+// clone) need first-party decompilation + rehome-per-VA toml
+// writes, both outside this skeleton's scope. Canonical layout
+// stays in include/classes/PlayCameraVideo.h. No move here.
 #include "classes/PlayCameraVideo.h"
 
 

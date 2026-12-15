@@ -1,5 +1,13 @@
 #ifndef REBREW_SCAFFOLD_PLAYCAMERAVIDEO_H
 #define REBREW_SCAFFOLD_PLAYCAMERAVIDEO_H
+// Consolidation recheck 2026-12-15 (rebrew 6.154.0): canonical
+// PlayCameraVideo/Ui_PlayCameraVideo layout header (STT_FILE
+// playCameraVideo.cpp TU, 12/24 matched per tu-coverage.txt).
+// Matched bodies live in camera_ui.cpp; signal emitters in
+// moc_ui_signals.cpp; 12 unmatched VAs stay in
+// skeletons/playCameraVideo.cpp for first-party decompilation.
+// Folding into one playcameravideo.cpp TU needs rehome-per-VA
+// (toml outside this header's writable scope). Decl-only here.
 
 #include <QtCore/QString>
 #include <QtGui/QDialog>

@@ -26,6 +26,13 @@
 // emitters (0 EXACT + 68 RELOC, 1470B), all first-party FUNCTION
 // in toml (moc-generated FlashForge signals, not Qt LIBRARY);
 // 0 new LIBRARY, 0 emitted weak helpers beyond the 68.
+// Consolidation recheck 2026-12-15 (rebrew 6.154.0): 68 anchors
+// strictly VA-ordered 0x00267c50..0x00272200, uniform -O2; splitting
+// into 33 per-class moc_<Class>.cpp TUs still needs rehome-per-VA
+// (C++-method refusal above; toml + donor moc files outside this
+// lane's writable scope), so signal halves stay co-located here
+// and metacall/metaObject halves stay in ff_batch9_moc*/moc_*.
+// Bodies/anchors unchanged; do not merge -O0 bodies.
 
 #include <string>
 #include <pthread.h>

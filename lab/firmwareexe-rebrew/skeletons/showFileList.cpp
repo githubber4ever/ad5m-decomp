@@ -5,6 +5,16 @@
 // decls/bodies live in src/firmwareexe TUs (see
 // rebrew-functions.toml). Do not implement here without
 // toml rebind (rehome truncates C++ names).
+// Consolidation recheck 2026-12-15 (rebrew 6.154.0): STT_FILE
+// showFileList.cpp (91 funcs, 33 matched per tu-coverage.txt);
+// matched ShowFileList bodies live in src/firmwareexe class/batch
+// TUs under per-row flags, signal emitters in moc_ui_signals.cpp
+// (-O2), metacall halves in ff_batch9_moc*/moc_*.cpp. Folding the
+// 58 unmatched VAs below into a clean showfilelist.cpp TU needs
+// decompiling them (firmwareexe-firstparty-matching) plus
+// rehome-per-VA writes to rebrew-functions.toml, both outside
+// this skeleton's scope. No body/anchor moved; LIBRARY clones
+// below stay unbound until match-lib --apply (toml outside scope).
 #include "classes/ShowFileList.h"
 
 

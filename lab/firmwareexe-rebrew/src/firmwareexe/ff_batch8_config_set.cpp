@@ -43,6 +43,10 @@
 // rows (9284B RELOC); Config setters are first-party, no
 // third-party body in this TU, no LIBRARY mis-tag.
 // Per-file test (--no-promote) still 69 RELOC.
+// Fresh probe 2026-12-15 (this lane): same self-rehome refusal
+// reproduced live; `--from ff_batch8_config_set.cpp --to
+// config.cpp` refuses "config.cpp is not a file" (target must
+// exist first and lives outside writable scope). No move.
 
 namespace ffsdk {
 class Mutex {

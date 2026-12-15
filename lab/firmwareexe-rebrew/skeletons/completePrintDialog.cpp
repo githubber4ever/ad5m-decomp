@@ -5,6 +5,13 @@
 // decls/bodies live in src/firmwareexe TUs (see
 // rebrew-functions.toml). Do not implement here without
 // toml rebind (rehome truncates C++ names).
+// Consolidation recheck 2026-12-15 (rebrew 6.154.0): STT_FILE
+// completePrintDialog.cpp (11 funcs, 6 matched per
+// tu-coverage.txt; moc_completePrintDialog.cpp 6/7 matched).
+// Matched bodies/emitters live in src/firmwareexe TUs
+// (moc_ui_signals.cpp signal halves); the 5 VAs below
+// (setLabelText/D1/C2/setupUi + _GLOBAL__sub_I) need first-party
+// decompilation + rehome-per-VA toml writes, outside scope.
 #include "classes/CompletePrintDialog.h"
 
 

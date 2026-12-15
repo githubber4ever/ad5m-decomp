@@ -125,6 +125,11 @@
 // Per-file tests (--no-promote): this TU 35 EXACT + 11 RELOC,
 // tinyxml2_extra 7 EXACT + 80 RELOC, lib_batch9_oss_jsoncpp
 // 1 EXACT + 14 RELOC. No body change.
+// Consolidation 2026-12-15 (rebrew 6.154.0): this TU co-locates
+// json_value/json_reader/json_writer FILE blocks under uniform
+// -O0; splitting needs rehome-per-VA (toml outside scope) and
+// merging -fno-exceptions siblings would mix flags.
+// Bodies/anchors unchanged; per-file test still 35 EXACT + 11 RELOC.
 
 #include <stdint.h>
 #include <stddef.h>

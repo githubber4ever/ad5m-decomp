@@ -1,5 +1,14 @@
 #ifndef REBREW_SCAFFOLD_SETTINGS_H
 #define REBREW_SCAFFOLD_SETTINGS_H
+// Consolidation recheck 2026-12-15 (rebrew 6.154.0): canonical
+// Settings/Ui_Settings layout header (STT_FILE settings.cpp TU,
+// 72/104 matched per tu-coverage.txt). Bodies stay split:
+// settings_ui.cpp (34 bound rows) + ff_batch8_settings_ui.cpp
+// (12) + ff_batch11_kb_temp.cpp Ui pins under differing per-row
+// flags; folding them into one settings.cpp TU needs
+// rehome-per-VA (C++-method refusal, toml outside this header's
+// writable scope). This header is decl-only; do not define
+// bodies here.
 
 #include <QtCore/QMutex>
 #include <QtCore/QString>

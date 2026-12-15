@@ -22,6 +22,11 @@
 // toml-owner rebinds of their rows in moc_meta_object.cpp/
 // moc_metacast.cpp/moc_metacall.cpp. All targets outside this
 // lane's writable scope, so bodies stay put, anchors unchanged.
+// Fresh probe 2026-12-15 (this lane): self-rehome of 0x271b14 to
+// this file still errors "does not define
+// GuiderQrencode::qt_static_metacall"; `--from ff_batch9_moc11.cpp
+// --to moc_guiderqrencode.cpp` refuses "is not a file". Per-file
+// test still RELOC 36/36B + EXACT 8/8B. No move/rename taken.
 #include <stdint.h>
 #include <stddef.h>
 #include <string.h>

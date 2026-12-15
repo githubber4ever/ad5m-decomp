@@ -5,6 +5,15 @@
 // decls/bodies live in src/firmwareexe TUs (see
 // rebrew-functions.toml). Do not implement here without
 // toml rebind (rehome truncates C++ names).
+// Consolidation recheck 2026-12-15 (rebrew 6.154.0): STT_FILE
+// CameraFacade.cpp (21 funcs, 11 matched per tu-coverage.txt;
+// moc_CameraFacade.cpp 6/6 matched). Matched bodies live in
+// src/firmwareexe TUs (camera_ui/ff_batch9_final_o2 singletons),
+// signal emitters in moc_ui_signals.cpp; the 7 VAs below
+// (createSnapShotVideo/startShotPictureThread/doShotPicture/
+// thread helpers + _M_dispose clone) need first-party
+// decompilation + rehome-per-VA toml writes, outside scope.
+// Canonical layout stays in include/classes/CameraFacade.h.
 #include <QtCore/QObject>
 #include "classes/CameraFacade.h"
 

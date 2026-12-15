@@ -14,6 +14,13 @@
 // row). Sole row 0x000cc92c (94B RELOC) is kind="FUNCTION" in
 // rebrew-functions.toml; std::unique_ptr/FanRunInfo it instantiates
 // stays a library row in its own libstdc++ TUs — do not retag here.
+// Consolidation recheck 2026-12-15 (rebrew 6.154.0): sole row has
+// no ADDRESS anchor here (explicit instantiation; anchor lives in
+// toml, cf. ff_batch8_singletons.cpp), so per-file `rebrew test`
+// resolves it RELOC-NORMALIZED MATCH 94/94B by symbol; self-rehome
+// still refuses C++ methods and sibling Singleton TUs carry
+// different instantiations/flags, so no merge/rename is taken.
+// Keep `-O2` separate from -O0 ffsdk TUs; bodies unchanged.
 #include <stdint.h>
 #include <stddef.h>
 #include <pthread.h>
