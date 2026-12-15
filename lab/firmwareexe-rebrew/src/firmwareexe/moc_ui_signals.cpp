@@ -51,7 +51,9 @@
 #include <QtCore/QObject>
 #include <QtGui/QWidget>
 #include <QtGui/QDialog>
+#define MOC_UI_SIGNALS_QT 1
 #else
+#define MOC_UI_SIGNALS_QT 0
 // Stock QObject (Qt 4.8.6 qobject.h): polymorphic, vptr@+0x00,
 // d_ptr@+0x04 (QObjectData*). Mirrors moc_metacall.cpp spine.
 // Signal emitters only pass `this` to QMetaObject::activate, so
@@ -255,6 +257,17 @@ public:
     void sig_copyFailed();
 };
 
+#if MOC_UI_SIGNALS_QT
+// Canonical class-owned header under real Qt 4.8.6 (same guarded
+// pattern as SerialObject.h in serial_object.cpp/ff_batch11_qt_core.cpp):
+// PlayCameraVideo/Ui_PlayCameraVideo layout (m_filePath +0x14 ctor
+// @0x179890, ui +0x18 new(28) @0x1798ac, sizeof 0x1c, real QDialog
+// ends +0x14) is defined once in include/classes/PlayCameraVideo.h;
+// this TU keeps only the two signal emitters + singleton definition
+// below. Emitters access no field, so codegen is unchanged (verified
+// by rebrew test under bound no-Qt cflags, stub arm below).
+#include "../../include/classes/PlayCameraVideo.h"
+#else
 // Forward-declared at global scope: stock type is ::Ui_PlayCameraVideo
 // (_ZN18Ui_PlayCameraVideo7setupUiEP7QDialog @0x17c7d8; canonical
 // include/classes/PlayCameraVideo.h / camera_ui.cpp). A nested
@@ -271,10 +284,8 @@ struct Ui_PlayCameraVideo;
 // stock global Ui_PlayCameraVideo (setupUi @0x17c7d8 stores
 // dataWidget/playBtn/exportBtn/back/label/fileName/delectBtn at
 // +0x00..+0x18; canonical in PlayCameraVideo.h, not re-spelled
-// here). Data members spelled unconditionally: sized-pad idiom
-// (cf. GuiderPrintState in moc_guider_print_state.cpp) keeps
-// m_filePath/ui at +0x14/+0x18 under both stub (QDialog 0x10) and
-// real-Qt (0x14) arms; emitters access no field, codegen-neutral.
+// here). Stub QDialog is 0x10, so the sized pad keeps m_filePath/ui
+// at +0x14/+0x18; emitters access no field, codegen-neutral.
 class PlayCameraVideo : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
@@ -285,6 +296,7 @@ public:
     void sig_copyFinished();
     void sig_copyFail();
 };
+#endif
 
 // --- class CustomTemp : public QDialog (moc signal emitters) ---
 class CustomTemp : public QDialog {
