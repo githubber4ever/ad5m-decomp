@@ -9,7 +9,10 @@
 // skipped by file-level test for the stale toml row noted below):
 // bodies in strict VA order, no VA moved, no duplicate VA (each VA has
 // exactly one anchored definition tree-wide). Flags: plain -O2
-// project default for every row bound here; the ff_batch10_ui_core
+// project default for every file-bound row here; the two
+// sourceless rows 0x00130fb0/0x001310ec carry -O2 -std=gnu++11
+// -ffunction-sections -I<qt> in toml yet also RELOC-match under
+// plain -O2 (re-verified 2026-12-15); the ff_batch10_ui_core
 // siblings initPrintStep/trim carry -O2 -std=gnu++11
 // -ffunction-sections and are NOT merged into this TU.
 // TU layout (consolidated Print TU, plain -O2 project default):
