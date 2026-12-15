@@ -60,6 +60,14 @@ public:
     void on_xRight_clicked();
     void on_yUp_clicked();
     void on_yDown_clicked();
+    // Virtual overrides proven by vtable slots 18/29 and .symtab
+    // block below (mousePressEvent @0x00244e4c, paintEvent
+    // @0x002462b0); declared-only here, bodies stay in their
+    // owning first-party TU.
+protected:
+    void mousePressEvent(QMouseEvent *e);
+    void paintEvent(QPaintEvent *e);
+public:
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   on_close_clicked()
     //   slot:   on_xInc_clicked()

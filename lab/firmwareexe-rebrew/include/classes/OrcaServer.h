@@ -85,6 +85,14 @@ public:
     void setUploadProgress(int cur, int total);
     void setCurrentDownloadProgress(int val);
     void getCurrentDownloadProgress(int &val);
+    // Proven in .symtab block below + canonical TUs
+    // (orca_server.cpp getStatusString body; main_window.cpp/
+    // ff_batch11_mainwindow.cpp setLanMode/stopServer callers):
+    // setLanMode(bool) @0x001e8c40, stopServer() @0x001e8cd0,
+    // getStatusString() @0x001e82d8 (std::string return).
+    void setLanMode(bool lan);
+    void stopServer();
+    std::string getStatusString();
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_printStateClear(std::string)
     //   signal: sig_printAction(std::string)
