@@ -86,6 +86,7 @@ typedef struct tm_zip_s {
 typedef unsigned int uInt;
 
 typedef void *unzFile;
+typedef void *zipFile;
 typedef unsigned long uLong;
 
 typedef struct zlib_filefunc_def_s {
@@ -127,6 +128,10 @@ typedef struct unz_global_info64_s {
  * on-stack and pass its address. Same void* spelling exists in
  * lib_batch7_zlib_minizip.c (outside this run's scope). */
 extern unzFile unzOpenInternal(const void *path, const unz_filefunc64_32_def *pzlib_filefunc64_32_def, int is64bitOpenFunction);
+/* Upstream zip.c wrappers forward to zipOpen3/zipCloseFileInZipRaw
+ * (bodies staged below; bound in lib_batch7_zlib_minizip.c). */
+extern zipFile zipOpen3(const void *pathname, int append, void *globalcomment, void *pzlib_filefunc64_32_def);
+extern int zipCloseFileInZipRaw(zipFile file, uLong uncompressed_size, uLong crc32);
 extern void fill_zlib_filefunc64_32_def_from_filefunc32(unz_filefunc64_32_def *p_filefunc64_32, const zlib_filefunc_def *p_filefunc32);
 /* Upstream unzip.c: unz64local_GetCurrentFileInfoInternal(file, pfile_info,
  * pfile_info_internal, szFileName, fileNameBufferSize, extraField,
@@ -297,7 +302,19 @@ _Static_assert(sizeof(unz64_s) == 0x100, "unz64_s size (malloc 0x100 in unzOpenI
  * and init_keys; the 5 pre-bound rows keep their existing binds).
  * `rebrew test src/firmwareexe/zip.c --no-promote` passes 20/20.
  * `rebrew source register` must not be used here: it tags them
- * kind=FUNCTION (GAME) with bogus symbols. */
+ * kind=FUNCTION (GAME) with bogus symbols.
+ * Consolidation staging: zipOpen @0x002ab390 / zipOpen64
+ * @0x002ab3b0 / zipCloseFileInZip @0x002ac8c4 (STT_FILE zip.c,
+ * -O0, cpp_elf_import consolidate plan: movable, conflict-free)
+ * staged unanchored at foot of TU. Bodies verbatim from
+ * lib_batch7_zlib_minizip.c (same -O0 flags; that file is outside
+ * this run's writable scope, so anchored bindings stay there --
+ * do not anchor: duplicate VA). Live rehome probe: `source rehome
+ * 0x002ab390=src/firmwareexe/zip.c` refuses ("does not define
+ * zipOpen") pre-move; `binding rebind` refuses .cpp/.c? roots --
+ * a toml-scoped lane must rehome atomically with source-anchor
+ * removal. `rebrew-library bind-source` needs _<name> symbols and
+ * ACTIVE-row rebind first (see header). */
 // ADDRESS: FIRMWAREEXE 0x002a7ef8
 // SYMBOL: unzOpen2
 unzFile unzOpen2(const char *path, zlib_filefunc_def *filefunc32)
@@ -762,3 +779,7 @@ static ZPOS64_T zip64local_SearchCentralDir64(const zip_filefunc64_32_def *pzlib
         return 0;
     return relativeOffset;
 }
+
+zipFile zipOpen(const char *pathname, int append) { return zipOpen3((const void *)pathname, append, NULL, NULL); }
+zipFile zipOpen64(const void *pathname, int append) { return zipOpen3(pathname, append, NULL, NULL); }
+int zipCloseFileInZip(zipFile file) { return zipCloseFileInZipRaw(file, 0, 0); }
