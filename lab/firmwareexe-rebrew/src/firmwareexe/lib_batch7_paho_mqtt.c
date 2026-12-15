@@ -6,17 +6,11 @@
 // 0x3975cc) -- collected here only because they share one verified
 // flag set, not VA contiguity. First block (13 bound library
 // rows) is VA-ascending (0x37fe10..0x3975cc); second block (8
-// further rows below at 0x382020..0x3829cc, RELOC-verified,
-// `library bind-source` (non-dry-run) verified 2026-12-14 with
-// Attribution check (2026-12-14): toml rows @0x382020..0x3829cc
-// carry status/size only (no kind/note/file) at audit time;
-// they are library code (paho-mqtt-c 1.3.13) by upstream
-// symbol, and
-// must be written kind=library note='paho-mqtt-c 1.3.13' via
-// `rebrew match-lib --apply` / metadata lane, never hand-edited
-// or retagged as first-party.
-// native _MQTTAsync_* symbols; toml write outside TU scope,
-// rows stay size/cflags-only there until metadata lane applies) is
+// further rows below at 0x382020..0x3829cc, RELOC-verified, bound
+// LIBRARY via `rebrew library bind-source` (non-dry-run,
+// 2026-12-15) with native _MQTTAsync_* symbols (kind=LIBRARY,
+// file=this TU; name/note stay unset as bind-source writes
+// neither -- never hand-edit toml or retag as first-party) is
 // VA-ascending within itself but kept after the first block:
 // its bodies depend on the s_asyncGlobals/StackTrace model
 // declared between the blocks, and MQTTAsync_strerror carries
@@ -24,8 +18,8 @@
 // interleaving the blocks would move that pragma ahead of the
 // first block and regress its 13 rows. Stock -O2 (rebrew-
 // functions.toml verification cflags for the 13 bound library
-// rows; 8 further rows below are RELOC-verified, bind-source
-// verified 2026-12-14, pending metadata-lane toml write), with per-function
+// rows; 8 further rows below are RELOC-verified and bound
+// 2026-12-15), with per-function
 // -O2 -fno-merge-constants -ffunction-sections at freeMessage
 // (0x3821a4) and sleep (0x382900) only -- see notes at those VAs.
 // (Upstream match-lib dry-run with -O3 -DNDEBUG -fPIC also matches
@@ -411,8 +405,7 @@ extern int Paho_thread_unlock_mutex(void *mutex);
 // in binary): bodies verified RELOC 36/36B via `rebrew test --va
 // <VA> --size 36` (8 further paho rows at 0x382020..0x3829cc are
 // likewise RELOC-verified; `library bind-source` with native
-// _MQTTAsync_* symbols verified for all 8 (2026-12-14) -- toml
-// write is outside this TU's scope (metadata lane).
+// _MQTTAsync_* symbols bound for all 8 (2026-12-15)).
 // ADDRESS: FIRMWAREEXE 0x003829a8
 // SYMBOL: MQTTAsync_lock_mutex
 void MQTTAsync_lock_mutex(void *mutex)
@@ -431,11 +424,11 @@ void MQTTAsync_unlock_mutex(void *mutex)
         Log(5, 0, "Error %s unlocking mutex", strerror(rc));
 }
 
-/* Binary symbol-name aliases for the 8 library rows above pending
- * toml binding (rebrew binder native symbols `_MQTTAsync_*`;
- * stock toml name stays plain `MQTTAsync_*`, see SYMBOL lines).
- * Primary definitions keep plain names so __func__ strings stay
- * stock; aliases emit no code, so bound rows bytes are unchanged. */
+/* Binary symbol-name aliases for the 8 bound LIBRARY rows above
+ * (rebrew binder native symbols `_MQTTAsync_*`; stock toml name
+ * stays plain `MQTTAsync_*`, see SYMBOL lines). Primary
+ * definitions keep plain names so __func__ strings stay stock;
+ * aliases emit no code, so bound rows bytes are unchanged. */
 void _MQTTAsync_getVersionInfo(void) __attribute__((alias("MQTTAsync_getVersionInfo")));
 char *_MQTTAsync_strerror(int code) __attribute__((alias("MQTTAsync_strerror")));
 void _MQTTAsync_freeMessage(void *msg) __attribute__((alias("MQTTAsync_freeMessage")));
