@@ -509,15 +509,32 @@ public:
     virtual ~PreBuild();
     static PreBuild *instPreBuild;
     Ui_PreBuild *ui;                 // +0x14
-    uint8_t pad_18[4];               // +0x18 (unattested slot)
+    // Canonical PreBuild.h (ctor @0x9affc): arg1 fromWhere str
+    // [r5,#0x18] @0x9b02e, QString shared_null stores +0x20/+0x24
+    // @0x9b04c/@0x9b060. Typed spellings replace pad_18/pad_20 at
+    // identical offsets/sizes; no body in this TU touches them,
+    // so codegen is unchanged.
+    int m_fromWhere;               // +0x18 (ctor arg1; canonical PreBuild.h types it ShowFilesFromWhere, same 4B width)
     QString m_filePath;              // +0x1c
-    uint8_t pad_20[0x28 - 0x20];     // +0x20 (unattested slots)
+    QString m_qstr20;                // +0x20
+    QString m_qstr24;                // +0x24
     int m_count;                     // +0x28 (ff_batch7_extra.cpp
                                      // PreBuild::doEndUncompress
                                      // @0x9f494: m_count>1 gates
                                      // ui->up/down; getFileInfo
                                      // _ZN8PreBuild11getFileInfoEv)
-    uint8_t pad_2c[0x7c - 0x2c];     // +0x2c (unattested slots)
+    // Canonical PreBuild.h: QMapData* d slot +0x2c (shared_null
+    // 0x6a15d8 @0x9b07c), int -1 @+0x64 (@0x9b210), QString
+    // shared_null slots +0x68..+0x74 (@0x9b094-@0x9b0d0). Same
+    // offsets/sizes as pad_2c; untouched here, codegen unchanged.
+    void *m_qmapData2c;              // +0x2c (QMapData* d; 4B slot)
+    uint8_t pad_30[0x64 - 0x30];     // +0x30 (unattested slots)
+    int m_field64;                   // +0x64 (-1 @0x9b210)
+    QString m_qstr68;                // +0x68
+    QString m_qstr6c;                // +0x6c
+    QString m_qstr70;                // +0x70
+    QString m_qstr74;                // +0x74
+    uint8_t pad_78[0x7c - 0x78];     // +0x78 (unattested slot)
     bool m_bLevel;                   // +0x7c
 
     void sig_remove(QString file);
@@ -681,24 +698,41 @@ public:
     virtual int qt_metacall(QMetaObject::Call, int, void **);
     virtual ~ShowFileList();
     QList<QString> m_selectedList;        // +0x14
-    uint8_t pad_18[8];                    // +0x18
+    // Canonical ShowFileList.h (ctor @0x6e24c): QListData shared_null
+    // @0x6a17fc stored +0x18 (@0x6e28c) and +0x1c (@0x6e2a0);
+    // ctor cleanup calls QList<QPair<QString,QString>>D1 on +0x18
+    // (@0x6e64c) and QList<QString>D1 on +0x1c (@0x6e640). Typed
+    // spellings replace pad_18 at identical offsets/sizes; no body
+    // in this TU touches them, so codegen is unchanged.
+    QList<QPair<QString, QString> > m_pairList; // +0x18 (4B)
+    QList<QString> m_strList1c;            // +0x1c (4B)
     std::vector<ffsdk::FileInfo> m_queue; // +0x20
-    int m_fromWhere;                      // +0x2c
+    int m_fromWhere;               // +0x2c (canonical ShowFileList.h types it ShowFilesFromWhere, same 4B width; body assigns int 1)
     uint8_t pad_30[2];                    // +0x30
     bool m_bSubDir;                       // +0x32
     bool m_bPreBuildCopy;                 // +0x33
     uint8_t pad_34[4];                    // +0x34
     QString m_curPath;                    // +0x38
-    uint8_t pad_3c[4];                    // +0x3c
+    bool m_flag3c;                        // +0x3c (strb 0 @0x6e3e0; was pad_3c)
+    bool m_flag3d;                        // +0x3d (strb 0 @0x6e3a6)
+    uint8_t pad_3e[2];                    // +0x3e
     Ui_ShowFileList *ui;                  // +0x40
     QPushButton *m_clickBtns[6];          // +0x44
     QWidget *m_bgFrames[6];               // +0x5c
     QCheckBox *m_checkBox[6];             // +0x74
-    uint8_t pad_8c[0xbc - 0x8c];          // +0x8c
+    // Canonical ShowFileList.h: ctor copies six Ui widget pointers
+    // to +0x8c..+0xa0 (@0x6e420-@0x6e440); ctor cleanup calls
+    // vector<FileInfo>D1 on +0xa4 (@0x6e678) and +0xb0 (@0x6e670).
+    // Same span as pad_8c; untouched here, codegen unchanged.
+    QWidget *m_wdg8c[6];                  // +0x8c
+    std::vector<ffsdk::FileInfo> m_queueA; // +0xa4 (12B)
+    std::vector<ffsdk::FileInfo> m_queueB; // +0xb0 (12B, -> +0xbc)
     int m_sortType;                       // +0xbc
     QString m_diskPath;                   // +0xc0
     uint8_t pad_c4[0xd8 - 0xc4];          // +0xc4
     bool m_bSelectMode;                   // +0xd8
+    bool m_flagd9;                        // +0xd9 (strb 0 @0x6e3b6)
+    uint8_t pad_da[2];                    // +0xda (sizeof = 0xdc)
 
     void initSearchFileList();
     void getDiskFileList(QString path);

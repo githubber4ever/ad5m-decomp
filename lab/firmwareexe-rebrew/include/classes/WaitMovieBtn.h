@@ -47,7 +47,15 @@ public:
     UiWaitMovieBtn *ui; // +0x14
     QMovie *m_movie;    // +0x18 (name unevidenced, slot evidenced)
     QString m_text;     // +0x1c (ctor-arg member; refcounted in ctor/dtor)
-    uint8_t m_pad20[6]; // +0x20..+0x25 (zeroed in ctor; types unevidenced)
+    // +0x20..+0x25: six zeroed bytes (strb [r4,#32..37] @0x25cbe4..),
+    // no evidenced type/name. Kept as explicit unnamed slots at
+    // identical offsets (was m_pad20[6]); sizeof stays 0x28.
+    bool m_zero20; // +0x20
+    bool m_zero21; // +0x21
+    bool m_zero22; // +0x22
+    bool m_zero23; // +0x23
+    bool m_zero24; // +0x24
+    bool m_zero25; // +0x25
     WaitMovieBtn(QString text, QWidget *parent = 0);
     void setLabelText(QString text);
     void on_close_clicked();
@@ -146,7 +154,8 @@ typedef char rebrew_assert_waitmoviebtn_qdialog_end[(sizeof(QDialog) == 0x14) ? 
 typedef char rebrew_assert_waitmoviebtn_ui[( __builtin_offsetof(WaitMovieBtn, ui) == 0x14) ? 1 : -1];
 typedef char rebrew_assert_waitmoviebtn_movie[( __builtin_offsetof(WaitMovieBtn, m_movie) == 0x18) ? 1 : -1];
 typedef char rebrew_assert_waitmoviebtn_text[( __builtin_offsetof(WaitMovieBtn, m_text) == 0x1c) ? 1 : -1];
-typedef char rebrew_assert_waitmoviebtn_pad[( __builtin_offsetof(WaitMovieBtn, m_pad20) == 0x20) ? 1 : -1];
+typedef char rebrew_assert_waitmoviebtn_zero20[( __builtin_offsetof(WaitMovieBtn, m_zero20) == 0x20) ? 1 : -1];
+typedef char rebrew_assert_waitmoviebtn_zero25[( __builtin_offsetof(WaitMovieBtn, m_zero25) == 0x25) ? 1 : -1];
 typedef char rebrew_assert_waitmoviebtn_size[(sizeof(WaitMovieBtn) == 0x28) ? 1 : -1];
 typedef char rebrew_assert_waitmoviebtn_ui_size[(sizeof(UiWaitMovieBtn) == 0x10) ? 1 : -1];
 typedef char rebrew_assert_waitmoviebtn_ui_close[( __builtin_offsetof(UiWaitMovieBtn, close) == 0x0c) ? 1 : -1];

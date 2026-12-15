@@ -227,6 +227,9 @@ public:
     ~QString();
 };
 
+template <typename T1, typename T2>
+struct QPair { T1 first; T2 second; };
+
 template <typename T>
 class QList {
 public:
@@ -278,24 +281,40 @@ public:
     // is unchanged.
     uint8_t pad0[0x10];
     QList<QString> m_selectedList; // +0x14
-    uint8_t pad18[8];              // +0x18..+0x1f
+    // Canonical ShowFileList.h (ctor @0x6e24c): QListData shared_null
+    // @0x6a17fc stored +0x18 (@0x6e28c) and +0x1c (@0x6e2a0);
+    // ctor cleanup calls QList<QPair<QString,QString>>D1 on +0x18
+    // (@0x6e64c) and QList<QString>D1 on +0x1c (@0x6e640). Stub
+    // QList<T> above supplies both 4B slots; untouched here, so
+    // codegen is unchanged.
+    QList<QPair<QString, QString> > m_pairList; // +0x18 (4B stub)
+    QList<QString> m_strList1c;            // +0x1c (4B stub)
     std::vector<ffsdk::FileInfo> m_queue; // +0x20 (12B, canonical)
     int m_fromWhere;               // +0x2c
     uint8_t pad30[2];              // +0x30..+0x31
     bool m_bSubDir;                // +0x32
-    bool m_bPreBuildCopy;           // +0x33
+    bool m_bPreBuildCopy;          // +0x33
     uint8_t pad34[4];              // +0x34..+0x37
     QString m_curPath;             // +0x38 (4B stub, as in ff_batch7_app.cpp)
-    uint8_t pad3c[4];              // +0x3c..+0x3f
+    bool m_flag3c;                 // +0x3c (strb 0 @0x6e3e0; was pad3c)
+    bool m_flag3d;                 // +0x3d (strb 0 @0x6e3a6)
+    uint8_t pad3e[2];              // +0x3e..+0x3f
     Ui_ShowFileList *ui; // +0x40
     QPushButton *m_clickBtns[6];   // +0x44 (print_wifi canonical)
     QWidget *m_bgFrames[6];        // +0x5c
     QCheckBox *m_checkBox[6];      // +0x74
-    uint8_t pad8c[0xbc - 0x8c];    // +0x8c..+0xbb
+    // Canonical ShowFileList.h: six Ui widget pointers +0x8c..+0xa0
+    // (ctor @0x6e420-@0x6e440); vector<FileInfo> queues +0xa4/+0xb0
+    // (cleanup @0x6e678/@0x6e670). Same span as pad8c, untouched here.
+    QWidget *m_wdg8c[6];           // +0x8c
+    std::vector<ffsdk::FileInfo> m_queueA; // +0xa4 (12B)
+    std::vector<ffsdk::FileInfo> m_queueB; // +0xb0 (12B, -> +0xbc)
     int m_sortType;                // +0xbc
     QString m_diskPath;            // +0xc0 (4B stub)
     uint8_t padc4[0xd8 - 0xc4];    // +0xc4..+0xd7
     bool m_bSelectMode;            // +0xd8
+    bool m_flagd9;                 // +0xd9 (strb 0 @0x6e3b6)
+    uint8_t padd_a[2];             // +0xda (sizeof = 0xdc)
 
     void on_deleteBtn_clicked();
     void on_copyBtn_clicked();
