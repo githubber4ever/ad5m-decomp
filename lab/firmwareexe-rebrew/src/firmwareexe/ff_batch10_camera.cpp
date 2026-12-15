@@ -240,8 +240,9 @@ struct CameraClientInfo {
 class InputCamera {
 public:
     // Qt4 meta-object storage in stock (this TU defines no
-    // vtable/meta objects, header note): _ZN11InputCamera16-
-    // staticMetaObjectE @0x3e5bf8 OBJECT 16 .rodata (super
+    // vtable/meta objects, header note):
+    // _ZN11InputCamera16staticMetaObjectE @0x3e5bf8 OBJECT 16
+    // .rodata (super
     // _ZN7QObject16staticMetaObjectE @0x6a14b8, stringdata 13B
     // @0x3e5c08, data 60B @0x3e5c18; _ZTV11InputCamera @0x3e5c70
     // OBJECT 56). Canonical spelling per

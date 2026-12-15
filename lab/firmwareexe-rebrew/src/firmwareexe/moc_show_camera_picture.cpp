@@ -31,13 +31,15 @@ struct QMetaObject {
     // Stock: OBJECT size 16, .rodata (e.g.
     // _ZN17ShowCameraPicture16staticMetaObjectE @0x3de8f8:
     // {superdata@0x6a14c8 (_ZN7QDialog16staticMetaObjectE),
-    // stringdata@0x3de908 (_ZL36qt_meta_stringdata_ OBJECT 308
-    // .rodata), data@0x3dea3c (_ZL30qt_meta_data_ OBJECT 340
-    // .rodata: header [6,0,0,0,14,14,0,0,0,0,0,0,0,2], then
+    // stringdata@0x3de908 (_ZL36qt_meta_stringdata_ShowCameraPicture
+    // OBJECT 308 .rodata), data@0x3dea3c
+    // (_ZL30qt_meta_data_ShowCameraPicture OBJECT 340 .rodata:
+    // header [6,0,0,0,14,14,0,0,0,0,0,0,0,2], then
     // 2 signals at name offsets 19/40 -- indexes 0/1 below match
     // QMetaObject::activate calls and moc_ui_signals.cpp emitters),
-    // extradata@0x3decb8 (_ZN17ShowCameraPicture25-
-    // staticMetaObjectExtraDataE {0, qt_static_metacall})}). Field
+    // extradata@0x3decb8
+    // (_ZN17ShowCameraPicture25staticMetaObjectExtraDataE
+    // {0, qt_static_metacall})}). Field
     // names/types per Qt 4.8.6 qobjectdefs.h QMetaObject::d
     // (superdata/stringdata/data/extradata, extradata const void*;
     // ff_batch9_moc20.cpp precedent) -- prior d_* names and the
