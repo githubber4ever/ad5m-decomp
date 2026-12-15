@@ -441,6 +441,13 @@ public:
     void on_M112_clicked();
     void on_restart2_clicked();
     void on_chamberFan_clicked();
+    // Declared-only parity (same moreInfo.cpp TU, -O2; bodies
+    // file=-bound in sibling TUs, VA-ordered below at their stock
+    // neighbours -- no anchors/bodies moved here without a toml
+    // rehome): on_clearScreen_clicked @0x0008e3b4 (ff_batch7_ui.cpp,
+    // 8B thunk between on_chamberFan_clicked and
+    // on_extruderHeaterFan_clicked).
+    void on_clearScreen_clicked();
     void on_extruderHeaterFan_clicked();
     void on_testPin_clicked();
 
@@ -449,34 +456,59 @@ public:
     void on_bed_inc_clicked();
     void on_bed_dec_clicked();
     void on_bed_start_clicked();
+    // on_bed_stop_clicked @0x0008ea28 (2B, flashforge_ui.cpp) sits
+    // between on_bed_start_clicked and on_nozzle_inc_t_clicked.
+    void on_bed_stop_clicked();
     void on_nozzle_inc_t_clicked();
     void on_nozzle_dec_t_clicked();
     void on_nozzle_inc_clicked();
     void on_nozzle_dec_clicked();
     void on_nozzle_start_clicked();
+    // on_nozzle_stop_clicked @0x0008edb0 (2B, flashforge_ui.cpp)
+    // precedes on_getCfg_clicked @0x0008edb4 (ff_batch10_ui_core.cpp).
+    void on_nozzle_stop_clicked();
+    void on_getCfg_clicked();
+    void on_putCfg_clicked();
     void on_xyInc_clicked();
     void on_xyDec_clicked();
+    // on_xyStart_clicked @0x0008f258 (ff_batch10_ui_core.cpp) sits
+    // between on_xyDec_clicked and on_xyStop_clicked/slot_xyTest.
+    void on_xyStart_clicked();
+    void on_xyStop_clicked();
     void on_zInc_clicked();
     void on_zDec_clicked();
+    void on_zStart_clicked();
+    void on_zStop_clicked();
     void on_setX_clicked();
     void on_setY_clicked();
+    void on_startX_clicked();
+    void on_startY_clicked();
+    void showInputShaperInfo(QString info);
     void doShaperCalibrateX();
     void doShaperCalibrateY();
     void on_Home_clicked();
+    void on_close_clicked();
     void on_saveconfig_clicked();
     void on_servo_clicked();
     void on_internelFan_clicked();
     void on_external_clicked();
     void on_filter0Fan_clicked();
     void on_filter1Fan_clicked();
+    void on_home_clicked();
     void on_startXY_clicked();
     void on_filament_clicked();
+    void on_pcbFan_clicked();
     void on_filter_inc_clicked();
     void on_filter_dec_clicked();
     void on_pid_clicked();
     void on_pid_inc_clicked();
     void on_pid_dec_clicked();
+    void on_pidStart_clicked();
     void pthreadDoPidCalibrate();
+    void slot_pidComplete();
+    void on_pidSave_clicked();
+    void doPidStart();
+    void on_zOffset_clicked(); // @0x000930e8 (660B, MoreInfo.h; declared-only, no body in-tree)
     void on_setOffset_clicked();
     void on_offset1_clicked();
     void on_offset2_clicked();
@@ -487,6 +519,16 @@ public:
     void on_h_nozzle_stop_clicked();
     void on_tempInc_clicked();
     void on_tempDec_clicked();
+    void on_tempStart_clicked();
+    void on_tempStop_clicked();
+    // Tail (stock VA order 0x0009135c..0x00091bdc, no bodies in-tree
+    // yet -- declared-only here for decl parity with MoreInfo.h;
+    // bodies belong to the first-party decomp lane, never anchored
+    // here without toml SIZE rows): on_switchEnv_clicked,
+    // on_envLock_clicked, slot_checkBedTemperature (already
+    // declared above for the QTimer::singleShot SLOT() uses).
+    void on_switchEnv_clicked();
+    void on_envLock_clicked();
 };
 // Size pins (alloc 44B @0x19edac site; m_servoAngle tail @+0x28);
 // emit no code.

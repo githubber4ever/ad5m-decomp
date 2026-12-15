@@ -185,6 +185,12 @@ struct StatusDetail {
     int estimateTime;              // +0x64
     int estimateLengthRight;       // +0x68
     int estimateLengthLeft;        // +0x6c (sizeof = 0x70)
+    // Declared-only here (bodies file=-bound in sibling -O0 TUs,
+    // same PrinterStatus cluster VA run -- StatusDetail ctors
+    // interleaved in 0x002ca00c..0x002ca918, see TU header):
+    // default/copy ctor + assign in ff_batch9_o0_sdk.cpp, dtor in
+    // ff_batch9_struct_dtors.cpp. No bodies/anchors duplicated
+    // here; moving them in needs a toml file= rehome.
     StatusDetail();
     StatusDetail(const StatusDetail &other);
     ~StatusDetail();

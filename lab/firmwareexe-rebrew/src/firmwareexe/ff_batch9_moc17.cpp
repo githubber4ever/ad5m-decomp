@@ -275,6 +275,18 @@ public:
     void on_fileList_clicked();
     void on_remove_clicked();
     void on_ossInfo_clicked();
+    // Non-slot home.cpp helpers (stock .symtab, Home.h canonical;
+    // declared-only here for decl parity with the slot list above --
+    // moc TU defines only the qt_static_metacall pair below; bodies
+    // live in the home.cpp lane, never anchored in this moc TU):
+    // checkNozzleTemperature @0x00061e40, checkBedTemperature
+    // @0x00061fe0, updateLedStatus @0x000624a8, mcuVersion
+    // @0x000629a8, initWidget @0x000638e0.
+    void checkNozzleTemperature();
+    void checkBedTemperature();
+    void updateLedStatus();
+    void mcuVersion();
+    void initWidget();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     // D1/D0 at slots 3/4 per _ZTV4Home @0x3d4bb8 (D1 0x622cc, D0
     // 0x6248c; see evidence block below): virtual ~Home() required
