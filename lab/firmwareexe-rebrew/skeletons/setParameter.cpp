@@ -31,7 +31,8 @@
 
 enum SetTempType {
     TEMP_EXTRUDER_L = 2,
-    TEMP_PLATFORM = 3
+    TEMP_PLATFORM = 3,
+    TEMP_PRINT_SPEED = 5
 };
 
 class Ui_SetParameter {
@@ -89,18 +90,13 @@ SetParameter::SetParameter(SetTempType type, int temp, QWidget *parent)
     setWindowFlags(Qt::FramelessWindowHint);
     setStyleSheet(QString::fromAscii("background-color: rgba(0, 0, 0, 30);"));
     move(0, 0);
-    if (type == 5) {
+    if (type == TEMP_PRINT_SPEED) {
         ui->label->setText(tr("Print speed"));
         m_max = 200;
         m_min = 30;
-        if (temp) {
-            m_cur = temp;
-        } else {
-            m_cur = 100;
-        }
-    } else {
-        ui->value->setText(QString::number(m_cur, 10));
+        m_cur = temp ? temp : 100;
     }
+    ui->value->setText(QString::number(m_cur, 10));
 }
 
 // ADDRESS: FIRMWAREEXE 0x001288b0

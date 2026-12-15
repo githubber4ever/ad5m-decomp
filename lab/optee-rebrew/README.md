@@ -91,7 +91,7 @@ Stock `optee.bin` (`300,248 B`, SHA-256 `7ccd7a54ae2142f68d6bac60e3e2b36ccbfa2ec
 - **Stock eMMC TOC1 / `golden.img.gz`:** extract boot artifacts with `python3 tools/recovery/extract-stock-boot.py tools/recovery/golden.img.gz build/stock-boot-reference` (unpacks `optee.bin` from the stock TOC1 `sunxi-package` partition)
 - **Stock FlashForge OTA archive:** [`maci0/ff5adm-fw-archive`](https://github.com/maci0/ff5adm-fw-archive)
 
-Verify `optee.bin` and wrap it into an untracked ELF32 ARM executable at `build/optee-rebrew/stock-optee.elf` (`.text` @ `0x41b00000`) using [`wrap-stock-optee.py`](wrap-stock-optee.py):
+Verify `optee.bin` and wrap it into an untracked ELF32 ARM executable at `original/optee-rebrew/stock-optee.elf` (`.text` @ `0x41b00000`) using [`wrap-stock-optee.py`](wrap-stock-optee.py):
 
 ```bash
 echo "7ccd7a54ae2142f68d6bac60e3e2b36ccbfa2ec677aa6ce84342cc6f1b821c99  /path/to/optee.bin" | sha256sum -c -
