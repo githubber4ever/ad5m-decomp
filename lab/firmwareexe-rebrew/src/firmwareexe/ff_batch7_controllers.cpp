@@ -49,11 +49,18 @@ public:
 
 // Canonical QDialog/QWidget/QObject stub chain per settings_ui.cpp
 // (stub QObject 8B: vptr+d_ptr; _ZTI8Settings base _ZTI7QDialog,
-// SMO superdata QDialog::staticMetaObjectE). Head pad shrinks to
-// 0x0c so m_serial stays +0x14 and ui +0x18 (settings_ui.cpp /
-// ff_batch8_settings_ui.cpp Ui_Settings* ui) -- the former flat
-// pad0[0x14] QDialog hid ui@+0x18 entirely. pthreadGoHome touches
-// only m_serial@+0x14, so codegen is unchanged.
+// SMO superdata QDialog::staticMetaObjectE). Stock _ZTV8Settings
+// @0x3d5f10 (264B OBJECT .rodata): slots 0-4 metaObject
+// @0x267cdd/qt_metacast @0x268125/qt_metacall @0x268151/D1
+// @0x7d24d/D0 @0x7d431, slot5 event = UND QWidget::event @0x2f33c,
+// slot6 eventFilter = UND QDialog::eventFilter @0x31f34, slots
+// 7-12 QObject UNDs, slot13 setVisible @0x2f668 -- so QDialog must
+// NOT redeclare qt_metacast/qt_metacall (would append new slots);
+// settings_ui.cpp's QDialog declares only eventFilter. Head pad
+// shrinks to 0x0c so m_serial stays +0x14 and ui +0x18
+// (settings_ui.cpp / ff_batch8_settings_ui.cpp Ui_Settings* ui) --
+// the former flat pad0[0x14] QDialog hid ui@+0x18 entirely.
+// pthreadGoHome touches only m_serial@+0x14, so codegen is unchanged.
 class QEvent;
 class QTimerEvent;
 class QChildEvent;
@@ -99,8 +106,10 @@ public:
 };
 class QDialog : public QWidget {
 public:
-    virtual void *qt_metacast(const char *_clname);
-    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    // Stock slot6 (@0x31f34 UND _ZN7QDialog11eventFilter...);
+    // qt_metacast/qt_metacall are inherited overrides (slots 1/2),
+    // as in settings_ui.cpp -- redeclaring them here appended slots.
+    virtual bool eventFilter(QObject *watched, QEvent *event);
 };
 class Settings : public QDialog {
 public:

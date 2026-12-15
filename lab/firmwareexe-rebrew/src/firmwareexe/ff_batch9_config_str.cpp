@@ -85,10 +85,16 @@ public:
         unsigned short capacity : 1;
         unsigned short reserved : 11;
         unsigned short array[1];
-        // Qt 4.8.6 qstring.h Data ref()/deref() (QBasicAtomicInt,
-        // qatomic_armv6 ldrex/strex loop upstream): spelled with
-        // __atomic fetch-op builtins (zero inline asm; relaxed emits
-        // the same ldrex/strex loop with no dmb, as the asm did).
+        // Qt 4.8.6 qstring.h:604 Data::ref is QBasicAtomicInt
+        // (qbasicatomic.h:102-103 ref()/deref()); upstream returns
+        // newValue != 0 (qatomic_armv6.h:113-149 ldrex/add|sub/strex
+        // loop: ref() !=0, deref() !=0), so ~QString's
+        // `if (!d->ref.deref()) free(d)` (qstring.h:880) frees only
+        // when the count reaches 0. This stub uses plain int +
+        // __atomic builtins (zero inline asm; relaxed emits the
+        // same ldrex/strex loop with no dmb, as the asm did).
+        // Earlier prose claimed relaxed emits "the same loop" --
+        // verified 2026-12-15 against qatomic_armv6.h above.
         __attribute__((always_inline)) inline bool deref() {
             return __atomic_sub_fetch(&ref, 1, __ATOMIC_RELAXED) != 0;
         }
