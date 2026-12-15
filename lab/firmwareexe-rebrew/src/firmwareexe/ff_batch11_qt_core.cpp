@@ -52,6 +52,16 @@ enum Icon_Type {
 // (cf. main_window.cpp / ff_batch11_mainwindow.cpp / moc_main_window.cpp).
 class MainWindow : public QMainWindow {
 public:
+    // _ZN10MainWindow16staticMetaObjectE @0x3d2c20 16B OBJECT GLOBAL
+    // .rodata sec15 {super _ZN11QMainWindow16staticMetaObjectE,
+    // stringdata _ZL29qt_meta_stringdata_MainWindow 4060B,
+    // data _ZL23qt_meta_data_MainWindow 3040B, extra}; canonical
+    // ff_batch8_singletons.cpp spelling (was undeclared here).
+    static const QMetaObject staticMetaObject;
+    // _ZN10MainWindow25staticMetaObjectExtraDataE @0x3d4908 8B OBJECT
+    // GLOBAL HIDDEN .rodata sec15 = {0, qt_static_metacall}
+    // (SMO word3); lone void* would type it 4B.
+    static const void *const staticMetaObjectExtraData[2];
     static MainWindow *instMainWindow;
     void setMainMachineStatus(Machine_Status status);
     void emitErrorKlipper(QString msg);
@@ -64,6 +74,16 @@ class SerialObject;
 
 class Print : public QDialog {
 public:
+    // _ZN5Print16staticMetaObjectE @0x3dcca8 16B OBJECT GLOBAL
+    // .rodata sec15 {super _ZN7QDialog16staticMetaObjectE,
+    // stringdata _ZL24qt_meta_stringdata_Print 2281B,
+    // data _ZL18qt_meta_data_Print 1920B, extra}; canonical
+    // print_ui.cpp spelling (was undeclared here).
+    static const QMetaObject staticMetaObject;
+    // _ZN5Print25staticMetaObjectExtraDataE @0x3dde40 8B OBJECT
+    // GLOBAL HIDDEN .rodata sec15 = {0, qt_static_metacall}
+    // (SMO word3); lone void* would type it 4B.
+    static const void *const staticMetaObjectExtraData[2];
     static Print *instPrint;
 };
 
@@ -80,6 +100,7 @@ public:
     // ctor @0xcf34c first-arg store); ui +0x14 gives sizeof 0x18
     // (new #24 in closeWidget @0x1a65d0), matching stock.
     void *ui; // +0x14
+    static const void *const staticMetaObjectExtraData[2]; // _ZN12SelectDialog25staticMetaObjectExtraDataE @0x3d8590 8B HIDDEN .rodata (SMO word3)
     SelectDialog(Icon_Type type, QString msg, QString okText, QString cancelText, QWidget *parent = 0);
 };
 
@@ -117,6 +138,7 @@ public:
         return staticMetaObject.tr(s, c);
     }
 
+    static const void *const staticMetaObjectExtraData[2]; // _ZN14ChangeFilament25staticMetaObjectExtraDataE @0x3e2ecc 8B HIDDEN .rodata (SMO word3 @0x3e2c00+12)
     Ui::ChangeFilament *ui; // +0x14
     QTimer *m_timer; // +0x18
     SerialObject *m_serial; // +0x1c

@@ -102,6 +102,7 @@ struct ForceMetaObject {
 class MainWindow : public QMainWindow {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN10MainWindow25staticMetaObjectExtraDataE @0x3d4908 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x002666a0
 // SYMBOL: _ZNK10MainWindow10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -182,6 +183,7 @@ public:
 class SelectDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN12SelectDialog25staticMetaObjectExtraDataE @0x3d8590 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x002698b0
 // SYMBOL: _ZNK12SelectDialog10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -512,6 +514,7 @@ public:
 class ChangeFilament : public QWidget {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN14ChangeFilament25staticMetaObjectExtraDataE @0x3e2ecc 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0026de8c
 // SYMBOL: _ZNK14ChangeFilament10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }

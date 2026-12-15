@@ -126,6 +126,7 @@ class SerialObject;
 class GuiderFilament : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN14GuiderFilament25staticMetaObjectExtraDataE @0x3e0d08 8B HIDDEN .rodata (SMO word3)
     // Canonical data tail per ff_batch11_dialogs.cpp GuiderFilament
     // (ui +0x14, m_timer +0x18, m_serial +0x1c, m_targetTemp +0x20,
     // m_retryCount +0x24, m_elapsedSec +0x28, m_isIdle +0x2c,
