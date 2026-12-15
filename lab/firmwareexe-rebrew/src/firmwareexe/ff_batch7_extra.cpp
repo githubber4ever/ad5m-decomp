@@ -489,10 +489,10 @@ public:
     // symbol exists; PreBuild::doEndUncompress loads 0x6a253c (0x9f496).
     static UncompressDialog *instUncompressDialog;
 };
-// Sole definition (cf. CompletePrintDialog in moc_ui_signals.cpp):
-// 4B OBJECT GLOBAL .bss sec26; no other TU defines it, so users
-// (PreBuild::doEndUncompress here) resolved to a dangling extern.
-UncompressDialog *UncompressDialog::instUncompressDialog;
+// No TU-local definition: a local definition joins .LANCHOR0 group
+// access ([r4,#imm]) vs stock absolute [r4] and shifts the
+// getConfigFile local-static guard/object (+4/+8 vs stock +0/+4).
+// Class static decl above suffices as extern reference.
 
 class PreBuild : public QDialog { // _ZTI8PreBuild @0x3d7918 -> _ZTI7QDialog @0x6a17f0
 public:
@@ -545,8 +545,9 @@ public:
     uint8_t pad[0x24 - sizeof(QDialog)]; // total 36B (stock _Znwj 36 in SelectFilament::on_defineType_clicked)
     CustomTemp(QWidget *parent = 0);
 };
-// Sole definition: 4B OBJECT GLOBAL .bss sec26 (see decl above).
-CustomTemp *CustomTemp::instCustomTemp;
+// No TU-local definition: a local definition joins .LANCHOR0 group
+// access ([r4,#imm]) vs stock absolute [r4]. Class static decl
+// above suffices as extern reference; definition in owning TU.
 
 class SelectFilament : public QDialog { // _ZTI14SelectFilament @0x3db618 -> _ZTI7QDialog
 public:
@@ -563,8 +564,7 @@ public:
     void on_defineType_clicked();
     void getTempValue(int temp);
 };
-// Sole definition: 4B OBJECT GLOBAL .bss sec26 (see decl above).
-SelectFilament *SelectFilament::instSelectFilament;
+// No TU-local definition: see CustomTemp note above.
 
 class LoadFilament : public QWidget { // stock base QWidget (ff_batch11_dialogs.cpp _ZTI12LoadFilament -> _ZTI7QWidget)
 public:
@@ -600,8 +600,7 @@ public:
     uint8_t pad[0x2c - sizeof(QDialog)]; // total 44B (stock slot_debug _Znwj 44 @0x19eda2)
     MoreInfo(QWidget *parent = 0);
 };
-// Sole definition: 4B OBJECT GLOBAL .bss sec26 (see decl above).
-MoreInfo *MoreInfo::instMoreInfo;
+// No TU-local definition: see CustomTemp note above.
 
 struct Ui_MachineInfo {
     // slot_debug @0x19ed7c loads [ui+0xfc] then calls QWidget
