@@ -818,9 +818,21 @@ class NimManager : public QObject {
 public:
     // _ZN10NimManager14instNimManagerE @0x6a2574, 4B OBJECT GLOBAL
     // sec26 (.bss); _ZTI10NimManager @0x3e7948 (12B, .rodata) base
-    // _ZTI7QObject @0x6a14d8; _ZTV10NimManager @0x3e7958 (56B).
+    // _ZTI7QObject @0x6a14d8 (8B OBJECT GLOBAL sec26, not 56B);
+    // _ZTV10NimManager @0x3e7958 (56B, .rodata sec15);
+    // _ZN10NimManager16staticMetaObjectE @0x3e7788 (16B, .rodata)
+    // superdata _ZN7QObject16staticMetaObjectE @0x6a14b8;
+    // qt_meta_stringdata_NimManager @0x3e7798 (173B) /
+    // qt_meta_data_NimManager @0x3e7848 (240B) /
+    // _ZN10NimManager25staticMetaObjectExtraDataE @0x3e7990 (8B).
     static NimManager *instNimManager;
     void registerNimCallBack();
+private:
+    // Declared-only meta-object evidence (no odr-use in this TU;
+    // registerNimCallBack dispatches via nim_*_reg_* PLT registers
+    // above, not QMetaObject::activate). Keeps the singleton/VT
+    // cluster typed: inst pointer is NimManager*, SMO is 16B.
+    static const QMetaObject staticMetaObject;
 };
 
 // ADDRESS: FIRMWAREEXE 0x00254f44

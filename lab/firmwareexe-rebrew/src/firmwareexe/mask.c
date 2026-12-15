@@ -361,6 +361,6 @@ unsigned char *Mask_mask(unsigned int width, unsigned char *frame, QRecLevel lev
  * plain `Mask_*`, see SYMBOL lines). Same alias pattern as MMask
  * Mask_mask0..3 in lib_batch7_qrencode.c; aliases emit no code, so
  * bound rows' bytes are unchanged. */
-void _Mask_writeFormatInformation(unsigned int width, unsigned char *frame, int mask, QRecLevel level) __attribute__((alias("Mask_writeFormatInformation")));
-void _Mask_makeMask(unsigned int width, unsigned char *frame, int mask, QRecLevel level) __attribute__((alias("Mask_makeMask")));
-void _Mask_mask(unsigned int width, unsigned char *frame, QRecLevel level) __attribute__((alias("Mask_mask")));
+unsigned int _Mask_writeFormatInformation(unsigned int width, unsigned char *frame, int mask, QRecLevel level) __attribute__((alias("Mask_writeFormatInformation")));
+unsigned char *_Mask_makeMask(unsigned int width, unsigned char *frame, int mask, QRecLevel level) __attribute__((alias("Mask_makeMask")));
+unsigned char *_Mask_mask(unsigned int width, unsigned char *frame, QRecLevel level) __attribute__((alias("Mask_mask")));

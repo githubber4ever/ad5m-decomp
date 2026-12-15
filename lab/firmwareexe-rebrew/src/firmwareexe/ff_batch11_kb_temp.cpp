@@ -2021,7 +2021,15 @@ class ErrorDialog : public QDialog {
 public:
     void *pad0[(0x14 - sizeof(QDialog)) / sizeof(void *)];
     Ui::ErrorDialog *ui; // +0x14
+    // _ZN11ErrorDialog15instErrorDialogE @0x6a24d0, 4B OBJECT GLOBAL
+    // sec26 (.bss); _ZTI11ErrorDialog @0x3e63a0 (12B, .rodata sec15)
+    // base _ZTI7QDialog @0x6a17f0; _ZTV11ErrorDialog @0x3e63b0 (264B);
+    // _ZN11ErrorDialog16staticMetaObjectE @0x3e62f0 (16B) superdata
+    // _ZN7QDialog16staticMetaObjectE @0x6a14c8; qt_meta_stringdata_
+    // ErrorDialog @0x3e6300 (44B) / qt_meta_data_ErrorDialog
+    // @0x3e632c (100B) / staticMetaObjectExtraData @0x3e64b8 (8B).
     static ErrorDialog *instErrorDialog;
+    static const QMetaObject staticMetaObject;
     virtual ~ErrorDialog();
 };
 class LoadFilament : public QWidget {
@@ -2039,7 +2047,15 @@ public:
     int m_stateCountdown;   // +0x38 (initWidget=40 @0x11abb8)
     int m_extrudeAmount;    // +0x3c (=0x12c @0x11a638)
     int m_filType;          // +0x40 Filament_Type (showFilamentType store; int-sized here, no enum needed for D1)
+    // _ZN12LoadFilament16instLoadFilamentE @0x6a207c, 4B OBJECT GLOBAL
+    // sec26 (.bss); _ZTI12LoadFilament @0x3db8f0 (12B, .rodata sec15)
+    // base _ZTI7QWidget @0x6a1188; _ZTV12LoadFilament @0x3db900 (252B);
+    // _ZN12LoadFilament16staticMetaObjectE @0x3db738 (16B) superdata
+    // _ZN7QWidget16staticMetaObjectE @0x6a1820; qt_meta_stringdata_
+    // LoadFilament @0x3db748 (187B) / qt_meta_data_LoadFilament
+    // @0x3db804 (220B) / staticMetaObjectExtraData @0x3db9fc (8B).
     static LoadFilament *instLoadFilament;
+    static const QMetaObject staticMetaObject;
     virtual ~LoadFilament();
 };
 class UnloadFilament : public QWidget {
@@ -2054,7 +2070,16 @@ public:
     bool m_isIdle;          // +0x2c
     uint8_t pad_2d[0x34 - 0x2d]; // +0x2d..+0x33 alignment pad
     int m_state;            // +0x34
+    // _ZN14UnloadFilament18instUnloadFilamentE @0x6a2090, 4B OBJECT
+    // GLOBAL sec26 (.bss); _ZTI14UnloadFilament @0x3dbd6c (12B,
+    // .rodata sec15) base _ZTI7QWidget @0x6a1188; _ZTV14UnloadFilament
+    // @0x3dbd78 (252B); _ZN14UnloadFilament16staticMetaObjectE
+    // @0x3dba08 (16B) superdata _ZN7QWidget16staticMetaObjectE
+    // @0x6a1820; qt_meta_stringdata_UnloadFilament @0x3dba18 (410B) /
+    // qt_meta_data_UnloadFilament @0x3dbbb4 (420B) /
+    // staticMetaObjectExtraData @0x3dbe74 (8B).
     static UnloadFilament *instUnloadFilament;
+    static const QMetaObject staticMetaObject;
     virtual ~UnloadFilament();
 };
 // ~ErrorDialog @0x002366e8 (416B, _ZN11ErrorDialogD1Ev, unbound).
