@@ -9,13 +9,17 @@
 // sec26 (.bss) = GuiderQrencode* (zero-init).
 
 /* Auto-scaffolded TU skeleton from STT_FILE 'guiderQrencode.cpp'
- * Total: 22 funcs (18,654 B), unmatched: 16 funcs
+ * Total: 22 funcs (18,654 B), unmatched: 15 funcs
+ * Sync note: convertToGrayImage (@0x0024066c, 348B) matched in
+ * src/firmwareexe/ff_batch9_utils_app.cpp (RELOC 348/348B,
+ * sourceless verdict-only toml row; see that TU header), so
+ * dropped from this skeleton; remaining entries stay unmatched
+ * scaffolds. Regenerate via `make import-firmwareexe-meta`.
  * LIBRARY attribution (2026-12-14): @0x32dc8 (68B LOCAL .part.0,
  * nm-verified) is libstdc++ (GCC 4.9.4) LIBRARY, never FUNCTION;
  * register only via `rebrew match-lib --archive libstdc++.a` in
- * toml-owning lane, never anchor as body. Remaining 15 rows are
- * first-party FUNCTION, not LIBRARY (incl. convertToGrayImage
- * @0x24066c, anchored in ff_batch9_utils_app.cpp, and
+ * toml-owning lane, never anchor as body. Remaining rows below
+ * are first-party FUNCTION, not LIBRARY (incl.
  * Ui_GuiderQrencode::setupUi @0x242b90 moc-generated WEAK).
  * createQrencode @0x241ee4 calls libqrencode 4.0.2 LIBRARY helpers
  * but is itself first-party; never retag it LIBRARY. */
@@ -56,10 +60,6 @@
 // ADDRESS: 0x00240068
 // SYMBOL: _ZN14GuiderQrencode12showUserNameEb
 // DEMANGLED: GuiderQrencode::showUserName(bool)  (1538 B)
-
-// ADDRESS: 0x0024066c
-// SYMBOL: _ZN14GuiderQrencode18convertToGrayImageERK6QImage
-// DEMANGLED: GuiderQrencode::convertToGrayImage(QImage const&)  (348 B)
 
 // ADDRESS: 0x002407c8
 // SYMBOL: _ZN14GuiderQrencode12showUserThumEb
