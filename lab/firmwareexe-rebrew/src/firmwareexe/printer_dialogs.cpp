@@ -114,11 +114,18 @@ enum ConnectionType {
 
 class QObject {
 public:
-    // Stock QObject slots 0-1 are ~QObject D1/D0 (metaObject/
-    // qt_metacast/qt_metacall are slot 2+ in real Qt and are not
-    // dispatched through this TU); spelling the destructor here
-    // matches flashforge_app_extra.cpp's stub and keeps slot
-    // numbering identical across scoped TUs.
+    // Stock Qt4 QObject slots (firmwareExe _ZTV* .rodata, e.g.
+    // _ZTV7HotPlug @0x3d8380, _ZTV19PrintCompleteDialog @0x3d88c8):
+    // slot0 metaObject, slot1 qt_metacast, slot2 qt_metacall,
+    // slot3 ~QObject D1/D2, slot4 ~QObject D0. The destructor-first
+    // spelling put D1/D0 at slots 0/1 and setVisible at slot 11
+    // (+0x2c) instead of stock slot 13 (+0x34) -- latent wrong-slot
+    // virtual dispatch; no body here calls metaObject/qt_metacall/
+    // delete through QObject, so codegen is unchanged (verified
+    // rebrew --no-promote). Pad virtuals named for the stock slots.
+    virtual const void *metaObject() const;
+    virtual void *qt_metacast(const char *name);
+    virtual int qt_metacall(int call, int id, void **args);
     virtual ~QObject();
     static bool connect(const QObject *sender, const char *signal,
                         const QObject *receiver, const char *member,
@@ -129,13 +136,8 @@ public:
 
 class QWidget : public QObject {
 public:
-    // Slots 2-12 are unnamed pad virtuals so setVisible lands on
-    // stock slot 13 (+0x34); names/numbering match
-    // flashforge_app_extra.cpp (v1..v11), not a per-TU v0..v12 set.
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
+    // Slots 5-12 are unnamed pad virtuals so setVisible lands on
+    // stock slot 13 (+0x34).
     virtual void v5();
     virtual void v6();
     virtual void v7();
@@ -143,6 +145,7 @@ public:
     virtual void v9();
     virtual void v10();
     virtual void v11();
+    virtual void v12();
     virtual void setVisible(bool visible); // vtable +0x34 (slot 13)
 
     bool close();
