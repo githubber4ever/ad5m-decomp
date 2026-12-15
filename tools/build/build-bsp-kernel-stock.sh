@@ -42,7 +42,8 @@ case "$build_id_mode" in
 esac
 if [[ "$build_id_mode" == "link" ]]; then
     [[ "$kernel_build_id" =~ ^[0-9a-fA-F]{40}$ ]] || die "KERNEL_BUILD_ID must be 40 hex characters (got: $kernel_build_id)"
-    kernel_build_id="${kernel_build_id,,}"
+    # ${var,,} is bash 4+; tr keeps this working on macOS bash 3.2.
+    kernel_build_id="$(printf '%s' "$kernel_build_id" | tr '[:upper:]' '[:lower:]')"
 fi
 [[ -n "${STOCK_UIMAGE:-}" ]] || die 'STOCK_UIMAGE must name the original uImage reference'
 stock_uimage=$(abs_path "$STOCK_UIMAGE")
@@ -126,8 +127,12 @@ for line in pins_lock.read_text().splitlines():
         if fields[0] in ('stock-kernel', 'stock-rtl8821cu', 'tina-bsp-kernel'):
             pins[fields[0]] = {'ref': fields[2], 'sha': fields[3], 'url': fields[4]}
 def digest(path):
+    # hashlib.file_digest is Python 3.11+; chunked read works on older python3.
+    _h = hashlib.sha256()
     with path.open('rb') as stream:
-        return hashlib.file_digest(stream, 'sha256').hexdigest()
+        for _chunk in iter(lambda: stream.read(1 << 20), b''):
+            _h.update(_chunk)
+    return _h.hexdigest()
 for name, path in (('stock-kernel', kernel), ('stock-rtl8821cu', wifi)):
     if digest(path) != pins[name]['sha']:
         raise SystemExit(f'{name}: source archive SHA-256 mismatch')
@@ -144,7 +149,20 @@ def extract(archive, destination, expected_root):
         if any(m.isfile() and Path(m.name).suffix in {'.o', '.a', '.ko', '.bin', '.elf'}
                for m in members):
             raise ValueError('prebuilt target member in source archive')
-        source.extractall(destination, filter='data')
+        # Reject link/device members outright so the no-filter fallback
+        # below cannot escape `destination` through a symlink/hardlink
+        # target. The pinned upstream tarballs have none; the 'data'
+        # filter would also reject them (cf. build-stock-optee.sh).
+        if any(m.issym() or m.islnk() or m.isdev() for m in members):
+            raise ValueError('link/device member in source archive')
+        # tarfile data filter needs Python 3.12+ (or security backport,
+        # 3.11.4+); older interpreters reject the kwarg. Member names
+        # and link targets are validated above, so the unfiltered
+        # fallback cannot escape `destination`.
+        try:
+            source.extractall(destination, filter='data')
+        except TypeError:
+            source.extractall(destination)
     return destination / expected_root
 out.mkdir()
 src = extract(kernel, out, 'longan-t113-linux-5.4-' + pins['stock-kernel']['ref'])
