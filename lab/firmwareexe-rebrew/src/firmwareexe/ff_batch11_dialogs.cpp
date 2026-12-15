@@ -1,7 +1,8 @@
 // Dialogs TU (class-grouped consolidation): bodies grouped by owning
 // class (section headers below give each class VA range; NetworkEth
-// ctor/dtor/setupUi are class-grouped ahead of its bound slots, so
-// the TU is class-grouped, not strictly VA-ascending);
+// is one class block in VA order -- bound slots first, then the
+// unbound ~NetworkEth/ctor/setupUi at their .symtab VAs -- and the
+// bound anchors overall read VA-ascending);
 // VA contiguity per class verified in firmwareExe .symtab. The 53
 // bound anchors read VA-ascending (Home 0x00060c3c .. GuiderWifi moc
 // 0x00271890, moc block 0x0026b038..0x00271890 at TU end after the
@@ -1221,9 +1222,76 @@ void Home::doTranslationLabel()
 
 
 // ================================================================
-// NetworkEth (unbound ctor/dtor/setupUi + bound slots below;
-// class range 0x0010b5b4-0x0010c7a4, see header)
+// NetworkEth (0x0010b5b4-0x0010c7a4, 4 bound functions + unbound
+// ~NetworkEth/NetworkEth ctor/Ui_NetworkEth::setupUi; one class
+// block in VA order, see TU header)
 // ================================================================
+
+// ADDRESS: FIRMWAREEXE 0x0010b5b4
+// SYMBOL: _ZN10NetworkEth14connectedStyleE7QString
+void NetworkEth::connectedStyle(QString ip)
+{
+    ui->connectStatus->setStyleSheet("border:0px;color:#FFFFFF;font:20px;");
+    ui->connectStatus->setIcon(QIcon(ICON_PATH + "settings/network/cicrle_green.png"));
+    ui->description->setStyleSheet("color: #FFFFFF;font: 18px;");
+    ui->connectStatus->setText(tr("Connected"));
+    ui->description->setText(tr("IP Address: ") + ip);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0010b7b8
+// SYMBOL: _ZN10NetworkEth17notConnectedStyleEv
+void NetworkEth::notConnectedStyle()
+{
+    ui->connectStatus->setStyleSheet("border:0px;color:#BBBBBB;font:20px;");
+    ui->connectStatus->setIcon(QIcon(ICON_PATH + "settings/network/cicrle.png"));
+    ui->description->setStyleSheet("color: #8EA2BF;font: 18px;");
+    ui->connectStatus->setText(tr("No connection"));
+    ui->description->setText(tr("Please plug the network cable into the\nethernet socket on the back of the printer."));
+}
+
+// ADDRESS: FIRMWAREEXE 0x0010b974
+// SYMBOL: _ZN10NetworkEth21changeConnectedStatusEv
+void NetworkEth::changeConnectedStatus()
+{
+    if (MainWindow::instMainWindow->getMainNetworkIp().length() > 5 &&
+        MainWindow::instMainWindow->getMainNetworkIp().length() <= 15) {
+        connectedStyle(MainWindow::instMainWindow->getMainNetworkIp().trimmed());
+    } else {
+        notConnectedStyle();
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x0010ba64
+// SYMBOL: _ZN10NetworkEth20on_switchEth_clickedEv
+void NetworkEth::on_switchEth_clicked()
+{
+    ffsdk::Singleton<CameraFacade>::instance()->clearCameraStreamer();
+    if (getConfigFile()->configFile()->getEthernetStatus()) {
+        getConfigFile()->configFile()->setEthernetStatus(false);
+        MainWindow::instMainWindow->setNetworkType(NetworkType_0);
+        system("killall udhcpc");
+        system("ipaddr flush dev eth0");
+        m_timer->stop();
+        notConnectedStyle();
+        MainWindow::instMainWindow->setMainNetworkIp("");
+        ui->switchEth->setIcon(QIcon(ICON_PATH + "settings/network/off.png"));
+    } else {
+        system("ipaddr flush dev wlan0");
+        system("ipaddr flush dev eth0");
+        getConfigFile()->configFile()->setWifiStationStatus(false);
+        getConfigFile()->configFile()->setWifiHotspotStatus(false);
+        getConfigFile()->configFile()->setEthernetStatus(true);
+        MainWindow::instMainWindow->setNetworkType(NetworkType_0);
+        MainWindow::instMainWindow->setMainNetworkIp("");
+        MainWindow::instMainWindow->m_wifi->wifiApStop();
+        MainWindow::instMainWindow->m_wifi->wifiStaStop();
+        MainWindow::instMainWindow->startConnectEth();
+        if (!m_timer->isActive()) {
+            m_timer->start();
+        }
+        ui->switchEth->setIcon(QIcon(ICON_PATH + "settings/network/on.png"));
+    }
+}
 
 // ~NetworkEth @0x0010bdd8 (432B, _ZN10NetworkEthD1Ev, no ADDRESS
 // anchor: unbound, cf. TU header).
@@ -1268,6 +1336,9 @@ NetworkEth::NetworkEth(QWidget *parent) : QDialog(parent), ui(new Ui_NetworkEth)
     }
 }
 
+// Ui_NetworkEth::retranslateUi (helper called by setupUi below; no
+// standalone .symtab symbol in firmwareExe -- inlined into
+// setupUi @0x0010c7a4 in stock, so no ADDRESS anchor).
 void Ui_NetworkEth::retranslateUi(QDialog *NetworkEth)
 {
     NetworkEth->setWindowTitle(QApplication::translate("NetworkEth", "Dialog", 0, QApplication::UnicodeUTF8));
@@ -1363,76 +1434,6 @@ void Ui_NetworkEth::setupUi(QDialog *NetworkEth)
 }
 
 // ================================================================
-// NetworkEth (0x0010b5b4-0x0010ba64, 4 functions)
-// ================================================================
-
-// ADDRESS: FIRMWAREEXE 0x0010b5b4
-// SYMBOL: _ZN10NetworkEth14connectedStyleE7QString
-void NetworkEth::connectedStyle(QString ip)
-{
-    ui->connectStatus->setStyleSheet("border:0px;color:#FFFFFF;font:20px;");
-    ui->connectStatus->setIcon(QIcon(ICON_PATH + "settings/network/cicrle_green.png"));
-    ui->description->setStyleSheet("color: #FFFFFF;font: 18px;");
-    ui->connectStatus->setText(tr("Connected"));
-    ui->description->setText(tr("IP Address: ") + ip);
-}
-
-// ADDRESS: FIRMWAREEXE 0x0010b7b8
-// SYMBOL: _ZN10NetworkEth17notConnectedStyleEv
-void NetworkEth::notConnectedStyle()
-{
-    ui->connectStatus->setStyleSheet("border:0px;color:#BBBBBB;font:20px;");
-    ui->connectStatus->setIcon(QIcon(ICON_PATH + "settings/network/cicrle.png"));
-    ui->description->setStyleSheet("color: #8EA2BF;font: 18px;");
-    ui->connectStatus->setText(tr("No connection"));
-    ui->description->setText(tr("Please plug the network cable into the\nethernet socket on the back of the printer."));
-}
-
-// ADDRESS: FIRMWAREEXE 0x0010b974
-// SYMBOL: _ZN10NetworkEth21changeConnectedStatusEv
-void NetworkEth::changeConnectedStatus()
-{
-    if (MainWindow::instMainWindow->getMainNetworkIp().length() > 5 &&
-        MainWindow::instMainWindow->getMainNetworkIp().length() <= 15) {
-        connectedStyle(MainWindow::instMainWindow->getMainNetworkIp().trimmed());
-    } else {
-        notConnectedStyle();
-    }
-}
-
-// ADDRESS: FIRMWAREEXE 0x0010ba64
-// SYMBOL: _ZN10NetworkEth20on_switchEth_clickedEv
-void NetworkEth::on_switchEth_clicked()
-{
-    ffsdk::Singleton<CameraFacade>::instance()->clearCameraStreamer();
-    if (getConfigFile()->configFile()->getEthernetStatus()) {
-        getConfigFile()->configFile()->setEthernetStatus(false);
-        MainWindow::instMainWindow->setNetworkType(NetworkType_0);
-        system("killall udhcpc");
-        system("ipaddr flush dev eth0");
-        m_timer->stop();
-        notConnectedStyle();
-        MainWindow::instMainWindow->setMainNetworkIp("");
-        ui->switchEth->setIcon(QIcon(ICON_PATH + "settings/network/off.png"));
-    } else {
-        system("ipaddr flush dev wlan0");
-        system("ipaddr flush dev eth0");
-        getConfigFile()->configFile()->setWifiStationStatus(false);
-        getConfigFile()->configFile()->setWifiHotspotStatus(false);
-        getConfigFile()->configFile()->setEthernetStatus(true);
-        MainWindow::instMainWindow->setNetworkType(NetworkType_0);
-        MainWindow::instMainWindow->setMainNetworkIp("");
-        MainWindow::instMainWindow->m_wifi->wifiApStop();
-        MainWindow::instMainWindow->m_wifi->wifiStaStop();
-        MainWindow::instMainWindow->startConnectEth();
-        if (!m_timer->isActive()) {
-            m_timer->start();
-        }
-        ui->switchEth->setIcon(QIcon(ICON_PATH + "settings/network/on.png"));
-    }
-}
-
-// ================================================================
 // NetworkStatic (0x0011185c-0x00112664, 4 functions; moc 0x0026b038 at TU end)
 // ================================================================
 
@@ -1503,7 +1504,8 @@ void NetworkStatic::openStaticSetting()
 }
 
 // ================================================================
-// LoadFilament (0x0011ab64-0x0011b7ac, 3 functions)
+// LoadFilament (0x0011ab64-0x0011b7ac, 3 bound functions + unbound
+// closeWidget candidate @0x0011b3e0 between initWidget/on_start)
 // ================================================================
 
 // ADDRESS: FIRMWAREEXE 0x0011ab64

@@ -1093,25 +1093,6 @@ void MainWindow::checkWifiSuccess(QString ssid)
     connectWifiSuccess();
 }
 
-// MainWindow::on_filament_clicked @0x00058e4c candidate (no anchor row: stock calls
-// QStringD1, Linaro -O2 inlines ~QString here; near-miss lane).
-void MainWindow::on_filament_clicked()
-{
-    if (Print::instPrint && !m_fanRunInit) {
-        QString msg = tr("Please pause the print.");
-        AutoCloseDialog::instAutoCloseDialog = new AutoCloseDialog(msg, 2, 0);
-        AutoCloseDialog::instAutoCloseDialog->show();
-        return;
-    }
-    pthread_mutex_lock(&m_pageMutex);
-    if (m_mainWidget != MAIN_WIDGET_FILAMENT) {
-        m_mainWidget = MAIN_WIDGET_FILAMENT;
-        changeMainwindow(MAIN_WIDGET_FILAMENT);
-        update();
-    }
-    pthread_mutex_unlock(&m_pageMutex);
-}
-
 // MainWindow::on_build_clicked @0x00058a94 candidate (no anchor row: stock calls
 // QStringD1, Linaro -O2 inlines ~QString here; near-miss lane).
 void MainWindow::on_build_clicked()
@@ -1157,6 +1138,25 @@ void MainWindow::on_settings_clicked()
     if (m_mainWidget != MAIN_WIDGET_SETTINGS) {
         m_mainWidget = MAIN_WIDGET_SETTINGS;
         changeMainwindow(MAIN_WIDGET_SETTINGS);
+        update();
+    }
+    pthread_mutex_unlock(&m_pageMutex);
+}
+
+// MainWindow::on_filament_clicked @0x00058e4c candidate (no anchor row: stock calls
+// QStringD1, Linaro -O2 inlines ~QString here; near-miss lane).
+void MainWindow::on_filament_clicked()
+{
+    if (Print::instPrint && !m_fanRunInit) {
+        QString msg = tr("Please pause the print.");
+        AutoCloseDialog::instAutoCloseDialog = new AutoCloseDialog(msg, 2, 0);
+        AutoCloseDialog::instAutoCloseDialog->show();
+        return;
+    }
+    pthread_mutex_lock(&m_pageMutex);
+    if (m_mainWidget != MAIN_WIDGET_FILAMENT) {
+        m_mainWidget = MAIN_WIDGET_FILAMENT;
+        changeMainwindow(MAIN_WIDGET_FILAMENT);
         update();
     }
     pthread_mutex_unlock(&m_pageMutex);
