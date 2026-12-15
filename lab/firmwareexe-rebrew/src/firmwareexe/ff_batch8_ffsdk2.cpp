@@ -24,7 +24,14 @@
 // checkThreadFunc here because rebrew's anchor binding matches
 // the qualified definition form (verified: in-namespace form
 // drops 0x002cde2c/0x002d2648 with anchor-names-another-function
-// warnings).
+// warnings). Consolidation 2026-12-15 (this lane): the residual
+// ffupserver/CloudClient/NetworkManager declarations below are
+// now hoisted into one block above the first residual body
+// (same pattern as the ffsdk block above), so residuals read as
+// one VA-ordered segment; bodies, VA anchors and flags unchanged.
+// Verified: `rebrew source rehome` refuses these C++ methods and
+// the new canonical TU paths are outside this lane's writable
+// scope, so no VA moves across files.
 // Consolidation note (verified 2026-12-15): 15/15 toml rows
 // flag-homogeneous -O0 -std=gnu++11 (13 anchored here + 2
 // generated D0). Intra-file consolidation done: ffsdk::
@@ -434,7 +441,17 @@ typedef char ffsdk2_assert_statusdetail_cur[(offsetof(StatusDetail, curTemps) ==
 typedef char ffsdk2_assert_statusdetail_target[(offsetof(StatusDetail, targetTemps) == 0x50) ? 1 : -1];
 typedef char ffsdk2_assert_writebuffer_size[(sizeof(WriteBuffer) == 0x0c) ? 1 : -1];
 
-class NetworkManager;
+// ----- NetworkManager.cpp (::NetworkManager run, VA 0x002caa80) -----
+// Distinct original TU from the ffupserver::NetworkManager run
+// @0x002d2648 below; shared WriteBuffer spelling (see header
+// residual banner) is declared once here for both runs. Full
+// declaration hoisted above CloudClient (formerly an fwd-only
+// `class NetworkManager;` here with the definition at the body
+// below); declaration emits no code, body/VA unchanged.
+class NetworkManager {
+public:
+    static size_t write_func_common(void *ptr, size_t size, size_t nmemb, void *userdata);
+};
 
 class CloudClient {
 public:
@@ -483,15 +500,7 @@ int CloudClient::run()
     return 0;
 }
 
-// ----- NetworkManager.cpp (::NetworkManager run, VA 0x002caa80) -----
-// Distinct original TU from the ffupserver::NetworkManager run
-// @0x002d2648 below; shared WriteBuffer spelling (see header
-// residual banner) is declared once here for both runs.
-class NetworkManager {
-public:
-    static size_t write_func_common(void *ptr, size_t size, size_t nmemb, void *userdata);
-};
-
+// ----- NetworkManager.cpp body (::NetworkManager declaration hoisted above) -----
 // ADDRESS: FIRMWAREEXE 0x002caa80
 // SYMBOL: _ZN14NetworkManager17write_func_commonEPvjjS0_
 size_t NetworkManager::write_func_common(void *ptr, size_t size, size_t nmemb, void *userdata)
@@ -699,7 +708,8 @@ namespace ffupserver {
 
 // NetworkManager.cpp (second run; distinct original TU from the
 // ::NetworkManager write_func_common @0x002caa80 above -- do not
-// merge the two NetworkManager spellings).
+// merge the two NetworkManager spellings). Declaration hoisted
+// above the body (formerly inline above this body); no VA moved.
 class NetworkManager {
 public:
     static size_t write_func_common(void *ptr, size_t size, size_t nmemb, void *userdata);

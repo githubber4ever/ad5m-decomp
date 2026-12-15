@@ -30,7 +30,15 @@
 // ff_batch11_dialogs.cpp (real-Qt + -ffunction-sections flags)
 // would mix flag sets and needs rebrew rehome of their rows
 // writing rebrew-functions.toml -- outside this lane's
-// writable scope. Bodies stay put.
+// writable scope. Bodies stay put. Intra-file consolidation
+// (verified this lane): all stub-Qt declarations (QObjectData/
+// QObject/widgets/Ui::Keyboard/Keyboard) already sit in one
+// block above the first anchored body, and the moc bodies sit
+// under one banner in VA order (qt_static_metacall between
+// metaObject and sendData, unanchored to avoid duplicate-VA
+// against its sourceless toml row); no declaration or body was
+// scattered, so no move was needed beyond this note. Cross-file
+// sibling absorption still needs the toml rehome above.
 
 struct QMetaObject {
     const QMetaObject *superdata;

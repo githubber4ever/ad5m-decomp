@@ -80,7 +80,11 @@
 // grouping is the maximal safe consolidation until a toml-scoped
 // lane rehomes CrashBacktrace first. No VA moved this run;
 // bodies unchanged. Re-verified by direct Linaro 4.9.4 compile:
-// all 14 anchors present at stock sizes.
+// all 14 anchors present at stock sizes. Re-probed 2026-12-15
+// (this run): same CrashBacktrace/moc_selectDialog plans still
+// need toml writes + new TU paths outside this lane's scope
+// (`rehome --dry-run` to new TU: "is not a file"); sections 1-5
+// stay. Verified this run: 14/14 RELOC.
 
 // ============================================================
 // Section 1: CrashBacktrace TU — writeCrashToFd (0x000cd1c4, 190B) +
