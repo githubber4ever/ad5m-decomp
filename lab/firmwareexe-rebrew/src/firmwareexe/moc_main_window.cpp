@@ -6,7 +6,8 @@
 // moc_meta_object.cpp @0x002666a0, qt_metacall in moc_metacall.cpp) or
 // with main_window.cpp app bodies -- they are separate generated moc
 // TUs with per-TU stub layouts, and a body move needs a rebrew rebind
-// with binary+toolchain (rebrew source rehome).
+// with binary+toolchain (rebrew source rehome). STT_FILE original is
+// moc_mainWindow.cpp; VA block already grouped here.
 
 class QObject;
 struct QMetaObject {

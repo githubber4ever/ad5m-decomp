@@ -19,6 +19,10 @@
 // anchored copy in moc_metacall.cpp (0x26b4c4) but is load-bearing:
 // removing it makes qt_static_metacall unused, both anchors fail.
 // (verified by rebrew test probe; keep until rehome moves together)
+// Consolidation lane 2026-12-15: header already names the
+// STT_FILE original moc_unloadFilament.cpp (planner target
+// moc_unload_filament.cpp); renaming needs a toml rehome write
+// (out of scope) and rehome refuses C++ methods. No body moved.
 struct QMetaObject {
     // Stock OBJECT size 16: {superdata, stringdata, data, extradata}
     // (moc_language.cpp Language precedent; Qt 4.8.6 qobjectdefs.h).

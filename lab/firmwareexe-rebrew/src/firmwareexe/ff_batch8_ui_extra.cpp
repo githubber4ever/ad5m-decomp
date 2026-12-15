@@ -38,6 +38,14 @@
 // source-dir dry-runs (zlib 29/-O3, libqrencode 32/-O2, librtmp 56/-O2, paho-mqtt-c
 // 156/-O3 -fPIC -- all already LIBRARY) touch none of this TU's VAs. Do not hand-edit toml;
 // LIBRARY registration is match-lib --apply in toml lane only.
+// Consolidation lane 2026-12-15 (scoped files only): per-class
+// banners below now name STT_FILE originals (mainwindow.cpp /
+// settings.cpp / print.cpp); no body, anchor, flag, or order
+// changed, so 5 anchored rows stay 5 RELOC. Cross-file moves
+// remain blocked: rehome probes refuse stub-Qt bodies (dest
+// TUs are Qt-include / plain -O2 with different cflags) and
+// binding rebind refuses out-of-root paths; toml is out of
+// scope. Banners only; keep mixed TU.
 // Minimal QWidget/QObject stubs below (no Qt headers): stock
 // FlashClient cflags include a Qt path, but this TU's five bound
 // rows are stub-Qt; mixing Qt headers in changed their codegen.
@@ -100,7 +108,7 @@ public:
 class QDialog : public QWidget {};
 
 // ============================================================
-// MainWindow
+// MainWindow (mainwindow.cpp)
 // ============================================================
 
 namespace ffsdk {
@@ -398,7 +406,7 @@ void MainWindow::setPrinterStatus(bool busy, bool paused)
 }
 
 // ============================================================
-// Settings::closeAllWidget
+// Settings::closeAllWidget (settings.cpp)
 // ============================================================
 
 // Target Settings::closeAllWidget (0x7c1b4) loads eight 4B GLOBAL
@@ -458,7 +466,7 @@ void Settings::closeAllWidget()
     if (ShowCameraPicture::instShowCameraPicture) { ShowCameraPicture::instShowCameraPicture->close(); ShowCameraPicture::instShowCameraPicture = 0; }
 }
 // ============================================================
-// Print
+// Print (print.cpp)
 // ============================================================
 
 // Member offsets per ff_batch11_print_wifi.cpp / print_ui.cpp:

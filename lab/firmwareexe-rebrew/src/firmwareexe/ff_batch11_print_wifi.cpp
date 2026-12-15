@@ -413,7 +413,7 @@ void WIFINAMESPACE::Wifi::qt_static_metacall(QObject *_o, QMetaObject::Call _c, 
 }
 
 // ============================================================
-// HotPlug
+// HotPlug (hotPlug.cpp)
 // ============================================================
 
 // Canonical spellings DEV_ADD/DEV_REMOVE per ff_batch11_mainwindow.cpp,
@@ -475,7 +475,7 @@ void HotPlug::slot_mountfailed()
 }
 
 // ============================================================
-// PreBuild
+// PreBuild (preBuild.cpp)
 // ============================================================
 
 // Canonical ShowFilesFromWhere (include/classes/ShowFileList.h /
@@ -609,7 +609,7 @@ void PreBuild::on_btnBoxLevel_clicked()
 }
 
 // ============================================================
-// ShowFileList
+// ShowFileList (showFileList.cpp)
 // ============================================================
 
 enum Icon_Type {
@@ -898,7 +898,7 @@ void ShowFileList::on_listChara_clicked()
 
 
 // ============================================================
-// PlayCameraVideo & NetworkWifi
+// PlayCameraVideo (playCameraVideo.cpp)
 // ============================================================
 
 class WaitMovieDialog : public QDialog {
@@ -961,6 +961,9 @@ void PlayCameraVideo::slot_copyFail()
     oneButtonDialogShow(Icon_Type_Error, tr("Copy failed, please try again."));
 }
 
+// ============================================================
+// NetworkWifi (networkWifi.cpp)
+// ============================================================
 
 class NetworkWifi : public QDialog {
 public:
@@ -1126,7 +1129,7 @@ void NetworkWifi::hideOneLableDialog()
 
 
 // ============================================================
-// ShowCameraPicture
+// ShowCameraPicture (showCameraPicture.cpp)
 // ============================================================
 
 // Canonical names per camera_ui.cpp ShowCameraImageVideo
@@ -1278,7 +1281,7 @@ void ShowCameraPicture::showAlbumInfo()
 }
 
 // ============================================================
-// Print
+// Print (print.cpp) + moc_print block
 // ============================================================
 
 class AutoCloseDialog : public QDialog {
@@ -1724,6 +1727,18 @@ void Print::slot_beforeM114(QString file)
 // within the Print cluster, --ffunction-sections per-function
 // compile keeps every row 4 EXACT + 40 RELOC identical (verified
 // by rebrew test; see header).
+// Consolidation lane 2026-12-15 (scoped files only): class banners
+// split the former joint PlayCameraVideo/NetworkWifi banner into
+// per-class banners naming STT_FILE originals (playCameraVideo.cpp /
+// networkWifi.cpp / showCameraPicture.cpp / print.cpp+moc_print /
+// HttpCmdManager.cpp); no body, anchor, flag, or order changed, so
+// 44 anchored rows stay 4 EXACT + 40 RELOC. Cross-file moves remain
+// blocked: source rehome 0xdc4ec refuses (does not define
+// WIFINAMESPACE::WifiInfo::ssid), same-file :ssid form also refuses,
+// source binding rebind refuses outside discovery roots, 8 file-less
+// rows have no file= to retarget; dest TUs (wifi_info stub-Qt -O2,
+// print_ui plain -O2) carry incompatible cflags vs this
+// -O2 -ffunction-sections Qt-include TU. Banners only; keep mixed TU.
 
 // Signal emitter bodies (moc_print.cpp, unanchored here: owned by
 // print_ui.cpp; defined so -O2 inlines activate() into
@@ -1885,7 +1900,7 @@ void Print::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void 
 }
 
 // ============================================================
-// HttpCmdManager
+// HttpCmdManager (HttpCmdManager.cpp)
 // ============================================================
 
 // Layout mirrors ff_batch10_net_cloud.cpp HttpCmdManager:
