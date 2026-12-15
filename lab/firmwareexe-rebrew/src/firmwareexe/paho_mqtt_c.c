@@ -365,6 +365,7 @@ _Static_assert(offsetof(ClientsObj, net.socket) == 0x1c, "Clients net.socket");
 _Static_assert(offsetof(ClientsObj, inboundMsgs) == 96, "Clients inbound");
 _Static_assert(offsetof(ClientsObj, context) == 148, "Clients context");
 
+/* Original TU: MQTTAsyncUtils.c (STT_FILE cluster 0x382284-0x385af0). */
 // ADDRESS: FIRMWAREEXE 0x00382284
 int clientSockCompare(void *a, void *b)
 {
@@ -394,7 +395,9 @@ int cmdMessageIDCompare(void *a, void *b)
 #define MQTTASYNC_SUCCESS_VALUE 0
 #define MQTTASYNC_FAILURE_VALUE -1
 #define PAHO_MEMORY_ERROR_VALUE -99
-extern void *TreeRemoveKeyIndex(Tree *aTree, void *key, int index);
+/* MQTTAsyncUtils.c cross-TU decls (definitions in owning TUs below
+ * or sourceless LIBRARY; TreeRemoveKeyIndex is Tree.c internal,
+ * grouped at its TreeAddByIndex decl in the Tree.c cluster). */
 extern void StackTrace_entry(const char *name, int line, int level);
 extern void StackTrace_exit(const char *name, int line, void *rc, int level);
 extern void myfree(char *file, int line, void *p);
@@ -402,6 +405,7 @@ extern void *mymalloc(char *file, int line, size_t size);
 extern void MQTTProperties_free(MQTTPropertiesObj *props);
 extern MQTTPropertiesObj MQTTProperties_copy(const MQTTPropertiesObj *props);
 extern ListElement *ListFindItem(List *aList, void *data, int (*compare)(void *, void *));
+extern void Log(int level, int loglevel, const char *fmt, ...);
 /* Forward decls: definitions below at their VA anchors; the
  * VA-ordered cluster above them (writeContinue/emptyMessageQueue/
  * NULLPublish*) calls both. Attribute-free decls emit no code. */
@@ -500,7 +504,7 @@ typedef struct {
     void *pclear_fn;
     void *pcontainskey_fn;
 } PersistenceObj;
-extern void Log(int level, int loglevel, const char *fmt, ...);
+/* Log decl consolidated with MQTTAsyncUtils cross-TU decls above. */
 
 /* Stock isra clone: call sites pass &qcmd->client (qcmd+80) and
  * &qcmd->seqno (qcmd+84) after IPC splitting of the upstream
@@ -739,7 +743,7 @@ exit:
     return rc;
 }
 
-
+/* Original TU: MQTTTime.c (cluster 0x386c1c-0x386cd0). */
 // ADDRESS: FIRMWAREEXE 0x00386c1c
 struct timeval MQTTTime_start_clock(void)
 {
@@ -784,6 +788,7 @@ uint64_t MQTTTime_elapsed(struct timeval milliseconds)
     return (uint64_t)MQTTTime_difftime(MQTTTime_start_clock(), milliseconds);
 }
 
+/* Original TU: MQTTProtocolClient.c (messageIDCompare @0x386d30). */
 // ADDRESS: FIRMWAREEXE 0x00386d30
 int messageIDCompare(void *a, void *b)
 {
@@ -791,6 +796,7 @@ int messageIDCompare(void *a, void *b)
     return m->msgid == *(int *)b;
 }
 
+/* Original TU: Clients.c (cluster 0x388954-0x388964). */
 // ADDRESS: FIRMWAREEXE 0x00388954
 int clientIDCompare(void *a, void *b)
 {
@@ -805,6 +811,7 @@ int clientSocketCompare(void *a, void *b)
     return client->net.socket == *(int *)b;
 }
 
+/* Original TU: MQTTPacket.c (cluster 0x38bb9c-0x38c788). */
 // ADDRESS: FIRMWAREEXE 0x0038bb9c
 int readInt(char **pptr)
 {
@@ -940,6 +947,7 @@ exit:
     return len;
 }
 
+/* Original TU: Socket.c (cluster 0x38d2e4-0x38dc60). */
 // ADDRESS: FIRMWAREEXE 0x0038d2e4
 int cmpfds(const void *p1, const void *p2)
 {
@@ -960,6 +968,7 @@ void Socket_clearPendingWrite(int socket)
     (void)socket;
 }
 
+/* Original TU: SocketBuffer.c (cluster 0x392958-0x392968). */
 // ADDRESS: FIRMWAREEXE 0x00392958
 int socketcompare(void *a, void *b)
 {
@@ -972,6 +981,7 @@ int pending_socketcompare(void *a, void *b)
     return *(int *)a == *(int *)b;
 }
 
+/* Original TU: LinkedList.c (cluster 0x393148-0x393744). */
 // ADDRESS: FIRMWAREEXE 0x00393148
 void ListAppendNoMalloc(List *aList, void *content, ListElement *newel, size_t size)
 {
@@ -1005,8 +1015,9 @@ int intcompare(void *a, void *b)
     return *(int *)a == *(int *)b;
 }
 
-// Upstream b64_size_t is unsigned int (Base64.h:26); identical to
-// size_t on ARM32, spelled exactly here.
+/* Original TU: Base64.c (Base64_decodeLength @0x394610). Upstream
+ * b64_size_t is unsigned int (Base64.h:26); identical to size_t on
+ * ARM32, spelled exactly here. */
 // ADDRESS: FIRMWAREEXE 0x00394610
 unsigned int Base64_decodeLength(const char *in, unsigned int in_len)
 {
@@ -1019,6 +1030,7 @@ unsigned int Base64_decodeLength(const char *in, unsigned int in_len)
     return (in_len / 4 * 3) - pad;
 }
 
+/* Original TU: Heap.c (ptrCompare @0x396260). */
 // ADDRESS: FIRMWAREEXE 0x00396260
 int ptrCompare(void *a, void *b, int value)
 {
@@ -1028,6 +1040,7 @@ int ptrCompare(void *a, void *b, int value)
     return (a > b) ? -1 : (a == b) ? 0 : 1;
 }
 
+/* Original TU: Tree.c (cluster 0x396a28-0x39759c). */
 // ADDRESS: FIRMWAREEXE 0x00396a28
 int isRed(Node *aNode)
 {
@@ -1058,8 +1071,9 @@ void TreeRotate(Tree *aTree, Node *curnode, int direction, int index)
     other->child[direction] = curnode;
     curnode->parent = other;
 }
-extern void *TreeAddByIndex(Tree *aTree, void *content, size_t size, int index);
 
+/* Tree.c internal (upstream Tree.c:42 prov/210 def, TreeAdd cluster). */
+extern void *TreeAddByIndex(Tree *aTree, void *content, size_t size, int index);
 // ADDRESS: FIRMWAREEXE 0x00396da8
 void *TreeAdd(Tree *aTree, void *content, size_t size)
 {
@@ -1160,6 +1174,8 @@ Node *TreeNextElement(Tree *aTree, Node *curnode)
     return curnode;
 }
 
+/* Tree.c internal (upstream Tree.c prov; TreeRemoveKey tail-call). */
+extern void *TreeRemoveKeyIndex(Tree *aTree, void *key, int index);
 // Stock 4B is the linker-relaxed short tail branch to
 // TreeRemoveKeyIndex @0x3974ec (movs r2,#0; b.n). Verbatim
 // upstream tail-call assembles b.w (6B object, JUMP24 reloc)
