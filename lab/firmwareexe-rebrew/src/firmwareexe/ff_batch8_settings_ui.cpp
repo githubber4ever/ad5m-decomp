@@ -65,6 +65,14 @@
 // --apply from this TU. OrcaServer signals consumed here
 // (Print::connectOrcaServer @0x0012f024) are first-party
 // FlashForge code (OrcaServer.h contract), not LIBRARY.
+// Consolidation probe 2026-12-15 (lane 15, rebrew 6.154.0):
+// same-file `rebrew source rehome 0x00046b6c=src/firmwareexe/
+// ff_batch8_settings_ui.cpp --dry-run` is refused (`does not
+// define MainWindow::showGuiderWidget`), so splitting blocks
+// into stock-named TUs (mainWindow/home/showFileList/settings/
+// SerialObject/networkWifi/print/nimManager/uncompressPrint)
+// needs binding-owned destinations + toml rehome, out of scope
+// here; blocks stay grouped class-owned as above.
 
 struct QMetaObject {
     // Binary staticMetaObject objects are 16B .rodata (e.g.

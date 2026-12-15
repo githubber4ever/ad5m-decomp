@@ -21,7 +21,12 @@
 // 0x1e53e4-0x1e5850). All blocks share the per-function -O2 Qt flags
 // recorded in rebrew-functions.toml; moc_* units stay separate.
 // Consolidation audit (2026-12-13, flags re-checked; updated
-// 2026-12-14): Settings::showStepDetail 0x79b20 (ff_batch8_final_o2.cpp,
+// 2026-12-15, lane 15): probe `rebrew source rehome
+// 0x00075674=src/firmwareexe/ff_batch11_kb_temp.cpp --dry-run`
+// (rebrew 6.154.0) is refused (`does not define
+// Settings::doTranslationLabel`), confirming rehome cannot
+// resolve C++ qualified definitions even to the current file.
+// Settings::showStepDetail 0x79b20 (ff_batch8_final_o2.cpp,
 // VA-interior to Settings block above; -O2 stub-Qt flags there vs
 // real-Qt -ffunction-sections here, so not flag-compatible) and
 // Keyboard::on_hidePasswd_{pressed,released} 0xe56b8/0xe56bc

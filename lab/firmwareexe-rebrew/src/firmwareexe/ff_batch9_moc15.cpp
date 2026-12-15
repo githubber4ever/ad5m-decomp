@@ -34,12 +34,16 @@
 // cannot be folded in here. Declaration-only NetworkMode views also
 // exist in settings_ui.cpp (pad + instNetworkMode, ctor declared) and,
 // header-comment only, ff_batch8_settings_ui.cpp (no NetworkMode
-// declaration or body there). Consolidation re-verified 2026-12-14:
-// no function can move between these files without editing the
-// out-of-scope owners and rebinding in rebrew-functions.toml
-// (rehome refuses C++ methods; rebind refuses .cpp -- see
+// declaration or body there). Consolidation re-verified 2026-12-15
+// (lane 15, rebrew 6.154.0): no function can move between these
+// files without editing the out-of-scope owners and rebinding in
+// rebrew-functions.toml. Probe: same-file `rebrew source rehome
+// 0x00270304=src/firmwareexe/ff_batch9_moc15.cpp --dry-run` is
+// refused (`does not define NetworkMode::qt_static_metacall`),
+// confirming rehome cannot resolve the C++ qualified definition
+// even to its current file (rebind refuses .cpp -- see
 // ff_batch8_singletons.cpp header), so the split is retained.
-// STT_FILE audit 2026-12-14: tu-coverage.txt moc_networkMode.cpp
+// STT_FILE audit 2026-12-15: tu-coverage.txt moc_networkMode.cpp
 // (5/6, 282B) is the sole stock TU for both anchored VAs
 // (0x270304/0x27031c, -O2 project-default, no per-row pin) --
 // already the class-owned moc fragment; the remaining moc trio
