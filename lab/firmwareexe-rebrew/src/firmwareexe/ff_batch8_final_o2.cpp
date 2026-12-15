@@ -151,6 +151,7 @@ public:
         : x1(left), y1(top), x2(left + width - 1), y2(top + height - 1) {}
 };
 
+class QByteArray;
 class QString {
 public:
     // Data layout per qstring.h (ref first); shared_null is the
@@ -213,6 +214,7 @@ public:
     // stock; DatetimeToString's return still uses hidden-pointer
     // form (non-trivial dtor either way).
     ~QString() { if (!d->deref()) free(d); }
+    QByteArray toLocal8Bit() const;
     static void free(Data *data);
     static void *fromAscii_helper(const char *str, int size);
     static QString fromAscii(const char *str, int size = -1);
@@ -240,6 +242,74 @@ public:
 };
 
 enum QtMsgType { QtDebugMsg, QtWarningMsg, QtCriticalMsg, QtFatalMsg, QtSystemMsg };
+void qt_message_output(QtMsgType t, const char *s);
+void qFree(void *ptr);
+class QByteArray {
+public:
+    struct Data {
+        struct Ref {
+            int v;
+            __attribute__((always_inline)) inline bool deref() {
+            register int newValue;
+            register int result;
+            asm volatile("0:\n"
+                         "ldrex %[newValue], [%[_q_value]]\n"
+                         "sub %[newValue], %[newValue], #1\n"
+                         "strex %[result], %[newValue], [%[_q_value]]\n"
+                         "teq %[result], #0\n"
+                         "bne 0b\n"
+                         : [newValue] "=&r" (newValue),
+                           [result] "=&r" (result),
+                           "+m" (v)
+                         : [_q_value] "r" (&v)
+                         : "cc", "memory");
+            return newValue != 0;
+            }
+        };
+        Ref ref;
+        int alloc, size;
+        char *data;
+        char array[1];
+        __attribute__((always_inline)) inline bool deref() {
+            register int newValue;
+            register int result;
+            asm volatile("0:\n"
+                         "ldrex %[newValue], [%[_q_value]]\n"
+                         "sub %[newValue], %[newValue], #1\n"
+                         "strex %[result], %[newValue], [%[_q_value]]\n"
+                         "teq %[result], #0\n"
+                         "bne 0b\n"
+                         : [newValue] "=&r" (newValue),
+                           [result] "=&r" (result),
+                           "+m" (ref)
+                         : [_q_value] "r" (&ref)
+                         : "cc", "memory");
+            return newValue != 0;
+        }
+        __attribute__((always_inline)) inline bool ref_atomic() {
+            register int newValue;
+            register int result;
+            asm volatile("0:\n"
+                         "ldrex %[newValue], [%[_q_value]]\n"
+                         "add %[newValue], %[newValue], #1\n"
+                         "strex %[result], %[newValue], [%[_q_value]]\n"
+                         "teq %[result], #0\n"
+                         "bne 0b\n"
+                         : [newValue] "=&r" (newValue),
+                           [result] "=&r" (result),
+                           "+m" (ref)
+                         : [_q_value] "r" (&ref)
+                         : "cc", "memory");
+            return newValue != 0;
+        }
+    };
+    Data *d;
+    void realloc(int size);
+    void detach() { if (d->ref.v != 1 || d->data != d->array) realloc(d->size); }
+    ~QByteArray() { if (!d->ref.deref()) qFree(d); }
+    char *data() { detach(); return d->data; }
+    const char *data() const { return d->data; }
+};
 
 // QDebug stub adapted from ff_batch10_small.cpp canonical (plain
 // inline Stream ctor + operators): the
@@ -260,7 +330,14 @@ public:
     // Inline dtor verbatim from real qdebug.h: stock DownLoadFile
     // ctor/dtor inline the Stream refcount dec + conditional
     // delete in the mainline (16c2e4/16c30c) and EH landings.
-    ~QDebug() { if (!--stream->ref) delete stream; }
+    ~QDebug() {
+        if (!--stream->ref) {
+            if (stream->message_output) {
+                qt_message_output(stream->type, stream->buffer.toLocal8Bit().data());
+            }
+            delete stream;
+        }
+    }
     inline QDebug &maybeSpace() { if (stream->space) stream->ts << ' '; return *this; }
     inline QDebug &operator<<(const char *t) { stream->ts << QString::fromAscii(t); return maybeSpace(); }
     inline QDebug &operator<<(bool t) { stream->ts << (t ? "true" : "false"); return maybeSpace(); }
@@ -756,7 +833,7 @@ public:
 // SYMBOL: _ZN12DownLoadFileD1Ev
 DownLoadFile::~DownLoadFile()
 {
-    qDebug() << "../source/common/DownLoadFile.cpp" << __func__;
+    qDebug() << "../source/common/DownLoadFile.cpp" << "~DownLoadFile";
     pthread_mutex_destroy(&m_timeoutMtx);
     pthread_mutex_destroy(&m_connectMtx);
     pthread_mutex_destroy(&m_fileMtx);

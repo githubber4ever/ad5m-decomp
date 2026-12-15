@@ -53,6 +53,7 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <string>
+#include <ctype.h>
 #include <map>
 #include <pthread.h>
 
@@ -784,4 +785,47 @@ void Config::setUpdateTestEnv(bool v)
 // file/symbol/size instead (cf. ff_batch9_qwidget_thunks.cpp).
 ServerListener::~ServerListener()
 {
+}
+
+class UrlSaveBase64 {
+public:
+    static const std::string g_Base64Chars;
+    static void base64Decode(const std::string &in, std::string &out);
+};
+const std::string UrlSaveBase64::g_Base64Chars =
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+// ADDRESS: FIRMWAREEXE 0x0020f688
+// SYMBOL: _ZN13UrlSaveBase6412base64DecodeERKSsRSs
+void UrlSaveBase64::base64Decode(const std::string &in, std::string &out)
+{
+    out.assign("", 0);
+    int count = 0;
+    char tmp[3];
+    char buf[4];
+    size_t len = in.size();
+    for (size_t i = 0; i < len; ++i) {
+        char c = in[i];
+        if (c == '=') break;
+        if (!isalnum(c) && (c & 0xfb) != 0x2b) break;
+        buf[count++] = c;
+        if (count == 4) {
+            for (int j = 0; j < 4; ++j)
+                buf[j] = g_Base64Chars.find(buf[j], 0);
+            tmp[0] = (buf[0] << 2) | ((unsigned char)buf[1] >> 4);
+            tmp[1] = (((unsigned char)buf[1] & 0xf) << 4) | ((unsigned char)buf[2] >> 2);
+            tmp[2] = (((unsigned char)buf[2] << 6) | (unsigned char)buf[3]);
+            for (int j = 0; j < 3; ++j) out.push_back(tmp[j]);
+            count = 0;
+        }
+    }
+    if (count == 0) return;
+    for (int j = count; j < 4; ++j) buf[j] = 0;
+    for (int j = 0; j < 4; ++j)
+        buf[j] = g_Base64Chars.find(buf[j], 0);
+    if (count == 1) return;
+    tmp[0] = (buf[0] << 2) | ((unsigned char)buf[1] >> 4);
+    tmp[1] = (((unsigned char)buf[1] & 0xf) << 4) | ((unsigned char)buf[2] >> 2);
+    tmp[2] = (((unsigned char)buf[2] << 6) | (unsigned char)buf[3]);
+    for (int j = 0; j < 3; ++j) out.push_back(tmp[j]);
 }
