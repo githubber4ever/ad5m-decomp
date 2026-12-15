@@ -101,13 +101,53 @@ public:
 #endif
 
 #if !(defined(__has_include) && __has_include(<QtCore/QString>) && __has_include(<QtCore/QObject>) && __has_include(<QtGui/QWidget>) && __has_include(<QtGui/QDialog>) && __has_include(<QtGui/QToolButton>))
-class QWidget {
+// Qt 4.8.6 QMetaObject is 16B (superdata/stringdata/data/extradata);
+// stock _ZN<cls>16staticMetaObjectE symbols are size 16 in .rodata
+// (cf. ff_batch10_ui_core.cpp stub).
+struct QMetaObject {
+    const QMetaObject *superdata;
+    const char *stringdata;
+    const unsigned int *data;
+    const void *extradata;
+    enum Call { InvokeMetaMethod = 0, ReadProperty = 1, WriteProperty = 2,
+                ResetProperty = 3, QueryPropertyDesignable = 4,
+                QueryPropertyScriptable = 5, QueryPropertyStored = 6,
+                QueryPropertyEditable = 7, QueryPropertyUser = 8,
+                CreateInstance = 9 };
+};
+
+class QEvent;
+class QTimerEvent;
+class QChildEvent;
+class QObject {
 public:
-    // Real Qt QWidget is polymorphic (QObject vptr): sibling stubs
-    // (ff_batch8_ui_dialogs.cpp/printer_dialogs.cpp) carry the vptr, so
-    // sizeof(QDialog)==4 here too. Non-polymorphic stub made
-    // sizeof(QDialog)==1, diverging from every sibling TU's layout;
-    // pad below is base-relative so m_temp/m_type offsets are unchanged.
+    // Stock Qt 4.8.6 vtable order (_ZTV14SelectFilament @0x3db628
+    // 264B/.rodata, slots 0/1/2 = metaObject/qt_metacast/qt_metacall,
+    // slots 3/4 = D1/D0; ff_batch8_ui_dialogs.cpp canonical stub):
+    // former ~QWidget-only stub put D1/D0 at slots 0/1, shifting
+    // every inherited virtual by -3. The 8 QObject event fillers
+    // (slots 5..12) then put QWidget::setVisible at stock slot 13.
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual ~QObject();
+    virtual bool event(QEvent *);
+    virtual bool eventFilter(QObject *, QEvent *);
+    virtual void timerEvent(QTimerEvent *);
+    virtual void childEvent(QChildEvent *);
+    virtual void customEvent(QEvent *);
+    virtual void connectNotify(const char *);
+    virtual void disconnectNotify(const char *);
+    void *d_ptr;
+    QObject(QObject *parent = 0);
+};
+
+class QWidget : public QObject {
+public:
+    // Stock slot 12 is QWidget::devType, slot 13 setVisible (+0x34;
+    // SelectFilament ctor comment: btnPA setVisible vtable+0x34).
+    virtual int devType() const;
+    virtual void setVisible(bool visible);
     virtual ~QWidget();
     bool close();
     void setStyleSheet(const QString &styleSheet);
@@ -121,6 +161,7 @@ public:
 class QDialog : public QWidget {
 public:
     QDialog(QWidget *parent = 0);
+    virtual void setVisible(bool visible);
 };
 
 #endif

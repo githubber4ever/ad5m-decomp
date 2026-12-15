@@ -2460,7 +2460,7 @@ struct wifi_ap_t {
     std::string s_2;       // +0x10 (getDisConnect: ldr [slot]; add #0x10)
 };
 
-class Wifi {
+class Wifi : public QObject {
 public:
     void wifiApStop();
     void wifiStaStop();
@@ -2468,11 +2468,20 @@ public:
     void writeCountryToConfig(const std::string &country);
     void HotPointManager();
     QString getDisConnect();
-    // This TU's Wifi spelling has no QObject base; pad stands in for
-    // it so m_savedList lands at +0x28 (getDisConnect @0xd6e8c:
-    // ldr [this+0x28] -> Data begin@+8/end@+12, slot = array value).
-    uint8_t pad_00[0x28];                 // +0x00..+0x27
-    QList<wifi_ap_t *> m_savedList;       // +0x28
+    // Stock: QObject-derived (_ZTIN13WIFINAMESPACE4WifiE @0x3d9018 ->
+    // _ZTI7QObject; _ZTVN13WIFINAMESPACE4WifiE @0x3d9028 56B sec15;
+    // _ZN13WIFINAMESPACE4Wifi16staticMetaObjectE @0x3d8d20 16B).
+    // Ctor @0xd3d9c: vptr+8, std::string copies @+0x08/+0x0c,
+    // QString.shared_null @+0x20/+0x24, QList<wifi_ap_t> @+0x28.
+    // Sibling ff_batch11_print_wifi.cpp keeps the +0x08..+0x27
+    // range as pad (typed split regressed its getScanResult
+    // cleanup); same spelling here. Former non-QObject +
+    // QList<wifi_ap_t*> left at(i) a pointer deref the stock
+    // getDisConnect @0xd6e8c never emits (slot is the value,
+    // s_2 at slot+0x10).
+    static const QMetaObject staticMetaObject;
+    uint8_t pad_08[0x28 - 0x08];
+    QList<wifi_ap_t> m_savedList; // +0x28
 };
 }
 
@@ -2499,8 +2508,8 @@ QString WIFINAMESPACE::Wifi::getDisConnect()
 {
     QString ssid;
     for (int i = 0; i < m_savedList.size(); ++i) {
-        if (m_savedList.at(i)->s_2.find("[CURRENT]", 0, 9) != std::string::npos) {
-            ssid = QString::fromAscii(m_savedList.at(i)->ssid.c_str(), m_savedList.at(i)->ssid.size());
+        if (m_savedList.at(i).s_2.find("[CURRENT]", 0, 9) != std::string::npos) {
+            ssid = QString::fromAscii(m_savedList.at(i).ssid.c_str(), m_savedList.at(i).ssid.size());
             break;
         }
     }
