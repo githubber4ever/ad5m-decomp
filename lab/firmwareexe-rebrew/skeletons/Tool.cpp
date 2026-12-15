@@ -51,17 +51,17 @@ QString Tool::strToUtf_8(const QString &str)
 {
     char buf[1024];
     memset(buf, 0, sizeof(buf));
-    char *p = buf;
     int i = 0;
+    int j = 0;
     while (i < str.length()) {
-        QChar c = str.at(i);
-        if (c == QChar('\\')) {
-            *p = (char)str.mid(i + 2, 2).toUShort(0, 16);
-            ++p;
+        if (str.at(i) == QChar('\\')) {
+            buf[j] = (char)str.mid(i + 2, 2).toUShort(0, 16);
+            ++j;
             i += 4;
         } else {
-            *p = (c.unicode() <= 0xff) ? (char)c.unicode() : 0;
-            ++p;
+            uint u = str.at(i).unicode();
+            buf[j] = (u <= 0xff) ? (char)u : 0;
+            ++j;
             ++i;
         }
     }
@@ -122,11 +122,13 @@ FILE *vpopen(const char *cmd, const char *mode)
     if (pid < 0)
         return 0;
     if (pid == 0) {
-        // child
+        // child: read-end -> stdin (dup2(fd[0],0)); write-end -> stdout
+        // (dup2(fd[1],1)), per stock @0x15bd36..0x15be5e (dup2 targets
+        // 0/1, single close after dup2 when != target, loop from 0).
         if (mode[0] == 'r') {
             close(fd[1]);
-            if (fd[0] != 1) {
-                dup2(fd[0], 1);
+            if (fd[0] != 0) {
+                dup2(fd[0], 0);
                 close(fd[0]);
             }
         } else {
@@ -136,7 +138,7 @@ FILE *vpopen(const char *cmd, const char *mode)
                 close(fd[1]);
             }
         }
-        for (int i = 3; i < vpopen_statics.maxfd; ++i) {
+        for (int i = 0; i < vpopen_statics.maxfd; ++i) {
             if (vpopen_statics.childpid[i] > 0)
                 close(i);
         }
