@@ -428,7 +428,7 @@ public:
     void start();
 };
 
-class PolarClient {
+class PolarClient : public QObject { // PolarClient.h (_ZTI11PolarClient base QObject)
 public:
     void setPolarPrinterJobId(std::string jobId);
     void sendPauseStatus();
@@ -562,7 +562,10 @@ public:
     // QMutex ctor at +0x1f4 @0x80934). sizeof 0x1f8 unchanged.
     SerialObject *m_serial;    // +0x14
     Ui::Settings *ui;          // +0x18
-    uint8_t pad_1c[4];         // +0x1c
+    QTimer *m_timer;           // +0x1c (Settings.h canonical: ctor new(24)
+                               // @0x80d5e, QTimerC1 @0x80d68, str [r4,#28]
+                               // @0x80d6c, timeout->doRemainTime; unaccessed
+                               // in this TU, pointer-sized pad slot)
     int m_moveStep;            // +0x20
     bool m_cameraStatus;       // +0x24
     bool m_cameraVideoStatus;  // +0x25
@@ -675,15 +678,15 @@ enum APIType {
     API_TYPE_0 = 0
 };
 
-class SerialObject {
+class SerialObject : public QObject {
 public:
     QString sendGcodeCmd(QString cmd, bool wait, APIType api, bool b1, bool b2);
     void openInternalLoopFan();
     void openExternalLoopFan();
     void closeLoopFan();
-    float getBedRealTemp();
+    int getBedRealTemp(); // SerialObject.h canonical (symtab @0xb5cc0, int)
     void setPlatformHeat(int temp);
-    bool checkLevelPinStatus();
+    void checkLevelPinStatus(); // void (SerialObject.h: bool spelling phantom)
     QString cmdBedCalibration();
     void homeManager(bool x, bool y, bool z);
 };
@@ -1107,19 +1110,19 @@ typedef char f10_assert_print_fan[(offsetof(Ui::Print, fan) == 0x11c) ? 1 : -1];
 // interiors here: stub-Qt bases (no Qt -I in recorded cflags)
 // cannot carry real interiors without changing codegen; decls keep
 // stock manglings for the accessor call sites.
-class FlashClient {
+class FlashClient : public QObject { // FlashClient.h (_ZTI11FlashClient base QObject)
 public:
     void setPrinterBusy();
     void setPrinterReady();
     void getCurrentDownloadProgress(int &progress);
 };
 
-class AppClient {
+class AppClient : public QObject { // AppClient.h (_ZTI9AppClient base QObject)
 public:
     void getCurrentDownloadProgress(int &progress);
 };
 
-class OrcaServer {
+class OrcaServer : public QObject { // OrcaServer.h (_ZTI10OrcaServer base QObject)
 public:
     void getCurrentDownloadProgress(int &progress);
 };

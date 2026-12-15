@@ -382,7 +382,8 @@ public:
     Ui::Home *ui;           // +0x14
     SerialObject *m_serial; // +0x18 (ctor getInstance store @0x648a4; Home.h)
     SetTempType m_tempType; // +0x1c
-    void *m_movie;          // +0x20 QMovie* (Home.h; pointer-sized stub, unaccessed here)
+    QMovie *m_movie;        // +0x20 QMovie* (Home.h canonical; ctor new+QMovie
+                            // store @0x648e6, D1 stop/delete @0x623d8; unaccessed here)
     bool m_tvocOrangeShown; // +0x24 (Home.h canonical)
     bool m_tvocGreenShown;  // +0x25 (Home.h canonical)
     uint8_t pad_26[0x28 - 0x26]; // +0x26..+0x27 (sizeof = 0x28)
