@@ -192,15 +192,22 @@ public:
     // QFile storage: stock Qt 4.8.6 QFile is 8B on ARM32
     // (QIODevice: vptr+d_ptr; probe-verified sizeof(QFile)==8
     // with Linaro 4.9.4 + build/upstream-libs headers), matching
-    // the polar_flash_client.cpp stub head; pad_after_file is a
-    // genuine ServerListener word, not QFile tail.
+    // the polar_flash_client.cpp stub head. Tail below spelled
+    // as in canonical polar_flash_client.cpp ServerListener
+    // (ctor @0xfa7e4 + slot bodies): +0xb0 send-file counter
+    // (slot_checkSendFile @0xfff30 ldr/str/add #176 @0x1000d0..
+    // 0x1000e0), timers +0xb4/+0xb8 (ctor new QTimer @0xfaa3c/
+    // @0xfaa76, connect timeout()->slot_* @0xfaa64/@0xfaa9e,
+    // interval 1000 @0xfaaa2), heartbeat last/repeat @+0xc0/+0xc4
+    // (slot_checkHeartBeat @0xfab5c: str last @0xfacd4, ++repeat
+    // @0xfab84, cleared @0xfacb2/@0xfacd8).
     QFile m_file;                   // +0xa8..+0xaf
-    uint32_t pad_after_file;        // +0xb0..+0xb3 (ServerListener word; was folded into QFile)
-    QTimer *m_timerA;               // +0xb4
-    QTimer *m_timerB;               // +0xb8
+    int m_sendFileCount;            // +0xb0 (was pad_after_file)
+    QTimer *m_checkSendFileTimer;   // +0xb4 (was m_timerA)
+    QTimer *m_checkHeartBeatTimer;  // +0xb8 (was m_timerB)
     int m_heatBeatValue;            // +0xbc
-    uint32_t m_wordC0;              // +0xc0
-    uint32_t m_wordC4;              // +0xc4
+    int m_heatBeatLastValue;        // +0xc0 (was m_wordC0)
+    int m_heatBeatRepeatCount;      // +0xc4 (was m_wordC4)
     // ffsdk::Mutex values (pthread_mutex_t 24B) per
     // polar_flash_client.cpp ServerListener (lock/unlock on
     // m_heatBeatMutex/m_multicastMutex); replaces the former
@@ -211,7 +218,23 @@ public:
     bool m_flag110;                 // +0x110
     uint8_t pad111[0x03];           // +0x111..+0x113
     uint32_t m_word114;             // +0x114
-    QString m_qstring118;           // +0x118
+    // +0x118 is a SerialObject* singleton pointer, NOT a QString
+    // value: ctor @0xfaa2c calls SerialObject::getInstance(
+    // QString const&,int) @0xb8d60 (arg built @0xfaa22..0xfaa2a)
+    // and stores its return `str.w r0,[r4,#280]` @0xfaa30; the
+    // QString temp @sp+20 is destroyed @0xfaa36. Consumer
+    // slot_checkHeartBeat @0xfac8e loads +0x118 as `this` and
+    // calls SerialObject::setConnectFlashPrint(bool) @0xb5860
+    // (`ldr.w r0,[r4,#280]; movs r1,#0; bl`). D1 @0xffb60 has no
+    // QString dtor for +0x118 (only the two std::string dtors
+    // @+0x84/+0x88, QFile @+0xa8, Mutexes @+0xc8/+0xe0) --
+    // spelling QString here (4B, same sizeof 0x11c) made any
+    // vtable-emitting includer's ~ServerListener release a
+    // bogus QString::free on the SerialObject pointer.
+    // polar_flash_client.cpp carries the same misspelling
+    // (out of scope here; its anchored bodies never touch
+    // +0x118, so its RELOC rows are unaffected).
+    class SerialObject *m_serialObject; // +0x118 (was m_qstring118)
     void initOrcaMulticast();
     void setHeatBeatValue();
     int getHeatBeatValue();
@@ -417,15 +440,15 @@ public:
 
 // Offset pins (fail compile on drift; emit no code): ctor
 // @0xfa7e4 members @+0x0c, QFile @+0xa8, timers @+0xb4/+0xb8,
-// heatBeatMutex @+0xc8 (setHeatBeatValue), QString tail @+0x118;
+// heatBeatMutex @+0xc8 (setHeatBeatValue), SerialObject* @+0x118;
 // OrcaMulticast per ff_batch7_net.cpp layout above. Spelled
 // offsetof (identical constant; -Winvalid-offsetof still fires
 // on polymorphic types).
 typedef char serverlistener_assert_file[(offsetof(ServerListener, m_file) == 0xa8) ? 1 : -1];
-typedef char serverlistener_assert_timerA[(offsetof(ServerListener, m_timerA) == 0xb4) ? 1 : -1];
-typedef char serverlistener_assert_heatbeat[(offsetof(ServerListener, m_heatBeatMutex) == 0xc8) ? 1 : -1];
-typedef char serverlistener_assert_qstring[(offsetof(ServerListener, m_qstring118) == 0x118) ? 1 : -1];
+typedef char serverlistener_assert_timerA[(offsetof(ServerListener, m_checkSendFileTimer) == 0xb4) ? 1 : -1];
 typedef char serverlistener_assert_size[(sizeof(ServerListener) == 0x11c) ? 1 : -1];
+typedef char serverlistener_assert_heatbeat[(offsetof(ServerListener, m_heatBeatMutex) == 0xc8) ? 1 : -1];
+typedef char serverlistener_assert_serial[(offsetof(ServerListener, m_serialObject) == 0x118) ? 1 : -1];
 typedef char serverlistener_assert_orca_size[(sizeof(OrcaMulticast) == 0x54) ? 1 : -1];
 typedef char serverlistener_assert_orca_mutex[(offsetof(OrcaMulticast, m_mutex) == 0x24) ? 1 : -1];
 typedef char serverlistener_assert_orca_status[(offsetof(OrcaMulticast, m_status) == 0x50) ? 1 : -1];
