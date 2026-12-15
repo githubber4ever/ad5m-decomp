@@ -234,16 +234,36 @@ __attribute__((section(".text.caller"))) int SetTempDialog::qt_metacall(QMetaObj
     return _id;
 }
 
+// Canonical lock stubs (Qt 4.8.6 qmutex.h/qreadwritelock.h: single
+// Private* d word, 4B ARM32; ctor/dtor out-of-line in Qt). Decl-only
+// here: no member of PrintList::m_lock / HttpCmdManager::m_mutex is
+// accessed in this moc TU (qt_static_metacall bodies only), so typing
+// the slots preserves codegen; d is never dereferenced here.
+class QMutexData;
+class QMutex {
+public:
+    enum RecursionMode { NonRecursive, Recursive };
+    explicit QMutex(RecursionMode mode = NonRecursive);
+    ~QMutex();
+    QMutexData *d;
+};
+struct QReadWriteLockPrivate;
+class QReadWriteLock {
+public:
+    QReadWriteLock();
+    ~QReadWriteLock();
+    QReadWriteLockPrivate *d;
+};
+
 // --- PrintList (moc) ---
 class PrintList : public QObject {
 public:
     // Canonical layout per include/classes/PrintList.h /
     // ff_batch9_utils_app.cpp (ctor @0xaa764 evidenced above:
     // QReadWriteLockC1(this+8), vector triple zeroed
-    // +0x0c/+0x10/+0x14; D1 walks 60B elements). m_lock spelled
-    // as its 4B slot (canonical QReadWriteLock, single d word).
+    // +0x0c/+0x10/+0x14; D1 walks 60B elements).
     static const QMetaObject staticMetaObject;
-    uint32_t m_lock; // +0x08 QReadWriteLock slot (4B d word)
+    QReadWriteLock m_lock; // +0x08 (Qt 4.8.6, 4B d word)
     void **m_vecBegin;  // +0x0c _M_start (ctor str 0)
     void **m_vecEnd;    // +0x10 _M_finish (ctor str 0)
     void **m_vecCap;    // +0x14 _M_end_of_storage (ctor str 0)
@@ -744,8 +764,7 @@ int LcdProtect::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 // (QObject 8B head; ctor @0x1d5a40, start @0x1dada4 evidenced in
 // app_client.cpp note). Declared-only here except sigCmdMsg
 // (this TU touches no member, so moc codegen is unchanged).
-// m_mutex spelled as its 4B QMutexData* slot (no QMutex header
-// in this TU's include set; canonical type QMutex).
+// m_mutex typed QMutex via the stub above PrintList (4B d word).
 class HttpCmdManager : public QObject {
 public:
     struct AckItem {
@@ -761,7 +780,7 @@ public:
     pthread_t m_thread;           // +0x0c
     bool m_threadStarted;         // +0x10
     uint8_t pad_11[0x14 - 0x11];
-    uint32_t m_mutex;             // +0x14 QMutex slot (4B d word)
+    QMutex m_mutex;               // +0x14 (Qt 4.8.6 QMutex, 4B d word)
     std::vector<AckItem> m_acks;  // +0x18 (12B -> +0x24)
     std::string m_baseUrl;        // +0x24 (start arg1 store)
     std::string m_authToken;      // +0x28 (start arg2; updateAuthToken)

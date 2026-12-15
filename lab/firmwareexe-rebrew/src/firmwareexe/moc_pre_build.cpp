@@ -3,7 +3,16 @@
 #include <QtCore/QObject>
 #include <QtCore/QString>
 
-class PreBuild : public QObject {
+// Canonical base chain per _ZTI8PreBuild @0x3d7918 -> _ZTI7QDialog
+// (include/classes/PreBuild.h; staticMetaObject superdata
+// _ZN7QDialog16staticMetaObjectE). Stub QDialog adds no members/
+// virtuals here and this TU's only body is qt_static_metacall
+// (static_cast + direct slot calls, indexed by _id), so the base
+// fix cannot change its codegen; ui @+0x14 lives in sibling TUs.
+class QWidget : public QObject {};
+class QDialog : public QWidget {};
+
+class PreBuild : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);

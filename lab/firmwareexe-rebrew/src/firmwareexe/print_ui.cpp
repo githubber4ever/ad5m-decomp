@@ -411,12 +411,13 @@ public:
 // single QMutexData* d word, 4B ARM32, ctor/dtor out-of-line in
 // Qt): decl-only ctor/dtor keep Print::m_mutex (+0x50, pinned
 // below) faithful without emitting bodies in this TU.
+class QMutexData;
 class QMutex {
 public:
     enum RecursionMode { NonRecursive, Recursive };
     explicit QMutex(RecursionMode mode = NonRecursive);
     ~QMutex();
-    void *d;
+    QMutexData *d;
 };
 #endif
 

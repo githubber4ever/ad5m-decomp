@@ -81,6 +81,19 @@ extern GetConfigFile *getConfigFile();
 // net store +0x50; start @0x1dada4 stores args to +0x24/+0x28/
 // +0x2c, updateAuthToken stores +0x28. +0x38/+0x40/+0x48 keep
 // offset names (no semantic name evidenced; ctor here only).
+// Canonical QMutex stub (Qt 4.8.6 qmutex.h: single QMutexData* d,
+// 4B ARM32; ctor/dtor out-of-line in Qt). Decl-only here: no member
+// of HttpCmdManager::m_mutex is accessed in this TU (ackCmdResult /
+// download-progress bodies touch only string/int slots), so typing
+// the slot preserves codegen; d is never dereferenced here.
+class QMutexData;
+class QMutex {
+public:
+    enum RecursionMode { NonRecursive, Recursive };
+    explicit QMutex(RecursionMode mode = NonRecursive);
+    ~QMutex();
+    QMutexData *d;
+};
 class HttpCmdManager {
 public:
     struct AckItem {
@@ -96,7 +109,7 @@ public:
     pthread_t m_thread;           // +0x0c
     bool m_threadStarted;         // +0x10
     uint8_t pad1b[0x14 - 0x11];
-    uint32_t m_mutex;             // +0x14 QMutex slot (4B; single d word)
+    QMutex m_mutex;               // +0x14 (Qt 4.8.6 QMutex, 4B d word)
     std::vector<AckItem> m_acks;  // +0x18 (12B -> +0x24)
     std::string m_baseUrl;        // +0x24 (start arg1 store)
     std::string m_authToken;      // +0x28 (start arg2; updateAuthToken)
