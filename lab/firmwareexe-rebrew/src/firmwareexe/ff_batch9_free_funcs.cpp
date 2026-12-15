@@ -103,10 +103,13 @@ extern bool qRegisterResourceData(int version, const unsigned char *tree,
 extern bool qUnregisterResourceData(int version, const unsigned char *tree,
                                     const unsigned char *name, const unsigned char *data);
 
-// Stock rcc lang set is LOCAL .rodata (.symtab sec15 OBJECT LOCAL:
-// _ZL16qt_resource_data @0x597e28 size 0x7267a (468602; previously
-// misread as decimal 468858 = 0x7277a), _ZL16qt_resource_name
-// @0x60a4a4 size 664, _ZL18qt_resource_struct @0x60a73c size 238).
+// Stock rcc lang set is LOCAL .rodata (sec15): _ZL16qt_resource_name
+// @0x60a4a4 size 664 and _ZL18qt_resource_struct @0x60a73c size 238
+// are .symtab OBJECT LOCAL entries. The data blob @0x597e28 has no
+// OBJECT symbol (only a $d marker; next OBJECT _ZL16qt_resource_name
+// @0x60a4a4): size 0x7267a (468602 = gap 0x7267c minus its 2-byte
+// alignment padding; previously misread as decimal 468858 = 0x7277a).
+// Same gap-derived sizing as the res set's data blob @0x3e8330.
 // The res set shares these three mangled names as distinct LOCAL
 // symbols (@0x3e8330/0x593a88/0x596554, ff_batch9_utils_app.cpp);
 // VA distinguishes the two sets in .symtab.
