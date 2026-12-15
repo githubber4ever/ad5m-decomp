@@ -37,16 +37,14 @@ class server_response {
 public:
     virtual ~server_response();
     // Non-virtual accessors evidenced by token::on_success
-    // construction above (decl only; bodies in paho TU):
-    // is_success() const reads success_ +0x1c; get_properties()
-    // const returns props_ +0x04; get_message() const returns
-    // rsp_ +0x14 pair.
-    bool is_success() const;
-    // Non-virtual accessors (decl only; bodies in paho TU, no
-    // .symtab symbol in firmwareExe -- inlined in stock):
-    // get_properties() returns props_ +0x04; get_message() returns
-    // rsp_ pair +0x14. Spelled here so derived connect_response
-    // (mqtt_connect_response.h) can name them; layout unchanged.
+    // construction above (comment-only; no .symtab symbol in
+    // firmwareExe -- inlined in stock, so no decl is emitted and
+    // no phantom _ZNK4mqtt15server_response10is_successEv row is
+    // implied): is_success() const reads success_ +0x1c;
+    // get_properties() const returns props_ +0x04; get_message()
+    // const returns rsp_ +0x14 pair. Spelled in prose so derived
+    // connect_response (mqtt_connect_response.h) can name them;
+    // layout unchanged.
     struct MQTTPropertiesLayout {
         uint32_t count;      // +0x00
         uint32_t max_count;  // +0x04
