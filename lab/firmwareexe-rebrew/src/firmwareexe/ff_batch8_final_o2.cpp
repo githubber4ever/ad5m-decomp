@@ -829,8 +829,15 @@ public:
     int downloadSaveToStr(const char *url, char *out);
 };
 
-// ADDRESS: FIRMWAREEXE 0x0016c088
-// SYMBOL: _ZN12DownLoadFileD1Ev
+// Unbound body: stock dtor @0x0016c088 (DownLoadFile.cpp TU) has no
+// row in rebrew-functions.toml yet, so rebrew test skips it
+// (invalid zero-size lint / SKIP) and `rebrew test --all` would report a
+// status change if promoted. Kept as a live body so a future toml
+// row (owner lane) can bind it without rewriting the TU; do not
+// re-add ADDRESS/SYMBOL anchors until that row exists. Same for
+// the ctor @0x0016c21c below. The QString/QDebug stubs above are
+// still load-bearing: downloadSaveToStr and DatetimeToString
+// inline them and stay RELOC.
 DownLoadFile::~DownLoadFile()
 {
     qDebug() << "../source/common/DownLoadFile.cpp" << "~DownLoadFile";
@@ -839,8 +846,8 @@ DownLoadFile::~DownLoadFile()
     pthread_mutex_destroy(&m_fileMtx);
 }
 
-// ADDRESS: FIRMWAREEXE 0x0016c21c
-// SYMBOL: _ZN12DownLoadFileC1Ell
+// Unbound body: see dtor note above (stock ctor @0x0016c21c, no
+// toml row yet; anchors removed so lint/test stay clean).
 DownLoadFile::DownLoadFile(long timeout, long connectTime)
     : m_timeout(timeout), m_connectTime(connectTime), m_flag50(false)
 {
