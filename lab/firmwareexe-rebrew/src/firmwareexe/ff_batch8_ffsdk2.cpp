@@ -34,10 +34,13 @@
 // scope, so no VA moves across files.
 // Consolidation note (verified 2026-12-15): 15 file=-bound toml
 // rows flag-homogeneous -O0 -std=gnu++11 FUNCTION (13 anchored
-// here + 2 generated D0); 16th test result cmd_default
-// @0x00272440 (174B RELOC here) has a verification-only toml row
-// (no file=/kind=/symbol=) -- first-party, not LIBRARY; binding
-// it needs a toml-owner rehome (toml outside writable scope).
+// here + 2 generated D0); cmd_default @0x00272440 (174B) has a
+// verification-only toml row (no file=/kind=/symbol=) anchored
+// solely in ffsdk.cpp -- first-party, not LIBRARY; binding it
+// needs a toml-owner rehome (toml outside writable scope). The
+// duplicate anchored body formerly here is removed (see inline
+// note at the CommServer bodies), clearing the planner's
+// duplicate-VA conflict for CommServer.cpp.
 // Intra-file consolidation done: ffsdk::
 // declarations (CommServer/FileManager/NetworkServer/Utils)
 // hoisted to one decl block above first body; bodies stay
@@ -226,22 +229,12 @@ public:
     static int createThread(unsigned long *tid, void *(*fn)(void *), void *arg, unsigned int stackSize);
 };
 
-// ADDRESS: FIRMWAREEXE 0x00272440
-// SYMBOL: _ZN5ffsdk10CommServer12CommListener11cmd_defaultERKSsiS3_RSs
-int ffsdk::CommServer::CommListener::cmd_default(const std::string &ip, int port,
-                                                  const std::string &cmd, std::string &rsp)
-{
-    char buf[1024];
-    snprintf(buf, 1024, "CMD %s%i ", ip.c_str(), port);
-    rsp = buf;
-    if (!cmd.empty()) {
-        rsp.append(cmd);
-        rsp.append(" ");
-    }
-    rsp.append("Received.\r\n");
-    rsp.append("ok\r\n");
-    return 0;
-}
+// CommListener::cmd_default @0x00272440: canonical body + sole
+// ADDRESS anchor in ffsdk.cpp (identical bytes). A second anchored
+// copy here made the planner report a duplicate-VA conflict for the
+// CommServer.cpp TU; declaration above stays (vtable slot), body
+// removed, no VA moved in rebrew-functions.toml (its row there is
+// verification-only -- see header).
 
 // ADDRESS: FIRMWAREEXE 0x00272538
 // SYMBOL: _ZN5ffsdk10CommServerD1Ev
