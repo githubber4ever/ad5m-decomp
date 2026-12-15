@@ -371,8 +371,10 @@ public:
 
 // MainWindow/UpdateManager hoisted above AppClient helpers (same TU):
 // getHlsStreamAddress/doNimLogouted dereference MainWindow::instMainWindow.
-// Canonical QMutex head (Qt 4.8.6 qmutex.h: single QMutexPrivate* d,
-// 4B; ff_batch11_mainwindow.cpp/main_window.cpp QMutex members at
+// QMainWindow stub above is vptr-only (4B); MainWindow::pad_00 keeps
+// absolute offsets (see member comment). Canonical QMutex head
+// (Qt 4.8.6 qmutex.h: single QMutexPrivate* d, 4B;
+// ff_batch11_mainwindow.cpp/main_window.cpp QMutex members at
 // +0x168/+0x170 are followed by pointers at +0x16c/+0x174).
 class QMutex {
     void *d;
@@ -384,6 +386,7 @@ public:
 };
 class RTMPControl;
 class HotPlug;
+namespace WIFINAMESPACE { class Wifi; } // canonical MainWindow::m_wifi type (ff_batch11_mainwindow.cpp); pointer only here
 // MainWidget values per ff_batch11_mainwindow.cpp (MAIN_WIDGET_HOME=0
 // .. MAIN_WIDGET_INFO=5); only the +0x19c slot type is used here.
 enum MainWidget {
@@ -411,8 +414,8 @@ public:
     // m_streamAddr/m_hlsStreamAddr ff_batch11_serial_app.cpp
     // MainWindow; +0x168..+0x1ac consensus of main_window.cpp and
     // ff_batch11_mainwindow.cpp MainWindow (divergent +0x1b4..
-    // region left as pad below). m_updateMgr +0x2e4 per
-    // ff_batch11_dialogs.cpp MainWindow.
+    // region left as pad below). m_updateManager +0x2e4 per
+    // ff_batch11_dialogs.cpp MainWindow (canonical spelling).
     uint8_t pad_00[0x160 - sizeof(QMainWindow)]; // +0x00..+0x15f head (QMainWindow stub base; absolute +0x160 kept)
     QString m_streamAddr;    // +0x160 (ff_batch11_serial_app.cpp)
     QString m_hlsStreamAddr; // +0x164
@@ -432,10 +435,15 @@ public:
     bool m_cameraExist;            // +0x1aa (ff_batch11_mainwindow.cpp)
     uint8_t pad1e[0x01];
     HotPlug *m_hotPlug;            // +0x1ac (ff_batch11_mainwindow.cpp)
-    uint8_t pad1[0x2d0 - 0x1b0];
+    // +0x1b0 m_wifi (WIFINAMESPACE::Wifi*) per canonical
+    // ff_batch11_mainwindow.cpp/main_window.cpp/ff_batch11_dialogs.cpp
+    // (wifiApStop/wifiStaStop call sites); 4B pointer split, unaccessed
+    // in this TU, offset unchanged. Incomplete type (pointer only).
+    WIFINAMESPACE::Wifi *m_wifi;   // +0x1b0
+    uint8_t pad1[0x2d0 - 0x1b4];
     ServerListener *m_serverListener; // +0x2d0
     uint8_t pad2[0x2e4 - 0x2d4];
-    UpdateManager *m_updateMgr; // +0x2e4
+    UpdateManager *m_updateManager; // +0x2e4
     static MainWindow *instMainWindow;
     bool getNetworkConnectStatus();
     void setPrinterName();
@@ -617,10 +625,10 @@ void UpdateMainDialog::showCheckProgress()
         m_first = false;
         if (MainWindow::instMainWindow->getNetworkConnectStatus()) {
             update_firmware_process proc;
-            MainWindow::instMainWindow->m_updateMgr->getCurrentFirmwareUpdateProcess(proc);
+            MainWindow::instMainWindow->m_updateManager->getCurrentFirmwareUpdateProcess(proc);
             if (proc == 4 || proc == 8) {
-                MainWindow::instMainWindow->m_updateMgr->setCheckUpdateStatus(true);
-                MainWindow::instMainWindow->m_updateMgr->setCurrentFirmwareUpdateProcess(PROC_IDLE);
+                MainWindow::instMainWindow->m_updateManager->setCheckUpdateStatus(true);
+                MainWindow::instMainWindow->m_updateManager->setCurrentFirmwareUpdateProcess(PROC_IDLE);
             }
         }
     }

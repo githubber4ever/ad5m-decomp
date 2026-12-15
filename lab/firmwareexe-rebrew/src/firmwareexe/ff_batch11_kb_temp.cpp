@@ -176,11 +176,12 @@ public:
     // (12B, .rodata) base _ZTI7QDialog @0x6a17f0.
     static AutoCloseDialog *instAutoCloseDialog;
     Ui::AutoCloseDialog *ui; // +0x14 (ff_batch7_ui.cpp UiLabel4* ui +0x14)
-    // +0x18 QString (ctor @0x198c54 str shared_null @0x6a1598 +
+    // +0x18 QString m_text (ctor @0x198c54 str shared_null @0x6a1598 +
     // ldrex-inc @0x198c8c; dtor @0x198a70 ldrex-dec/free via
-    // [this,#0x18] @0x198b8a/@0x198ba0); verified 4B Qt4 d-pointer
-    // type at this offset, sizeof 0x1c preserved.
-    QString m_field_18;      // +0x18 QString (4B d-pointer; sizeof 0x1c)
+    // [this,#0x18] @0x198b8a/@0x198ba0); ctor QString arg (sb=r1)
+    // stored there; verified 4B Qt4 d-pointer type at this offset,
+    // sizeof 0x1c preserved. Renamed from opaque m_field_18.
+    QString m_text;          // +0x18 QString (4B d-pointer; sizeof 0x1c)
     AutoCloseDialog(QString msg, int sec, QWidget *parent = 0);
 };
 
@@ -418,7 +419,7 @@ public:
 
     SerialObject *m_serial;
     Ui::Settings *ui;
-    uint8_t pad_1c[4]; // +0x1c (no evidenced name; Settings offset pin kept)
+    QTimer *m_timer;            // +0x1c (canonical Settings.h: ctor new(24) @0x80d5e, connect timeout->doRemainTime)
     int m_moveStep;
     bool m_cameraStatus;
     bool m_cameraVideoStatus; // +0x25: cached getCameraVideoStatus() (settings_ui.cpp @0x75b14)
@@ -1090,8 +1091,8 @@ public:
     QToolButton *m_specialBtns[9];
     QString m_text;               // +0xac
     QString m_initText;           // +0xb0: ctor QString arg2, released in ~Keyboard (0xe6e04/0xe597c; keyboard_ui.cpp canonical)
-    uint32_t m_field_b4;          // +0xb4: zero-init in ctor (0xe6f7a); sealed/dormant (keyboard_ui.cpp: no other access)
-    bool m_field_b8;              // +0xb8: zero-init in ctor (0xe70be); sealed/dormant (keyboard_ui.cpp: no other access)
+    uint32_t m_unkB4;             // +0xb4: zero-init in ctor (0xe6f7a); sealed/dormant (canonical keyboard_ui.cpp/Keyboard.h spelling)
+    bool m_unkB8;                 // +0xb8: zero-init in ctor (0xe70be); sealed/dormant (canonical keyboard_ui.cpp/Keyboard.h spelling)
     bool m_hidePasswd;            // +0xb9: ctor bool arg1, read in del/get_key_letter (0xe53e4/0xe64b4)
     bool m_hidePasswdVisible;     // +0xba: inverse of m_hidePasswd toggled in on_hidePasswd_clicked (0xe5498 ldrb/strb [r0,#0xba] + [r0,#0xb9])
     bool m_notEmpty;              // +0xbb: ctor bool arg3 (0xe6e22); Enter (0xe5a68): ldrb [r7,#0xbb] @0xe5c64, if set and trimmed length [r2,#8]==0 shows ConfirmDialog "Can not is empty." (0x3ad61c @0xe5f76)
@@ -1143,7 +1144,9 @@ typedef char kb11_assert_set_camInited[(offsetof(Settings, m_cameraWidgetInited)
 typedef char kb11_assert_set_isCameraInit[(offsetof(Settings, m_isCameraInit) == 0x1f1) ? 1 : -1];
 typedef char kb11_assert_set_camMutex[(offsetof(Settings, m_cameraMutex) == 0x1f4) ? 1 : -1];
 typedef char kb11_assert_set_sizeof[(sizeof(Settings) == 0x1f8) ? 1 : -1];
-typedef char kb11_assert_acd_field18_sizeof[(sizeof(AutoCloseDialog) == 0x1c) ? 1 : -1];
+typedef char kb11_assert_acd_text_sizeof[(sizeof(AutoCloseDialog) == 0x1c) ? 1 : -1];
+typedef char kb11_assert_acd_text[(offsetof(AutoCloseDialog, m_text) == 0x18) ? 1 : -1];
+typedef char kb11_assert_set_timer[(offsetof(Settings, m_timer) == 0x1c) ? 1 : -1];
 typedef char kb11_assert_ui_set_boxLevel[(offsetof(Ui::Settings, boxLevel) == 0xc8) ? 1 : -1];
 typedef char kb11_assert_ui_set_tabCamera[(offsetof(Ui::Settings, tabCamera) == 0x1a4) ? 1 : -1];
 typedef char kb11_assert_ui_set_cameraSwitch[(offsetof(Ui::Settings, cameraSwitch) == 0x1b0) ? 1 : -1];
@@ -1159,8 +1162,8 @@ typedef char kb11_assert_kb_letterBtns[(offsetof(Keyboard, m_letterBtns) == 0x20
 typedef char kb11_assert_kb_specialBtns[(offsetof(Keyboard, m_specialBtns) == 0x88) ? 1 : -1];
 typedef char kb11_assert_kb_text[(offsetof(Keyboard, m_text) == 0xac) ? 1 : -1];
 typedef char kb11_assert_kb_initText[(offsetof(Keyboard, m_initText) == 0xb0) ? 1 : -1];
-typedef char kb11_assert_kb_field_b4[(offsetof(Keyboard, m_field_b4) == 0xb4) ? 1 : -1];
-typedef char kb11_assert_kb_field_b8[(offsetof(Keyboard, m_field_b8) == 0xb8) ? 1 : -1];
+typedef char kb11_assert_kb_unkB4[(offsetof(Keyboard, m_unkB4) == 0xb4) ? 1 : -1];
+typedef char kb11_assert_kb_unkB8[(offsetof(Keyboard, m_unkB8) == 0xb8) ? 1 : -1];
 typedef char kb11_assert_kb_hidePasswd[(offsetof(Keyboard, m_hidePasswd) == 0xb9) ? 1 : -1];
 typedef char kb11_assert_kb_notEmpty[(offsetof(Keyboard, m_notEmpty) == 0xbb) ? 1 : -1];
 typedef char kb11_assert_kb_checkLength[(offsetof(Keyboard, m_checkLength) == 0xbc) ? 1 : -1];
