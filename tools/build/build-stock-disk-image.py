@@ -742,12 +742,16 @@ def verify_disk_image(disk_path: Path, run_sgdisk: bool = True) -> dict[str, obj
     sgdisk_result: dict[str, object]
     sgdisk_bin = shutil.which("sgdisk")
     if run_sgdisk and sgdisk_bin:
-        res = subprocess.run(
-            [sgdisk_bin, "-v", str(disk_path)],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
+        try:
+            res = subprocess.run(
+                [sgdisk_bin, "-v", str(disk_path)],
+                capture_output=True,
+                text=True,
+                check=False,
+                timeout=120,
+            )
+        except subprocess.TimeoutExpired as exc:
+            raise RuntimeError(f"sgdisk -v timed out on {disk_path}: {exc}") from exc
         if res.returncode != 0:
             raise RuntimeError(
                 f"sgdisk -v failed on {disk_path} (rc={res.returncode}):\n"
