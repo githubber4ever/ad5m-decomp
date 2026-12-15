@@ -8,7 +8,9 @@
 // below are in strict VA order. Same flags for all 55 bound rows
 // (55 ADDRESS anchors; OssRequest(string,string) @0x002dc108 is
 // defined below but has no metadata row, so unanchored until bound;
-// its body matches RELOC under these flags);
+// explicit test 2026-12-15 is SIZE_MISMATCH 42/76B under these flags
+// -- the _M stand-in drops ServiceRequest's vptr store, so do not
+// claim RELOC until the base is spelled with a real vptr);
 // copy/move ctor TUs stay separate (different shape).
 // Copy/move ctors are separate TUs (*_cm*, *_cm_pic) with different shapes
 // and stay separate; do not merge across those flag/shape boundaries.

@@ -314,6 +314,9 @@ bool GlobalDomainManager::isPullDue()
 // ff_batch10_net_cloud.cpp (same -O2 family; this TU additionally
 // records Qt-include cflags for isPullDue). Do not anchor:
 // duplicate VA would conflict with the stored binding.
+// Re-verified 2026-12-15: staged nextRandom here is SIZE_MISMATCH
+// 55/68B (64B candidate; stock 68B EXACT only from ff_batch7_net.cpp);
+// staged calcNextRefreshMs here is RELOC 272/272B.
 uint64_t GlobalDomainManager::nextRandom()
 {
     m_rngState = m_rngState * 0x5851f42d4c957f2dULL + 0x14057b7ef767814fULL;
