@@ -199,7 +199,9 @@ struct UiProgress {
 // first ADDRESS VA; sole-owner Ui structs/enum sit above their
 // owning cluster below (UiUpdateFirmware, UiGuiderPrintState,
 // UiNetworkMode, Enum_Maintenance_Page, UiRecoveryProgress).
-// Bases verified vs firmwareExe _ZTI* (12B si_class_type_info) +
+// Bases verified vs firmwareExe _ZTI* (12B si_class_type_info for
+// single inheritance; 32B __multi_class_type_info for _ZTI7QWidget,
+// see below) +
 // staticMetaObject superdata (16B; UND/B imports in .bss):
 // QDialog-derived classes below have _ZTI base _ZTI7QDialog and
 // superdata _ZN7QDialog16staticMetaObjectE @0x6a14c8 (.bss, 16B);
@@ -375,7 +377,7 @@ public:
 // SYMBOL: _ZN14OneLableDialog12setLabelTextE7QString
 void OneLableDialog::setLabelText(QString text) { ui->label->setText(text); }
 
-class LoadFilament : public QWidget { // _ZTI12LoadFilament @0x3db8f0 base _ZTI7QWidget; SMO @0x3db738 super QWidget
+class LoadFilament : public QWidget { // _ZTI12LoadFilament @0x3db8f0 base _ZTI7QWidget; SMO _ZN12LoadFilament16staticMetaObjectE @0x3db738 (16B .rodata; words {0x6a1820 QWidget SMO, stringdata 0x3db748, data 0x3db804, extradata 0x3db9fc}) super QWidget
 public:
     void closeWidget();
     void on_close_clicked();
