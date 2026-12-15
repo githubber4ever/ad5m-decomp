@@ -46,7 +46,7 @@ public:
     // qt_metacast, qt_metacall, D1, D0, ... Declaring only
     // qt_metacall put it at slot 0 instead of slot 2 (+0x08).
     // D1/D0 slots verified in _ZTV14SelectFilament @0x3db628 (264B
-    // .rodata, slots 3/4 = D1@0x1196e9/D0@0x119891 after header).
+    // .rodata, slots 3/4 = D1@0x1196e8/D0@0x119890 after header).
     // virtual ~QObject() below (after qt_metacall) puts D1/D0 at
     // slots 3/4, matching _ZTV14SelectFilament; verified by
     // rebrew test on this TU (EXACT 16/16 + RELOC 82/82).
@@ -110,8 +110,8 @@ public:
     void on_btnPC_clicked();
     void on_btnPA_clicked();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
-    // D1/D0 slots 3/4 in _ZTV14SelectFilament (D1@0x1196e9 416B,
-    // D0@0x119891 18B .symtab); moc_metacall.cpp SelectFilament
+    // D1/D0 slots 3/4 in _ZTV14SelectFilament (D1@0x1196e8 416B,
+    // D0@0x119890 18B .symtab); moc_metacall.cpp SelectFilament
     // carries the same virtual ~SelectFilament().
     virtual ~SelectFilament();
     virtual const QMetaObject *metaObject() const;
