@@ -38,11 +38,11 @@
 // -std=gnu++11); the -O2/-O0+gnu++11 companions named in the layout
 // note above (ff_batch8_o0_extra.cpp, ff_batch8_ffsdk2.cpp) are
 // separate TUs and must NOT merge across either boundary.
-// Library-attribution audit 2026-12-14 (re-verified 2026-12-14):
+// Library-attribution audit 2026-12-15 (re-verified 2026-12-15):
 // all 9 bodies here are first-party bodies
 // (CloudClient/UpdateServerImpl/NetworkManager are FlashForge
 // code, not third-party); rebrew status count (10,551 LIBRARY,
-// 8,618 sourceless + 1,933 file-bound; 2,553 FUNCTION, 196 rows
+// 8,618 sourceless + 1,933 file-bound; 2,563 FUNCTION, 224 rows
 // with no kind yet) comes from match-lib entries, none bound to
 // this file except the 6 FUNCTION rows above (the other 3 VAs
 // here are kind-less RELOC rows resolving via // SYMBOL:). Dry-run

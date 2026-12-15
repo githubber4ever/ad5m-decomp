@@ -10,7 +10,9 @@
  * _M_dispose.part.0 @0x000327c0 below is not a NetworkStatic body:
  * it is a libstdc++ clone (68B) with no toml row at this VA; the
  * same-named recorded LIBRARY twin is at 0x000325a0 (68B RELOC,
- * note "Qt 4.8.6" -- mis-note, cf. ff_batch7_net.cpp audit). */
+ * note "Qt 4.8.6" -- mis-note, one of 4 std::* rows so noted;
+ * libc_nonshared/libstdc++ match-lib probes re-verified 2026-12-15
+ * add no row at 0x327c0, cf. ff_batch7_net.cpp audit). */
 
 // ADDRESS: 0x000327c0
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0
