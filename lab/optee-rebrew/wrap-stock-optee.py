@@ -9,8 +9,10 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import os
 import struct
 import sys
+import tempfile
 from pathlib import Path
 
 STOCK_OPTEE_SHA256 = "7ccd7a54ae2142f68d6bac60e3e2b36ccbfa2ec677aa6ce84342cc6f1b821c99"
@@ -205,8 +207,6 @@ def main(argv: list[str] | None = None) -> int:
         if args.output.is_symlink():
             print(f"error: output must differ from input: {args.output}", file=sys.stderr)
             return 2
-        import os
-        import tempfile
         fd, tmp_name = tempfile.mkstemp(
             dir=str(args.output.parent), prefix=".stock-optee-", suffix=".tmp")
         try:

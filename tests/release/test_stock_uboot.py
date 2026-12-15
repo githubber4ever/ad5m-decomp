@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Protect bootloader references and validate stock-compatible image packing."""
-from pathlib import Path
-import subprocess
 import importlib.util
 import struct
+import subprocess
 import tempfile
 import unittest
+from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 SCRIPT = REPO / 'tools/build/build-stock-uboot.sh'

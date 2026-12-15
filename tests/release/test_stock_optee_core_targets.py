@@ -5,9 +5,9 @@ import json
 import struct
 import subprocess
 import tempfile
-from unittest.mock import patch
-from pathlib import Path
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 

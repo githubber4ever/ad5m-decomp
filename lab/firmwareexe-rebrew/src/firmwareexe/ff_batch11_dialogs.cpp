@@ -174,7 +174,6 @@ public:
     inline void retranslateUi(QDialog *);
 };
 
-
 class FanRunInfo {
 public:
     bool b0;
@@ -1321,7 +1320,6 @@ void Home::doTranslationLabel()
     ui->label_20->setText(tr("Flash Code:"));
     ui->back->setText(tr("Printer Info"));
 }
-
 
 // ================================================================
 // NetworkEth (0x0010b5b4-0x0010c7a4, 4 bound functions + unbound
