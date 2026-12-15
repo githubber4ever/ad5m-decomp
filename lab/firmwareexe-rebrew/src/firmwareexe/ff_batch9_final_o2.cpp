@@ -31,8 +31,9 @@
 // --apply, toml outside TU).
 // ADDRESS/SYMBOL annotations in VA order: MoreInfo
 // 0x0008ca3c..0x00090b0c, Config 0x000ec878, UpdateManager 0x00152de0,
-// GlobalApplication 0x001a9c20, CameraFacade 0x00230e60). Do not merge
-// with -O0 ffsdk/OSS library TUs.
+// WeightAdjust 0x001896e0..0x0018a098 (4 unbound bodies, see block
+// below), GlobalApplication 0x001a9c20, CameraFacade 0x00230e60).
+// Do not merge with -O0 ffsdk/OSS library TUs.
 // Consolidated layout: single -O2 (-std=gnu++11) batch TU; decls
 // grouped by cluster in original-TU order below, bodies in VA order
 // under per-class headers. Consolidation (2026-12-14, AUTO_FIX):
