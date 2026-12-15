@@ -2081,7 +2081,7 @@ void MoreInfo::on_send_clicked()
 {
     QString str = ui->lineEdit->text();
     QString ret = m_serial->sendGcodeCmd(str, true, API_TYPE_0, false, false);
-    ui->textEdit2->append(ret + "->" + ret);
+    ui->textEdit2->append((str + "->") + ret);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0008edb4
