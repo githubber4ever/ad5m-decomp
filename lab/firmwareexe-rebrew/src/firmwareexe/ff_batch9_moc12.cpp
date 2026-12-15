@@ -309,7 +309,7 @@ public:
 class ShowFirmwareLogs : public QDialog {
 public:
     Ui_ShowFirmwareLogs *ui; // +0x14
-    QString m_logText;       // +0x18 (detach cleanup in D1 tail)
+    QString m_logText;       // +0x18 (detach cleanup in D1 tail; sizeof 0x1c -- include/classes/ShowFirmwareLogs.h omits this member, see header correction note above)
     static ShowFirmwareLogs *instShowFirmwareLogs;
     virtual ~ShowFirmwareLogs();
 };

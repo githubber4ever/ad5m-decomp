@@ -39,20 +39,27 @@ public:
     // Ui::NetworkMode, both from Ui_NetworkMode::setupUi
     // @0x1e6f34 store order; settings_ui.cpp ctor records the
     // 32B Ui alloc (new 32) @0x1e6a9a; QDialog base 0x14B, ui
-    // ptr at +0x14). switchMode is QToolButton at +0x10:
-    // enableSwitch @0x1e68a0 loads [ui,#0x10] for setEnabled
-    // (QToolButtonC1 PLT 0x2efc8 in setupUi). Slots after
-    // switchMode (title_2@+0x14, code@+0x18, reflash@+0x1c, all
-    // QPushButton per ff_batch7_ui.cpp) complete the 0x20 Ui.
+    // ptr at +0x14). Field types proven by ctor PLT + store
+    // order in @0x1e6f34 (r4=Ui this): +0x00 QWidgetC1 PLT
+    // 0x313e8; +0x04 QLabelC1 PLT 0x30cd8; +0x08 QPushButtonC1
+    // PLT 0x322c8 ("title" @0x398a84); +0x0c QPushButtonC1
+    // ("label" @0x39ed8c, same PUSHBUTTON stylesheet); +0x10
+    // QToolButtonC1 PLT 0x2efc8 ("switchMode" @0x3c422c) --
+    // enableSwitch @0x1e68a0 loads [ui,#0x10] for setEnabled;
+    // +0x14 QPushButtonC1 ("title_2" @0x3bc0fc); +0x18
+    // QPushButtonC1 ("code" @0x3c7c58); +0x1c QToolButtonC1
+    // ("reflash" @0x3c42bc; QPushButton stylesheet
+    // @0x3c42c4 applied after). Supersedes QLabel guesses
+    // for @+0x0c/+0x1c in ff_batch9_moc15.cpp (out of lane).
     struct Ui {
         QWidget *heatWidget;      // +0x00 objectName "heatWidget" (QWidgetC1 0x313e8)
         QLabel *description;      // +0x04 objectName "description" (QLabelC1 0x30cd8)
         QPushButton *title;       // +0x08 objectName "title" (QPushButtonC1 0x322c8)
-        QLabel *label;            // +0x0c objectName "label"
+        QPushButton *label;       // +0x0c objectName "label" (QPushButtonC1 0x322c8)
         QToolButton *switchMode;  // +0x10 objectName "switchMode" (QToolButtonC1 0x2efc8)
-        QPushButton *title_2;     // +0x14 objectName "title_2"
-        QPushButton *code;        // +0x18 objectName "code"
-        QPushButton *reflash;     // +0x1c objectName "reflash"
+        QPushButton *title_2;     // +0x14 objectName "title_2" (QPushButtonC1 0x322c8)
+        QPushButton *code;        // +0x18 objectName "code" (QPushButtonC1 0x322c8)
+        QToolButton *reflash;     // +0x1c objectName "reflash" (QToolButtonC1 0x2efc8)
     };  // sizeof 0x20 (32B alloc in ctor @0x1e6a9a)
     Ui *ui;                       // +0x14 allocated in ctor
     // --- Qt4 slots (staticMetaObject) ---
