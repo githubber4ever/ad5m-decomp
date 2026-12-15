@@ -85,7 +85,11 @@ enum RuleStatus { RuleStatus_Enabled = 0, RuleStatus_Disabled = 1 };
 enum StorageClass { StorageClass_Standard = 0, StorageClass_IA = 1,
                     StorageClass_Archive = 2, StorageClass_ColdArchive = 3 };
 
-// TransferProgressD1 @0x2d7bc4 bl _ZNSt8functionIFvjxxPvEED1Ev (+0x00);
+// TransferProgressD1 @0x2d7bc4 bl _ZNSt8functionIFvjxxPvEED1Ev (+0x00)
+// (disasm-verified: bl 0x2d7ba8 at 0x2d7bd0; FvjxxPv = function<void
+// (size_t,int64_t,int64_t,void*)>, upstream Types.h
+// TransferProgressHandler; the former void(ulong,long,long,void*)
+// spelling mangles FvmllPv, 0 hits in .symtab vs 32 for FvjxxPv).
 // 20B total: std::function(16B) + void* UserData (cf.
 // lib_batch9_oss_dtors_pic.cpp / oss_sdk.cpp TransferProgress).
 // No _M/_VBase member type: no _ZTV/_ZTI/_ZN..._VBase in .symtab
@@ -95,7 +99,7 @@ class TransferProgress {
 public:
     ~TransferProgress();
 private:
-    std::function<void(unsigned long, long, long, void *)> m_handler_; // +0x00
+    std::function<void(size_t, int64_t, int64_t, void *)> m_handler_; // +0x00
     void *m_userData_;                                                 // +0x10
 };
 // ADDRESS: FIRMWAREEXE 0x002d7bc4
@@ -209,8 +213,10 @@ public:
     int64_t m_total_;       // +0x18
     bool m_firstRecvData_;  // +0x20
     std::ios::pos_type m_recvBodyPos_; // +0x28 (16B)
-    // D1 @0x2f67b4 bl _ZNSt8functionIFvjxxPvEED1Ev at +0x38 (16B).
-    std::function<void(unsigned long, long, long, void *)> m_handler_; // +0x38
+    // D1 @0x2f67b4 bl _ZNSt8functionIFvjxxPvEED1Ev at +0x38 (16B,
+    // disasm adds r3,#0x38 then bl 0x2d7ba8; FvjxxPv =
+    // void(size_t,int64_t,int64_t,void*), see TransferProgress note).
+    std::function<void(size_t, int64_t, int64_t, void *)> m_handler_; // +0x38
     void *m_userData_;    // +0x48
     bool m_enableCrc64_;  // +0x4c
     uint64_t m_sendCrc64Value_; // +0x50
