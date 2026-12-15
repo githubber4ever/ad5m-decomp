@@ -1226,7 +1226,7 @@ SetFanDialog::~SetFanDialog()
 // QPoint{8,90}/{8,40} by value, 0x2fce4 QString::fromAscii
 // temp, 0x2fe38 QWidget::setStyleSheet, 0x300f8
 // QLabel::setText. Icon_Type decl lives with the class above.
-// Remaining delta (SIZE_MISMATCH 458/456B, 173/173 insns):
+// Remaining delta (SIZE_MISMATCH, 282/456B per rebrew test):
 // GCC 4.9 BB reordering places the short case-2 block after
 // case 0 (duplicating the epilogue tail) where stock keeps
 // source order 0,1,2,3,default with case 2 falling through;
