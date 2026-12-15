@@ -254,9 +254,9 @@ void __attribute__((used)) _buzzerPlay_pop_front_helper(std::deque<buzzerPlay::T
 void *PlayerThreadHandler(void *arg)
 {
     buzzerPlay *self = static_cast<buzzerPlay *>(arg);
-    int enableFd;
-    int periodFd;
     int dutyFd;
+    int periodFd;
+    int enableFd;
     int exportFd = open(self->m_exportPath.c_str(), 1);
     write(exportFd, "6", 1);
     close(exportFd);
@@ -292,23 +292,23 @@ void *PlayerThreadHandler(void *arg)
             close(enableFd);
             return (void *)0;
         }
-        if (self->m_queue.size() == 0) {
-            pthread_mutex_unlock(&self->m_mutex);
-            continue;
-        }
+        if (self->m_queue.size() != 0) {
         const buzzerPlay::ToneEntry *tune = buzzerPlay::voiceList[self->m_queue.front()];
         self->m_queue.pop();
         pthread_mutex_unlock(&self->m_mutex);
         const buzzerPlay::ToneEntry *p = tune;
-        if (p == 0) {
-            continue;
-        }
+        if (p != 0) {
         for (;;) {
             // Stock @0x1a96dc: sequence ends only on {freq==0,dur==0};
             // freq==0,dur>0 and freq<0 both fall through to the
             // trailing usleep(dur) at 0x1a9746 with no "1"/"0" writes.
-            if (p->frequency == 0 && p->duration == 0) {
-                break;
+            if (p->frequency == 0) {
+                if (p->duration == 0) {
+                    break;
+                }
+                usleep(p->duration * 1000);
+                ++p;
+                continue;
             }
             if (p->frequency > 0) {
                 char buf[100];
@@ -324,6 +324,11 @@ void *PlayerThreadHandler(void *arg)
                 usleep(p->duration * 1000);
             }
             ++p;
+        }
+        }
+        } else {
+            pthread_mutex_unlock(&self->m_mutex);
+            continue;
         }
     }
 
