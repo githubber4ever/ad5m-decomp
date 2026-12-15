@@ -305,7 +305,8 @@ setup_python_tools() {
 }
 
 check_env() {
-  link_primary_vendor_toolchains
+  # Read-only: must not create vendor/toolchains symlink (setup does).
+  # Toolchain probe below already falls back to PRIMARY_ROOT copy.
   log "Checking workspace readiness..."
   local missing_tc=0
 
@@ -339,12 +340,16 @@ check_env() {
     warn "rebrew CLI not installed (run: make setup-tools)"
   fi
 
-  local uninit
+  local uninit drifted
   uninit="$(git submodule status | grep -c '^-' || true)"
-  if [ "$uninit" -eq 0 ]; then
-    ok "third_party/ submodules: all $(git submodule status | wc -l) initialized"
-  else
+  drifted="$(git submodule status | grep '^+' || true)"
+  if [ "$uninit" -eq 0 ] && [ -z "$drifted" ]; then
+    ok "third_party/ submodules: all $(git submodule status | wc -l) initialized at pinned commits"
+  elif [ "$uninit" -ne 0 ]; then
     warn "third_party/ submodules: $uninit uninitialized (run: make setup-submodules)"
+  else
+    warn "third_party/ submodules drifted from pinned gitlinks (run: make setup-submodules):"
+    printf '%s\n' "$drifted" | sed 's/^/    /'
   fi
 
   if [ -f "$REPO_ROOT/build/upstream-libs/qt-4.8.6/include/QtCore/QString" ] && \
