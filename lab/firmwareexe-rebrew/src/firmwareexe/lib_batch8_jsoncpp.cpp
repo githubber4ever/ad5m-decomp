@@ -22,20 +22,21 @@
 // this TU exceed the 39 ADDRESS anchors here by the 4 InRange rows
 // at file tail. `rebrew match-lib --source-dir <this file>
 // --cflags <flags above> --dry-run` reports 59 matched (6 EXACT,
-// 53 RELOC, 2110 B) incl. those 4 InRange -- i.e. 12 emitted weak
-// std:: instantiations have no toml row yet (the 43 bound rows are
-// already LIBRARY, sourceless or file-bound; only the 12 weak
-// helpers below lack any row): _Rb_tree_iterator/_Rb_tree_node/
-// __aligned_buffer for pair<CZString,Value> @0x2b2764/0x2b279c/
-// 0x2b27c0/0x2b32a4/0x2b3ddc/0x2b4e68, stack/deque for Value
-// @0x2bcf60/0x2bd830/0x2bd864/0x2bdd44/0x2bf234/0x2bffc0/0x2c0368
-// (except _ZSt16__deque_buf_sizej @0x2bc960, already LIBRARY
-// libstdc++ sourceless). They are
-// LIBRARY, never FUNCTION; `match-lib --apply` without --cflags
-// spuriously reports 0 matched (project default is -O2), so always
-// pass the -O0 cluster flags. Register in the toml-owning lane;
-// rebrew-functions.toml is out of scope for this lane, do not
-// hand-edit it or anchor the weak rows here.
+// 53 RELOC, 2110 B) incl. those 4 InRange -- i.e. 15 emitted weak
+// std:: instantiations have no toml row yet (the 43 bound rows plus
+// _ZSt16__deque_buf_sizej are already LIBRARY; 59 - 43 - 1 = 15):
+// _Rb_tree_iterator/_Rb_tree_node/__aligned_buffer for
+// pair<CZString,Value> @0x2b2764/0x2b2780/0x2b279c/0x2b27c0/
+// 0x2b32a4/0x2b3ddc/0x2b4e68, stack/deque for Value
+// @0x2bcf60/0x2bd830/0x2bd864/0x2bdd44/0x2bf234/0x2bf274/0x2bffc0/
+// 0x2c0368 (502 B total, 4 EXACT + 11 RELOC; _ZSt16__deque_buf_sizej
+// @0x2bc960 is the 59th match, already LIBRARY libstdc++
+// sourceless). They are LIBRARY, never FUNCTION; `match-lib
+// --apply` without --cflags spuriously reports 0 matched (project
+// default is -O2, verified), so always pass the -O0 cluster flags.
+// Register in the toml-owning lane; rebrew-functions.toml is out of
+// scope for this lane, do not hand-edit it or anchor the weak
+// rows here.
 namespace Json {
 
 typedef int64_t Int64;
