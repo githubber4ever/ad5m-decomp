@@ -3,10 +3,12 @@
 // lookup_default_collate_name @0x2a2a38 is 0x108 only with EH landing
 // pads for the allocator temporaries -- -fno-exceptions gives 0xea).
 // Functions in VA order. Bodies verified size-exact (-O0 nm: 0x2a294c
-// 0x46, 0x2a2994 0x30, 0x2a29c4 0x74, 0x2a2a38 0x108, 0x2a2b40/0x2a2b60
+// 0x48, 0x2a2994 0x30, 0x2a29c4 0x74, 0x2a2a38 0x108, 0x2a2b40/0x2a2b60
 // 0x1e, 0x2a2b80/0x2a2b98 0x18, 0x2a2bb0/0x2a2bd0 0x20, 0x2a2bf0 0x26);
-// get_default_syntax @0x2a294c is h<60 (candidate cmp #59/bhi,
-// target cmp #60/bcs -- same predicate, imm+cond encoding only). no ADDRESS anchors: no rebrew-functions.toml row names
+// get_default_syntax @0x2a294c bounds-checks via
+// sizeof(_table)/sizeof(_table[0]) (target movs r2,#60 / cmp r3,r2 /
+// bcs; a literal 60 folds to cmp #59/bhi at -O0 and shrinks by 2B).
+// no ADDRESS anchors: no rebrew-functions.toml row names
 // these VAs yet and an anchor on an unbound VA yields an invalid
 // size of 0 - they stay unanchored until the metadata lane registers it (cf.
 // ff_batch11_dialogs.cpp NetworkEth bodies). Symbols in VA order:
@@ -154,7 +156,7 @@ const char *get_default_syntax(unsigned char h)
 {
     const char *_table[60];
     memcpy(_table, _syntax_table_src, 0xf0);
-    if (h < 60)
+    if (h < sizeof(_table) / sizeof(_table[0]))
         return _table[h];
     return &_syntax_str_0[0];
 }
