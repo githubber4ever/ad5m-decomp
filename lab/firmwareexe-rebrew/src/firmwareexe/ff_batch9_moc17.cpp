@@ -166,13 +166,20 @@ public:
 class QWidgetData;
 class QWidget : public QObject {
 public:
-    // Real Qt 4.8.6 QWidget (qwidget.h private data): QWidgetData*
-    // data @+0x10, right after the QPaintDevice secondary base
-    // (vptr2 @+0x08, real QWidget is 0x14: vptr0/d_ptr/data/vptr2).
-    // Stub chain here is single-inheritance (vptr-only), so this
-    // one word spells the evidenced +0x10 slot; the +0x08 secondary
-    // vptr word is covered by the pad in Home below. Codegen-neutral
-    // in this TU (no member accessed).
+    // Real Qt 4.8.6 QWidget (qwidget.h:150 `: public QObject,
+    // public QPaintDevice`, private data @qwidget.h:815): layout
+    // vptr0 @+0x00, d_ptr @+0x04, QPaintDevice subobject @+0x08
+    // (vptr2 @+0x08, sizeof(QPaintDevice)==8), QWidgetData* data
+    // @+0x10; sizeof(QWidget)==sizeof(QDialog)==0x14 (verified
+    // against the real Qt headers). Stub chain here is
+    // single-inheritance (no QPaintDevice base), so the +0x08
+    // QPaintDevice word is spelled explicitly before data --
+    // previously data sat at +0x08 overlapping the evidenced
+    // secondary-vptr slot and the derived-class pad covered +0x0c
+    // instead; either arm now keeps ui at +0x14 with sizeof
+    // (QDialog)==0x14. Codegen-neutral in this TU (no member
+    // accessed).
+    void *qpaintdevice_vptr2; // +0x08 QPaintDevice vptr (stub spelling)
     QWidgetData *data; // +0x10 (completes real QWidget @0x14)
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
@@ -226,11 +233,10 @@ public:
     static const QMetaObject staticMetaObject;
     // No member is accessed in this TU. Real Qt QWidget ends
     // @+0x14 (d_ptr @+0x04, QPaintDevice vptr2 @+0x08, data
-    // @+0x10); with real headers sizeof(QDialog)==0x14 and the
-    // pad below is 0B, with the stub chain (sizeof==0x10 after
-    // d_ptr/data above) it is the single unnamed +0x0c
-    // QPaintDevice vptr2 word (secondary vtable group in the
-    // evidence block below). Either arm keeps ui at +0x14.
+    // @+0x10); both arms now spell that word (real QPaintDevice
+    // base / stub qpaintdevice_vptr2 above), so sizeof(QDialog)
+    // ==0x14 and the pad below is 0B in either arm. Kept as the
+    // evidenced +0x14 anchor if the stub chain changes.
     uint8_t qpaintdevice_vptr2[0x14 - sizeof(QDialog)];
     Ui_Home *ui; // +0x14 (complete type in ff_batch7_ui2.cpp)
     SerialObject *m_serial;  // +0x18 (ctor getInstance store; see block above)

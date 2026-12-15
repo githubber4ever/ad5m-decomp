@@ -144,13 +144,19 @@ public:
 class QWidgetData;
 class QWidget : public QObject {
 public:
-    // Real Qt 4.8.6 QWidget (qwidget.h private data): QWidgetData*
-    // data @+0x10, right after the QPaintDevice secondary base
-    // (vptr2 @+0x08, real QWidget is 0x14: vptr0/d_ptr/data/vptr2).
-    // Stub chain here is single-inheritance (vptr-only), so this
-    // one word spells the evidenced +0x10 slot; the +0x08 secondary
-    // vptr word is covered by the staticMetaObject-adjacent pad in
-    // GuiderPrintState below. Codegen-neutral in this TU.
+    // Real Qt 4.8.6 QWidget (qwidget.h:150 `: public QObject,
+    // public QPaintDevice`, private data @qwidget.h:815): layout
+    // vptr0 @+0x00, d_ptr @+0x04, QPaintDevice subobject @+0x08
+    // (vptr2 @+0x08, sizeof(QPaintDevice)==8), QWidgetData* data
+    // @+0x10; sizeof(QWidget)==sizeof(QDialog)==0x14 (verified
+    // against the real Qt headers). Stub chain here is
+    // single-inheritance (no QPaintDevice base), so the +0x08
+    // QPaintDevice word is spelled explicitly before data --
+    // previously data sat at +0x08 overlapping the evidenced
+    // secondary-vptr slot and the derived-class pad covered +0x0c
+    // instead; either arm now keeps ui at +0x14 with sizeof
+    // (QDialog)==0x14. Codegen-neutral in this TU.
+    void *qpaintdevice_vptr2; // +0x08 QPaintDevice vptr (stub spelling)
     QWidgetData *data; // +0x10 (completes real QWidget @0x14)
     // Q_OBJECT (Qt 4.8.6 qobjectdefs.h:157-168) redeclares all three
     // moc virtuals on every QObject-derived class; declaring only
@@ -196,11 +202,10 @@ public:
     // and setLabelText loads ui+0x14; stock new(24) in
     // MainWindow::guiderPrintResult @0x449e0 (ctor stores ui at
     // [r4,#20] @0x197598). Real Qt QWidget ends @+0x14 (d_ptr
-    // @+0x04, QPaintDevice vptr2 @+0x08, data @+0x10). With real
-    // Qt headers sizeof(QDialog)==0x14 and the pad below is 0B;
-    // with the stub chain (sizeof(QDialog)==0x10 after d_ptr/data
-    // above) it is the single unnamed +0x0c QPaintDevice vptr2
-    // word (secondary base at +0x08, see _ZTV secondary group in
+    // @+0x04, QPaintDevice vptr2 @+0x08, data @+0x10). Both arms
+    // now spell that word (real QPaintDevice base / stub
+    // qpaintdevice_vptr2 above), so sizeof(QDialog)==0x14 and the
+    // pad below is 0B in either arm (see _ZTV secondary group in
     // ff_batch9_moc17.cpp). Either arm keeps ui at +0x14 and
     // sizeof at 24B (0x18).
     uint8_t qpaintdevice_vptr2[0x14 - sizeof(QDialog)];
@@ -216,8 +221,9 @@ public:
 // Size pin: stock alloc 24B (0x18, movs #24 @0x44a68/0x44b36 new
 // sites; ui tail @+0x14, ctor stores only ui [r4,#20] @0x197598);
 // same assert shape as ff_batch10_ui_core.cpp GuiderPrintState.
-// Both stub (sizeof(QDialog)==0x10 + pad) and real-Qt (0x14) arms
-// keep ui at +0x14, so the pin holds either way; emits no code.
+// Both stub (sizeof(QDialog)==0x14 via qpaintdevice_vptr2+data)
+// and real-Qt (0x14) arms keep ui at +0x14, so the pin holds
+// either way; emits no code.
 // ILP32-only: LP64 hosts widen pointers and shift offsets.
 #if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
 typedef char GuiderPrintState_size_must_be_0x18[sizeof(GuiderPrintState) == 0x18 ? 1 : -1];
