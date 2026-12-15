@@ -128,7 +128,8 @@ public:
     // Defining qt_metacall here without it made this TU the
     // key-function TU: GCC emitted a truncated 20B _ZTV8Filament
     // (offset+TI+3 slots, .rodata) here vs stock 264B OBJECT
-    // .rodata @0x3d6108 (2 header words + 64 slots; QWidget/
+    // .rodata @0x3d6108 (2 header + 57 primary + 2 header + 5 secondary
+    // = 64 slots after the primary header; QWidget/
     // QDialog slots precede D1/D0 @0x8b495/0x8b63d), colliding
     // with the canonical vtable from moc_meta_object.cpp at link.
     // Declared-only here; body stays in moc_meta_object.cpp.

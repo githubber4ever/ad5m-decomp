@@ -6,8 +6,8 @@
 // .bss), stringdata _ZL30qt_meta_stringdata_PolarClient @0x3de330 (762B),
 // data _ZL24qt_meta_data_PolarClient @0x3de62c (620B: rev6, methodCount 28
 // = 11 signals + 17 slots), extradata
-// _ZN11PolarClient25staticMetaObjectExtraDataE @0x3de8f0 (8B)}; SMO words
-// in binary match. _ZTV11PolarClient @0x3de8b8 56B OBJECT (2 header + 12
+// _ZN11PolarClient25staticMetaObjectExtraDataE @0x3de8f0 (8B)}; SMO
+// fields in binary match. _ZTV11PolarClient @0x3de8b8 56B OBJECT (2 header + 12
 // primary slots, _ZTI11PolarClient @0x3de8a8). No instPolarClient global
 // exists in .symtab. Signal indices above must match qt_meta_data order.
 
