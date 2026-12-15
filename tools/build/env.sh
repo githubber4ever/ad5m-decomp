@@ -17,7 +17,20 @@ if [ "${BASH_SOURCE[0]}" = "$0" ]; then
     echo "env.sh: must be sourced, not executed (exports would be lost): source tools/build/env.sh" >&2
     exit 1
 fi
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Canonicalise BASH_SOURCE like build-stock-*.sh: a symlinked env.sh
+# otherwise roots REFORGE_ROOT at the link's directory (e.g. /tmp -> /).
+_ENV_RAW="${BASH_SOURCE[0]}"
+if [ "$_ENV_RAW" != "${_ENV_RAW#*/}" ]; then :; else
+    _ENV_FOUND="$(command -v -- "$_ENV_RAW" 2>/dev/null || true)"
+    [ -n "$_ENV_FOUND" ] && _ENV_RAW="$_ENV_FOUND"
+fi
+if command -v python3 >/dev/null 2>&1; then
+    _ENV_PATH="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$_ENV_RAW")"
+else
+    _ENV_PATH="$_ENV_RAW"
+fi
+SCRIPT_DIR="$(cd "$(dirname "$_ENV_PATH")" && pwd -P)"
+unset _ENV_RAW _ENV_FOUND _ENV_PATH
 REFORGE_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 export REFORGE_ROOT
 export BUILDROOT_GIT="$REFORGE_ROOT/vendor/buildroot"
