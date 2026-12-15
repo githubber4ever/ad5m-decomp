@@ -103,12 +103,41 @@ typedef QFlags<AlignmentFlag> Alignment;
 
 class QString {
 public:
-    struct Data;
+    // Qt 4.8.6 qstring.h Data (20B on ARM32, shared_null OBJECT
+    // @0x6a1598); ref is QBasicAtomicInt there -- int + __atomic
+    // builtin here keeps the ldrex/add.w/strex/teq loop with zero
+    // inline asm. Default ctor/movassign inline as stock
+    // (qstring.h:879,98); copy ctor/assign/dtor stay out-of-line
+    // declarations (unchanged for the other bodies in this TU).
+    struct Data {
+        int ref;
+        int alloc;
+        int size;
+        unsigned short *data;
+        unsigned short clean : 1;
+        unsigned short simpletext : 1;
+        unsigned short righttoleft : 1;
+        unsigned short asciiCache : 1;
+        unsigned short capacity : 1;
+        unsigned short reserved : 11;
+        unsigned short array[1];
+    };
     Data *d;
+    static Data shared_null;
     static Data *fromAscii_helper(const char *str, int size = -1);
     static QString fromAscii(const char *str, int size = -1);
     inline QString(const char *ch) : d(fromAscii_helper(ch)) {}
-    QString();
+    inline QString() : d(&shared_null)
+    {
+        __atomic_add_fetch(&d->ref, 1, __ATOMIC_RELAXED);
+    }
+    inline QString &operator=(QString &&other)
+    {
+        Data *tmp = d;
+        d = other.d;
+        other.d = tmp;
+        return *this;
+    }
     QString(const QString &other);
     ~QString();
     QString &operator=(const QString &other);
@@ -2314,13 +2343,56 @@ bool buzzerPlay::stop()
 // GuiderWifi (0x00237600, 1 bound body here)
 // ============================================================
 
+// Minimal QListData/QList spelling (ff_batch11_print_wifi.cpp
+// precedent): Data header ref/alloc/begin/end + sharable bitfield,
+// array follows at +0x14 on ARM32; at()/size() inline as in Qt 4.8.6
+// qlist.h. No out-of-line instantiation is emitted in this TU.
+struct QListData {
+    struct Data {
+        int ref;
+        int alloc;
+        int begin;
+        int end;
+        uint sharable : 1;
+        void *array[1];
+    };
+    Data *d;
+    inline int size() const { return d->end - d->begin; }
+    inline void **at(int i) const { return d->array + d->begin + i; }
+};
+
+template <typename T>
+class QList : public QListData {
+public:
+    inline T &at(int i) const
+    {
+        void **ptr = QListData::at(i);
+        return *reinterpret_cast<T *>(ptr);
+    }
+    inline int size() const { return QListData::size(); }
+};
+
 namespace WIFINAMESPACE {
+struct wifi_ap_t {
+    std::string ssid;      // +0x00
+    uint8_t pad_04[0x08];  // +0x04..+0x0b
+    std::string s_1;       // +0x0c
+    std::string s_2;       // +0x10 (getDisConnect: ldr [slot]; add #0x10)
+};
+
 class Wifi {
 public:
     void wifiApStop();
     void wifiStaStop();
     std::string getConfigCountry();
     void writeCountryToConfig(const std::string &country);
+    void HotPointManager();
+    QString getDisConnect();
+    // This TU's Wifi spelling has no QObject base; pad stands in for
+    // it so m_savedList lands at +0x28 (getDisConnect @0xd6e8c:
+    // ldr [this+0x28] -> Data begin@+8/end@+12, slot = array value).
+    uint8_t pad_00[0x28];                 // +0x00..+0x27
+    QList<wifi_ap_t *> m_savedList;       // +0x28
 };
 }
 
@@ -2335,6 +2407,26 @@ public:
     static GuiderWifi *instGuiderWifi;
     void doInitWifi();
 };
+
+// WIFINAMESPACE::Wifi::getDisConnect @0x000d6e68 (154B,
+// _ZN13WIFINAMESPACE4Wifi13getDisConnectEv; near-miss here:
+// 150/154B, only delta is the QString() refcount loop -- stock
+// qatomic_armv6 asm emits add.w/teq.w, the __atomic builtin in
+// the stub above emits narrow adds/cmp (-4B). Rebinding this VA
+// under the Qt-include cflags row (real qstring.h) is the exact
+// path, cf. checkAppTip note above.)
+QString WIFINAMESPACE::Wifi::getDisConnect()
+{
+    QString ssid;
+    for (int i = 0; i < m_savedList.size(); ++i) {
+        if (m_savedList.at(i)->s_2.find("[CURRENT]", 0, 9) != std::string::npos) {
+            ssid = QString::fromAscii(m_savedList.at(i)->ssid.c_str(), m_savedList.at(i)->ssid.size());
+            break;
+        }
+    }
+    HotPointManager();
+    return ssid;
+}
 
 // ADDRESS: FIRMWAREEXE 0x00237600
 // SYMBOL: _ZN10GuiderWifi10doInitWifiEv
