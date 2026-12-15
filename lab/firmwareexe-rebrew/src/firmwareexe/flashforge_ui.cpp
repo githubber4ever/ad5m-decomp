@@ -108,6 +108,15 @@ class QList {
         Data *d;
     };
 };
+// Qt 4.8.6 qpair.h:54 QPair<T1,T2> (first/second); trivial stub
+// spelling (no ctor/dtor) needed only as QList element type for
+// ShowFileList m_pairList below (include/classes/ShowFileList.h
+// +0x18); 4B QList slot unchanged, no body touches it.
+template <typename T1, typename T2>
+struct QPair {
+    T1 first;
+    T2 second;
+};
 
 namespace std {
 template <typename T>
@@ -280,7 +289,14 @@ public:
     // ff_batch11_print_wifi.cpp offsets; accessed arrays unchanged.
     uint8_t pad0[0x10];
     QList<QString> m_selectedList; // +0x14 (QList<QString> value, 4B)
-    uint8_t pad18[0x20 - 0x18];
+    // +0x18/+0x1c carved per include/classes/ShowFileList.h /
+    // ff_batch11_print_wifi.cpp ShowFileList (ctor @0x6e24c:
+    // QListData shared_null @0x6a17fc stored +0x18 @0x6e28c and
+    // +0x1c @0x6e2a0; ctor cleanup QList<QPair<QString,QString>>D1
+    // on +0x18 @0x6e64c, QList<QString>D1 on +0x1c @0x6e640).
+    // Same 4B slots as pad18[8]; bodies here touch only +0x44..
+    QList<QPair<QString, QString> > m_pairList; // +0x18 (4B)
+    QList<QString> m_strList1c;            // +0x1c (4B)
     std::vector<ffsdk::FileInfo> m_queue; // +0x20 (12B header)
     int m_fromWhere;           // +0x2c
     uint8_t pad30[2];          // +0x30..+0x31
@@ -288,7 +304,12 @@ public:
     bool m_bPreBuildCopy;      // +0x33
     uint8_t pad34[4];          // +0x34..+0x37
     QString m_curPath;         // +0x38 (QString value, 4B)
-    uint8_t pad3c[4];          // +0x3c..+0x3f
+    // +0x3c/+0x3d carved per include/classes/ShowFileList.h /
+    // ff_batch11_print_wifi.cpp (ctor strb 0 @0x6e3e0/@0x6e3a6);
+    // same bytes as pad3c[4] split 2+2, offsets unchanged.
+    bool m_flag3c;             // +0x3c (strb 0 @0x6e3e0)
+    bool m_flag3d;             // +0x3d (strb 0 @0x6e3a6)
+    uint8_t pad3e[2];          // +0x3e..+0x3f
     Ui_ShowFileList *ui;     // +0x40 (ctor new 0xac str @0x6e2e0)
     // Canonical per ff_batch11_print_wifi.cpp / ff_batch7_app.cpp
     // ShowFileList (QDialog-derived, ui at +0x40): m_clickBtns
@@ -1515,7 +1536,14 @@ int InputCamera::getCameraCaptureWaitTime()
 
 class OutputHttp {
 public:
-    uint8_t pad0[0x1c];
+    // +0x08 carved per ff_batch7_controllers.cpp OutputHttp
+    // (server_early_exit @0x22be34: str r3,[r4,#8] clears int flag;
+    // getUserBufferInfo @0x22be2c ldr [r0,#0x1c] here). Head
+    // +0x00/+0x04 unattested pointer-width slots in both TUs;
+    // decl-only here (no body touches m_running), same bytes.
+    uint8_t pad0[8];       // +0x00..+0x07 (unattested)
+    int m_running;         // +0x08 (server_early_exit @0x22be34)
+    uint8_t pad1[0x10];    // +0x0c..+0x1b
     void *m_userBufferInfo; // +0x1c
 
     void *getUserBufferInfo();
