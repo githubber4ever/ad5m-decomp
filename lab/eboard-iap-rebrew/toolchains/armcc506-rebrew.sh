@@ -17,7 +17,7 @@ if [ ! -f "$ARMCC_BIN/armcc.exe" ] || [ ! -f "$MAPPINGS_DIR/mdk_lite.elmap" ]; t
   exit 2
 fi
 
-export WINEDEBUG=-all
+export WINEDEBUG=fixme-all,err+shell
 export ARM_TOOL_VARIANT=mdk_lite
 export ARM_PRODUCT_PATH="Z:${MAPPINGS_DIR//\//\\}"
 
