@@ -1020,17 +1020,17 @@ int ffsdk::ZipImpl::compress(const std::string &src, const std::string &dst, con
 
 // ADDRESS: FIRMWAREEXE 0x0027c554
 // SYMBOL: _ZN5ffsdk7ZipImpl8compressEPvRKSsS3_S3_
-// Near-match: FILE-branch compressFile args are (handle, file,
-// name) per stock call regs (r2=file@+0x1c, r3=name@+0x18); loop/
-// empty temps are inlined so -O0 slots land on stock (path@+0x20,
+// FILE-branch compressFile args are (handle, file, name) per
+// stock call regs (r2=file@+0x1c, r3=name@+0x18); loop/empty
+// temps are inlined so -O0 slots land on stock (path@+0x20,
 // file@+0x1c, name@+0x18, dirFile@+0x14, dirName@+0x10). Stock
 // empty-dir compressFile is (handle, dirFile, dirName+"/", "",
-// true). Verified variants: bare `return -1` drops to 524
-// matched (re-checked 2026-12-15); named sub/emptyDir locals
-// drop to ~750. Stock has no closedir call (dir leaked, PLT
-// scan clean) and an EH cleanup tail (r5 state machine,
-// __cxa_end_cleanup @PLT 0x316d4) unreachable with inlined
-// temps -- 12B SIZE_MISMATCH gap stays toml/verdict-only.
+// true) and has no closedir (dir leaked). The opendir-fail
+// branch must `return -1` directly with no following inner
+// `return ret`: that shape alone makes GCC emit the stock
+// r5 EH state chain (movs r5,#0 on the fail return, r5=#1
+// before dirFile cleanup, cmp/beq/nop tail) and the r5 d_name
+// pointer; an inner `return ret` collapses it to 1060B.
 int ffsdk::ZipImpl::compress(void *handle, const std::string &src, const std::string &filename, const std::string &zipFileName)
 {
     if (handle == 0) {
@@ -1062,8 +1062,8 @@ int ffsdk::ZipImpl::compress(void *handle, const std::string &src, const std::st
         DIR *dir = opendir(path.c_str());
         if (dir == 0) {
             fprintf(stderr, "src/ZipImpl.cpp[%d]: opendir (%s) error, %s\n", 118, path.c_str(), strerror(*__errno_location()));
-            ret = -1;
-        } else {
+            return -1;
+        }
         bool isEmptyDir = true;
         struct dirent64 *entry;
         while ((entry = readdir64(dir)) != 0) {
@@ -1076,8 +1076,6 @@ int ffsdk::ZipImpl::compress(void *handle, const std::string &src, const std::st
         if (isEmptyDir) {
             ret = compressFile(handle, dirFile, dirName + "/", "", true);
         }
-        }
-        return ret;
     }
     return ret;
 }
