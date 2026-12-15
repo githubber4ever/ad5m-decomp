@@ -75,6 +75,11 @@ public:
     pthread_t m_thread;           // +0x30 (ctor zeroed, stopThread pthread_join)
     int m_editTarget;             // +0x34 (eventFilter 4=SSID/5=password; receiveData dispatch)
     NetworkHot(QWidget *parent = 0);
+    virtual ~NetworkHot();
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     void initShowMsgPage();
     bool eventFilter(QObject *watched, QEvent *event);
     void on_hidePasswd_pressed();

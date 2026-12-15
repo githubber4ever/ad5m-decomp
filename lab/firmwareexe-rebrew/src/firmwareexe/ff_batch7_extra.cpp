@@ -692,6 +692,27 @@ public:
     static NetworkMode *instNetworkMode;
     virtual ~NetworkMode();
 };
+// Offset-verified pins for the four Dialog D1 stubs above (real
+// Qt 4.8.6 QDialog ends +0x14; stub QDialog is 8B here so pad0
+// sized via sizeof(QDialog) lands ui at +0x14 in both arms).
+// GuiderStart/SelectDialog/NetworkMode: ui only -> sizeof 0x18
+// (GuiderStart.h/NetworkMode.h; SelectDialog ui@+0x14 in
+// canonical TUs). CloudSliceQueueDialog: + m_closed@+0x18 ->
+// sizeof 0x1c (CloudSliceQueueDialog.h). ILP32-only.
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+typedef char batch7extra_assert_guider_ui[( __builtin_offsetof(GuiderStart, ui) == 0x14) ? 1 : -1];
+typedef char batch7extra_assert_guider_size[(sizeof(GuiderStart) == 0x18) ? 1 : -1];
+typedef char batch7extra_assert_select_ui[( __builtin_offsetof(SelectDialog, ui) == 0x14) ? 1 : -1];
+typedef char batch7extra_assert_select_size[(sizeof(SelectDialog) == 0x18) ? 1 : -1];
+typedef char batch7extra_assert_cloud_ui[( __builtin_offsetof(CloudSliceQueueDialog, ui) == 0x14) ? 1 : -1];
+typedef char batch7extra_assert_cloud_closed[( __builtin_offsetof(CloudSliceQueueDialog, m_closed) == 0x18) ? 1 : -1];
+typedef char batch7extra_assert_cloud_size[(sizeof(CloudSliceQueueDialog) == 0x1c) ? 1 : -1];
+typedef char batch7extra_assert_netmode_ui[( __builtin_offsetof(NetworkMode, ui) == 0x14) ? 1 : -1];
+typedef char batch7extra_assert_netmode_size[(sizeof(NetworkMode) == 0x18) ? 1 : -1];
+#pragma GCC diagnostic pop
+#endif
 
 // ============================================================
 // Bodies in VA order (one block per class cluster)

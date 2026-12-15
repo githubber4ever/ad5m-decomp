@@ -143,13 +143,16 @@ public:
 // the 4B old-ABI pointer and std::vector 12B there. Host LP64 hosts
 // (x86_64 g++) size those at 32B/24B and would fail every pin below
 // despite identical source offsets, so pin only on ILP32 targets.
-#if defined(__SIZEOF_POINTER_SIZE__) && (__SIZEOF_POINTER_SIZE__ == 4)
+#if defined(__SIZEOF_POINTER__) && (__SIZEOF_POINTER__ == 4)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
 typedef char ffsdk_cl_assert_m_a[( __builtin_offsetof(ffsdk::CommServer::CommListener, m_a) == 0x04) ? 1 : -1];
 typedef char ffsdk_cl_assert_m_b[( __builtin_offsetof(ffsdk::CommServer::CommListener, m_b) == 0x08) ? 1 : -1];
 typedef char ffsdk_cl_assert_size[(sizeof(ffsdk::CommServer::CommListener) == 0x0c) ? 1 : -1];
 typedef char ffsdk_ns_assert_thread[( __builtin_offsetof(ffsdk::NetworkServer, m_thread) == 0x28) ? 1 : -1];
 typedef char ffsdk_ns_assert_conns[( __builtin_offsetof(ffsdk::NetworkServer, m_conns) == 0x2c) ? 1 : -1];
 typedef char ffsdk_ns_assert_size[(sizeof(ffsdk::NetworkServer) == 0x38) ? 1 : -1];
+#pragma GCC diagnostic pop
 #endif
 } // namespace ffsdk
 

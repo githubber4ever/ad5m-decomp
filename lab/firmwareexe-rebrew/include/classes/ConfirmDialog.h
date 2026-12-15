@@ -49,6 +49,11 @@ public:
     // setLabelText, not stored.
     Ui::ConfirmDialog *ui; // +0x14
     ConfirmDialog(Icon_Type type, QString msg, QString okText, QWidget *parent = 0);
+    virtual ~ConfirmDialog();
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     void setLabelText(Icon_Type type, QString msg);
     void on_close_clicked();
     void sigClose();

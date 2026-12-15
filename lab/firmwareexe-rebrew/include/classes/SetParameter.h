@@ -55,6 +55,11 @@ public:
     // sizeof 0x24. The SetTempType arg is not stored (no +0x24
     // slot evidenced in ctor/dtor).
     Ui::SetParameter *ui; // +0x14
+    virtual ~SetParameter();
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     int m_max;            // +0x18
     int m_min;            // +0x1c
     int m_cur;            // +0x20

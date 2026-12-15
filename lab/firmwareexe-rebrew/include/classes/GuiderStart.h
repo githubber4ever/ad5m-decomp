@@ -30,6 +30,11 @@ public:
     // further member is evidenced in ctor/dtor/slots.
     Ui::GuiderStart *ui; // +0x14
     GuiderStart(QWidget *parent = 0);
+    virtual ~GuiderStart();
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     void on_Next_clicked();
     void on_back_clicked();
     void on_drop_clicked();
