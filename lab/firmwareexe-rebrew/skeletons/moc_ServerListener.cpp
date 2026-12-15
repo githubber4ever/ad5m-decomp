@@ -14,10 +14,10 @@
  * (ServerListener, GLOBAL T/t in .symtab), not Qt 4.8.6
  * LIBRARY rows -- Qt is DT_NEEDED; do not match-lib them. */
 
-// ADDRESS: 0x00039b60
+// ADDRESS: FIRMWAREEXE 0x00039b60
 // SYMBOL: _GLOBAL__sub_I__ZN14ServerListener18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 // DEMANGLED: _GLOBAL__sub_I__ZN14ServerListener18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv  (80 B)
 
-// ADDRESS: 0x0026a5bc
+// ADDRESS: FIRMWAREEXE 0x0026a5bc
 // SYMBOL: _ZN14ServerListener18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 // DEMANGLED: ServerListener::qt_static_metacall(QObject*, QMetaObject::Call, int, void**)  (734 B)
