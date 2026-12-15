@@ -50,6 +50,7 @@ enum Filament_Type {
 #include <QtGui/QWidget>
 #include <QtGui/QDialog>
 #include <QtGui/QToolButton>
+#include <QtCore/QDebug>
 #else
 class QString {
 public:
@@ -119,6 +120,7 @@ public:
 
 class QDialog : public QWidget {
 public:
+    QDialog(QWidget *parent = 0);
 };
 
 #endif
@@ -177,7 +179,27 @@ public:
 // stock header inline -- not counted as a bound body.
 
 namespace Ui {
-class SelectFilament;
+// Ui::SelectFilament layout per Ui_SelectFilament::setupUi
+// @0x00119af8 (11 pointer slots, sizeof 0x2c): objectName stores
+// onePagewidget +0x00 (@0x3a6278), btnPLA +0x04, btnABS +0x08,
+// btnPETG +0x0c, btnTPU +0x10, btnPETG_CF +0x14, btnPLA_CF +0x18,
+// defineType +0x1c, btnPC +0x20, btnPA +0x24, toolButton +0x28
+// (.rodata names @0x3b04e0..0x3b0674 in store order).
+class SelectFilament {
+public:
+    QWidget *onePagewidget; // +0x00
+    QToolButton *btnPLA; // +0x04
+    QToolButton *btnABS; // +0x08
+    QToolButton *btnPETG; // +0x0c
+    QToolButton *btnTPU; // +0x10
+    QToolButton *btnPETG_CF; // +0x14
+    QToolButton *btnPLA_CF; // +0x18
+    QToolButton *defineType; // +0x1c
+    QToolButton *btnPC; // +0x20
+    QToolButton *btnPA; // +0x24
+    QToolButton *toolButton; // +0x28
+    void setupUi(QDialog *SelectFilament);
+};
 // Ui::Language layout per Ui_Language::setupUi @0x00127384:
 // str r6,[r4,#off] after each QToolButton ctor + setObjectName:
 // +0x00 QToolButton* setObjectName "btnPo" @0x3b1a90 (movw/movt
@@ -212,6 +234,7 @@ public:
     QToolButton *btnChineseTra; // +0x30
     QToolButton *btnPolish; // +0x34
     QToolButton *toolButton; // +0x38
+    void setupUi(QDialog *Language);
 };
 }
 
@@ -236,6 +259,8 @@ public:
     // declaration-only here (printer_dialogs.cpp canonical decl).
     static SelectFilament *instSelectFilament;
 
+    SelectFilament(QWidget *parent = 0);
+    virtual ~SelectFilament();
     void confirmType(Filament_Type type, int temp);
     void chooseFilamentFinished(Filament_Type type);
     // Declared-only (bodies in ff_batch7_extra.cpp; mangled
@@ -284,7 +309,10 @@ public:
     // owned elsewhere, declaration-only here (ff_batch8_ui_dialogs.cpp
     // canonical decl).
     static Language *instLanguage;
+    Language(QWidget *parent = 0);
+    virtual ~Language();
     void confirmLanguage(Language_Type lang);
+    void initWidget();
 
     void on_btnChinese_pressed();
     void on_btnEnglish_pressed();
@@ -444,6 +472,49 @@ void SelectFilament::on_btnPA_clicked()
 void SelectFilament::on_toolButton_clicked()
 {
     close();
+}
+
+// ~SelectFilament @0x001196e8 (D1, 416B, _ZN14SelectFilamentD1Ev;
+// no ADDRESS anchor: unbound, cf. ff_batch7_extra.cpp dialog-D1
+// pattern -- qDebug file+"~SelectFilament" (strings
+// ../source/dialog/selectFilament.cpp @0x3b0700 / ~SelectFilament
+// @0x3b0709), delete ui, instSelectFilament = 0, QDialog D2 tail).
+SelectFilament::~SelectFilament()
+{
+#if defined(__has_include) && __has_include(<QtCore/QDebug>)
+    qDebug() << "../source/dialog/selectFilament.cpp" << "~SelectFilament";
+#endif
+    instSelectFilament = 0;
+    delete ui;
+}
+
+// SelectFilament ctor @0x001198ac (C1/C2, 588B,
+// _ZN14SelectFilamentC1EP7QWidget; no ADDRESS anchor: unbound).
+// Stock order: QDialog(parent), ui(new Ui::SelectFilament),
+// qDebug, setupUi, setAttribute(WA_DeleteOnClose),
+// setWindowFlags(FramelessWindowHint), setStyleSheet(fromAscii
+// "background-color: rgba(0, 0, 0, 30);" @0x3a9748), move(0, 0),
+// m_temp = 220 ([this,#0x18]), m_type = 0 ([this,#0x1c]),
+// ui->btnPA->setVisible(true) (ui+0x24, vtable+0x34),
+// ui->btnPC->setVisible(true) (ui+0x20).
+SelectFilament::SelectFilament(QWidget *parent) : QDialog(parent), ui(new Ui::SelectFilament)
+{
+#if defined(__has_include) && __has_include(<QtCore/QDebug>)
+    qDebug() << "../source/dialog/selectFilament.cpp" << "SelectFilament";
+#endif
+#if defined(__has_include) && __has_include(<QtGui/QDialog>)
+    ui->setupUi(this);
+    setAttribute(Qt::WA_DeleteOnClose);
+    setWindowFlags(Qt::FramelessWindowHint);
+    setStyleSheet(QString::fromAscii("background-color: rgba(0, 0, 0, 30);"));
+    move(0, 0);
+#endif
+    m_temp = 220;
+    m_type = (Filament_Type)0;
+#if defined(__has_include) && __has_include(<QtGui/QDialog>)
+    ui->btnPA->setVisible(true);
+    ui->btnPC->setVisible(true);
+#endif
 }
 
 // ============================================================
@@ -793,6 +864,41 @@ void Language::on_btnPolish_clicked()
 {
     confirmLanguage(LANG_POLISH);
     close();
+}
+
+// ~Language @0x00126f90 (D1, 416B, _ZN8LanguageD1Ev; no ADDRESS
+// anchor: unbound, cf. ff_batch7_extra.cpp dialog-D1 pattern --
+// qDebug file+"~Language" (strings ../source/dialog/language.cpp
+// @0x3b1a98 / ~Language @0x3b1a6c), delete ui, instLanguage = 0,
+// QDialog D2 tail).
+Language::~Language()
+{
+#if defined(__has_include) && __has_include(<QtCore/QDebug>)
+    qDebug() << "../source/dialog/language.cpp" << "~Language";
+#endif
+    instLanguage = 0;
+    delete ui;
+}
+
+// Language ctor @0x00127154 (C1/C2, 560B, _ZN8LanguageC1EP7QWidget;
+// no ADDRESS anchor: unbound). Stock order: QDialog(parent),
+// ui(new Ui::Language), qDebug, setupUi, setAttribute
+// (WA_DeleteOnClose), setWindowFlags(FramelessWindowHint),
+// setStyleSheet(fromAscii "background-color: rgba(0, 0, 0, 30);"
+// @0x3a9748), move(0, 0), initWidget().
+Language::Language(QWidget *parent) : QDialog(parent), ui(new Ui::Language)
+{
+#if defined(__has_include) && __has_include(<QtCore/QDebug>)
+    qDebug() << "../source/dialog/language.cpp" << "Language";
+#endif
+#if defined(__has_include) && __has_include(<QtGui/QDialog>)
+    ui->setupUi(this);
+    setAttribute(Qt::WA_DeleteOnClose);
+    setWindowFlags(Qt::FramelessWindowHint);
+    setStyleSheet(QString::fromAscii("background-color: rgba(0, 0, 0, 30);"));
+    move(0, 0);
+#endif
+    initWidget();
 }
 
 // ADDRESS: FIRMWAREEXE 0x00126f8c
