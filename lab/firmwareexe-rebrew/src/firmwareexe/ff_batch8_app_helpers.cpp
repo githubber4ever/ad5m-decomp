@@ -21,8 +21,8 @@
 // instantiations (upstream third_party/qt/src/corelib/kernel/
 // qmetatype.h:132-144, LIBRARY not first-party FUNCTION; bodies
 // stay here while rebrew-functions.toml binds the 8 contested VAs to
-// this file as kind="FUNCTION" — no current CLI retags them (see
-// the qMetaType note below).
+// this file as kind="FUNCTION" (verified retag path in the
+// qMetaType note below; toml rows still pending that retag).
 // Default -O2 unless toml says otherwise; do not merge -O0 ffsdk
 // bodies here.
 // STT_FILE provenance (tools/cpp_elf_import.py tus mapping-symbol
@@ -172,18 +172,11 @@ class QTextEdit : public QAbstractScrollArea {
 // kind="FUNCTION" (RELOC) — a known mis-tag; the Ss pair are
 // sourceless LIBRARY rows (note "Qt 4.8.6", 52B/100B) whose bodies
 // now also live here (scratch-compiled Ss sizes match stock
-// exactly). Retagging is blocked in rebrew 6.154.0 (verified
-// 2026-12-14, re-verified dry-run): `library bind-source` refuses
-// .cpp ("requires a supported C symbol and .c source") and an
-// active FUNCTION claim ("has an active non-library source
-// claim; retire or rebind it before binding");
-// `source binding retire` succeeds but then `match-lib --apply` on
-// this file errors "a retired source binding cannot receive a
-// comparison verdict", `source binding rebind` errors "outside the
-// target/shared source discovery roots", and `library adopt` needs
-// a stock archive ("nothing to check against") — none links header
-// instantiations. Until a toml-capable verb lands, the bodies must
-// stay here or `rebrew test` finds no candidate for the 8 VAs.
+// exactly). Retag path verified dry-run in rebrew 6.154.0
+// (2026-12-15): `library bind-source` refuses .cpp; retire alone
+// blocks `match-lib --apply`, but retire→`orphans drop`→
+// `match-lib --apply` on this file creates LIBRARY rows (8
+// applied). Rows remain FUNCTION pending that toml retag.
 
 enum dev_action_t {};
 enum Filament_Type {};
