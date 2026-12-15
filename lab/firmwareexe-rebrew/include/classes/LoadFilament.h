@@ -21,6 +21,11 @@ enum Filament_Type {
 #endif
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003db8f0) & vtable (_ZTV @ 0x003db900)
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): LoadFilament/Ui_LoadFilament are
+// first-party FUNCTION (stock loadFilament.cpp; bodies in ff_batch11_dialogs.cpp), never
+// LIBRARY (cf. ChangeFilament tail-order swap in tail note). Qt 4.8.6 weak/template LIBRARY
+// rows for its signal types live sourceless in toml (note 'Qt 4.8.6'); libstdc++.a 5/170B already
+// LIBRARY, libc_nonshared.a 5/96B untomled, libgcc.a 0 -- none touch this class's VAs.
 class LoadFilament : public QWidget /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003db738, super=QWidget)
 public:

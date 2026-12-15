@@ -20,5 +20,10 @@
 // no .symtab field evidence and no src/ TU odr-uses this closure
 // type, so inventing capture members would be guessing. Do not
 // emit a declarable class body.
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): this lambda #3 closure's
+// std::function glue (manager @0x001e7bd8, local t) is cpp-httplib/std::function LIBRARY
+// instantiation territory (cf. sibling headers: @0x1e79f0 78B LIBRARY, never FUNCTION;
+// register only via `rebrew match-lib` in toml-owning lane). OrcaServer::doOrcaServer itself
+// stays first-party FUNCTION in its own TU; no body is anchored from this header.
 
 #endif // REBREW_SCAFFOLD_ORCASERVER_DOORCASERVER_LAMBDA_HTTPLIB_REQUEST_CONST_HTTPLIB_RESPONSE_3_H

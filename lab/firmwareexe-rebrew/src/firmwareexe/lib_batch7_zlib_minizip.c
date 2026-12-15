@@ -39,6 +39,13 @@ extern ZPOS64_T unzGetOffset64(unzFile file);
 // @0x002a949c have no row, and unzOpenInternal @0x002a798c is a
 // kind-less RELOC row (99.56%, updated_by=test), not LIBRARY.
 // Wrappers in this TU stay bound either way.
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only; this TU's wrappers stay bound
+// either way, no --apply taken here): zlib --flag-grid 29 matched (13 EXACT + 16 RELOC,
+// 15,392B, -O3 winning) -- pinned unzip.c:71-73 forces NOUNCRYPT, so the stock crypt
+// variant above is the only -O0 shape matching unzOpenCurrentFile3/unzReadCurrentFile/
+// unzOpenInternal RELOC (3292B); libstdc++.a 5/170B already LIBRARY, libc_nonshared.a
+// 5/96B untomled, libgcc.a 0; libqrencode 32/-O2, librtmp 56/-O2, paho-mqtt-c 156/-O3 -fPIC
+// already LIBRARY; paho-mqtt-cpp source-dir 0 (needs configured includes/defines).
 
 // TU boundary (consolidation review, re-verified 2026-12-15):
 // wrap-only LIBRARY TU (see layout note below), per-function

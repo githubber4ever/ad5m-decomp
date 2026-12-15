@@ -16,6 +16,15 @@
 // matched entry to drop. Thin wrappers bound in machine_info.cpp
 // and heavier bodies in ff_batch11_moreinfo.cpp stay separate
 // (different cflags; merge needs toml-owner rehome).
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): MachineInfo::/Ui_ bodies below are
+// first-party FUNCTION (Ui setupUi WEAK @0x001a2f70 / retranslateUi WEAK @0x001a2778 are
+// uic-generated first-party, not Qt 4.8.6 LIBRARY), never LIBRARY. The interleaved
+// std::string _Rep _M_dispose clone @0x0019b548 (70B LOCAL .part.0) is a libstdc++ (GCC 4.9.4)
+// LIBRARY candidate (sibling .part.2/.3 @0x33054/@0x33184 already LIBRARY RELOC via libstdc++.a;
+// @0x325a0 clone is LIBRARY but mis-noted 'Qt 4.8.6' in toml -- note fix needs toml-owner
+// match-lib --apply rewrite, NOT hand-edit). Do not anchor _M_dispose here as FUNCTION.
+// Toolchain archives (libstdc++.a 5/170B already LIBRARY, libc_nonshared.a 5/96B untomled,
+// libgcc.a 0) touch no MachineInfo VA; do not hand-edit toml.
 /* Auto-scaffolded TU skeleton from STT_FILE 'machineInfo.cpp'
  * Total: 100 funcs (41,722 B), unmatched: 30 funcs */
 

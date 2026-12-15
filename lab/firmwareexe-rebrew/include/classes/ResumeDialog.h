@@ -25,6 +25,10 @@ struct Ui_ResumeDialog {
 };
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e6fdc) & vtable (_ZTV @ 0x003e6fe8)
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): ResumeDialog/Ui_ResumeDialog are
+// first-party FUNCTION (stock resumeDialog.cpp; setupUi WEAK @0x00247ff8 is uic-generated
+// first-party, not Qt 4.8.6 LIBRARY). Qt 4.8.6 weak/template LIBRARY rows for its types live
+// sourceless in toml (note 'Qt 4.8.6'); no archive/source-dir hit touches this class's VAs.
 class ResumeDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e6f48, super=QDialog)
 public:

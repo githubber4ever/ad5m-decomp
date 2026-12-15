@@ -16,6 +16,10 @@ struct StatusRsp;
 struct PrinterInfo;
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003da810) & vtable (_ZTV @ 0x003da820)
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): FlashClient is first-party FUNCTION
+// (stock polar_flash_client.cpp; signals/slots below are FlashForge, incl. moc dispatch), never
+// LIBRARY. Qt 4.8.6/libstdc++ weak/template LIBRARY rows emitted for its string/signal types live
+// sourceless in toml; archives (libstdc++.a 5/170B already LIBRARY, libc_nonshared.a 5/96B untomled, libgcc.a 0) touch none of its VAs.
 class FlashClient : public QObject /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003da380, super=QObject)
 public:

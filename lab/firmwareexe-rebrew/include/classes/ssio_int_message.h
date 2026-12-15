@@ -13,6 +13,12 @@
 // is the shared spelling (previously invalid qualified-id here kept
 // it comment-only); ff_batch10_ssio.cpp keeps its inline twin until
 // a toml-owner TU consolidation -- do not include both in one TU.
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): ssio::message/int_message bodies
+// below (get_int @0x0016af74 EXACT, get_double/dtor/get_* RELOC in ff_batch10_ssio.cpp toml
+// kind=FUNCTION) are first-party FUNCTION, never LIBRARY -- the socket.io-client-cpp transport
+// itself is DT_NEEDED (libssioclient_arm.so). The interleaved _Sp_counted_ptr<int_message>
+// _M_dispose WEAK @0x0016afe4 (12B) is a libstdc++ (GCC 4.9.4) LIBRARY instantiation candidate:
+// register via match-lib --apply in toml lane, never anchor it here as FUNCTION.
 namespace ssio {
 
 class message {

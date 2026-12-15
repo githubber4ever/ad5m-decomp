@@ -21,6 +21,11 @@ enum Filament_Type {
 #endif
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e2dc0) & vtable (_ZTV @ 0x003e2dd0)
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): ChangeFilament/Ui_ChangeFilament are
+// first-party FUNCTION (stock changeFilament.cpp; bodies in ff_batch11_dialogs.cpp), never
+// LIBRARY. Qt 4.8.6 weak/template LIBRARY rows emitted for its signal types live sourceless in
+// toml (note 'Qt 4.8.6'); toolchain-archive probes (libstdc++.a 5/170B already LIBRARY,
+// libc_nonshared.a 5/96B untomled, libgcc.a 0) touch none of this class's VAs.
 class ChangeFilament : public QWidget /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e2c00, super=QWidget)
 public:

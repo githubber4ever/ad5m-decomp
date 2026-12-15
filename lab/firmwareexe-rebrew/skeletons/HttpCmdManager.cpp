@@ -20,6 +20,18 @@
 // entries below are unbound (no toml row); AckItem ctor/dtor bodies
 // bound elsewhere (toml) are not listed here. Remaining entries
 // stay skeleton-only for the decompilation-owner lane.
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): HttpCmdManager::* bodies below
+// (@0x001d5a40+) are first-party FUNCTION, never LIBRARY. Five interleaved LIBRARY rows in
+// this STT_FILE cluster must never be anchored as FUNCTION and register only via
+// `rebrew match-lib` in the toml-owning lane: std::string _Rep _M_dispose clone
+// @0x001d565c (70B LOCAL .part.4, libstdc++ GCC 4.9.4 -- archive alone matches only the
+// @0x33054/.part.2/@0x33184/.part.3 siblings already LIBRARY), std::deque<Json::Reader::
+// ErrorInfo> _M_destroy_data_aux.isra.75 @0x001d5718 (456B LOCAL, libstdc++ instantiation
+// over jsoncpp type), std::vector<AckItem> dtor @0x001de110 (432B WEAK) and
+// _M_emplace_back_aux @0x001de2c0 (932B WEAK), and std::_Rb_tree<string,string> helpers
+// @0x001de664 (134B)/@0x001de6ec (104B)/@0x001de754 (326B) WEAK (libstdc++ instantiations).
+// Toolchain archives (libstdc++.a 5/170B already LIBRARY, libc_nonshared.a 5/96B untomled,
+// libgcc.a 0) touch none of these VAs directly. Do not hand-edit toml.
 /* Auto-scaffolded TU skeleton from STT_FILE 'HttpCmdManager.cpp'
  * Total: 26 funcs (37,478 B), unmatched: 18 funcs (19 entries incl. _GLOBAL__sub_I; header note) */
 

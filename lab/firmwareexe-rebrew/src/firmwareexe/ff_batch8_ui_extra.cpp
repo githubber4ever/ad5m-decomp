@@ -29,6 +29,15 @@
 // different cflags) plus a toml-owner rehome write, both outside
 // this lane's writable scope; `binding rebind` additionally
 // refuses paths outside its discovery roots. Bodies stay put; no VA moved.
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): all five bound bodies here
+// (MainWindow::guiderPrintResult/showCloudDownloadProgress/setPrinterStatus,
+// Print::mainDoPrintSetControl, Settings::closeAllWidget; `rebrew test` 5 RELOC) are
+// first-party FUNCTION, never LIBRARY, and no LIBRARY row is bound to this TU. Qt 4.8.6 is
+// DT_NEEDED (stub-Qt here emits no Qt LIBRARY rows); toolchain archives (libstdc++.a
+// 5/170B already LIBRARY, libc_nonshared.a 5/96B untomled, libgcc.a 0) and upstream
+// source-dir dry-runs (zlib 29/-O3, libqrencode 32/-O2, librtmp 56/-O2, paho-mqtt-c
+// 156/-O3 -fPIC -- all already LIBRARY) touch none of this TU's VAs. Do not hand-edit toml;
+// LIBRARY registration is match-lib --apply in toml lane only.
 // Minimal QWidget/QObject stubs below (no Qt headers): stock
 // FlashClient cflags include a Qt path, but this TU's five bound
 // rows are stub-Qt; mixing Qt headers in changed their codegen.

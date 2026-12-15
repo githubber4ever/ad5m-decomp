@@ -3,6 +3,10 @@
 // STT_FILE note (this run): .symtab lists only 1 FUNC under
 // STT_FILE 'extruderTypeInfo.cpp' (_GLOBAL__sub_I @0x38a04 148B);
 // bodies below are for the owning lane, not TU rows.
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): zero LIBRARY rows bound or implied here
+// (first-party FUNCTION only; Ui_ExtruderTypeInfo::setupUi WEAK @0x001e5d4c is uic-generated
+// first-party, not Qt 4.8.6 LIBRARY); toolchain archives (libstdc++.a 5/170B already LIBRARY,
+// libc_nonshared.a 5/96B untomled, libgcc.a 0) touch none of this TU's VAs. Do not hand-edit toml.
 /* Auto-scaffolded TU skeleton from STT_FILE 'extruderTypeInfo.cpp'
  * Total: 17 funcs (5,236 B), unmatched: 5 funcs */
 

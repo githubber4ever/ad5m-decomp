@@ -12,6 +12,10 @@ class QMovie;
 namespace Ui { class UpdateMainDialog; }
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003dfdf0) & vtable (_ZTV @ 0x003dfe00)
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): UpdateMainDialog/Ui_UpdateMainDialog are
+// first-party FUNCTION (stock updateMainDialog.cpp; moc qt_static_metacall @0x0026cf78/.part.1
+// RELOC + @0x0026d004 EXACT in ff_batch9_moc23.cpp toml rows, per skeletons/moc_updateMainDialog.cpp),
+// never LIBRARY. Qt 4.8.6 is DT_NEEDED; its weak/template rows live sourceless in toml.
 class UpdateMainDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003dfaf0, super=QDialog)
 public:

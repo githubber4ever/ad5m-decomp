@@ -9,6 +9,10 @@
 // label/records/description/title_3/forceUpgrade +0x00..+0x20.
 // Singletons: isShowDialog (this TU init) + instUpdateFirmware-
 // Dialog @0x6a21b0 4B GLOBAL .bss (moc_updateFirmwareDialog.cpp).
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): zero LIBRARY rows bound or implied
+// here (first-party FUNCTION only; Ui setupUi @0x00180b0c is uic-generated first-party, not
+// Qt 4.8.6 LIBRARY); toolchain archives (libstdc++.a 5/170B already LIBRARY, libc_nonshared.a
+// 5/96B untomled, libgcc.a 0) touch none of this TU's VAs. Do not hand-edit toml.
 /* Auto-scaffolded TU skeleton from STT_FILE 'updateFirmwareDialog.cpp'
  * Total: 12 funcs (5,150 B), unmatched: 4 funcs */
 

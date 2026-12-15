@@ -3,6 +3,11 @@
 // STT_FILE note (this run): .symtab lists only 1 FUNC under
 // STT_FILE 'autoCloseDialog.cpp' (_GLOBAL__sub_I @0x383c8 54B);
 // D1/C1 below are listed for the owning lane, not TU rows.
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): zero LIBRARY rows bound or implied here
+// (first-party FUNCTION _GLOBAL__sub_I/D1/C1 only); toolchain archives (libstdc++.a 5/170B already
+// LIBRARY, libc_nonshared.a 5/96B untomled, libgcc.a 0) and upstream source-dir dry-runs (zlib
+// 29/-O3, libqrencode 32/-O2, librtmp 56/-O2, paho-mqtt-c 156/-O3 -fPIC -- all already LIBRARY)
+// touch none of this TU's VAs. Do not hand-edit toml.
 /* Auto-scaffolded TU skeleton from STT_FILE 'autoCloseDialog.cpp'
  * Total: 8 funcs (1,946 B), unmatched: 3 funcs */
 
