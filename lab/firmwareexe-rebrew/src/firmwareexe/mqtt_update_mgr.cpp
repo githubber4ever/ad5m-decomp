@@ -385,6 +385,30 @@ public:
     static const void *const staticMetaObjectExtraData[2];
 
     mqtt::async_client *m_client; // +0x08
+    // Canonical trailing layout per include/classes/MqttManager.h
+    // (ctor @0x3dcc4, setRegInfo @0x3e488: m_mqttCnt zeroed +0x0c,
+    // strings +0x14..+0x3c, mutexes +0x3c/+0x40, sizeof 0x44).
+    // None accessed in this TU beyond m_client (getMqttCntStatus
+    // here reads only m_client via is_connected forwarder), so
+    // spelling them is codegen-neutral; mutex slots typed void*
+    // (4B) as no QMutex stub in this TU -- offsets unchanged.
+    int m_mqttCnt;             // +0x0c (ctor zero @0x3dcc4)
+    bool m_bool_10;            // +0x10 (setRegInfo strbeq 0)
+    bool m_bool_11;            // +0x11
+    bool m_bool_12;            // +0x12
+    unsigned char m_pad_13;    // +0x13
+    std::string m_server;      // +0x14 "Server: "
+    std::string m_sn;          // +0x18 "SN: "
+    std::string m_mqttPassword; // +0x1c "MqttPassword: "
+    std::string m_mqttName;    // +0x20 "MqttName: "
+    std::string m_gTopic;      // +0x24 "gTopic: "
+    std::string m_pTopic;      // +0x28 "pTopic: "
+    std::string m_deviceId;    // +0x2c "DeviceID: "
+    std::string m_str_30;      // +0x30 (copied, never logged)
+    std::string m_str_34;      // +0x34 (copied, never logged)
+    std::string m_str_38;      // +0x38 (copied, never logged)
+    void *m_mutex_3c;          // +0x3c (QMutex 4B d-word)
+    void *m_mutex_40;          // +0x40 (QMutex 4B d-word)
 
     static void qt_static_metacall(QObject *, QMetaObject::Call, int, void **);
     virtual const QMetaObject *metaObject() const;

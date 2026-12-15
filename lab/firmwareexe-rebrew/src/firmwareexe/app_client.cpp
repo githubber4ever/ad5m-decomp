@@ -197,19 +197,19 @@ public:
     // +0x400 and emits it). No AppClient ctor/dtor is defined in
     // this TU and no body here accesses them, so offsets/sizes
     // and codegen are unchanged.
-    uint8_t pad0[0x08];
+    uint8_t reserved_00[0x08];          // +0x00 QObject head (vptr+d_ptr)
     bool m_isCnt;                       // +0x08 (ff_batch8_ui_dialogs.cpp)
-    uint8_t pad0a[0x204 - 0x09];
+    uint8_t reserved_09[0x204 - 0x09];  // +0x09..+0x203 (unnamed in canonical TUs)
     AppDelayVideoInfo m_delayVideoInfo; // +0x204 (size 0x14 -> 0x218)
-    uint8_t pad0b[0x268 - 0x218];
+    uint8_t reserved_218[0x268 - 0x218];
     bool m_nimBind;                     // +0x268 (ff_batch8_ui_dialogs.cpp)
     bool m_nimOnline;                   // +0x269 (ff_batch8_ui_dialogs.cpp)
-    uint8_t pad0c[0x270 - 0x26a];
+    uint8_t reserved_26a[0x270 - 0x26a];
     NimManager *m_nimManager;           // +0x270
-    uint8_t pad0d[0x24];
+    uint8_t reserved_274[0x24];
     MqttManager *m_mqttManager;         // +0x298
     HttpCmdManager *m_httpCmdManager;   // +0x29c
-    uint8_t pad1[0x28];
+    uint8_t reserved_2a0[0x28];
     // +0x2c8/+0x2cc: pair of std::strings cleared together (initStr
     // @0x001b113c, doNimLoginFailed, ctor, doRegSuccess,
     // doNimConnected, appNimStop, doNimDisconnected) and destroyed
@@ -221,35 +221,35 @@ public:
     // only at +0x2e0.
     std::string m_strUploadStatus;      // +0x2c8 (checkNeedUploadStatus)
     std::string m_str2cc;               // +0x2cc
-    uint8_t pad1b[0x04];
+    uint8_t reserved_2d0[0x04];
     int m_downloadProgress;             // +0x2d4
-    uint8_t pad2[0x04];
+    uint8_t reserved_2d8[0x04];
     bool m_quickPost;                   // +0x2dc
-    uint8_t pad2b[0x03];
+    uint8_t reserved_2dd[0x03];
     std::string m_baseUrl;              // +0x2e0
     pthread_mutex_t m_baseUrlMutex;     // +0x2e4 (size 0x18 -> 0x2fc)
     GlobalDomainManager *m_domainMgr;   // +0x2fc
-    uint8_t pad3[0x04];
+    uint8_t reserved_300[0x04];
     pthread_mutex_t m_regMutex;         // +0x304 (size 0x18 -> 0x31c; canonical
                                         // name per ff_batch10_net_cloud.cpp:
                                         // getAppRegInfo locks +0x304; this TU's
                                         // resetGetUserInfoRunning locks same slot)
-    uint8_t pad4[0x18];
+    uint8_t reserved_31c[0x18];
     pthread_mutex_t m_quickPostMutex;   // +0x334 (size 0x18 -> 0x34c)
-    uint8_t pad5[0x34];
+    uint8_t reserved_34c[0x34];
     pthread_mutex_t m_downloadMutex;    // +0x380 (size 0x18 -> 0x398)
-    uint8_t pad5b[0x18];
+    uint8_t reserved_398[0x18];
     ffsdk::Mutex m_jobMutex;            // +0x3b0 (size 0x18 -> 0x3c8)
     std::string m_jobId;                // +0x3c8
-    uint8_t pad5c[0x04];
+    uint8_t reserved_3cc[0x04];
     std::string m_sliceTaskId;          // +0x3d0
-    uint8_t pad6[0x400 - 0x3d4];
+    uint8_t reserved_3d4[0x400 - 0x3d4];
     int m_retryTimes;                   // +0x400 (ff_batch8_ui_dialogs.cpp:
                                         // ++ in doNimDisconnected, emitted)
     bool m_postStatusThreadExit;        // +0x404
-    uint8_t pad7[0x03];
+    uint8_t reserved_405[0x03];
     ffsdk::Mutex m_postStatusMutex;     // +0x408 (size 0x18 -> 0x420)
-    uint8_t pad8[0x20];
+    uint8_t reserved_420[0x20];
     bool m_connected;                   // +0x440 (appFastUpdateStatus below in this TU; flashforge_ui.cpp getAppConnection)
     bool m_getUserInfoRunning;          // +0x441
 
@@ -304,6 +304,14 @@ public:
     // They belong with the Qt-flag TU family (ff_batch8_ui_dialogs.cpp
     // owns the neighbouring getInternal/ExternalStatus).
 };
+
+// Offset pins per canonical include/classes/AppClient.h layout
+// (app_client.cpp carve above; typedefs emit no code).
+typedef char AppClient_m_delayVideoInfo_at_0x204[__builtin_offsetof(AppClient, m_delayVideoInfo) == 0x204 ? 1 : -1];
+typedef char AppClient_m_strUploadStatus_at_0x2c8[__builtin_offsetof(AppClient, m_strUploadStatus) == 0x2c8 ? 1 : -1];
+typedef char AppClient_m_baseUrl_at_0x2e0[__builtin_offsetof(AppClient, m_baseUrl) == 0x2e0 ? 1 : -1];
+typedef char AppClient_m_jobId_at_0x3c8[__builtin_offsetof(AppClient, m_jobId) == 0x3c8 ? 1 : -1];
+typedef char AppClient_m_connected_at_0x440[__builtin_offsetof(AppClient, m_connected) == 0x440 ? 1 : -1];
 
 // ADDRESS: FIRMWAREEXE 0x001b0c5c
 // SYMBOL: _ZN9AppClient10getBaseUrlEv

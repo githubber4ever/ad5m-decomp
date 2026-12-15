@@ -528,7 +528,7 @@ public:
     static SetTempDialog *instSetTempDialog;
     SetTempDialog(SetTempType type, int temp, QWidget *parent = 0);
     // Stock alloc 36B (0x24) for SetTempDialog in on_extruderL/on_platform.
-    uint8_t pad_size[36 - sizeof(QDialog)];
+    uint8_t reserved_14[36 - sizeof(QDialog)]; // +0x14.. (ctor alloc 36B)
 };
 
 // _ZTI15AutoCloseDialog @0x3e16b4 base _ZTI7QDialog; ctor
@@ -541,7 +541,7 @@ public:
     static AutoCloseDialog *instAutoCloseDialog;
     AutoCloseDialog(QString text, int timeout, QWidget *parent = 0);
     // Stock alloc 28B (0x1c) for AutoCloseDialog in else-branch.
-    uint8_t pad_size[28 - sizeof(QDialog)];
+    uint8_t reserved_14[28 - sizeof(QDialog)]; // +0x14.. (ctor alloc 28B)
 };
 
 class QThread;
@@ -567,7 +567,7 @@ public:
     // Offset pins co-located with the stub (fail compile on drift);
     // formerly grouped with the Print pins after class Print.
     static MainWindow *instMainWindow;
-    uint8_t pad_00[0x2d8];
+    uint8_t reserved_00[0x2d8]; // +0x00..+0x2d7 (only +0x2d8.. accessed here)
     PolarClient *m_polarClient; // +0x2d8
     // +0x2dc split per canonical MainWindow (ff_batch7_extra.cpp
     // startPolarCloud: m_polarThread = new QThread(0) @+0x2dc,
@@ -819,9 +819,9 @@ public:
     uint8_t pad_104[0x110 - 0x104];
     int m_printStatus;        // +0x110
     uint8_t pad_114[4];       // +0x114..+0x117
-    int m_tempType;           // +0x118 (on_extruderL str.w 2 / on_platform str.w 3;
-                              // SetTempType enum values TEMP_EXTRUDER_L/TEMP_PLATFORM
-                              // stored/emitted as full-word, see enum note above)
+    SetTempType m_tempType;   // +0x118 (on_extruderL str.w 2 / on_platform str.w 3;
+                              // canonical include/classes/Print.h type; enum is
+                              // full-word 4B here as in ff_batch10_ui_core.cpp)
     uint8_t pad_11c[0x3dc - 0x11c];
     float m_coolFan;          // +0x3dc
     uint8_t pad_3e0[0x01];
@@ -1058,7 +1058,7 @@ void Print::on_extruderL_clicked()
         m_tempType = TEMP_EXTRUDER_L;
         if (!SetTempDialog::instSetTempDialog) {
             int temp = (int)MainWindow::instMainWindow->getNozzleRightRealTemp();
-            SetTempDialog::instSetTempDialog = new SetTempDialog(static_cast<SetTempType>(m_tempType), temp, 0);
+            SetTempDialog::instSetTempDialog = new SetTempDialog(m_tempType, temp, 0);
             SetTempDialog::instSetTempDialog->setVisible(true);
             QObject::connect(SetTempDialog::instSetTempDialog, "2sig_sendValue(int)", this, "1getTempValue(int)");
         }
@@ -1077,7 +1077,7 @@ void Print::on_platform_clicked()
         m_tempType = TEMP_PLATFORM;
         if (!SetTempDialog::instSetTempDialog) {
             int temp = (int)MainWindow::instMainWindow->getBedTargetTemp();
-            SetTempDialog::instSetTempDialog = new SetTempDialog(static_cast<SetTempType>(m_tempType), temp, 0);
+            SetTempDialog::instSetTempDialog = new SetTempDialog(m_tempType, temp, 0);
             SetTempDialog::instSetTempDialog->setVisible(true);
             QObject::connect(SetTempDialog::instSetTempDialog, "2sig_sendValue(int)", this, "1getTempValue(int)");
         }

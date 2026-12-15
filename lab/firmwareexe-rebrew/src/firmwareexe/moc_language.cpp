@@ -118,7 +118,7 @@ public:
     // Qt headers, where sizeof(QDialog)==0x14 and ui lands at +0x14
     // with no pad (language_filament_ui.cpp precedent).
 #if !(defined(__has_include) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>) && __has_include(<QtGui/QWidget>) && __has_include(<QtGui/QDialog>))
-    char pad_00[0x14 - sizeof(QDialog)];
+    char reserved_00[0x14 - sizeof(QDialog)]; // QDialog head to +0x14
 #endif
     Ui::Language *ui; // +0x14
     static const QMetaObject staticMetaObject;
