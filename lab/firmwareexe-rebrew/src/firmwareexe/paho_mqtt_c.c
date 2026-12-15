@@ -38,67 +38,59 @@
  * other 25 carry plain -O3 -DNDEBUG -fPIC).
  * Native symbol is clientSockCompare (stock .symtab type t @0x382284,
  * no leading underscore); stored name/symbol stay clientSockCompare.
- * Remaining unmatched paho C (reproduced 2026-12-14, pinned 1.3.13,
- * `rebrew match-lib --dry-run --json` at plain -O2: 74 matched,
- * 41 EXACT + 33 RELOC, 3,580 B, 28 TUs compiled / 13 failed):
+ * Remaining unmatched paho C (reproduced 2026-12-15, pinned 1.3.13,
+ * `rebrew match-lib --dry-run --json` at plain -O2: 73 matched,
+ * 41 EXACT + 32 RELOC, 3,408 B, 28 TUs compiled / 13 failed):
  * upstream MQTTAsync.c/MQTTProtocolClient.c/Socket.c/WebSocket.c
  * large bodies (e.g. MQTTAsync_create @0x3802a4,
  * MQTTAsync_connect @0x380784, Socket_close @0x38ddb8) do not
  * appear in that dry-run (their TUs are among the 13 failed).
- * Nine RELOC matches were absent from rebrew-functions.toml
- * (1,454 B, all MQTTAsyncUtils.c); seven bodies now live at the
- * end of this TU (freeCommand1, writeContinue, emptyMessageQueue,
- * NULLPublishResponses/Commands, setRetryLoopInterval,
- * disconnect1) and verify RELOC per-VA with stock .symtab sizes
- * (emptyMessageQueue needs per-function -fno-merge-constants
- * -ffunction-sections; plain -O2 yields 144B vs stock 136B).
- * They carry no toml row, so a full-file test SKIPs them (no
- * SIZE); toml binding still needs a match-lib --apply run.
- * Present below but unbound in the toml (stock sizes):
+ * Eight RELOC in that dry-run are still mis-tagged kind=FUNCTION
+ * in rebrew-functions.toml (1,332 B, all MQTTAsyncUtils.c);
+ * match-lib --apply refuses to clobber existing rows, so fixing
+ * them needs rebrew source binding/library commands on the toml
+ * (out of scope for this lane; do not hand-edit the toml):
  * MQTTAsync_freeCommand1 @0x3822b0 (254 B),
- * MQTTAsync_unpersistCommand.isra.1 @0x382744 (172 B; local
- * _isra body RELOC-verified per-VA at plain -O2 once the anchor
- * pad below displaces __func__ off .LANCHOR0+0 into the pool),
  * MQTTAsync_unpersistCommandsAndMessages @0x382de0 (336 B),
  * MQTTAsync_writeContinue @0x38363c (60 B),
- * MQTTAsync_emptyMessageQueue @0x38396c (136 B),
+ * MQTTAsync_emptyMessageQueue @0x38396c (136 B; needs per-function
+ * -fno-merge-constants -ffunction-sections, plain -O2 144B),
  * MQTTAsync_NULLPublishResponses @0x3857f8 (88 B),
  * MQTTAsync_NULLPublishCommands @0x385850 (120 B),
  * setRetryLoopInterval @0x385ab4 (60 B),
  * MQTTAsync_disconnect1 @0x385af0 (228 B).
- * Also present below (stock sizes, plain -O2 RELOC per
- * 2026-12-14 match-lib --dry-run above; bodies verbatim
- * upstream MQTTAsyncUtils.c): cmpkeys @0x382704 (62 B),
- * MQTTAsync_randomJitter @0x382934 (116 B). Both carry toml
- * rows (kind LIBRARY, sized) so a full-file test verifies
- * them RELOC, unlike the seven above which SKIP for no SIZE;
- * neither row binds file= to this TU (sourceless match-lib
- * record), so no rebind is needed to test them here.
- * Three further RELOC matches exist in the toml without
- * kind/name (MQTTAsync_sleep @0x382900, MQTTAsync_lock_mutex
- * @0x3829a8, MQTTAsync_unlock_mutex @0x3829cc); re-tagging them
- * LIBRARY and binding the nine above needs a
- * `rebrew match-lib --source-dir ../../third_party/
- * paho.mqtt.c/src --cflags "...-O2" --apply` run whose scope
- * includes rebrew-functions.toml (out of scope here; do not
- * hand-edit the toml). TreeRemoveKey @0x39759c (4 B) is
- * the only other unmatched Tree symbol; its plain -O2 body is a
- * tail-call to TreeRemoveKeyIndex (movs r2,#0; b.w in object,
- * linker-relaxed to b.n @3974ec) so it needs a RELOC rebind, not a
- * hand-added row here (full-file test would SKIP it for no SIZE).
+ * A ninth FUNCTION row here, unpersistCommand_isra @0x382744
+ * (172 B), is the GCC IPA clone of upstream
+ * MQTTAsync_unpersistCommand (no standalone upstream symbol, so
+ * match-lib cannot emit it) but its body is verbatim upstream
+ * plus IPC splitting; it likewise needs a toml LIBRARY rebind.
+ * Present below (stock sizes, plain -O2 RELOC per match-lib
+ * dry-run above; bodies verbatim upstream MQTTAsyncUtils.c):
+ * cmpkeys @0x382704 (62 B), MQTTAsync_randomJitter @0x382934
+ * (116 B). Both carry toml rows (kind LIBRARY, sized) so a
+ * full-file test verifies them RELOC; rows are sourceless
+ * (file= absent), so no rebind is needed to test them here.
+ * MQTTAsync_sleep/lock/unlock @0x382900/@0x3829a8/@0x3829cc are
+ * already kind=LIBRARY in the toml (lib_batch7 bodies).
+ * TreeRemoveKey @0x39759c (4 B) is absent from the match-lib
+ * dry-run: plain -O2 tail-call is b.w/JUMP24 (6B), relaxed only
+ * at link to b.n @3974ec. The pinned short-branch body below
+ * is 4B/JUMP11 but rebrew test measures it NEAR_MATCHING 3/4B
+ * (JUMP11 disp not reloc-normalized), so full-file test SKIPs
+ * it (its toml row is FUNCTION with blocker, no SIZE).
  * This TU's 28+15 bound rows are unaffected (43 bound anchors:
  * 35 EXACT + 8 RELOC, 1,542 B; 26 rows carry no recorded cflags
  * override (plain -O2), 2 original rows carry -O2 -fPIC, 15 bound
  * rows keep their sourceless -O3 -DNDEBUG -fPIC -DOPENSSL record).
  * Twelve further anchors below (the nine MQTTAsyncUtils bodies
  * above plus TreeRemoveKey, cmpkeys, MQTTAsync_randomJitter)
- * sit after the bound block: the ten without toml rows
- * (nine bodies + TreeRemoveKey) SKIP in a full-file test for
- * no SIZE; all 11 sized ones verify RELOC per-VA at stock size
- * (cmpkeys 62B + randomJitter 116B are toml-bound LIBRARY,
- * added 2026-12-14, verbatim upstream), and
- * TreeRemoveKey's 6B object tail-call relaxes to the stock 4B
- * only at link time, so the full-file verdict is bounded.
+ * sit after the bound block: TreeRemoveKey alone SKIPs in a
+ * full-file test (FUNCTION blocker row, no SIZE); the other 11
+ * verify RELOC per-VA at stock size (cmpkeys 62B +
+ * randomJitter 116B are toml LIBRARY sourceless rows, verbatim
+ * upstream; the nine MQTTAsyncUtils bodies are FUNCTION rows
+ * pending the toml rebind above). TreeRemoveKey's full-file
+ * verdict is bounded by the JUMP11 note above.
  * Consolidation: already library-owned single TU (28 EXACT rows + 7 EXACT + 8 RELOC bound rows incl. TreeSuccessor);
  * 2026-12-15: trailing MQTTAsyncUtils/TreeRemoveKey cluster
  * folded into VA order in-file (see below); still no merge
@@ -112,8 +104,8 @@
  * the 2026-12-15 consolidation; no body moved files, so no
  * toml rebind is needed and no anchor changed.
  * Order does not affect per-function codegen (each anchor compiles
- * standalone at its recorded cflags); verified 45/45 sized
- * anchors unchanged, 10 unbound anchors SKIP as above.
+ * standalone at its recorded cflags); verified 54/54 sized
+ * anchors unchanged, TreeRemoveKey SKIP as above.
  * Consolidation review 2026-12-14 (STT_FILE + .symtab, rebrew
  * 6.154.0): companion fragments stay split, not merged here --
  * lib_batch7_paho_mqtt.c (21 anchors: 13 bound rows + 8 unbound
@@ -128,9 +120,9 @@
  * keeping its -O2 -fPIC rows distinct from this TU's 26 plain -O2
  * rows; the fragment files are outside this lane's writable scope
  * and cannot be deleted here, so no definition is duplicated.
- * This TU verified unchanged: 45/45 sized anchors (35 EXACT +
- * 10 RELOC incl. sourceless cmpkeys/randomJitter);
- * 10 unbound anchors below SKIP full-file (no SIZE). */
+ * This TU verified unchanged: 54/54 sized anchors (35 EXACT +
+ * 19 RELOC incl. sourceless cmpkeys/randomJitter and the nine
+ * FUNCTION-tagged MQTTAsyncUtils bodies); TreeRemoveKey SKIP. */
 
 /* Layouts are upstream paho-mqtt-c 1.3.13 (third_party/paho.mqtt.c/src)
  * at the stock build's configuration, verified in firmwareExe:
@@ -1160,11 +1152,19 @@ Node *TreeNextElement(Tree *aTree, Node *curnode)
     return curnode;
 }
 
-// Unbound anchor: stock 4B is the linker-relaxed tail branch;
-// object is 6B (movs r2,#0; b.w), so size-verifying it here
-// would SIZE_MISMATCH. Needs a RELOC rebind, not a hand row.
+// Stock 4B is the linker-relaxed short tail branch to
+// TreeRemoveKeyIndex @0x3974ec (movs r2,#0; b.n). Plain C tail-call
+// assembles b.w (6B object, JUMP24 reloc) and only relaxes at link;
+// match-lib at -O2 records no match for it either. Pinning the
+// short branch here (JUMP11 reloc, 4B object) reproduces stock
+// size/encoding at object level; r0/r1 already hold aTree/key.
+// Ceiling: JUMP11 valid only while callee stays within +-2KB
+// (stock disp -0xb6); revert to plain tail-call beyond that.
 // ADDRESS: FIRMWAREEXE 0x0039759c
 void *TreeRemoveKey(Tree *aTree, void *key)
 {
-    return TreeRemoveKeyIndex(aTree, key, 0);
+    (void)aTree;
+    (void)key;
+    __asm__ volatile("movs r2, #0\n\tb.n TreeRemoveKeyIndex");
+    __builtin_unreachable();
 }
