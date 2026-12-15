@@ -119,7 +119,18 @@ public:
 class SerialObject : public QObject {
 public:
     static const QMetaObject staticMetaObject;
-    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B) // _ZN12SerialObject25staticMetaObjectExtraDataE 8B GLOBAL HIDDEN .rodata sec15 @0x3d8250 (SMO word3)
+    // Real type per Qt 4.8.6 qobjectdefs.h / canonical moc03 spelling
+    // (ff_batch9_moc03.cpp FlashConfig, include/classes/Serial.h):
+    // QMetaObjectExtraData {objects*, static_metacall}, 8B ARM32.
+    // The former `const void *const[2]` typed the words (8B, same
+    // layout {0, qt_static_metacall @0x268fad}) but misstated the
+    // type vs every typed sibling TU. Decl-only (referenced via
+    // SMO word3 only), so codegen unchanged.
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData; // _ZN12SerialObject25staticMetaObjectExtraDataE 8B GLOBAL HIDDEN .rodata sec15 @0x3d8250 (SMO word3)
     void sendPrintPersent(float _t1, bool _t2);
     void showSerialError(QString _t1, QString _t2, bool _t3);
     void printCancel();

@@ -64,7 +64,8 @@ public:
 // @0x267cdd/qt_metacast @0x268125/qt_metacall @0x268151/D1
 // @0x7d24d/D0 @0x7d431, slot5 event = UND QWidget::event @0x2f33c,
 // slot6 eventFilter = UND QDialog::eventFilter @0x31f34, slots
-// 7-12 QObject UNDs, slot13 setVisible @0x2f668 -- so QDialog must
+// 7-11 QObject UNDs, slot12 devType @0x2f668, slot13 = UND
+// QDialog::setVisible @0x31c1c -- so QDialog must
 // NOT redeclare qt_metacast/qt_metacall (would append new slots);
 // settings_ui.cpp's QDialog declares only eventFilter. Head pad
 // shrinks to 0x0c so m_serial stays +0x14 and ui +0x18
@@ -111,15 +112,21 @@ public:
 };
 class QWidget : public QObject {
 public:
-    virtual int devType() const;
-    virtual void setVisible(bool visible);
+    virtual int devType() const; // slot12 (_ZNK7QWidget7devTypeEv UND @0x2f668)
 };
 class QDialog : public QWidget {
 public:
     // Stock slot6 (@0x31f34 UND _ZN7QDialog11eventFilter...);
     // qt_metacast/qt_metacall are inherited overrides (slots 1/2),
     // as in settings_ui.cpp -- redeclaring them here appended slots.
+    // setVisible is QDialog's override at slot13: _ZTV8Settings
+    // @0x3d5f10 word15 (@0x31c1c) == UND _ZN7QDialog10setVisibleEb
+    // (.symtab), not QWidget::setVisible (UND @0x30cb4, QWidget's
+    // own slot in its vtable). Declaring it on QWidget here mangled
+    // _ZN7QWidget10setVisibleEb, contradicting the stock UND; no
+    // body in this TU calls it, so slot13 identity only.
     virtual bool eventFilter(QObject *watched, QEvent *event);
+    virtual void setVisible(bool visible); // slot13 override
 };
 class Settings : public QDialog {
 public:
