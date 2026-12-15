@@ -4,12 +4,18 @@
 // std::string slots +0x0c..; m_downloadProgress@+0xe0;
 // m_statusMutex@+0xe4; m_dlMutex@+0xfc; polar_flash_client.cpp
 // ctor @0x00102b64). Bodies remain firstparty-matching lane.
-// Attribution (2026-12-14, corrected 2026-12-15): _M_dispose
-// .part.1 below is libstdc++ (GCC 4.9.4) library code, not a
-// FlashClient member; `--archive libstdc++.a --dry-run` (rebrew
-// 6.154.0) matches only 5 already-recorded rows (170B), not this
-// VA (0x001020a8, no toml row, 70B), so registration needs a
+// Attribution (2026-12-14, corrected 2026-12-15, re-verified
+// 2026-12-15 lane 16): _M_dispose .part.1 below is libstdc++
+// (GCC 4.9.4) library code, not a FlashClient member;
+// `--archive libstdc++.a --dry-run` (rebrew 6.154.0) matches
+// only 5 already-recorded rows (3 EXACT + 2 RELOC, 170B:
+// _M_dispose .part.2 @0x00033054 + .part.3 @0x00033184,
+// _Sp_counted_base _M_destroy @0x00042fec, ctype do_widen
+// @0x0005dbd0/do_narrow @0x001f3370), not this VA
+// (0x001020a8, no toml row, 70B), so registration needs a
 // source-TU match, not the archive -- toml owner to apply.
+// libgcc.a dry-run matches 0; libc_nonshared.a matches 5
+// already-unrecorded rows (see lib_batch7_paho_mqtt.c note).
 // All FlashClient::/thread/free rows are first-party.
 // _GLOBAL__sub_I_g_arg is TU-init glue.
 

@@ -58,7 +58,13 @@
 //   CloudDecompressingDialog::closeDialog 0x00265d3c uncompressPrint.cpp
 // Blocks stay grouped class-owned (MainWindow declaration first:
 // Print and Home blocks use it) and VA-ascending within each class.
-// Settings::showNetwork* already consolidated in settings_ui.cpp.
+// LIBRARY audit 2026-12-15 lane 16 (rebrew 6.154.0, --dry-run
+// only): self `match-lib --source-dir <this TU>` (project
+// -O2 cflags) matches 12 RELOC/1240B -- exactly the 12
+// first-party FUNCTION rows below, 0 LIBRARY rows; never
+// --apply from this TU. OrcaServer signals consumed here
+// (Print::connectOrcaServer @0x0012f024) are first-party
+// FlashForge code (OrcaServer.h contract), not LIBRARY.
 
 struct QMetaObject {
     // Binary staticMetaObject objects are 16B .rodata (e.g.

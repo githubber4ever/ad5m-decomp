@@ -13,10 +13,14 @@
 // (16B: header + D1/D2@0x37e444 + D0@0x37e4f4), so no data
 // members. Virtual dtor declared here (was missing vs sibling
 // mqtt_connect_response.h, which declares its own).
-// Attribution (2026-12-14): mqtt::subscribe_response is
-// third-party library code (paho-mqtt-cpp 1.2.0, toml kind
-// library RELOC D1/D2 @0x0037e444 56B + D0 @0x0037e4f4 64B),
-// not first-party code. D1/D2 share one VA/body (alias pair).
+// Attribution (2026-12-14, re-verified 2026-12-15 lane 16):
+// mqtt::subscribe_response is third-party library code
+// (paho-mqtt-cpp 1.2.0, toml LIBRARY RELOC D1/D2 @0x0037e444
+// 56B + D0 @0x0037e4f4 64B, note 'paho-mqtt-cpp 1.2.0'), not
+// first-party code. D1/D2 share one VA/body (alias pair).
+// Upstream dry-run (token.cpp TU, -O3 -DNDEBUG -fPIC) matches
+// the sibling server_response dtors via the same TU; this
+// class adds no vtable slots over server_response (32B).
 namespace mqtt {
 class subscribe_response : public server_response /* +0x0 */ {
 public:

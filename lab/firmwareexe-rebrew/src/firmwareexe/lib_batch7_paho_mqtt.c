@@ -26,7 +26,16 @@
 // (0x3821a4) and sleep (0x382900) only -- see notes at those VAs.
 // (Upstream match-lib dry-run with -O3 -DNDEBUG -fPIC also matches
 // 156 symbols, but the bound rows here verify at -O2; do not
-// retune this TU to -O3/-fPIC.) Bodies are upstream-verbatim
+// retune this TU to -O3/-fPIC. Lane-16 audit 2026-12-15:
+// upstream -O2 dry-run matches 73 (41 EXACT + 32 RELOC, 3408B,
+// 28 compiled / 13 failed); of block 2 only sleep/lock/unlock
+// re-match upstream there. Toolchain: libstdc++.a 5 recorded
+// rows/170B (0 new), libgcc.a 0, libc_nonshared.a 5 rows/96B
+// with no toml row yet (__libc_csu_init @0x3975d0 64B RELOC,
+// __libc_csu_fini @0x397610 2B EXACT, __stat/stat @0x397614
+// 10B RELOC, __fstat @0x397620 10B RELOC, stat64 @0x39762c
+// 10B RELOC; note 'eglibc 2.19') -- toml owner to --apply.
+// Bodies are upstream-verbatim
 // (MQTTAsync.c getVersionInfo/strerror/freeMessage/free/malloc,
 // MQTTAsyncUtils.c sleep, Tree.c/LinkedList.c/Base64.c/
 // MQTTProperties.c/MQTTProtocolClient.c helpers) except for the

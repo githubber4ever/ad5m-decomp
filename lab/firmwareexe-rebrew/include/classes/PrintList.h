@@ -21,7 +21,9 @@ public:
     // verified offsets/types (void** = _M_* heads, as canonical).
     // Attribution: PrintList members are first-party;
     // std::vector<_Vector_base> weak instantiations in using TUs
-    // are libstdc++ (GCC 4.9.4) library code, not first-party.
+    // are libstdc++ (GCC 4.9.4) library code, not first-party
+    // (incl. _M_dispose clones in this TU's skeleton; the
+    // libstdc++.a archive matches only the 5 recorded rows).
     static const QMetaObject staticMetaObject;
     // _ZN9PrintList25staticMetaObjectExtraDataE @0x003d7ae0,
     // 8B OBJECT GLOBAL HIDDEN .rodata = {0,
