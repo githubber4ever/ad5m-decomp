@@ -36,15 +36,20 @@
 // slots stay unnamed: no sibling accessor pins them yet.
 // Extra weak emissions (not separately bound here): this TU also
 // emits 125 further byte-matching library rows already attributed
-// sourceless in rebrew-functions.toml (file=None), verified by
+// sourceless in rebrew-functions.toml (file=None; 112x note
+// "aliyun-oss-cpp-sdk" + 12x "libstdc++ (GCC 4.9.4)" + 1x
+// "aliyun-oss-cpp-sdk (master)"), verified by
 // `rebrew match-lib --archive <this TU compiled -O0 -std=gnu++11
-// -fno-exceptions> --dry-run` = 333 hits (208 bound here + 125:
-// std::move/std::forward helpers, libstdc++ __shared_count/
-// _Sp_counted_base/__gthread helpers, shared_ptr<HttpResponse>).
+// -fno-exceptions> --dry-run` = 333 hits (141 EXACT + 192 RELOC;
+// 208 bound here + 125 sourceless: std::move/std::forward helpers,
+// libstdc++ __shared_count/_Sp_counted_base/__gthread helpers,
+// shared_ptr<HttpResponse>).
 // They stay sourceless (library-attributed): do not claim them for
 // this file without a toml rehome (out of scope here), and do not suppress
-// them -- suppressing would change Outcome codegen. The other
-// weak definitions this TU emits have no firmwareExe counterpart
+// them -- suppressing would change Outcome codegen. Zero of the 333
+// hits are FUNCTION-tagged in toml, so no first-party misattribution
+// hides in this TU's weak emissions. The other weak definitions
+// this TU emits have no firmwareExe counterpart
 // (explicit-instantiation tail instantiates the full Outcome
 // member set; stock kept only instantiated/cloned rows).
 

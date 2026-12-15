@@ -32,7 +32,10 @@
 // below for the sole -ffunction-sections row). Only 5 are
 // toml-bound (file=/kind=FUNCTION); the other 7 are size/cflags-only
 // rows pending `rebrew source register` backfill (never
-// library-attributed: first-party Serial/OrcaMulticast bodies).
+// library-attributed: first-party Serial/OrcaMulticast bodies;
+// register emits kind="FUNCTION" but demangled placeholder symbols
+// like `_Serial::close` -- not the mangled _ZN6Serial5closeEi -- so
+// backfill needs a symbol correction after register).
 // TU layout (consolidated): Serial::close(int) 0x000b2ed0 plus
 // D1Ev owning-destructor cluster
 // 0x000b30c8..0x000ccb18 (Serial/QtLog), 0x0015a3a8..0x0015aac0

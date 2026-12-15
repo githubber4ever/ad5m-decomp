@@ -31,10 +31,14 @@ static const char *__attribute__((used)) s_camera10_rodata_anchor_fn() { return 
 // source= rows (no kind=/name=/symbol=) whose recorded cflags add
 // -I../../build/upstream-libs/qt-4.8.6/include (real Qt headers);
 // pending `rebrew source register` backfill to FUNCTION (never
-// library-tagged: first-party InputCamera bodies).
+// library-tagged: first-party InputCamera bodies; register emits
+// file=/name=/kind="FUNCTION" but a demangled placeholder symbol
+// `_InputCamera::getUserBufferInfo` -- not the mangled
+// _ZN11InputCamera17getUserBufferInfoER16user_buffer_info -- so
+// backfill needs a symbol correction after register, verified by
+// per-file test below).
 // Per-file `rebrew test src/firmwareexe/ff_batch10_camera.cpp
-// --no-promote` passes all 7 RELOC (164/296/262/420/504/548/564B);
-// `test --all` currently surfaces only the 3 file=-bound rows.
+// --no-promote` passes all 7 RELOC (164/296/262/420/504/548/564B).
 // Do not hand-edit toml. Class stub reconciled with camera_ui.cpp
 // (fuller InputCamera). VA-interleaved siblings stay in
 // camera_ui.cpp (accessors/sendFrame) and flashforge_ui.cpp
