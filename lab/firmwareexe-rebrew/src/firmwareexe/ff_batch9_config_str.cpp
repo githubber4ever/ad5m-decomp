@@ -109,18 +109,22 @@ public:
     // Upstream Qt 4.8.6 qstring.h:880 verbatim negated form;
     // always_inline here (stub-only) so the deref loop inlines
     // at this TU's max-inline-insns-single=9 as in stock in the
-    // mainline. Measured 2026-12-14 (rebrew test, this TU):
-    // getSelectExtruderTemp 314 vs 316B (register allocation
+    // mainline. Measured 2026-12-15 (rebrew test, this TU):
+    // getSelectExtruderTemp 298 vs 316B (register allocation
     // still differs: candidate reuses r4 for from/result, stock
     // keeps from in r6). initLogConfig (148 vs 222B) and
-    // set/getOffsetBuild (386/344 vs 384/348B) remain
+    // set/getOffsetBuild (370/328 vs 384/348B) remain
     // SIZE_MISMATCH orphan rows: stock inlines the
     // std::string/QDebug temporaries' dtors in the mainline
-    // but calls them out-of-line in EH landings. Plain-inline
-    // ~QString at --param max-inline-insns-single=12
-    // reproduces that shape (getSelectExtruderTemp 316B,
-    // getOffsetBuild 348B, initLogConfig 248B) but regresses
-    // sibling rows at this TU's stored budget=9, and GCC 4.9
+    // but calls them out-of-line in EH landings, a split no
+    // single inline spelling reproduces at budget=9 (plain
+    // inline ~QString calls it in the mainline; always_inline
+    // inlines it in EH too; Qt asm deref loops match the wide
+    // sub.w/add.w/teq.w encodings but EH still inlines).
+    // --param max-inline-insns-single=12 inlines the
+    // std::string _M_dispose in initLogConfig's mainline
+    // (248 vs 222B, EH still .part.0) but regresses sibling
+    // rows at this TU's stored budget=9, and GCC 4.9
     // optimize()/pragma cannot set --param per-function, so
     // the fix is a toml cflags change (rebrew metadata),
     // not a source change.
