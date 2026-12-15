@@ -120,6 +120,8 @@ private:
 #include <QtCore/QString>
 #include <QtCore/QTextStream>
 #include <QtCore/QDebug>
+#include <QtCore/QByteArray>
+#include <QtCore/QUrl>
 #else
 class QString {
 public:
@@ -1064,8 +1066,10 @@ int RTMPControl::X264Encode(unsigned char *img, int *result)
 // sp+0, then std::string(encoded.constData(), encoded.size()) into the
 // hidden return slot. EH pads destroy in reverse (result, include,
 // exclude, QString).
-#include <QtCore/QByteArray>
-#include <QtCore/QUrl>
+// Qt includes hoisted to the QString block at TU top (verified
+// RELOC; mid-file placement of this block breaks startRead/
+// startWrite codegen in rebrew whole-file compiles, so the
+// body stays tail-hosted in VA-inverted position).
 // ADDRESS: FIRMWAREEXE 0x001deb48
 // SYMBOL: _ZL9urlEncodeRKSs
 __attribute__((used)) static std::string urlEncode(const std::string &input)
