@@ -181,4 +181,13 @@ public:
     //   GlobalDomainManager::qt_metacall(QMetaObject::Call, int, void**);
 };
 
+typedef char rebrew_assert_globaldomainmanager_qobject_end[(sizeof(QObject) == 0x08) ? 1 : -1];
+typedef char rebrew_assert_globaldomainmanager_stop[( __builtin_offsetof(GlobalDomainManager, m_stop) == 0x08) ? 1 : -1];
+typedef char rebrew_assert_globaldomainmanager_mutex[( __builtin_offsetof(GlobalDomainManager, m_mutex) == 0x14) ? 1 : -1];
+typedef char rebrew_assert_globaldomainmanager_domains[( __builtin_offsetof(GlobalDomainManager, m_domains) == 0x28) ? 1 : -1];
+typedef char rebrew_assert_globaldomainmanager_net[( __builtin_offsetof(GlobalDomainManager, m_net) == 0x5c) ? 1 : -1];
+typedef char rebrew_assert_globaldomainmanager_size[(sizeof(GlobalDomainManager) == 0x60) ? 1 : -1];
+typedef char rebrew_assert_region_domains_size[(sizeof(region_domains) == 0x14) ? 1 : -1];
+typedef char rebrew_assert_region_domains_report[( __builtin_offsetof(region_domains, report) == 0x10) ? 1 : -1];
+
 #endif // REBREW_SCAFFOLD_GLOBALDOMAINMANAGER_H

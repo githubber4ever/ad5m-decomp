@@ -14,8 +14,12 @@
 // name, which does not parse (stray '#'/'::'/'()'), and labelled
 // this EE7_ closure "#7". The closure is only describable inside
 // OrcaServer::doOrcaServer(); no declaration is emitted here
-// (cf. sibling _8/_9 headers).
-struct OrcaServer_doOrcaServer_lambda7_tag {
+// (cf. sibling _8/_9 headers). Tag name uses the demangled #9
+// ordinal (lambda9, matching sibling _9 tag for the same _ZTI),
+// not the EE7_ mangling digit in this filename; _5 header owns
+// the true #7 closure (EE5_). No includer references this tag
+// (grep-verified 2026-12-15); renaming cannot break a TU.
+struct OrcaServer_doOrcaServer_lambda9_tag {
 };
 
 #endif // REBREW_SCAFFOLD_ORCASERVER_DOORCASERVER_LAMBDA_HTTPLIB_REQUEST_CONST_HTTPLIB_RESPONSE_7_H

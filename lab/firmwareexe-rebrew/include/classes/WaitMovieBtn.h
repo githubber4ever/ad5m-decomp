@@ -142,4 +142,13 @@ public:
     //   WaitMovieBtn::qt_metacall(QMetaObject::Call, int, void**);
 };
 
+typedef char rebrew_assert_waitmoviebtn_qdialog_end[(sizeof(QDialog) == 0x14) ? 1 : -1];
+typedef char rebrew_assert_waitmoviebtn_ui[( __builtin_offsetof(WaitMovieBtn, ui) == 0x14) ? 1 : -1];
+typedef char rebrew_assert_waitmoviebtn_movie[( __builtin_offsetof(WaitMovieBtn, m_movie) == 0x18) ? 1 : -1];
+typedef char rebrew_assert_waitmoviebtn_text[( __builtin_offsetof(WaitMovieBtn, m_text) == 0x1c) ? 1 : -1];
+typedef char rebrew_assert_waitmoviebtn_pad[( __builtin_offsetof(WaitMovieBtn, m_pad20) == 0x20) ? 1 : -1];
+typedef char rebrew_assert_waitmoviebtn_size[(sizeof(WaitMovieBtn) == 0x28) ? 1 : -1];
+typedef char rebrew_assert_waitmoviebtn_ui_size[(sizeof(UiWaitMovieBtn) == 0x10) ? 1 : -1];
+typedef char rebrew_assert_waitmoviebtn_ui_close[( __builtin_offsetof(UiWaitMovieBtn, close) == 0x0c) ? 1 : -1];
+
 #endif // REBREW_SCAFFOLD_WAITMOVIEBTN_H

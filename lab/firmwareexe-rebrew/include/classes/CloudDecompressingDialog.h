@@ -123,4 +123,10 @@ public:
     //   CloudDecompressingDialog::qt_metacall(QMetaObject::Call, int, void**);
 };
 
+typedef char rebrew_assert_clouddecompressingdialog_qdialog_end[(sizeof(QDialog) == 0x14) ? 1 : -1];
+typedef char rebrew_assert_clouddecompressingdialog_ui[( __builtin_offsetof(CloudDecompressingDialog, ui) == 0x14) ? 1 : -1];
+typedef char rebrew_assert_clouddecompressingdialog_size[(sizeof(CloudDecompressingDialog) == 0x18) ? 1 : -1];
+typedef char rebrew_assert_clouddecompressingdialog_ui_size[(sizeof(UiCloudDecompressingDialog) == 0x0c) ? 1 : -1];
+typedef char rebrew_assert_clouddecompressingdialog_ui_loading[( __builtin_offsetof(UiCloudDecompressingDialog, label_loading) == 0x08) ? 1 : -1];
+
 #endif // REBREW_SCAFFOLD_CLOUDDECOMPRESSINGDIALOG_H

@@ -205,4 +205,12 @@ public:
     //   SelectFilament::qt_metacall(QMetaObject::Call, int, void**);
 };
 
+typedef char rebrew_assert_selectfilament_qdialog_end[(sizeof(QDialog) == 0x14) ? 1 : -1];
+typedef char rebrew_assert_selectfilament_ui[( __builtin_offsetof(SelectFilament, ui) == 0x14) ? 1 : -1];
+typedef char rebrew_assert_selectfilament_temp[( __builtin_offsetof(SelectFilament, m_temp) == 0x18) ? 1 : -1];
+typedef char rebrew_assert_selectfilament_type[( __builtin_offsetof(SelectFilament, m_type) == 0x1c) ? 1 : -1];
+typedef char rebrew_assert_selectfilament_size[(sizeof(SelectFilament) == 0x20) ? 1 : -1];
+typedef char rebrew_assert_selectfilament_ui_size[(sizeof(UiSelectFilament) == 0x2c) ? 1 : -1];
+typedef char rebrew_assert_selectfilament_ui_toolbutton[( __builtin_offsetof(UiSelectFilament, toolButton) == 0x28) ? 1 : -1];
+
 #endif // REBREW_SCAFFOLD_SELECTFILAMENT_H
