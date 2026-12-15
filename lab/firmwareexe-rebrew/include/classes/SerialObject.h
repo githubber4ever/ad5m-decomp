@@ -13,7 +13,18 @@ enum APIType { APIType_Default = 0 }; // canonical serial_object.cpp/ff_batch11_
 class ClientAPI;
 class QFile;
 struct GXFileHeader;
-struct VirtualSdcardInfo { unsigned int words[5]; }; // 20B (serial_object.cpp m_vsInfo +0x1b4..0x1c8)
+// 20B, m_vsInfo +0x1b4..0x1c8 (canonical serial_object.cpp
+// setVSInfoFilament @0xb6628 / getVSInfoFilament @0xb6670:
+// b0/b1 bools, name std::string, f8 float, i12/i16 ints).
+struct VirtualSdcardInfo {
+    bool b0;                 // +0x00
+    bool b1;                 // +0x01
+    uint8_t pad_02[2];       // +0x02..0x04
+    std::string name;        // +0x04 (4B ARM32 std::string rep)
+    float f8;                // +0x08
+    int i12;                 // +0x0c
+    int i16;                 // +0x10
+};
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d820c) & vtable (_ZTV @ 0x003d8218)
 class SerialObject : public QObject /* +0x0 */ {
@@ -578,6 +589,14 @@ public:
 typedef char so_assert_qobject_end[(sizeof(QObject) == 0x08) ? 1 : -1];
 typedef char so_assert_recovery[( __builtin_offsetof(SerialObject, m_recoveryMutex) == 0x08) ? 1 : -1];
 typedef char so_assert_size[(sizeof(SerialObject) == 0x1e4) ? 1 : -1];
+typedef char so_assert_temperature_mutex[( __builtin_offsetof(SerialObject, m_temperatureMutex) == 0x28) ? 1 : -1];
+typedef char so_assert_temperature_str[( __builtin_offsetof(SerialObject, m_temperatureStr) == 0x44) ? 1 : -1];
+typedef char so_assert_client_api[( __builtin_offsetof(SerialObject, m_clientApi) == 0x6c) ? 1 : -1];
+typedef char so_assert_power_cfg_str[( __builtin_offsetof(SerialObject, m_powerCfgStr) == 0x11c) ? 1 : -1];
+typedef char so_assert_vs_info[( __builtin_offsetof(SerialObject, m_vsInfo) == 0x1b4) ? 1 : -1];
+typedef char so_assert_vs_mutex[( __builtin_offsetof(SerialObject, m_vsMutex) == 0x1c8) ? 1 : -1];
+typedef char so_assert_layer_height[( __builtin_offsetof(SerialObject, m_layerHeight) == 0x1e0) ? 1 : -1];
+typedef char so_assert_vsd_size[(sizeof(VirtualSdcardInfo) == 20) ? 1 : -1];
 #endif
 
 #endif // REBREW_SCAFFOLD_SERIALOBJECT_H

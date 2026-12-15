@@ -180,6 +180,9 @@ typedef char mqtt_assert_qobject_end[(sizeof(QObject) == 0x08) ? 1 : -1];
 typedef char mqtt_assert_client[( __builtin_offsetof(MqttManager, m_client) == 0x08) ? 1 : -1];
 typedef char mqtt_assert_server[( __builtin_offsetof(MqttManager, m_server) == 0x14) ? 1 : -1];
 typedef char mqtt_assert_size[(sizeof(MqttManager) == 0x44) ? 1 : -1];
+typedef char mqtt_assert_mqtt_cnt[( __builtin_offsetof(MqttManager, m_mqttCnt) == 0x0c) ? 1 : -1];
+typedef char mqtt_assert_mutex_3c[( __builtin_offsetof(MqttManager, m_mutex_3c) == 0x3c) ? 1 : -1];
+typedef char mqtt_assert_mutex_40[( __builtin_offsetof(MqttManager, m_mutex_40) == 0x40) ? 1 : -1];
 #endif
 
 #endif // REBREW_SCAFFOLD_MQTTMANAGER_H

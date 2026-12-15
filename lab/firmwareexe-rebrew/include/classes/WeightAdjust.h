@@ -167,6 +167,9 @@ public:
 typedef char wa_assert_qdialog_end[(sizeof(QDialog) == 0x14) ? 1 : -1];
 typedef char wa_assert_ui[( __builtin_offsetof(WeightAdjust, ui) == 0x14) ? 1 : -1];
 typedef char wa_assert_size[(sizeof(WeightAdjust) == 0x24) ? 1 : -1];
+typedef char wa_assert_serial[( __builtin_offsetof(WeightAdjust, m_serial) == 0x18) ? 1 : -1];
+typedef char wa_assert_zpos[( __builtin_offsetof(WeightAdjust, m_zPosition) == 0x1c) ? 1 : -1];
+typedef char wa_assert_timer[( __builtin_offsetof(WeightAdjust, m_timer) == 0x20) ? 1 : -1];
 #endif
 
 #endif // REBREW_SCAFFOLD_WEIGHTADJUST_H

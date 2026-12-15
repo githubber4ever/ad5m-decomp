@@ -1,5 +1,13 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'OutputHttp.cpp'
- * Total: 13 funcs (14,572 B), unmatched: 10 funcs */
+ * Total: 13 funcs (14,572 B), unmatched: 10 funcs.
+ * Layout evidence (no RTTI/vtable for OutputHttp in
+ * classes-rtti.json; ctor 0x0022be48): 32B memset zero in
+ * ctor/dtor (sizeof 0x20); words +0x00/+0x04/+0x08/+0x0c are
+ * pthread/QTextStream list heads; ctor arg1 (global_control_
+ * camera*, r7) stored +0x14 and +0x1c (0x22bf52/54), word
+ * +0x10 = -1 (0x22bf56); ptr +0x18 is pthread_create arg in
+ * server_pthread. No semantic names evidenced for
+ * +0x00..+0x0c/+0x10/+0x18; keep offsets. */
 
 // ADDRESS: 0x0022be48
 // SYMBOL: _ZN10OutputHttpC2EP21global_control_camera

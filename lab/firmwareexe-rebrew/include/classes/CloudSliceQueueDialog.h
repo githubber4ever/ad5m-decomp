@@ -136,6 +136,7 @@ public:
 typedef char csq_assert_qdialog_end[(sizeof(QDialog) == 0x14) ? 1 : -1];
 typedef char csq_assert_ui[( __builtin_offsetof(CloudSliceQueueDialog, ui) == 0x14) ? 1 : -1];
 typedef char csq_assert_size[(sizeof(CloudSliceQueueDialog) == 0x1c) ? 1 : -1];
+typedef char csq_assert_closed[( __builtin_offsetof(CloudSliceQueueDialog, m_closed) == 0x18) ? 1 : -1];
 #endif
 
 #endif // REBREW_SCAFFOLD_CLOUDSLICEQUEUEDIALOG_H

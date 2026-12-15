@@ -258,6 +258,10 @@ typedef char glp_assert_points[( __builtin_offsetof(GuiderLevelPrint, m_points) 
 typedef char glp_assert_cnt1[( __builtin_offsetof(GuiderLevelPrint, m_cnt1) == 0x148) ? 1 : -1];
 typedef char glp_assert_timer[( __builtin_offsetof(GuiderLevelPrint, m_timer) == 0x150) ? 1 : -1];
 typedef char glp_assert_size[(sizeof(GuiderLevelPrint) == 0x168) ? 1 : -1];
+typedef char glp_assert_serial[( __builtin_offsetof(GuiderLevelPrint, m_serial) == 0x18) ? 1 : -1];
+typedef char glp_assert_cnt2[( __builtin_offsetof(GuiderLevelPrint, m_cnt2) == 0x14c) ? 1 : -1];
+typedef char glp_assert_remain[( __builtin_offsetof(GuiderLevelPrint, m_remainTime) == 0x154) ? 1 : -1];
+typedef char glp_assert_flag158[( __builtin_offsetof(GuiderLevelPrint, m_levelingFlag158) == 0x158) ? 1 : -1];
 #endif
 
 #endif // REBREW_SCAFFOLD_GUIDERLEVELPRINT_H

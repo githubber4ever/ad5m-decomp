@@ -1,5 +1,10 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'clientAPI.cpp'
- * Total: 13 funcs (9,416 B), unmatched: 5 funcs */
+ * Total: 13 funcs (9,416 B), unmatched: 5 funcs.
+ * Canonical layout (bodies ff_batch8_ui_dialogs.cpp ctor
+ * 0x001508a8, ff_batch7_net.cpp clientClose): QObject head 8B,
+ * m_fd+0x08(-1), m_buf+0x0c(new char[4096]), m_bufSize+0x10
+ * (4096), m_len+0x14(0), m_pos+0x18(0), m_str+0x1c(empty
+ * string), sizeof 0x20. clientRecv/Sync/Open stay unmatched. */
 
 // ADDRESS: 0x00032848
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0
