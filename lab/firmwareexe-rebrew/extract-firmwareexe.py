@@ -26,13 +26,14 @@ _archive_errors: tuple[type[BaseException], ...] = (
     RuntimeError,
     ValueError,
 )
-try:
-    import lzma
-    import zlib
-except ImportError:  # pragma: no cover - stdlib modules absent in minimal builds
-    pass
-else:
-    _archive_errors += (lzma.LZMAError, zlib.error)
+_mod = None
+for _mod_name, _exc_name in (("lzma", "LZMAError"), ("zlib", "error")):
+    try:
+        _mod = __import__(_mod_name)
+    except ImportError:  # pragma: no cover - stdlib module absent in minimal builds
+        continue
+    _archive_errors += (getattr(_mod, _exc_name),)
+del _mod_name, _exc_name, _mod
 
 PINNED_SHA256 = {
     "Adventurer5MPro-5.2.0": "7cb00b58d26910948049ce7535f0b9fc30f1f7206572a73a7c4796f964e0c100",
