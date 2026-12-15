@@ -25,8 +25,9 @@
 
 // LIBRARY (libstdc++ GCC 4.9.4): _M_dispose clone, not CameraFacade
 // first-party. No toml row at this VA yet (bound clones are
-// .part.2/.part.3 @0x33054/0x33184); recording needs match-lib
-// --apply on the toml, outside this skeleton's writable scope.
+// .part.2/.part.3 @0x33054/0x33184, libstdc++.a re-probe
+// 2026-12-15 lane-10: 5 matched/0 new, .part.0 clones here and in
+// playCameraVideo/showFileList skeletons stay unbound).
 // ADDRESS: FIRMWAREEXE 0x00230e18
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0
 // DEMANGLED: std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Rep::_M_dispose(std::allocator<char> const&) [clone .part.0]  (70 B)

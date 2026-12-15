@@ -130,6 +130,26 @@
 // -O0; splitting needs rehome-per-VA (toml outside scope) and
 // merging -fno-exceptions siblings would mix flags.
 // Bodies/anchors unchanged; per-file test still 35 EXACT + 11 RELOC.
+// LIBRARY match-lib 2026-12-15 (lane-10, rebrew 6.154.0):
+// third_party/* initialized in this worktree (qt 343df131f
+// v4.8.6, zlib cacf7f1), staged Qt headers present, binary
+// 9,946,238B. --archive libc_nonshared.a (arm-linux-gnueabi/
+// libc/usr/lib/, note 'eglibc 2.19 libc_nonshared (Linaro GCC
+// 4.9.4)'): dry-run 5 unbound (1 EXACT + 4 RELOC, 96B:
+// __libc_csu_init 0x003975d0/fini 0x00397610, __stat
+// 0x00397614->stat, __fstat 0x00397620, stat64 0x0039762c);
+// --apply verified 5 applied/0 skipped in a scratch run, then
+// reverted: rebrew-functions.toml is outside this lane's
+// operator scope, so no row persists here -- toml-scoped lane
+// must re-run --apply (status then 10,551->10,556, +96B).
+// Re-probes (all already-bound, 0 new): libstdc++.a 5/170B,
+// libgcc.a 0, zlib -O2 7/60B, libqrencode -O2 32/3350B,
+// librtmp -O2 56/6798B, paho-mqtt-c/src -O2 73/3408B,
+// paho-mqtt-cpp/src per-TU -O3 -DNDEBUG -fPIC -std=c++11
+// -DOPENSSL 265 matched/0 new, tinyxml2.cpp -O0 -fPIC
+// -fno-exceptions 357/24244B, jsoncpp.cpp (aliyun) same flags
+// 1189/83306B. Scoped TUs test --no-promote pass (jsoncpp
+// 35E+11R, oss_dtors 25R, config_set 69R, moc11 2R).
 
 #include <stdint.h>
 #include <stddef.h>

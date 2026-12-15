@@ -25,22 +25,22 @@
 
 // LIBRARY (libstdc++ GCC 4.9.4): _M_dispose clone, not ShowFileList
 // first-party. No toml row at this VA yet (bound clones are
-// .part.2/.part.3 @0x33054/0x33184); recording needs match-lib
-// --apply on the toml, outside this skeleton's writable scope.
+// .part.2/.part.3 @0x33054/0x33184; libstdc++.a re-probe
+// 2026-12-15 lane-10: 5 matched/0 new, .part.0 stays unbound).
 // ADDRESS: FIRMWAREEXE 0x00067808
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0
 // DEMANGLED: std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Rep::_M_dispose(std::allocator<char> const&) [clone .part.0]  (70 B)
 
 // LIBRARY (Qt 4.8.6): QList<QString>::free clone, not ShowFileList
-// first-party. No toml row at this VA yet; recording needs
-// match-lib --apply on the toml, outside this skeleton's scope.
+// first-party. No toml row at this VA yet (.isra clone; Qt probes
+// 2026-12-15 lane-10 found no new row for this VA).
 // ADDRESS: FIRMWAREEXE 0x00067850
 // SYMBOL: _ZN5QListI7QStringE4freeEPN9QListData4DataE.isra.26
 // DEMANGLED: QList<QString>::free(QListData::Data*) [clone .isra.26]  (70 B)
 
 // LIBRARY (Qt 4.8.6): QList<QPair<QString,QString>>::free clone,
-// not ShowFileList first-party. No toml row at this VA yet;
-// recording needs match-lib --apply on the toml (out of scope here).
+// not ShowFileList first-party. No toml row at this VA yet
+// (.isra clone, same 2026-12-15 re-probe as above).
 // ADDRESS: FIRMWAREEXE 0x00067898
 // SYMBOL: _ZN5QListI5QPairI7QStringS1_EE4freeEPN9QListData4DataE.isra.29
 // DEMANGLED: QList<QPair<QString, QString> >::free(QListData::Data*) [clone .isra.29]  (108 B)
