@@ -54,11 +54,12 @@
  * -ffunction-sections; plain -O2 yields 144B vs stock 136B).
  * They carry no toml row, so a full-file test SKIPs them (no
  * SIZE); toml binding still needs a match-lib --apply run.
- * Still absent from this TU and the toml:
- * MQTTAsync_unpersistCommand.isra.1 @0x382744 (172 B),
- * MQTTAsync_unpersistCommandsAndMessages @0x382de0 (336 B).
  * Present below but unbound in the toml (stock sizes):
  * MQTTAsync_freeCommand1 @0x3822b0 (254 B),
+ * MQTTAsync_unpersistCommand.isra.1 @0x382744 (172 B; local
+ * _isra body RELOC-verified per-VA at plain -O2 once the anchor
+ * pad below displaces __func__ off .LANCHOR0+0 into the pool),
+ * MQTTAsync_unpersistCommandsAndMessages @0x382de0 (336 B),
  * MQTTAsync_writeContinue @0x38363c (60 B),
  * MQTTAsync_emptyMessageQueue @0x38396c (136 B),
  * MQTTAsync_NULLPublishResponses @0x3857f8 (88 B),
@@ -89,11 +90,11 @@
  * 35 EXACT + 8 RELOC, 1,542 B; 26 rows carry no recorded cflags
  * override (plain -O2), 2 original rows carry -O2 -fPIC, 15 bound
  * rows keep their sourceless -O3 -DNDEBUG -fPIC -DOPENSSL record).
- * Ten further anchors below (the seven MQTTAsyncUtils bodies
+ * Twelve further anchors below (the nine MQTTAsyncUtils bodies
  * above plus TreeRemoveKey, cmpkeys, MQTTAsync_randomJitter)
- * sit after the bound block: the eight without toml rows
- * (seven bodies + TreeRemoveKey) SKIP in a full-file test for
- * no SIZE; all 9 sized ones verify RELOC per-VA at stock size
+ * sit after the bound block: the ten without toml rows
+ * (nine bodies + TreeRemoveKey) SKIP in a full-file test for
+ * no SIZE; all 11 sized ones verify RELOC per-VA at stock size
  * (cmpkeys 62B + randomJitter 116B are toml-bound LIBRARY,
  * added 2026-12-14, verbatim upstream), and
  * TreeRemoveKey's 6B object tail-call relaxes to the stock 4B
@@ -512,6 +513,18 @@ _Static_assert(offsetof(ClientsObj, phandle) == 124, "phandle off");
 _Static_assert(offsetof(ClientsObj, persistence) == 128, "persistence off");
 _Static_assert(offsetof(PersistenceObj, premove) == 20, "premove off");
 _Static_assert(offsetof(PersistenceObj, pkeys) == 24, "pkeys off");
+
+/* Anchor pad: GCC 4.9 emits the first mergeable string (.LANCHOR0+0)
+ * via movw/movt but later strings via a pooled ldr. Stock
+ * MQTTAsync_unpersistCommand.isra.1 pools its __func__ (ldr, 172B);
+ * without this pad our __func__ lands at offset 0 and costs 8B
+ * (180B). This named static is emitted first in .rodata.str1.1,
+ * displacing __func__ to a pooled offset. No anchored VA uses it. */
+static const char rebrew_anchor_pad[] = "A";
+__attribute__((used)) const char *rebrew_anchor_ref(void)
+{
+    return rebrew_anchor_pad;
+}
 
 // ADDRESS: FIRMWAREEXE 0x00382744
 static int __attribute__((used)) MQTTAsync_unpersistCommand_isra(void *clientp_, void *seqno_)
