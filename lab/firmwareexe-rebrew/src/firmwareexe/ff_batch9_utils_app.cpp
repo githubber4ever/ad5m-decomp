@@ -245,7 +245,7 @@ struct Ui_QrencodeApp {
 };
 
 // QrencodeApp (above Ui_QrencodeApp spelling) is distinct from GuiderQrencode
-// (QWidget, sole member ui +0x14 Ui::GuiderQrencode*, canonical in
+// (QWidget, sole member ui +0x14 ::Ui_GuiderQrencode*, canonical in
 // include/classes/GuiderQrencode.h; ctor @0x242700). No body here.
 #if !FF_UTILS_QT
 template <typename Enum> class QFlags {
@@ -302,14 +302,14 @@ static inline int qRound(float d)
 #endif
 class GuiderQrencode : public QWidgetStub {
 public:
-    // Canonical member is Ui::GuiderQrencode* ui (GuiderQrencode.h,
+    // Canonical member is ::Ui_GuiderQrencode* ui (GuiderQrencode.h,
     // ctor @0x242700 str [this,#20]); spelled void* here only because
     // convertToGrayImage @0x24066c never touches ui and the canonical
     // Ui type needs the full header include path absent in this TU.
     // Name kept `ui` (not ui_stub) to match canonical header. Offset
     // pinned below (QWidgetStub head is flat words, so ui is +0x14
     // by construction; pin fails compile if head layout drifts).
-    void *ui; // +0x14 (canonical Ui::GuiderQrencode* in GuiderQrencode.h)
+    void *ui; // +0x14 (canonical ::Ui_GuiderQrencode* in GuiderQrencode.h)
     QImage convertToGrayImage(const QImage &src);
 #if FF_UTILS_QT
     void on_back_clicked();

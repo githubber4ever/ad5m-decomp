@@ -8,9 +8,12 @@
 // DynArray/MemPoolT explicit instantiations (one tinyxml2.cpp TU).
 // -O0 -std=gnu++11 -fno-exceptions -fPIC; rows span
 // 0x0034d6a0..0x0034febc (last row 54B ends 0x0034fef2).
-// Canonical layouts (eaa5389b): StrPair in this TU below
-// (_flags +0x00/_start +0x04/_end +0x08, 12B); XMLDocument is
-// forward-declared only here (no member access in bound bodies).
+// Canonical layouts (eaa5389b): StrPair is NOT defined in this TU
+// (no StrPair member access in bound bodies; upstream layout
+// _flags +0x00/_start +0x04/_end +0x08, 12B, defined in
+// lib_batch9_oss_tinyxml2.cpp); XMLPrinter tail below is the
+// load-bearing layout here. XMLDocument is forward-declared only
+// here (no member access in bound bodies).
 // No class-layout change here.
 // Consolidation (in place; bodies already VA-sorted, none moved):
 // XMLPrinter @0x34d6a0 first (13 ADDRESS-anchored bodies), then
@@ -366,9 +369,9 @@ private:
     // Tail spelled as trivial bytes (not nested DynArray) per the
     // _stack rule above: no body in this TU accesses it.
     bool _elementJustOpened; // +0x04
-    uint8_t pad05_[0x3c - 0x05]; // +0x05..0x3b (_stack blob + align)
+    uint8_t _stackBlob05[0x3c - 0x05]; // +0x05..0x3b (_stack DynArray<const char*,10> blob + align pad)
     bool _firstElement;         // +0x3c
-    uint8_t pad3d_[0x40 - 0x3d]; // +0x3d..0x3f (align _fp)
+    uint8_t _pad3d[0x40 - 0x3d]; // +0x3d..0x3f (align _fp)
     FILE *_fp;                   // +0x40
     int _depth;                  // +0x44
     int _textDepth;              // +0x48
@@ -376,7 +379,7 @@ private:
     bool _compactMode;           // +0x4d (CompactMode ldrb [r3,#0x4d])
     bool _entityFlag[64];        // +0x4e..0x8d (ctor clears +0x4e+i @0x34d50c)
     bool _restrictedEntityFlag[64]; // +0x8e..0xcd (ctor clears +0x8e+i @0x34d518)
-    uint8_t padce_[0xd0 - 0xce]; // +0xce..0xcf (align _buffer)
+    uint8_t _padCe[0xd0 - 0xce]; // +0xce..0xcf (align _buffer)
     uint8_t _buffer[0xf0 - 0xd0]; // +0xd0..0xef DynArray<char,20> blob (32B)
 };
 

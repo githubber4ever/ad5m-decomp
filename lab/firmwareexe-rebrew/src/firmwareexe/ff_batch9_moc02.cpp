@@ -8,7 +8,8 @@
 // dialog slots live in ff_batch7_ui.cpp (on_load/unload/clear_clicked),
 // with setOperationFilament in flashforge_ui.cpp.
 // Canonical layout: include/classes/Filament.h (QDialog head 0x14,
-// Ui::Filament* ui +0x14; moc trio slots 0-2 per _ZTV8Filament).
+// Ui::Filament* ui +0x14 alias; stock setupUi is
+// ::Ui_Filament::setupUi @0x8c3bc; moc trio slots 0-2 per _ZTV8Filament).
 // Flags per toml (default -O2). Bodies unchanged; keep moc separated
 // from the dialog TU.
 // Consolidation re-probed 2026-12-15 (rebrew 6.154.0, --dry-run):

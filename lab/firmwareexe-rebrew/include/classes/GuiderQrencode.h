@@ -62,8 +62,12 @@ public:
     // and stores it at [this+0x14] (str r0,[r4,#20] @0x242724),
     // then setupUi(this) @0x24281c. Sole derived member
     // (ff_batch9_moc11.cpp gq_assert_ui +0x14, sizeof(GuiderQrencode)
-    // is 0x18: pin below).
-    Ui::GuiderQrencode *ui; // +0x14
+    // is 0x18: pin below). Stock stored type is
+    // ::Ui_GuiderQrencode* (nm sole setupUi
+    // _ZN17Ui_GuiderQrencode7setupUiEP7QWidget @0x242b90; no
+    // Ui::GuiderQrencode setupUi symbol exists) -- the
+    // Ui::GuiderQrencode subclass below is the uic alias name only.
+    ::Ui_GuiderQrencode *ui; // +0x14
     GuiderQrencode(QWidget *parent = 0);
     ~GuiderQrencode();
     // .symtab: base64Encode(const unsigned char*, unsigned int) @0x23fcf8
