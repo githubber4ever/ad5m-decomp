@@ -1428,6 +1428,20 @@ _QT_MODULE: dict[str, str] = {
         "QPluginLoader", "QLibrary", "QSocketNotifier", "QTranslator",
         "QSignalMapper", "QFileSystemWatcher", "QRegExp", "QVariant",
         "QObjectList",
+        # Verified against build/upstream-libs/qt-4.8.6/include/QtCore:
+        # QPair/QReadWriteLock/QMap/QVector/QHash/QMetaObject etc. have
+        # no QtGui/<name> staged header, so the QtGui fallback emitted
+        # a nonexistent include for any first-party class deriving
+        # from (or naming) them (e.g. PrintList/QReadWriteLock,
+        # ShowCameraPicture/QPair in canonical headers).
+        "QPair", "QReadWriteLock", "QMap", "QVector", "QHash", "QSet",
+        "QQueue", "QStack", "QLinkedList", "QMetaObject", "QMetaType",
+        "QPointer", "QSharedPointer", "QWeakPointer", "QByteArrayMatcher",
+        "QCryptographicHash", "QDirIterator", "QFileInfoList", "QLocale",
+        "QMimeData", "QSystemSemaphore", "QSharedMemory", "QTemporaryFile",
+        "QTextBoundaryFinder", "QTextCodec", "QThreadPool", "QUuid",
+        "QAbstractListModel", "QAbstractTableModel", "QAbstractState",
+        "QStateMachine",
     )},
     **{n: "QtNetwork" for n in (
         "QTcpSocket", "QTcpServer", "QUdpSocket", "QAbstractSocket",
@@ -1443,6 +1457,11 @@ _QT_MODULE: dict[str, str] = {
         "QDomDocument", "QDomNode", "QDomElement", "QXmlReader", "QXmlStreamWriter",
     )},
     **{n: "QtGui" for n in (
+        # QApplication verified at QtGui/QApplication (no QtCore/QApplication).
+        "QApplication", "QAction", "QClipboard", "QColor", "QCursor",
+        "QDesktopWidget", "QFont", "QFontMetrics", "QIcon", "QPainter",
+        "QPalette", "QPolygon", "QStyle", "QTextCursor", "QTextDocument",
+        "QValidator",
         "QWidget", "QDialog", "QMainWindow", "QFrame", "QLabel",
         "QPushButton", "QToolButton", "QRadioButton", "QCheckBox",
         "QLineEdit", "QTextEdit", "QPlainTextEdit", "QTableWidget",
