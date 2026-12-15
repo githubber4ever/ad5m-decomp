@@ -75,7 +75,8 @@ public:
     // is the override installed in every QDialog-derived vtable in
     // firmwareExe at slot 13 (+0x34): _ZTV4Home @0x3d4bb8 (264B),
     // _ZTV8PreBuild @0x3d7928, _ZTV12SetFanDialog @0x3e1b18 all hold
-    // 0x31c1c there, not QWidget::setVisible (PLT 0x30cb4, absent).
+    // 0x31c1c there, not QWidget::setVisible (UND PLT 0x30cb4, present in
+    // .dynsym but not installed in QDialog-derived vtables).
     // Declared here (QWidget) only so stub slot numbering lands on
     // +0x34; calls through QDialog/QPushButton* in this TU therefore
     // emit the stock +0x34 load. Do not retarget to QWidget's symbol.

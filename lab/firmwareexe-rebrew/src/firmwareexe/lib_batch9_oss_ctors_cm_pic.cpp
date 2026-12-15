@@ -129,6 +129,8 @@ AlibabaCloud::OSS::OssObjectRequest::OssObjectRequest(const OssObjectRequest& o)
 
 // _ZTV...16OssObjectRequestE @0x69c6d8, 44B sec22 (9 entries); _ZTI @0x69c77c, 12B,
 // base _ZTIN...10OssRequestE (audit 2026-12-14). OssObjectRequest has own f0_/f1_ below.
+// Same 44B/9-entry request shape: _ZTV...16PutObjectRequestE @0x69c5d0, 44B sec22;
+// _ZTI @0x69c5fc, 12B, base _ZTIN...16OssObjectRequestE (classes-rtti.json, .symtab).
 class PutObjectRequest : public _VBaseC<60> {
 public:
     PutObjectRequest(const PutObjectRequest&);
@@ -194,6 +196,10 @@ private:
 // SYMBOL: _ZN12AlibabaCloud3OSS20UploadPartCopyResultC1EOS1_
 AlibabaCloud::OSS::UploadPartCopyResult::UploadPartCopyResult(UploadPartCopyResult&& o) : _VBaseC<12>(o), f0_(static_cast<_MM<4>&&>(o.f0_)), f1_(static_cast<_MM<4>&&>(o.f1_)), f2_(static_cast<_MM<4>&&>(o.f2_)) {}
 
+// _ZTV...22MultiCopyObjectRequestE @0x69dc50, 44B sec22 (9 entries: D1/D0 + 7);
+// _ZTI @0x69dc7c, 12B, base _ZTIN...23OssResumableBaseRequestE @0x69c770
+// (classes-rtti.json: OssResumableBaseRequest -> OssRequest). _VBaseC<104>
+// shim (108B incl. vptr) stands for that chain here, as for OssRequest above.
 class MultiCopyObjectRequest : public _VBaseC<104> {
 public:
     MultiCopyObjectRequest(const MultiCopyObjectRequest&);
@@ -221,7 +227,8 @@ private:
 // lib_batch7_oss_sdk.cpp/lib_batch9_oss_ctors_def_pic.cpp
 // (m_responseCode @+0x28, setResponseCode str [r3,#40] @0x315e18).
 static_assert(sizeof(AlibabaCloud::OSS::ServiceResult) == 44, "ServiceResult sizeof 44: m_responseCode @+0x28 @0x315e18");
-// _ZTVN12AlibabaCloud3OSS13ServiceResultE @0x69d9d0, 16B sec22 = D1/D0 only (audit 2026-12-14).
+// _ZTVN12AlibabaCloud3OSS13ServiceResultE @0x69d9d0, 16B sec22 WEAK = D1/D0 only;
+// _ZTI @0x69dc44, 8B sec22 WEAK = __class_type_info (root, no base) (.symtab, audit 2026-12-14).
 // ADDRESS: FIRMWAREEXE 0x003168f0
 // SYMBOL: _ZN12AlibabaCloud3OSS13ServiceResultC1ERKS1_
 AlibabaCloud::OSS::ServiceResult::ServiceResult(const ServiceResult& o) : f0_(o.f0_), f1_(o.f1_), f2_(o.f2_), f3_(o.f3_) {}
@@ -639,6 +646,9 @@ private:
     // sets vptr. Former _VBaseC0 (4B) understated sizeof.
 };
 static_assert(sizeof(AlibabaCloud::OSS::HeadObjectRequest) == 64, "HeadObjectRequest sizeof 64: OssObjectRequest base @0x33336e");
+// _ZTV...17HeadObjectRequestE @0x69cba0, 44B sec22 WEAK (9 entries);
+// _ZTI @0x69cd0c, 12B sec22 WEAK, base _ZTIN...16OssObjectRequestE (.symtab).
+// Shim emits no vtable here (copy ctor only, as for OssRequest above).
 // ADDRESS: FIRMWAREEXE 0x00333358
 // SYMBOL: _ZN12AlibabaCloud3OSS17HeadObjectRequestC1ERKS1_
 AlibabaCloud::OSS::HeadObjectRequest::HeadObjectRequest(const HeadObjectRequest& o) : _VBaseC<60>(o) {}
