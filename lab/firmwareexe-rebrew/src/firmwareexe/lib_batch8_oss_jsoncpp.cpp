@@ -23,7 +23,7 @@
 // 0x003399e0..0x00339e70, Value 0x0033a180..0x0033cecc, PathArgument
 // 0x0033da38..0x0033da60, StyledWriter/StreamWriter/Built 0x0033f6e8..
 // 0x00340f64, StreamWriterBuilder 0x003413a4, InRange
-// 0x00341b50..0x00341c20, CharReader::Factory 0x00341d98,
+// 0x00341b50..0x00341c64, CharReader::Factory 0x00341d98,
 // Reader::ErrorInfo/StructuredError 0x00341eb8..0x00341f0c,
 // OurReader::ErrorInfo/StructuredError 0x00341f28..0x00341f7c
 // (one section per owner class, strict VA order; the InRange
@@ -647,7 +647,7 @@ void AlibabaCloud::OSS::Json::BuiltStyledStreamWriter::indent()
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json19StreamWriterBuilderD0Ev
 AlibabaCloud::OSS::Json::StreamWriterBuilder::~StreamWriterBuilder() {}
 
-// --- InRange instantiations (0x00341b50..0x00341c20) ---
+// --- InRange instantiations (0x00341b50..0x00341c64) ---
 // Internal-linkage template owned by this TU (instantiations between
 // StreamWriterBuilder and CharReader::Factory in VA order); declared
 // static here so the four explicit instantiations below bind to the
@@ -659,6 +659,8 @@ static bool InRange(double d, T min, U max)
 }
 
 // 0x00341b50 / 0x00341b94 / 0x00341bd8 / 0x00341c20
+// (even VAs; .symtab nm odd Thumb adds 1: 0x341b51/0x341b95/
+// 0x341bd9/0x341c21, sizes 0x44/0x44/0x48/0x44, last ends 0x341c64)
 template bool InRange<int, int>(double, int, int);
 template bool InRange<int, unsigned int>(double, int, unsigned int);
 template bool InRange<long long, long long>(double, long long, long long);

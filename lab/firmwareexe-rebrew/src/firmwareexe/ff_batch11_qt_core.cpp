@@ -164,9 +164,12 @@ void MainWindow::errorKlipper(QString msg)
     emitErrorKlipper(msg);
 }
 
-// --- ChangeFilament (0x001a6570, 380B; candidate 372B, kept
-// unanchored: instruction stream matches except the Print-check
-// polarity and the exception-cleanup island layout, 8B short) ---
+// --- ChangeFilament::closeWidget (stock @0x001a6570, 380B;
+// candidate 372B, kept unanchored -- no toml row at this VA and
+// `rebrew source rehome` refuses it (no function row), so do not
+// add an ADDRESS anchor here: instruction stream matches except
+// the Print-check polarity and the exception-cleanup island
+// layout, 8B short; near-miss owner tracks the fix) ---
 void ChangeFilament::closeWidget()
 {
     if (!m_isIdle && m_state != 5) {

@@ -27,8 +27,12 @@
 
 // Consolidation cross-ref (STT_FILE guiderComplete.cpp, 4/8 matched):
 // RELOC-bound siblings live elsewhere, not duplicated here:
-// _ZN14GuiderComplete15on_home_clickedEv @0x001980e4 and D0/thunks
-// @0x001982a0/0x001982a8/0x001982bc (ff_batch7_dtors.cpp etc.).
+// _ZN14GuiderComplete15on_home_clickedEv @0x001980e4
+// (ff_batch7_ui2.cpp) and the D-cluster: _ZThn8_ D1 @0x001982a0,
+// D0 @0x001982a8 (ff_batch7_dtors.cpp), _ZThn8_ D0 @0x001982bc.
+// 8 TU funcs = on_home/D1/D2/thunk/D0/thunk/C1/C2 (D1/D2 share
+// @0x00198100, C1/C2 share @0x001982c4); skeleton lists only the
+// unmatched D2/C2 spellings of those shared bodies.
 // Skeleton UNMATCHED rows here: _GLOBAL__sub_I @0x00038334, D2 @0x00198100,
 // C2 @0x001982c4, Ui setupUi @0x001984b8. moc_guiderComplete.cpp is a
 // separate TU (4/5 matched); do not merge its meta-object rows here.

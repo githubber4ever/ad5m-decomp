@@ -39,9 +39,17 @@
 // DEMANGLED: Ui_ChangeFilament::setupUi(QWidget*)  (3688 B)
 
 // Consolidation cross-ref (STT_FILE changeFilament.cpp, 10/17 matched):
-// RELOC-bound siblings include initWidget @0x001a5d68, on_start_clicked
-// @0x001a66ec, moveCenter @0x001a68f8, confirmType @0x001a6a58 and the
-// D1/D0 thunk cluster @0x001a6c90..0x001a6cac (sibling batch TUs).
+// RELOC-bound siblings (all even VAs per .symtab; nm odd Thumb adds 1):
+// initWidget @0x001a5d68 (ff_batch11_dialogs.cpp), on_start_clicked
+// @0x001a66ec, moveCenter @0x001a68f8 (ff_batch11_dialogs.cpp),
+// on_close_clicked @0x001a69f8 (ff_batch7_ui.cpp),
+// on_showFilamentType_clicked @0x001a69fc (ff_batch8_ui_dialogs.cpp),
+// confirmType(Filament_Type,int) @0x001a6a58 (ff_batch7_extra.cpp),
+// on_again_clicked @0x001a6a90 (ff_batch7_ui2.cpp), and the
+// D1/D0 thunk cluster: _ZThn8_ D1 @0x001a6c90, D0 @0x001a6c98,
+// _ZThn8_ D0 @0x001a6cac (sibling batch TUs). closeWidget @0x001a6570
+// candidate body lives unanchored in ff_batch11_qt_core.cpp (372B vs
+// 380B stock, kept unanchored there; no toml row at this VA).
 // Skeleton UNMATCHED rows here: _GLOBAL__sub_I @0x000385c0,
 // showFilamentType @0x001a5800, doLoadProgress @0x001a5ee4,
 // closeWidget @0x001a6570, D1 @0x001a6ab4, C1 @0x001a6cb4,

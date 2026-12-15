@@ -16,6 +16,8 @@
 
 // Consolidation cross-ref (STT_FILE makeImg.cpp, 3/5 matched):
 // RELOC-bound siblings: _ZThn8_ D1 @0x001a8a9c, _ZN7MakeImgD0Ev
-// @0x001a8aa4, _ZThn8_ D0 @0x001a8ab8 (sibling batch TUs).
+// @0x001a8aa4 (ff_batch7_dtors.cpp), _ZThn8_ D0 @0x001a8ab8;
+// 5 TU funcs = D1/D2 (shared @0x001a88fc), thunk, D0, thunk (C1/C2
+// share the unmatched @0x001a8ac0 body listed above).
 // Skeleton UNMATCHED rows here: D1 @0x001a88fc, C2 @0x001a8ac0.
 // moc_makeImg.cpp is complete (4/4) as a separate TU.
