@@ -24,39 +24,42 @@
 static const char *__attribute__((used)) s_camera10_rodata_anchor_fn() { return __func__; }
 
 // InputCamera TU (class-owned consolidation): single InputCamera
-// cluster 0x0021dcfc..0x0021f274, 7 bodies in stock VA order, all
-// under -O2 -std=gnu++11 -ffunction-sections (verified against
-// rebrew-functions.toml rows for all 7). All 7 have
-// ADDRESS/SYMBOL anchors + source bodies here and toml rows.
-// The first 3 (setSnapShotFileName 0x21dcfc,
-// getSnapShotFilePathName 0x21dda0, setSnapshotDir 0x21dfc8) carry
-// file=/name=/symbol= with no -I (stub Qt below, RELOC); the
-// other 4 (getUserBufferInfo 0x21e0d0, stopCameraThread 0x21e274,
-// transforImageError 0x21e46c, getCameraCaptureFps 0x21f274) carry
-// source= rows (no kind=/name=/symbol=) whose recorded cflags add
+// cluster 0x0021dcfc..0x0021fb14, 10 bodies in stock VA order, all
+// under -O2 -std=gnu++11 -ffunction-sections. The first 7 have
+// toml rows (verified against rebrew-functions.toml): the first 3
+// (setSnapShotFileName 0x21dcfc, getSnapShotFilePathName 0x21dda0,
+// setSnapshotDir 0x21dfc8) carry file=/name=/symbol= with no -I
+// (stub Qt below, RELOC); the other 4 (getUserBufferInfo 0x21e0d0,
+// stopCameraThread 0x21e274, transforImageError 0x21e46c,
+// getCameraCaptureFps 0x21f274) carry source= rows (no
+// kind=/name=/symbol=) whose recorded cflags add
 // -I../../build/upstream-libs/qt-4.8.6/include (real Qt headers,
-// via the __has_include branch below).
-// Per-file `rebrew test src/firmwareexe/ff_batch10_camera.cpp
-// --no-promote` passes all 7 RELOC (164/296/262/420/504/548/564B).
-// startCaptureImageError 0x21f4a8 (672B) verified RELOC via
-// one-off --symbol/--size/--cflags Qt-include test 2026-12-15;
-// getCameraFrameFormat 0x21f748 + setCameraFrameFormat 0x21fb14
-// bodies added same day are ADDRESS-only pending SIZE register
-// backfill (setCameraFrameFormat still near-miss: width/height
-// load pairing + cold-block layout, obj 480 vs 476B).
+// via the __has_include branch below). Per-file `rebrew test
+// src/firmwareexe/ff_batch10_camera.cpp --no-promote` passed all
+// 7 RELOC (164/296/262/420/504/548/564B) pre-2026-12-15 additions.
+// The last 3 (startCaptureImageError 0x21f4a8 672B,
+// getCameraFrameFormat 0x21f748 972B, setCameraFrameFormat
+// 0x21fb14 476B; sizes vs firmwareExe .symtab FUNC rows) are
+// ADDRESS-only pending SIZE register backfill (no toml rows):
+// startCaptureImageError was verified RELOC via one-off
+// --symbol/--size/--cflags Qt-include test 2026-12-15;
+// setCameraFrameFormat still near-miss (width/height load
+// pairing + cold-block layout, obj 480 vs 476B).
 // Do not hand-edit toml. Class stub reconciled with camera_ui.cpp
-// (fuller InputCamera). InputCamera.cpp TU provenance (25 matched
-// functions: 14 in camera_ui.cpp, 7 here, 2 in flashforge_ui.cpp,
-// 1 each in ff_batch7_controllers.cpp / ff_batch7_dtors.cpp) spans
-// two normalised flag groups -- this TU's -O2 -std=gnu++11
-// -ffunction-sections (7 here + 2 in camera_ui.cpp at
-// 0x21e690/0x21e930) vs plain -O2 (16 elsewhere, incl. the
-// controllers/dtors rows with empty top-level cflags). Single
+// (fuller InputCamera). InputCamera.cpp TU provenance (45
+// functions in tu-coverage.txt, 19 matched: 14 in camera_ui.cpp,
+// 10 here, 2 in flashforge_ui.cpp, 1 D0Ev stub in
+// ff_batch7_dtors.cpp; ff_batch7_controllers.cpp holds only the
+// CameraWorker projection reaching InputCamera tail slots, no
+// InputCamera ADDRESS) spans two normalised flag groups -- this
+// TU's -O2 -std=gnu++11 -ffunction-sections (10 here + 2 in
+// camera_ui.cpp at 0x21e690/0x21e930) vs plain -O2 (elsewhere,
+// incl. the dtors row with empty top-level cflags). Single
 // inputcamera.cpp would mix those groups and swallow the flag
 // split; keep this -ffunction-sections cluster as its own
 // class-owned TU (do not merge -O0 ffsdk TUs here).
 // moc_InputCamera companions stay with their plain -O2 homes
-// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): zero LIBRARY rows bound here (7 bodies: 3 file= FUNCTION/RELOC rows + 4 source= rows with no kind= -- first-party either way, never LIBRARY);
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): zero LIBRARY rows bound here (7 toml-bound bodies: 3 file= FUNCTION/RELOC rows + 4 source= rows with no kind= -- first-party either way, never LIBRARY; 3 ADDRESS-only bodies above likewise first-party);
 // toolchain-archive probes (libstdc++.a 5/170B already LIBRARY,
 // libc_nonshared.a 5/96B untomled, libgcc.a 0; upstream source-dir
 // dry-runs zlib 29/-O3, libqrencode 32/-O2, librtmp 56/-O2,
