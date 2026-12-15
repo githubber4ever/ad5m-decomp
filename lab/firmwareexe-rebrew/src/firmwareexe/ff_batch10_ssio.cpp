@@ -232,7 +232,7 @@ ssio::int_message::~int_message() {}
 // --no-promote): noinline dtor declaration above keeps delete
 // opaque (vptr+4 tail call), matching stock; unanchored pending
 // toml SIZE registration (no row yet, anchoring breaks default
-// file test with Invalid SIZE: 0).
+// file test with Invalid size: 0).
 std::shared_ptr<ssio::int_message> make_int_message_helper(int64_t v) {
     return std::shared_ptr<int_message>(new int_message(v));
 }
