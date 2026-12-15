@@ -4,6 +4,7 @@
 #include <QtGui/QWidget>
 #include <QtGui/QDialog>
 #include <QtGui/QMainWindow>
+#include <QtCore/QTimer>
 #include <stdint.h>
 
 // TU boundary (consolidation review): mixed-class Qt-core fragment, NOT
@@ -55,6 +56,52 @@ public:
     void setMainMachineStatus(Machine_Status status);
     void emitErrorKlipper(QString msg);
     void errorKlipper(QString msg);
+    void setPrinterStatus(bool a, bool b);
+    void setOperationFilament(bool flag);
+};
+
+class SerialObject;
+
+class Print : public QDialog {
+public:
+    static Print *instPrint;
+};
+
+class SelectDialog : public QDialog {
+public:
+    static const QMetaObject staticMetaObject;
+    static inline QString tr(const char *s, const char *c = 0)
+    {
+        return staticMetaObject.tr(s, c);
+    }
+
+    static SelectDialog *instSelectDialog;
+    // Icon_Type_1 per ff_batch11_dialogs.cpp canonical enum (stock
+    // ctor @0xcf34c first-arg store); partial 0x18 shape as there.
+    SelectDialog(int type, QString msg, QString okText, QString cancelText, QWidget *parent = 0);
+};
+
+// Canonical layout per skeletons/changeFilament.cpp head + header
+// SMO @0x3e2c00 (super QWidget): ui +0x14, m_timer +0x18,
+// m_serial +0x1c (closeWidget loads [this+28]), m_isIdle +0x2c,
+// m_state +0x38. Unaccessed members stay pad (no codegen effect).
+class ChangeFilament : public QWidget {
+public:
+    static const QMetaObject staticMetaObject;
+    static inline QString tr(const char *s, const char *c = 0)
+    {
+        return staticMetaObject.tr(s, c);
+    }
+
+    void *ui; // +0x14
+    QTimer *m_timer; // +0x18
+    SerialObject *m_serial; // +0x1c
+    uint8_t pad_20[0x2c - 0x20];
+    bool m_isIdle; // +0x2c
+    uint8_t pad_2d[0x38 - 0x2d];
+    int m_state; // +0x38
+    void initWidget();
+    void closeWidget();
 };
 
 // Canonical class-owned header (include/classes/SerialObject.h):
@@ -113,6 +160,39 @@ public:
 void MainWindow::errorKlipper(QString msg)
 {
     emitErrorKlipper(msg);
+}
+
+// --- ChangeFilament (0x001a6570, 380B; no toml row yet, kept
+// unanchored like LoadFilament::closeWidget in
+// ff_batch11_dialogs.cpp until metadata lane registers SIZE) ---
+void ChangeFilament::closeWidget()
+{
+    if (!m_isIdle && m_state != 5) {
+        SelectDialog::instSelectDialog = new SelectDialog(
+            1,
+            tr("Are you sure to\n cancel load?"),
+            SelectDialog::tr("Yes"),
+            SelectDialog::tr("No"),
+            0);
+        if (SelectDialog::instSelectDialog->exec() != QDialog::Accepted) {
+            return;
+        }
+        m_timer->stop();
+        m_serial->setNozzleHeat(0);
+        MainWindow::instMainWindow->setOperationFilament(false);
+        if (Print::instPrint == 0) {
+            MainWindow::instMainWindow->setPrinterStatus(false, false);
+        }
+        initWidget();
+    } else {
+        m_timer->stop();
+        m_serial->setNozzleHeat(0);
+        if (Print::instPrint == 0) {
+            MainWindow::instMainWindow->setPrinterStatus(false, false);
+        }
+        MainWindow::instMainWindow->setOperationFilament(false);
+        initWidget();
+    }
 }
 
 // --- SerialObject (0x000b6478..0x000b6584) ---
