@@ -19,6 +19,9 @@
 // Print residuals 0x0012f334/0x00131960, MachineInfo 0x0019c134,
 // buzzerPlay 0x001a8f30..0x001a97f8, GuiderWifi 0x00237600.
 // All 30 rows: -O2 -std=gnu++11 -ffunction-sections (rebrew-functions.toml).
+// The 4 MoreInfo clicked bodies below (on_send/servo/internelFan/
+// external) are unanchored staged copies: no toml SIZE rows yet, so
+// anchoring them SKIP-no-SIZEs and breaks per-file `rebrew test`.
 // LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only):
 // `match-lib --source-dir <this TU> --cflags -O2 -std=gnu++11
 // -ffunction-sections` matches 34 RELOC (16462B): the 30 FUNCTION
@@ -2157,8 +2160,10 @@ void MoreInfo::on_pcbFan_clicked()
     m_pcbFanOn = !m_pcbFanOn;
 }
 
-// ADDRESS: FIRMWAREEXE 0x0008df14
-// SYMBOL: _ZN8MoreInfo15on_send_clickedEv
+// Staged copy (no ADDRESS anchor): MoreInfo::on_send_clicked
+// 0x0008df14 _ZN8MoreInfo15on_send_clickedEv (248B per .symtab) --
+// toml lane must register SIZE/cflags before anchoring; anchored
+// now it SKIP-no-SIZEs and emits a lint error for zero size.
 void MoreInfo::on_send_clicked()
 {
     QString str = ui->lineEdit->text();
@@ -2166,8 +2171,9 @@ void MoreInfo::on_send_clicked()
     ui->textEdit2->append(ret + "->" + ret);
 }
 
-// ADDRESS: FIRMWAREEXE 0x000902f0
-// SYMBOL: _ZN8MoreInfo16on_servo_clickedEv
+// Staged copy (no ADDRESS anchor): MoreInfo::on_servo_clicked
+// 0x000902f0 _ZN8MoreInfo16on_servo_clickedEv (268B per .symtab) --
+// toml lane must register SIZE/cflags before anchoring.
 void MoreInfo::on_servo_clicked()
 {
     if (m_servoAngle > 270)
@@ -2178,8 +2184,9 @@ void MoreInfo::on_servo_clicked()
     m_servoAngle += 10;
 }
 
-// ADDRESS: FIRMWAREEXE 0x0009058c
-// SYMBOL: _ZN8MoreInfo22on_internelFan_clickedEv
+// Staged copy (no ADDRESS anchor): MoreInfo::on_internelFan_clicked
+// 0x0009058c _ZN8MoreInfo22on_internelFan_clickedEv (264B) --
+// toml lane must register SIZE/cflags before anchoring.
 void MoreInfo::on_internelFan_clicked()
 {
     QString str = "SET_SERVO SERVO=my_servo ANGLE=" + ui->filter_val->text();
@@ -2188,8 +2195,9 @@ void MoreInfo::on_internelFan_clicked()
     m_serial->sendGcodeCmd("SET_FAN_SPEED FAN=external_fan SPEED=1", true, API_TYPE_0, false, false);
 }
 
-// ADDRESS: FIRMWAREEXE 0x00090694
-// SYMBOL: _ZN8MoreInfo19on_external_clickedEv
+// Staged copy (no ADDRESS anchor): MoreInfo::on_external_clicked
+// 0x00090694 _ZN8MoreInfo19on_external_clickedEv (264B) --
+// toml lane must register SIZE/cflags before anchoring.
 void MoreInfo::on_external_clicked()
 {
     QString str = "SET_SERVO SERVO=my_servo ANGLE=" + ui->filter_val->text();
