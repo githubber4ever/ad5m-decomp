@@ -342,6 +342,7 @@ public:
 
 class Config {
 public:
+    bool getCheckAppFrist();
     void setGuideStatus(bool status);
     void setInternalFilter(bool enabled);
     void setExternalFilter(bool enabled);
@@ -502,7 +503,12 @@ public:
     // (ctor @0xd06ac new Ui str [r4,#20]).
     Ui::ConfirmDialog *ui; // +0x14
     ConfirmDialog(Icon_Type icon, QString msg, QString btn, QWidget *parent = 0);
+    void setLabelText(Icon_Type icon, QString text);
     static ConfirmDialog *instConfirmDialog;
+    static const QMetaObject staticMetaObject;
+    static inline QString tr(const char *s, const char *c = 0) {
+        return staticMetaObject.tr(s, c);
+    }
 };
 
 enum ShowFilesFromWhere {
@@ -1322,6 +1328,7 @@ public:
     void guiderPrintResult(bool ok);
     void setLocalPrintJobId(std::string jobId);
     void guiderDropPrintLevel();
+    void checkAppTip();
     void guiderCompleteGoBuild();
     int openCamera();
     void mainDoCircleFanControl(std::string inner, std::string outer);
@@ -1361,6 +1368,30 @@ void MainWindow::guiderDropPrintLevel()
     }
     GuiderPrintState::instGuiderPrintState->setLabelText(tr("Guider have been completed."));
     GuiderPrintState::instGuiderPrintState->show();
+}
+
+// MainWindow::checkAppTip @0x00044b60 (276B,
+// _ZN10MainWindow11checkAppTipEv; not anchored here: this TU's
+// stub QString copies/destroys via out-of-line calls (212B) while
+// stock inlines copy-ctor ref++ / dtor deref QBasicAtomicInt
+// loops via the real Qt headers -- binding this VA in this TU
+// needs the Qt-include cflags row (cf. ff_batch11_mainwindow.cpp
+// readyKlipper note). Body recovered from disassembly
+// (getCheckAppFrist gate, tr msg, instConfirmDialog
+// setLabelText(1,msg) / new ConfirmDialog(1,msg,tr("Ok"),0),
+// show()); rehome beside a Qt-header TU to anchor.
+void MainWindow::checkAppTip()
+{
+    if (!getConfigFile()->configFile()->getCheckAppFrist()) {
+        return;
+    }
+    QString msg = tr("Please upgrade the slicer software to version V1.7.3 or later.");
+    if (ConfirmDialog::instConfirmDialog) {
+        ConfirmDialog::instConfirmDialog->setLabelText(ICON_TYPE_1, msg);
+    } else {
+        ConfirmDialog::instConfirmDialog = new ConfirmDialog(ICON_TYPE_1, msg, ConfirmDialog::tr("Ok"), 0);
+    }
+    ConfirmDialog::instConfirmDialog->show();
 }
 
 // ADDRESS: FIRMWAREEXE 0x000458c4
