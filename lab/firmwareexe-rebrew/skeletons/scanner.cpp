@@ -19,7 +19,18 @@
  * (--archive libstdc++.a / instantiation TU) in toml-owning lane,
  * never anchor as body. Remaining 12 rows are first-party
  * FUNCTION, not LIBRARY (incl. _GLOBAL__sub_I @0x37f84 and
- * Ui_Scanner::setupUi @0x188b00 moc WEAK from scanner TU). */
+ * Ui_Scanner::setupUi @0x188b00 moc WEAK from scanner TU).
+ * match-lib recheck 2026-12-15 (rebrew --dry-run): libstdc++.a
+ * archive alone matches none of the 4 VAs above (archive matches
+ * only @0x33054/.part.2, @0x33184/.part.3, _Sp_counted_base
+ * @0x42fec, ctype @0x5dbd0/@0x1f3370). A std::map<signed char,char>
+ * instantiation TU at `-O2 -std=gnu++11` (project base flags
+ * `-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft
+ * -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu` also works) matches
+ * _M_erase @0x189560 (32B RELOC) and _M_get_insert_unique_pos
+ * @0x189580 (104B RELOC); _M_emplace_hint_unique @0x1895e8 (248B)
+ * did not match under -O2/-O3 variants probed -- remains unmatched
+ * LIBRARY candidate. Register via match-lib --apply in toml lane. */
 
 // LIBRARY libstdc++ (GCC 4.9.4) std::string _Rep dispose clone -- never FUNCTION.
 // ADDRESS: 0x000329e0

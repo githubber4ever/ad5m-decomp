@@ -12,7 +12,10 @@
  * first-party FUNCTION, not LIBRARY. match-lib recheck 2026-12-14
  * (rebrew 6.154.0, --archive libstdc++.a --dry-run): 5 matched
  * (@0x33054/.part.2, @0x33184/.part.3, _Sp_counted_base
- * @0x42fec, ctype @0x5dbd0/@0x1f3370), none at this VA. */
+ * @0x42fec, ctype @0x5dbd0/@0x1f3370), none at this VA.
+ * Reconfirmed 2026-12-15: same 5 archive matches, none at
+ * @0x32ed8; clone index is per-TU so .part.4 never matches the
+ * archive's .part.2/.part.3 bodies by symbol name. */
 
 // LIBRARY libstdc++ (GCC 4.9.4) std::string _Rep dispose clone -- never FUNCTION.
 // ADDRESS: 0x00032ed8

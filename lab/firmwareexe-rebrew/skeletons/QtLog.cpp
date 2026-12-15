@@ -16,7 +16,12 @@
  * toml-owning lane, never anchor as body (cf. @0x330a0/.part.0
  * LIBRARY match-lib row). _GLOBAL__sub_I @0x361d0 (80B) and
  * saveLog @0xccdd4 (1006B) are first-party FUNCTION, not LIBRARY;
- * no toml row/anchor yet, bodies owned by first-party lane. */
+ * no toml row/anchor yet, bodies owned by first-party lane.
+ * match-lib recheck 2026-12-15: libstdc++.a --dry-run matches
+ * only @0x33054/.part.2 and @0x33184/.part.3 (plus _Sp_counted_base
+ * @0x42fec, ctype @0x5dbd0/@0x1f3370), none at @0x326b0 (per-TU
+ * clone index); toml @0x330a0/.part.0 row came from an earlier
+ * match-lib grid, not this archive probe. */
 
 // LIBRARY libstdc++ (GCC 4.9.4) std::string _Rep dispose clone -- never FUNCTION.
 // ADDRESS: 0x000326b0

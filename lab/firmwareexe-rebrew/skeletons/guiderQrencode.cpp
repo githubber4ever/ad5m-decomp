@@ -22,7 +22,12 @@
  * are first-party FUNCTION, not LIBRARY (incl.
  * Ui_GuiderQrencode::setupUi @0x242b90 moc-generated WEAK).
  * createQrencode @0x241ee4 calls libqrencode 4.0.2 LIBRARY helpers
- * but is itself first-party; never retag it LIBRARY. */
+ * but is itself first-party; never retag it LIBRARY.
+ * match-lib recheck 2026-12-15: libstdc++.a --dry-run matches
+ * none at @0x32dc8 (per-TU clone index; archive hits only
+ * @0x33054/.part.2, @0x33184/.part.3, @0x42fec, @0x5dbd0,
+ * @0x1f3370). libqrencode 4.0.2 helpers called by createQrencode
+ * stay LIBRARY in their own TUs (lib_batch7_qrencode.c). */
 
 // LIBRARY libstdc++ (GCC 4.9.4) std::string _Rep dispose clone -- never FUNCTION.
 // ADDRESS: 0x00032dc8

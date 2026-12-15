@@ -15,7 +15,11 @@
  * register only via `rebrew match-lib --archive libstdc++.a` in
  * toml-owning lane, never anchor as body. Remaining 16 rows are
  * first-party FUNCTION, not LIBRARY (incl. _GLOBAL__sub_I
- * @0x37254 and Ui_NetworkHot::setupUi @0x110bec moc WEAK). */
+ * @0x37254 and Ui_NetworkHot::setupUi @0x110bec moc WEAK).
+ * match-lib recheck 2026-12-15: libstdc++.a --dry-run matches
+ * none at @0x3277c (per-TU clone index; archive hits only
+ * @0x33054/.part.2, @0x33184/.part.3, @0x42fec, @0x5dbd0,
+ * @0x1f3370). */
 
 // LIBRARY libstdc++ (GCC 4.9.4) std::string _Rep dispose clone -- never FUNCTION.
 // ADDRESS: 0x0003277c
