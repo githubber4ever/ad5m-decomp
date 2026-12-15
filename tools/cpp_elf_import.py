@@ -1039,8 +1039,30 @@ def extract_classes(img: ELFImage, class_filter: str | None = None) -> list[CppC
         info.vtable_va = va
         info.vtable_size = sz
         n_words = sz // img.ptr_size
-        # Primary vtable entries start at word index 2
-        for idx in range(2, n_words):
+        # Primary vtable entries start right after the primary
+        # (offset_to_top, RTTI) header pair. That pair is at words
+        # 0,1 only when the class has no virtual bases: with virtual
+        # bases, vcall offsets for the virtual-base functions precede
+        # it (mqtt::async_client _ZTV @0x69e7a8: 39 zero vcall words,
+        # header at 39,40, slots from 41 == _ZTT[0] 0x69e84c;
+        # boost clone_impl @0x6110a8: one 0x1c vcall word, header at
+        # 1,2). Assuming words 0,1 emitted 38 empty slots for
+        # async_client and stopped instantly (RTTI "slot") for
+        # clone_impl, shifting every virtual-call offset. Function
+        # slots never point at a _ZTI object, so the first word
+        # resolving to _ZTI* marks the primary header; unreadable
+        # (.bss COPY) vtables find none and keep zero slots.
+        first = 2 * img.ptr_size
+        for hdr_idx in range(1, n_words):
+            hdr_va = va + hdr_idx * img.ptr_size
+            if img.read_bytes(hdr_va, img.ptr_size) is None and hdr_va not in img.relocs_by_va:
+                break
+            _, hdr_sym = img.resolve_ptr_symbol(hdr_va)
+            if hdr_sym and hdr_sym.startswith("_ZTI"):
+                first = (hdr_idx + 1) * img.ptr_size
+                break
+        # Primary vtable entries start at word index first//ptr_size
+        for idx in range(first // img.ptr_size, n_words):
             slot_va = va + idx * img.ptr_size
             # Unreadable word (.bss COPY-relocated vtable, e.g. imported
             # libstdc++ _ZTVSo): contents are filled by the dynamic linker,
@@ -1063,13 +1085,13 @@ def extract_classes(img: ELFImage, class_filter: str | None = None) -> list[CppC
                 # so later slot indexes stay aligned with the ABI slot
                 # numbers; skipping it shifted every following slot.
                 info.vtable_slots.append(
-                    VtableSlot(index=idx - 2, slot_va=slot_va, target_va=0, symbol="")
+                    VtableSlot(index=idx - first // img.ptr_size, slot_va=slot_va, target_va=0, symbol="")
                 )
                 continue
             label = t_sym or f"sub_{t_va:08x}"
             slot_syms_to_demangle.append(label)
             info.vtable_slots.append(
-                VtableSlot(index=idx - 2, slot_va=slot_va, target_va=t_va, symbol=label)
+                VtableSlot(index=idx - first // img.ptr_size, slot_va=slot_va, target_va=t_va, symbol=label)
             )
 
     slot_dm = demangle_batch(slot_syms_to_demangle)
