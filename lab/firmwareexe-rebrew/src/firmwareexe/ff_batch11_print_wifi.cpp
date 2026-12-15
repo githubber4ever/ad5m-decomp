@@ -1705,50 +1705,12 @@ void Print::slot_beforeM114(QString file)
 // blocked (rebrew source rehome refuses C++ method definitions:
 // "does not define Print::mainDoPrintSetControl", probed) and needs
 // rebrew-functions.toml in scope; declaration above retained.
-
-// ============================================================
-// HttpCmdManager
-// ============================================================
-
-// Layout mirrors ff_batch10_net_cloud.cpp HttpCmdManager:
-// m_stop@+0x08, m_mqttOnline@+0x09, m_mutex@+0x14. isMqttOnline()
-// reads m_mqttOnline under m_mutex exactly as in ff_batch10_net_cloud.cpp.
-// m_mqttOnline stays volatile: target emits `ldrb`+`uxtb` for the read
-// (verified via rebrew --instructions); dropping volatile changes codegen.
-class HttpCmdManager : public QObject {
-public:
-    // _ZN14HttpCmdManager16staticMetaObjectE @0x3e4cb0 (16B .rodata
-    // sec15); _ZTV14HttpCmdManager @0x3e4d60 (56B) slots 0-4 moc/D1/D0;
-    // _ZTI14HttpCmdManager @0x3e4d50 12B base _ZTI7QObject @0x6a14d8.
-    // qt_meta_data_HttpCmdManager @0x3e4cec (80B): 1 method, 1 signal
-    // sigCmdMsg(std::string) at local index 0 (binary .rodata).
-    static const QMetaObject staticMetaObject;
-    bool m_stop;                     // +0x08
-    volatile bool m_mqttOnline;      // +0x09
-    uint8_t pad_0a[0x14 - 0x0a];
-    QMutex m_mutex;                  // +0x14
-
-    bool isMqttOnline();
-    void sigCmdMsg(std::string _t1); // signal idx 0; body in ff_batch7_moc.cpp
-};
-// Offset pins (real QObject base ends +0x08).
-typedef char HttpCmdManager_stop_at_0x08[__builtin_offsetof(HttpCmdManager, m_stop) == 0x08 ? 1 : -1];
-typedef char HttpCmdManager_mqtt_at_0x09[__builtin_offsetof(HttpCmdManager, m_mqttOnline) == 0x09 ? 1 : -1];
-typedef char HttpCmdManager_mutex_at_0x14[__builtin_offsetof(HttpCmdManager, m_mutex) == 0x14 ? 1 : -1];
-
-// --- HttpCmdManager body (HttpCmdManager.cpp, 0x001d58e0) ---
-// ADDRESS: FIRMWAREEXE 0x001d58e0
-// SYMBOL: _ZN14HttpCmdManager12isMqttOnlineEv
-bool HttpCmdManager::isMqttOnline()
-{
-    QMutexLocker locker(&m_mutex);
-    return m_mqttOnline;
-}
-void _keep_unlock_inline(QMutex &m, std::string &a, const std::string &b)
-{
-    QMutexLocker locker(&m);
-    a = b;
-}
+// Consolidation (2026-12-15): moc_print emitter/qt_static_metacall
+// block grouped directly after the Print bodies above (was after
+// the unrelated HttpCmdManager block at file tail); VA-ordered
+// within the Print cluster, --ffunction-sections per-function
+// compile keeps every row 4 EXACT + 40 RELOC identical (verified
+// by rebrew test; see header).
 
 // Signal emitter bodies (moc_print.cpp, unanchored here: owned by
 // print_ui.cpp; defined so -O2 inlines activate() into
@@ -1908,3 +1870,48 @@ void Print::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void 
         }
     }
 }
+
+// ============================================================
+// HttpCmdManager
+// ============================================================
+
+// Layout mirrors ff_batch10_net_cloud.cpp HttpCmdManager:
+// m_stop@+0x08, m_mqttOnline@+0x09, m_mutex@+0x14. isMqttOnline()
+// reads m_mqttOnline under m_mutex exactly as in ff_batch10_net_cloud.cpp.
+// m_mqttOnline stays volatile: target emits `ldrb`+`uxtb` for the read
+// (verified via rebrew --instructions); dropping volatile changes codegen.
+class HttpCmdManager : public QObject {
+public:
+    // _ZN14HttpCmdManager16staticMetaObjectE @0x3e4cb0 (16B .rodata
+    // sec15); _ZTV14HttpCmdManager @0x3e4d60 (56B) slots 0-4 moc/D1/D0;
+    // _ZTI14HttpCmdManager @0x3e4d50 12B base _ZTI7QObject @0x6a14d8.
+    // qt_meta_data_HttpCmdManager @0x3e4cec (80B): 1 method, 1 signal
+    // sigCmdMsg(std::string) at local index 0 (binary .rodata).
+    static const QMetaObject staticMetaObject;
+    bool m_stop;                     // +0x08
+    volatile bool m_mqttOnline;      // +0x09
+    uint8_t pad_0a[0x14 - 0x0a];
+    QMutex m_mutex;                  // +0x14
+
+    bool isMqttOnline();
+    void sigCmdMsg(std::string _t1); // signal idx 0; body in ff_batch7_moc.cpp
+};
+// Offset pins (real QObject base ends +0x08).
+typedef char HttpCmdManager_stop_at_0x08[__builtin_offsetof(HttpCmdManager, m_stop) == 0x08 ? 1 : -1];
+typedef char HttpCmdManager_mqtt_at_0x09[__builtin_offsetof(HttpCmdManager, m_mqttOnline) == 0x09 ? 1 : -1];
+typedef char HttpCmdManager_mutex_at_0x14[__builtin_offsetof(HttpCmdManager, m_mutex) == 0x14 ? 1 : -1];
+
+// --- HttpCmdManager body (HttpCmdManager.cpp, 0x001d58e0) ---
+// ADDRESS: FIRMWAREEXE 0x001d58e0
+// SYMBOL: _ZN14HttpCmdManager12isMqttOnlineEv
+bool HttpCmdManager::isMqttOnline()
+{
+    QMutexLocker locker(&m_mutex);
+    return m_mqttOnline;
+}
+void _keep_unlock_inline(QMutex &m, std::string &a, const std::string &b)
+{
+    QMutexLocker locker(&m);
+    a = b;
+}
+
