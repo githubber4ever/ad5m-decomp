@@ -2,8 +2,8 @@
 // Canonical layout: include/classes/GuiderLevelPrint.h (SMO @0x3e0d10).
 // .symtab/.rodata evidence (.symtab-verified, no code in this skeleton):
 // _ZN16GuiderLevelPrint16staticMetaObjectE @0x3e0d10 16B OBJECT GLOBAL
-// sec15 (.rodata) = {superdata _ZN7QDialog16staticMetaObjectE @0x6a14c8,
-// stringdata _ZL35qt_meta_stringdata_GuiderLevelPrint @0x3e0d20 (513B),
+// sec15 (.rodata) = {superdata _ZN7QDialog16staticMetaObjectE @0x6a14c8
+// (16B sec26 .bss, Qt-core side), stringdata _ZL35qt_meta_stringdata_GuiderLevelPrint @0x3e0d20 (513B),
 // data _ZL29qt_meta_data_GuiderLevelPrint @0x3e0f24 (560B: rev6,
 // methodCount 25 = 5 signals + 20 slots), extradata
 // _ZN16GuiderLevelPrint25staticMetaObjectExtraDataE @0x3e1280 (8B)}.

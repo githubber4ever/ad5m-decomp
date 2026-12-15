@@ -48,7 +48,7 @@ class GuiderQrencode : public QWidget /* +0x0 */ {
 public:
     // _ZN14GuiderQrencode16staticMetaObjectE @0x003e6a48, 16B OBJECT
     // GLOBAL sec15 (.rodata) = {superdata _ZN7QWidget16staticMetaObjectE
-    // @0x006a1820, stringdata _ZL33qt_meta_stringdata_GuiderQrencode
+    // @0x006a1820 (16B sec26 .bss, Qt-core side), stringdata _ZL33qt_meta_stringdata_GuiderQrencode
     // @0x003e6a58 (109B), data _ZL27qt_meta_data_GuiderQrencode
     // @0x003e6ac8 (160B: rev6, methodCount 5 = 0 signals + 5 slots), extradata
     // _ZN14GuiderQrencode25staticMetaObjectExtraDataE @0x003e6c84 (8B)}.

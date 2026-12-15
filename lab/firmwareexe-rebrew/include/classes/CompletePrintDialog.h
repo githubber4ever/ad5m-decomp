@@ -56,7 +56,7 @@ class CompletePrintDialog : public QDialog /* +0x0 */ {
 public:
     // _ZN19CompletePrintDialog16staticMetaObjectE @0x003e60c8, 16B OBJECT
     // GLOBAL sec15 (.rodata) = {superdata _ZN7QDialog16staticMetaObjectE
-    // @0x006a14c8, stringdata _ZL38qt_meta_stringdata_CompletePrintDialog
+    // @0x006a14c8 (16B sec26 .bss, Qt-core side), stringdata _ZL38qt_meta_stringdata_CompletePrintDialog
     // @0x003e60d8 (82B), data _ZL32qt_meta_data_CompletePrintDialog
     // @0x003e612c (140B: rev6, methodCount 4 = 2 signals + 2 slots), extradata
     // _ZN19CompletePrintDialog25staticMetaObjectExtraDataE @0x003e62e8 (8B)}.

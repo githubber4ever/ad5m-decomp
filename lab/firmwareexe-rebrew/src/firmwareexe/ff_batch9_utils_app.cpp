@@ -425,10 +425,17 @@ extern bool qUnregisterResourceData(int version, const unsigned char *tree,
 // exist in .symtab (cf. ff_batch7_extra.cpp), and no other TU
 // references these names, so keep them TU-local: external linkage
 // here invented GLOBAL _Z16qt_resource_data_res etc. and would
-// collide with the lang set if linked together.
-static const unsigned char qt_resource_data_res[0x1ab756] = { 1 };
-static const unsigned char qt_resource_name_res[10954] = { 2 };
-static const unsigned char qt_resource_struct_res[6356] = { 3 };
+// collide with the lang set if linked together. Spell the arrays
+// with the stock qt_resource_* names (static => LOCAL
+// _ZL16qt_resource_data etc., exactly the .symtab symbols above;
+// the _res suffix emitted _ZL20qt_resource_data_res, absent from
+// firmwareExe). Lang set in ff_batch9_free_funcs.cpp uses the same
+// stock names as distinct LOCAL symbols (VA distinguishes them:
+// _data @0x597e28 size 0x7267a, _name @0x60a4a4 size 664, _struct
+// @0x60a73c size 238) -- rename there is that TU's scope.
+static const unsigned char qt_resource_data[0x1ab756] = { 1 };
+static const unsigned char qt_resource_name[10954] = { 2 };
+static const unsigned char qt_resource_struct[6356] = { 3 };
 
 // ============================================================
 // VA-ordered definitions (.symtab ascending)
@@ -638,7 +645,7 @@ void PRINTFLOG()
 // SYMBOL: _Z23qInitResources_resourcev
 int qInitResources_resource()
 {
-    qRegisterResourceData(0x01, qt_resource_struct_res, qt_resource_name_res, qt_resource_data_res);
+    qRegisterResourceData(0x01, qt_resource_struct, qt_resource_name, qt_resource_data);
     return 1;
 }
 
@@ -646,7 +653,7 @@ int qInitResources_resource()
 // SYMBOL: _Z26qCleanupResources_resourcev
 int qCleanupResources_resource()
 {
-    qUnregisterResourceData(0x01, qt_resource_struct_res, qt_resource_name_res, qt_resource_data_res);
+    qUnregisterResourceData(0x01, qt_resource_struct, qt_resource_name, qt_resource_data);
     return 1;
 }
 
@@ -658,5 +665,5 @@ struct qCleanupResources_resource__dest_class__ {
 // SYMBOL: _ZN40qCleanupResources_resource__dest_class__D1Ev
 qCleanupResources_resource__dest_class__::~qCleanupResources_resource__dest_class__()
 {
-    qUnregisterResourceData(0x01, qt_resource_struct_res, qt_resource_name_res, qt_resource_data_res);
+    qUnregisterResourceData(0x01, qt_resource_struct, qt_resource_name, qt_resource_data);
 }

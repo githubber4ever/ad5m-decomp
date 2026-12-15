@@ -33,7 +33,7 @@ class NetworkEth : public QDialog /* +0x0 */ {
 public:
     // _ZN10NetworkEth16staticMetaObjectE @0x003da860, 16B OBJECT
     // GLOBAL sec15 (.rodata) = {superdata _ZN7QDialog16staticMetaObjectE
-    // @0x006a14c8, stringdata _ZL29qt_meta_stringdata_NetworkEth
+    // @0x006a14c8 (16B sec26 .bss, Qt-core side), stringdata _ZL29qt_meta_stringdata_NetworkEth
     // @0x003da870 (60B), data _ZL23qt_meta_data_NetworkEth
     // @0x003da8ac (100B: rev6, methodCount 2 = 0 signals + 2 slots), extradata
     // _ZN10NetworkEth25staticMetaObjectExtraDataE @0x003daa38 (8B)}.

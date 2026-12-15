@@ -51,7 +51,7 @@ class SetFanDialog : public QDialog /* +0x0 */ {
 public:
     // _ZN12SetFanDialog16staticMetaObjectE @0x003e19e8, 16B OBJECT
     // GLOBAL sec15 (.rodata) = {superdata _ZN7QDialog16staticMetaObjectE
-    // @0x006a14c8, stringdata _ZL31qt_meta_stringdata_SetFanDialog
+    // @0x006a14c8 (16B sec26 .bss, Qt-core side), stringdata _ZL31qt_meta_stringdata_SetFanDialog
     // @0x003e19f8 (115B), data _ZL25qt_meta_data_SetFanDialog
     // @0x003e1a6c (140B: rev6, methodCount 4 = 0 signals + 4 slots), extradata
     // _ZN12SetFanDialog25staticMetaObjectExtraDataE @0x003e1c20 (8B)}.
