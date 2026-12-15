@@ -14,7 +14,8 @@
  * hand body to move. Bound siblings verified in .symtab
  * (VA-contiguous 0x272360..0x2723c4): qInitResources_language
  * @0x272361, qCleanupResources_language @0x272381 and its
- * dest_class D1/D2 @0x2723a1 -- all bound in
+ * dest_class D1/D2 @0x2723a1 (single 36B RELOC row @0x2723a0,
+ * D1/D2 share the VA) -- all bound in
  * ff_batch9_free_funcs.cpp. Generated resource TU stays separate
  * from class TUs. Keep skeleton: it documents the generated TU
  * boundary, not a missing class TU. */

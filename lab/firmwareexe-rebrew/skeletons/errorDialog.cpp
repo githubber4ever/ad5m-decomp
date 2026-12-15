@@ -20,9 +20,13 @@
  * across TUs: setLabelText/~ErrorDialog/ctor/Ui setupUi are
  * unmatched first-party bodies (firmwareexe-firstparty-matching
  * owns them); already-bound ErrorDialog bodies live in their own
- * TUs (on_close_clicked in ff_batch7_ui2.cpp, sigClose emitter
- * in moc_ui_signals.cpp, qt_metacast in moc_metacast.cpp,
- * qt_static_metacall in ff_batch7_moc.cpp) and rebinding needs
+ * TUs (on_close_clicked @0x2366d4 in ff_batch7_ui2.cpp, sigClose
+ * emitter @0x271810 in moc_ui_signals.cpp, qt_metacast @0x271820
+ * in moc_metacast.cpp, qt_static_metacall @0x2717f0 in
+ * ff_batch7_moc.cpp; only D0 @0x236890 is bound in
+ * ff_batch7_dtors.cpp -- D1/D2 @0x2366e8 (416B) have no toml row;
+ * real D1 candidate staged unanchored in ff_batch11_kb_temp.cpp)
+ * and rebinding needs
  * `rebrew source rehome` by the toml owner. Class TU stays
  * separate from moc_errorDialog.cpp; do not merge with -O0
  * ffsdk or -fPIC library TUs. */

@@ -13,6 +13,7 @@
 #include <QtGui/QFrame>
 #include <QtCore/QTimer>
 #include <QtCore/QMutex>
+#include <QtCore/QDebug>
 #include <unistd.h>
 // TU layout: class-owned blocks in firmwareExe .symtab VA order
 // (Settings 0x75674-0x7bcb4, Keyboard 0xe53c0-0xe6d58, SetTempDialog
@@ -1949,3 +1950,69 @@ void ExtruderTypeInfo::on_btnType4_pressed()
     ui->btnType4->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#328DFB;border: 0px;");
 }
 
+// --- Appended dialog D1 candidates (skeletons errorDialog.cpp/
+// loadFilament.cpp/unloadFilament.cpp; unbound, no ADDRESS anchor,
+// cf. ff_batch7_extra.cpp dialog D1 pattern). File strings verified
+// in .rodata (__func__ objects @0x3cc790/~ErrorDialog,
+// 0x3b0724/~LoadFilament, 0x3b0d74/~UnloadFilament); inst globals
+// @0x6a24d0/@0x6a207c/@0x6a2090, ui@+0x14. Load/Unload D1 also
+// disconnects m_timer @0x32114 (QObject::disconnect PLT) before
+// deleting it; the m_serial slot at this+0x10 is the timer's own
+// virtual disconnect in both VAs. Empty ~Class() stubs in
+// moc_metacall.cpp are vtable-only; these are the real bodies
+// pending toml-owner binding. ---
+struct Ui_ErrorDialog {};
+struct Ui_LoadFilament {};
+struct Ui_UnloadFilament {};
+class ErrorDialog : public QDialog {
+public:
+    void *pad0[(0x14 - sizeof(QDialog)) / sizeof(void *)];
+    Ui_ErrorDialog *ui; // +0x14
+    static ErrorDialog *instErrorDialog;
+    virtual ~ErrorDialog();
+};
+class LoadFilament : public QWidget {
+public:
+    void *pad0[(0x14 - sizeof(QWidget)) / sizeof(void *)];
+    Ui_LoadFilament *ui;    // +0x14
+    QTimer *m_timer;        // +0x18
+    SerialObject *m_serial; // +0x1c
+    static LoadFilament *instLoadFilament;
+    virtual ~LoadFilament();
+};
+class UnloadFilament : public QWidget {
+public:
+    void *pad0[(0x14 - sizeof(QWidget)) / sizeof(void *)];
+    Ui_UnloadFilament *ui;  // +0x14
+    QTimer *m_timer;        // +0x18
+    SerialObject *m_serial; // +0x1c
+    static UnloadFilament *instUnloadFilament;
+    virtual ~UnloadFilament();
+};
+// ~ErrorDialog @0x002366e8 (416B, _ZN11ErrorDialogD1Ev, unbound).
+ErrorDialog::~ErrorDialog()
+{
+    qDebug() << "../source/dialog/errorDialog.cpp" << "~ErrorDialog";
+    delete ui;
+    instErrorDialog = 0;
+}
+// ~LoadFilament @0x0011b968 (476B, _ZN12LoadFilamentD1Ev, unbound).
+LoadFilament::~LoadFilament()
+{
+    qDebug() << "../source/UI/loadFilament.cpp" << "~LoadFilament";
+    QObject::disconnect(m_timer, 0, 0, 0);
+    delete m_timer;
+    m_timer = 0;
+    delete ui;
+    instLoadFilament = 0;
+}
+// ~UnloadFilament @0x0011f830 (476B, _ZN14UnloadFilamentD1Ev, unbound).
+UnloadFilament::~UnloadFilament()
+{
+    qDebug() << "../source/UI/unloadFilament.cpp" << "~UnloadFilament";
+    QObject::disconnect(m_timer, 0, 0, 0);
+    delete m_timer;
+    m_timer = 0;
+    delete ui;
+    instUnloadFilament = 0;
+}

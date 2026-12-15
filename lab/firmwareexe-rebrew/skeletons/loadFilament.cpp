@@ -17,8 +17,11 @@
  * owns them); LoadFilament::closeWidget @0x11b3e0 already has an
  * unanchored candidate body in ff_batch11_dialogs.cpp (380B, no
  * ADDRESS anchor -- anchoring needs a binding-owned toml row,
- * never hand-edit rebrew-functions.toml); ~LoadFilament already
- * bound in ff_batch7_dtors.cpp. Class TU stays separate from
+ * never hand-edit rebrew-functions.toml); only D0 @0x11bb4c is
+ * bound in ff_batch7_dtors.cpp -- D1/D2 @0x11b968 (476B) have no
+ * toml row; real D1 candidate (qDebug/disconnect/delete timer/
+ * ui, inst=0) staged unanchored in ff_batch11_kb_temp.cpp.
+ * Class TU stays separate from
  * moc_loadFilament.cpp (-O2 moc emitters in moc_* TUs); do not
  * merge with -O0 ffsdk or -fPIC library TUs. */
 

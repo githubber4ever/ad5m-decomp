@@ -32,10 +32,12 @@
  * a template-instantiation TU, not archive extraction.
  * Consolidation audit (tu-coverage: GlobalDomainManager.cpp
  * 15/32 matched; moc_GlobalDomainManager.cpp 6/6 fully matched):
- * the 15 first-party rows below (urlEncode + 14 class bodies,
- * urlEncode now RELOC-bound in ff_batch7_net.cpp) are
- * unmatched-or-bound first-party bodies -- no hand body to move in this
- * lane (firmwareexe-firstparty-matching owns decompiling them);
+ * the 15 first-party rows below (urlEncode + 14 class bodies;
+ * urlEncode @0x1deb48 is RELOC 242B, kindless row with
+ * source=ff_batch7_net.cpp) -- urlEncode is bound, the 14 class
+ * bodies (getDomains @0x1dee90 .. threadLoop @0x1e4afc) have no
+ * toml row and no hand body in this lane
+ * (firmwareexe-firstparty-matching owns decompiling them);
  * the 2 library clones stay LIBRARY (firmwareexe-library-
  * attribution / match-lib owns them). Bound siblings stay in
  * their own TUs; class TU stays separate from the fully-bound

@@ -14,10 +14,11 @@
  * hand body to move. Bound moc siblings verified in .symtab
  * (VA-contiguous 0x26af18..0x26aff4): metaObject @0x26af18
  * (moc_meta_object.cpp), qt_static_metacall @0x26af2c (140 B
- * file-less RELOC; body anchored in ff_batch7_moc.cpp, pending
- * toml-owner rebind), apThreadEnd @0x26afb8 (moc_ui_signals.cpp),
- * qt_metacast @0x26afc8 (moc_metacast.cpp), qt_metacall
- * @0x26aff4 (moc_metacall.cpp) -- all -O2. Class TU networkHot.cpp
+ * file-less RELOC, no kind/file/symbol in toml; body anchored
+ * in ff_batch7_moc.cpp, pending toml-owner rebind), apThreadEnd
+ * @0x26afb8 (moc_ui_signals.cpp), qt_metacast @0x26afc8
+ * (moc_metacast.cpp), qt_metacall @0x26aff4 (moc_metacall.cpp)
+ * -- all -O2. Class TU networkHot.cpp
  * stays separate from this moc TU. Keep skeleton: it documents
  * the generated TU boundary, not a missing class TU. */
 
