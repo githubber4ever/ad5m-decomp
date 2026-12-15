@@ -15,8 +15,10 @@ SOURCE = ROOT / 'vendor/optee/standby-src'
 def _has_binutils(prefix):
     # This gate runs gcc/ld/nm/objcopy/readelf; gcc alone is not
     # sufficient (a partial toolchain would fail mid-test instead of
-    # skipping, cf. test_stock_optee_standby_twi).
-    return all(shutil.which(prefix + t) for t in ('gcc', 'ld', 'nm', 'objcopy', 'readelf'))
+    # skipping, cf. test_stock_optee_standby_twi). An empty prefix
+    # must not pass: shutil.which('gcc') would find the host x86
+    # binutils and the gate would run (and fail) instead of skipping.
+    return bool(prefix) and all(shutil.which(prefix + t) for t in ('gcc', 'ld', 'nm', 'objcopy', 'readelf'))
 
 
 def _find_cross():
