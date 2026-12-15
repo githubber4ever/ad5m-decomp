@@ -1,10 +1,10 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'language.cpp'
  * Total: 35 funcs (17,130 B), unmatched: 5 funcs */
 // Canonical layout: include/classes/Language.h.
-// LIBRARY attribution: no third-party LIBRARY rows in this
-// skeleton; Language/Ui_Language rows are first-party FUNCTION
+// Attribution: no third-party library rows in this
+// skeleton; Language/Ui_Language rows are first-party
 // (Qt setupUi glue excepted). _GLOBAL__sub_I is TU-init glue,
-// not a Language FUNCTION.
+// not a Language member.
 
 // ADDRESS: 0x000376d4
 // SYMBOL: _GLOBAL__sub_I__ZN8Language12instLanguageE

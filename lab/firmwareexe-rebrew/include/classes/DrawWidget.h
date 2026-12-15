@@ -18,9 +18,9 @@ class Ui_DrawWidget;
 // @0x13bcee, [elem,#16] @0x13bcf2); dtor ff_batch9_struct_dtors.cpp
 // @0x00150340. Ctor _ZN10DrawWidgetC1E5QListI14EXCLUDE_OBJECTE
 // P7QWidget @0x00245b38 mangling below needs this exact name.
-// LIBRARY attribution: DrawWidget/EXCLUDE_OBJECT members are
-// first-party FUNCTION; QList<EXCLUDE_OBJECT> weak instantiations
-// emitted in using TUs are Qt 4.8.6 LIBRARY, not FUNCTION.
+// Attribution: DrawWidget/EXCLUDE_OBJECT members are
+// first-party; QList<EXCLUDE_OBJECT> weak instantiations
+// emitted in using TUs are Qt 4.8.6 library code, not first-party.
 struct EXCLUDE_OBJECT {
     std::string s_0;    // +0x00
     bool b_04;          // +0x04 (strb @0x13ca58/@0x13ba2a)

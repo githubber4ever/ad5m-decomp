@@ -1,12 +1,12 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'Wifi.cpp'
  * Total: 59 funcs (35,710 B), unmatched: 49 funcs */
 // Canonical layout: include/classes/WIFINAMESPACE_Wifi.h.
-// LIBRARY attribution (2026-12-14): weak template/clone rows below
+// Attribution (2026-12-14): weak template/clone rows below
 // (QList<wifi_ap_t> free/dtor/detach_helper_grow/append,
 // std::list<wifi_ap_t> assign/merge/sort/_M_clear,
 // basic_stringbuf dtors, _M_dispose .part.4) are third-party
-// LIBRARY (Qt 4.8.6 / libstdc++ GCC 4.9.4 weak templates), not
-// first-party Wifi FUNCTIONs; register via `rebrew match-lib
+// library code (Qt 4.8.6 / libstdc++ GCC 4.9.4 weak templates),
+// not first-party Wifi members; register via `rebrew match-lib
 // --apply` (toml outside scope). Only WIFINAMESPACE::Wifi members
 // are first-party. _GLOBAL__sub_I is TU-init glue.
 

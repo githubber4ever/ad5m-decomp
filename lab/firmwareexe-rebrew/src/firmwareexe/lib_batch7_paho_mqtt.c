@@ -4,16 +4,17 @@
 // 0x382018/0x38201c, getVersionInfo 0x382020, strerror 0x382074,
 // freeMessage 0x3821a4 .. sleep 0x382900; Tree*/List* 0x3910e4..
 // 0x3975cc) -- collected here only because they share one verified
-// flag set, not VA contiguity. First block (13 bound LIBRARY
+// flag set, not VA contiguity. First block (13 bound library
 // rows) is VA-ascending (0x37fe10..0x3975cc); second block (8
 // further rows below at 0x382020..0x3829cc, RELOC-verified,
 // `library bind-source` (non-dry-run) verified 2026-12-14 with
 // Attribution check (2026-12-14): toml rows @0x382020..0x3829cc
 // carry status/size only (no kind/note/file) at audit time;
-// they are LIBRARY (paho-mqtt-c 1.3.13) by upstream symbol, and
-// must be written kind=LIBRARY note='paho-mqtt-c 1.3.13' via
+// they are library code (paho-mqtt-c 1.3.13) by upstream
+// symbol, and
+// must be written kind=library note='paho-mqtt-c 1.3.13' via
 // `rebrew match-lib --apply` / metadata lane, never hand-edited
-// or retagged FUNCTION.
+// or retagged as first-party.
 // native _MQTTAsync_* symbols; toml write outside TU scope,
 // rows stay size/cflags-only there until metadata lane applies) is
 // VA-ascending within itself but kept after the first block:
@@ -22,7 +23,7 @@
 // TU-wide `#pragma GCC optimize ("-fno-shrink-wrap")`, so
 // interleaving the blocks would move that pragma ahead of the
 // first block and regress its 13 rows. Stock -O2 (rebrew-
-// functions.toml verification cflags for the 13 bound LIBRARY
+// functions.toml verification cflags for the 13 bound library
 // rows; 8 further rows below are RELOC-verified, bind-source
 // verified 2026-12-14, pending metadata-lane toml write), with per-function
 // -O2 -fno-merge-constants -ffunction-sections at freeMessage
@@ -430,7 +431,7 @@ void MQTTAsync_unlock_mutex(void *mutex)
         Log(5, 0, "Error %s unlocking mutex", strerror(rc));
 }
 
-/* Binary symbol-name aliases for the 8 LIBRARY rows above pending
+/* Binary symbol-name aliases for the 8 library rows above pending
  * toml binding (rebrew binder native symbols `_MQTTAsync_*`;
  * stock toml name stays plain `MQTTAsync_*`, see SYMBOL lines).
  * Primary definitions keep plain names so __func__ strings stay

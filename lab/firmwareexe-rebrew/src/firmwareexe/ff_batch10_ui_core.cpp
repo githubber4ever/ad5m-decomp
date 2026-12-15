@@ -1348,7 +1348,7 @@ void MainWindow::setLocalPrintJobId(std::string jobId)
 // in ff_batch8_ui_extra.cpp; unanchored duplicate formerly here removed.
 
 // MainWindow::openCamera (0x00051c28) body below is unanchored:
-// no SIZE row in rebrew-functions.toml (296/288B near-miss:
+// no size row in rebrew-functions.toml (296/288B near-miss:
 // GCC emits movw/movt for __func__ here vs target ldr-pool
 // (+8B) and r6/r7 allocation swap busy/arg; frame, calls and
 // -1/0 returns match). Anchor it only with a toml row.
