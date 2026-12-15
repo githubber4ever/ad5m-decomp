@@ -1,6 +1,8 @@
 // TU boundary (consolidation review): mixed-class -O2 leftover TU, NOT a
 // single original class TU. Functions: downloadProgress free func
-// (0x001020f0), Settings slots (0x00079300, 0x0007b234, 0x0007ac1c).
+// (0x001020f0), Settings slots in VA order within the Settings block
+// (0x00079300, 0x0007ac1c, 0x0007b234; QTimer decl moved with
+// preAutoCalibration, verified RELOC 148/148B after the move).
 // Stock STT_FILE: Settings slots belong to settings.cpp (df line 877;
 // setCalibraton .part.4 clone @0x00075460 + showMoveBoundaryWarning
 // static @0x000754a4 are settings.cpp locals), downloadProgress
@@ -549,35 +551,10 @@ void Settings::setCalibratonButtonEnable(bool enable, bool flag)
     }
 }
 
-// ADDRESS: FIRMWAREEXE 0x0007b234
-// SYMBOL: _ZN8Settings20on_zAutoStop_clickedEv
-void Settings::on_zAutoStop_clicked()
-{
-    setCalibratonButtonEnable(true, false);
-    initSettingCalibrationWidget();
-}
-
-// AppClient::appFastUpdateStatus (0x001b11a0) moved to app_client.cpp
-// (canonical AppClient TU, STT_FILE appClient.cpp in stock): VA sits
-// between getPostStatusThreadExit (0x1b1184) and getQuickPost
-// (0x1b11ac) there; same -O2 flags (row keeps -ffunction-sections).
-
 class QTimer {
 public:
     static void singleShot(int msec, QObject *receiver, const char *member);
 };
-
-// ============================================================
-// Settings::on_tabWidget_currentChanged (0x000785d4)
-// ============================================================
-// TBB dispatch: index 0/1 fall through to the m_cloudFlag clear; 2 tails to
-// initSettingCloudWidget, 3 to initSettingCalibrationWidget, 4 to
-// initSettingCameraWidget, 5 to initSettingFilterWidget.
-
-// Settings::on_tabWidget_currentChanged (0x000785d4) is defined in
-// ff_batch11_kb_temp.cpp as _ZN8Settings27on_tabWidget_currentChangedEi
-// (name is 27 chars; the former 25 prefix here truncated it). Not
-// redefined here to avoid a duplicate ADDRESS definition.
 
 // ADDRESS: FIRMWAREEXE 0x0007ac1c
 // SYMBOL: _ZN8Settings18preAutoCalibrationEv
@@ -595,3 +572,29 @@ void Settings::preAutoCalibration()
     ui->remain->setVisible(true);
     QTimer::singleShot(100, this, "1doAutoCalibration()");
 }
+
+// ADDRESS: FIRMWAREEXE 0x0007b234
+// SYMBOL: _ZN8Settings20on_zAutoStop_clickedEv
+void Settings::on_zAutoStop_clicked()
+{
+    setCalibratonButtonEnable(true, false);
+    initSettingCalibrationWidget();
+}
+
+// AppClient::appFastUpdateStatus (0x001b11a0) moved to app_client.cpp
+// (canonical AppClient TU, STT_FILE appClient.cpp in stock): VA sits
+// between getPostStatusThreadExit (0x1b1184) and getQuickPost
+// (0x1b11ac) there; same -O2 flags (row keeps -ffunction-sections).
+
+// ============================================================
+// Settings::on_tabWidget_currentChanged (0x000785d4)
+// ============================================================
+// TBB dispatch: index 0/1 fall through to the m_cloudFlag clear; 2 tails to
+// initSettingCloudWidget, 3 to initSettingCalibrationWidget, 4 to
+// initSettingCameraWidget, 5 to initSettingFilterWidget.
+
+// Settings::on_tabWidget_currentChanged (0x000785d4) is defined in
+// ff_batch11_kb_temp.cpp as _ZN8Settings27on_tabWidget_currentChangedEi
+// (name is 27 chars; the former 25 prefix here truncated it). Not
+// redefined here to avoid a duplicate ADDRESS definition.
+
