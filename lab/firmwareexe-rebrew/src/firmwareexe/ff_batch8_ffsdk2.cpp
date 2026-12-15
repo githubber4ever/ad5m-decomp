@@ -218,6 +218,23 @@ public:
     static int createThread(unsigned long *tid, void *(*fn)(void *), void *arg, unsigned int stackSize);
 };
 
+// ADDRESS: FIRMWAREEXE 0x00272440
+// SYMBOL: _ZN5ffsdk10CommServer12CommListener11cmd_defaultERKSsiS3_RSs
+int ffsdk::CommServer::CommListener::cmd_default(const std::string &ip, int port,
+                                                  const std::string &cmd, std::string &rsp)
+{
+    char buf[1024];
+    snprintf(buf, 1024, "CMD %s%i ", ip.c_str(), port);
+    rsp = buf;
+    if (!cmd.empty()) {
+        rsp.append(cmd);
+        rsp.append(" ");
+    }
+    rsp.append("Received.\r\n");
+    rsp.append("ok\r\n");
+    return 0;
+}
+
 // ADDRESS: FIRMWAREEXE 0x00272538
 // SYMBOL: _ZN5ffsdk10CommServerD1Ev
 // D0 @0x00272574 (30B, _ZN5ffsdk10CommServerD0Ev) is generated from
