@@ -44,6 +44,14 @@
 // LIBRARY/match-lib row). Its declaration is the NimManager
 // member declared with the class below; no body for it lives
 // in flashforge_app_extra.cpp.
+// Size-only map (toml: no file=/symbol=, resolved by ADDRESS
+// anchors below): disconnectNim @0x255014 (410B) and
+// nimLogoutSucess @0x2551b8 (424B) carry per-row Qt-gated
+// cflags (-O2 -std=gnu++11 -ffunction-sections + Qt include
+// path); the other 7 anchored rows are file= this TU with
+// default -O2. Cross-file pull-in of the interleaved
+// neighbours above is blocked by the rebind barrier in
+// ff_batch10_o0_sdk2.cpp (toml outside this lane).
 // NimDisconnectCB @0x2551b0 / NimLogoutCB
 // @0x255360 consolidated here from ff_batch7_net.cpp (same
 // nimManager TU, VA-contiguous, default -O2; rebound via

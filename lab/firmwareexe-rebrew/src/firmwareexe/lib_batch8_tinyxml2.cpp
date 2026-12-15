@@ -369,6 +369,15 @@ private:
 // @0x34e0b0..0x34febc in firmwareExe, and precede it below too;
 // same -O0 -std=gnu++11 -fno-exceptions -fPIC flags, same
 // tinyxml2.cpp TU (FILE tinyxml2.cpp). No bodies moved across files.
+// Class map (this lane, in place): XMLPrinter 13 anchored
+// bodies @0x34d6a0..0x34dc9c (PrintSpace/PushAttribute x5/
+// SealElementIfJustOpened/PushText x6), then 56 SYMBOL-only
+// explicit instantiations @0x34e0b0..0x34febc (MemPool 2,
+// DynArray 34, MemPoolT<40/52/56/60> 20) in strict VA order
+// with per-family banners below; all 69 rows share
+// -O0 -std=gnu++11 -fno-exceptions -fPIC (toml, LIBRARY).
+// Cross-file split blocked: scope lists only this TU; new
+// TU targets + toml rebind are outside this lane.
 // ADDRESS: FIRMWAREEXE 0x0034d6a0
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter10PrintSpaceEi
 void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PrintSpace(int depth)
@@ -476,17 +485,25 @@ void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PushText(double value)
     PushText(buf, false);
 }
 
-// Explicit instantiations for DynArray and MemPoolT
+// --- explicit instantiations: MemPool @0x34e0b0 (2 rows) ---
+// SYMBOL-only (no ADDRESS anchor; toml file= this TU):
+//   0x0034e0b0 MemPool::MemPool / 0x0034e0dc MemPool::~MemPool.
 // 0x0034E0B0
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27MemPoolC2Ev
 // 0x0034E0DC
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27MemPoolD2Ev
+// --- explicit instantiations: DynArray (34 rows,
+// --- interleaved with MemPoolT below in VA order; not regrouped) ---
+// First DynArray rows 0x0034eb00..0x0034eb60; see VA listing.
 // 0x0034EB00
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml28DynArrayIPKcLi10EED2Ev
 // 0x0034EB30
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml28DynArrayIcLi20EED2Ev
 // 0x0034EB60
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml28DynArrayIcLi20EE4PushEc
+// --- explicit instantiations: MemPoolT (20 rows of
+// --- MemPoolT<40/52/56/60>, interleaved in VA order below;
+// --- Alloc/Clear/Free rows to 0x0034febc) ---
 // 0x0034ED3C
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml28MemPoolTILi40EE5AllocEv
 // 0x0034EE00

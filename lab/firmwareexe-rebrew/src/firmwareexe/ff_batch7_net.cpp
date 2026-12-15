@@ -705,7 +705,8 @@ int ClientAPI::startOpen()
 #endif
 
 // ============================================================
-// PolarClient / DownLoadFile
+// PolarClient (PolarClient.cpp) thread @0x0016af54
+// Free polarUpdateStatus entry; default -O2 (file= this TU).
 // ============================================================
 
 // ADDRESS: FIRMWAREEXE 0x0016af54
@@ -720,6 +721,11 @@ void *polarUpdateStatus(void *arg)
         sleep(5);
     }
 }
+
+// ============================================================
+// DownLoadFile (DownLoadFile.cpp) @0x0016bda0
+// Default -O2 (toml file= this TU); layout projection above.
+// ============================================================
 
 // ADDRESS: FIRMWAREEXE 0x0016bda0
 // SYMBOL: _ZN12DownLoadFile14write_func_bufEPvjjS0_
@@ -771,7 +777,10 @@ int DownLoadFile::setConnectTime(long timeout)
 }
 
 // ============================================================
-// AppClient / AppNetworkManager / HttpCmdManager / GlobalDomainManager
+// AppClient (appClient.cpp) threads @0x001b9920/0x001cd5b0
+// Free thread entry points driving AppClient; both default -O2
+// (toml file= this TU). Consumed-class layout is the AppClient
+// projection above; canonical AppClient TU is app_client.cpp.
 // ============================================================
 
 // ADDRESS: FIRMWAREEXE 0x001b9920
@@ -793,6 +802,11 @@ void *appLocalFileListThread(void *arg)
     return 0;
 }
 
+// ============================================================
+// AppNetworkManager (AppNetworkManager.cpp) @0x001d37d4
+// Default -O2 (toml file= this TU); layout projection above.
+// ============================================================
+
 // ADDRESS: FIRMWAREEXE 0x001d37d4
 // SYMBOL: _ZN17AppNetworkManager10getTimeoutEv
 long AppNetworkManager::getTimeout()
@@ -813,6 +827,11 @@ int AppNetworkManager::setTimeout(long timeout)
     return 0;
 }
 
+// ============================================================
+// HttpCmdManager (HttpCmdManager.cpp) @0x001ddf80
+// Default -O2 (toml file= this TU); layout projection above.
+// ============================================================
+
 // ADDRESS: FIRMWAREEXE 0x001ddf80
 // SYMBOL: _ZN14HttpCmdManager13httpCmdThreadEPv
 void *HttpCmdManager::httpCmdThread(void *arg)
@@ -822,6 +841,12 @@ void *HttpCmdManager::httpCmdThread(void *arg)
     static_cast<HttpCmdManager *>(arg)->threadLoop();
     pthread_exit(0);
 }
+
+// ============================================================
+// GlobalDomainManager (GlobalDomainManager.cpp)
+// @0x001df264 size-only default -O2 (pad4 alignment anchor
+// below) / @0x001e4f68 file= this TU default -O2.
+// ============================================================
 
 // 68B stock body = 56B code + 4B pad + 8B pool; GCC 8-aligns the
 // literal pool, so the pad appears only at 4 mod 8 (stock 0x1df264).
@@ -851,7 +876,8 @@ void *GlobalDomainManager::domainThread(void *arg)
 }
 
 // ============================================================
-// VideoNetwork / OrcaMulticast / RTMPControl / NimManager
+// VideoNetwork (videoNetwork.cpp) @0x0020f914
+// Default -O2 (toml file= this TU); layout projection above.
 // ============================================================
 
 // ADDRESS: FIRMWAREEXE 0x0020f914
@@ -873,6 +899,13 @@ int VideoNetwork::setTimeout(long timeout)
     pthread_mutex_unlock(&m_mtx);
     return 0;
 }
+
+// ============================================================
+// OrcaMulticast (orcaMulticast.cpp) @0x0020fe64
+// Accessors default -O2 (file= this TU); setBindStatus/
+// setConnectMode below are size-only Qt-gated (-O2 -std=gnu++11
+// + Qt include path, toml): never merge with -O0 TUs.
+// ============================================================
 
 // ADDRESS: FIRMWAREEXE 0x0020fe64
 // SYMBOL: _ZN13OrcaMulticast14getConnectModeEv
@@ -939,6 +972,12 @@ void OrcaMulticast::setConnectMode(unsigned char mode)
 }
 
 #endif
+
+// ============================================================
+// RTMPControl (RTMPControl.cpp) @0x00226594
+// get/setIsConnect default -O2 (file= this TU); X264Encode
+// @0x002265d0 size-only default -O2. Layout projection above.
+// ============================================================
 
 // ADDRESS: FIRMWAREEXE 0x00226594
 // SYMBOL: _ZN11RTMPControl12getIsConnectEv
