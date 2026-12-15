@@ -473,6 +473,7 @@ public:
     void showUserThum(bool show);
     void clearUserThum();
     void registerTimeOut();
+    void showExistOutFailed();
 };
 
 class GuiderQrencode : public QWidget {
@@ -622,9 +623,18 @@ public:
     static SelectDialog *instSelectDialog;
 };
 
+enum Icon_Type {
+    Icon_Type_0 = 0,
+    Icon_Type_1 = 1,
+    Icon_Type_2 = 2,
+    Icon_Type_3 = 3
+};
+
 class ConfirmDialog : public QDialog { // _ZTI13ConfirmDialog base _ZTI7QDialog
 public:
     static ConfirmDialog *instConfirmDialog;
+    ConfirmDialog(Icon_Type icon, QString msg, QString btn, QWidget *parent = 0);
+    void setLabelText(Icon_Type icon, QString msg);
 };
 
 class WaitMovieDialog : public QDialog { // _ZTI15WaitMovieDialog base _ZTI7QDialog
@@ -1002,12 +1012,44 @@ public:
     void slot_connected();
     void emitReadyKlipper();
     void emitShowLcdProtect();
+    void checkAppTip();
+    void doMainAppDisconnectFailed();
+    void dialogOneButtonShow(Icon_Type icon, QString msg);
 };
 
 // initFanRunInfo (0x00044cb0) is bound in main_window.cpp; the duplicate
 // ADDRESS body formerly here duplicated that VA across TUs. Kept out to
 // zero duplicate VAs: this TU's row for 0x44cb0 in rebrew-functions.toml
 // carries no file= and resolves via main_window.cpp.
+
+// MainWindow::checkAppTip @0x00044b60 (276B, _ZN10MainWindow11checkAppTipEv; no ADDRESS anchor:
+// unbound near-miss, cf. TU header -- GCC 4.9 hoists the shared tr() temp differently).
+void MainWindow::checkAppTip()
+{
+    if (getConfigFile()->configFile()->getCheckAppFrist()) {
+        if (ConfirmDialog::instConfirmDialog) {
+            ConfirmDialog::instConfirmDialog->setLabelText(Icon_Type_1, tr("Please upgrade the slicer software to version V1.7.3 or later."));
+        } else {
+            ConfirmDialog::instConfirmDialog = new ConfirmDialog(Icon_Type_1, tr("Please upgrade the slicer software to version V1.7.3 or later."), ConfirmDialog::tr("Ok"), 0);
+        }
+        ConfirmDialog::instConfirmDialog->show();
+    }
+}
+
+// MainWindow::doMainAppDisconnectFailed @0x0004563c (296B, _ZN10MainWindow25doMainAppDisconnectFailedEv; no ADDRESS anchor:
+// unbound near-miss, cf. TU header).
+void MainWindow::doMainAppDisconnectFailed()
+{
+    if (QrencodeApp::instQrencodeApp) {
+        QrencodeApp::instQrencodeApp->showExistOutFailed();
+    }
+    if (ConfirmDialog::instConfirmDialog) {
+        ConfirmDialog::instConfirmDialog->setLabelText(Icon_Type_3, tr("Unbinding failed"));
+    } else {
+        ConfirmDialog::instConfirmDialog = new ConfirmDialog(Icon_Type_3, tr("Unbinding failed"), ConfirmDialog::tr("Ok"), 0);
+    }
+    ConfirmDialog::instConfirmDialog->show();
+}
 
 // ADDRESS: FIRMWAREEXE 0x00044968
 // SYMBOL: _ZN10MainWindow14doErrorKlipperE7QString
@@ -1352,6 +1394,19 @@ void MainWindow::doMainNimLoginFailed()
             client->appStartRegister();
         }
     }
+}
+
+// MainWindow::dialogOneButtonShow @0x00053dd4 (344B, _ZN10MainWindow19dialogOneButtonShowE9Icon_Type7QString; no ADDRESS anchor:
+// unbound near-miss, cf. TU header).
+void MainWindow::dialogOneButtonShow(Icon_Type icon, QString msg)
+{
+    qDebug() << "../source/mainWindow.cpp" << __func__;
+    if (ConfirmDialog::instConfirmDialog) {
+        ConfirmDialog::instConfirmDialog->setLabelText(icon, msg);
+    } else {
+        ConfirmDialog::instConfirmDialog = new ConfirmDialog(icon, msg, tr("Ok"), 0);
+    }
+    ConfirmDialog::instConfirmDialog->show();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0004e20c
