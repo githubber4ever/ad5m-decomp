@@ -11,6 +11,6 @@
  * TU stays separate from this moc TU. Keep skeleton: it
  * documents the generated TU boundary. */
 
-// ADDRESS: 0x0003a360
+// ADDRESS: FIRMWAREEXE 0x0003a360
 // SYMBOL: _GLOBAL__sub_I__ZN12WeightAdjust18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 // DEMANGLED: _GLOBAL__sub_I__ZN12WeightAdjust18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv  (80 B)
