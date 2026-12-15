@@ -28,16 +28,18 @@
 // Class-owned sectioning (2026-12-14, refreshed 2026-12-15): banners
 // delimit the three original TUs (tu-coverage.txt STT_FILE); section
 // bodies VA-sorted, decls grouped with bodies. Cross-file moves of
-// the 3 sourceless VAs (0x2c7070/0x2c80e8/0x2c855c, no toml row at
-// all -- verified 2026-12-15, they resolve only via the // SYMBOL:
-// anchors below) would need a rebrew rehome per VA (never
-// hand-edited toml) + destination edit out of scope, so bodies stay
-// bound here; sections make that split a cut-paste. No VA moved.
-// Flag boundary (verified 2026-12-15, rebrew-functions.toml): the
-// 6 toml-bound VAs here all record the identical -O0 set (no
-// -std=gnu++11); the -O2/-O0+gnu++11 companions named in the layout
-// note above (ff_batch8_o0_extra.cpp, ff_batch8_ffsdk2.cpp) are
-// separate TUs and must NOT merge across either boundary.
+// the 3 VAs with no file= binding (0x2c7070/0x2c80e8/0x2c855c:
+// toml RELOC rows with cflags but no file= -- verified 2026-12-15;
+// they resolve via the // SYMBOL: anchors below) would need a
+// rebrew rehome per VA (never hand-edited toml) + destination edit
+// out of scope, so bodies stay bound here; sections make that
+// split a cut-paste. No VA moved.
+// Flag boundary (verified 2026-12-15, rebrew-functions.toml): all
+// 9 VAs here record the identical -O0 set (no -std=gnu++11; 6 with
+// file= binding, 3 RELOC rows above without); the companions named
+// in the layout note above (ff_batch8_o0_extra.cpp,
+// ff_batch8_ffsdk2.cpp) record differing sets and are separate TUs
+// -- must NOT merge across either boundary.
 // Library-attribution audit 2026-12-15 (re-verified 2026-12-15):
 // all 9 bodies here are first-party bodies
 // (CloudClient/UpdateServerImpl/NetworkManager are FlashForge

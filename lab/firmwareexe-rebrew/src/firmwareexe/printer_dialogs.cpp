@@ -1,14 +1,16 @@
-// Consolidation re-verified 2026-12-14 (rebrew --no-promote = pass):
-// already class-grouped -O2 dialog cluster (38 anchored bodies:
-// 36 VA-ordered 0x000cd4bc-0x0023b348 (HotPlug/PrintCompleteDialog/
-// UnloadFilament/CustomTemp/GuiderLevelPrint/
-// CompletePrintDialog/GuiderWifi sections below) plus the
-// NetworkStatic/SetFanDialog destructors (0x00112750/0x0019a7ec,
-// real-Qt branch) hosted at the tail in their shared #if prelude
-// block -- VA-sorting them into the stub sections would need
-// per-section #if guards splitting the unloadFilament/customTemp
-// group and perturbs the verified stub-branch compile, so they
-// stay tail-hosted; see tail note. Single-body
+// Consolidation re-verified 2026-12-15 (rebrew --no-promote = pass,
+// 40/40 RELOC): already class-grouped -O2 dialog cluster (40 anchored
+// bodies: 36 VA-ordered 0x000cd4bc-0x0023b348 (HotPlug/
+// PrintCompleteDialog/UnloadFilament/CustomTemp/GuiderLevelPrint/
+// CompletePrintDialog/GuiderWifi sections below) plus the 4 real-Qt
+// tail bodies (NetworkStatic/SetFanDialog destructors
+// 0x00112750/0x0019a7ec and CompletePrintDialog setLabelText/D1
+// 0x002352dc/0x002354e0) hosted at the tail in their shared #if
+// prelude block -- VA-sorting them into the stub sections would
+// need per-section #if guards splitting the
+// unloadFilament/customTemp group and perturbs the verified
+// stub-branch compile, so they stay tail-hosted; see tail note.
+// Single-body
 // CustomTemp slot (0x0017d7d8) stays here: its sibling bodies live
 // in ff_batch11_kb_temp.cpp (out of writable scope this run) and
 // moving it would need a rebrew rehome per VA (never hand-edited
@@ -37,8 +39,8 @@
 // The tail NetworkStatic/SetFanDialog destructors are bound here
 // in rebrew-functions.toml (file= this TU, FUNCTION RELOC); the
 // skeleton notes saying "pending binding" are stale.
-// Library-attribution audit 2026-12-14 (re-verified 2026-12-14):
-// all 38 bodies here are first-party bodies (FlashForge
+// Library-attribution audit 2026-12-14 (re-verified 2026-12-15):
+// all 40 bodies here are first-party bodies (FlashForge
 // dialogs); Qt 4.8.6 symbols are dynamically linked (DT_NEEDED
 // libQtCore/Gui.so.4) and the stub QWidget/QDialog/QString below
 // only reproduce stock vtable/member offsets (slot 13
@@ -52,7 +54,8 @@
 // this run's writable scope) touches no VA in this TU.
 // Source-dir dry-runs add nothing new (zlib 29 matched/0 new,
 // libqrencode 32/0, librtmp 56/0, paho-mqtt-c 156/0).
-// All 38 toml rows bound here are FUNCTION (RELOC), zero LIBRARY.
+// All 38 toml rows with file= binding here are FUNCTION (RELOC),
+// zero LIBRARY (setLabelText/D1 rows carry no file= binding).
 
 #include <stdint.h>
 #include <pthread.h>
@@ -886,7 +889,7 @@ void GuiderLevelPrint::on_drop_clicked()
 // ============================================================
 // CompletePrintDialog (STT_FILE completePrintDialog.cpp; class decl with bodies below)
 // ============================================================
-// == completePrintDialog.cpp: CompletePrintDialog 0x002354a4..0x002354cc (decl with bodies below)
+// == completePrintDialog.cpp: CompletePrintDialog 0x002352dc..0x002354e0 (stub bodies below; setLabelText/D1 in real-Qt tail)
 // Stock base is QDialog (_ZTI19CompletePrintDialog base _ZTI7QDialog,
 // ff_batch9_qwidget_thunks.cpp), not QWidget.
 enum Icon_Type { Icon_Type_0 = 0, Icon_Type_1 = 1, Icon_Type_2 = 2, Icon_Type_3 = 3 };
@@ -1226,11 +1229,12 @@ SetFanDialog::~SetFanDialog()
 // QPoint{8,90}/{8,40} by value, 0x2fce4 QString::fromAscii
 // temp, 0x2fe38 QWidget::setStyleSheet, 0x300f8
 // QLabel::setText. Icon_Type decl lives with the class above.
-// Remaining delta (SIZE_MISMATCH, 282/456B per rebrew test):
-// GCC 4.9 BB reordering places the short case-2 block after
-// case 0 (duplicating the epilogue tail) where stock keeps
-// source order 0,1,2,3,default with case 2 falling through;
-// per-block QBasicAtomicInt::deref branch form follows layout.
+// Case->body mapping from stock tbb table @0x2352ea (entries
+// 5f 75 31 02, PC 0x2352ee) + block contents: case0 hide/move(8,40)
+// @0x2353ac, case1 fail-sheet @0x2353d8, case2 success @0x235350,
+// case3 success @0x2352f2, default (bhi) success @0x235436. Each
+// success block is duplicated in stock (not fallthrough-shared:
+// GCC 4.9 emits 456B/173 insns only with per-case bodies).
 
 class Ui_CompletePrintDialog {
 public:
@@ -1248,23 +1252,23 @@ void CompletePrintDialog::setLabelText(Icon_Type type, QString text)
 {
     switch (type) {
     case Icon_Type_0:
-        ui->icon->setVisible(true);
-        ui->label->move(QPoint(8, 90));
-        ui->icon->setStyleSheet("QLabel{background-image: url(:/res/icon/dialog/success.png);background-repeat: no-repeat;background-position: center;}");
+        ui->icon->setVisible(false);
+        ui->label->move(QPoint(8, 40));
         break;
     case Icon_Type_1:
         ui->icon->setVisible(true);
         ui->label->move(QPoint(8, 90));
-        ui->icon->setStyleSheet("QLabel{background-image: url(:/res/icon/dialog/success.png);background-repeat: no-repeat;background-position: center;}");
+        ui->icon->setStyleSheet("QLabel{background-image: url(:/res/icon/dialog/fail.png);background-repeat: no-repeat;background-position: center;}");
         break;
     case Icon_Type_2:
-        ui->icon->setVisible(false);
-        ui->label->move(QPoint(8, 40));
+        ui->icon->setVisible(true);
+        ui->label->move(QPoint(8, 90));
+        ui->icon->setStyleSheet("QLabel{background-image: url(:/res/icon/dialog/success.png);background-repeat: no-repeat;background-position: center;}");
         break;
     case Icon_Type_3:
         ui->icon->setVisible(true);
         ui->label->move(QPoint(8, 90));
-        ui->icon->setStyleSheet("QLabel{background-image: url(:/res/icon/dialog/fail.png);background-repeat: no-repeat;background-position: center;}");
+        ui->icon->setStyleSheet("QLabel{background-image: url(:/res/icon/dialog/success.png);background-repeat: no-repeat;background-position: center;}");
         break;
     default:
         ui->icon->setVisible(true);

@@ -1,4 +1,4 @@
-// Consolidation re-verified 2026-12-14 (rebrew per-file --no-promote =
+// Consolidation re-verified 2026-12-15 (rebrew per-file --no-promote =
 // pass, 22/22 RELOC): already one cohesive -O0 -std=gnu++11
 // -fno-exceptions copy/move-ctor TU, bodies in strict VA order
 // (0x002d7df4..0x003711f8, one ctor per class, no VA moved, no
@@ -22,7 +22,7 @@
 // different flag sets live in lib_batch9_oss_ctors_cm_pic.cpp and
 // lib_batch9_oss_ctors_def.cpp -- do not merge across -fPIC/-fno-pic
 // boundaries.
-// Library-attribution audit 2026-12-14 (re-verified 2026-12-14):
+// Library-attribution audit 2026-12-14 (re-verified 2026-12-15):
 // all 22 bodies here are LIBRARY (AlibabaCloud OSS,
 // aliyun-oss-cpp-sdk (master), all RELOC in
 // rebrew-functions.toml, file-bound to this TU); zero are tagged
