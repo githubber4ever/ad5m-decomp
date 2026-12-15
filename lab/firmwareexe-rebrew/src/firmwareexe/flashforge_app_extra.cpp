@@ -767,6 +767,13 @@ public:
     void on_cancel_clicked();
 };
 
+// _ZN12SetParameter16instSetParameterE storage (4B OBJECT GLOBAL
+// sec26 .bss @0x006a20cc): decl-only would leave the symbol
+// undefined. Definition here is codegen-neutral for the anchored
+// bodies below (no ref in this TU; dtor store lives in
+// ff_batch11_dialogs.cpp).
+SetParameter *SetParameter::instSetParameter;
+
 // ADDRESS: FIRMWAREEXE 0x001283c0
 // SYMBOL: _ZN12SetParameter13on_ok_clickedEv
 void SetParameter::on_ok_clicked()

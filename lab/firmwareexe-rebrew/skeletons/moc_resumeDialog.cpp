@@ -40,6 +40,13 @@ struct QMetaObject {
 };
 class QObject {
 public:
+    // Stock slot order (_ZTI12ResumeDialog 12B, _ZTV12ResumeDialog
+    // 264B: slots 0-2 metaObject/qt_metacast/qt_metacall, 3-4
+    // ~ResumeDialog D1/D0): dtor-only stub would emit D1/D0 at
+    // slots 0-1 if a vtable were ever emitted from this TU.
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *);
+    virtual int qt_metacall(QMetaObject::Call, int, void **);
     virtual ~QObject();
 };
 #endif
