@@ -1,17 +1,18 @@
-// LIBRARY audit 2026-12-14 (rebrew 6.154.0): zero LIBRARY rows
-// bound here (2 FUNCTION rows: .part.1 RELOC 16B + wrapper EXACT
-// 8B, first-party moc_selectDialog.cpp) and zero third-party
-// bodies defined here -- Qt 4.8.6 is DT_NEEDED; its weak/template
-// helpers are LIBRARY candidates for match-lib against staged
-// Qt headers, never FUNCTION anchors in this TU. Toolchain-
-// archive probes (libstdc++.a 5/170B already LIBRARY,
-// libc_nonshared.a 5/96B untomled — __libc_csu_init/fini +
-// __stat/__fstat/stat64 @0x003975d0..0x0039762c, under
-// arm-linux-gnueabi/libc/usr/lib/, libgcc.a 0) touch none of
-// this TU's VAs. Both archive probes re-confirmed 2026-12-15
-// (dry-run): counts unchanged, libc_nonshared rows still
-// absent from rebrew-functions.toml (apply needs a lane owning
-// the toml; no row here is affected).
+// LIBRARY audit re-confirmed 2026-12-15 (rebrew 6.154.0,
+// match-lib --dry-run): zero LIBRARY rows bound here (2
+// FUNCTION rows: .part.1 RELOC 16B + wrapper EXACT 8B,
+// first-party moc_selectDialog.cpp) and zero third-party
+// bodies defined here -- Qt 4.8.6 is DT_NEEDED; its weak/
+// template helpers are LIBRARY candidates for match-lib
+// against staged Qt headers, never FUNCTION anchors in this
+// TU. Toolchain-archive probes (libstdc++.a 5 matched 170B
+// already LIBRARY, libc_nonshared.a 5 matched 96B —
+// __libc_csu_init/fini + __stat/__fstat/stat64
+// @0x003975d0..0x0039762c, under arm-linux-gnueabi/libc/usr/
+// lib/, libgcc.a/libsupc++.a 0) touch none of this TU's VAs.
+// Counts unchanged, libc_nonshared rows still absent from
+// rebrew-functions.toml (apply writes the toml, outside this
+// lane's file scope; no row here is affected).
 // moc_selectDialog.cpp TU (-O2, default project cflags): SelectDialog
 // qt_static_metacall only (0x2698c4 .part.1 + 0x2698d4 wrapper).
 // Companions in the same stock moc_selectDialog.cpp unit (VA-contiguous

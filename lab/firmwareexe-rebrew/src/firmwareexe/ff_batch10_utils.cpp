@@ -13,13 +13,16 @@
 // Qt-gated section below (-O2 -std=gnu++11 -ffunction-sections
 // -IQt include per their toml rows). 7 Utils rows are file-bound
 // (leftTrim/rightTrim/trim/toUpper/toLower/startWith/endWith,
-// kind=FUNCTION); LIBRARY audit 2026-12-14 (rebrew 6.154.0):
-// zero LIBRARY rows bound here (7 FUNCTION/RELOC, 622B) and
-// zero third-party bodies defined
-// here -- boost::regex/std::string helpers called below stay
-// LIBRARY in their own TUs; toolchain-archive probes
-// (libstdc++.a 5/170B already LIBRARY, libc_nonshared.a 5/96B
-// untomled, libgcc.a 0) touch none of this TU's VAs. Combine
+// kind=FUNCTION); LIBRARY audit re-confirmed 2026-12-15
+// (rebrew 6.154.0, match-lib --dry-run): zero LIBRARY rows
+// bound here (7 FUNCTION/RELOC, 622B) and zero third-party
+// bodies defined here -- boost::regex/std::string helpers
+// called below stay LIBRARY in their own TUs; toolchain-
+// archive probes (libstdc++.a 5 matched 3 EXACT/2 RELOC 170B
+// already LIBRARY, libc_nonshared.a 5 matched 1 EXACT/4 RELOC
+// 96B: __libc_csu_init/fini, __stat/__fstat/stat64
+// @0x3975d0..0x39762c, still no toml rows, libgcc.a/
+// libsupc++.a 0) touch none of this TU's VAs. Combine
 // (0x00216ce4, 382B), split(std::string)
 // (0x00216f20, 320B), setMax (0x000d2ab4, 428B) and
 // on_btnClose_clicked (0x001a9d58, 412B) have RELOC toml rows with

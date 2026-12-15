@@ -48,11 +48,18 @@
 // `rebrew source register` derives bogus _Json::Reader::good
 // symbols from the qualified names and breaks verify with
 // EXTRACT_ERROR, so do not run it on this file.
-// Re-verified 2026-12-15: `source register --dry-run` refuses on
-// the OSS pair, `source rehome` finds no function row at the bare
-// Json VAs, `library bind-source` requires a C .c source -- the
-// Json pair stays bare verdict rows until a toml-owner C++
-// LIBRARY binding path exists; rebrew test passes all 50.
+// Re-verified 2026-12-15 (rebrew 6.154.0): `source register
+// --dry-run` refuses on the OSS pair ("names
+// '_ZNK12AlibabaCloud...Reader4goodEv'; use source rename"),
+// `source rehome` finds no function row at the bare Json VAs
+// and "does not define" the OSS good() symbols, `library
+// bind-source` requires a C .c source, and `source binding
+// rebind --dry-run` cannot select a unique definition /
+// rejects the path as outside discovery roots -- the Json
+// pair stays bare verdict rows and the OSS pair stays
+// file-unbound LIBRARY rows until a toml-owner C++ LIBRARY
+// binding path exists; rebrew test passes all 50 (46 bound
+// rows: 41 RELOC/5 EXACT LIBRARY, 1266B).
 // Value::operator= is genuine C++11 move-assignment (`Value&&`);
 // every TOML row pinning this TU compiles -std=gnu++11, so no
 // asm label is needed to reach _ZN4Json5ValueaSEOS0_.

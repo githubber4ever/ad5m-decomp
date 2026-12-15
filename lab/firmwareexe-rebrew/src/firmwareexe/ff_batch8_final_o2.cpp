@@ -32,20 +32,21 @@
 // QWidget stubs above are declaration-only DT_NEEDED Qt surface;
 // std::string find/indexOf helpers they call stay LIBRARY in
 // libstdc++ TUs — do not match-lib these VAs.
-// LIBRARY probe re-verified 2026-12-15 (rebrew match-lib --dry-run
-// against Linaro 4.9.4 archives; toml owner applies): libstdc++.a
-// 5 matched (3 EXACT/2 RELOC, 170B: _Rep::_M_dispose .part.2/.part.3
-// @0x33054/0x33184, _Sp_counted_base::_M_destroy @0x42fec, ctype
-// do_widen/do_narrow @0x5dbd0/0x1f3370 -- all 5 already LIBRARY in
-// toml, but the ctype pair is mis-noted "Qt 4.8.6" (archive member
-// 0073_ctype.o proves libstdc++; match-lib --apply skips existing
-// rows so it cannot fix the note), libgcc.a/libsupc++.a 0 matched,
+// LIBRARY probe re-verified 2026-12-15 (rebrew 6.154.0,
+// match-lib --dry-run against Linaro 4.9.4 archives; toml owner
+// applies, re-run this lane): libstdc++.a 5 matched (3 EXACT/2
+// RELOC, 170B: _Rep::_M_dispose .part.2/.part.3 @0x33054/0x33184,
+// _Sp_counted_base::_M_destroy @0x42fec, ctype do_widen/do_narrow
+// @0x5dbd0/0x1f3370 -- all 5 already LIBRARY in toml, but the
+// ctype pair is mis-noted "Qt 4.8.6" (archive member 0073_ctype.o
+// proves libstdc++; match-lib --apply skips existing rows so it
+// cannot fix the note), libgcc.a/libsupc++.a 0 matched,
 // libc_nonshared.a 5 matched (1 EXACT/4 RELOC, 96B: __libc_csu_init/
-// fini, __stat/__fstat/stat64 @0x3975d0..0x39762c, no toml rows yet
-// -- `match-lib --apply` from this lane was probed and reverted as
-// out-of-scope; toml owner: re-run with --note 'eglibc 2.19
-// (libc_nonshared.a)' --apply). None of those VAs are defined in
-// this TU; do not match-lib this TU's 8 FUNCTION VAs.
+// fini, __stat/__fstat/stat64 @0x3975d0..0x39762c, still no toml
+// rows -- match-lib --apply writes rebrew-functions.toml, outside
+// this lane's file scope; toml owner: re-run with --note 'eglibc
+// 2.19 (libc_nonshared.a)' --apply). None of those VAs are defined
+// in this TU; do not match-lib this TU's 8 FUNCTION VAs.
 // Consolidation verdict (2026-12-14): residual -O2 TU by design --
 // its 7 classes (ShowFileList/Settings/WIFINAMESPACE::isCountryKeyLine/
 // DownLoadFile/OrcaMulticast/CameraFacade/GuiderWifi) are already
