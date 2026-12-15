@@ -382,6 +382,41 @@ public:
     void lock();
     void unlock();
 };
+
+// Consolidated 2026-12-15: CommServer::CommListener decl hoisted here
+// from the ServerListener section below (single ffsdk decl prelude
+// for this TU; ServerListener bodies unchanged, codegen identical).
+struct DeviceEvent;
+class CommServer {
+public:
+    class CommListener {
+    public:
+        // _ZTVN5ffsdk10CommServer12CommListenerE @0x60aad8 (.rodata,
+        // 32B): [offset-to-top, _ZTI@0x60ab18, D1=0, D0=0,
+        // cmdReceived@0x2723f0, __cxa_pure_virtual, deviceEvent,
+        // cmd_default]. dataReceived is pure (matching ffsdk.cpp /
+        // ff_batch8_ffsdk.cpp); a non-pure decl here emitted a
+        // concrete slot in this TU's ServerListener correction.
+        // Canonical m_a/m_b (include/classes/ffsdk_CommServer_CommListener.h,
+        // sizeof 0x0c): base ctor @0x2723c4 stores vptr+0, 0@+4, 0@+8.
+        // In ServerListener (secondary base @+0x08) these land at
+        // +0x0c/+0x10, formerly spelled as ServerListener words.
+        // _ZN5ffsdk10CommServer12CommListener16MachineStatusMsgE
+        // @0x6a07c0 / ...13MotionModeMsgE @0x6a07e0: OBJECT GLOBAL
+        // .data sec25, 32B each = 8x const char* (.symtab-verified,
+        // cf. ffsdk.cpp). Decl only here (ServerListener secondary
+        // base is vptr-only, so statics add no instance size).
+        static const char *MachineStatusMsg[8];
+        static const char *MotionModeMsg[8];
+        virtual ~CommListener();
+        virtual void cmdReceived(const std::string &type, int code, const std::string &param, std::string &resp, bool &closed);
+        virtual void dataReceived(const char *data, int len, bool &ok) = 0;
+        virtual void deviceEvent(const DeviceEvent &ev);
+        virtual int cmd_default(const std::string &type, int code, const std::string &param, std::string &resp);
+        void *m_a; // +0x04 (ctor @0x2723c4 zero-store; name unattested)
+        void *m_b; // +0x08 (ctor @0x2723c4 zero-store; name unattested)
+    };
+};
 }
 
 // Canonical layout per ff_batch9_dtors_extra.cpp/ff_batch7_net.cpp
@@ -430,40 +465,6 @@ public:
 // =========================================================================
 // ServerListener (serverlistener.cpp + moc_serverlistener.cpp, moc VA 0x0026a4ac+)
 // =========================================================================
-
-namespace ffsdk {
-struct DeviceEvent;
-class CommServer {
-public:
-    class CommListener {
-    public:
-        // _ZTVN5ffsdk10CommServer12CommListenerE @0x60aad8 (.rodata,
-        // 32B): [offset-to-top, _ZTI@0x60ab18, D1=0, D0=0,
-        // cmdReceived@0x2723f0, __cxa_pure_virtual, deviceEvent,
-        // cmd_default]. dataReceived is pure (matching ffsdk.cpp /
-        // ff_batch8_ffsdk.cpp); a non-pure decl here emitted a
-        // concrete slot in this TU's ServerListener correction.
-        // Canonical m_a/m_b (include/classes/ffsdk_CommServer_CommListener.h,
-        // sizeof 0x0c): base ctor @0x2723c4 stores vptr+0, 0@+4, 0@+8.
-        // In ServerListener (secondary base @+0x08) these land at
-        // +0x0c/+0x10, formerly spelled as ServerListener words.
-        // _ZN5ffsdk10CommServer12CommListener16MachineStatusMsgE
-        // @0x6a07c0 / ...13MotionModeMsgE @0x6a07e0: OBJECT GLOBAL
-        // .data sec25, 32B each = 8x const char* (.symtab-verified,
-        // cf. ffsdk.cpp). Decl only here (ServerListener secondary
-        // base is vptr-only, so statics add no instance size).
-        static const char *MachineStatusMsg[8];
-        static const char *MotionModeMsg[8];
-        virtual ~CommListener();
-        virtual void cmdReceived(const std::string &type, int code, const std::string &param, std::string &resp, bool &closed);
-        virtual void dataReceived(const char *data, int len, bool &ok) = 0;
-        virtual void deviceEvent(const DeviceEvent &ev);
-        virtual int cmd_default(const std::string &type, int code, const std::string &param, std::string &resp);
-        void *m_a; // +0x04 (ctor @0x2723c4 zero-store; name unattested)
-        void *m_b; // +0x08 (ctor @0x2723c4 zero-store; name unattested)
-    };
-};
-} // namespace ffsdk
 
 // _ZL33qt_meta_stringdata_ServerListener @0x3d9fc8 (.rodata, 443B):
 // full moc string table (methods 0-10 signals, 11-12 slots per

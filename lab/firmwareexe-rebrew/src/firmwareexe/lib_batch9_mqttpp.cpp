@@ -6,7 +6,9 @@
 #include <utility>
 
 // mqttpp options (class-owned TU): create_options + ssl_options +
-// connect_options setters. 11 of the 13 bound rows share
+// connect_options setters. Decl order: connect_options nested
+// will_options then create_options (2026-12-15 consolidation;
+// definitions stay per-class VA-ordered). 11 of the 13 bound rows share
 // -O2 -std=gnu++11 -fno-exceptions (rebrew-functions.toml); the
 // other two are the properties assignments @0x0037b1b0/-O2 -fPIC
 // and @0x0037b1d8 (see below); kept separate from
@@ -193,26 +195,6 @@ private:
     std::basic_string<unsigned char> protos_;
 };
 
-class create_options {
-public:
-    create_options();
-    create_options(int mqttVersion, int maxBufferedMessages);
-private:
-    // MQTTAsync_createOptions (paho-mqtt-c 1.3.13, struct_version 2):
-    // trailing v>=1 fields after MQTTVersion; unused by this TU's
-    // ctors, appended only so sizeof matches the upstream struct.
-    char struct_id[4];
-    int struct_version;
-    int sendWhileDisconnected;
-    int maxBufferedMessages;
-    int MQTTVersion;
-    int allowDisconnectedSendAtAnyTime;
-    int deleteOldestMessages;
-    int restoreMessages;
-    int persistQoS0;
-};
-
-
 // Canonical layout: connect_options is defined before its member
 // definitions (it previously sat after them, outside namespace mqtt,
 // so this TU did not compile). Layout reconciles this TU's accesses
@@ -278,6 +260,29 @@ public:
     properties props_;  // +0x30
 };
 
+class create_options {
+public:
+    create_options();
+    create_options(int mqttVersion, int maxBufferedMessages);
+private:
+    // MQTTAsync_createOptions (paho-mqtt-c 1.3.13, struct_version 2):
+    // trailing v>=1 fields after MQTTVersion; unused by this TU's
+    // ctors, appended only so sizeof matches the upstream struct.
+    char struct_id[4];
+    int struct_version;
+    int sendWhileDisconnected;
+    int maxBufferedMessages;
+    int MQTTVersion;
+    int allowDisconnectedSendAtAnyTime;
+    int deleteOldestMessages;
+    int restoreMessages;
+    int persistQoS0;
+};
+
+// Declaration order (consolidated 2026-12-15): connect_options
+// (needs will_options/ssl_options complete), then its nested
+// will_options, then create_options (independent). Bodies below
+// stay in per-class VA order.
 class connect_options {
 public:
     void set_properties(const properties& props);
