@@ -61,6 +61,26 @@
 // only, QImage/Qt stay section 3 only). No VA moved across files
 // (rehome needs toml writes out of scope: cli `source rehome` is
 // C-only, `library bind-source` likewise rejects these C++ symbols).
+// Consolidation re-probed 2026-12-15 (this lane, planner-verified):
+// `tools/cpp_elf_import.py consolidate` (with --rebrew-toml) plans
+// CrashBacktrace.cpp -> crashbacktrace.cpp as conflict-free
+// (5/5 matched, -O2-only, movable 0xcd1c4/0xcd284/0xcd2e8/0xcd328/
+// 0xcd3b4 across ff_batch10_serial_free2.cpp:3 + ff_batch9_app_o2.cpp:1
+// + ff_batch9_free_funcs.cpp:1), yet no `rebrew` binary is on PATH
+// here and the toml CLI refuses .cpp rebinds (see ff_batch8_config_get.cpp
+// / ff_batch9_moc08.cpp notes above), so splitting section 1 into its own
+// TU would orphan its 3 bound rows. Same barrier blocks the
+// single-function sections 2-5 (Wifi exec_cmd_get_output 1 of 59,
+// QrencodeApp convertToGrayImage 1 of 30, Base64 1 of 3,
+// HttpCmdManager joinHeaders 1 of 26, UrlSaveBase64 1 of 3,
+// drawWidget IsPointOnLine 1 of 24, AliLiveUrlGenerator 6 of 8):
+// extracting any one needs a toml rehome per VA plus duplicating
+// its stub section. All sections share one flag set
+// (-O2 -std=gnu++11, 13 bound rows), so the current class-owned
+// grouping is the maximal safe consolidation until a toml-scoped
+// lane rehomes CrashBacktrace first. No VA moved this run;
+// bodies unchanged. Re-verified by direct Linaro 4.9.4 compile:
+// all 14 anchors present at stock sizes.
 
 // ============================================================
 // Section 1: CrashBacktrace TU — writeCrashToFd (0x000cd1c4, 190B) +

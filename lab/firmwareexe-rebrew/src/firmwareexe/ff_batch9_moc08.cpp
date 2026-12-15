@@ -28,6 +28,16 @@
 // pre-move) and `binding rebind` refuses .cpp roots. Body stays
 // in moc_metacast.cpp until a toml-scoped lane rehomes it. No VA
 // moved this run; qt_metacall/metaObject companions likewise stay.
+// Consolidation re-probed 2026-12-15 (this lane, planner-verified):
+// `tools/cpp_elf_import.py consolidate` (with --rebrew-toml) plans
+// moc_maintenanceDialog.cpp -> moc_maintenance_dialog.cpp
+// conflict-free (5/5 matched, -O2-only, movable here
+// 0x0026df4c/0x0026df64; companions bound in moc_meta_object.cpp/
+// moc_metacast.cpp/moc_metacall.cpp), yet no `rebrew` binary is
+// on PATH here and folding companions in would duplicate bound
+// VAs, so this TU stays as the 2-anchor .part.0/non-.part split
+// until a toml-scoped lane rehomes all five. Bodies unchanged;
+// re-verified by direct Linaro 4.9.4 compile at stock sizes.
 
 #include <stdint.h>
 #include <stddef.h>

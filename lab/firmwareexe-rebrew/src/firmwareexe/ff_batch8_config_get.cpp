@@ -37,6 +37,17 @@
 // discovery roots). Flags/layout are already documented above as
 // the reason getters/setters stay split; the rename additionally
 // needs the toml-owning lane. Keep the ff_batch8_config_get.cpp binding.
+// Consolidation re-planned 2026-12-15 (this lane, planner-verified):
+// `tools/cpp_elf_import.py consolidate` (with --rebrew-toml) plans
+// Config.cpp -> config.cpp conflict-free at -O2 (183/202 matched,
+// movable includes this file's 49 getters; sources span
+// ff_batch9_config_str.cpp:43, ff_batch8_config_set.cpp:69,
+// ff_batch8_config_get.cpp:49 and 8 siblings, 5 cflags variants),
+// yet no `rebrew` binary is on PATH here and the .cpp rebind
+// refusal above bars executing it, so the getter/setter split
+// stays until a toml-scoped lane picks one canonical flag set
+// and rehomes per VA. Bodies unchanged; re-verified by direct
+// Linaro 4.9.4 compile (49/49 anchors at stock sizes).
 #include <stdint.h>
 #include <stddef.h>
 #include <pthread.h>
