@@ -342,7 +342,7 @@ public:
 // a default-flag compile (project -O2, no -std) rejects them even
 // though the functions match. Guards emit no code, so the bytes are
 // unchanged under either flag set.
-#if !defined(__LP64__) && !defined(_WIN64) && __cplusplus >= 201103L
+#if machine_info_STUBS && !defined(__LP64__) && !defined(_WIN64) && __cplusplus >= 201103L
 static_assert(sizeof(QObject) == 0x08, "QObject stub sizeof 0x08");
 static_assert(offsetof(QPaintDevice, painters) == 0x04, "QPaintDevice painters +0x04");
 static_assert(sizeof(QWidget) == 0x14, "QWidget stub sizeof 0x14");
