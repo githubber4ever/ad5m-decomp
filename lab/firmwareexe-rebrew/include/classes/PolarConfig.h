@@ -1,6 +1,8 @@
 #ifndef REBREW_SCAFFOLD_POLARCONFIG_H
 #define REBREW_SCAFFOLD_POLARCONFIG_H
 
+// LIBRARY audit 2026-12-15: first-party PolarConfig QDialog
+// scaffold (FUNCTION lane); Qt 4.8.6 DT_NEEDED, zero rows here.
 #include <stdint.h>
 #include <QtGui/QDialog>
 #include <QtCore/QString>

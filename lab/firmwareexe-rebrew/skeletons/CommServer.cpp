@@ -1,5 +1,14 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'CommServer.cpp'
  * Total: 129 funcs (6,104 B), unmatched: 110 funcs */
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0): all 110 VAs here
+// have no toml row. Head 0x00272938.. is std::exception /
+// boost::exception + STL weak (W/T in firmwareExe symtab,
+// e.g. new_allocator::destroy 0x0027bf10 ABSENT) -- LIBRARY
+// candidates via toolchain archives, never FUNCTION.
+// libstdc++.a probe: 5 matched (3 EXACT + 2 RELOC, 170B) all
+// already LIBRARY; libgcc.a/libsupc++.a: 0. Remaining weak
+// STL rows need toml-owner match-lib apply (toml outside
+// this lane); do not hand-tag FUNCTION here.
 
 // ADDRESS: FIRMWAREEXE 0x00272938
 // SYMBOL: _ZNSt9exceptionC2ERKS_

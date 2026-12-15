@@ -1,6 +1,10 @@
 #ifndef REBREW_SCAFFOLD_SHOWCAMERAPICTURE_H
 #define REBREW_SCAFFOLD_SHOWCAMERAPICTURE_H
 
+// LIBRARY audit 2026-12-15: first-party ShowCameraPicture
+// QDialog scaffold (FUNCTION lane); QList/QPair member proofs
+// bind the HEADER only (sizeof asserts below), no LIBRARY
+// FUNCTION rows; Qt 4.8.6 DT_NEEDED. Do not tag LIBRARY.
 #include <stdint.h>
 #include <QtGui/QDialog>
 #include <QtGui/QCheckBox>

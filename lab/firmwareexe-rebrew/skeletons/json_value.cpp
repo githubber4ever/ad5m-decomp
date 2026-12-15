@@ -1,5 +1,16 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'json_value.cpp'
  * Total: 499 funcs (36,088 B), unmatched: 369 funcs */
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0): stock FILE
+// json_value.cpp (AlibabaCloud::OSS::Json, non-PIC) VAs
+// 0x002ad4a8.. have no toml rows (369 here). Upstream
+// third_party/aliyun-oss-cpp-sdk/sdk/src/external/json/
+// jsoncpp.cpp needs -I .../external (json/json.h):
+// -O0 -fno-exceptions -fPIC 1189 matched all LIBRARY, 0 hits
+// here; non-PIC -O0 1096 (1095 LIBRARY + 1 ABSENT 0x002b2534
+// __static_initialization_and_destruction_0ii 64B RELOC --
+// in this skeleton, needs toml-owner apply); -O2/-O3 ~0.
+// Source-backed PIC subset: lib_batch9_oss_jsoncpp.cpp
+// (14 RELOC + 1 EXACT, all LIBRARY). Rest unmatched LIBRARY.
 
 // ADDRESS: FIRMWAREEXE 0x002ad4a8
 // SYMBOL: _ZN4Json5Value13nullSingletonEv

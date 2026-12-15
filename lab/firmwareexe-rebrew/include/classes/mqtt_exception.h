@@ -1,6 +1,9 @@
 #ifndef REBREW_SCAFFOLD_MQTT_EXCEPTION_H
 #define REBREW_SCAFFOLD_MQTT_EXCEPTION_H
 
+// LIBRARY audit 2026-12-15: mirrors third_party/paho.mqtt.cpp
+// v1.2.0 mqtt/exception.h + types.h (LIBRARY lane); template
+// bodies instantiate in match-lib TUs, never first-party rows.
 #include <ostream>
 #include <stdexcept>
 #include <string>

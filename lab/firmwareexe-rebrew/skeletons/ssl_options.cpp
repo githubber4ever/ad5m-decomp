@@ -1,5 +1,15 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'ssl_options.cpp'
  * Total: 25 funcs (4,912 B), unmatched: 8 funcs */
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0): upstream
+// third_party/paho.mqtt.cpp/src/ssl_options.cpp with both -I
+// paths (see connect_options.cpp skeleton): -O2 -std=gnu++11
+// 7 matched (1 EXACT + 6 RELOC, 402B) all LIBRARY;
+// -fno-exceptions fails (mqtt throw). -O0: 91 matched
+// (3102B), 88 LIBRARY + 3 ABSENT weak STL (0x0027be38,
+// 0x0027bf10 destroy, 0x0027bfdc 124B __uninit_copy) needing
+// toml-owner apply. The 8 ctors below (0x0037b8ec..0x0037c6b8)
+// match at no probed grid; unmatched LIBRARY, not FUNCTION.
+// Header: include/classes/mqtt_exception.h.
 
 // ADDRESS: FIRMWAREEXE 0x0037b8ec
 // SYMBOL: _ZN4mqtt11ssl_options8on_errorEPKcjPv

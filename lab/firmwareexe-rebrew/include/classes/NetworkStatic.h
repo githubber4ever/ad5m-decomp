@@ -1,6 +1,8 @@
 #ifndef REBREW_SCAFFOLD_NETWORKSTATIC_H
 #define REBREW_SCAFFOLD_NETWORKSTATIC_H
 
+// LIBRARY audit 2026-12-15: first-party NetworkStatic QDialog
+// scaffold (FUNCTION lane); Qt 4.8.6 DT_NEEDED, zero rows here.
 #include <stdint.h>
 #include <QtGui/QDialog>
 

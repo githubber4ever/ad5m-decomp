@@ -1,6 +1,9 @@
 #ifndef REBREW_SCAFFOLD_HOME_H
 #define REBREW_SCAFFOLD_HOME_H
 
+// LIBRARY audit 2026-12-15: first-party FlashForge capital-Home
+// QDialog scaffold (FUNCTION lane); Qt 4.8.6 bodies are
+// DT_NEEDED, zero rows bound here. Do not tag LIBRARY.
 #include <stdint.h>
 #include <QtGui/QDialog>
 #include <QtGui/QMovie>

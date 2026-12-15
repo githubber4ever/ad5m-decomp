@@ -1,5 +1,11 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'powerSavingModeFile.cpp'
  * Total: 6 funcs (19,396 B), unmatched: 5 funcs */
+// Audit 2026-12-15: first-party FlashForge
+// CPowerSavingModeFile (FUNCTION, not LIBRARY):
+// _GLOBAL__sub_I 0x000377a0 + set/getPowerSavingMode
+// 0x00129314/0x0012b3a8 + ctor/dtor 0x0012af9c/0x0012ae00,
+// no toml rows. No third-party probe touches these VAs;
+// stays unmatched FUNCTION skeleton. Do not match-lib.
 
 // ADDRESS: FIRMWAREEXE 0x000377a0
 // SYMBOL: _GLOBAL__sub_I__Z19PowerSavingModeFilev
