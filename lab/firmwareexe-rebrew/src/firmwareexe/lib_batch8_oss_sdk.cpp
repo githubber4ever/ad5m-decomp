@@ -50,12 +50,12 @@
 // Cohesive single-namespace TU; definitions in firmwareExe .symtab VA order
 // (0x002d7828..0x00371950), grouped under per-class section headers below;
 // class declarations above stay grouped by owner.
-// STT_FILE provenance (cpp_elf_import.py tus): 26 distinct upstream
+// STT_FILE provenance (cpp_elf_import.py tus): 25 distinct upstream
 // TUs -- OssRequest.cc x6, Client.cc x5, SelectObjectRequest.cc x4,
 // GetLiveChannelStatResult.cc x4, GetObjectRequest.cc x2,
 // UploadPartRequest.cc x2, Signer.cc x2, LifecycleRule.cc x2,
 // GetLiveChannelInfoResult.cc x2, GetBucketInventoryConfigurationResult.cc
-// x3, plus 16 singletons (PutObjectRequest, ServiceRequest,
+// x3, plus 15 singletons (PutObjectRequest, ServiceRequest,
 // SetBucketAclRequest, GetObjectByUrlRequest, DeleteObjectsRequest,
 // PutObjectByUrlRequest, RestoreObjectRequest,
 // DeleteObjectVersionsRequest, GeneratePresignedUrlRequest,

@@ -32,6 +32,11 @@
 // ff_batch9_mocNN.cpp - do not fold them in here. All 22 rows
 // share identical -O2 cflags (rebrew-functions.toml); bodies are
 // already grouped by class below with stubs hoisted once.
+// Consolidation (2026-12-15, AUTO_FIX): Config/GetConfigFile/
+// FanRunInfo/VideoNetwork/OssLogUploader decl block moved after
+// the NetworkWifi decl (was before SerialObject, ahead of its
+// body-VA position); decl order now follows body VA order for
+// those clusters. No VA/body/flag moved; rebrew test 22 RELOC.
 // Cross-file split needs `rebrew source rehome` (writes
 // rebrew-functions.toml, outside this lane): re-probed 2026-12-14
 // (rebrew 6.154.0) -- qualified form `0x0004583c=<this file>`
@@ -260,64 +265,6 @@ public:
 // Class declarations (hoisted; bodies below in VA order)
 // ============================================================
 
-class Config {
-public:
-    uint8_t pad0[0xa8];
-    uint64_t m_cmdLastMsgId; // +0xa8
-    Json::Value m_cmdJson;   // +0xb0 (24B -> +0xc8)
-    uint8_t pad1[0x228];     // +0xc8..+0x2f0
-    ffsdk::Mutex m_mutex;    // +0x2f0
-
-    static Config *getInstance();
-    uint64_t getCmdLastMsgId();
-};
-
-class GetConfigFile {
-public:
-    Config *m_cfg;
-    GetConfigFile();
-    ~GetConfigFile();
-};
-
-class FanRunInfo {
-public:
-    // +0x02 chamberFan: evidenced in flashforge_ui.cpp (initFanInfo
-    // clears same set) and ff_batch11_dialogs.cpp
-    // getFanInfo()->chamberFan. +0x04: FanInfo::light in
-    // ff_batch10_net_cloud.cpp (slot tested via getFanInfo()->light);
-    // ff_batch10_ui_core.cpp FanInfoData calls +0x04 ledOn -- same
-    // offset, conflicting name, kept as light (the tested accessor).
-    // Remaining bools have no cross-TU name evidence; ctor clears
-    // all but +0x04/+0x0a.
-    bool b0, b1;
-    bool chamberFan; // +0x02
-    bool b3;
-    bool light; // +0x04 (see note)
-    bool b5, b6, b7, b8, b9;
-    bool tvocFanOn; // +0x0a (b10; flashforge_ui.cpp/serial_object.cpp/
-                    // ff_batch10_o0_sdk_o2.cpp FanRunInfo::tvocFanOn;
-                    // ff_batch10_ui_core.cpp FanInfoData::tvocFanOn at
-                    // +0x05 is a conflicting partial spelling)
-    bool b11;
-    ffsdk::Mutex m_mutex; // +12
-    FanRunInfo();
-    ~FanRunInfo();
-};
-
-class VideoNetwork {
-public:
-    long m_timeout;        // +0
-    pthread_mutex_t m_mtx; // +4
-    VideoNetwork(long timeout);
-    ~VideoNetwork();
-};
-
-class OssLogUploader : public QObject {
-public:
-    OssLogUploader(QObject *parent = 0);
-    virtual ~OssLogUploader();
-};
-
 struct VirtualSdcardInfo {
     bool b0;
     bool b1;
@@ -540,6 +487,65 @@ public:
     uint8_t pad_28[0x38 - 0x28];
     QString m_qstr38; // +0x38 (canonical NetworkWifi.h pair; name unattested)
     void changeUIForWIFIConnected(QString ssid);
+};
+
+
+class Config {
+public:
+    uint8_t pad0[0xa8];
+    uint64_t m_cmdLastMsgId; // +0xa8
+    Json::Value m_cmdJson;   // +0xb0 (24B -> +0xc8)
+    uint8_t pad1[0x228];     // +0xc8..+0x2f0
+    ffsdk::Mutex m_mutex;    // +0x2f0
+
+    static Config *getInstance();
+    uint64_t getCmdLastMsgId();
+};
+
+class GetConfigFile {
+public:
+    Config *m_cfg;
+    GetConfigFile();
+    ~GetConfigFile();
+};
+
+class FanRunInfo {
+public:
+    // +0x02 chamberFan: evidenced in flashforge_ui.cpp (initFanInfo
+    // clears same set) and ff_batch11_dialogs.cpp
+    // getFanInfo()->chamberFan. +0x04: FanInfo::light in
+    // ff_batch10_net_cloud.cpp (slot tested via getFanInfo()->light);
+    // ff_batch10_ui_core.cpp FanInfoData calls +0x04 ledOn -- same
+    // offset, conflicting name, kept as light (the tested accessor).
+    // Remaining bools have no cross-TU name evidence; ctor clears
+    // all but +0x04/+0x0a.
+    bool b0, b1;
+    bool chamberFan; // +0x02
+    bool b3;
+    bool light; // +0x04 (see note)
+    bool b5, b6, b7, b8, b9;
+    bool tvocFanOn; // +0x0a (b10; flashforge_ui.cpp/serial_object.cpp/
+                    // ff_batch10_o0_sdk_o2.cpp FanRunInfo::tvocFanOn;
+                    // ff_batch10_ui_core.cpp FanInfoData::tvocFanOn at
+                    // +0x05 is a conflicting partial spelling)
+    bool b11;
+    ffsdk::Mutex m_mutex; // +12
+    FanRunInfo();
+    ~FanRunInfo();
+};
+
+class VideoNetwork {
+public:
+    long m_timeout;        // +0
+    pthread_mutex_t m_mtx; // +4
+    VideoNetwork(long timeout);
+    ~VideoNetwork();
+};
+
+class OssLogUploader : public QObject {
+public:
+    OssLogUploader(QObject *parent = 0);
+    virtual ~OssLogUploader();
 };
 
 enum Filament_Type {

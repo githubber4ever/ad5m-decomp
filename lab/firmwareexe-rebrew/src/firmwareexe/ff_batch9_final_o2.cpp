@@ -36,14 +36,16 @@
 // Do not merge with -O0 ffsdk/OSS library TUs.
 // Consolidated layout: single -O2 (-std=gnu++11) batch TU; decls
 // grouped by cluster in original-TU order below, bodies in VA order
-// under per-class headers. Consolidation (2026-12-14, AUTO_FIX):
-// MoreInfo cluster is consolidated first in both halves -- its
-// decl block (MoreInfoUi/GetConfigFile/QDialog/MoreInfo + Qt
-// widget stubs) follows the common stubs directly, ahead of the
-// Config/UpdateManager/GlobalApplication/CameraFacade
-// singletons, and its 4 bodies (0x8ca3c..0x90b0c, all STT_FILE
-// moreInfo.cpp, -O2 -std=gnu++11) lead the body block. No VA,
-// body, or flag moved across files.
+// under per-class headers. Consolidation (2026-12-14, AUTO_FIX;
+// decl order completed 2026-12-15): MoreInfo cluster leads the
+// body block (4 bodies 0x8ca3c..0x90b0c, all STT_FILE
+// moreInfo.cpp, -O2 -std=gnu++11) and its decl block
+// (MoreInfoUi/QDialog/MoreInfo + Qt widget stubs) follows the
+// common stubs directly. Config/GetConfigFile decls now sit
+// after the MoreInfo decl (body-VA order; was between MoreInfoUi
+// and MoreInfo), ahead of the UpdateManager/GlobalApplication/
+// CameraFacade singletons. No VA, body, or flag moved across
+// files.
 // STT_FILE provenance (cpp_elf_import.py tus, .symtab/$t ownership):
 // MoreInfo x4 -> moreInfo.cpp (../source/UI/moreInfo.cpp per
 // `rebrew source units`); Config::initWebConsoleInfo ->
@@ -421,12 +423,49 @@ struct MoreInfoUi {
     QPushButton *pidSave;     // +0x1b0 "pidSave" (on_pidSave_clicked setVisible)
 };
 
+// Stock base is QDialog: _ZTI8MoreInfo @0x3d727c (12B, .rodata sec15)
+// bases to _ZTI7QDialog @0x6a17f0; _ZN8MoreInfo16staticMetaObjectE
+// @0x3d6218 (16B) superdata is QDialog's (cf. canonical
+// ff_batch11_moreinfo.cpp). Empty stub adds no data members, so
+// MoreInfo member offsets below (ui +0x14, m_serial +0x18) are unchanged.
+// (QDialog stub now defined above beside QWidget, before
+// WaitMovieDialog; not redefined here.)
+class MoreInfo : public QDialog {
+public:
+    uint8_t pad0[0x0c];
+    MoreInfoUi *ui;         // +0x14
+    SerialObject *m_serial; // +0x18
+    // +0x1c chamber-fan toggle: on_chamberFan_clicked ldrb/strb
+    // [r0,#0x1c] paired with SET_FAN_SPEED FAN=chamber_fan strings;
+    // ctor strb 1 @0x92f5c (ff_batch11_moreinfo.cpp canonical).
+    bool m_chamberFanOn;    // +0x1c
+    // Canonical bool block (ff_batch11_moreinfo.cpp/ff_batch10_ui_core.cpp
+    // MoreInfo; offsets agree across TUs):
+    bool m_extruderHeaterFanOff; // +0x1d
+    bool m_testPin;              // +0x1e
+    bool m_filter0Fan;           // +0x1f
+    bool m_filter1Fan;           // +0x20
+    bool m_pcbFanOn;             // +0x21
+    bool m_field22;              // +0x22 (ctor strb 0 @0x92f6a; unnamed)
+    bool m_xyStop;               // +0x23
+    bool m_zStop;                // +0x24 (flashforge_ui.cpp MoreInfo::m_zStop)
+    uint8_t pad_25[3];           // +0x25..+0x27 (tail pad before m_servoAngle)
+    int m_servoAngle;            // +0x28 (on_servo_clicked; ff_batch11_moreinfo.cpp)
+
+    void updateEnvButtonText();
+    void updateEnvLockButtonText();
+    void on_pidSave_clicked();
+    void on_zStart_clicked();
+};
+
 // --- Config (Config.cpp decl; GetConfigFile/MoreInfo cluster) ---
-// Consolidated 2026-12-15 (AUTO_FIX): full Config decl moved up
-// beside its GetConfigFile holder (pointer member needs no
-// complete type, but the split fwd+late-def was fragmentation);
-// ffsdk::Mutex/<string> precede it. Body stays VA-ordered below
-// (@0xec878, after MoreInfo cluster). No VA/body/flag moved.
+// Consolidated 2026-12-15 (AUTO_FIX): full Config decl beside its
+// GetConfigFile holder (pointer member needs no complete type, but
+// the split fwd+late-def was fragmentation); ffsdk::Mutex/<string>
+// precede it. Decl block now sits after the MoreInfo decl, matching
+// body VA order (MoreInfo bodies @0x8ca3c.. lead, Config body
+// @0xec878 follows); MoreInfo decl needs no Config type (bodies use
+// getConfigFile()->configFile()). No VA/body/flag moved.
 class Config {
 public:
     // Head/tail typed per canonical ff_batch8_config_set.cpp Config
@@ -483,41 +522,6 @@ public:
     Config *configFile();
 };
 extern GetConfigFile *getConfigFile();
-
-// Stock base is QDialog: _ZTI8MoreInfo @0x3d727c (12B, .rodata sec15)
-// bases to _ZTI7QDialog @0x6a17f0; _ZN8MoreInfo16staticMetaObjectE
-// @0x3d6218 (16B) superdata is QDialog's (cf. canonical
-// ff_batch11_moreinfo.cpp). Empty stub adds no data members, so
-// MoreInfo member offsets below (ui +0x14, m_serial +0x18) are unchanged.
-// (QDialog stub now defined above beside QWidget, before
-// WaitMovieDialog; not redefined here.)
-class MoreInfo : public QDialog {
-public:
-    uint8_t pad0[0x0c];
-    MoreInfoUi *ui;         // +0x14
-    SerialObject *m_serial; // +0x18
-    // +0x1c chamber-fan toggle: on_chamberFan_clicked ldrb/strb
-    // [r0,#0x1c] paired with SET_FAN_SPEED FAN=chamber_fan strings;
-    // ctor strb 1 @0x92f5c (ff_batch11_moreinfo.cpp canonical).
-    bool m_chamberFanOn;    // +0x1c
-    // Canonical bool block (ff_batch11_moreinfo.cpp/ff_batch10_ui_core.cpp
-    // MoreInfo; offsets agree across TUs):
-    bool m_extruderHeaterFanOff; // +0x1d
-    bool m_testPin;              // +0x1e
-    bool m_filter0Fan;           // +0x1f
-    bool m_filter1Fan;           // +0x20
-    bool m_pcbFanOn;             // +0x21
-    bool m_field22;              // +0x22 (ctor strb 0 @0x92f6a; unnamed)
-    bool m_xyStop;               // +0x23
-    bool m_zStop;                // +0x24 (flashforge_ui.cpp MoreInfo::m_zStop)
-    uint8_t pad_25[3];           // +0x25..+0x27 (tail pad before m_servoAngle)
-    int m_servoAngle;            // +0x28 (on_servo_clicked; ff_batch11_moreinfo.cpp)
-
-    void updateEnvButtonText();
-    void updateEnvLockButtonText();
-    void on_pidSave_clicked();
-    void on_zStart_clicked();
-};
 
 // --- WeightAdjust (weightAdjust.cpp cluster) ---
 // _ZTI12WeightAdjust @0x3e04dc base _ZTI7QDialog @0x6a17f0;
