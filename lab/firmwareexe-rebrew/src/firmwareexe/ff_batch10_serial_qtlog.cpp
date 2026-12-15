@@ -7,6 +7,9 @@
 // rebrew-functions.toml); static open(path,flags) @0xb3568 needs the staged
 // Qt include + -DQT_NO_EXCEPTIONS flags (qWarning EINTR loop); its toml row
 // is absent, so whole-file test SKIPs it (SIZE/cflags registration pending).
+// Without Qt -I the FF_SERIAL_QT_QDEBUG=0 fallback compiles the EINTR
+// retry without the qWarning() call, so the body is shorter than the
+// 440B stock function -- do not cite the fallback build as a match.
 // Per-VA verify 2026-12-14 (rebrew 6.154.0): rebrew test this file
 // --va 0xb3568 --size 440 with row cflags plus Qt -I paths
 // (../../build/upstream-libs/qt-4.8.6/include{,/QtCore,/QtGui}) ->

@@ -76,15 +76,23 @@
 // `rebrew match-lib --apply`, which writes that toml (outside this
 // TU's writable scope), so no row is recorded from here. Dry-run
 // source-dir probe only; `rebrew test` remains the per-TU verdict.
-// Toolchain archives (same rebrew, --dry-run --archive): libstdc++.a
-// (Linaro 4.9.4) matches 5 rows already LIBRARY-bound (3 EXACT +
-// 2 RELOC, 170B: _ZNSs4_Rep10_M_dispose.part.2/.part.3,
-// _Sp_counted_base::_M_destroy, ctype do_widen/do_narrow); libgcc.a
-// matches 0; libc_nonshared.a matches 5 rows with no toml entry yet
-// (1 EXACT + 4 RELOC, 96B: __libc_csu_init/fini, __stat, __fstat,
-// stat64) -- likewise needs match-lib --apply on the toml. paho/zlib/
-// qrencode/rtmpdump/aliyun third_party submodules are empty in this
-// worktree, so source-dir probes against them cannot run here.
+// Toolchain archives re-verified 2026-12-15 (rebrew 6.154.0,
+// --dry-run --archive, Linaro 4.9.4 under build/toolchains/):
+// libstdc++.a arm-linux-gnueabi/lib/libstdc++.a matches 5 rows
+// already LIBRARY-bound (3 EXACT + 2 RELOC, 170B:
+// _ZNSs4_Rep10_M_dispose.part.2/.part.3,
+// _Sp_counted_base::_M_destroy, ctype do_widen/do_narrow);
+// libgcc.a matches 0 (archive path is lib/gcc/arm-linux-gnueabi/
+// 4.9.4/libgcc.a, not under arm-linux-gnueabi/lib/); libc_nonshared.a
+// matches 5 rows with no toml entry yet (1 EXACT + 4 RELOC, 96B:
+// __libc_csu_init 0x003975d0/fini 0x00397610, __stat 0x00397614,
+// __fstat 0x00397620, stat64 0x0039762c) -- recording them needs
+// match-lib --apply on the toml (outside this TU's writable scope).
+// third_party/* submodules (aliyun-oss-cpp-sdk, paho.mqtt.c/cpp,
+// zlib, libqrencode, rtmpdump, qt) are uninitialized (empty dirs,
+// `git submodule status` leading '-') in this worktree, so
+// --source-dir probes against them cannot run here; staged Qt
+// headers under build/upstream-libs/qt-4.8.6/include do exist.
 
 #include <stdint.h>
 #include <stddef.h>
