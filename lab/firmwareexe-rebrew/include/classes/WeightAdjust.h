@@ -16,7 +16,14 @@ public:
     static const QMetaObject staticMetaObject; // _ZN12WeightAdjust16staticMetaObjectE @0x3e0318 16B .rodata
     // Verified layout (ctor 0x0018a798: ui str +0x14, m_serial
     // str +0x18 from SerialObject::getInstance, word str +0x1c,
-    // QTimer new/ctor/connect/start stored +0x20; sizeof 0x24):
+    // QTimer new/ctor/connect/start stored +0x20; sizeof 0x24).
+    // Ui::WeightAdjust (Ui_WeightAdjust::setupUi @0x18ab4c,
+    // objdump-verified stores+objectNames): +0x00 widget,
+    // +0x04 close, +0x08 label (QLabel; getWeightValue @0x18987c
+    // ldr [ui,#8]), +0x0c H1, +0x10 H2S500, +0x14 H3S200, +0x18
+    // moveUp, +0x1c moveDown, +0x20 Point, +0x24 labelM114
+    // (QLabel; goMove @0x189756 ldr [ui,#36]). Canonical
+    // ff_batch9_final_o2.cpp WeightAdjustUi spells label/labelM114.
     Ui::WeightAdjust *ui;   // +0x14
     SerialObject *m_serial; // +0x18
     float m_zPosition;      // +0x1c (Z: field parsed by goMove @0x1896e0/on_Point_clicked @0x18a098: QString::toFloat @0x314a0 result str [r5,#0x1c] @0x18979c in ff_batch9_final_o2.cpp; zeroed in ctor @0x18a798)

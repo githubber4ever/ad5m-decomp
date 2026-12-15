@@ -33,9 +33,9 @@ public:
     std::string m_gTopic;          // +0x24 "gTopic: "
     std::string m_pTopic;          // +0x28 "pTopic: "
     std::string m_deviceId;        // +0x2c "DeviceID: "
-    std::string m_str_30;          // +0x30 (copied, never logged)
-    std::string m_str_34;          // +0x34 (copied, never logged)
-    std::string m_str_38;          // +0x38 (copied, never logged)
+    std::string m_str_30;          // +0x30 (copied in setRegInfo @0x3e57c / getRegInfo @0x3d50a, never logged; no semantic name evidenced)
+    std::string m_str_34;          // +0x34 (copied in setRegInfo @0x3e588 / getRegInfo @0x3d516, never logged)
+    std::string m_str_38;          // +0x38 (copied in setRegInfo @0x3e594 / getRegInfo @0x3d522, never logged)
     QMutex m_mutex_3c;             // +0x3c (4B lock object)
     QMutex m_mutex_40;             // +0x40 (4B lock object)
     // Local-static singleton: _ZZN11MqttManager11getInstanceEvE8instance

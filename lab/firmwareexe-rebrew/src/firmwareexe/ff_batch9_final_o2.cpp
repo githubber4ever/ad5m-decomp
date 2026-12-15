@@ -438,13 +438,19 @@ public:
 // m_serial +0x18, m_zPosition +0x1c, timer +0x20, sizeof 0x24). This TU
 // spells only the members its bodies touch; QDialog stub above
 // adds no data members, so offsets match MoreInfo's spelling.
-// Ui::WeightAdjust pointer slots per setupUi @0x18ab4c (str
-// [r4,#0x24] is the weight label setText'd in on_Point_clicked).
+// Ui::WeightAdjust slots per Ui_WeightAdjust::setupUi @0x18ab4c
+// (objdump-verified stores [r4,#off] + fromAscii objectNames:
+// +0x00 "widget", +0x04 "close", +0x08 "label", +0x0c "H1",
+// +0x10 "H2S500", +0x14 "H3S200", +0x18 "moveUp", +0x1c "moveDown",
+// +0x20 "Point", +0x24 "labelM114"). getWeightValue @0x18987c
+// ldr [ui,#8]; goMove @0x189756 ldr [ui,#36] -- both
+// QLabel::setText @0x300f8 targets. Only those two slots are
+// dereferenced in this TU; the rest stay pad (offsets unchanged).
 struct WeightAdjustUi {
     uint8_t pad0[0x08];
-    QLabel *weightLabel8; // +0x08 (getWeightValue setText target)
+    QLabel *label; // +0x08 "label" (setupUi @0x18ad74; getWeightValue setText)
     uint8_t pad_c[0x24 - 0x0c];
-    QLabel *weightLabel; // +0x24 (goMove/on_Point setText target)
+    QLabel *labelM114; // +0x24 "labelM114" (setupUi @0x18b324; goMove/on_Point setText)
 };
 
 class WeightAdjust : public QDialog {
@@ -774,7 +780,7 @@ void WeightAdjust::goMove()
     }
     // .rodata @0x3a3164 "M114", @0x3b4a4c "Z:" (verified).
     QString resp = m_serial->sendGcodeCmd("M114", true, API_0, false, false);
-    ui->weightLabel->setText(resp);
+    ui->labelM114->setText(resp);
     m_zPosition = ParseXYZEFField(resp, "Z:").toFloat();
 }
 
@@ -811,7 +817,7 @@ void WeightAdjust::on_Point_clicked()
     m_serial->sendGcodeCmd("G1 Z5 F3000", true, API_0, false, false);
     m_serial->sendGcodeCmd("M400", true, API_0, false, false);
     QString resp = m_serial->sendGcodeCmd("M114", true, API_0, false, false);
-    ui->weightLabel->setText(resp);
+    ui->labelM114->setText(resp);
     m_zPosition = ParseXYZEFField(resp, "Z:").toFloat();
 }
 
