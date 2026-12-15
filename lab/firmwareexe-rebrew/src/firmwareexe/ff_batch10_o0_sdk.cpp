@@ -1070,7 +1070,6 @@ int ffsdk::ZipImpl::compress(void *handle, const std::string &src, const std::st
             isEmptyDir = false;
             ret = compress(handle, dirFile, Utils::combine(dirName, entry->d_name), zipFileName);
         }
-        closedir(dir);
         if (isEmptyDir) {
             ret = compressFile(handle, dirFile, dirName + "/", "", true);
         }
