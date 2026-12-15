@@ -91,7 +91,12 @@ class int_message : public message {
 public:
     int64_t _v; // +0x08 (ldrd [r0,#8] @0x16af74)
     int_message(int64_t v) : message(flag_integer), _v(v) {}
-    virtual ~int_message();
+    // noinline on the declaration keeps _M_dispose opaque (12B
+    // vptr+4 tail call @0x16afe4, as in stock PolarClient TU where
+    // this dtor is external); the out-of-line body below is still
+    // 2B D1/D2 + 12B D0. Attribute on the definition alone does
+    // not stop devirtualized delete in _M_dispose (verified).
+    __attribute__((noinline)) virtual ~int_message();
     virtual int64_t get_int() const;
     virtual double get_double() const;
 };
@@ -100,7 +105,7 @@ class double_message : public message {
 public:
     double _v; // +0x08 (ldrd [r0,#8] @0x16af88)
     double_message(double v) : message(flag_double), _v(v) {}
-    virtual ~double_message();
+    __attribute__((noinline)) virtual ~double_message(); // see int_message
     virtual double get_double() const;
 };
 
@@ -221,10 +226,11 @@ ssio::int_message::~int_message() {}
 // SYMBOL: _ZNSt15_Sp_counted_ptrIPN4ssio11int_messageELN9__gnu_cxx12_Lock_policyE2EED0Ev
 // ADDRESS: FIRMWAREEXE 0x0016b060
 // SYMBOL: _ZNSt15_Sp_counted_ptrIPN4ssio11int_messageELN9__gnu_cxx12_Lock_policyE2EE10_M_destroyEv
-// NOTE: _M_dispose @0x16afe4 (12B) intentionally unanchored:
-// with the dtor defined here GCC devirtualizes delete to
-// _ZdlPv (28B dispose vs stock 12B vptr+4 tail call, opaque
-// dtor in stock TU). Gets EXACT/RELOC for remaining slots.
+// _M_dispose @0x16afe4 (12B, EXACT via rebrew test --va --size 12
+// --no-promote): noinline dtor declaration above keeps delete
+// opaque (vptr+4 tail call), matching stock; unanchored pending
+// toml SIZE registration (no row yet, anchoring breaks default
+// file test with Invalid SIZE: 0).
 std::shared_ptr<ssio::int_message> make_int_message_helper(int64_t v) {
     return std::shared_ptr<int_message>(new int_message(v));
 }
@@ -249,6 +255,8 @@ double ssio::int_message::get_double() const {
 // SYMBOL: _ZN4ssio14double_messageD0Ev
 ssio::double_message::~double_message() {}
 
+// _M_dispose @0x16afd4 (12B, EXACT via rebrew test --va --size 12):
+// unanchored pending toml SIZE registration (no row yet).
 // ADDRESS: FIRMWAREEXE 0x0016afe0
 // SYMBOL: _ZNSt15_Sp_counted_ptrIPN4ssio14double_messageELN9__gnu_cxx12_Lock_policyE2EE14_M_get_deleterERKSt9type_info
 // ADDRESS: FIRMWAREEXE 0x0016b040
@@ -273,6 +281,13 @@ double ssio::double_message::get_double() const {
 // SYMBOL: _ZN4ssio14string_messageD0Ev
 inline ssio::string_message::~string_message() {}
 
+// _M_dispose @0x16afc4 (12B stock vptr+4 opaque tail call)
+// intentionally unanchored: inline dtor above (required for
+// 108B D0) devirtualizes delete here (132B push{r4,lr} body);
+// noinline-on-declaration breaks inline D1/D0 emission and
+// explicit instantiation before the definition is re-inlined
+// by whole-TU IPA (both verified) -- hard candidate for
+// firmwareexe-near-miss-and-exact (needs opaque-dtor TU split).
 // ADDRESS: FIRMWAREEXE 0x0016afd0
 // SYMBOL: _ZNSt15_Sp_counted_ptrIPN4ssio14string_messageELN9__gnu_cxx12_Lock_policyE2EE14_M_get_deleterERKSt9type_info
 // ADDRESS: FIRMWAREEXE 0x0016b02c
