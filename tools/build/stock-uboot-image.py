@@ -105,7 +105,12 @@ def pack(core, dtb, reference):
 def read(path):
     if path.stat().st_size > BOOT_SLOT_SIZE:
         raise ValueError('AD5M U-Boot input exceeds its four-MiB boot slot')
-    return path.read_bytes()
+    data = path.read_bytes()
+    # Re-check after reading: the stat above is a TOCTOU race if the
+    # file grows between the two calls.
+    if len(data) > BOOT_SLOT_SIZE:
+        raise ValueError('AD5M U-Boot input exceeds its four-MiB boot slot')
+    return data
 
 
 if __name__ == '__main__':
