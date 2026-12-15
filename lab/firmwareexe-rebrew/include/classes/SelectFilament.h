@@ -64,6 +64,10 @@ public:
     int m_temp;           // +0x18
     Filament_Type m_type; // +0x1c
     SelectFilament(QWidget *parent = 0);
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual ~SelectFilament();
     void confirmType(Filament_Type type, int temp);
     void chooseFilamentFinished(Filament_Type t);
     void on_btnPLA_clicked();

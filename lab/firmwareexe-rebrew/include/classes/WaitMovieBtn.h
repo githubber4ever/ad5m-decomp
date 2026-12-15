@@ -61,6 +61,10 @@ public:
     bool m_zero24; // +0x24
     bool m_zero25; // +0x25
     WaitMovieBtn(QString text, QWidget *parent = 0);
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual ~WaitMovieBtn();
     void setLabelText(QString text);
     void on_close_clicked();
     // --- Qt4 slots (staticMetaObject) ---

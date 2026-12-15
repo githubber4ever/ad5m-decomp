@@ -35,6 +35,12 @@ public:
     CloudDecompressingDialog(QWidget *parent = 0);
     static void showDialog();
     static void closeDialog();
+    // Stock slots 0-4 are moc virtuals (vtable comments below);
+    // declared-only here, bodies live in moc TUs.
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual ~CloudDecompressingDialog();
     // --- Virtual table slots ---
     // slot[ 0] @ 0x002722b8: CloudDecompressingDialog::metaObject() const
     // slot[ 1] @ 0x002722cc: CloudDecompressingDialog::qt_metacast(char const*)

@@ -43,6 +43,10 @@ public:
     QString maintenanceText;    // +0x18 (4B d-pointer)
     Enum_Maintenance_Page page; // +0x1c
     MaintenanceDialog(QWidget *parent = 0);
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual ~MaintenanceDialog();
     void setMaintenanceText(Enum_Maintenance_Page p);
     void on_next_clicked();
     void on_close_clicked();

@@ -478,6 +478,16 @@ void HotPlug::slot_mountfailed()
 // PreBuild
 // ============================================================
 
+// Canonical ShowFilesFromWhere (include/classes/ShowFileList.h /
+// PreBuild.h guarded enum; ff_batch10_ui_core.cpp staged value):
+// SHOW_FILES_LOCAL attested there, other enumerators unattested.
+#ifndef REBREW_SHOW_FILES_FROM_WHERE_DEFINED
+#define REBREW_SHOW_FILES_FROM_WHERE_DEFINED 1
+enum ShowFilesFromWhere {
+    SHOW_FILES_LOCAL = 1
+};
+#endif
+
 class SerialObject;
 
 struct Ui_PreBuild {
@@ -531,7 +541,7 @@ public:
     // @0x9b04c/@0x9b060. Typed spellings replace pad_18/pad_20 at
     // identical offsets/sizes; no body in this TU touches them,
     // so codegen is unchanged.
-    int m_fromWhere;               // +0x18 (ctor arg1; canonical PreBuild.h types it ShowFilesFromWhere, same 4B width)
+    ShowFilesFromWhere m_fromWhere; // +0x18 (ctor arg1; canonical PreBuild.h type, same 4B width)
     QString m_filePath;              // +0x1c
     QString m_qstr20;                // +0x20
     QString m_qstr24;                // +0x24
@@ -731,7 +741,7 @@ public:
     QList<QPair<QString, QString> > m_pairList; // +0x18 (4B)
     QList<QString> m_strList1c;            // +0x1c (4B)
     std::vector<ffsdk::FileInfo> m_queue; // +0x20
-    int m_fromWhere;               // +0x2c (canonical ShowFileList.h types it ShowFilesFromWhere, same 4B width; body assigns int 1)
+    ShowFilesFromWhere m_fromWhere; // +0x2c (canonical ShowFileList.h type, same 4B width)
     uint8_t pad_30[2];                    // +0x30
     bool m_bSubDir;                       // +0x32
     bool m_bPreBuildCopy;                 // +0x33
@@ -853,7 +863,7 @@ void ShowFileList::initLocalFileWidget()
 {
     ui->local->setStyleSheet("background-image: url(:/res/icon/build/local_c.png);border:0px;background-color: #3E3E3E;border-bottom:2px solid #328DF8;");
     ui->usb->setStyleSheet("background-image: url(:/res/icon/build/usb.png);background-color: #3E3E3E;border:0px;border-bottom:2px solid rgb(85, 87, 83);");
-    m_fromWhere = 1;
+    m_fromWhere = SHOW_FILES_LOCAL;
     m_bSubDir = false;
     m_curPath = "";
     initSearchFileList();
@@ -965,17 +975,20 @@ public:
     // Ui_NetworkWifi::setupUi (0xe3acc) stores objectName "widgetPage"
     // at ui+0x14; hideOneLableDialog (0xdf9fc) loads [this+0x14] then
     // [ui+0x14] and calls setVisible (vtable +0x34).
-    struct Ui {
+    struct Ui_NetworkWifi {
         uint8_t pad_00[0x14];
-        QWidget *widgetPage; // +0x14 (was w14)
+        QWidget *widgetPage; // +0x14 (setupUi objectName @0xe3acc)
     };
-    Ui *ui;             // +0x14 (QWidget base is 0x14 bytes here:
+    Ui_NetworkWifi *ui; // +0x14 (QWidget base is 0x14 bytes here:
                         // vptr/d-ptr + pad as in sibling stub classes)
-    uint8_t pad_18[0x24 - 0x18];
-    // +0x18/+0x1c: two QString members per ctor @0xdd068 (stores
-    // QStringData singleton ptr + refcount++). Kept as pad: real
-    // QString here regresses hideOneLableDialog to NEAR_MATCHING
-    // 92/94B (extra cleanup), verified by rebrew test.
+    // Canonical NetworkWifi.h: QList<WifiInfo*> lists at +0x18/+0x1c
+    // (dtor @0xe180c QList<WifiInfo*>D1 on both; ctor QListData
+    // shared_null stores @0xdd068/@0xdd07c). Former pad also recorded
+    // two QString members per ctor @0xdd068; real QString regressed
+    // hideOneLableDialog (verified), QList spelling is dtor-evidenced.
+    QList<WIFINAMESPACE::WifiInfo *> m_wifiInfoList18; // +0x18 (4B)
+    QList<WIFINAMESPACE::WifiInfo *> m_wifiInfoList1c; // +0x1c (4B)
+    uint8_t pad_20[0x24 - 0x20];
     // NetworkWifi ctor (0xdd038) stores Config::getWifiStationStatus()
     // here (dd41c/dd4fe) and 1 when that status is 0; hideOneLableDialog
     // and getWifiScanResult (0xe1be4) bail when it == 1. Named after
@@ -1890,7 +1903,13 @@ public:
     static const QMetaObject staticMetaObject;
     bool m_stop;                     // +0x08
     volatile bool m_mqttOnline;      // +0x09
-    uint8_t pad_0a[0x14 - 0x0a];
+    // Canonical HttpCmdManager.h slots (ctor @0x001d5a40): pthread_t
+    // m_thread +0x0c, m_threadStarted +0x10; same span as former
+    // pad_0a, untouched by bodies here, codegen unchanged.
+    uint8_t pad_0a[0x0c - 0x0a];
+    pthread_t m_thread;              // +0x0c
+    bool m_threadStarted;            // +0x10
+    uint8_t pad_11[0x14 - 0x11];
     QMutex m_mutex;                  // +0x14
 
     bool isMqttOnline();
@@ -1900,6 +1919,7 @@ public:
 typedef char HttpCmdManager_stop_at_0x08[__builtin_offsetof(HttpCmdManager, m_stop) == 0x08 ? 1 : -1];
 typedef char HttpCmdManager_mqtt_at_0x09[__builtin_offsetof(HttpCmdManager, m_mqttOnline) == 0x09 ? 1 : -1];
 typedef char HttpCmdManager_mutex_at_0x14[__builtin_offsetof(HttpCmdManager, m_mutex) == 0x14 ? 1 : -1];
+typedef char HttpCmdManager_thread_at_0x0c[__builtin_offsetof(HttpCmdManager, m_thread) == 0x0c ? 1 : -1];
 
 // --- HttpCmdManager body (HttpCmdManager.cpp, 0x001d58e0) ---
 // ADDRESS: FIRMWAREEXE 0x001d58e0
