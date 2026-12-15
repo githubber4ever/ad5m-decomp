@@ -1019,14 +1019,15 @@ int ffsdk::ZipImpl::compress(const std::string &src, const std::string &dst, con
 
 // ADDRESS: FIRMWAREEXE 0x0027c554
 // SYMBOL: _ZN5ffsdk7ZipImpl8compressEPvRKSsS3_S3_
-// Near-match (SIZE_MISMATCH, 1068B vs stock 1074B; re-verified
-// `--no-promote` --va 0x27c554): FILE-branch compressFile args are
-// (handle, file, name) per stock call regs (r2=file@+0x1c,
-// r3=name@+0x18); loop/empty temps are inlined so -O0 slots land
-// on stock (path@+0x20, file@+0x1c, name@+0x18, dirFile@+0x14,
-// dirName@+0x10). Remaining gap is EH landing pads for the stock
-// entryName/sub/emptyDir/emptyPassword locals; do not re-add them
-// (each shifts the five slots +4B and regresses to ~58%).
+// Near-match: FILE-branch compressFile args are (handle, file,
+// name) per stock call regs (r2=file@+0x1c, r3=name@+0x18); loop/
+// empty temps are inlined so -O0 slots land on stock (path@+0x20,
+// file@+0x1c, name@+0x18, dirFile@+0x14, dirName@+0x10). Stock
+// empty-dir compressFile is (handle, dirFile, dirName+"/", "",
+// true). Verified variants: bare `return -1` + no closedir
+// drops to 524 matched; named sub/emptyDir locals drop to
+// 631. Stock EH cleanup (r5 state, _Unwind_Resume tail)
+// unreachable with inlined temps.
 int ffsdk::ZipImpl::compress(void *handle, const std::string &src, const std::string &filename, const std::string &zipFileName)
 {
     if (handle == 0) {
@@ -1071,7 +1072,7 @@ int ffsdk::ZipImpl::compress(void *handle, const std::string &src, const std::st
         }
         closedir(dir);
         if (isEmptyDir) {
-            ret = compressFile(handle, dirFile + "/", dirName, "", true);
+            ret = compressFile(handle, dirFile, dirName + "/", "", true);
         }
         }
         return ret;

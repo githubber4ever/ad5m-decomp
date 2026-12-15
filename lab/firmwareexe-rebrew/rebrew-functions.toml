@@ -245087,8 +245087,9 @@ size = 1074
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O0 -std=gnu++11"
 status = "SIZE_MISMATCH"
 similarity = 58.411843
-updated_by = "test"
-updated_at = "2026-12-14T20:56:20+00:00"
+updated_by = "blocker"
+updated_at = "2026-12-15T02:19:15+00:00"
+blocker = "stock EH cleanup: r5 state (movs r5,#0 after opendir-fail return -1 in r4; movs r5,#1 before dirFile cleanup; cmp r5,#1/beq chains) + no closedir + _Unwind_Resume tail instead of pop; inlined temps required for slot layout path@+0x20/file@+0x1c/name@+0x18/dirFile@+0x14/dirName@+0x10"
 
 ["FIRMWAREEXE.0x0027c554".verification]
 source_hash = "a053cd04efb8a7eb6757771ac529ff8b8765e46eecaea8cfcf7754d6ead32dbe"
