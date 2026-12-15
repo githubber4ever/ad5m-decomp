@@ -237,6 +237,12 @@ public:
     // @0xb2ed0 in ff_batch9_dtors_extra.cpp).
     static int open(const char *path, int flags);
     int open();
+    // _ZN6Serial4readEiPvj (0xb31e8, 448B) / _ZN6Serial5writeEiPKvj
+    // (0xb33a8, 448B): static ::read/::write wrappers, EINTR retry
+    // with qWarning() << fn << "IOBase: <op> interrupted, <op> again"
+    // (strings @0x3a71fc/@0x3a724c read, @0x3a7208/@0x3a7274 write).
+    static ssize_t read(int fd, void *buf, size_t count);
+    static ssize_t write(int fd, const void *buf, size_t count);
     // Sole Qt4 signal per SMO above (signalCount=1, method flags
     // 0x05): _ZN6Serial11sig_bedMeshE7QString @0x00268d44 (30B),
     // definition owned by moc_ui_signals.cpp. Declared-only here
@@ -259,6 +265,42 @@ Serial::Serial(const std::string &dev, const std::string &s2, const std::string 
     m_buf = new char[m_bufSize];
     m_fdSet0 = 5;
     m_fdSet1 = 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x000b31e8
+// SYMBOL: _ZN6Serial4readEiPvj
+ssize_t Serial::read(int fd, void *buf, size_t count)
+{
+#if FF_SERIAL_QT_QDEBUG
+    static const char fn[] = "read";
+#endif
+    while (1) {
+        ssize_t ret = ::read(fd, buf, count);
+        if (ret >= 0 || errno != EINTR) {
+            return ret;
+        }
+#if FF_SERIAL_QT_QDEBUG
+        qWarning() << fn << "IOBase: read interrupted, read again";
+#endif
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x000b33a8
+// SYMBOL: _ZN6Serial5writeEiPKvj
+ssize_t Serial::write(int fd, const void *buf, size_t count)
+{
+#if FF_SERIAL_QT_QDEBUG
+    static const char fn[] = "write";
+#endif
+    while (1) {
+        ssize_t ret = ::write(fd, buf, count);
+        if (ret >= 0 || errno != EINTR) {
+            return ret;
+        }
+#if FF_SERIAL_QT_QDEBUG
+        qWarning() << fn << "IOBase: write interrupted, write again";
+#endif
+    }
 }
 
 // ADDRESS: FIRMWAREEXE 0x000b3568
