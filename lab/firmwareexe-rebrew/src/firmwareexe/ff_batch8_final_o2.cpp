@@ -153,15 +153,120 @@ public:
 
 class QString {
 public:
-    void *d;
-    // Non-trivial (declared dtor, no definition here) so
-    // DatetimeToString's QString return uses the hidden-pointer
-    // AAPCS form of stock; ctor via fromAscii_helper matches the
-    // stock tail (_ZN7QString16fromAscii_helperEPKci @0x2fce4 PLT).
-    ~QString();
+    // Data layout per qstring.h (ref first); shared_null is the
+    // real Qt symbol (_ZN7QString11shared_nullE @0x6a1598 .bss).
+    // Default/copy ctors inline the QBasicAtomicInt ref() loop
+    // exactly as the canonical stubs (ff_batch9_config_str.cpp /
+    // ff_batch10_small.cpp) -- required so the DownLoadFile
+    // ctor/dtor QDebug Stream buffer inits byte-match stock
+    // (shared_null store + ldrex/add.w/strex/teq loop).
+    struct Data {
+        int ref;
+        int alloc, size;
+        unsigned short *data;
+        unsigned short clean : 1;
+        unsigned short simpletext : 1;
+        unsigned short righttoleft : 1;
+        unsigned short asciiCache : 1;
+        unsigned short capacity : 1;
+        unsigned short reserved : 11;
+        unsigned short array[1];
+        __attribute__((always_inline)) inline bool deref() {
+            register int newValue;
+            register int result;
+            asm volatile("0:\n"
+                         "ldrex %[newValue], [%[_q_value]]\n"
+                         "sub %[newValue], %[newValue], #1\n"
+                         "strex %[result], %[newValue], [%[_q_value]]\n"
+                         "teq %[result], #0\n"
+                         "bne 0b\n"
+                         : [newValue] "=&r" (newValue),
+                           [result] "=&r" (result),
+                           "+m" (ref)
+                         : [_q_value] "r" (&ref)
+                         : "cc", "memory");
+            return newValue != 0;
+        }
+        inline void ref_atomic() {
+            register int newValue;
+            register int result;
+            asm volatile("0:\n"
+                         "ldrex %[newValue], [%[_q_value]]\n"
+                         "add %[newValue], %[newValue], #1\n"
+                         "strex %[result], %[newValue], [%[_q_value]]\n"
+                         "teq %[result], #0\n"
+                         "bne 0b\n"
+                         : [newValue] "=&r" (newValue),
+                           [result] "=&r" (result),
+                           "+m" (ref)
+                         : [_q_value] "r" (&ref)
+                         : "cc", "memory");
+            (void)newValue;
+        }
+    };
+    static Data shared_null;
+    Data *d;
+    QString() : d(&shared_null) { d->ref_atomic(); }
+    QString(const QString &o) : d(o.d) { d->ref_atomic(); }
+    // Inline dtor verbatim from canonical stub (ff_batch10_small):
+    // inlines the atomic deref loop in qDebug mainlines as in
+    // stock; DatetimeToString's return still uses hidden-pointer
+    // form (non-trivial dtor either way).
+    ~QString() { if (!d->deref()) free(d); }
+    static void free(Data *data);
     static void *fromAscii_helper(const char *str, int size);
-    QString(const char *s) : d(fromAscii_helper(s, -1)) {}
+    static QString fromAscii(const char *str, int size = -1);
+    QString(const char *s) : d(reinterpret_cast<Data *>(fromAscii_helper(s, -1))) {}
 };
+
+class QIODevice {
+public:
+    enum OpenModeFlag { NotOpen = 0x0000, ReadOnly = 0x0001, WriteOnly = 0x0002,
+        ReadWrite = ReadOnly | WriteOnly, Append = 0x0004, Truncate = 0x0008,
+        Text = 0x0010, Unbuffered = 0x0020 };
+    typedef QFlags<OpenModeFlag> OpenMode;
+};
+
+class QTextStreamPrivate;
+class QTextStream {
+    QTextStreamPrivate *d_ptr;
+public:
+    QTextStream(QString *string, QFlags<QIODevice::OpenModeFlag> openMode);
+    virtual ~QTextStream();
+    QTextStream &operator<<(const QString &string);
+    QTextStream &operator<<(char c);
+    QTextStream &operator<<(int i);
+    QTextStream &operator<<(const char *c);
+};
+
+enum QtMsgType { QtDebugMsg, QtWarningMsg, QtCriticalMsg, QtFatalMsg, QtSystemMsg };
+
+// QDebug stub adapted from ff_batch10_small.cpp canonical (plain
+// inline Stream ctor + operators): the
+// DownLoadFile ctor/dtor qDebug() statements inline it exactly
+// as in stock (operator new(24) + Stream init in-line).
+class QDebug {
+    struct Stream {
+        __attribute__((always_inline)) Stream(QtMsgType t) : ts(&buffer, QIODevice::WriteOnly), ref(1), type(t), space(true), message_output(true) {}
+        QTextStream ts;
+        QString buffer;
+        int ref;
+        QtMsgType type;
+        bool space;
+        bool message_output;
+    } *stream;
+public:
+    inline QDebug(QtMsgType t) : stream(new Stream(t)) {}
+    // Inline dtor verbatim from real qdebug.h: stock DownLoadFile
+    // ctor/dtor inline the Stream refcount dec + conditional
+    // delete in the mainline (16c2e4/16c30c) and EH landings.
+    ~QDebug() { if (!--stream->ref) delete stream; }
+    inline QDebug &maybeSpace() { if (stream->space) stream->ts << ' '; return *this; }
+    inline QDebug &operator<<(const char *t) { stream->ts << QString::fromAscii(t); return maybeSpace(); }
+    inline QDebug &operator<<(bool t) { stream->ts << (t ? "true" : "false"); return maybeSpace(); }
+    inline QDebug &operator<<(int t) { stream->ts << t; return maybeSpace(); }
+};
+inline QDebug qDebug() { return QDebug(QtDebugMsg); }
 
 template <typename T1, typename T2>
 class QPair {
@@ -630,16 +735,43 @@ public:
     // getTimeout/setTimeoutEl mangling.
     long m_timeout;       // +0x00
     long m_connectTime;   // +0x04
-    // Mutex pair per ff_batch7_net.cpp canonical (ctor @0x16c21c
-    // pthread_mutex_init at +8/+0x20; get/set bodies lock +8/+0x20
-    // via direct pthread_mutex_lock, so typed pthread_mutex_t, not
-    // ffsdk::Mutex). Unaccessed by downloadSaveToStr here, so
-    // codegen-neutral in this TU.
+    // Mutex trio per stock ctor @0x16c21c (pthread_mutex_init at
+    // +8/+0x20/+0x38) and dtor @0x16c088 (pthread_mutex_destroy at
+    // the same three offsets); get/set bodies lock +8/+0x20 via
+    // direct pthread_mutex_lock, so typed pthread_mutex_t, not
+    // ffsdk::Mutex. The third mutex (+0x38) and the bool store at
+    // +0x50 (strb.w 0 @0x16c22c in ctor) extend sizeof to 0x54;
+    // unaccessed by downloadSaveToStr, so codegen-neutral there.
     pthread_mutex_t m_timeoutMtx;  // +0x08 (24B)
     pthread_mutex_t m_connectMtx;  // +0x20 (24B)
+    pthread_mutex_t m_fileMtx;     // +0x38 (24B)
+    bool m_flag50;                 // +0x50
+    DownLoadFile(long timeout, long connectTime);
+    ~DownLoadFile();
     static size_t write_func_buf(void *ptr, size_t size, size_t nmemb, void *userdata);
     int downloadSaveToStr(const char *url, char *out);
 };
+
+// ADDRESS: FIRMWAREEXE 0x0016c088
+// SYMBOL: _ZN12DownLoadFileD1Ev
+DownLoadFile::~DownLoadFile()
+{
+    qDebug() << "../source/common/DownLoadFile.cpp" << __func__;
+    pthread_mutex_destroy(&m_timeoutMtx);
+    pthread_mutex_destroy(&m_connectMtx);
+    pthread_mutex_destroy(&m_fileMtx);
+}
+
+// ADDRESS: FIRMWAREEXE 0x0016c21c
+// SYMBOL: _ZN12DownLoadFileC1Ell
+DownLoadFile::DownLoadFile(long timeout, long connectTime)
+    : m_timeout(timeout), m_connectTime(connectTime), m_flag50(false)
+{
+    qDebug() << "../source/common/DownLoadFile.cpp" << __func__;
+    pthread_mutex_init(&m_timeoutMtx, 0);
+    pthread_mutex_init(&m_connectMtx, 0);
+    pthread_mutex_init(&m_fileMtx, 0);
+}
 
 // ADDRESS: FIRMWAREEXE 0x0016be24
 // SYMBOL: _ZN12DownLoadFile17downloadSaveToStrEPKcPc
