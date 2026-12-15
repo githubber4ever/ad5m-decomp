@@ -169,6 +169,8 @@ void FlashConfig::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id,
     }
     (void)_a;
 }
+// qt_metacall below: unanchored slot-order duplicate of moc_metacall.cpp
+// (same shape as OrcaServer moc block in orca_server.cpp; no toml row here).
 int FlashConfig::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QWidget::qt_metacall(_c, _id, _a);

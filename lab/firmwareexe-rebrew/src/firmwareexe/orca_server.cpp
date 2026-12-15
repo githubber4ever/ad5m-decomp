@@ -21,6 +21,10 @@
 // 4.8.6 template (Qt is DT_NEEDED).
 // Qt 4.8.6 is
 // DT_NEEDED; no Qt library rows in this TU.
+// Consolidation re-verified 2026-12-15: impl cluster (0x1e7fdc..
+// 0x1e82d8) and moc cluster (0x270378..0x2714d8) stay in this one
+// class-owned TU (-O2 both, toml-verified); splitting moc_* rows
+// to ff_batch9_moc03.cpp needs toml rehome (outside lane scope).
 #include <stdint.h>
 #include <string.h>
 #include <pthread.h>

@@ -72,6 +72,7 @@
 // pass; toolchain archives + staged Qt headers above are the
 // verified evidence.
 
+// zlib cluster 1/2 (crc32.c TU, -O2): crc_table + get_crc_table @0x002a3548 below.
 extern unsigned long adler32_z(unsigned long adler, const unsigned char *buf, size_t len);
 
 // crc_table @0x61286c, .rodata idx15, 8192B OBJECT LOCAL (8x256 slicing-by-8
@@ -598,6 +599,7 @@ const uint32_t *get_crc_table(void)
     return crc_table;
 }
 
+// zlib cluster 2/2 (adler32.c TU, -O2): adler32 tail-jmp @0x002a6518 below.
 // ADDRESS: FIRMWAREEXE 0x002a6518
 // SYMBOL: adler32
 unsigned long adler32(unsigned long adler, const unsigned char *buf, size_t len)

@@ -27,6 +27,7 @@ struct CameraRun {
 #if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
 typedef char CameraRun_size_must_be_0x08[sizeof(CameraRun) == 0x08 ? 1 : -1];
 #endif
+// cluster 1/3 CameraRun TU (ctor @0xf8378, ff_batch8_ui_dialogs.cpp):
 // ADDRESS: FIRMWAREEXE 0x000f83bc
 // SYMBOL: _ZN9CameraRunD1Ev
 CameraRun::~CameraRun() {}
@@ -92,6 +93,7 @@ struct PrinterStatus {
 #if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
 typedef char PrinterStatus_size_must_be_0x90[sizeof(PrinterStatus) == 0x90 ? 1 : -1];
 #endif
+// cluster 2/3 PrinterStatus TU (StatusDetail D1 @0x10abf0, ff_batch8_structs.cpp):
 // ADDRESS: FIRMWAREEXE 0x0010afb4
 // SYMBOL: _ZN13PrinterStatusD1Ev
 PrinterStatus::~PrinterStatus() {}
@@ -120,6 +122,7 @@ struct AppPrintingInfo {
 #if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
 typedef char AppPrintingInfo_size_must_be_0x54[sizeof(AppPrintingInfo) == 0x54 ? 1 : -1];
 #endif
+// cluster 3/3 AppPrintingInfo TU (AppRegInfo ctor @0x1d161c, ff_batch10_net_cloud.cpp):
 // ADDRESS: FIRMWAREEXE 0x001d19e8
 // SYMBOL: _ZN15AppPrintingInfoD1Ev
 AppPrintingInfo::~AppPrintingInfo() {}

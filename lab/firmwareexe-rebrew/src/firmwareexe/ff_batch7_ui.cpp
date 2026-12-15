@@ -72,6 +72,10 @@ class QDialog : public QWidget {
 // and no new file are taken; `rebrew test
 // src/firmwareexe/ff_batch7_ui.cpp --no-promote` re-confirms
 // 52/52 anchored bodies with zero duplicate VAs.
+// Consolidation 2026-12-15 (in-TU): MainWindow/QMainWindow sole-owner
+// decl for GlobalApplication::onTimeOut @0x001a9ce4 now sits directly
+// above its cluster (was above the QApplication chain); no VA moved,
+// decls-only reorder, toml unchanged.
 // Attribution: first-party UI slots (not library rows). All 52
 // anchored bodies are kind="FUNCTION" bound to this file in
 // rebrew-functions.toml (48 RELOC + 2 EXACT, 296B, plus
@@ -662,25 +666,6 @@ void MaintenanceDialog::on_previous_clicked()
     setMaintenanceText(MAINT_PAGE_0);
 }
 
-// Binary base: _ZTI10MainWindow @0x3d47fc (12B) word2=_ZTI11QMainWindow
-// @0x6a12f8; SMO _ZN10MainWindow16staticMetaObjectE @0x3d2c20
-// (.rodata, 16B) super _ZN11QMainWindow16staticMetaObjectE
-// @0x6a1260. SMO words = {0x6a1260, stringdata 0x3d2c30,
-// data 0x3d3c0c, extradata 0x3d4908}. Pointer-only use here
-// (onTimeOut loads the singleton then
-// direct-calls lowerLcdDisplay), so modelling the QMainWindow chain
-// adds no member/codegen and matches ff_batch8_singletons.cpp.
-class QMainWindow : public QWidget {
-};
-class MainWindow : public QMainWindow {
-public:
-    void lowerLcdDisplay();
-    // _ZN10MainWindow14instMainWindowE @0x006a1878 size 4 .bss (symtab);
-    // no g_mainWindow symbol exists. onTimeOut loads 0x6a1878 then calls
-    // lowerLcdDisplay (objdump 0x1a9ce4).
-    static MainWindow *instMainWindow;
-};
-
 // Qt 4.8.6: QApplication : public QCoreApplication : public QObject
 // (third_party/qt qapplication.h:99; QCoreApplication/QObject typeinfo
 // UND in firmwareExe, from libQtCore; _ZTI17GlobalApplication base
@@ -705,6 +690,25 @@ class QCoreApplication : public QObject {
 
 class QApplication : public QCoreApplication {
 };
+// Binary base: _ZTI10MainWindow @0x3d47fc (12B) word2=_ZTI11QMainWindow
+// @0x6a12f8; SMO _ZN10MainWindow16staticMetaObjectE @0x3d2c20
+// (.rodata, 16B) super _ZN11QMainWindow16staticMetaObjectE
+// @0x6a1260. SMO words = {0x6a1260, stringdata 0x3d2c30,
+// data 0x3d3c0c, extradata 0x3d4908}. Pointer-only use here
+// (onTimeOut loads the singleton then
+// direct-calls lowerLcdDisplay), so modelling the QMainWindow chain
+// adds no member/codegen and matches ff_batch8_singletons.cpp.
+class QMainWindow : public QWidget {
+};
+class MainWindow : public QMainWindow {
+public:
+    void lowerLcdDisplay();
+    // _ZN10MainWindow14instMainWindowE @0x006a1878 size 4 .bss (symtab);
+    // no g_mainWindow symbol exists. onTimeOut loads 0x6a1878 then calls
+    // lowerLcdDisplay (objdump 0x1a9ce4).
+    static MainWindow *instMainWindow;
+};
+
 // _ZTI17GlobalApplication @0x3e32f4 base _ZTI12QApplication; SMO @0x3e3260
 // super _ZN12QApplication16staticMetaObjectE @0x6a1468; qt_meta_data_
 // _ZL30qt_meta_data_GlobalApplication @0x3e3290: 1 method onTimeOut() slot.
