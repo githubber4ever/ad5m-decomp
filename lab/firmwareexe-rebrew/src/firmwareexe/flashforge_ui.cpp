@@ -252,10 +252,27 @@ struct Ui_Home {
 // Home (0x00061e20-0x00061e20, 1 functions)
 // ================================================================
 
+enum SetTempTypeHome {
+    TEMP_EXTRUDER_L_HOME = 2,
+    TEMP_PLATFORM_HOME = 3
+};
+
 class Home {
 public:
+    // Tail carved per include/classes/Home.h (ctor @0x646f0:
+    // getInstance store +0x18 @0x648a4, SetTempType 0 store +0x1c
+    // @0x64884, QMovie new store +0x20 @0x648e6, TVOC shown strb
+    // +0x24/+0x25; sizeof 0x28). Enum spelled locally (canonical
+    // SetTempType values 2/3) to avoid colliding with sibling
+    // SetTempDialog enum in co-included headers; 4B slot unchanged.
     uint8_t pad0[0x14];
-    Ui_Home *ui;          // +0x14
+    Ui_Home *ui;                // +0x14
+    SerialObject *m_serial;     // +0x18
+    SetTempTypeHome m_tempType; // +0x1c (4B)
+    QMovie *m_movie;            // +0x20
+    bool m_tvocOrangeShown;     // +0x24
+    bool m_tvocGreenShown;      // +0x25
+    uint8_t pad_26[2];          // +0x26..+0x27 (sizeof = 0x28)
 
     void on_back_clicked();
 };
@@ -1051,6 +1068,8 @@ Tool::Tool()
 // ShowCameraPicture (0x0016cbf4-0x0016cc7c, 2 functions)
 // ================================================================
 
+struct Ui_ShowCameraPicture;
+
 class ShowCameraPicture {
 public:
     // Head carved per canonical ff_batch11_print_wifi.cpp
@@ -1060,12 +1079,20 @@ public:
     // Vec/enum types now spelled canonically (12B vector header,
     // ShowCameraImageVideo); bodies here touch only the +0x38..
     // arrays, so spelling is size/offset-identical, codegen-neutral.
+    // Interior +0x1c/+0x20/+0x34 carved per include/classes/
+    // ShowCameraPicture.h (ctor @0x1726ac: QList<QPair<QString,
+    // QString>> shared_null store +0x1c @0x1726ec, ui alloc store
+    // +0x20, QString shared_null store +0x34 @0x17271e + QStringD1
+    // cleanup @0x172970; name m_curPath per ShowFileList.h
+    // convention, m_pairList name unattested there). Same 4B
+    // slots, offsets unchanged; no body here touches them.
     uint8_t pad0[0x18];
     QList<QString> m_selectedList; // +0x18 (QList<QString> value, 4B)
-    uint8_t pad1c[0x24 - 0x1c];
+    QList<QPair<QString, QString> > m_pairList; // +0x1c (4B)
+    Ui_ShowCameraPicture *ui;      // +0x20 (Ui::ShowCameraPicture*)
     std::vector<CameraFileItem> m_files; // +0x24 (12B header)
     ShowCameraImageVideo m_mode;         // +0x30
-    uint8_t pad34[0x38 - 0x34];
+    QString m_curPath;                   // +0x34 (4B)
     // Canonical per ff_batch11_print_wifi.cpp / camera_ui.cpp /
     // moc_show_camera_picture.cpp ShowCameraPicture (QDialog-derived,
     // ui at +0x20): m_picBtns QPushButton* +0x38, m_checkBoxes
@@ -1456,22 +1483,62 @@ public:
     // m_postStatusMutex @+0x408, m_connected @+0x440
     // (getAppConnection ldrb [r0,#0x440] @0x1b1108 here, app_client
     // appFastUpdateStatus), m_getUserInfoRunning @+0x441.
-    // Sub-object types (strings/mutexes) are not spelled here
-    // (bodies touch only +0x3ec/+0x440); byte spans only via
-    // named pads, offsets/sizes identical. The +0x3ec bool is
-    // canonical per ff_batch7_net.cpp AppClient
+    // Member spellings below give those slots canonical types at
+    // identical sizes (trivial 24B mutex / 4B string shims, App-
+    // DelayVideoInfo 0x14 per app_client.cpp debug-string fields);
+    // bodies touch only +0x3ec/+0x440, codegen unchanged. The
+    // +0x3ec bool is canonical per ff_batch7_net.cpp AppClient
     // (setLocalFileUpdateStatus strb [r0,#0x3ec] @0x1b19d4)
-    // inside app_client's pad5c->pad6 span (+0x3d4..+0x400).
+    // inside app_client's reserved_3d4 span (+0x3d4..+0x400).
+    struct StrShim { void *p; };                    // std::string 4B
+    struct MutexShim { uint8_t bytes[0x18]; };      // pthread_mutex_t 24B
+    struct DelayVideoShim { StrShim s[5]; };        // 0x14
+    // Pointer members use canonical names/types via fwd shims
+    // below; spelled as void* slots to keep mangling local.
     uint8_t pad0[0x08];
-    bool m_isCnt;                       // +0x08 (app_client.cpp)
-    uint8_t pad0a[0x3ec - 0x09];
-    // +0x3ec (setLocalFileUpdateStatus 0x1b19d4: strb [r0,#0x3ec])
-    bool m_localFileUpdateStatus;
-    uint8_t pad1[0x440 - 0x3ed];
-    // +0x440 canonical per app_client.cpp (getAppConnection
-    // 0x1b1108: ldrb [r0,#0x440])
-    bool m_connected;             // +0x440
-    bool m_getUserInfoRunning;    // +0x441 (app_client.cpp)
+    bool m_isCnt;                       // +0x08
+    uint8_t pad0a[0x204 - 0x09];
+    DelayVideoShim m_delayVideoInfo;    // +0x204 (0x14)
+    uint8_t pad218[0x268 - 0x218];
+    bool m_nimBind;                     // +0x268
+    bool m_nimOnline;                   // +0x269
+    uint8_t pad26a[0x270 - 0x26a];
+    void *m_nimManager;                 // +0x270 NimManager*
+    uint8_t pad274[0x24];
+    void *m_mqttManager;                // +0x298 MqttManager*
+    void *m_httpCmdManager;             // +0x29c HttpCmdManager*
+    uint8_t pad2a0[0x28];
+    StrShim m_strUploadStatus;          // +0x2c8 std::string
+    StrShim m_str2cc;                   // +0x2cc std::string
+    uint8_t pad2d0[0x04];
+    int m_downloadProgress;             // +0x2d4
+    uint8_t pad2d8[0x04];
+    bool m_quickPost;                   // +0x2dc
+    uint8_t pad2dd[0x03];
+    StrShim m_baseUrl;                  // +0x2e0 std::string
+    MutexShim m_baseUrlMutex;           // +0x2e4 (0x18)
+    void *m_domainMgr;                  // +0x2fc GlobalDomainManager*
+    uint8_t pad300[0x04];
+    MutexShim m_regMutex;               // +0x304 (0x18)
+    uint8_t pad31c[0x18];
+    MutexShim m_quickPostMutex;         // +0x334 (0x18)
+    uint8_t pad34c[0x34];
+    MutexShim m_downloadMutex;          // +0x380 (0x18)
+    uint8_t pad398[0x18];
+    MutexShim m_jobMutex;               // +0x3b0 (0x18)
+    StrShim m_jobId;                    // +0x3c8 std::string
+    uint8_t pad3cc[0x04];
+    StrShim m_sliceTaskId;              // +0x3d0 std::string
+    uint8_t pad3d4[0x3ec - 0x3d4];
+    bool m_localFileUpdateStatus;       // +0x3ec (strb @0x1b19d4)
+    uint8_t pad3ed[0x400 - 0x3ed];
+    int m_retryTimes;                   // +0x400
+    bool m_postStatusThreadExit;        // +0x404
+    uint8_t pad405[0x03];
+    MutexShim m_postStatusMutex;        // +0x408 (0x18)
+    uint8_t pad420[0x20];
+    bool m_connected;                   // +0x440
+    bool m_getUserInfoRunning;          // +0x441
 
     bool getAppConnection();
     void setLocalFileUpdateStatus(bool status);

@@ -421,9 +421,26 @@ struct Ui_Home {
 // base emits ui@+0x14 + setVisible@+0x34 identically (verified:
 // objdump byte-identical, RELOC preserved); spelled QDialog so the
 // TI base matches stock instead of contradicting it.
+class QMovie;
+enum SetTempTypeHome2 {
+    TEMP_EXTRUDER_L_HOME2 = 2,
+    TEMP_PLATFORM_HOME2 = 3
+};
+
 class Home : public QDialog {
 public:
-    Ui_Home *ui; // +0x14
+    // Tail carved per include/classes/Home.h (ctor @0x646f0:
+    // getInstance store +0x18 @0x648a4, SetTempType 0 store +0x1c
+    // @0x64884, QMovie new store +0x20 @0x648e6, TVOC shown strb
+    // +0x24/+0x25; sizeof 0x28). Bodies here touch only ui, so
+    // spelling is size/offset-identical, codegen-neutral.
+    Ui_Home *ui;                // +0x14
+    SerialObject *m_serial;     // +0x18
+    SetTempTypeHome2 m_tempType; // +0x1c (4B)
+    QMovie *m_movie;            // +0x20
+    bool m_tvocOrangeShown;     // +0x24
+    bool m_tvocGreenShown;      // +0x25
+    uint8_t pad_26[2];          // +0x26..+0x27 (sizeof = 0x28)
     void initWidget();
     void on_info_clicked();
     void on_infoAdm_clicked();
