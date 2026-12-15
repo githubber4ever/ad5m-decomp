@@ -169,6 +169,10 @@ enum Filament_Type {
 class SetTempDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    // _ZN13SetTempDialog25staticMetaObjectExtraDataE @0x3db398, 8B
+    // OBJECT GLOBAL HIDDEN sec15 (.rodata) = {0, qt_static_metacall
+    // @0x26b1d5}; SMO word4 points here. Declared-only.
+    static const void *const staticMetaObjectExtraData[2];
     inline void sig_sendValue(int _t1) { void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) }; QMetaObject::activate(this, &staticMetaObject, 0, _a); }
     void on_decrease_clicked();
     void on_increase_clicked();
@@ -275,6 +279,10 @@ public:
     // QReadWriteLockC1(this+8), vector triple zeroed
     // +0x0c/+0x10/+0x14; D1 walks 60B elements).
     static const QMetaObject staticMetaObject;
+    // _ZN9PrintList25staticMetaObjectExtraDataE @0x3d7ae0, 8B
+    // OBJECT GLOBAL HIDDEN sec15 (.rodata) = {0, qt_static_metacall
+    // @0x268c6d}; SMO word4 points here. Declared-only.
+    static const void *const staticMetaObjectExtraData[2];
     QReadWriteLock m_lock; // +0x08 (Qt 4.8.6, 4B d word)
     void **m_vecBegin;  // +0x0c _M_start (ctor str 0)
     void **m_vecEnd;    // +0x10 _M_finish (ctor str 0)
@@ -291,6 +299,11 @@ void PrintList::qt_static_metacall(QObject *, QMetaObject::Call, int, void **) {
 class ConfirmDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    // _ZN13ConfirmDialog25staticMetaObjectExtraDataE @0x3d8760,
+    // 8B OBJECT GLOBAL HIDDEN sec15 (.rodata) = {0,
+    // qt_static_metacall @0x269949}; SMO word4 points here.
+    // Declared-only.
+    static const void *const staticMetaObjectExtraData[2];
     void on_close_clicked();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
@@ -447,6 +460,10 @@ public:
 class NetworkHot : public QDialog { // _ZTI base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE (ff_batch9_qwidget_thunks.cpp)
 public:
     static const QMetaObject staticMetaObject;
+    // _ZN10NetworkHot25staticMetaObjectExtraDataE @0x3dac88, 8B
+    // OBJECT GLOBAL HIDDEN sec15 (.rodata) = {0, qt_static_metacall
+    // @0x26af2d}; SMO word4 points here. Declared-only.
+    static const void *const staticMetaObjectExtraData[2];
     // Signal index 0 per qt_meta_data_NetworkHot (apThreadEnd @0x26afb8,
     // _ZN10NetworkHot11apThreadEndEv; emitter in moc_ui_signals.cpp).
     // Decl-only naming the signal slot 0 (case 0 below keeps the stock
@@ -787,6 +804,11 @@ public:
         std::string e;
     };
     static const QMetaObject staticMetaObject;
+    // _ZN14HttpCmdManager25staticMetaObjectExtraDataE @0x3e4d98,
+    // 8B OBJECT GLOBAL HIDDEN sec15 (.rodata) = {0,
+    // qt_static_metacall @0x26fee1}; SMO word4 points here.
+    // Declared-only.
+    static const void *const staticMetaObjectExtraData[2];
     bool m_stop;                  // +0x08
     volatile bool m_mqttOnline;   // +0x09 (isMqttOnline ldrb+uxtb)
     pthread_t m_thread;           // +0x0c
@@ -822,6 +844,11 @@ void HttpCmdManager::sigCmdMsg(std::string _t1)
 class GlobalDomainManager : public QObject {
 public:
     static const QMetaObject staticMetaObject;
+    // _ZN19GlobalDomainManager25staticMetaObjectExtraDataE
+    // @0x3e4ec8, 8B OBJECT GLOBAL HIDDEN sec15 (.rodata) = {0,
+    // qt_static_metacall @0x270041}; SMO word4 points here.
+    // Declared-only.
+    static const void *const staticMetaObjectExtraData[2];
     void sigDomainChanged(std::string _t1);
 };
 
@@ -839,6 +866,11 @@ void GlobalDomainManager::sigDomainChanged(std::string _t1)
 class ExtruderTypeInfo : public QDialog { // _ZTI base _ZTI7QDialog; staticMetaObject superdata _ZN7QDialog16staticMetaObjectE (ff_batch9_qwidget_thunks.cpp)
 public:
     static const QMetaObject staticMetaObject;
+    // _ZN16ExtruderTypeInfo25staticMetaObjectExtraDataE @0x3e5208,
+    // 8B OBJECT GLOBAL HIDDEN sec15 (.rodata) = {0,
+    // qt_static_metacall @0x2701c9}; SMO word4 points here.
+    // Declared-only.
+    static const void *const staticMetaObjectExtraData[2];
     // Signal index 0 per qt_meta_data_ExtruderTypeInfo (confirmTypeInfo
     // (QString) @0x270274, _ZN16ExtruderTypeInfo15confirmTypeInfoE7QString;
     // emitter in moc_ui_signals.cpp). Decl-only here: case 0 below keeps
@@ -923,6 +955,11 @@ void TestQrencode::qt_static_metacall(QObject *, QMetaObject::Call, int, void **
 class CompletePrintDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    // _ZN19CompletePrintDialog25staticMetaObjectExtraDataE
+    // @0x3e62e8, 8B OBJECT GLOBAL HIDDEN sec15 (.rodata) = {0,
+    // qt_static_metacall @0x271729}; SMO word4 points here.
+    // Declared-only.
+    static const void *const staticMetaObjectExtraData[2];
     void on_close_clicked();
     void on_next_clicked();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
@@ -949,6 +986,11 @@ void CompletePrintDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c, 
 class ErrorDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    // _ZN11ErrorDialog25staticMetaObjectExtraDataE @0x3e64b8, 8B
+    // OBJECT GLOBAL HIDDEN sec15 (.rodata) = {0,
+    // qt_static_metacall @0x2717f1}; SMO word4 points here.
+    // Declared-only.
+    static const void *const staticMetaObjectExtraData[2];
     void on_close_clicked();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
@@ -1036,6 +1078,11 @@ void RecoveryProgressDialog::qt_static_metacall(QObject *, QMetaObject::Call, in
 class CancelDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    // _ZN12CancelDialog25staticMetaObjectExtraDataE @0x3e7780,
+    // 8B OBJECT GLOBAL HIDDEN sec15 (.rodata) = {0,
+    // qt_static_metacall @0x271d99}; SMO word4 points here.
+    // Declared-only.
+    static const void *const staticMetaObjectExtraData[2];
     void on_close_clicked();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
@@ -1059,6 +1106,11 @@ void CancelDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id
 class NimManager : public QObject {
 public:
     static const QMetaObject staticMetaObject;
+    // _ZN10NimManager25staticMetaObjectExtraDataE @0x3e7990, 8B
+    // OBJECT GLOBAL HIDDEN sec15 (.rodata) = {0,
+    // qt_static_metacall @0x271e39}; SMO word4 points here.
+    // Declared-only.
+    static const void *const staticMetaObjectExtraData[2];
     void sigNimRecvMsg(std::string _t1);
 };
 
@@ -1120,6 +1172,11 @@ void OssLogUploader::qt_static_metacall(QObject *, QMetaObject::Call, int, void 
 class CloudSliceQueueDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    // _ZN21CloudSliceQueueDialog25staticMetaObjectExtraDataE
+    // @0x3e7df0, 8B OBJECT GLOBAL HIDDEN sec15 (.rodata) = {0,
+    // qt_static_metacall @0x272141}; SMO word4 points here.
+    // Declared-only.
+    static const void *const staticMetaObjectExtraData[2];
     void on_btn_cancel_clicked();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
@@ -1143,6 +1200,11 @@ void CloudSliceQueueDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c
 class CloudSliceProgressDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    // _ZN24CloudSliceProgressDialog25staticMetaObjectExtraDataE
+    // @0x3e7fe8, 8B OBJECT GLOBAL HIDDEN sec15 (.rodata) = {0,
+    // qt_static_metacall @0x2721e1}; SMO word4 points here.
+    // Declared-only.
+    static const void *const staticMetaObjectExtraData[2];
     void on_btn_cancel_clicked();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };

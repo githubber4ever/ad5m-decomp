@@ -122,6 +122,11 @@ public:
 #endif
     Ui::Language *ui; // +0x14
     static const QMetaObject staticMetaObject;
+    // _ZN8Language25staticMetaObjectExtraDataE @0x3dc860, 8B
+    // OBJECT GLOBAL HIDDEN sec15 (.rodata) = {0,
+    // qt_static_metacall @0x26b6c1}; SMO word4 points here.
+    // Declared-only.
+    static const void *const staticMetaObjectExtraData[2];
     inline void confirmLanguage(Language_Type _t1) { void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) }; QMetaObject::activate(this, &staticMetaObject, 0, _a); }
     void on_btnChinese_pressed();
     void on_btnEnglish_pressed();

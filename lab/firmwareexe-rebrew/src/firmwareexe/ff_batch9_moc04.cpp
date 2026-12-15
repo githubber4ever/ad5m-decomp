@@ -156,6 +156,11 @@ class WaitTempArrive;
 class WaitTempArrive : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    // _ZN14WaitTempArrive25staticMetaObjectExtraDataE @0x3df8d0,
+    // 8B OBJECT GLOBAL HIDDEN sec15 (.rodata) = {0,
+    // qt_static_metacall @0x26ce81}; SMO word4 points here.
+    // Declared-only.
+    static const void *const staticMetaObjectExtraData[2];
     // Canonical offsets/names per ff_batch11_dialogs.cpp:712-713
     // (ui@0x14, m_serial@0x18); slot source order there is
     // slot_move before slot_timer, meta order below governs

@@ -840,6 +840,10 @@ public:
     // qt_metacall @0x26c138 subtracts 93 total methods -- the
     // declarations after metaObject() are in that qt_meta_data order.
     static const QMetaObject staticMetaObject;
+    // _ZN5Print25staticMetaObjectExtraDataE @0x3dde40, 8B OBJECT
+    // GLOBAL HIDDEN sec15 (.rodata) = {0, qt_static_metacall
+    // @0x26ba1d}; SMO word4 points here. Declared-only.
+    static const void *const staticMetaObjectExtraData[2];
     // _ZN5Print9instPrintE @0x6a20fc, .bss sec26, 4B GLOBAL OBJECT.
     static Print *instPrint;
     // Canonical Qt moc spelling (ff_batch11_print_wifi.cpp Print /

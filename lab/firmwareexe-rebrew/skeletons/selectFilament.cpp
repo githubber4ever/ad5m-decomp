@@ -7,6 +7,9 @@
  * UiSelectFilament *ui @+0x14 (44B alloc, setupUi @0x119af8),
  * int m_temp @+0x18, Filament_Type m_type @+0x1c; sizeof 0x20.
  * staticMetaObject @0x3db3a0 (16B), instSelectFilament @0x6a2068.
+ * staticMetaObjectExtraData @0x3db730 (8B OBJECT GLOBAL HIDDEN
+ * .rodata = {0, qt_static_metacall @0x26b2f1}); SMO word4 points
+ * here (declared-only in canonical SelectFilament decls).
  * Bodies below stay unmatched inventory only; do not redefine
  * the class here (canonical decls live in ff_batch7_extra.cpp /
  * language_filament_ui.cpp). */

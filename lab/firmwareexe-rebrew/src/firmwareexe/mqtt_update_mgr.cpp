@@ -377,6 +377,11 @@ static const char qt_meta_stringdata_MqttManager[320] =
 class MqttManager : public QObject {
 public:
     static const QMetaObject staticMetaObject;
+    // _ZN11MqttManager25staticMetaObjectExtraDataE @0x3d7640, 8B
+    // OBJECT GLOBAL HIDDEN sec15 (.rodata) = {0,
+    // qt_static_metacall @0x2686b9}; SMO word4 points here.
+    // Declared-only.
+    static const void *const staticMetaObjectExtraData[2];
 
     mqtt::async_client *m_client; // +0x08
 
@@ -582,6 +587,11 @@ static const char qt_meta_stringdata_UpdateManager[85] =
 class UpdateManager : public QObject {
 public:
     static const QMetaObject staticMetaObject;
+    // _ZN13UpdateManager25staticMetaObjectExtraDataE @0x3de060,
+    // 8B OBJECT GLOBAL HIDDEN sec15 (.rodata) = {0,
+    // qt_static_metacall @0x26c285}; SMO word4 points here.
+    // Declared-only.
+    static const void *const staticMetaObjectExtraData[2];
 
     // Nested packet type per firmwareExe .symtab
     // _ZN13UpdateManager20download_packet_infoD1Ev @0x15ada0 +
