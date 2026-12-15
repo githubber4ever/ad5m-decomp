@@ -123,6 +123,22 @@ public:
     void emitCloudDownloadProgressShow(QString a, QString b);
 };
 
+// Consolidated AppClient declaration block (previously a second
+// AppClient class at the GlobalDomainManager/SerialObject boundary
+// below): emit/slot declarations grouped with the other emit-client
+// classes above; definition bodies further below unchanged.
+class AppClient {
+public:
+    void sig_cloudDownloadProgressShow(QString a, QString b, bool flag);
+    void systemNoticeMsg(QString a, QString b);
+    void emitCloudDownloadProgressShow(QString a, QString b);
+    void slotSystemNoticeMsg(std::string a, std::string b);
+    std::string getIpAddress();
+    std::string getStreamAddress();
+    std::string getHlsStreamAddress();
+    void deleteLogFile(QString path);
+};
+
 class AppNetworkManager; // canonical ff_batch10_net_cloud.cpp (m_net type)
 
 // Canonical layout (m_net typed AppNetworkManager* per ff_batch10_net_cloud.cpp) HttpCmdManager
@@ -241,18 +257,6 @@ public:
     std::string getApiDomain();
     void setDeviceInfo(const std::string &a, const std::string &b, const std::string &c);
     void sleepUntilDue();
-};
-
-class AppClient {
-public:
-    void sig_cloudDownloadProgressShow(QString a, QString b, bool flag);
-    void systemNoticeMsg(QString a, QString b);
-    void emitCloudDownloadProgressShow(QString a, QString b);
-    void slotSystemNoticeMsg(std::string a, std::string b);
-    std::string getIpAddress();
-    std::string getStreamAddress();
-    std::string getHlsStreamAddress();
-    void deleteLogFile(QString path);
 };
 
 class ClientAPI;
