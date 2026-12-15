@@ -22,8 +22,11 @@ def _find_cross():
     env = os.path.expandvars(os.path.expanduser(os.environ.get('CROSS_COMPILE', '')))
     # PATH-relative CROSS_COMPILE (e.g. "arm-linux-gnueabi-") must win
     # verbatim; Path(prefix+'gcc').is_file() alone would miss it and
-    # silently fall through to the in-tree pinned path.
-    if env and shutil.which(env + 'gcc') and shutil.which(env + 'readelf'):
+    # silently fall through to the in-tree pinned path. Require the
+    # same gcc/objcopy/readelf set _has_binutils checks: a partial
+    # prefix (no objcopy) must fall through to a complete candidate
+    # instead of winning here and skipping the whole test.
+    if env and all(shutil.which(env + t) for t in ('gcc', 'objcopy', 'readelf')):
         return env
     candidates = [env, str(ROOT / pinned)]
     # Worktrees share toolchains via primary checkout (cf. tools/setup.sh PRIMARY_ROOT).
@@ -39,7 +42,7 @@ def _find_cross():
             common_path = ROOT / common_path
         candidates.append(str(common_path.resolve().parent / pinned))
     for prefix in candidates:
-        if prefix and Path(prefix + 'gcc').is_file() and Path(prefix + 'readelf').is_file():
+        if prefix and all(Path(prefix + t).is_file() for t in ('gcc', 'objcopy', 'readelf')):
             return prefix
     # PATH-relative CROSS_COMPILE must survive so skipUnless can find it.
     return candidates[0] or candidates[1]
