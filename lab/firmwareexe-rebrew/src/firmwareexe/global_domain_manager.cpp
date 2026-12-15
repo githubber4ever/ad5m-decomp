@@ -380,7 +380,10 @@ GlobalDomainManager::~GlobalDomainManager()
 // verdict-only rows (ctor/isPullDue: -O2 -std=gnu++11 -ffunction-sections
 // private cflags), so unanchored staging here is codegen-compatible:
 //   domainsEqual @0x001de8e8 (ff_batch9_app_o2.cpp, RELOC 152B;
-//     -std=gnu++11, string compares only -- no Qt types)
+//     -std=gnu++11, string compares only -- no Qt types; free-function
+//     rehome to this TU verified RELOC, but ff_batch9_app_o2.cpp is
+//     outside this lane's writable scope and still anchors the VA,
+//     so the binding stays there -- see barrier note below)
 //   region_domains::operator= @0x001e4f78 (ff_batch7_app.cpp, RELOC 58B)
 //   GlobalDomainManager::domainThread @0x001e4f68 (ff_batch7_net.cpp,
 //     RELOC 14B; needs threadLoop decl added below)
@@ -392,6 +395,13 @@ GlobalDomainManager::~GlobalDomainManager()
 // RELOC there this run). Bound anchors stay in the batch TUs above;
 // do not anchor these copies (duplicate VA). nextRandom @0x001df264
 // already has an anchored body in ff_batch7_net.cpp (no toml row).
+// Rehome barrier (verified 2026-12-15, rebrew 6.154.0): C++ member
+// rehome by short name rewrites toml symbol to _<shortname> (e.g.
+// _calcNextRefreshMs) and breaks extraction; qualified names are
+// rejected as non-identifiers. Only free-function rehome preserves
+// the mangled symbol, and even that needs the source TU's anchor
+// removed in the same change (domainsEqual proof above), so member
+// bodies stay bound in batch TUs until both TUs are writable.
 static __attribute__((used)) bool domainsEqual(const region_domains &a, const region_domains &b)
 {
     return a.appUrl == b.appUrl && a.sliceWeb == b.sliceWeb && a.web == b.web && a.version == b.version && a.report == b.report;

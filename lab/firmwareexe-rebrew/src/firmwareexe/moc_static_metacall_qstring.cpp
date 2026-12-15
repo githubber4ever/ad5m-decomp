@@ -1,5 +1,17 @@
 // Qt 4.8.6 moc qt_static_metacall dispatchers for Keyboard and ShowFileList.
 // All method tables recovered from firmwareExe staticMetaObject (metadata/qt4-metaobjects.json).
+// TU provenance (tools/cpp_elf_import.py consolidate, STT_FILE): Keyboard
+// dispatcher @0x0026a29c is moc_keyboard.cpp and ShowFileList dispatcher
+// @0x00267a58 is moc_showFileList.cpp -- VA ranges are not contiguous
+// (other moc TUs interleave), so the two bodies cannot share one
+// class-owned TU by VA order. Both rows are flag-homogeneous -O2, but
+// neither VA has a rebrew-functions.toml row (`rehome`: no function row
+// at FIRMWAREEXE.0x26a29c / 0x267a58, verified 2026-12-15), so they
+// verify by anchor SYMBOL extraction only and cannot be rebound to
+// moc_keyboard.cpp / moc_show_file_list.cpp (both outside this lane's
+// writable scope) without first creating toml rows. Kept grouped here
+// as the two QString-carrying moc dispatchers; do not merge with the
+// -O0 ffsdk TUs.
 
 #include <QtCore/QObject>
 #include <QtCore/QString>

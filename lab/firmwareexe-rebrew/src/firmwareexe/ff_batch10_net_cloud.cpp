@@ -68,6 +68,16 @@
 // moc_metacall.cpp, MqttManager qt_metacall in mqtt_update_mgr.cpp)
 // stay until rebind can discover .cpp sources. Bodies unchanged; do
 // not merge with -O0 ffsdk/OSS library TUs or plain -O2 Qt TUs.
+// Rehome re-probe 2026-12-15 (rebrew 6.154.0): short-name rehome
+// dry-runs for calcNextRefreshMs -> global_domain_manager.cpp
+// (staged body present), but a live short-name rehome rewrites the
+// toml symbol to _calcNextRefreshMs and drops the mangled name,
+// breaking extraction (STUB) until manually repaired -- the same
+// barrier as global_domain_manager.cpp's staged-body note. The GDM
+// members here (calcNextRefreshMs, ~GlobalDomainManager) therefore
+// stay bound in this TU; only free-function rehome (domainsEqual)
+// preserves symbols, and that still needs the source anchor removed
+// atomically. No body moved this run.
 extern "C" {
 typedef void CURL;
 struct curl_slist;
