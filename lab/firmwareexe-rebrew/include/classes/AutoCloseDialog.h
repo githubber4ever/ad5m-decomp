@@ -14,11 +14,16 @@ class AutoCloseDialog : public QDialog /* +0x0 */ {
 public:
     // Canonical layout (ff_batch7_ui.cpp / ff_batch11_kb_temp.cpp /
     // ff_batch11_print_wifi.cpp, same spelling): real Qt 4.8.6
-    // QDialog ends +0x14 (sizeof 0x18), Ui alloc stored
-    // [this,#0x14] in ctor _ZN15AutoCloseDialogC1E7QStringiP7QWidget
-    // @0x00198c54 (UiLabel4-view widget@+0/label@+4 in ff_batch7_ui).
+    // QDialog ends +0x14, Ui alloc stored [this,#0x14] in ctor
+    // _ZN15AutoCloseDialogC1E7QStringiP7QWidget @0x00198c54
+    // (UiLabel4-view widget@+0/label@+4 in ff_batch7_ui), plus
+    // QString m_text at +0x18 (ctor stores shared_null
+    // 0x6a1598 [this,#0x18] @0x198c8a with ldrex-inc @0x198c8c;
+    // dtor refcount-release via [this,#0x18] @0x198b8a/@0x198ba0;
+    // exception cleanup add r0,this,#0x18 @0x19914a) -- sizeof
+    // 0x1c, per ff_batch11_kb_temp.cpp AutoCloseDialog spelling.
     // setLabelText @0x00198a64 / autoClose @0x00198a6c per .symtab
-    // below; no further member evidenced (ctor args not stored).
+    // below.
     static AutoCloseDialog *instAutoCloseDialog;
     static const QMetaObject staticMetaObject;
     // _ZN15AutoCloseDialog25staticMetaObjectExtraDataE @0x003e17c8,
@@ -27,6 +32,7 @@ public:
     // Declared-only (ProgressDialog.h spelling).
     static const void *const staticMetaObjectExtraData[2];
     Ui::AutoCloseDialog *ui; // +0x14
+    QString m_text;          // +0x18 (ctor QString arg; sizeof 0x1c)
     AutoCloseDialog(QString text, int secs, QWidget *parent = 0);
     void setLabelText(QString text);
     void autoClose();
@@ -124,7 +130,8 @@ public:
 #if __SIZEOF_POINTER__ == 4
 typedef char autoclose_assert_qdialog_end[(sizeof(QDialog) == 0x14) ? 1 : -1];
 typedef char autoclose_assert_ui[(__builtin_offsetof(AutoCloseDialog, ui) == 0x14) ? 1 : -1];
-typedef char autoclose_assert_size[(sizeof(AutoCloseDialog) == 0x18) ? 1 : -1];
+typedef char autoclose_assert_text[(__builtin_offsetof(AutoCloseDialog, m_text) == 0x18) ? 1 : -1];
+typedef char autoclose_assert_size[(sizeof(AutoCloseDialog) == 0x1c) ? 1 : -1];
 
 #endif // __SIZEOF_POINTER__ == 4
 

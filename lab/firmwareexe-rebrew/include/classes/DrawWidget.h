@@ -16,19 +16,27 @@ class Ui_DrawWidget;
 // +0x00/+0x14, two-string copy via ldmia/stmia {r0,r1} at
 // +0x08/+0x0c, strb flags at +0x04/+0x10 (ldrb [elem,#4]
 // @0x13bcee, [elem,#16] @0x13bcf2); dtor ff_batch9_struct_dtors.cpp
-// @0x00150340. Ctor _ZN10DrawWidgetC1E5QListI14EXCLUDE_OBJECTE
-// P7QWidget @0x00245b38 mangling below needs this exact name.
+// @0x00150340. Dtor evidence: EXCLUDE_OBJECT D1 @0x150340 touches
+// only [r0,#0x14] first then [r5] (+0x00), i.e. exactly two
+// std::string Data* members at +0x00/+0x14; the +0x08/+0x0c pair
+// is copied as one 8B block (ldmia/stmia {r0,r1}) and never
+// refcounted separately, so it is one opaque 8B span, not two
+// strings. Members there are named by offset only (no evidenced
+// name; never guess). Ctor
+// _ZN10DrawWidgetC1E5QListI14EXCLUDE_OBJECTEP7QWidget
+// @0x00245b38 mangling below needs this exact name.
 // Attribution: DrawWidget/EXCLUDE_OBJECT members are
 // first-party; QList<EXCLUDE_OBJECT> weak instantiations
 // emitted in using TUs are Qt 4.8.6 library code, not first-party.
 struct EXCLUDE_OBJECT {
-    std::string s_0;    // +0x00
+    std::string s_0;    // +0x00 (dtor refcount @0x150358)
     bool b_04;          // +0x04 (strb @0x13ca58/@0x13ba2a)
-    std::string s_2;    // +0x08 (ldmia/stmia copy @0x13ca48/@0x13ba1a)
-    std::string s_3;    // +0x0c
+    uint32_t pair_08[0x02]; // +0x08..+0x0f copied as one 8B block
+                           // (ldmia/stmia {r0,r1} @0x13ca48/@0x13ba1a);
+                           // dtor never touches it (no string member)
     bool b_10;          // +0x10 (strb @0x13ca62/@0x13ba34)
     uint8_t reserved_11[0x03]; // +0x11..+0x13 (no access evidenced)
-    std::string s_1;    // +0x14
+    std::string s_1;    // +0x14 (dtor refcount first @0x150340)
 };
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e6e2c) & vtable (_ZTV @ 0x003e6e38)
@@ -193,8 +201,7 @@ public:
 #if __SIZEOF_POINTER__ == 4
 typedef char draw_assert_exclude_size[(sizeof(EXCLUDE_OBJECT) == 0x18) ? 1 : -1];
 typedef char draw_assert_exclude_b04[(__builtin_offsetof(EXCLUDE_OBJECT, b_04) == 0x04) ? 1 : -1];
-typedef char draw_assert_exclude_s2[(__builtin_offsetof(EXCLUDE_OBJECT, s_2) == 0x08) ? 1 : -1];
-typedef char draw_assert_exclude_s3[(__builtin_offsetof(EXCLUDE_OBJECT, s_3) == 0x0c) ? 1 : -1];
+typedef char draw_assert_exclude_pair08[(__builtin_offsetof(EXCLUDE_OBJECT, pair_08) == 0x08) ? 1 : -1];
 typedef char draw_assert_exclude_b10[(__builtin_offsetof(EXCLUDE_OBJECT, b_10) == 0x10) ? 1 : -1];
 typedef char draw_assert_exclude_s1[(__builtin_offsetof(EXCLUDE_OBJECT, s_1) == 0x14) ? 1 : -1];
 typedef char draw_assert_ui[(__builtin_offsetof(DrawWidget, ui) == 0x14) ? 1 : -1];

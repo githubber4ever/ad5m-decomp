@@ -13,12 +13,22 @@ class UncompressDialog : public QDialog /* +0x0 */ {
     // static UncompressDialog *instUncompressDialog @ 0x006a253c (4B .bss, _ZN16UncompressDialog20instUncompressDialogE)
 public:
     // Canonical layout (ff_batch7_ui.cpp / ff_batch7_extra.cpp):
-    // real Qt 4.8.6 QDialog ends +0x14 (sizeof 0x18), Ui alloc
-    // stored [this,#0x14] in ctor
+    // real Qt 4.8.6 QDialog ends +0x14, Ui alloc stored
+    // [this,#0x14] in ctor
     // _ZN16UncompressDialogC1E7QStringP7QWidget @0x00251fe8
     // (UiShowMessage8-view widget@+0/label@+4/showMessage@+8 in
-    // ff_batch7_ui). setLabelText @0x00251df0 per .symtab below;
-    // no further member evidenced (ctor arg not stored).
+    // ff_batch7_ui), plus m_obj18 at +0x18 (heap 8B QObject*
+    // owned ptr: ctor new 8B @0x25251c, QObjectPrivate ctor
+    // PLT @0x3172c, stored [this,#0x18] @0x25252e, used as
+    // QWidget* parent arg @0x25256a; dtor vcall [obj,#0x10]
+    // @0x251f06 then operator delete @0x251f08 and nulls
+    // [this,#0x18] @0x251f0c) and QString m_text at +0x1c
+    // (ctor stores shared_null 0x6a1598 [this,#0x1c]
+    // @0x25201c; dtor refcount-release @0x251f20) -- sizeof
+    // 0x20. Member names at +0x18/+0x1c sealed by offset (no
+    // meta/UI name evidenced; never guess). setLabelText
+    // @0x00251df0 per .symtab below. Same tail in sibling
+    // UncompressPrint ctor @0x25290c ([this,#0x1c] @0x252940).
     static const QMetaObject staticMetaObject;
     // _ZN16UncompressDialog25staticMetaObjectExtraDataE
     // @0x003e7280, 8B OBJECT GLOBAL HIDDEN .rodata = {0,
@@ -27,6 +37,8 @@ public:
     static const void *const staticMetaObjectExtraData[2];
     static UncompressDialog *instUncompressDialog;
     Ui::UncompressDialog *ui; // +0x14
+    QObject *m_obj18;         // +0x18 owned heap ptr (see above)
+    QString m_text;           // +0x1c (ctor QString arg; sizeof 0x20)
     UncompressDialog(QString text, QWidget *parent = 0);
     void setLabelText(QString text);
     // --- Virtual table slots ---
@@ -118,7 +130,9 @@ public:
 #if __SIZEOF_POINTER__ == 4
 typedef char uncomp_assert_qdialog_end[(sizeof(QDialog) == 0x14) ? 1 : -1];
 typedef char uncomp_assert_ui[(__builtin_offsetof(UncompressDialog, ui) == 0x14) ? 1 : -1];
-typedef char uncomp_assert_size[(sizeof(UncompressDialog) == 0x18) ? 1 : -1];
+typedef char uncomp_assert_obj18[(__builtin_offsetof(UncompressDialog, m_obj18) == 0x18) ? 1 : -1];
+typedef char uncomp_assert_text[(__builtin_offsetof(UncompressDialog, m_text) == 0x1c) ? 1 : -1];
+typedef char uncomp_assert_size[(sizeof(UncompressDialog) == 0x20) ? 1 : -1];
 typedef char uncomp_assert_inst[(sizeof(UncompressDialog::instUncompressDialog) == 4) ? 1 : -1];
 
 #endif // __SIZEOF_POINTER__ == 4

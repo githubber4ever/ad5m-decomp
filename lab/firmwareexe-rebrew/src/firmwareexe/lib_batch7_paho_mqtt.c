@@ -96,11 +96,16 @@ typedef struct {
 } MQTTProperties;
 
 /* Only +0x94 is evidenced: MQTTProtocol_closeSession (0x3869fc)
- * `ldr.w r0,[r0,#148]` then nextOrClose(r0,-3,"closeSession");
- * upstream Paho MQTTClient* field there. +0x00..0x93 uninspected. */
+ * `ldr.w r0,[r0,#148]` then nextOrClose(r0,-3,"closeSession")
+ * (@0x386a0c). Param type upstream is Clients* (Paho
+ * MQTTProtocolClient.h:48; field at +0x94 is Clients.context,
+ * Clients.h) but stock tail-calls nextOrClose, not upstream
+ * MQTTClient_disconnect_internal((MQTTClient)c->context,0)
+ * (MQTTClient.c:1982) -- stock TU variant differs; the
+ * 0x98 session view here is stock-only. +0x00..0x93 uninspected. */
 typedef struct {
     uint8_t opaque0[0x94]; /* +0x00..0x93, not traversed in this TU */
-    void *c;               /* +0x94 MQTTClient* (closeSession) */
+    void *c;               /* +0x94 Clients.context (closeSession) */
 } MQTTClientSession;
 #if __SIZEOF_POINTER__ == 4 /* ARM32 stock layout; 64-bit host syntax checks differ */
 typedef char MQTTClientSession_size_must_be_0x98[sizeof(MQTTClientSession) == 0x98 ? 1 : -1];

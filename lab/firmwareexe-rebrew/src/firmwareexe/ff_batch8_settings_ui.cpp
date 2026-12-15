@@ -648,13 +648,15 @@ void NetworkWifi::connectedEapWifi()
 // <QtCore/QList>/<QtGui/QDialog> and would collide with this
 // TU's stub Qt bases under the recorded no-Qt cflags.
 struct EXCLUDE_OBJECT {
-    std::string s_0;    // +0x00 (DrawWidget.h canonical)
+    std::string s_0;    // +0x00 (DrawWidget.h canonical; dtor refcount @0x150358)
     bool b_04;          // +0x04 (strb @0x13ca58/@0x13ba2a)
-    std::string s_2;    // +0x08 (ldmia/stmia copy @0x13ca48/@0x13ba1a)
-    std::string s_3;    // +0x0c
+    uint32_t pair_08[0x02]; // +0x08..+0x0f copied as one 8B block
+                           // (ldmia/stmia {r0,r1} @0x13ca48/@0x13ba1a);
+                           // dtor @0x150340 touches only +0x00/+0x14,
+                           // so no string member here (DrawWidget.h)
     bool b_10;          // +0x10 (strb @0x13ca62/@0x13ba34)
     uint8_t reserved_11[0x03]; // +0x11..+0x13 (no access evidenced)
-    std::string s_1;    // +0x14
+    std::string s_1;    // +0x14 (dtor refcount first @0x150340)
 };
 
 // QList header stub (one Data* word, 4B on ARM32; same shape as
@@ -745,8 +747,7 @@ public:
 typedef char batch8_assert_printSetInfo[(offsetof(Print, m_printSetInfo) == 0x3ec) ? 1 : -1];
 typedef char batch8_assert_printExclude[(offsetof(Print, m_exclude) == 0x424) ? 1 : -1];
 typedef char batch8_assert_printExcludeObject_b04[(offsetof(EXCLUDE_OBJECT, b_04) == 0x04) ? 1 : -1];
-typedef char batch8_assert_printExcludeObject_s2[(offsetof(EXCLUDE_OBJECT, s_2) == 0x08) ? 1 : -1];
-typedef char batch8_assert_printExcludeObject_s3[(offsetof(EXCLUDE_OBJECT, s_3) == 0x0c) ? 1 : -1];
+typedef char batch8_assert_printExcludeObject_pair08[(offsetof(EXCLUDE_OBJECT, pair_08) == 0x08) ? 1 : -1];
 typedef char batch8_assert_printExcludeObject_b10[(offsetof(EXCLUDE_OBJECT, b_10) == 0x10) ? 1 : -1];
 typedef char batch8_assert_printExcludeObject_s1[(offsetof(EXCLUDE_OBJECT, s_1) == 0x14) ? 1 : -1];
 typedef char batch8_assert_printExcludeObject_size[(sizeof(EXCLUDE_OBJECT) == 0x18) ? 1 : -1];
