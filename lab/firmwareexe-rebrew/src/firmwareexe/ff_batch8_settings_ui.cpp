@@ -815,6 +815,10 @@ void NimSubscribePushCB(int, const char *, const char *, const void *);
 // (vptr at +0x00; no members used here, so codegen is unchanged).
 class NimManager : public QObject {
 public:
+    // _ZN10NimManager14instNimManagerE @0x6a2574, 4B OBJECT GLOBAL
+    // sec26 (.bss); _ZTI10NimManager @0x3e7948 (12B, .rodata) base
+    // _ZTI7QObject @0x6a14d8; _ZTV10NimManager @0x3e7958 (56B).
+    static NimManager *instNimManager;
     void registerNimCallBack();
 };
 

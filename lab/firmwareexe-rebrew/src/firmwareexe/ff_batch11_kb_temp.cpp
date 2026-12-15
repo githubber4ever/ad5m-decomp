@@ -416,6 +416,8 @@ public:
     // methods=66) / staticMetaObjectExtraData @0x3d6018.
     static const QMetaObject staticMetaObject;
     static QString tr(const char *s, const char *c = 0) { return staticMetaObject.tr(s, c); }
+    // _ZN8Settings12instSettingsE @0x6a190c, 4B OBJECT GLOBAL sec26 (.bss).
+    static Settings *instSettings;
 
     SerialObject *m_serial;
     Ui::Settings *ui;
@@ -1082,6 +1084,17 @@ enum Table_Diaplay_Mode {
 
 class Keyboard : public QDialog {
 public:
+    // _ZN8Keyboard16staticMetaObjectE @0x3d9770, 16B OBJECT GLOBAL
+    // sec15 (.rodata); _ZTI8Keyboard @0x3d9e98 (12B) / _ZTV8Keyboard
+    // @0x3d9ea8 (264B), base _ZTI7QDialog @0x6a17f0.
+    static const QMetaObject staticMetaObject;
+    // _ZN8Keyboard12instKeyboardE @0x6a1f78, 4B OBJECT GLOBAL sec26 (.bss).
+    static Keyboard *instKeyboard;
+    // _ZN8Keyboard12LowerKeyCodeE @0x6a1e38, 104B OBJECT GLOBAL sec26
+    // (.bss); _ZN8Keyboard10CapKeyCodeE @0x6a1ea0, 104B sec26.
+    static QString LowerKeyCode[26];
+    static QString CapKeyCode[26];
+    // _ZN8Keyboard11SpecialCodeE @0x6a1f08, 108B OBJECT GLOBAL sec26 (.bss).
     static QString SpecialCode[3][9];
 
     Ui::Keyboard *ui;
@@ -1359,15 +1372,20 @@ void Keyboard::on_point_clicked()
 }
 
 // ===== setTempDialog.cpp (SetTempDialog::* 0x11662c..0x117670) =====
-// Ui::SetTempDialog partial: label +0x1c, numberClear +0x54
-// (on_numberClear_{pressed,released} ldr [ui,#0x54]). Only those
-// two widgets are accessed in this TU; interior stays pad.
+// Ui::SetTempDialog partial per setupUi @0x113d54 objectNames
+// (canonical Include/classes/SetTempDialog.h Ui::SetTempDialog):
+// "label" +0x10, "temp" +0x1c, numberClear +0x54
+// (on_numberClear_{pressed,released} ldr [ui,#0x54]; on_decrease/
+// on_ok ldr [ui,#0x1c] is the temp readout, formerly misnamed
+// `label` here). Only temp/numberClear accessed in this TU.
 namespace Ui {
 class SetTempDialog {
 public:
-    uint8_t pad0[0x1c];
-    QLabel *label;             // +0x1c
-    uint8_t pad1[0x54 - 0x20];
+    uint8_t pad0[0x10];
+    QLabel *label;             // +0x10 "label" (setupUi; unused here)
+    uint8_t pad1[8];
+    QLabel *temp;              // +0x1c "temp" (editable readout)
+    uint8_t pad2[0x54 - 0x20];
     QPushButton *numberClear;  // +0x54
 };
 }
@@ -1403,31 +1421,31 @@ public:
 // SYMBOL: _ZN13SetTempDialog19on_decrease_clickedEv
 void SetTempDialog::on_decrease_clicked()
 {
-    m_curTemp = ui->label->text().toInt();
+    m_curTemp = ui->temp->text().toInt();
     m_curTemp--;
     if (m_curTemp <= m_minTemp) {
         m_curTemp = m_minTemp;
     }
-    ui->label->setText(QString().number(m_curTemp));
+    ui->temp->setText(QString().number(m_curTemp));
 }
 
 // ADDRESS: FIRMWAREEXE 0x001166fc
 // SYMBOL: _ZN13SetTempDialog19on_increase_clickedEv
 void SetTempDialog::on_increase_clicked()
 {
-    m_curTemp = ui->label->text().toInt();
+    m_curTemp = ui->temp->text().toInt();
     m_curTemp++;
     if (m_curTemp >= m_maxTemp) {
         m_curTemp = m_maxTemp;
     }
-    ui->label->setText(QString().number(m_curTemp));
+    ui->temp->setText(QString().number(m_curTemp));
 }
 
 // ADDRESS: FIRMWAREEXE 0x001167cc
 // SYMBOL: _ZN13SetTempDialog13on_ok_clickedEv
 void SetTempDialog::on_ok_clicked()
 {
-    m_curTemp = ui->label->text().toInt();
+    m_curTemp = ui->temp->text().toInt();
     sig_sendValue(m_curTemp);
     close();
 }
@@ -1436,9 +1454,9 @@ void SetTempDialog::on_ok_clicked()
 // SYMBOL: _ZN13SetTempDialog18on_number0_clickedEv
 void SetTempDialog::on_number0_clicked()
 {
-    ui->label->setText(ui->label->text() + "0");
-    if (ui->label->text().toInt() > m_maxTemp) {
-        ui->label->setText("0");
+    ui->temp->setText(ui->temp->text() + "0");
+    if (ui->temp->text().toInt() > m_maxTemp) {
+        ui->temp->setText("0");
     }
 }
 
@@ -1446,9 +1464,9 @@ void SetTempDialog::on_number0_clicked()
 // SYMBOL: _ZN13SetTempDialog18on_number1_clickedEv
 void SetTempDialog::on_number1_clicked()
 {
-    ui->label->setText(ui->label->text() + "1");
-    if (ui->label->text().toInt() > m_maxTemp) {
-        ui->label->setText("1");
+    ui->temp->setText(ui->temp->text() + "1");
+    if (ui->temp->text().toInt() > m_maxTemp) {
+        ui->temp->setText("1");
     }
 }
 
@@ -1456,9 +1474,9 @@ void SetTempDialog::on_number1_clicked()
 // SYMBOL: _ZN13SetTempDialog18on_number2_clickedEv
 void SetTempDialog::on_number2_clicked()
 {
-    ui->label->setText(ui->label->text() + "2");
-    if (ui->label->text().toInt() > m_maxTemp) {
-        ui->label->setText("2");
+    ui->temp->setText(ui->temp->text() + "2");
+    if (ui->temp->text().toInt() > m_maxTemp) {
+        ui->temp->setText("2");
     }
 }
 
@@ -1466,9 +1484,9 @@ void SetTempDialog::on_number2_clicked()
 // SYMBOL: _ZN13SetTempDialog18on_number3_clickedEv
 void SetTempDialog::on_number3_clicked()
 {
-    ui->label->setText(ui->label->text() + "3");
-    if (ui->label->text().toInt() > m_maxTemp) {
-        ui->label->setText("3");
+    ui->temp->setText(ui->temp->text() + "3");
+    if (ui->temp->text().toInt() > m_maxTemp) {
+        ui->temp->setText("3");
     }
 }
 
@@ -1476,9 +1494,9 @@ void SetTempDialog::on_number3_clicked()
 // SYMBOL: _ZN13SetTempDialog18on_number4_clickedEv
 void SetTempDialog::on_number4_clicked()
 {
-    ui->label->setText(ui->label->text() + "4");
-    if (ui->label->text().toInt() > m_maxTemp) {
-        ui->label->setText("4");
+    ui->temp->setText(ui->temp->text() + "4");
+    if (ui->temp->text().toInt() > m_maxTemp) {
+        ui->temp->setText("4");
     }
 }
 
@@ -1486,9 +1504,9 @@ void SetTempDialog::on_number4_clicked()
 // SYMBOL: _ZN13SetTempDialog18on_number5_clickedEv
 void SetTempDialog::on_number5_clicked()
 {
-    ui->label->setText(ui->label->text() + "5");
-    if (ui->label->text().toInt() > m_maxTemp) {
-        ui->label->setText("5");
+    ui->temp->setText(ui->temp->text() + "5");
+    if (ui->temp->text().toInt() > m_maxTemp) {
+        ui->temp->setText("5");
     }
 }
 
@@ -1496,9 +1514,9 @@ void SetTempDialog::on_number5_clicked()
 // SYMBOL: _ZN13SetTempDialog18on_number6_clickedEv
 void SetTempDialog::on_number6_clicked()
 {
-    ui->label->setText(ui->label->text() + "6");
-    if (ui->label->text().toInt() > m_maxTemp) {
-        ui->label->setText("6");
+    ui->temp->setText(ui->temp->text() + "6");
+    if (ui->temp->text().toInt() > m_maxTemp) {
+        ui->temp->setText("6");
     }
 }
 
@@ -1506,9 +1524,9 @@ void SetTempDialog::on_number6_clicked()
 // SYMBOL: _ZN13SetTempDialog18on_number7_clickedEv
 void SetTempDialog::on_number7_clicked()
 {
-    ui->label->setText(ui->label->text() + "7");
-    if (ui->label->text().toInt() > m_maxTemp) {
-        ui->label->setText("7");
+    ui->temp->setText(ui->temp->text() + "7");
+    if (ui->temp->text().toInt() > m_maxTemp) {
+        ui->temp->setText("7");
     }
 }
 
@@ -1516,9 +1534,9 @@ void SetTempDialog::on_number7_clicked()
 // SYMBOL: _ZN13SetTempDialog18on_number8_clickedEv
 void SetTempDialog::on_number8_clicked()
 {
-    ui->label->setText(ui->label->text() + "8");
-    if (ui->label->text().toInt() > m_maxTemp) {
-        ui->label->setText("8");
+    ui->temp->setText(ui->temp->text() + "8");
+    if (ui->temp->text().toInt() > m_maxTemp) {
+        ui->temp->setText("8");
     }
 }
 
@@ -1526,9 +1544,9 @@ void SetTempDialog::on_number8_clicked()
 // SYMBOL: _ZN13SetTempDialog18on_number9_clickedEv
 void SetTempDialog::on_number9_clicked()
 {
-    ui->label->setText(ui->label->text() + "9");
-    if (ui->label->text().toInt() > m_maxTemp) {
-        ui->label->setText("9");
+    ui->temp->setText(ui->temp->text() + "9");
+    if (ui->temp->text().toInt() > m_maxTemp) {
+        ui->temp->setText("9");
     }
 }
 
@@ -1536,15 +1554,15 @@ void SetTempDialog::on_number9_clicked()
 // SYMBOL: _ZN13SetTempDialog23on_numberDelete_clickedEv
 void SetTempDialog::on_numberDelete_clicked()
 {
-    QString text = ui->label->text();
-    ui->label->setText(text.mid(0, text.size() - 1));
+    QString text = ui->temp->text();
+    ui->temp->setText(text.mid(0, text.size() - 1));
 }
 
 // ADDRESS: FIRMWAREEXE 0x0011755c
 // SYMBOL: _ZN13SetTempDialog22on_numberClear_clickedEv
 void SetTempDialog::on_numberClear_clicked()
 {
-    ui->label->setText("");
+    ui->temp->setText("");
 }
 
 // ADDRESS: FIRMWAREEXE 0x001175ac
