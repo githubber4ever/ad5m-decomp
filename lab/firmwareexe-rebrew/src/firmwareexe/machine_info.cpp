@@ -66,7 +66,11 @@
 #include <QtCore/QTimer>
 #include <QtGui/QWidget>
 #include <QtGui/QDialog>
+#include <QtCore/QMetaObject>
+#include <QtCore/QTranslator>
+#define machine_info_STUBS 0
 #else
+#define machine_info_STUBS 1
 // QTimer stub in canonical Qt 4.8.6 member shape (qtimer.h:
 // `int id, inter, del; uint single : 1; uint nulltimer : 1;`,
 // isActive() is `id >= 0`). Stock MachineInfo::on_back_pressed
@@ -143,10 +147,24 @@ public:
 
 // Stub meta-object types for the declared-only statics below
 // (canonical MachineInfo statics per ff_batch11_moreinfo.cpp):
-// incomplete types suffice (no tr()/metaObject use in this TU),
-// so no code is emitted; real-Qt branch above provides the full
-// types via headers when built with the Qt include path.
-class QMetaObject;
+// 16B QMetaObject (superdata/stringdata/data/extradata,
+// _ZN11MachineInfo16staticMetaObjectE @0x3e1c28 16B .rodata;
+// ff_batch9_moc07.cpp/ff_batch9_moc03.cpp stub shape) so the
+// nested QMetaObjectExtraData signature below types at stock
+// 8B; no body touches the SMO, so no code is emitted. Real-Qt
+// branch above provides the full types via headers.
+struct QMetaObject {
+    enum Call {
+        InvokeMetaMethod = 0, ReadProperty, WriteProperty,
+        ResetProperty, QueryPropertyDesignable,
+        QueryPropertyScriptable, QueryPropertyStored,
+        QueryPropertyEditable, QueryPropertyUser, CreateInstance
+    };
+    const QMetaObject *superdata;
+    const char *stringdata;
+    const unsigned int *data;
+    const void *extradata;
+};
 class QTranslator;
 
 #endif
@@ -194,8 +212,20 @@ public:
     static const QMetaObject staticMetaObject;
     // _ZN11MachineInfo25staticMetaObjectExtraDataE @0x3e2bf8
     // (8B OBJECT GLOBAL HIDDEN .rodata sec15: [0, qt_static_metacall
-    // @0x26da28]; SMO word4 points here). Declared-only here.
-    static const void *const staticMetaObjectExtraData[2];
+    // @0x26da28]; SMO word3 points here). Real Qt4 type is
+    // QMetaObjectExtraData {objects*, static_metacall} (qobjectdefs.h
+    // struct, 8B ARM32; ff_batch10_camera.cpp/ff_batch9_moc03.cpp
+    // precedent) -- void*[2] typed the words but not the struct.
+    // Declared-only here.
+#if machine_info_STUBS
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
+#else
+    static const ::QMetaObjectExtraData staticMetaObjectExtraData;
+#endif
     Ui::MachineInfo *ui;     // +0x14 (ff_batch11_moreinfo.cpp Ui::MachineInfo widgets; base is real-QObject 8B + QWidget 12B above)
     SerialObject *m_serial;  // +0x18 (ctor 0x19ff0c getInstance store; on_btnFilament 0x19e9c0 load)
     QTimer *m_backTimer;     // +0x1c
