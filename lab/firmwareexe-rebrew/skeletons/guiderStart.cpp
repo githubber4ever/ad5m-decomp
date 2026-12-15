@@ -10,18 +10,18 @@
  * moc_guiderStart/ff_batch7_* until bodies exist (same -O2, but pulling
  * ctor/setupUi here without anchors would duplicate symbols). */
 
-// ADDRESS: 0x000380e4
+// ADDRESS: FIRMWAREEXE 0x000380e4
 // SYMBOL: _GLOBAL__sub_I__ZN11GuiderStart15instGuiderStartE
 // DEMANGLED: _GLOBAL__sub_I__ZN11GuiderStart15instGuiderStartE  (148 B)
 
-// ADDRESS: 0x0018c608
+// ADDRESS: FIRMWAREEXE 0x0018c608
 // SYMBOL: _ZN11GuiderStartD2Ev
 // DEMANGLED: GuiderStart::~GuiderStart()  (416 B)
 
-// ADDRESS: 0x0018c7cc
+// ADDRESS: FIRMWAREEXE 0x0018c7cc
 // SYMBOL: _ZN11GuiderStartC2EP7QWidget
 // DEMANGLED: GuiderStart::GuiderStart(QWidget*)  (580 B)
 
-// ADDRESS: 0x0018ca10
+// ADDRESS: FIRMWAREEXE 0x0018ca10
 // SYMBOL: _ZN14Ui_GuiderStart7setupUiEP7QDialog
 // DEMANGLED: Ui_GuiderStart::setupUi(QDialog*)  (2088 B)

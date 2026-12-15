@@ -13,6 +13,6 @@
  * function row exists for 0x3a504; keep as TU-initializer note,
  * do not create a duplicate moc TU. */
 
-// ADDRESS: 0x0003a504
+// ADDRESS: FIRMWAREEXE 0x0003a504
 // SYMBOL: _GLOBAL__sub_I__ZN16GuiderPrintState18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 // DEMANGLED: _GLOBAL__sub_I__ZN16GuiderPrintState18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv  (54 B)

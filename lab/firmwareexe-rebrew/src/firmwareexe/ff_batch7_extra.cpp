@@ -59,10 +59,15 @@
 // Re-probed 2026-12-14 (AUTO_FIX, rebrew 6.154.0, bound -O2):
 // match-lib --dry-run matches 21 (6 EXACT + 15 RELOC, 668B) = the
 // 6 mqtt::callback LIBRARY rows above + MqttCallback D2/D0 +
-// 13 bound FUNCTION rows; 8 bound FUNCTION rows are NEAR_MATCHING
-// under `rebrew test` (getConfigFile, SelectFilament/LoadFilament/
-// GuiderFilament/ChangeFilament confirmType variants, MachineInfo
-// slot_debug) and do not match-lib, correctly not LIBRARY. 0 new.
+// 13 bound FUNCTION rows; the remaining bound FUNCTION rows
+// (getConfigFile, SelectFilament/LoadFilament/GuiderFilament/
+// ChangeFilament confirmType variants, MachineInfo slot_debug)
+// do not match-lib, correctly not LIBRARY. 0 new.
+// Re-verified 2026-12-15 (AUTO_FIX): `rebrew test` on this TU
+// reports all 22 bound rows RELOC (incl. getConfigFile and the
+// confirmType/slot_debug rows above) -- no NEAR_MATCHING rows
+// remain under the bound -O2 flags; the former NEAR_MATCHING
+// note for those rows is stale and superseded by this probe.
 
 // Qt::ConnectionType stub only in no-Qt mode; in Qt mode the
 // <QtCore/QString> include below pulls qnamespace.h defining it

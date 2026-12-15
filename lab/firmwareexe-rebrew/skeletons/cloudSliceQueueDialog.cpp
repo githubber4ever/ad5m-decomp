@@ -12,18 +12,18 @@
  * no toml row/anchor; do not fold into ff_batch11_dialogs (-O2 same
  * family but different original TU) until bodies exist. */
 
-// ADDRESS: 0x00039464
+// ADDRESS: FIRMWAREEXE 0x00039464
 // SYMBOL: _GLOBAL__sub_I__ZN21CloudSliceQueueDialog25instCloudSliceQueueDialogE
 // DEMANGLED: _GLOBAL__sub_I__ZN21CloudSliceQueueDialog25instCloudSliceQueueDialogE  (148 B)
 
-// ADDRESS: 0x00263cf0
+// ADDRESS: FIRMWAREEXE 0x00263cf0
 // SYMBOL: _ZN21CloudSliceQueueDialogD1Ev
 // DEMANGLED: CloudSliceQueueDialog::~CloudSliceQueueDialog()  (416 B)
 
-// ADDRESS: 0x00263eb4
+// ADDRESS: FIRMWAREEXE 0x00263eb4
 // SYMBOL: _ZN21CloudSliceQueueDialogC1EP7QWidget
 // DEMANGLED: CloudSliceQueueDialog::CloudSliceQueueDialog(QWidget*)  (890 B)
 
-// ADDRESS: 0x00264250
+// ADDRESS: FIRMWAREEXE 0x00264250
 // SYMBOL: _ZN24Ui_CloudSliceQueueDialog7setupUiEP7QDialog
 // DEMANGLED: Ui_CloudSliceQueueDialog::setupUi(QDialog*)  (1622 B)

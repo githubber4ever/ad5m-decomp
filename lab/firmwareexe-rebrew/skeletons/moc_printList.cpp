@@ -11,6 +11,6 @@
  * moc_printList.cpp TU would need the anchored bodies rehomes
  * (`rebrew source rehome`, writes toml - outside this lane). */
 
-// ADDRESS: 0x00039898
+// ADDRESS: FIRMWAREEXE 0x00039898
 // SYMBOL: _GLOBAL__sub_I__ZN9PrintList18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 // DEMANGLED: _GLOBAL__sub_I__ZN9PrintList18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv  (54 B)

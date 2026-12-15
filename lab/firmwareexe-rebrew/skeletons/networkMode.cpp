@@ -15,30 +15,30 @@
  * Remaining 6 rows are first-party FUNCTION, not LIBRARY. */
 
 // LIBRARY libstdc++ (GCC 4.9.4) std::string _Rep dispose clone -- never FUNCTION.
-// ADDRESS: 0x00032aad
+// ADDRESS: FIRMWAREEXE 0x00032aad
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0
 // DEMANGLED: std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Rep::_M_dispose(std::allocator<char> const&) [clone .part.0]  (68 B)
 
-// ADDRESS: 0x00038a98
+// ADDRESS: FIRMWAREEXE 0x00038a98
 // SYMBOL: _GLOBAL__sub_I__ZN11NetworkMode15instNetworkModeE
 // DEMANGLED: _GLOBAL__sub_I__ZN11NetworkMode15instNetworkModeE  (148 B)
 
-// ADDRESS: 0x001e63a0
+// ADDRESS: FIRMWAREEXE 0x001e63a0
 // SYMBOL: _ZN11NetworkMode13createPrintIdEv
 // DEMANGLED: NetworkMode::createPrintId()  (414 B)
 
-// ADDRESS: 0x001e6540
+// ADDRESS: FIRMWAREEXE 0x001e6540
 // SYMBOL: _ZN11NetworkMode21on_switchMode_clickedEv
 // DEMANGLED: NetworkMode::on_switchMode_clicked()  (862 B)
 
-// ADDRESS: 0x001e68b0
+// ADDRESS: FIRMWAREEXE 0x001e68b0
 // SYMBOL: _ZN11NetworkModeD1Ev
 // DEMANGLED: NetworkMode::~NetworkMode()  (416 B)
 
-// ADDRESS: 0x001e6a74
+// ADDRESS: FIRMWAREEXE 0x001e6a74
 // SYMBOL: _ZN11NetworkModeC2EP7QWidget
 // DEMANGLED: NetworkMode::NetworkMode(QWidget*)  (1216 B)
 
-// ADDRESS: 0x001e6f34
+// ADDRESS: FIRMWAREEXE 0x001e6f34
 // SYMBOL: _ZN14Ui_NetworkMode7setupUiEP7QDialog
 // DEMANGLED: Ui_NetworkMode::setupUi(QDialog*)  (2730 B)
