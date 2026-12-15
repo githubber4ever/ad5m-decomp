@@ -227,9 +227,15 @@ public:
 // ============================================================
 // == hotPlug.cpp: HotPlug 0x000cd4bc..0x000ce668 (STT_FILE hotPlug.cpp)
 
+// Canonical per ff_batch11_print_wifi.cpp / moc_main_window.cpp:
+// third value 2 evidenced by HotPlug::emitUsbNotifyEvent immediates
+// (movs r2,#2 @0xce9d0) and slot_mountfailed (movs r2,#2 @0xcd514);
+// stock name for 2 unattested, kept neutral. Mangling carries only
+// the enum name (12dev_action_t), so this is codegen-neutral here.
 enum dev_action_t {
     DEV_ADD = 0,
-    DEV_REMOVE = 1
+    DEV_REMOVE = 1,
+    DEV_ACTION_2 = 2
 };
 
 // Stock thread entry is hotPlugMonitor (@0xcea64 Thumb, symtab
