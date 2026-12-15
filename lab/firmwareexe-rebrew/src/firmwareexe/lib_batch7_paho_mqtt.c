@@ -16,9 +16,11 @@
 // declared between the blocks, and MQTTAsync_strerror carries
 // TU-wide `#pragma GCC optimize ("-fno-shrink-wrap")`, so
 // interleaving the blocks would move that pragma ahead of the
-// first block and regress its 13 rows. Stock -O2 (rebrew-
-// functions.toml verification cflags for the 13 bound library
-// rows; 8 further rows below are RELOC-verified and bound
+// first block and regress its 13 rows (verified: VA-sorting
+// the whole tail shrinks MQTTProperties_len 20B RELOC -> 14B
+// NEAR_MATCHING; block order re-verified RELOC 20/20B). Stock
+// -O2 (rebrew-functions.toml verification cflags for the 13 bound
+// library rows; 8 further rows below are RELOC-verified and bound
 // 2026-12-15), with per-function
 // -O2 -fno-merge-constants -ffunction-sections at freeMessage
 // (0x3821a4) and sleep (0x382900) only -- see notes at those VAs.
