@@ -111,7 +111,7 @@ class QTimer;
 // _ZN12CameraFacade16staticMetaObjectE @0x3e5e20 (16B):
 // [superdata 0x6a14b8, qt_meta_stringdata @0x3e5e30 (74B),
 // qt_meta_data @0x3e5e7c (100B, 2 signal methods), extraData
-// @0x3e5f38 (8B: [0, metaObject @0x2715f4])]. Words are Thumb-
+// @0x3e5f38 (8B: [0, qt_static_metacall @0x2715f4])]. Words are Thumb-
 // tagged (+1): metaObject() @0x2715e1, qt_metacast @0x271671,
 // qt_metacall @0x27169d, D1 @0x23153d, D0 @0x2315a1.
 // metaObject() @0x2715e0 (20B).
@@ -977,7 +977,7 @@ public:
     static const QMetaObject staticMetaObject;
     // _ZN12CameraFacade25staticMetaObjectExtraDataE @0x3e5f38
     // (8B OBJECT GLOBAL HIDDEN .rodata sec15: [0,
-    // qt_static_metacall @0x2715f4]; SMO word4 points here).
+    // qt_static_metacall @0x2715f4 (symtab VA 0x2715f5 Thumb-tagged)]; SMO word3 points here).
     // Real Qt4 type QMetaObjectExtraData {objects*,static_metacall}
     // (qobjectdefs.h, 8B ARM32; moc03/machine_info.cpp precedent).
     // Declared-only here, same as staticMetaObject above.
@@ -1098,7 +1098,7 @@ public:
     static const QMetaObject staticMetaObject;
     // _ZN10GuiderWifi25staticMetaObjectExtraDataE @0x3e6a40
     // (8B OBJECT GLOBAL HIDDEN .rodata sec15: [0,
-    // qt_static_metacall @0x271891]; SMO word4 points here).
+    // qt_static_metacall @0x271891]; SMO word3 points here).
     // Real Qt4 type QMetaObjectExtraData {objects*,static_metacall}
     // (qobjectdefs.h, 8B ARM32; moc03/machine_info.cpp precedent).
     // Declared-only here, same as staticMetaObject above.

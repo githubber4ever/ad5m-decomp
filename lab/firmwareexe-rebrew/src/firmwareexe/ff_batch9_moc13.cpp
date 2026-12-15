@@ -128,7 +128,7 @@ public:
     static const QMetaObject staticMetaObject;
     // _ZN12SelectDialog25staticMetaObjectExtraDataE @0x3d8590
     // (8B OBJECT GLOBAL HIDDEN .rodata sec15: [0, qt_static_metacall
-    // wrapper @0x2698d4]; SMO word4 points here). Real Qt4 type is
+    // wrapper @0x2698d4]; SMO word3 points here). Real Qt4 type is
     // QMetaObjectExtraData {objects*, static_metacall} (qobjectdefs.h,
     // 8B ARM32; moc03/machine_info.cpp precedent) -- void*[2] typed
     // the words but not the struct. Declared-only.
