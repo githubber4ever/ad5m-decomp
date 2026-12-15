@@ -38,6 +38,12 @@ public:
     // 0x0037e6a8 (140 B) _ZN4mqtt16connect_responseD0Ev
     //   mqtt::connect_response::~connect_response();
 };
+// ILP32-only pin (LP64 hosts widen pointers): derived adds no data
+// members over server_response (32B verified layout in
+// mqtt_server_response.h), so sizeof stays 0x20.
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
+typedef char mqtt_connect_response_assert_size[(sizeof(connect_response) == 0x20) ? 1 : -1];
+#endif
 } // namespace mqtt
 
 #endif // REBREW_SCAFFOLD_MQTT_CONNECT_RESPONSE_H

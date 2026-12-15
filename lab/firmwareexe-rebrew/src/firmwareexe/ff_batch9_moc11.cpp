@@ -122,9 +122,15 @@ public:
 };
 #endif
 
-namespace Ui {
-struct GuiderQrencode;
-} // namespace Ui
+// Stock type is global ::Ui_GuiderQrencode
+// (_ZN17Ui_GuiderQrencode7setupUiEP7QWidget @0x242b90; canonical
+// include/classes/GuiderQrencode.h / flashforge_ui.cpp, where
+// Ui::GuiderQrencode is only the uic derived alias). Forward-
+// declared incomplete here: ui is pointer-only, never accessed
+// in this moc TU. The former `namespace Ui { struct GuiderQrencode; }`
+// named an unrelated incomplete type with no relation to the
+// stock ::Ui_GuiderQrencode* stored by the ctor @0x242701.
+struct Ui_GuiderQrencode;
 
 // _ZTI14GuiderQrencode @0x3e6b7c (12B) base word +8 = 0x6a1188 =
 // _ZTI7QWidget (32B sec26); staticMetaObject superdata
@@ -163,7 +169,7 @@ public:
     // +0x14 (QWidget head 0x14 above; ctor @0x242701: new 0x38 ->
     // str [this,#0x14], setupUi(this) @0x24281c). Ui struct itself
     // is 0x38 (setupUi stores widgets +0x00..+0x34, flashforge_ui).
-    Ui::GuiderQrencode *ui; // +0x14
+    ::Ui_GuiderQrencode *ui; // +0x14
     void on_back_clicked();
     void on_out_clicked();
     void on_Next_clicked();

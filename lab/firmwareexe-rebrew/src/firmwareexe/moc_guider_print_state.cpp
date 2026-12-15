@@ -178,13 +178,21 @@ public:
 };
 
 // Canonical GuiderPrintState::ui type per ff_batch7_ui.cpp
-// (UiGuiderPrintState { pad_00[0x20]; QLabel *showMessage @+0x20 }
-// "showMessage" setupUi @0x1977a8; setLabelText @0x19736c loads
-// [ui,#0x20]). Forward-declared here only: no member is accessed in
-// this moc TU, and a complete definition would duplicate
-// ff_batch7_ui.cpp/ff_batch8_ui_extra.cpp's struct (out of scope).
-struct UiGuiderPrintState;
+// (stock ::Ui_GuiderPrintState, _ZN19Ui_GuiderPrintState7setupUiEP7QDialog
+// @0x1977a8; setLabelText @0x19736c loads showMessage at ui+0x20;
+// canonical include/classes/GuiderPrintState.h). Forward-declared
+// here only: no member is accessed in this moc TU, and a complete
+// definition would duplicate ff_batch7_ui.cpp/ff_batch8_ui_extra.cpp's
+// struct (out of scope). The former `UiGuiderPrintState` spelling
+// named a distinct type, incompatible with ::Ui_GuiderPrintState*.
+struct Ui_GuiderPrintState;
 
+#endif
+
+// Real-Qt arm: ::Ui_GuiderPrintState is likewise only forward-declared
+// (same incomplete-pointer use; see include/classes/GuiderPrintState.h).
+#if defined(__has_include) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>) && __has_include(<QtGui/QWidget>) && __has_include(<QtGui/QDialog>)
+struct Ui_GuiderPrintState;
 #endif
 
 class GuiderPrintState : public QDialog {
@@ -198,7 +206,7 @@ public:
     static GuiderPrintState *instGuiderPrintState;
     static const QMetaObject staticMetaObject;
     // Layout (no member accessed in this TU): ff_batch7_ui.cpp
-    // canonical GuiderPrintState has UiGuiderPrintState *ui @+0x14
+    // canonical GuiderPrintState has ::Ui_GuiderPrintState *ui @+0x14
     // and setLabelText loads ui+0x14; stock new(24) in
     // MainWindow::guiderPrintResult @0x449e0 (ctor stores ui at
     // [r4,#20] @0x197598). Real Qt QWidget ends @+0x14 (d_ptr
@@ -209,7 +217,7 @@ public:
     // ff_batch9_moc17.cpp). Either arm keeps ui at +0x14 and
     // sizeof at 24B (0x18).
     uint8_t qpaintdevice_vptr2[0x14 - sizeof(QDialog)];
-    UiGuiderPrintState *ui; // +0x14 (complete type in ff_batch7_ui.cpp)
+    ::Ui_GuiderPrintState *ui; // +0x14 (complete type in ff_batch7_ui.cpp)
     void on_home_clicked();
     void on_again_clicked();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);

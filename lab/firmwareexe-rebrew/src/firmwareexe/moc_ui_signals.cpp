@@ -248,6 +248,14 @@ public:
     void sig_copyFailed();
 };
 
+// Forward-declared at global scope: stock type is ::Ui_PlayCameraVideo
+// (_ZN18Ui_PlayCameraVideo7setupUiEP7QDialog @0x17c7d8; canonical
+// include/classes/PlayCameraVideo.h / camera_ui.cpp). A nested
+// `struct Ui_PlayCameraVideo;` inside PlayCameraVideo would name a
+// distinct PlayCameraVideo::Ui_PlayCameraVideo type, incompatible
+// with any ::Ui_PlayCameraVideo* assignment from the owning TU.
+struct Ui_PlayCameraVideo;
+
 // --- class PlayCameraVideo : public QDialog (moc signal emitters) ---
 // Verified layout (include/classes/PlayCameraVideo.h canonical):
 // real QDialog ends +0x14; ctor @0x17986c stores QString arg rep
@@ -265,8 +273,7 @@ public:
     static const QMetaObject staticMetaObject;
     unsigned char qpaintdevice_vptr2[0x14 - sizeof(QDialog)];
     QString m_filePath;          // +0x14 (ctor @0x179890)
-    struct Ui_PlayCameraVideo;
-    Ui_PlayCameraVideo *ui;      // +0x18 (ctor @0x1798ac)
+    ::Ui_PlayCameraVideo *ui;    // +0x18 (ctor @0x1798ac)
     void sig_copyFinished();
     void sig_copyFail();
 };
