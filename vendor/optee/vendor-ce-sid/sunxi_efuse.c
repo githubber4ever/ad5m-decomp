@@ -102,11 +102,16 @@ uint32_t sid_get_security_status(void)
 efuse_key_map_new_t *efuse_search_key_by_name(const char *key_name)
 {
 	efuse_key_map_new_t *key_map = efuse_key_map;
+	size_t name_len;
+
+	if (!key_name)
+		return key_map;
+	name_len = strlen(key_name);
 
 	for (; key_map->size != 0; key_map++) {
-		if (strlen(key_map->name) != strlen(key_name))
+		if (strlen(key_map->name) != name_len)
 			continue;
-		if (memcmp(key_name, key_map->name, strlen(key_map->name)) == 0)
+		if (memcmp(key_name, key_map->name, name_len) == 0)
 			break;
 	}
 	return key_map;

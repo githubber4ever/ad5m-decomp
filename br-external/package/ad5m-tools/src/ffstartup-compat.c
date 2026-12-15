@@ -157,17 +157,25 @@ static int compare_versions(const char *a, const char *b) {
         }
 
         if (num_a && num_b) {
-            char ba[64], bb[64];
-            size_t ca = la < sizeof(ba) - 1 ? la : sizeof(ba) - 1;
-            size_t cb = lb < sizeof(bb) - 1 ? lb : sizeof(bb) - 1;
-            memcpy(ba, sa, ca);
-            ba[ca] = '\0';
-            memcpy(bb, sb, cb);
-            bb[cb] = '\0';
-            unsigned long va = strtoul(ba, NULL, 10);
-            unsigned long vb = strtoul(bb, NULL, 10);
-            if (va != vb) {
-                return (va < vb) ? -1 : 1;
+            /* Compare digit runs by stripped length, then lexically:
+               truncating to a fixed buffer would tie distinct huge
+               segments (and strtoul saturates past ULONG_MAX). */
+            const char *na = sa;
+            const char *nb = sb;
+            while (na + 1 < sa + la && *na == '0') {
+                na++;
+            }
+            while (nb + 1 < sb + lb && *nb == '0') {
+                nb++;
+            }
+            size_t nla = (size_t)((sa + la) - na);
+            size_t nlb = (size_t)((sb + lb) - nb);
+            if (nla != nlb) {
+                return nla < nlb ? -1 : 1;
+            }
+            int cmp = memcmp(na, nb, nla);
+            if (cmp != 0) {
+                return cmp < 0 ? -1 : 1;
             }
         } else {
             size_t min_len = la < lb ? la : lb;
