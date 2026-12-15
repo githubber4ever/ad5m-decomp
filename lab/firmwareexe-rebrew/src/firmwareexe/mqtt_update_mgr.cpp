@@ -174,6 +174,20 @@ public:
 };
 typedef QList<QString> QStringList;
 
+// Canonical QMutex stub (Qt 4.8.6 qmutex.h: single QMutexData* d,
+// 4B ARM32; ctor/dtor out-of-line in Qt), as app_client.cpp /
+// ff_batch7_moc.cpp. Decl-only here: MqttManager::m_mutex_3c/40
+// are never accessed in this TU, so typing the slots (void* ->
+// QMutex, same 4B) preserves codegen; d is never dereferenced.
+class QMutexData;
+class QMutex {
+public:
+    enum RecursionMode { NonRecursive, Recursive };
+    explicit QMutex(RecursionMode mode = NonRecursive);
+    ~QMutex();
+    QMutexData *d;
+};
+
 namespace mqtt {
 // Canonical layout per lib_batch8_mqttpp.cpp:371 mqtt::async_client:
 // vptr +0x00, lock_ (std::mutex 24B) +0x04..+0x1b, cli_ (MQTTAsync handle) at +0x1c, serverURI_
@@ -391,8 +405,9 @@ public:
     // strings +0x14..+0x3c, mutexes +0x3c/+0x40, sizeof 0x44).
     // None accessed in this TU beyond m_client (getMqttCntStatus
     // here reads only m_client via is_connected forwarder), so
-    // spelling them is codegen-neutral; mutex slots typed void*
-    // (4B) as no QMutex stub in this TU -- offsets unchanged.
+    // spelling them is codegen-neutral; mutex slots typed QMutex
+    // (4B d-word, canonical stub above) as in
+    // include/classes/MqttManager.h -- offsets unchanged.
     int m_mqttCnt;             // +0x0c (ctor zero @0x3dcc4)
     bool m_bool_10;            // +0x10 (setRegInfo strbeq 0)
     bool m_bool_11;            // +0x11
@@ -408,8 +423,8 @@ public:
     std::string m_str_30;      // +0x30 (copied, never logged)
     std::string m_str_34;      // +0x34 (copied, never logged)
     std::string m_str_38;      // +0x38 (copied, never logged)
-    void *m_mutex_3c;          // +0x3c (QMutex 4B d-word)
-    void *m_mutex_40;          // +0x40 (QMutex 4B d-word)
+    QMutex m_mutex_3c;           // +0x3c (QMutex 4B d-word)
+    QMutex m_mutex_40;           // +0x40 (QMutex 4B d-word)
 
     static void qt_static_metacall(QObject *, QMetaObject::Call, int, void **);
     virtual const QMetaObject *metaObject() const;

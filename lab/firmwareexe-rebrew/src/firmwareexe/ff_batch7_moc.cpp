@@ -284,13 +284,21 @@ public:
     // @0x268c6d}; SMO word4 points here. Declared-only.
     static const void *const staticMetaObjectExtraData[2];
     QReadWriteLock m_lock; // +0x08 (Qt 4.8.6, 4B d word)
-    void **m_vecBegin;  // +0x0c _M_start (ctor str 0)
-    void **m_vecEnd;    // +0x10 _M_finish (ctor str 0)
-    void **m_vecCap;    // +0x14 _M_end_of_storage (ctor str 0)
+    // Canonical StrVec triple per include/classes/PrintList.h /
+    // ff_batch9_utils_app.cpp (libstdc++ _Vector_base words;
+    // ctor @0xaa764 zeroes +0x0c/+0x10/+0x14). Flat m_vecBegin/
+    // End/Cap spellings renamed to the stock _M_* names; same
+    // 12B span, unaccessed in this moc TU.
+    struct StrVec {
+        void **_M_start;          // +0x0c
+        void **_M_finish;         // +0x10
+        void **_M_end_of_storage; // +0x14
+    };
+    StrVec m_vec; // +0x0c..+0x17 (std::vector<60B element> triple)
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
 typedef char PrintList_m_lock_at_0x08[__builtin_offsetof(PrintList, m_lock) == 0x08 ? 1 : -1];
-typedef char PrintList_m_vecBegin_at_0x0c[__builtin_offsetof(PrintList, m_vecBegin) == 0x0c ? 1 : -1];
+typedef char PrintList_m_vec_at_0x0c[__builtin_offsetof(PrintList, m_vec) == 0x0c ? 1 : -1];
 // ADDRESS: FIRMWAREEXE 0x00268c6c
 // SYMBOL: _ZN9PrintList18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 void PrintList::qt_static_metacall(QObject *, QMetaObject::Call, int, void **) {}
@@ -820,9 +828,13 @@ public:
     std::string m_authToken;      // +0x28 (start arg2; updateAuthToken)
     std::string m_clientId;       // +0x2c (start arg3)
     uint64_t m_cmdLastMsgId;      // +0x30 (start 4th arg; Config cursor)
-    uint32_t m_u38;               // +0x38 (ctor stores 3; name not evidenced)
-    uint64_t m_u40;               // +0x40 (ctor strd zero; name not evidenced)
-    uint64_t m_u48;               // +0x48 (ctor strd zero; name not evidenced)
+    // Canonical names per include/classes/HttpCmdManager.h:
+    // threadLoop @0x1dd80c loads [this,#0x38], subs #1, cmp #600
+    // unsigned and clamps to 3; +0x40/+0x48 are ldrd/strd under
+    // m_mutex as idle timestamps. Role names; offsets verified.
+    uint32_t m_pollIntervalSec;   // +0x38 (ctor 3; threadLoop cmp 0x258)
+    uint64_t m_lastPullMs;        // +0x40 (strd/ldrd under m_mutex in threadLoop)
+    uint64_t m_lastHeartbeatMs;   // +0x48 (strd/ldrd under m_mutex in threadLoop)
     AppNetworkManager *m_net;     // +0x50 (ctor @0x1d5a40: new(0x20) +
                                   // AppNetworkManager(10) @0x1d3b28 stored
                                   // [this+0x50])

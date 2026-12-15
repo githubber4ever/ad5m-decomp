@@ -91,8 +91,9 @@ extern GetConfigFile *getConfigFile();
 // vector triple zeroed +0x18/+0x1c/+0x20, shared-null strings
 // +0x24/+0x28/+0x2c, strd zero +0x30/+0x40/+0x48, str 3 +0x38,
 // net store +0x50; start @0x1dada4 stores args to +0x24/+0x28/
-// +0x2c, updateAuthToken stores +0x28. +0x38/+0x40/+0x48 keep
-// offset names (no semantic name evidenced; ctor here only).
+// +0x2c, updateAuthToken stores +0x28. +0x38/+0x40/+0x48 use the
+// canonical role names from include/classes/HttpCmdManager.h
+// (threadLoop @0x1dd80c evidence there; unaccessed in this TU).
 // Canonical QMutex stub (Qt 4.8.6 qmutex.h: single QMutexData* d,
 // 4B ARM32; ctor/dtor out-of-line in Qt). Decl-only here: no member
 // of HttpCmdManager::m_mutex is accessed in this TU (ackCmdResult /
@@ -131,9 +132,14 @@ public:
     std::string m_authToken;      // +0x28 (start arg2; updateAuthToken)
     std::string m_clientId;       // +0x2c (start arg3)
     uint64_t m_cmdLastMsgId;      // +0x30 (start 4th arg; Config cursor)
-    uint32_t m_u38;               // +0x38 (ctor stores 3; name not evidenced)
-    uint64_t m_u40;               // +0x40 (ctor strd zero; name not evidenced)
-    uint64_t m_u48;               // +0x48 (ctor strd zero; name not evidenced)
+    // Canonical names per include/classes/HttpCmdManager.h:
+    // threadLoop @0x1dd80c loads [this,#0x38], subs #1, cmp #600
+    // (0x258) unsigned and clamps to 3; the +0x40/+0x48 pair is
+    // ldrd/strd under m_mutex as idle timestamps. Role names
+    // from those accesses; offsets/types verified.
+    uint32_t m_pollIntervalSec;   // +0x38 (ctor 3; threadLoop cmp 0x258)
+    uint64_t m_lastPullMs;        // +0x40 (strd/ldrd under m_mutex in threadLoop)
+    uint64_t m_lastHeartbeatMs;   // +0x48 (strd/ldrd under m_mutex in threadLoop)
     AppNetworkManager *m_net;     // +0x50 (ctor @0x1d5a40: new(0x20) +
                                   // AppNetworkManager(10) @0x1d3b28 stored
                                   // [this+0x50]; canonical
