@@ -78,17 +78,31 @@ public:
     QMetaObject *metaObject; // +0x18
 };
 
+class QEvent;
+class QTimerEvent;
+class QChildEvent;
 class QObject {
 public:
     // Stock Qt4 vtable head (_ZTV8Keyboard @0x3d9ea8 264B sec15 /
     // _ZTV10DrawWidget @0x3e6e38 264B sec15, .rodata-verified):
     // slot0 metaObject, slot1 qt_metacast, slot2 qt_metacall,
     // slot3 D1, slot4 D0. Declaring only ~QObject put D1/D0 in
-    // slots 0/1 and dropped the first three slots.
+    // slots 0/1 and dropped the first three slots. Slots 5..12
+    // (event..devType, cf. camera_ui.cpp canonical QObject decls)
+    // put QWidget::setVisible at stock slot 13 (+0x34,
+    // `ldr r3,[r3,#52]` in displayMode @0xe50b4).
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~QObject();
+    virtual bool event(QEvent *e);
+    virtual bool eventFilter(QObject *watched, QEvent *event);
+    virtual void timerEvent(QTimerEvent *e);
+    virtual void childEvent(QChildEvent *e);
+    virtual void customEvent(QEvent *e);
+    virtual void connectNotify(const char *signal);
+    virtual void disconnectNotify(const char *signal);
+    virtual int devType() const;
     QObjectData *d_ptr; // +0x04
 };
 
@@ -101,8 +115,22 @@ enum FocusPolicy {
 };
 }
 
+class QPoint {
+public:
+    int xp;
+    int yp;
+    QPoint(int xpos, int ypos) : xp(xpos), yp(ypos) {}
+};
+
+class QIcon;
 class QWidget : public QObject {
 public:
+    // Stock slot 13 (+0x34): first QWidget-declared virtual after
+    // the QObject head + fillers above (_ZTV8Keyboard slot13 =
+    // QDialog::setVisible @0x31c1c PLT).
+    virtual void setVisible(bool visible);
+    void move(const QPoint &p);
+    inline void move(int x, int y) { move(QPoint(x, y)); }
     bool close();
     void setFocusPolicy(Qt::FocusPolicy policy);
 };
@@ -110,6 +138,7 @@ public:
 class QAbstractButton : public QWidget {
 public:
     void setText(const QString &text);
+    void setIcon(const QIcon &icon);
 };
 
 class QPushButton : public QAbstractButton {
@@ -183,7 +212,19 @@ namespace Ui {
 // kb_temp, outside this TU).
 class Keyboard {
 public:
-    uint8_t pad0[0xfc];
+    // Head evidenced by displayMode @0xe50b4 (loads [ui,#0/#0xc/
+    // #0x88/#0xcc]) + setupUi @0xe859c (objectNames widgetLetter
+    // @0xe8666 store+0, toolButton_cap @0xe8848 store+0xc QToolButton
+    // ctor PLT 0x2efc8, widgetNumber store+0x88, widgetSpecial
+    // store+0xcc; widget* ctors QWidget PLT 0x313e8).
+    QWidget *widgetLetter;        // +0x00 "widgetLetter"
+    uint8_t pad_004[0x8];         // +0x04..+0x0b
+    QToolButton *toolButton_cap;  // +0x0c "toolButton_cap"
+    uint8_t pad_010[0x78];        // +0x10..+0x87
+    QWidget *widgetNumber;        // +0x88 "widgetNumber"
+    uint8_t pad_08c[0x40];        // +0x8c..+0xcb
+    QWidget *widgetSpecial;       // +0xcc "widgetSpecial"
+    uint8_t pad_0d0[0x2c];        // +0xd0..+0xfb
     QPushButton *specialUp;   // +0xfc
     QPushButton *specialDown; // +0x100
     QPushButton *backSpecial;        // +0x104 "backSpecial" (setupUi @0xeb39a)
@@ -431,6 +472,145 @@ QString Keyboard::CapKeyCode[26];
 // instDelayDialog in ff_batch9_moc06.cpp). Declared in
 // ff_batch11_dialogs.cpp, defined only here.
 Keyboard *Keyboard::instKeyboard;
+
+// TU-local spelling of Qt 4.8.6's inline QString copy/dtor +
+// fromAscii/append for displayMode's cap-icon expression only
+// (stock keyboard.cpp: `QIcon(ICON_PATH + "keyboard/Cap.png")` /
+// Cap_h -- ff_batch11_dialogs.cpp computes the same idiom under
+// real Qt headers). The stub QString copy/dtor above are
+// declared-only (PLT), so spelling the real expression here would
+// emit PLT copy/append/operator+ calls instead of stock's inline
+// refcount + PLT fromAscii/append/QIcon (see QStringInlineCopy
+// spelling below, same qatomic_armv6 ldrex/strex loops). Layout
+// matches QString (single d pointer at +0); free goes through
+// operator delete (declared just above QStringTmp below).
+void operator delete(void *);
+struct QStringTmp {
+    void *d;
+    explicit QStringTmp(const QString &other) : d(other.d) {
+        int *_q_value = &reinterpret_cast<QStringData *>(d)->ref;
+        __atomic_add_fetch(_q_value, 1, __ATOMIC_RELAXED);
+    }
+    ~QStringTmp() {
+        int *_q_value = &reinterpret_cast<QStringData *>(d)->ref;
+        if (__atomic_sub_fetch(_q_value, 1, __ATOMIC_RELAXED) == 0) { ::operator delete(d); }
+    }
+    static QStringTmp fromAscii(const char *str, int size);
+    QStringTmp &append(const QStringTmp &other);
+};
+
+// Stock _ZN5QIconC1ERK7QString / _ZN5QIconD1Ev are UND PLT in
+// firmwareExe .dynsym; declared-only here, the ctor param is the
+// TU-local QStringTmp above (reloc-masked in RELOC compare).
+class QIcon {
+public:
+    explicit QIcon(const QStringTmp &iconPath);
+    ~QIcon();
+};
+
+// Stock ICON_PATH (keyboard.cpp TU static QString @0x6a1f74)
+// sits 0x13c past Keyboard::LowerKeyCode @0x6a1e38 (.bss:
+// Lower 104B + Cap 104B + Special 108B = 0x13c, then ICON_PATH;
+// cf. ff_batch11_kb_temp.cpp kb_icon_anchor spelling). This TU
+// defines LowerKeyCode itself, so GCC folds &LowerKeyCode[0] to
+// the .bss anchor (.LANCHOR0 == &CapKeyCode[0] here: Cap, Lower,
+// Special, instKeyboard in .bss order) and a LowerKeyCode-based
+// slot would encode ldr.w [reg,#0x1a4]. Anchoring the slot at
+// &CapKeyCode[0] instead encodes stock's movw/movt + ldr.w
+// [reg,#0x13c] (@0xe512a UPPER, via r9 LOWER; the slot word is
+// this TU's instKeyboard word -- only the addressing matters).
+struct KbIconSlot {
+    uint8_t pad_000[0x13c];
+    QString icon;
+};
+
+
+// ADDRESS: FIRMWAREEXE 0x000e50b4
+// SYMBOL: _ZN8Keyboard11displayModeE18Table_Diaplay_Mode
+// DISASM-RECOVERED (displayMode @0xe50b4, 728B): tbh switch on
+// mode (cmp r1,#3; bhi epilogue): 0 MODE_DIGITAL @0xe5312,
+// 1 MODE_UPPER @0xe50cc, 2 MODE_LOWER @0xe5224, 3 MODE_SIGN
+// @0xe51be. Each case move(0,260)s its shown worksheet
+// (QPoint temp {0,[sp,12]=0x104} -> QWidget::move PLT 0x314ac),
+// setVisible via vtable +0x34 (slot13) the three worksheets
+// (number 0x88 / letter +0 / special 0xcc: shown=true, others
+// false, in that binary order), then per-case text/icon work:
+// DIGITAL none; UPPER/LOWER setText Cap/LowerKeyCode[0..25] on
+// m_letterBtns (pointer-walk loops) + cap icon Cap_h.png/Cap.png
+// (ICON_PATH + suffix via fromAscii 0x2fab4/append 0x3185c,
+// QIcon PLT 0x308d8, setIcon 0x30998 on ui+0xc toolButton_cap,
+// ~QIcon 0x324d0); SIGN stores m_specialPage=0 then setText
+// SpecialCode[0][0..8] on m_specialBtns. EH cleanup pads call
+// out-of-line QStringD1 (0x3ca10) + __cxa_end_cleanup (0x316d4).
+// NEAR-MISS delta (candidate 704B vs stock 728B, verified by
+// manual compile+objdump 2026-12-15): the full 24B deficit is
+// the 6 inline-refcount sites (UPPER/LOWER x inc/suffix-dec/
+// path-dec) where stock's qatomic_armv6.h asm templates emit
+// wide add.w/sub.w + teq (4B each) and the __atomic builtins
+// above emit narrow adds/subs + cmp (2B each). Secondary deltas
+// for the near-miss lane: stock loads the setIcon receiver
+// (ui+0xc) right after the ICON_PATH load (@0xe5138) where this
+// spelling loads it at the QIcon point, and stock tail-merges
+// LOWER's suffix/path frees through the shared block @0xe5356
+// where this spelling keeps both inline. Closing the gap needs
+// the real-Qt header TU (ff_batch11_kb_temp.cpp style); this
+// stub TU cannot spell wide atomics without inline asm.
+void Keyboard::displayMode(Table_Diaplay_Mode mode)
+{
+    switch (mode) {
+    case MODE_DIGITAL:
+        ui->widgetNumber->move(0, 260);
+        ui->widgetNumber->setVisible(true);
+        ui->widgetLetter->setVisible(false);
+        ui->widgetSpecial->setVisible(false);
+        break;
+    case MODE_UPPER: {
+        ui->widgetLetter->move(0, 260);
+        ui->widgetNumber->setVisible(false);
+        ui->widgetLetter->setVisible(true);
+        ui->widgetSpecial->setVisible(false);
+        for (int i = 0; i < 26; i++)
+            m_letterBtns[i]->setText(CapKeyCode[i]);
+        {
+            QToolButton *capButton = ui->toolButton_cap;
+            QStringTmp path(reinterpret_cast<const KbIconSlot *>(&CapKeyCode[0])->icon);
+            {
+                QStringTmp suffix = QStringTmp::fromAscii("keyboard/Cap_h.png", -1);
+                path.append(suffix);
+            }
+            capButton->setIcon(QIcon(path));
+        }
+        break;
+    }
+    case MODE_LOWER: {
+        ui->widgetLetter->move(0, 260);
+        ui->widgetNumber->setVisible(false);
+        ui->widgetLetter->setVisible(true);
+        ui->widgetSpecial->setVisible(false);
+        for (int i = 0; i < 26; i++)
+            m_letterBtns[i]->setText(LowerKeyCode[i]);
+        {
+            QToolButton *capButton = ui->toolButton_cap;
+            QStringTmp path(reinterpret_cast<const KbIconSlot *>(&CapKeyCode[0])->icon);
+            {
+                QStringTmp suffix = QStringTmp::fromAscii("keyboard/Cap.png", -1);
+                path.append(suffix);
+            }
+            capButton->setIcon(QIcon(path));
+        }
+        break;
+    }
+    case MODE_SIGN:
+        ui->widgetSpecial->move(0, 260);
+        ui->widgetNumber->setVisible(false);
+        ui->widgetLetter->setVisible(false);
+        ui->widgetSpecial->setVisible(true);
+        m_specialPage = 0;
+        for (int i = 0; i < 9; i++)
+            m_specialBtns[i]->setText(SpecialCode[0][i]);
+        break;
+    }
+}
 
 // ADDRESS: FIRMWAREEXE 0x000e538c
 // SYMBOL: _ZN8Keyboard18on_digital_pressedEv
