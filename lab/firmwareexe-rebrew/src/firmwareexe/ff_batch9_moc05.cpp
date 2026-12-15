@@ -16,6 +16,17 @@
 // 0x0026cef0/0x0026cf08 only); keep as shipped.
 // (Removing the duplicate body was verified to break .part.0 emission:
 // GCC only clones qt_static_metacall when qt_metacall calls it in-TU.)
+// AUTO_FIX consolidation (this lane, in-file only): consolidate
+// planner (STT_FILE moc_updateFirmwareDialog.cpp, -O2, contiguous
+// 0x0026cedc..0x0026cf3c) = 5 matched, 2 movable here
+// (0x0026cef0/.part.0 + 0x0026cf08), 3 already_home in
+// moc_meta_object/moc_metacast/moc_metacall.cpp. No cross-file
+// move executed: target moc_update_firmware_dialog.cpp and the
+// three sibling TUs, plus rebrew-functions.toml (rehome), are
+// outside this lane's writable scope; removing the qt_metacall
+// body alone re-verified EXTRACT_ERROR/SIZE_MISMATCH on both
+// anchored VAs (no .part.0 clone without the in-TU caller).
+// Keep VA order; new target needs a toml-writing rehome lane.
 
 #include <stdint.h>
 

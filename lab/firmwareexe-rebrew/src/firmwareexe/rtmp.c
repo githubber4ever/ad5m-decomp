@@ -28,6 +28,17 @@ extern void __assert_fail(const char *, const char *, unsigned int,
 // this TU's VAs. Do not hand-edit toml.
 // Do not VA-sort across the anchor prime -- the __func__ pool order
 // (and thus EXACT/RELOC) regresses.
+// AUTO_FIX consolidation (this lane, in-file only): planner
+// (STT_FILE rtmp.c, -O2) = 72 matched, movable=15
+// (0x0024baa0..0x00251dec) currently in lib_batch7_rtmp.c; this
+// TU already is the canonical rtmp.c home for its 13 anchors
+// (9 EXACT file=-bound + 4 RELOC). No bodies moved here: the
+// 15 movable bodies live in lib_batch7_rtmp.c and their toml
+// rows need a rehome to this file -- both the sibling TU and
+// rebrew-functions.toml are outside this lane's writable scope
+// (dry-run rehome of e.g. RTMP_Connect 0x0024f450 refuses: no
+// function row; it is verdict-only in lib_batch7_rtmp.c).
+// Absorbing them without rehome would duplicate ADDRESS anchors.
 
 // RTMPPacket layout is byte-identical in lib_batch7_rtmp.c (the other TU
 // defining this type); both use the same field order. 32-bit offsets:

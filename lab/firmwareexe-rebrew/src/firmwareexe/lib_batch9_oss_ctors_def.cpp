@@ -22,6 +22,15 @@
 // cflags/verification only) -- the only copy-ctor here; bind via
 // the rebrew lane, do not drop the anchor. All 26 share this
 // TU's -O0 -fno-exceptions flags.
+// AUTO_FIX consolidation (this lane, in-file only): planner audit
+// above stands -- 26 default/copy ctors here scatter across
+// OssClientImpl.cc/Resumable*/*.cc model TUs (all -O0), each
+// conflicted by unbound match-lib rows and needing per-TU
+// rehome + new target files (outside this lane's writable
+// scope: rebrew-functions.toml and every target TU). No move
+// executed; do not merge -O0 here with -O2 Qt TUs, and keep the
+// -fPIC sibling lib_batch9_oss_ctors_def_pic.cpp separate.
+// Bodies stay in .symtab VA order 0x2d7dac..0x37100c.
 #include <stdint.h>
 #include <stddef.h>
 

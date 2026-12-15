@@ -42,6 +42,19 @@
 // absorbs this file, and every move needs a toml rehome plus a
 // new target file, both outside this lane's scope. Blocks stay
 // in VA order here; do not absorb sibling blocks without rehome.
+// AUTO_FIX consolidation (this lane, in-file only): planner
+// audit above stands (re-run 2026-12-15): blocks here are each
+// movable to a distinct original TU (updateFirmwareDialog.cpp
+// 1 @0x1804f0, Config.cpp 1, Serial.cpp 1, keyboard.cpp 2,
+// showFileList.cpp 5, print.cpp 6, moreInfo.cpp 6 residual,
+// appClient.cpp 2, mqttManager.cpp 2) -- no single class target
+// absorbs this file, every move needs a toml rehome plus a new
+// target file, and the -ffunction-sections sibling
+// ff_batch10_ui_core.cpp (-O2 -std=gnu++11) must not merge with
+// this plain -O2 TU. In-TU consolidation already done by prior
+// lanes (CopyProgressCBResult/CameraCopyProgressCB from
+// ff_batch7_ui2.cpp, 2026-12-15) stays; no further cross-file
+// move executed (targets + rebrew-functions.toml outside scope).
 // LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): zero LIBRARY rows bound here (57 FUNCTION first-party rows);
 // toolchain-archive probes (libstdc++.a 5/170B already LIBRARY,
 // libc_nonshared.a 5/96B untomled, libgcc.a 0; upstream source-dir
