@@ -566,6 +566,33 @@ Json::PathArgument::PathArgument(unsigned int index)
 {
 }
 
+namespace Json {
+template <typename T, typename U>
+static bool InRange(double d, T min, U max)
+{
+    return d >= min && d <= max;
+}
+
+// LIBRARY jsoncpp InRange<T,U> (upstream jsoncpp.cpp:2561)
+// explicit instantiations bound in rebrew-functions.toml
+// @0x002b2420/0x002b2464/0x002b24a8/0x002b24f0 (symbols
+// _ZN4JsonL7InRangeIiiEEbdT_T0_ etc.), kind="LIBRARY" there.
+// No ADDRESS anchors here: generated template-emission convention
+// shared with explicit-instantiation TUs (e.g.
+// lib_batch8_oss_outcome.cpp); rebrew test emits these 4 rows
+// RELOC from this TU. Do not add ADDRESS anchors (would rebind
+// template rows as first-party definitions).
+// Consolidation (2026-12-15): moved from file tail (after
+// @0x002c5e98) into VA order between PathArgument @0x002b1d44
+// and getDecimalPoint @0x002b6380, matching the lib_batch7
+// VA-order precedent; per-function bytes unchanged
+// (-ffunction-sections, verified by rebrew test).
+template bool InRange<int, int>(double, int, int);
+template bool InRange<int, unsigned int>(double, int, unsigned int);
+template bool InRange<long long, long long>(double, long long, long long);
+template bool InRange<int, unsigned long long>(double, int, unsigned long long);
+} // namespace Json
+
 // ADDRESS: FIRMWAREEXE 0x002b6380
 // SYMBOL: _ZN4JsonL15getDecimalPointEv
 static __attribute__((used)) char Json::getDecimalPoint()
@@ -689,25 +716,3 @@ void Json::BuiltStyledStreamWriter::indent()
 // ADDRESS: FIRMWAREEXE 0x002c5e98
 // SYMBOL: _ZN4Json19StreamWriterBuilderD0Ev
 Json::StreamWriterBuilder::~StreamWriterBuilder() {}
-
-namespace Json {
-template <typename T, typename U>
-static bool InRange(double d, T min, U max)
-{
-    return d >= min && d <= max;
-}
-
-// LIBRARY jsoncpp InRange<T,U> (upstream jsoncpp.cpp:2561)
-// explicit instantiations bound in rebrew-functions.toml
-// @0x002b2420/0x002b2464/0x002b24a8/0x002b24f0 (symbols
-// _ZN4JsonL7InRangeIiiEEbdT_T0_ etc.), kind="LIBRARY" there.
-// No ADDRESS anchors here: generated template-emission convention
-// shared with explicit-instantiation TUs (e.g.
-// lib_batch8_oss_outcome.cpp); rebrew test emits these 4 rows
-// RELOC from this TU. Do not add ADDRESS anchors (would rebind
-// template rows as first-party definitions).
-template bool InRange<int, int>(double, int, int);
-template bool InRange<int, unsigned int>(double, int, unsigned int);
-template bool InRange<long long, long long>(double, long long, long long);
-template bool InRange<int, unsigned long long>(double, int, unsigned long long);
-} // namespace Json
