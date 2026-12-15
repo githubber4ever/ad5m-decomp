@@ -1,8 +1,10 @@
 // TU boundary (consolidation review): mixed-class -O2 leftover TU, NOT a
-// single original class TU. Functions: downloadProgress free func
-// (0x001020f0), Settings slots in VA order within the Settings block
-// (0x00079300, 0x0007ac1c, 0x0007b234; QTimer decl moved with
-// preAutoCalibration, verified RELOC 148/148B after the move).
+// single original class TU. Functions: Settings slots in VA order
+// within the Settings block (0x00079300, 0x0007ac1c, 0x0007b234;
+// QTimer decl moved with preAutoCalibration, verified RELOC
+// 148/148B after the move), then downloadProgress free func
+// (0x001020f0) last so anchors are VA-ordered in this TU (verified
+// RELOC 2026-12-15 after the move; bodies unchanged).
 // Stock STT_FILE: Settings slots belong to settings.cpp (df line 877;
 // setCalibraton .part.4 clone @0x00075460 + showMoveBoundaryWarning
 // static @0x000754a4 are settings.cpp locals), downloadProgress
@@ -209,42 +211,6 @@ public:
 private:
     static void free(Data *data);
 };
-
-// ============================================================
-// downloadProgress (0x001020f0)
-// ============================================================
-
-// FlashClient head projection (polar_flash_client.cpp canonical
-// FlashClient: setCurrentDownloadProgress @0x102b20 locks
-// pthread_mutex_t m_dlMutex at +0xfc around int m_downloadProgress
-// at +0xe0; downloadProgress @0x1020f0 here does add.w r7,r6,#0xfc
-// (mutex lock) then str.w r0,[r6,#0xe0] under it). Only the two
-// evidenced slots are named; +0x00..+0xdf / +0xe4..+0xfb keep pad
-// names (no evidenced field names in meta strings for them --
-// FlashClient qt_meta lists only signals/slots). Typed slot names
-// are codegen-neutral (same offsets/types as before).
-struct FlashDownloadCtx {
-    uint8_t pad0[0xe0];
-    int m_downloadProgress; // +0xe0 (canonical FlashClient slot)
-    uint8_t pad_e4[0x18];   // +0xe4..+0xfc
-    pthread_mutex_t m_dlMutex;  // +0xfc
-};
-
-// ADDRESS: FIRMWAREEXE 0x001020f0
-// SYMBOL: _Z16downloadProgressPvdddd
-int downloadProgress(void *ptr, double totalToDownload, double nowDownloaded,
-                     double totalToUpload, double nowUploaded)
-{
-    (void)totalToUpload;
-    (void)nowUploaded;
-    if (totalToDownload >= 1.0) {
-        FlashDownloadCtx *ctx = static_cast<FlashDownloadCtx *>(ptr);
-        pthread_mutex_lock(&ctx->m_dlMutex);
-        ctx->m_downloadProgress = static_cast<int>(static_cast<float>(nowDownloaded / totalToDownload) * 100.0f);
-        pthread_mutex_unlock(&ctx->m_dlMutex);
-    }
-    return 0;
-}
 
 // ============================================================
 // Settings::setCalibratonButtonEnable & on_zAutoStop_clicked
@@ -614,4 +580,40 @@ void Settings::on_zAutoStop_clicked()
 // ff_batch11_kb_temp.cpp as _ZN8Settings27on_tabWidget_currentChangedEi
 // (name is 27 chars; the former 25 prefix here truncated it). Not
 // redefined here to avoid a duplicate ADDRESS definition.
+
+// ============================================================
+// downloadProgress (0x001020f0)
+// ============================================================
+
+// FlashClient head projection (polar_flash_client.cpp canonical
+// FlashClient: setCurrentDownloadProgress @0x102b20 locks
+// pthread_mutex_t m_dlMutex at +0xfc around int m_downloadProgress
+// at +0xe0; downloadProgress @0x1020f0 here does add.w r7,r6,#0xfc
+// (mutex lock) then str.w r0,[r6,#0xe0] under it). Only the two
+// evidenced slots are named; +0x00..+0xdf / +0xe4..+0xfb keep pad
+// names (no evidenced field names in meta strings for them --
+// FlashClient qt_meta lists only signals/slots). Typed slot names
+// are codegen-neutral (same offsets/types as before).
+struct FlashDownloadCtx {
+    uint8_t pad0[0xe0];
+    int m_downloadProgress; // +0xe0 (canonical FlashClient slot)
+    uint8_t pad_e4[0x18];   // +0xe4..+0xfc
+    pthread_mutex_t m_dlMutex;  // +0xfc
+};
+
+// ADDRESS: FIRMWAREEXE 0x001020f0
+// SYMBOL: _Z16downloadProgressPvdddd
+int downloadProgress(void *ptr, double totalToDownload, double nowDownloaded,
+                     double totalToUpload, double nowUploaded)
+{
+    (void)totalToUpload;
+    (void)nowUploaded;
+    if (totalToDownload >= 1.0) {
+        FlashDownloadCtx *ctx = static_cast<FlashDownloadCtx *>(ptr);
+        pthread_mutex_lock(&ctx->m_dlMutex);
+        ctx->m_downloadProgress = static_cast<int>(static_cast<float>(nowDownloaded / totalToDownload) * 100.0f);
+        pthread_mutex_unlock(&ctx->m_dlMutex);
+    }
+    return 0;
+}
 
