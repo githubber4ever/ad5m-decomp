@@ -1,11 +1,22 @@
-// Consolidation re-verified 2026-12-14 (rebrew --no-promote = pass):
-// already single PIC copy/move-ctor TU (47 anchored bodies, all
-// LIBRARY AlibabaCloud::OSS ctors, -O0 -std=gnu++11 -fno-exceptions
-// -fPIC per rebrew-functions.toml, VA-ordered
-// 0x002ea380-0x00352854). No merge here: sibling
-// lib_batch9_oss_ctors_cm.cpp is the non-PIC variant (out of scope
-// this run) and PIC/non-PIC must stay separate; merging would mix
-// flag families. Bodies stay put, no VA moved, no duplicate VA.
+// Consolidation re-verified 2026-12-15 (rebrew --no-promote per-file
+// pass: 47 RELOC; tools/cpp_elf_import.py consolidate read-only plan
+// for OssClientImpl.cc/OssClient.cc re-run same day, 0 conflicts):
+// single PIC copy/move-ctor TU (47 anchored bodies, VA-ordered
+// 0x002ea380-0x00352854, all VAs unique across src/firmwareexe).
+// 46 toml rows bound here as LIBRARY/RELOC with one -O0
+// -std=gnu++11 -fno-exceptions -fPIC cflags set; the 47th body
+// (GetBucketStatResult @0x00317dc0) has a RELOC row with cflags only
+// and no file=/kind=/symbol= yet (see Metadata lag note below) --
+// no rebrew CLI sets LIBRARY+file for it without a toml-writing
+// scope, so it stays anchored here and passes per-file test.
+// No merge here: sibling lib_batch9_oss_ctors_cm.cpp is the non-PIC
+// variant (out of scope this run) and PIC/non-PIC must stay
+// separate; merging would mix flag families. Bodies stay put, no
+// VA moved, no duplicate VA. STT_FILE for these ctors is
+// OssClientImpl.cc/OssClient.cc (tus, re-verified 2026-12-15):
+// folding this file into one ossclient*.cc target would need a
+// per-VA `rebrew source rehome` plus moving every body to that
+// (out-of-scope) target -- not done from this file alone.
 // VA gap 0x002eb7c8..0x0031658c is other OSS TUs in .symtab, not a
 // missing cluster in this PIC copy/move-ctor TU.
 #include <stdint.h>

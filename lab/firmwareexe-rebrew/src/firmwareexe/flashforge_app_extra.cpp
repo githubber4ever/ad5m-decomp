@@ -3,24 +3,30 @@
 #include <string>
 #include <vector>
 
-// Consolidation re-verified 2026-12-15 (rebrew --no-promote = pass):
-// already class-grouped -O2 Qt TU (27 anchored bodies after
-// de-duplication below, VA-ordered 0x00062288-0x00254fe8 across
+// Consolidation re-verified 2026-12-15 (rebrew --no-promote per-file
+// pass: 27 RELOC; tools/cpp_elf_import.py consolidate read-only plan
+// re-run same day, 0 conflicts): class-grouped -O2 Qt TU (27 anchored
+// bodies, VA-ordered 0x00062288-0x00254fe8 across
 // Home/ShowFileList/PreBuild/NetworkWifi/SetTempDialog/
-// SetParameter/UpdateMainDialog/NimManager sections; remaining
-// symbols unique to this TU). Matched per review lane: 27
-// first-party FUNCTION RELOC rows (NetworkWifi::qt_static_metacall
-// @0x00269fd4 RELOC 510B now anchored only in moc_network_wifi.cpp,
-// its STT_FILE moc_networkWifi.cpp home; duplicate anchored copy
-// removed here -- see NetworkWifi section note). Never tag these
-// FlashForge FUNCTIONs as LIBRARY. No further merge here: splitting
-// per class or renaming would need a rebrew rehome per VA (never
-// hand-edited toml) + target files out of writable scope; -O0
-// ffsdk/OSS TUs stay separate. Bodies stay put, no VA moved.
+// SetParameter/UpdateMainDialog/NimManager sections; all 27 VAs
+// unique across src/firmwareexe, 27 toml rows FUNCTION/RELOC bound
+// to this file, one -O2 cflags family via nested verification).
+// NetworkWifi::qt_static_metacall @0x00269fd4 (510B) anchors only in
+// moc_network_wifi.cpp, its STT_FILE moc_networkWifi.cpp home (see
+// NetworkWifi section note; toml row there carries no file= field).
+// Never tag these FlashForge FUNCTIONs as LIBRARY. Bodies stay put:
+// VA order here is not original-TU order (8 STT_FILEs below), and
+// splitting per class into home.cpp/showfilelist.cpp/prebuild.cpp/
+// networkwifi.cpp/settempdialog.cpp/setparameter.cpp/
+// updatemaindialog.cpp/nimmanager.cpp needs a `rebrew source rehome`
+// per VA (plan emits commands; never hand-edit the toml) plus those
+// target bodies -- a cross-TU move this lane cannot do from this
+// file alone. -O0 ffsdk/OSS TUs stay separate (never merge -O0 into
+// this -O2 TU). No VA moved, no anchor added/removed.
 // STT_FILE spans 8 original TUs here, not one: home.cpp,
 // showFileList.cpp, preBuild.cpp, networkWifi.cpp, setTempDialog.cpp,
 // setParameter.cpp, updateMainDialog.cpp, nimManager.cpp
-// (tools/cpp_elf_import.py tus, verified 2026-12-14).
+// (tools/cpp_elf_import.py tus, re-verified 2026-12-15).
 // Multi-class app-extra TU (consolidated slot thunks): Home
 // (0x00062288-0x000622b8), ShowFileList (0x00067904-0x0006e7d0),
 // PreBuild (0x000999dc-0x0009a0dc), NetworkWifi (0x000dc750-0x000dc760

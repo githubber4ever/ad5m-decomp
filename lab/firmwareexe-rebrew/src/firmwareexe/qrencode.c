@@ -1,15 +1,22 @@
-// libqrencode 4.0.2 TU (consolidated subset): FrameFiller_next and
-// QRcode_List_size/APIVersion/clearCache (upstream qrencode.c) plus
-// QRinput getters/estimators/Struct_setParity (upstream qrinput.c)
-// in VA order (0x002d30cc-0x002d4634). -O2 C flags (see
-// rebrew-functions.toml); remaining qrencode.c/qrinput.c functions
-// live in lib_batch7_qrencode.c. Do not merge -O0 TUs here.
-// Consolidation note: qrinput getters/estimators here sit between
-// lib_batch7_qrencode.c's QRinput_new/setVersion/free in VA order;
-// moving them into a qrinput.c TU would need a rebrew rehome per VA
-// (never hand-edited toml) to an out-of-scope target. Bodies stay
-// put, VA-ordered. STT_FILE confirmed 2026-12-14 via
-// tools/cpp_elf_import.py tus (qrencode.c 23/23, qrinput.c 33/33).
+// libqrencode 4.0.2 TU (consolidated subset, re-verified 2026-12-15:
+// rebrew --no-promote per-file pass 12 EXACT; consolidate plan for
+// qrencode.c/qrinput.c re-run same day, 0 conflicts): FrameFiller_next
+// and QRcode_List_size/APIVersion/clearCache (upstream qrencode.c)
+// plus QRinput getters/estimators/Struct_setParity (upstream
+// qrinput.c) in VA order (0x002d30cc-0x002d4634), all 12 VAs unique
+// across src/firmwareexe, 12 toml rows LIBRARY/EXACT bound here, one
+// -O2 C family (project default; no per-row cflags). Remaining
+// qrencode.c/qrinput.c functions live in lib_batch7_qrencode.c
+// (14 qrencode.c RELOC + 7 qrinput.c RELOC movable per plan, plus
+// 4 qrencode.c RELOC rows with symbol only and no file= binding, and
+// 28 sourceless LIBRARY rows with no source binding at all). Do not
+// merge -O0 TUs here. Bodies stay put, VA-ordered: folding the
+// lib_batch7 bodies (or splitting the 8 qrinput getters below into
+// a qrinput.c target) would need a per-VA `rebrew source rehome`
+// (never hand-edited toml) plus moving bodies to out-of-scope
+// targets -- not done from this file alone. STT_FILE re-verified
+// 2026-12-15 via tools/cpp_elf_import.py tus (qrencode.c 23/23,
+// qrinput.c 33/33).
 #include <stddef.h>
 
 // Canonical upstream libqrencode 4.0.2 QRcode (qrencode.h), same
