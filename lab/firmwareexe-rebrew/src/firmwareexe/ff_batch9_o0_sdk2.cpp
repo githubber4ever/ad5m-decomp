@@ -22,7 +22,7 @@
 // are hoisted above the bodies (ZipImpl/FileInfo/AsyncEntryListParam/
 // FileManager after IOBase); only bodies follow, in VA order.
 // LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only, re-verified): zero LIBRARY rows bound here (8 FUNCTION/RELOC first-party ffsdk/CloudClient/NetworkManager rows; curl callees are DT_NEEDED libcurl glue, not these bodies);
-// toolchain-archive probes (libstdc++.a 5/170B already LIBRARY:
+// toolchain-archive probes (libstdc++.a 5/170B already library-classified:
 // _M_dispose .part.2 @0x33054/.part.3 @0x33184,
 // _Sp_counted_base _M_destroy @0x42fec, ctype do_widen
 // @0x5dbd0/do_narrow @0x1f3370 -- the ctype pair is mis-noted
