@@ -131,6 +131,18 @@ enum ShowCameraImageVideo {
 class ShowCameraPicture : public QDialog { // _ZTI17ShowCameraPicture base _ZTI7QDialog
 public:
     static const QMetaObject staticMetaObject;
+    // _ZN17ShowCameraPicture25staticMetaObjectExtraDataE @0x3decb8
+    // 8B GLOBAL HIDDEN .rodata (SMO word3 extradata={0,0x26cad5}
+    // = {0, qt_static_metacall Thumb+1}); real type per Qt 4.8.6
+    // qobjectdefs.h is QMetaObjectExtraData {objects*, static_metacall}
+    // (8B ARM32; ff_batch9_moc03.cpp precedent) -- a lone
+    // `static const void*` would type it 4B. Decl-only (moc TU owns
+    // definition); no body here touches it, codegen-neutral.
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     // Singleton _ZN17ShowCameraPicture21instShowCameraPictureE
     // @0x6a2160 OBJECT 4 .bss (sec26): canonical spelling per
     // include/classes/ShowCameraPicture.h + camera_ui.cpp /

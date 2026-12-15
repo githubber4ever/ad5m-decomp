@@ -102,6 +102,23 @@ public:
 
 static inline QDebug qDebug() { return QDebug(QtDebugMsg); }
 static inline QDebug qCritical() { return QDebug(QtCriticalMsg); }
+// 16B QMetaObject stub (moc_show_camera_picture.cpp shape) so
+// InputCamera::staticMetaObject below types at stock size 16
+// (void* / empty stub would type it 4B/1B). Only used as a
+// static member type; no body here touches the SMO.
+struct QMetaObject {
+    const QMetaObject *superdata;
+    const char *stringdata;
+    const unsigned int *data;
+    const void *extradata;
+    enum Call {
+        InvokeMetaMethod = 0, ReadProperty, WriteProperty, ResetProperty,
+        QueryPropertyDesignable, QueryPropertyScriptable,
+        QueryPropertyStored, QueryPropertyEditable, QueryPropertyUser,
+        CreateInstance
+    };
+};
+class QObject;
 #endif
 
 namespace ffsdk {
@@ -222,13 +239,21 @@ public:
     // _ZN7QObject16staticMetaObjectE @0x6a14b8, stringdata 13B
     // @0x3e5c08, data 60B @0x3e5c18; _ZTV11InputCamera @0x3e5c70
     // OBJECT 56). Canonical spelling per
-    // include/classes/InputCamera.h is `static const QMetaObject
-    // staticMetaObject;`, intentionally absent here: this TU is
-    // vptr-first with no QObject/QMetaObject type on the stub
-    // path (see vptr note below), so spelling it needs a hoisted
-    // 16B QMetaObject stub (moc_show_camera_picture.cpp shape)
-    // plus re-verification of all 7 rows; no body here touches
-    // the SMO, so omission vs canonical decl is codegen-neutral.
+    // include/classes/InputCamera.h (16B QMetaObject stub above
+    // on the stub path; real Qt type on the source= path):
+    static const QMetaObject staticMetaObject;
+    // _ZN11InputCamera25staticMetaObjectExtraDataE @0x3e5ca8 8B
+    // GLOBAL HIDDEN .rodata (SMO word3 extradata={0,0x271509} =
+    // {0, qt_static_metacall Thumb+1}); real type is
+    // QMetaObjectExtraData {objects*, static_metacall} (8B ARM32;
+    // ff_batch9_moc03.cpp precedent) -- a lone `static const void*`
+    // per InputCamera.h would type it 4B. Decl-only; no body here
+    // touches either word, codegen-neutral.
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     // Reconciled with camera_ui.cpp's fuller InputCamera (verified
     // against firmwareExe): m_snapMutex@+0x308 (pthread_mutex_t, 24B),
     // m_openMutex@+0x320 (24B), m_snapShot@+0x338, m_cameraOpenStatus@

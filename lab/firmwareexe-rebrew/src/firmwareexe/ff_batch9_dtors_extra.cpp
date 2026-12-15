@@ -149,6 +149,20 @@ public:
 // documents sizeof (0xac) with no codegen change.
 class Serial : public QObject {
 public:
+    // Stock SMO _ZN6Serial16staticMetaObjectE @0x3d7ae8 16B .rodata
+    // {super _ZN7QObject16staticMetaObjectE @0x6a14b8, stringdata
+    // _ZL25qt_meta_stringdata_Serial @0x3d7af8 34B, data
+    // _ZL19qt_meta_data_Serial @0x3d7b1c 80B (rev6, 1 method,
+    // signalCount=1: sig_bedMesh(QString) idx0 flags 0x05),
+    // extra _ZN6Serial25staticMetaObjectExtraDataE @0x3d7bb8 8B
+    // {0,0x268cc9}}; canonical ff_batch10_serial_qtlog.cpp /
+    // include/classes/Serial.h. Decl-only; no body here touches it.
+    static const QMetaObject staticMetaObject;
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     int m_fd;                    // +0x08
     std::string m_dev;           // +0x0c
     std::string m_s2;            // +0x10
@@ -484,6 +498,18 @@ int OrcaMulticast::getLoop(int fd)
 class GlobalDomainManager : public QObject {
 public:
     static const QMetaObject staticMetaObject;
+    // _ZN19GlobalDomainManager25staticMetaObjectExtraDataE @0x3e4ec8
+    // 8B GLOBAL HIDDEN .rodata (SMO word3 extradata={0,0x270041}
+    // = {0, qt_static_metacall Thumb+1}); real type per Qt 4.8.6
+    // qobjectdefs.h is QMetaObjectExtraData {objects*, static_metacall}
+    // (8B ARM32; ff_batch9_moc03.cpp precedent) -- a lone
+    // `static const void*` would type it 4B. Decl-only here;
+    // no body here touches it, codegen-neutral.
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     inline void sigDomainChanged(std::string _t1)
     {
         void *_a[] = { 0, const_cast<void *>(reinterpret_cast<const void *>(&_t1)) };
