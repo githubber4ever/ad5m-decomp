@@ -312,6 +312,18 @@ struct HttplibServerBytes {
 class OrcaServer : public QObject {
 public:
     static const QMetaObject staticMetaObject;
+    // _ZN10OrcaServer25staticMetaObjectExtraDataE @0x3e5bf0 8B GLOBAL
+    // HIDDEN .rodata (SMO word3 extradata={0, qt_static_metacall
+    // @0x270661 Thumb}; .symtab OBJECT 8 sec15). Real Qt 4.8.6 type
+    // is QMetaObjectExtraData {objects*, static_metacall} (8B ARM32;
+    // ff_batch9_moc03.cpp/moc_show_camera_picture.cpp precedent) --
+    // a lone `const void*` would type it 4B. Decl-only here
+    // (definition lives in the moc TU), so this is size-only.
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
 
     // Ctor/dtor-verified decomposition (@0x1e8484 ctor, @0x1e8b38
     // dtor): QObject 8B, then httplib::Server at +0x08 (dtor
