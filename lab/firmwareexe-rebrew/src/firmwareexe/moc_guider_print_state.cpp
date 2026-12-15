@@ -253,6 +253,28 @@ typedef char GuiderPrintState_size_must_be_0x18[sizeof(GuiderPrintState) == 0x18
 // ff_batch7_ui2; cf. GuiderQrencode::instGuiderQrencode in
 // ff_batch9_moc11.cpp).
 GuiderPrintState *GuiderPrintState::instGuiderPrintState;
+// Unanchored consolidation bodies in stock VA order (trial
+// 2026-12-15: metaObject @0x26d788 moved before the anchored
+// qt_static_metacall pair, matching moc_home/ff_batch9_moc17.cpp
+// ordering; qt_metacast @0x26d7b4 + qt_metacall @0x26d7e0 follow
+// it). metaObject is the moc_meta_object.cpp shape; qt_metacast
+// is the moc_metacast.cpp shape, pool-flipped by the Padding
+// anchor after it. ForceMetaObject emission pattern per
+// ff_batch9_moc20.cpp. If the anchored pair regresses (branch
+// distance/literal pool), revert this reorder: source order was
+// qt_static_metacall, metaObject, qt_metacast, Padding,
+// qt_metacall, verified EXACT 8B + RELOC 16B.
+// Verified 2026-12-15: reordered TU still EXACT 8B + RELOC 16B;
+// unanchored trio still RELOC-NORMALIZED MATCH via explicit
+// --va/--size/--symbol tests (metaObject 20B @0x26d788,
+// qt_metacast 44B @0x26d7b4, qt_metacall 42B @0x26d7e0).
+static const char qt_meta_stringdata_GuiderPrintState[] = "GuiderPrintState";
+template <typename T>
+struct ForceMetaObject {
+    static const QMetaObject *emit(const T *self) { return self->metaObject(); }
+};
+template struct ForceMetaObject<GuiderPrintState>;
+const QMetaObject *GuiderPrintState::metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
 // ADDRESS: FIRMWAREEXE 0x0026d79c
 // SYMBOL: _ZN16GuiderPrintState18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0
 // ADDRESS: FIRMWAREEXE 0x0026d7ac
@@ -269,20 +291,6 @@ void GuiderPrintState::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int
     }
     (void)_a;
 }
-// Unanchored consolidation bodies (VA order: metaObject
-// @0x26d788 precedes anchored qt_static_metacall; qt_metacast
-// @0x26d7b4 + qt_metacall @0x26d7e0 follow it). metaObject is
-// the moc_meta_object.cpp shape; qt_metacast is the
-// moc_metacast.cpp shape, pool-flipped by the Padding anchor
-// after it). ForceMetaObject emission pattern per
-// ff_batch9_moc20.cpp.
-static const char qt_meta_stringdata_GuiderPrintState[] = "GuiderPrintState";
-template <typename T>
-struct ForceMetaObject {
-    static const QMetaObject *emit(const T *self) { return self->metaObject(); }
-};
-template struct ForceMetaObject<GuiderPrintState>;
-const QMetaObject *GuiderPrintState::metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
 void *GuiderPrintState::qt_metacast(const char *_clname)
 {
     if (!_clname) return 0;
