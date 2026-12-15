@@ -11,14 +11,20 @@
  * lane's write scope -- rows below stay unbound until a
  * match-lib/metadata pass promotes them; do not hand-tag.
  * Size-verified at -O3 against .symtab (nm -S): update_c_struct
- * 26B, default ctor 68B, copy ctor 136B, set_token 316B,
- * builder v3/v5 68B and disconnect_options v3/v5 68B
- * (via inlined DFLT tag-ctor) are size-exact; move ctor
- * (stock 108B), D1/D2 weak (stock 132B @0x00043304) and both
- * assigns (stock 260B/200B) compile to the same shapes but
- * +2..+28B larger in this worktree (shared_ptr-lock GOT load
- * stays unfolded) -- kept as documented near-misses, not
- * promoted. set_token @0x37950c already has a sourceless
+ * 26B, default ctor 68B, copy ctor 136B, move ctor 108B,
+ * set_token 316B, builder v3/v5 68B and disconnect_options
+ * v3/v5 68B (via inlined DFLT tag-ctor) are size-exact (copy/
+ * move ctors now size-exact: inline properties copy/move with
+ * MQTTProperties_copy init-list + move-ctor member init, see
+ * properties class below); D1/D2 weak (stock 132B @0x00043304)
+ * and both assigns (stock 260B/200B) compile +28B/+24B larger
+ * in this worktree: candidate inlines _Sp_counted_base::
+ * _M_release (extra GOT __pthread_key_create/_M_destroy probe
+ * + r8 callee-saved GOT base + tail _M_destroy branch) where
+ * stock calls _M_release out-of-line (bl 0x43cfc) -- exact
+ * Thumb-2 delta, library-header inlining, not source shape;
+ * kept as documented near-misses, not promoted.
+ * set_token @0x37950c already has a sourceless
  * match-lib LIBRARY/RELOC row (316B, no file= bind); the body
  * below spells its callback slots. _GLOBAL__sub_I_*
  * @0x3aeb0 (52B) is likewise already a sourceless
@@ -83,9 +89,16 @@ class token;
 class properties {
 public:
     properties();
-    properties(const properties &);
-    properties(properties &&);
-    ~properties() {}
+    // Inline copy/move/dtor (stock calls MQTTProperties_copy/free
+    // directly in disconnect_options ctors/dtor at 0x37968c/
+    // 0x379714/0x43304, not properties C1/D1 out-of-line; spelling
+    // the copy as an init-list member init makes GCC emit the
+    // direct call with the stock EH pad shape, body assignment
+    // does not). Move ctor memsets the source (stock @0x37975a
+    // movs r2,#16; bl memset).
+    properties(const properties &o) : props_(MQTTProperties_copy(&o.props_)) {}
+    properties(properties &&o) : props_(o.props_) { memset(&o.props_, 0, sizeof(MQTTPropertiesObj)); }
+    ~properties() { MQTTProperties_free(&props_); }
     properties &operator=(const properties &);
     properties &operator=(properties &&);
     MQTTPropertiesObj &c_struct() { return props_; }
@@ -176,10 +189,8 @@ disconnect_options::disconnect_options(const disconnect_options &o)
 // SYMBOL: _ZN4mqtt18disconnect_optionsC1EOS0_
 // DEMANGLED: mqtt::disconnect_options::disconnect_options(mqtt::disconnect_options&&)  (108 B stock; above +6B in this worktree, unbound rowless LIBRARY)
 disconnect_options::disconnect_options(disconnect_options &&o)
-    : opts_(o.opts_), tok_(std::move(o.tok_))
+    : opts_(o.opts_), tok_(std::move(o.tok_)), props_(std::move(o.props_))
 {
-    props_.c_struct() = o.props_.c_struct();
-    memset(&o.props_.c_struct(), 0, sizeof(MQTTPropertiesObj));
     update_c_struct();
 }
 
@@ -188,7 +199,7 @@ disconnect_options::disconnect_options(disconnect_options &&o)
 // DEMANGLED: mqtt::disconnect_options::~disconnect_options()  (132 B stock; above +28B in this worktree, unbound rowless LIBRARY; toml 0x00343304 is an unrelated OSS tuple)
 disconnect_options::~disconnect_options()
 {
-    MQTTProperties_free(&props_.c_struct());
+    // MQTTProperties_free via inline ~properties (see properties).
 }
 
 // ADDRESS: FIRMWAREEXE 0x00379340
