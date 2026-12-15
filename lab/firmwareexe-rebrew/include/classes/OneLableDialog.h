@@ -127,9 +127,16 @@ public:
     //   OneLableDialog::qt_metacall(QMetaObject::Call, int, void**);
 };
 
+// ILP32-only pins (LP64 hosts widen pointers and shift offsets);
+// __builtin_offsetof on polymorphic Qt classes warns (-Winvalid-offsetof).
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
 typedef char onelable_assert_ui_size[(sizeof(Ui_OneLableDialog) == 0x08) ? 1 : -1];
 typedef char onelable_assert_ui[(__builtin_offsetof(OneLableDialog, ui) == 0x14) ? 1 : -1];
 typedef char onelable_assert_msg[(__builtin_offsetof(OneLableDialog, m_message) == 0x18) ? 1 : -1];
 typedef char onelable_assert_size[(sizeof(OneLableDialog) == 0x1c) ? 1 : -1];
+#pragma GCC diagnostic pop
+#endif
 
 #endif // REBREW_SCAFFOLD_ONELABLEDIALOG_H
