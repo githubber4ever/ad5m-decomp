@@ -49,6 +49,15 @@
 // qt_metacall (slot 2), matching _ZTV10NetworkEth word order
 // (metaObject 0x26ae94 / qt_metacast 0x26aec0 / qt_metacall
 // 0x26aeec); verified EXACT 8B retained after alignment.
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): zero
+// LIBRARY rows bound here (2 FUNCTION rows: qt_static_metacall
+// EXACT 8B + .part.1 RELOC 16B, first-party moc; Qt 4.8.6 weak
+// instantiations stay sourceless LIBRARY elsewhere); toolchain-
+// archive probes (libstdc++.a 5/170B already LIBRARY,
+// libc_nonshared.a 5/96B untomled, libgcc.a 0; upstream source-dir
+// dry-runs zlib 29/-O3, librtmp 56/-O2, paho-mqtt-c 156/-O3 -fPIC,
+// libqrencode 79/-O2 with version defines -- all already LIBRARY)
+// touch none of this TU's VAs. Do not hand-edit toml.
 #include <stdint.h>
 // Real Qt 4.8.6 headers when the caller supplies
 // -I../../build/upstream-libs/qt-4.8.6/include (toml rows for this TU

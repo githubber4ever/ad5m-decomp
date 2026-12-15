@@ -62,6 +62,24 @@ typedef char ZErrmsgSizePin[sizeof(z_errmsg) == 40 ? 1 : -1];
 // lib_batch7_zlib_minizip.c itself is outside scope; the
 // five-function zutil.c TU therefore stays split until both
 // files move together in one toml-lane change.
+// Consolidation recheck 2026-12-14 (rebrew 6.154.0, toolchain overlay
+// set): rebind of each sibling VA here still fails dry-run with
+// "must compile one unambiguous definition of '<name>'" while the
+// sibling body stays in lib_batch7_zlib_minizip.c, `source rehome`
+// would write rebrew-functions.toml (outside writable scope), and
+// lib_batch7_zlib_minizip.c itself is outside this lane's writable
+// scope; the five-function zutil.c TU therefore stays split until
+// both files move together in one toml-lane change.
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): the
+// single row bound here is LIBRARY (EXACT 4B, note 'zlib 1.2.11
+// (zutil.c)'), zero FUNCTION -- correct. Fresh upstream probe:
+// third_party/zlib/zutil.c at -O2 matches all five zutil bodies
+// (zlibVersion/zlibCompileFlags/zError/zcalloc/zcfree, 46B) already
+// LIBRARY (only zlibCompileFlags bound in this TU; siblings in
+// lib_batch7_zlib_minizip.c); whole zlib --flag-grid dry-run
+// 29/-O3 and toolchain archives (libstdc++.a 5/170B already
+// LIBRARY, libc_nonshared.a 5/96B untomled, libgcc.a 0) touch no
+// other VA here. Do not hand-edit toml.
 
 // ADDRESS: FIRMWAREEXE 0x002a61fc
 // SYMBOL: zlibCompileFlags

@@ -39,13 +39,19 @@
 // third_party/aliyun-oss-cpp-sdk/sdk/src/model/ (one class per
 // file); this TU is their -O0 -fno-exceptions consolidation, and
 // the declaration clusters above are alphabetical by class.
-// LIBRARY audit 2026-12-15: all 212 rows bound here are LIBRARY
-// (164 EXACT + 48 RELOC, note 'aliyun-oss-cpp-sdk (master)'),
-// zero FUNCTION -- correct; whole-file test passes --no-promote.
-// Pinned submodule third_party/aliyun-oss-cpp-sdk is currently
-// uninitialized, so no fresh match-lib --source-dir probe was run;
-// existing bindings are the verified consolidation at -O0
-// -fno-exceptions. Never re-tag as first-party FUNCTION.
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): all
+// 212 rows bound here are LIBRARY (164 EXACT + 48 RELOC, note
+// 'aliyun-oss-cpp-sdk (master)'), zero FUNCTION -- correct;
+// whole-file test passes --no-promote. Fresh upstream probe:
+// sdk/src/model/Bucket.cc at -O0 -fno-exceptions -std=gnu++11
+// matching Owner/Bucket dtors (0x2eb338/0x35f120) already LIBRARY
+// in lib_batch9_oss_dtors.cpp, none of this TU's VAs; toolchain-
+// archive probes (libstdc++.a 5/170B already LIBRARY,
+// libc_nonshared.a 5/96B untomled, libgcc.a 0; upstream dry-runs
+// zlib 29/-O3, librtmp 56/-O2, paho-mqtt-c 156/-O3 -fPIC,
+// libqrencode 79/-O2 with version defines -- all already LIBRARY)
+// touch none of this TU's bound VAs. Do not hand-edit toml.
+// Never re-tag as first-party FUNCTION.
 
 namespace AlibabaCloud {
 namespace OSS {

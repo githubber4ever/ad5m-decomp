@@ -53,11 +53,17 @@
 // (9 anchored + 3 anchorless), 0 duplicate VAs vs any sibling TU;
 // split retained -- physical file split/rename needs a toml-scoped
 // rehome (writes rebrew-functions.toml, outside this lane).
-// LIBRARY audit 2026-12-15: all 12 bound rows here are first-party
-// FUNCTION (RELOC, ffsdk/ffupserver bodies), zero LIBRARY; the
-// std::function/vector helpers they call are libstdc++ instantiations
-// emitted in the FileManager.cpp TU (skeletons/FileManager.cpp audit),
-// LIBRARY 'libstdc++ (GCC 4.9.4)' when recorded, never FUNCTION here.
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): all
+// 12 bound rows here are first-party FUNCTION (RELOC,
+// ffsdk/ffupserver bodies), zero LIBRARY; the std::function/
+// vector helpers they call are libstdc++ instantiations emitted
+// in the FileManager.cpp TU (skeletons/FileManager.cpp audit),
+// LIBRARY 'libstdc++ (GCC 4.9.4)' when recorded, never FUNCTION
+// here. Toolchain-archive probes (libstdc++.a 5/170B already
+// LIBRARY, libc_nonshared.a 5/96B untomled, libgcc.a 0; upstream
+// source-dir dry-runs zlib 29/-O3, librtmp 56/-O2, paho-mqtt-c
+// 156/-O3 -fPIC, libqrencode 79/-O2 with version defines -- all
+// already LIBRARY) touch none of this TU's VAs. Do not hand-edit toml.
 
 // ============================================================
 // ffsdk cluster (0x002724f0-0x0027af74, 6 anchored + 2 anchorless

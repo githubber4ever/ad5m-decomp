@@ -31,6 +31,15 @@
 // STUB, IPA clone renumbering). The former unanchored duplicate
 // copy here was removed 2026-12-14 (see moc block); NetworkStatic
 // moc @0x26b038 remains bound here (RELOC 118/118B).
+// LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): zero
+// LIBRARY rows bound here (53 FUNCTION/RELOC first-party Qt-dialog
+// bodies; Qt 4.8.6 is DT_NEEDED, its weak/inline instantiations are
+// sourceless LIBRARY elsewhere, never FUNCTION here); toolchain-
+// archive probes (libstdc++.a 5/170B already LIBRARY,
+// libc_nonshared.a 5/96B untomled, libgcc.a 0; upstream source-dir
+// dry-runs zlib 29/-O3, librtmp 56/-O2, paho-mqtt-c 156/-O3 -fPIC,
+// libqrencode 79/-O2 with version defines -- all already LIBRARY)
+// touch none of this TU's VAs. Do not hand-edit toml.
 #include <QtCore/QCoreApplication>
 #include <QtCore/QEvent>
 #include <QtCore/QFile>
