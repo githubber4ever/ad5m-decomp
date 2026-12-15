@@ -114,7 +114,21 @@ inline bool QBasicAtomicInt::deref() {
 #include <string>
 
 struct QMetaObject {
-    enum Call { InvokeMetaMethod = 0 };
+    // Full Qt 4.8.6 Call enum (qobjectdefs.h:448-459, 10 values);
+    // truncated stub disagreed with moc_metacall.cpp canonical and
+    // with qt_metacall mangling (_ZN...CallE covers all enumerators).
+    enum Call {
+        InvokeMetaMethod = 0,
+        ReadProperty,
+        WriteProperty,
+        ResetProperty,
+        QueryPropertyDesignable,
+        QueryPropertyScriptable,
+        QueryPropertyStored,
+        QueryPropertyEditable,
+        QueryPropertyUser,
+        CreateInstance
+    };
     // 16B per .symtab (_ZN8Settings16staticMetaObjectE @0x3d5370 OBJECT
     // sec15 16B; fields per moc_meta_object.cpp canonical stub:
     // superdata/stringdata/data/extradata). Codegen-neutral here: this
@@ -464,6 +478,7 @@ struct MeshPoint {
 // Minimal stub (this TU is plain -O2, no Qt includes): Qt 4.8.6
 // QMutex is a sole 4B d-pointer on ARM32 (settings_ui.cpp canonical
 // stub). Declared-only here: no body in this TU constructs/locks it.
+class QMutexData;
 class QMutex {
 public:
     enum RecursionMode { NonRecursive, Recursive };
@@ -471,7 +486,9 @@ public:
     ~QMutex();
     void lock();
     void unlock();
-    void *d; // Qt 4.8.6 QMutexPrivate* (4B, sole member)
+    // Real Qt 4.8.6 qmutex.h:98 `QMutexData *d;` (4B; QMutexData,
+    // not QMutexPrivate per app_client.cpp/ff_batch10_net_cloud.cpp).
+    QMutexData *d;
 };
 
 class Settings : public SettingsQDialogBase { // _ZTI8Settings base _ZTI7QDialog

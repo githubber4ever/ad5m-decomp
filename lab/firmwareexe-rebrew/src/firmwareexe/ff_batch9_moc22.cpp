@@ -124,7 +124,21 @@ inline bool QBasicAtomicInt::deref() {
 #endif
 
 struct QMetaObject {
-    enum Call { InvokeMetaMethod = 0 };
+    // Full Qt 4.8.6 Call enum (qobjectdefs.h:448-459, 10 values);
+    // truncated stub disagreed with moc_metacall.cpp canonical and
+    // with qt_metacall mangling (_ZN...CallE covers all enumerators).
+    enum Call {
+        InvokeMetaMethod = 0,
+        ReadProperty,
+        WriteProperty,
+        ResetProperty,
+        QueryPropertyDesignable,
+        QueryPropertyScriptable,
+        QueryPropertyStored,
+        QueryPropertyEditable,
+        QueryPropertyUser,
+        CreateInstance
+    };
     // 16B per .symtab: first-party moc staticMetaObject symbols are
     // sec15 (.rodata) OBJECT 16B (e.g. PlayCameraVideo @0x3def68);
     // Qt-core bases are sec26 (.bss) OBJECT 16B COPY relocs instead
