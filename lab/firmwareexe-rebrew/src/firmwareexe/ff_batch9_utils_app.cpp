@@ -518,9 +518,12 @@ int QtLog::getFileSize()
 // failed: %s\n" @0x3a8e5c) shared with the write-failure tail;
 // shiftFiles failure writes "shiftFiles failed\n" via fwrite
 // (0x2e7a4, r2=0x12=18) and returns shift result at 0xcd070.
-// (unbound VA, no ADDRESS anchor: registration outside scope;
-// verified SIZE_MISMATCH 105/1006B under per-VA Qt cflags, closest
-// formulation below; SIZE registration would need toml edit)
+// (unbound VA, no ADDRESS anchor: stock is `QString line;` then
+// `line.append(currentDateTimeUtc().toString(fmt))` -- ctor stores
+// shared_null, toString into temp, appends; 1074B vs stock 1006B
+// (frame 44 vs 52, extra QDateTime/temp cleanup paths). Earlier
+// initializer form was 994B/36B frame. Remaining delta is EH
+// cleanup layout for the format temp + QDateTime temporary.)
 // SYMBOL: _ZN5QtLog7saveLogE9QtMsgTypeRK7QString
 int QtLog::saveLog(QtMsgType type, const QString &msg)
 {
@@ -544,7 +547,8 @@ int QtLog::saveLog(QtMsgType type, const QString &msg)
         if (openLog() < 0)
             return 0 - errno;
     }
-    QString line = QDateTime::currentDateTimeUtc().toString("yyyy.MM.dd hh:mm:ss.zzz");
+    QString line;
+    line.append(QDateTime::currentDateTimeUtc().toString("yyyy.MM.dd hh:mm:ss.zzz"));
     switch (type) {
     case QtDebugMsg: line.append(QString::fromAscii(" <DEBUG> ")); break;
     case QtWarningMsg: line.append(QString::fromAscii(" <WARNING> ")); break;
