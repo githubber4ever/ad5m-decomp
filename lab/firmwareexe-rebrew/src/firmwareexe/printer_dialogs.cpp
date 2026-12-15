@@ -300,11 +300,11 @@ bool HotPlug::start()
         return true;
     }
     if (pthread_create(&m_thread, 0, hotPlugMonitor, this) != 0) {
-        perror("HotPlug pthread_create failed");
+        perror("start hotplug thread failed"); // .rodata @0x3a9078 (movw/movt @0xce69e)
         return false;
     }
     StartSearchUdisk();
-    qDebug("HotPlug start success");
+    qDebug("start hotplug thread successfully"); // .rodata @0x3a9094 (movw/movt @0xce68e)
     return true;
 }
 
@@ -862,7 +862,7 @@ void GuiderLevelPrint::on_zAutoAgain_clicked()
     ui->calibrateWidget->setVisible(true);
     ui->warnWidget->setVisible(false);
     ui->drop->setVisible(false);
-    QTimer::singleShot(10, this, "1doAutoCalibration()");
+    QTimer::singleShot(10, this, "1doStartLeveling()"); // .rodata @0x3bc03c (movw/movt @0x191774); GuiderLevelPrint slot 6 (qt4-metaobjects.json)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00191be0
@@ -1083,7 +1083,7 @@ void GuiderWifi::changeUIForWIFIConnected(QString ssid)
 {
     m_connectedSsid = ssid;
     m_isConnecting = true;
-    QTimer::singleShot(1000, this, "1on_drop_clicked()");
+    QTimer::singleShot(1000, this, "1closeMovieDialog()"); // .rodata @0x3ac420 (movw/movt @0x237b8c); GuiderWifi slot closeMovieDialog (moc_network_wifi case 1)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00237ba8
