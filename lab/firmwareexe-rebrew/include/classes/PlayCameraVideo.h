@@ -60,7 +60,9 @@ public:
     static const QMetaObject staticMetaObject;
     // Singleton _ZN15PlayCameraVideo19instPlayCameraVideoE
     // @0x006a2188, 4B OBJECT GLOBAL sec26 (.bss) = PlayCameraVideo*
-    // (.symtab-verified; zero-init, decl-only in this header).
+    // (.symtab-verified; defined in moc_ui_signals.cpp (the TU owning
+    // this class's signal emitters); ff_batch11_mainwindow.cpp:461
+    // spells the same PlayCameraVideo* type).
     static PlayCameraVideo *instPlayCameraVideo;
     // Verified layout (real Qt 4.8.6: QDialog ends +0x14):
     // ctor _ZN15PlayCameraVideoC1E7QStringP7QWidget @0x17986c stores

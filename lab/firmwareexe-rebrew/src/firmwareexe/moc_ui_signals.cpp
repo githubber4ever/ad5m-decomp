@@ -271,6 +271,7 @@ struct Ui_PlayCameraVideo;
 class PlayCameraVideo : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static PlayCameraVideo *instPlayCameraVideo;
     unsigned char qpaintdevice_vptr2[0x14 - sizeof(QDialog)];
     QString m_filePath;          // +0x14 (ctor @0x179890)
     ::Ui_PlayCameraVideo *ui;    // +0x18 (ctor @0x1798ac)
@@ -712,6 +713,15 @@ void ShowBigPicture::sig_copyFailed()
 }
 
 // --- PlayCameraVideo (moc signal emitters, 0x0026cc90..0x0026cca0) ---
+// Stock _ZN15PlayCameraVideo19instPlayCameraVideoE @0x6a2188, 4B
+// OBJECT GLOBAL DEFAULT sec26 (.bss). Declared in
+// include/classes/PlayCameraVideo.h:64 and ff_batch11_mainwindow.cpp:461
+// (PlayCameraVideo* in both); defined here -- the moc TU owning this
+// class's signal emitters, cf. instCompletePrintDialog above,
+// instGuiderQrencode (ff_batch9_moc11.cpp), instGuiderPrintState
+// (moc_guider_print_state.cpp).
+PlayCameraVideo *PlayCameraVideo::instPlayCameraVideo;
+
 // ADDRESS: FIRMWAREEXE 0x0026cc90
 // SYMBOL: _ZN15PlayCameraVideo16sig_copyFinishedEv
 void PlayCameraVideo::sig_copyFinished()
