@@ -61,7 +61,7 @@ struct caseSensitiveLess {
 typedef std::map<std::string, std::string, caseInsensitiveLess> MapCI;
 typedef std::map<std::string, std::string, caseSensitiveLess> MapCS;
 
-// Http::Method enumerators (lib_batch9_oss_methods.cpp:346).
+// Http::Method enumerators (lib_batch9_oss_methods.cpp:614).
 namespace Http {
 enum Method { HttpMethod_Get, HttpMethod_Head, HttpMethod_Post,
               HttpMethod_Put, HttpMethod_Delete, HttpMethod_Connect,
