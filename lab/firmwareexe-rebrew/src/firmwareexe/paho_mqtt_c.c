@@ -82,10 +82,14 @@
  * smart_reloc_compare), so neither form promotes here; the
  * clean tail-call is kept (no inline asm) and its toml row
  * stays FUNCTION with blocker, no SIZE.
- * This TU's 28+15 bound rows are unaffected (43 bound anchors:
- * 35 EXACT + 8 RELOC, 1,542 B; 26 rows carry no recorded cflags
- * override (plain -O2), 2 original rows carry -O2 -fPIC, 15 bound
- * rows keep their sourceless -O3 -DNDEBUG -fPIC -DOPENSSL record).
+ * This TU's 28+15 rows are unaffected (43 anchors: 35 EXACT +
+ * 8 RELOC, 1,542 B; of these 28 are bound LIBRARY rows -- 26
+ * plain -O2 plus MQTTTime_difftime/MQTTPacket_VBIdecode at
+ * -O2 -fPIC -- and 15 are sourceless LIBRARY rows keeping their
+ * -O3 -DNDEBUG -fPIC -DOPENSSL record). The nine FUNCTION rows
+ * below are additionally bound here (1,454 B RELOC, plain -O2),
+ * for 37 bound sized anchors in all (28 EXACT + 9 RELOC,
+ * 2,210 B) plus TreeRemoveKey's sizeless FUNCTION row.
  * Twelve further anchors below (the nine MQTTAsyncUtils bodies
  * above plus TreeRemoveKey, cmpkeys, MQTTAsync_randomJitter)
  * sit after the bound block: TreeRemoveKey alone SKIPs in a
