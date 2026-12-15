@@ -55285,12 +55285,15 @@ writer = "test"
 measured_at = "2026-12-13T20:57:03+00:00"
 ["FIRMWAREEXE.0x0006ac68"]
 size = 18
-file = "src/firmwareexe/ff_batch7_ui2.cpp"
+file = "src/firmwareexe/flashforge_ui.cpp"
 name = "CopyProgressCBResult"
 kind = "FUNCTION"
 symbol = "_Z20CopyProgressCBResultii"
 status = "RELOC"
 similarity = 50.0
+moved_from = "src/firmwareexe/ff_batch7_ui2.cpp"
+updated_by = "rehome"
+updated_at = "2026-12-15T05:51:34+00:00"
 
 ["FIRMWAREEXE.0x0006ac68".verification]
 source_hash = "5a2dc81034c27e7110d04de4e0857cd9685c78da3956901cca123ad7424c497d"
@@ -55495,12 +55498,15 @@ writer = "test"
 measured_at = "2026-12-13T20:57:03+00:00"
 ["FIRMWAREEXE.0x0016f61c"]
 size = 18
-file = "src/firmwareexe/ff_batch7_ui2.cpp"
+file = "src/firmwareexe/flashforge_ui.cpp"
 name = "CameraCopyProgressCB"
 kind = "FUNCTION"
 symbol = "_Z20CameraCopyProgressCBii"
 status = "RELOC"
 similarity = 66.666666
+moved_from = "src/firmwareexe/ff_batch7_ui2.cpp"
+updated_by = "rehome"
+updated_at = "2026-12-15T05:51:34+00:00"
 
 ["FIRMWAREEXE.0x0016f61c".verification]
 source_hash = "5a2dc81034c27e7110d04de4e0857cd9685c78da3956901cca123ad7424c497d"

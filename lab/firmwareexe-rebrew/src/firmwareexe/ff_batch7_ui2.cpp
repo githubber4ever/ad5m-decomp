@@ -1,4 +1,4 @@
-// TU: ff_batch7_ui2.cpp - VA-ordered dialog slot/closeEvent remainder cluster (all -O2; do not merge -O0 ffsdk bodies here). Classes here are the slot-only remainders of their canonical class TUs: Home, SelectDialog, ConfirmDialog, NetworkWifi, NetworkStatic, LoadFilament, ChangeFilament, CloudDownLoadProgress, UpdateFirmwareDialog, DelayDialog, GuiderStart, GuiderPrintState, GuiderComplete, License, QrencodeApp, GuiderQrencode, ErrorDialog, DrawWidget, CancelDialog, CloudSliceQueueDialog, CloudSliceProgressDialog, plus free callbacks CopyProgressCBResult and CameraCopyProgressCB (ShowFileList/ShowCameraPicture TUs). Canonical fuller layouts live in ff_batch11_dialogs.cpp; GuiderStart::on_Next_clicked in ff_batch7_app.cpp; GuiderPrintState::setLabelText in ff_batch7_ui.cpp; DrawWidget in ff_batch11_print_wifi.cpp; destructors in ff_batch7_dtors.cpp; non-virtual thunks in ff_batch9_qwidget_thunks.cpp; moc dispatch in ff_batch9_moc07.cpp / moc_guider_print_state.cpp / ff_batch9_moc16.cpp. Cohesive clusters below (section banners follow .symtab VA contiguity): (1) Home+CopyProgressCBResult @0x64c8c..0x6ac68, (2) accept/close dialog slots @0xcf16c..0x112738, (3) filament dialogs LoadFilament/ChangeFilament (shared m_timer/m_serial/m_filType layout), (4) Guider flow GuiderStart/GuiderPrintState/GuiderComplete @0x18c5d8..0x1980e4, (5) DrawWidget @0x2444c4..0x244518, (6) CloudSlice closeEvent pair @0x264230/@0x264f28. Bodies stay VA-ordered here (CameraCopyProgressCB @0x16f61c placed between CloudDownLoadProgress and UpdateFirmwareDialog per .symtab) and are not moved across files:  per-class members already span those TUs.
+// TU: ff_batch7_ui2.cpp - VA-ordered dialog slot/closeEvent remainder cluster (all -O2; do not merge -O0 ffsdk bodies here). Classes here are the slot-only remainders of their canonical class TUs: Home, SelectDialog, ConfirmDialog, NetworkWifi, NetworkStatic, LoadFilament, ChangeFilament, CloudDownLoadProgress, UpdateFirmwareDialog, DelayDialog, GuiderStart, GuiderPrintState, GuiderComplete, License, QrencodeApp, GuiderQrencode, ErrorDialog, DrawWidget, CancelDialog, CloudSliceQueueDialog, CloudSliceProgressDialog, free callbacks CopyProgressCBResult and CameraCopyProgressCB (ShowFileList/ShowCameraPicture TUs) consolidated 2026-12-15 into flashforge_ui.cpp beside their class blocks (definitions+anchors moved; extern declarations retained here). Canonical fuller layouts live in ff_batch11_dialogs.cpp; GuiderStart::on_Next_clicked in ff_batch7_app.cpp; GuiderPrintState::setLabelText in ff_batch7_ui.cpp; DrawWidget in ff_batch11_print_wifi.cpp; destructors in ff_batch7_dtors.cpp; non-virtual thunks in ff_batch9_qwidget_thunks.cpp; moc dispatch in ff_batch9_moc07.cpp / moc_guider_print_state.cpp / ff_batch9_moc16.cpp. Cohesive clusters below (section banners follow .symtab VA contiguity): (1) Home+CopyProgressCBResult @0x64c8c..0x6ac68, (2) accept/close dialog slots @0xcf16c..0x112738, (3) filament dialogs LoadFilament/ChangeFilament (shared m_timer/m_serial/m_filType layout), (4) Guider flow GuiderStart/GuiderPrintState/GuiderComplete @0x18c5d8..0x1980e4, (5) DrawWidget @0x2444c4..0x244518, (6) CloudSlice closeEvent pair @0x264230/@0x264f28. Bodies stay VA-ordered here and are not moved across files except the two free callbacks above (rehomeable plain names, same -O2 group): per-class members already span those TUs, and C++-method rehome refuses plain form (see ff_batch9_moc07.cpp audit).
 // Consolidation review: .symtab VA audit — every body here is a
 // slot-only remainder whose canonical class TU (ctor/dtor/Ui/setupUi/
 // moc) lives in ff_batch11_dialogs.cpp / ff_batch11_print_wifi.cpp /
@@ -802,13 +802,11 @@ void Home::on_infoAdm_clicked()
     ui->widgetTwo->setVisible(true);
 }
 
-// ADDRESS: FIRMWAREEXE 0x0006ac68
-// SYMBOL: _Z20CopyProgressCBResultii
-void CopyProgressCBResult(int a, int b)
-{
-    ShowFileList *inst = *reinterpret_cast<ShowFileList **>(reinterpret_cast<char *>(&g_iconPathAnchorShowFileList) + 16);
-    inst->copyProcess(a, b);
-}
+// CopyProgressCBResult @0x0006ac68 (showFileList.cpp TU) consolidated
+// 2026-12-15 into flashforge_ui.cpp beside its ShowFileList block;
+// extern declaration retained (definition+anchors moved with the
+// toml rehome). See flashforge_ui.cpp for the body.
+void CopyProgressCBResult(int a, int b);
 
 
 
@@ -880,13 +878,10 @@ void CloudDownLoadProgress::closeEvent(QCloseEvent *e)
 // CloudDownLoadProgress @0x12dea4 and UpdateFirmwareDialog
 // @0x1804d0); loads TU-local ICON_PATH+16 like CopyProgressCBResult
 // @0x6ac68 above (see extern anchors).
-// ADDRESS: FIRMWAREEXE 0x0016f61c
-// SYMBOL: _Z20CameraCopyProgressCBii
-void CameraCopyProgressCB(int a, int b)
-{
-    ShowCameraPicture *inst = *reinterpret_cast<ShowCameraPicture **>(reinterpret_cast<char *>(&g_iconPathAnchorShowCameraPicture) + 16);
-    inst->copyProcess(a, b);
-}
+// CameraCopyProgressCB @0x0016f61c (showCameraPicture.cpp TU)
+// consolidated 2026-12-15 into flashforge_ui.cpp beside its
+// ShowCameraPicture block; extern declaration retained.
+void CameraCopyProgressCB(int a, int b);
 
 // ADDRESS: FIRMWAREEXE 0x001804d0
 // SYMBOL: _ZN20UpdateFirmwareDialog13on_ok_clickedEv

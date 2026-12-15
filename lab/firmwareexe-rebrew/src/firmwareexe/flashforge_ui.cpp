@@ -304,6 +304,7 @@ public:
     void showWidget();
     void on_listTime_released();
     void on_listChara_released();
+    void copyProcess(int a, int b);
 };
 
 // ADDRESS: FIRMWAREEXE 0x00067920
@@ -342,6 +343,22 @@ void ShowFileList::on_listTime_released()
 // SYMBOL: _ZN12ShowFileList21on_listChara_releasedEv
 void ShowFileList::on_listChara_released()
 {
+}
+
+// Consolidated from ff_batch7_ui2.cpp (2026-12-15): free progress
+// callback of this stock showFileList.cpp TU (VA 0x6ac68, same
+// plain -O2 flag group as the ShowFileList block above; no
+// per-row cflags pin on either). Loads TU-local ICON_PATH+16
+// (extern _ZL9ICON_PATH anchor, defined extern so GCC emits
+// movw/movt + ldr [r3,#16], never constant-folded).
+extern QString g_iconPathAnchorShowFileList __asm__("_ZL9ICON_PATH");
+
+// ADDRESS: FIRMWAREEXE 0x0006ac68
+// SYMBOL: _Z20CopyProgressCBResultii
+void CopyProgressCBResult(int a, int b)
+{
+    ShowFileList *inst = *reinterpret_cast<ShowFileList **>(reinterpret_cast<char *>(&g_iconPathAnchorShowFileList) + 16);
+    inst->copyProcess(a, b);
 }
 
 // ================================================================
@@ -1032,6 +1049,7 @@ public:
 
     void visibleBox(bool visible);
     void visibleBtn(bool visible);
+    void copyProcess(int a, int b);
 };
 
 // ADDRESS: FIRMWAREEXE 0x0016cbf4
@@ -1051,6 +1069,20 @@ void ShowCameraPicture::visibleBtn(bool visible)
         m_picBtns[i]->setVisible(visible);
         m_labels[i]->setVisible(visible);
     }
+}
+
+// Consolidated from ff_batch7_ui2.cpp (2026-12-15): free progress
+// callback of this stock showCameraPicture.cpp TU (VA 0x16f61c,
+// same plain -O2 flag group as the ShowCameraPicture block above).
+// Loads TU-local ICON_PATH+16 (extern _ZL9ICON_PATH anchor).
+extern QString g_iconPathAnchorShowCameraPicture __asm__("_ZL9ICON_PATH");
+
+// ADDRESS: FIRMWAREEXE 0x0016f61c
+// SYMBOL: _Z20CameraCopyProgressCBii
+void CameraCopyProgressCB(int a, int b)
+{
+    ShowCameraPicture *inst = *reinterpret_cast<ShowCameraPicture **>(reinterpret_cast<char *>(&g_iconPathAnchorShowCameraPicture) + 16);
+    inst->copyProcess(a, b);
 }
 
 // ================================================================
