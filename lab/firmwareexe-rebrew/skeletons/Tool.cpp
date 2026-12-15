@@ -28,6 +28,8 @@
 #include <string.h>
 #include <unistd.h>
 #include <sys/types.h>
+#include <sys/wait.h>
+#include <fcntl.h>
 #include <vector>
 #include <string>
 
@@ -50,14 +52,17 @@ QString Tool::strToUtf_8(const QString &str)
     char buf[1024];
     memset(buf, 0, sizeof(buf));
     char *p = buf;
-    for (int i = 0; i < str.length(); ++i) {
-        QChar c = str[i];
+    int i = 0;
+    while (i < str.length()) {
+        QChar c = str.at(i);
         if (c == QChar('\\')) {
-            ushort hex = str.mid(i + 2, 2).toUShort(0, 16);
-            *p++ = (char)hex;
-            i += 3;
+            *p = (char)str.mid(i + 2, 2).toUShort(0, 16);
+            ++p;
+            i += 4;
         } else {
-            *p++ = (c.unicode() <= 0xff) ? (char)c.unicode() : 0;
+            *p = (c.unicode() <= 0xff) ? (char)c.unicode() : 0;
+            ++p;
+            ++i;
         }
     }
     return QString::fromAscii(buf, -1);
@@ -68,13 +73,14 @@ QString Tool::strToUtf_8(const QString &str)
 bool Tool::isDigitStr(QString str)
 {
     QByteArray latin = str.toLatin1();
+    const char *p = latin.data();
     bool ok = true;
-    for (int i = 0; i < latin.length(); ++i) {
-        char c = latin[i];
-        if (!((c >= '0' && c <= '9') || c == '.')) {
-            ok = false;
+    while (*p) {
+        char c = *p;
+        ok = ((c >= '0' && c <= '9') || c == '.') ? true : false;
+        if (!ok)
             break;
-        }
+        ++p;
     }
     return ok;
 }
@@ -86,9 +92,12 @@ bool Tool::isDigitStr(QString str)
 // in ff_batch8_app_helpers.cpp/ff_batch9_free_funcs.cpp).
 // vpclose declared before vpopen's sibling bodies that use it
 // only via Tool::system below; keep declaration order stable.
-static long openmax = 0;
-static pid_t *childpid = 0;
-static int maxfd = 0;
+struct VpopenStatics {
+    long openmax_v;
+    pid_t *childpid;
+    int maxfd;
+};
+extern VpopenStatics vpopen_statics asm("_ZL7openmax");
 long open_max();
 int vpclose(FILE *fp);
 
@@ -100,10 +109,10 @@ FILE *vpopen(const char *cmd, const char *mode)
         errno = EINVAL;
         return 0;
     }
-    if (childpid == 0) {
-        maxfd = open_max();
-        childpid = (pid_t *)calloc(maxfd, sizeof(pid_t));
-        if (childpid == 0)
+    if (vpopen_statics.childpid == 0) {
+        vpopen_statics.maxfd = open_max();
+        vpopen_statics.childpid = (pid_t *)calloc(vpopen_statics.maxfd, sizeof(pid_t));
+        if (vpopen_statics.childpid == 0)
             return 0;
     }
     int fd[2];
@@ -127,8 +136,8 @@ FILE *vpopen(const char *cmd, const char *mode)
                 close(fd[1]);
             }
         }
-        for (int i = 3; i < maxfd; ++i) {
-            if (childpid[i] > 0)
+        for (int i = 3; i < vpopen_statics.maxfd; ++i) {
+            if (vpopen_statics.childpid[i] > 0)
                 close(i);
         }
         execl("/bin/sh", "sh", "-c", cmd, (char *)0);
@@ -145,7 +154,7 @@ FILE *vpopen(const char *cmd, const char *mode)
     }
     if (fp == 0)
         return 0;
-    childpid[fileno(fp)] = pid;
+    vpopen_statics.childpid[fileno(fp)] = pid;
     return fp;
 }
 
