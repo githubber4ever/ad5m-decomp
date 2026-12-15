@@ -334,6 +334,37 @@ public:
     ListObjectsResult &operator=(const std::string &data);
 };
 
+// Symlink results are the exception to the no-member rule below:
+// stock string ctors initialize members directly (etag_ at
+// OssObjectResult+0x10: adds r3,#16 @0x369cae; symlink_/etag_ at
+// #16/#20 @0x369eb6/0x369ec2), upstream CreateSymlinkResult.cc /
+// GetSymlinkResult.cc member-init pattern, -fPIC GOT vptr load.
+// Attribution: these two VAs are recorded sourceless LIBRARY
+// (-fPIC match, no file= row) while the other 78 in this TU are
+// -O0 non-PIC file= rows; bodies here still byte-match (RELOC)
+// under this TU's recorded cflags, do not "fix" by splitting
+// unless the toml rows are rebound via rebrew match-lib --apply.
+std::string TrimQuotes(const char *source);
+
+class CreateSymlinkResult : public OssObjectResult {
+public:
+    CreateSymlinkResult();
+    CreateSymlinkResult(const std::string &etag);
+
+private:
+    std::string etag_; // +0x10
+};
+
+class GetSymlinkResult : public OssObjectResult {
+public:
+    GetSymlinkResult();
+    GetSymlinkResult(const std::string &symlink, const std::string &etag);
+
+private:
+    std::string symlink_; // +0x10
+    std::string etag_;    // +0x14
+};
+
 class ListMultipartUploadsResult : public OssResult {
 public:
     ListMultipartUploadsResult();
@@ -418,37 +449,6 @@ public:
     GetVodPlaylistResult(const std::string &data);
     GetVodPlaylistResult(const std::shared_ptr<std::iostream> &data);
     GetVodPlaylistResult &operator=(const std::string &data);
-};
-
-// Symlink results are the exception to the no-member rule below:
-// stock string ctors initialize members directly (etag_ at
-// OssObjectResult+0x10: adds r3,#16 @0x369cae; symlink_/etag_ at
-// #16/#20 @0x369eb6/0x369ec2), upstream CreateSymlinkResult.cc /
-// GetSymlinkResult.cc member-init pattern, -fPIC GOT vptr load.
-// Attribution: these two VAs are recorded sourceless LIBRARY
-// (-fPIC match, no file= row) while the other 78 in this TU are
-// -O0 non-PIC file= rows; bodies here still byte-match (RELOC)
-// under this TU's recorded cflags, do not "fix" by splitting
-// unless the toml rows are rebound via rebrew match-lib --apply.
-std::string TrimQuotes(const char *source);
-
-class CreateSymlinkResult : public OssObjectResult {
-public:
-    CreateSymlinkResult();
-    CreateSymlinkResult(const std::string &etag);
-
-private:
-    std::string etag_; // +0x10
-};
-
-class GetSymlinkResult : public OssObjectResult {
-public:
-    GetSymlinkResult();
-    GetSymlinkResult(const std::string &symlink, const std::string &etag);
-
-private:
-    std::string symlink_; // +0x10
-    std::string etag_;    // +0x14
 };
 
 // Offset-verified sizeof pins (ARM32): OssResult 0x0c

@@ -684,6 +684,17 @@ typedef char ffsdk2_assert_impl_stopdownload[(offsetof(UpdateServerImpl, m_stopD
 typedef char ffsdk2_assert_impl_threadattr[(offsetof(UpdateServerImpl, m_threadAttr) == 0xe4) ? 1 : -1];
 typedef char ffsdk2_assert_impl_httpheaders[(sizeof(UpdateServerImpl::httpHeaders) == 12) ? 1 : -1];
 
+// NetworkManager.cpp (second run; distinct original TU from the
+// ::NetworkManager write_func_common @0x002caa80 above -- do not
+// merge the two NetworkManager spellings). Declaration hoisted
+// here into the single ffupserver decl block (formerly in its own
+// namespace block reopened at its body below); no code emitted,
+// body/VA unchanged.
+class NetworkManager {
+public:
+    static size_t write_func_common(void *ptr, size_t size, size_t nmemb, void *userdata);
+};
+
 // ----- UpdateServerImpl.cpp (checkUpdate @0x002cb94c) -----
 // ADDRESS: FIRMWAREEXE 0x002cb94c
 // SYMBOL: _ZN10ffupserver16UpdateServerImpl11checkUpdateERNS_17PackageUpdateInfoERKNS_10CheckParamE
@@ -725,17 +736,10 @@ void *ffupserver::checkThreadFunc(void *arg)
     pthread_exit(0);
 }
 
-namespace ffupserver {
-
-// NetworkManager.cpp (second run; distinct original TU from the
-// ::NetworkManager write_func_common @0x002caa80 above -- do not
-// merge the two NetworkManager spellings). Declaration hoisted
-// above the body (formerly inline above this body); no VA moved.
-class NetworkManager {
-public:
-    static size_t write_func_common(void *ptr, size_t size, size_t nmemb, void *userdata);
-};
-
+// ffupserver::NetworkManager body (second NetworkManager.cpp run;
+// declaration hoisted to the ffupserver decl block above). Defined
+// out-of-namespace in qualified form, same pattern as
+// checkThreadFunc above, so no reopened namespace block is needed.
 // ADDRESS: FIRMWAREEXE 0x002d2648
 // SYMBOL: _ZN10ffupserver14NetworkManager17write_func_commonEPvjjS1_
 size_t ffupserver::NetworkManager::write_func_common(void *ptr, size_t size, size_t nmemb, void *userdata)
@@ -759,5 +763,3 @@ size_t ffupserver::NetworkManager::write_func_common(void *ptr, size_t size, siz
     buf->cap = buf->size + 1;
     return total;
 }
-
-} // namespace ffupserver
