@@ -170,7 +170,7 @@ static inline uint64_t nowMs() {
 // (16B) + qt_meta_data_GlobalDomainManager @0x3e4e04 (100B, 2 signals:
 // sigDomainChanged(std::string) idx0, sigAccountCleared() idx1).
 // m_stop +0x08, m_thread
-// +0x0c, m_threadStarted +0x10, QMutex +0x14, m_s18/m_deviceId/
+// +0x0c, m_threadStarted +0x10, QMutex +0x14, m_baseUrl/m_deviceId/
 // m_model/m_fwVersion +0x18/+0x1c/+0x20/+0x24, region_domains
 // +0x28, m_forceRefresh/m_accelerate/m_keepAlive +0x3c/+0x3d/+0x3e;
 // _ZTV19GlobalDomainManager 0x3e4e90; signals sigDomainChanged/
@@ -185,7 +185,9 @@ static inline uint64_t nowMs() {
 // doPullOnce @0x1e2908 (copies at +0x20/+0x24 @0x1e2966/0x1e2970,
 // appended as "model="/"fw_version=" @0x1e2b7e/0x1e2bda, literals
 // @0x3c4008/0x3c4010) on the "/global/v1/domains/query" request
-// (@0x1e2b48, @0x3c3fec). +0x18/+0x1c stay opaque: +0x1c is the
+// (@0x1e2b48, @0x3c3fec). +0x18 is that request's base URL: urlEncode
+// (+0x1deb48) copies it (@0x1e2952 add.w r1,r6,#0x18; blx @0x1e2958)
+// and the result is prepended to the path literal. +0x1c is the
 // "sn=" argument (@0x1e3116, @0x3b6fe4) but the member name is not
 // evidenced (setDeviceInfo @0x1ded88 stores args at +0x1c/+0x20/
 // +0x24 only), so no name is invented for it here.
@@ -221,7 +223,7 @@ public:
     volatile pthread_t m_thread; // +0x0c (volatile per canonical ff_batch10_net_cloud.cpp; stock ctor stores 0 @0x1dec3c, isPullDue does not touch it)
     bool m_threadStarted;      // +0x10
     QMutex m_mutex;            // +0x14
-    std::string m_s18;         // +0x18 (name not evidenced; see above)
+    std::string m_baseUrl;     // +0x18 (urlEncode input, prepended to "/global/v1/domains/query"; see above)
     std::string m_deviceId;    // +0x1c ("sn=" arg in doPullOnce; name kept)
     std::string m_model;       // +0x20 ("model=" arg in doPullOnce)
     std::string m_fwVersion;   // +0x24 ("fw_version=" arg in doPullOnce)

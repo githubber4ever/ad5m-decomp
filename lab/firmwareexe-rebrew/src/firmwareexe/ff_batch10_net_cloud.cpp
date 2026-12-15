@@ -173,9 +173,10 @@ public:
 #endif
 
 namespace ffsdk {
+// Canonical per ffsdk.cpp: sole member is pthread_mutex_t (24B ARM32).
 class Mutex {
 public:
-    uint8_t pad[0x18];
+    pthread_mutex_t m_mutex; // +0x00 (was uint8_t pad[0x18], same size)
     void lock();
     void unlock();
 };
@@ -508,7 +509,7 @@ public:
     volatile pthread_t m_thread;  // +0x0c
     bool m_threadStarted;         // +0x10
     QMutex m_mutex;               // +0x14
-    std::string m_s18;            // +0x18 (name not evidenced; sets at +0x1c..+0x27 only)
+    std::string m_baseUrl;        // +0x18 (urlEncode input in doPullOnce @0x1e2952, prepended to "/global/v1/domains/query"; setDeviceInfo stores only +0x1c..+0x27)
     std::string m_deviceId;       // +0x1c ("sn=" arg in doPullOnce @0x1e3116)
     std::string m_model;          // +0x20 ("model=" arg in doPullOnce @0x1e2b7e; was m_deviceType)
     std::string m_fwVersion;      // +0x24 ("fw_version=" arg in doPullOnce @0x1e2bda; was m_checkCode)
