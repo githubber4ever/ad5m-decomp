@@ -8,16 +8,21 @@ from pathlib import Path
 def vendor_random_words(count):
     # glibc TYPE_3 random(), default seed 1, degree 31 and separation 3.
     # The original host tool calls rand() without srand(), once per output u32.
+    # Validate eagerly: a generator body would defer the check to first next().
     if count < 0:
         raise ValueError('count must be non-negative')
-    state = [1]
-    for _ in range(1, 31):
-        state.append((16807 * state[-1]) % 2147483647)
-    state.extend(state[:3])
-    for index in range(34, 344 + count):
-        state.append((state[index - 31] + state[index - 3]) & 0xffffffff)
-        if index >= 344:
-            yield state[-1] >> 1
+
+    def _words():
+        state = [1]
+        for _ in range(1, 31):
+            state.append((16807 * state[-1]) % 2147483647)
+        state.extend(state[:3])
+        for index in range(34, 344 + count):
+            state.append((state[index - 31] + state[index - 3]) & 0xffffffff)
+            if index >= 344:
+                yield state[-1] >> 1
+
+    return _words()
 
 
 COMMIT_LABEL_OFFSET = 0x2f8
