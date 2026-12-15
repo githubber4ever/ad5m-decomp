@@ -68,6 +68,16 @@ public:
 
     class CommListener {
     public:
+        // _ZN5ffsdk10CommServer12CommListener16MachineStatusMsgE
+        // @0x6a07c0 and ...13MotionModeMsgE @0x6a07e0: OBJECT GLOBAL
+        // .data sec25, 32B each = 8x const char* (READY/BUILDING/...
+        // and READY/MOVING/... .rodata strings; .symtab-verified,
+        // cf. include/classes/ffsdk_CommServer_CommListener.h).
+        // Decl only here: definition owns the storage.
+        static const char *MachineStatusMsg[8];
+        static const char *MotionModeMsg[8];
+        typedef char MachineStatusMsg_size_must_be_32B[(sizeof(MachineStatusMsg) == 32) ? 1 : -1];
+        typedef char MotionModeMsg_size_must_be_32B[(sizeof(MotionModeMsg) == 32) ? 1 : -1];
         // _ZTVN5ffsdk10CommServer12CommListenerE @0x60aad8, .rodata, 32B:
         // [0, _ZTI@0x60ab18, D1=0, D0=0, cmdReceived,
         // __cxa_pure_virtual, deviceEvent, cmd_default].

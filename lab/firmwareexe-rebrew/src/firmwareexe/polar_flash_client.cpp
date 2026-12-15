@@ -413,9 +413,12 @@ public:
 // codegen-neutral here (no member access / allocation in TU).
 class OrcaMulticast {
 public:
-    enum ConnectStatus {
-        STATUS_NONE = 0
-    };
+    // Empty enum per canonical include/classes/ServerListener.h:
+    // statusCode compares 1/2/3 with 0 fallthrough, but no
+    // enumerator names survive in qt_meta/.symtab; the former
+    // STATUS_NONE=0 was invented. Int-sized empty enum keeps
+    // m_status @+0x50 width 4B.
+    enum ConnectStatus {};
     std::string m_printerName;    // +0x00
     std::string s1;               // +0x04
     std::string s2;               // +0x08
@@ -462,6 +465,13 @@ public:
         // concrete slot in this TU's ServerListener correction.
         // No in-class members: base ctor @0x2723c4 stores vptr+0,
         // 0@+4, 0@+8 (m_a/m_b in ff_batch9_o0_sdk.cpp).
+        // _ZN5ffsdk10CommServer12CommListener16MachineStatusMsgE
+        // @0x6a07c0 / ...13MotionModeMsgE @0x6a07e0: OBJECT GLOBAL
+        // .data sec25, 32B each = 8x const char* (.symtab-verified,
+        // cf. ffsdk.cpp). Decl only here (ServerListener secondary
+        // base is vptr-only, so statics add no instance size).
+        static const char *MachineStatusMsg[8];
+        static const char *MotionModeMsg[8];
         virtual ~CommListener();
         virtual void cmdReceived(const std::string &type, int code, const std::string &param, std::string &resp, bool &closed);
         virtual void dataReceived(const char *data, int len, bool &ok) = 0;
