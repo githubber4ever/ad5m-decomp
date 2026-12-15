@@ -214,21 +214,57 @@ enum ShowCameraImageVideo {
 // _ZN7QDialog16staticMetaObjectE. QDialog adds no data members, so
 // pad14 offsets below are unchanged; show() still resolves to
 // QWidget::show via QDialog.
+class QCheckBox;
 namespace Ui {
-// Canonical Ui_ShowCameraPicture per camera_ui.cpp/ff_batch11_print_wifi.cpp (setupUi @0x174da0 objectNames; pointer slots only):
+// Ui_ShowCameraPicture per Ui_ShowCameraPicture::setupUi @0x174da0
+// (verified 2026-12-15: 22 str [r4,#off] stores; each store pairs
+// with the identifier movw/movt immediately before it feeding
+// setObjectName @0x32344 -- dataWidget +0x00, label_3 +0x04,
+// widget +0x08, label +0x0c, up +0x10, down +0x14, back +0x18,
+// tbtn1 +0x1c, label1 +0x20, tbtn3 +0x24, tbtn2 +0x28,
+// label3 +0x2c, box3 +0x30, box1 +0x34, box2 +0x38, label2 +0x3c,
+// label4 +0x40, tbtn4 +0x44, box4 +0x48, widgetTip +0x4c,
+// groupBox2 +0x50, selectCancel +0x54, deleteBtn +0x58,
+// copyBtn +0x5c). QCheckBox fwd-declared at global scope before
+// this namespace (pointer member suffices).
+// Earlier kb_temp spelling collapsed heads into
+// pads and used +0x4c widgetTip/+0x50 groupBox2/+0x60
+// selectAllBtn/+0x64 groupBox (canonical-header offsets from
+// camera_ui.cpp, where the same widgets sit 4B later; kb_temp
+// bodies touch none of these slots, so carving the evidenced
+// setupUi list here is codegen-neutral for this TU). Ctor PLTs:
+// 0x313e8 QWidget (dataWidget), 0x30cd8 QLabel (label_*/label*),
+// 0x2efc8 QPushButton (tbtn*/up/down/selectCancel/deleteBtn/
+// copyBtn), 0x308a8 QCheckBox (box*), 0x322c8 QWidget root child
+// (widgetTip block), 0x2ece4 widget ctor obj (groupBox2 block).
 struct ShowCameraPicture {
-    uint8_t pad_00[0x18];
-    QWidget *back;          // +0x18 "back"
-    uint8_t pad_1c[0x30];
-    QPushButton *widgetTip; // +0x4c "widgetTip"
-    QWidget *groupBox2;     // +0x50 "groupBox2"
-    uint8_t pad_54[0x0c];
-    QWidget *selectAllBtn;  // +0x60 "selectAllBtn"
-    QWidget *groupBox;      // +0x64 "groupBox"
+    QWidget *dataWidget;     // +0x00 "dataWidget" (0x313e8)
+    QLabel *label_3;         // +0x04 "label_3" (0x30cd8)
+    QWidget *widget;         // +0x08 "widget" (0x2efc8 block)
+    QLabel *label;           // +0x0c "label" (0x30cd8 via +0x10 block)
+    QPushButton *up;         // +0x10 "up" (0x2efc8)
+    QPushButton *down;       // +0x14 "down" (0x2efc8)
+    QWidget *back;           // +0x18 "back" (0x2efc8 block; name 0x39dcb8)
+    QPushButton *tbtn1;      // +0x1c "tbtn1" (0x2efc8)
+    QLabel *label1;          // +0x20 "label1" (0x30cd8)
+    QPushButton *tbtn3;      // +0x24 "tbtn3" (0x2efc8)
+    QPushButton *tbtn2;      // +0x28 "tbtn2" (0x2efc8)
+    QLabel *label3;          // +0x2c "label3" (0x30cd8)
+    QCheckBox *box3;         // +0x30 "box3" (0x308a8)
+    QCheckBox *box1;         // +0x34 "box1" (0x308a8)
+    QCheckBox *box2;         // +0x38 "box2" (0x308a8)
+    QLabel *label2;          // +0x3c "label2" (0x30cd8)
+    QLabel *label4;          // +0x40 "label4" (0x30cd8)
+    QPushButton *tbtn4;      // +0x44 "tbtn4" (0x2efc8)
+    QCheckBox *box4;         // +0x48 "box4" (0x308a8)
+    QPushButton *widgetTip;  // +0x4c "widgetTip" (0x322c8 block)
+    QWidget *groupBox2;      // +0x50 "groupBox2" (0x2ece4 block)
+    QPushButton *selectCancel; // +0x54 "selectCancel" (0x2efc8)
+    QPushButton *deleteBtn;  // +0x58 "deleteBtn" (0x2efc8)
+    QPushButton *copyBtn;    // +0x5c "copyBtn" (0x2efc8)
 };
 }
 struct CameraFileItem { uint8_t data[20]; }; // canonical 20B element (camera_ui.cpp/ff_batch11_print_wifi.cpp)
-class QCheckBox;
 
 class ShowCameraPicture : public QDialog {
 public:
@@ -1583,29 +1619,31 @@ void SetTempDialog::on_numberClear_released()
 
 // ===== customTemp.cpp (CustomTemp::* 0x17d094..0x17d8a0) =====
 // Ui::CustomTemp full layout per Ui_CustomTemp::setupUi @0x17e310
-// (4684B, 21 stores str [r4,#off] before setObjectName):
+// (4716B, 21 stores str [r4,#off] before setObjectName; verified
+// 2026-12-15 against binary: +0x18 store pairs with "temp" VA
+// 0x397c34, +0x0c with "label" 0x39ed8c, +0x04/+0x08 with
+// "title" 0x398a84/"ok" 0x39881c):
 // widget/title/ok/label/decrease/increase/temp/cancel/
 // widgetNumber/number1...number9/number0/numberDelete/numberClear
 // at +0x00..+0x50. Binary on_decrease_clicked @0x17d094 loads
-// [ui,#0x18], the "temp" QLabel slot (ctor PLT 0x30cd8); the
-// +0x0c "label" slot is a second QLabel. This TU's bodies
-// historically named the +0x18 slot `label` (all accesses go
-// through it); keep that name at its binary offset +0x18 so
-// codegen is unchanged, and expose the full slot list so the
-// pads are gone. QPushButton ctor PLT 0x2efc8 for ok/decrease/
-// increase/cancel/number* (cf. ff_batch7_ui.cpp QToolButton
-// note: same PLT stub, distinct Qt type QPushButton here per
-// appendDigit/on_number* setText-free button slots).
+// [ui,#0x18] (ldr r1,[r3,#0x18] @0x17d09e), the "temp" QLabel
+// slot -- the editable readout, cf. SetTempDialog ui->temp above.
+// Bodies formerly spelled that slot `label`; renamed to the
+// setupUi-evidenced `temp` (rename only, offset unchanged).
+// QPushButton ctor PLT 0x2efc8 for ok/decrease/increase/cancel/
+// number* (cf. ff_batch7_ui.cpp QToolButton note: same PLT stub,
+// distinct Qt type QPushButton here per appendDigit/on_number*
+// setText-free button slots).
 namespace Ui {
 class CustomTemp {
 public:
     QWidget *widget;           // +0x00 "widget"
     QLabel *title;             // +0x04 "title"
     QPushButton *ok;           // +0x08 "ok"
-    QLabel *label_0c;          // +0x0c "label" (setupUi display slot)
+    QLabel *label;             // +0x0c "label" (setupUi display slot)
     QPushButton *decrease;     // +0x10 "decrease"
     QPushButton *increase;     // +0x14 "increase" (0x3b0004)
-    QLabel *label;             // +0x18 "temp" (slot bodies' label)
+    QLabel *temp;              // +0x18 "temp" (editable readout; ex-`label`)
     QPushButton *cancel;       // +0x1c "cancel"
     QWidget *widgetNumber;     // +0x20 "widgetNumber"
     QPushButton *number1;      // +0x24 "number1"
@@ -1655,41 +1693,41 @@ public:
 // SYMBOL: _ZN10CustomTemp19on_decrease_clickedEv
 void CustomTemp::on_decrease_clicked()
 {
-    m_curTemp = ui->label->text().toInt();
+    m_curTemp = ui->temp->text().toInt();
     m_curTemp--;
     if (m_curTemp <= m_minTemp) {
         m_curTemp = m_minTemp;
     }
-    ui->label->setText(QString().number(m_curTemp));
+    ui->temp->setText(QString().number(m_curTemp));
 }
 
 // ADDRESS: FIRMWAREEXE 0x0017d164
 // SYMBOL: _ZN10CustomTemp19on_increase_clickedEv
 void CustomTemp::on_increase_clicked()
 {
-    m_curTemp = ui->label->text().toInt();
+    m_curTemp = ui->temp->text().toInt();
     m_curTemp++;
     if (m_curTemp >= m_maxTemp) {
         m_curTemp = m_maxTemp;
     }
-    ui->label->setText(QString().number(m_curTemp));
+    ui->temp->setText(QString().number(m_curTemp));
 }
 
 // ADDRESS: FIRMWAREEXE 0x0017d234
 // SYMBOL: _ZN10CustomTemp11appendDigitERK7QString
 void CustomTemp::appendDigit(const QString &digit)
 {
-    QString newText = ui->label->text() + digit;
+    QString newText = ui->temp->text() + digit;
     int val = newText.toInt();
     if (val > m_maxTemp) {
-        ui->label->setText(QString::number(m_maxTemp));
+        ui->temp->setText(QString::number(m_maxTemp));
         return;
     }
     if (val < m_minTemp && newText.length() > 2) {
-        ui->label->setText(QString::number(m_minTemp));
+        ui->temp->setText(QString::number(m_minTemp));
         return;
     }
-    ui->label->setText(newText);
+    ui->temp->setText(newText);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0017d384
@@ -1766,22 +1804,22 @@ void CustomTemp::on_number9_clicked()
 // SYMBOL: _ZN10CustomTemp23on_numberDelete_clickedEv
 void CustomTemp::on_numberDelete_clicked()
 {
-    QString text = ui->label->text();
-    ui->label->setText(text.mid(0, text.size() - 1));
+    QString text = ui->temp->text();
+    ui->temp->setText(text.mid(0, text.size() - 1));
 }
 
 // ADDRESS: FIRMWAREEXE 0x0017d720
 // SYMBOL: _ZN10CustomTemp22on_numberClear_clickedEv
 void CustomTemp::on_numberClear_clicked()
 {
-    ui->label->setText("");
+    ui->temp->setText("");
 }
 
 // ADDRESS: FIRMWAREEXE 0x0017d770
 // SYMBOL: _ZN10CustomTemp13on_ok_clickedEv
 void CustomTemp::on_ok_clicked()
 {
-    m_curTemp = ui->label->text().toInt();
+    m_curTemp = ui->temp->text().toInt();
     if (m_curTemp < m_minTemp) {
         m_curTemp = m_minTemp;
     }

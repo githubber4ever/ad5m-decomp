@@ -1,6 +1,7 @@
 #ifndef REBREW_SCAFFOLD_UPDATEFIRMWAREDIALOG_H
 #define REBREW_SCAFFOLD_UPDATEFIRMWAREDIALOG_H
 
+#include <stddef.h>
 #include <QtCore/QString>
 #include <QtGui/QDialog>
 #include <QtGui/QLabel>
@@ -167,5 +168,10 @@ public:
     // 0x0026cf3c (38 B) _ZN20UpdateFirmwareDialog11qt_metacallEN11QMetaObject4CallEiPPv
     //   UpdateFirmwareDialog::qt_metacall(QMetaObject::Call, int, void**);
 };
+
+// Offset/sizeof pins (setupUi @0x180b0c Ui +0x00..+0x20; ui +0x14).
+typedef char rebrew_assert_UpdateFirmwareDialog_ui_offset[(offsetof(UpdateFirmwareDialog, ui) == 0x14) ? 1 : -1];
+typedef char rebrew_assert_Ui_UpdateFirmwareDialog_sizeof[(sizeof(Ui::UpdateFirmwareDialog) == 0x24) ? 1 : -1];
+typedef char rebrew_assert_Ui_UpdateFirmwareDialog_forceUpgrade_offset[(offsetof(Ui::UpdateFirmwareDialog, forceUpgrade) == 0x20) ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_UPDATEFIRMWAREDIALOG_H

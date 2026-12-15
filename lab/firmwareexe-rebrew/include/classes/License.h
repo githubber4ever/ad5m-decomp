@@ -1,6 +1,7 @@
 #ifndef REBREW_SCAFFOLD_LICENSE_H
 #define REBREW_SCAFFOLD_LICENSE_H
 
+#include <stddef.h>
 #include <QtCore/QFile>
 #include <QtGui/QDialog>
 #include <QtGui/QPlainTextEdit>
@@ -167,5 +168,12 @@ public:
     // 0x0026d95c (38 B) _ZN7License11qt_metacallEN11QMetaObject4CallEiPPv
     //   License::qt_metacall(QMetaObject::Call, int, void**);
 };
+
+// Offset/sizeof pins (ui +0x14; QFile +0x18 8B; bools +0x20..+0x22).
+typedef char rebrew_assert_License_ui_offset[(offsetof(License, ui) == 0x14) ? 1 : -1];
+typedef char rebrew_assert_License_m_file_offset[(offsetof(License, m_file) == 0x18) ? 1 : -1];
+typedef char rebrew_assert_License_m_canClose_offset[(offsetof(License, m_canClose) == 0x22) ? 1 : -1];
+typedef char rebrew_assert_License_sizeof[(sizeof(License) == 0x24) ? 1 : -1];
+typedef char rebrew_assert_Ui_License_sizeof[(sizeof(Ui::License) == 0x18) ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_LICENSE_H

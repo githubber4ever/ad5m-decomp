@@ -1,6 +1,7 @@
 #ifndef REBREW_SCAFFOLD_FILAMENT_H
 #define REBREW_SCAFFOLD_FILAMENT_H
 
+#include <stddef.h>
 #include <stdint.h>
 #include <QtGui/QDialog>
 #include <QtGui/QGridLayout>
@@ -169,5 +170,11 @@ public:
     // 0x002681e0 (38 B) _ZN8Filament11qt_metacallEN11QMetaObject4CallEiPPv
     //   Filament::qt_metacall(QMetaObject::Call, int, void**);
 };
+
+// Offset/sizeof pins (ctor str [r4,#0x14] @0x8bdb4; bool +0x18).
+typedef char rebrew_assert_Filament_ui_offset[(offsetof(Filament, ui) == 0x14) ? 1 : -1];
+typedef char rebrew_assert_Filament_m_operation_offset[(offsetof(Filament, m_operationFilament) == 0x18) ? 1 : -1];
+typedef char rebrew_assert_Filament_sizeof[(sizeof(Filament) == 0x1c) ? 1 : -1];
+typedef char rebrew_assert_Ui_Filament_sizeof[(sizeof(Ui::Filament) == 0x20) ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_FILAMENT_H

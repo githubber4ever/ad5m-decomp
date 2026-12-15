@@ -598,8 +598,11 @@ public:
     uint8_t pad0[0x14 - sizeof(QDialog)];
     SerialObject *m_serial; // +0x14 (ctor getInstance str #20)
     QMovie *m_movie;        // +0x18 (ctor new(8) str #24, setMovie/start)
-    bool m_field1c;         // +0x1c (ctor bool arg1 strb @0x18331e; no
-                            // meta/UI name evidence, offset-named only)
+    bool m_isForcedUpdate;  // +0x1c (ctor bool arg1 strb @0x18331e;
+                            // updateBtn ldrb [this,#0x1c] @0x181c10:
+                            // true path disables ok/cancel etc.,
+                            // false path checks progress -- forced
+                            // update gate, cf. m_isForce +0x1d)
     bool m_isForce;         // +0x1d (ctor arg2 @0x183320; updateBtn
                             // ldrb [this,#0x1d] @0x181b0c)
     uint8_t pad1[0x02];

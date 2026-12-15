@@ -1,6 +1,7 @@
 #ifndef REBREW_SCAFFOLD_RECOVERYPROGRESSDIALOG_H
 #define REBREW_SCAFFOLD_RECOVERYPROGRESSDIALOG_H
 
+#include <stddef.h>
 #include <QtCore/QString>
 #include <QtGui/QDialog>
 #include <QtGui/QLabel>
@@ -141,5 +142,10 @@ public:
     // 0x00271d80 (4 B) _ZN22RecoveryProgressDialog11qt_metacallEN11QMetaObject4CallEiPPv
     //   RecoveryProgressDialog::qt_metacall(QMetaObject::Call, int, void**);
 };
+
+// Offset/sizeof pins (setupUi @0x253708 12B Ui; ui +0x14, m_max +0x18).
+typedef char rebrew_assert_RecoveryProgressDialog_ui_offset[(offsetof(RecoveryProgressDialog, ui) == 0x14) ? 1 : -1];
+typedef char rebrew_assert_RecoveryProgressDialog_m_max_offset[(offsetof(RecoveryProgressDialog, m_max) == 0x18) ? 1 : -1];
+typedef char rebrew_assert_Ui_RecoveryProgressDialog_sizeof[(sizeof(Ui::RecoveryProgressDialog) == 0x0c) ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_RECOVERYPROGRESSDIALOG_H

@@ -1,6 +1,7 @@
 #ifndef REBREW_SCAFFOLD_CANCELDIALOG_H
 #define REBREW_SCAFFOLD_CANCELDIALOG_H
 
+#include <stddef.h>
 #include <QtCore/QString>
 #include <QtGui/QDialog>
 #include <QtGui/QLabel>
@@ -164,5 +165,10 @@ public:
     // 0x00271df4 (46 B) _ZN12CancelDialog11qt_metacallEN11QMetaObject4CallEiPPv
     //   CancelDialog::qt_metacall(QMetaObject::Call, int, void**);
 };
+
+// Offset/sizeof pins (setupUi @0x254470 20B Ui; ctor str [r4,#20]).
+typedef char rebrew_assert_CancelDialog_ui_offset[(offsetof(CancelDialog, ui) == 0x14) ? 1 : -1];
+typedef char rebrew_assert_Ui_CancelDialog_sizeof[(sizeof(Ui::CancelDialog) == 0x14) ? 1 : -1];
+typedef char rebrew_assert_Ui_CancelDialog_icon_offset[(offsetof(Ui::CancelDialog, icon) == 0x10) ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_CANCELDIALOG_H
