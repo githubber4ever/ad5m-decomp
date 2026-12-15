@@ -7,15 +7,12 @@
 
 // TU boundary (consolidation review, re-verified 2026-12-14): single original librtmp amf.c
 // TU (STT_FILE amf.c; verified nm -S VA run 0x2488a8..0x249afc).
-// VA-ordered bodies: 21 ADDRESS-anchored file=-bound rows;
-// 20 further upstream amf.c bodies below are unanchored LIBRARY
-// twins (sourceless kind="LIBRARY" rows in rebrew-functions.toml,
-// already counted RELOC -- `rebrew match-lib --source-dir
-// third_party/rtmpdump/librtmp/amf.c` -O2 -DUSE_OPENSSL matches all 44).
-// AMFProp_GetBoolean/AMF_Dump/AMF3CD_AddProp (the remaining 3 of
-// the 44 upstream bodies; declared/called here, not defined here)
-// stay anchored only in lib_batch7_rtmp.c (out of this lane's
-// writable scope).
+// VA-ordered bodies: 41 ADDRESS-anchored rows (21 file=-bound +
+// 20 formerly sourceless LIBRARY twins now anchored here;
+// rebrew test proves all 41 EXACT/RELOC in this TU at -O2).
+// AMFProp_GetBoolean/AMF_Dump/AMF3CD_AddProp (remaining 3 of 44;
+// declared/called here, not defined here) stay anchored only in
+// lib_batch7_rtmp.c (out of this lane's writable scope).
 // Project-default -O2 C flags, never merge with -O0/-O2 C++ batches.
 // RTMP_Log declared inline (upstream log.h pulls rtmp_sys.h);
 // levels ERROR=1/DEBUG=4 per log.h.
@@ -203,7 +200,9 @@ char *AMF_EncodeInt32(char *output, char *outend, int nVal)
     return output + 4;
 }
 
-// LIBRARY twin AMF_EncodeString @0x002489b4: toml row is sourceless match-lib LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below byte-matches RELOC from upstream amf.c -- proven duplicate, not missing binding (qrencode/tinyxml2 twin convention). No ADDRESS anchor: same as other 19 amf twins in this TU.
+// LIBRARY twin AMF_EncodeString @0x002489b4: toml row is sourceless match-lib LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below byte-matches RELOC from upstream amf.c -- proven duplicate, not missing binding (qrencode/tinyxml2 twin convention). ADDRESS-anchored below (consolidated).
+// ADDRESS: FIRMWAREEXE 0x002489b4
+// SYMBOL: AMF_EncodeString
 char *AMF_EncodeString(char *output, char *outend, const AVal *bv)
 {
     if ((bv->av_len < 65536 && output + 1 + 2 + bv->av_len > outend) ||
@@ -261,7 +260,9 @@ char *AMF_EncodeBoolean(char *output, char *outend, int bVal)
     return output;
 }
 
-// LIBRARY twin AMF_EncodeNamedString @0x00248a9c: toml row is sourceless match-lib LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below byte-matches RELOC from upstream amf.c. No ADDRESS anchor: same as other amf twins in this TU.
+// LIBRARY twin AMF_EncodeNamedString @0x00248a9c: toml row is sourceless match-lib LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below byte-matches RELOC from upstream amf.c. ADDRESS-anchored below (consolidated into this TU; toml rehome pending toml-owner).
+// ADDRESS: FIRMWAREEXE 0x00248a9c
+// SYMBOL: AMF_EncodeNamedString
 char *AMF_EncodeNamedString(char *output, char *outend, const AVal *name, const AVal *value)
 {
     char *p = output;
@@ -272,7 +273,9 @@ char *AMF_EncodeNamedString(char *output, char *outend, const AVal *name, const 
     return AMF_EncodeString(p + name->av_len, outend, value);
 }
 
-// LIBRARY twin AMF_EncodeNamedNumber @0x00248ae0: toml row is sourceless match-lib LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below byte-matches RELOC from upstream amf.c. No ADDRESS anchor: same as other amf twins in this TU.
+// LIBRARY twin AMF_EncodeNamedNumber @0x00248ae0: toml row is sourceless match-lib LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below byte-matches RELOC from upstream amf.c. ADDRESS-anchored below (consolidated into this TU; toml rehome pending toml-owner).
+// ADDRESS: FIRMWAREEXE 0x00248ae0
+// SYMBOL: AMF_EncodeNamedNumber
 char *AMF_EncodeNamedNumber(char *output, char *outend, const AVal *name, double dVal)
 {
     char *p = output;
@@ -283,7 +286,9 @@ char *AMF_EncodeNamedNumber(char *output, char *outend, const AVal *name, double
     return AMF_EncodeNumber(p + name->av_len, outend, dVal);
 }
 
-// LIBRARY twin AMF_EncodeNamedBoolean @0x00248b70: toml row is sourceless match-lib LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below byte-matches RELOC from upstream amf.c. No ADDRESS anchor: same as other amf twins in this TU.
+// LIBRARY twin AMF_EncodeNamedBoolean @0x00248b70: toml row is sourceless match-lib LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below byte-matches RELOC from upstream amf.c. ADDRESS-anchored below (consolidated into this TU; toml rehome pending toml-owner).
+// ADDRESS: FIRMWAREEXE 0x00248b70
+// SYMBOL: AMF_EncodeNamedBoolean
 char *AMF_EncodeNamedBoolean(char *output, char *outend, const AVal *name, int bval)
 {
     char *p = output;
@@ -387,13 +392,17 @@ int AMF3ReadInteger(const char *data, int32_t *valp)
 // LIBRARY twin AMF3ReadString @0x00248c80: toml row is sourceless match-lib
 // LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below
 // byte-matches RELOC from upstream amf.c -- proven duplicate, not
-// missing binding (qrencode/tinyxml2 twin convention). No ADDRESS
-// anchor: rebind blocked in this lane (toml + lib_batch7_rtmp.c
-// outside writable scope; see its header on cross-file rehome).
+// missing binding (qrencode/tinyxml2 twin convention).
+// ADDRESS-anchored below (consolidated into this TU; toml rehome
+// pending toml-owner, lib_batch7_rtmp.c out of scope).
 // #line pins __LINE__ to upstream amf.c:470 for assert(str != 0);
 // without it this TU emits line 398, dropping the body to
 // NEAR_MATCHING 107/108B (byte 98: mov.w r2 line imm).
-#line 465 "amf.c"
+// #line value reduced by 2 for the ADDRESS/SYMBOL anchor lines
+// inserted above the definition so assert() line stays 470.
+#line 463 "amf.c"
+// ADDRESS: FIRMWAREEXE 0x00248c80
+// SYMBOL: AMF3ReadString
 int
 AMF3ReadString(const char *data, AVal *str)
 {
@@ -429,9 +438,11 @@ AMF3ReadString(const char *data, AVal *str)
 // LIBRARY twin AMF_EncodeArray @0x00248cec: toml row is sourceless match-lib
 // LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below
 // byte-matches RELOC from upstream amf.c -- proven duplicate, not
-// missing binding (qrencode/tinyxml2 twin convention). No ADDRESS
-// anchor: rebind blocked in this lane (toml + lib_batch7_rtmp.c
-// outside writable scope; see its header on cross-file rehome).
+// missing binding (qrencode/tinyxml2 twin convention).
+// ADDRESS-anchored below (consolidated into this TU; toml rehome
+// pending toml-owner, lib_batch7_rtmp.c out of scope).
+// ADDRESS: FIRMWAREEXE 0x00248cec
+// SYMBOL: AMF_EncodeArray
 char *
 AMF_EncodeArray(AMFObject *obj, char *pBuffer, char *pBufEnd)
 {
@@ -470,9 +481,11 @@ AMF_EncodeArray(AMFObject *obj, char *pBuffer, char *pBufEnd)
 // LIBRARY twin AMFProp_Encode @0x00248d64: toml row is sourceless match-lib
 // LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below
 // byte-matches RELOC from upstream amf.c -- proven duplicate, not
-// missing binding (qrencode/tinyxml2 twin convention). No ADDRESS
-// anchor: rebind blocked in this lane (toml + lib_batch7_rtmp.c
-// outside writable scope; see its header on cross-file rehome).
+// missing binding (qrencode/tinyxml2 twin convention).
+// ADDRESS-anchored below (consolidated into this TU; toml rehome
+// pending toml-owner, lib_batch7_rtmp.c out of scope).
+// ADDRESS: FIRMWAREEXE 0x00248d64
+// SYMBOL: AMFProp_Encode
 char *
 AMFProp_Encode(AMFObjectProperty *prop, char *pBuffer, char *pBufEnd)
 {
@@ -533,9 +546,11 @@ AMFProp_Encode(AMFObjectProperty *prop, char *pBuffer, char *pBufEnd)
 // LIBRARY twin AMF_Encode @0x00248e94: toml row is sourceless match-lib
 // LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below
 // byte-matches RELOC from upstream amf.c -- proven duplicate, not
-// missing binding (qrencode/tinyxml2 twin convention). No ADDRESS
-// anchor: rebind blocked in this lane (toml + lib_batch7_rtmp.c
-// outside writable scope; see its header on cross-file rehome).
+// missing binding (qrencode/tinyxml2 twin convention).
+// ADDRESS-anchored below (consolidated into this TU; toml rehome
+// pending toml-owner, lib_batch7_rtmp.c out of scope).
+// ADDRESS: FIRMWAREEXE 0x00248e94
+// SYMBOL: AMF_Encode
 char *
 AMF_Encode(AMFObject *obj, char *pBuffer, char *pBufEnd)
 {
@@ -572,9 +587,11 @@ AMF_Encode(AMFObject *obj, char *pBuffer, char *pBufEnd)
 // LIBRARY twin AMF_EncodeEcmaArray @0x00248f04: toml row is sourceless match-lib
 // LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below
 // byte-matches RELOC from upstream amf.c -- proven duplicate, not
-// missing binding (qrencode/tinyxml2 twin convention). No ADDRESS
-// anchor: rebind blocked in this lane (toml + lib_batch7_rtmp.c
-// outside writable scope; see its header on cross-file rehome).
+// missing binding (qrencode/tinyxml2 twin convention).
+// ADDRESS-anchored below (consolidated into this TU; toml rehome
+// pending toml-owner, lib_batch7_rtmp.c out of scope).
+// ADDRESS: FIRMWAREEXE 0x00248f04
+// SYMBOL: AMF_EncodeEcmaArray
 char *
 AMF_EncodeEcmaArray(AMFObject *obj, char *pBuffer, char *pBufEnd)
 {
@@ -613,9 +630,11 @@ AMF_EncodeEcmaArray(AMFObject *obj, char *pBuffer, char *pBufEnd)
 // LIBRARY twin AMF_AddProp @0x00248f90: toml row is sourceless match-lib
 // LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below
 // byte-matches RELOC from upstream amf.c -- proven duplicate, not
-// missing binding (qrencode/tinyxml2 twin convention). No ADDRESS
-// anchor: rebind blocked in this lane (toml + lib_batch7_rtmp.c
-// outside writable scope; see its header on cross-file rehome).
+// missing binding (qrencode/tinyxml2 twin convention).
+// ADDRESS-anchored below (consolidated into this TU; toml rehome
+// pending toml-owner, lib_batch7_rtmp.c out of scope).
+// ADDRESS: FIRMWAREEXE 0x00248f90
+// SYMBOL: AMF_AddProp
 void
 AMF_AddProp(AMFObject *obj, const AMFObjectProperty *prop)
 {
@@ -635,9 +654,11 @@ int AMF_CountProp(AMFObject *obj)
 // LIBRARY twin AMF_GetProp @0x00248fe0: toml row is sourceless match-lib
 // LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below
 // byte-matches RELOC from upstream amf.c -- proven duplicate, not
-// missing binding (qrencode/tinyxml2 twin convention). No ADDRESS
-// anchor: rebind blocked in this lane (toml + lib_batch7_rtmp.c
-// outside writable scope; see its header on cross-file rehome).
+// missing binding (qrencode/tinyxml2 twin convention).
+// ADDRESS-anchored below (consolidated into this TU; toml rehome
+// pending toml-owner, lib_batch7_rtmp.c out of scope).
+// ADDRESS: FIRMWAREEXE 0x00248fe0
+// SYMBOL: AMF_GetProp
 AMFObjectProperty *
 AMF_GetProp(AMFObject *obj, const AVal *name, int nIndex)
 {
@@ -662,9 +683,11 @@ AMF_GetProp(AMFObject *obj, const AVal *name, int nIndex)
 // LIBRARY twin AMFProp_Dump @0x00249080: toml row is sourceless match-lib
 // LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below
 // byte-matches RELOC from upstream amf.c -- proven duplicate, not
-// missing binding (qrencode/tinyxml2 twin convention). No ADDRESS
-// anchor: rebind blocked in this lane (toml + lib_batch7_rtmp.c
-// outside writable scope; see its header on cross-file rehome).
+// missing binding (qrencode/tinyxml2 twin convention).
+// ADDRESS-anchored below (consolidated into this TU; toml rehome
+// pending toml-owner, lib_batch7_rtmp.c out of scope).
+// ADDRESS: FIRMWAREEXE 0x00249080
+// SYMBOL: AMFProp_Dump
 void
 AMFProp_Dump(AMFObjectProperty *prop)
 {
@@ -741,7 +764,9 @@ AMFProp_Dump(AMFObjectProperty *prop)
   RTMP_Log(RTMP_LOGDEBUG, "Property: <%s%s>", strRes, str);
 }
 
-// LIBRARY twin AMF_Reset @0x0024921c: toml row is sourceless match-lib LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below byte-matches RELOC from upstream amf.c. No ADDRESS anchor: same as other amf twins in this TU.
+// LIBRARY twin AMF_Reset @0x0024921c: toml row is sourceless match-lib LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below byte-matches RELOC from upstream amf.c. ADDRESS-anchored below (consolidated into this TU; toml rehome pending toml-owner).
+// ADDRESS: FIRMWAREEXE 0x0024921c
+// SYMBOL: AMF_Reset
 void AMF_Reset(AMFObject *obj)
 {
     int n;
@@ -752,7 +777,9 @@ void AMF_Reset(AMFObject *obj)
     obj->o_num = 0;
 }
 
-// LIBRARY twin AMFProp_Reset @0x0024924c: toml row is sourceless match-lib LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below byte-matches RELOC from upstream amf.c. No ADDRESS anchor: same as other amf twins in this TU.
+// LIBRARY twin AMFProp_Reset @0x0024924c: toml row is sourceless match-lib LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below byte-matches RELOC from upstream amf.c. ADDRESS-anchored below (consolidated into this TU; toml rehome pending toml-owner).
+// ADDRESS: FIRMWAREEXE 0x0024924c
+// SYMBOL: AMFProp_Reset
 void AMFProp_Reset(AMFObjectProperty *prop)
 {
     if (prop->p_type == AMF_OBJECT || prop->p_type == AMF_ECMA_ARRAY || prop->p_type == AMF_STRICT_ARRAY)
@@ -767,9 +794,11 @@ void AMFProp_Reset(AMFObjectProperty *prop)
 // LIBRARY twin AMF3_Decode @0x002492b0: toml row is sourceless match-lib
 // LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below
 // byte-matches RELOC from upstream amf.c -- proven duplicate, not
-// missing binding (qrencode/tinyxml2 twin convention). No ADDRESS
-// anchor: rebind blocked in this lane (toml + lib_batch7_rtmp.c
-// outside writable scope; see its header on cross-file rehome).
+// missing binding (qrencode/tinyxml2 twin convention).
+// ADDRESS-anchored below (consolidated into this TU; toml rehome
+// pending toml-owner, lib_batch7_rtmp.c out of scope).
+// ADDRESS: FIRMWAREEXE 0x002492b0
+// SYMBOL: AMF3_Decode
 int
 AMF3_Decode(AMFObject *obj, const char *pBuffer, int nSize, int bAMFData)
 {
@@ -920,9 +949,11 @@ invalid:
 // LIBRARY twin AMF3Prop_Decode @0x002494f0: toml row is sourceless match-lib
 // LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below
 // byte-matches RELOC from upstream amf.c -- proven duplicate, not
-// missing binding (qrencode/tinyxml2 twin convention). No ADDRESS
-// anchor: rebind blocked in this lane (toml + lib_batch7_rtmp.c
-// outside writable scope; see its header on cross-file rehome).
+// missing binding (qrencode/tinyxml2 twin convention).
+// ADDRESS-anchored below (consolidated into this TU; toml rehome
+// pending toml-owner, lib_batch7_rtmp.c out of scope).
+// ADDRESS: FIRMWAREEXE 0x002494f0
+// SYMBOL: AMF3Prop_Decode
 int
 AMF3Prop_Decode(AMFObjectProperty *prop, const char *pBuffer, int nSize,
 		int bDecodeName)
@@ -1047,9 +1078,11 @@ AMF3Prop_Decode(AMFObjectProperty *prop, const char *pBuffer, int nSize,
 // LIBRARY twin AMFProp_Decode @0x002496c8: toml row is sourceless match-lib
 // LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below
 // byte-matches RELOC from upstream amf.c -- proven duplicate, not
-// missing binding (qrencode/tinyxml2 twin convention). No ADDRESS
-// anchor: rebind blocked in this lane (toml + lib_batch7_rtmp.c
-// outside writable scope; see its header on cross-file rehome).
+// missing binding (qrencode/tinyxml2 twin convention).
+// ADDRESS-anchored below (consolidated into this TU; toml rehome
+// pending toml-owner, lib_batch7_rtmp.c out of scope).
+// ADDRESS: FIRMWAREEXE 0x002496c8
+// SYMBOL: AMFProp_Decode
 int
 AMFProp_Decode(AMFObjectProperty *prop, const char *pBuffer, int nSize,
 	       int bDecodeName)
@@ -1233,9 +1266,11 @@ AMFProp_Decode(AMFObjectProperty *prop, const char *pBuffer, int nSize,
 // LIBRARY twin AMF_DecodeArray @0x00249a04: toml row is sourceless match-lib
 // LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below
 // byte-matches RELOC from upstream amf.c -- proven duplicate, not
-// missing binding (qrencode/tinyxml2 twin convention). No ADDRESS
-// anchor: rebind blocked in this lane (toml + lib_batch7_rtmp.c
-// outside writable scope; see its header on cross-file rehome).
+// missing binding (qrencode/tinyxml2 twin convention).
+// ADDRESS-anchored below (consolidated into this TU; toml rehome
+// pending toml-owner, lib_batch7_rtmp.c out of scope).
+// ADDRESS: FIRMWAREEXE 0x00249a04
+// SYMBOL: AMF_DecodeArray
 int
 AMF_DecodeArray(AMFObject *obj, const char *pBuffer, int nSize,
 		int nArrayLen, int bDecodeName)
@@ -1278,9 +1313,11 @@ AMF_DecodeArray(AMFObject *obj, const char *pBuffer, int nSize,
 // LIBRARY twin AMF_Decode @0x00249a6c: toml row is sourceless match-lib
 // LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below
 // byte-matches RELOC from upstream amf.c -- proven duplicate, not
-// missing binding (qrencode/tinyxml2 twin convention). No ADDRESS
-// anchor: rebind blocked in this lane (toml + lib_batch7_rtmp.c
-// outside writable scope; see its header on cross-file rehome).
+// missing binding (qrencode/tinyxml2 twin convention).
+// ADDRESS-anchored below (consolidated into this TU; toml rehome
+// pending toml-owner, lib_batch7_rtmp.c out of scope).
+// ADDRESS: FIRMWAREEXE 0x00249a6c
+// SYMBOL: AMF_Decode
 int
 AMF_Decode(AMFObject *obj, const char *pBuffer, int nSize, int bDecodeName)
 {
@@ -1338,9 +1375,11 @@ AMF_Decode(AMFObject *obj, const char *pBuffer, int nSize, int bDecodeName)
 // LIBRARY twin AMF3CD_GetProp @0x00249ae8: toml row is sourceless match-lib
 // LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below
 // byte-matches RELOC from upstream amf.c -- proven duplicate, not
-// missing binding (qrencode/tinyxml2 twin convention). No ADDRESS
-// anchor: rebind blocked in this lane (toml + lib_batch7_rtmp.c
-// outside writable scope; see its header on cross-file rehome).
+// missing binding (qrencode/tinyxml2 twin convention).
+// ADDRESS-anchored below (consolidated into this TU; toml rehome
+// pending toml-owner, lib_batch7_rtmp.c out of scope).
+// ADDRESS: FIRMWAREEXE 0x00249ae8
+// SYMBOL: AMF3CD_GetProp
 AVal *
 AMF3CD_GetProp(AMF3ClassDef *cd, int nIndex)
 {

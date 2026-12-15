@@ -199,19 +199,13 @@ void GuiderFilament::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _
 }
 // Unanchored staged qt_metacall body (bound row 0x0026d4c4/42B stays
 // in moc_metacall.cpp): stock bl @0x26d4e4 targets this TU's
-// qt_static_metacall.part.1 @0x26d444, and direct Linaro compile of
-// this body is 42B byte-identical opcodes to stock (second bl to
-// .part.1); moc_metacall.cpp reaches an invented
-// qt_static_metacall_part0_a stub instead. Anchoring here conflicts
-// until a toml-owner rebinds (verified 2026-12-14): anchoring this
-// body errors "address anchor conflicts with the stored source
-// binding 'src/firmwareexe/moc_metacall.cpp'", while
-// `rebrew source rehome 0x26d4c4=.../ff_batch9_moc20.cpp:qt_metacall
-// --dry-run` succeeds (this out-of-line body is discovered) -- so
-// the move needs the toml rebind plus deleting the moc_metacall.cpp
-// body, both outside this lane. `source binding rebind` also refuses
-// .cpp C++ methods (6.154.0 "outside discovery roots",
-// ff_batch9_moc11.cpp precedent).
+// qt_static_metacall.part.1 @0x26d444. Direct test of this body
+// (explicit --va/--symbol/--size 42) is NEAR_MATCHING 41/42B (byte
+// 34 reloc target differs), while the bound moc_metacall.cpp body
+// is RELOC; anchoring here would regress the row, so keep staged
+// unanchored. Same-file `source rehome` also refuses this C++
+// method ("does not define GuiderFilament::qt_metacall"); a future
+// move needs a toml-owner rebind plus fixing the bl target.
 int GuiderFilament::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
