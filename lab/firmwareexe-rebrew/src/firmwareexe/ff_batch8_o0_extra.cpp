@@ -413,8 +413,8 @@ int ffsdk::FileManager::rename(const std::string &oldPath, const std::string &ne
 // SYMBOL: _ZN5ffsdk15asyncCopyThreadEPv
 void *ffsdk::asyncCopyThread(void *arg)
 {
-    ffsdk::AsyncCopyParam param(*((ffsdk::AsyncCopyParam *)arg));
-    delete (ffsdk::AsyncCopyParam *)arg;
+    ffsdk::AsyncCopyParam param(*(static_cast<ffsdk::AsyncCopyParam *>(arg)));
+    delete static_cast<ffsdk::AsyncCopyParam *>(arg);
     int ret = ffsdk::FileManager::copy(param.src, param.dst, param.progressCb);
     if (param.finishCb) {
         param.finishCb(ret);
@@ -543,7 +543,7 @@ int ffupserver::UpdateServerImpl::checkUpdate(const CheckParam &param,
 // SYMBOL: _ZN10ffupserver18downloadThreadFuncEPv
 void *ffupserver::downloadThreadFunc(void *arg)
 {
-    UpdateServerImpl *impl = (UpdateServerImpl *)arg;
+    UpdateServerImpl *impl = static_cast<UpdateServerImpl *>(arg);
     if (impl == 0) {
         fprintf(stderr, "%s: impl is null\n", "downloadThreadFunc");
         pthread_exit(0);
@@ -566,7 +566,7 @@ void *ffupserver::downloadThreadFunc(void *arg)
 // SYMBOL: _ZN10ffupserver10progressCBEPvdddd
 int ffupserver::progressCB(void *clientp, double dltotal, double dlnow, double ultotal, double ulnow)
 {
-    ProgressCtx *p = (ProgressCtx *)clientp;
+    ProgressCtx *p = static_cast<ProgressCtx *>(clientp);
     if (p != 0) {
         if ((dltotal == 0.0 && dlnow == 0.0) || p->m_lastNow == dlnow) {
             return 0;
