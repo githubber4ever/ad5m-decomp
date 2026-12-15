@@ -674,6 +674,17 @@ public:
     // sig_bedMesh(QString) local index 0), extra
     // _ZN6Serial25staticMetaObjectExtraDataE @0x3d7bb8 OBJECT 8}.
     static const QMetaObject staticMetaObject;
+    // _ZN6Serial25staticMetaObjectExtraDataE @0x3d7bb8 8B OBJECT
+    // GLOBAL HIDDEN .rodata sec15 = {0, qt_static_metacall
+    // @0x268cc9} (SMO word3; .rodata words verified). Real Qt 4.8.6
+    // type is QMetaObjectExtraData {objects*, static_metacall}
+    // (8B ARM32), matching ff_batch9_dtors_extra.cpp Serial.
+    // Decl-only: definition lives in moc TU, no body touches it.
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);

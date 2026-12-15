@@ -366,13 +366,16 @@ unsigned int GetDigestOffset1(uint8_t *handshake, unsigned int len)
 // firmwareExe .symtab: RTMP_TLS_ctx @0x724dc8 OBJECT GLOBAL sec26
 // (.bss) size 4; RTMP_TLS_Init @0x24bb21 FUNC (Thumb, even addr
 // 0x24bb20) GLOBAL sec13 (.text) size 58; RTMP_TLS_AllocServerContext
-// @0x24bb5c, RTMP_TLS_FreeServerContext @0x24bbac. The TLS ctx is
-// spelled void* here to match the canonical sibling spelling in
-// lib_batch7_rtmp.c (RTMP_TLS_FreeServerContext(void *ctx) forwards
-// to SSL_CTX_free(void *)); the 4B .bss OBJECT matches one ARM32
-// pointer either way, and this TU only NULL-tests the ctx before
-// RTMP_Init (4 relocs verified).
-extern void *RTMP_TLS_ctx;
+// @0x24bb5c (80B), RTMP_TLS_FreeServerContext @0x24bbac (4B). The
+// 4B .bss OBJECT is a single SSL_CTX* (Alloc stores SSL_CTX_new
+// result there, Free forwards it to SSL_CTX_free; cf.
+// lib_batch7_rtmp.c SSL_CTX_free(void*) sibling spelling). void*
+// in C would be the same 4B slot, but SSL_CTX* states the real
+// type and keeps RTMP_Init's NULL-test relocs identical (4 relocs
+// verified). Incomplete SSL_CTX: only pointer identity is used.
+typedef struct ssl_ctx_st SSL_CTX;
+extern SSL_CTX *RTMP_TLS_ctx;
+_Static_assert(sizeof(RTMP_TLS_ctx) == 4, "RTMP_TLS_ctx .bss size 4");
 extern void RTMP_TLS_Init(void);
 
 // ADDRESS: FIRMWAREEXE 0x0024bbc0

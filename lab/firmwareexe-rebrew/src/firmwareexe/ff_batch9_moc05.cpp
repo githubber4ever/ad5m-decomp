@@ -156,6 +156,19 @@ public:
     // OBJECT 16 .rodata sec15, definition lives in the key-function
     // TU; no reference is emitted from this TU.
     static const QMetaObject staticMetaObject;
+    // _ZN20UpdateFirmwareDialog25staticMetaObjectExtraDataE @0x3dfae8
+    // 8B OBJECT GLOBAL HIDDEN .rodata sec15 = {0, qt_static_metacall
+    // @0x26cf09} (SMO word3; .rodata words verified). Real Qt 4.8.6
+    // type is QMetaObjectExtraData {objects*, static_metacall}
+    // (8B ARM32), not void*const[2]; cf. ff_batch9_dtors_extra.cpp
+    // Serial spelling. Decl-only (key-function TU owns definition).
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
+    static bool isShowDialog; // _ZN20UpdateFirmwareDialog12isShowDialogE @0x6a21ac 1B .bss sec26
+    static UpdateFirmwareDialog *instUpdateFirmwareDialog; // _ZN20UpdateFirmwareDialog24instUpdateFirmwareDialogE @0x6a21b0 4B .bss sec26
     UiUpdateFirmware *ui; // +0x14 (QDialog head 0x14, per ff_batch7_ui.cpp)
     void on_ok_clicked();
     void on_forceUpgrade_clicked();
