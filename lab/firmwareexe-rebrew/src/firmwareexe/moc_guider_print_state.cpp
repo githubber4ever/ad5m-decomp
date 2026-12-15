@@ -58,6 +58,11 @@
 // unanchored trio RELOC-NORMALIZED MATCH 20B/44B/42B via explicit
 // --va/--size/--symbol tests. No cross-file TU merge; sibling
 // ff_batch9_moc20.cpp (GuiderFilament) stays separate.
+// LIBRARY audit re-verified 2026-12-15 (rebrew 6.154.0, this lane,
+// --dry-run only): self match-lib 5 (1 EXACT / 4 RELOC, 130B)
+// unchanged -- all 5 already FUNCTION (moc-generated first-party,
+// never LIBRARY); bare-VA rehome of 0x0026d79c still refuses.
+// Attribution unchanged: anchored pair FUNCTION, 0 LIBRARY here.
 #include <stdint.h>
 #include <string.h>
 // Real Qt 4.8.6 headers when built with the Qt include path (same

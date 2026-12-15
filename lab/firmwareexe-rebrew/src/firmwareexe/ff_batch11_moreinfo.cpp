@@ -102,6 +102,11 @@
 // found) and matches 0. The 99 bound FUNCTION rows are untouched:
 // no first-party symbol is tagged LIBRARY here and no Qt/std weak
 // helper is anchored as FUNCTION.
+// LIBRARY audit re-verified 2026-12-15 (rebrew 6.154.0, this lane,
+// --dry-run only, recorded -O2 Qt flags): self match-lib 3 RELOC /
+// 468B unchanged (see audit above). Attribution unchanged: 99
+// FUNCTION bound, 0 LIBRARY anchored here. Toml binding of the 2
+// orphans still needs a toml-writing rebrew lane (out of scope).
 
 // Stock moreInfo.cpp/machineInfo.cpp each own a file-local ICON_PATH
 // (_ZL9ICON_PATH, 4B in .bss sec26; 173 such copies in .symtab, no global

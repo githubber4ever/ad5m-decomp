@@ -93,6 +93,11 @@
 // donors together. Re-verified this lane: anchored pair
 // RELOC 84B + EXACT 16B; unanchored trio RELOC-NORMALIZED MATCH
 // 20B/44B/42B via explicit --va/--size/--symbol tests.
+// LIBRARY audit re-verified 2026-12-15 (rebrew 6.154.0, this lane,
+// --dry-run only): self match-lib 5 (1 EXACT / 4 RELOC, 206B)
+// unchanged -- all 5 already FUNCTION (moc-generated first-party,
+// never LIBRARY); bare-VA rehome of 0x002679dc still refuses.
+// Attribution unchanged: anchored pair FUNCTION, 0 LIBRARY here.
 #include <stdint.h>
 #include <string.h>
 #if defined(__has_include) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>) && __has_include(<QtGui/QWidget>) && __has_include(<QtGui/QDialog>)

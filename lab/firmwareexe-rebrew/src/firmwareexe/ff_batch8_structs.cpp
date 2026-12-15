@@ -83,6 +83,12 @@
 // file= rebinding of every row in rebrew-functions.toml
 // (outside this lane), so no move was executed. Sizes pinned by
 // typedef asserts below.
+// LIBRARY audit re-verified 2026-12-15 (rebrew 6.154.0, this lane,
+// --dry-run only, recorded -O0 -std=gnu++11 flags): self match-lib
+// 238 (67 EXACT / 171 RELOC, 11,268B) unchanged -- 21 anchored
+// FUNCTION + 6 already-LIBRARY + 211 std:: weak candidates still
+// unanchored (toml-writing --apply lane owns those rows).
+// Attribution unchanged: 0 LIBRARY bound here, 0 mis-tags.
 
 // (0x002c7534): JSON keys in .rodata mapped 1:1 to offsets (+0x00
 // RegistrationCode, +0x04 PrinterName, +0x08 Vid, +0x0c Pid, +0x10

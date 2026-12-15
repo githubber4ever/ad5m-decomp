@@ -86,6 +86,23 @@
 // cross-file split/merge was executed (rebind needs a
 // toml-writing `rebrew source rehome` lane). Do not merge with
 // first-party -O2/-O0 TUs.
+// LIBRARY audit re-verified 2026-12-15 (rebrew 6.154.0, this lane,
+// --dry-run only): libstdc++.a (build/toolchains/gcc-linaro-
+// 4.9.4-2017.01-x86_64_arm-linux-gnueabi/arm-linux-gnueabi/lib/
+// libstdc++.a) 5 matched (3 EXACT / 2 RELOC, 170B, all already
+// LIBRARY @0x33054/0x33184/0x42fec/0x5dbd0/0x1f3370); libc_nonshared.a
+// (.../arm-linux-gnueabi/libc/usr/lib/libc_nonshared.a) 5 matched
+// (1 EXACT / 4 RELOC, 96B: __libc_csu_init 0x3975d0/64B,
+// __libc_csu_fini 0x397610/2B, __stat 0x397614/10B, __fstat
+// 0x397620/10B, stat64 0x39762c/10B -- still no toml row);
+// libgcc.a (.../lib/gcc/arm-linux-gnueabi/4.9.4/libgcc.a) 0,
+// libsupc++.a 0. Self match-lib 21 RELOC / 700B (unchanged).
+// third_party/rtmpdump is uninitialized in this worktree, so
+// upstream --source-dir matching still cannot run; the 2 verdict-
+// only rows + 5 libc_nonshared rows still await a toml-writing
+// lane (`rebrew match-lib --archive ... --apply` +
+// `rebrew library bind-source`, re-dry-run first). Attribution
+// unchanged: 19 LIBRARY + 2 verdict-only, 0 FUNCTION, no mis-tags.
 typedef struct AVal {
     char *av_val;
     int av_len;
