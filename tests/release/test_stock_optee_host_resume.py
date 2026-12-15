@@ -122,12 +122,12 @@ class HostResumeTests(unittest.TestCase):
         source = ROOT / 'vendor/optee/standby-host-src/reset-late.S'
         with tempfile.TemporaryDirectory() as folder:
             out = Path(folder)
-            subprocess.run([CROSS + 'gcc', '-c', source, '-o', out / 'late.o'], check=True)
+            subprocess.run([CROSS + 'gcc', '-c', source, '-o', out / 'late.o'], check=True, timeout=30)
             subprocess.run([CROSS + 'objcopy', '-O', 'binary', '-j', '.text.plat_cpu_reset_late',
-                            out / 'late.o', out / 'late.bin'], check=True)
+                            out / 'late.o', out / 'late.bin'], check=True, timeout=30)
             code = bytearray((out / 'late.bin').read_bytes())
             self.assertEqual(len(code), 232)
-            relocations = subprocess.check_output([CROSS + 'readelf', '-rW', out / 'late.o'], text=True)
+            relocations = subprocess.check_output([CROSS + 'readelf', '-rW', out / 'late.o'], text=True, timeout=30)
             self.assertIn('Relocation section', relocations)
             relocations = relocations.split('Relocation section', 2)[1]
             self.assertEqual(relocations.count('R_ARM_'), 9)
@@ -143,20 +143,20 @@ class HostResumeTests(unittest.TestCase):
                              '9f4c9d95aeaf0080d30b0d187b5f4cc664bec76752456c68e62d545e077c11c5')
             subprocess.run([CROSS + 'objcopy', '-O', 'binary',
                             '-j', '.ARM.exidx.text.plat_cpu_reset_late',
-                            out / 'late.o', out / 'unwind.bin'], check=True)
+                            out / 'late.o', out / 'unwind.bin'], check=True, timeout=30)
             self.assertEqual((out / 'unwind.bin').read_bytes()[4:8], bytes.fromhex('b0b0a880'))
-            symbols = subprocess.check_output([CROSS + 'nm', '-S', out / 'late.o'], text=True)
+            symbols = subprocess.check_output([CROSS + 'nm', '-S', out / 'late.o'], text=True, timeout=30)
             self.assertRegex(symbols, r'00000000 00000004 B standby_counter_frequency')
 
     def test_instruction_bytes_and_interworking(self):
         with tempfile.TemporaryDirectory() as folder:
             out = Path(folder)
-            subprocess.run([CROSS + 'gcc', '-c', SOURCE, '-o', out / 'resume.o'], check=True)
+            subprocess.run([CROSS + 'gcc', '-c', SOURCE, '-o', out / 'resume.o'], check=True, timeout=30)
             subprocess.run([CROSS + 'objcopy', '-O', 'binary', '-j', '.text.standby_host_resume',
-                            out / 'resume.o', out / 'resume.bin'], check=True)
+                            out / 'resume.o', out / 'resume.bin'], check=True, timeout=30)
             code = bytearray((out / 'resume.bin').read_bytes())
             self.assertEqual(len(code), 156)
-            relocations = subprocess.check_output([CROSS + 'readelf', '-rW', out / 'resume.o'], text=True)
+            relocations = subprocess.check_output([CROSS + 'readelf', '-rW', out / 'resume.o'], text=True, timeout=30)
             self.assertIn("'.rel.text.standby_host_resume'", relocations)
             self.assertIn('R_ARM_JUMP24', relocations.split("'.rel.text.standby_host_resume'", 1)[0])
             body = relocations.split("'.rel.text.standby_host_resume'", 1)[1]
@@ -189,11 +189,11 @@ class HostResumeTests(unittest.TestCase):
                     fixture += [name + ': udf #0']
             fixture += ['.section .note.GNU-stack,"",%progbits']
             (out / 'fixture.S').write_text('\n'.join(fixture) + '\n')
-            subprocess.run([CROSS + 'gcc', '-c', out / 'fixture.S', '-o', out / 'fixture.o'], check=True)
+            subprocess.run([CROSS + 'gcc', '-c', out / 'fixture.S', '-o', out / 'fixture.o'], check=True, timeout=30)
             subprocess.run([CROSS + 'ld', '-Ttext=0x10000', '-e', 'standby_host_resume_entry',
-                            out / 'resume.o', out / 'fixture.o', '-o', out / 'resume.elf'], check=True)
-            self.assertFalse(subprocess.check_output([CROSS + 'nm', '-u', out / 'resume.elf']).strip())
-            assembly = subprocess.check_output([CROSS + 'objdump', '-d', out / 'resume.elf'], text=True)
+                            out / 'resume.o', out / 'fixture.o', '-o', out / 'resume.elf'], check=True, timeout=30)
+            self.assertFalse(subprocess.check_output([CROSS + 'nm', '-u', out / 'resume.elf'], timeout=30).strip())
+            assembly = subprocess.check_output([CROSS + 'objdump', '-d', out / 'resume.elf'], text=True, timeout=30)
             for _, kind, name in expected:
                 if kind == 'R_ARM_ABS32':
                     continue

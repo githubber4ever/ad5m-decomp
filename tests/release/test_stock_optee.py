@@ -23,7 +23,7 @@ class OpteeBuildTest(unittest.TestCase):
             sentinel = output / 'keep'
             sentinel.write_text('existing output')
             result = subprocess.run([BASH, str(SCRIPT), str(archive), str(output)],
-                                    capture_output=True, text=True)
+                                    capture_output=True, text=True, timeout=60)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn('Output directory must be new', result.stderr)
             self.assertEqual(list(output.iterdir()), [sentinel])
@@ -36,7 +36,7 @@ class OpteeBuildTest(unittest.TestCase):
             archive.write_bytes(b'not the pinned source')
             output = root / 'output'
             result = subprocess.run([BASH, str(SCRIPT), str(archive), str(output)],
-                                    capture_output=True, text=True)
+                                    capture_output=True, text=True, timeout=60)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn('OP-TEE source archive SHA-256 mismatch', result.stderr)
             self.assertFalse(output.exists())

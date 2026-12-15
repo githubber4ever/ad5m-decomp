@@ -70,20 +70,20 @@ class PsciIdentificationTests(unittest.TestCase):
 ''')
             subprocess.run([CROSS + 'gcc', '-c', '-Os', '-mthumb', '-march=armv7-a',
                             '-ffunction-sections', '-funwind-tables', '-I' + str(out), SOURCE,
-                            '-o', out / 'psci.o'], check=True)
+                            '-o', out / 'psci.o'], check=True, timeout=30)
             for name, size, digest in [('psci_version', 6, '083194d6c4f13830a936b3de3d77125ad414635c9620df52a72db7c8a47691c4'),
                                        ('psci_features', 36, '29952bc370cd13b59d7fd61ccad1c40de7a90b1aa2d930c65b1e0c2f2221449c')]:
                 subprocess.run([CROSS + 'objcopy', '-O', 'binary', '-j', '.text.' + name,
-                                out / 'psci.o', out / (name + '.bin')], check=True)
+                                out / 'psci.o', out / (name + '.bin')], check=True, timeout=30)
                 body = (out / (name + '.bin')).read_bytes()
                 self.assertEqual(len(body), size)
                 self.assertEqual(hashlib.sha256(body).hexdigest(), digest)
                 subprocess.run([CROSS + 'objcopy', '-O', 'binary', '-j', '.ARM.exidx.text.' + name,
-                                out / 'psci.o', out / (name + '.unwind')], check=True)
+                                out / 'psci.o', out / (name + '.unwind')], check=True, timeout=30)
                 self.assertEqual((out / (name + '.unwind')).read_bytes()[4:8], bytes.fromhex('b0b0b080'))
-            self.assertEqual(subprocess.check_output([CROSS + 'nm', '-u', out / 'psci.o'], text=True).strip(),
+            self.assertEqual(subprocess.check_output([CROSS + 'nm', '-u', out / 'psci.o'], text=True, timeout=30).strip(),
                              'U __aeabi_unwind_cpp_pr0')
-            relocations = subprocess.check_output([CROSS + 'readelf', '-rW', out / 'psci.o'], text=True)
+            relocations = subprocess.check_output([CROSS + 'readelf', '-rW', out / 'psci.o'], text=True, timeout=30)
             self.assertNotIn("'.rel.text.", relocations)
             (out / 'test.c').write_text('''
 #include <stdint.h>
@@ -106,7 +106,7 @@ int main(void) {
 }
 ''')
             subprocess.run([CROSS + 'gcc', '-static', '-Os', out / 'test.c', out / 'psci.o',
-                            '-o', out / 'test'], check=True)
+                            '-o', out / 'test'], check=True, timeout=30)
             subprocess.run(['qemu-arm', out / 'test'], check=True, timeout=15)
 
 

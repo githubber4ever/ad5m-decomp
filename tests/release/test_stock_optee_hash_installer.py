@@ -117,12 +117,12 @@ int main(void) {
 ''')
             (out / 'entry.S').write_text('.text\n.arm\n.global _start\n_start:\nbl main\nmov r7,#1\nsvc #0\n')
             subprocess.run([CROSS + 'gcc', '-c', '-mcpu=cortex-a7', '-mthumb',
-                            out / 'installer.S', '-o', out / 'installer.o'], check=True)
+                            out / 'installer.S', '-o', out / 'installer.o'], check=True, timeout=30)
             subprocess.run([CROSS + 'objcopy', '-O', 'binary', '-j', '.text.sunxi_hash_install',
-                            out / 'installer.o', out / 'installer.text'], check=True)
+                            out / 'installer.o', out / 'installer.text'], check=True, timeout=30)
             code = bytearray((out / 'installer.text').read_bytes())
             self.assertEqual(len(code), 172)
-            relocations = subprocess.check_output([CROSS + 'readelf', '-rW', out / 'installer.o'], text=True)
+            relocations = subprocess.check_output([CROSS + 'readelf', '-rW', out / 'installer.o'], text=True, timeout=30)
             text_relocations = relocations.split("'.rel.text.sunxi_hash_install'", 1)[1].split('Relocation section', 1)[0]
             offsets = [int(value, 16) for value in re.findall(r'^([0-9a-f]{8})\s', text_relocations, re.M)]
             self.assertEqual(offsets, [0x14, 0x3a, 0x5e, 0x6c, 0x7c, 0x94, 0x98, 0x9c, 0xa0, 0xa4, 0xa8])
@@ -131,11 +131,11 @@ int main(void) {
             # Digest of the independently extracted original function with only those relocations zeroed.
             self.assertEqual(hashlib.sha256(code).hexdigest(),
                              '30ddf17742bfb7aa213eafcb5264e0f1d37dabcf40841b53aaaccf6878b1fdcb')
-            unwind = subprocess.check_output([CROSS + 'readelf', '--unwind', out / 'installer.o'], text=True)
+            unwind = subprocess.check_output([CROSS + 'readelf', '--unwind', out / 'installer.o'], text=True, timeout=30)
             self.assertIn('0x8004afb0', unwind)
             subprocess.run([CROSS + 'gcc', '-nostdlib', '-static', '-marm', '-Os',
                             '-fno-builtin', '-Wl,-e,_start', out / 'test.c', out / 'entry.S',
-                            out / 'installer.o', '-o', out / 'test'], check=True)
+                            out / 'installer.o', '-o', out / 'test'], check=True, timeout=30)
             subprocess.run(['qemu-arm', out / 'test'], check=True, timeout=15)
 
 
