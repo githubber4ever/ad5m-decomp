@@ -31,7 +31,7 @@ public:
     // staticMetaObjectExtraData @0x3d9768 8B HIDDEN .rodata sec15
     // (canonical sibling spelling; declared-only, no definition here).
     static const QMetaObject staticMetaObject;
-    static const void *staticMetaObjectExtraData;
+    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall@0x26a241} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B)
     // firmwareExe .symtab: _ZN14OneLableDialog18instOneLableDialogE
     // @0x006a1e34 4B OBJECT GLOBAL .bss sec26.
     static OneLableDialog *instOneLableDialog;

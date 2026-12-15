@@ -3,8 +3,10 @@
  * Canonical layout: src/firmwareexe/ff_batch8_ffsdk.cpp
  * ffsdk::FileManager (ctors/dtor); rename @0x2746b8 +
  * asyncCopyThread in ff_batch8_o0_extra.cpp (-O0 -std=gnu++11);
- * entryList @0x274c8c below still unmatched (ffsdk.cpp decl-only
- * forwarder, no anchored body). Inventory only. */
+ * entryList @0x274c8c below still unmatched (the ffsdk.cpp
+ * forwarder @0x273e74 is the distinct instance overload, already
+ * bound RELOC; the static overload here has no anchored body).
+ * Inventory only. */
 
 // ADDRESS: 0x00274c8c
 // SYMBOL: _ZN5ffsdk11FileManager9entryListERSt6vectorINS_8FileInfoESaIS2_EERKSsbbbS7_RKS1_ISsSaISsEE
