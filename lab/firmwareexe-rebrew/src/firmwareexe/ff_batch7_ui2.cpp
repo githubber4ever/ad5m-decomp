@@ -117,15 +117,152 @@ public:
     void asyncGetUserInfo();
 };
 
+// Full canonical MainWindow layout per main_window.cpp /
+// ff_batch11_mainwindow.cpp (offsets verified there vs ctor/asm;
+// plain class here, no QMainWindow base, so no vtable emits from
+// this TU -- bodies here touch only m_appClient @+0x144 via
+// instMainWindow, carved below at stock offset). The former single
+// pad[0x140] hid every evidenced slot +0x14..+0x13c; spelled here
+// with trivial stubs (ffsdk::Mutex = pthread_mutex_t 24B,
+// PrinterStatusManager = int value 4B) at identical sizes/offsets,
+// so Gui* bodies compile byte-identical. m_usbInserted @+0x1a9 per
+// ff_batch11_mainwindow.cpp (was inside pad4a there in
+// main_window.cpp) and m_cloudState @+0x130 (canonical name per
+// ff_batch11_mainwindow.cpp/ff_batch8_ui_extra.cpp) follow siblings.
+enum Machine_Status { Machine_Status_Idle = 0, Machine_Status_CloudLoading = 16 };
+enum MainWidget {
+    MAIN_WIDGET_HOME = 0, MAIN_WIDGET_BUILD = 1, MAIN_WIDGET_SETTINGS = 2,
+    MAIN_WIDGET_FILAMENT = 3, MAIN_WIDGET_CALIBRATION = 4, MAIN_WIDGET_INFO = 5
+};
+enum Move_Mode { MOVE_MODE_0 = 0 };
+enum NetworkType { NETWORK_TYPE_0 = 0 };
+enum ExtruderType { EXTRUDER_TYPE_0 = 0 };
+class HotPlug;
+class OrcaServer;
+class RTMPControl;
+class SerialObject;
+struct Ui_MainWindow;
+namespace WIFINAMESPACE { class Wifi; }
+class PrinterStatusManager { public: int value; }; // +0x00 sole 4B slot (main_window.cpp)
+
+// QString/QMutex stubs hoisted before MainWindow (value members
+// need complete types): identical 4B Data*/d_ptr shapes as the
+// later definitions they replace -- canonical Qt 4.8.6 heads
+// (qstring.h:618 Data*, qmutex.h:98 QMutexData* d, explicit
+// QMutex(RecursionMode) ctor per stock PLT). Stub branch only;
+// real Qt headers above take precedence when present.
+#if !FF_BATCH7_UI2_HAS_QT_HEADERS
+class QMutexData;
+class QString {
+    struct Data;
+    Data *d;
+};
+class QMutex {
+public:
+    enum RecursionMode { NonRecursive, Recursive };
+    explicit QMutex(RecursionMode mode = NonRecursive);
+    ~QMutex();
+    void lock();
+    void unlock();
+private:
+    QMutexData *d; // qmutex.h:98 (4B ARM32)
+};
+#endif
+
 class MainWindow {
 public:
-    // Canonical split per main_window.cpp/ff_batch11_mainwindow.cpp:
-    // pad to +0x140, bool m_appOpen@+0x140, pad[3], m_appClient@+0x144.
-    // Bodies here use only m_appClient (+0x144 ldr); split is layout-only.
-    uint8_t pad[0x140];
-    bool m_appOpen;     // +0x140
+    uint8_t pad0[0x14];             // QMainWindow head (vptr/d_ptr/QWidget/QMainWindow data)
+    SerialObject *m_serial;         // +0x14 (main_window.cpp)
+    QString m_videoFile;            // +0x18 (main_window.cpp)
+    uint8_t pad0b[0x0c];            // +0x1c..+0x28
+    Machine_Status m_machineStatus; // +0x28 (main_window.cpp)
+    struct FfsdkMutexShim { uint8_t bytes[0x18]; }; // ffsdk::Mutex 24B (pthread_mutex_t on ARM32)
+    FfsdkMutexShim m_fileNameMutex; // +0x2c (main_window.cpp)
+    uint8_t pad0c[0x18];            // +0x44..+0x5c
+    QString m_printFileName;        // +0x5c (main_window.cpp)
+    FfsdkMutexShim m_statusMutex;   // +0x60 (main_window.cpp)
+    FfsdkMutexShim m_calMutex;      // +0x78 (main_window.cpp)
+    Move_Mode m_moveMode;           // +0x90 (main_window.cpp)
+    FfsdkMutexShim m_moveMutex;     // +0x94 (main_window.cpp)
+    uint8_t pad0e[0x18];            // +0xac..+0xc4
+    QString m_errorCodeStr;         // +0xc4 (main_window.cpp)
+    QMutex m_errorCodeMutex;        // +0xc8 (main_window.cpp)
+    FfsdkMutexShim m_streamMutex;   // +0xcc (main_window.cpp)
+    FfsdkMutexShim m_orcaMutex;     // +0xe4 (main_window.cpp)
+    uint8_t pad0e2[0x34];           // +0xfc..+0x130 (canonical pad2b)
+    int m_cloudState;               // +0x130 (ff_batch11_mainwindow.cpp; alias m_cloudRunFlag)
+    uint8_t pad0e3[0x04];           // +0x134..+0x138
+    bool m_appDownloading;          // +0x138 (main_window.cpp)
+    uint8_t pad0e4[0x03];           // +0x139..+0x13c
+    QTimer *m_cloudTimer;           // +0x13c (main_window.cpp)
+    bool m_appOpen;                 // +0x140
     uint8_t pad_141[0x03];
-    AppClient *m_appClient; // +0x144
+    AppClient *m_appClient;         // +0x144 (only slot accessed in this TU)
+    OrcaServer *m_orcaServer;       // +0x148 (main_window.cpp)
+    bool m_orcaDownloading;         // +0x14c (main_window.cpp)
+    bool m_cameraOpenDelay;         // +0x14d (cameraOpenDelay @0x457cc strb [r0,#0x14d])
+    uint8_t pad0g1[0x02];           // +0x14e..+0x150
+    QTimer *m_facadeTimer;          // +0x150 (main_window.cpp)
+    int m_facadeRetryCount;         // +0x154 (main_window.cpp)
+    bool m_videoOpen;               // +0x158 (main_window.cpp)
+    uint8_t pad0h[0x03];            // +0x159..+0x15c
+    QString m_pushUrl;              // +0x15c (main_window.cpp)
+    QString m_streamAddr;           // +0x160 (AppClient::getStreamAddress @0x1b1d3c ldr [r3,#0x160])
+    QString m_hlsStreamAddr;        // +0x164 (getHlsStreamAddress @0x1b1dcc)
+    QMutex m_ailiMutex;             // +0x168 (main_window.cpp)
+    RTMPControl *m_rtmpControl;     // +0x16c (main_window.cpp)
+    QMutex m_rtmpMutex;             // +0x170 (main_window.cpp)
+    struct PthreadMutexShim { uint8_t bytes[0x18]; }; // pthread_mutex_t 24B ARM32
+    PthreadMutexShim m_cameraMutex; // +0x174 (main_window.cpp)
+    bool m_cameraOpBusy;            // +0x18c (main_window.cpp)
+    uint8_t pad1b[0x0b];            // +0x18d..+0x198
+    Ui_MainWindow *ui;              // +0x198 (main_window.cpp)
+    MainWidget m_mainWidget;        // +0x19c (main_window.cpp enum)
+    bool m_isError;                 // +0x1a0 (main_window.cpp)
+    uint8_t pad3[0x03];             // +0x1a1..+0x1a4
+    int m_errorCode;                // +0x1a4 (main_window.cpp)
+    bool m_printStatus;             // +0x1a8 (main_window.cpp)
+    bool m_usbInserted;             // +0x1a9 (ff_batch11_mainwindow.cpp slot_usbNotifyEvent @0x557d4)
+    bool m_cameraExist;             // +0x1aa (main_window.cpp)
+    uint8_t pad4b[0x01];            // +0x1ab
+    HotPlug *m_hotPlug;             // +0x1ac (main_window.cpp)
+    WIFINAMESPACE::Wifi *m_wifi;    // +0x1b0 (main_window.cpp)
+    NetworkType m_networkType;      // +0x1b4 (main_window.cpp)
+    int m_printBuildTime;           // +0x1b8 (main_window.cpp)
+    int m_printTimeUsed;            // +0x1bc (main_window.cpp)
+    uint8_t pad5[0x0c];             // +0x1c0..+0x1cc
+    int m_readyKlipperFlag;         // +0x1cc (main_window.cpp)
+    bool m_fanRunInit;              // +0x1d0 (initFanRunInfo @0x44cb0 strb.w [r0,#0x1d0])
+    uint8_t pad5x[0x01];            // +0x1d1
+    bool m_opFilament;              // +0x1d2 (setOperationFilament @0x465a8)
+    uint8_t pad5a[0x01];            // +0x1d3
+    PrinterStatusManager m_printerStatusManager; // +0x1d4 (main_window.cpp 4B)
+    QString m_networkIp;            // +0x1d8 (main_window.cpp)
+    QTimer *m_timer;                // +0x1dc (stopRealPthread @0x44c9c ldr [r0,#0x1dc])
+    int m_wifiFailCount;            // +0x1e0 (main_window.cpp)
+    bool m_wifiDisconnected;        // +0x1e4 (main_window.cpp)
+    uint8_t pad5c[0x03];            // +0x1e5..+0x1e8
+    QString m_wifiSsid;             // +0x1e8 (checkWifiSuccess @0x536a8)
+    uint8_t pad5d[0x08];            // +0x1ec..+0x1f4
+    struct PthreadShim { uint8_t bytes[0x04]; }; // pthread_t 4B ARM32
+    PthreadShim m_ntpThread;        // +0x1f4 (main_window.cpp)
+    bool m_ntpSyncStarted;          // +0x1f8 (main_window.cpp)
+    uint8_t pad5d2[0x01];           // +0x1f9
+    bool m_wifiNoNetStatus;         // +0x1fa (main_window.cpp)
+    uint8_t pad5d3[0x01];           // +0x1fb
+    QMutex m_wifiNoNetMutex;        // +0x1fc (main_window.cpp)
+    uint8_t pad5d4[0x08];           // +0x200..+0x208
+    bool m_cameraStatus;            // +0x208 (main_window.cpp)
+    uint8_t pad5d5[0x03];           // +0x209..+0x20c
+    PthreadMutexShim m_netMutex;    // +0x20c (main_window.cpp)
+    PthreadMutexShim m_ipMutex;     // +0x224 (main_window.cpp)
+    PthreadMutexShim m_psMutex;     // +0x23c (main_window.cpp)
+    PthreadMutexShim m_extMutex;    // +0x254 (main_window.cpp)
+    PthreadMutexShim m_pageMutex;   // +0x26c (main_window.cpp)
+    ExtruderType m_extruderType;    // +0x284 (main_window.cpp)
+    PthreadMutexShim m_homeMutex;   // +0x288 (main_window.cpp)
+    PthreadMutexShim m_ledMutex;    // +0x2a0 (main_window.cpp)
+    bool m_openLed;                 // +0x2b8 (ff_batch11_mainwindow.cpp)
 
     void mainStartAppClient();
     void showGuiderWidget();
@@ -195,15 +332,7 @@ public:
 // 4B .bss; no GLOBAL _Z9ICON_PATH) -- was `char[]` (unbounded,
 // inconsistent with the evidenced 4B OBJECT). Same 4B size and
 // +16 load codegen (verified RELOC unchanged).
-#if !FF_BATCH7_UI2_HAS_QT_HEADERS
-// Qt 4.8.6 qstring.h:618 Data *d (struct Data @0x14B, ref/alloc/
-// size/data/flags tail in moc_main_window.cpp stub); 4B ARM32.
-// Stub fallback only (real <QtCore/QString> above when available).
-class QString {
-    struct Data;
-    Data *d;
-};
-#endif
+// QString stub hoisted above MainWindow (see there); externs below.
 extern QString g_iconPathAnchorShowFileList __asm__("_ZL9ICON_PATH");
 extern QString g_iconPathAnchorShowCameraPicture __asm__("_ZL9ICON_PATH");
 
@@ -591,21 +720,7 @@ public:
         Data *d;
     };
 };
-// Qt 4.8.6 qmutex.h:66-68 RecursionMode { NonRecursive, Recursive },
-// explicit QMutex(RecursionMode = NonRecursive), QMutexData *d;
-// canonical spelling per ff_batch10_serial_free.cpp/ff_batch9_moc16.cpp
-// (stock PLT _ZN6QMutexC1ENS_13RecursionModeE; ctor @0x245bd4 this+0x2c).
-// Was plain QMutex() here, contradicting the library ctor symbol.
-class QMutex {
-public:
-    enum RecursionMode { NonRecursive, Recursive };
-    explicit QMutex(RecursionMode mode = NonRecursive);
-    ~QMutex();
-    void lock();
-    void unlock();
-private:
-    QMutexData *d; // qmutex.h:98 (4B ARM32)
-};
+// QMutex stub hoisted above MainWindow (see there).
 #endif
 
 class DrawWidget : public QDialog {
