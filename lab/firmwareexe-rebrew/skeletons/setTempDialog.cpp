@@ -29,22 +29,22 @@
 // _ZN13SetTempDialog17instSetTempDialogE @0x6a2054 (4B sec26 .bss
 // OBJECT GLOBAL).
 
-// ADDRESS: 0x000373fc
+// ADDRESS: FIRMWAREEXE 0x000373fc
 // SYMBOL: _GLOBAL__sub_I__ZN13SetTempDialog17instSetTempDialogE
 // DEMANGLED: _GLOBAL__sub_I__ZN13SetTempDialog17instSetTempDialogE  (54 B)
 
-// ADDRESS: 0x00117734
+// ADDRESS: FIRMWAREEXE 0x00117734
 // SYMBOL: _ZN13SetTempDialogD2Ev
 // DEMANGLED: SetTempDialog::~SetTempDialog()  (416 B)
 
-// ADDRESS: 0x001178f8
+// ADDRESS: FIRMWAREEXE 0x001178f8
 // SYMBOL: _ZN13SetTempDialogC1E11SetTempTypeiP7QWidget
 // DEMANGLED: SetTempDialog::SetTempDialog(SetTempType, int, QWidget*)  (1082 B)
 
-// ADDRESS: 0x00117d34
+// ADDRESS: FIRMWAREEXE 0x00117d34
 // SYMBOL: _ZN16Ui_SetTempDialog13retranslateUiEP7QDialog
 // DEMANGLED: Ui_SetTempDialog::retranslateUi(QDialog*)  (1404 B)
 
-// ADDRESS: 0x001182b0
+// ADDRESS: FIRMWAREEXE 0x001182b0
 // SYMBOL: _ZN16Ui_SetTempDialog7setupUiEP7QDialog
 // DEMANGLED: Ui_SetTempDialog::setupUi(QDialog*)  (4904 B)

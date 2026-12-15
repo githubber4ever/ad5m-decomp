@@ -26,6 +26,6 @@
 // @0x38f39 (148B) is distinct from the qt_static_metacall TU-init
 // below.
 
-// ADDRESS: 0x0003a964
+// ADDRESS: FIRMWAREEXE 0x0003a964
 // SYMBOL: _GLOBAL__sub_I__ZN10GuiderWifi18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 // DEMANGLED: _GLOBAL__sub_I__ZN10GuiderWifi18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv  (54 B)

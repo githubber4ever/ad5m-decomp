@@ -26,6 +26,6 @@
 // @0x6a1dd0 (4B sec26 .bss OBJECT GLOBAL; 16-char member length --
 // "instSelectDialog" is 16 chars, cf. ff_batch7_ui2.cpp:322 decl).
 
-// ADDRESS: 0x00039920
+// ADDRESS: FIRMWAREEXE 0x00039920
 // SYMBOL: _GLOBAL__sub_I__ZN12SelectDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 // DEMANGLED: _GLOBAL__sub_I__ZN12SelectDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv  (148 B)

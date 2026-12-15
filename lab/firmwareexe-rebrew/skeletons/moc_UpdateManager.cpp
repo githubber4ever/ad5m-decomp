@@ -27,6 +27,6 @@
 // at slots 3/4 (+0x0c/+0x10 from vptr). No instUpdateManager symbol
 // exists in .symtab (no singleton OBJECT for this class).
 
-// ADDRESS: 0x00039fb4
+// ADDRESS: FIRMWAREEXE 0x00039fb4
 // SYMBOL: _GLOBAL__sub_I__ZN13UpdateManager18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 // DEMANGLED: _GLOBAL__sub_I__ZN13UpdateManager18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv  (54 B)
