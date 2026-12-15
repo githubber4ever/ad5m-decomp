@@ -3,6 +3,10 @@
 
 #include <QtGui/QDialog>
 
+// LIBRARY audit 2026-12-15 (lane 13): CustomTemp/Ui_CustomTemp are
+// first-party FUNCTION (stock customtemp.cpp/ui), never LIBRARY;
+// Qt 4.8.6 template/weak rows emitted for its signal types stay
+// sourceless LIBRARY (note 'Qt 4.8.6') in the toml.
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003df5c0) & vtable (_ZTV @ 0x003df5d0)
 class CustomTemp : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003df238, super=QDialog)

@@ -9,6 +9,10 @@
 #include <QtGui/QTableWidgetItem>
 #include <string>
 
+// LIBRARY audit 2026-12-15 (lane 13): NetworkWifi/Ui_NetworkWifi
+// are first-party FUNCTION (stock networkwifi.cpp/ui), never
+// LIBRARY; QList/QMap/QHash weak rows stay sourceless LIBRARY
+// (note 'Qt 4.8.6'), std::* helpers 'libstdc++ (GCC 4.9.4)'.
 // WIFINAMESPACE::Wifi/WiFiInfo element types (canonical
 // ff_batch11_print_wifi.cpp: WifiInfo sizeof 0x24 -- ssid
 // +0x00, password +0x04, identity +0x08, eapMethod +0x0c,

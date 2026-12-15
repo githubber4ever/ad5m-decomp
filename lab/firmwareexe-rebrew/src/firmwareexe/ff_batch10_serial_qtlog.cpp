@@ -17,10 +17,11 @@
 // RELOC-NORMALIZED MATCH 440/440B (30 relocs), --no-promote; without
 // Qt -I it is SIZE_MISMATCH (40B stub branch).
 // LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only, at
-// -O2 -std=gnu++11 -ffunction-sections): 5 RELOC (1214B) = 4 bound
-// FUNCTION rows here (Serial ctor/open, QtLog ctor/shiftFiles) + 1
-// already-sourceless LIBRARY (_ZNSs4_Rep10_M_disposeERKSaIcE.part.0
-// @0x000325a0, note 'libstdc++ (GCC 4.9.4)'). 0 new LIBRARY rows:
+// -O2 -std=gnu++11 -ffunction-sections; lane-13 re-verified):
+// 5 RELOC (1214B) = 4 bound FUNCTION rows here (Serial ctor/open,
+// QtLog ctor/shiftFiles) + 1 already-sourceless LIBRARY
+// (_ZNSs4_Rep10_M_disposeERKSaIcE.part.0 @0x000325a0; toml note
+// reads 'Qt 4.8.6' -- toml-lane retag to libstdc++). 0 new LIBRARY rows:
 // Serial/QtLog bodies are first-party FUNCTION, never LIBRARY; the
 // remaining weak std helpers from this TU are already recorded.
 // VA ranges are non-adjacent distinct classes. Splitting to serial.cpp/qtlog.cpp

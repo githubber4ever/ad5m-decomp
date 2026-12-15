@@ -460,6 +460,13 @@ def main() -> int:
         if not sym or sz <= 0:
             continue
         cflags = val.get("cflags", "")
+        if not cflags:
+            # Verified rows whose top-level cflags was never backfilled
+            # (e.g. settings_ui.cpp) carry the flags that earned the
+            # verdict under verification.cflags; falling back to the
+            # project -O2 default there compiles different bytes and
+            # silently drops the functions at link time.
+            cflags = (val.get("verification") or {}).get("cflags", "") or ""
         jobs[(fname, cflags)].append(
             FuncSpec(va=va, size=sz, status=status, symbol=sym, file=fname, cflags=cflags)
         )

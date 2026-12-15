@@ -4,10 +4,13 @@
  * in src/firmwareexe/ff_batch11_print_wifi.cpp (on_remove/on_copy/
  * on_btnBoxLevel) and Print::ui helpers. Ui type is Ui_PreBuild
  * (_ZN11Ui_PreBuild7setupUiEP7QDialog @0xa0c60, 5250B). Inventory only.
- * LIBRARY audit 2026-12-15: PreBuild::* / Ui_PreBuild::* bodies are
- * first-party FUNCTION; the interleaved std clone
- * (_M_dispose.part.0 @0x00099994) is LIBRARY ('libstdc++ (GCC
- * 4.9.4)'), never FUNCTION. Inventory only. */
+ * LIBRARY audit 2026-12-15 (lane 13, re-verified): PreBuild::* /
+ * Ui_PreBuild::* bodies are first-party FUNCTION; the interleaved
+ * std clone (_M_dispose.part.0 @0x00099994) is LIBRARY ('libstdc++
+ * (GCC 4.9.4)'), never FUNCTION. All 14 anchors here have no toml
+ * row yet; toolchain libstdc++.a/libgcc.a dry-runs match 0 of
+ * @0x00099994, so recording needs a template-emitting TU probe +
+ * toml-scoped apply. Inventory only. */
 
 // ADDRESS: 0x00035edc
 // SYMBOL: _GLOBAL__sub_I__ZN8PreBuild12instPreBuildE

@@ -10,6 +10,10 @@
 #include <QtGui/QWidget>
 #include <vector>
 
+// LIBRARY audit 2026-12-15 (lane 13): ShowFileList/Ui_ShowFileList
+// are first-party FUNCTION (stock showFileList.cpp/ui), never
+// LIBRARY; QList/std::vector weak rows stay sourceless LIBRARY
+// (notes 'Qt 4.8.6' / 'libstdc++ (GCC 4.9.4)').
 // ffsdk::FileInfo element type of m_queue below (canonical
 // ff_batch11_print_wifi.cpp: type +0x00, size +0x04, mtime +0x08,
 // name +0x0c, user +0x10; getQueueListFile(vector<FileInfo>&)

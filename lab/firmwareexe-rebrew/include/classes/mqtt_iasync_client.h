@@ -1,6 +1,11 @@
 #ifndef REBREW_SCAFFOLD_MQTT_IASYNC_CLIENT_H
 #define REBREW_SCAFFOLD_MQTT_IASYNC_CLIENT_H
 
+// LIBRARY audit 2026-12-15 (lane 13): mqtt::iasync_client is
+// third-party Eclipse Paho MQTT C++ v1.2.0 (pinned
+// third_party/paho.mqtt.cpp, currently uninitialized/empty); its
+// toml rows are LIBRARY ('paho-mqtt-cpp 1.2.0'), never FUNCTION.
+// Declared-only layout view; bodies live in the paho TU.
 // Canonical upstream order (third_party/paho.mqtt.cpp/src/mqtt/
 // iasync_client.h, slot positions verified against _ZTV below):
 // remove_token first, then the virtual destructor (D1/D0 @null),

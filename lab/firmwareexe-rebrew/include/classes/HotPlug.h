@@ -5,6 +5,9 @@
 #include <QtCore/QString>
 #include <pthread.h>
 
+// LIBRARY audit 2026-12-15 (lane 13): HotPlug is first-party
+// FUNCTION (stock hotplug.cpp), never LIBRARY; Qt 4.8.6
+// template/weak rows stay sourceless LIBRARY (note 'Qt 4.8.6').
 // dev_action_t signal parameter type (staticMetaObject strings
 // dev_action_t @0x3d8268+; canonical ff_batch11_mainwindow.cpp:
 // DEV_ADD=0/DEV_REMOVE=1, MainWindow::slot_cameraNotifyEvent

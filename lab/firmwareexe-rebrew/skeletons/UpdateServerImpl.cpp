@@ -1,13 +1,19 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'UpdateServerImpl.cpp'
  * Total: 341 funcs (28,630 B), unmatched: 298 funcs
- * LIBRARY audit 2026-12-15: first-party ffupserver bodies are
- * FUNCTION (bound copies in ff_batch8_final_o0.cpp etc.); the
- * emitted std::* weak helpers interleaved here (std::function /
- * std::vector specializations @0x002cefec..) are LIBRARY
- * ('libstdc++ (GCC 4.9.4)'), already recorded sourceless for the
- * TU-local ones via ff_batch8_final_o0.cpp match-lib probe
- * (41 matched, -O0 -std=gnu++11). Recording the rest needs a
- * toml-scoped `match-lib --apply`, never FUNCTION. Inventory only. */
+ * LIBRARY audit 2026-12-15 (lane 13, dry-run re-verified):
+ * first-party ffupserver bodies are FUNCTION (bound copies in
+ * ff_batch8_final_o0.cpp etc.); the emitted std::* weak helpers
+ * interleaved here (std::function / std::vector specializations
+ * @0x002cefec..) are LIBRARY ('libstdc++ (GCC 4.9.4)'). Probe of
+ * ff_batch8_final_o0.cpp at -O0 -std=gnu++11 still matches 41
+ * (12 EXACT + 29 RELOC, 2172 B): 4 bound FUNCTION rows here, 19
+ * already-sourceless LIBRARY rows, and 18 no-toml-row std::function
+ * helpers (778 B @0x002cefec..0x002d14b4, incl. the 4 EXACT
+ * @0x002cf3cc/0x002cf50c/0x002d0cb0/0x002d14a0) still unrecorded --
+ * toolchain libstdc++.a/libgcc.a dry-runs match none of them.
+ * Recording the 18 needs the toml owner's `match-lib --apply` at
+ * -O0 -std=gnu++11 (this TU also emits the 4 FUNCTION rows, so
+ * never --apply blindly from it), never FUNCTION. Inventory only. */
 
 // ADDRESS: 0x002cdb94
 // SYMBOL: _ZN10ffupserver16UpdateServerImpl17parserPackageInfoERNS_11PackageInfoERKN4Json5ValueE

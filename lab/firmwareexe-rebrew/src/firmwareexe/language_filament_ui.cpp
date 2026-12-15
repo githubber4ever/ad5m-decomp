@@ -150,9 +150,12 @@ public:
 // (@0x00033054/0x00033184 .part.2/.part.3, @0x00042fec, plus
 // std::ctype do_widen/do_narrow @0x0005dbd0/0x001f3370 mis-noted
 // 'Qt 4.8.6' in the toml -- toml owner to retag to libstdc++);
-// libgcc.a matches 0. Upstream flag-grid probes (zlib -O3, qrencode
-// -O2, rtmpdump -O2, tinyxml2 -O0 -fPIC -fno-exceptions) likewise
-// hit only already-recorded LIBRARY rows, 0 FUNCTION conflicts.
+// libgcc.a matches 0 (lane-13 re-verified: libstdc++.a dry-run 5
+// matched/170B, 0 no-row; libgcc.a 0). Upstream flag-grid probes
+// (zlib -O3, qrencode -O2, rtmpdump -O2, tinyxml2 -O0 -fPIC
+// -fno-exceptions) likewise hit only already-recorded LIBRARY
+// rows, 0 FUNCTION conflicts (third_party sources now empty, so
+// upstream probes cannot be re-run until `make setup-submodules`).
 // The 13 orphans carry size+cflags+RELOC+similarity only (no
 // file/kind/symbol/name); binding them is the toml owner's
 // `source register`/rename lane from the SYMBOL anchors below.

@@ -1,14 +1,24 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'json_writer.cpp'
  * Total: 115 funcs (19,212 B), unmatched: 88 funcs
- * LIBRARY audit 2026-12-15: third-party jsoncpp (vendored in
- * aliyun-oss-cpp-sdk) Json::* writers + emitted std::* weak helpers
- * (unique_ptr/tuple/get/moves from StreamWriterBuilder). Bound
- * copies live in src/firmwareexe/lib_batch7/8/9_jsoncpp.cpp +
- * jsoncpp_extra.cpp (kind=LIBRARY note 'jsoncpp
- * (aliyun-oss-cpp-sdk)'); remaining unmatched here need a
- * toml-scoped `match-lib --apply` against the pinned
- * aliyun-oss-cpp-sdk submodule (currently uninitialized), never
- * FUNCTION. Inventory only. */
+ * LIBRARY audit 2026-12-15 (lane 13, dry-run re-verified):
+ * third-party jsoncpp (vendored in aliyun-oss-cpp-sdk) Json::
+ * writers + emitted std::* weak helpers (unique_ptr/tuple/get/
+ * moves from StreamWriterBuilder). Only 6 writer-range bodies are
+ * bound today, all kind=LIBRARY note 'jsoncpp (embedded in
+ * aliyun-oss-cpp-sdk)': 5 in src/firmwareexe/lib_batch9_jsoncpp.cpp
+ * (Writer/StreamWriter/Factory dtors, StreamWriterBuilder::
+ * operator[], Writer C1, StreamWriter::Factory C1 @0x2c304c..
+ * 0x2c6a78) and valueToQuotedString/StyledWriter::writeWithIndent
+ * etc. in lib_batch8_jsoncpp.cpp (-O0 -std=gnu++11, dry-run 59
+ * matched/2110 B, 0 hits on the 88 VAs below). The 88 VAs here
+ * (0x2c24f4..0x2c7000) have no toml row and no emitting TU yet:
+ * lib_batch7/8/9_jsoncpp.cpp + jsoncpp.cpp dry-runs at their -O0
+ * flags emit 0 of them (jsoncpp.cpp covers only the FastWriter
+ * prologue @0x2c30e4..0x2c3114, not in this inventory). Recording
+ * them needs the pinned aliyun-oss-cpp-sdk submodule (currently
+ * uninitialized/empty) compiled at -O0 -std=gnu++11 --fno-exceptions
+ * via a toml-scoped `match-lib --apply` (note 'jsoncpp (embedded
+ * in aliyun-oss-cpp-sdk)'), never FUNCTION. Inventory only. */
 
 // ADDRESS: 0x002c24f4
 // SYMBOL: _ZN4JsonL12uintToStringEyRPc

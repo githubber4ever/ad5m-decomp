@@ -5,6 +5,10 @@
 #include <QtGui/QDialog>
 #include <QtCore/QString>
 
+// LIBRARY audit 2026-12-15 (lane 13): PreBuild/Ui_PreBuild are
+// first-party FUNCTION (stock preBuild.cpp/ui), never LIBRARY;
+// Qt 4.8.6 template/weak rows stay sourceless LIBRARY (note
+// 'Qt 4.8.6'). See skeletons/preBuild.cpp for the TU inventory.
 // Constructor first argument (_ZN8PreBuildC1E18ShowFilesFromWhere7QString
 // P7QWidget @0x9affc; canonical ShowFileList.h enum, SHOW_FILES_LOCAL=1
 // attested in sibling bodies). Guarded so ShowFileList.h (same enum)

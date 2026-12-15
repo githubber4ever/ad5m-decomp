@@ -12,11 +12,15 @@
  * toml-scoped rehome; do not duplicate the bodies here).
  * Bound remainder lives in src/firmwareexe/ff_batch8_config_get.cpp
  * / ff_batch8_config_set.cpp. Inventory only.
- * LIBRARY audit 2026-12-15: Config::* bodies above are first-party
- * FUNCTION; interleaved std::* clones (_M_dispose.part.1
- * @0x000ec1fc, basic_fstream::close.part.7 @0x000ec244,
- * deque<Json::Reader::ErrorInfo> helper @0x000ec258) are LIBRARY
- * ('libstdc++ (GCC 4.9.4)'), never FUNCTION. Inventory only. */
+ * LIBRARY audit 2026-12-15 (lane 13, re-verified): Config::* bodies
+ * above are first-party FUNCTION; interleaved std::* clones
+ * (_M_dispose.part.1 @0x000ec1fc, basic_fstream::close.part.7
+ * @0x000ec244, deque<Json::Reader::ErrorInfo> helper @0x000ec258)
+ * are LIBRARY ('libstdc++ (GCC 4.9.4)'), never FUNCTION. All 15
+ * anchors here have no toml row yet; toolchain libstdc++.a/libgcc.a
+ * dry-runs match 0 of the 3 library VAs, so recording needs a
+ * -O0/-O2 template-emitting TU probe + toml-scoped apply.
+ * Inventory only. */
 
 // ADDRESS: 0x00036dec
 // SYMBOL: _GLOBAL__sub_I__ZN6Config17m_singletonConfigE
