@@ -3,8 +3,12 @@
 // 36 VA-ordered 0x000cd4bc-0x0023b348 (HotPlug/PrintCompleteDialog/
 // UnloadFilament/CustomTemp/GuiderLevelPrint/
 // CompletePrintDialog/GuiderWifi sections below) plus the
-// NetworkStatic/SetFanDialog destructors at the tail
-// (0x00112750/0x0019a7ec, real-Qt branch; see tail note). Single-body
+// NetworkStatic/SetFanDialog destructors (0x00112750/0x0019a7ec,
+// real-Qt branch) hosted at the tail in their shared #if prelude
+// block -- VA-sorting them into the stub sections would need
+// per-section #if guards splitting the unloadFilament/customTemp
+// group and perturbs the verified stub-branch compile, so they
+// stay tail-hosted; see tail note. Single-body
 // CustomTemp slot (0x0017d7d8) stays here: its sibling bodies live
 // in ff_batch11_kb_temp.cpp (out of writable scope this run) and
 // moving it would need a rebrew rehome per VA (never hand-edited
@@ -337,7 +341,8 @@ void PrintCompleteDialog::on_close_clicked()
 }
 
 // ============================================================
-// UnloadFilament (+ SelectFilament/CustomTemp companions)
+// UnloadFilament (+ SelectFilament/CustomTemp companions;
+// NetworkStatic/SetFanDialog dtors tail-hosted, see EOF)
 // ============================================================
 // == unloadFilament.cpp: UnloadFilament 0x0011f6a4..0x0011f800 (+ SelectFilament decl)
 
@@ -1075,6 +1080,11 @@ void GuiderWifi::startInitWiFiList()
 // @0x6a2294), canonical ff_batch11_print_wifi.cpp spelling.
 // Bodies bound here in rebrew-functions.toml (FUNCTION RELOC);
 // hosted pending a rehome to their class TUs (rebrew rebind per VA).
+// Tail-hosted (not VA-sorted into the stub sections above): the
+// #if real-Qt guard must wrap ICON_PATH + both Ui heads + both
+// classes/bodies together -- splitting it around the stub-branch
+// unloadFilament/customTemp group would hide Ui::GuiderFilament
+// from the stub GuiderFilament head and break that compile.
 #if defined(__has_include) && __has_include(<QtGui/QDialog>)
 static QString ICON_PATH;
 

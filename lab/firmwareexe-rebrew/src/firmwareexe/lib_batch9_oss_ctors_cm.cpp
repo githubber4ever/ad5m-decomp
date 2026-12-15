@@ -50,12 +50,18 @@
 // paho-mqtt-cpp and aliyun source-dir need their C/include
 // paths, bare --flag-grid dry-runs match 0 -- do not --apply
 // those bare runs).
-// Class-owned sectioning (2026-12-14): one ctor per OSS class, each decl
-// grouped with its anchored body under a == <Class> @<VA> == banner,
-// VA-sorted 0x002d7df4..0x003711f8. Upstream OSS TUs interleave these
-// ctors with siblings in .symtab (no single original .cpp owns a
-// contiguous span), so a class-owned split = one file per ctor (22 TUs,
-// net +21, worse). Banner sectioning is the safe consolidation here.
+// Class-owned sectioning (2026-12-14, refreshed 2026-12-15): one
+// ctor per OSS class, each decl grouped with its anchored body
+// under a == <Class> @<VA> == banner, VA-sorted
+// 0x002d7df4..0x003711f8. Upstream OSS TUs interleave these ctors
+// with siblings in .symtab (no single original .cpp owns a
+// contiguous span), so a class-owned split = one file per ctor
+// (22 TUs, net +21, worse). Banner sectioning is the safe
+// consolidation here. Flag boundary (verified 2026-12-15,
+// rebrew-functions.toml): every VA here records the identical
+// -O0 -std=gnu++11 -fno-exceptions set (22/22); the -fPIC
+// (lib_batch9_oss_ctors_cm_pic.cpp) and default (-O2) siblings
+// must NOT merge across it.
 
 #include <stdint.h>
 #include <stddef.h>
