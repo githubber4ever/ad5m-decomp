@@ -777,15 +777,19 @@ void SerialObject::setNozzleHeat(int temp)
 //      generated meta-object TU, kept separate by design.
 
 #if defined(__has_include) && __has_include(<QtCore/QString>)
-// resumeBuild @0xc1d10 / pauseBuild @0xc1eac: no rebrew-functions.toml
-// row, so bodies carry no ADDRESS anchor (anchoring an unbound VA
-// yields invalid size 0 / SKIP; cf. keyboard_ui.cpp qt_static_metacall).
+// ADDRESS: FIRMWAREEXE 0x000c1d10
+// SYMBOL: _ZN12SerialObject11resumeBuildEv
 void SerialObject::resumeBuild()
 {
     qDebug() << "../source/serial/SerialObject.cpp" << __FUNCTION__;
     m_buildPaused = false;
 }
 
+// pauseBuild @0xc1eac: no rebrew-functions.toml row. Body is
+// byte-identical except the second qDebug string loads via
+// movw/movt instead of a literal pool (GCC pools duplicate
+// constants across functions in one TU), so anchoring it here
+// would record STUB; keep unanchored until split into its own TU.
 void SerialObject::pauseBuild()
 {
     qDebug() << "../source/serial/SerialObject.cpp" << __FUNCTION__;
