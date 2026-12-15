@@ -22,7 +22,17 @@
 // rows: no kind/note/symbol/file, so `rebrew status` LIBRARY
 // count excludes them) and OSS pair @0x003365dc/@0x00338e54
 // (38B each, already LIBRARY match-lib rows, -fPIC cflags, no
-// file= bind). Upstream re-probe requires the third_party/
+// file= bind). Correction 2026-12-15 (lane-13): 56 ADDRESS
+// anchors total in this file (added Json helpers), not 50; the
+// 46-row bound count above is unchanged. Duplicate-VA audit
+// (cpp_elf_import.py consolidate): Value::swapPayload
+// @0x002ae708 anchors here and in lib_batch9_jsoncpp.cpp
+// (same -O0 -fno-exceptions body); the toml row @0x002ae708
+// carries this TU's -fno-exceptions cflags with no file= bind,
+// jsoncpp.cpp's copy is anchorless (SYMBOL-only) -- this TU is
+// the canonical anchor; deleting the lib_batch9 anchor is
+// that file's lane, not done here. No other VA anchors twice
+// in this file. Upstream re-probe requires the third_party/
 // aliyun-oss-cpp-sdk submodule initialized (make setup-submodules):
 //   Json json_value.cpp/json_reader.cpp/json_writer.cpp FILE
 //   blocks (0x002ad71c..0x002c7050) and AlibabaCloud::OSS::Json
@@ -35,14 +45,14 @@
 // section top where they are valid. Section 2 groups its
 // release* helpers first (VA 0x0033a0b8/0x0033a0cc, mirroring
 // Section 1), then member definitions in VA order from
-// 0x002fe338. 50 ADDRESS annotations total:
+// 0x002fe338. 56 ADDRESS annotations total (was 50):
 // 46 file-bound rows plus 4 anchored good() bodies whose stock
 // rows carry no file= bind -- Json Reader::good (0x002b8f50) /
 // OurReader::good (0x002bbbac, 28B each, bare RELOC verdict rows
 // at the TU flag set) and OSS Reader::good (0x003365dc) /
 // OurReader::good (0x00338e54, 38B each, LIBRARY match-lib rows
 // with -fPIC cflags) -- so `rebrew verify` scopes this TU to the
-// 46 bound rows while `rebrew test` still checks all 50
+// 46 bound rows while `rebrew test` still checks all 56
 // annotations. Binding the Json pair needs a correct
 // mangled-symbol row (_ZNK4Json6Reader4goodEv /
 // _ZNK4Json9OurReader4goodEv) in rebrew-functions.toml;
@@ -59,8 +69,19 @@
 // rejects the path as outside discovery roots -- the Json
 // pair stays bare verdict rows and the OSS pair stays
 // file-unbound LIBRARY rows until a toml-owner C++ LIBRARY
-// binding path exists; rebrew test passes all 50 (46 bound
+// binding path exists; rebrew test passes all 56 (46 bound
 // rows: 41 RELOC/5 EXACT LIBRARY, 1266B).
+// Consolidation re-verified 2026-12-15 (lane-13): Section 1
+// member definitions sorted to strict stock VA order
+// (0x002ad6d4..0x002c7050; decodePrefixedString, Exception
+// dtor/what, and Value move-assign were out of order) --
+// in-file reorder only, per-function bytes/sizes unchanged
+// (Linaro 4.9.4 -O0 nm check: 119 symbols, identical sizes).
+// cpp_elf_import.py consolidate plans for json_value.cpp /
+// json_reader.cpp / json_writer.cpp / jsoncpp.cpp (OSS) stay
+// unexecuted: splitting Section 1 per stock FILE or merging
+// with jsoncpp.cpp (-O0, no -fno-exceptions) needs per-VA
+// `rebrew source rehome` (toml, out of scope) + rebind.
 // Value::operator= is genuine C++11 move-assignment (`Value&&`);
 // every TOML row pinning this TU compiles -std=gnu++11, so no
 // asm label is needed to reach _ZN4Json5ValueaSEOS0_.
@@ -448,20 +469,6 @@ public:
 
 // ---- Json member definitions in stock VA order (jsoncpp.cpp TU, -O0 -std=gnu++11 -fno-exceptions;
 // release* helpers above stay at TU top as qualified out-of-line definitions) ----
-// ADDRESS: FIRMWAREEXE 0x002adaa8
-// SYMBOL: _ZN4Json18ValueConstIteratorC2Ev
-Json::ValueConstIterator::ValueConstIterator()
-    : ValueIteratorBase()
-{
-}
-
-// ADDRESS: FIRMWAREEXE 0x002adb38
-// SYMBOL: _ZN4Json13ValueIteratorC2Ev
-Json::ValueIterator::ValueIterator()
-    : ValueIteratorBase()
-{
-}
-
 // ADDRESS: FIRMWAREEXE 0x002ad6d4
 // SYMBOL: _ZN4JsonL20decodePrefixedStringEbPKcPjPS1_
 static void decodePrefixedString(bool isPrefixed, const char *buffer,
@@ -476,11 +483,36 @@ static void decodePrefixedString(bool isPrefixed, const char *buffer,
     }
 }
 
+// ADDRESS: FIRMWAREEXE 0x002adaa8
+// SYMBOL: _ZN4Json18ValueConstIteratorC2Ev
+Json::ValueConstIterator::ValueConstIterator()
+    : ValueIteratorBase()
+{
+}
+
+// ADDRESS: FIRMWAREEXE 0x002adb38
+// SYMBOL: _ZN4Json13ValueIteratorC2Ev
+Json::ValueIterator::ValueIterator()
+    : ValueIteratorBase()
+{
+}
+
 // ADDRESS: FIRMWAREEXE 0x002adc34
 // SYMBOL: _ZN4Json9ExceptionC1ESs
 Json::Exception::Exception(std::string msg)
     : msg_(std::move(msg))
 {
+}
+
+// ADDRESS: FIRMWAREEXE 0x002adcac
+// SYMBOL: _ZN4Json9ExceptionD0Ev
+Json::Exception::~Exception() throw() {}
+
+// ADDRESS: FIRMWAREEXE 0x002adccc
+// SYMBOL: _ZNK4Json9Exception4whatEv
+const char *Json::Exception::what() const throw()
+{
+    return msg_.c_str();
 }
 
 // ADDRESS: FIRMWAREEXE 0x002adce8
@@ -497,15 +529,12 @@ Json::LogicError::LogicError(const std::string &msg)
 {
 }
 
-// ADDRESS: FIRMWAREEXE 0x002adcac
-// SYMBOL: _ZN4Json9ExceptionD0Ev
-Json::Exception::~Exception() throw() {}
-
-// ADDRESS: FIRMWAREEXE 0x002adccc
-// SYMBOL: _ZNK4Json9Exception4whatEv
-const char *Json::Exception::what() const throw()
+// ADDRESS: FIRMWAREEXE 0x002ae6ec
+// SYMBOL: _ZN4Json5ValueaSEOS0_
+Value &Json::Value::operator=(Value &&other)
 {
-    return msg_.c_str();
+    other.swap(*this);
+    return *this;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002ae708
@@ -524,14 +553,6 @@ void Json::Value::swap(Value &other)
     std::swap(comments_, other.comments_);
     std::swap(start_, other.start_);
     std::swap(limit_, other.limit_);
-}
-
-// ADDRESS: FIRMWAREEXE 0x002ae6ec
-// SYMBOL: _ZN4Json5ValueaSEOS0_
-Value &Json::Value::operator=(Value &&other)
-{
-    other.swap(*this);
-    return *this;
 }
 
 // ADDRESS: FIRMWAREEXE 0x002aeacc
