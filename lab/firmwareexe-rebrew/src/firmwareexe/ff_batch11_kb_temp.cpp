@@ -109,6 +109,14 @@ enum Icon_Type {
 // methods through m_serial, so mangling/offsets are unchanged.
 class SerialObject : public QObject {
 public:
+    // +0x72 m_buildPaused (canonical serial_object.cpp tail:
+    // m_hostHappendError +0x70, m_stopBuild +0x71, m_buildPaused
+    // +0x72); Load/Unload D1 below gates setNozzleHeat(0) on it.
+    // Pad-only here: no body in this TU allocates a SerialObject,
+    // so extending sizeof past QObject is codegen-neutral.
+    uint8_t pad_08[0x72 - 0x08];
+    bool m_buildPaused; // +0x72
+    void setNozzleHeat(int temp);
     QString sendGcodeCmd(QString cmd, bool b1 = true, APIType api = APIType_0, bool b2 = false, bool b3 = false);
     QString cmdShaperCalibration();
     void setSaveConfig(bool flag);
@@ -2091,26 +2099,38 @@ public:
 ErrorDialog::~ErrorDialog()
 {
     qDebug() << "../source/dialog/errorDialog.cpp" << "~ErrorDialog";
-    delete ui;
     instErrorDialog = 0;
+    delete ui;
 }
 // ~LoadFilament @0x0011b968 (476B, _ZN12LoadFilamentD1Ev, unbound).
+// Stock: m_timer->stop() (QTimer::stop PLT @0x32114, single-arg;
+// former QObject::disconnect(m_timer,0,0,0) emitted a spurious
+// 4-arg call), then if (!Print::instPrint || m_serial->m_buildPaused)
+// m_serial->setNozzleHeat(0) (ldrb [m_serial,#0x72] @0x11ba86,
+// bl setNozzleHeat @0xbda4c), delete timer + null it, inst=0,
+// delete ui (verified by instruction-level rebrew diff 2026-12-15).
 LoadFilament::~LoadFilament()
 {
     qDebug() << "../source/UI/loadFilament.cpp" << "~LoadFilament";
-    QObject::disconnect(m_timer, 0, 0, 0);
+    m_timer->stop();
+    if (Print::instPrint == 0 || m_serial->m_buildPaused) {
+        m_serial->setNozzleHeat(0);
+    }
     delete m_timer;
     m_timer = 0;
-    delete ui;
     instLoadFilament = 0;
+    delete ui;
 }
 // ~UnloadFilament @0x0011f830 (476B, _ZN14UnloadFilamentD1Ev, unbound).
 UnloadFilament::~UnloadFilament()
 {
     qDebug() << "../source/UI/unloadFilament.cpp" << "~UnloadFilament";
-    QObject::disconnect(m_timer, 0, 0, 0);
+    m_timer->stop();
+    if (Print::instPrint == 0 || m_serial->m_buildPaused) {
+        m_serial->setNozzleHeat(0);
+    }
     delete m_timer;
     m_timer = 0;
-    delete ui;
     instUnloadFilament = 0;
+    delete ui;
 }
