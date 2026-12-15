@@ -246,8 +246,7 @@ def load_rebrew_statuses(toml_path: Path | None) -> dict[int, tuple[str, str]]:
         except ValueError:
             continue
         st = str(val.get("status", "UNKNOWN"))
-        kind = "LIBRARY" if (val.get("kind") == "LIBRARY" or val.get("note")) else "FUNCTION"
-        out[va] = (st, kind)
+        out[va] = (st, _row_kind(val))
     return out
 
 
@@ -516,6 +515,23 @@ def parse_source_bindings(src_dir: Path) -> dict[int, SourceBinding]:
     return out
 
 
+def _row_kind(row: dict[str, Any]) -> str:
+    """Attribution kind for a toml row, shared by statuses and consolidation.
+
+    Explicit ``kind`` wins: a ``FUNCTION`` row carrying a stray ``note``
+    must never be re-tagged ``LIBRARY`` (attribution integrity). Only
+    kind-less rows fall back to the ``match-lib`` convention that a
+    library ``note`` marks a ``LIBRARY`` match; anything else (including
+    retired rows left with only ``binding_history``/``verification``)
+    stays ``FUNCTION`` so a sourceless matched row surfaces as unbound
+    instead of being silently buried as sourceless-library.
+    """
+    kind = str(row.get("kind") or "")
+    if kind:
+        return kind
+    return "LIBRARY" if row.get("note") else "FUNCTION"
+
+
 def _row_cflags(row: dict[str, Any]) -> str:
     """Effective cflags for a toml row.
 
@@ -658,7 +674,7 @@ def _entry_for(fn: TUFunction, va_file: dict[int, SourceBinding],
         demangled=fn.demangled or fn.symbol, source_file=src,
         toml_file=toml_file, current_file=current,
         cflags=_row_cflags(row), opt=opt_level(cf),
-        kind=str(row.get("kind", "")),
+        kind=_row_kind(row),
     )
 
 
