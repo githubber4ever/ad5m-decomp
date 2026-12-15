@@ -7,6 +7,7 @@
 #include <stack>
 #include <stdexcept>
 #include <string>
+#include <string.h>
 
 // TU layout: two original jsoncpp TUs consolidated here, both
 // -O0 -std=gnu++11 -fno-exceptions (all 46 file-bound rows in
@@ -135,6 +136,7 @@ namespace Json {
 // bodies stay byte-identical once the base is declared.
 class Exception : public std::exception {
 public:
+    Exception(std::string msg);
     virtual ~Exception() throw();
     virtual const char *what() const throw();
 protected:
@@ -143,11 +145,13 @@ protected:
 
 class RuntimeError : public Exception {
 public:
+    RuntimeError(const std::string &msg);
     virtual ~RuntimeError() throw();
 };
 
 class LogicError : public Exception {
 public:
+    LogicError(const std::string &msg);
     virtual ~LogicError() throw();
 };
 
@@ -188,6 +192,7 @@ public:
     ptrdiff_t start_;
     ptrdiff_t limit_;
     Value &operator=(Value &&other);
+    void swapPayload(Value &other);
     void swap(Value &other);
     bool operator<(const Value &other) const;
     bool operator>(const Value &other) const;
@@ -457,6 +462,41 @@ Json::ValueIterator::ValueIterator()
 {
 }
 
+// ADDRESS: FIRMWAREEXE 0x002ad6d4
+// SYMBOL: _ZN4JsonL20decodePrefixedStringEbPKcPjPS1_
+static void decodePrefixedString(bool isPrefixed, const char *buffer,
+                                 unsigned int *length, const char **value)
+{
+    if (!isPrefixed) {
+        *length = strlen(buffer);
+        *value = buffer;
+    } else {
+        *length = *reinterpret_cast<const unsigned int *>(buffer);
+        *value = buffer + 4;
+    }
+}
+
+// ADDRESS: FIRMWAREEXE 0x002adc34
+// SYMBOL: _ZN4Json9ExceptionC1ESs
+Json::Exception::Exception(std::string msg)
+    : msg_(std::move(msg))
+{
+}
+
+// ADDRESS: FIRMWAREEXE 0x002adce8
+// SYMBOL: _ZN4Json12RuntimeErrorC1ERKSs
+Json::RuntimeError::RuntimeError(const std::string &msg)
+    : Exception(msg)
+{
+}
+
+// ADDRESS: FIRMWAREEXE 0x002add2c
+// SYMBOL: _ZN4Json10LogicErrorC1ERKSs
+Json::LogicError::LogicError(const std::string &msg)
+    : Exception(msg)
+{
+}
+
 // ADDRESS: FIRMWAREEXE 0x002adcac
 // SYMBOL: _ZN4Json9ExceptionD0Ev
 Json::Exception::~Exception() throw() {}
@@ -466,6 +506,24 @@ Json::Exception::~Exception() throw() {}
 const char *Json::Exception::what() const throw()
 {
     return msg_.c_str();
+}
+
+// ADDRESS: FIRMWAREEXE 0x002ae708
+// SYMBOL: _ZN4Json5Value11swapPayloadERS0_
+void Json::Value::swapPayload(Value &other)
+{
+    std::swap(bits_, other.bits_);
+    std::swap(value_, other.value_);
+}
+
+// ADDRESS: FIRMWAREEXE 0x002ae758
+// SYMBOL: _ZN4Json5Value4swapERS0_
+void Json::Value::swap(Value &other)
+{
+    swapPayload(other);
+    std::swap(comments_, other.comments_);
+    std::swap(start_, other.start_);
+    std::swap(limit_, other.limit_);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002ae6ec
