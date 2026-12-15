@@ -40,12 +40,27 @@ public:
     // @0xa0c60; canonical sibling ff_batch11_print_wifi.cpp member).
     struct Ui_PreBuild;
     Ui_PreBuild *ui;             // +0x14 (Ui_PreBuild*)
-    uint8_t pad_18[4];           // +0x18 (unattested slot, sibling)
-    QString m_filePath;          // +0x1c (sibling; sig_remove/
+    // Ctor @0x9affc: arg1 fromWhere str [r5,#0x18] @0x9b02e; arg2
+    // QString filePath copied to +0x1c @0x9b030 (refcount bump);
+    // QString shared_null stores +0x20 @0x9b04c, +0x24 @0x9b060;
+    // QMapData shared_null 0x6a15d8 + refcount @+0x34 store +0x2c
+    // @0x9b07c (QMapData* d slot); int -1 store +0x64 @0x9b210;
+    // QString shared_null stores +0x68..+0x74 @0x9b094-@0x9b0d0.
+    // Names past m_filePath unattested; generic typed names.
+    ShowFilesFromWhere m_fromWhere; // +0x18 (ctor arg1)
+    QString m_filePath;          // +0x1c (ctor arg2; sig_remove/
                                  // sig_copy(QString) payload)
-    uint8_t pad_20[0x28 - 0x20]; // +0x20 (unattested slots)
-    int m_count;                 // +0x28 (zeroes @ctor; sibling)
-    uint8_t pad_2c[0x7c - 0x2c]; // +0x2c (unattested slots)
+    QString m_qstr20;            // +0x20
+    QString m_qstr24;            // +0x24
+    int m_count;                 // +0x28 (zeroes @0x9b20e; sibling)
+    void *m_qmapData2c;          // +0x2c (QMapData* d; 4B slot)
+    uint8_t pad_30[0x64 - 0x30]; // +0x30 (unattested slots)
+    int m_field64;               // +0x64 (-1 @0x9b210)
+    QString m_qstr68;            // +0x68
+    QString m_qstr6c;            // +0x6c
+    QString m_qstr70;            // +0x70
+    QString m_qstr74;            // +0x74
+    uint8_t pad_78[0x7c - 0x78]; // +0x78 (unattested slot)
     bool m_bLevel;               // +0x7c (on_btnBoxLevel_clicked
                                  // @0x9a028 toggles; sibling)
     PreBuild(ShowFilesFromWhere fromWhere, QString filePath, QWidget *parent = 0);
@@ -248,8 +263,10 @@ public:
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
 typedef char PreBuild_ui_at_0x14[__builtin_offsetof(PreBuild, ui) == 0x14 ? 1 : -1];
+typedef char PreBuild_fromWhere_at_0x18[__builtin_offsetof(PreBuild, m_fromWhere) == 0x18 ? 1 : -1];
 typedef char PreBuild_filePath_at_0x1c[__builtin_offsetof(PreBuild, m_filePath) == 0x1c ? 1 : -1];
 typedef char PreBuild_count_at_0x28[__builtin_offsetof(PreBuild, m_count) == 0x28 ? 1 : -1];
+typedef char PreBuild_qstr68_at_0x68[__builtin_offsetof(PreBuild, m_qstr68) == 0x68 ? 1 : -1];
 typedef char PreBuild_bLevel_at_0x7c[__builtin_offsetof(PreBuild, m_bLevel) == 0x7c ? 1 : -1];
 
 #if defined(__clang__)

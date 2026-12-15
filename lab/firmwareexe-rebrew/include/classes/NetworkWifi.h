@@ -77,9 +77,24 @@ public:
     // at ui+0x14, ctor stores Ui* to [this+0x14] @0xdd062).
     struct Ui_NetworkWifi;
     Ui_NetworkWifi *ui;         // +0x14 (Ui_NetworkWifi*)
-    uint8_t pad_18[0x24 - 0x18]; // +0x18 (two QString slots, kept pad)
+    // Dtor @0xe180c calls QList<WifiInfo*>D1 on this+0x18 and
+    // this+0x1c (@0xe19b4/@0xe19bc); ctor cleanup likewise (dd5b8/
+    // dd5c0). QListData shared_null stores +0x18/+0x1c @0xdd068/
+    // @0xdd07c. (Sibling note: real QString here regresses
+    // hideOneLableDialog; QList<WifiInfo*> is the dtor-evidenced
+    // type.) +0x28: _List_base<wifi_ap_t>_M_clear in dtor
+    // (@0xe19a8) + self-slot stores +0x28/+0x2c @0xdd09c/@0xdd0a0
+    // (empty-list head); +0x34/+0x38 QString shared_null stores
+    // @0xdd0a4/@0xdd0b8 (ctor cleanup QStringD1 @dd5aa/dd5a2).
+    QList<WIFINAMESPACE::WifiInfo *> m_wifiInfoList18; // +0x18 (4B)
+    QList<WIFINAMESPACE::WifiInfo *> m_wifiInfoList1c; // +0x1c (4B)
+    uint8_t pad_20[4];          // +0x20 (unattested word; dtor installs
+                                // no cleanup here, ctor stores nothing)
     int m_wifiStationStatusCache; // +0x24 (was m_field24; int)
-    uint8_t pad_28[0x3c - 0x28]; // +0x28 (scan-list head, kept pad)
+    void *m_wifiApList28;       // +0x28 (std::list<wifi_ap_t> head slot)
+    uint8_t pad_2c[0x34 - 0x2c]; // +0x2c (second self-slot word + gaps)
+    QString m_qstr34;           // +0x34
+    QString m_qstr38;           // +0x38 (-> +0x3c)
     WIFINAMESPACE::WifiInfo m_info; // +0x3c (sizeof 0x24 -> +0x60)
     QTimer *m_wifiTimer;        // +0x60
     WIFINAMESPACE::Wifi *m_wifi; // +0x64

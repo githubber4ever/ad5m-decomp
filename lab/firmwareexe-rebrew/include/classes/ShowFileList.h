@@ -57,7 +57,13 @@ public:
     // @0x681e4 ldrb/strb m_bSelectMode +0xd8. QDialog base ends
     // +0x14 (real Qt 4.8.6 header included above).
     QList<QString> m_selectedList;        // +0x14
-    uint8_t pad_18[8];                    // +0x18 (two QString slots)
+    // +0x18: QListData shared_null @0x6a17fc stored @0x6e28c (same
+    // singleton as +0x14); ctor exception cleanup calls
+    // QList<QPair<QString,QString>>D1 on this+0x18 (@0x6e64c) and
+    // QList<QString>D1 on this+0x1c (@0x6e640). Member names
+    // unattested; generic typed names per m_flag68 convention.
+    QList<QPair<QString, QString> > m_pairList; // +0x18 (4B)
+    QList<QString> m_strList1c;           // +0x1c (4B)
     std::vector<ffsdk::FileInfo> m_queue; // +0x20 (12B: zeroed @0x6e2b8)
     ShowFilesFromWhere m_fromWhere;       // +0x2c
     uint8_t pad_30[2];                    // +0x30
@@ -65,7 +71,9 @@ public:
     bool m_bPreBuildCopy;                 // +0x33 (preBuildCopy sets)
     uint8_t pad_34[4];                    // +0x34
     QString m_curPath;                    // +0x38
-    uint8_t pad_3c[4];                    // +0x3c
+    bool m_flag3c;                        // +0x3c (strb 0 @0x6e3e0)
+    bool m_flag3d;                        // +0x3d (strb 0 @0x6e3a6)
+    uint8_t pad_3e[2];                    // +0x3e
     // Stock Ui type is Ui_ShowFileList (_ZN15Ui_ShowFileList7setupUiE
     // @0x72d24; canonical sibling ff_batch11_print_wifi.cpp member).
     struct Ui_ShowFileList;
@@ -73,11 +81,20 @@ public:
     QPushButton *m_clickBtns[6];          // +0x44
     QWidget *m_bgFrames[6];               // +0x5c
     QCheckBox *m_checkBox[6];             // +0x74 (disableBox walk)
-    uint8_t pad_8c[0xbc - 0x8c];          // +0x8c
+    // Ctor copies six more Ui widget pointers to +0x8c..+0xa0 from
+    // ui+0x64/+0x28/+0x40/+0x38/+0x68/+0x50 (@0x6e420-@0x6e440);
+    // widget roles unattested, generic typed array. Ctor cleanup
+    // calls vector<FileInfo>D1 on this+0xa4 (@0x6e678) and
+    // this+0xb0 (@0x6e670); dtor walks both as 20B-elem vectors.
+    QWidget *m_wdg8c[6];                  // +0x8c
+    std::vector<ffsdk::FileInfo> m_queueA; // +0xa4 (12B)
+    std::vector<ffsdk::FileInfo> m_queueB; // +0xb0 (12B, -> +0xbc)
     int m_sortType;                       // +0xbc
     QString m_diskPath;                   // +0xc0
     uint8_t pad_c4[0xd8 - 0xc4];          // +0xc4
-    bool m_bSelectMode;                   // +0xd8 (sizeof = 0xdc)
+    bool m_bSelectMode;                   // +0xd8
+    bool m_flagd9;                        // +0xd9 (strb 0 @0x6e3b6)
+    uint8_t pad_da[2];                    // +0xda (sizeof = 0xdc)
     // Singleton _ZN12ShowFileList16instShowFileListE
     // @0x006a18f8, 4B OBJECT GLOBAL sec26 (.bss) = ShowFileList*
     // (.symtab-verified; zero-init, decl-only in this header).
@@ -401,6 +418,9 @@ typedef char ShowFileList_fromWhere_at_0x2c[__builtin_offsetof(ShowFileList, m_f
 typedef char ShowFileList_ui_at_0x40[__builtin_offsetof(ShowFileList, ui) == 0x40 ? 1 : -1];
 typedef char ShowFileList_curPath_at_0x38[__builtin_offsetof(ShowFileList, m_curPath) == 0x38 ? 1 : -1];
 typedef char ShowFileList_sort_at_0xbc[__builtin_offsetof(ShowFileList, m_sortType) == 0xbc ? 1 : -1];
+typedef char ShowFileList_pairList_at_0x18[__builtin_offsetof(ShowFileList, m_pairList) == 0x18 ? 1 : -1];
+typedef char ShowFileList_queueA_at_0xa4[__builtin_offsetof(ShowFileList, m_queueA) == 0xa4 ? 1 : -1];
+typedef char ShowFileList_queueB_at_0xb0[__builtin_offsetof(ShowFileList, m_queueB) == 0xb0 ? 1 : -1];
 typedef char ShowFileList_mode_at_0xd8[__builtin_offsetof(ShowFileList, m_bSelectMode) == 0xd8 ? 1 : -1];
 typedef char ShowFileList_size_dc[sizeof(ShowFileList) == 0xdc ? 1 : -1];
 
