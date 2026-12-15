@@ -1402,6 +1402,18 @@ def qt_module_for(class_name: str) -> str:
     return _QT_MODULE.get(class_name, "QtGui")
 
 
+def _offset_hex(offset: int) -> str:
+    """Signed hex offset for RTTI base annotations.
+
+    Virtual bases sit at negative offsets (``off_flags >> 8`` in
+    ``__vmi_class_type_info`` is signed: mqtt::async_client's
+    iasync_client base is at -0xa4). ``f"+0x{offset:x}"`` renders
+    that as ``+0x-a4``, which reads as a malformed address; spell
+    the sign once: ``+0x8`` / ``-0xa4`` / ``+0x0``.
+    """
+    return f"-0x{-offset:x}" if offset < 0 else f"+0x{offset:x}"
+
+
 def emit_class_headers(
     classes: list[CppClassInfo],
     out_dir: Path,
@@ -1474,11 +1486,11 @@ def emit_class_headers(
                 b_same_ns = bool(b_ns) and b_ns == namespaces
                 b_spell = b_leaf if b_same_ns else b_clean
                 if "<" in b_clean or "(" in b_clean or "{" in b_clean or "#" in b_clean or not b_leaf.isidentifier() or (b_ns and not all(p.isidentifier() for p in b_ns.split("::"))):
-                    base_comments.append(f"// base {b.name} at +0x{b.offset:x} ({'virtual ' if b.is_virtual else ''}{'public' if b.is_public else 'private'})")
+                    base_comments.append(f"// base {b.name} at {_offset_hex(b.offset)} ({'virtual ' if b.is_virtual else ''}{'public' if b.is_public else 'private'})")
                     continue
                 vis = "public" if b.is_public else "private"
                 virt = "virtual " if b.is_virtual else ""
-                parts.append(f"{virt}{vis} {b_spell} /* +0x{b.offset:x} */")
+                parts.append(f"{virt}{vis} {b_spell} /* {_offset_hex(b.offset)} */")
             base_clause = (" : " + ", ".join(parts)) if parts else ""
         # Qualified bases need their leaf forward-declared (nested
         # namespaces only: a sibling-nested leaf such as
@@ -2196,7 +2208,7 @@ def main() -> int:
                 show = classes[: args.top] if (not args.class_filter and args.top > 0) else classes
                 for c in show:
                     bases = ", ".join(
-                        f"{'virtual ' if b.is_virtual else ''}{b.name}(+0x{b.offset:x})" for b in c.bases
+                        f"{'virtual ' if b.is_virtual else ''}{b.name}({_offset_hex(b.offset)})" for b in c.bases
                     ) or "(none)"
                     print(f"class {c.name}  [bases: {bases}]  rtti=0x{c.rtti_va:08x} vtable=0x{c.vtable_va:08x} ({len(c.vtable_slots)} slots, {len(c.methods)} methods)")
                     if args.class_filter:
