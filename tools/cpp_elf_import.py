@@ -218,17 +218,31 @@ def demangle_batch(names: list[str]) -> dict[str, str]:
     return dict(zip(unique, lines))
 
 
+MATCHED_STATUSES = ("EXACT", "RELOC")
+# Near misses: source exists and was measured, but bytes do not yet match.
+# Promoting any of these is a rebrew-test promotion, never a toml edit here.
+NEAR_MISS_STATUSES = ("NEAR_MATCHING", "SIZE_MISMATCH", "STUB")
+
+
 def load_rebrew_statuses(toml_path: Path | None) -> dict[int, tuple[str, str]]:
-    """Return ``{va: (status, kind)}`` from a ``rebrew-functions.toml`` file."""
+    """Return ``{va: (status, kind)}`` from a ``rebrew-functions.toml`` file.
+
+    VA keys are Thumb-cleared (``& ~1``) to match ``load_rebrew_rows`` and
+    ARM symbol lookup in ``extract_tus``; an odd key (0x...1) would otherwise
+    silently miss its function and downgrade a matched/near-miss row to
+    UNMATCHED. Top-level ``status`` stays authoritative: a STUB row whose
+    nested verification measured EXACT is still a near miss until
+    ``rebrew test`` (without ``--no-promote``) promotes it.
+    """
     if toml_path is None or not toml_path.is_file():
         return {}
     data = tomllib.loads(toml_path.read_text(encoding="utf-8"))
     out: dict[int, tuple[str, str]] = {}
     for key, val in data.items():
-        if not isinstance(val, dict) or "." not in key:
+        if not isinstance(val, dict) or "." not in key or ".verification" in key:
             continue
         try:
-            va = int(key.split(".", 1)[1], 16)
+            va = int(key.split(".", 1)[1], 16) & ~1
         except ValueError:
             continue
         st = str(val.get("status", "UNKNOWN"))
@@ -263,11 +277,19 @@ class TranslationUnit:
 
     @property
     def matched_count(self) -> int:
-        return sum(1 for f in self.functions if f.status in ("EXACT", "RELOC"))
+        return sum(1 for f in self.functions if f.status in MATCHED_STATUSES)
 
     @property
     def matched_bytes(self) -> int:
-        return sum(f.size for f in self.functions if f.status in ("EXACT", "RELOC"))
+        return sum(f.size for f in self.functions if f.status in MATCHED_STATUSES)
+
+    @property
+    def near_miss_count(self) -> int:
+        return sum(1 for f in self.functions if f.status in NEAR_MISS_STATUSES)
+
+    @property
+    def near_miss_bytes(self) -> int:
+        return sum(f.size for f in self.functions if f.status in NEAR_MISS_STATUSES)
 
 
 def _build_dwarf_func_tu_map(img: ELFImage) -> dict[int, str]:
@@ -410,11 +432,21 @@ def extract_tus(
 
 
 def emit_tu_skeletons(tus: list[TranslationUnit], out_dir: Path, module: str) -> int:
-    """Write per-TU ``.cpp`` skeleton files for unmatched functions."""
+    """Write per-TU ``.cpp`` skeleton files for unmatched functions.
+
+    Near misses (STUB/SIZE_MISMATCH/NEAR_MATCHING) already have a measured
+    body in a reversed source, so scaffolding a fresh ``// ADDRESS:`` anchor
+    for them would create a duplicate-VA binding. They are reported in the
+    skeleton header count only via ``unmatched`` exclusion below: emit only
+    truly UNMATCHED (and UNKNOWN) functions.
+    """
     out_dir.mkdir(parents=True, exist_ok=True)
     written = 0
     for tu in tus:
-        unmatched = [f for f in tu.functions if f.status not in ("EXACT", "RELOC")]
+        unmatched = [
+            f for f in tu.functions
+            if f.status not in MATCHED_STATUSES and f.status not in NEAR_MISS_STATUSES
+        ]
         if not unmatched:
             continue
         safe = re.sub(r"[^A-Za-z0-9._-]+", "_", Path(tu.file).name)
@@ -657,7 +689,7 @@ def build_consolidation_plans(
     for tu in tus:
         if tu.file in ("", "<global/weak>"):
             continue
-        matched = [f for f in tu.functions if f.status in ("EXACT", "RELOC")]
+        matched = [f for f in tu.functions if f.status in MATCHED_STATUSES]
         if len(matched) < min_matched:
             continue
         target = target_filename_for_tu(tu.file)
@@ -1813,11 +1845,19 @@ def main() -> int:
             dw = extract_dwarf(img)
             total_funcs = sum(len(t.functions) for t in tus)
             matched_funcs = sum(t.matched_count for t in tus)
+            near_miss_funcs = sum(t.near_miss_count for t in tus)
+            status_counts: dict[str, int] = defaultdict(int)
+            for t in tus:
+                for f in t.functions:
+                    status_counts[f.status] += 1
             out = {
                 "elf": str(args.elf),
                 "tus": len(tus),
                 "functions": total_funcs,
                 "matched_functions": matched_funcs,
+                "near_miss_functions": near_miss_funcs,
+                "near_miss_bytes": sum(t.near_miss_bytes for t in tus),
+                "status_counts": dict(sorted(status_counts.items())),
                 "classes": len(classes),
                 "vtables": sum(1 for c in classes if c.vtable_va),
                 "rtti": sum(1 for c in classes if c.rtti_va),
@@ -1832,7 +1872,7 @@ def main() -> int:
                 print(json.dumps(out, indent=2))
             else:
                 print(f"=== C++ ELF Metadata Summary: {args.elf.name} ===")
-                print(f"  STT_FILE TUs     : {out['tus']:,} ({out['functions']:,} funcs, {out['matched_functions']:,} matched)")
+                print(f"  STT_FILE TUs     : {out['tus']:,} ({out['functions']:,} funcs, {out['matched_functions']:,} matched, {out['near_miss_functions']:,} near-miss)")
                 print(f"  C++ Classes      : {out['classes']:,} ({out['rtti']:,} RTTI _ZTI*, {out['vtables']:,} vtables _ZTV*)")
                 print(f"  Qt4 QMetaObjects : {out['qt4_metaobjects']:,} ({out['qt4_signals']:,} signals, {out['qt4_slots']:,} slots)")
                 print(f"  DWARF .debug_info: {out['dwarf_cus']:,} CUs, {out['dwarf_structs']:,} structs, {out['dwarf_functions']:,} funcs")
@@ -1856,8 +1896,10 @@ def main() -> int:
                                 "file": t.file,
                                 "total_funcs": len(t.functions),
                                 "matched_funcs": t.matched_count,
+                                "near_miss_funcs": t.near_miss_count,
                                 "total_bytes": t.total_bytes,
                                 "matched_bytes": t.matched_bytes,
+                                "near_miss_bytes": t.near_miss_bytes,
                                 "functions": [asdict(f) for f in t.functions],
                             }
                             for t in (tus[: args.top] if args.top > 0 else tus)

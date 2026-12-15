@@ -68,6 +68,37 @@ class TestTargetNaming:
         assert not mod.is_batch_source("moc_main_window.cpp")
 
 
+class TestNearMissVisibility:
+    def test_thumb_cleared_status_key_and_stub_top_level_wins(self, tmp_path: Path):
+        # Odd Thumb VA keys must clear like load_rebrew_rows/extract_tus,
+        # else a RELOC row silently downgrades to UNMATCHED. A STUB top
+        # row with an EXACT nested verification stays STUB until
+        # `rebrew test` promotes it (never hand-edit the toml here).
+        p = tmp_path / "t.toml"
+        p.write_text(
+            '["FIRMWAREEXE.0x00001001"]\nstatus = "RELOC"\nkind = "FUNCTION"\n'
+            '["FIRMWAREEXE.0x00002000"]\nstatus = "STUB"\nkind = "FUNCTION"\n'
+            '["FIRMWAREEXE.0x00002000".verification]\nstatus = "EXACT"\n',
+            encoding="utf-8",
+        )
+        st = mod.load_rebrew_statuses(p)
+        assert st[0x1000] == ("RELOC", "FUNCTION")
+        assert st[0x2000] == ("STUB", "FUNCTION")
+
+    def test_near_miss_counts_and_skeleton_exclusion(self, tmp_path: Path):
+        tu = mod.TranslationUnit(file="x.cpp", functions=[
+            mod.TUFunction(va=0x1000, size=100, symbol="a", status="SIZE_MISMATCH"),
+            mod.TUFunction(va=0x2000, size=50, symbol="b", status="RELOC"),
+            mod.TUFunction(va=0x3000, size=10, symbol="c", status="UNMATCHED"),
+        ])
+        assert (tu.matched_count, tu.matched_bytes) == (1, 50)
+        assert (tu.near_miss_count, tu.near_miss_bytes) == (1, 100)
+        # Near misses already have a measured body: no duplicate anchor.
+        assert mod.emit_tu_skeletons([tu], tmp_path, "FIRMWAREEXE") == 1
+        txt = (tmp_path / "x.cpp").read_text(encoding="utf-8")
+        assert "0x00001000" not in txt and "0x00003000" in txt
+
+
 class TestNormalizeCflags:
     def test_include_roots_dropped(self):
         a = mod.normalize_cflags(f"{O2} -I../../build/qt/include -I../../build/qt/include/QtCore")
