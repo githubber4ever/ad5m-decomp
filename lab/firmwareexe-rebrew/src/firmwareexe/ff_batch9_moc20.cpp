@@ -138,6 +138,7 @@ public:
         void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
     };
     static const QMetaObjectExtraData staticMetaObjectExtraData;
+    static GuiderFilament *instGuiderFilament; // _ZN14GuiderFilament18instGuiderFilamentE @0x6a2228 4B OBJECT GLOBAL .bss sec26 (include/classes/GuiderFilament.h canonical; decl-only here)
     // Canonical data tail per ff_batch11_dialogs.cpp GuiderFilament
     // (ui +0x14, m_timer +0x18, m_serial +0x1c, m_targetTemp +0x20,
     // m_retryCount +0x24, m_elapsedSec +0x28, m_isIdle +0x2c,

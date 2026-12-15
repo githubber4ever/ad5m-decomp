@@ -111,6 +111,7 @@ public:
 class Home : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN4Home25staticMetaObjectExtraDataE @0x3d4cc0 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x00267974
 // SYMBOL: _ZNK4Home10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -119,6 +120,7 @@ public:
 class ShowFileList : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN12ShowFileList25staticMetaObjectExtraDataE @0x3d5368 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x00267a44
 // SYMBOL: _ZNK12ShowFileList10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -127,6 +129,7 @@ public:
 class Filament : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN8Filament25staticMetaObjectExtraDataE @0x3d6210 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x00268180
 // SYMBOL: _ZNK8Filament10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -135,6 +138,7 @@ public:
 class MoreInfo : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN8MoreInfo25staticMetaObjectExtraDataE @0x3d7390 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x00268208
 // SYMBOL: _ZNK8MoreInfo10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -143,6 +147,7 @@ public:
 class PreBuild : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN8PreBuild25staticMetaObjectExtraDataE @0x3d7a30 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x00268a10
 // SYMBOL: _ZNK8PreBuild10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -151,6 +156,7 @@ public:
 class PrintList : public QObject {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN9PrintList25staticMetaObjectExtraDataE @0x3d7ae0 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x00268c70
 // SYMBOL: _ZNK9PrintList10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -159,6 +165,7 @@ public:
 class Serial : public QObject {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN6Serial25staticMetaObjectExtraDataE @0x3d7bb8 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x00268cb4
 // SYMBOL: _ZNK6Serial10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -167,6 +174,7 @@ public:
 class SerialObject : public QObject {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN12SerialObject25staticMetaObjectExtraDataE @0x3d8250 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x00268dbc
 // SYMBOL: _ZNK12SerialObject10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -175,6 +183,7 @@ public:
 class HotPlug : public QObject {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN7HotPlug25staticMetaObjectExtraDataE @0x3d83b8 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x00269728
 // SYMBOL: _ZNK7HotPlug10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -192,6 +201,7 @@ public:
 class ConfirmDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN13ConfirmDialog25staticMetaObjectExtraDataE @0x3d8760 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x00269934
 // SYMBOL: _ZNK13ConfirmDialog10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -200,6 +210,7 @@ public:
 class PrintCompleteDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN19PrintCompleteDialog25staticMetaObjectExtraDataE @0x3d89d0 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x002699d4
 // SYMBOL: _ZNK19PrintCompleteDialog10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -208,6 +219,7 @@ public:
 class WaitMovieDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN15WaitMovieDialog25staticMetaObjectExtraDataE @0x3d8b60 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x00269ac8
 // SYMBOL: _ZNK15WaitMovieDialog10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -216,6 +228,7 @@ public:
 class ProgressDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN14ProgressDialog25staticMetaObjectExtraDataE @0x3d8d18 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x00269b0c
 // SYMBOL: _ZNK14ProgressDialog10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -225,6 +238,7 @@ namespace WIFINAMESPACE {
 class Wifi : public QObject {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN13WIFINAMESPACE4Wifi25staticMetaObjectExtraDataE @0x3d9060 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x00269b80
 // SYMBOL: _ZNK13WIFINAMESPACE4Wifi10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -234,6 +248,7 @@ public:
 class NetworkWifi : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN11NetworkWifi25staticMetaObjectExtraDataE @0x3d95d8 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x00269fc0
 // SYMBOL: _ZNK11NetworkWifi10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -242,6 +257,7 @@ public:
 class OneLableDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN14OneLableDialog25staticMetaObjectExtraDataE @0x3d9768 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0026a244
 // SYMBOL: _ZNK14OneLableDialog10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -250,6 +266,7 @@ public:
 class NetworkEth : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN10NetworkEth25staticMetaObjectExtraDataE @0x3daa38 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0026ae94
 // SYMBOL: _ZNK10NetworkEth10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -258,6 +275,7 @@ public:
 class NetworkHot : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN10NetworkHot25staticMetaObjectExtraDataE @0x3dac88 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0026af18
 // SYMBOL: _ZNK10NetworkHot10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -266,6 +284,7 @@ public:
 class NetworkStatic : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN13NetworkStatic25staticMetaObjectExtraDataE @0x3daec8 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0026b024
 // SYMBOL: _ZNK13NetworkStatic10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -274,6 +293,7 @@ public:
 class SetTempDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN13SetTempDialog25staticMetaObjectExtraDataE @0x3db398 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0026b10c
 // SYMBOL: _ZNK13SetTempDialog10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -282,6 +302,7 @@ public:
 class SelectFilament : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN14SelectFilament25staticMetaObjectExtraDataE @0x3db730 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0026b260
 // SYMBOL: _ZNK14SelectFilament10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -290,6 +311,7 @@ public:
 class LoadFilament : public QWidget {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN12LoadFilament25staticMetaObjectExtraDataE @0x3db9fc 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0026b358
 // SYMBOL: _ZNK12LoadFilament10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -298,6 +320,7 @@ public:
 class UnloadFilament : public QWidget {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN14UnloadFilament25staticMetaObjectExtraDataE @0x3dbe74 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0026b404
 // SYMBOL: _ZNK14UnloadFilament10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -306,6 +329,7 @@ public:
 class ClearFilament : public QWidget {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN13ClearFilament25staticMetaObjectExtraDataE @0x3dbff4 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0026b4f4
 // SYMBOL: _ZNK13ClearFilament10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -314,6 +338,7 @@ public:
 class FlashConfig : public QWidget {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN11FlashConfig25staticMetaObjectExtraDataE @0x3dc1f4 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0026b538
 // SYMBOL: _ZNK11FlashConfig10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -322,6 +347,7 @@ public:
 class Language : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN8Language25staticMetaObjectExtraDataE @0x3dc860 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0026b5c0
 // SYMBOL: _ZNK8Language10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -330,6 +356,7 @@ public:
 class SetParameter : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN12SetParameter25staticMetaObjectExtraDataE @0x3dcab8 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0026b74c
 // SYMBOL: _ZNK12SetParameter10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -338,6 +365,7 @@ public:
 class CloudDownLoadProgress : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN21CloudDownLoadProgress25staticMetaObjectExtraDataE @0x3dcca0 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0026b838
 // SYMBOL: _ZNK21CloudDownLoadProgress10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -346,6 +374,7 @@ public:
 class ClientAPI : public QObject {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN9ClientAPI25staticMetaObjectExtraDataE @0x3ddf20 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0026c168
 // SYMBOL: _ZNK9ClientAPI10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -354,6 +383,7 @@ public:
 class PolarConfig : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN11PolarConfig25staticMetaObjectExtraDataE @0x3de318 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0026c344
 // SYMBOL: _ZNK11PolarConfig10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -362,6 +392,7 @@ public:
 class ShowCameraPicture : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN17ShowCameraPicture25staticMetaObjectExtraDataE @0x3decb8 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0026ca58
 // SYMBOL: _ZNK17ShowCameraPicture10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -370,6 +401,7 @@ public:
 class ShowBigPicture : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN14ShowBigPicture25staticMetaObjectExtraDataE @0x3def60 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0026cb50
 // SYMBOL: _ZNK14ShowBigPicture10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -378,6 +410,7 @@ public:
 class PlayCameraVideo : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN15PlayCameraVideo25staticMetaObjectExtraDataE @0x3df230 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0026cc28
 // SYMBOL: _ZNK15PlayCameraVideo10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -386,6 +419,7 @@ public:
 class CustomTemp : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN10CustomTemp25staticMetaObjectExtraDataE @0x3df6d8 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0026cd04
 // SYMBOL: _ZNK10CustomTemp10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -394,6 +428,7 @@ public:
 class WaitTempArrive : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN14WaitTempArrive25staticMetaObjectExtraDataE @0x3df8d0 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0026ce54
 // SYMBOL: _ZNK14WaitTempArrive10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -402,6 +437,7 @@ public:
 class UpdateFirmwareDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN20UpdateFirmwareDialog25staticMetaObjectExtraDataE @0x3dfae8 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0026cedc
 // SYMBOL: _ZNK20UpdateFirmwareDialog10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -410,6 +446,7 @@ public:
 class UpdateMainDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN16UpdateMainDialog25staticMetaObjectExtraDataE @0x3dff08 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0026cf64
 // SYMBOL: _ZNK16UpdateMainDialog10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -418,6 +455,7 @@ public:
 class ShowFirmwareLogs : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN16ShowFirmwareLogs25staticMetaObjectExtraDataE @0x3e00c0 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0026d0a0
 // SYMBOL: _ZNK16ShowFirmwareLogs10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -426,6 +464,7 @@ public:
 class Scanner : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN7Scanner25staticMetaObjectExtraDataE @0x3e0310 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0026d114
 // SYMBOL: _ZNK7Scanner10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -434,6 +473,7 @@ public:
 class WeightAdjust : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN12WeightAdjust25staticMetaObjectExtraDataE @0x3e05f0 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0026d278
 // SYMBOL: _ZNK12WeightAdjust10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -442,6 +482,7 @@ public:
 class DelayDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN11DelayDialog25staticMetaObjectExtraDataE @0x3e07e8 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0026d320
 // SYMBOL: _ZNK11DelayDialog10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -450,6 +491,7 @@ public:
 class GuiderStart : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN11GuiderStart25staticMetaObjectExtraDataE @0x3e09e0 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0026d3a8
 // SYMBOL: _ZNK11GuiderStart10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -458,6 +500,7 @@ public:
 class GuiderLevelPrint : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN16GuiderLevelPrint25staticMetaObjectExtraDataE @0x3e1280 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0026d4f0
 // SYMBOL: _ZNK16GuiderLevelPrint10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -466,6 +509,7 @@ public:
 class GuiderPrintState : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN16GuiderPrintState25staticMetaObjectExtraDataE @0x3e1460 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0026d788
 // SYMBOL: _ZNK16GuiderPrintState10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -474,6 +518,7 @@ public:
 class GuiderComplete : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN14GuiderComplete25staticMetaObjectExtraDataE @0x3e1618 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0026d80c
 // SYMBOL: _ZNK14GuiderComplete10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -482,6 +527,7 @@ public:
 class AutoCloseDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN15AutoCloseDialog25staticMetaObjectExtraDataE @0x3e17c8 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0026d880
 // SYMBOL: _ZNK15AutoCloseDialog10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -490,6 +536,7 @@ public:
 class License : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN7License25staticMetaObjectExtraDataE @0x3e19e0 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0026d8f4
 // SYMBOL: _ZNK7License10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -498,6 +545,7 @@ public:
 class SetFanDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN12SetFanDialog25staticMetaObjectExtraDataE @0x3e1c20 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0026d984
 // SYMBOL: _ZNK12SetFanDialog10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -506,6 +554,7 @@ public:
 class MachineInfo : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN11MachineInfo25staticMetaObjectExtraDataE @0x3e2bf8 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0026da14
 // SYMBOL: _ZNK11MachineInfo10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -523,6 +572,7 @@ public:
 class MaintenanceDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN17MaintenanceDialog25staticMetaObjectExtraDataE @0x3e30d8 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0026df38
 // SYMBOL: _ZNK17MaintenanceDialog10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -531,6 +581,7 @@ public:
 class MakeImg : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN7MakeImg25staticMetaObjectExtraDataE @0x3e3258 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0026dfc4
 // SYMBOL: _ZNK7MakeImg10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -539,6 +590,7 @@ public:
 class GlobalApplication : public QApplication {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN17GlobalApplication25staticMetaObjectExtraDataE @0x3e3344 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0026e008
 // SYMBOL: _ZNK17GlobalApplication10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -547,6 +599,7 @@ public:
 class LcdProtect : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN10LcdProtect25staticMetaObjectExtraDataE @0x3e34f8 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0026e07c
 // SYMBOL: _ZNK10LcdProtect10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -555,6 +608,7 @@ public:
 class QrencodeApp : public QWidget {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN11QrencodeApp25staticMetaObjectExtraDataE @0x3e3764 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0026e0f0
 // SYMBOL: _ZNK11QrencodeApp10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -563,6 +617,7 @@ public:
 class AppClient : public QObject {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN9AppClient25staticMetaObjectExtraDataE @0x3e4ca8 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0026e190
 // SYMBOL: _ZNK9AppClient10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -571,6 +626,7 @@ public:
 class HttpCmdManager : public QObject {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN14HttpCmdManager25staticMetaObjectExtraDataE @0x3e4d98 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0026fecc
 // SYMBOL: _ZNK14HttpCmdManager10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -579,6 +635,7 @@ public:
 class GlobalDomainManager : public QObject {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN19GlobalDomainManager25staticMetaObjectExtraDataE @0x3e4ec8 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0027002c
 // SYMBOL: _ZNK19GlobalDomainManager10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -587,6 +644,7 @@ public:
 class ExtruderTypeInfo : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN16ExtruderTypeInfo25staticMetaObjectExtraDataE @0x3e5208 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x002701b4
 // SYMBOL: _ZNK16ExtruderTypeInfo10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -595,6 +653,7 @@ public:
 class NetworkMode : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN11NetworkMode25staticMetaObjectExtraDataE @0x3e5408 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x002702f0
 // SYMBOL: _ZNK11NetworkMode10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -603,6 +662,7 @@ public:
 class InputCamera : public QObject {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN11InputCamera25staticMetaObjectExtraDataE @0x3e5ca8 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0027150c
 // SYMBOL: _ZNK11InputCamera10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -611,6 +671,7 @@ public:
 class RTMPControl : public QObject {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN11RTMPControl25staticMetaObjectExtraDataE @0x3e5d60 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x00271554
 // SYMBOL: _ZNK11RTMPControl10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -619,6 +680,7 @@ public:
 class CameraControl : public QObject {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN13CameraControl25staticMetaObjectExtraDataE @0x3e5e18 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0027159c
 // SYMBOL: _ZNK13CameraControl10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -627,6 +689,7 @@ public:
 class CameraFacade : public QObject {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN12CameraFacade25staticMetaObjectExtraDataE @0x3e5f38 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x002715e0
 // SYMBOL: _ZNK12CameraFacade10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -635,6 +698,7 @@ public:
 class TestQrencode : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN12TestQrencode25staticMetaObjectExtraDataE @0x3e60c0 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x002716d0
 // SYMBOL: _ZNK12TestQrencode10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -643,6 +707,7 @@ public:
 class CompletePrintDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN19CompletePrintDialog25staticMetaObjectExtraDataE @0x3e62e8 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x00271714
 // SYMBOL: _ZNK19CompletePrintDialog10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -651,6 +716,7 @@ public:
 class ErrorDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN11ErrorDialog25staticMetaObjectExtraDataE @0x3e64b8 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x002717dc
 // SYMBOL: _ZNK11ErrorDialog10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -659,6 +725,7 @@ public:
 class GuiderWifi : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN10GuiderWifi25staticMetaObjectExtraDataE @0x3e6a40 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0027187c
 // SYMBOL: _ZNK10GuiderWifi10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -667,6 +734,7 @@ public:
 class GuiderQrencode : public QWidget {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN14GuiderQrencode25staticMetaObjectExtraDataE @0x3e6c84 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x00271b00
 // SYMBOL: _ZNK14GuiderQrencode10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -675,6 +743,7 @@ public:
 class DrawWidget : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN10DrawWidget25staticMetaObjectExtraDataE @0x3e6f40 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x00271b94
 // SYMBOL: _ZNK10DrawWidget10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -683,6 +752,7 @@ public:
 class ResumeDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN12ResumeDialog25staticMetaObjectExtraDataE @0x3e70f0 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x00271c38
 // SYMBOL: _ZNK12ResumeDialog10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -691,6 +761,7 @@ public:
 class UncompressDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN16UncompressDialog25staticMetaObjectExtraDataE @0x3e7280 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x00271cb0
 // SYMBOL: _ZNK16UncompressDialog10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -699,6 +770,7 @@ public:
 class UncompressPrint : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN15UncompressPrint25staticMetaObjectExtraDataE @0x3e7410 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x00271cf8
 // SYMBOL: _ZNK15UncompressPrint10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -707,6 +779,7 @@ public:
 class RecoveryProgressDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN22RecoveryProgressDialog25staticMetaObjectExtraDataE @0x3e75b0 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x00271d40
 // SYMBOL: _ZNK22RecoveryProgressDialog10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -715,6 +788,7 @@ public:
 class CancelDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN12CancelDialog25staticMetaObjectExtraDataE @0x3e7780 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x00271d84
 // SYMBOL: _ZNK12CancelDialog10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -723,6 +797,7 @@ public:
 class NimManager : public QObject {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN10NimManager25staticMetaObjectExtraDataE @0x3e7990 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x00271e24
 // SYMBOL: _ZNK10NimManager10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -731,6 +806,7 @@ public:
 class WaitMovieBtn : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN12WaitMovieBtn25staticMetaObjectExtraDataE @0x3e7b40 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x00272070
 // SYMBOL: _ZNK12WaitMovieBtn10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -739,6 +815,7 @@ public:
 class OssLogUploader : public QObject {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN14OssLogUploader25staticMetaObjectExtraDataE @0x3e7c00 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x002720e8
 // SYMBOL: _ZNK14OssLogUploader10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -747,6 +824,7 @@ public:
 class CloudSliceQueueDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN21CloudSliceQueueDialog25staticMetaObjectExtraDataE @0x3e7df0 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x0027212c
 // SYMBOL: _ZNK21CloudSliceQueueDialog10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -755,6 +833,7 @@ public:
 class CloudSliceProgressDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN24CloudSliceProgressDialog25staticMetaObjectExtraDataE @0x3e7fe8 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x002721cc
 // SYMBOL: _ZNK24CloudSliceProgressDialog10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -763,6 +842,7 @@ public:
 class CloudTaskLoadingDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN22CloudTaskLoadingDialog25staticMetaObjectExtraDataE @0x3e8188 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x00272270
 // SYMBOL: _ZNK22CloudTaskLoadingDialog10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
@@ -771,6 +851,7 @@ public:
 class CloudDecompressingDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN24CloudDecompressingDialog25staticMetaObjectExtraDataE @0x3e8328 8B HIDDEN .rodata (SMO word3)
 // ADDRESS: FIRMWAREEXE 0x002722b8
 // SYMBOL: _ZNK24CloudDecompressingDialog10metaObjectEv
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
