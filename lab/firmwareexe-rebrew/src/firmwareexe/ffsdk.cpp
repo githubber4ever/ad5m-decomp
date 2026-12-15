@@ -6,8 +6,11 @@
 
 // ffsdk core (class-owned TU, -O0): CommServer/CommListener,
 // FileManager, compareFileInfo, Mutex/MutexLocker, NetworkServer,
-// NetworkSocket, ZipImpl, VA order 0x002723f0-0x0027c2b0. Do not
-// merge -O2 Qt TUs here. cmd_default @0x00272440 is anchor-bound from
+// NetworkSocket, ZipImpl, VA order 0x002723f0-0x0027c2b0. FileInfo/
+// FileType decls hoisted to the first block above (formerly defined
+// after FileManager bodies, between the two namespace blocks split
+// by compareFileInfo -- see its comment below for why that break
+// remains). Do not merge -O2 Qt TUs here. cmd_default @0x00272440 is anchor-bound from
 // this file only (its toml row carries no file/symbol binding; the
 // other 27 rows bind here), so `rebrew test` on this file is what
 // verifies it (RELOC, -O0 -std=gnu++11).
@@ -50,8 +53,33 @@ class function;
 namespace ffsdk {
 
 struct DeviceEvent;
-struct FileInfo;
 class Mutex;
+
+// Canonical per ff_batch8_ffsdk.cpp/ff_batch9_o0_sdk.cpp/
+// ff_batch11_print_wifi.cpp: type/size/mtime/name/user. Only mtime
+// (+0x08, compareFileInfo ldr [r,#8] @0x274c70) is read in this TU;
+// the full layout keeps sizeof(FileInfo) identical when this TU is
+// later merged with the -O0 ffsdk TUs (old-ABI string = 4B slots).
+// Hoisted here (with FileManager's other decls) so FileManager's
+// entryList signatures see the complete type, not just a fwd decl.
+enum FileType {
+    TYPE_NONE = 0,
+    TYPE_FILE = 1,
+    TYPE_DIR = 2
+};
+
+struct FileInfo {
+    FileType type;      // +0x00
+    unsigned int size;  // +0x04
+    long mtime;         // +0x08
+    std::string name;   // +0x0c
+    std::string user;   // +0x10
+
+    FileInfo();
+    ~FileInfo();
+};
+
+bool compareFileInfo(const FileInfo &a, const FileInfo &b);
 
 class CommServer {
 public:
@@ -268,35 +296,18 @@ bool ffsdk::FileManager::entryList(std::vector<FileInfo> &list, bool a, bool b, 
     return entryList(list, m_fileName, a, b, c, filter, filters);
 }
 
-// Canonical per ff_batch8_ffsdk.cpp/ff_batch9_o0_sdk.cpp/
-// ff_batch11_print_wifi.cpp: type/size/mtime/name/user. Only mtime
-// (+0x08, compareFileInfo ldr [r,#8] @0x274c70) is read in this TU;
-// the full layout keeps sizeof(FileInfo) identical when this TU is
-// later merged with the -O0 ffsdk TUs (old-ABI string = 4B slots).
-enum FileType {
-    TYPE_NONE = 0,
-    TYPE_FILE = 1,
-    TYPE_DIR = 2
-};
-
-struct FileInfo {
-    FileType type;      // +0x00
-    unsigned int size;  // +0x04
-    long mtime;         // +0x08
-    std::string name;   // +0x0c
-    std::string user;   // +0x10
-
-    FileInfo();
-    ~FileInfo();
-};
-
-bool compareFileInfo(const FileInfo &a, const FileInfo &b);
-
 } // namespace ffsdk
 
+// Namespace break is load-bearing: this free-function definition must
+// stay outside namespace ffsdk with explicit ffsdk:: qualification --
+// inside, the qualified spelling is ill-formed, and the unqualified
+// spelling makes rebrew's anchor parser skip the 0x00274c64 record
+// ("anchor names another function", verified 2026-12-15). All decls
+// (incl. FileInfo) are hoisted in the first block above; only this
+// one definition sits between the two blocks, bodies remain VA-ordered.
 // ADDRESS: FIRMWAREEXE 0x00274c64
 // SYMBOL: _ZN5ffsdk15compareFileInfoERKNS_8FileInfoES2_
-bool ffsdk::compareFileInfo(const ffsdk::FileInfo &a, const ffsdk::FileInfo &b)
+bool ffsdk::compareFileInfo(const ffsdk::FileInfo &a, const FileInfo &b)
 {
     return a.mtime > b.mtime;
 }

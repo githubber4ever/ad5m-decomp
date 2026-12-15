@@ -633,6 +633,46 @@ public:
     void slot_debug();
 };
 
+// --- Dialog D1 decls (hoisted; bodies at end of VA order) ---
+// Skeleton TUs guiderStart/selectDialog/cloudSliceQueueDialog/
+// networkMode; 416B stock dtors each, unbound (no ADDRESS anchor).
+// Declared with the other class decls above so every class in this
+// TU is declared in one block; only the D1 bodies sit at the tail
+// in VA order. inst globals @0x6a2214/@0x6a1dd0/@0x6a25a8/
+// @0x6a239c, ui@+0x14 (see tail bodies for .rodata file strings).
+struct Ui_GuiderStart {};
+struct Ui_SelectDialog {};
+struct Ui_CloudSliceQueueDialog {};
+struct Ui_NetworkMode {};
+class GuiderStart : public QDialog {
+public:
+    void *pad0[(0x14 - sizeof(QDialog)) / sizeof(void *)];
+    Ui_GuiderStart *ui; // +0x14
+    static GuiderStart *instGuiderStart;
+    virtual ~GuiderStart();
+};
+class SelectDialog : public QDialog {
+public:
+    void *pad0[(0x14 - sizeof(QDialog)) / sizeof(void *)];
+    Ui_SelectDialog *ui; // +0x14
+    static SelectDialog *instSelectDialog;
+    virtual ~SelectDialog();
+};
+class CloudSliceQueueDialog : public QDialog {
+public:
+    void *pad0[(0x14 - sizeof(QDialog)) / sizeof(void *)];
+    Ui_CloudSliceQueueDialog *ui; // +0x14
+    static CloudSliceQueueDialog *instCloudSliceQueueDialog;
+    virtual ~CloudSliceQueueDialog();
+};
+class NetworkMode : public QDialog {
+public:
+    void *pad0[(0x14 - sizeof(QDialog)) / sizeof(void *)];
+    Ui_NetworkMode *ui; // +0x14
+    static NetworkMode *instNetworkMode;
+    virtual ~NetworkMode();
+};
+
 // ============================================================
 // Bodies in VA order (one block per class cluster)
 // ============================================================
@@ -880,46 +920,12 @@ OssLogUploader::OssLogUploader(QObject *parent) : QObject(parent)
     curl_global_init(3);
 }
 
-// --- Dialog D1s (skeleton TUs guiderStart/selectDialog/
-// cloudSliceQueueDialog/networkMode; 416B stock each) ---
+// --- Dialog D1s (decls hoisted above; bodies VA-ordered) ---
 // Unbound bodies (no ADDRESS anchor, cf. ff_batch11_dialogs.cpp
 // ~NetworkEth pattern): qDebug() << file << "~Class"; delete ui;
 // instClass = 0; implicit QDialog D2 tail. File strings verified
-// in .rodata (../source/guider/guiderStart.cpp etc.), inst
-// globals @0x6a2214/@0x6a1dd0/@0x6a25a8/@0x6a239c, ui@+0x14.
+// in .rodata (../source/guider/guiderStart.cpp etc.).
 // qDebug guard: real Qt only; stub arm keeps delete/inst shape.
-struct Ui_GuiderStart {};
-struct Ui_SelectDialog {};
-struct Ui_CloudSliceQueueDialog {};
-struct Ui_NetworkMode {};
-class GuiderStart : public QDialog {
-public:
-    void *pad0[(0x14 - sizeof(QDialog)) / sizeof(void *)];
-    Ui_GuiderStart *ui; // +0x14
-    static GuiderStart *instGuiderStart;
-    virtual ~GuiderStart();
-};
-class SelectDialog : public QDialog {
-public:
-    void *pad0[(0x14 - sizeof(QDialog)) / sizeof(void *)];
-    Ui_SelectDialog *ui; // +0x14
-    static SelectDialog *instSelectDialog;
-    virtual ~SelectDialog();
-};
-class CloudSliceQueueDialog : public QDialog {
-public:
-    void *pad0[(0x14 - sizeof(QDialog)) / sizeof(void *)];
-    Ui_CloudSliceQueueDialog *ui; // +0x14
-    static CloudSliceQueueDialog *instCloudSliceQueueDialog;
-    virtual ~CloudSliceQueueDialog();
-};
-class NetworkMode : public QDialog {
-public:
-    void *pad0[(0x14 - sizeof(QDialog)) / sizeof(void *)];
-    Ui_NetworkMode *ui; // +0x14
-    static NetworkMode *instNetworkMode;
-    virtual ~NetworkMode();
-};
 // ~SelectDialog @0x000cf188 (416B, _ZN12SelectDialogD1Ev, unbound).
 SelectDialog::~SelectDialog()
 {
