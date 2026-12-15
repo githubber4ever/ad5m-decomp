@@ -18,13 +18,15 @@
 // Metadata lag: rebrew-functions.toml classifies 46 of the 47 rows as
 // LIBRARY for this file; 0x00317dc0 (GetBucketStatResult move ctor,
 // WEAK 92B in .symtab) has RELOC + cflags but no kind/file/symbol
-// fields yet (verified 2026-12-14: toml line 233164 carries size/
+// fields yet (verified 2026-12-14: toml line 233934 carries size/
 // cflags/status only; `rebrew match-lib --source-dir <this TU>
 // --dry-run` with the PIC cflags above RELOC-matches it, and
 // `rebrew test --no-promote <this TU>` passes it, so the body below
-// is byte-correct regardless). Classify it LIBRARY via the rebrew CLI
-// (never hand-edit the toml) in a run whose writable scope includes
-// that file; the body below stays correct regardless.
+// is byte-correct regardless). No rebrew CLI sets LIBRARY kind for a
+// C++ VA that already has a RELOC row (`match-lib --apply` skips
+// existing VAs, `source register` tags FUNCTION, `library
+// bind-source` rejects non-C symbols); classify it via a future CLI
+// run whose writable scope includes the toml. Body stays correct.
 // _MC<N> = N-byte copyable member, _MM<N> = N-byte movable member,
 // _VBaseC<N>/_VBaseM<N> = polymorphic base with N bytes payload after vptr.
 // Field splits are
