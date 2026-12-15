@@ -16,6 +16,12 @@
 // consolidating needs per-TU rehome + new target files, outside
 // this lane's scope. Keep VA order; -O0 PIC sibling
 // lib_batch9_oss_ctors_def_pic.cpp (-fPIC) stays separate.
+// Anchor inventory (26 anchors, VA-ordered): 25 rows bound here
+// (file= in toml, LIBRARY RELOC) plus ObjectSummary copy-ctor
+// @0x0036477c (RELOC 132B, file-less toml verdict: size/status/
+// cflags/verification only) -- the only copy-ctor here; bind via
+// the rebrew lane, do not drop the anchor. All 26 share this
+// TU's -O0 -fno-exceptions flags.
 #include <stdint.h>
 #include <stddef.h>
 

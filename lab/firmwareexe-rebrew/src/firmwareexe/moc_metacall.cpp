@@ -23,6 +23,16 @@
 // staticMetaObject superdata vs firmwareExe): QDialog/QWidget/QMainWindow/
 // QApplication-derived classes dispatch via that base's qt_metacall, not
 // QObject:: directly. QObject-derived remains for the rest.
+// Decl-only class blocks here (no body in this TU; do not fold the
+// bodies in -- they stay bound in their sibling moc units, same -O2
+// default, rehome needs the rebrew lane): SelectDialog @0x00269908 and
+// NetworkEth @0x0026aeec and GuiderPrintState @0x0026d7e0 in
+// moc_metacast.cpp; ProgressDialog @0x00269b58, ShowFirmwareLogs
+// @0x0026d0ec, GuiderComplete @0x0026d858, AutoCloseDialog @0x0026d8cc,
+// GlobalApplication @0x0026e054, LcdProtect @0x0026e0c8, ResumeDialog
+// @0x00271c84, WaitMovieBtn @0x002720bc in ff_batch7_moc.cpp. The
+// decls are super-calls of later classes in this TU (e.g. GuiderWifi
+// via GuiderPrintState), so they stay declaration-only here.
 
 // Stock Qt 4.8.6 QMetaObject is 16B: _ZN16UpdateMainDialog16staticMetaObjectE
 // @0x3dfaf0 OBJECT sec15 16B; real qobjectdefs.h nests the four words
