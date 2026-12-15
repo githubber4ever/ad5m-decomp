@@ -14,7 +14,9 @@
 // EXACT 400/400B by `rebrew test` on this file alone). Toolchain-
 // archive probes (libstdc++.a 5/170B already LIBRARY, ctype pair
 // mis-noted "Qt 4.8.6" -- archive member 0073_ctype.o proves
-// libstdc++; libc_nonshared.a 5/96B still untomled, libgcc.a/
+// libstdc++; libc_nonshared.a 5/96B matchable via match-lib
+// --apply (5 rows: __libc_csu_init/fini, __stat/__fstat/stat64;
+// toml write outside this lane's scope, still untomled), libgcc.a/
 // libsupc++.a 0) touch none of this TU's VAs. Do not hand-edit toml.
 
 #include <stddef.h>

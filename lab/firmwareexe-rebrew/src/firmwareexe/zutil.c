@@ -78,7 +78,8 @@ typedef char ZErrmsgSizePin[sizeof(z_errmsg) == 40 ? 1 : -1];
 // LIBRARY (only zlibCompileFlags bound in this TU; siblings in
 // lib_batch7_zlib_minizip.c); whole zlib --flag-grid dry-run
 // 29/-O3 and toolchain archives (libstdc++.a 5/170B already
-// LIBRARY, libc_nonshared.a 5/96B untomled, libgcc.a 0) touch no
+// LIBRARY, libc_nonshared.a 5/96B matchable via match-lib
+// --apply (toml outside scope, still untomled), libgcc.a 0) touch no
 // other VA here. Do not hand-edit toml.
 
 // ADDRESS: FIRMWAREEXE 0x002a61fc
