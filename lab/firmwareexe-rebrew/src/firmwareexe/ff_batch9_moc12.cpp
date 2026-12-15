@@ -56,6 +56,8 @@
 #include <QtCore/QObject>
 #include <QtGui/QWidget>
 #include <QtGui/QDialog>
+#include <QtCore/QString>
+#define FF_MOC12_REAL_QT 1
 #else
 struct QMetaObject {
     // Stock Qt 4.8.6 QMetaObject is 16B OBJECT (moc05 canonical
@@ -195,3 +197,46 @@ int WeightAdjust::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
     }
     return _id;
 }
+
+// ------------------------------------------------------------------
+// LcdProtect moc staged copy (moc_lcdProtect.cpp, skeleton in
+// skeletons/moc_lcdProtect.cpp). Bound rows stay in their current
+// TUs (metaObject moc_meta_object.cpp, qt_static_metacall in
+// ff_batch7_moc.cpp, qt_metacast moc_metacast.cpp, qt_metacall
+// ff_batch7_moc.cpp); bodies here are unanchored staged copies
+// (moc12 bridge precedent above), not re-anchored. The one
+// previously unmatched body this TU can now stage is the stock
+// _GLOBAL__sub_I initializer @0x0003a6d4 (54B,
+// _GLOBAL__sub_I__ZN10LcdProtect18qt_static_metacall...): a
+// file-local QString ICON_PATH (4B .bss _ZL9ICON_PATH @0x6a275c)
+// initialised from ":/res/icon/" (@0x397850). Real-Qt branch only:
+// with staged Qt 4.8.6 headers GCC emits the exact push{r3,lr}
+// fromAscii_helper + tail-call atexit body (verified by direct
+// Linaro 4.9.4 compile diff); the stub branch keeps ICON_PATH out
+// so the plain-cflags WeightAdjust rows above are unchanged.
+// Ceiling: this TU's _GLOBAL__sub_I symbol is named after its
+// first emitted function (WeightAdjust qt_static_metacall), not
+// LcdProtect's, so promotion needs the toml lane to register
+// 0x3a6d4 with Qt cflags (cf. ff_batch11_print_wifi rows) and
+// rehome; do not anchor here until then.
+class LcdProtect : public QDialog {
+public:
+    static const QMetaObject staticMetaObject;
+    void on_btnClose_clicked();
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+};
+#if defined(FF_MOC12_REAL_QT)
+// Unanchored staged copy of moc_lcdProtect.cpp's qt_static_metacall
+// @0x0026e090 (14B): single private slot on_btnClose_clicked.
+void LcdProtect::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
+{
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        LcdProtect *_t = static_cast<LcdProtect *>(_o);
+        switch (_id) {
+        case 0: _t->on_btnClose_clicked(); break;
+        default: ;
+        }
+    }
+}
+static QString ICON_PATH = QString(":/res/icon/");
+#endif
