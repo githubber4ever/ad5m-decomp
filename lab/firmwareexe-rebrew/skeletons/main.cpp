@@ -8,7 +8,7 @@
  * them there was wrong and is removed). First-party-matching lane
  * owns bodies; keep this skeleton as the STT_FILE provenance list.
  * Do not merge this original main.cpp TU with -O0 ffsdk TUs.
- * LIBRARY attribution (re-verified 2026-12-14): three rows below are
+ * LIBRARY attribution (re-verified 2026-12-15): three rows below are
  * third-party, never first-party FUNCTION -- QList<QString>::free
  * clone @0x0003b1c4 (70 B, LOCAL .isra.9), QList<QString>::append
  * @0x0003d074 (76 B, WEAK), QDebug::~QDebug @0x0003d128 (156 B,
@@ -17,7 +17,15 @@
  * .isra.27 sibling @0x000d37dc is already LIBRARY Qt 4.8.6).
  * Register only via `rebrew match-lib --apply` in the toml-owning
  * lane; do not hand-edit rebrew-functions.toml or anchor them as
- * FUNCTION bodies here. */
+ * FUNCTION bodies here.
+ * LIBRARY audit (2026-12-15, probes in /tmp, not committed): a
+ * QList<QString>/QDebug probe TU at -O2/-O0/-O1/-Os -fno-exceptions
+ * -fno-rtti emits append/QDebug/free at different sizes than the
+ * target (target 76B/156B/70B vs probe -O2 108B/218B/-) and
+ * match-lib --dry-run matches none of the three at any probe flag
+ * (only already-LIBRARY QString::~QString/detach_helper_grow) --
+ * original main TU inlining differs, so these need the original
+ * main.cpp TU flags, not a synthetic probe; remain unregistered. */
 
 // ADDRESS: FIRMWAREEXE 0x000332b4
 // SYMBOL: _GLOBAL__sub_I_logFlag

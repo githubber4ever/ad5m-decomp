@@ -10,10 +10,14 @@
 // (1), ff_batch7_dtors.cpp (1). Do not fold into one TU: the two
 // flag groups would mix. camera_thread @0x225274 is a free function
 // with no src/ body yet (see ff_batch10_camera.cpp TU note).
-// LIBRARY attribution (2026-12-14): _ZNSs4_Rep10_M_dispose clone
-// @0x00032cfc (68 B, LOCAL .part.1) is libstdc++ (GCC 4.9.4) LIBRARY,
-// never FUNCTION; _GLOBAL__sub_I @0x00038cf4 is compiler static-init
-// glue. All InputCamera::* rows stay first-party FUNCTION.
+// LIBRARY attribution (re-verified 2026-12-15): _ZNSs4_Rep10_M_dispose
+// clone @0x00032cfc (68 B, LOCAL .part.1) is libstdc++ (GCC 4.9.4)
+// LIBRARY, never FUNCTION; _GLOBAL__sub_I @0x00038cf4 is compiler
+// static-init glue. All InputCamera::* rows stay first-party FUNCTION.
+// Audit note: 0x32cfc has no toml row yet (68B .part.1 clone variant;
+// same TU-local clone caveat as qrencodeApp @0x32a24) -- register
+// only via match-lib --apply from the owning InputCamera TU in the
+// toml-owning lane; do not anchor as FUNCTION here.
 
 // LIBRARY libstdc++ (GCC 4.9.4) std::string _Rep dispose clone -- never FUNCTION.
 // ADDRESS: FIRMWAREEXE 0x00032cfc

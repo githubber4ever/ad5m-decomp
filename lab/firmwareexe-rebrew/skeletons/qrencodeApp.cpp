@@ -7,12 +7,16 @@
 // trio under a pad-only decl. TU consolidation (2026-12-15): the
 // fuller blocks already live in the utils_app/flashforge_ui TUs, so
 // no rehome is done here (destinations out of scope; toml untouched).
-// LIBRARY attribution (2026-12-14): _ZNSs4_Rep10_M_dispose clone
-// @0x00032a24 (68 B, LOCAL .part.1) is libstdc++ (GCC 4.9.4) LIBRARY,
-// never FUNCTION; _GLOBAL__sub_I @0x00038770 is compiler static-init
-// glue. QrencodeApp::* / Ui_QrencodeApp::* are first-party FlashForge
-// UI FUNCTIONs -- despite the name they are not libqrencode 4.0.2
-// (that LIBRARY lives in lib_batch7_qrencode.c); do not retag.
+// LIBRARY attribution (re-verified 2026-12-15): _ZNSs4_Rep10_M_dispose
+// clone @0x00032a24 (68 B, LOCAL .part.1) is libstdc++ (GCC 4.9.4)
+// LIBRARY, never FUNCTION; _GLOBAL__sub_I @0x00038770 is compiler
+// static-init glue. QrencodeApp::* / Ui_QrencodeApp::* are first-party
+// FlashForge UI FUNCTIONs -- despite the name they are not libqrencode
+// 4.0.2 (that LIBRARY lives in lib_batch7_qrencode.c); do not retag.
+// Audit note: 0x32a24 has no toml row yet (68B .part.1 clone variant;
+// the 70B shape matches elsewhere at @0x3b17c already LIBRARY) --
+// clone numbering is TU-local, register only via match-lib --apply
+// from the owning qrencodeApp TU in the toml-owning lane.
 
 // LIBRARY libstdc++ (GCC 4.9.4) std::string _Rep dispose clone -- never FUNCTION.
 // ADDRESS: FIRMWAREEXE 0x00032a24

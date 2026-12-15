@@ -17,17 +17,20 @@
 // -O0 -std=gnu++11 -fno-exceptions. Third-party LIBRARY code, not
 // first-party FUNCTION. Keep separate from first-party -O2 app TUs
 // and from sibling lib_batch7/9_jsoncpp.cpp flag clusters.
-// LIBRARY audit (re-verified 2026-12-14): toml binds 43 file= rows
-// to this TU (all kind=LIBRARY, -O0 flags above). `rebrew match-lib
-// --source-dir <this file> --cflags <flags above> --dry-run` reports
-// 59 matched (6 EXACT, 53 RELOC, 2110 B) incl. the 4 InRange
-// instantiations at file tail -- i.e. 12 emitted weak std::
-// instantiations beyond the 43 bound + 4 InRange rows have no toml
-// file= row yet: _Rb_tree_iterator/_Rb_tree_node/__aligned_buffer
-// for pair<CZString,Value> @0x2b2764/0x2b279c/0x2b27c0/0x2b32a4/
-// 0x2b3ddc/0x2b4e68, stack/deque for Value @0x2bcf60/0x2bd830/
-// 0x2bd864/0x2bdd44/0x2bf234/0x2bffc0/0x2c0368 (except
-// _ZSt16__deque_buf_sizej @0x2bc960, LIBRARY libstdc++). They are
+// LIBRARY audit (re-verified 2026-12-15): toml binds 43 file= rows
+// to this TU (all kind=LIBRARY, -O0 flags above); full toml VAs for
+// this TU exceed the 39 ADDRESS anchors here by the 4 InRange rows
+// at file tail. `rebrew match-lib --source-dir <this file>
+// --cflags <flags above> --dry-run` reports 59 matched (6 EXACT,
+// 53 RELOC, 2110 B) incl. those 4 InRange -- i.e. 12 emitted weak
+// std:: instantiations have no toml row yet (the 43 bound rows are
+// already LIBRARY, sourceless or file-bound; only the 12 weak
+// helpers below lack any row): _Rb_tree_iterator/_Rb_tree_node/
+// __aligned_buffer for pair<CZString,Value> @0x2b2764/0x2b279c/
+// 0x2b27c0/0x2b32a4/0x2b3ddc/0x2b4e68, stack/deque for Value
+// @0x2bcf60/0x2bd830/0x2bd864/0x2bdd44/0x2bf234/0x2bffc0/0x2c0368
+// (except _ZSt16__deque_buf_sizej @0x2bc960, already LIBRARY
+// libstdc++ sourceless). They are
 // LIBRARY, never FUNCTION; `match-lib --apply` without --cflags
 // spuriously reports 0 matched (project default is -O2), so always
 // pass the -O0 cluster flags. Register in the toml-owning lane;

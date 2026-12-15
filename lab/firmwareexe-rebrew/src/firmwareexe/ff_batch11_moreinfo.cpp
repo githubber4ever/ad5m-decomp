@@ -46,14 +46,14 @@
 // (and rehome requires the destination file to define each moved
 // VA, so the split is a rebind-plus-move, not a rebind alone).
 // Moc bodies stay in moc_*.cpp TUs. Never merge -O0 ffsdk/OSS TUs.
-// Attribution note (2026-12-14): slot_xyTest 0x0008f530 +
+// Attribution note (re-verified 2026-12-15): slot_xyTest 0x0008f530 +
 // slot_zTest 0x0008f878 carry ADDRESS+SYMBOL anchors below and
 // verify RELOC (216B each) in this TU, but their rebrew-functions.toml
-// rows still have no file=/kind binding (orphans); `rebrew source
+// rows still have no file=/kind binding (verification-only orphans:
+// only size/cflags/status + verification, kind=None); `rebrew source
 // rehome` refuses them with "no function row at
-// FIRMWAREEXE.0x8f530" (their rows hold only size/cflags/status +
-// verification, no function row to rehome), so the binding needs a
-// rebrew-tooling fix, not a hand-edited toml change. All bound
+// FIRMWAREEXE.0x8f530" (no function row to rehome), so the binding
+// needs a rebrew-tooling fix, not a hand-edited toml change. All bound
 // rows here stay first-party FUNCTION (MoreInfo/MachineInfo app
 // code), never LIBRARY -- the two orphans included: slot_xyTest/
 // slot_zTest are FlashForge app slots (0x0008f530/0x0008f878, 216 B
