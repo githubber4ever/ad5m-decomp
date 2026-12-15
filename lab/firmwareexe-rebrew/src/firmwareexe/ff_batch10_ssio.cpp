@@ -379,11 +379,15 @@ const std::map<std::string, ssio::message::ptr> &ssio::object_message::get_map()
 // sizes per create/alloc evidence in header; _v at +0x08 in each
 // derived class (ldrd/adds evidence above). Stock derived vtables
 // are 52B each (_ZTVN4ssio11int_messageE et al. @0x3b6430.., sec15
-// .rodata, hdr{0,_ZTI} + slots D1,D0,get_bool,get_int,get_double,
-// get_string,get_binary,get_vector x2,get_map x2 after the two
-// header words); declaration order above emits exactly that order.
-// No _ZTVN4ssio7messageE in stock .symtab (base _ZTI @0x3b6090 8B
-// root sec15; derived _ZTI 12B sec15 base word = that address).
+// .rodata, .symtab/.rodata-verified for int_message: hdr{0,_ZTI@0x3b60a8}
+// + slots D1@0x16af9d,D0@0x16b00d,get_bool@0x16b129,get_int@0x16af75,
+// get_double@0x16af7d,get_string@0x16b0c9,get_binary@0x16b0a9,
+// get_vector()@0x16b089/get_vector()const@0x16b069,get_map()const@0x16b169,
+// get_map()@0x16b149 -- thumb-tagged words, .symtab VAs even);
+// declaration order above emits exactly that order.
+// No _ZTVN4ssio7messageE in stock .symtab (.symtab-verified absent;
+// base _ZTI @0x3b6090 8B root sec15, derived _ZTI 12B sec15 base
+// word = that address, e.g. int _ZTI@0x3b60a8 word2=0x3b6090).
 typedef char ssio_assert_message_size[(sizeof(message) == 8) ? 1 : -1];
 typedef char ssio_assert_int_size[(sizeof(int_message) == 16) ? 1 : -1];
 typedef char ssio_assert_double_size[(sizeof(double_message) == 16) ? 1 : -1];

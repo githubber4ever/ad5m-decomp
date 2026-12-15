@@ -80,10 +80,11 @@ public:
 
 class QObject {
 public:
-    // Stock Qt4 vtable head (_ZTV8Keyboard/_ZTV10DrawWidget, 264B
-    // .rodata): slot0 metaObject, slot1 qt_metacast, slot2
-    // qt_metacall, slot3 D1, slot4 D0. Declaring only ~QObject put
-    // D1/D0 in slots 0/1 and dropped the first three slots.
+    // Stock Qt4 vtable head (_ZTV8Keyboard @0x3d9ea8 264B sec15 /
+    // _ZTV10DrawWidget @0x3e6e38 264B sec15, .rodata-verified):
+    // slot0 metaObject, slot1 qt_metacast, slot2 qt_metacall,
+    // slot3 D1, slot4 D0. Declaring only ~QObject put D1/D0 in
+    // slots 0/1 and dropped the first three slots.
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
@@ -297,15 +298,17 @@ public:
     // _ZL27qt_meta_stringdata_Keyboard @0x3d9780 964B, data
     // _ZL21qt_meta_data_Keyboard @0x3d9b44 840B, extraData
     // _ZN8Keyboard25staticMetaObjectExtraDataE @0x3d9fb0 8B
-    // GLOBAL HIDDEN sec15 {0, qt_static_metacall @0x26a29c thumb}};
+    // GLOBAL HIDDEN sec15 {0, qt_static_metacall @0x26a29d thumb}
+    // (.rodata-verified word1 = 0x26a29d)};
     // _ZTI8Keyboard @0x3d9e98 12B sec15 base word+8 =
-    // _ZTI7QDialog @0x6a17f0 (12B sec26); data header (14 words):
-    // revision 6, classname 0, 39 methods at word 14, 2 signals
-    // (index 0 sendData(QString) flags 5, index 1 backDialog()
+    // _ZTI7QDialog @0x6a17f0 (12B sec26); data header (14 words,
+    // .rodata-verified): revision 6, classname 0, 39 methods at word 14,
+    // 2 signals (index 0 sendData(QString) flags 5, index 1 backDialog()
     // flags 5) -- activate() indices 0/1 below match. _ZTV8Keyboard
-    // @0x3d9ea8 264B sec15: slot0 metaObject @0x26a288, slot1
-    // qt_metacast @0x26a450, slot2 qt_metacall @0x26a47c, slot3 D1
-    // @0xe5858, slot4 D0 @0xe5a4c (thumb-tagged), matching the
+    // @0x3d9ea8 264B sec15 (.rodata-verified): slot0 metaObject
+    // @0x26a289, slot1 qt_metacast @0x26a451, slot2 qt_metacall
+    // @0x26a47d, slot3 D1 @0xe5859, slot4 D0 @0xe5a4d (thumb-tagged
+    // vtable words; .symtab VAs are even), matching the
     // QObject/QDialog virtual order declared above.
     static const QMetaObject staticMetaObject;
     // _ZN8Keyboard25staticMetaObjectExtraDataE @0x3d9fb0, 8B, as
@@ -408,6 +411,7 @@ typedef char kb_assert_instkeyboard[(sizeof(Keyboard::instKeyboard) == 4) ? 1 : 
 // QMetaObject 16B (super/stringdata/data/extradata, qobjectdefs.h
 // private d) = _ZN8Keyboard16staticMetaObjectE 16B @0x3d9770;
 // QObjectData metaObject +0x18 (q_ptr +0x04, parent +0x08).
+typedef char kb_assert_extradata[(sizeof(Keyboard::staticMetaObjectExtraData) == 8) ? 1 : -1];
 typedef char kb_assert_qmetaobject_size[(sizeof(QMetaObject) == 16) ? 1 : -1];
 typedef char kb_assert_qobjectdata_qptr[(offsetof(QObjectData, q_ptr) == 0x04) ? 1 : -1];
 typedef char kb_assert_qobjectdata_parent[(offsetof(QObjectData, parent) == 0x08) ? 1 : -1];

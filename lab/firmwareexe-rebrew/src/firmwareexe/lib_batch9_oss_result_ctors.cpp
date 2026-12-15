@@ -47,12 +47,14 @@
 namespace AlibabaCloud {
 namespace OSS {
 
-// Stock bases per _ZTI* (.data.rel.ro/.rodata): OssResult (8B root
-// _ZTI...9OssResultE @0x3c02ec sec15; _ZTV...9OssResultE @0x3c0498
-// 16B sec15 = hdr{0,_ZTI} + slots D1@0x1d0a04/D0@0x1d0d70) and
+// Stock bases per _ZTI* (.rodata sec15, .symtab/.rodata-verified):
+// OssResult (8B root _ZTI...9OssResultE @0x3c02ec;
+// _ZTV...9OssResultE @0x3c0498 16B = hdr{0,_ZTI@0x3c02ec} + slots
+// D1@0x1d0a05/D0@0x1d0d71 thumb-tagged, .symtab VAs even) and
 // OssObjectResult : OssResult (_ZTI...15OssObjectResultE @0x3c0314
-// 12B sec15, base _ZTI...9OssResultE; _ZTV @0x3c04a8 16B sec15 =
-// hdr{0,_ZTI} + D1@0x1d0cbc/D0@0x1d0ddc). Every Result below derives
+// 12B, base word2=_ZTI...9OssResultE@0x3c02ec; _ZTV @0x3c04a8 16B =
+// hdr{0,_ZTI@0x3c0314} + D1@0x1d0cbd/D0@0x1d0ddd thumb-tagged,
+// .rodata-verified words 0x1d0cbd/0x1d0ddd). Every Result below derives
 // from one of them (16B _ZTV, 12B _ZTI sec22 for the 40 derived
 // classes below / sec15 for the two bases above, _ZTI word2 = base
 // _ZTI -- symtab-verified here for all 42 derived Result classes

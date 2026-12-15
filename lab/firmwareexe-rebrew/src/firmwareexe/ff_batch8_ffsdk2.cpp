@@ -111,9 +111,11 @@ public:
         static const char *MotionModeMsg[8];
         void *m_a; // +0x04 (ctor @0x2723c4 zero-store; name unattested)
         void *m_b; // +0x08 (ctor @0x2723c4 zero-store; name unattested)
-        // Stock _ZTVN5ffsdk10CommServer12CommListenerE @0x60aad8, .rodata,
-        // 32B: [0, _ZTI, D1=0, D0=0, cmdReceived@0x2723f0,
-        // __cxa_pure_virtual, deviceEvent@0x27242c, cmd_default@0x272440].
+        // Stock _ZTVN5ffsdk10CommServer12CommListenerE @0x60aad8, .rodata
+        // sec15, 32B (.rodata-verified): [0, _ZTI@0x60ab18, D1=0, D0=0,
+        // cmdReceived@0x2723f1, __cxa_pure_virtual@0x314dc,
+        // deviceEvent@0x27242d, cmd_default@0x272441] (thumb-tagged
+        // words; .symtab VAs even).
         // Data-received callback is pure slot at vptr+0x0c, as
         // CommServer::notifyListener emits (adds vptr,#12; ldr [r3]).
         // Canonical layout in ff_batch8_ffsdk.cpp / ffsdk.cpp.
@@ -127,10 +129,12 @@ public:
                                 const std::string &cmd, std::string &rsp);
     };
 
-    // +0x00 vptr. Stock _ZTVN5ffsdk10CommServerE @0x60aac0, .rodata, 24B:
-    // [0, _ZTI@0x60aaf8, D1=0, D0=0, __cxa_pure_virtual, __cxa_pure_virtual].
+    // +0x00 vptr. Stock _ZTVN5ffsdk10CommServerE @0x60aac0, .rodata
+    // sec15, 24B (.rodata-verified):
+    // [0, _ZTI@0x60aaf8, D1=0, D0=0, __cxa_pure_virtual@0x314dc x2].
     // Slots 4/5 are pure start/stop, overridden by NetworkServer
-    // (_ZTVN5ffsdk13NetworkServerE @0x60b830: start@0x2790c4, stop@0x27917c).
+    // (_ZTVN5ffsdk13NetworkServerE @0x60b830 sec15 24B, .rodata-verified:
+    // D1@0x279029/start@0x2790c5/stop@0x27917d thumb-tagged).
     // CommServer ctor/D1 store vptr 0x60aac8 (2724fa/272542).
     CommMode m_mode;          // +0x04
     Mutex *m_mutex;           // +0x08
@@ -351,10 +355,13 @@ int ffsdk::Utils::createThread(unsigned long *tid, void *(*fn)(void *), void *ar
 // (never hand-edited). Kept VA-sorted here (see header).
 // ============================================================
 
-// Stock pthread entry is threadStatus (@0x2c9cb4, _Z12threadStatusPv):
-// CloudClient::run passes 0x2c9cb5 as start routine (0x2c7e8a movw/movt).
+// Stock pthread entry is threadStatus (@0x2c9cb5 thumb-tagged,
+// _Z12threadStatusPv 740B FUNC GLOBAL sec13 .symtab-verified):
+// CloudClient::run passes 0x2c9cb5 as start routine (0x2c7e8a
+// movw/movt, .rodata/instruction-verified; symtab VA is 0x2c9cb5).
 // cloudClientThreadFunc has no .symtab symbol; declare the real one.
-extern void *threadStatus(void *arg);
+// Typed pthread entry (not untyped void*): _Z12threadStatusPv.
+extern void *threadStatus(void *);
 
 // Canonical head in ff_batch8_cloud_upserver.cpp (NetworkManager* +0x00,
 // mutexes +0x38/+0xe0/+0xfc, callbacks from +0x114, m_thread +0x17c,

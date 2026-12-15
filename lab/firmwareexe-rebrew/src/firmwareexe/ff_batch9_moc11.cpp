@@ -72,9 +72,10 @@ struct QMetaObject {
 };
 
 // Stock Qt 4.8.6 QObject virtual order (_ZTV14GuiderQrencode
-// @0x3e6b88, 252B .rodata): [offset, _ZTI, metaObject(0x271b01),
-// qt_metacast(0x271b41), qt_metacall(0x271b6d), D1(0x23f509),
-// D0(0x23f6b1), ...]. Declaring only qt_metacall put it in slot 0
+// @0x3e6b88, 252B .rodata, .symtab-verified): [offset, _ZTI,
+// metaObject(0x271b01), qt_metacast(0x271b41), qt_metacall(0x271b6d),
+// D1(0x23f509), D0(0x23f6b1), ...] -- thumb-tagged vtable words
+// (odd VAs; .symtab VAs are even). Declaring only qt_metacall put it in slot 0
 // instead of slot 2 after metaObject/qt_metacast (cf.
 // ff_batch9_moc03.cpp/ff_batch9_moc05.cpp, same fix). No virtual
 // ~QObject here: declaring it makes GCC emit local UFD D1/D0 thunks
@@ -142,7 +143,9 @@ struct Ui_GuiderQrencode;
 // _ZN7QWidget16staticMetaObjectE (0x6a1820, 16B sec26 .bss),
 // stringdata/data below, extradata
 // _ZN14GuiderQrencode25staticMetaObjectExtraDataE @0x3e6c84 (8B
-// GLOBAL HIDDEN sec15: {0, qt_static_metacall @0x271b38 thumb}).
+// GLOBAL HIDDEN sec15: {0, qt_static_metacall @0x271b39 thumb},
+// .symtab/.rodata-verified word1 = 0x271b39; declared-only here,
+// canonical moc03 spelling is the [2] array below).
 // qt_meta_stringdata_GuiderQrencode @0x3e6a58 (109B) =
 // "GuiderQrencode\0on_back_clicked()\0on_out_clicked()\0
 // on_Next_clicked()\0on_drop_clicked()\0on_refresh_clicked()\0";
@@ -165,6 +168,9 @@ public:
     // (8B HIDDEN sec15). Declaration only: moc11 defines
     // qt_static_metacall/qt_metacall, not the moc table.
     static const QMetaObject staticMetaObject;
+    // 8B .rodata {0, qt_static_metacall} (moc03 canonical spelling;
+    // lone void* would type it 4B). Declared-only here.
+    static const void *const staticMetaObjectExtraData[2];
     // Singleton _ZN14GuiderQrencode18instGuiderQrencodeE @0x6a24f8, 4B
     // OBJECT GLOBAL sec26 (.bss) = GuiderQrencode* (symtab-verified;
     // declared in ff_batch11_dialogs.cpp/ff_batch11_mainwindow.cpp,
@@ -230,6 +236,7 @@ typedef char gq_assert_size[(sizeof(GuiderQrencode) == 0x18) ? 1 : -1];
 // @0x3e6a48, instGuiderQrencode 4B sec26 (.bss) @0x6a24f8.
 typedef char gq_assert_staticmetaobject[(sizeof(GuiderQrencode::staticMetaObject) == 16) ? 1 : -1];
 typedef char gq_assert_instguider[(sizeof(GuiderQrencode::instGuiderQrencode) == 4) ? 1 : -1];
+typedef char gq_assert_extra_data[(sizeof(GuiderQrencode::staticMetaObjectExtraData) == 8) ? 1 : -1];
 #endif
 // ================================================================
 // GuiderQrencode moc (2 bound functions: qt_static_metacall
