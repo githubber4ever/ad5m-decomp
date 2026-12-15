@@ -1,10 +1,11 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'print.cpp'
- * Total: 149 funcs (138,328 B), unmatched: 92 funcs
- * Sync note: filamentTotalCount below is now matched in
- * src/firmwareexe/print_ui.cpp (body @0x00138228, 296B RELOC via
- * explicit --va test; no toml row). Remaining entries stay
- * unmatched scaffolds; regenerate via `make import-firmwareexe-meta`
- * to refresh counts. */
+ * Total: 149 funcs (138,328 B), unmatched: 91 funcs
+ * Sync note: filamentTotalCount (@0x00138228, 296B) matched in
+ * src/firmwareexe/print_ui.cpp (RELOC via explicit --va test; no
+ * toml row), so dropped from this skeleton (same consolidation as
+ * moc_showFileList.cpp); remaining entries stay unmatched
+ * scaffolds; regenerate via `make import-firmwareexe-meta` to
+ * refresh counts. */
 
 // ADDRESS: 0x00037810
 // SYMBOL: _GLOBAL__sub_I__ZN5Print9instPrintE
@@ -173,10 +174,6 @@
 // ADDRESS: 0x001380b8
 // SYMBOL: _ZN5Print18doCoolLeftFanValueEf
 // DEMANGLED: Print::doCoolLeftFanValue(float)  (368 B)
-
-// ADDRESS: 0x00138228
-// SYMBOL: _ZN5Print18filamentTotalCountEf
-// DEMANGLED: Print::filamentTotalCount(float)  (296 B)
 
 // ADDRESS: 0x00138350
 // SYMBOL: _ZN5Print17closePrintPthreadEm
@@ -369,6 +366,7 @@
 // ADDRESS: 0x001506c0
 // SYMBOL: _ZN5QListI14EXCLUDE_OBJECTE6appendERKS0_
 // DEMANGLED: QList<EXCLUDE_OBJECT>::append(EXCLUDE_OBJECT const&)  (182 B)
+
 // ADDRESS: 0x001507f4
 // SYMBOL: _ZN5QListI14EXCLUDE_OBJECTE13detach_helperEi
 // DEMANGLED: QList<EXCLUDE_OBJECT>::detach_helper(int)  (180 B)
