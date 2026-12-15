@@ -46,6 +46,20 @@
 // adler32.c/crc32.c TUs, so merging into those files would break
 // flag compatibility; kept as the -O2-bound zlib pair TU.
 // Filename retained for rebrew binding stability.
+// Match-lib audit 2026-12-15 (dry-run): upstream third_party/zlib
+// --flag-grid wins -O3 (29 matches, 15392B, incl. get_crc_table
+// 0x2a3548/adler32 0x2a6518 RELOC at -O3 too); the two rows bound
+// here stay -O2 LIBRARY per toml (both RELOC-verified by
+// rebrew test on this file) -- do not retag flags here.
+// Toolchain archives dry-runs same day: libstdc++.a 5 matches
+// (all already LIBRARY-bound, incl. _M_dispose .part.2/.part.3
+// 0x33054/0x33184, _Sp_counted_base 0x42fec, ctype do_widen/
+// do_narrow -- latter two note="Qt 4.8.6" in toml, sourceless
+// weak rows, not this TU); libgcc.a 0; libc_nonshared.a 5
+// (__libc_csu_init/fini, __stat/__fstat/stat64 @0x3975d0..)
+// have no toml entry yet -- recording them needs
+// match-lib --apply (writes rebrew-functions.toml, outside
+// this lane's writable scope), not a hand edit here.
 
 extern unsigned long adler32_z(unsigned long adler, const unsigned char *buf, size_t len);
 

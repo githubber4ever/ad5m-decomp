@@ -90,7 +90,7 @@ PrinterStatus::~PrinterStatus() {}
 // spells the nested copy sb0/sb4/sb8/sbc/pi_u0..pi_u14/sfc/s100 at
 // printingInfo+0 == AppPostStatus+0xb0). Member names s*/u* are
 // offset names only: no metaObject/json-key evidence for a semantic
-// rename (thumUrl excepted, AppClient-init @ff_batch10_net_cloud:620).
+// rename (thumUrl excepted, AppClient-init @ff_batch10_net_cloud:704).
 // sizeof 0x54, s4 at +0x4c. Pin layout so a future rename cannot
 // silently shift the dtor string-member set (6 strings).
 struct AppPrintingInfo {

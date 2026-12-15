@@ -21,7 +21,7 @@
 
 namespace ffsdk {
 
-// Canonical layout (ffsdk.cpp:204): sole member is pthread_mutex_t,
+// Canonical layout (ffsdk.cpp:295): sole member is pthread_mutex_t,
 // 24B on ARM32 (matches Singleton<FanRunInfo>::m_mutex symtab sz24
 // @0x6a189c below). Decl-only here: instance() uses the address only.
 class Mutex {

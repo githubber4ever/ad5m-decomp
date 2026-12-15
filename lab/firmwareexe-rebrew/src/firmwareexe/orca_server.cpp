@@ -141,7 +141,7 @@ public:
 };
 
 namespace ffsdk {
-// Canonical layout per ffsdk.cpp:162: one pthread_mutex_t (0x18 on
+// Canonical layout per ffsdk.cpp:295: one pthread_mutex_t (0x18 on
 // ARM32). Replaces opaque pad[0x24] (no member follows m_progressMutex
 // in OrcaServer, so +0x21c and every lock offset are unchanged).
 class Mutex {
