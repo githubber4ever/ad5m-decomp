@@ -51,8 +51,8 @@ FLAGS = ['-O2', '-marm', '-march=armv7-a', '-mtune=cortex-a9', '-ffreestanding',
          '-fno-builtin', '-fno-unwind-tables', '-ffunction-sections', '-fno-section-anchors']
 
 
-@unittest.skipUnless(_has_binutils(CROSS) and shutil.which('qemu-arm'),
-                     'pinned Linaro 5.3.1 and qemu-arm required')
+@unittest.skipUnless(_has_binutils(CROSS) and shutil.which('qemu-arm') and shutil.which('patch'),
+                     'pinned Linaro 5.3.1, qemu-arm, and patch required')
 class StandbyRegulatorTests(unittest.TestCase):
     def test_connected_block_tables_voltage_enable_and_stack(self):
         with tempfile.TemporaryDirectory() as folder:
