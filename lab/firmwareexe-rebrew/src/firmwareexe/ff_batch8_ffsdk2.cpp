@@ -85,6 +85,21 @@ public:
 
     class CommListener {
     public:
+        // Class-statics (.symtab OBJECT GLOBAL sec25 .data, 32B =
+        // 8 x const char* each): MachineStatusMsg
+        // _ZN5ffsdk10CommServer12CommListener16MachineStatusMsgE
+        // @0x6a07c0 / MotionModeMsg
+        // _ZN5ffsdk10CommServer12CommListener13MotionModeMsgE
+        // @0x6a07e0 (declared-only here; sole definition canonical
+        // TU; canonical header ffsdk_CommServer_CommListener.h).
+        // Instance words m_a +0x04 / m_b +0x08 per ctor @0x2723c4
+        // zero-stores (sizeof 0x0c); names unattested, kept opaque.
+        // Declared-only members: no access in this TU, no codegen
+        // change (CommServer holds only CommListener*).
+        static const char *MachineStatusMsg[8];
+        static const char *MotionModeMsg[8];
+        void *m_a; // +0x04 (ctor @0x2723c4 zero-store; name unattested)
+        void *m_b; // +0x08 (ctor @0x2723c4 zero-store; name unattested)
         // Stock _ZTVN5ffsdk10CommServer12CommListenerE @0x60aad8, .rodata,
         // 32B: [0, _ZTI, D1=0, D0=0, cmdReceived@0x2723f0,
         // __cxa_pure_virtual, deviceEvent@0x27242c, cmd_default@0x272440].
@@ -129,6 +144,11 @@ typedef char ffsdk2_assert_commserver_mode[(offsetof(CommServer, m_mode) == 0x04
 typedef char ffsdk2_assert_commserver_mutex[(offsetof(CommServer, m_mutex) == 0x08) ? 1 : -1];
 typedef char ffsdk2_assert_commserver_listener[(offsetof(CommServer, m_listener) == 0x0c) ? 1 : -1];
 typedef char ffsdk2_assert_commserver_size[(sizeof(CommServer) == 0x10) ? 1 : -1];
+// CommListener .data statics (stock symtab): 32B each (8 x 4B ptr),
+// instance sizeof 0x0c (vptr + m_a/m_b, ctor @0x2723c4).
+typedef char ffsdk2_assert_commListener_machinestatus_size[(sizeof(CommServer::CommListener::MachineStatusMsg) == 32) ? 1 : -1];
+typedef char ffsdk2_assert_commListener_motionmode_size[(sizeof(CommServer::CommListener::MotionModeMsg) == 32) ? 1 : -1];
+typedef char ffsdk2_assert_commListener_size[(sizeof(CommServer::CommListener) == 0x0c && offsetof(CommServer::CommListener, m_a) == 0x04 && offsetof(CommServer::CommListener, m_b) == 0x08) ? 1 : -1];
 
 // Consolidated declaration block: every ffsdk:: class in this TU
 // is declared here, before the first body, so bodies below read

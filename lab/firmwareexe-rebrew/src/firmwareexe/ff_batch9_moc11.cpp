@@ -171,18 +171,28 @@ public:
     void on_refresh_clicked();
     // Canonical non-moc decls (include/classes/GuiderQrencode.h;
     // symtab methods 0x23f3..0x2426): declared-only here, bodies
-    // stay in app TUs; codegen-neutral for qt_static_metacall.*
-    void base64Encode();
-    void rsaEncrypt(std::string plain);
+    // stay in app TUs; codegen-neutral for qt_static_metacall.*.
+    // Signatures are symtab-verified (former `void base64Encode()`,
+    // `rsaEncrypt(std::string)`, `convertToGrayImage(QImage)`,
+    // `showUserName()/showUserThum()` mangled to symbols absent
+    // from firmwareExe, and `clearUserThum()/showNoNetwork()` are
+    // QrencodeApp methods (_ZN11QrencodeApp13clearUserThumEv
+    // @0x1aa808 / _ZN11QrencodeApp13showNoNetworkEv @0x1aab10, no
+    // GuiderQrencode symbol), so those two phantom decls are gone.
+    // base64Encode _ZN14GuiderQrencode12base64EncodeEPKhj
+    // @0x23fcf8, rsaEncrypt _ZN14GuiderQrencode10rsaEncryptESsRSs
+    // @0x241464, convertToGrayImage
+    // _ZN14GuiderQrencode18convertToGrayImageERK6QImage @0x24066c,
+    // showUserName(bool) @0x240068 / showUserThum(bool) @0x2407c8.
     class QImage;
-    QImage convertToGrayImage(QImage src);
+    QImage convertToGrayImage(const QImage &src);
+    void base64Encode(const unsigned char *bytes_to_encode, unsigned int in_len);
+    void rsaEncrypt(std::string plain, std::string &encrypted);
     void createQrencode();
     void showExistOut();
-    void showUserName();
-    void showUserThum();
-    void clearUserThum();
+    void showUserName(bool show);
+    void showUserThum(bool show);
     void showAccountPage();
-    void showNoNetwork();
     void registerTimeOut();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
