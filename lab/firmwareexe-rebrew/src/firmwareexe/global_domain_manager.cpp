@@ -142,7 +142,7 @@ static inline uint64_t nowMs() {
 // 0x001df064 carries no file/name binding (partial row); getDomains is
 // defined below but has no metadata row (SKIPPED, no SIZE) and
 // mismatches stock under the canonical Qt cflags (352B vs 306B);
-// stop below likewise unbound, mismatches (728B vs 452B stock);
+// stop below likewise unbound, mismatches (514B vs 452B stock);
 // other sibling GDM methods stay bound in sibling net-cloud TUs
 // and moc_* TUs.
 // Consolidation re-probed 2026-12-14 (rebrew 6.154.0, this lane):
@@ -272,12 +272,16 @@ GlobalDomainManager::GlobalDomainManager(QObject *parent)
 // getDomains @0x001dee90 (306B stock): no rebrew-functions.toml row, so
 // no ADDRESS anchor (anchoring an unbound VA yields invalid size 0 /
 // SKIP). Body compiles to 352B under the canonical Qt cflags
-// (QMutexLocker + return m_domains; stock cleanup shares one
-// unlockInline() chain, this TU duplicates the fast-path unlock per
-// string EH pad). Re-probed 2026-12-14: manual lock/unlock = 192B,
-// -fno-exceptions = 190B, scoped-locker = 276B; none matches 306B, so
-// the locker/return shape stays as-is until the stock TU's exact
-// cleanup sharing is reproduced.
+// (QMutexLocker + return m_domains; 198/306 bytes match, prefix
+// identical). Exact remaining delta (re-probed this run): stock
+// destroys the temp strings with an inline atomic _M_dispose loop
+// (ldrex/strex) and shares one unlockInline cleanup pad; candidate
+// calls out-of-line _ZNSs4_Rep10_M_disposeERKSaIcE.part.0 per string
+// and duplicates the fast-path unlock per EH pad (+46B). Same
+// blocker as Config::initLogConfig @0x000ed67c: inlining _M_dispose
+// (budget>=12) regresses sibling rows, so the locker/return shape
+// stays as-is. Manual lock/unlock = 192B, -fno-exceptions = 190B,
+// scoped-locker = 276B; none matches 306B.
 region_domains GlobalDomainManager::getDomains()
 {
     QMutexLocker locker(&m_mutex);
@@ -345,11 +349,13 @@ uint64_t GlobalDomainManager::nextFailBackoffMs()
 // stop @0x001df960 (452B stock): no rebrew-functions.toml row, so no
 // ADDRESS anchor. Shape verified against stock disasm 2026-12-14:
 // m_stop(+8)=1, pthread_join(m_thread(+12),0) if nonzero (then zeroed),
-// m_threadStarted(+16)=0, then qDebug() << "stop" << 141 and
-// qDebug() << "global domain thread stopped" (literals @0x3c3cf0 /
-// @0x3c3dc0, no trailing period). Body still SIZE_MISMATCHes stock
-// under the canonical Qt cflags (728B vs 452B); the excess is the
-// stub QDebug/QString inline machinery in this TU, not the logic.
+// m_threadStarted(+16)=0, then ONE qDebug() chain
+// << "stop" << 141 << "global domain thread stopped" (single stream
+// alloc; literals @0x3c3cf0 / moved via movw/movt of @0x3c3dc0, no
+// trailing period). Two separate qDebug() statements double the
+// QDebug/QString inline machinery (728B vs 452B); the single chain
+// drops the candidate to 514B, leaving only the EH-pad
+// _M_dispose/QMutexUnlock sharing gap (see getDomains note above).
 void GlobalDomainManager::stop()
 {
     pthread_t th = m_thread;
@@ -359,8 +365,7 @@ void GlobalDomainManager::stop()
         m_thread = 0;
     }
     m_threadStarted = false;
-    qDebug() << "stop" << 141;
-    qDebug() << "global domain thread stopped";
+    qDebug() << "stop" << 141 << "global domain thread stopped";
 }
 
 // Staged consolidation 2026-12-14: ~GlobalDomainManager @0x001dfb24
