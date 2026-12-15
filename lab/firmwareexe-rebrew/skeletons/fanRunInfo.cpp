@@ -9,6 +9,6 @@
  * @0x184b8c EXACT (flashforge_ui.cpp). Do not fold them into one TU
  * without toml rehome writes (outside this lane). */
 
-// ADDRESS: 0x00037f14
+// ADDRESS: FIRMWAREEXE 0x00037f14
 // SYMBOL: _GLOBAL__sub_I__ZN10FanRunInfoC2Ev
 // DEMANGLED: _GLOBAL__sub_I__ZN10FanRunInfoC2Ev  (54 B)

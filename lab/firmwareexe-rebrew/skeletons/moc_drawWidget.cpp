@@ -10,6 +10,6 @@
  * Class layout: include/classes/DrawWidget.h. Keep skeleton: it
  * documents the generated moc TU boundary, not a missing class TU. */
 
-// ADDRESS: 0x0003a9d4
+// ADDRESS: FIRMWAREEXE 0x0003a9d4
 // SYMBOL: _GLOBAL__sub_I__ZN10DrawWidget18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 // DEMANGLED: _GLOBAL__sub_I__ZN10DrawWidget18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv  (148 B)
