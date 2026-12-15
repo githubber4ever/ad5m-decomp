@@ -851,6 +851,10 @@ class ConsolidationPlan:
     sourceless_library: list[ConsolidationEntry]
     conflicts: list[str]
     entries: list[ConsolidationEntry] = field(default_factory=list)
+    # Bound functions in the same source file(s) this plan moves from,
+    # attributed to other original TUs. Non-empty means a whole-file
+    # ``--from`` rehome would retarget foreign rows too; per-VA only.
+    foreign_in_source: list[ConsolidationEntry] = field(default_factory=list)
 
 
 def _entry_for(fn: TUFunction, va_file: dict[int, SourceBinding],
@@ -962,13 +966,28 @@ def build_consolidation_plans(
             conflicts=conflicts, entries=entries,
         ))
     plans.sort(key=lambda p: (-len(p.movable), -p.matched_count, p.original_tu))
+    # A batch file routinely hosts several original TUs (e.g.
+    # ff_batch9_free_funcs.cpp holds qrc_language + SerialObject +
+    # popen fragments). ``rehome --from`` retargets *every* row naming
+    # the file, so it is safe only when no other plan's matched rows
+    # live there. Record foreign rows on each plan; rehome_commands
+    # falls back to per-VA specs when any are present.
+    all_entries = [e for p in plans for e in p.entries]
+    for p in plans:
+        srcs = {e.current_file for e in p.movable if e.current_file}
+        if srcs:
+            p.foreign_in_source = [
+                e for e in all_entries
+                if e.va not in {m.va for m in p.entries} and e.current_file in srcs
+            ]
     return plans
 
 
 def rehome_commands(plan: ConsolidationPlan, src_dir: Path | None) -> list[str]:
     """Exact ``rebrew source rehome`` invocations for one plan's movable set."""
     movable_from = sorted({e.current_file for e in plan.movable})
-    if src_dir is not None and len(movable_from) == 1 and plan.already_home == []:
+    if (src_dir is not None and len(movable_from) == 1 and plan.already_home == []
+            and not plan.foreign_in_source):
         old = movable_from[0]
         leftover = sum(1 for e in plan.entries if e.current_file == old and e not in plan.movable)
         if leftover == 0:
@@ -1030,6 +1049,8 @@ def plan_to_dict(plan: ConsolidationPlan, src_dir: Path | None) -> dict[str, Any
         "already_home_count": len(plan.already_home),
         "unbound_count": len(plan.unbound),
         "sourceless_library_count": len(plan.sourceless_library),
+        "foreign_in_source_count": len(plan.foreign_in_source),
+        "foreign_in_source_vas": [f"0x{e.va:08x}" for e in plan.foreign_in_source],
         "conflicts": plan.conflicts,
         "flag_warnings": (
             [f"{len(plan.cflags_variants)} normalised cflags variants at one opt level "
@@ -1066,6 +1087,8 @@ def emit_consolidation_markdown(plans: list[ConsolidationPlan], src_dir: Path | 
         )
         lines.append(f"- opt levels: {p.opt_levels}")
         lines.append(f"- sources: {p.sources}")
+        if p.foreign_in_source:
+            lines.append(f"- FOREIGN IN SOURCE: {len(p.foreign_in_source)} matched row(s) from other TUs share the move-from file(s); per-VA rehome only (whole-file --from would retarget them)")
         for c in p.conflicts:
             lines.append(f"- CONFLICT: {c}")
         if len(p.cflags_variants) > 1 and len(p.opt_levels) == 1 and not p.conflicts:

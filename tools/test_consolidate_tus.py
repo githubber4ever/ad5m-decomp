@@ -248,6 +248,31 @@ class TestBuildPlans:
         ]
         assert mod.verification_commands(p)[-1] == "rebrew test --all --no-promote"
 
+    def test_shared_source_file_forbids_whole_file_rehome(self):
+        # ff_batch9_free_funcs.cpp (real tree) hosts qrc_language +
+        # SerialObject + popen fragments: --from would retarget the
+        # foreign rows too, so both plans must stay per-VA.
+        tus = [_tu("qrc_language.cpp", [_fn(0x1000, 0x10, "a"), _fn(0x1010, 0x10, "b")]),
+               _tu("SerialObject.cpp", [_fn(0x2000, 0x10, "c")])]
+        bindings = self._bindings({0x1000: "ff_batch9_free_funcs.cpp",
+                                   0x1010: "ff_batch9_free_funcs.cpp",
+                                   0x2000: "ff_batch9_free_funcs.cpp"})
+        rows = {va: {"cflags": O2} for va in bindings}
+        plans = mod.build_consolidation_plans(tus, bindings, rows, src_dir=Path("src"))
+        by_target = {p.target_file: p for p in plans}
+        assert [e.va for e in by_target["qrc_language.cpp"].foreign_in_source] == [0x2000]
+        assert [e.va for e in by_target["serialobject.cpp"].foreign_in_source] == [0x1000, 0x1010]
+        for p in plans:
+            cmds = mod.rehome_commands(p, Path("src"))
+            assert cmds and all("--from" not in c for c in cmds)
+            assert len(cmds) == len(p.movable)
+        d = mod.plan_to_dict(by_target["qrc_language.cpp"], Path("src"))
+        assert d["foreign_in_source_count"] == 1 and d["foreign_in_source_vas"] == ["0x00002000"]
+        assert "FOREIGN IN SOURCE" in mod.emit_consolidation_markdown(plans, Path("src"))
+        # Executing both plans per-VA empties the shared file; the
+        # estimate is right, only the whole-file shortcut was unsafe.
+        assert mod.summarize_plans(plans)["files_emptied_conflict_free"] == ["ff_batch9_free_funcs.cpp"]
+
     def test_summarize_reduction_only_conflict_free(self):
         good = _tu("a.cpp", [_fn(0x1000, 0x10, "a")])
         bad = _tu("b.cpp", [_fn(0x2000, 0x10, "b")])
