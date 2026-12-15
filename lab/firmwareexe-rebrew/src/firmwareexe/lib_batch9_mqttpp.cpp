@@ -37,16 +37,39 @@
 // -I third_party/paho.mqtt.c/src, emitting the same setters
 // (connect_options set_http/https_proxy, create_options C1Eii at
 // +0x24, ssl_options set_trust_store/ca_path); upstream spells
-// ca_path (see set_ca_path below), and `rebrew match-lib
-// --source-dir third_party/paho.mqtt.cpp` reports 0 compiled/50
-// failed without those -I paths, so no count claim rests on it.
+// ca_path (see set_ca_path below). Re-verified 2026-12-15
+// (rebrew match-lib --dry-run, Linaro 4.9.4): without those -I
+// paths the whole-tree probe still reports 0 compiled/50 failed,
+// but per-file probes with both -I paths compile clean
+// (string_collection.cpp: 1 compiled/0 failed, 6 RELOC;
+// connect_options.cpp -O2 gnu++11: 17 matched incl. the
+// set_http/https_proxy setters; ssl_options.cpp: 7 matched incl.
+// set_trust_store et al.; properties.cpp compiled but emitted no
+// properties::* match -- its copy/move assignments are inline in
+// mqtt/properties.h, so the out-of-line stock bodies @0x37b1b0/
+// @0x37b1d8 below come from this TU, not a properties.cpp sweep).
+// create_options.cpp compiled with 0 matched at -O2 gnu++11
+// (C1Eii match rests on this TU's row below). No count claim
+// rests on a sourceless sweep; all 6 string_collection matches
+// are already LIBRARY rows in rebrew-functions.toml.
 // Whole-file test compiles this TU once per stored-cflags group; the
 // properties copy/move assignments (@0x0037b1b0 -fPIC / @0x0037b1d8
 // -fno-exceptions) are bound here in rebrew-functions.toml as
 // kind="FUNCTION" rows (bogus symbols, no mangled name) with the
 // stored flags noted at each body, verified RELOC via this file's
 // test; retagging them LIBRARY needs the toml owner (rebrew has no
-// retag command) -- do not cite them as LIBRARY rows. C++11-only
+// retag command) -- do not cite them as LIBRARY rows. Re-checked
+// 2026-12-15: `rebrew library bind-source` refuses .cpp sources
+// ("requires a supported C symbol and .c source") and
+// `rebrew source binding rebind` refuses this TU ("outside the
+// target/shared source discovery roots"), so no CLI path retags
+// them from this TU today; a retire alone (probe-verified) would
+// orphan two RELOC-verified bodies without earning a LIBRARY
+// verdict, so both rows stay FUNCTION until a C++-capable rebind
+// lands. Their upstream identity is not in doubt: native symbols
+// _ZN4mqtt10propertiesaSERKS0_/_ZN4mqtt10propertiesaSEOS0_
+// (nm -S firmwareExe @0x37b1b1/0x37b1d9) are the inline bodies in
+// third_party/paho.mqtt.cpp/src/mqtt/properties.h:312/324. C++11-only
 // syntax below is still guarded
 // (#if __cplusplus >= 201103L): under canonical -std=gnu++11 every
 // row takes the C++11 branch unchanged, while a default-std
