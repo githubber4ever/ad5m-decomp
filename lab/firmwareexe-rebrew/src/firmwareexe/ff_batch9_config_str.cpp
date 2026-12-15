@@ -126,7 +126,7 @@ public:
     // 298B denominator -- the .symtab size is 316B, so the row
     // is understated by 18B in the test harness view).
     // initLogConfig (62 vs 148B) and
-    // set/getOffsetBuild (33/35 vs 350/310B) remain
+    // set/getOffsetBuild (41/30 vs 368/326B) remain
     // SIZE_MISMATCH orphan rows: stock inlines the
     // std::string/QDebug temporaries' dtors in the mainline
     // but calls them out-of-line in EH landings, a split no
@@ -172,7 +172,7 @@ public:
 
 class QDebug {
     struct Stream {
-        __attribute__((always_inline)) Stream(QtMsgType t) : ts(&buffer, QIODevice::WriteOnly), ref(1), type(t), space(true), message_output(true) {}
+        Stream(QtMsgType t) : ts(&buffer, QIODevice::WriteOnly), ref(1), type(t), space(true), message_output(true) {}
         QTextStream ts;
         QString buffer;
         int ref;

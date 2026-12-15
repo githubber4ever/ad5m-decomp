@@ -94,6 +94,8 @@ int main(void) {
     static const unsigned masks[] = {0xf2063333, 0xe486cccc, 0xe9069999, 0xed866666,
                                      0xf2063333, 0xf5860000, 0xf2063333, 0xf2063333};
     struct sigaction action = {0};
+    /* dram.S helpers read words +60/+64 (tpr5_6) and +92 (modulation/pll;
+     * parameters[23] here) — only indices 15/16/23 are written below. */
     uint32_t saved[106], parameters[60] = {0};
     unsigned trial, i, lane, index, value, mode, flag, polls;
     for (i = 0; i < 4; ++i)
