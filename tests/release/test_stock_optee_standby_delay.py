@@ -13,8 +13,13 @@ SOURCE = ROOT / 'vendor/optee/standby-src'
 
 
 def _find_cross():
+    # Sibling standby tests probe both vendor/ and build/ installs
+    # (cf. test_stock_optee_standby_clock); vendor-only here would
+    # silently skip where only build/toolchains has the pinned set.
     pinned = ('vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-'
               'gnueabi/bin/arm-linux-gnueabi-')
+    pinned_build = ('build/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-'
+                    'gnueabi/bin/arm-linux-gnueabi-')
     # Honour $VAR/~ in CROSS_COMPILE like sibling standby tests
     # (e.g. "$TC/arm-", "~/tc/arm-"); a literal "$TC/..." prefix never
     # resolves via shutil.which/Path.is_file and would silently fall
@@ -28,7 +33,7 @@ def _find_cross():
     # instead of winning here and skipping the whole test.
     if env and all(shutil.which(env + t) for t in ('gcc', 'objcopy', 'readelf')):
         return env
-    candidates = [env, str(ROOT / pinned)]
+    candidates = [env, str(ROOT / pinned), str(ROOT / pinned_build)]
     # Worktrees share toolchains via primary checkout (cf. tools/setup.sh PRIMARY_ROOT).
     try:
         common = subprocess.check_output(
@@ -41,6 +46,7 @@ def _find_cross():
         if not common_path.is_absolute():
             common_path = ROOT / common_path
         candidates.append(str(common_path.resolve().parent / pinned))
+        candidates.append(str(common_path.resolve().parent / pinned_build))
     for prefix in candidates:
         if prefix and all(Path(prefix + t).is_file() for t in ('gcc', 'objcopy', 'readelf')):
             return prefix
