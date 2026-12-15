@@ -67,6 +67,9 @@ public:
     virtual void disconnect(void *, iaction_listener &);
     virtual token *get_pending_delivery_token(int) const;
     virtual std::vector<delivery_token> get_pending_delivery_tokens() const;
+    // Stock vtable slot 15 is get_client_id (@0x375b28), slot 16 is
+    // get_server_uri (@0x375af8); declaration order must match so
+    // virtual dispatch through async_client calls the right body.
     virtual std::string get_client_id() const;
     virtual std::string get_server_uri() const;
     virtual bool is_connected() const;
@@ -81,8 +84,11 @@ public:
     virtual void disable_callbacks();
     virtual void subscribe(const std::string &, int, const subscribe_options &, const properties &);
     virtual void subscribe(const std::string &, int, void *, iaction_listener &, const subscribe_options &, const properties &);
-    virtual void subscribe(std::shared_ptr<const string_collection>, const std::vector<int> &, std::shared_ptr<const std::vector<subscribe_options>>, const properties &);
-    virtual void subscribe(std::shared_ptr<const string_collection>, const std::vector<int> &, void *, iaction_listener &, std::shared_ptr<const std::vector<subscribe_options>>, const properties &);
+    // Stock slots 29/30 take the options by const-ref
+    // (RKSt6vector<subscribe_options>), not shared_ptr; see the
+    // mangled names in the VA list below (@0x374004 / @0x373b70).
+    virtual void subscribe(std::shared_ptr<const string_collection>, const std::vector<int> &, const std::vector<subscribe_options> &, const properties &);
+    virtual void subscribe(std::shared_ptr<const string_collection>, const std::vector<int> &, void *, iaction_listener &, const std::vector<subscribe_options> &, const properties &);
     virtual void unsubscribe(const std::string &, const properties &);
     virtual void unsubscribe(std::shared_ptr<const string_collection>, const properties &);
     virtual void unsubscribe(std::shared_ptr<const string_collection>, void *, iaction_listener &, const properties &);
