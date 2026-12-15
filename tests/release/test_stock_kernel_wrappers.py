@@ -10,6 +10,10 @@ import tempfile
 import unittest
 
 SCRIPT = Path(__file__).resolve().parents[2] / 'tools/build/stock-kernel-wrappers.py'
+import shutil as _shutil
+BASH = _shutil.which('bash')
+if BASH is None:
+    raise unittest.SkipTest('bash not found on PATH; cannot run build-bsp-kernel-stock.sh checks')
 SPEC = importlib.util.spec_from_file_location('stock_kernel_wrappers', SCRIPT)
 WRAPPERS = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(WRAPPERS)
@@ -77,7 +81,7 @@ class KernelWrappersTest(unittest.TestCase):
             # STOCK_UIMAGE, so a polluted caller env would mask the
             # message this test asserts (reproduced with
             # KERNEL_BUILD_ID_MODE=bogus / KERNEL_BUILD_ID=zz).
-            result = subprocess.run(['bash', str(script), *([str(dummy)] * 4), str(output)],
+            result = subprocess.run([BASH, str(script), *([str(dummy)] * 4), str(output)],
                                     env={**os.environ, 'STOCK_UIMAGE': value,
                                          'KERNEL_BUILD_ID_MODE': 'link',
                                          'KERNEL_BUILD_ID': '07002ca89d308edcf17b1bdca56d38bc46972263'},

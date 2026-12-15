@@ -14,7 +14,9 @@ def _has_binutils(prefix):
     # Test runs gcc/ld/objcopy/nm; gcc alone is not sufficient (a partial
     # toolchain install or gcc-only CROSS_COMPILE would fail mid-test
     # instead of skipping/falling back, cf. test_stock_optee_cpu_control).
-    return all(shutil.which(prefix + t) for t in ('gcc', 'ld', 'objcopy', 'nm'))
+    # Empty prefix must not pass: shutil.which('gcc') would find host x86
+    # tools and fail mid-test instead of skipping.
+    return bool(prefix) and all(shutil.which(prefix + t) for t in ('gcc', 'ld', 'objcopy', 'nm'))
 
 
 def _find_cross():

@@ -7,6 +7,10 @@ import tempfile
 import unittest
 
 SCRIPT = Path(__file__).resolve().parents[2] / 'tools/build/build-bsp-kernel-stock.sh'
+import shutil as _shutil
+BASH = _shutil.which('bash')
+if BASH is None:
+    raise unittest.SkipTest('bash not found on PATH; cannot run build-bsp-kernel-stock.sh checks')
 # Tests must always pass OUT explicitly: the script defaults OUT under the
 # repo when unset, so omitting it would write into the working tree.
 
@@ -19,7 +23,7 @@ class StockKernelTest(unittest.TestCase):
             reference = output / 'Image.stock'
             reference.write_bytes(b'original kernel reference')
             result = subprocess.run(
-                ['bash', str(SCRIPT), *([str(reference)] * 4)],
+                [BASH, str(SCRIPT), *([str(reference)] * 4)],
                 env={**os.environ, 'OUT': str(output)},
                 capture_output=True, text=True, timeout=30)
             self.assertNotEqual(result.returncode, 0)
@@ -38,7 +42,7 @@ class StockKernelTest(unittest.TestCase):
             alias = Path(tmp) / 'alias-output'
             alias.symlink_to(reference)
             result = subprocess.run(
-                ['bash', str(SCRIPT), *([str(reference)] * 4)],
+                [BASH, str(SCRIPT), *([str(reference)] * 4)],
                 env={**os.environ, 'OUT': str(alias)},
                 capture_output=True, text=True, timeout=30)
             self.assertNotEqual(result.returncode, 0)
@@ -55,7 +59,7 @@ class StockKernelTest(unittest.TestCase):
             dangling = Path(tmp) / 'dangling-output'
             dangling.symlink_to(Path(tmp) / 'missing-target')
             result = subprocess.run(
-                ['bash', str(SCRIPT), *([str(reference)] * 4)],
+                [BASH, str(SCRIPT), *([str(reference)] * 4)],
                 env={**os.environ, 'OUT': str(dangling)},
                 capture_output=True, text=True, timeout=30)
             self.assertNotEqual(result.returncode, 0)
