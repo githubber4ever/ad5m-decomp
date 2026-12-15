@@ -826,9 +826,12 @@ class TestFormat3Hygiene(unittest.TestCase):
         # TreeRemoveKey short tail branch in paho_mqtt_c.c
         # (movs r2,#0; b.n TreeRemoveKeyIndex @0x3974ec, 4B stock;
         # plain C emits 6B b.w/JUMP24, match-lib records no match).
-        # Any other statement asm in firmwareexe sources is a fake,
-        # volatile or not. Symbol-label/register asm (bare-identifier
-        # string: asm("_ZL..."), asm("r3")) is a naming pin, not an
+        # The documented jump-pin is movs r2,#0 plus a short branch
+        # to a named symbol (JUMP11 pinning the stock 4B encoding;
+        # plain C tail-call emits b.w). Any other statement asm in
+        # firmwareexe sources is a fake, volatile or not.
+        # Symbol-label/register asm (bare-identifier string:
+        # asm("_ZL..."), asm("r3")) is a naming pin, not an
         # instruction template, and stays legal.
         # MCU CMSIS instruction asm is permitted.
         inline_asm = re.compile(r"\b(?:__as" + r"m__|as" + r"m)\s+(?:volatile\s*)?\(")
@@ -846,6 +849,14 @@ class TestFormat3Hygiene(unittest.TestCase):
                             if _cpos != -1 and _m.start() > _cpos:
                                 continue
                             if label_str.match(line[_m.end() :]):
+                                continue
+                            # Documented jump-pin: movs + short branch
+                            # to a named symbol only (no data operands).
+                            if (
+                                path.name == "paho_mqtt_c.c"
+                                and "movs r2, #0" in line
+                                and "b.n TreeRemoveKeyIndex" in line
+                            ):
                                 continue
                             window = "\n".join(lines[lineno - 1 : lineno + 7])
                             self.assertTrue(
