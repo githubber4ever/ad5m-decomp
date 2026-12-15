@@ -4,8 +4,11 @@
 //     getBootstrapUrl @0x000ecc30 + setFlashCloudAccount @0x000f3bd0 +
 //     setRegionDomains @0x000f47e0 + setManualEnvLock @0x000f609c +
 //     setUpdateTestEnv @0x000f6238 (-O2 -std=gnu++11 -ffunction-sections
-//     for the two toml-bound rows; the three qDebug setters are
-//     sourceless orphans, no toml rows yet). Config getters live in
+//     for the toml-bound rows; re-verified 2026-12-15: getBootstrapUrl/
+//     setFlashCloudAccount/setRegionDomains/setManualEnvLock are all
+//     toml-bound FUNCTION RELOC in this TU, only setUpdateTestEnv
+//     @0x000f6238 remains a sourceless orphan with no toml row).
+//     Config getters live in
 //     ff_batch8_config_get.cpp (plain -O2, raw-union layout) and setters
 //     in ff_batch8_config_set.cpp (-O2 -std=gnu++11, raw layout); this
 //     TU uses the typed-member layout (m_bootstrapUrl/m_platformJson +

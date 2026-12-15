@@ -1,5 +1,12 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'jsoncpp.cpp'
- * Total: 1050 funcs (89,794 B), unmatched: 44 funcs */
+ * Total: 1050 funcs (89,794 B), unmatched: 44 funcs
+ * LIBRARY attribution (2026-12-15 audit): all 44 entries are
+ * AlibabaCloud::OSS::Json (vendored jsoncpp in aliyun-oss-cpp-sdk)
+ * LIBRARY bodies, never first-party FUNCTION. Upstream re-probe
+ * needs third_party/aliyun-oss-cpp-sdk initialized (submodules
+ * currently uninitialized); small anchored bodies already matched
+ * in src/firmwareexe/lib_batch7_jsoncpp.cpp are not duplicated
+ * here. */
 
 // ADDRESS: 0x00334cc0
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json6Reader10addCommentEPKcS4_NS1_16CommentPlacementE

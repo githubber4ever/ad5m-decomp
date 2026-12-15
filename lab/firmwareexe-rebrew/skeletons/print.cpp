@@ -5,7 +5,19 @@
  * toml row), so dropped from this skeleton (same consolidation as
  * moc_showFileList.cpp); remaining entries stay unmatched
  * scaffolds; regenerate via `make import-firmwareexe-meta` to
- * refresh counts. */
+ * refresh counts.
+ * LIBRARY attribution (2026-12-15 audit): first 4 entries after
+ * _GLOBAL__sub_I (@0x12ed28 std::default_delete<FanRunInfo>,
+ * @0x12ed40 QList<EXCLUDE_OBJECT>::free, @0x12ee14 QList<QString>::
+ * free, @0x12ee5c std::deque<Json::Reader::ErrorInfo>::
+ * _M_destroy_data_aux) plus the trailing std::vector<std::string>::
+ * _M_emplace_back_aux (@0x150440) and QList<EXCLUDE_OBJECT>::
+ * ~QList/clear/detach_helper_grow/append/detach_helper block
+ * (@0x1503e4..0x1507f4) are weak-template instantiations emitted
+ * into this TU, not Print methods -- they are LIBRARY
+ * (libstdc++/Qt4 template) bodies when matched, never
+ * first-party FUNCTION; do not bind them to Print::* definitions.
+ * All other entries are first-party Print::/Ui_Print methods. */
 
 // ADDRESS: 0x00037810
 // SYMBOL: _GLOBAL__sub_I__ZN5Print9instPrintE

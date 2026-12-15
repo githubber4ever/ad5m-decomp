@@ -48,6 +48,11 @@
 // `rebrew source register` derives bogus _Json::Reader::good
 // symbols from the qualified names and breaks verify with
 // EXTRACT_ERROR, so do not run it on this file.
+// Re-verified 2026-12-15: `source register --dry-run` refuses on
+// the OSS pair, `source rehome` finds no function row at the bare
+// Json VAs, `library bind-source` requires a C .c source -- the
+// Json pair stays bare verdict rows until a toml-owner C++
+// LIBRARY binding path exists; rebrew test passes all 50.
 // Value::operator= is genuine C++11 move-assignment (`Value&&`);
 // every TOML row pinning this TU compiles -std=gnu++11, so no
 // asm label is needed to reach _ZN4Json5ValueaSEOS0_.
