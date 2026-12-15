@@ -197,6 +197,7 @@ class CloudClient {
 public:
     typedef void (*StatusNotifyCb)(void *ctx, StatusRsp *rsp);
     typedef void (*ConnStatusNotifyCb)(void *ctx);
+    typedef void (*SnapGenerateCb)(void *ctx, std::string &path); // canonical snap cb (ff_batch8_cloud_upserver.cpp m_snapCb)
 
     // Canonical typed head in ff_batch8_cloud_upserver.cpp: m_notifyCb/m_notifyCtx
     // at +0x114/+0x118 guarded by m_notifyMutex (+0x11c), m_connCb/m_connCtx
@@ -221,7 +222,7 @@ public:
     // Canonical trailing head (ff_batch8_cloud_upserver.cpp CloudClient):
     // snap cb/ctx + snapshot string + mutex + thread; none accessed in
     // this TU, spelling them keeps every full-object offset identical.
-    void (*m_snapCb)(void *, std::string &); // +0x158
+    SnapGenerateCb m_snapCb;                 // +0x158
     void *m_snapCtx;                         // +0x15c
     std::string m_snapshot;                  // +0x160
     pthread_mutex_t m_snapMutex;             // +0x164 (0x18 -> +0x17c)

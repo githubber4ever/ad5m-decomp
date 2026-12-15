@@ -1104,14 +1104,49 @@ void GuiderWifi::startInitWiFiList()
 // unloadFilament/customTemp group would hide Ui::GuiderFilament
 // from the stub GuiderFilament head and break that compile.
 #if defined(__has_include) && __has_include(<QtGui/QDialog>)
+class QToolButton; // pointer-only in Ui::SetFanDialog below (no <QtGui/QToolButton> in this TU's Qt branch)
 static QString ICON_PATH;
 
 namespace Ui {
+// Typed Ui heads per canonical ff_batch11_dialogs.cpp (the
+// setDisable/setEnable bodies there access editIp/editDns/
+// editGateway/editNetmask/switchStatic through this struct;
+// setupUi @0x115400 objectNames). Worker ctor PLTs prove the
+// QPushButton/QToolButton spellings; ff_batch11_dialogs.cpp keeps
+// QLabel spellings for the four edit* slots whose bodies call
+// QLabel-only methods (see its note) -- pointer slot sizes are
+// identical (4B), so destructor codegen in this TU (delete ui,
+// no member access) is unchanged in either spelling.
+// +0x00 widget slot is unnamed in that canonical view (pad_00);
+// kept as pad here, not guessed.
 struct NetworkStatic {
-    void *pad_00;
+    uint8_t pad_00[0x04];
+    QLabel *labelIp;         // +0x04
+    QLabel *labelDns;        // +0x08
+    QLabel *editIp;          // +0x0c "editIp" (setupUi @0x115400)
+    QLabel *editDns;         // +0x10 "editDns"
+    QLabel *labelNetmask;    // +0x14
+    QLabel *editGateway;     // +0x18 "editGateway"
+    QLabel *editNetmask;     // +0x1c "editNetmask"
+    QLabel *labelGateway;    // +0x20 "labelGateway"
+    QWidget *help;           // +0x24 "help"
+    QPushButton *switchStatic; // +0x28
 };
+// Full 8-slot layout per include/classes/SetFanDialog.h
+// (::Ui_SetFanDialog, setupUi @0x19ac20 per-slot str +
+// setObjectName + ctor PLT; Ui::SetFanDialog typedef there).
+// ff_batch11_dialogs.cpp spells only the +0x04 prefix it touches;
+// spelling all eight 4B slots here is size-only (dtor deletes ui,
+// no member access), codegen unchanged.
 struct SetFanDialog {
-    void *pad_00;
+    QWidget *onePagewidget;    // +0x00 "onePagewidget"
+    QLabel *labelChamberFan;   // +0x04 "labelChamberFan"
+    QLabel *chamberFan;        // +0x08 "chamberFan"
+    QToolButton *chamberInc;   // +0x0c "chamberInc"
+    QLabel *clearFan;          // +0x10 "clearFan"
+    QToolButton *clearFanSwitch; // +0x14 "clearFanSwitch"
+    QToolButton *chamberDec;   // +0x18 "chamberDec"
+    QToolButton *toolButton;   // +0x1c "toolButton"
 };
 } // namespace Ui
 

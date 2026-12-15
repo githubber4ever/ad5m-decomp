@@ -310,7 +310,10 @@ public:
     uint32_t m_u38;                     // +0x38
     uint64_t m_u40;                     // +0x40
     uint64_t m_u48;                     // +0x48
-    void *m_net;                        // +0x50 (AppNetworkManager*)
+    class AppNetworkManager *m_net;     // +0x50 (canonical ff_batch10_net_cloud.cpp
+                                        // HttpCmdManager::m_net, ctor new
+                                        // AppNetworkManager(10) @0x1d5a40; typed
+                                        // pointer vs former void* keeps 4B slot)
     void threadLoop();
     static void *httpCmdThread(void *arg);
 };
@@ -352,12 +355,16 @@ public:
     bool m_forceRefresh;            // +0x3c
     bool m_accelerate;              // +0x3d (setAccelerate @0x1e0068)
     bool m_keepAlive;               // +0x3e (setKeepAlive @0x1e0334)
-    // +0x3f / +0x44..+0x47 alignment implicit (align m_failCount
-    // +0x40 / m_nextRefreshMs +0x48; canonical global_domain_manager.cpp
-    // / ff_batch10_net_cloud.cpp spell no explicit pad -- offsets
-    // identical, matches prior explicit-pad spelling).
-    uint32_t m_failCount;           // +0x40
-    uint64_t m_nextRefreshMs;       // +0x48
+    // Explicit alignment pads per canonical global_domain_manager.cpp /
+    // ff_batch10_net_cloud.cpp / include/classes/GlobalDomainManager.h
+    // (m_pad3f aligns m_failCount +0x40; m_pad44[4] aligns
+    // m_nextRefreshMs +0x48). Formerly implicit via alignment; explicit
+    // spelling is offset-identical and unaccessed here (nextRandom
+    // touches m_rngState +0x50 only).
+    uint8_t m_pad3f;              // +0x3f
+    uint32_t m_failCount;         // +0x40
+    uint8_t m_pad44[4];           // +0x44..+0x47
+    uint64_t m_nextRefreshMs;     // +0x48
     uint64_t m_rngState;            // +0x50 (advanced by nextRandom; ctor zeroes it)
     // Canonical trailing members per global_domain_manager.cpp /
     // ff_batch10_net_cloud.cpp (ctor 0x1dec3c: m_emptyDataCount=0,
