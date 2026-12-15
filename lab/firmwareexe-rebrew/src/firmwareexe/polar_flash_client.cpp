@@ -160,6 +160,7 @@ public:
         }
     };
     static Data shared_null;
+    typedef char shared_null_size_must_be_20B[(sizeof(shared_null) == 20) ? 1 : -1];
     Data *d;
     // Real Qt 4.8.6 qstring.h:725,880 inline copy/dtor (ldrex/add.w
     // ref, ldrex/sub.w deref + free(Data*) @0x31c44 PLT). Stock
@@ -517,6 +518,8 @@ static const uint32_t qt_meta_data_ServerListener[] = {
     375, 15, 15, 15, 5, 399, 15, 15,
     15, 10, 420, 15, 15, 15, 10, 0,
 };
+typedef char qt_meta_stringdata_ServerListener_size_must_be_443B[(sizeof(qt_meta_stringdata_ServerListener) == 443) ? 1 : -1];
+typedef char qt_meta_data_ServerListener_size_must_be_320B[(sizeof(qt_meta_data_ServerListener) == 320) ? 1 : -1];
 
 // Canonical Qt 4.8.6 QFile head: QFile : QIODevice : QObject
 // (qfile.h) is 8B on ARM32 (vptr +0x00, d_ptr +0x04 inherited from
@@ -915,6 +918,8 @@ static const uint32_t qt_meta_data_FlashClient[] = {
     12, 10, 600, 12, 312, 12, 10, 618,
     12, 12, 12, 10, 0,
 };
+typedef char qt_meta_stringdata_FlashClient_size_must_be_636B[(sizeof(qt_meta_stringdata_FlashClient) == 636) ? 1 : -1];
+typedef char qt_meta_data_FlashClient_size_must_be_500B[(sizeof(qt_meta_data_FlashClient) == 500) ? 1 : -1];
 
 class FlashClient : public QObject {
 public:
@@ -1281,6 +1286,8 @@ static const uint32_t qt_meta_data_PolarClient[] = {
     723, 12, 12, 12, 10, 744, 12, 12,
     12, 10, 0,
 };
+typedef char qt_meta_stringdata_PolarClient_size_must_be_762B[(sizeof(qt_meta_stringdata_PolarClient) == 762) ? 1 : -1];
+typedef char qt_meta_data_PolarClient_size_must_be_620B[(sizeof(qt_meta_data_PolarClient) == 620) ? 1 : -1];
 
 class PolarClient : public QObject {
 public:

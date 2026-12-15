@@ -104,11 +104,12 @@ static inline const char* c_str_opt(const std::string& s) {
 #endif
 }
 
+struct MQTTProperty;
 struct MQTTProperties {
-    uint32_t count;
-    uint32_t max_count;
-    uint32_t length;
-    void* array;
+    int count;
+    int max_count;
+    int length;
+    MQTTProperty* array; // upstream MQTTProperty*, not void* (16B either way; DFLT 16B @0x62853c)
 };
 
 class properties {
@@ -119,6 +120,7 @@ public:
     // ldmia/stmia 4 words). Decl only here: definition (paho
     // properties TU upstream) owns the storage.
     static const MQTTProperties DFLT_C_STRUCT;
+    typedef char DFLT_C_STRUCT_size_must_be_16B[(sizeof(DFLT_C_STRUCT) == 16) ? 1 : -1];
     properties& operator=(const properties& rhs);
 #if __cplusplus >= 201103L
     properties& operator=(properties&& rhs);
@@ -444,7 +446,7 @@ properties& properties::operator=(properties&& rhs) {
         rhs.props_.count = 0;
         rhs.props_.max_count = 0;
         rhs.props_.length = 0;
-        rhs.props_.array = 0;
+        rhs.props_.array = (MQTTProperty*)0;
     }
     return *this;
 }

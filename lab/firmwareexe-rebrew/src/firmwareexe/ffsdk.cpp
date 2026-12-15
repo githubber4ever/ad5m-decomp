@@ -69,8 +69,9 @@ public:
     class CommListener {
     public:
         // _ZTVN5ffsdk10CommServer12CommListenerE @0x60aad8, .rodata, 32B:
-        // [D1=0, D0=0, cmdReceived, __cxa_pure_virtual, deviceEvent,
-        // cmd_default]. cmdReceived calls vptr+0x14 (cmd_default slot);
+        // [0, _ZTI@0x60ab18, D1=0, D0=0, cmdReceived,
+        // __cxa_pure_virtual, deviceEvent, cmd_default].
+        // cmdReceived calls vptr+0x14 (cmd_default slot);
         // no onCmdReceived/v4 symbols exist in .symtab.
         virtual ~CommListener();
         virtual void cmdReceived(const std::string &ip, int port,
@@ -374,6 +375,7 @@ Mutex *ffsdk::MutexLocker::mutex() const
 class NetworkServer : public CommServer {
 public:
     static uint32_t crcTable[256];
+    typedef char crcTable_size_must_be_1024B[(sizeof(crcTable) == 1024) ? 1 : -1];
 
     // CommServer base (+0x00..+0x0f: vptr/mode/mutex/listener)
     // plus NetworkServer head per ff_batch9_o0_sdk2.cpp ctor
