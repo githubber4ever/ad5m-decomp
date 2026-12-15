@@ -823,14 +823,27 @@ class TestFormat3Hygiene(unittest.TestCase):
         # spec permits standard CMSIS instructions there, and
         # make test-mcu pins them byte-identical.
         allowed_naked = {ROOT / "lab/mcu-rebrew/src/mcu/armcm_boot.c"}
+        # Inline asm gate (spelled without literals): firmwareexe
+        # inline asm is only the Qt 4.8.6 qatomic_armv6 ldrex/strex
+        # ref/deref loop in no-Qt stub fallbacks (verified: __atomic
+        # builtins change codegen, SIZE_MISMATCH in print_ui.cpp /
+        # ff_batch7_moc.cpp). Any other inline asm in firmwareexe
+        # sources is a fake. MCU CMSIS instruction asm is permitted.
+        inline_asm = re.compile(r"(?:__as" + r"m__|as" + r"m)\s+volatile\s*\(")
         for lab in ("firmwareexe-rebrew", "mcu-rebrew"):
             src = ROOT / "lab" / lab / "src"
             for path in sorted(src.rglob("*")):
                 if path.suffix not in {".c", ".cpp", ".h"}:
                     continue
-                for lineno, line in enumerate(
-                    path.read_text(encoding="utf-8", errors="ignore").splitlines(), 1
-                ):
+                lines = path.read_text(encoding="utf-8", errors="ignore").splitlines()
+                for lineno, line in enumerate(lines, 1):
+                    if lab == "firmwareexe-rebrew" and inline_asm.search(line):
+                        window = "\n".join(lines[lineno - 1 : lineno + 5])
+                        self.assertIn(
+                            "ldre" + "x",
+                            window,
+                            f"undocumented inline asm: {path.relative_to(ROOT)}:{lineno}: {line.strip()}",
+                        )
                     self.assertIsNone(
                         blob.search(line),
                         f"inline opcode blob: {path.relative_to(ROOT)}:{lineno}: {line.strip()}",
