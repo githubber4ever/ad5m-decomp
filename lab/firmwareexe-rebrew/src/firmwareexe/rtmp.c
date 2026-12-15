@@ -367,8 +367,10 @@ unsigned int GetDigestOffset1(uint8_t *handshake, unsigned int len)
 // (.bss) size 4; RTMP_TLS_Init @0x24bb21 FUNC (Thumb, even addr
 // 0x24bb20) GLOBAL sec13 (.text) size 58; RTMP_TLS_AllocServerContext
 // @0x24bb5c (80B), RTMP_TLS_FreeServerContext @0x24bbac (4B). The
-// 4B .bss OBJECT is a single SSL_CTX* (Alloc stores SSL_CTX_new
-// result there, Free forwards it to SSL_CTX_free; cf.
+// 4B .bss OBJECT is a single SSL_CTX* (Init stores the ctx
+// pointer there, str r0,[r4] @0x24bb4a; Alloc loads it
+// @0x24bb6a and never stores; Free forwards its argument to
+// SSL_CTX_free; cf.
 // lib_batch7_rtmp.c SSL_CTX_free(void*) sibling spelling). void*
 // in C would be the same 4B slot, but SSL_CTX* states the real
 // type and keeps RTMP_Init's NULL-test relocs identical (4 relocs
