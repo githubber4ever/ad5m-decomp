@@ -1,6 +1,7 @@
 #ifndef REBREW_SCAFFOLD_FILAMENT_H
 #define REBREW_SCAFFOLD_FILAMENT_H
 
+#include <stdint.h>
 #include <QtGui/QDialog>
 #include <QtGui/QGridLayout>
 #include <QtGui/QToolButton>
