@@ -274,6 +274,18 @@ _Static_assert(sizeof(unz64_s) == 0x100, "unz64_s size (malloc 0x100 in unzOpenI
  * their true VA position instead of trailing the zip.c bodies.
  * Attribution: all 20 bodies are LIBRARY (zlib 1.2.11 contrib/minizip,
  * third_party/zlib/contrib/minizip/{unzip.c,zip.c}), never FUNCTION/GAME.
+ * LIBRARY audit 2026-12-14 (rebrew 6.154.0): all 20 toml rows bound
+ * here are kind=LIBRARY (12 EXACT/8 RELOC, 3702B, -O0); note tiers
+ * are "minizip (zip.c)" x5, "minizip (zlib 1.2.11)" x11,
+ * "minizip (unzip.c)" x3, and init_keys @0x002a9da8/90B EXACT has
+ * note=None (symbol=_init_keys) -- normalize its note to
+ * "minizip (zip.c)" via toml owner (`rebrew metadata`/match-lib
+ * --apply), never by hand-editing rebrew-functions.toml here.
+ * Upstream source-tree match-lib could not be re-probed this run:
+ * third_party/zlib submodule is uninitialized in this worktree
+ * (`git submodule status` leading `-`); toolchain-archive probes
+ * (libstdc++.a 5/170B, libc_nonshared.a 5/96B untomled, libgcc.a 0)
+ * touch none of this TU's VAs -- see ff_batch8_final_o2.cpp header.
  * Binding tiers in rebrew-functions.toml (verified 2026-12-14):
  * all 20 rows are now file=+kind=LIBRARY+symbol=_<name> bound to
  * this TU (`rebrew library bind-source <VA> src/firmwareexe/zip.c

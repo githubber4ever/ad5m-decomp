@@ -13,7 +13,14 @@
 // Qt-gated section below (-O2 -std=gnu++11 -ffunction-sections
 // -IQt include per their toml rows). 7 Utils rows are file-bound
 // (leftTrim/rightTrim/trim/toUpper/toLower/startWith/endWith,
-// kind=FUNCTION); combine (0x00216ce4, 382B), split(std::string)
+// kind=FUNCTION); LIBRARY audit 2026-12-14 (rebrew 6.154.0):
+// zero LIBRARY rows bound here (7 FUNCTION/RELOC, 622B) and
+// zero third-party bodies defined
+// here -- boost::regex/std::string helpers called below stay
+// LIBRARY in their own TUs; toolchain-archive probes
+// (libstdc++.a 5/170B already LIBRARY, libc_nonshared.a 5/96B
+// untomled, libgcc.a 0) touch none of this TU's VAs. Combine
+// (0x00216ce4, 382B), split(std::string)
 // (0x00216f20, 320B), setMax (0x000d2ab4, 428B) and
 // on_btnClose_clicked (0x001a9d58, 412B) have RELOC toml rows with
 // no file/kind/symbol bind yet (rows hold only size/cflags/

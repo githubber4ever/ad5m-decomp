@@ -1,6 +1,14 @@
 #include <stdint.h>
 #include <stddef.h>
 
+// LIBRARY audit 2026-12-14 (rebrew 6.154.0): zero LIBRARY rows
+// bound here (26 FUNCTION/RELOC thin wrappers, first-party
+// MachineInfo slots/signals) and zero third-party bodies defined
+// here -- real-Qt branch below is DT_NEEDED Qt 4.8.6 surface
+// (QTimer::isActive inline at qtimer.h:103), never LIBRARY rows
+// in this TU; toolchain-archive probes (libstdc++.a 5/170B
+// already LIBRARY, libc_nonshared.a 5/96B untomled, libgcc.a 0)
+// touch none of this TU's VAs.
 // TU layout: original machineInfo.cpp (STT_FILE + tu-coverage.txt
 // 70/100 matched, 100 FUNC total), class-owned MachineInfo TU,
 // -O2 project-default cflags (no per-row pin in

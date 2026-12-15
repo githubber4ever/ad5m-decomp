@@ -1,3 +1,12 @@
+// LIBRARY audit 2026-12-14 (rebrew 6.154.0): zero LIBRARY rows
+// bound here (2 FUNCTION rows: .part.1 RELOC 16B + wrapper EXACT
+// 8B, first-party moc_selectDialog.cpp) and zero third-party
+// bodies defined here -- Qt 4.8.6 is DT_NEEDED; its weak/template
+// helpers are LIBRARY candidates for match-lib against staged
+// Qt headers, never FUNCTION anchors in this TU. Toolchain-
+// archive probes (libstdc++.a 5/170B already LIBRARY,
+// libc_nonshared.a 5/96B untomled, libgcc.a 0) touch none of
+// this TU's VAs.
 // moc_selectDialog.cpp TU (-O2, default project cflags): SelectDialog
 // qt_static_metacall only (0x2698c4 .part.1 + 0x2698d4 wrapper).
 // Companions in the same stock moc_selectDialog.cpp unit (VA-contiguous

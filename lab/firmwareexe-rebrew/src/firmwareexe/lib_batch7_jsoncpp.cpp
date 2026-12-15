@@ -13,7 +13,16 @@
 // rebrew-functions.toml pin this flag set; do not merge with -O2 Qt
 // or -O3 paho TUs, nor with jsoncpp.cpp whose rows pin -O0
 // -std=gnu++11 without -fno-exceptions -- VAs interleave, see
-// jsoncpp.cpp header):
+// jsoncpp.cpp header). LIBRARY audit 2026-12-14 (rebrew 6.154.0):
+// all 46 file-bound rows are kind=LIBRARY note="jsoncpp
+// (aliyun-oss-cpp-sdk)" (41 RELOC/5 EXACT, 1266B); the 4 extra
+// good() anchors below are the only unbound LIBRARY bodies here --
+// Json pair @0x002b8f50/@0x002bbbac (28B each, bare RELOC verdict
+// rows: no kind/note/symbol/file, so `rebrew status` LIBRARY
+// count excludes them) and OSS pair @0x003365dc/@0x00338e54
+// (38B each, already LIBRARY match-lib rows, -fPIC cflags, no
+// file= bind). Upstream re-probe blocked this run: third_party/
+// aliyun-oss-cpp-sdk submodule uninitialized in this worktree:
 //   Json json_value.cpp/json_reader.cpp/json_writer.cpp FILE
 //   blocks (0x002ad71c..0x002c7050) and AlibabaCloud::OSS::Json
 //   jsoncpp.cpp FILE block (0x002fe338..0x00349f48, OSS SDK's

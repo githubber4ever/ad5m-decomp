@@ -25,11 +25,23 @@
 // NEAR_MATCHING; under real Qt / kb_temp layout this body was
 // not re-verified RELOC). Keep here until a rebind re-earns
 // RELOC at the target TU (see ff_batch11_kb_temp.cpp audit).
-// Attribution: all 7 bound rows are first-party FUNCTION in
-// rebrew-functions.toml (RELOC, 762B), never LIBRARY. QList/QString/
+// Attribution: all 8 bound rows are first-party FUNCTION in
+// rebrew-functions.toml (RELOC, 1006B; ShowFileList::DatetimeToString
+// 0x67bec/244B included -- prior 7/762B count omitted it), never
+// LIBRARY. QList/QString/
 // QWidget stubs above are declaration-only DT_NEEDED Qt surface;
 // std::string find/indexOf helpers they call stay LIBRARY in
 // libstdc++ TUs — do not match-lib these VAs.
+// LIBRARY probe re-verified 2026-12-14 (rebrew 6.154.0, dry-run
+// only; toml owner applies): toolchain libstdc++.a 5 matched
+// (3 EXACT/2 RELOC, 170B: _Rep::_M_dispose .part.2/.part.3,
+// _Sp_counted_base::_M_destroy, ctype do_widen/do_narrow --
+// ctype pair already LIBRARY in toml but mis-noted "Qt 4.8.6"),
+// libc_nonshared.a 5 matched (1 EXACT/4 RELOC, 96B:
+// __libc_csu_init/fini, __stat/__fstat/stat64 @0x3975d0..0x39762c,
+// no toml rows yet), libgcc.a 0 matched. None of those VAs are
+// defined in this TU; applying them needs toml owner (out of
+// this lane's scope) -- do not --apply from here.
 // Consolidation verdict (2026-12-14): residual -O2 TU by design --
 // its 7 classes (ShowFileList/Settings/WIFINAMESPACE::isCountryKeyLine/
 // DownLoadFile/OrcaMulticast/CameraFacade/GuiderWifi) are already
@@ -37,7 +49,7 @@
 // these bodies stay here until a rebind re-earns RELOC at the
 // target TU (see per-class notes); do not merge with -O0 ffsdk or
 // real-Qt -ffunction-sections TUs.
-// STT_FILE audit 2026-12-14: the 7 anchored VAs map to 7 distinct
+// STT_FILE audit 2026-12-14: the 8 anchored VAs map to 7 distinct
 // stock TUs (showFileList.cpp/settings.cpp/Wifi.cpp/DownLoadFile.cpp/
 // orcaMulticast.cpp/CameraFacade.cpp/guiderWifi.cpp per tu-coverage.txt),
 // VA-ascending, all -O2 project-default; no two share a stock TU, so
