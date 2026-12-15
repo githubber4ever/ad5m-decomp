@@ -120,35 +120,60 @@ private:
 // CompleteMultipartUploadResult defined below with OssResult
 // cluster (: OssObjectResult, _ZTV 16B WEAK @0x69d750).
 
-// Stock layout (setter adds in firmwareExe): strings at
-// +0x08/+0x0c/+0x10/+0x14 (setRequestId @0x333324 adds #8,
-// setVersionId @0x333308 adds #12, setEtag @0x3332d0 adds #16,
-// setLastModified @0x3332ec adds #20; default ctor @0x368458
-// constructs +0x10/+0x14/+0x18 -- note +0x18 string is constructed
-// but never set by these four setters, matching upstream
-// CopyObjectResult.h member order/date fields). pad0_ covers the
-// OssObjectResult head (vptr + result_ map at +0x04, 8B total).
-class CopyObjectResult {
+// OssResult/OssObjectResult bases moved here (were below at
+// OssResult cluster): CopyObjectResult et al. below derive from
+// them, so complete bases must precede first derived use.
+// Stock _ZTV OssResult 16B @0x3c0498 (.rodata): [0,_ZTI@0x3c02ec
+// (8B __class_type_info),D1@0x1d0a04,D0@0x1d0d70]; OssObjectResult
+// _ZTV 16B @0x3c04a8, _ZTI 12B base OssResult _ZTI@0x3c02ec.
+class OssResult {
 public:
+    virtual ~OssResult();
+    bool ParseDone();
+    const std::string &RequestId() const;
+protected:
+    bool m_parseDone; // +0x04 (upstream parseDone_ protected)
+    uint8_t pad1_[0x3];
+    std::string m_requestId; // +0x08 (sizeof 0x0c)
+};
+
+class OssObjectResult : public OssResult {
+public:
+    virtual ~OssObjectResult();
+    const std::string &VersionId() const;
+protected:
+    std::string m_versionId; // +0x0c (sizeof 0x10)
+};
+
+// Stock _ZTV CopyObjectResult 16B @0x69d7f0 (.data.rel.ro, WEAK):
+// [0,_ZTI@0x69dadc,D1@0x31f7d0,D0@0x31f82c]; _ZTI 12B base
+// OssObjectResult _ZTI@0x3c0314. Setter adds: setRequestId
+// @0x333324 #8, setVersionId @0x333308 #12, setEtag @0x3332d0 #16,
+// setLastModified @0x3332ec #20 -- all base members (m_requestId/
+// m_versionId inherited). Own strings @+0x10/+0x14 plus upstream
+// sourceVersionId_ @+0x18 (ctor @0x368458 constructs +0x10/+0x14/
+// +0x18). Rebase replaces pad0_[0x8] head; offsets unchanged.
+class CopyObjectResult : public OssObjectResult {
+public:
+    virtual ~CopyObjectResult();
     void setEtag(const std::string &v);
     void setLastModified(const std::string &v);
     void setVersionId(const std::string &v);
     void setRequestId(const std::string &v);
 private:
-    uint8_t pad0_[0x8]; // OssObjectResult head
-    std::string m_requestId;     // +0x08 (setRequestId @0x333324: adds #8)
-    std::string m_versionId;     // +0x0c (setVersionId @0x333308: adds #12)
     std::string m_ETag;          // +0x10 (setEtag @0x3332d0: adds #16)
     std::string m_lastModified;  // +0x14 (setLastModified @0x3332ec: adds #20)
+    std::string m_sourceVersionId; // +0x18 (upstream sourceVersionId_)
 };
 
-// Stock layout: DeleteMarker @0x362d8c ldrb [this,#16], so
-// m_deleteMarker sits at +0x10 after the 16B OssResult head.
-class DeleteObjectResult {
+// Stock _ZTV DeleteObjectResult 16B @0x69d840 (.data.rel.ro,
+// WEAK): [0,_ZTI@0x69db18,D1@0x1d0c08,D0@0x1d0e94]; _ZTI 12B base
+// OssObjectResult _ZTI@0x3c0314. DeleteMarker @0x362d8c ldrb #16.
+class DeleteObjectResult : public OssObjectResult {
 public:
+    virtual ~DeleteObjectResult();
     bool DeleteMarker() const;
 private:
-    uint8_t pad0_[0x10]; // OssResult head
     bool m_deleteMarker; // +0x10 (DeleteMarker @0x362d8c: ldrb #16)
 };
 
@@ -191,15 +216,17 @@ private:
 // std::string spelling kept the offset but mistyped the member.
 // DeletedObject is defined below; forward-declared for the vector.
 class DeletedObject;
-class DeleteObjectVersionsResult {
+// Stock _ZTV DeleteObjectVersionsResult 16B @0x69d820, _ZTI 12B
+// @0x69db00 base OssResult _ZTI@0x3c02ec; virtual ~dtor only.
+class DeleteObjectVersionsResult : public OssResult {
 public:
+    virtual ~DeleteObjectVersionsResult();
     bool Quiet() const;
     const std::vector<DeletedObject> &DeletedObjects() const;
 private:
-    uint8_t pad0_[0xc];
-    bool m_quiet;
+    bool m_quiet; // +0x0c
     uint8_t pad1_[0x3];
-    std::vector<DeletedObject> m_deletedObjects;
+    std::vector<DeletedObject> m_deletedObjects; // +0x10
 };
 
 class DeleteObjectsRequest {
@@ -227,15 +254,17 @@ private:
 // std::list<std::string> (8B on arm32). Accessor @0x366024 adds
 // #16 (m_quiet @+0x0c, m_keyList @+0x10); prior std::string
 // spelling kept the offset but mistyped the member.
-class DeleteObjectsResult {
+// Stock _ZTV DeleteObjectsResult 16B @0x69d830, _ZTI 12B
+// @0x69db0c base OssResult _ZTI@0x3c02ec; virtual ~dtor only.
+class DeleteObjectsResult : public OssResult {
 public:
+    virtual ~DeleteObjectsResult();
     bool Quiet() const;
     const std::list<std::string> &keyList() const;
 private:
-    uint8_t pad0_[0xc];
-    bool m_quiet;
+    bool m_quiet; // +0x0c
     uint8_t pad1_[0x3];
-    std::list<std::string> m_keyList;
+    std::list<std::string> m_keyList; // +0x10
 };
 
 class DeletedObject {
@@ -309,12 +338,17 @@ private:
     unsigned long long m_expires;
 };
 
-class GetLiveChannelHistoryResult {
+struct LiveRecord;
+// Stock _ZTV GetLiveChannelHistoryResult 16B @0x69d6e0, _ZTI 12B
+// @0x69da10 base OssResult _ZTI@0x3c02ec. LiveRecordList
+// @0x370f8c adds #12; member is vector<LiveRecord> (12B, lib8).
+// Return spelling adjusted below to match stock mangling.
+class GetLiveChannelHistoryResult : public OssResult {
 public:
-    const std::string &LiveRecordList() const;
+    virtual ~GetLiveChannelHistoryResult();
+    const std::vector<LiveRecord> &LiveRecordList() const;
 private:
-    uint8_t pad0_[0xc];
-    std::string m_liveRecordList;
+    std::vector<LiveRecord> m_liveRecordList; // +0x0c (12B)
 };
 
 // Upstream LiveChannelStatus (Types.h; plain enum, 4B): stock
@@ -328,14 +362,16 @@ enum LiveChannelStatus {
     UnknownStatus = 99
 };
 
-class GetLiveChannelInfoResult {
+// Stock _ZTV GetLiveChannelInfoResult 16B @0x69d6f0, _ZTI 12B
+// @0x69da1c base OssResult _ZTI@0x3c02ec; virtual ~dtor only.
+class GetLiveChannelInfoResult : public OssResult {
 public:
+    virtual ~GetLiveChannelInfoResult();
     LiveChannelStatus Status() const;
     const std::string &Description() const;
     const std::string &Type() const;
     const std::string &PlaylistName() const;
 private:
-    uint8_t pad0_[0xc];
     std::string m_type;
     LiveChannelStatus m_status;
     std::string m_description;
@@ -345,8 +381,11 @@ private:
     uint64_t m_fragCount;    // +0x28
 };
 
-class GetLiveChannelStatResult {
+// Stock _ZTV GetLiveChannelStatResult 16B @0x69d700, _ZTI 12B
+// @0x69da28 base OssResult _ZTI@0x3c02ec; virtual ~dtor only.
+class GetLiveChannelStatResult : public OssResult {
 public:
+    virtual ~GetLiveChannelStatResult();
     LiveChannelStatus Status() const;
     uint32_t Width() const;
     uint32_t Height() const;
@@ -355,7 +394,6 @@ public:
     const std::string &VideoCodec() const;
     const std::string &AudioCodec() const;
 private:
-    uint8_t pad0_[0xc];
     std::string m_connectedTime;
     LiveChannelStatus m_status;
     std::string m_remoteAddr;
@@ -389,20 +427,47 @@ private:
     std::string m_userAgent;
 };
 
-class GetObjectResult {
+// ObjectMetaData defined here (was below) so GetObjectResult can
+// hold it by value (48B). Two 24B HeaderCollection maps @+0x00/
+// +0x18 (C1 @0x2d7dac/D1 @0x2d7dd0; sibling lib_batch9).
+struct caseInsensitiveLessMeta {
+    bool operator()(const std::string &lhs, const std::string &rhs) const;
+};
+typedef std::map<std::string, std::string, caseInsensitiveLessMeta> HeaderCollectionMeta;
+class ObjectMetaData {
 public:
-    const std::string &Metadata() const;
+    HeaderCollectionMeta &HttpMetaData();
+    const HeaderCollectionMeta &HttpMetaData() const;
+    HeaderCollectionMeta &UserMetaData();
+    const HeaderCollectionMeta &UserMetaData() const;
 private:
-    uint8_t pad0_[0x18];
-    std::string m_metadata;
+    HeaderCollectionMeta m_userMetaData; // +0x00 (24B)
+    HeaderCollectionMeta m_httpMetaData; // +0x18 (24B)
 };
 
-class GetVodPlaylistResult {
+// Stock _ZTV GetObjectResult 16B @0x69cbd0 (.data.rel.ro, WEAK),
+// _ZTI 12B @0x69cd18 base OssObjectResult _ZTI@0x3c0314. Metadata
+// @0x32da4c adds #24. Upstream GetObjectResult.h: bucket_/key_
+// @+0x10/+0x14, metadata_ ObjectMetaData (48B) @+0x18, content_
+// shared_ptr @+0x48 (lib8 outcome; only metadata_ accessed here).
+class GetObjectResult : public OssObjectResult {
 public:
+    virtual ~GetObjectResult();
+    const ObjectMetaData &Metadata() const;
+private:
+    std::string m_bucket; // +0x10
+    std::string m_key;    // +0x14
+    ObjectMetaData m_metadata; // +0x18 (48B)
+};
+
+// Stock _ZTV GetVodPlaylistResult 16B @0x69d710, _ZTI 12B
+// @0x69da34 base OssResult _ZTI@0x3c02ec; virtual ~dtor only.
+class GetVodPlaylistResult : public OssResult {
+public:
+    virtual ~GetVodPlaylistResult();
     const std::string &PlaylistContent() const;
 private:
-    uint8_t pad0_[0xc];
-    std::string m_playlistContent;
+    std::string m_playlistContent; // +0x0c
 };
 
 // HttpMessage Body() @0x2f63c8 returns this+0x1c (28). Sibling
@@ -465,12 +530,16 @@ private:
     bool m_sequential;
 };
 
-class InitiateMultipartUploadResult {
+// Stock _ZTV InitiateMultipartUploadResult 16B @0x69d760, _ZTI
+// 12B @0x69da70 base OssResult _ZTI@0x3c02ec. UploadId
+// @0x32543c adds #20 (+0x14).
+class InitiateMultipartUploadResult : public OssResult {
 public:
+    virtual ~InitiateMultipartUploadResult();
     const std::string &UploadId() const;
 private:
-    uint8_t pad0_[0x14];
-    std::string m_uploadId;
+    uint8_t pad0_[0x8]; // +0x0c..+0x13 own head gap
+    std::string m_uploadId; // +0x14
 };
 
 // Upstream InventoryFormat (Types.h, enum class, 4B) is the first
@@ -599,8 +668,11 @@ struct LiveChannelInfo {
     std::string playUrl;
 };
 
-class ListLiveChannelResult {
+// Stock _ZTV ListLiveChannelResult 16B @0x69d6d0, _ZTI 12B
+// @0x69da04 base OssResult _ZTI@0x3c02ec; virtual ~dtor only.
+class ListLiveChannelResult : public OssResult {
 public:
+    virtual ~ListLiveChannelResult();
     uint32_t MaxKeys() const;
     bool IsTruncated() const;
     const std::string &Marker() const;
@@ -608,7 +680,6 @@ public:
     const std::string &NextMarker() const;
     const std::vector<LiveChannelInfo> &LiveChannelList() const;
 private:
-    uint8_t pad0_[0xc];
     std::string m_prefix;
     std::string m_marker;
     std::string m_nextMarker;
@@ -625,8 +696,11 @@ private:
     std::string m_uploadId;
 };
 
-class ListPartsResult {
+// Stock _ZTV ListPartsResult 16B @0x69d730, _ZTI 12B @0x69da4c
+// base OssResult _ZTI@0x3c02ec; virtual ~dtor only.
+class ListPartsResult : public OssResult {
 public:
+    virtual ~ListPartsResult();
     uint32_t MaxParts() const;
     uint32_t PartNumberMarker() const;
     uint32_t NextPartNumberMarker() const;
@@ -637,7 +711,6 @@ public:
     const std::string &EncodingType() const;
     const std::vector<Part> &PartList() const;
 private:
-    uint8_t pad0_[0xc];
     std::string m_uploadId;
     uint32_t m_maxParts;
     uint32_t m_partNumberMarker;
@@ -662,27 +735,8 @@ private:
     std::string m_channelName;
 };
 
-// Sibling lib_batch9_oss_methods.cpp ObjectMetaData: two 24B
-// HeaderCollection maps at +0x00/+0x18 (C1 @0x2d7dac/D1
-// @0x2d7dd0); UserMetaData() @0x2da738 this+0x00, HttpMetaData()
-// @0x2da654 this+0x18. Return-type spelling is symbol-neutral
-// here (accessor returns a pointer in r0 at -O0). Defined before
-// MultiCopyObjectRequest/PutObjectRequest/UploadObjectRequest
-// below, which hold ObjectMetaData by value (48B).
-struct caseInsensitiveLessMeta {
-    bool operator()(const std::string &lhs, const std::string &rhs) const;
-};
-typedef std::map<std::string, std::string, caseInsensitiveLessMeta> HeaderCollectionMeta;
-class ObjectMetaData {
-public:
-    HeaderCollectionMeta &HttpMetaData();
-    const HeaderCollectionMeta &HttpMetaData() const;
-    HeaderCollectionMeta &UserMetaData();
-    const HeaderCollectionMeta &UserMetaData() const;
-private:
-    HeaderCollectionMeta m_userMetaData; // +0x00 (24B)
-    HeaderCollectionMeta m_httpMetaData; // +0x18 (24B)
-};
+// ObjectMetaData defined above (before GetObjectResult, which
+// holds it by value).
 
 // Upstream (model/MultiCopyObjectRequest.h): srcBucket_
 // @+0x6c, srcKey_ @+0x70, encodingType_ @+0x74, metaData_
@@ -717,35 +771,8 @@ class OssBucketRequest;
 class OssObjectRequest;
 class OssResumableBaseRequest;
 
-class OssResult {
-public:
-    // Stock _ZTVN12AlibabaCloud3OSS9OssResultE 16B @0x3c0498
-    // (.rodata, WEAK): [0, _ZTI@0x3c02ec, D1@0x1d0a04,
-    // D0@0x1d0d70] = concrete virtual ~dtor only.
-    virtual ~OssResult();
-    bool ParseDone();
-    const std::string &RequestId() const;
-private:
-    bool m_parseDone; // +0x04
-    uint8_t pad1_[0x3];
-    std::string m_requestId;
-};
-
-class OssObjectResult : public OssResult {
-public:
-    // Stock _ZTVN12AlibabaCloud3OSS15OssObjectResultE 16B @0x3c04a8
-    // (.rodata, WEAK): [0, _ZTI@0x3c0314, D1@0x1d0cbc, D0@0x1d0ddc]
-    // = concrete virtual ~dtor only; _ZTI 12B __si_class_type_info
-    // base _ZTI OssResult @0x3c02ec. Former pad0_[0xc] spelling had
-    // no vptr/dtor and contradicted _ZTV/_ZTI (canonical per
-    // lib_batch8_oss_outcome.cpp / lib_batch9_oss_dtors_pic.cpp).
-    // Rebase preserves offsets: OssResult is 12B (vptr+parseDone+
-    // pad3+requestId string), so m_versionId stays @+0x0c.
-    virtual ~OssObjectResult();
-    const std::string &VersionId() const;
-private:
-    std::string m_versionId; // +0x0c
-};
+// OssResult/OssObjectResult defined above (before CopyObjectResult);
+// see that cluster for _ZTV/_ZTI evidence.
 
 // : OssObjectResult (16B head). _ZTV 16B WEAK @0x69d750, _ZTI 12B
 // @0x69da64 base OssObjectResult _ZTI @0x3c0314; virtual ~dtor only.
@@ -839,14 +866,16 @@ private:
     std::string m_recordDelimiter; // +0x08
 };
 
-class PutLiveChannelResult {
+// Stock _ZTV PutLiveChannelResult 16B @0x69d720, _ZTI 12B
+// @0x69da40 base OssResult _ZTI@0x3c02ec; virtual ~dtor only.
+class PutLiveChannelResult : public OssResult {
 public:
+    virtual ~PutLiveChannelResult();
     const std::string &PublishUrl() const;
     const std::string &PlayUrl() const;
 private:
-    uint8_t pad0_[0xc];
-    std::string m_publishUrl;
-    std::string m_playUrl;
+    std::string m_publishUrl; // +0x0c
+    std::string m_playUrl;    // +0x10
 };
 
 // Upstream (model/PutObjectRequest.h): content_ shared_ptr
@@ -1124,14 +1153,19 @@ private:
     unsigned long long m_trafficLimit;
 };
 
-class UploadPartCopyResult {
+// Stock _ZTV UploadPartCopyResult 16B @0x69cb90, _ZTI 12B
+// @0x69cd00 base OssObjectResult _ZTI@0x3c0314; virtual ~dtor
+// only. Own lastModified_/eTag_ @+0x10/+0x14 (+ sourceVersionId_
+// @+0x18 upstream, lib8 outcome).
+class UploadPartCopyResult : public OssObjectResult {
 public:
+    virtual ~UploadPartCopyResult();
     const std::string &LastModified() const;
     const std::string &ETag() const;
 private:
-    uint8_t pad0_[0x10];
-    std::string m_lastModified;
-    std::string m_ETag;
+    std::string m_lastModified; // +0x10
+    std::string m_ETag;         // +0x14
+    std::string m_sourceVersionId; // +0x18
 };
 
 class UploadPartRequest {
@@ -1852,7 +1886,7 @@ void AlibabaCloud::OSS::DownloadObjectRequest::setUnmodifiedSinceConstraint(cons
 
 // ADDRESS: FIRMWAREEXE 0x0032da4c
 // SYMBOL: _ZNK12AlibabaCloud3OSS15GetObjectResult8MetadataEv
-const std::string &AlibabaCloud::OSS::GetObjectResult::Metadata() const
+const AlibabaCloud::OSS::ObjectMetaData &AlibabaCloud::OSS::GetObjectResult::Metadata() const
 {
     return m_metadata;
 }
@@ -2601,7 +2635,7 @@ const std::string &AlibabaCloud::OSS::GetLiveChannelInfoResult::PlaylistName() c
 
 // ADDRESS: FIRMWAREEXE 0x00370f8c
 // SYMBOL: _ZNK12AlibabaCloud3OSS27GetLiveChannelHistoryResult14LiveRecordListEv
-const std::string &AlibabaCloud::OSS::GetLiveChannelHistoryResult::LiveRecordList() const
+const std::vector<AlibabaCloud::OSS::LiveRecord> &AlibabaCloud::OSS::GetLiveChannelHistoryResult::LiveRecordList() const
 {
     return m_liveRecordList;
 }
