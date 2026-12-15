@@ -45,7 +45,8 @@
 // outside this run's scope.
 // Library-attribution audit 2026-12-14, re-verified lane-16
 // 2026-12-14, re-verified 2026-12-14 (lane-16 repeat): the 22
-// unbound bodies (0x49674..0x59a0c, 4,872B by nm -S) are
+// audited unbound bodies (0x49674..0x59a0c, 4,872B by nm -S; 25
+// unbound total with the 3 near-miss bodies above) are
 // first-party MainWindow functions, not library rows; each
 // matched RELOC individually this run under this TU's stored Qt
 // cflags (`rebrew test <file> --va <VA> --size <nm size>
@@ -70,10 +71,10 @@
 // comparison. With anchors removed, whole-file `rebrew test
 // <file> --no-promote` compiles under the 53 bound rows' Qt
 // cflags and all 53 are RELOC (verified lane-16; --va lookup for
-// the 22 needs their anchors/rows back, tracked below). No
+// the 25 unbound needs their anchors/rows back, tracked below). No
 // third-party symbol is anchored
 // here, and no LIBRARY row is bound to this TU (53 rows all
-// FUNCTION/RELOC). Registering the 22 rows (`source register`,
+// FUNCTION/RELOC). Registering the 25 rows (`source register`,
 // dry-run functions=75 then; now 78 with the 3 near-miss bodies
 // above, still unbound) writes rebrew-functions.toml, outside
 // this lane's writable scope; still pending there.

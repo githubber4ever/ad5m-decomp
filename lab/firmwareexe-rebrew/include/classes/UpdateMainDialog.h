@@ -170,6 +170,6 @@ public:
 // m_findNewFirmware +0x25, pad +0x26..0x27, m_timer +0x28
 // (QTimer*), m_first +0x2c. Singleton instUpdateMainDialog
 // @0x006a21b4 (4B .bss). SMO 16B @0x003dfaf0 super QDialog.
-// Header body stays comment-only (no includer): adding real
+// Header body stays comment-only (no src/ includer): adding real
 // members here without Qt headers would break includers.
 #endif // REBREW_SCAFFOLD_UPDATEMAINDIALOG_H

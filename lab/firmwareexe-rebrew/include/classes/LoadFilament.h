@@ -130,7 +130,7 @@ public:
 // m_retryCount +0x24, m_elapsedSec +0x28, m_isIdle +0x2c, pad +0x2d..0x33,
 // m_state +0x34, m_stateCountdown +0x38, m_extrudeAmount +0x3c,
 // m_filType +0x40 (Filament_Type). Singleton instLoadFilament
-// @0x6a207c (4B .bss). Header body stays comment-only (no
+// @0x6a207c (4B .bss). Header body stays comment-only (no src/
 // includer): memberful spelling lives in ff_batch11_dialogs.cpp;
 // ff_batch11_mainwindow.cpp keeps a pointer-only stub (only
 // inst*/close used there, interior unaccessed).

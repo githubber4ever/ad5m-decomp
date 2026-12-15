@@ -4,7 +4,7 @@
 #include <stdint.h>
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003b60a8) & vtable (_ZTV @ 0x003b6430)
-// Header body stays comment-only (no includer): the canonical
+// Header body stays comment-only (no src/ includer): the canonical
 // ssio::message hierarchy is defined in ff_batch10_ssio.cpp
 // (namespace ssio, class message + int_message @+0x08). A prior
 // qualified-id spelling for int_message here was not

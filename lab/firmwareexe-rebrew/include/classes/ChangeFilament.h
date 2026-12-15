@@ -132,7 +132,8 @@ public:
 // m_state +0x38, m_extrudeAmount +0x3c, m_feedRate +0x40.
 // NOTE interior order differs from LoadFilament (+0x34 slot).
 // Singleton instChangeFilament @0x6a22c0 (4B .bss). Header body
-// stays comment-only (no includer): memberful spelling lives in
+// stays comment-only (sole includer is skeletons/moc_changeFilament.cpp,
+// which does not compile this TU): memberful spelling lives in
 // ff_batch11_dialogs.cpp; ff_batch11_mainwindow.cpp keeps a
 // pointer-only stub (only inst*/close used there).
 #endif // REBREW_SCAFFOLD_CHANGEFILAMENT_H

@@ -168,7 +168,7 @@ public:
 //   +0xfc pthread_mutex_t m_dlMutex (ctor init @0x102dbe)
 // Signals/slots above per qt_meta_data; methods cloudRun/start/
 // changeStatus/... per .symtab list. Header body stays
-// comment-only (no includer): memberful spelling lives in
+// comment-only (no src/ includer): memberful spelling lives in
 // polar_flash_client.cpp; pointer-only stubs in
 // ff_batch11_mainwindow.cpp (cloudRun) / ff_batch8_ui_extra.cpp
 // (setPrinterBusy/Ready/getCurrentDownloadProgress) keep this
