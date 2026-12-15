@@ -52,6 +52,8 @@ def _section_name(section):
 def calculate(data, include_headers=False):
     if ELFFile is None:
         raise ModuleNotFoundError('pyelftools (elftools) is required: pip install pyelftools')
+    if not isinstance(data, (bytes, bytearray, memoryview)):
+        raise ValueError(f'expected a bytes-like ELF image, got {type(data).__name__}')
     if len(data) < 52:
         raise ValueError('expected at least a 52-byte ELF32 header')
     try:
