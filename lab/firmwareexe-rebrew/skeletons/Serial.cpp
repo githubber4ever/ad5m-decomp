@@ -3,6 +3,12 @@
 
 // ADDRESS: 0x0003266c
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0
+// LIBRARY: GNU libstdc++ (Linaro GCC 4.9.4) std::string _Rep clone,
+// not first-party Serial TU code despite the STT_FILE scaffold
+// grouping; sibling clones @0x325a0/.part.2/.part.3 are toml
+// kind=LIBRARY and archive match-lib matches .part.2/.part.3
+// RELOC. This VA has no toml row yet; retag via match-lib --apply
+// from libstdc++.a in a toml-scoped lane, never hand-edit toml.
 // DEMANGLED: std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Rep::_M_dispose(std::allocator<char> const&) [clone .part.0]  (68 B)
 
 // ADDRESS: 0x0003605c
