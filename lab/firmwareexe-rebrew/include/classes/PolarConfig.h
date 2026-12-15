@@ -22,8 +22,15 @@ public:
     // _ZN11PolarConfig25staticMetaObjectExtraDataE @0x003de318,
     // 8B OBJECT GLOBAL HIDDEN sec15 (.rodata) = {0,
     // qt_static_metacall @0x0026c359}; SMO word4 points here.
-    // Declared-only.
-    static const void *const staticMetaObjectExtraData[2];
+    // Real Qt 4.8.6 type QMetaObjectExtraData {objects*,
+    // static_metacall} (8B ARM32, qobjectdefs.h:478; MoreInfo.h /
+    // ff_batch11_dialogs.cpp PolarConfig canonical) -- former
+    // void*const[2] misstated the type. Declared-only.
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     // Singleton _ZN11PolarConfig15instPolarConfigE @0x006a2128,
     // 4B OBJECT GLOBAL sec26 (.bss) = PolarConfig* (canonical
     // settings_ui.cpp / ff_batch11_mainwindow.cpp spelling;

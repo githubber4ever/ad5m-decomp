@@ -43,8 +43,15 @@ public:
     // _ZN17ShowCameraPicture25staticMetaObjectExtraDataE
     // @0x003decb8, 8B OBJECT GLOBAL HIDDEN sec15 (.rodata) = {0,
     // qt_static_metacall @0x0026cad5}; SMO word4 points here.
-    // Declared-only.
-    static const void *const staticMetaObjectExtraData[2];
+    // Real Qt 4.8.6 type QMetaObjectExtraData {objects*,
+    // static_metacall} (8B ARM32, qobjectdefs.h:478; MoreInfo.h /
+    // moc_show_camera_picture.cpp canonical) -- former
+    // void*const[2] misstated the type. Declared-only.
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     // Singleton _ZN17ShowCameraPicture21instShowCameraPictureE
     // @0x006a2160, 4B OBJECT GLOBAL sec26 (.bss) =
     // ShowCameraPicture* (canonical ff_batch11_kb_temp.cpp /

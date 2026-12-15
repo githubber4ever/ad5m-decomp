@@ -76,7 +76,15 @@ public:
     void *vptr;
     QObject *q_ptr;   // +0x04
     QObject *parent;  // +0x08
-    void *children;   // +0x0c: QList<QObject*> d (4B; qobject.h QObjectData)
+    // Qt 4.8.6 qobject.h:93 QObjectList children (typedef
+    // QList<QObject*> qobject.h:78; sole Data* 4B ARM32, qlist.h).
+    // Stub QList below is single-Data* (sibling TUs); layout-
+    // identical to former void*, offset pin kb_assert_..._children.
+    struct ChildrenList {
+        void *d;
+    };
+    typedef ChildrenList QObjectList;
+    QObjectList children; // +0x0c
     uint32_t flags;   // +0x10: isWidget/pendTimer/blockSig/... bitfield word
     int postedEvents; // +0x14
     QMetaObject *metaObject; // +0x18
@@ -165,7 +173,22 @@ public:
 struct QStringData { int ref; };
 class QString {
 public:
-    void *d;
+    // Qt 4.8.6 qstring.h:603 Data{ref,alloc,size,data*,bits,array[1]}
+    // (20B) + sole member Data *d at +0x00 (camera_ui.cpp canonical;
+    // was void*). Layout-identical 4B pointer.
+    struct Data {
+        int ref;
+        int alloc, size;
+        unsigned short *data;
+        unsigned short clean : 1;
+        unsigned short simpletext : 1;
+        unsigned short righttoleft : 1;
+        unsigned short asciiCache : 1;
+        unsigned short capacity : 1;
+        unsigned short reserved : 11;
+        unsigned short array[1];
+    };
+    Data *d; // +0x00
     QString();
     QString(const QString &other);
     QString(const char *str);
@@ -358,8 +381,15 @@ public:
     // QObject/QDialog virtual order declared above.
     static const QMetaObject staticMetaObject;
     // _ZN8Keyboard25staticMetaObjectExtraDataE @0x3d9fb0, 8B, as
-    // above. Declared-only (canonical SelectDialog spelling).
-    static const void *const staticMetaObjectExtraData[2];
+    // above. Real Qt 4.8.6 QMetaObjectExtraData {objects*,
+    // static_metacall} (8B ARM32, qobjectdefs.h:478;
+    // ff_batch11_dialogs.cpp SelectDialog/Keyboard canonical) --
+    // former void*const[2] misstated the type. Declared-only.
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
 
     // Stock ctor _ZN8KeyboardC1Eb7QStringS0_bbiiS0_P7QWidget
     // @0xe6da8 (declared-only here; body in ff_batch11_kb_temp.cpp
@@ -491,7 +521,7 @@ Keyboard *Keyboard::instKeyboard;
 // operator delete (declared just above QStringTmp below).
 void operator delete(void *);
 struct QStringTmp {
-    void *d;
+    QString::Data *d; // +0x00 (QString layout; was void*)
     explicit QStringTmp(const QString &other) : d(other.d) {
         int *_q_value = &reinterpret_cast<QStringData *>(d)->ref;
         __atomic_add_fetch(_q_value, 1, __ATOMIC_RELAXED);
@@ -832,7 +862,7 @@ const QMetaObject *Keyboard::metaObject() const
 // 4.9.4 `U _ZdlPv` vs `U _Z6_ZdlPvPv`, identical call bytes).
 void operator delete(void *);
 struct QStringInlineCopy {
-    void *d;
+    QString::Data *d; // +0x00 (QString layout; was void*)
     explicit QStringInlineCopy(const QString &other) : d(other.d) {
         int *_q_value = &reinterpret_cast<QStringData *>(d)->ref;
         __atomic_add_fetch(_q_value, 1, __ATOMIC_RELAXED);

@@ -32,9 +32,17 @@ public:
     // here (scaffold header, no definition).
     static const QMetaObject staticMetaObject;
     // _ZN4Home25staticMetaObjectExtraDataE @0x003d4cc0, 8B OBJECT
-    // GLOBAL HIDDEN sec15 (.rodata) = {0, qt_static_metacall
-    // @0x002679dd}; SMO word4 points here. Declared-only.
-    static const void *const staticMetaObjectExtraData[2];
+    // GLOBAL HIDDEN sec15 (.rodata) = {0, qt_static_metacall}
+    // @0x002679dd; SMO word4 points here. Real Qt 4.8.6 type
+    // QMetaObjectExtraData {objects*, static_metacall} (8B ARM32,
+    // qobjectdefs.h:478; MoreInfo.h / ff_batch11_dialogs.cpp Home
+    // canonical) -- former void*const[2] misstated the type.
+    // Declared-only (scaffold header, no definition).
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     // Singleton _ZN4Home8instHomeE @0x006a18e4, 4B OBJECT GLOBAL
     // sec26 (.bss) = Home* (canonical ff_batch9_moc17.cpp /
     // ff_batch10_ui_core.cpp spelling; home.cpp
