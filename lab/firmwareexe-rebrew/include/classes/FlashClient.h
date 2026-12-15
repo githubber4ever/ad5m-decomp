@@ -167,7 +167,9 @@ public:
 //   +0xe4 pthread_mutex_t m_statusMutex (ctor init @0x102db4)
 //   +0xfc pthread_mutex_t m_dlMutex (ctor init @0x102dbe)
 // Signals/slots above per qt_meta_data; methods cloudRun/start/
-// changeStatus/... per .symtab list. Pointer-only stubs in
+// changeStatus/... per .symtab list. Header body stays
+// comment-only (no includer): memberful spelling lives in
+// polar_flash_client.cpp; pointer-only stubs in
 // ff_batch11_mainwindow.cpp (cloudRun) / ff_batch8_ui_extra.cpp
 // (setPrinterBusy/Ready/getCurrentDownloadProgress) keep this
 // interior unaccessed; do not redefine the class there.

@@ -37,14 +37,17 @@
 //   ssio::int_message::~int_message();
 
 // Canonical layout (ff_batch10_ssio.cpp ssio::message hierarchy,
-// sio_message.h): base message vptr +0x00, _flag +0x04 (8B);
+// sio_message.h): base message vptr +0x00, _flag +0x04 (8B base);
 // int_message _v +0x08 int64_t (ldrd [r0,#8] get_int @0x0016af74;
 // get_double @0x0016af7c reinterprets same 8B). Size 16B.
 // Ctor int_message(int64_t) : message(flag_integer), _v(v);
 // flag_integer==0 (declaration order; flag_string==2 proven by
-// string_message::create str #2,[r4,#4] @0x0016b4e0).
-// RTTI: _ZTI @0x003b60a8 (scaffold source above); vtable
-// slots 2/5..10 inherited from message
-// (get_bool/get_string/get_binary/get_vector/get_map) resolve to
-// message bodies @0x0016b068+ per header list above.
+// string_message::create str #2,[r4,#4] @0x0016b4e0). Vtable
+// (_ZTVN4ssio11int_messageE @0x003b6430): slots 0/1 dtors,
+// 3 get_int, 4 get_double are int_message bodies above; slots
+// 2/5..10 inherited from message (get_bool/get_string/
+// get_binary/get_vector/get_map) resolve to message bodies
+// @0x0016b068+ per header list above. RTTI _ZTIN4ssio11int_messageE
+// @0x003b60a8 (scaffold source above). Do not redefine ssio::
+// int_message here; ff_batch10_ssio.cpp is the sole spelling.
 #endif // REBREW_SCAFFOLD_SSIO_INT_MESSAGE_H

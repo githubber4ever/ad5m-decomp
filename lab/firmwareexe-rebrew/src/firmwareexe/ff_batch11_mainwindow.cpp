@@ -498,12 +498,17 @@ public:
     void connectOrcaServer(bool enable);
 };
 
-// Canonical layouts per include/classes/LoadFilament.h +
-// ff_batch11_dialogs.cpp LoadFilament @0x11bb68 / ChangeFilament
-// @0x1a6cb4 (real-Qt QWidget head 0x14): Load m_timer +0x18,
-// m_state +0x34..m_filType +0x40 vs Change m_filType +0x34,
-// m_state +0x38, m_feedRate +0x40 -- interior fields declared-only
-// here (only inst*/close used below), offsets pinned by comment.
+// Canonical interior per include/classes/LoadFilament.h +
+// ChangeFilament.h + ff_batch11_dialogs.cpp (memberful twins):
+// LoadFilament ctor @0x11bb68: ui +0x14, m_timer +0x18, m_serial
+// +0x1c, m_targetTemp +0x20, m_retryCount +0x24, m_elapsedSec +0x28,
+// m_isIdle +0x2c, pad +0x2d..0x33, m_state +0x34, m_stateCountdown
+// +0x38, m_extrudeAmount +0x3c, m_filType +0x40 (Filament_Type).
+// ChangeFilament ctor @0x1a6cb4: same head through m_isIdle, then
+// m_filType +0x34, m_state +0x38, m_extrudeAmount +0x3c, m_feedRate
+// +0x40 (interior order differs from Load at +0x34). Pointer-only
+// here (only inst*/close used below); interior unaccessed, so no
+// member spelling is emitted and -O2 codegen is unchanged.
 class LoadFilament : public QWidget {
 public:
     static LoadFilament *instLoadFilament; // _ZN12LoadFilament16instLoadFilamentE 4B GLOBAL .bss sec26 @0x6a207c
@@ -549,8 +554,13 @@ public:
     static const QMetaObject staticMetaObject; // 16B @0x3da380, super _ZN7QObject16staticMetaObjectE @0x6a14b8, stringdata _ZL30qt_meta_stringdata_FlashClient 636B @0x3da390, data _ZL24qt_meta_data_FlashClient 500B @0x3da60c
     static const void *staticMetaObjectExtraData; // _ZN11FlashClient25staticMetaObjectExtraDataE 8B GLOBAL HIDDEN .rodata sec15 @0x3da858 (SMO word3 extradata={0,0x26aa2d})
     // Canonical interior per include/classes/FlashClient.h +
-    // polar_flash_client.cpp ctor @0x102b64 (m_downloadProgress
-    // +0xe0, m_statusMutex +0xe4, m_dlMutex +0xfc); only cloudRun
+    // polar_flash_client.cpp FlashClient (QObject 8B base):
+    // +0x08 word, std::string slots m_str_0c/m_str_14("/data")/
+    // m_str_20[12]/m_str_50[5]/m_str_68[7]/m_str_90.. (ctor empty-rep
+    // 0x6a12ac, not QString shared_null 0x6a1598), raw word gaps
+    // +0x10/+0x18/+0x1c/+0x64/+0x84..+0x8c/+0x98/+0xb0/+0xb4/+0xd8,
+    // +0xe0 int m_downloadProgress, +0xe4 pthread_mutex_t
+    // m_statusMutex, +0xfc pthread_mutex_t m_dlMutex. Only cloudRun
     // called here (m_flashClient->cloudRun), so no interior access
     // and no codegen change.
     void cloudRun();
@@ -776,7 +786,12 @@ public:
     ffsdk::Mutex m_streamMutex;     // +0xcc (size 0x18 -> 0xe4)
     ffsdk::Mutex m_orcaMutex;       // +0xe4 (size 0x18 -> 0xfc)
     uint8_t pad2b[0x34];
-    int m_cloudRunFlag;             // +0x130 (cloudConnectedSuccessful)
+    // +0x130 canonical name m_cloudState per ff_batch8_ui_extra.cpp /
+    // ff_batch10_ui_core.cpp / polar_flash_client.cpp (showCloudDownloadProgress
+    // @0x460a0 compares ==1 Flash / ==3 Polar branches at this slot;
+    // cloudConnectedSuccessful below stores 1 on cloudRun). Same 4B slot;
+    // former m_cloudRunFlag here was the same storage, less specific.
+    int m_cloudState;               // +0x130 (alias m_cloudRunFlag, superseded)
     uint8_t pad2b2[0x04];           // +0x134..+0x138
     // +0x138 canonical name m_appDownloading per ff_batch8_ui_extra.cpp
     // (showCloudDownloadProgress @0x460a0 ldrb gates AppClient branch;
@@ -825,7 +840,11 @@ public:
     uint8_t pad4a0[0x03];           // +0x1a1..+0x1a4
     int m_errorCode;                // +0x1a4
     bool m_printStatus;             // +0x1a8
-    uint8_t pad4a1[0x01];           // +0x1a9
+    // +0x1a9 USB-inserted bool per ff_batch10_ui_core.cpp MainWindow
+    // (slot_usbNotifyEvent @0x557d4 strb/ldrb [this,#0x1a9];
+    // MoreInfo::on_getCfg/on_putCfg_clicked gate /media cp on it).
+    // Splits former pad4a1 at identical offset; unaccessed here.
+    bool m_usbInserted;             // +0x1a9 (ff_batch10_ui_core.cpp)
     bool m_cameraExist;             // +0x1aa
     uint8_t pad4a[0x01];
     HotPlug *m_hotPlug;             // +0x1ac
@@ -1567,7 +1586,7 @@ void MainWindow::cloudConnectedSuccessful()
     qCritical() << QLatin1String("../source/mainWindow.cpp") << __func__;
     if (getConfigFile()->configFile()->getFlashCloudStatus()) {
         m_flashClient->cloudRun();
-        m_cloudRunFlag = 1;
+        m_cloudState = 1;
     }
 }
 

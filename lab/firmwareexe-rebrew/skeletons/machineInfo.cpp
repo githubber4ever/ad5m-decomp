@@ -1,5 +1,9 @@
 // Canonical layout: include/classes/MachineInfo.h (SMO @0x003e1c28
-// 16B .rodata, _ZTI @0x003e2ae0; Ui_MachineInfo::setupUi @0x001a2f70).
+// 16B .rodata, _ZTI @0x003e2ae0; Ui_MachineInfo::setupUi @0x001a2f70,
+// retranslateUi @0x001a2778, ctor @0x0019fde0). QDialog head 0x14:
+// ui +0x14, m_serial +0x18, m_backTimer +0x1c, sizeof 0x20 (see
+// header tail). Memberful spellings live in
+// ff_batch11_moreinfo.cpp/machine_info.cpp twins.
 /* Auto-scaffolded TU skeleton from STT_FILE 'machineInfo.cpp'
  * Total: 100 funcs (41,722 B), unmatched: 30 funcs */
 

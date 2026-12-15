@@ -1,7 +1,8 @@
 // Canonical layout: include/classes/HttpCmdManager.h (SMO @0x003e4cb0
-// 16B .rodata, _ZTI @0x003e4d50, _ZTV @0x003e4d60; QObject-derived,
-// nested AckItem per std::vector<HttpCmdManager::AckItem> symbols
-// @0x001de110/@0x001de2c0 below). Method list below per .symtab.
+// 16B .rodata, _ZTI @0x003e4d50 12B, _ZTV @0x003e4d60 0x38;
+// QObject-derived, nested AckItem per
+// std::vector<HttpCmdManager::AckItem> symbols @0x001de110/
+// @0x001de2c0 below). Method list below per .symtab.
 /* Auto-scaffolded TU skeleton from STT_FILE 'HttpCmdManager.cpp'
  * Total: 26 funcs (37,478 B), unmatched: 19 funcs */
 

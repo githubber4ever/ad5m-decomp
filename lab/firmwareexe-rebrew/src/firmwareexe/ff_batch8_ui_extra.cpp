@@ -123,9 +123,10 @@ class QTimer;
 class QToolButton : public QWidget {};
 
 // Canonical: include/classes/FlashClient.h (QObject-derived,
-    // SMO @0x3da380, ctor @0x102b64: m_downloadProgress +0xe0,
-    // m_dlMutex +0xfc per polar_flash_client.cpp). Stub-Qt TU keeps
-    // this non-polymorphic pointer-only decl (methods non-virtual,
+    // SMO @0x3da380, ctor @0x102b64: std::string slots from +0x0c,
+    // m_downloadProgress +0xe0, m_statusMutex +0xe4, m_dlMutex +0xfc
+    // per polar_flash_client.cpp). Stub-Qt TU keeps this
+    // non-polymorphic pointer-only decl (methods non-virtual,
     // m_flashClient +0x2e0 pinned below); no codegen change.
 class FlashClient {
 public:
@@ -240,7 +241,7 @@ public:
     uint8_t pad_00[0x14];
     SerialObject *m_serial;          // +0x14 (main_window.cpp)
     uint8_t pad_18[0x28 - 0x18];
-    int m_machineStatus;             // +0x28 Machine_Status in main_window.cpp
+    Machine_Status m_machineStatus;  // +0x28 (canonical enum type per main_window.cpp/ff_batch10_ui_core.cpp; same 4B slot)
     uint8_t pad_2c[0x90 - 0x2c];
     int m_printerState;              // +0x90 (same storage as Move_Mode
                                      // m_moveMode in main_window.cpp:
@@ -474,7 +475,10 @@ public:
     int m_progressValue;             // +0x100 (print_ui.cpp)
     uint8_t pad_104[0x110 - 0x104];
     int m_printStatus;               // +0x110 (print_ui.cpp)
-    uint8_t pad_114[0x3dc - 0x114];
+    uint8_t pad_114[4];              // +0x114..+0x117 (print_ui.cpp)
+    int m_tempType;                  // +0x118 (print_ui.cpp: SetTempType
+                                     // values stored as full word; int here)
+    uint8_t pad_11c[0x3dc - 0x11c];
     float m_coolFan;                 // +0x3dc
     uint8_t pad_3e0[0x01];
     bool m_coolFanFlag;              // +0x3e1 (canonical print_ui.cpp)
