@@ -38,9 +38,11 @@ public:
     // "model=" @0x1e2b7e, m_fwVersion via "fw_version=" @0x1e2bda; +0x18
     // name unevidenced, slot kept as m_s18 per canonical TU),
     // region_domains+0x28 (0x14B), flags +0x3c/+0x3d/+0x3e,
-    // m_failCount+0x40, m_nextRefreshMs +0x48, m_rngState+0x50,
+    // m_pad3f+0x3f, m_failCount+0x40, m_pad44[4]+0x44..+0x47,
+    // m_nextRefreshMs +0x48, m_rngState+0x50,
     // m_emptyDataCount+0x58, m_net+0x5c (AppNetworkManager* new(32)
-    // in ctor @0x1dec6a).
+    // in ctor @0x1dec6a). Pads explicit per canonical
+    // global_domain_manager.cpp / ff_batch10_net_cloud.cpp.
     volatile bool m_stop;         // +0x08
     volatile pthread_t m_thread;  // +0x0c
     bool m_threadStarted;         // +0x10
@@ -53,7 +55,9 @@ public:
     bool m_forceRefresh;          // +0x3c
     bool m_accelerate;            // +0x3d
     bool m_keepAlive;             // +0x3e
+    uint8_t m_pad3f;              // +0x3f
     uint32_t m_failCount;         // +0x40
+    uint8_t m_pad44[4];           // +0x44..+0x47
     uint64_t m_nextRefreshMs;     // +0x48
     uint64_t m_rngState;          // +0x50
     uint32_t m_emptyDataCount;  // +0x58

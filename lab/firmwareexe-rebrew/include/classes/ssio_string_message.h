@@ -23,7 +23,7 @@ public:
     // Base message: vptr @+0x00 + _flag @+0x04 (8B); _v @+0x08,
     // 12B total (create allocs 12 @0x16b4d0, str #2,[r4,#4] @0x16b4e0).
     std::string _v;       // +0x08 (canonical ff_batch10_ssio.cpp; 12B total)
-    string_message(const std::string &v); // : message(flag_string), _v(v)
+    string_message(const std::string &v) : message(flag_string), _v(v) {}
     virtual ~string_message();
     virtual const std::string &get_string() const;
     static message::ptr create(const std::string &v);

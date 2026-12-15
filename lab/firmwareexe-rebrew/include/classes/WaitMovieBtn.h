@@ -31,9 +31,13 @@ public:
     // GLOBAL .bss (init glue in waitMovieBtn.cpp skeleton).
     static WaitMovieBtn *instWaitMovieBtn;
     // Canonical layout: ctor @0x25c994 stores new(16) Ui* at +0x14
-    // (str [r4,#20] @0x25c9c2) and QString shared_null
+    // (str [r4,#20] @0x25c9c2, UiWaitMovieBtn is 16B/4 slots and
+    // setupUi @0x25ccf8 stores widget/label/showMessage/close at
+    // +0/+4/+8/+12: str #12 after the 0x2efc8 ctor call @0x25cf94,
+    // name ptr 0x39c19c="close"; a 3-slot Ui would end at +0xc and
+    // cannot carry it) and QString shared_null
     // (_ZN7QString11shared_nullE @0x6a1598, ref-increment) at +0x1c
-    // (str [r4,#28] @0x25c9c8); new(8) QMovie(":/res/icon/loading.gif"
+    // (str [r4,#28] @0x25c9c8); new(24) QMovie(":/res/icon/loading.gif"
     // @0x3aa3d8; ctor PLT 0x3172c = _ZN6QMovieC1ERK7QStringRK10QByteArrayP7QObject)
     // stored at +0x18 (str [r4,#24] @0x25cb7a), then
     // QLabel::setMovie (PLT 0x31ef8) with [ui,#4] label and
