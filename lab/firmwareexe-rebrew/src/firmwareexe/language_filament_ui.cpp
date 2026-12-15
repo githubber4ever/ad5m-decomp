@@ -574,7 +574,8 @@ SelectFilament::SelectFilament(QWidget *parent) : QDialog(parent), ui(new Ui::Se
 }
 
 // ============================================================
-// Language pressed (0x001248c0..0x00126ba0, 13 bound bodies;
+// Language (0x001248c0..0x00126f8c: 13 pressed 0x001248c0..0x00126ba0
+// + 14 clicked 0x00126e88..0x00126f8c, one contiguous class block;
 // stock TU language.cpp, moc twin moc_language.cpp 0x0026b5d4
 // stays separate)
 // ============================================================
@@ -813,10 +814,9 @@ void Language::on_btnPolish_pressed()
     ui->btnRussian->setStyleSheet("font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;");
 }
 
-// ============================================================
-// Language clicked (0x00126e88..0x00126f8c, 14 bound bodies;
-// same stock TU language.cpp as pressed block above)
-// ============================================================
+// Language clicked bodies (0x00126e88..0x00126f8c, 14 bound bodies)
+// continue the pressed block above in the same stock TU
+// language.cpp — one contiguous Language class block, VA-ordered.
 
 // ADDRESS: FIRMWAREEXE 0x00126e88
 // SYMBOL: _ZN8Language24on_btnPortuguese_clickedEv

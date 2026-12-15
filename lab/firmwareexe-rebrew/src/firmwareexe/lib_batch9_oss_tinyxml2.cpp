@@ -69,19 +69,21 @@ class XMLVisitor;
 // source rename`); rebind only via a reviewed binding with the stock
 // mangled symbol once rebrew's unambiguous-definition check passes,
 // never by hand-editing the toml.
-// Class decls hoisted above; bodies in global VA order (verified
-// against stock .symtab FUNC VAs, e.g. StrPair::TransferTo
-// 0x00349fa4 < Reset 0x00349ff0, XMLPrinter::Print 0x0034d598 <
-// Visit* 0x0034df70..): StrPair 0x00349fa4..0x00349ff0, XMLUtil
+// Class decls hoisted above; bodies grouped class-owned contiguous
+// (out-of-line definitions, no codegen dependence on sibling order;
+// VA anchors unchanged): StrPair 0x00349fa4..0x00349ff0, XMLUtil
 // 0x0034a79c..0x0034aa30, XMLComment 0x0034b6a8..0x0034b728,
 // XMLDeclaration 0x0034b820..0x0034b8a0, XMLUnknown
-// 0x0034b998..0x0034ba18, XMLPrinter Print/Write/Putc/Visit*/
-// Write(const char*) 0x0034d598..0x0034eab8, XMLVisitor dtor+
+// 0x0034b998..0x0034ba18, XMLPrinter Print/Write(data,size)/Putc/
+// Write(const char*) 0x0034eab8/Visit* 0x0034d598..0x0034eab8 (Write
+// overload consolidated beside the other Write/Putc bodies, before
+// Visit*; stock VA 0x0034eab8 still anchors it), XMLVisitor dtor+
 // ctor 0x0034e130/0x0034eadc, XMLText 0x0034e570..0x0034e5a4,
-// LongFits...::Fits 0x0034f1dc. Split classes XMLPrinter/
-// XMLVisitor are regrouped class-owned contiguous here (no
-// codegen dependence on sibling order: all bodies are
-// out-of-line definitions; VA anchors unchanged).
+// LongFits...::Fits 0x0034f1dc. Consolidation 2026-12-15: former
+// order stranded Write(const char*) between the Visit* bodies and
+// XMLVisitor (split XMLPrinter + interleaved XMLVisitor); now
+// XMLPrinter is one contiguous block and XMLVisitor D1+C1 are
+// contiguous — pure in-file reorder, same -O0 -fPIC flags.
 // Original TU (.symtab FILE tinyxml2.cpp): FUNC range covering
 // StrPair/XMLUtil/XMLComment/XMLDeclaration/XMLUnknown/XMLPrinter/
 // XMLVisitor/XMLText/LongFits contiguously (0x00349f68..0x0034ce98
@@ -619,6 +621,13 @@ void AlibabaCloud::OSS::tinyxml2::XMLPrinter::Putc(char ch) {
     }
 }
 
+// --- XMLPrinter (Write(const char*) overload) ---
+// ADDRESS: FIRMWAREEXE 0x0034eab8
+// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter5WriteEPKc
+void AlibabaCloud::OSS::tinyxml2::XMLPrinter::Write(const char* data) {
+    Write(data, strlen(data));
+}
+
 // ADDRESS: FIRMWAREEXE 0x0034df70
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter5VisitERKNS1_7XMLTextE
 bool AlibabaCloud::OSS::tinyxml2::XMLPrinter::Visit(const XMLText& text) {
@@ -645,13 +654,6 @@ bool AlibabaCloud::OSS::tinyxml2::XMLPrinter::Visit(const XMLDeclaration& declar
 bool AlibabaCloud::OSS::tinyxml2::XMLPrinter::Visit(const XMLUnknown& unknown) {
     PushUnknown(unknown.Value());
     return true;
-}
-
-// --- XMLPrinter (Write(const char*) overload) ---
-// ADDRESS: FIRMWAREEXE 0x0034eab8
-// SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml210XMLPrinter5WriteEPKc
-void AlibabaCloud::OSS::tinyxml2::XMLPrinter::Write(const char* data) {
-    Write(data, strlen(data));
 }
 
 // --- XMLVisitor ---

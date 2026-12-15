@@ -1475,48 +1475,6 @@ void MainWindow::setLocalPrintJobId(std::string jobId)
 // MainWindow::showCloudDownloadProgress (0x000460a0) is anchored only
 // in ff_batch8_ui_extra.cpp; unanchored duplicate formerly here removed.
 
-// MainWindow::openCamera (0x00051c28) body below is unanchored:
-// no size row in rebrew-functions.toml (296/288B near-miss:
-// GCC emits movw/movt for __func__ here vs target ldr-pool
-// (+8B) and r6/r7 allocation swap busy/arg; frame, calls and
-// -1/0 returns match). Anchor it only with a toml row.
-int MainWindow::openCamera()
-{
-    int ret;
-    pthread_mutex_lock(&m_cameraMutex);
-    bool busy = m_cameraOpBusy;
-    pthread_mutex_unlock(&m_cameraMutex);
-    if (busy) {
-        QDebug(QtDebugMsg) << "../source/mainWindow.cpp" << __func__ << "camera op busy, ignore";
-        sigCameraOpFinished(true, false);
-        ret = -1;
-        return ret;
-    }
-    pthread_mutex_lock(&m_cameraMutex);
-    m_cameraOpBusy = true;
-    pthread_mutex_unlock(&m_cameraMutex);
-    CameraOpArg *arg = new CameraOpArg();
-    arg->mw = this;
-    arg->isOpen = true;
-    pthread_attr_t attr;
-    pthread_attr_init(&attr);
-    pthread_attr_setstacksize(&attr, 2 * 1024 * 1024);
-    pthread_t pid = 0;
-    ret = pthread_create(&pid, &attr, cameraOpThread, arg);
-    if (ret != 0) {
-        QDebug(QtCriticalMsg) << "../source/mainWindow.cpp" << __func__ << "create pthread error";
-        delete arg;
-        pthread_mutex_lock(&m_cameraMutex);
-        m_cameraOpBusy = false;
-        pthread_mutex_unlock(&m_cameraMutex);
-        ret = -1;
-        return ret;
-    }
-    pthread_attr_destroy(&attr);
-    pthread_detach(pid);
-    return ret;
-}
-
 static const char *LANG_STYLE_GRAY = "font:24px;color:#FFFFFF;border-radius: 10px;background-color:#4B4B4B;border: 0px;";
 static const char *LANG_STYLE_BLUE = "font:24px;color:#FFFFFF;border-radius: 10px;background-color:#328DFB;border: 0px;";
 
@@ -1765,6 +1723,48 @@ void MainWindow::on_btnPolish_pressed()
     ui->btnRussian->setStyleSheet(LANG_STYLE_GRAY);
     ui->btnChineseTra->setStyleSheet(LANG_STYLE_GRAY);
     ui->btnPolish->setStyleSheet(LANG_STYLE_BLUE);
+}
+
+// MainWindow::openCamera (0x00051c28) body below is unanchored:
+// no size row in rebrew-functions.toml (296/288B near-miss:
+// GCC emits movw/movt for __func__ here vs target ldr-pool
+// (+8B) and r6/r7 allocation swap busy/arg; frame, calls and
+// -1/0 returns match). Anchor it only with a toml row.
+int MainWindow::openCamera()
+{
+    int ret;
+    pthread_mutex_lock(&m_cameraMutex);
+    bool busy = m_cameraOpBusy;
+    pthread_mutex_unlock(&m_cameraMutex);
+    if (busy) {
+        QDebug(QtDebugMsg) << "../source/mainWindow.cpp" << __func__ << "camera op busy, ignore";
+        sigCameraOpFinished(true, false);
+        ret = -1;
+        return ret;
+    }
+    pthread_mutex_lock(&m_cameraMutex);
+    m_cameraOpBusy = true;
+    pthread_mutex_unlock(&m_cameraMutex);
+    CameraOpArg *arg = new CameraOpArg();
+    arg->mw = this;
+    arg->isOpen = true;
+    pthread_attr_t attr;
+    pthread_attr_init(&attr);
+    pthread_attr_setstacksize(&attr, 2 * 1024 * 1024);
+    pthread_t pid = 0;
+    ret = pthread_create(&pid, &attr, cameraOpThread, arg);
+    if (ret != 0) {
+        QDebug(QtCriticalMsg) << "../source/mainWindow.cpp" << __func__ << "create pthread error";
+        delete arg;
+        pthread_mutex_lock(&m_cameraMutex);
+        m_cameraOpBusy = false;
+        pthread_mutex_unlock(&m_cameraMutex);
+        ret = -1;
+        return ret;
+    }
+    pthread_attr_destroy(&attr);
+    pthread_detach(pid);
+    return ret;
 }
 
 // MainWindow::setPrinterStatus (0x0004bd98) is anchored only in
