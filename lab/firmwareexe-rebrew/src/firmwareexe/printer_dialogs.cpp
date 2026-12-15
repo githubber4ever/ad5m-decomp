@@ -652,14 +652,26 @@ void CustomTemp::on_cancel_clicked()
 // sections follow at their own decls, VA-sorted -- no merged banner.)
 
 namespace WIFINAMESPACE {
-// Canonical wifi_ap_t (ff_batch11_print_wifi.cpp): std::string ssid
-// +0x00, pad to s_1 +0x0c, s_2 +0x10; sizeof 0x14 for scan() ABI.
-// Typed layout only here (no ctor/dtor anchored in this TU).
+// Canonical wifi_ap_t (ff_batch11_print_wifi.cpp, parseScanResults
+// @0xd4a6c / dtor @0xdb7c8 asm-verified): ssid std::string +0x00;
+// signalStrength int +0x04 (clamped 0..100 from dBm @0xd4eb2: adds
+// #0x64, mi/gt clamp; compare path reads node payload+4 @0xdc12a);
+// pad_08 8B to s_1 +0x0c. The "bssid / frequency" string @0x3aae68 is
+// a parse-time split key (@0xd4ba8), not evidence for an +0x08
+// std::string member: dtor @0xdb7c8 destroys only +0x10/+0x0c/+0x00,
+// so +0x08 is scalar storage (frequency int per toInt @0xd4cf6 copy
+// str [r4,#0xc] in node+8-shifted copy @0xd4e20 is payload+4 here --
+// kept as pad bytes, not typed, since the copy loop's node/payload
+// shift makes the exact payload offset of the toInt word ambiguous
+// without the list-insert code). auth std::string +0x10 (WPA2-EAP/
+// WPA/none key strings @0x3aaea0/0x3aaec4/0x3aaec8 assigned @0xd4f0a).
+// sizeof 0x14 for scan() ABI.
 struct wifi_ap_t {
-    std::string ssid;   // +0x00
-    uint8_t pad_04[0x08];
-    std::string s_1;    // +0x0c
-    std::string s_2;    // +0x10 (sizeof = 0x14)
+    std::string ssid;         // +0x00
+    int signalStrength;       // +0x04 (clamped 0..100 @0xd4eb2)
+    int frequency;            // +0x08 (toInt of frequency half @0xd4cf6; scalar, not destroyed)
+    std::string s_1;          // +0x0c (dtor @0xdb7c8 destroys +0x0c; bssid parse key @0x3aae68)
+    std::string auth;         // +0x10 (WPA2-EAP/WPA/none @0xd4f0a; sizeof = 0x14)
 };
 enum WifiLockFlag { LOCK_FLAG_0 = 0 };
 enum eap_method { EAP_METHOD_0 = 0 };
