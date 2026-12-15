@@ -159,6 +159,13 @@ public:
     QString(const char *s) : d(fromAscii_helper(s, -1)) {}
 };
 
+template <typename T1, typename T2>
+class QPair {
+public:
+    T1 first;
+    T2 second;
+};
+
 template <typename T>
 class QList {
 public:
@@ -292,34 +299,63 @@ public:
 // Kept non-derived here: deriving from this TU's QDialog stub adds a
 // vtable level and regresses refreshCheckBox (verified SIZE_MISMATCH);
 // offsets below match the QDialog-derived canonical layout.
+// FileInfo span (0x14 inside the queue vector), canonical
+// ff_batch11_print_wifi.cpp / include/classes/ShowFileList.h.
+enum FileType {
+    TYPE_NONE = 0,
+    TYPE_FILE = 1,
+    TYPE_DIR = 2
+};
+struct FileInfo {
+// FileInfo ctor/dtor are non-inline in the canonical TUs; declaring
+// them here is layout-only (no body defined in this TU).
+    FileType type;      // +0x00
+    unsigned int size;  // +0x04
+    long mtime;         // +0x08
+    std::string name;   // +0x0c
+    std::string user;   // +0x10
+    FileInfo();
+    ~FileInfo();
+};
+
+enum ShowFilesFromWhere { FromLocal = 0, FromCloud = 1, FromPrebuild = 2 };
+
 class ShowFileList {
 public:
     uint8_t pad0[0x14];
     QList<QString> m_selectedList;  // +0x14 (ff_batch11_print_wifi.cpp)
-    // Canonical interior per ff_batch11_print_wifi.cpp (same offsets;
-    // named here so the layout contract is visible without relying
-    // on that TU): pad_18 +0x18 (8B), m_queue +0x20 (vector, 12B stub
-    // word x3 as bytes -- real std::vector/FileInfo type is this TU's
-    // stub-unavailable, bytes keep refreshCheckBox codegen identical),
-    // m_fromWhere +0x2c, pad_30 +0x30 (2B), m_bSubDir +0x32,
-    // m_bPreBuildCopy +0x33, pad_34 +0x34 (4B), m_curPath +0x38
-    // (QString, 4B stub word), pad_3c +0x3c (4B), ui +0x40 (void*;
-    // Ui_ShowFileList* in canonical TU), m_clickBtns +0x44 (6 ptrs),
-    // m_bgFrames +0x5c (6 ptrs) -> m_checkBox +0x74.
-    uint8_t pad_18[0x08];           // +0x18
-    uint8_t m_queue[0x0c];          // +0x20 (std::vector<FileInfo> canonical; bytes here per comment above)
-    int m_fromWhere;                // +0x2c (ctor arg; tests 0/1/2)
-    uint8_t pad_30[2];              // +0x30
-    bool m_bSubDir;                 // +0x32
-    bool m_bPreBuildCopy;           // +0x33
-    uint8_t pad_34[4];              // +0x34
-    QString m_curPath;              // +0x38 (4B stub QString word)
-    uint8_t pad_3c[4];              // +0x3c
+    // Canonical interior per include/classes/ShowFileList.h
+    // (verified member table there; same offsets as
+    // ff_batch11_print_wifi.cpp): m_pairList +0x18 and m_strList1c
+    // +0x1c are the two QList slots the prior pad_18[8] hid,
+    // m_queue is std::vector<FileInfo> (12B on ARM32, not bytes),
+    // m_fromWhere is the ShowFilesFromWhere enum, pad_3c splits
+    // into m_flag3c/m_flag3d + pad_3e, and pad_8c is the widget
+    // pool m_wdg8c[6] + queue buttons m_queueA/m_queueB. Typed
+    // members keep every offset/size identical (QList stub = 4B,
+    // vector = 12B), so refreshCheckBox/DatetimeToString codegen
+    // below (which touches only m_bSelectMode/m_checkBox/
+    // m_selectedList) is unchanged; the prior byte spelling only
+    // obscured the verified layout.
+    QList<QPair<QString, QString> > m_pairList; // +0x18
+    QList<QString> m_strList1c;                 // +0x1c
+    std::vector<FileInfo> m_queue;              // +0x20 (12B)
+    ShowFilesFromWhere m_fromWhere;             // +0x2c (ctor arg; tests 0/1/2)
+    uint8_t pad_30[2];                          // +0x30
+    bool m_bSubDir;                             // +0x32
+    bool m_bPreBuildCopy;                       // +0x33
+    uint8_t pad_34[4];                          // +0x34
+    QString m_curPath;                          // +0x38 (4B stub QString word)
+    bool m_flag3c;                              // +0x3c
+    bool m_flag3d;                              // +0x3d
+    uint8_t pad_3e[2];                          // +0x3e
     Ui_ShowFileList *ui;        // +0x40 (Ui_ShowFileList canonical)
     QPushButton *m_clickBtns[6]; // +0x44
     QWidget *m_bgFrames[6];      // +0x5c
     QCheckBox *m_checkBox[6];       // +0x74 .. +0x8c (ff_batch11_print_wifi.cpp)
-    uint8_t pad_8c[0xbc - 0x8c];    // +0x8c
+    QWidget *m_wdg8c[6];            // +0x8c (widget pool, ShowFileList.h)
+    QPushButton *m_queueA[5];       // +0xa4 (queue buttons)
+    QPushButton *m_queueB;          // +0xb8 (single slot to m_sortType @0xbc)
     int m_sortType;                 // +0xbc (listTime/listChara sort state)
     QString m_diskPath;             // +0xc0 (4B stub QString word)
     uint8_t pad_c4[0xd8 - 0xc4];    // +0xc4
@@ -852,15 +888,23 @@ public:
     WI_FI_key_mgmt m_wifiMgmt;
     QString m_connect;
 };
-// Canonical wifi_ap_t (ff_batch11_print_wifi.cpp/printer_dialogs.cpp):
-// std::string ssid +0x00, pad_04 +0x04 (8B), s_1 +0x0c, s_2 +0x10;
-// sizeof 0x14. Element type of GuiderWifi::m_apList (canonical
-// std::list<wifi_ap_t>, 8B) below; scan() ABI per printer_dialogs.cpp.
+// Canonical wifi_ap_t (include/classes/GuiderWifi.h, verified
+// against parseScanResults @0xd4a6c / dtor @0xdb7c8 / scalar copies
+// @0xd4e20/@0xd4e22): ssid(string)@+0x00, signalStrength(int)@+0x04
+// percent clamped @0xd4eb2, frequency(int)@+0x08, s_1(string)@+0x0c,
+// auth(string)@+0x10 (" auth:" @0x3aaebc); sizeof 0x14. Dtor destroys
+// strings at +0/+12/+16 only (ldr [r5,#0]/[r5,#12]/[r0,#16]), so
+// +0x04/+0x08 are scalars, not an 8B pad/strings (prior pad_04/s_2
+// spelling hid them). Element type of GuiderWifi::m_apList
+// (std::list<wifi_ap_t>, 8B) below; scan() ABI per printer_dialogs.cpp.
+// Same size/offsets as the pad spelling, so list-node codegen here
+// (hideOneLableDialog touches no wifi_ap_t member) is unchanged.
 struct wifi_ap_t {
-    std::string ssid;   // +0x00
-    uint8_t pad_04[0x08];
-    std::string s_1;    // +0x0c
-    std::string s_2;    // +0x10 (sizeof = 0x14)
+    std::string ssid;        // +0x00
+    int signalStrength;      // +0x04 (percent 0..100)
+    int frequency;           // +0x08
+    std::string s_1;         // +0x0c
+    std::string auth;        // +0x10 (sizeof = 0x14)
 };
 class Wifi { public: void wifiStaStart(); };
 } // namespace WIFINAMESPACE

@@ -1,5 +1,10 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'print.cpp'
- * Total: 149 funcs (138,328 B), unmatched: 92 funcs */
+ * Total: 149 funcs (138,328 B), unmatched: 92 funcs
+ * Sync note: filamentTotalCount below is now matched in
+ * src/firmwareexe/print_ui.cpp (body @0x00138228, 296B RELOC via
+ * explicit --va test; no toml row). Remaining entries stay
+ * unmatched scaffolds; regenerate via `make import-firmwareexe-meta`
+ * to refresh counts. */
 
 // ADDRESS: 0x00037810
 // SYMBOL: _GLOBAL__sub_I__ZN5Print9instPrintE

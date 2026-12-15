@@ -153,12 +153,14 @@ public:
 static void _b9_seed(int c, int id) { (void)c; (void)id; }
 namespace Ui {
 // Ui_NetworkMode::setupUi @0x1e6f34 stores in order (canonical
-// ff_batch7_ui.cpp UiNetworkMode, sole owner of switchMode): slots
-// after switchMode (title_2/code/reflash) omitted here as this TU
-// only names the ui pointer; switchMode is QToolButton* (ctor PLT
-// 0x2efc8; enableSwitch @0x1e68a0 loads [ui,#0x10] setEnabled).
-// Widget classes are pointer-only here (never dereferenced through
-// these types in this TU), so offsets/codegen are unchanged.
+// ff_batch7_ui.cpp UiNetworkMode + include/classes/NetworkMode.h:
+// 8 pointer slots, 32B alloc in ctor @0x1e6a9a, sizeof 0x20).
+// switchMode is QToolButton* (ctor PLT 0x2efc8; enableSwitch
+// @0x1e68a0 loads [ui,#0x10] setEnabled). Slots after switchMode
+// (title_2/code/reflash, all QPushButton per setupUi) complete
+// the Ui; this TU only names the ui pointer, so spelling them
+// (pointer-only, never dereferenced here) cannot change codegen.
+// Widget classes are pointer-only here.
 class QWidget;
 class QLabel;
 class QPushButton;
@@ -169,6 +171,9 @@ struct NetworkMode {
     QPushButton *title;      // +0x08 "title"
     QLabel *label;           // +0x0c "label"
     QToolButton *switchMode; // +0x10 "switchMode"
+    QPushButton *title_2;    // +0x14 "title_2" (setupUi @0x1e6f34)
+    QPushButton *code;       // +0x18 "code"
+    QPushButton *reflash;    // +0x1c "reflash" (sizeof Ui == 0x20)
 };
 }
 
@@ -240,6 +245,8 @@ static_assert(offsetof(NetworkMode, ui) == 0x14, "NetworkMode ui +0x14");
 static_assert(sizeof(NetworkMode) == 0x18, "NetworkMode sizeof 0x18");
 static_assert(offsetof(Ui::NetworkMode, switchMode) == 0x10, "Ui_NetworkMode switchMode +0x10");
 static_assert(offsetof(Ui::NetworkMode, heatWidget) == 0x00, "Ui_NetworkMode heatWidget +0x00");
+static_assert(offsetof(Ui::NetworkMode, reflash) == 0x1c, "Ui_NetworkMode reflash +0x1c");
+static_assert(sizeof(Ui::NetworkMode) == 0x20, "Ui_NetworkMode sizeof 0x20");
 #endif
 // ADDRESS: FIRMWAREEXE 0x00270304
 // SYMBOL: _ZN11NetworkMode18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.1
