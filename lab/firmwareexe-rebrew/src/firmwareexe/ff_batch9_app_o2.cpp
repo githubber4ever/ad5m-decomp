@@ -293,13 +293,12 @@ void *PlayerThreadHandler(void *arg)
         if (p == 0) {
             continue;
         }
-            for (;;) {
-            if (p->duration == 0) {
+        for (;;) {
+            // Stock @0x1a96dc: sequence ends only on {freq==0,dur==0};
+            // freq==0,dur>0 and freq<0 both fall through to the
+            // trailing usleep(dur) at 0x1a9746 with no "1"/"0" writes.
+            if (p->frequency == 0 && p->duration == 0) {
                 break;
-            }
-            usleep(p->duration * 1000);
-            if ((++p)->frequency == 0) {
-                continue;
             }
             if (p->frequency > 0) {
                 char buf[100];
@@ -311,7 +310,10 @@ void *PlayerThreadHandler(void *arg)
                 write(enableFd, "1", 1);
                 usleep(p->duration * 1000);
                 write(enableFd, "0", 1);
+            } else {
+                usleep(p->duration * 1000);
             }
+            ++p;
         }
     }
 
