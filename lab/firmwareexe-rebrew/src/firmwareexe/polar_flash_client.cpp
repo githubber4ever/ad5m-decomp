@@ -545,7 +545,14 @@ public:
 class ServerListener : public QObject, public ffsdk::CommServer::CommListener {
 public:
     static const QMetaObject staticMetaObject;
-    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B) // _ZN14ServerListener25staticMetaObjectExtraDataE 8B GLOBAL HIDDEN .rodata sec15 @0x3da358 (SMO word3)
+    // Real Qt 4.8.6 type QMetaObjectExtraData {objects*,
+    // static_metacall} (8B ARM32, qobjectdefs.h), not void*const[2];
+    // decl-only. Canonical per License.h / moc_serial_object.cpp.
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData; // 8B .rodata {0,qt_static_metacall} // _ZN14ServerListener25staticMetaObjectExtraDataE 8B GLOBAL HIDDEN .rodata sec15 @0x3da358 (SMO word3)
     // Layout recovered from ServerListener ctor @0xfa7e4 disassembly
     // (bases: QObject 8B + CommListener vptr @+0x08, members @+0x0c;
     // PLT identities via .rel.plt GOT resolution):
@@ -923,7 +930,14 @@ typedef char qt_meta_data_FlashClient_size_must_be_500B[(sizeof(qt_meta_data_Fla
 class FlashClient : public QObject {
 public:
     static const QMetaObject staticMetaObject;
-    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B) // _ZN11FlashClient25staticMetaObjectExtraDataE 8B GLOBAL HIDDEN .rodata sec15 @0x3da858 (SMO word3)
+    // Real Qt 4.8.6 type QMetaObjectExtraData {objects*,
+    // static_metacall} (8B ARM32, qobjectdefs.h), not void*const[2];
+    // decl-only. Canonical per License.h / moc_serial_object.cpp.
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData; // 8B .rodata {0,qt_static_metacall} // _ZN11FlashClient25staticMetaObjectExtraDataE 8B GLOBAL HIDDEN .rodata sec15 @0x3da858 (SMO word3)
     // Layout from FlashClient ctor @0x102b64 + delaySetStatus
     // @0x102140 disassembly (QObject 8B base; PLT identities via
     // .rel.plt: 0x2e8ac=_ZNSsC1ERKSs string copy ctor,
@@ -1291,7 +1305,14 @@ typedef char qt_meta_data_PolarClient_size_must_be_620B[(sizeof(qt_meta_data_Pol
 class PolarClient : public QObject {
 public:
     static const QMetaObject staticMetaObject;
-    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B) // _ZN11PolarClient25staticMetaObjectExtraDataE 8B GLOBAL HIDDEN .rodata sec15 @0x3de8f0 (SMO word3)
+    // Real Qt 4.8.6 type QMetaObjectExtraData {objects*,
+    // static_metacall} (8B ARM32, qobjectdefs.h), not void*const[2];
+    // decl-only. Canonical per License.h / moc_serial_object.cpp.
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData; // 8B .rodata {0,qt_static_metacall} // _ZN11PolarClient25staticMetaObjectExtraDataE 8B GLOBAL HIDDEN .rodata sec15 @0x3de8f0 (SMO word3)
     // Head/tail slots typed from PolarClient ctor @0x15f36c (not in
     // this TU): empty-rep stores (0x6a12ac) at +0x10/+0x14/+0x18,
     // +0x30/+0x34/+0x38, +0xa4..+0xe8 (4B step) and +0xf0 mark

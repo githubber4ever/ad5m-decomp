@@ -402,13 +402,22 @@ public:
     // setPolarCloudPINCode(this+0x24) @0x15d246 (add.w #36
     // @0x15d20c). Ui widgets passed to setText: [ui+0x24] with
     // this+0x24 @0x15dcfc and [ui+0x28] with this+0x20 @0x15dcf0.
-    // +0x18 is bool m_switchState (strb r1=0 [r4,#24] @0x15dbbc in
-    // ctor; on_polarSwitch_clicked toggles [this,#24] @0x15d1b0;
-    // canonical include/classes/PolarConfig.h); +0x1c is int
-    // m_polarStatus (str r1=1 [this,#28] in on_polarSwitchBtn_clicked
-    // @0x15d014 via [r5,#28], then getPolarCloudStatus result stored
-    // [this,#28] @0x15d048 branching on it). Former opaque pad tail
-    // hid both proven typed words.
+    // +0x18 is int m_polarCloudStatus (full-word accesses only:
+    // ctor str r1=0 [r4,#24] @0x15dbcc after getPolarCloudStatus
+    // @0x15dbbc, polarSwitch ldr [r6,#24] @0x15d496 tri-state
+    // cmp #0/#1, str [r6,#24] @0x15d546/@0x15d620, connected/
+    // disconnectedPolarCloud str [r6,#24] @0x15cf80/@0x15cd44;
+    // the former bool m_switchState spelling contradicted those
+    // full-word stores).
+    // +0x1c is int m_focusField (eventFilter str/strne [r7,#28]
+    // @0x15c818/@0x15c920 with r7=this set @0x15c670: 2 when the
+    // account widget [ui+0x1c] is focused @0x15c766, 3 when the
+    // PIN widget [ui+0x20] is focused @0x15c76e; strb never used.
+    // Note: canonical include/classes/PolarConfig.h still pads
+    // +0x1c claiming r7=sp — that header is out of this TU scope;
+    // its r7=sp claim rests on confusing r7 with the sp-derived
+    // r5 (add r5,sp,#0x28 @0x15c67a). Former opaque pad tail hid
+    // both proven typed words.)
     // Stub QDialog ends +0x08, real Qt +0x14: pad_qdialog shrinks
     // 0x0c under real Qt so ui stays +0x14 either arm.
     uint8_t pad_qdialog[
@@ -419,8 +428,8 @@ public:
 #endif
     ];
     Ui::PolarConfig *ui; // +0x14 (ctor str [r4,#20] @0x15da60)
-    bool m_switchState;  // +0x18..+0x1b word reservation (bool byte + 3 pad to align QString)
-    int m_polarStatus;   // +0x1c (get/setPolarCloudStatus-proven int; see above)
+    int m_polarCloudStatus; // +0x18 (full-word cached getPolarCloudStatus(); canonical PolarConfig.h)
+    int m_focusField;       // +0x1c (eventFilter focus-field word 2/3; see above)
     QString m_account; // +0x20 (get/setPolarCloudAccount, ctor/D1 above)
     QString m_pinCode; // +0x24 (sizeof = 0x28; get/setPolarCloudPINCode)
     PolarConfig(QWidget *parent);
@@ -744,7 +753,14 @@ public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~CameraFacade();
     static const QMetaObject staticMetaObject;
-    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B) // _ZN12CameraFacade25staticMetaObjectExtraDataE 8B GLOBAL HIDDEN .rodata sec15 @0x3e5f38 (SMO word3)
+    // Real Qt 4.8.6 type QMetaObjectExtraData {objects*,
+    // static_metacall} (8B ARM32, qobjectdefs.h), not void*const[2];
+    // decl-only. Canonical per License.h / moc_serial_object.cpp.
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData; // 8B .rodata {0,qt_static_metacall} // _ZN12CameraFacade25staticMetaObjectExtraDataE 8B GLOBAL HIDDEN .rodata sec15 @0x3e5f38 (SMO word3)
 };
 
 namespace ffsdk {
@@ -1036,7 +1052,14 @@ public:
     QMutex m_cameraMutex;       // +0x1f4 (4B d-pointer)
 
     static const QMetaObject staticMetaObject;
-    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B) // _ZN8Settings25staticMetaObjectExtraDataE 8B GLOBAL HIDDEN .rodata sec15 @0x3d6018 (SMO word3)
+    // Real Qt 4.8.6 type QMetaObjectExtraData {objects*,
+    // static_metacall} (8B ARM32, qobjectdefs.h), not void*const[2];
+    // decl-only. Canonical per License.h / moc_serial_object.cpp.
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData; // 8B .rodata {0,qt_static_metacall} // _ZN8Settings25staticMetaObjectExtraDataE 8B GLOBAL HIDDEN .rodata sec15 @0x3d6018 (SMO word3)
     static QString tr(const char *s, const char *c = 0) { return staticMetaObject.tr(s, c, 0); }
     // _ZN8Settings12instSettingsE: OBJECT GLOBAL 4B .bss @0x6a190c
     // (stock _GLOBAL__sub_I__ZN8Settings12instSettingsE @0x35c21);
@@ -1182,7 +1205,14 @@ public:
     int m_minTemp;      // +0x1c
     int m_curTemp;      // +0x20
     static const QMetaObject staticMetaObject;
-    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B) // _ZN10CustomTemp25staticMetaObjectExtraDataE 8B GLOBAL HIDDEN .rodata sec15 @0x3df6d8 (SMO word3)
+    // Real Qt 4.8.6 type QMetaObjectExtraData {objects*,
+    // static_metacall} (8B ARM32, qobjectdefs.h), not void*const[2];
+    // decl-only. Canonical per License.h / moc_serial_object.cpp.
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData; // 8B .rodata {0,qt_static_metacall} // _ZN10CustomTemp25staticMetaObjectExtraDataE 8B GLOBAL HIDDEN .rodata sec15 @0x3df6d8 (SMO word3)
     // _ZTV10CustomTemp @0x3df5d0 (264B) slots 0-4 overrides;
     // declaration-only (bodies in moc/dtor TUs). Signal index 0
     // below matches qt_meta_data_CustomTemp @0x3df3f8 (440B,
