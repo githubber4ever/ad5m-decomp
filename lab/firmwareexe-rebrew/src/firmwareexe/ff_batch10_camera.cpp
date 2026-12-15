@@ -40,11 +40,17 @@ static const char *__attribute__((used)) s_camera10_rodata_anchor_fn() { return 
 // The last 3 (startCaptureImageError 0x21f4a8 672B,
 // getCameraFrameFormat 0x21f748 972B, setCameraFrameFormat
 // 0x21fb14 476B; sizes vs firmwareExe .symtab FUNC rows) are
-// ADDRESS-only pending SIZE register backfill (no toml rows):
-// startCaptureImageError was verified RELOC via one-off
-// --symbol/--size/--cflags Qt-include test 2026-12-15;
-// setCameraFrameFormat still near-miss (width/height load
-// pairing + cold-block layout, obj 480 vs 476B).
+// ADDRESS-only pending SIZE register backfill (no toml rows) by
+// the toml-owning lane: startCaptureImageError was verified
+// RELOC via one-off --symbol/--size/--cflags Qt-include test
+// 2026-12-15; getCameraFrameFormat SYMBOL corrected to the
+// symtab spelling _ZN11InputCamera20... (this TU formerly
+// spelled 19..., not in .symtab, so no object symbol ever
+// matched) and its first qCritical removed -- stock 0x21f748
+// opens with the VIDIOC_G_FMT ioctl (movw r1,#0x5604 / blx
+// ioctl) and logs only on ret==-1; setCameraFrameFormat still
+// near-miss (scheduler width/height load pairing + cold-block
+// layout, obj 480 vs 476B).
 // Do not hand-edit toml. Class stub reconciled with camera_ui.cpp
 // (fuller InputCamera). InputCamera.cpp TU provenance (45
 // functions in tu-coverage.txt, 19 matched: 14 in camera_ui.cpp,
@@ -483,10 +489,9 @@ int InputCamera::startCaptureImageError()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0021f748
-// SYMBOL: _ZN11InputCamera19getCameraFrameFormatEv
+// SYMBOL: _ZN11InputCamera20getCameraFrameFormatEv
 int InputCamera::getCameraFrameFormat()
 {
-    qCritical() << "../source/videoStreamer/InputCamera.cpp" << __func__ << "Unable to get format.";
     int ret = ioctl(m_fd, 0xc0cc5604, &m_fmt);
     if (ret == -1) {
         qCritical() << "fmt.type:   " << m_fmt.type;
