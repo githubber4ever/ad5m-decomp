@@ -215,6 +215,7 @@ public:
     virtual void setVisible(bool visible); // +0x34
     void setStyleSheet(const QString &);
     void close(); // UND _ZN7QWidget5closeEv
+    void repaint(); // UND _ZN7QWidget7repaintEv (PLT 0x31d2c)
 };
 
 // Stock QDialog: QDialog-derived classes below (_ZTI<cls> base slot
@@ -270,11 +271,13 @@ public:
     int apiClientOpen();
     QString sendGcodeCmd(QString cmd, bool wait, APIType type, bool a, bool b);
     void homeManager(bool a, bool b, bool c);
-    // Stock _ZN12SerialObject19checkLevelPinStatusEv @0xbb9c0 is void
-    // (include/classes/SerialObject.h:181); former bool spelling
-    // mangled to a phantom absent from firmwareExe. Pointer-only
-    // use here (no caller), so no codegen change.
-    void checkLevelPinStatus();
+    // Stock _ZN12SerialObject19checkLevelPinStatusEv @0xbb9c0 mangles
+    // void but returns a value in r0 consumed by on_H1_clicked
+    // (`bl checkLevelPinStatus; cbz r0` @0x189982/986; body tail
+    // `mov r0,r6; pop {pc}` with r6=countdown 10..0). Declared int
+    // here (same pattern as apiClientOpen above) for that caller;
+    // mangling still emits the void symbol (return type not mangled).
+    int checkLevelPinStatus();
 };
 
 // Stock base is QMainWindow: _ZTI10MainWindow @0x3d47fc (12B
@@ -574,9 +577,29 @@ public:
     void on_Point_clicked();
 };
 
-// QLabel::setText via stock base: UND
-// _ZN6QLabel7setTextERK7QString (PLT 0x300f8 @0x18a1a8); stub
-// QLabel above adds no data members, declaration only here.
+// QLabel::setText UND _ZN6QLabel7setTextERK7QString (PLT 0x300f8).
+
+// ConfirmDialog cluster (on_H1_clicked @0x189978): stock
+// _ZN13ConfirmDialog17instConfirmDialogE @0x6a1de0, ctor
+// _ZN13ConfirmDialogC1E9Icon_Type7QStringS1_P7QWidget @0xd06ac,
+// setLabelText _ZN13ConfirmDialog12setLabelTextE9Icon_Type7QString
+// @0xd0294. Icon_Type_1=1 passed as r1=1 @0x1899ce/9f4.
+// show() virt slot +0x34 via QWidget stub.
+enum Icon_Type { Icon_Type_0 = 0, Icon_Type_1 = 1, Icon_Type_2 = 2, Icon_Type_3 = 3 };
+namespace Ui { struct ConfirmDialog; }
+class ConfirmDialog : public QDialog {
+public:
+    static ConfirmDialog *instConfirmDialog; // @0x6a1de0
+    Ui::ConfirmDialog *ui; // +0x14 (never dereferenced here)
+    ConfirmDialog(Icon_Type icon, QString msg, QString btn, QWidget *parent = 0);
+    void setLabelText(Icon_Type icon, QString msg);
+    static QString tr(const char *s, const char *c = 0);
+};
+
+class QCoreApplication : public QObject {
+public:
+    static void processEvents(int flags = 0);
+};
 
 // ============================================================
 // Singleton declarations (UpdateManager.cpp / GlobalApplication.cpp /
@@ -720,14 +743,20 @@ void MoreInfo::updateEnvLockButtonText()
     }
 }
 
-// Stub-mode only: real QtCore/QString already declares
-// operator+(const char*, const QString&) (qstring.h), so defining it
-// here breaks Qt-mode builds with a redefinition error. In stub mode
-// this helper is inlined into on_zStart_clicked below either way.
+// Stub-mode only: real QtCore/QString declares both operator+
+// overloads (qstring.h), so defining them here breaks Qt-mode
+// builds. In stub mode helpers inline into callers either way
+// (QString+QString used by getWeightValue @0x189850).
 #if !(defined(__has_include) && __has_include(<QtCore/QString>))
 static inline QString operator+(const char *s1, const QString &s2)
 {
     QString t = QString::fromAscii(s1, -1);
+    t.append(s2);
+    return t;
+}
+static inline QString operator+(const QString &s1, const QString &s2)
+{
+    QString t = s1;
     t.append(s2);
     return t;
 }
@@ -825,9 +854,10 @@ int UpdateManager::checkUpdateFromUpdateSever()
 // cf. ff_batch11_dialogs.cpp), so they stay unbound until the
 // metadata lane registers them under Qt cflags; do not merge
 // with -O0 ffsdk TUs. Remaining
-// weightAdjust.cpp rows (getWeightValue @0x189850, on_H1
-// @0x189978, on_moveUp/Down, dtor/ctor/setupUi) stay in
-// skeletons/weightAdjust.cpp.
+// weightAdjust.cpp rows (on_moveUp/Down, dtor/ctor/setupUi)
+// stay in skeletons/weightAdjust.cpp. getWeightValue
+// @0x189850 + on_H1_clicked @0x189978 added 2026-12-15 below
+// (VA-ordered between goMove and on_H2S500).
 // ADDRESS: FIRMWAREEXE 0x001896e0
 // SYMBOL: _ZN12WeightAdjust6goMoveEv
 void WeightAdjust::goMove()
@@ -843,6 +873,54 @@ void WeightAdjust::goMove()
     QString resp = m_serial->sendGcodeCmd("M114", true, API_0, false, false);
     ui->labelM114->setText(resp);
     m_zPosition = ParseXYZEFField(resp, "Z:").toFloat();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00189850
+// SYMBOL: _ZN12WeightAdjust14getWeightValueEv
+void WeightAdjust::getWeightValue()
+{
+    // Stock: MainWindow::instMainWindow->getWeightValue() (bl
+    // 0x4513c, @0x189860), int in r4; WeightAdjust::tr("Weight: ")
+    // @0x3baf94, QString::number((double)v,'f',1) (PLT 0x3256c
+    // @0x1898b2: stmia {r4=0x66='f', r6=1}), operator+(tr,number)
+    // (copy-ctor ref-inc @0x1898a6 + append PLT 0x3185c @0x1898cc),
+    // label->setText(result) (PLT 0x300f8 @0x1898dc). Candidate
+    // 230/292B: stock materializes a default QString() temp
+    // (shared_null ref-inc @0x18987c) between tr() and number()
+    // whose dtor runs after setText (@0x1898c8 block); GCC folds
+    // it — near-miss lane item, 230/292B verified.
+    int v = MainWindow::instMainWindow->getWeightValue();
+    ui->label->setText(tr("Weight: ") + QString::number((double)v, 'f', 1));
+}
+
+// ADDRESS: FIRMWAREEXE 0x00189978
+// SYMBOL: _ZN12WeightAdjust13on_H1_clickedEv
+void WeightAdjust::on_H1_clicked()
+{
+    // Stock: checkLevelPinStatus consumed in r0 (cbz @0x189986);
+    // nonzero -> return. Else ConfirmDialog branch on
+    // instConfirmDialog @0x6a1de0: setLabelText(1,tr(...)) or
+    // new ConfirmDialog(1,tr("Level probe..."),tr("Ok"),0);
+    // then show() via vtbl+0x34, repaint(), processEvents(0).
+    // Candidate 264/368B: stock loads instConfirmDialog into
+    // r5 and keeps tr() temp in sp+0xc across setLabelText
+    // (hsi copy @0x18998c + ref-inc) with early-return prologue;
+    // candidate defers load to r4 — near-miss lane item.
+    if (m_serial->checkLevelPinStatus())
+        return;
+    if (ConfirmDialog::instConfirmDialog == 0) {
+        ConfirmDialog::instConfirmDialog = new ConfirmDialog(
+            Icon_Type_1,
+            ConfirmDialog::tr("Level probe can not clear.\nPlease check the level probe."),
+            ConfirmDialog::tr("Ok"), 0);
+    } else {
+        ConfirmDialog::instConfirmDialog->setLabelText(
+            Icon_Type_1,
+            ConfirmDialog::tr("Level probe can not clear.\nPlease check the level probe."));
+    }
+    ConfirmDialog::instConfirmDialog->setVisible(true);
+    repaint();
+    QCoreApplication::processEvents(0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00189ae8
