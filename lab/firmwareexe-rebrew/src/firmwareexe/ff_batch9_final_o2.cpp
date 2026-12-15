@@ -275,16 +275,18 @@ public:
     bool getHomeCompleted();
     int getWeightValue();
 };
-// Sole definition: 4B OBJECT GLOBAL .bss sec26; this TU's
-// OtherDialog::slot_ok @0x1b53c8 loads it as the only user.
-MainWindow *MainWindow::instMainWindow;
-
+// Decl-only (no definition here, as in camera_ui.cpp /
+// ff_batch11_*.cpp / main_window.cpp): storage is owned by the
+// stock MainWindow TU; defining both singletons here makes GCC
+// 4.9.4 fold their addresses into one .LANCHOR pair under Qt
+// cflags, coding WeightAdjust::goMove @0x1896e0 loads as
+// [anchor,#4]/[anchor] instead of stock movw/movt pairs
+// (0x6a1878 / 0x6a1dfc). Pointer-only use here, so no other
+// codegen changes.
 class WaitMovieDialog : public QWidget {
 public:
     static WaitMovieDialog *instWaitMovieDialog; // _ZN15WaitMovieDialog19instWaitMovieDialogE @0x6a1dfc, 4B OBJECT GLOBAL .bss sec26
 };
-// Sole definition: 4B OBJECT GLOBAL .bss sec26 (see decl above).
-WaitMovieDialog *WaitMovieDialog::instWaitMovieDialog;
 
 // _Z15ParseXYZEFField7QStringS_ (free helper; name len 15)
 QString ParseXYZEFField(QString str, QString field);
@@ -766,19 +768,20 @@ int UpdateManager::checkUpdateFromUpdateSever()
 }
 
 // --- WeightAdjust (weightAdjust.cpp cluster, VA order) ---
-// 3 bodies RELOC and goMove NEAR_MATCHING under Qt-include cflags
-// only (re-probed 2026-12-14, rebrew 6.154.0, --va/--size override):
+// All 4 bodies RELOC under Qt-include cflags only
+// (re-probed 2026-12-15, --va/--size override, --no-promote):
 // on_H2S500/on_H3S200 324B RELOC, on_Point 512B RELOC, goMove 366B
-// NEAR_MATCHING 346/366B (obj 366B, similarity 74.6, not RELOC) with
-// -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/
-// qt-4.8.6/include{,/Qt{Core,Gui,Network}}. Under this TU's bound
-// stub-QString flags the 8 bound rows RELOC but WeightAdjust bodies
-// SKIP (no SIZE): goMove obj 246B vs symtab 366B (not 234B as noted
-// here previously). No toml row binds these VAs yet (rehome/rebind
-// refuse .cpp, see header) and anchored-unbound VAs yield Invalid
-// SIZE-0 (cf. ff_batch11_dialogs.cpp), so they stay without size
-// annotations until the metadata lane registers them under Qt
-// cflags; do not merge with -O0 ffsdk TUs. Remaining
+// RELOC 366/366B with -O2 -std=gnu++11 -ffunction-sections
+// -I../../build/upstream-libs/qt-4.8.6/include{,/Qt{Core,Gui,
+// Network}}. goMove was NEAR_MATCHING 346/366B while the
+// MainWindow/WaitMovieDialog singletons were defined in this TU
+// (.LANCHOR pair); decl-only singletons above restore stock
+// movw/movt pairs. Under this TU's bound stub-QString flags the
+// 8 bound rows RELOC but WeightAdjust bodies SKIP (no toml row
+// binds these VAs yet; anchored-unbound VAs yield Invalid SIZE-0,
+// cf. ff_batch11_dialogs.cpp), so they stay unbound until the
+// metadata lane registers them under Qt cflags; do not merge
+// with -O0 ffsdk TUs. Remaining
 // weightAdjust.cpp rows (getWeightValue @0x189850, on_H1
 // @0x189978, on_moveUp/Down, dtor/ctor/setupUi) stay in
 // skeletons/weightAdjust.cpp.
