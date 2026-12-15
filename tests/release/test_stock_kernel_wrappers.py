@@ -12,17 +12,22 @@ import unittest
 SCRIPT = Path(__file__).resolve().parents[2] / 'tools/build/stock-kernel-wrappers.py'
 import shutil as _shutil
 BASH = _shutil.which('bash')
-if BASH is None:
-    raise unittest.SkipTest('bash not found on PATH; cannot run build-bsp-kernel-stock.sh checks')
-if not SCRIPT.is_file():
-    raise unittest.SkipTest(f'{SCRIPT} not found; cannot run kernel wrapper checks')
-SPEC = importlib.util.spec_from_file_location('stock_kernel_wrappers', SCRIPT)
-if SPEC is None or SPEC.loader is None:
-    raise unittest.SkipTest(f'cannot load {SCRIPT}; cannot run kernel wrapper checks')
-WRAPPERS = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(WRAPPERS)
+# Module-level `raise SkipTest` crashes `python -m unittest` collection
+# (loader re-raises, exit 1) instead of skipping. Defer to a class-level
+# skipUnless using the same predicates so pytest and unittest both skip.
+SPEC = importlib.util.spec_from_file_location('stock_kernel_wrappers', SCRIPT) if SCRIPT.is_file() else None
+_MODULE_OK = BASH is not None and SPEC is not None and SPEC.loader is not None
+_SKIP_REASON = ('bash not found on PATH; cannot run build-bsp-kernel-stock.sh checks'
+                if BASH is None else
+                f'{SCRIPT} not found; cannot run kernel wrapper checks' if not SCRIPT.is_file() else
+                f'cannot load {SCRIPT}; cannot run kernel wrapper checks')
+WRAPPERS = None
+if _MODULE_OK:
+    WRAPPERS = importlib.util.module_from_spec(SPEC)
+    SPEC.loader.exec_module(WRAPPERS)
 
 
+@unittest.skipUnless(_MODULE_OK, _SKIP_REASON)
 class KernelWrappersTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

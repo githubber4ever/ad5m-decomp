@@ -174,7 +174,13 @@ static long  sunxi_pwm_unlocked_ioctl(struct file *filp, unsigned int cmd,
 				return -EINVAL;
 			}
 
-			pwm_enable(pwm[i]);
+			ret = pwm_enable(pwm[i]);
+			if (ret < 0) {
+				PWM_ERR("pwm enable err\n");
+				sunxi_pwm_release_range(pwm, 4*(group-1), i);
+				kfree(code_group);
+				return -EINVAL;
+			}
 			/*pwm_free(pwm);*/
 		}
 
