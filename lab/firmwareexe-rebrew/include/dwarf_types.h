@@ -86,6 +86,10 @@ typedef char dwarf_assert_qrinput_list[(sizeof(struct _QRinput_List) == 20) ? 1 
 typedef char dwarf_assert_qrinput_struct[(sizeof(struct _QRinput_Struct) == 16) ? 1 : -1];
 typedef char dwarf_assert_pthread_mutex[(sizeof(pthread_mutex_t) == 24) ? 1 : -1];
 typedef char dwarf_assert_timespec[(sizeof(struct timespec) == 8) ? 1 : -1];
+typedef char dwarf_assert_qrinput_inputlist[(sizeof(struct _QRinput_InputList) == 8) ? 1 : -1];
+typedef char dwarf_assert_qrinput_appid[( __builtin_offsetof(struct _QRinput, appid) == 0x18) ? 1 : -1];
+typedef char dwarf_assert_qrinput_list_next[( __builtin_offsetof(struct _QRinput_List, next) == 0x10) ? 1 : -1];
+typedef char dwarf_assert_qrinput_struct_tail[( __builtin_offsetof(struct _QRinput_Struct, tail) == 0x0c) ? 1 : -1];
 #endif
 
 

@@ -371,16 +371,25 @@ struct Ui_MoreInfo {
 class SerialObject : public QObject {
 public:
     uint8_t pad0[4];               // +0x04..+0x07 (stub d_ptr)
-    QMutex m_recoveryMutex;        // +0x08
-    uint8_t pad1[0x0d];            // +0x0c..+0x18
+    QMutex m_recoveryMutex;        // +0x08 (SerialObject.h canonical)
+    uint8_t pad0b[0x0d];           // +0x0c..+0x18
     bool m_canPoweroff;            // +0x19
-    uint8_t pad2[0x0e];            // +0x1a..+0x27
+    uint8_t pad1a[0x0e];           // +0x1a..+0x27
     QMutex m_temperatureMutex;     // +0x28
     QMutex m_mutex;                // +0x2c
-    uint8_t pad3[4];               // +0x30..+0x33
+    uint8_t pad1b2[0x04];          // +0x30..+0x33
     QMutex m_e0Mutex;              // +0x34
     QMutex m_homedMutex;           // +0x38
-    uint8_t pad4[0x174];
+    // Zwischen +0x3c..+0x1b0 canonical slots (SerialObject.h) kept
+    // as pads here: no body in this TU touches them; offsets and
+    // sizeof unchanged. Typed intermediate members:
+    // m_printingMutex+0x3c, m_filamentLenMutex+0x40,
+    // m_temperatureStr QString+0x44, m_recoveryPrintSize+0x4c,
+    // m_currentPrintFilamentLength float+0x54, m_realPthread+0x60,
+    // m_recvId+0x64, m_recvIdMutex+0x68, bool flags +0x70..+0x7e,
+    // QMutexes/ints +0x84..+0x198, m_weightValue+0x1a8,
+    // m_tvocValue+0x1ac.
+    uint8_t pad4[0x174];           // +0x3c..+0x1b0
     bool m_homedStatus;            // +0x1b0
     void setHomedStatus(std::string status);
 };
@@ -602,13 +611,30 @@ class GuiderLevelPrint : public QDialog { // _ZTI16GuiderLevelPrint base _ZTI7QD
 public:
     // _ZN16GuiderLevelPrint20instGuiderLevelPrintE @0x6a223c, 4B .bss
     static GuiderLevelPrint *instGuiderLevelPrint;
-    // Stub-QDialog base is 4B here vs 0x14 real, so pad[0x164] puts
-    // sizeof at 0x168 (binary _ZTI16GuiderLevelPrint @0x3e1168,
-    // canonical include/classes/GuiderLevelPrint.h: ui+0x14 ..
-    // m_bool_164+0x164). Pointer-only use in this TU (License/
-    // MaintenanceDialog singletons below same pattern); no member
-    // of GuiderLevelPrint is dereferenced here, offsets unchanged.
-    uint8_t pad[0x164]; // total 360B
+    // Stub-QDialog base is 4B here vs 0x14 real, so tail typed
+    // members below put sizeof at 0x168 (binary _ZTI16GuiderLevelPrint
+    // @0x3e1168, canonical include/classes/GuiderLevelPrint.h:
+    // ui+0x14, m_serial+0x18, m_points[25]+0x1c, m_cnt1+0x148,
+    // m_cnt2+0x14c, m_timer+0x150, m_remainTime+0x154,
+    // m_levelingFlag158+0x158, m_bool_15c/15d, m_word_160,
+    // m_bool_164). Head [0x10..0x148) stays pad in this stub-base
+    // TU: ui..m_points are pointer/array slots whose offsets would
+    // shift under the 4B stub base, so only the tail (from +0x148,
+    // evidenced in GuiderLevelPrint.h) is spelled typed here.
+    // Pointer-only use in this TU (License/MaintenanceDialog
+    // singletons below same pattern); no member dereferenced here.
+    uint8_t pad[0x144];          // stub-base head .. binary +0x148
+    int m_cnt1;                  // +0x148
+    int m_cnt2;                  // +0x14c
+    QTimer *m_timer;             // +0x150 (QTimer stub above)
+    int m_remainTime;            // +0x154
+    int m_levelingFlag158;       // +0x158
+    bool m_bool_15c;             // +0x15c
+    bool m_bool_15d;             // +0x15d
+    uint8_t m_pad_15e[2];        // +0x15e..+0x160
+    int m_word_160;              // +0x160
+    bool m_bool_164;             // +0x164
+    uint8_t m_pad_165[3];        // +0x165..+0x168 (total 360B)
     GuiderLevelPrint(QWidget *parent = 0);
 };
 

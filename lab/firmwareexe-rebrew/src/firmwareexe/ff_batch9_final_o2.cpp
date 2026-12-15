@@ -507,13 +507,25 @@ public:
 // +0x10 "H2S500", +0x14 "H3S200", +0x18 "moveUp", +0x1c "moveDown",
 // +0x20 "Point", +0x24 "labelM114"). getWeightValue @0x18987c
 // ldr [ui,#8]; goMove @0x189756 ldr [ui,#36] -- both
-// QLabel::setText @0x300f8 targets. Only those two slots are
-// dereferenced in this TU; the rest stay pad (offsets unchanged).
+// QLabel::setText @0x300f8 targets. Remaining slots spelled
+// typed (widget/close/H1/H2S500/H3S200/moveUp/moveDown/Point)
+// per setupUi above; offsets/size unchanged, m_timer+0x20
+// added (sizeof 0x24 per WeightAdjust.h, stub-QDialog head
+// pads it implicitly: pad0 0x0c + ui/serial/z/timer = 0x24).
 struct WeightAdjustUi {
-    uint8_t pad0[0x08];
-    QLabel *label; // +0x08 "label" (setupUi @0x18ad74; getWeightValue setText)
-    uint8_t pad_c[0x24 - 0x0c];
-    QLabel *labelM114; // +0x24 "labelM114" (setupUi @0x18b324; goMove/on_Point setText)
+    // Canonical Ui::WeightAdjust (include/classes/WeightAdjust.h,
+    // Ui_WeightAdjust::setupUi @0x18ab4c objdump-verified): all
+    // 4B pointer slots; former pad0/pad_c hid widget..Point.
+    QWidget *widget;        // +0x00 "widget"
+    QPushButton *close;     // +0x04 "close"
+    QLabel *label;          // +0x08 "label" (getWeightValue setText)
+    QPushButton *H1;        // +0x0c "H1"
+    QPushButton *H2S500;    // +0x10 "H2S500"
+    QPushButton *H3S200;    // +0x14 "H3S200"
+    QPushButton *moveUp;    // +0x18 "moveUp"
+    QPushButton *moveDown;  // +0x1c "moveDown"
+    QPushButton *Point;     // +0x20 "Point"
+    QLabel *labelM114;      // +0x24 "labelM114" (goMove/on_Point setText)
 };
 
 class WeightAdjust : public QDialog {
@@ -522,6 +534,7 @@ public:
     WeightAdjustUi *ui;     // +0x14
     SerialObject *m_serial; // +0x18
     float m_zPosition;      // +0x1c (goMove/on_Point store parsed Z: toFloat bits)
+    QTimer *m_timer;        // +0x20 (WeightAdjust.h canonical; ctor new/connect/start, no body here touches it)
     static const QMetaObject staticMetaObject;
     static const void *const staticMetaObjectExtraData[2]; // _ZN12WeightAdjust25staticMetaObjectExtraDataE @0x3e05f0 8B .rodata sec15 {0,qt_static_metacall@0x26d2c5} (SMO word3; ff_batch9_moc03.cpp QMetaObjectExtraData, lone void* would type it 4B)
 

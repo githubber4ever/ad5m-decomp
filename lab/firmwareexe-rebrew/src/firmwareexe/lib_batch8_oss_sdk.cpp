@@ -121,8 +121,8 @@ class PutObjectRequest {
 public:
     std::shared_ptr<std::iostream> Body() const;
 private:
-    uint8_t pad0_[0x40];
-    std::shared_ptr<std::iostream> m_body; // +0x40, returned by Body()
+    uint8_t pad0_[0x40]; // OssObjectRequest base (bucket_/key_/requestPayer_/versionId_)
+    std::shared_ptr<std::iostream> content_; // +0x40 upstream content_, returned by Body()
 };
 
 class OssRequest {
@@ -205,11 +205,10 @@ private:
     // Upstream range_[2] @+0x40: setRange(i64,i64) stores to +0x40/+0x48,
     // sets +0x50=1 and clears +0x98; setRange(i64,i64,bool) stores the
     // bool to +0x98 instead. Corroborated by lib_batch9_oss_dtors_pic.cpp.
-    int64_t m_rangeStart; // +0x40, first setRange() argument (range_[0])
-    int64_t m_rangeEnd;   // +0x48, second setRange() argument (range_[1])
-    bool m_hasRange;      // +0x50, set true by setRange()
+    int64_t range_[2]; // +0x40/+0x48 upstream range_[0]/[1], setRange() args
+    bool rangeIsSet_;  // +0x50, set true by setRange()
     uint8_t pad1_[0x47];
-    bool m_rangeIsStandardMode; // +0x98
+    bool rangeIsStandardMode_; // +0x98 upstream rangeIsStandardMode_
 };
 
 class RestoreObjectRequest {
@@ -238,8 +237,13 @@ class GeneratePresignedUrlRequest {
 public:
     void setExpires(int64_t v);
 private:
-    uint8_t pad0_[0xc]; // +0x00..+0x0b (bucket_, key_, method_)
-    ObjectMetaData m_metaData; // +0x0c, setExpirationTime target
+    // Upstream bucket_/key_/method_ (2 strings + int enum, 4B each
+    // on ARM32) then metaData_; pads keep offsets, names evidenced
+    // by upstream header + setExpires subobject site @0x30ade4.
+    std::string bucket_; // +0x00
+    std::string key_;    // +0x04
+    int method_;         // +0x08 Http::Method
+    ObjectMetaData metaData_; // +0x0c, setExpirationTime target
 };
 
 class UploadPartRequest {
@@ -408,7 +412,7 @@ private:
 // --- PutObjectRequest (0x002d7828) [PutObjectRequest.cc] ---
 // ADDRESS: FIRMWAREEXE 0x002d7828
 // SYMBOL: _ZNK12AlibabaCloud3OSS16PutObjectRequest4BodyEv
-std::shared_ptr<std::iostream> AlibabaCloud::OSS::PutObjectRequest::Body() const { return m_body; }
+std::shared_ptr<std::iostream> AlibabaCloud::OSS::PutObjectRequest::Body() const { return content_; }
 
 // --- OssRequest (0x002dc308) [OssRequest.cc] ---
 // ADDRESS: FIRMWAREEXE 0x002dc308
@@ -465,11 +469,11 @@ std::shared_ptr<std::iostream> AlibabaCloud::OSS::PutObjectByUrlRequest::Body() 
 // --- GetObjectRequest (0x00307f74..0x00307fac) [GetObjectRequest.cc] ---
 // ADDRESS: FIRMWAREEXE 0x00307f74
 // SYMBOL: _ZN12AlibabaCloud3OSS16GetObjectRequest8setRangeExx
-void AlibabaCloud::OSS::GetObjectRequest::setRange(long long a, long long b) { m_rangeStart = a; m_rangeEnd = b; m_hasRange = true; m_rangeIsStandardMode = false; }
+void AlibabaCloud::OSS::GetObjectRequest::setRange(long long a, long long b) { range_[0] = a; range_[1] = b; rangeIsSet_ = true; rangeIsStandardMode_ = false; }
 
 // ADDRESS: FIRMWAREEXE 0x00307fac
 // SYMBOL: _ZN12AlibabaCloud3OSS16GetObjectRequest8setRangeExxb
-void AlibabaCloud::OSS::GetObjectRequest::setRange(long long a, long long b, bool standardMode) { m_rangeStart = a; m_rangeEnd = b; m_hasRange = true; m_rangeIsStandardMode = standardMode; }
+void AlibabaCloud::OSS::GetObjectRequest::setRange(long long a, long long b, bool standardMode) { range_[0] = a; range_[1] = b; rangeIsSet_ = true; rangeIsStandardMode_ = standardMode; }
 
 // --- RestoreObjectRequest (0x00308c80) [RestoreObjectRequest.cc] ---
 // ADDRESS: FIRMWAREEXE 0x00308c80
@@ -484,7 +488,7 @@ void AlibabaCloud::OSS::DeleteObjectVersionsRequest::setRequestPayer(RequestPaye
 // --- GeneratePresignedUrlRequest (0x0030ade4) [GeneratePresignedUrlRequest.cc] ---
 // ADDRESS: FIRMWAREEXE 0x0030ade4
 // SYMBOL: _ZN12AlibabaCloud3OSS27GeneratePresignedUrlRequest10setExpiresEx
-void AlibabaCloud::OSS::GeneratePresignedUrlRequest::setExpires(int64_t v) { m_metaData.setExpirationTime(std::to_string(v)); }
+void AlibabaCloud::OSS::GeneratePresignedUrlRequest::setExpires(int64_t v) { metaData_.setExpirationTime(std::to_string(v)); }
 
 // --- UploadPartRequest (0x0030b3f4..0x0030b494) [UploadPartRequest.cc] ---
 // ADDRESS: FIRMWAREEXE 0x0030b3f4

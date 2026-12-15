@@ -194,6 +194,10 @@ typedef char mqtt_assert_size[(sizeof(MqttManager) == 0x44) ? 1 : -1];
 typedef char mqtt_assert_mqtt_cnt[( __builtin_offsetof(MqttManager, m_mqttCnt) == 0x0c) ? 1 : -1];
 typedef char mqtt_assert_mutex_3c[( __builtin_offsetof(MqttManager, m_mutex_3c) == 0x3c) ? 1 : -1];
 typedef char mqtt_assert_mutex_40[( __builtin_offsetof(MqttManager, m_mutex_40) == 0x40) ? 1 : -1];
+typedef char mqtt_assert_bool10[( __builtin_offsetof(MqttManager, m_bool_10) == 0x10) ? 1 : -1];
+typedef char mqtt_assert_str30[( __builtin_offsetof(MqttManager, m_str_30) == 0x30) ? 1 : -1];
+typedef char mqtt_assert_str38[( __builtin_offsetof(MqttManager, m_str_38) == 0x38) ? 1 : -1];
+typedef char mqtt_assert_device_id[( __builtin_offsetof(MqttManager, m_deviceId) == 0x2c) ? 1 : -1];
 #endif
 
 #endif // REBREW_SCAFFOLD_MQTTMANAGER_H
