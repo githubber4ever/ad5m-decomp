@@ -9,6 +9,11 @@
 
 // QMutex is 4B on ARM32 (single Data* slot at +0x14 below, per
 // canonical ff_batch10_net_cloud.cpp HttpCmdManager m_mutex).
+// LIBRARY attribution (re-verified 2026-12-15): HttpCmdManager::
+// bodies are first-party FlashForge FUNCTION, never LIBRARY;
+// interleaved std::/Json weak clones in its TU stay LIBRARY
+// sourceless (see skeletons/HttpCmdManager.cpp). Header is
+// declaration-only evidence, no bodies defined here.
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e4d50) & vtable (_ZTV @ 0x003e4d60)
 class AppNetworkManager;

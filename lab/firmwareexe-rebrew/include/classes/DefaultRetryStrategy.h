@@ -5,6 +5,10 @@
 // _ZTI base _ZTIN12AlibabaCloud3OSS13RetryStrategyE @ 0x0069c5c4; base is
 // 4B (single vptr) per RetryStrategy ctor @0x002d68b8 (stores vptr only).
 // Base declared complete here (no RetryStrategy.h in this lab; spelling
+// LIBRARY attribution (re-verified 2026-12-15): AlibabaCloud::
+// OSS::DefaultRetryStrategy is Aliyun OSS C++ SDK (third_party/
+// aliyun-oss-cpp-sdk), LIBRARY not FUNCTION; header is
+// declaration-only evidence, no bodies defined here.
 // mirrors lib_batch9_oss_ctors_def_pic.cpp: pure dtor + shouldRetry /
 // calcDelayTimeMs pure virtuals, _ZTV...13RetryStrategyE 24B
 // NULL,NULL,pure,pure) so this header is self-contained.

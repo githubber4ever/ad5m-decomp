@@ -4,9 +4,16 @@
  * AlibabaCloud::OSS::Json (vendored jsoncpp in aliyun-oss-cpp-sdk)
  * LIBRARY bodies, never first-party FUNCTION. Upstream re-probe
  * needs third_party/aliyun-oss-cpp-sdk initialized (submodules
- * currently uninitialized); small anchored bodies already matched
- * in src/firmwareexe/lib_batch7_jsoncpp.cpp are not duplicated
- * here. */
+ * currently uninitialized; re-verified 2026-12-15: empty dir,
+ * `git submodule status` shows `-1106f4c`); small anchored bodies
+ * already matched in src/firmwareexe/lib_batch7_jsoncpp.cpp are
+ * not duplicated here. Re-verified 2026-12-15 (nm -S firmwareExe +
+ * toml VA scan): all 44 VAs below (@0x00334cc0..0x00340f84) have
+ * no toml row (rowless sourceless candidates, not FUNCTION);
+ * e.g. Value(ValueType) C1/C2 @0x0033a60c (188 B, T) and
+ * Reader::addComment @0x00334cc0 (168 B, T). Do not bind them to
+ * first-party definitions or duplicate lib_batch7_jsoncpp.cpp's
+ * 46 bound LIBRARY rows. */
 
 // ADDRESS: 0x00334cc0
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json6Reader10addCommentEPKcS4_NS1_16CommentPlacementE

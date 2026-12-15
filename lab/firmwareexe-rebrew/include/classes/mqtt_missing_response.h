@@ -13,6 +13,10 @@
 // including it, so including this header alone failed to compile
 // (redefinition). Keep this header as the RTTI/vtable evidence +
 // sizeof pins for the canonical type; do not redeclare the class.
+// LIBRARY attribution (re-verified 2026-12-15): mqtt::
+// missing_response is Eclipse Paho MQTT C++ v1.2.0
+// (third_party/paho.mqtt.cpp), LIBRARY not FUNCTION; header is
+// declaration-only evidence, no bodies defined here.
 // Stock C1ERKSs @0x0037e735 (948 B, WEAK): builds
 // "Missing " + rsp + " response" (lengths 8/9 in the ctor body)
 // and forwards to mqtt::exception(int, std::string const&),

@@ -5,6 +5,9 @@
 #include <QtGui/QLabel>
 #include <QtGui/QToolButton>
 #include <QtGui/QWidget>
+// LIBRARY attribution (re-verified 2026-12-15): ShowFirmwareLogs::
+// bodies are first-party FlashForge FUNCTION, never Qt 4.8.6
+// LIBRARY (Qt is DT_NEEDED); header is declaration-only.
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003dffac) & vtable (_ZTV @ 0x003dffb8)
 class ShowFirmwareLogs : public QDialog /* +0x0 */ {

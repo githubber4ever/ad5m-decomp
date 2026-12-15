@@ -6,6 +6,10 @@
 #include <QtGui/QDialog>
 #include <stdint.h>
 #include <string>
+// LIBRARY attribution (re-verified 2026-12-15): Print::/Ui_Print::
+// bodies are first-party FlashForge FUNCTION, never LIBRARY;
+// QList<EXCLUDE_OBJECT> weak instantiations (member m_exclude)
+// are Qt 4.8.6 LIBRARY when matched (see skeletons/print.cpp).
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003ddd2c) & vtable (_ZTV @ 0x003ddd38)
 

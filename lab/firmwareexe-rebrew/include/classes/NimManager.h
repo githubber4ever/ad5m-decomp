@@ -4,6 +4,10 @@
 #include <QtCore/QObject>
 #include <string>
 #include <stdint.h>
+// LIBRARY attribution (re-verified 2026-12-15): NimManager::
+// bodies are first-party FlashForge FUNCTION, never LIBRARY
+// (NetEase Nim SDK is DT_NEEDED, zero static rows); header is
+// declaration-only evidence, no bodies defined here.
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e7948) & vtable (_ZTV @ 0x003e7958)
 class NimManager : public QObject /* +0x0 */ {

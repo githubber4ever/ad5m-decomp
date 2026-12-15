@@ -10,7 +10,13 @@
  * row -- the STT_FILE-attributed copy at 0x00032915 (68 B, .text
  * sec13, LOCAL FUNC per .symtab) is a compiler clone emitted in
  * nearly every TU (40+ copies), not a DownLoadFile function, so
- * it must not be bound/reconstructed as one */
+ * it must not be bound/reconstructed as one
+ * LIBRARY attribution (re-verified 2026-12-15, nm -S + toml scan):
+ * all 6 VAs below are first-party FUNCTION-class (DownLoadFile::*
+ * T symbols + _GLOBAL__sub_I t @0x00037ae8), none has a toml row;
+ * the _M_dispose.part.0 clone note above is the only LIBRARY
+ * cluster in this TU -- libstdc++ (GCC 4.9.4), never FUNCTION.
+ * Do not match-lib these 6 VAs. */
 
 // ADDRESS: 0x00037ae8
 // SYMBOL: _GLOBAL__sub_I__ZN12DownLoadFileC2Ell
