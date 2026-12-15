@@ -19,78 +19,80 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'HttpCmdManager.cpp'
  * Total: 26 funcs (37,478 B), unmatched: 18 funcs */
 
-// ADDRESS: FIRMWAREEXE 0x00038994
-// SYMBOL: _GLOBAL__sub_I__ZN14HttpCmdManagerC2EP7QObject
-// DEMANGLED: _GLOBAL__sub_I__ZN14HttpCmdManagerC2EP7QObject  (54 B)
+// VA 0x00038994 (unanchored skeleton entry; matched bodies live in
+// src/firmwareexe TUs -- not a format-3 anchor, as no declaration
+// follows here).
+// Symbol _GLOBAL__sub_I__ZN14HttpCmdManagerC2EP7QObject
+// Demangled _GLOBAL__sub_I__ZN14HttpCmdManagerC2EP7QObject  (54 B)
 
-// ADDRESS: FIRMWAREEXE 0x001d565c
-// SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.4
-// DEMANGLED: std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Rep::_M_dispose(std::allocator<char> const&) [clone .part.4]  (70 B)
+// VA 0x001d565c (unanchored skeleton entry; see header note).
+// Symbol _ZNSs4_Rep10_M_disposeERKSaIcE.part.4
+// Demangled std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Rep::_M_dispose(std::allocator<char> const&) [clone .part.4]  (70 B)
 
-// ADDRESS: FIRMWAREEXE 0x001d5718
-// SYMBOL: _ZNSt5dequeIN4Json6Reader9ErrorInfoESaIS2_EE19_M_destroy_data_auxESt15_Deque_iteratorIS2_RS2_PS2_ES8_.isra.75
-// DEMANGLED: std::deque<Json::Reader::ErrorInfo, std::allocator<Json::Reader::ErrorInfo> >::_M_destroy_data_aux(std::_Deque_iterator<Json::Reader::ErrorInfo, Json::Reader::ErrorInfo&, Json::Reader::ErrorInfo*>, std::_Deque_iterator<Json::Reader::ErrorInfo, Json::Reader::ErrorInfo&, Json::Reader::ErrorInfo*>) [clone .isra.75]  (456 B)
+// VA 0x001d5718 (unanchored skeleton entry; see header note).
+// Symbol _ZNSt5dequeIN4Json6Reader9ErrorInfoESaIS2_EE19_M_destroy_data_auxESt15_Deque_iteratorIS2_RS2_PS2_ES8_.isra.75
+// Demangled std::deque<Json::Reader::ErrorInfo, std::allocator<Json::Reader::ErrorInfo> >::_M_destroy_data_aux(std::_Deque_iterator<Json::Reader::ErrorInfo, Json::Reader::ErrorInfo&, Json::Reader::ErrorInfo*>, std::_Deque_iterator<Json::Reader::ErrorInfo, Json::Reader::ErrorInfo&, Json::Reader::ErrorInfo*>) [clone .isra.75]  (456 B)
 
-// ADDRESS: FIRMWAREEXE 0x001d5a40
-// SYMBOL: _ZN14HttpCmdManagerC1EP7QObject
-// DEMANGLED: HttpCmdManager::HttpCmdManager(QObject*)  (188 B)
+// VA 0x001d5a40 (unanchored skeleton entry; see header note).
+// Symbol _ZN14HttpCmdManagerC1EP7QObject
+// Demangled HttpCmdManager::HttpCmdManager(QObject*)  (188 B)
 
-// ADDRESS: FIRMWAREEXE 0x001d5afc
-// SYMBOL: _ZN14HttpCmdManager18buildCommonHeadersERSt6vectorISsSaISsEE
-// DEMANGLED: HttpCmdManager::buildCommonHeaders(std::vector<std::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::basic_string<char, std::char_traits<char>, std::allocator<char> > > >&)  (764 B)
+// VA 0x001d5afc (unanchored skeleton entry; see header note).
+// Symbol _ZN14HttpCmdManager18buildCommonHeadersERSt6vectorISsSaISsEE
+// Demangled HttpCmdManager::buildCommonHeaders(std::vector<std::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::basic_string<char, std::char_traits<char>, std::allocator<char> > > >&)  (764 B)
 
-// ADDRESS: FIRMWAREEXE 0x001d5df8
-// SYMBOL: _ZN14HttpCmdManager11doFlushAcksEv
-// DEMANGLED: HttpCmdManager::doFlushAcks()  (6796 B)
+// VA 0x001d5df8 (unanchored skeleton entry; see header note).
+// Symbol _ZN14HttpCmdManager11doFlushAcksEv
+// Demangled HttpCmdManager::doFlushAcks()  (6796 B)
 
-// ADDRESS: FIRMWAREEXE 0x001d7884
-// SYMBOL: _ZN14HttpCmdManager4stopEv
-// DEMANGLED: HttpCmdManager::stop()  (452 B)
+// VA 0x001d7884 (unanchored skeleton entry; see header note).
+// Symbol _ZN14HttpCmdManager4stopEv
+// Demangled HttpCmdManager::stop()  (452 B)
 
-// ADDRESS: FIRMWAREEXE 0x001d7d28
-// SYMBOL: _ZN14HttpCmdManager13setMqttOnlineEb
-// DEMANGLED: HttpCmdManager::setMqttOnline(bool)  (632 B)
+// VA 0x001d7d28 (unanchored skeleton entry; see header note).
+// Symbol _ZN14HttpCmdManager13setMqttOnlineEb
+// Demangled HttpCmdManager::setMqttOnline(bool)  (632 B)
 
-// ADDRESS: FIRMWAREEXE 0x001d7fa0
-// SYMBOL: _ZN14HttpCmdManager15updateAuthTokenERKSs
-// DEMANGLED: HttpCmdManager::updateAuthToken(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)  (1260 B)
+// VA 0x001d7fa0 (unanchored skeleton entry; see header note).
+// Symbol _ZN14HttpCmdManager15updateAuthTokenERKSs
+// Demangled HttpCmdManager::updateAuthToken(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)  (1260 B)
 
-// ADDRESS: FIRMWAREEXE 0x001d848c
-// SYMBOL: _ZN14HttpCmdManager6ackMsgERKSsS1_S1_S1_S1_
-// DEMANGLED: HttpCmdManager::ackMsg(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)  (1676 B)
+// VA 0x001d848c (unanchored skeleton entry; see header note).
+// Symbol _ZN14HttpCmdManager6ackMsgERKSsS1_S1_S1_S1_
+// Demangled HttpCmdManager::ackMsg(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)  (1676 B)
 
-// ADDRESS: FIRMWAREEXE 0x001d8b18
-// SYMBOL: _ZN14HttpCmdManager13doPullCmdListEv
-// DEMANGLED: HttpCmdManager::doPullCmdList()  (8844 B)
+// VA 0x001d8b18 (unanchored skeleton entry; see header note).
+// Symbol _ZN14HttpCmdManager13doPullCmdListEv
+// Demangled HttpCmdManager::doPullCmdList()  (8844 B)
 
-// ADDRESS: FIRMWAREEXE 0x001dada4
-// SYMBOL: _ZN14HttpCmdManager5startERKSsS1_S1_y
-// DEMANGLED: HttpCmdManager::start(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, unsigned long long)  (6194 B)
+// VA 0x001dada4 (unanchored skeleton entry; see header note).
+// Symbol _ZN14HttpCmdManager5startERKSsS1_S1_y
+// Demangled HttpCmdManager::start(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, unsigned long long)  (6194 B)
 
-// ADDRESS: FIRMWAREEXE 0x001dc5d8
-// SYMBOL: _ZN14HttpCmdManager11doHeartbeatEv
-// DEMANGLED: HttpCmdManager::doHeartbeat()  (4658 B)
+// VA 0x001dc5d8 (unanchored skeleton entry; see header note).
+// Symbol _ZN14HttpCmdManager11doHeartbeatEv
+// Demangled HttpCmdManager::doHeartbeat()  (4658 B)
 
-// ADDRESS: FIRMWAREEXE 0x001dd80c
-// SYMBOL: _ZN14HttpCmdManager10threadLoopEv
-// DEMANGLED: HttpCmdManager::threadLoop()  (1908 B)
+// VA 0x001dd80c (unanchored skeleton entry; see header note).
+// Symbol _ZN14HttpCmdManager10threadLoopEv
+// Demangled HttpCmdManager::threadLoop()  (1908 B)
 
-// ADDRESS: FIRMWAREEXE 0x001de110
-// SYMBOL: _ZNSt6vectorIN14HttpCmdManager7AckItemESaIS1_EED1Ev
-// DEMANGLED: std::vector<HttpCmdManager::AckItem, std::allocator<HttpCmdManager::AckItem> >::~vector()  (432 B)
+// VA 0x001de110 (unanchored skeleton entry; see header note).
+// Symbol _ZNSt6vectorIN14HttpCmdManager7AckItemESaIS1_EED1Ev
+// Demangled std::vector<HttpCmdManager::AckItem, std::allocator<HttpCmdManager::AckItem> >::~vector()  (432 B)
 
-// ADDRESS: FIRMWAREEXE 0x001de2c0
-// SYMBOL: _ZNSt6vectorIN14HttpCmdManager7AckItemESaIS1_EE19_M_emplace_back_auxIJRKS1_EEEvDpOT_
-// DEMANGLED: void std::vector<HttpCmdManager::AckItem, std::allocator<HttpCmdManager::AckItem> >::_M_emplace_back_aux<HttpCmdManager::AckItem const&>(HttpCmdManager::AckItem const&)  (932 B)
+// VA 0x001de2c0 (unanchored skeleton entry; see header note).
+// Symbol _ZNSt6vectorIN14HttpCmdManager7AckItemESaIS1_EE19_M_emplace_back_auxIJRKS1_EEEvDpOT_
+// Demangled void std::vector<HttpCmdManager::AckItem, std::allocator<HttpCmdManager::AckItem> >::_M_emplace_back_aux<HttpCmdManager::AckItem const&>(HttpCmdManager::AckItem const&)  (932 B)
 
-// ADDRESS: FIRMWAREEXE 0x001de664
-// SYMBOL: _ZNSt8_Rb_treeISsSsSt9_IdentityISsESt4lessISsESaISsEE8_M_eraseEPSt13_Rb_tree_nodeISsE
-// DEMANGLED: std::_Rb_tree<std::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::_Identity<std::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::less<std::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::basic_string<char, std::char_traits<char>, std::allocator<char> > > >::_M_erase(std::_Rb_tree_node<std::basic_string<char, std::char_traits<char>, std::allocator<char> > >*)  (134 B)
+// VA 0x001de664 (unanchored skeleton entry; see header note).
+// Symbol _ZNSt8_Rb_treeISsSsSt9_IdentityISsESt4lessISsESaISsEE8_M_eraseEPSt13_Rb_tree_nodeISsE
+// Demangled std::_Rb_tree<std::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::_Identity<std::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::less<std::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::basic_string<char, std::char_traits<char>, std::allocator<char> > > >::_M_erase(std::_Rb_tree_node<std::basic_string<char, std::char_traits<char>, std::allocator<char> > >*)  (134 B)
 
-// ADDRESS: FIRMWAREEXE 0x001de6ec
-// SYMBOL: _ZNKSt8_Rb_treeISsSsSt9_IdentityISsESt4lessISsESaISsEE4findERKSs
-// DEMANGLED: std::_Rb_tree<std::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::_Identity<std::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::less<std::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::basic_string<char, std::char_traits<char>, std::allocator<char> > > >::find(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) const  (104 B)
+// VA 0x001de6ec (unanchored skeleton entry; see header note).
+// Symbol _ZNKSt8_Rb_treeISsSsSt9_IdentityISsESt4lessISsESaISsEE4findERKSs
+// Demangled std::_Rb_tree<std::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::_Identity<std::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::less<std::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::basic_string<char, std::char_traits<char>, std::allocator<char> > > >::find(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) const  (104 B)
 
-// ADDRESS: FIRMWAREEXE 0x001de754
-// SYMBOL: _ZNSt8_Rb_treeISsSsSt9_IdentityISsESt4lessISsESaISsEE16_M_insert_uniqueIRKSsEESt4pairISt17_Rb_tree_iteratorISsEbEOT_
-// DEMANGLED: std::pair<std::_Rb_tree_iterator<std::basic_string<char, std::char_traits<char>, std::allocator<char> > >, bool> std::_Rb_tree<std::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::_Identity<std::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::less<std::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::basic_string<char, std::char_traits<char>, std::allocator<char> > > >::_M_insert_unique<std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&>(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)  (326 B)
+// VA 0x001de754 (unanchored skeleton entry; see header note).
+// Symbol _ZNSt8_Rb_treeISsSsSt9_IdentityISsESt4lessISsESaISsEE16_M_insert_uniqueIRKSsEESt4pairISt17_Rb_tree_iteratorISsEbEOT_
+// Demangled std::pair<std::_Rb_tree_iterator<std::basic_string<char, std::char_traits<char>, std::allocator<char> > >, bool> std::_Rb_tree<std::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::_Identity<std::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::less<std::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::basic_string<char, std::char_traits<char>, std::allocator<char> > > >::_M_insert_unique<std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&>(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)  (326 B)

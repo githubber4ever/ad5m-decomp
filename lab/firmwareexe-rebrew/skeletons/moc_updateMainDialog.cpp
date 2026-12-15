@@ -13,6 +13,8 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'moc_updateMainDialog.cpp'
  * Total: 10 funcs (460 B), unmatched: 0 funcs (skeleton entries) */
 
-// ADDRESS: FIRMWAREEXE 0x0003a294
-// SYMBOL: _GLOBAL__sub_I__ZN16UpdateMainDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
-// DEMANGLED: _GLOBAL__sub_I__ZN16UpdateMainDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv  (148 B)
+// VA 0x0003a294 (unanchored skeleton entry; matched bodies live in
+// src/firmwareexe TUs -- not a format-3 anchor, as no declaration
+// follows here).
+// Symbol _GLOBAL__sub_I__ZN16UpdateMainDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+// Demangled _GLOBAL__sub_I__ZN16UpdateMainDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv  (148 B)

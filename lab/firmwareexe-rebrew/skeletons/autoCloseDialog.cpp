@@ -6,14 +6,16 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'autoCloseDialog.cpp'
  * Total: 8 funcs (1,946 B), unmatched: 3 funcs */
 
-// ADDRESS: FIRMWAREEXE 0x000383c8
-// SYMBOL: _GLOBAL__sub_I__ZN15AutoCloseDialog19instAutoCloseDialogE
-// DEMANGLED: _GLOBAL__sub_I__ZN15AutoCloseDialog19instAutoCloseDialogE  (54 B)
+// VA 0x000383c8 (unanchored skeleton entry; matched bodies live in
+// src/firmwareexe TUs -- not a format-3 anchor, as no declaration
+// follows here).
+// Symbol _GLOBAL__sub_I__ZN15AutoCloseDialog19instAutoCloseDialogE
+// Demangled _GLOBAL__sub_I__ZN15AutoCloseDialog19instAutoCloseDialogE  (54 B)
 
-// ADDRESS: FIRMWAREEXE 0x00198a70
-// SYMBOL: _ZN15AutoCloseDialogD1Ev
-// DEMANGLED: AutoCloseDialog::~AutoCloseDialog()  (448 B)
+// VA 0x00198a70 (unanchored skeleton entry; see header note).
+// Symbol _ZN15AutoCloseDialogD1Ev
+// Demangled AutoCloseDialog::~AutoCloseDialog()  (448 B)
 
-// ADDRESS: FIRMWAREEXE 0x00198c54
-// SYMBOL: _ZN15AutoCloseDialogC1E7QStringiP7QWidget
-// DEMANGLED: AutoCloseDialog::AutoCloseDialog(QString, int, QWidget*)  (1398 B)
+// VA 0x00198c54 (unanchored skeleton entry; see header note).
+// Symbol _ZN15AutoCloseDialogC1E7QStringiP7QWidget
+// Demangled AutoCloseDialog::AutoCloseDialog(QString, int, QWidget*)  (1398 B)

@@ -6,6 +6,8 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'qrc_resource.cpp'
  * Total: 4 funcs (168 B), unmatched: 1 funcs */
 
-// ADDRESS: FIRMWAREEXE 0x0003ad74
-// SYMBOL: _GLOBAL__sub_I__Z23qInitResources_resourcev
-// DEMANGLED: _GLOBAL__sub_I__Z23qInitResources_resourcev  (68 B)
+// VA 0x0003ad74 (unanchored skeleton entry; matched bodies live in
+// src/firmwareexe TUs -- not a format-3 anchor, as no declaration
+// follows here).
+// Symbol _GLOBAL__sub_I__Z23qInitResources_resourcev
+// Demangled _GLOBAL__sub_I__Z23qInitResources_resourcev  (68 B)

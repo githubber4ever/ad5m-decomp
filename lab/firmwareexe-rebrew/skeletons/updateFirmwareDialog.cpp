@@ -12,18 +12,20 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'updateFirmwareDialog.cpp'
  * Total: 12 funcs (5,150 B), unmatched: 4 funcs */
 
-// ADDRESS: FIRMWAREEXE 0x00037e40
-// SYMBOL: _GLOBAL__sub_I__ZN20UpdateFirmwareDialog12isShowDialogE
-// DEMANGLED: _GLOBAL__sub_I__ZN20UpdateFirmwareDialog12isShowDialogE  (54 B)
+// VA 0x00037e40 (unanchored skeleton entry; matched bodies live in
+// src/firmwareexe TUs -- not a format-3 anchor, as no declaration
+// follows here).
+// Symbol _GLOBAL__sub_I__ZN20UpdateFirmwareDialog12isShowDialogE
+// Demangled _GLOBAL__sub_I__ZN20UpdateFirmwareDialog12isShowDialogE  (54 B)
 
-// ADDRESS: FIRMWAREEXE 0x00180540
-// SYMBOL: _ZN20UpdateFirmwareDialogD1Ev
-// DEMANGLED: UpdateFirmwareDialog::~UpdateFirmwareDialog()  (564 B)
+// VA 0x00180540 (unanchored skeleton entry; see header note).
+// Symbol _ZN20UpdateFirmwareDialogD1Ev
+// Demangled UpdateFirmwareDialog::~UpdateFirmwareDialog()  (564 B)
 
-// ADDRESS: FIRMWAREEXE 0x00180798
-// SYMBOL: _ZN20UpdateFirmwareDialogC2E7QStringS0_S0_S0_P7QWidget
-// DEMANGLED: UpdateFirmwareDialog::UpdateFirmwareDialog(QString, QString, QString, QString, QWidget*)  (884 B)
+// VA 0x00180798 (unanchored skeleton entry; see header note).
+// Symbol _ZN20UpdateFirmwareDialogC2E7QStringS0_S0_S0_P7QWidget
+// Demangled UpdateFirmwareDialog::UpdateFirmwareDialog(QString, QString, QString, QString, QWidget*)  (884 B)
 
-// ADDRESS: FIRMWAREEXE 0x00180b0c
-// SYMBOL: _ZN23Ui_UpdateFirmwareDialog7setupUiEP7QDialog
-// DEMANGLED: Ui_UpdateFirmwareDialog::setupUi(QDialog*)  (3508 B)
+// VA 0x00180b0c (unanchored skeleton entry; see header note).
+// Symbol _ZN23Ui_UpdateFirmwareDialog7setupUiEP7QDialog
+// Demangled Ui_UpdateFirmwareDialog::setupUi(QDialog*)  (3508 B)

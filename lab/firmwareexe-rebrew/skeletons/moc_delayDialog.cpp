@@ -12,6 +12,8 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'moc_delayDialog.cpp'
  * Total: 6 funcs (188 B), unmatched: 0 funcs (skeleton entries) */
 
-// ADDRESS: FIRMWAREEXE 0x0003a3b0
-// SYMBOL: _GLOBAL__sub_I__ZN11DelayDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
-// DEMANGLED: _GLOBAL__sub_I__ZN11DelayDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv  (54 B)
+// VA 0x0003a3b0 (unanchored skeleton entry; matched bodies live in
+// src/firmwareexe TUs -- not a format-3 anchor, as no declaration
+// follows here).
+// Symbol _GLOBAL__sub_I__ZN11DelayDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+// Demangled _GLOBAL__sub_I__ZN11DelayDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv  (54 B)
