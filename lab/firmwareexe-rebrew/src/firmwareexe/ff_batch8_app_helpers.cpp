@@ -456,7 +456,16 @@ struct Ui_ShowFileList {
     QWidget *usb;            // +0xa8 "usb"
 };
 
-class QString; // forward only: layout-4B QList d-ptr below, see note
+class QString {
+public:
+    // Real Qt 4.8.6 QString is a single Data* (qstring.h:618, 4B ARM32);
+    // complete value type here so ShowFileList m_curPath/m_diskPath below
+    // spell canonical QString values (ShowFileList.h +0x38/+0xc0), not
+    // pointer words. Only QList<QString> d-ptr words are touched in this
+    // TU, so codegen-neutral (verified by rebrew test).
+    struct Data;
+    Data *d; // +0x00
+};
 
 template <typename T>
 class QList {
@@ -488,9 +497,9 @@ public:
     // see License note below) so ui/m_queue offsets cannot shift.
     // Member names/types match include/classes/ShowFileList.h
     // (m_dialogHead is that header's flat QDialog-head span);
-    // m_curPath/m_diskPath stay pointer-sized words here because
-    // QString is forward-declared only in this TU (no Qt include
-    // path in its recorded cflags) -- sizeof/offsets unchanged.
+    // m_curPath/m_diskPath are QString values (4B Data* each, canonical
+    // ShowFileList.h) via the complete stub above -- sizeof/offsets
+    // unchanged, only getQueueListFile touches m_queue here.
     uint8_t m_dialogHead[0x14];    // +0x00..0x13 QDialog head (opaque span, no derived member evidenced here)
     QList<QString> m_selectedList; // +0x14 QList<QString> (4B)
     // Canonical per include/classes/ShowFileList.h: m_pairList
@@ -500,7 +509,7 @@ public:
     // This TU's QList stub is 4B (Data*), so ternary spelling is
     // size/offset-identical to the former pad_18[8]; only
     // m_queue (+0x20) is touched by getQueueListFile here.
-    QList<QString> m_pairList[1];  // +0x18 QList<QPair<QString,QString>> word (ShowFileList.h m_pairList; QPair fwd-only here)
+    QList<QString> m_pairList;  // +0x18 (ShowFileList.h m_pairList; QList<QPair<QString,QString>> is 4B d-ptr, same word here)
     QList<QString> m_strList1c;    // +0x1c QList<QString> (ShowFileList.h)
     std::vector<ffsdk::FileInfo> m_queue; // +0x20 (canonical name per ff_batch11_print_wifi.cpp)
     // Trailing members per canonical ff_batch11_print_wifi.cpp
@@ -513,7 +522,7 @@ public:
     bool m_bSubDir;       // +0x32
     bool m_bPreBuildCopy; // +0x33
     uint8_t pad_34[4];   // +0x34 (gap before m_curPath +0x38)
-    QString *m_curPath; // +0x38 (canonical QString m_curPath word; see above)
+    QString m_curPath; // +0x38 (QString value, ShowFileList.h; was QString* word)
     // Canonical per include/classes/ShowFileList.h: m_flag3c/m_flag3d
     // bools at +0x3c/+0x3d (ctor strb 0 @0x6e3e0/@0x6e3a6), pad_3e[2].
     // Name is that header's generic typed spelling (roles unattested);
@@ -534,7 +543,7 @@ public:
     std::vector<ffsdk::FileInfo> m_queueA; // +0xa4 (ShowFileList.h)
     std::vector<ffsdk::FileInfo> m_queueB; // +0xb0 (ShowFileList.h)
     int m_sortType;       // +0xbc
-    QString *m_diskPath; // +0xc0 (canonical QString m_diskPath word; see above)
+    QString m_diskPath; // +0xc0 (QString value, ShowFileList.h; was QString* word)
     uint8_t pad_c4[0xd8 - 0xc4]; // +0xc4 (gap before m_bSelectMode +0xd8)
     bool m_bSelectMode;   // +0xd8
     void getQueueListFile(std::vector<ffsdk::FileInfo> &out);

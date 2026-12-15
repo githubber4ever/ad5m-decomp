@@ -125,7 +125,7 @@ class AppNetworkManager {
 public:
     long m_timeout;        // +0x00
     pthread_mutex_t m_mtx; // +0x04 (24B -> +0x1c)
-    uint8_t pad_tail[4];   // +0x1c..0x1f (sizeof 0x20)
+    uint8_t m_padTail[4];  // +0x1c..0x1f (sizeof 0x20; canonical GlobalDomainManager.h m_pad44 convention)
     explicit AppNetworkManager(long timeout);
     ~AppNetworkManager();
 };

@@ -136,7 +136,12 @@ public:
     // d_ptr at +0x04 (after vptr at +0x00); declared after the
     // virtuals so it does not precede the vptr in source order.
     // Stock QObject is 8B (vptr + d_ptr); derived members start +0x08.
-    void *d_ptr;
+    // Real type is QScopedPointer<QObjectData> (qobject.h:320, 4B
+    // wrapper); spelled as that wrapper here (was void*) -- same
+    // size, d_ptr untouched in this TU.
+    struct QObjectData;
+    struct QScopedPointer { QObjectData *d; };
+    QScopedPointer d_ptr;
 };
 
 typedef char netcloud_qobject_size[(sizeof(QObject) == 0x08) ? 1 : -1];
@@ -159,7 +164,10 @@ public:
     enum RecursionMode { NonRecursive, Recursive };
     explicit QMutex(RecursionMode mode = NonRecursive);
     ~QMutex();
-    void *d;
+    // Real Qt 4.8.6 qmutex.h:98 `QMutexData *d;` (4B); named type
+    // matches upstream (was void*), same size/codegen.
+    struct QMutexData;
+    QMutexData *d;
 };
 #endif
 
@@ -298,7 +306,7 @@ public:
     class NimManager *m_nimManager; // +0x270 (app_client.cpp/ff_batch8_ui_dialogs.cpp canonical)
     uint8_t pad0c3[0x04];           // +0x274..0x277
     std::string m_s278, m_s27c;     // +0x278..0x27c (initData-cleared strings)
-    uint64_t m_u280;                // +0x280
+    uint64_t m_u280;                // +0x280 (name not evidenced; cf. AppClient.h reserved_274_ span, typed here per initData use)
     std::string m_s288, m_s28c, m_s290; // +0x288..0x290 (initData-cleared strings)
     uint8_t pad0d[0x04];            // +0x294..0x297
     class MqttManager *m_mqttManager; // +0x298 (app_client.cpp/ff_batch8_ui_dialogs.cpp canonical)
@@ -307,7 +315,7 @@ public:
     uint8_t pad0e[0x04];
     std::string m_s2bc, m_s2c0;     // +0x2bc..0x2c0
     uint8_t pad1a[0x04];            // +0x2c4..0x2c7
-    std::string m_str2c8;           // +0x2c8 (app_client.cpp m_strUploadStatus slot; offset name per ff_batch8_ui_dialogs.cpp)
+    std::string m_strUploadStatus;  // +0x2c8 (AppClient.h canonical; was m_str2c8)
     std::string m_str2cc;           // +0x2cc (app_client.cpp/ff_batch8_ui_dialogs.cpp canonical)
     uint8_t pad1b[0x04];
     int m_downloadProgress;         // +0x2d4 (app_client.cpp/ff_batch8_ui_dialogs.cpp canonical)
@@ -418,7 +426,7 @@ class AppNetworkManager {
 public:
     long m_timeout;        // +0x00
     pthread_mutex_t m_mtx; // +0x04 (24B -> +0x1c)
-    uint8_t pad_tail[4];   // +0x1c..0x1f (sizeof 0x20, see above)
+    uint8_t m_padTail[4];  // +0x1c..0x1f (sizeof 0x20, see above; canonical m_pad44 naming)
     explicit AppNetworkManager(long timeout);
     ~AppNetworkManager();
     static size_t write_func_common(void *ptr, size_t size, size_t nmemb, void *userdata);

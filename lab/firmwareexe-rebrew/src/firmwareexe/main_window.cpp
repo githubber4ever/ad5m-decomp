@@ -71,9 +71,13 @@
 #include <QtGui/QToolButton>
 
 // Pointer-only (ff_batch11_mainwindow.cpp QLabel* slots; no member
-// accessed through these in this TU).
-class QLabel;
-class QGridLayout;
+// accessed through these in this TU). Real Qt 4.8.6 QLabel/QGridLayout
+// headers (staged -I) replace the former forward declarations: same
+// 4B pointer size, no object is instantiated/accessed in this TU.
+#include <QtGui/QLabel>
+#include <QtGui/QGridLayout>
+
+namespace Ui { class Print; }
 
 // Real Qt 4.8.6 QDialog/QMainWindow (included above) replace the
 // hand stubs: _ZTI15WaitMovieDialog/_ZTI10MainWindow base chains
@@ -344,11 +348,11 @@ public:
     // complete types needed). Only m_bPrepared (+0x65) is accessed
     // in this TU, so the TU-local tail (0x68 head span; full
     // sizeof is 0x438 per Print.h) does not affect codegen.
-    void *m_recoveryTimer;               // +0x14 QTimer* (Print.h)
+    QTimer *m_recoveryTimer;             // +0x14 QTimer* (Print.h canonical; real QtCore/QTimer above)
     uint8_t pad_18[0x2c - 0x18];         // +0x18..0x2b
-    void *ui;                            // +0x2c Ui::Print* (Print.h)
+    Ui::Print *ui;                       // +0x2c Ui::Print* (Print.h canonical)
     uint8_t pad_30[0x50 - 0x30];         // +0x30..0x4f
-    void *m_mutex_d;                     // +0x50 QMutex sole Data* word (Print.h m_mutex; QMutex is 4B value on ARM32)
+    QMutex m_mutex;                      // +0x50 QMutex value (Print.h canonical; 4B on ARM32, real QtCore/QMutex above)
     uint8_t pad_54[0x60 - 0x54];         // +0x54..0x5f
     class SerialObject *m_serial;        // +0x60 (Print.h)
     uint8_t pad_64;                      // +0x64
