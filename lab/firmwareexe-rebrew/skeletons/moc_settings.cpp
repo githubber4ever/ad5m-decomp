@@ -17,6 +17,6 @@
  * separated by method as in stock moc output; do not merge this
  * skeleton with the -O0 ffsdk TUs. */
 
-// ADDRESS: 0x00039718
+// ADDRESS: FIRMWAREEXE 0x00039718
 // SYMBOL: _GLOBAL__sub_I__ZN8Settings18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 // DEMANGLED: _GLOBAL__sub_I__ZN8Settings18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv  (80 B)

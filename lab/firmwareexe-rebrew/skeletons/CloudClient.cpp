@@ -15,22 +15,22 @@
  * `rebrew source rehome` toml rebinds outside this lane's scope.
  * Do NOT merge these -O0 bodies with -O2 Qt TUs. */
 
-// ADDRESS: 0x002c7534
+// ADDRESS: FIRMWAREEXE 0x002c7534
 // SYMBOL: _ZN11CloudClient15registerPrinterER11PrinterInfo
 // DEMANGLED: CloudClient::registerPrinter(PrinterInfo&)  (2366 B)
 
-// ADDRESS: 0x002c875c
+// ADDRESS: FIRMWAREEXE 0x002c875c
 // SYMBOL: _Z11status2jsonRK13PrinterStatusRSs
 // DEMANGLED: status2json(PrinterStatus const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> >&)  (2990 B)
 
-// ADDRESS: 0x002c930c
+// ADDRESS: FIRMWAREEXE 0x002c930c
 // SYMBOL: _Z8parseRspRSsR9StatusRsp
 // DEMANGLED: parseRsp(std::basic_string<char, std::char_traits<char>, std::allocator<char> >&, StatusRsp&)  (2470 B)
 
-// ADDRESS: 0x002c9cb4
+// ADDRESS: FIRMWAREEXE 0x002c9cb4
 // SYMBOL: _Z12threadStatusPv
 // DEMANGLED: threadStatus(void*)  (740 B)
 
-// ADDRESS: 0x002c9fe0
+// ADDRESS: FIRMWAREEXE 0x002c9fe0
 // SYMBOL: _GLOBAL__sub_I__ZN11CloudClientC2ERKSsil
 // DEMANGLED: _GLOBAL__sub_I__ZN11CloudClientC2ERKSsil  (16 B)

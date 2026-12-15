@@ -181,8 +181,11 @@ public:
 // Ui struct 6 pointers = 0x18 (matches 24B alloc in ctor; see
 // Verified layout comment above). sizeof(ShowBigPicture) itself is
 // not read back from a stock _Znwj in the bound TUs, so these pins
-// guard the header field arithmetic only.
+// guard the header field arithmetic only. ILP32-only: LP64 hosts
+// widen pointers (same guard as NetworkMode.h).
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
 typedef char sbp_assert_size[(sizeof(ShowBigPicture) == 0x1c) ? 1 : -1];
 typedef char sbp_assert_ui_size[(sizeof(ShowBigPicture::Ui_ShowBigPicture) == 0x18) ? 1 : -1];
+#endif
 
 #endif // REBREW_SCAFFOLD_SHOWBIGPICTURE_H

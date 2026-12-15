@@ -13,6 +13,6 @@
  * moc_* separated by method; do not fold ClearFilament app bodies
  * into the moc TUs. */
 
-// ADDRESS: 0x00039dfc
+// ADDRESS: FIRMWAREEXE 0x00039dfc
 // SYMBOL: _GLOBAL__sub_I__ZN13ClearFilament18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 // DEMANGLED: _GLOBAL__sub_I__ZN13ClearFilament18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv  (80 B)

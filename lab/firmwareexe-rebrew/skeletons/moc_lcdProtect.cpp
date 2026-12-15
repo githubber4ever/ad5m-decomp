@@ -12,6 +12,6 @@
  * run, all -O2). Note moc_metacall.cpp carries only a decl-only
  * LcdProtect view (no body). Keep moc_* separated by method. */
 
-// ADDRESS: 0x0003a6d4
+// ADDRESS: FIRMWAREEXE 0x0003a6d4
 // SYMBOL: _GLOBAL__sub_I__ZN10LcdProtect18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 // DEMANGLED: _GLOBAL__sub_I__ZN10LcdProtect18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv  (54 B)

@@ -14,50 +14,50 @@
  * Ui_PolarConfig::setupUi @0x0015e038) are this TU's -O2 Qt bodies;
  * consolidate only via rehome, never into -O0 ffsdk TUs. */
 
-// ADDRESS: 0x000328d0
+// ADDRESS: FIRMWAREEXE 0x000328d0
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0
 // DEMANGLED: std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Rep::_M_dispose(std::allocator<char> const&) [clone .part.0]  (68 B)
 
-// ADDRESS: 0x000379a0
+// ADDRESS: FIRMWAREEXE 0x000379a0
 // SYMBOL: _GLOBAL__sub_I__ZN11PolarConfig15instPolarConfigE
 // DEMANGLED: _GLOBAL__sub_I__ZN11PolarConfig15instPolarConfigE  (148 B)
 
-// ADDRESS: 0x0015c2c0
+// ADDRESS: FIRMWAREEXE 0x0015c2c0
 // SYMBOL: _ZN11PolarConfig21slot_disconnectDialogEv
 // DEMANGLED: PolarConfig::slot_disconnectDialog()  (416 B)
 
-// ADDRESS: 0x0015c460
+// ADDRESS: FIRMWAREEXE 0x0015c460
 // SYMBOL: _ZN11PolarConfig11receiveDataE7QString
 // DEMANGLED: PolarConfig::receiveData(QString)  (524 B)
 
-// ADDRESS: 0x0015c66c
+// ADDRESS: FIRMWAREEXE 0x0015c66c
 // SYMBOL: _ZN11PolarConfig11eventFilterEP7QObjectP6QEvent
 // DEMANGLED: PolarConfig::eventFilter(QObject*, QEvent*)  (956 B)
 
-// ADDRESS: 0x0015ca29
+// ADDRESS: FIRMWAREEXE 0x0015ca29
 // SYMBOL: _ZN11PolarConfigD1Ev
 // DEMANGLED: PolarConfig::~PolarConfig()  (496 B; nm .symtab D1/D2 @0x0015ca29, D0 @0x0015cc21 -- Thumb LSB set; header ~PolarConfig @0x0015cc20 is D0)
 
-// ADDRESS: 0x0015cc3c
+// ADDRESS: FIRMWAREEXE 0x0015cc3c
 // SYMBOL: _ZN11PolarConfig22disconnectedPolarCloudEv
 // DEMANGLED: PolarConfig::disconnectedPolarCloud()  (572 B)
 
-// ADDRESS: 0x0015ce78
+// ADDRESS: FIRMWAREEXE 0x0015ce78
 // SYMBOL: _ZN11PolarConfig19connectedPolarCloudEv
 // DEMANGLED: PolarConfig::connectedPolarCloud()  (572 B)
 
-// ADDRESS: 0x0015d0b4
+// ADDRESS: FIRMWAREEXE 0x0015d0b4
 // SYMBOL: _ZN11PolarConfig15on_save_clickedEv
 // DEMANGLED: PolarConfig::on_save_clicked()  (744 B)
 
-// ADDRESS: 0x0015d39c
+// ADDRESS: FIRMWAREEXE 0x0015d39c
 // SYMBOL: _ZN11PolarConfig11polarSwitchEv
 // DEMANGLED: PolarConfig::polarSwitch()  (1688 B)
 
-// ADDRESS: 0x0015da38
+// ADDRESS: FIRMWAREEXE 0x0015da38
 // SYMBOL: _ZN11PolarConfigC1EP7QWidget
 // DEMANGLED: PolarConfig::PolarConfig(QWidget*)  (1534 B)
 
-// ADDRESS: 0x0015e038
+// ADDRESS: FIRMWAREEXE 0x0015e038
 // SYMBOL: _ZN14Ui_PolarConfig7setupUiEP7QDialog
 // DEMANGLED: Ui_PolarConfig::setupUi(QDialog*)  (3630 B)

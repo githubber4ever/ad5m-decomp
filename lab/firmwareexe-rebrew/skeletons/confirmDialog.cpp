@@ -13,22 +13,22 @@
  * _GLOBAL__sub_I @0x000362e0) are this TU's -O2 Qt bodies;
  * consolidate only via rehome. */
 
-// ADDRESS: 0x000362e0
+// ADDRESS: FIRMWAREEXE 0x000362e0
 // SYMBOL: _GLOBAL__sub_I__ZN13ConfirmDialog17instConfirmDialogE
 // DEMANGLED: _GLOBAL__sub_I__ZN13ConfirmDialog17instConfirmDialogE  (54 B)
 
-// ADDRESS: 0x000d0294
+// ADDRESS: FIRMWAREEXE 0x000d0294
 // SYMBOL: _ZN13ConfirmDialog12setLabelTextE9Icon_Type7QString
 // DEMANGLED: ConfirmDialog::setLabelText(Icon_Type, QString)  (566 B)
 
-// ADDRESS: 0x000d04e9
+// ADDRESS: FIRMWAREEXE 0x000d04e9
 // SYMBOL: _ZN13ConfirmDialogD1Ev
 // DEMANGLED: ConfirmDialog::~ConfirmDialog()  (416 B; nm .symtab D1/D2 @0x000d04e9, D0 @0x000d0691 -- Thumb LSB set)
 
-// ADDRESS: 0x000d06ac
+// ADDRESS: FIRMWAREEXE 0x000d06ac
 // SYMBOL: _ZN13ConfirmDialogC1E9Icon_Type7QStringS1_P7QWidget
 // DEMANGLED: ConfirmDialog::ConfirmDialog(Icon_Type, QString, QString, QWidget*)  (1320 B)
 
-// ADDRESS: 0x000d0bd4
+// ADDRESS: FIRMWAREEXE 0x000d0bd4
 // SYMBOL: _ZN16Ui_ConfirmDialog7setupUiEP7QDialog
 // DEMANGLED: Ui_ConfirmDialog::setupUi(QDialog*)  (2198 B)

@@ -13,22 +13,22 @@
  * @0x00037f4c) are this TU's -O2 Qt bodies; consolidate only
  * via rehome. */
 
-// ADDRESS: 0x00037f4c
+// ADDRESS: FIRMWAREEXE 0x00037f4c
 // SYMBOL: _GLOBAL__sub_I__ZN16ShowFirmwareLogs20instShowFirmwareLogsE
 // DEMANGLED: _GLOBAL__sub_I__ZN16ShowFirmwareLogs20instShowFirmwareLogsE  (54 B)
 
-// ADDRESS: 0x00184ba9
+// ADDRESS: FIRMWAREEXE 0x00184ba9
 // SYMBOL: _ZN16ShowFirmwareLogsD1Ev
 // DEMANGLED: ShowFirmwareLogs::~ShowFirmwareLogs()  (448 B; nm .symtab D1/D2 @0x00184ba9, D0 @0x00184d71 -- Thumb LSB set)
 
-// ADDRESS: 0x00184d8c
+// ADDRESS: FIRMWAREEXE 0x00184d8c
 // SYMBOL: _ZN16ShowFirmwareLogsC1EP7QWidget
 // DEMANGLED: ShowFirmwareLogs::ShowFirmwareLogs(QWidget*)  (548 B)
 
-// ADDRESS: 0x00184fb0
+// ADDRESS: FIRMWAREEXE 0x00184fb0
 // SYMBOL: _ZN16ShowFirmwareLogs14setDescriptionE7QString
 // DEMANGLED: ShowFirmwareLogs::setDescription(QString)  (528 B)
 
-// ADDRESS: 0x001851c0
+// ADDRESS: FIRMWAREEXE 0x001851c0
 // SYMBOL: _ZN19Ui_ShowFirmwareLogs7setupUiEP7QDialog
 // DEMANGLED: Ui_ShowFirmwareLogs::setupUi(QDialog*)  (2942 B)
