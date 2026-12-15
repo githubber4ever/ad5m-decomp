@@ -707,7 +707,8 @@ private:
 // OssBucket/Object/Resumable requests rebased onto OssRequest
 // (defined with ServiceRequest below, _ZTV 44B @0x69c738 slots
 // D1,D0,Headers,Parameters,Body,validate,payload,specialHeaders,
-// specialParameters; _ZTI 12B base ServiceRequest @0x3c02bc).
+// specialParameters; its _ZTI 12B has base ServiceRequest _ZTI
+// 8B @0x3c02bc).
 // Derived _ZTVs 44B: OssBucketRequest @0x69c708, OssObjectRequest
 // @0x69c6d8, OssResumableBaseRequest @0x69c6a8, all _ZTI base
 // OssRequest @0x69c794. Canonical per lib_batch9_oss_methods.cpp.
@@ -950,7 +951,8 @@ private:
 // Real OssRequest : ServiceRequest (replaces former pad stub +
 // OssRequestDerived workaround). _ZTV 44B @0x69c738 slots
 // D1,D0,Headers,Parameters,Body,validate,payload,specialHeaders,
-// specialParameters; _ZTI 12B base ServiceRequest @0x3c02bc.
+// specialParameters; its _ZTI 12B has base ServiceRequest _ZTI
+// 8B @0x3c02bc.
 // bucket()/key() non-virtual, @+0x30/+0x34 (ServiceRequest 0x30).
 class OssRequest : public ServiceRequest {
 public:
