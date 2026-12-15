@@ -1,15 +1,19 @@
 // Consolidation re-verified 2026-12-15 (rebrew --no-promote = pass,
-// 40/40 RELOC): already class-grouped -O2 dialog cluster (40 anchored
-// bodies: 36 VA-ordered 0x000cd4bc-0x0023b348 (HotPlug/
-// PrintCompleteDialog/UnloadFilament/CustomTemp/GuiderLevelPrint/
-// CompletePrintDialog/GuiderWifi sections below) plus the 4 real-Qt
-// tail bodies (NetworkStatic/SetFanDialog destructors
-// 0x00112750/0x0019a7ec and CompletePrintDialog setLabelText/D1
-// 0x002352dc/0x002354e0) hosted at the tail in their shared #if
-// prelude block -- VA-sorting them into the stub sections would
-// need per-section #if guards splitting the
-// unloadFilament/customTemp group and perturbs the verified
-// stub-branch compile, so they stay tail-hosted; see tail note.
+// 40/40 RELOC): class-grouped -O2 dialog cluster, 40 anchored bodies
+// in strict VA order 0x000cd4bc..0x0023b348 (HotPlug/
+// PrintCompleteDialog/NetworkStatic/UnloadFilament/CustomTemp/
+// GuiderLevelPrint/SetFanDialog/CompletePrintDialog/GuiderWifi
+// sections below). The 4 real-Qt bodies (NetworkStatic/SetFanDialog
+// destructors 0x00112750/0x0019a7ec and CompletePrintDialog
+// setLabelText/D1 0x002352dc/0x002354e0) sit in per-section
+// #if QtGui/QDialog-guarded blocks at their VA slots (single
+// file-local ICON_PATH defined in the NetworkStatic block, reused
+// by the SetFanDialog/CompletePrintDialog blocks); the stub-branch
+// unloadFilament/customTemp group is untouched. Residual: the
+// CompletePrintDialog stub bodies (0x002354a4..0x002354cc, no-Qt
+// cflags) precede setLabelText 0x002352dc in file order -- ordering
+// them by VA would interleave the two #if branches; both branches
+// verified, no VA moved.
 // Single-body
 // CustomTemp slot (0x0017d7d8) stays here: its sibling bodies live
 // in ff_batch11_kb_temp.cpp (out of writable scope this run) and
@@ -22,11 +26,14 @@
 // contiguous unloadFilament.cpp/customTemp.cpp group below):
 // hotPlug.cpp HotPlug (0x000cd4bc),
 // printCompleteDialog.cpp PrintCompleteDialog (0x000d146c),
-// unloadFilament.cpp UnloadFilament (0x0011f6a4) + customTemp.cpp
-// CustomTemp::on_cancel_clicked 0x0017d7d8, guiderLevelPrint.cpp
-// GuiderLevelPrint (0x00191704), completePrintDialog.cpp
-// CompletePrintDialog (0x002354a4), guiderWifi.cpp GuiderWifi
-// (0x0023773c). Shared Qt stubs above are
+// networkStatic.cpp NetworkStatic::~NetworkStatic (0x00112750,
+// real-Qt block), unloadFilament.cpp UnloadFilament (0x0011f6a4) +
+// customTemp.cpp CustomTemp::on_cancel_clicked 0x0017d7d8,
+// guiderLevelPrint.cpp GuiderLevelPrint (0x00191704),
+// setFanDialog.cpp SetFanDialog::~SetFanDialog (0x0019a7ec,
+// real-Qt block), completePrintDialog.cpp CompletePrintDialog
+// (stub 0x002354a4 + real-Qt setLabelText/D1 0x002352dc/0x002354e0),
+// guiderWifi.cpp GuiderWifi (0x0023773c). Shared Qt stubs above are
 // per-TU copies bound to this file; canonical singleton/layout notes stay
 // at each class. Bodies unchanged; do not merge with -O0 TUs.
 // Class-owned sectioning (2026-12-14): each original-TU section below is
@@ -36,7 +43,7 @@
 // per VA (never hand-edited toml) and a destination edit outside this
 // run's writable scope, so bodies stay bound here; the sectioning makes
 // that future split a cut-paste of whole sections. No VA moved.
-// The tail NetworkStatic/SetFanDialog destructors are bound here
+// The NetworkStatic/SetFanDialog destructors are bound here
 // in rebrew-functions.toml (file= this TU, FUNCTION RELOC); the
 // skeleton notes saying "pending binding" are stale.
 // Library-attribution audit 2026-12-14 (re-verified 2026-12-15):
@@ -353,9 +360,70 @@ void PrintCompleteDialog::on_close_clicked()
     close();
 }
 
+
+// ============================================================
+// NetworkStatic (STT_FILE networkStatic.cpp; real-Qt dtor, VA-sorted slot)
+// Stock -O2 under QT_NO_EXCEPTIONS (cleanup-only landing pads, Stream type=2 qCritical).
+// Real QDialog head ends at +0x14 (ui first member). Singleton slot sits 16B after
+// the TU file-local ICON_PATH (_ZL9ICON_PATH @0x6a203c; inst @0x6a204c), canonical
+// ff_batch11_print_wifi.cpp. Bound here in rebrew-functions.toml (FUNCTION RELOC).
+// ============================================================
+// == networkStatic.cpp: NetworkStatic::~NetworkStatic 0x00112750 (real-Qt body, VA-sorted here)
+#if defined(__has_include) && __has_include(<QtGui/QDialog>)
+class QToolButton; // pointer-only in Ui::SetFanDialog below (no <QtGui/QToolButton> in this TU's Qt branch)
+static QString ICON_PATH;
+
+namespace Ui {
+// Typed Ui heads per canonical ff_batch11_dialogs.cpp (the
+// setDisable/setEnable bodies there access editIp/editDns/
+// editGateway/editNetmask/switchStatic through this struct;
+// setupUi @0x115400 objectNames). Worker ctor PLTs prove the
+// QPushButton/QToolButton spellings; ff_batch11_dialogs.cpp keeps
+// QLabel spellings for the four edit* slots whose bodies call
+// QLabel-only methods (see its note) -- pointer slot sizes are
+// identical (4B), so destructor codegen in this TU (delete ui,
+// no member access) is unchanged in either spelling.
+// +0x00 widget slot is unnamed in that canonical view (pad_00);
+// kept as pad here, not guessed.
+struct NetworkStatic {
+    uint8_t pad_00[0x04];
+    QLabel *labelIp;         // +0x04
+    QLabel *labelDns;        // +0x08
+    QLabel *editIp;          // +0x0c "editIp" (setupUi @0x115400)
+    QLabel *editDns;         // +0x10 "editDns"
+    QLabel *labelNetmask;    // +0x14
+    QLabel *editGateway;     // +0x18 "editGateway"
+    QLabel *editNetmask;     // +0x1c "editNetmask"
+    QLabel *labelGateway;    // +0x20 "labelGateway"
+    QWidget *help;           // +0x24 "help"
+    QPushButton *switchStatic; // +0x28
+};
+} // namespace Ui
+
+class NetworkStatic : public QDialog {
+public:
+    static NetworkStatic *instNetworkStatic;
+    Ui::NetworkStatic *ui; // +0x14
+    virtual ~NetworkStatic();
+};
+
+// ADDRESS: FIRMWAREEXE 0x00112750
+// SYMBOL: _ZN13NetworkStaticD1Ev
+NetworkStatic::~NetworkStatic()
+{
+    qCritical() << "../source/UI/networkStatic.cpp" << "~NetworkStatic";
+    NetworkStatic **instSlot = reinterpret_cast<NetworkStatic **>(reinterpret_cast<char *>(&ICON_PATH) + 16);
+    if (*instSlot) {
+        Ui::NetworkStatic *oldUi = ui;
+        *instSlot = 0;
+        delete oldUi;
+    }
+}
+#endif
 // ============================================================
 // UnloadFilament (+ SelectFilament/CustomTemp companions;
-// NetworkStatic/SetFanDialog dtors tail-hosted, see EOF)
+// NetworkStatic dtor in its VA-sorted real-Qt block above,
+// SetFanDialog dtor in its VA-sorted real-Qt block below)
 // ============================================================
 // == unloadFilament.cpp: UnloadFilament 0x0011f6a4..0x0011f800 (+ SelectFilament decl)
 
@@ -657,6 +725,7 @@ void CustomTemp::on_cancel_clicked()
     close();
 }
 
+
 // ============================================================
 // GuiderLevelPrint (+ GuiderStart/GuiderFilament companions) & GuiderWifi
 // ============================================================
@@ -887,10 +956,60 @@ void GuiderLevelPrint::on_drop_clicked()
     close();
 }
 
+
+// ============================================================
+// SetFanDialog (STT_FILE setFanDialog.cpp; real-Qt dtor, VA-sorted slot)
+// Stock -O2 under QT_NO_EXCEPTIONS. Real QDialog head ends at +0x14 (ui first member).
+// Singleton slot sits 16B after the TU file-local ICON_PATH above (_ZL9ICON_PATH
+// @0x6a2284; inst @0x6a2294), canonical ff_batch11_print_wifi.cpp. Bound here in
+// rebrew-functions.toml (FUNCTION RELOC). No second ICON_PATH: this block reuses
+// the definition in the NetworkStatic block above.
+// ============================================================
+// == setFanDialog.cpp: SetFanDialog::~SetFanDialog 0x0019a7ec (real-Qt body, VA-sorted here)
+#if defined(__has_include) && __has_include(<QtGui/QDialog>)
+class QToolButton; // pointer-only in Ui::SetFanDialog below (no <QtGui/QToolButton> in this TU's Qt branch)
+namespace Ui {
+// Full 8-slot layout per include/classes/SetFanDialog.h
+// (::Ui_SetFanDialog, setupUi @0x19ac20 per-slot str +
+// setObjectName + ctor PLT; Ui::SetFanDialog typedef there).
+// ff_batch11_dialogs.cpp spells only the +0x04 prefix it touches;
+// spelling all eight 4B slots here is size-only (dtor deletes ui,
+// no member access), codegen unchanged.
+struct SetFanDialog {
+    QWidget *onePagewidget;    // +0x00 "onePagewidget"
+    QLabel *labelChamberFan;   // +0x04 "labelChamberFan"
+    QLabel *chamberFan;        // +0x08 "chamberFan"
+    QToolButton *chamberInc;   // +0x0c "chamberInc"
+    QLabel *clearFan;          // +0x10 "clearFan"
+    QToolButton *clearFanSwitch; // +0x14 "clearFanSwitch"
+    QToolButton *chamberDec;   // +0x18 "chamberDec"
+    QToolButton *toolButton;   // +0x1c "toolButton"
+};
+} // namespace Ui
+
+class SetFanDialog : public QDialog {
+public:
+    static SetFanDialog *instSetFanDialog;
+    Ui::SetFanDialog *ui; // +0x14
+    virtual ~SetFanDialog();
+};
+
+// ADDRESS: FIRMWAREEXE 0x0019a7ec
+// SYMBOL: _ZN12SetFanDialogD1Ev
+SetFanDialog::~SetFanDialog()
+{
+    qCritical() << "../source/dialog/setFanDialog.cpp" << "~SetFanDialog";
+    SetFanDialog **instSlot = reinterpret_cast<SetFanDialog **>(reinterpret_cast<char *>(&ICON_PATH) + 16);
+    Ui::SetFanDialog *oldUi = ui;
+    *instSlot = 0;
+    delete oldUi;
+}
+#endif
+
 // ============================================================
 // CompletePrintDialog (STT_FILE completePrintDialog.cpp; class decl with bodies below)
 // ============================================================
-// == completePrintDialog.cpp: CompletePrintDialog 0x002352dc..0x002354e0 (stub bodies below; setLabelText/D1 in real-Qt tail)
+// == completePrintDialog.cpp: CompletePrintDialog 0x002352dc..0x002354e0 (stub bodies below; setLabelText/D1 in the real-Qt block after this section)
 // Stock base is QDialog (_ZTI19CompletePrintDialog base _ZTI7QDialog,
 // ff_batch9_qwidget_thunks.cpp), not QWidget.
 enum Icon_Type { Icon_Type_0 = 0, Icon_Type_1 = 1, Icon_Type_2 = 2, Icon_Type_3 = 3 };
@@ -946,6 +1065,86 @@ void CompletePrintDialog::on_next_clicked()
     sig_next();
     close();
 }
+
+// ============================================================
+// CompletePrintDialog setLabelText/D1 (STT_FILE completePrintDialog.cpp; real-Qt bodies, VA-sorted slots)
+// ============================================================
+// == completePrintDialog.cpp: CompletePrintDialog 0x002352dc..0x002354e0 (setLabelText/D1 real-Qt bodies, VA-sorted here; stub bodies in class section below)
+#if defined(__has_include) && __has_include(<QtGui/QDialog>)
+// CompletePrintDialog (completePrintDialog.cpp TU), real-Qt branch
+// only: setLabelText @0x2352dc / D1 @0x2354e0 in this VA-sorted
+// real-Qt block below the stub section (stub-branch CompletePrintDialog at the
+// VA-ordered section owns setStateClear/on_*_clicked under the
+// default no-Qt cflags; these two VAs record the Qt cflags set).
+// The stub-section class above already mangles as
+// CompletePrintDialog, so this branch declares the Ui head +
+// Icon_Type and defines the two bodies against that class via
+// the QDialog-derived head: ui is the first derived member in
+// the real-Qt layout (+0x14, include/classes/
+// CompletePrintDialog.h); ui at +0x14 on the stub-section class
+// above (stub bodies never touch it; this block's bodies load
+// icon [ui,#12] / label [ui,#8]). Ui head ::Ui_CompletePrintDialog
+// is spelled once with the stub-section class (void* close/next
+// slots typed QToolButton* per setupUi ctor PLTs + header).
+// PLT evidence (stock GOT):
+// 0x314ac QWidget::move(const QPoint&) on [ui,#8] label with
+// QPoint{8,90}/{8,40} by value, 0x2fce4 QString::fromAscii
+// temp, 0x2fe38 QWidget::setStyleSheet, 0x300f8
+// QLabel::setText. Icon_Type decl lives with the class above.
+// Case->body mapping from stock tbb table @0x2352ea (entries
+// 5f 75 31 02, PC 0x2352ee) + block contents: case0 hide/move(8,40)
+// @0x2353ac, case1 fail-sheet @0x2353d8, case2 success @0x235350,
+// case3 success @0x2352f2, default (bhi) success @0x235436. Each
+// success block is duplicated in stock (not fallthrough-shared:
+// GCC 4.9 emits 456B/173 insns only with per-case bodies).
+
+// ADDRESS: FIRMWAREEXE 0x002352dc
+// SYMBOL: _ZN19CompletePrintDialog12setLabelTextE9Icon_Type7QString
+void CompletePrintDialog::setLabelText(Icon_Type type, QString text)
+{
+    switch (type) {
+    case Icon_Type_0:
+        ui->icon->setVisible(false);
+        ui->label->move(QPoint(8, 40));
+        break;
+    case Icon_Type_1:
+        ui->icon->setVisible(true);
+        ui->label->move(QPoint(8, 90));
+        ui->icon->setStyleSheet("QLabel{background-image: url(:/res/icon/dialog/fail.png);background-repeat: no-repeat;background-position: center;}");
+        break;
+    case Icon_Type_2:
+        ui->icon->setVisible(true);
+        ui->label->move(QPoint(8, 90));
+        ui->icon->setStyleSheet("QLabel{background-image: url(:/res/icon/dialog/success.png);background-repeat: no-repeat;background-position: center;}");
+        break;
+    case Icon_Type_3:
+        ui->icon->setVisible(true);
+        ui->label->move(QPoint(8, 90));
+        ui->icon->setStyleSheet("QLabel{background-image: url(:/res/icon/dialog/success.png);background-repeat: no-repeat;background-position: center;}");
+        break;
+    default:
+        ui->icon->setVisible(true);
+        ui->label->move(QPoint(8, 90));
+        ui->icon->setStyleSheet("QLabel{background-image: url(:/res/icon/dialog/success.png);background-repeat: no-repeat;background-position: center;}");
+        break;
+    }
+    ui->label->setText(text);
+}
+
+// ADDRESS: FIRMWAREEXE 0x002354e0
+// SYMBOL: _ZN19CompletePrintDialogD1Ev
+CompletePrintDialog::~CompletePrintDialog()
+{
+    qCritical() << "../source/dialog/completePrintDialog.cpp" << "~CompletePrintDialog";
+    Ui_CompletePrintDialog *oldUi = ui;
+    // instCompletePrintDialog @0x6a24c8; in this TU's layout the
+    // ICON_PATH anchor sits 4B below it (stock: movw/movt
+    // 0x6a24c4 then str [r3,#4]), unlike the +16 siblings.
+    CompletePrintDialog **instSlot = reinterpret_cast<CompletePrintDialog **>(reinterpret_cast<char *>(&ICON_PATH) + 4);
+    *instSlot = 0;
+    delete oldUi;
+}
+#endif
 
 // ============================================================
 // GuiderWifi (STT_FILE guiderWifi.cpp; decls+bodies below)
@@ -1116,176 +1315,3 @@ void GuiderWifi::startInitWiFiList()
     getShowList(m_pageIndex);
 }
 
-// NetworkStatic / SetFanDialog destructors (networkStatic.cpp /
-// setFanDialog.cpp TUs), real-Qt branch only: stock -O2 under
-// QT_NO_EXCEPTIONS (cleanup-only landing pads, Stream type=2
-// qCritical). Real QDialog head ends at +0x14 (ui first member).
-// Singleton slots sit 16B after the TU file-local ICON_PATH
-// (_ZL9ICON_PATH @0x6a203c / @0x6a2284; inst @0x6a204c /
-// @0x6a2294), canonical ff_batch11_print_wifi.cpp spelling.
-// Bodies bound here in rebrew-functions.toml (FUNCTION RELOC);
-// hosted pending a rehome to their class TUs (rebrew rebind per VA).
-// Tail-hosted (not VA-sorted into the stub sections above): the
-// #if real-Qt guard must wrap ICON_PATH + both Ui heads + both
-// classes/bodies together -- splitting it around the stub-branch
-// unloadFilament/customTemp group would hide Ui::GuiderFilament
-// from the stub GuiderFilament head and break that compile.
-#if defined(__has_include) && __has_include(<QtGui/QDialog>)
-class QToolButton; // pointer-only in Ui::SetFanDialog below (no <QtGui/QToolButton> in this TU's Qt branch)
-static QString ICON_PATH;
-
-namespace Ui {
-// Typed Ui heads per canonical ff_batch11_dialogs.cpp (the
-// setDisable/setEnable bodies there access editIp/editDns/
-// editGateway/editNetmask/switchStatic through this struct;
-// setupUi @0x115400 objectNames). Worker ctor PLTs prove the
-// QPushButton/QToolButton spellings; ff_batch11_dialogs.cpp keeps
-// QLabel spellings for the four edit* slots whose bodies call
-// QLabel-only methods (see its note) -- pointer slot sizes are
-// identical (4B), so destructor codegen in this TU (delete ui,
-// no member access) is unchanged in either spelling.
-// +0x00 widget slot is unnamed in that canonical view (pad_00);
-// kept as pad here, not guessed.
-struct NetworkStatic {
-    uint8_t pad_00[0x04];
-    QLabel *labelIp;         // +0x04
-    QLabel *labelDns;        // +0x08
-    QLabel *editIp;          // +0x0c "editIp" (setupUi @0x115400)
-    QLabel *editDns;         // +0x10 "editDns"
-    QLabel *labelNetmask;    // +0x14
-    QLabel *editGateway;     // +0x18 "editGateway"
-    QLabel *editNetmask;     // +0x1c "editNetmask"
-    QLabel *labelGateway;    // +0x20 "labelGateway"
-    QWidget *help;           // +0x24 "help"
-    QPushButton *switchStatic; // +0x28
-};
-// Full 8-slot layout per include/classes/SetFanDialog.h
-// (::Ui_SetFanDialog, setupUi @0x19ac20 per-slot str +
-// setObjectName + ctor PLT; Ui::SetFanDialog typedef there).
-// ff_batch11_dialogs.cpp spells only the +0x04 prefix it touches;
-// spelling all eight 4B slots here is size-only (dtor deletes ui,
-// no member access), codegen unchanged.
-struct SetFanDialog {
-    QWidget *onePagewidget;    // +0x00 "onePagewidget"
-    QLabel *labelChamberFan;   // +0x04 "labelChamberFan"
-    QLabel *chamberFan;        // +0x08 "chamberFan"
-    QToolButton *chamberInc;   // +0x0c "chamberInc"
-    QLabel *clearFan;          // +0x10 "clearFan"
-    QToolButton *clearFanSwitch; // +0x14 "clearFanSwitch"
-    QToolButton *chamberDec;   // +0x18 "chamberDec"
-    QToolButton *toolButton;   // +0x1c "toolButton"
-};
-} // namespace Ui
-
-class NetworkStatic : public QDialog {
-public:
-    static NetworkStatic *instNetworkStatic;
-    Ui::NetworkStatic *ui; // +0x14
-    virtual ~NetworkStatic();
-};
-
-// ADDRESS: FIRMWAREEXE 0x00112750
-// SYMBOL: _ZN13NetworkStaticD1Ev
-NetworkStatic::~NetworkStatic()
-{
-    qCritical() << "../source/UI/networkStatic.cpp" << "~NetworkStatic";
-    NetworkStatic **instSlot = reinterpret_cast<NetworkStatic **>(reinterpret_cast<char *>(&ICON_PATH) + 16);
-    if (*instSlot) {
-        Ui::NetworkStatic *oldUi = ui;
-        *instSlot = 0;
-        delete oldUi;
-    }
-}
-
-class SetFanDialog : public QDialog {
-public:
-    static SetFanDialog *instSetFanDialog;
-    Ui::SetFanDialog *ui; // +0x14
-    virtual ~SetFanDialog();
-};
-
-// ADDRESS: FIRMWAREEXE 0x0019a7ec
-// SYMBOL: _ZN12SetFanDialogD1Ev
-SetFanDialog::~SetFanDialog()
-{
-    qCritical() << "../source/dialog/setFanDialog.cpp" << "~SetFanDialog";
-    SetFanDialog **instSlot = reinterpret_cast<SetFanDialog **>(reinterpret_cast<char *>(&ICON_PATH) + 16);
-    Ui::SetFanDialog *oldUi = ui;
-    *instSlot = 0;
-    delete oldUi;
-}
-
-// CompletePrintDialog (completePrintDialog.cpp TU), real-Qt branch
-// only: setLabelText @0x2352dc / D1 @0x2354e0 tail-hosted with the
-// sibling dtors above (stub-branch CompletePrintDialog at the
-// VA-ordered section owns setStateClear/on_*_clicked under the
-// default no-Qt cflags; these two VAs record the Qt cflags set).
-// The stub-section class above already mangles as
-// CompletePrintDialog, so this branch declares the Ui head +
-// Icon_Type and defines the two bodies against that class via
-// the QDialog-derived head: ui is the first derived member in
-// the real-Qt layout (+0x14, include/classes/
-// CompletePrintDialog.h); ui at +0x14 on the stub-section class
-// above (stub bodies never touch it; this block's bodies load
-// icon [ui,#12] / label [ui,#8]). Ui head ::Ui_CompletePrintDialog
-// is spelled once with the stub-section class (void* close/next
-// slots typed QToolButton* per setupUi ctor PLTs + header).
-// PLT evidence (stock GOT):
-// 0x314ac QWidget::move(const QPoint&) on [ui,#8] label with
-// QPoint{8,90}/{8,40} by value, 0x2fce4 QString::fromAscii
-// temp, 0x2fe38 QWidget::setStyleSheet, 0x300f8
-// QLabel::setText. Icon_Type decl lives with the class above.
-// Case->body mapping from stock tbb table @0x2352ea (entries
-// 5f 75 31 02, PC 0x2352ee) + block contents: case0 hide/move(8,40)
-// @0x2353ac, case1 fail-sheet @0x2353d8, case2 success @0x235350,
-// case3 success @0x2352f2, default (bhi) success @0x235436. Each
-// success block is duplicated in stock (not fallthrough-shared:
-// GCC 4.9 emits 456B/173 insns only with per-case bodies).
-
-// ADDRESS: FIRMWAREEXE 0x002352dc
-// SYMBOL: _ZN19CompletePrintDialog12setLabelTextE9Icon_Type7QString
-void CompletePrintDialog::setLabelText(Icon_Type type, QString text)
-{
-    switch (type) {
-    case Icon_Type_0:
-        ui->icon->setVisible(false);
-        ui->label->move(QPoint(8, 40));
-        break;
-    case Icon_Type_1:
-        ui->icon->setVisible(true);
-        ui->label->move(QPoint(8, 90));
-        ui->icon->setStyleSheet("QLabel{background-image: url(:/res/icon/dialog/fail.png);background-repeat: no-repeat;background-position: center;}");
-        break;
-    case Icon_Type_2:
-        ui->icon->setVisible(true);
-        ui->label->move(QPoint(8, 90));
-        ui->icon->setStyleSheet("QLabel{background-image: url(:/res/icon/dialog/success.png);background-repeat: no-repeat;background-position: center;}");
-        break;
-    case Icon_Type_3:
-        ui->icon->setVisible(true);
-        ui->label->move(QPoint(8, 90));
-        ui->icon->setStyleSheet("QLabel{background-image: url(:/res/icon/dialog/success.png);background-repeat: no-repeat;background-position: center;}");
-        break;
-    default:
-        ui->icon->setVisible(true);
-        ui->label->move(QPoint(8, 90));
-        ui->icon->setStyleSheet("QLabel{background-image: url(:/res/icon/dialog/success.png);background-repeat: no-repeat;background-position: center;}");
-        break;
-    }
-    ui->label->setText(text);
-}
-
-// ADDRESS: FIRMWAREEXE 0x002354e0
-// SYMBOL: _ZN19CompletePrintDialogD1Ev
-CompletePrintDialog::~CompletePrintDialog()
-{
-    qCritical() << "../source/dialog/completePrintDialog.cpp" << "~CompletePrintDialog";
-    Ui_CompletePrintDialog *oldUi = ui;
-    // instCompletePrintDialog @0x6a24c8; in this TU's layout the
-    // ICON_PATH anchor sits 4B below it (stock: movw/movt
-    // 0x6a24c4 then str [r3,#4]), unlike the +16 siblings.
-    CompletePrintDialog **instSlot = reinterpret_cast<CompletePrintDialog **>(reinterpret_cast<char *>(&ICON_PATH) + 4);
-    *instSlot = 0;
-    delete oldUi;
-}
-#endif
