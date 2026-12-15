@@ -112,8 +112,13 @@ public:
     // canonical). Declared-only here: this TU emits none of the
     // SMO/TI/TV objects (see header note), no code emitted.
     static const QMetaObject staticMetaObject;
-    // _ZN12SelectDialog17instSelectDialogE (.bss 4B; canonical
-    // ff_batch11_dialogs.cpp spelling). Declared-only here.
+    // _ZN12SelectDialog25staticMetaObjectExtraDataE @0x3d8590
+    // (8B OBJECT GLOBAL HIDDEN .rodata sec15: [0, qt_static_metacall
+    // wrapper @0x2698d4]; SMO word4 points here). Declared-only.
+    static const void *const staticMetaObjectExtraData[2];
+    // _ZN12SelectDialog16instSelectDialogE @0x6a1dd0 (4B OBJECT
+    // GLOBAL .bss sec26; canonical ff_batch11_dialogs.cpp spelling:
+    // `static SelectDialog *instSelectDialog;`). Declared-only here.
     static SelectDialog *instSelectDialog;
     void on_close_clicked();
     void on_confirm_clicked();

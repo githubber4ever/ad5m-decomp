@@ -768,6 +768,11 @@ public:
     // include/classes/CameraFacade.h).
     // Declared-only here: no tr()/metaObject use in this TU.
     static const QMetaObject staticMetaObject;
+    // _ZN12CameraFacade25staticMetaObjectExtraDataE @0x3e5f38
+    // (8B OBJECT GLOBAL HIDDEN .rodata sec15: [0,
+    // qt_static_metacall @0x2715f4]; SMO word4 points here).
+    // Declared-only here, same as staticMetaObject above.
+    static const void *const staticMetaObjectExtraData[2];
     ffsdk::Mutex m_mutex0;          // +0x08 (unnamed Mutex slot; camera_ui.cpp)
     ffsdk::Mutex m_openMutex;       // +0x20 (camera_ui.cpp; locks +0x98 byte)
     ffsdk::Mutex m_shotMutex;       // +0x38 (ff_batch8_singletons.cpp: doShotPicture MutexLocker @0x231f1e)
@@ -870,6 +875,11 @@ public:
     // include/classes/GuiderWifi.h). Declared-only (non-derived
     // here for vtable reasons below); no code emitted.
     static const QMetaObject staticMetaObject;
+    // _ZN10GuiderWifi25staticMetaObjectExtraDataE @0x3e6a40
+    // (8B OBJECT GLOBAL HIDDEN .rodata sec15: [0,
+    // qt_static_metacall @0x271891]; SMO word4 points here).
+    // Declared-only here, same as staticMetaObject above.
+    static const void *const staticMetaObjectExtraData[2];
     struct Ui {
         // Ui_GuiderWifi::setupUi @0x23e188 store+setObjectName
         // pairs (str r5,[r4,#off] after movw/movt string VA, e.g.

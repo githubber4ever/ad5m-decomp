@@ -192,6 +192,10 @@ public:
     // ff_batch11_moreinfo.cpp canonical). Declared-only here (no
     // tr()/metaObject use in this TU), so no code emitted.
     static const QMetaObject staticMetaObject;
+    // _ZN11MachineInfo25staticMetaObjectExtraDataE @0x3e2bf8
+    // (8B OBJECT GLOBAL HIDDEN .rodata sec15: [0, qt_static_metacall
+    // @0x26da28]; SMO word4 points here). Declared-only here.
+    static const void *const staticMetaObjectExtraData[2];
     Ui::MachineInfo *ui;     // +0x14 (ff_batch11_moreinfo.cpp Ui::MachineInfo widgets; base is real-QObject 8B + QWidget 12B above)
     SerialObject *m_serial;  // +0x18 (ctor 0x19ff0c getInstance store; on_btnFilament 0x19e9c0 load)
     QTimer *m_backTimer;     // +0x1c
