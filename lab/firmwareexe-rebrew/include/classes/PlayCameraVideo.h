@@ -17,12 +17,18 @@
 
 // Icon_Type (oneButtonDialogShow 1st arg
 // _ZN15PlayCameraVideo19oneButtonDialogShowE9Icon_Type7QString
-// @0x1785ec; enumerators canonically named in
-// ff_batch11_dialogs.cpp / CancelDialog.h).
+// @0x1785ec forwards it untouched to
+// ConfirmDialog::setLabelText(Icon_Type,QString) @0xd0294, whose
+// cmp r1,#4/bhi + tbb dispatch @0xd02a0 proves values 0..4 valid;
+// enumerators canonically named in ff_batch11_dialogs.cpp /
+// CancelDialog.h / ConfirmDialog.h (0/1/2 there, 3/4 attested
+// via ConfirmDialog).
 enum Icon_Type {
     Icon_Type_0 = 0,
     Icon_Type_1 = 1,
-    Icon_Type_2 = 2
+    Icon_Type_2 = 2,
+    Icon_Type_3 = 3,
+    Icon_Type_4 = 4
 };
 
 // FFmpeg types (finishPlayVideo args @0x178a40; pointer-only
@@ -66,6 +72,20 @@ public:
     // _ZN15PlayCameraVideo25staticMetaObjectExtraDataE @0x003df230 (8B)}.
     // Declared-only here (scaffold header, no definition).
     static const QMetaObject staticMetaObject;
+    // _ZN15PlayCameraVideo25staticMetaObjectExtraDataE @0x003df230,
+    // 8B OBJECT GLOBAL HIDDEN .rodata sec15 = {0, qt_static_metacall
+    // @0x0026cc89} (word1 0x26cc89 == @0x26cc88+Thumb; SMO word4
+    // @0x3def68+12 points here, verified in firmwareExe .rodata).
+    // Real Qt 4.8.6 type is QMetaObjectExtraData
+    // {objects*, static_metacall} (8B ARM32, qobjectdefs.h:478),
+    // not void*const[2]; nested spelling matches Serial.h /
+    // DelayDialog.h / settings_ui.cpp precedents (decl-only,
+    // codegen-neutral: no member of this header is defined here).
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     // Singleton _ZN15PlayCameraVideo19instPlayCameraVideoE
     // @0x006a2188, 4B OBJECT GLOBAL sec26 (.bss) = PlayCameraVideo*
     // (.symtab-verified; defined in moc_ui_signals.cpp (the TU owning

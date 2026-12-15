@@ -175,6 +175,20 @@ public:
     // _ZN8Settings25staticMetaObjectExtraDataE @0x003d6018 (8B)}.
     // Declared-only here (scaffold header, no definition).
     static const QMetaObject staticMetaObject;
+    // _ZN8Settings25staticMetaObjectExtraDataE @0x003d6018, 8B OBJECT
+    // GLOBAL HIDDEN .rodata sec15 = {0, qt_static_metacall
+    // @0x00267d6d} (word1 0x267d6d == @0x267d6c+Thumb; SMO word4
+    // @0x3d5370+12 points here, verified in firmwareExe .rodata).
+    // Real Qt 4.8.6 type is QMetaObjectExtraData
+    // {objects*, static_metacall} (8B ARM32, qobjectdefs.h:478),
+    // not void*const[2]; nested spelling matches Serial.h /
+    // DelayDialog.h / settings_ui.cpp:1062 precedent (decl-only,
+    // codegen-neutral: no member of this header is defined here).
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     // Singleton _ZN8Settings12instSettingsE @0x006a190c, 4B OBJECT
     // GLOBAL sec26 (.bss) = Settings* (.symtab-verified; zero-init,
     // decl-only in this header).
