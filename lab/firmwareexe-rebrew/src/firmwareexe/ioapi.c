@@ -10,6 +10,18 @@
 // in stock, do not "fix" to upstream spelling (breaks byte match).
 // bind/rebind rows only via rebrew CLI, never by hand-editing the toml
 // (cf. lib_batch7_zlib_minizip.c wrappers for the *_file_func group).
+// Consolidation re-planned 2026-12-15 (this lane, planner-verified):
+// `tools/cpp_elf_import.py consolidate` (with --rebrew-toml) plans
+// ioapi.c -> ioapi.c conflict-free (16/16 matched, 1202B, single
+// -O0 cflags variant, movable 12 in lib_batch7_zlib_minizip.c:
+// fopen_file_func @0x2ad150 .. fill_fopen64_filefunc @0x2ad438;
+// already home here 4). Copying those 12 bodies in would duplicate
+// their bound VAs while the sibling anchors stay, and rehome
+// dry-run for 0x002ad150 -> ioapi.c is refused ("does not define
+// fopen_file_func", rebrew 6.154.0 via .venv) until the bodies
+// exist here, so the 12 stay in lib_batch7_zlib_minizip.c until a
+// toml-scoped lane rehomes per VA. No VA moved; bodies unchanged;
+// verified 4/4 EXACT (rebrew test --no-promote).
 
 typedef uint64_t ZPOS64_T;
 typedef void *(*open_file_func)(void *opaque, const char *filename, int mode);

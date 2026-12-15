@@ -64,9 +64,12 @@
 // Consolidation re-probed 2026-12-15 (this lane, planner-verified):
 // `tools/cpp_elf_import.py consolidate` (with --rebrew-toml) plans
 // CrashBacktrace.cpp -> crashbacktrace.cpp as conflict-free
-// (5/5 matched, -O2-only, movable 0xcd1c4/0xcd284/0xcd2e8/0xcd328/
-// 0xcd3b4 across ff_batch10_serial_free2.cpp:3 + ff_batch9_app_o2.cpp:1
-// + ff_batch9_free_funcs.cpp:1), yet rebrew 6.154.0 (on PATH via .venv)
+// (5/5 matched, -O2-only but 2 cflags variants: plain -O2 for
+// unwindCallback @0xcd2e8 (no cflags recorded, planner default) vs
+// -O2 -std=gnu++11 for the other four; movable 0xcd1c4/0xcd284/
+// 0xcd2e8/0xcd328/0xcd3b4 across ff_batch10_serial_free2.cpp:3 +
+// ff_batch9_app_o2.cpp:1 + ff_batch9_free_funcs.cpp:1), yet rebrew
+// 6.154.0 (on PATH via .venv)
 // still refuses C++-member rehome/bind-source (see
 // ff_batch8_config_get.cpp / ff_batch9_moc08.cpp notes below;
 // free-func section-1 rows rehome same-file as a no-op dry-run),
