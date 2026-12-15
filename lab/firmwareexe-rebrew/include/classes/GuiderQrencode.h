@@ -61,7 +61,8 @@ public:
     // QWidget head ends +0x14; ctor @0x242700 news 0x38 Ui struct
     // and stores it at [this+0x14] (str r0,[r4,#20] @0x242724),
     // then setupUi(this) @0x24281c. Sole derived member
-    // (ff_batch9_moc11.cpp gq_assert_ui +0x14, sizeof 0x18).
+    // (ff_batch9_moc11.cpp gq_assert_ui +0x14, sizeof(GuiderQrencode)
+    // is 0x18: pin below).
     Ui::GuiderQrencode *ui; // +0x14
     GuiderQrencode(QWidget *parent = 0);
     ~GuiderQrencode();
@@ -77,9 +78,13 @@ public:
     void showExistOut();
     void showUserName(bool show);
     void showUserThum(bool show);
-    void clearUserThum();
+    // No clearUserThum()/showNoNetwork() here: .symtab has no
+    // _ZN14GuiderQrencode13clearUserThumEv /
+    // _ZN14GuiderQrencode13showNoNetworkEv; both are QrencodeApp
+    // methods (_ZN11QrencodeApp13clearUserThumEv @0x1aa808 /
+    // _ZN11QrencodeApp13showNoNetworkEv @0x1aab10; cf.
+    // ff_batch9_moc11.cpp, which already dropped these phantoms).
     void showAccountPage();
-    void showNoNetwork();
     void registerTimeOut();
     void on_back_clicked();
     void on_out_clicked();

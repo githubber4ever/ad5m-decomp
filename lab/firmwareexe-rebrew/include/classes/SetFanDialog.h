@@ -62,13 +62,17 @@ public:
     // (.symtab-verified; zero-init, decl-only in this header).
     static SetFanDialog *instSetFanDialog;
     // QDialog head ends +0x14. Ctor @0x19a9d4: ui new -> [this,#20]
-    // (+0x14); strb 0,[this,#24] (+0x18, 1B zero-init, semantic name
-    // unattested -- kept as pad, do not guess); 3B tail pad to
-    // float alignment; m_chamberSpeed float +0x1c (on_chamberDec
-    // @0x19a3d8 ldr/str [r5,#28]); m_serial SerialObject* +0x20
-    // (ff_batch11_dialogs.cpp / ff_batch9_moc10.cpp canonical).
+    // (+0x14); strb 0,[this,#24] @0x19ab34 (+0x18, sole 1B zero-init
+    // in ctor, no other access in ctor/slots/ctor TU -- semantic
+    // name unattested, do not guess; kept positional explicit-byte
+    // (not pad_18: only +0x18 itself is evidenced, +0x19..+0x1b are
+    // alignment to float); m_chamberSpeed float +0x1c (zero word
+    // str [r4,#28] @0x19ab3e; on_chamberDec @0x19a3d8 ldr/str
+    // [r5,#28]); m_serial SerialObject* +0x20 (str [r4,#32] @0x19ab4e
+    // from SerialObject::getInstance).
     ::Ui_SetFanDialog *ui;         // +0x14 (stock ::Ui_SetFanDialog, see above)
-    uint8_t pad_18[0x1c - 0x18];    // +0x18 (strb 0 only; name unattested)
+    uint8_t m_zeroInit_18;         // +0x18 (strb 0 @0x19ab34 only; name unattested)
+    uint8_t pad_19[0x1c - 0x19];   // +0x19..+0x1b (alignment to float)
     float m_chamberSpeed;          // +0x1c
     SerialObject *m_serial;        // +0x20
     SetFanDialog(QWidget *parent = 0);
@@ -206,6 +210,7 @@ public:
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 typedef char setfandialog_assert_qdialog_end[(sizeof(QDialog) == 0x14) ? 1 : -1];
 typedef char setfandialog_assert_ui[( __builtin_offsetof(SetFanDialog, ui) == 0x14) ? 1 : -1];
+typedef char setfandialog_assert_zero18[( __builtin_offsetof(SetFanDialog, m_zeroInit_18) == 0x18) ? 1 : -1];
 typedef char setfandialog_assert_m_chamberSpeed[( __builtin_offsetof(SetFanDialog, m_chamberSpeed) == 0x1c) ? 1 : -1];
 typedef char setfandialog_assert_m_serial[( __builtin_offsetof(SetFanDialog, m_serial) == 0x20) ? 1 : -1];
 typedef char setfandialog_assert_ui_size[(sizeof(::Ui_SetFanDialog) == 0x20) ? 1 : -1];

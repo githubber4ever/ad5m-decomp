@@ -9,6 +9,10 @@
 
 // Icon_Type (ctor 2nd arg _ZN19CompletePrintDialogC1E9Icon_Type7QStringS1_P7QWidget
 // @0x2356a4; enumerators canonically named in ff_batch11_dialogs.cpp).
+// Icon_Type_3 evidenced: setLabelText @0x2352dc cmp r1,#3/bhi
+// (cases 0..3, tbb @0x2352ea); ff_batch11_mainwindow.cpp passes
+// Icon_Type_3 to ConfirmDialog::setLabelText (cmp r1,#4 @0xd02a0)
+// sharing this enum. Prior 0..2 contradicted both.
 // Sole derived member is `ui` below: ctor @0x2356a4 stores the
 // 24B (0x18) Ui_CompletePrintDialog allocation at [this+0x14]
 // (str r0,[r4,#20] @0x2356d2) and calls setupUi(this) @0x235860;
@@ -23,7 +27,8 @@
 enum Icon_Type {
     Icon_Type_0 = 0,
     Icon_Type_1 = 1,
-    Icon_Type_2 = 2
+    Icon_Type_2 = 2,
+    Icon_Type_3 = 3
 };
 
 // Stock Ui_CompletePrintDialog::setupUi @0x235b58 (WEAK
