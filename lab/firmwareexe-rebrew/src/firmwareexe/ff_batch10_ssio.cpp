@@ -15,16 +15,18 @@
 // are first-party-template instantiations, not toolchain
 // libstdc++ LIBRARY rows, cf. update_server.cpp),
 // VA-contiguous 0x0016af70-0x0016b754 in firmwareExe .symtab, all
-// -O2 -std=gnu++11, no other TU defines these ssio:: symbols).
-// Renaming to sio_message.cpp would need a rebrew rehome per VA
-// (rebrew-functions.toml is never hand-edited); bodies stay put,
-// no VA moved, no duplicate VA created.
+// -O2 -std=gnu++11 (38/38 toml rows, verified flag-homogeneous),
+// no other TU defines these ssio:: symbols).
+// Consolidation barrier (verified 2026-12-15): renaming to
+// sio_message.cpp (original STT_FILE name) needs a rebrew
+// source rehome per VA writing rebrew-functions.toml; this
+// lane's writable scope excludes that toml, so bodies stay
+// put -- no VA moved, no duplicate VA created. A toml-owner
+// must run the rehome, then re-run rebrew test --all.
 // Consolidation re-verified 2026-12-14 (rebrew 6.154.0, lane-15):
 // .symtab audit (thumb VAs 0x0016af71-0x0016b755, even anchors
 // 0x0016af70-0x0016b754) confirms all 38 anchors here, no
-// duplicates, no sibling TU defines these ssio:: symbols; the
-// rename still needs a toml-scoped rehome writing
-// rebrew-functions.toml, out of this lane's writable scope.
+// duplicates, no sibling TU defines these ssio:: symbols.
 // Definitions are grouped by class (message, then each derived
 // class with its layout), VA-ordered within each class section
 // except deleting destructors: the derived inline getters

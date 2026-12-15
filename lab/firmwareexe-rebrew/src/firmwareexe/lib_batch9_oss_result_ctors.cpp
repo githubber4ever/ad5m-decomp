@@ -30,6 +30,15 @@
 // def_pic/dtors_pic TUs; this TU defines only the string and
 // shared_ptr<std::iostream> delegating ctors (78 file= bindings;
 // the 2 symlink bodies are anchor-only here, see banner below).
+// Consolidation barrier (verified 2026-12-15): 78/78 toml rows
+// flag-homogeneous -O0 -std=gnu++11 -fno-exceptions LIBRARY;
+// this file already is the single class-owned Result-family TU
+// (decls in VA order, bodies strict VA order, 0 inversions).
+// No cross-file merge is safe here: ctors_cm siblings hold
+// different overload families (same flags, distinct rows) and
+// def_pic/dtors_pic siblings are -fPIC -- absorbing either
+// needs rebrew rehome writing rebrew-functions.toml, outside
+// this lane's writable scope. Bodies stay put.
 namespace AlibabaCloud {
 namespace OSS {
 

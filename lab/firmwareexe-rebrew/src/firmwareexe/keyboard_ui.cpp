@@ -24,6 +24,13 @@
 // codegen for the 19 bound RELOC functions here, so the
 // split stays and only the layout contract is shared
 // (see Keyboard layout note below).
+// Consolidation barrier (verified 2026-12-15): this TU's 17
+// toml-bound rows + 2 anchor-only are flag-homogeneous -O2,
+// but absorbing sibling bodies from ff_batch11_kb_temp.cpp/
+// ff_batch11_dialogs.cpp (real-Qt + -ffunction-sections flags)
+// would mix flag sets and needs rebrew rehome of their rows
+// writing rebrew-functions.toml -- outside this lane's
+// writable scope. Bodies stay put.
 
 struct QMetaObject {
     const QMetaObject *superdata;

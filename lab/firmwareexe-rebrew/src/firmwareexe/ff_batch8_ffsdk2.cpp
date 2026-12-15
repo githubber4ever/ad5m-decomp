@@ -25,6 +25,15 @@
 // the qualified definition form (verified: in-namespace form
 // drops 0x002cde2c/0x002d2648 with anchor-names-another-function
 // warnings).
+// Consolidation note (verified 2026-12-15): 15/15 toml rows
+// flag-homogeneous -O0 -std=gnu++11 (13 anchored here + 2
+// generated D0). Intra-file consolidation done: ffsdk::
+// declarations (CommServer/FileManager/NetworkServer/Utils)
+// hoisted to one decl block above first body; bodies stay
+// VA-ordered by original .o, no VA moved. Cross-file absorption
+// into ffupserver.cpp/ff_batch8_cloud_upserver.cpp still needs
+// rebrew rehome writing rebrew-functions.toml -- outside this
+// lane's writable scope, so residual bodies stay here.
 
 #include <stdint.h>
 #include <stddef.h>
@@ -121,55 +130,22 @@ typedef char ffsdk2_assert_commserver_mutex[(offsetof(CommServer, m_mutex) == 0x
 typedef char ffsdk2_assert_commserver_listener[(offsetof(CommServer, m_listener) == 0x0c) ? 1 : -1];
 typedef char ffsdk2_assert_commserver_size[(sizeof(CommServer) == 0x10) ? 1 : -1];
 
-// ADDRESS: FIRMWAREEXE 0x00272538
-// SYMBOL: _ZN5ffsdk10CommServerD1Ev
-// D0 @0x00272574 (30B, _ZN5ffsdk10CommServerD0Ev) is generated from
-// this definition; stacking a second anchor here names the same
-// declaration twice and rebrew skips the D0 record (cf. NetworkServerD0
-// below, same generated-from pattern).
-ffsdk::CommServer::~CommServer()
-{
-    delete m_mutex;
-}
-
-// ADDRESS: FIRMWAREEXE 0x002725ac
-// SYMBOL: _ZN5ffsdk10CommServer7setModeENS0_8CommModeE
-void ffsdk::CommServer::setMode(CommMode mode)
-{
-    MutexLocker locker(m_mutex);
-    m_mode = mode;
-}
-
-// ADDRESS: FIRMWAREEXE 0x00272880
-// SYMBOL: _ZN5ffsdk10CommServer14notifyListenerEPKci
-void ffsdk::CommServer::notifyListener(const char *data, int len)
-{
-    if (m_listener != 0) {
-        bool closed = false;
-        m_listener->dataReceived(data, len, closed);
-        if (closed) {
-            fprintf(stderr, "src/CommServer.cpp[%d]: CommServer::notifyListener, endFlag: true\n", 142);
-            setMode(MODE_CMD);
-        }
-    }
-}
+// Consolidated declaration block: every ffsdk:: class in this TU
+// is declared here, before the first body, so bodies below read
+// top-to-bottom in strict VA order grouped by original .o
+// (CommServer.cpp, FileManager.cpp, NetworkServer.cpp, Utils.cpp)
+// with no interleaved declarations. Declarations emit no code;
+// bodies, VA anchors and their -O0 -std=gnu++11 cflags are
+// unchanged (no VA moved between files). Same pattern as
+// ff_batch10_ssio.cpp decl block. Residual ffupserver/cloud
+// blocks below keep their own declarations (distinct original
+// .o runs, see residual banner) -- not hoisted here.
 
 // ----- FileManager.cpp (0x00274078) -----
 class FileManager {
 public:
     static bool exists(const std::string &path);
 };
-
-// ADDRESS: FIRMWAREEXE 0x00274078
-// SYMBOL: _ZN5ffsdk11FileManager6existsERKSs
-bool ffsdk::FileManager::exists(const std::string &path)
-{
-    if (access(path.c_str(), F_OK) != 0) {
-        fprintf(stderr, "src/FileManager.cpp[%d]: access file(%s) fail: %s\n", 168, path.c_str(), strerror(errno));
-        return false;
-    }
-    return true;
-}
 
 // ----- NetworkServer.cpp (0x00279028) -----
 class NetworkServer : public CommServer {
@@ -207,6 +183,60 @@ public:
 typedef char ns_assert_crctable[(sizeof(NetworkServer::crcTable) == 1024) ? 1 : -1];
 typedef char ns_assert_crctable_elem[(sizeof(NetworkServer::crcTable[0]) == 4) ? 1 : -1];
 
+// ----- Utils.cpp (ffsdk::Utils, 0x0027b00c) -----
+class Utils {
+public:
+    static std::string toUpper(const std::string &str);
+    static std::string toLower(const std::string &str);
+    static int createThread(unsigned long *tid, void *(*fn)(void *), void *arg, unsigned int stackSize);
+};
+
+// ADDRESS: FIRMWAREEXE 0x00272538
+// SYMBOL: _ZN5ffsdk10CommServerD1Ev
+// D0 @0x00272574 (30B, _ZN5ffsdk10CommServerD0Ev) is generated from
+// this definition; stacking a second anchor here names the same
+// declaration twice and rebrew skips the D0 record (cf. NetworkServerD0
+// below, same generated-from pattern).
+ffsdk::CommServer::~CommServer()
+{
+    delete m_mutex;
+}
+
+// ADDRESS: FIRMWAREEXE 0x002725ac
+// SYMBOL: _ZN5ffsdk10CommServer7setModeENS0_8CommModeE
+void ffsdk::CommServer::setMode(CommMode mode)
+{
+    MutexLocker locker(m_mutex);
+    m_mode = mode;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00272880
+// SYMBOL: _ZN5ffsdk10CommServer14notifyListenerEPKci
+void ffsdk::CommServer::notifyListener(const char *data, int len)
+{
+    if (m_listener != 0) {
+        bool closed = false;
+        m_listener->dataReceived(data, len, closed);
+        if (closed) {
+            fprintf(stderr, "src/CommServer.cpp[%d]: CommServer::notifyListener, endFlag: true\n", 142);
+            setMode(MODE_CMD);
+        }
+    }
+}
+
+// ----- FileManager.cpp (body; declaration hoisted above) -----
+// ADDRESS: FIRMWAREEXE 0x00274078
+// SYMBOL: _ZN5ffsdk11FileManager6existsERKSs
+bool ffsdk::FileManager::exists(const std::string &path)
+{
+    if (access(path.c_str(), F_OK) != 0) {
+        fprintf(stderr, "src/FileManager.cpp[%d]: access file(%s) fail: %s\n", 168, path.c_str(), strerror(errno));
+        return false;
+    }
+    return true;
+}
+
+// ----- NetworkServer.cpp (body; declaration hoisted above) -----
 // ADDRESS: FIRMWAREEXE 0x00279028
 // SYMBOL: _ZN5ffsdk13NetworkServerD1Ev
 // D0 @0x00279074 (30B, _ZN5ffsdk13NetworkServerD0Ev) is generated from
@@ -218,14 +248,7 @@ ffsdk::NetworkServer::~NetworkServer()
     stop();
 }
 
-// ----- Utils.cpp (ffsdk::Utils, 0x0027b00c) -----
-class Utils {
-public:
-    static std::string toUpper(const std::string &str);
-    static std::string toLower(const std::string &str);
-    static int createThread(unsigned long *tid, void *(*fn)(void *), void *arg, unsigned int stackSize);
-};
-
+// ----- Utils.cpp (ffsdk::Utils; declaration hoisted above) -----
 // ADDRESS: FIRMWAREEXE 0x0027b00c
 // SYMBOL: _ZN5ffsdk5Utils7toUpperERKSs
 std::string ffsdk::Utils::toUpper(const std::string &str)

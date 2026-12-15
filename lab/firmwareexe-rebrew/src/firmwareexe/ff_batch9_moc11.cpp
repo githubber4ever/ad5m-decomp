@@ -14,6 +14,14 @@
 // rebind; bridge body below is load-bearing, see
 // moc_guider_print_state.cpp precedent). Keep separated from
 // GuiderQrencode app bodies.
+// Consolidation barrier (verified 2026-12-15): renaming this
+// file to moc_guiderqrencode.cpp needs a rebrew source rehome
+// writing rebrew-functions.toml (2 bound rows: 0x271b14 RELOC +
+// 0x271b38 EXACT, -O2, flag-homogeneous); merging the staged
+// metaObject/qt_metacast/qt_metacall bodies here likewise needs
+// toml-owner rebinds of their rows in moc_meta_object.cpp/
+// moc_metacast.cpp/moc_metacall.cpp. All targets outside this
+// lane's writable scope, so bodies stay put, anchors unchanged.
 #include <stdint.h>
 #include <stddef.h>
 #include <string.h>
