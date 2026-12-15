@@ -12,14 +12,14 @@
  * uncompress @0x27cdac in the same -O0 TU; do not merge -O0
  * ffsdk TUs with -O2 Qt TUs. */
 
-// ADDRESS: 0x0027c554
+// ADDRESS: FIRMWAREEXE 0x0027c554
 // SYMBOL: _ZN5ffsdk7ZipImpl8compressEPvRKSsS3_S3_
 // DEMANGLED: ffsdk::ZipImpl::compress(void*, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)  (1074 B, nm -S 0x436=1078 incl. trailing nop padding; toml SIZE_MISMATCH row size=1074)
 
-// ADDRESS: 0x0027c98c
+// ADDRESS: FIRMWAREEXE 0x0027c98c
 // SYMBOL: _ZN5ffsdk7ZipImpl12compressFileEPvRKSsS3_S3_b
 // DEMANGLED: ffsdk::ZipImpl::compressFile(void*, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, bool)  (1056 B)
 
-// ADDRESS: 0x0027ce68
+// ADDRESS: FIRMWAREEXE 0x0027ce68
 // SYMBOL: _ZN5ffsdk7ZipImpl14uncompressFileEPvRKSsS3_
 // DEMANGLED: ffsdk::ZipImpl::uncompressFile(void*, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)  (1628 B)

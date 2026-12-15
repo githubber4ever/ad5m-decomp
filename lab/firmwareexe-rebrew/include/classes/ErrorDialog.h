@@ -14,6 +14,13 @@ enum Icon_Type {
     Icon_Type_2 = 2
 };
 
+// Icon_Type switch evidence (setLabelText @0x23650c: cmp r1,#3;
+// tbb [pc,r1] @0x23651e): 0 -> @0x2365dc + fail.png @0x3a9770,
+// 1 -> @0x236608 + success.png @0x3a97e4, 2 -> @0x236580 +
+// success.png, >2/default -> @0x236666 + success.png. No
+// enumerator names are evidenced (numeric spellings kept, cf.
+// CancelDialog.h/ConfirmDialog.h).
+
 // Ui_ErrorDialog::setupUi @0x236d60 allocates 20B and stores
 // widget/title/close/label/icon at +0x00..+0x10 (str [r4,#0/4/8/0xc/0x10]
 // before each setObjectName "widget" @0x39e884 / "title" @0x398a84 /

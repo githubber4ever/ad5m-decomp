@@ -48,8 +48,9 @@ class CameraControl : public QObject /* +0x0 */ {
     static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B)
 public:
     // Canonical tail (camera_ui.cpp, RELOC-verified there; real Qt
-    // QObject head 8B): pad0 keeps m_inputCamera at +0x88, sizeof
-    // 0xc8 (ff_batch9_final_o2.cpp pad[0xc8-sizeof(QObject)]).
+    // QObject head 8B): m_reservedHead keeps m_inputCamera at
+    // +0x88, sizeof 0xc8 (ff_batch9_final_o2.cpp
+    // pad[0xc8-sizeof(QObject)]).
     // m_mtx1 @+0x90 / m_mtx2 @+0xb0 are 24B ffsdk::Mutex slots:
     // ctor @0x230500 calls Mutex::Mutex @0x278e00 on &this+0x90
     // (@0x230534) and &this+0xb0 (@0x230554); D1 @0x22fcc0 calls
@@ -59,15 +60,19 @@ public:
     // (4B Data* head, _ZN7QString11shared_nullE @0x6a1598) slot;
     // m_stopSnapshot @+0xac is locked via m_stopMutex in
     // camera_ui.cpp stop/getStop bodies. +0x08..+0x87 gap: ctor
-    // also holds QString heads at +0x08 (str shared_null @0x230518);
-    // interior unaccessed in recovered bodies, kept reserved.
-    uint8_t pad0[0x88 - sizeof(QObject)]; // +0x08..+0x87 (head + unaccessed gap)
+    // stores QString::shared_null at +0x08 (@0x230518) but D1
+    // @0x22fcc0 destroys no QString at this+0x08 (only Mutex
+    // dtors on +0xb0/+0x90), and no recovered body names any
+    // interior slot (openCamera/syncCreateSnapShot touch only
+    // +0x88/+0x8c/+0xac/+0xb0), so the gap stays reserved storage
+    // rather than a guessed typed member.
+    uint8_t m_reservedHead[0x88 - sizeof(QObject)]; // +0x08..+0x87 (head + unaccessed gap)
     InputCamera *m_inputCamera; // +0x88 (ctor str @0x23064e)
     OutputHttp *m_outputHttp;   // +0x8c (ctor str @0x230656; closeCamera ldr @0x22fc0c)
     ffsdk::Mutex m_mtx1;        // +0x90 (24B -> +0xa8; ctor/D1 above)
     QString m_stopText;         // +0xa8 (4B QString head; ctor @0x230538, D1 @0x22fdc4)
     bool m_stopSnapshot;        // +0xac (ctor strb @0x2306c8)
-    uint8_t pad2[3];            // +0xad..+0xaf
+    uint8_t m_reserved_ad[3];   // +0xad..+0xaf (alignment before m_stopMutex)
     ffsdk::Mutex m_stopMutex;   // +0xb0 (24B -> +0xc8; camera_ui.cpp lock/unlock)
     CameraControl();
     ~CameraControl();

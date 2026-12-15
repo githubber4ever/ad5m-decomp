@@ -11,6 +11,6 @@
  * into a GetConfigFile.cpp TU needs toml rehome writes + edits to
  * those three TUs, all outside this lane's writable scope. */
 
-// ADDRESS: 0x00036ee0
+// ADDRESS: FIRMWAREEXE 0x00036ee0
 // SYMBOL: _GLOBAL__sub_I__Z13getConfigFilev
 // DEMANGLED: _GLOBAL__sub_I__Z13getConfigFilev  (56 B)

@@ -13,14 +13,14 @@
  * classes/UncompressPrint.h; moc TU moc_uncompressPrint.cpp) --
  * similar VA cluster 0x251xxx/0x252xxx must not merge into one TU. */
 
-// ADDRESS: 0x0003912c
+// ADDRESS: FIRMWAREEXE 0x0003912c
 // SYMBOL: _GLOBAL__sub_I__ZN16UncompressDialog20instUncompressDialogE
 // DEMANGLED: _GLOBAL__sub_I__ZN16UncompressDialog20instUncompressDialogE  (148 B)
 
-// ADDRESS: 0x00251df8
+// ADDRESS: FIRMWAREEXE 0x00251df8
 // SYMBOL: _ZN16UncompressDialogD2Ev
 // DEMANGLED: UncompressDialog::~UncompressDialog()  (460 B)
 
-// ADDRESS: 0x00251fe8
+// ADDRESS: FIRMWAREEXE 0x00251fe8
 // SYMBOL: _ZN16UncompressDialogC2E7QStringP7QWidget
 // DEMANGLED: UncompressDialog::UncompressDialog(QString, QWidget*)  (1834 B)

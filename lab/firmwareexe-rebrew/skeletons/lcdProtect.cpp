@@ -19,18 +19,18 @@
  * not moc_metacall.cpp) per toml -- keep the moc_* split TUs
  * separate from this class TU. */
 
-// ADDRESS: 0x00038738
+// ADDRESS: FIRMWAREEXE 0x00038738
 // SYMBOL: _GLOBAL__sub_I__ZN10LcdProtect14instLcdProtectE
 // DEMANGLED: _GLOBAL__sub_I__ZN10LcdProtect14instLcdProtectE  (54 B)
 
-// ADDRESS: 0x001a9d58
+// ADDRESS: FIRMWAREEXE 0x001a9d58
 // SYMBOL: _ZN10LcdProtect19on_btnClose_clickedEv
 // DEMANGLED: LcdProtect::on_btnClose_clicked()  (412 B)
 
-// ADDRESS: 0x001a9ef4
+// ADDRESS: FIRMWAREEXE 0x001a9ef4
 // SYMBOL: _ZN10LcdProtectD2Ev
 // DEMANGLED: LcdProtect::~LcdProtect()  (444 B)
 
-// ADDRESS: 0x001aa0d4
+// ADDRESS: FIRMWAREEXE 0x001aa0d4
 // SYMBOL: _ZN10LcdProtectC1EP7QWidget
 // DEMANGLED: LcdProtect::LcdProtect(QWidget*)  (1122 B)
