@@ -7,9 +7,10 @@
 // aliyun-oss-cpp-sdk sdk/src/external/tinyxml2/): stock .symtab
 // STT_FILE tinyxml2.cpp symbols are split across several reconstructed
 // fragments by flag variant -- this file holds the exceptions-on
-// non-PIC subset in VA order (0x34e018..0x34e95c, rebrew test verified
-// at project-default -O2; no -fno-exceptions/-fPIC in its bound
-// rows), class-grouped (StrPair, XMLVisitor, XMLUtil, XMLNode,
+// non-PIC subset in VA order (0x34e018..0x34e95c; its 54 bound rows
+// are -O0 -std=gnu++11 with no -fno-exceptions/-fPIC, rebrew test
+// verified, e.g. StrPair ctor above prologue), class-grouped
+// (StrPair, XMLVisitor, XMLUtil, XMLNode,
 // XMLText, XMLComment, XMLDeclaration, XMLUnknown, XMLAttribute,
 // XMLElement, XMLDocument): 55 ADDRESS anchors verified EXACT/RELOC
 // by `rebrew test src/firmwareexe/tinyxml2.cpp --no-promote`.
@@ -206,10 +207,13 @@ private:
 // sizeof(StrPair)==12 (int + 2 pointers on ARM32), offsets claimed
 // on the members above. No polymorphic base here, so plain sizeof
 // pins suffice (no invalid-offsetof diagnostic to silence).
+// ILP32-only: LP64 hosts widen pointers and shift offsets.
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
 typedef char StrPairSizePin[sizeof(StrPair) == 12 ? 1 : -1];
 typedef char StrPairFlagsPin[__builtin_offsetof(StrPair, _flags) == 0 ? 1 : -1];
 typedef char StrPairStartPin[__builtin_offsetof(StrPair, _start) == 4 ? 1 : -1];
 typedef char StrPairEndPin[__builtin_offsetof(StrPair, _end) == 8 ? 1 : -1];
+#endif // ILP32
 
 // ADDRESS: FIRMWAREEXE 0x0034e018
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml27StrPairC2Ev
@@ -856,6 +860,8 @@ public:
 // above; DynArray/MemPoolT internal offsets are pinned here because
 // those layouts decide the XMLDocument pool strides at +0x90/+0xdc/
 // +0x128/+0x174.
+// ILP32-only: LP64 hosts widen pointers and shift offsets.
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
 #if defined(__clang__)
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
@@ -922,6 +928,7 @@ typedef char DynArraySizeFieldPin[__builtin_offsetof(DynArray<XMLNode *, 10>, _s
 #elif defined(__GNUC__)
 #pragma GCC diagnostic pop
 #endif
+#endif // ILP32
 
 // ADDRESS: FIRMWAREEXE 0x0034e904
 // SYMBOL: _ZN12AlibabaCloud3OSS8tinyxml211XMLDocument10ToDocumentEv

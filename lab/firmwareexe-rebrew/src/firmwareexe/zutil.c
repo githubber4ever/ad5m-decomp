@@ -17,10 +17,13 @@ typedef long z_off_t;
 
 // Compile-time pins for the 0x55 claim above (ARM32: all 4B).
 // Typedefs only: no object emitted, anchored codegen unchanged.
+// ILP32-only: LP64 hosts widen uLong/voidpf/z_off_t to 8B.
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
 typedef char UIntSizePin[sizeof(uInt) == 4 ? 1 : -1];
 typedef char ULongSizePin[sizeof(uLong) == 4 ? 1 : -1];
 typedef char VoidpfSizePin[sizeof(voidpf) == 4 ? 1 : -1];
 typedef char ZOffTSizePin[sizeof(z_off_t) == 4 ? 1 : -1];
+#endif // ILP32
 
 // Stock zutil.c TU data dependency (not a function in this TU):
 // z_errmsg[10] is a 40B GLOBAL OBJECT in .rodata @0x61542c
@@ -34,7 +37,10 @@ extern const char *const z_errmsg[10];
 // 40B .symtab size at 0x61542c. Typedef only: no object emitted,
 // anchored codegen unchanged; a size drift in the extern spelling
 // above fails the build instead of silently changing TU layout.
+// ILP32-only: LP64 hosts hold 80B here.
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
 typedef char ZErrmsgSizePin[sizeof(z_errmsg) == 40 ? 1 : -1];
+#endif // ILP32
 
 // TU layout: original zutil.c (STT_FILE in firmwareExe, zlib 1.2.11,
 // -O2 project-default cflags; bound LIBRARY row, EXACT 4B). No body
