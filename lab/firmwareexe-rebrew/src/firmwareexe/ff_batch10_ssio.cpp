@@ -36,9 +36,9 @@
 // must run the rehome, then re-run rebrew test --all.
 // Lane-15 consolidation planner (tools/cpp_elf_import.py
 // consolidate, this run): ssio bodies have no STT_FILE plan
-// (header-owned inline TU, /opt/AD4/websocket.io.cm/include/
-// ssio_message.h -- no sio_message.cpp STT_FILE in firmwareExe
-// .symtab), and whole-file `rebrew test --no-promote` here
+// (header-owned inline TU, websocket.io.cm ssio_message.h --
+// no sio_message.cpp STT_FILE in firmwareExe .symtab), and
+// whole-file `rebrew test --no-promote` here
 // still passes 43/43. Physical rename to a class TU is
 // therefore not planner-backed; keep as the sole ssio home.
 // Consolidation re-verified 2026-12-14 (rebrew 6.154.0, lane-15):
