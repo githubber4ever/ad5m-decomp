@@ -60,9 +60,16 @@ public:
         virtual void deviceEvent(const DeviceEvent &event);
         virtual int cmd_default(const std::string &ip, int port,
                                 const std::string &cmd, std::string &rsp);
+        CommListener();
+        // Ctor @0x2723c4 (str vptr,[r3]; 0@[r3,#4]/[r3,#8]) zeroes two
+        // 4B slots after the vptr; names unattested (canonical
+        // ff_batch9_o0_sdk.cpp CommListener, RELOC-verified there).
+        void *m_a; // +0x04 (0-initialised in ctor)
+        void *m_b; // +0x08 (0-initialised in ctor)
     };
     CommListener *m_listener; // +0x0c
     int mode() const;
+    void setMode(CommMode mode);
     void setListener(CommListener *listener);
     void notifyListener(const std::string &ip, int port,
                         const std::string &cmd, std::string &rsp);
@@ -132,9 +139,18 @@ public:
     // 0x002793e4 (88 B) _ZN5ffsdk13NetworkServer5crc32EPKci
     //   ffsdk::NetworkServer::crc32(char const*, int);
 };
+// FirmwareExe is ILP32 (Linaro 4.9.4 arm-linux-gnueabi): std::string is
+// the 4B old-ABI pointer and std::vector 12B there. Host LP64 hosts
+// (x86_64 g++) size those at 32B/24B and would fail every pin below
+// despite identical source offsets, so pin only on ILP32 targets.
+#if defined(__SIZEOF_POINTER_SIZE__) && (__SIZEOF_POINTER_SIZE__ == 4)
+typedef char ffsdk_cl_assert_m_a[( __builtin_offsetof(ffsdk::CommServer::CommListener, m_a) == 0x04) ? 1 : -1];
+typedef char ffsdk_cl_assert_m_b[( __builtin_offsetof(ffsdk::CommServer::CommListener, m_b) == 0x08) ? 1 : -1];
+typedef char ffsdk_cl_assert_size[(sizeof(ffsdk::CommServer::CommListener) == 0x0c) ? 1 : -1];
 typedef char ffsdk_ns_assert_thread[( __builtin_offsetof(ffsdk::NetworkServer, m_thread) == 0x28) ? 1 : -1];
 typedef char ffsdk_ns_assert_conns[( __builtin_offsetof(ffsdk::NetworkServer, m_conns) == 0x2c) ? 1 : -1];
 typedef char ffsdk_ns_assert_size[(sizeof(ffsdk::NetworkServer) == 0x38) ? 1 : -1];
+#endif
 } // namespace ffsdk
 
 #endif // REBREW_SCAFFOLD_FFSDK_NETWORKSERVER_H

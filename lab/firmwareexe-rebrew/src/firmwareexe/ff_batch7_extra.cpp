@@ -497,12 +497,30 @@ public:
 // Stock base is QDialog (_ZTI11NetworkWifi @0x003d94c4 -> _ZTI7QDialog
 // @0x006a17f0; ff_batch11_print_wifi.cpp NetworkWifi : public QDialog).
 // QWidget/QDialog stubs here are both 4B (vptr only) with no added data
-// members, so m_ssid stays at +0x38 either way; declaring the stock
-// QDialog base keeps _ZTI11NetworkWifi's base pointer correct.
+// members, so the QString below stays at +0x38 either way; declaring
+// the stock QDialog base keeps _ZTI11NetworkWifi's base pointer correct.
+// Layout per canonical include/classes/NetworkWifi.h (real QDialog
+// head 0x14): ui@+0x14, pad_18@+0x18, WifiSignalLevel cache@+0x24,
+// pad_28 (QList scan-list head + QString shared_null pair) up to
+// +0x38, WifiInfo m_info@+0x3c, sizeof 0x88. changeUIForWIFIConnected
+// @0xdc76c stores its QString arg at this+0x38 (`adds r0,#0x38`; blx
+// QString::operator=): that word is the second QString of the
+// canonical +0x34/+0x38 pair (ctor @0xdd038 stores shared_null at
+// both), NOT WifiInfo::m_ssid (which lives at +0x3c inside m_info).
+// No name for the +0x38 slot is attested in .symtab/meta strings, so
+// it keeps a neutral offset name rather than the previous m_ssid
+// spelling borrowed from WifiInfo. Only the head through +0x38 is
+// spelled here: this TU defines no ctor and touches no other member,
+// and the stub list types (QList<WifiInfo*>) are canonical in
+// wifi_info.cpp/ff_batch11_print_wifi.cpp.
 class NetworkWifi : public QDialog {
 public:
-    uint8_t pad[0x34];
-    QString m_ssid; // +0x38 (WifiInfo::m_ssid is the same name in wifi_info.cpp)
+    uint8_t pad_ui[0x10];
+    void *ui; // +0x14 (Ui::NetworkWifi*; pointer-sized stub, unaccessed here)
+    uint8_t pad_18[0x24 - 0x18];
+    int m_wifiStationStatusCache; // +0x24 (WifiSignalLevel; int stub)
+    uint8_t pad_28[0x38 - 0x28];
+    QString field_38; // +0x38 (ctor shared_null pair; name unattested)
     void changeUIForWIFIConnected(QString ssid);
 };
 
@@ -693,7 +711,7 @@ void SerialObject::getVSInfoFilament(VirtualSdcardInfo &out)
 // SYMBOL: _ZN11NetworkWifi24changeUIForWIFIConnectedE7QString
 void NetworkWifi::changeUIForWIFIConnected(QString ssid)
 {
-    m_ssid = ssid;
+    field_38 = ssid;
     QTimer::singleShot(1000, this, "1showWifiList()");
 }
 

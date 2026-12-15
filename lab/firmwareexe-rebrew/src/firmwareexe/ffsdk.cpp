@@ -80,6 +80,14 @@ public:
         virtual void deviceEvent(const DeviceEvent &event);
         virtual int cmd_default(const std::string &ip, int port,
                                 const std::string &cmd, std::string &rsp);
+        CommListener();
+        // Ctor @0x2723c4 (str vptr,[r3]; 0@[r3,#4]/[r3,#8]) zeroes two
+        // 4B slots after the vptr; names unattested (canonical
+        // ff_batch9_o0_sdk.cpp CommListener, RELOC-verified there).
+        // Declaration-only here: the ctor body is anchored in
+        // ff_batch9_o0_sdk.cpp, not duplicated (see TU head note).
+        void *m_a; // +0x04 (0-initialised in ctor)
+        void *m_b; // +0x08 (0-initialised in ctor)
     };
 
     // +0x00 vptr. Stock _ZTVN5ffsdk10CommServerE @0x60aac0, .rodata,

@@ -107,14 +107,23 @@ namespace Ui {
 struct FlashConfig;
 } // namespace Ui
 
+class FlashClient;
+
 // _ZTI11FlashConfig @0x3dc0e8: base _ZTI7QWidget (binary TI word2
 // @0x6a1188 = _ZTI7QWidget VA; cf. ff_batch11_dialogs.cpp
 // FlashConfig:public QWidget, Ui::FlashConfig* ui@+0x14). Was
 // QDialog here; with the 0x14 QWidget head above, slot offsets and
 // metacall codegen are unchanged (no member access in this TU).
+// Tail per canonical include/classes/FlashConfig.h (ctor
+// @0x18df04 136B alloc 0x20: m_cloudStatus@+0x18, m_flashClient@+0x1c;
+// ff_batch11_dialogs.cpp FlashConfig canonical) - this TU touches
+// no members, so spelling the full tail is codegen-neutral and
+// keeps sizeof 0x20 honest in both stub and real-Qt builds.
 class FlashConfig : public QWidget {
 public:
     Ui::FlashConfig *ui; // +0x14 (ff_batch11_dialogs.cpp Ui::FlashConfig*)
+    bool m_cloudStatus;        // +0x18 (FlashConfig.h)
+    FlashClient *m_flashClient; // +0x1c (FlashConfig.h)
     void on_switchStatus_clicked();
     void printerNameChange();
     void setRegisterCode();
