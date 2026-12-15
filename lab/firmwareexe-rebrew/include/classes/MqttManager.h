@@ -22,7 +22,7 @@ public:
     // QMutex +0x3c/+0x40 (lock/unlock ldrex/strex in setRegInfo),
     // sizeof 0x44=68.
     mqtt::async_client *m_client; // +0x08
-    int m_mqttCnt;             // +0x0c (MqttManager::getMqttCntStatus @0x3d660 ldr [this+0x0c], cbz r0; zeroed in ctor @0x3dcc4)
+    int m_word_0c;             // +0x0c (zeroed in ctor @0x3dcc4 str r3,[this,#12]; no other access evidenced -- getMqttCntStatus @0x3d660 loads [this+8] m_client, cbz, derefs vptr+0x44/isConnected, not +0x0c; former m_mqttCnt name implied a counter never evidenced)
     bool m_bool_10;                // +0x10 (strbeq 0 in setRegInfo)
     bool m_bool_11;                // +0x11
     bool m_bool_12;                // +0x12
@@ -191,7 +191,7 @@ typedef char mqtt_assert_qobject_end[(sizeof(QObject) == 0x08) ? 1 : -1];
 typedef char mqtt_assert_client[( __builtin_offsetof(MqttManager, m_client) == 0x08) ? 1 : -1];
 typedef char mqtt_assert_server[( __builtin_offsetof(MqttManager, m_server) == 0x14) ? 1 : -1];
 typedef char mqtt_assert_size[(sizeof(MqttManager) == 0x44) ? 1 : -1];
-typedef char mqtt_assert_mqtt_cnt[( __builtin_offsetof(MqttManager, m_mqttCnt) == 0x0c) ? 1 : -1];
+typedef char mqtt_assert_word_0c[( __builtin_offsetof(MqttManager, m_word_0c) == 0x0c) ? 1 : -1];
 typedef char mqtt_assert_mutex_3c[( __builtin_offsetof(MqttManager, m_mutex_3c) == 0x3c) ? 1 : -1];
 typedef char mqtt_assert_mutex_40[( __builtin_offsetof(MqttManager, m_mutex_40) == 0x40) ? 1 : -1];
 typedef char mqtt_assert_bool10[( __builtin_offsetof(MqttManager, m_bool_10) == 0x10) ? 1 : -1];

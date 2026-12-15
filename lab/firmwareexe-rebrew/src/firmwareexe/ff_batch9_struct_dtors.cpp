@@ -167,7 +167,7 @@ ffsdk::FileInfo::~FileInfo() {}
 // plain int field, not a seventh string. No semantic member
 // names are evidenced for the six strings, so none are invented.
 struct RecoveryPrintInfo {
-    int pad_0; // +0x00
+    int field_00; // +0x00 (plain int, not pad: dtor leaves +0x00 untouched)
     QString s_4; // +0x04
     QString s_8; // +0x08
     QString s_c; // +0x0c
@@ -184,8 +184,16 @@ RecoveryPrintInfo::~RecoveryPrintInfo() {}
 
 namespace WIFINAMESPACE {
 struct wifi_ap_t {
+    // Layout (20B, dtor @0xdb7c8 destroys +0x10/+0x0c/+0x00
+    // strings only): parseScanResults @0xd4a6c copies value+0
+    // string, value+4/value+8 words, value+0xc/value+0x10
+    // strings of each list node; compare_dbm merge @0xdc114
+    // compares [node,#16] i.e. value+8. So +0x04 is an int
+    // (no semantic name evidenced; kept neutral) and +0x08 is
+    // dbm. Dtor codegen unchanged (ints trivial).
     std::string ssid;  // +0x00 (ff_batch11_print_wifi.cpp: wifi_ap_t{ssid})
-    uint8_t pad_04[0x08]; // +0x04..+0x0b alignment gap (s_1@+0x0c; canonical printer_dialogs.cpp/ff_batch11_print_wifi.cpp pad_04)
+    int field_04;      // +0x04 (word copy in parseScanResults @0xd4e14; no name evidenced)
+    int dbm;           // +0x08 (compare_dbm @0xdc12a ldr [node,#16]==value+8)
     std::string s_1; // +0x0c
     std::string s_2; // +0x10
     ~wifi_ap_t();

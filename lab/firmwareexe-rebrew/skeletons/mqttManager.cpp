@@ -16,8 +16,9 @@
  * -O0/-O2/-O3/-Os (no flag combo tried), so they stay listed
  * here. Only MqttManager:: members are first-party.
  * Canonical layout (include/classes/MqttManager.h, _ZTI @0x3d75fc):
- * m_client+0x08, m_mqttCnt+0x0c (getMqttCntStatus @0x3d660 ldr
- * [this+0x0c]), bools+0x10/+0x11/+0x12, 10 std::string +0x14..+0x3c
+ * m_client+0x08 (getMqttCntStatus @0x3d660 ldr [this+8], cbz,
+ * derefs client), m_word_0c+0x0c (ctor-zeroed word only),
+ * bools+0x10/+0x11/+0x12, 10 std::string +0x14..+0x3c
  * (7 logged in setRegInfo @0x3e488; +0x30/+0x34/+0x38 copied only,
  * offset names retained), QMutex+0x3c/+0x40, sizeof 0x44.
  * Consolidation re-verified 2026-12-15 (cpp_elf_import.py consolidate,
