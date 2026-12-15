@@ -1,13 +1,18 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'disconnect_options.cpp'
  * Total: 12 funcs (1,438 B), unmatched: 10 funcs
- * Consolidation (lane-17, re-verified 2026-12-14): mqtt::disconnect_options
- * (+ _builder) is paho-mqtt-cpp third-party (LIBRARY, cf.
+ * Consolidation (lane-17, re-verified 2026-12-14, LIBRARY audit
+ * 2026-12-15): mqtt::disconnect_options (+ _builder) is
+ * paho-mqtt-cpp 1.2.0 third-party (LIBRARY, cf.
  * include/classes/mqtt_token.h scaffold). No src/firmwareexe body
  * for the funcs below and no toml row for any func below (nm -S:
  * update_c_struct @0x379324 26B .. v5 @0x37984c 68B, D1/D2 weak
- * @0x43304); set_token @0x37950c is the exception -- sourceless
- * match-lib LIBRARY/RELOC row (316B, paho-mqtt-cpp 1.2.0, no file=
- * bind) whose body spells the C-struct callback slots below.
+ * @0x43304 132B; submodules third_party/paho.mqtt.cpp empty in
+ * this worktree, so match-lib --source-dir not runnable here --
+ * do not hand-tag FUNCTION); set_token @0x37950c is the exception
+ * -- sourceless match-lib LIBRARY/RELOC row (316B, paho-mqtt-cpp
+ * 1.2.0, no file= bind) whose body spells the C-struct callback
+ * slots below. _GLOBAL__sub_I_disconnect_options.cpp @0x3aeb0
+ * (52B) is likewise already a sourceless LIBRARY/RELOC row.
  * Only a decl-only forward decl in mqtt_update_mgr.cpp here.
  * Library-attribution lane owns matches; keep skeleton separate
  * from first-party Qt TUs.

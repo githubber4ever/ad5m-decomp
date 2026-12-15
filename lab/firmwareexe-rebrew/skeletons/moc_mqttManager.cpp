@@ -3,8 +3,11 @@
  * per tu-coverage.txt, 13/15 matched)
  * Consolidation (lane-17, re-verified 2026-12-14): both unmatched
  * rows are generated glue -- _GLOBAL__sub_I static-init (110 B) and
- * a string _Rep _M_dispose .part.0 clone (68 B, STL weak,
- * LIBRARY-side). No hand-written MqttManager body belongs here;
+ * a string _Rep _M_dispose .part.0 clone (68 B, 0x44 bytes per
+ * .symtab; local `t` libstdc++ clone, not weak -- siblings
+ * _M_dispose .part.2 @0x33054/.part.3 @0x33184 are sourceless
+ * LIBRARY/RELOC "libstdc++ (GCC 4.9.4)" rows; no toml row here,
+ * never first-party FUNCTION). No hand-written MqttManager body belongs here;
  * bound moc cluster @0x268610..0x268a11 (metaObject @0x268610,
  * sigMqtt* emitters @0x268624.., qt_static_metacall @0x2686b8 in
  * ff_batch10_net_cloud.cpp, qt_metacast @0x2689b4, qt_metacall
