@@ -25,8 +25,14 @@
 // with rebrew tooling; they must not be merged with -O0 (ffsdk/OSS)
 // TUs. Moc bodies for these classes live in moc_*.cpp TUs.
 // Verified in firmwareExe .symtab (numeric VA order): MoreInfo bodies
-// are one contiguous FUNC run 0x0008cbc4 (slot_temp) .. 0x00091288
-// (on_tempDec_clicked); MachineInfo bodies are one run 0x0019c4a4
+// anchored here are the 0x0008cbc4 (slot_temp) .. 0x00091288
+// (on_tempDec_clicked) run; the two leading helpers
+// (updateEnvButtonText @0x0008ca3c/194B, updateEnvLockButtonText
+// @0x0008cb00/194B) are already file=-bound in ff_batch9_final_o2.cpp
+// (verified there; duplicating their anchors here conflicts --
+// rebrew refuses "address anchor conflicts with the stored source
+// binding", so they stay declared-only in this TU, bodies elsewhere);
+// MachineInfo bodies are one run 0x0019c4a4
 // (on_btnUpdate_pressed) .. 0x0019fc54 (on_btnLcd_clicked). The runs
 // are disjoint, i.e. distinct original .o files (moreInfo.cpp /
 // machineInfo.cpp), so each class below is a self-contained section
@@ -71,6 +77,19 @@
 // tooling (destination files moreinfo.cpp/moreInfo.cpp do not
 // exist; machine_info.cpp holds only the 26 thin wrappers) and
 // writes outside this lane's writable scope, so none executed.
+// AUTO_FIX consolidation (this lane, in-file only): file already
+// groups each class as a self-contained section (Ui struct +
+// class decl + VA-ascending bodies, MoreInfo 0x8cbc4..0x91288 then
+// MachineInfo 0x19c4a4..0x19fc54, no interleaving, no -O0 merge);
+// the only missing decl parity was the two leading MoreInfo
+// helpers (updateEnvButtonText/updateEnvLockButtonText @0x8ca3c/
+// 0x8cb00, bound in ff_batch9_final_o2.cpp) plus their Config
+// getters -- added declared-only here. Duplicating their bodies/
+// anchors here was tried and reverted: rebrew errors "address
+// anchor conflicts with the stored source binding
+// 'src/firmwareexe/ff_batch9_final_o2.cpp'", so no cross-file
+// move is possible without a toml rebind (outside scope).
+// 101 RELOC verified after the decl-only change.
 // LIBRARY audit 2026-12-14 (rebrew 6.154.0, --dry-run only --apply
 // writes rebrew-functions.toml, outside this lane): self
 // match-lib at the recorded flags (-O2 -std=gnu++11
@@ -121,6 +140,11 @@ public:
     void setBuzzerStatus(bool status);
     bool getLcdProtect();
     void setLcdProtect(bool status);
+    // updateEnvButtonText @0x0008ca3c / updateEnvLockButtonText
+    // @0x0008cb00: getConfigFile()->configFile()->getUpdateTestEnv()
+    // / getManualEnvLock() calls (PLT @0xecb68/@0xecb84).
+    bool getUpdateTestEnv();
+    bool getManualEnvLock();
 };
 
 class GetConfigFile {
@@ -409,6 +433,11 @@ public:
 
     void sig_pidComplete(); // Qt signal, local index 0 (qt_meta_data_MoreInfo 0x3d6a64: 100 methods, 1 signal)
 
+    // Leading symtab neighbours of slot_temp (same moreInfo.cpp TU,
+    // VA 0x0008ca3c/0x0008cb00 immediately before 0x0008cbc4); bodies
+    // file=-bound in ff_batch9_final_o2.cpp, declared-only here.
+    void updateEnvButtonText();
+    void updateEnvLockButtonText();
     void slot_temp();
     void slot_checkBedTemperature();
     void slot_checkNozzleTemperature();

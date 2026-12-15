@@ -77,6 +77,15 @@
 // (librtmp amf.c/log.c/rtmp.c notes), 0 FUNCTION; no Qt/Alibaba/
 // Paho/zlib/std rows are bound in this TU, and no first-party
 // FlashForge symbol is tagged LIBRARY here.
+// AUTO_FIX consolidation (this lane, in-file only): bodies are
+// already grouped by upstream TU in VA order (amf.c
+// @0x248be0..0x24927c, log.c @0x24a768..0x24a78c, rtmp.c
+// @0x24baa0..0x251360 -- 21 anchored, 0 drops, 0 dup VAs);
+// canonical upstream homes amf.c/log.c/rtmp.c are outside this
+// lane's writable scope and rows stay file=-bound here, so no
+// cross-file split/merge was executed (rebind needs a
+// toml-writing `rebrew source rehome` lane). Do not merge with
+// first-party -O2/-O0 TUs.
 typedef struct AVal {
     char *av_val;
     int av_len;

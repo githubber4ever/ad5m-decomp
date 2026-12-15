@@ -82,6 +82,17 @@
 // ("anchor names another function"); toml was restored. Bind
 // both only together with deleting those donor bodies/anchors
 // in their own files -- do not rebind alone.
+// AUTO_FIX consolidation (this lane, in-file only): all five
+// moc_home cluster bodies now live here in stock VA order
+// (metaObject @0x267974, qt_static_metacall.part.0 @0x267988,
+// qt_static_metacall @0x2679dc, qt_metacast @0x2679ec,
+// qt_metacall @0x267a18); only the .part.0/wrapper pair is
+// anchored (file=-bound here), the other three stay unanchored
+// load-bearing copies (bound in moc_meta_object/moc_metacast/
+// moc_metacall.cpp) until a toml-writing lane rehomes+deletes
+// donors together. Re-verified this lane: anchored pair
+// RELOC 84B + EXACT 16B; unanchored trio RELOC-NORMALIZED MATCH
+// 20B/44B/42B via explicit --va/--size/--symbol tests.
 #include <stdint.h>
 #include <string.h>
 #if defined(__has_include) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>) && __has_include(<QtGui/QWidget>) && __has_include(<QtGui/QDialog>)

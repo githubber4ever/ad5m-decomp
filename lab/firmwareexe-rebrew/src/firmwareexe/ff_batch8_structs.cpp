@@ -74,8 +74,16 @@
 // TU fails to compile (PackageInfo&& move ctor), so the recorded
 // flags are load-bearing. No third-party symbol is anchored here
 // and no first-party row above is tagged LIBRARY.
+// AUTO_FIX consolidation (this lane, in-file only): both -O0
+// clusters are already self-contained (defs-then-VA-ascending-
+// bodies; Printer 0x2ca00c..0x2ca918, ffupserver
+// 0x2cefa8..0x2d2508 incl. bare-VA copy/move rows, 17 anchored +
+// 4 bare-VA, 0 drops/dup) and must not merge with -O2 Qt TUs;
+// splitting either cluster or extracting a shared header needs
+// file= rebinding of every row in rebrew-functions.toml
+// (outside this lane), so no move was executed. Sizes pinned by
+// typedef asserts below.
 
-// Canonical names from CloudClient::registerPrinter
 // (0x002c7534): JSON keys in .rodata mapped 1:1 to offsets (+0x00
 // RegistrationCode, +0x04 PrinterName, +0x08 Vid, +0x0c Pid, +0x10
 // SN, +0x14 MAC, +0x18 PrinterType, +0x1c Measure, +0x20

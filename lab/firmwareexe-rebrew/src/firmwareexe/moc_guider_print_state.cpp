@@ -46,6 +46,18 @@
 // Unanchored bodies verify only with explicit --va/--size/--symbol
 // test (metaObject 20B, qt_metacast 44B, qt_metacall 42B, all
 // RELOC-NORMALIZED MATCH) -- never as LIBRARY anchors here.
+// AUTO_FIX consolidation (this lane, in-file only): all five
+// moc_guiderPrintState cluster bodies live here in stock VA
+// order (metaObject @0x26d788, qt_static_metacall.part.0
+// @0x26d79c, wrapper @0x26d7ac, qt_metacast @0x26d7b4,
+// qt_metacall @0x26d7e0); only the .part.0/wrapper pair is
+// anchored (file=-bound here), the other three stay unanchored
+// load-bearing copies (bound in moc_meta_object/moc_metacast.cpp)
+// until a toml-writing lane rehomes+deletes donors together.
+// Re-verified this lane: anchored pair EXACT 8B + RELOC 16B;
+// unanchored trio RELOC-NORMALIZED MATCH 20B/44B/42B via explicit
+// --va/--size/--symbol tests. No cross-file TU merge; sibling
+// ff_batch9_moc20.cpp (GuiderFilament) stays separate.
 #include <stdint.h>
 #include <string.h>
 // Real Qt 4.8.6 headers when built with the Qt include path (same
