@@ -10,7 +10,7 @@
 
 // ADDRESS: FIRMWAREEXE 0x00032e94
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0
-// DEMANGLED: std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Rep::_M_dispose(std::allocator<char> const&) [clone .part.0]  (68 B)
+// DEMANGLED: std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Rep::_M_dispose(std::allocator<char> const&) [clone .part.0]  (70 B)
 
 // ADDRESS: FIRMWAREEXE 0x000393ec
 // SYMBOL: _GLOBAL__sub_I__ZN14OssLogUploaderC2EP7QObject

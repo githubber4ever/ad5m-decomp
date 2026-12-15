@@ -153,6 +153,7 @@ public:
 };
 typedef char serial_assert_qobject_head[(sizeof(QObject) == 8) ? 1 : -1];
 typedef char serial_assert_fd[(offsetof(Serial, m_fd) == 0x08) ? 1 : -1];
+typedef char serial_assert_fdset0[(offsetof(Serial, m_fdSet0) == 0xa0) ? 1 : -1];
 typedef char serial_assert_shutdown[(offsetof(Serial, m_shutDown) == 0xa8) ? 1 : -1];
 typedef char serial_assert_size[(sizeof(Serial) == 0xac) ? 1 : -1];
 

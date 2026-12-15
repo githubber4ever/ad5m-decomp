@@ -10,12 +10,26 @@
 class SerialObject;
 class QCloseEvent;
 namespace Ui { class GuiderFilament; }
+// Canonical Filament_Type (printer_dialogs.cpp /
+// language_filament_ui.cpp / ff_batch9_moc18.cpp: values proven by
+// SelectFilament on_btn*_clicked asm stores to [this+0x1c] --
+// PLA=1/220C @0x1195ec, PLA_CF=2/230C, ABS=3/240C, PETG=4/240C,
+// PETG_CF=5/250C, PA=6/270C, TPU=7/230C, PC=8/270C; numeric values
+// unchanged, only the placeholder enumerator names replaced).
 enum Filament_Type {
-    Filament_Type_0 = 0, Filament_Type_1 = 1, Filament_Type_2 = 2,
-    Filament_Type_3 = 3, Filament_Type_4 = 4, Filament_Type_5 = 5,
-    Filament_Type_6 = 6, Filament_Type_7 = 7, Filament_Type_8 = 8,
-    Filament_Type_9 = 9, Filament_Type_10 = 10, Filament_Type_11 = 11,
-    Filament_Type_12 = 12
+    Filament_None = 0,
+    Filament_PLA = 1,
+    Filament_PLA_CF = 2,
+    Filament_ABS = 3,
+    Filament_PETG = 4,
+    Filament_PETG_CF = 5,
+    Filament_PA = 6,
+    Filament_TPU = 7,
+    Filament_PC = 8,
+    Filament_PAHT = 9,
+    Filament_PA_CF = 10,
+    Filament_PET_CF = 11,
+    Filament_Custom = 12
 };
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e0bf4) & vtable (_ZTV @ 0x003e0c00)
@@ -223,6 +237,8 @@ public:
 typedef char guiderfilament_assert_qobject_head[(sizeof(QObject) == 8) ? 1 : -1];
 typedef char guiderfilament_assert_qdialog_end[(sizeof(QDialog) == 0x14) ? 1 : -1];
 typedef char guiderfilament_assert_ui[(offsetof(GuiderFilament, ui) == 0x14) ? 1 : -1];
+typedef char guiderfilament_assert_timer[(offsetof(GuiderFilament, m_timer) == 0x18) ? 1 : -1];
+typedef char guiderfilament_assert_state[(offsetof(GuiderFilament, m_state) == 0x34) ? 1 : -1];
 typedef char guiderfilament_assert_size[(sizeof(GuiderFilament) == 0x40) ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_GUIDERFILAMENT_H

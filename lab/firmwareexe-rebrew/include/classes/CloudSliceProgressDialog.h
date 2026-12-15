@@ -165,6 +165,7 @@ public:
 typedef char csprogress_assert_qobject_head[(sizeof(QObject) == 8) ? 1 : -1];
 typedef char csprogress_assert_qdialog_end[(sizeof(QDialog) == 0x14) ? 1 : -1];
 typedef char csprogress_assert_ui[(offsetof(CloudSliceProgressDialog, ui) == 0x14) ? 1 : -1];
+typedef char csprogress_assert_closed[(offsetof(CloudSliceProgressDialog, m_closed) == 0x18) ? 1 : -1];
 typedef char csprogress_assert_size[(sizeof(CloudSliceProgressDialog) == 0x1c) ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_CLOUDSLICEPROGRESSDIALOG_H

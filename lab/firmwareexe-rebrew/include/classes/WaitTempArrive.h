@@ -162,6 +162,7 @@ public:
 typedef char waittemp_assert_qobject_head[(sizeof(QObject) == 8) ? 1 : -1];
 typedef char waittemp_assert_qdialog_end[(sizeof(QDialog) == 0x14) ? 1 : -1];
 typedef char waittemp_assert_ui[(offsetof(WaitTempArrive, ui) == 0x14) ? 1 : -1];
+typedef char waittemp_assert_serial[(offsetof(WaitTempArrive, m_serial) == 0x18) ? 1 : -1];
 typedef char waittemp_assert_size[(sizeof(WaitTempArrive) == 0x1c) ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_WAITTEMPARRIVE_H
