@@ -10,15 +10,21 @@
 // ssio::message hierarchy (sio_message.h: message +
 // int/double/string/object_message; 43 anchored bodies (26 ssio::
 // + 17 std::_Sp_counted_ptr instantiations forced by the
-// shared_ptr helpers below; all kind="FUNCTION" in
-// rebrew-functions.toml incl. the std:: instantiations -- they
-// are first-party-template instantiations, not toolchain
-// libstdc++ LIBRARY rows, cf. update_server.cpp),
-// LIBRARY audit 2026-12-15 re-verified: 38 bound rows here are
-// FUNCTION (13 EXACT + 25 RELOC in toml); the 17 std::_Sp_counted_ptr
-// rows stay FUNCTION as first-party-template instantiations for
-// ssio::* types (toolchain libstdc++ LIBRARY rows are the sourceless
-// generic std::* instantiations, cf. FileManager.cpp skeleton).
+// shared_ptr helpers below; cf. update_server.cpp).
+// LIBRARY audit 2026-12-15 re-verified (rebrew test this TU:
+// 43/43 byte-match, 17 EXACT + 26 RELOC): 38 toml rows bound
+// file= here are FUNCTION (13 EXACT + 25 RELOC); the other 5
+// anchored std::_Sp_counted_ptr D1/D0 bodies (int/double/string/
+// object @0x16afb0/0x16afac/0x16afa8/0x16afa4/0x16b018) have
+// verification-only toml rows (no file=/kind=/symbol=) despite
+// matching here -- they are first-party-template instantiations
+// for ssio::* types, not toolchain libstdc++ LIBRARY rows
+// (those are the sourceless generic std::* LIBRARY rows, cf.
+// FileManager.cpp skeleton). Binding the 5 + the 5 match-lib
+// libc_nonshared candidates (__libc_csu_init/fini, __stat,
+// __fstat, stat64: 5 matched, 1 EXACT + 4 RELOC, 96B, dry-run
+// verified) needs a toml-owner `match-lib --apply`/rehome;
+// rebrew-functions.toml is outside this lane's writable scope.
 // VA-contiguous 0x0016af70-0x0016b754 in firmwareExe .symtab, all
 // -O2 -std=gnu++11 (verified flag-homogeneous),
 // no other TU defines these ssio:: symbols).

@@ -32,9 +32,13 @@
 // Verified: `rebrew source rehome` refuses these C++ methods and
 // the new canonical TU paths are outside this lane's writable
 // scope, so no VA moves across files.
-// Consolidation note (verified 2026-12-15): 15/15 toml rows
-// flag-homogeneous -O0 -std=gnu++11 (13 anchored here + 2
-// generated D0). Intra-file consolidation done: ffsdk::
+// Consolidation note (verified 2026-12-15): 15 file=-bound toml
+// rows flag-homogeneous -O0 -std=gnu++11 FUNCTION (13 anchored
+// here + 2 generated D0); 16th test result cmd_default
+// @0x00272440 (174B RELOC here) has a verification-only toml row
+// (no file=/kind=/symbol=) -- first-party, not LIBRARY; binding
+// it needs a toml-owner rehome (toml outside writable scope).
+// Intra-file consolidation done: ffsdk::
 // declarations (CommServer/FileManager/NetworkServer/Utils)
 // hoisted to one decl block above first body; bodies stay
 // VA-ordered by original .o, no VA moved. Cross-file absorption

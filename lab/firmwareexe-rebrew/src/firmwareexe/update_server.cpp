@@ -13,7 +13,10 @@
 // rebind reconciles the conflicting Impl layouts - do not merge with
 // -O2 Qt TUs, and do not merge across those Impl-layout variants.
 // Consolidation barrier (verified 2026-12-15): 22/22 toml rows
-// flag-homogeneous -O0 -std=gnu++11, but canonical Impl homes
+// flag-homogeneous -O0 -std=gnu++11 FUNCTION (test this TU:
+// 22/22 byte-match, 2 EXACT + 20 RELOC; @0x2cb160 test symbol
+// is the C1 ctor alias of the toml C2 row, same VA/body), but
+// canonical Impl homes
 // (ffupserver.cpp, ff_batch8_cloud_upserver.cpp,
 // ff_batch10_o0_sdk2.cpp) are outside writable scope and their
 // Impl layouts conflict (see above); absorbing them needs
