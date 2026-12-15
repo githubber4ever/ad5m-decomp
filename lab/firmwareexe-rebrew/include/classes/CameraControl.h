@@ -60,14 +60,17 @@ public:
     // them (ctor str @0x230538, D1 ldr @0x22fdc4) is a Qt4 QString
     // (4B Data* head, _ZN7QString11shared_nullE @0x6a1598) slot;
     // m_stopSnapshot @+0xac is locked via m_stopMutex in
-    // camera_ui.cpp stop/getStop bodies. +0x08..+0x87 gap: ctor
-    // stores QString::shared_null at +0x08 (@0x230518) but D1
-    // @0x22fcc0 destroys no QString at this+0x08 (only Mutex
-    // dtors on +0xb0/+0x90), and no recovered body names any
-    // interior slot (openCamera/syncCreateSnapShot touch only
-    // +0x88/+0x8c/+0xac/+0xb0), so the gap stays reserved storage
-    // rather than a guessed typed member.
-    uint8_t m_reservedHead[0x88 - sizeof(QObject)]; // +0x08..+0x87 (head + unaccessed gap)
+    // camera_ui.cpp stop/getStop bodies. +0x08 slot: ctor stores
+    // QString::shared_null at +0x08 (@0x230518) and D1 @0x22fcc0
+    // runs the full QString dtor inlined on this+0x08 (refcount
+    // ldrex/strex on [this+8] @0x22fdec..22fe02, then the Mutex
+    // dtors on +0xb0/+0x90 above), so it is typed QString below.
+    // No recovered body names any +0x0c..+0x87 interior slot
+    // beyond this head (openCamera/syncCreateSnapShot touch only
+    // +0x88/+0x8c/+0xac/+0xb0), so that span stays reserved
+    // storage, not a guessed member.
+    QString m_headText;         // +0x08 (4B QString head; ctor @0x230518, D1 @0x22fdec)
+    uint8_t m_reservedHead[0x88 - sizeof(QObject) - sizeof(QString)]; // +0x0c..+0x87 (unaccessed gap)
     InputCamera *m_inputCamera; // +0x88 (ctor str @0x23064e)
     OutputHttp *m_outputHttp;   // +0x8c (ctor str @0x230656; closeCamera ldr @0x22fc0c)
     ffsdk::Mutex m_mtx1;        // +0x90 (24B -> +0xa8; ctor/D1 above)
@@ -185,6 +188,7 @@ typedef char cameracontrol_assert_input[( __builtin_offsetof(CameraControl, m_in
 typedef char cameracontrol_assert_output[( __builtin_offsetof(CameraControl, m_outputHttp) == 0x8c) ? 1 : -1];
 typedef char cameracontrol_assert_mtx1[( __builtin_offsetof(CameraControl, m_mtx1) == 0x90) ? 1 : -1];
 typedef char cameracontrol_assert_stoptext[( __builtin_offsetof(CameraControl, m_stopText) == 0xa8) ? 1 : -1];
+typedef char cameracontrol_assert_headtext[( __builtin_offsetof(CameraControl, m_headText) == 0x08) ? 1 : -1];
 typedef char cameracontrol_assert_stopflag[( __builtin_offsetof(CameraControl, m_stopSnapshot) == 0xac) ? 1 : -1];
 typedef char cameracontrol_assert_stopmutex[( __builtin_offsetof(CameraControl, m_stopMutex) == 0xb0) ? 1 : -1];
 typedef char cameracontrol_assert_size[(sizeof(CameraControl) == 0xc8) ? 1 : -1];

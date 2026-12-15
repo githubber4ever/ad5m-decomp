@@ -59,10 +59,12 @@ class QWidget : public QObject {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
-// Stub hierarchy intentionally mirrors moc19's direct QObject base
-// only in spelling; vtable slot order here (QWidget intermediate)
-// is load-bearing for qt_static_metacall codegen, do not flatten
-// without rebrew:test verification on this TU.
+// Stub hierarchy (no -IQt in this TU's stored cflags; real-Qt
+// conversion verified to regress the 16B thunk to 11B, so the
+// vptr-only intermediates stay): vtable slot order here (QWidget
+// intermediate) is load-bearing for qt_static_metacall codegen,
+// do not flatten without rebrew:test verification on this TU.
+// Canonical real-Qt layout is include/classes/SelectFilament.h.
 class QDialog : public QWidget {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);

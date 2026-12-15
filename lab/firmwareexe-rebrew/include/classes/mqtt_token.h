@@ -56,6 +56,14 @@ public:
     // Type; name mangling _ZN4mqtt5token... unchanged by int->
     // Type member spelling).
     enum Type { CONNECT = 0, SUBSCRIBE = 1, PUBLISH = 2, UNSUBSCRIBE = 3 };
+    // Five stock ctors (.symtab _ZN4mqtt5tokenC1E... @0x37671c/
+    // 0x3767a8 weak, @0x37d25c/@0x37d300/@0x37d3b0 strong); mangled
+    // Type/iasync_client return-by-value shared_ptr params.
+    token(Type type, iasync_client &cli, const std::string &errMsg);
+    token(Type type, iasync_client &cli, const std::string &errMsg, void *ctx, iaction_listener &listener);
+    token(Type type, iasync_client &cli, std::shared_ptr<const string_collection> topics);
+    token(Type type, iasync_client &cli, std::shared_ptr<const string_collection> topics, void *ctx, iaction_listener &listener);
+    token(Type type, iasync_client &cli, int msgId);
     virtual ~token();
     virtual std::shared_ptr<iaction_listener> get_action_callback() const;
     virtual iasync_client *get_client() const;
