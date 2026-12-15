@@ -4,6 +4,6 @@
  * local, no toml row); the 5 matched moc bodies account for the other
  * 232 B. Not a Qt LIBRARY template: keep as first-party TU-startup. */
 
-// ADDRESS: 0x00039ebc
+// ADDRESS: FIRMWAREEXE 0x00039ebc
 // SYMBOL: _GLOBAL__sub_I__ZN12SetParameter18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 // DEMANGLED: _GLOBAL__sub_I__ZN12SetParameter18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv  (54 B)

@@ -31,6 +31,10 @@ class OssLogUploader : public QObject /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e7b48, super=QObject)
 public:
     static const QMetaObject staticMetaObject; // @0x003e7b48, 16B .rodata
+    // Declared-only (8B {0, qt_static_metacall @0x002720e5}; SMO word4
+    // @0x003e7b48+0x0c points here). Size pin matters for any TU that
+    // odr-uses it; declaring does not emit it.
+    static const void *const staticMetaObjectExtraData[2]; // @0x003e7c00, 8B .rodata
     OssLogUploader(QObject *parent = 0);
     virtual ~OssLogUploader();
     void cancel();

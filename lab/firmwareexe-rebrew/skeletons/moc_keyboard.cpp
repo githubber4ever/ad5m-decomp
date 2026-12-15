@@ -6,6 +6,6 @@
  * Sole remainder is the _GLOBAL__sub_I static initializer (54B, STT_FILE
  * local, no toml row). Not a Qt LIBRARY template: first-party TU-startup. */
 
-// ADDRESS: 0x00039b28
+// ADDRESS: FIRMWAREEXE 0x00039b28
 // SYMBOL: _GLOBAL__sub_I__ZN8Keyboard18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 // DEMANGLED: _GLOBAL__sub_I__ZN8Keyboard18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv  (54 B)

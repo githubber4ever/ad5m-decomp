@@ -102,6 +102,10 @@ class SetTempDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003daed0, super=QDialog)
 public:
     static const QMetaObject staticMetaObject; // @0x003daed0, 16B .rodata
+    // Declared-only (8B {0, qt_static_metacall @0x0026b1d5}; SMO word4
+    // @0x003daed0+0x0c points here). Size pin matters for any TU that
+    // odr-uses it; declaring does not emit it.
+    static const void *const staticMetaObjectExtraData[2]; // @0x003db398, 8B .rodata
     static SetTempDialog *instSetTempDialog; // @0x006a2054, 4B .bss
     SetTempDialog(SetTempType type, int temp, QWidget *parent = 0);
     virtual ~SetTempDialog();
