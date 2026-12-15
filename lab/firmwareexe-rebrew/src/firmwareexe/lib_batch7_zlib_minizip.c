@@ -209,7 +209,7 @@ static voidpf fopen64_file_func(voidpf opaque, const void *filename, int mode)
 
 // ADDRESS: FIRMWAREEXE 0x002ad238
 // SYMBOL: fread_file_func
-uLong fread_file_func(voidpf opaque, voidpf stream, void *buf, uLong size)
+static uLong fread_file_func(voidpf opaque, voidpf stream, void *buf, uLong size)
 {
     uLong ret;
     (void)opaque;
@@ -219,7 +219,7 @@ uLong fread_file_func(voidpf opaque, voidpf stream, void *buf, uLong size)
 
 // ADDRESS: FIRMWAREEXE 0x002ad260
 // SYMBOL: fwrite_file_func
-uLong fwrite_file_func(voidpf opaque, voidpf stream, const void *buf, uLong size)
+static uLong fwrite_file_func(voidpf opaque, voidpf stream, const void *buf, uLong size)
 {
     uLong ret;
     (void)opaque;
@@ -229,7 +229,7 @@ uLong fwrite_file_func(voidpf opaque, voidpf stream, const void *buf, uLong size
 
 // ADDRESS: FIRMWAREEXE 0x002ad288
 // SYMBOL: ftell_file_func
-long ftell_file_func(voidpf opaque, voidpf stream)
+static long ftell_file_func(voidpf opaque, voidpf stream)
 {
     long ret;
     (void)opaque;
@@ -299,7 +299,7 @@ static long fseek64_file_func(voidpf opaque, voidpf stream, ZPOS64_T offset, int
 
 // ADDRESS: FIRMWAREEXE 0x002ad394
 // SYMBOL: fclose_file_func
-int fclose_file_func(voidpf opaque, voidpf stream)
+static int fclose_file_func(voidpf opaque, voidpf stream)
 {
     int ret;
     (void)opaque;
@@ -309,7 +309,7 @@ int fclose_file_func(voidpf opaque, voidpf stream)
 
 // ADDRESS: FIRMWAREEXE 0x002ad3b0
 // SYMBOL: ferror_file_func
-int ferror_file_func(voidpf opaque, voidpf stream)
+static int ferror_file_func(voidpf opaque, voidpf stream)
 {
     int ret;
     (void)opaque;
