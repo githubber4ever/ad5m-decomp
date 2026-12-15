@@ -93,6 +93,21 @@ protected:
     std::string msg_;
 };
 
+/**
+ * Upstream missing_response subclass (exception.h): inline ctor
+ * forwards to exception(-1, "Missing "+rsp+" response") with
+ * MQTTASYNC_FAILURE=-1 (paho.mqtt.c MQTTAsync.h). In firmwareExe:
+ * C1/C2 @0x0037e734 (948B, LIBRARY paho-mqtt-cpp 1.2.0), D1 @0x0037e534
+ * (116B), D0 @0x0037e62c (124B), _ZTI @0x0069e8f8 / _ZTV @0x0069e930
+ * (20B: [0,_ZTI,D1,D0,what]). No members beyond exception.
+ * timeout_error/persistence_exception/security_exception have no
+ * symbols in firmwareExe (only missing_response is instantiated).
+ */
+class missing_response : public exception {
+public:
+    explicit missing_response(const std::string &rsp);
+};
+
 /** Stream inserter (upstream exception.h operator<<). */
 inline std::ostream &operator<<(std::ostream &os, const exception &exc)
 {

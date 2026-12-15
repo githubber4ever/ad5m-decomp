@@ -5,8 +5,13 @@
 // helpers are LIBRARY candidates for match-lib against staged
 // Qt headers, never FUNCTION anchors in this TU. Toolchain-
 // archive probes (libstdc++.a 5/170B already LIBRARY,
-// libc_nonshared.a 5/96B untomled, libgcc.a 0) touch none of
-// this TU's VAs.
+// libc_nonshared.a 5/96B untomled — __libc_csu_init/fini +
+// __stat/__fstat/stat64 @0x003975d0..0x0039762c, under
+// arm-linux-gnueabi/libc/usr/lib/, libgcc.a 0) touch none of
+// this TU's VAs. Both archive probes re-confirmed 2026-12-15
+// (dry-run): counts unchanged, libc_nonshared rows still
+// absent from rebrew-functions.toml (apply needs a lane owning
+// the toml; no row here is affected).
 // moc_selectDialog.cpp TU (-O2, default project cflags): SelectDialog
 // qt_static_metacall only (0x2698c4 .part.1 + 0x2698d4 wrapper).
 // Companions in the same stock moc_selectDialog.cpp unit (VA-contiguous
