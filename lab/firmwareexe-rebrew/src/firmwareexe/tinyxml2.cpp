@@ -63,7 +63,18 @@ namespace tinyxml2 {
 // void* spelling is the same 4B slot).
 class MemPool {
 public:
-    virtual ~MemPool() = 0;
+    // Non-pure declared-only (upstream tinyxml2.h:334 `virtual
+    // ~MemPool() {}`; body lives in lib_batch7_tinyxml2.cpp, stock
+    // D1/D0 WEAK DEFAULT 52/30B @0x34e0dc/0x34e110). Spelling it
+    // pure (=0) was wrong vs upstream and vs stock _ZTV...MemPoolE
+    // @0x69e0f0 (36B .data.rel.ro: slots 0-1 NULL, 2-6
+    // __cxa_pure_virtual): under project GCC 4.9.4 a pure dtor
+    // emits __cxa_pure_virtual in slots 0-1, not the stock NULL
+    // (verified by compiling this TU). ItemSize/Alloc/Free/
+    // SetTracked/Clear staying pure keeps MemPool abstract.
+    // No MemPool vtable/key function is emitted in this TU, so
+    // anchored codegen is unchanged.
+    virtual ~MemPool();
     virtual int ItemSize() const = 0;
     virtual void *Alloc() = 0;
     virtual void Free(void *) = 0;
@@ -424,12 +435,23 @@ public:
     virtual XMLNode *ShallowClone(XMLDocument *document) const = 0;
     virtual bool ShallowEqual(const XMLNode *compare) const = 0;
     virtual bool Accept(XMLVisitor *visitor) const = 0;
-    // Pure: binary _ZTV...XMLNodeE 0x69e040 slots 15-16 are NULL
-    // (0x69e07c/0x69e080 dumps; slots 12-14 are __cxa_pure_virtual
-    // PLT 0x314dc; derived vtables put concrete D1/D0 at 15-16);
-    // a non-pure dtor would emit weak D1/D0 entries in this
-    // abstract base vtable instead.
-    virtual ~XMLNode() = 0;
+    // Non-pure declared-only (upstream tinyxml2.h:947 `virtual
+    // ~XMLNode();`, defined tinyxml2.cpp:759; stock D1 GLOBAL
+    // HIDDEN 80B @0x34ad00 / D0 30B @0x34ad50, -O0 -fPIC LIBRARY
+    // rows): binary _ZTV...XMLNodeE 0x69e040 (80B .data.rel.ro)
+    // slots 15-16 are NULL (0x69e07c/0x69e080), slots 12-14 are
+    // __cxa_pure_virtual PLT 0x314dc, derived vtables put concrete
+    // D1/D0 at 15-16. Spelling the dtor pure (=0) does NOT
+    // reproduce the NULL slots under project GCC 4.9.4: it emits
+    // __cxa_pure_virtual at slots 15-16 (verified by compiling
+    // this TU and dumping .rel.rodata). Non-pure declared-only
+    // instead emits no relocation at slots 15-16 (zero words ==
+    // stock NULL, verified in .rel.rodata: only slots 12-14 keep
+    // __cxa_pure_virtual; derived vtables unaffected) and matches
+    // the upstream declaration; ShallowClone/ShallowEqual/Accept
+    // staying pure keeps XMLNode abstract. No body defined here:
+    // defining it would duplicate the bound sibling definition.
+    virtual ~XMLNode();
     virtual char *ParseDeep(char *p, StrPair *parentLeaving, int *lineNum);
     const XMLNode *Parent() const;
     const XMLNode *FirstChild() const;

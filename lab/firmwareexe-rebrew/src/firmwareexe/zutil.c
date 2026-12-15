@@ -30,6 +30,12 @@ typedef char ZOffTSizePin[sizeof(z_off_t) == 4 ? 1 : -1];
 // object or a second definition; no anchored codegen changes.
 extern const char *const z_errmsg[10];
 
+// Size pin for the claim above: 10 pointers x 4B (ARM32) == the
+// 40B .symtab size at 0x61542c. Typedef only: no object emitted,
+// anchored codegen unchanged; a size drift in the extern spelling
+// above fails the build instead of silently changing TU layout.
+typedef char ZErrmsgSizePin[sizeof(z_errmsg) == 40 ? 1 : -1];
+
 // TU layout: original zutil.c (STT_FILE in firmwareExe, zlib 1.2.11,
 // -O2 project-default cflags; bound LIBRARY row, EXACT 4B). No body
 // can move in from a sibling fragment within this run's scope
