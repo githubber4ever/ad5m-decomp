@@ -161,6 +161,11 @@ public:
     // precedent) and is codegen-neutral here (no moc body touches it).
     // TI _ZTI17MaintenanceDialog @0x3e2fc4 base _ZTI7QDialog.
     static const QMetaObject staticMetaObject;
+    // Singleton _ZN17MaintenanceDialog21instMaintenanceDialogE
+    // @0x6a22c4 4B .bss (include/classes/MaintenanceDialog.h canonical;
+    // ff_batch7_app.cpp). Declared-only here (moc bodies touch no
+    // members), so codegen-neutral.
+    static MaintenanceDialog *instMaintenanceDialog;
     // Canonical layout per ff_batch7_ui.cpp (ui/on_*_clicked/page);
     // the moc bodies below touch no members, so this is layout-only.
     UiMaintenanceDialog *ui;      // +0x14 (canonical UiMaintenanceDialog, ff_batch7_ui.cpp)

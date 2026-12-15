@@ -325,14 +325,36 @@ class Print : public QDialog { // _ZTI5Print base _ZTI7QDialog (ff_batch9_qwidge
 public:
     void updateLedStatus();
     static Print *instPrint;
-    uint8_t pad_14[0x65 - 0x14];
-    bool m_bPrepared; // +0x65 (Print.h canonical)
+    // Canonical head per include/classes/Print.h (QDialog ends +0x14):
+    // m_recoveryTimer QTimer* +0x14, pad +0x18..0x2b, ui +0x2c,
+    // pad +0x30..0x4f, m_mutex QMutex +0x50, pad +0x54..0x5f,
+    // m_serial +0x60, pad +0x64, m_bPrepared +0x65. Only
+    // m_bPrepared is accessed in this TU (ldrb +0x65); intermediate
+    // fields are pointer-sized words here (no QTimer/QMutex/Ui
+    // complete types needed). Only m_bPrepared (+0x65) is accessed
+    // in this TU, so the TU-local tail (0x68 head span; full
+    // sizeof is 0x438 per Print.h) does not affect codegen.
+    void *m_recoveryTimer;               // +0x14 QTimer* (Print.h)
+    uint8_t pad_18[0x2c - 0x18];         // +0x18..0x2b
+    void *ui;                            // +0x2c Ui::Print* (Print.h)
+    uint8_t pad_30[0x50 - 0x30];         // +0x30..0x4f
+    void *m_mutex_d;                     // +0x50 QMutex sole Data* word (Print.h m_mutex; QMutex is 4B value on ARM32)
+    uint8_t pad_54[0x60 - 0x54];         // +0x54..0x5f
+    class SerialObject *m_serial;        // +0x60 (Print.h)
+    uint8_t pad_64;                      // +0x64
+    bool m_bPrepared;                    // +0x65 (Print.h canonical)
+    uint8_t pad_66[0x68 - 0x66];         // tail to sizeof 0x68 head span (Print.h continues; only head needed here)
 };
 
 class AutoCloseDialog : public QDialog {
 public:
     static AutoCloseDialog *instAutoCloseDialog;
-    uint8_t pad_14[0x1c - 0x14];
+    // Canonical per include/classes/AutoCloseDialog.h: ui +0x14
+    // (Ui::AutoCloseDialog*, ctor stores Ui* [this,#0x14] @0x198c54),
+    // sizeof 0x18. Only ctor/show() used here; ui spelled as
+    // pointer word (pointee incomplete), offsets unchanged.
+    struct Ui_AutoCloseDialog_View { void *widget; void *label; };
+    Ui_AutoCloseDialog_View *ui; // +0x14 Ui::AutoCloseDialog* (AutoCloseDialog.h)
     AutoCloseDialog(QString text, int secs, QWidget *parent = 0);
 };
 

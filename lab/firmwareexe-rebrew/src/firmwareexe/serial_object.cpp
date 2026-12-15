@@ -75,9 +75,14 @@ public:
 // ff_batch11_qt_core.cpp supply the field names/types for pad regions
 // split below. Every offset was verified against `rebrew binary asm show`
 // of the owning function (see per-field VA comments).
+// APIType itself is canonical in include/classes/SerialObject.h
+// (included below under the Qt guard); spelled here only for the
+// stub-flag rows.
+#if !(defined(__has_include) && __has_include(<QtCore/QString>))
 enum APIType {
     APIType_Default = 0
 };
+#endif
 
 namespace ffsdk {
 // Canonical per ffsdk.cpp: sole member is pthread_mutex_t (24B ARM32).
@@ -239,6 +244,18 @@ public:
     void clientOpen();
 };
 
+// Canonical class-owned header (include/classes/SerialObject.h):
+// identical member offsets/names (m_recoveryMutex +0x08 etc.,
+// sizeof 0x1e4) and VirtualSdcardInfo/APIType spellings; replaces
+// the former local duplicate layout (same 0x1e4 size, verified by
+// rebrew test). Stock _ZTI12SerialObject @0x3d820c base
+// _ZTI7QObject @0x6a14d8; QObject base 8B (vptr+d_ptr) in both.
+// Guarded: stub-flag rows (no Qt -I, gnu++98) have no real
+// QString/QMutex/QObject, so the local layout below is kept for
+// them (8B flat QObject head, m_recoveryMutex still +0x08).
+#if defined(__has_include) && __has_include(<QtCore/QString>)
+#include "../../include/classes/SerialObject.h"
+#else
 // VirtualSdcardInfo as recovered in ff_batch7_extra.cpp
 // (SerialObject::getVSInfoFilament) / ff_batch8_settings_ui.cpp
 // (SerialObject::setVSInfoFilament): 20B at SerialObject+0x1b4.
@@ -254,10 +271,6 @@ struct VirtualSdcardInfo {
     int i16;                 // +0x10
 };
 
-// Stock _ZTI12SerialObject @0x3d820c: base slot = _ZTI7QObject
-// @0x6a14d8 (canonical ff_batch11_qt_core.cpp/moc_meta_object.cpp
-// derivation); QObject base is 8B (vptr + d_ptr), so m_recoveryMutex
-// stays at +0x08.
 class SerialObject : public QObject {
 public:
     // Stock _ZN12SerialObject5m_devE @0x6a19c0 (4B .bss sec26,
@@ -424,6 +437,7 @@ public:
     void openInternalLoopFan();
     void closeLoopFan();
 };
+#endif // __has_include(<QtCore/QString>)
 
 // ADDRESS: FIRMWAREEXE 0x000b5500
 void SerialObject::slot_bedMeshInfo(QString)

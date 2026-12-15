@@ -466,7 +466,15 @@ public:
     // path in its recorded cflags) -- sizeof/offsets unchanged.
     uint8_t m_dialogHead[0x14];    // +0x00..0x13 QDialog head (opaque span, no derived member evidenced here)
     QList<QString> m_selectedList; // +0x14 QList<QString> (4B)
-    uint8_t pad_18[0x08];         // +0x18..0x1f (gap before m_queue +0x20)
+    // Canonical per include/classes/ShowFileList.h: m_pairList
+    // QList<QPair<QString,QString>> +0x18 (QListData shared_null
+    // stored @0x6e28c; cleanup calls its D1 on this+0x18 @0x6e64c)
+    // and m_strList1c QList<QString> +0x1c (D1 on this+0x1c @0x6e640).
+    // This TU's QList stub is 4B (Data*), so ternary spelling is
+    // size/offset-identical to the former pad_18[8]; only
+    // m_queue (+0x20) is touched by getQueueListFile here.
+    QList<QString> m_pairList[1];  // +0x18 QList<QPair<QString,QString>> word (ShowFileList.h m_pairList; QPair fwd-only here)
+    QList<QString> m_strList1c;    // +0x1c QList<QString> (ShowFileList.h)
     std::vector<ffsdk::FileInfo> m_queue; // +0x20 (canonical name per ff_batch11_print_wifi.cpp)
     // Trailing members per canonical ff_batch11_print_wifi.cpp
     // ShowFileList (m_fromWhere +0x2c .. m_bSelectMode +0xd8);
@@ -479,12 +487,25 @@ public:
     bool m_bPreBuildCopy; // +0x33
     uint8_t pad_34[4];   // +0x34 (gap before m_curPath +0x38)
     QString *m_curPath; // +0x38 (canonical QString m_curPath word; see above)
-    uint8_t pad_3c[4];   // +0x3c (gap before ui +0x40)
+    // Canonical per include/classes/ShowFileList.h: m_flag3c/m_flag3d
+    // bools at +0x3c/+0x3d (ctor strb 0 @0x6e3e0/@0x6e3a6), pad_3e[2].
+    // Name is that header's generic typed spelling (roles unattested);
+    // 4B span identical to former pad_3c[4].
+    bool m_flag3c; // +0x3c (ShowFileList.h)
+    bool m_flag3d; // +0x3d (ShowFileList.h)
+    uint8_t pad_3e[2]; // +0x3e..0x3f
     Ui_ShowFileList *ui;  // +0x40 (canonical Ui_ShowFileList*)
     QPushButton *m_clickBtns[6]; // +0x44 (canonical QPushButton*[6])
     QWidget *m_bgFrames[6];      // +0x5c (canonical QWidget*[6])
     QCheckBox *m_checkBox[6];    // +0x74 (canonical QCheckBox*[6], ff_batch11_print_wifi.cpp)
-    uint8_t pad_8c[0xbc - 0x8c]; // +0x8c (gap before m_sortType +0xbc)
+    // Canonical per include/classes/ShowFileList.h: m_wdg8c
+    // QWidget*[6] +0x8c (ctor copies six Ui pointers to
+    // +0x8c..+0xa0 @0x6e420-@0x6e440), m_queueA vector +0xa4,
+    // m_queueB vector +0xb0 (ctor cleanup D1 on this+0xa4/+0xb0
+    // @0x6e678/@0x6e670). Pointer/vector words; unaccessed here.
+    QWidget *m_wdg8c[6];                  // +0x8c (ShowFileList.h m_wdg8c)
+    std::vector<ffsdk::FileInfo> m_queueA; // +0xa4 (ShowFileList.h)
+    std::vector<ffsdk::FileInfo> m_queueB; // +0xb0 (ShowFileList.h)
     int m_sortType;       // +0xbc
     QString *m_diskPath; // +0xc0 (canonical QString m_diskPath word; see above)
     uint8_t pad_c4[0xd8 - 0xc4]; // +0xc4 (gap before m_bSelectMode +0xd8)

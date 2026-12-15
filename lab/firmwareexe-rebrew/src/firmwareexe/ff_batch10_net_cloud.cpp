@@ -498,7 +498,15 @@ public:
     bool m_accelerate;            // +0x3d (setAccelerate @0x1e0068; was m_b3d)
     bool m_keepAlive;             // +0x3e (setKeepAlive @0x1e0334; calcNextRefreshMs
                                   // branches on it; was m_fastRefresh)
+    // Alignment pads spelled per canonical global_domain_manager.cpp /
+    // include/classes/GlobalDomainManager.h (m_pad3f aligns
+    // m_failCount +0x40; m_pad44[4] aligns m_nextRefreshMs +0x48).
+    // Formerly implicit via alignment; explicit spelling is
+    // offset-identical and unaccessed here (calcNextRefreshMs touches
+    // m_keepAlive/m_nextRefreshMs only).
+    uint8_t m_pad3f;              // +0x3f
     uint32_t m_failCount;         // +0x40
+    uint8_t m_pad44[4];           // +0x44..+0x47
     uint64_t m_nextRefreshMs;     // +0x48
     uint64_t m_rngState;          // +0x50
     uint32_t m_emptyDataCount;    // +0x58
