@@ -15,7 +15,12 @@
  * probes the mangled-symbol rebind failure -- .c-only discovery),
  * qt_metacast @0x00268124 in moc_metacast.cpp. Keep moc_* methods
  * separated by method as in stock moc output; do not merge this
- * skeleton with the -O0 ffsdk TUs. */
+ * skeleton with the -O0 ffsdk TUs.
+ *
+ * LIBRARY re-audit 2026-12-15: Qt 4.8.6 is DT_NEEDED (no LIBRARY
+ * rows from moc_* / staged headers); bound siblings are
+ * first-party moc FUNCTION. Archive probes: libstdc++.a 5/170B
+ * already-bound, libgcc.a 0, libc_nonshared.a 5/96B sourceless. */
 
 // ADDRESS: FIRMWAREEXE 0x00039718
 // SYMBOL: _GLOBAL__sub_I__ZN8Settings18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv

@@ -12,7 +12,17 @@
  * ff_batch11_dialogs.cpp, qt_metacast in moc_metacast.cpp.
  * Unmatched app bodies below (0x0015c2c0..0x0015e038 run +
  * Ui_PolarConfig::setupUi @0x0015e038) are this TU's -O2 Qt bodies;
- * consolidate only via rehome, never into -O0 ffsdk TUs. */
+ * consolidate only via rehome, never into -O0 ffsdk TUs.
+ *
+ * LIBRARY re-audit 2026-12-15: toolchain archives dry-run --
+ * libstdc++.a 5/170B already LIBRARY-bound (no row for
+ * 0x000328d0 _M_dispose.part.0 here; register via match-lib
+ * --apply in toml lane, never as PolarConfig FUNCTION),
+ * libgcc.a 0, libc_nonshared.a 5/96B sourceless (no rows).
+ * Upstream source probes (zlib 7/60B, libqrencode 32/3350B,
+ * librtmp 56/6798B, paho-C 73/3408B, all dry-run) hit only
+ * already-recorded LIBRARY rows -- 0 mis-tags in this skeleton.
+ */
 
 // ADDRESS: FIRMWAREEXE 0x000328d0
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0

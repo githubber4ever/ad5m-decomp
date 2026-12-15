@@ -11,7 +11,12 @@
  * moc_metacast.cpp. Unmatched below (setLabelText @0x000d0294,
  * ctor @0x000d06ac, Ui_ConfirmDialog::setupUi @0x000d0bd4 +
  * _GLOBAL__sub_I @0x000362e0) are this TU's -O2 Qt bodies;
- * consolidate only via rehome. */
+ * consolidate only via rehome.
+ *
+ * LIBRARY re-audit 2026-12-15: D1 @0x000d04e8 has no toml row
+ * (staged unanchored in ff_batch9_moc12.cpp; do not anchor here);
+ * Qt 4.8.6 is DT_NEEDED, staged headers emit no LIBRARY rows for
+ * this TU. Archive probes hit only already-bound rows. */
 
 // ADDRESS: FIRMWAREEXE 0x000362e0
 // SYMBOL: _GLOBAL__sub_I__ZN13ConfirmDialog17instConfirmDialogE

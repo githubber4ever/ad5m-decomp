@@ -178,3 +178,5 @@ typedef char nm_assert_heat[(offsetof(NetworkMode::Ui, heatWidget) == 0x00) ? 1 
 #endif
 
 #endif // REBREW_SCAFFOLD_NETWORKMODE_H
+// LIBRARY re-audit 2026-12-15: Qt 4.8.6 DT_NEEDED, staged headers emit no LIBRARY rows for this TU; bound moc/app bodies are first-party FUNCTION.
+

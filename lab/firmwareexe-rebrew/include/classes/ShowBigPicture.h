@@ -189,3 +189,5 @@ typedef char sbp_assert_ui_size[(sizeof(ShowBigPicture::Ui_ShowBigPicture) == 0x
 #endif
 
 #endif // REBREW_SCAFFOLD_SHOWBIGPICTURE_H
+// LIBRARY re-audit 2026-12-15: Qt 4.8.6 DT_NEEDED, staged headers emit no LIBRARY rows for this TU; bound bodies are first-party FUNCTION.
+

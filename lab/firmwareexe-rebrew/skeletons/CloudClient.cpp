@@ -13,7 +13,13 @@
  * header there flags -O0 vs -O2 explicitly). No VA moved --
  * rehoming into a clean cloudclient.cpp needs new files +
  * `rebrew source rehome` toml rebinds outside this lane's scope.
- * Do NOT merge these -O0 bodies with -O2 Qt TUs. */
+ * Do NOT merge these -O0 bodies with -O2 Qt TUs.
+ *
+ * LIBRARY re-audit 2026-12-15: 0 toml rows for the 5 VAs below
+ * (sourceless first-party FUNCTION candidates, never LIBRARY);
+ * probe-only -- do not anchor bodies here or match-lib --apply
+ * this skeleton. Archive probes: libstdc++.a 5/170B + libgcc.a 0
+ * already-bound, libc_nonshared.a 5/96B sourceless (toml lane). */
 
 // ADDRESS: FIRMWAREEXE 0x002c7534
 // SYMBOL: _ZN11CloudClient15registerPrinterER11PrinterInfo

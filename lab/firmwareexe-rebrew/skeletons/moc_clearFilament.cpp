@@ -11,7 +11,12 @@
  * moc_metacast.cpp, qt_metacall @0x0026b534 in moc_metacall.cpp
  * (contiguous 0x0026b4f0..0x0026b534 .symtab run, all -O2). Keep
  * moc_* separated by method; do not fold ClearFilament app bodies
- * into the moc TUs. */
+ * into the moc TUs.
+ *
+ * LIBRARY re-audit 2026-12-15: Qt 4.8.6 is DT_NEEDED (no LIBRARY
+ * rows from moc_* / staged headers); bound siblings are
+ * first-party moc FUNCTION. Archive probes: libstdc++.a 5/170B
+ * already-bound, libgcc.a 0, libc_nonshared.a 5/96B sourceless. */
 
 // ADDRESS: FIRMWAREEXE 0x00039dfc
 // SYMBOL: _GLOBAL__sub_I__ZN13ClearFilament18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv

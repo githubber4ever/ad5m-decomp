@@ -26,6 +26,10 @@
 // note "paho-mqtt-cpp 1.2.0" (updated_by=match, -O3 -DNDEBUG
 // -fPIC, sourceless) -- match-lib rows, not FUNCTION. The
 // lib_batch8_mqttpp.cpp mention above is the token-base getter
+// LIBRARY re-audit 2026-12-15: paho-mqtt-cpp 1.2.0 rows above
+// re-verified (paho-C dry-run 73/3408B hit only bound rows);
+// _M_release shared_ptr weak helpers are libstdc++ candidates,
+// toml lane only.
 // run only; delivery_token bodies have no source file binding.
 namespace mqtt {
 class message;

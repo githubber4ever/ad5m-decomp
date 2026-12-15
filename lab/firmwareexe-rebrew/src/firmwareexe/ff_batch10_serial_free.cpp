@@ -37,6 +37,13 @@
 // TUs (common/powerSavingModeFile/Base64/appClient/drawWidget/
 // OssLogUploader/ZipImpl) for the 9 anchors; no two share a class
 // TU, so no merge target exists without toml rehome.
+// LIBRARY re-audit 2026-12-15: zip-crypto trio rows verified
+// (decrypt_byte 0x0027c18c + update_keys 0x0027c1c0 +
+// init_keys 0x0027c254, kindless RELOC test verdicts, no
+// LIBRARY/FUNCTION tag -- -O0-opt-attr LOCAL twins, toml-lane
+// metadata write only; C twins already LIBRARY in unzip.c/zip.c).
+// Upstream dry-runs hit only bound rows (zlib 7/60B, qrencode
+// 32/3350B, librtmp 56/6798B, paho-C 73/3408B).
 #define __NO_CTYPE 1
 #include <stdint.h>
 #include <stddef.h>

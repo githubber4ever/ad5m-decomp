@@ -36,7 +36,11 @@
  * Do not bind them here; recording needs match-lib --apply (toml
  * outside this lane). libstdc++.a dry-run this run matched only
  * the 5 already-bound rows (see lib_batch9_oss_dtors_pic.cpp),
- * none of these UpdateManager-specific instantiations. */
+ * none of these UpdateManager-specific instantiations.
+ * LIBRARY re-audit 2026-12-15: same result (libstdc++.a 5/170B
+ * already-bound, libgcc.a 0, libc_nonshared.a 5/96B sourceless);
+ * QList/std::Function/vector rows below still have no toml rows
+ * -- toml-lane match-lib --apply only, never FUNCTION here. */
 
 // ADDRESS: FIRMWAREEXE 0x00037950
 // SYMBOL: _GLOBAL__sub_I__ZN13UpdateManagerC2Ev

@@ -35,6 +35,10 @@
 // and not FUNCTION mis-tags -- promoting them needs the
 // toml-owning lane's metadata CLI write, not this TU. No
 // FUNCTION mis-tag, no new row. Probe only; do not --apply.
+// LIBRARY re-audit 2026-12-15: throw rows 0x0033a0e4/0x0033a124
+// verified kindless (size/cflags/status/similarity only, no
+// kind/file/name/note) -- toml-lane metadata CLI write needed,
+// still not FUNCTION. Archive probes hit only bound rows.
 
 namespace AlibabaCloud {
 namespace OSS {

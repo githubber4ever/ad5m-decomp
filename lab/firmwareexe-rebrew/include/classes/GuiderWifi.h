@@ -315,3 +315,5 @@ typedef char gw_assert_gw_wifi[(offsetof(GuiderWifi, m_wifi) == 0x64) ? 1 : -1];
 #endif
 
 #endif // REBREW_SCAFFOLD_GUIDERWIFI_H
+// LIBRARY re-audit 2026-12-15: Qt 4.8.6 DT_NEEDED, staged headers emit no LIBRARY rows; std::string/list weak instantiations are libstdc++ candidates (toml lane), never FUNCTION here.
+

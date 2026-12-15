@@ -17,6 +17,7 @@
 #   lab/spike-stockui/analyze.sh 2>&1 | tee analyze-output.txt
 #
 # Requires: file, readelf, strings (binutils)
+# LIBRARY re-audit 2026-12-15: spike binds no LIBRARY rows; Qt/libstdc++ attribution via rebrew match-lib (toml lane) only.
 # =============================================================================
 set -euo pipefail
 

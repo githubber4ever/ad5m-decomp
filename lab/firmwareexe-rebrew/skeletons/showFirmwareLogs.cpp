@@ -11,7 +11,12 @@
  * Unmatched below (ctor @0x00184d8c, setDescription @0x00184fb0,
  * Ui_ShowFirmwareLogs::setupUi @0x001851c0 + _GLOBAL__sub_I
  * @0x00037f4c) are this TU's -O2 Qt bodies; consolidate only
- * via rehome. */
+ * via rehome.
+ *
+ * LIBRARY re-audit 2026-12-15: D1 @0x00184ba8 has no toml row
+ * (staged unanchored in ff_batch9_moc12.cpp; do not anchor here);
+ * Qt 4.8.6 is DT_NEEDED, staged headers emit no LIBRARY rows for
+ * this TU. Archive probes hit only already-bound rows. */
 
 // ADDRESS: FIRMWAREEXE 0x00037f4c
 // SYMBOL: _GLOBAL__sub_I__ZN16ShowFirmwareLogs20instShowFirmwareLogsE

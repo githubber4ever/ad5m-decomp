@@ -43,6 +43,7 @@
 // this TU emits (e.g. 0x272440) whose toml rows are sourceless
 // verdicts (no kind/file) -- all first-party ffsdk FUNCTION or
 // sourceless, no LIBRARY mis-tag. Probe only; never --apply here.
+// LIBRARY re-audit 2026-12-15: libstdc++.a 5/170B + libgcc.a 0 + libc_nonshared.a 5/96B dry-runs hit only bound/sourceless rows; 0 mis-tags in this TU.
 
 namespace ffsdk {
 

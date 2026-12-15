@@ -294,3 +294,5 @@ typedef char pc_assert_client[(offsetof(PolarClient, m_client) == 0x100) ? 1 : -
 #endif
 
 #endif // REBREW_SCAFFOLD_POLARCLIENT_H
+// LIBRARY re-audit 2026-12-15: Qt 4.8.6 DT_NEEDED, staged headers emit no LIBRARY rows for this TU; bound bodies are first-party FUNCTION (polar_flash_client.cpp).
+

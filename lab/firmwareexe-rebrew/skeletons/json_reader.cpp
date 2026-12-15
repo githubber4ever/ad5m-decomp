@@ -25,7 +25,12 @@
  * sourceless LIBRARY candidates for match-lib --apply against
  * third_party/aliyun-oss-cpp-sdk bundled jsoncpp at the stored
  * -O0 -fPIC flags (toml lane; see jsoncpp_extra.cpp probe:
- * 52/52 OSS-namespace anchors already LIBRARY-bound). */
+ * 52/52 OSS-namespace anchors already LIBRARY-bound).
+ * LIBRARY re-audit 2026-12-15: 0x002b63a4 (and the run below)
+ * still have no toml rows; archive probes (libstdc++.a 5/170B,
+ * libgcc.a 0, libc_nonshared.a 5/96B) hit only already-bound
+ * rows. Register via match-lib --apply (toml lane) against
+ * bundled jsoncpp --offline dry-run only here. */
 
 // ADDRESS: FIRMWAREEXE 0x002b63a4
 // SYMBOL: _ZN4JsonL15codePointToUTF8Ej

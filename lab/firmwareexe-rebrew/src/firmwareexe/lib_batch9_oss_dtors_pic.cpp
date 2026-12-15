@@ -52,6 +52,9 @@
 // (10 EXACT + 235 RELOC, 12426B), every one already LIBRARY-bound
 // in rebrew-functions.toml (or a sourceless verdict twin) -- no
 // FUNCTION mis-tag, no new row; probe only, do not --apply.
+// LIBRARY re-audit 2026-12-15: libc_nonshared 5/96B still have
+// no toml rows -- match-lib --apply (toml lane) only, never
+// FUNCTION here. libstdc++.a 5/170B + libgcc.a 0 re-confirmed.
 // Bind audit 2026-12-14 (.symtab vs compiled TU): 99 of the 110
 // dtors below carry __attribute__((weak)) because stock D1 is WEAK
 // (inline-in-header upstream) while a plain out-of-line definition

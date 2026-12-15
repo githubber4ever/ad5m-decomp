@@ -13,6 +13,7 @@
 #
 # Usage:
 #   sudo lab/spike-stockui/extract.sh
+# LIBRARY re-audit 2026-12-15: spike binds no LIBRARY rows; Qt/libstdc++ attribution via rebrew match-lib (toml lane) only.
 #   (sudo needed for loop mount of stock-rootfs.ext4)
 #
 # Output:

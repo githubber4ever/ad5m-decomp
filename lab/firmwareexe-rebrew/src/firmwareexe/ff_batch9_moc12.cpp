@@ -46,6 +46,15 @@
 // libgcc.a 0) and upstream flag-grid probes (zlib/qrencode/rtmp/
 // tinyxml2/paho-C) hit only already-recorded LIBRARY rows --
 // 0 rows for this TU, 0 mis-tag risk realized.
+// LIBRARY re-audit 2026-12-15 (this lane): same probes re-run
+// dry-run -- libstdc++.a 5/170B + libgcc.a 0 (correct path
+// lib/gcc/arm-linux-gnueabi/4.9.4/libgcc.a) hit only
+// already-recorded LIBRARY rows; libc_nonshared.a 5/96B
+// sourceless (see lib_batch9_oss_dtors_pic.cpp) has no row here.
+// Staged D1 copies below carry no ADDRESS anchor (0x000d04e8/
+// 0x00184ba8/0x0015ca28 have no toml rows; anchoring them made
+// `rebrew test` emit LINT Invalid SIZE + SKIP -- removed, TU now
+// reports only the 2 bound WeightAdjust rows RELOC+EXACT).
 
 #include <stddef.h>
 
@@ -314,24 +323,27 @@ public:
     static PolarConfig *instPolarConfig;
     virtual ~PolarConfig();
 };
-// ADDRESS: FIRMWAREEXE 0x000d04e8
-// SYMBOL: _ZN13ConfirmDialogD1Ev
+// Staged copy (no ADDRESS anchor): ConfirmDialog D1
+// 0x000d04e8 _ZN13ConfirmDialogD1Ev -- toml lane must register
+// SIZE/cflags before anchoring (see header note above).
 ConfirmDialog::~ConfirmDialog()
 {
     qDebug() << "../source/dialog/confirmDialog.cpp" << "~ConfirmDialog";
     delete ui;
     instConfirmDialog = 0;
 }
-// ADDRESS: FIRMWAREEXE 0x00184ba8
-// SYMBOL: _ZN16ShowFirmwareLogsD1Ev
+// Staged copy (no ADDRESS anchor): ShowFirmwareLogs D1
+// 0x00184ba8 _ZN16ShowFirmwareLogsD1Ev -- toml lane must register
+// SIZE/cflags before anchoring (see header note above).
 ShowFirmwareLogs::~ShowFirmwareLogs()
 {
     qDebug() << "../source/dialog/showFirmwareLogs.cpp" << "~ShowFirmwareLogs";
     delete ui;
     instShowFirmwareLogs = 0;
 }
-// ADDRESS: FIRMWAREEXE 0x0015ca28
-// SYMBOL: _ZN11PolarConfigD1Ev
+// Staged copy (no ADDRESS anchor): PolarConfig D1
+// 0x0015ca28 _ZN11PolarConfigD1Ev -- toml lane must register
+// SIZE/cflags before anchoring (see header note above).
 PolarConfig::~PolarConfig()
 {
     qDebug() << "../source/UI/polarConfig.cpp" << "~PolarConfig";
