@@ -3,14 +3,40 @@ import hashlib
 import importlib.util
 import json
 import struct
+import subprocess
 import tempfile
 from unittest.mock import patch
 from pathlib import Path
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-BUILD = ROOT / 'build/stock-optee-arisc-wakeup/source-b'
-STOCK = ROOT / 'build/stock-toc-reconstruction/optee.reference.bin'
+
+
+def _primary_root():
+    # Worktrees share recorded builds via primary checkout
+    # (cf. tools/link-worktree-build.py, test_stock_optee_memory_bounds).
+    try:
+        common = subprocess.check_output(
+            ['git', 'rev-parse', '--git-common-dir'], cwd=ROOT, text=True,
+            stderr=subprocess.DEVNULL, timeout=10).strip()
+    except (subprocess.CalledProcessError, FileNotFoundError,
+            subprocess.TimeoutExpired, OSError):
+        return None
+    if not common:
+        return None
+    common_path = Path(common)
+    if not common_path.is_absolute():
+        common_path = ROOT / common_path
+    primary = common_path.resolve().parent
+    return primary if (primary != ROOT and (
+        primary / 'build/stock-optee-arisc-wakeup/source-b/build/core/tee.elf'
+    ).exists()) else None
+
+
+_PRIMARY = _primary_root()
+_BUILD_ROOT = _PRIMARY if _PRIMARY else ROOT
+BUILD = _BUILD_ROOT / 'build/stock-optee-arisc-wakeup/source-b'
+STOCK = _BUILD_ROOT / 'build/stock-toc-reconstruction/optee.reference.bin'
 IMAGE_BASE = 0x41b00000
 # Stock file offset = VA - IMAGE_BASE (header word at offset 44 in
 # tools/build/build-stock-optee.sh).

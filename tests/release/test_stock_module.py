@@ -51,7 +51,13 @@ def _find_assembler():
     if env:
         found = shutil.which(env + 'as')
         if found:
-            return Path(found)
+            # Resolve to absolute so skipUnless(ASSEMBLER.is_file())
+            # holds regardless of cwd (shutil.which returns the
+            # env-relative path verbatim for slash prefixes).
+            return Path(found) if Path(found).is_absolute() else (REPO / found).resolve()
+        env_path = Path(env + 'as')
+        if env_path.is_file():
+            return env_path if env_path.is_absolute() else (REPO / env_path).resolve()
     found = next((p for p in _ASSEMBLER_CANDIDATES if p.is_file()), None)
     if found is not None:
         return found
