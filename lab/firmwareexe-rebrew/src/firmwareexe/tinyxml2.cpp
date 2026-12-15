@@ -914,19 +914,37 @@ typedef char XMLDocumentAttributePoolPin[__builtin_offsetof(XMLDocument, _attrib
 typedef char XMLDocumentTextPoolPin[__builtin_offsetof(XMLDocument, _textPool) == 0x128 ? 1 : -1];
 typedef char XMLDocumentCommentPoolPin[__builtin_offsetof(XMLDocument, _nodePool52) == 0x174 ? 1 : -1];
 typedef char MemPoolTSizePin[sizeof(MemPoolT<60>) == 76 ? 1 : -1];
+typedef char MemPoolT40SizePin[sizeof(MemPoolT<40>) == 76 ? 1 : -1];
+typedef char MemPoolT56SizePin[sizeof(MemPoolT<56>) == 76 ? 1 : -1];
+typedef char MemPoolT52SizePin[sizeof(MemPoolT<52>) == 76 ? 1 : -1];
 // MemPoolT internal members stay private (upstream tinyxml2.h
 // private: _blockPtrs/_root/_currentAllocs/_nAllocs/_maxAllocs/
 // _nUntracked), so __builtin_offsetof cannot pin them from TU
 // scope without widening access (which would diverge from the
 // upstream declaration this TU mirrors). Their layout is pinned
-// transitively: sizeof(MemPoolT<60>)==76 above plus the four
-// XMLDocument pool offsets (+0x90/+0xdc/+0x128/+0x174, stride 76)
-// leave no room for an internal reorder that keeps those strides.
+// transitively: all four sizeof(MemPoolT<N>)==76 pins above plus
+// the four XMLDocument pool offsets (+0x90/+0xdc/+0x128/+0x174,
+// stride 76) leave no room for an internal reorder that keeps
+// those strides. Binary proof for the shared tail: every
+// MemPoolT<N> ctor (60 @0x34ee58, 40 @0x34ef1c, 56 @0x34efe0,
+// 52 @0x34f0a4) calls DynArray<Block*,10> ctor at this+4 then
+// zeroes +0x38 (_root), +0x3c (_currentAllocs), +0x40 (_nAllocs),
+// +0x44 (_maxAllocs), +0x48 (_nUntracked); MemPoolT<60>::Alloc
+// @0x34f684 loads/stores _root at +0x38 and the counters at
+// +0x3c/+0x40/+0x44/+0x48 identically.
 typedef char DynArraySizePin[sizeof(DynArray<XMLNode *, 10>) == 52 ? 1 : -1];
 typedef char DynArrayMemPin[__builtin_offsetof(DynArray<XMLNode *, 10>, _mem) == 0 ? 1 : -1];
 typedef char DynArrayPoolPin[__builtin_offsetof(DynArray<XMLNode *, 10>, _pool) == 4 ? 1 : -1];
 typedef char DynArrayAllocatedPin[__builtin_offsetof(DynArray<XMLNode *, 10>, _allocated) == 44 ? 1 : -1];
 typedef char DynArraySizeFieldPin[__builtin_offsetof(DynArray<XMLNode *, 10>, _size) == 48 ? 1 : -1];
+// Same DynArray layout for the MemPoolT block-pointer arrays
+// (ctor @0x34f780 for <60>: _mem=this+4, _allocated=10 at +44,
+// _size=0 at +48; identical shape in the 40/56/52 instantiations).
+typedef char DynBlockArraySizePin[sizeof(DynArray<MemPoolT<60>::Block *, 10>) == 52 ? 1 : -1];
+typedef char DynBlockArrayMemPin[__builtin_offsetof(DynArray<MemPoolT<60>::Block *, 10>, _mem) == 0 ? 1 : -1];
+typedef char DynBlockArrayPoolPin[__builtin_offsetof(DynArray<MemPoolT<60>::Block *, 10>, _pool) == 4 ? 1 : -1];
+typedef char DynBlockArrayAllocatedPin[__builtin_offsetof(DynArray<MemPoolT<60>::Block *, 10>, _allocated) == 44 ? 1 : -1];
+typedef char DynBlockArraySizeFieldPin[__builtin_offsetof(DynArray<MemPoolT<60>::Block *, 10>, _size) == 48 ? 1 : -1];
 #if defined(__clang__)
 #pragma clang diagnostic pop
 #elif defined(__GNUC__)
