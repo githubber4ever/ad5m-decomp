@@ -1217,12 +1217,14 @@ void CustomTemp::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, 
 void _ct_seed_caller(QObject *_o, QMetaObject::Call _c, int _id, void **_a) { CustomTemp::qt_static_metacall(_o, _c, _id, _a); }
 
 // ADDRESS: FIRMWAREEXE 0x000756c8
+// SYMBOL: _ZN8Settings22initSettingMaualWidgetEv
 void Settings::initSettingMaualWidget()
 {
     m_cameraWidgetInited = false;
 }
 
 // ADDRESS: FIRMWAREEXE 0x000756d0
+// SYMBOL: _ZN8Settings24initSettingNetworkWidgetEv
 void Settings::initSettingNetworkWidget()
 {
     m_cameraWidgetInited = false;
@@ -1310,6 +1312,7 @@ void Settings::initSettingCameraWidget()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00075ef0
+// SYMBOL: _ZN8Settings15showNetworkWifiEv
 void Settings::showNetworkWifi()
 {
     if (NetworkEth::instNetworkEth) { NetworkEth::instNetworkEth->close(); NetworkEth::instNetworkEth = 0; }
@@ -1324,12 +1327,14 @@ void Settings::showNetworkWifi()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00075f84
+// SYMBOL: _ZN8Settings15showNetworkNoneEv
 void Settings::showNetworkNone()
 {
     showNetworkWifi();
 }
 
 // ADDRESS: FIRMWAREEXE 0x00075f88
+// SYMBOL: _ZN8Settings14showNetworkEthEv
 void Settings::showNetworkEth()
 {
     if (NetworkWifi::instNetworkWifi) { NetworkWifi::instNetworkWifi->close(); NetworkWifi::instNetworkWifi = 0; }
@@ -1344,6 +1349,7 @@ void Settings::showNetworkEth()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0007601c
+// SYMBOL: _ZN8Settings18showNetworkHotspotEv
 void Settings::showNetworkHotspot()
 {
     if (NetworkWifi::instNetworkWifi) { NetworkWifi::instNetworkWifi->close(); NetworkWifi::instNetworkWifi = 0; }
@@ -1358,6 +1364,7 @@ void Settings::showNetworkHotspot()
 }
 
 // ADDRESS: FIRMWAREEXE 0x000760b0
+// SYMBOL: _ZN8Settings17showNetworkStaticEv
 void Settings::showNetworkStatic()
 {
     if (NetworkWifi::instNetworkWifi) { NetworkWifi::instNetworkWifi->close(); NetworkWifi::instNetworkWifi = 0; }
@@ -1372,6 +1379,7 @@ void Settings::showNetworkStatic()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00076144
+// SYMBOL: _ZN8Settings17on_btnApp_clickedEv
 void Settings::on_btnApp_clicked()
 {
     if (PolarConfig::instPolarConfig) {
@@ -1385,6 +1393,7 @@ void Settings::on_btnApp_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00076170
+// SYMBOL: _ZN8Settings14showFlashCloudEv
 void Settings::showFlashCloud()
 {
     if (PolarConfig::instPolarConfig) {
@@ -1399,6 +1408,7 @@ void Settings::showFlashCloud()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0007634c
+// SYMBOL: _ZN8Settings18showPrinterOsCloudEv
 void Settings::showPrinterOsCloud()
 {
     if (FlashConfig::instFlashConfig) {
@@ -1413,6 +1423,7 @@ void Settings::showPrinterOsCloud()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00076528
+// SYMBOL: _ZN8Settings22initSettingCloudWidgetEv
 void Settings::initSettingCloudWidget()
 {
     m_cameraWidgetInited = false;
@@ -1426,12 +1437,14 @@ void Settings::initSettingCloudWidget()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00076998
+// SYMBOL: _ZN8Settings14goHomeFinishedEv
 void Settings::goHomeFinished()
 {
     sig_homeFinished();
 }
 
 // ADDRESS: FIRMWAREEXE 0x000781d4
+// SYMBOL: _ZN8Settings15showNetworkModeEv
 void Settings::showNetworkMode()
 {
     if (NetworkWifi::instNetworkWifi) { NetworkWifi::instNetworkWifi->close(); NetworkWifi::instNetworkWifi = 0; }
@@ -1456,6 +1469,7 @@ void Settings::showNetworkMode()
 // (no kind/file/symbol) until a binding-owned lane rehomes it.
 
 // ADDRESS: FIRMWAREEXE 0x00078f3c
+// SYMBOL: _ZN8Settings15closeWaitDialogEv
 void Settings::closeWaitDialog()
 {
     if (WaitMovieDialog::instWaitMovieDialog) {
@@ -1465,18 +1479,21 @@ void Settings::closeWaitDialog()
 }
 
 // ADDRESS: FIRMWAREEXE 0x00079034
+// SYMBOL: _ZN8Settings23on_cameraSwitch_clickedEv
 void Settings::on_cameraSwitch_clicked()
 {
     on_camera_clicked();
 }
 
 // ADDRESS: FIRMWAREEXE 0x000792fc
+// SYMBOL: _ZN8Settings22on_videoSwitch_clickedEv
 void Settings::on_videoSwitch_clicked()
 {
     on_video_clicked();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0007b248
+// SYMBOL: _ZN8Settings21on_zAutoAgain_clickedEv
 void Settings::on_zAutoAgain_clicked()
 {
     setCalibratonButtonEnable(false, true);
@@ -1484,46 +1501,54 @@ void Settings::on_zAutoAgain_clicked()
 }
 
 // ADDRESS: FIRMWAREEXE 0x0007b608
+// SYMBOL: _ZN8Settings12doRecommendXEv
 void Settings::doRecommendX()
 {
 }
 
 // ADDRESS: FIRMWAREEXE 0x0007b60c
+// SYMBOL: _ZN8Settings12doRecommendYEv
 void Settings::doRecommendY()
 {
 }
 
 // ADDRESS: FIRMWAREEXE 0x0007bd9c
+// SYMBOL: _ZN8Settings17on_boxPid_clickedEv
 void Settings::on_boxPid_clicked()
 {
     on_btnBoxPid_clicked();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0007bda0
+// SYMBOL: _ZN8Settings23on_boxVitration_clickedEv
 void Settings::on_boxVitration_clicked()
 {
     on_btnBoxVitration_clicked();
 }
 
 // ADDRESS: FIRMWAREEXE 0x0007bda4
+// SYMBOL: _ZN8Settings19on_boxLevel_clickedEv
 void Settings::on_boxLevel_clicked()
 {
     on_btnBoxLevel_clicked();
 }
 
 // ADDRESS: FIRMWAREEXE 0x00267cdc
+// SYMBOL: _ZNK8Settings10metaObjectEv
 const QMetaObject *Settings::metaObject() const
 {
     return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00267cf0
+// SYMBOL: _ZN8Settings16sig_homeFinishedEv
 void Settings::sig_homeFinished()
 {
     QMetaObject::activate(this, &staticMetaObject, 0, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00267d00
+// SYMBOL: _ZN8Settings25sig_doAutoCalibrationMeshE7QString
 void Settings::sig_doAutoCalibrationMesh(QString _t1)
 {
     void *_a[] = { 0, static_cast<void*>(&_t1) };
@@ -1531,6 +1556,7 @@ void Settings::sig_doAutoCalibrationMesh(QString _t1)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00267d20
+// SYMBOL: _ZN8Settings25setMainWindowButtonEnableEbbbbbb
 void Settings::setMainWindowButtonEnable(bool _t1, bool _t2, bool _t3, bool _t4, bool _t5, bool _t6)
 {
     void *_a[] = {
@@ -1546,36 +1572,42 @@ void Settings::setMainWindowButtonEnable(bool _t1, bool _t2, bool _t3, bool _t4,
 }
 
 // ADDRESS: FIRMWAREEXE 0x002680d4
+// SYMBOL: _ZN8Settings14sig_recommendXEv
 void Settings::sig_recommendX()
 {
     QMetaObject::activate(this, &staticMetaObject, 3, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002680e4
+// SYMBOL: _ZN8Settings14sig_recommendYEv
 void Settings::sig_recommendY()
 {
     QMetaObject::activate(this, &staticMetaObject, 4, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002680f4
+// SYMBOL: _ZN8Settings17sig_shapeCompleteEv
 void Settings::sig_shapeComplete()
 {
     QMetaObject::activate(this, &staticMetaObject, 5, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00268104
+// SYMBOL: _ZN8Settings15sig_PidCompleteEv
 void Settings::sig_PidComplete()
 {
     QMetaObject::activate(this, &staticMetaObject, 6, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00268114
+// SYMBOL: _ZN8Settings11sig_saveCfgEv
 void Settings::sig_saveCfg()
 {
     QMetaObject::activate(this, &staticMetaObject, 7, 0);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00268150
+// SYMBOL: _ZN8Settings11qt_metacallEN11QMetaObject4CallEiPPv
 int Settings::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);

@@ -25,6 +25,12 @@
 // (0x0026af2c / 0x002701c8) and are proven RELOC (`--no-promote`,
 // 140/170B) under this TU's cflags, without perturbing
 // SetTempDialog .part.0 numbering (first-position block above).
+// Consolidation re-verified 2026-12-15 (rebrew 6.154.0): 47/47
+// anchors EXACT+RELOC; both metacalls RELOC-NORMALIZED MATCH via
+// explicit --va/--size/--symbol tests. `source rehome` refuses
+// them ("no function row" -- verdict-only rows) and `source
+// binding rebind` refuses this .cpp ("outside the target/shared
+// source discovery roots"), so file= stays with the toml lane.
 #if defined(__has_include) && __has_include(<QtCore/QObject>) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtGui/QDialog>) && __has_include(<QtGui/QApplication>)
 #include <QtCore/QObject>
 #include <QtCore/QMetaObject>
