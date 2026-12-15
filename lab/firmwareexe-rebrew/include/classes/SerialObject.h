@@ -154,6 +154,14 @@ public:
     void getVSInfoFilament(VirtualSdcardInfo &out); // @0x000b6670
     void setCurrentPrintFilamentLength(float len); // @0x000b66b4
     float getCurrentPrintFilamentLength(); // @0x000b66d0
+    // TU provenance (consolidation, re-verified 2026-12-15): STT_FILE
+    // SerialObject.cpp -> serialobject.cpp, all -O2 (31 movable + 36
+    // already-home per cpp_elf_import.py consolidate); already-home
+    // bodies stay in serial_object.cpp, movable in
+    // ff_batch11_serial_app.cpp/ff_batch11_qt_core.cpp/ff_batch7_app.cpp
+    // et al. until .cpp rehome preserves qualified names (see
+    // ff_batch7_app.cpp). moc_SerialObject/moc_serial_object stay
+    // separate. No move taken.
     void setHomedStatus(std::string status); // @0x000b66ec (ff_batch7_app.cpp bound)
     bool getHomedStatus(); // @0x000b672c
     void apiClientClose(); // @0x000b6748

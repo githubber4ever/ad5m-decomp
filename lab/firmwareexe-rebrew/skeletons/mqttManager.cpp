@@ -19,7 +19,17 @@
  * m_client+0x08, m_mqttCnt+0x0c (getMqttCntStatus @0x3d660 ldr
  * [this+0x0c]), bools+0x10/+0x11/+0x12, 10 std::string +0x14..+0x3c
  * (7 logged in setRegInfo @0x3e488; +0x30/+0x34/+0x38 copied only,
- * offset names retained), QMutex+0x3c/+0x40, sizeof 0x44. */
+ * offset names retained), QMutex+0x3c/+0x40, sizeof 0x44.
+ * Consolidation re-verified 2026-12-15 (cpp_elf_import.py consolidate,
+ * rebrew 6.154.0): STT_FILE mqttManager.cpp -> mqttmanager.cpp is
+ * MIXED -O2/-O3 ({-O2: 22, -O3: 8}; 10 movable + 5 already-home,
+ * conflicted) -- split by flag group before any move; never merge
+ * with -O0 paho/libstdc++ TUs. Movable D0 @0x3e474 stays in
+ * ff_batch7_dtors.cpp, -O3 set 0x42fd8..0x4303c in
+ * lib_batch8_mqttpp.cpp, MqttMgrRegInfo dtor @0x434e8 in
+ * ff_batch9_struct_dtors.cpp. The 40 funcs below have no toml row
+ * and no src anchor (verified 2026-12-15); moc_mqttManager stays
+ * separate. No body moved. */
 
 // ADDRESS: FIRMWAREEXE 0x0003585c
 // SYMBOL: _GLOBAL__sub_I__ZN11MqttManagerC2EP7QObject

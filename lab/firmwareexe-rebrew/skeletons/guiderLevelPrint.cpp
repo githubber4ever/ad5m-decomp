@@ -5,7 +5,17 @@
  * m_cnt1+0x148, m_cnt2+0x14c, m_timer+0x150, m_remainTime+0x154,
  * m_levelingFlag158+0x158, bytes+0x15c/+0x15d, word+0x160,
  * byte+0x164, sizeof 0x168 (tail offset names retained: no meta/
- * UI name evidences +0x15c/+0x15d/+0x160/+0x164). */
+ * UI name evidences +0x15c/+0x15d/+0x160/+0x164).
+ * Consolidation re-verified 2026-12-15 (cpp_elf_import.py consolidate,
+ * rebrew 6.154.0): STT_FILE guiderLevelPrint.cpp -> guiderlevelprint.cpp,
+ * all -O2 (15 movable + 6 already-home); no -O0/-O2 mix. Movable VAs
+ * stay in ff_batch11_dialogs.cpp (doStartLeveling @0x1901a8 etc.),
+ * ff_batch8_ui_dialogs.cpp, ff_batch7_controllers.cpp,
+ * ff_batch9_qwidget_thunks.cpp, ff_batch7_dtors.cpp -- cross-file
+ * rehome remains blocked by the .cpp rebind refusal documented in
+ * ff_batch7_app.cpp/ff_batch9_final_o2.cpp, so no body moves here.
+ * The 13 funcs below have no toml row and no src anchor (verified
+ * 2026-12-15); moc TU stays separate (moc_guiderLevelPrint). */
 
 // ADDRESS: FIRMWAREEXE 0x0003820c
 // SYMBOL: _GLOBAL__sub_I__ZN16GuiderLevelPrint20instGuiderLevelPrintE

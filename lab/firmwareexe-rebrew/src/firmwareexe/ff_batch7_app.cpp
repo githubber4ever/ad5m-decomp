@@ -741,6 +741,12 @@ void MoreInfo::on_pidStart_clicked()
 }
 
 // --- SerialObject (SerialObject.cpp) ---
+// STT_FILE provenance (consolidation, re-verified 2026-12-15):
+// cpp_elf_import.py consolidate maps SerialObject.cpp ->
+// serialobject.cpp, all -O2 (31 movable + 36 already-home in
+// serial_object.cpp). This body (sole SerialObject row bound in
+// this TU) stays here until .cpp rehome preserves qualified names
+// (blocker above); moc_SerialObject stays in moc_serial_object.cpp.
 // ADDRESS: FIRMWAREEXE 0x000b66ec
 // SYMBOL: _ZN12SerialObject14setHomedStatusESs
 void SerialObject::setHomedStatus(std::string status)

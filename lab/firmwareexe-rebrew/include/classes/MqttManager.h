@@ -75,6 +75,16 @@ public:
     // .rodata, _ZTVN11MqttManager12MqttCallbackE @0x398320 32B .rodata
     // (slots D1/D0/connected/connection_lost/message_arrived/
     // delivery_complete; connected not overridden, cf. ff_batch7_extra.cpp).
+    // TU provenance (consolidation, re-verified 2026-12-15):
+    // STT_FILE mqttManager.cpp -> mqttmanager.cpp is MIXED -O2/-O3
+    // ({-O2: 22, -O3: 8} per cpp_elf_import.py consolidate, 10 movable
+    // + 5 already-home, conflicted) -- split by flag group before any
+    // move; never merge with -O0 paho/libstdc++ TUs. Movable first-party
+    // D0 @0x3e474 stays in ff_batch7_dtors.cpp; the -O3 movable set
+    // (0x42fd8..0x4303c) stays in lib_batch8_mqttpp.cpp; MqttMgrRegInfo
+    // dtor @0x434e8 stays in ff_batch9_struct_dtors.cpp. Unmatched
+    // first-party members below stay in skeletons/mqttManager.cpp;
+    // moc TU stays separate (moc_mqttManager.cpp). No move taken.
     class MqttCallback;
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sigMqttConnected()

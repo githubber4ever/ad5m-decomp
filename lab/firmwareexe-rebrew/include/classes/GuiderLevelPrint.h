@@ -51,6 +51,15 @@ public:
     void sig_recommendY(); // @0x0026d6fc
     void sig_shapeComplete(); // @0x0026d70c
     void sig_saveCfg(); // @0x0026d71c
+    // TU provenance (consolidation, re-verified 2026-12-15): STT_FILE
+    // guiderLevelPrint.cpp -> guiderlevelprint.cpp, all -O2 (15 movable
+    // + 6 already-home per cpp_elf_import.py consolidate); movable
+    // bodies stay in ff_batch11_dialogs.cpp/ff_batch8_ui_dialogs.cpp/
+    // ff_batch7_controllers.cpp/ff_batch9_qwidget_thunks.cpp/
+    // ff_batch7_dtors.cpp until .cpp rehome preserves qualified names
+    // (see ff_batch7_app.cpp). moc_guiderLevelPrint stays separate.
+    // Unmatched 13 (no toml row/src anchor) stay in
+    // skeletons/guiderLevelPrint.cpp; doRemainTime @0x190c38 first.
     void doStartLeveling(); // @0x001901a8 (ff_batch11_dialogs.cpp)
     void doZCalibrationShowUI(); // @0x00190538
     void preAutoCalibration(); // @0x001906e4
