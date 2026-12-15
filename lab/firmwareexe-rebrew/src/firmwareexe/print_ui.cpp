@@ -277,21 +277,49 @@ public:
 };
 
 #ifdef PRINT_QT_STUBS
-// Qt 4.8.6 ref/deref via __atomic relaxed fetch builtins (no inline
-// asm in this TU): Linaro 4.9.4 expands them to the same ldrex/
-// add/strex/teq loop as qatomic_armv6.h (adds/subs narrow forms;
-// stock bodies still RELOC-match). Do not switch to __sync_*:
-// those add a `dmb sy` around the loop.
+// Qt 4.8.6 qatomic_armv6.h QBasicAtomicInt::ref/deref (no dmb), the
+// stock wide ldrex/add.w/strex/teq loop (cf. ff_batch9_moc22.cpp /
+// settings_ui.cpp stubs): __atomic_*_fetch emits narrow adds/subs/
+// cmp here (276B vs stock 296B for filamentTotalCount), so the
+// wide loop stays despite the zero-asm preference.
 struct QBasicAtomicInt {
-    volatile int _v;
-    bool ref() __attribute__((always_inline)) {
-        return __atomic_add_fetch(&_v, 1, __ATOMIC_RELAXED) != 0;
-    }
-    bool deref() __attribute__((always_inline)) {
-        return __atomic_sub_fetch(&_v, 1, __ATOMIC_RELAXED) != 0;
-    }
-    operator int() const { return _v; }
+    int _q_value;
+    inline bool ref();
+    inline bool deref();
+    operator int() const { return _q_value; }
 };
+inline bool QBasicAtomicInt::ref() {
+    register int newValue;
+    register int result;
+    asm volatile("0:\n"
+                 "ldrex %[newValue], [%[_q_value]]\n"
+                 "add %[newValue], %[newValue], #1\n"
+                 "strex %[result], %[newValue], [%[_q_value]]\n"
+                 "teq %[result], #0\n"
+                 "bne 0b\n"
+                 : [newValue] "=&r" (newValue),
+                   [result] "=&r" (result),
+                   "+m" (_q_value)
+                 : [_q_value] "r" (&_q_value)
+                 : "cc", "memory");
+    return newValue != 0;
+}
+inline bool QBasicAtomicInt::deref() {
+    register int newValue;
+    register int result;
+    asm volatile("0:\n"
+                 "ldrex %[newValue], [%[_q_value]]\n"
+                 "sub %[newValue], %[newValue], #1\n"
+                 "strex %[result], %[newValue], [%[_q_value]]\n"
+                 "teq %[result], #0\n"
+                 "bne 0b\n"
+                 : [newValue] "=&r" (newValue),
+                   [result] "=&r" (result),
+                   "+m" (_q_value)
+                 : [_q_value] "r" (&_q_value)
+                 : "cc", "memory");
+    return newValue != 0;
+}
 void qFree(void *ptr);
 class QByteArray;
 class QString {
