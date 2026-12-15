@@ -133,7 +133,10 @@ public:
     // caller new #24 @0x8c2b4 proves sizeof 0x18 with ui at +0x14).
     Ui::ClearFilament *ui;
 };
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
 typedef char clearfilament_assert_size[(sizeof(ClearFilament) == 0x18) ? 1 : -1];
 typedef char clearfilament_assert_ui[(offsetof(ClearFilament, ui) == 0x14) ? 1 : -1];
+#pragma GCC diagnostic pop
 
 #endif // REBREW_SCAFFOLD_CLEARFILAMENT_H

@@ -250,8 +250,11 @@ public:
     void downloadLatestVersion();
     int checkUpdateFromUpdateSever();
 };
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
 typedef char updatemanager_assert_packets[(offsetof(UpdateManager, m_packets) == 0x08) ? 1 : -1];
 typedef char updatemanager_assert_checkparam[(offsetof(UpdateManager, m_checkParam) == 0x30) ? 1 : -1];
 typedef char updatemanager_assert_progress[(offsetof(UpdateManager, m_progress) == 0xd8) ? 1 : -1];
+#pragma GCC diagnostic pop
 
 #endif // REBREW_SCAFFOLD_UPDATEMANAGER_H

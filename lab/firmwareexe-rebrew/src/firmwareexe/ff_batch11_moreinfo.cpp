@@ -175,78 +175,13 @@ public:
 
 GetConfigFile *getConfigFile();
 
-// WaitMovieDialog declaration block below is a MoreInfo-section
-// helper, not a separate TU: its only uses in this file are
-// on_Home_clicked's instWaitMovieDialog new/show/close in the
-// MoreInfo bodies (VA 0x0008fc5e area). The class's own bodies
-// live in ff_batch11_qt_core.cpp (ctor/D1 TU); do not split this
-// declaration into that TU or a new file without file= rebinding.
-// Stock base is QDialog: _ZTI15WaitMovieDialog -> _ZTI7QDialog and
-// _ZN15WaitMovieDialog16staticMetaObjectE @0x3d89d8 (16B, .rodata)
-// superdata -> _ZN7QDialog16staticMetaObjectE @0x6a14c8 (.bss).
-// QWidget was wrong.
-// Ui::WaitMovieDialog view (ff_batch7_ui.cpp UiShowMessage8:
-// pad_00[0x08], QLabel *showMessage @ui+0x08 "showMessage" from
-// ctor-inlined setupUi @0xd2320, setLabelText @0xd2128 ldr [ui,#8]).
-// Typed here (was void*): no member dereferenced in this TU, so
-// codegen unchanged; sizeof/offset identical (one pointer).
-struct UiWaitMovieDialog {
-    // +0x00 widget, +0x04 label, +0x08 showMessage per ctor-inlined
-    // setupUi @0xd2320 (ff_batch7_ui.cpp UiShowMessage8); typed here,
-    // offsets unchanged (pointer-sized slots only).
-    QWidget *widget;        // ui+0x00 "widget"
-    QLabel *label;          // ui+0x04 "label" (ff_batch7_ui.cpp)
-    QLabel *showMessage;    // ui+0x08 "showMessage"
-};
-class QMovie;
-// Tail below is the ctor-evident layout of ff_batch11_qt_core.cpp
-// (WaitMovieDialog ctor @0xd2320: ui str [r4,#0x14]; m_movie
-// QMovie* str [r4,#0x18] @0xd2866, then QLabel::setMovie([ui,#4],
-// m_movie) @0xd28a6 + QMovie::start(m_movie) @0xd28ac; m_msg
-// QString str shared_null [r4,#0x1c] @0xd2354; six strb-0 bools
-// [r4,#0x20..0x25] @0xd28d0-0xd28e6; WaitMovieDialog D1 @0xd2130
-// does atomic dec on [this,#0x1c] @0xd2258 = QString refcount).
-// QString is 1 word here (QtCore/QString), so the tail totals
-// 0x28 exactly as on_Home_clicked @0x8fc5e movs #0x28 requires
-// (verified by rebrew test on this TU; the former pad_18 view
-// hid m_movie/m_msg and the six bool slots).
-class WaitMovieDialog : public QDialog {
-public:
-    UiWaitMovieDialog *ui; // +0x14
-    QMovie *m_movie;       // +0x18
-    QString m_msg;         // +0x1c
-    // Six bool flags zeroed by ctor @0xd28d0..0xd28e6 (strb.w r3,#32..37);
-    // no getter/setter/slot or qt_meta entry names them for
-    // WaitMovieDialog (0 signals, 0 slots: qt_meta_data_WaitMovieDialog
-    // @0x3d89fc 60B header methodCount=0/signalCount=0, stringdata
-    // @0x3d89e8 17B class-name only, no on_close_clicked symbol), so keep
-    // positional field_0xNN names per review evidence rule (all twin
-    // TUs spell them identically).
-    bool field_0x20;       // +0x20 (ctor strb 0 @0xd28d0; unnamed in binary)
-    bool field_0x21;       // +0x21 (ctor strb 0 @0xd28d6; unnamed in binary)
-    bool field_0x22;       // +0x22 (ctor strb 0 @0xd28de; unnamed in binary)
-    bool field_0x23;       // +0x23 (ctor strb 0 @0xd28da; unnamed in binary)
-    bool field_0x24;       // +0x24 (ctor strb 0 @0xd28e2; unnamed in binary)
-    bool field_0x25;       // +0x25 (ctor strb 0 @0xd28e6; unnamed in binary)
-    uint8_t pad_26[0x28 - 0x26]; // +0x26..+0x27
-    // _ZN15WaitMovieDialog16staticMetaObjectE @0x003d89d8 (16B .rodata;
-    // used only via metaObject()/qt_metacall in moc TUs) and its
-    // extra-data _ZN15WaitMovieDialog25staticMetaObjectExtraDataE
-    // @0x003d8b60, 8B OBJECT GLOBAL HIDDEN .rodata sec15
-    // = {0, qt_static_metacall @0x00269ac5} (SMO word3; real Qt 4.8.6
-    // QMetaObjectExtraData type as in MoreInfo.h). Decl-only here.
-    static const QMetaObject staticMetaObject;
-    struct QMetaObjectExtraData {
-        const QMetaObject **objects;
-        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
-    };
-    static const QMetaObjectExtraData staticMetaObjectExtraData;
-    static WaitMovieDialog *instWaitMovieDialog;
-    WaitMovieDialog(QString msg, QWidget *parent = 0);
-};
-// Size pin (alloc movs #40 @0x8fc5e new site; same assert as
-// settings_ui.cpp/ff_batch10_ui_core.cpp copies); emits no code.
-typedef char WaitMovieDialog_size_must_be_0x28[sizeof(WaitMovieDialog) == 0x28 ? 1 : -1];
+// Canonical header (include/classes/WaitMovieDialog.h): identical
+// offsets/types (ui +0x14 UiWaitMovieDialog*, m_movie +0x18 QMovie*,
+// m_msg +0x1c QString, field_0x20..0x25 bools, pad_26, sizeof 0x28;
+// ctor @0xd2320 evidence in header). Replaces the former local
+// duplicate declaration (same spelling ff_batch11_qt_core.cpp);
+// only on_Home_clicked new/show/close uses it here.
+#include "../../include/classes/WaitMovieDialog.h"
 
 // ============================================================
 // MoreInfo section (moreInfo.cpp, VA 0x0008cbc4-0x00091288, -O2 Qt)
@@ -1218,96 +1153,13 @@ struct MachineInfo {
 };
 } // namespace Ui
 
-// Stock base is QDialog: _ZTI11MachineInfo @0x3e2ae0 (12B .rodata) ->
-// _ZTI7QDialog @0x6a17f0, _ZTV11MachineInfo @0x3e2af0 (264B .rodata),
-// staticMetaObject _ZN11MachineInfo16staticMetaObjectE @0x3e1c28
-// (16B .rodata: {super _ZN7QDialog16staticMetaObjectE @0x6a14c8,
-// stringdata _ZL30qt_meta_stringdata_MachineInfo @0x3e1c38 (1996B),
-// data _ZL24qt_meta_data_MachineInfo @0x3e2404 (1740B)}).
-// qt_meta_data_MachineInfo header: word4 methodCount=84, word5
-// methodsOffset=14, word13 signalCount=5 (method flags 0x05 for
-// indices 0-4 sig_copySuccessful/sig_copyFailed/sig_uploadSuccessful/
-// sig_uploadFailed/translationLabel, 0x08 slots from index 5;
-// indices 0-4 declared below, bodies in moc TU, none called here).
-class MachineInfo : public QDialog {
-public:
-    // Stock singleton _ZN11MachineInfo15instMachineInfoE @0x6a22ac
-    // (4B .bss; machine_info.cpp) -- declared-only here, untouched
-    // by this TU's bodies, so codegen is unchanged.
-    static MachineInfo *instMachineInfo;
-    // Stock _ZN11MachineInfo10translatorE @0x6a229c (4B .bss sec26,
-    // GLOBAL OBJECT): initTranslator @0x3c2c0 allocs 8B, calls
-    // QTranslator::QTranslator(QObject*) PLT, stores the pointer
-    // here, removes the old via removeTranslator + vcall slot4,
-    // then installs it -- so the type is QTranslator*, not a
-    // MachineInfo* or void*. Declared-only here (no use in this TU).
-    static QTranslator *translator;
-    // Stock _ZN11MachineInfo16staticMetaObjectE @0x3e1c28 (16B .rodata;
-    // sibling MoreInfo declares its own at @0x3d6218). Declared-only
-    // here (no tr()/metaObject use in this TU), so no code emitted.
-    static const QMetaObject staticMetaObject;
-    // _ZN11MachineInfo25staticMetaObjectExtraDataE @0x003e2bf8, 8B
-    // OBJECT GLOBAL HIDDEN .rodata sec15 = {0, qt_static_metacall
-    // @0x0026da29} (SMO word3; real Qt 4.8.6 QMetaObjectExtraData
-    // type as in MoreInfo.h). Decl-only.
-    struct QMetaObjectExtraData {
-        const QMetaObject **objects;
-        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
-    };
-    static const QMetaObjectExtraData staticMetaObjectExtraData;
-    Ui::MachineInfo *ui;      // 0x14
-    // SerialObject *m_serial @+0x18 (machine_info.cpp ctor 0x19ff0c
-    // getInstance store, on_btnFilament 0x19e9c0 load); unused here.
-    SerialObject *m_serial;   // 0x18
-    // +0x1c back-timer: machine_info.cpp on_back_pressed/released
-    // (start/stop via m_backTimer), ff_batch7_extra.cpp slot_debug
-    // (m_timer->stop() at same slot). Not touched by this TU.
-    QTimer *m_backTimer;      // 0x1c
-
-    void sig_copySuccessful();    // signal, qt_meta_data_MachineInfo index 0
-    void sig_copyFailed();        // signal, index 1
-    void sig_uploadSuccessful();  // signal, index 2
-    void sig_uploadFailed();      // signal, index 3
-    void translationLabel();      // signal, index 4
-    void on_btnUpdate_pressed();
-    void on_btnUpdate_released();
-    void on_btnLogs_pressed();
-    void on_btnLogs_released();
-    void on_btnUpload_pressed();
-    void on_btnUpload_released();
-    void on_btnName_pressed();
-    void on_btnName_released();
-    void on_btnLicense_pressed();
-    void on_btnLicense_released();
-    void on_btnLanguage_pressed();
-    void on_btnLanguage_released();
-    void on_btnWeight_pressed();
-    void on_btnWeight_released();
-    void on_btnAdmReset_pressed();
-    void on_btnAdmReset_released();
-    void on_btnReset_pressed();
-    void on_btnReset_released();
-    void updatePowerOff();
-    void on_btnPower_clicked();
-    void on_btnSale_pressed();
-    void on_btnSale_released();
-    void on_btnMaintain_pressed();
-    void on_btnMaintain_released();
-    void on_btnSound_clicked();
-    void on_left_clicked();
-    void on_right_clicked();
-    void on_btnAccount_pressed();
-    void on_btnAccount_released();
-    void on_btnLocal_pressed();
-    void on_btnLocal_released();
-    void on_btnExtruderType_pressed();
-    void on_btnExtruderType_released();
-    void on_btnLcd_clicked();
-};
-// Size pins (alloc movs #32 @0x58998 changeMainwindow new site;
-// m_backTimer tail @+0x1c); emit no code.
-typedef char MachineInfo_size_must_be_0x20[sizeof(MachineInfo) == 0x20 ? 1 : -1];
-typedef char MachineInfo_m_backTimer_must_be_0x1c[(offsetof(MachineInfo, m_backTimer) == 0x1c) ? 1 : -1];
+// Canonical header (include/classes/MachineInfo.h): QDialog base,
+// signals/slots, ui/m_serial/m_backTimer at +0x14/+0x18/+0x1c,
+// sizeof 0x20 (alloc movs #32 @0x58998). Replaces the former local
+// duplicate class declaration; Ui::MachineInfo struct above stays
+// local (header only forward-declares Ui::MachineInfo) and bodies
+// below keep their VA-ascending order.
+#include "../../include/classes/MachineInfo.h"
 
 // ============================================================
 // MachineInfo implementations (machineInfo.cpp, VA 0x0019c4a4-0x0019fc54)

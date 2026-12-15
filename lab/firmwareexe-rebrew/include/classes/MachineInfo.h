@@ -538,9 +538,12 @@ public:
     SerialObject *m_serial;
     QTimer *m_backTimer;
 };
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
 typedef char machineinfo_assert_size[(sizeof(MachineInfo) == 0x20) ? 1 : -1];
 typedef char machineinfo_assert_ui[(offsetof(MachineInfo, ui) == 0x14) ? 1 : -1];
 typedef char machineinfo_assert_serial[(offsetof(MachineInfo, m_serial) == 0x18) ? 1 : -1];
 typedef char machineinfo_assert_timer[(offsetof(MachineInfo, m_backTimer) == 0x1c) ? 1 : -1];
+#pragma GCC diagnostic pop
 
 #endif // REBREW_SCAFFOLD_MACHINEINFO_H

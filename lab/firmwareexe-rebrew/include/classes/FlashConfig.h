@@ -150,7 +150,10 @@ public:
     int m_cloudStatus;
     FlashClient *m_flashClient;
 };
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
 typedef char flashconfig_assert_size[(sizeof(FlashConfig) == 0x20) ? 1 : -1];
 typedef char flashconfig_assert_status[(offsetof(FlashConfig, m_cloudStatus) == 0x18) ? 1 : -1];
+#pragma GCC diagnostic pop
 
 #endif // REBREW_SCAFFOLD_FLASHCONFIG_H

@@ -192,8 +192,11 @@ public:
     std::map<signed char, char> m_keymap;
     pthread_t m_monitorThread;
 };
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
 typedef char scanner_assert_size[(sizeof(Scanner) == 0x4c) ? 1 : -1];
 typedef char scanner_assert_map[(offsetof(Scanner, m_keymap) == 0x30) ? 1 : -1];
 typedef char scanner_assert_event_size[(sizeof(ScannerInputEvent) == 0x10) ? 1 : -1];
+#pragma GCC diagnostic pop
 
 #endif // REBREW_SCAFFOLD_SCANNER_H
