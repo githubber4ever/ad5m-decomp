@@ -193,6 +193,15 @@ enum Icon_Type { Icon_Type_Error = 1, Icon_Type_Success = 2 };
 class AppClient : public QObject {
 public:
     static const QMetaObject staticMetaObject;
+    // _ZN9AppClient25staticMetaObjectExtraDataE @0x3e4ca8 8B GLOBAL
+    // HIDDEN .rodata sec15 (SMO word3 extradata={0,0x26e751}, i.e.
+    // qt_static_metacall @0x26e750 Thumb; paired with SMO @0x3e3770
+    // 16B {super _ZN7QObject16staticMetaObjectE @0x6a14b8,
+    // _ZL28qt_meta_stringdata_AppClient 3352B @0x3e3780,
+    // _ZL22qt_meta_data_AppClient 1980B @0x3e4498}). Declared only
+    // here (include/classes/AppClient.h canonical spelling;
+    // activate emitters below never reference it, codegen-neutral).
+    static const void *staticMetaObjectExtraData;
     void sig_printAction(std::string action);
     void sig_printStateClear(std::string action);
     void sig_regSuccess();

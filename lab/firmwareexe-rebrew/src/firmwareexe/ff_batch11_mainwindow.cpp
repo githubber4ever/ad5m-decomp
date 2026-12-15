@@ -321,6 +321,7 @@ extern void *threadSnapShotVideo(void *arg);
 class SerialObject : public QObject { // _ZTI12SerialObject @0x3d820c base _ZTI7QObject @0x6a14d8; _ZTV12SerialObject 56B @0x3d8218 (moc_meta_object.cpp canonical spelling); canonical layout serial_object.cpp
 public:
     static const QMetaObject staticMetaObject; // 16B .rodata @0x3d7bc0 {super _ZN7QObject16staticMetaObjectE @0x6a14b8, _ZL31qt_meta_stringdata_SerialObject 840B @0x3d7bd0, _ZL25qt_meta_data_SerialObject 740B @0x3d7f18, extra _ZN12SerialObject25staticMetaObjectExtraDataE @0x3d8250}; declared-only here
+    static const void *staticMetaObjectExtraData; // 8B GLOBAL HIDDEN .rodata sec15 @0x3d8250 (SMO word3)
     static SerialObject *getInstance(const QString &path, int baud);
     void setRightFilamentDetect(bool enable);
     QString sendGcodeCmd(QString cmd, bool wait, APIType type, bool b1, bool b2);
@@ -343,12 +344,14 @@ public:
 class GlobalDomainManager : public QObject { // _ZTI19GlobalDomainManager @0x3e4e80 base _ZTI7QObject @0x6a14d8; _ZTV19GlobalDomainManager 56B @0x3e4e90 (moc_meta_object.cpp canonical spelling; declared-only here, m_domainMgr pointer use unchanged)
 public:
     static const QMetaObject staticMetaObject; // 16B .rodata @0x3e4da0 {super _ZN7QObject16staticMetaObjectE @0x6a14b8, _ZL38qt_meta_stringdata_GlobalDomainManager 82B @0x3e4db0, _ZL32qt_meta_data_GlobalDomainManager 100B @0x3e4e04 (2 signals: sigDomainChanged idx0, sigAccountCleared idx1), extra _ZN19GlobalDomainManager25staticMetaObjectExtraDataE @0x3e4ec8}; declared-only here
+    static const void *staticMetaObjectExtraData; // 8B GLOBAL HIDDEN .rodata sec15 @0x3e4ec8 (SMO word3)
     void requestRefreshNow();
 };
 
 class AppClient : public QObject { // _ZTI9AppClient base _ZTI7QObject @0x6a14d8; _ZTV9AppClient 56B @0x3e4c70, staticMetaObject 16B .rodata @0x3e3770 (moc_app_client.cpp canonical spelling; real-Qt QObject base is 8B here so pad0 shrinks 8B->0 with m_isCnt staying +0x08 -- see below)
 public:
     static const QMetaObject staticMetaObject;
+    static const void *staticMetaObjectExtraData; // _ZN9AppClient25staticMetaObjectExtraDataE 8B GLOBAL HIDDEN .rodata sec15 @0x3e4ca8 (SMO word3 extradata={0,0x26e751}); declared-only here
     uint8_t pad0[sizeof(QObject) == 8 ? 0 : 0x08];
     bool m_isCnt;                       // +0x08
     uint8_t pad1[0x2f3];
@@ -377,6 +380,7 @@ class Wifi;
 class OrcaServer : public QObject { // _ZTI10OrcaServer @0x3e5bac base _ZTI7QObject @0x6a14d8; _ZTV10OrcaServer 56B @0x3e5bb8; _ZL29qt_meta_stringdata_OrcaServer 1255B @0x3e5420, _ZL23qt_meta_data_OrcaServer 660B @0x3e5908; delete in startOrcaServerAlwayOpen dispatches via vtable
 public:
     static const QMetaObject staticMetaObject; // 16B .rodata @0x3e5410 {super _ZN7QObject16staticMetaObjectE @0x6a14b8, stringdata @0x3e5420, data @0x3e5908, extra _ZN10OrcaServer25staticMetaObjectExtraDataE @0x3e5bf0}; declared-only here
+    static const void *staticMetaObjectExtraData; // 8B GLOBAL HIDDEN .rodata sec15 @0x3e5bf0 (SMO word3)
     void setLanMode(bool lan);
     void stopServer();
     // signals received via disconnect(SIGNAL(...)) in startOrcaServerAlwayOpen
@@ -502,45 +506,48 @@ public:
 // here (only inst*/close used below), offsets pinned by comment.
 class LoadFilament : public QWidget {
 public:
-    static LoadFilament *instLoadFilament; // _ZN12LoadFilament16instLoadFilamentE @0x6a207c
-    static const QMetaObject staticMetaObject; // 16B @0x3db738, super QWidget
+    static LoadFilament *instLoadFilament; // _ZN12LoadFilament16instLoadFilamentE 4B GLOBAL .bss sec26 @0x6a207c
+    static const QMetaObject staticMetaObject; // 16B @0x3db738, super _ZN7QWidget16staticMetaObjectE @0x6a1820, stringdata _ZL31qt_meta_stringdata_LoadFilament 187B @0x3db748, data _ZL25qt_meta_data_LoadFilament 220B @0x3db804
+    static const void *staticMetaObjectExtraData; // _ZN12LoadFilament25staticMetaObjectExtraDataE 8B GLOBAL HIDDEN .rodata sec15 @0x3db9fc (SMO word3 extradata={0,0x26b36d})
 };
 
 class ChangeFilament : public QWidget {
 public:
-    static ChangeFilament *instChangeFilament; // _ZN14ChangeFilament18instChangeFilamentE @0x6a22c0
-    static const QMetaObject staticMetaObject; // 16B @0x3e2c00, super QWidget
+    static ChangeFilament *instChangeFilament; // _ZN14ChangeFilament18instChangeFilamentE 4B GLOBAL .bss sec26 @0x6a22c0
+    static const QMetaObject staticMetaObject; // 16B @0x3e2c00, super _ZN7QWidget16staticMetaObjectE @0x6a1820, stringdata _ZL33qt_meta_stringdata_ChangeFilament 189B @0x3e2c10, data _ZL27qt_meta_data_ChangeFilament 220B @0x3e2cd0
+    static const void *staticMetaObjectExtraData; // _ZN14ChangeFilament25staticMetaObjectExtraDataE 8B GLOBAL HIDDEN .rodata sec15 @0x3e2ecc (SMO word3 extradata={0,0x26dea1})
 };
 
 class ClearFilament : public QWidget {
 public:
-    static ClearFilament *instClearFilament;
+    static ClearFilament *instClearFilament; // _ZN13ClearFilament17instClearFilamentE 4B GLOBAL .bss sec26 @0x6a209c
 };
 
 class Filament : public QDialog { // _ZTI8Filament base _ZTI7QDialog
 public:
-    static Filament *instFilament;
+    static Filament *instFilament; // _ZN8Filament12instFilamentE 4B GLOBAL .bss sec26 @0x6a1920
 };
 
 class PreBuild : public QDialog { // _ZTI8PreBuild base _ZTI7QDialog
 public:
-    static PreBuild *instPreBuild;
+    static PreBuild *instPreBuild; // _ZN8PreBuild12instPreBuildE 4B GLOBAL .bss sec26 @0x6a1948
 };
 
 class ShowFileList : public QDialog { // _ZTI12ShowFileList base _ZTI7QDialog
 public:
-    static ShowFileList *instShowFileList;
+    static ShowFileList *instShowFileList; // _ZN12ShowFileList16instShowFileListE 4B GLOBAL .bss sec26 @0x6a18f8
 };
 
 class MachineInfo : public QDialog { // _ZTI11MachineInfo base _ZTI7QDialog
 public:
-    static MachineInfo *instMachineInfo;
+    static MachineInfo *instMachineInfo; // _ZN11MachineInfo15instMachineInfoE 4B GLOBAL .bss sec26 @0x6a22ac
     void updatePowerOff();
 };
 
 class FlashClient : public QObject {
 public:
-    static const QMetaObject staticMetaObject; // 16B @0x3da380, super QObject
+    static const QMetaObject staticMetaObject; // 16B @0x3da380, super _ZN7QObject16staticMetaObjectE @0x6a14b8, stringdata _ZL30qt_meta_stringdata_FlashClient 636B @0x3da390, data _ZL24qt_meta_data_FlashClient 500B @0x3da60c
+    static const void *staticMetaObjectExtraData; // _ZN11FlashClient25staticMetaObjectExtraDataE 8B GLOBAL HIDDEN .rodata sec15 @0x3da858 (SMO word3 extradata={0,0x26aa2d})
     // Canonical interior per include/classes/FlashClient.h +
     // polar_flash_client.cpp ctor @0x102b64 (m_downloadProgress
     // +0xe0, m_statusMutex +0xe4, m_dlMutex +0xfc); only cloudRun
@@ -739,10 +746,11 @@ public:
     void initFanInfo();
 };
 
-class MainWindow : public QMainWindow { // _ZTI10MainWindow base _ZTI11QMainWindow; staticMetaObject superdata _ZN11QMainWindow16staticMetaObjectE (0x6a1260)
+class MainWindow : public QMainWindow { // _ZTI10MainWindow 12B @0x3d47fc base _ZTI11QMainWindow @0x6a12f8; _ZTV10MainWindow 256B @0x3d4808; staticMetaObject 16B .rodata sec15 @0x3d2c20 {super _ZN11QMainWindow16staticMetaObjectE @0x6a1260, _ZL29qt_meta_stringdata_MainWindow 4060B @0x3d2c30, _ZL23qt_meta_data_MainWindow 3040B @0x3d3c0c, extra _ZN10MainWindow25staticMetaObjectExtraDataE @0x3d4908} (ff_batch8_singletons.cpp canonical spelling)
 public:
-    static MainWindow *instMainWindow;
+    static MainWindow *instMainWindow; // _ZN10MainWindow14instMainWindowE 4B GLOBAL .bss sec26 @0x6a1878
     static const QMetaObject staticMetaObject;
+    static const void *staticMetaObjectExtraData; // _ZN10MainWindow25staticMetaObjectExtraDataE 8B GLOBAL HIDDEN .rodata sec15 @0x3d4908 (SMO word3 extradata={0,0x266895}); declared-only here
     static inline QString tr(const char *s, const char *c = 0)
     {
         return staticMetaObject.tr(s, c);

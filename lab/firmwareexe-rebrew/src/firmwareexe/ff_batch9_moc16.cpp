@@ -155,6 +155,13 @@ public:
     // spelling; declared only here -- qt_static_metacall/qt_metacall
     // below do not reference &staticMetaObject, codegen-neutral).
     static const QMetaObject staticMetaObject;
+    // _ZN10DrawWidget25staticMetaObjectExtraDataE @0x3e6f40 8B GLOBAL
+    // HIDDEN .rodata sec15 (SMO word3 extradata={0,0x271bdd}, i.e.
+    // qt_static_metacall wrapper @0x271bdc Thumb; paired with SMO
+    // @0x3e6c90 16B above). Declared only here (canonical
+    // ff_batch9_moc03.cpp FlashConfig spelling; metacall bodies
+    // below never reference it, codegen-neutral).
+    static const void *staticMetaObjectExtraData;
     // _ZN10DrawWidget14instDrawWidgetE 4B GLOBAL @0x6a250c
     // (ff_batch11_print_wifi.cpp sole definition/use:
     // `DrawWidget::instDrawWidget = new DrawWidget(...)`).
