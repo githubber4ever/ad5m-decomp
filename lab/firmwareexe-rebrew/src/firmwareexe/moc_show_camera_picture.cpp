@@ -220,7 +220,6 @@ void ShowCameraPicture::qt_static_metacall(QObject *_o, QMetaObject::Call _c, in
         default: ;
         }
     }
-    (void)_a;
 }
 // ShowCameraPicture::qt_metacall (stock 0x0026cb28, moc_showCameraPicture.cpp
 // .symtab TU; bound VA row lives in moc_metacall.cpp) must stay defined

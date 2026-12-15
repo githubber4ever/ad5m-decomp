@@ -267,7 +267,6 @@ void SetFanDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id
         default: ;
         }
     }
-    (void)_a;
 }
 
 void qt_static_metacall_part0(QObject *_o, int _id)
