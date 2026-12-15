@@ -73,11 +73,15 @@
  * MQTTAsync_sleep/lock/unlock @0x382900/@0x3829a8/@0x3829cc are
  * already kind=LIBRARY in the toml (lib_batch7 bodies).
  * TreeRemoveKey @0x39759c (4 B) is absent from the match-lib
- * dry-run: plain -O2 tail-call is b.w/JUMP24 (6B), relaxed only
- * at link to b.n @3974ec. The pinned short-branch body below
- * is 4B/JUMP11 but rebrew test measures it NEAR_MATCHING 3/4B
- * (JUMP11 disp not reloc-normalized), so full-file test SKIPs
- * it (its toml row is FUNCTION with blocker, no SIZE).
+ * dry-run: the verbatim upstream tail-call below assembles
+ * b.w/JUMP24 (6B object), relaxed only at link to b.n
+ * @3974ec (objdump-verified). A pinned b.n body is 4B/JUMP11
+ * but rebrew test measures it NEAR_MATCHING 3/4B (type-102
+ * JUMP11 has no _ARM_MOV_FIELDS entry, and offset 2 in a 4B
+ * function fails the r <= min_len-4 guard in
+ * smart_reloc_compare), so neither form promotes here; the
+ * clean tail-call is kept (no inline asm) and its toml row
+ * stays FUNCTION with blocker, no SIZE.
  * This TU's 28+15 bound rows are unaffected (43 bound anchors:
  * 35 EXACT + 8 RELOC, 1,542 B; 26 rows carry no recorded cflags
  * override (plain -O2), 2 original rows carry -O2 -fPIC, 15 bound
@@ -1157,18 +1161,13 @@ Node *TreeNextElement(Tree *aTree, Node *curnode)
 }
 
 // Stock 4B is the linker-relaxed short tail branch to
-// TreeRemoveKeyIndex @0x3974ec (movs r2,#0; b.n). Plain C tail-call
-// assembles b.w (6B object, JUMP24 reloc) and only relaxes at link;
-// match-lib at -O2 records no match for it either. Pinning the
-// short branch here (JUMP11 reloc, 4B object) reproduces stock
-// size/encoding at object level; r0/r1 already hold aTree/key.
-// Ceiling: JUMP11 valid only while callee stays within +-2KB
-// (stock disp -0xb6); revert to plain tail-call beyond that.
+// TreeRemoveKeyIndex @0x3974ec (movs r2,#0; b.n). Verbatim
+// upstream tail-call assembles b.w (6B object, JUMP24 reloc)
+// and only relaxes at link; match-lib at -O2 records no match
+// for it either. A pinned b.n body would be 4B/JUMP11 but
+// still measures NEAR_MATCHING 3/4B (see TU header).
 // ADDRESS: FIRMWAREEXE 0x0039759c
 void *TreeRemoveKey(Tree *aTree, void *key)
 {
-    (void)aTree;
-    (void)key;
-    __asm__ volatile("movs r2, #0\n\tb.n TreeRemoveKeyIndex");
-    __builtin_unreachable();
+    return TreeRemoveKeyIndex(aTree, key, 0);
 }
