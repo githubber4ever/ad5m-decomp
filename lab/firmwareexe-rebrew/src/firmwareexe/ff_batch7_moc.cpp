@@ -248,6 +248,11 @@ public:
     ~QMutex();
     QMutexData *d;
 };
+// Forward-only: canonical typed m_net member below (ctor @0x1d5a40
+// stores new AppNetworkManager(10) @0x1d3b28 to +0x50; canonical
+// ff_batch10_net_cloud.cpp / include/classes/HttpCmdManager.h);
+// no method odr-used in this TU.
+class AppNetworkManager;
 struct QReadWriteLockPrivate;
 class QReadWriteLock {
 public:
@@ -790,7 +795,9 @@ public:
     uint32_t m_u38;               // +0x38 (ctor stores 3; name not evidenced)
     uint64_t m_u40;               // +0x40 (ctor strd zero; name not evidenced)
     uint64_t m_u48;               // +0x48 (ctor strd zero; name not evidenced)
-    void *m_net;                  // +0x50 AppNetworkManager* canonical
+    AppNetworkManager *m_net;     // +0x50 (ctor @0x1d5a40: new(0x20) +
+                                  // AppNetworkManager(10) @0x1d3b28 stored
+                                  // [this+0x50])
 
     void sigCmdMsg(std::string _t1);
 };
