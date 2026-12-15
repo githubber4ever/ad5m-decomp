@@ -156,6 +156,32 @@ ffsdk::FileInfo::~FileInfo() {}
 
 }
 
+// --- unclustered Qt-gated entry @0xcc87c (VA-ordered between
+// FileInfo @0x74980 and wifi_ap_t @0xdb7c8; consolidated
+// 2026-12-15 from appended tail position, still unanchored) ---
+#if defined(__has_include) && __has_include(<QtCore/QString>)
+// RecoveryPrintInfo (SerialObject TU neighbourhood @0xcc87c):
+// dtor destroys six QString members back-to-front at
+// +0x18/+0x14/+0x10/+0xc/+0x08/+0x04 (ldrex/strex refcount +
+// QString::free per member); +0x00 is untouched, so it is a
+// plain int field, not a seventh string. No semantic member
+// names are evidenced for the six strings, so none are invented.
+struct RecoveryPrintInfo {
+    int pad_0; // +0x00
+    QString s_4; // +0x04
+    QString s_8; // +0x08
+    QString s_c; // +0x0c
+    QString s_10; // +0x10
+    QString s_14; // +0x14
+    QString s_18; // +0x18
+    ~RecoveryPrintInfo();
+};
+// Unbound pending registration (176B, symtab _ZN17RecoveryPrintInfoD1Ev,
+// VA 0xcc87c): byte-verified with Qt QString headers; anchor deliberately
+// omitted until a toml SIZE row with Qt cflags is registered for it.
+RecoveryPrintInfo::~RecoveryPrintInfo() {}
+#endif
+
 namespace WIFINAMESPACE {
 struct wifi_ap_t {
     std::string ssid;  // +0x00 (ff_batch11_print_wifi.cpp: wifi_ap_t{ssid})
@@ -581,27 +607,3 @@ public:
 // ADDRESS: FIRMWAREEXE 0x001ddf90
 // SYMBOL: _ZN14HttpCmdManager7AckItemD1Ev
 HttpCmdManager::AckItem::~AckItem() {}
-
-// --- unclustered Qt-gated entry @0xcc87c (appended; VA order in header above unchanged for the 31 bound rows) ---
-#if defined(__has_include) && __has_include(<QtCore/QString>)
-// RecoveryPrintInfo (SerialObject TU neighbourhood @0xcc87c):
-// dtor destroys six QString members back-to-front at
-// +0x18/+0x14/+0x10/+0xc/+0x08/+0x04 (ldrex/strex refcount +
-// QString::free per member); +0x00 is untouched, so it is a
-// plain int field, not a seventh string. No semantic member
-// names are evidenced for the six strings, so none are invented.
-struct RecoveryPrintInfo {
-    int pad_0; // +0x00
-    QString s_4; // +0x04
-    QString s_8; // +0x08
-    QString s_c; // +0x0c
-    QString s_10; // +0x10
-    QString s_14; // +0x14
-    QString s_18; // +0x18
-    ~RecoveryPrintInfo();
-};
-// Unbound pending registration (176B, symtab _ZN17RecoveryPrintInfoD1Ev,
-// VA 0xcc87c): byte-verified with Qt QString headers; anchor deliberately
-// omitted until a toml SIZE row with Qt cflags is registered for it.
-RecoveryPrintInfo::~RecoveryPrintInfo() {}
-#endif

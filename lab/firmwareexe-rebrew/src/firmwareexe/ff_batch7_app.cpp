@@ -356,7 +356,8 @@ struct Ui_MoreInfo {
     QPushButton *pidSave; // +0x1b0 (was pidBtn)
 };
 
-class SerialObject; // defined below in this TU; Settings::m_serial type
+// SerialObject forward-declared at top of TU (line ~97); full
+// definition follows here, still ahead of Settings (holder).
 
 // _ZTI12SerialObject @0x3d820c 12B si_class (base _ZTI7QObject
 // @0x6a14d8), _ZTV12SerialObject @0x3d8218 56 .rodata, SMO
