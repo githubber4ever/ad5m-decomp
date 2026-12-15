@@ -52,6 +52,21 @@
 // libqrencode 79/-O2 with version defines -- all already LIBRARY)
 // touch none of this TU's bound VAs. Do not hand-edit toml.
 // Never re-tag as first-party FUNCTION.
+// (Note: pinned submodule third_party/aliyun-oss-cpp-sdk was
+// uninitialized when the incoming audit ran, so no fresh
+// match-lib --source-dir probe was run then; existing bindings
+// are the verified consolidation at -O0 -fno-exceptions.)
+// Lane-15 consolidation planner (tools/cpp_elf_import.py
+// consolidate, this run): only 21 of this TU's 212 VAs belong to
+// OssClientImpl.cc (movable=356 across 14 sibling OSS TUs, all
+// -O0, 4 cflags variants incl. -fPIC/-std=c++11 spellings --
+// flag note, pick one set before any merge); the rest are
+// per-type model .cc TUs (DeleteObjectVersionsRequest.cc etc.,
+// matched 106/106) with no single class target. OssClient.cc
+// plan (matched=1986) lists zero VAs from this TU. Splitting
+// per-type or folding into ossclientimpl.cc both need
+// rehome writes outside this lane's scope; VA order kept.
+// Whole-file test passes 212/212 --no-promote this run.
 
 namespace AlibabaCloud {
 namespace OSS {

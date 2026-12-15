@@ -42,6 +42,18 @@
 // row); upstream dry-runs zlib 29/-O3, libqrencode 32, librtmp
 // 56, paho-mqtt-c 156/-O3 -fPIC -- all already LIBRARY, none
 // touching this TU's VAs. Do not hand-edit toml.
+// Lane-15 consolidation planner (tools/cpp_elf_import.py
+// consolidate, this run): moc_drawWidget.cpp ->
+// moc_draw_widget.cpp matched=5 movable=2 home=3 conflicts=[],
+// dup-VAs=0. Movable = this TU's pair (0x271ba8/0x271bdc);
+// home = metaObject (moc_meta_object.cpp), qt_metacast
+// (moc_metacast.cpp), qt_metacall (moc_metacall.cpp,
+// 0x271c10). Folding 0x271c10 in + renaming needs creating
+// moc_draw_widget.cpp + rehome writes to rebrew-functions.toml
+// (moc_metacall.cpp also out of scope) -- not done here;
+// short-name rehome dry-runs for 0x271c10 to this file above.
+// Moc TU stays separate from class drawwidget.cpp per planner
+// moc naming (moc_draw_widget.cpp != drawwidget.cpp).
 
 struct QMetaObject {
     // Full Qt 4.8.6 qobjectdefs.h Call (InvokeMetaMethod=0 ..

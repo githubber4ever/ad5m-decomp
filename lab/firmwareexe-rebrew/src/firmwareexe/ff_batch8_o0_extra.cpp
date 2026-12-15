@@ -53,6 +53,19 @@
 // (9 anchored + 3 anchorless), 0 duplicate VAs vs any sibling TU;
 // split retained -- physical file split/rename needs a toml-scoped
 // rehome (writes rebrew-functions.toml, outside this lane).
+// Lane-15 consolidation planner (tools/cpp_elf_import.py
+// consolidate, this run): FileManager.cpp -> filemanager.cpp
+// movable=29 across 7 sibling TUs (4 here: rename 0x2746b8,
+// asyncCopyThread 0x27524c + 2 anchorless copy ctors), all -O0
+// -std=gnu++11 -- flag-homogeneous with this TU, but moving
+// them needs creating filemanager.cpp + rehome writes to
+// rebrew-functions.toml, both outside this lane's writable
+// scope. Utils.cpp plan is conflicted ({-O2:87,-O0:38}): the
+// ffsdk::Utils trims here (0x27aebc..0x27af74, -O0) must never
+// merge with ::Utils -O2 bodies in ff_batch10_utils.cpp.
+// Bodies stay grouped by original TU below (CommServer.cpp /
+// FileManager.cpp / Utils.cpp, then CloudClient.cpp /
+// UpdateServerImpl.cpp); whole-file test passes 12/12.
 // LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): all
 // 12 bound rows here are first-party FUNCTION (RELOC,
 // ffsdk/ffupserver bodies), zero LIBRARY; the std::function/
