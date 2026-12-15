@@ -1141,21 +1141,61 @@ def emit_class_headers(
                 # spelled without their (often undeclared) primary
                 # template + args; keep them as a comment so the
                 # header still parses (evidence stays in JSON).
+                # ``@@GLIBCXX_3.4`` symbol-version suffixes (and a leading
+                # ``::``) are not C++ spellings: strip to the bare
+                # qualified name, else ``std::runtime_error@@GLIBCXX_3.4``
+                # emitted as a base clause (or commented only by
+                # accident of the foreign test) and could not parse.
+                # A plain qualified base (AlibabaCloud::OSS::RetryStrategy,
+                # ffsdk::CommServer::CommListener, mqtt::callback) IS a
+                # valid spelling from any scope: emit it verbatim and
+                # forward-declare its enclosing namespaces. The prior
+                # foreign-qualified test dropped the ServerListener
+                # secondary base at +0x8 and DefaultRetryStrategy's sole
+                # base to a comment, losing the verified offsets.
                 # Sibling-qualified bases (ssio::message for
                 # ssio::object_message, mqtt::server_response) spell
                 # as the relative leaf inside the shared namespace;
                 # commenting them out dropped the inheritance.
-                b_ns, _, b_leaf = b.name.rpartition("::")
+                b_clean = b.name.split("@", 1)[0].lstrip(":")
+                b_ns, _, b_leaf = b_clean.rpartition("::")
                 b_same_ns = bool(b_ns) and b_ns == namespaces
-                b_is_foreign_qualified = "::" in b.name and not b_same_ns and not b.name.startswith((cls.name.rpartition("::")[0] + "::") if "::" in cls.name else "\0")
-                b_spell = b_leaf if b_same_ns else b.name
-                if "<" in b.name or "(" in b.name or "{" in b.name or b_is_foreign_qualified:
+                b_spell = b_leaf if b_same_ns else b_clean
+                if "<" in b_clean or "(" in b_clean or "{" in b_clean or "#" in b_clean or not b_leaf.isidentifier() or (b_ns and not all(p.isidentifier() for p in b_ns.split("::"))):
                     base_comments.append(f"// base {b.name} at +0x{b.offset:x} ({'virtual ' if b.is_virtual else ''}{'public' if b.is_public else 'private'})")
                     continue
                 vis = "public" if b.is_public else "private"
                 virt = "virtual " if b.is_virtual else ""
                 parts.append(f"{virt}{vis} {b_spell} /* +0x{b.offset:x} */")
             base_clause = (" : " + ", ".join(parts)) if parts else ""
+        # Qualified bases need their leaf forward-declared (nested
+        # namespaces only: a sibling-nested leaf such as
+        # ``MqttManager::MqttCallback`` base ``mqtt::callback`` keeps
+        # the absolute spelling, so declare ``mqtt::callback``; a
+        # global or Qt/std leaf already complete via its header).
+        fwd_decls: list[str] = []
+        if cls.bases:
+            for b in cls.bases:
+                b_clean = b.name.split("@", 1)[0].lstrip(":")
+                b_ns, _, b_leaf = b_clean.rpartition("::")
+                if not b_ns or b_ns == namespaces or not b_leaf.isidentifier():
+                    continue
+                if "<" in b_clean or "(" in b_clean or "{" in b_clean or "#" in b_clean:
+                    continue
+                if not all(p.isidentifier() for p in b_ns.split("::")):
+                    continue
+                if b_ns.split("::")[0] in ("std",) or b_leaf.startswith("Q"):
+                    continue
+                # Sibling-nested (MqttManager::MqttCallback): parent
+                # chain is the class's own enclosing namespace parts
+                # only when b_ns extends it; otherwise absolute.
+                decl = f"class {b_leaf};"
+                # Wrap in nested namespaces for absolute spelling.
+                inner = decl
+                for p in reversed(b_ns.split("::")):
+                    inner = f"namespace {p} {{ {inner} }}"
+                if inner not in fwd_decls:
+                    fwd_decls.append(inner)
 
         # Indent body one level per enclosing namespace so closing
         # braces line up; unqualified names get no preamble (byte-
@@ -1170,7 +1210,13 @@ def emit_class_headers(
         # Verified against build/upstream-libs/qt-4.8.6/include.
         qt_includes: list[str] = []
         qm_pre = qt_metas.get(cls.name)
-        base_names = [b.name for b in cls.bases if "<" not in b.name and "(" not in b.name and "{" not in b.name and "::" not in b.name]
+        # Strip ``@@VERSION`` / leading ``::`` so a Qt or std base still
+        # selects its real Qt 4.8.6 module header after cleaning above.
+        base_names = [
+            b.name.split("@", 1)[0].lstrip(":")
+            for b in cls.bases
+            if "<" not in b.name and "(" not in b.name and "{" not in b.name and "#" not in b.name and "::" not in b.name.split("@", 1)[0]
+        ]
         if qm_pre is not None or any(n == "QObject" or n.startswith("Q") for n in base_names):
             qt_includes.append("#include <QtCore/QObject>")
             qt_includes.append("#include <QtCore/QMetaObject>")
@@ -1188,6 +1234,15 @@ def emit_class_headers(
         lines.append(
             f"// Auto-scaffolded from ELF RTTI (_ZTI @ 0x{cls.rtti_va:08x}) & vtable (_ZTV @ 0x{cls.vtable_va:08x})"
         )
+        # Base-only forward declarations (see above) so a qualified
+        # base clause names a declared type, not an undeclared
+        # namespace. Scaffolds stay declaration-only: ``class X;``
+        # inside a nested namespace is incomplete-base evidence,
+        # the includer supplies the complete definition (canonical
+        # headers such as ServerListener.h do exactly this).
+        lines.extend(fwd_decls)
+        if fwd_decls:
+            lines.append("")
         lines.extend(f"{'    ' * i}namespace {ns} {{" for i, ns in enumerate(ns_parts))
         lines.append(f"{indent}class {leaf}{base_clause} {{")
         lines.extend(f"{indent}{c}" for c in base_comments)
