@@ -47,7 +47,10 @@ def _write_output(path: Path, data: bytes, input_id: tuple[int, int] | None = No
     pre-check cannot redirect the write (TOCTOU). If input_id is given,
     also refuse when the opened file is the input image itself (a
     hardlink swapped in after the pre-check). Raises OSError."""
-    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC
+    # No O_TRUNC at open: fstat/input-inode checks must pass before the
+    # file is truncated, or a hardlink swapped in after the pre-check
+    # would already have emptied the input image when the check fires.
+    flags = os.O_WRONLY | os.O_CREAT
     if hasattr(os, "O_NOFOLLOW"):
         flags |= os.O_NOFOLLOW
     fd = os.open(path, flags, 0o644)
@@ -57,6 +60,7 @@ def _write_output(path: Path, data: bytes, input_id: tuple[int, int] | None = No
             raise OSError(f"cannot write {path}: not a regular file")
         if input_id is not None and (opened.st_dev, opened.st_ino) == input_id:
             raise OSError(f"output {path.name} would overwrite input image")
+        os.ftruncate(fd, 0)
         with os.fdopen(fd, "wb") as stream:
             fd = -1
             stream.write(data)
