@@ -134,6 +134,7 @@ protected:
 
 class OssRequest : public ServiceRequest {
 public:
+    OssRequest(const std::string &bucket, const std::string &key);
     // Stock _ZTVN12AlibabaCloud3OSS10OssRequestE 0x69c738 (.data.rel.ro,
     // 44B): slots D1(0x2d7c55), D0(0x2d7ca5), Headers(0x2dc155),
     // Parameters(0x2dc25d), Body(0x2dc281), validate(0x2dc309 ->
@@ -189,6 +190,30 @@ const char *GetModelErrorMsg(int code);
 // Headers()/OssObjectRequest specialHeaders() call these verbatim).
 std::string ToLower(const char *source);
 const char *ToRequestPayerName(RequestPayer payer);
+
+AlibabaCloud::OSS::OssRequest::OssRequest(const std::string &bucket, const std::string &key)
+    : m_bucket(bucket), m_key(key)
+{
+}
+
+// OssRequest C1 @0x002dc108 (76B), Parameters @0x002dc25c (34B),
+// payload @0x002dc338 (60B): bodies decoded from stock -O0 -fPIC
+// disassembly (virtual-slot dispatch, payload literal
+// "Parse resumable copy record failed."); verified RELOC/EXACT
+// via --va tests, unanchored pending toml SIZE rows (attribution
+// lane). Headers @0x002dc154 (264B) and Body @0x002dc280 (136B)
+// remain SIZE_MISMATCH candidates (144B/106B compiled).
+
+__attribute__((optimize("-fpic"))) ParameterCollection AlibabaCloud::OSS::OssRequest::Parameters() const
+{
+    return specialParameters();
+}
+
+
+__attribute__((optimize("-fpic"))) std::string AlibabaCloud::OSS::OssRequest::payload() const
+{
+    return std::string("Parse resumable copy record failed.");
+}
 
 // ADDRESS: FIRMWAREEXE 0x002dc31c
 // SYMBOL: _ZNK12AlibabaCloud3OSS10OssRequest15validateMessageEi
@@ -285,16 +310,9 @@ const std::string &AlibabaCloud::OSS::OssObjectRequest::Key() const
     return key();
 }
 
-// OssObjectRequest::specialHeaders (VA 0x002dc574, 148B,
-// symbol _ZNK12AlibabaCloud3OSS16OssObjectRequest14specialHeadersEv):
-// deliberately unanchored -- registration needs size/cflags rows
-// in rebrew-functions.toml (owned by firmwareexe-library-attribution);
-// that store is outside this pass's allowed paths, and an ADDRESS
-// anchor with size 0 makes rebrew test compile this TU under
-// project-default -O2 (no -std=gnu++11) and fail the whole file.
-// Body is verified RELOC-matching at 148/148B (-O0 -std=gnu++11
-// -fno-exceptions, optimize("-fpic") below); add the anchors
-// together with the metadata rows in the attribution pass.
+// OssObjectRequest::specialHeaders @0x002dc574 (148B): body below
+// compiles RELOC at TU flags (-O0 -std=gnu++11 -fno-exceptions,
+// per-function optimize("-fpic")).
 // Stock TU is -fPIC (ldr/add-pc materialisation of the
 // "x-oss-request-payer" literal, cf. jsoncpp_extra.cpp
 // throw*Error); TU default is non-PIC, hence per-function
@@ -308,10 +326,7 @@ __attribute__((optimize("-fpic"))) HeaderCollection AlibabaCloud::OSS::OssObject
     return headers;
 }
 
-// OssObjectRequest::specialParameters (VA 0x002dc608, 132B,
-// symbol _ZNK12AlibabaCloud3OSS16OssObjectRequest17specialParametersEv):
-// unanchored for the same reason as specialHeaders above
-// (verified 132/132B RELOC with the same flags).
+// OssObjectRequest::specialParameters @0x002dc608 (132B), same flags as specialHeaders.
 __attribute__((optimize("-fpic"))) ParameterCollection AlibabaCloud::OSS::OssObjectRequest::specialParameters() const
 {
     auto parameters = OssRequest::specialParameters();
