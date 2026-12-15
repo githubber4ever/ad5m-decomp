@@ -71,6 +71,18 @@
 // tooling (destination files moreinfo.cpp/moreInfo.cpp do not
 // exist; machine_info.cpp holds only the 26 thin wrappers) and
 // writes outside this lane's writable scope, so none executed.
+// LIBRARY audit 2026-12-14 (rebrew 6.154.0, --dry-run only --apply
+// writes rebrew-functions.toml, outside this lane): self
+// match-lib at the recorded flags (-O2 -std=gnu++11
+// -ffunction-sections + staged Qt 4.8.6 -I, see orphan cflags
+// above) matches 3 RELOC / 468B: _ZN7QStringD1Ev @0x0003ca10
+// (already kind=LIBRARY Qt 4.8.6, emitted weak twin -- no new
+// row) + the 2 orphans slot_xyTest/slot_zTest (<none> kind, first-
+// party FUNCTION candidates, never LIBRARY). At plain -O2 without
+// the Qt -I this TU fails to compile (QtCore/QCoreApplication not
+// found) and matches 0. The 99 bound FUNCTION rows are untouched:
+// no first-party symbol is tagged LIBRARY here and no Qt/std weak
+// helper is anchored as FUNCTION.
 
 // Stock moreInfo.cpp/machineInfo.cpp each own a file-local ICON_PATH
 // (_ZL9ICON_PATH, 4B in .bss sec26; 173 such copies in .symtab, no global

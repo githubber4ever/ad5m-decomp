@@ -54,6 +54,15 @@
 // Executing any rehome writes rebrew-functions.toml (outside
 // this lane's writable scope), so no bind was executed here,
 // in one bind with metaObject, or the cluster stays split.
+// LIBRARY audit 2026-12-14 (rebrew 6.154.0, --dry-run only): self
+// match-lib 5 (1 EXACT / 4 RELOC, 206B) -- metaObject, qt_metacast,
+// qt_metacall and the static_metacall pair, all already FUNCTION
+// rows (moc-generated first-party, never LIBRARY); bare-VA rehome
+// of 0x002679dc refuses ("does not define
+// Home::qt_static_metacall" -- no anchor names it). Unanchored
+// bodies verify only with explicit --va/--size/--symbol test
+// (metaObject 20B, qt_metacast 44B, qt_metacall 42B, all
+// RELOC-NORMALIZED MATCH) -- never as LIBRARY anchors here.
 // Groundwork added: metaObject body below (stub-arm typed
 // QObjectData) reloc-matches stock @0x267974 (20B) via
 // `--va 0x267974 --symbol _ZNK4Home10metaObjectEv`.

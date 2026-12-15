@@ -60,6 +60,20 @@
 // rejects `::`; rebind refuses "replacement is
 // outside the target/shared source discovery roots". No file move
 // is possible in this lane; keep both clusters VA-ordered here.
+// LIBRARY audit 2026-12-14 (rebrew 6.154.0, --dry-run only --apply
+// writes rebrew-functions.toml, outside this lane): self
+// match-lib at this TU's recorded flags (-O0 -std=gnu++11) matches
+// 238 (67 EXACT / 171 RELOC, 11,268B): the 21 anchored FUNCTION
+// rows above + 6 already-LIBRARY rows (0x00275390 _ZnwjPv tinyxml2
+// note; 0x0027571c..0x002778f0 libstdc++ weak vector/allocator) +
+// 211 std:: weak instantiations emitted by this TU's vector/
+// string members with no toml row yet (e.g. _ZdlPvS_ @0x002753a8,
+// _ZNSt6vectorIN10ffupserver....EEE...). Those 211 stay unanchored
+// LIBRARY candidates for a toml-writing match-lib --apply lane,
+// never FUNCTION anchors here; at plain -O2 (no -std=gnu++11) this
+// TU fails to compile (PackageInfo&& move ctor), so the recorded
+// flags are load-bearing. No third-party symbol is anchored here
+// and no first-party row above is tagged LIBRARY.
 
 // Canonical names from CloudClient::registerPrinter
 // (0x002c7534): JSON keys in .rodata mapped 1:1 to offsets (+0x00

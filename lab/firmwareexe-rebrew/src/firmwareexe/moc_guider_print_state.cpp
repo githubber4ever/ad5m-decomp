@@ -37,6 +37,15 @@
 // none was executed here. HAND OFF after rehome: delete duplicate
 // metaObject in moc_meta_object.cpp and qt_metacall/qt_metacast
 // in moc_metacast.cpp; keep anchored qt_static_metacall here.
+// LIBRARY audit 2026-12-14 (rebrew 6.154.0, --dry-run only): self
+// match-lib 5 (1 EXACT / 4 RELOC, 130B) -- metaObject, qt_metacast,
+// qt_metacall and the static_metacall pair, all already FUNCTION
+// rows (moc-generated first-party, never LIBRARY); bare-VA rehome
+// of 0x0026d79c refuses ("does not define
+// GuiderPrintState::qt_static_metacall" -- no anchor names it).
+// Unanchored bodies verify only with explicit --va/--size/--symbol
+// test (metaObject 20B, qt_metacast 44B, qt_metacall 42B, all
+// RELOC-NORMALIZED MATCH) -- never as LIBRARY anchors here.
 #include <stdint.h>
 #include <string.h>
 // Real Qt 4.8.6 headers when built with the Qt include path (same
