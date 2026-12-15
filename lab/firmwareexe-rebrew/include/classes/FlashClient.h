@@ -234,13 +234,13 @@ public:
 //   m_statusMutex +0xe4 (pthread_mutex_t 24B; ctor init @0x102db4),
 //   m_dlMutex +0xfc (pthread_mutex_t 24B; ctor init @0x102dbe).
 // Signals/slots above per qt_meta_data; methods cloudRun/start/
-// changeStatus/... per .symtab list. Header body stays
-// comment-only (no src/ includer): memberful spelling lives in
-// polar_flash_client.cpp (verbatim offsets above); pointer-only
-// stubs in ff_batch11_mainwindow.cpp (cloudRun) /
-// ff_batch8_ui_extra.cpp (setPrinterBusy/Ready/
-// getCurrentDownloadProgress) keep this interior unaccessed;
-// do not redefine the class there.
+// changeStatus/... per .symtab list. ff_batch11_mainwindow.cpp
+// includes this header (cloudRun pointer use, interior
+// unaccessed); memberful spelling lives in
+// polar_flash_client.cpp (verbatim offsets above); the
+// pointer-only stub in ff_batch8_ui_extra.cpp (stub-Qt TU:
+// setPrinterBusy/Ready/getCurrentDownloadProgress) keeps this
+// interior unaccessed; do not redefine the class there.
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"

@@ -220,9 +220,11 @@ public:
 // ff_batch11_dialogs.cpp pad_1c head) spell this verbatim;
 // pointer-only stubs elsewhere access no interior. Singleton
 // instUpdateMainDialog @0x006a21b4 (4B GLOBAL .bss sec26,
-// nm-verified). SMO 16B @0x003dfaf0 super QDialog. Header body
-// stays comment-only (no src/ includer): adding real members
-// here without Qt headers would break includers.
+// nm-verified). SMO 16B @0x003dfaf0 super QDialog. Real-Qt
+// memberful header (asserts below); no src/ TU includes it yet
+// (moc bodies in ff_batch9_moc23.cpp keep their decl-only twin,
+// memberful bodies in ff_batch8_ui_dialogs.cpp/ff_batch11_
+// dialogs.cpp) -- including it needs those twins retired first.
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"

@@ -294,30 +294,16 @@ enum NetworkType {
 
 // Canonical names per main_window.cpp (only value 0 evidenced
 // there for ExtruderType/Move_Mode; mangling uses the tag, not
-// enumerators). Language_Type values per main_window.cpp
-// chooseLanguage setters (LANG_CHINESE_TRA etc. there).
+// enumerators). Language_Type canonical in
+// include/classes/MachineInfo.h (included below at the former
+// MachineInfo stub; values/lang setters per chooseLanguage
+// @0x1a0960) -- do not redeclare here.
 enum ExtruderType {
     EXTRUDER_TYPE_0 = 0
 };
 
 enum Move_Mode {
     MOVE_MODE_0 = 0
-};
-
-enum Language_Type {
-    LANG_ENGLISH = 0,
-    LANG_CHINESE = 1,
-    LANG_GERMAN = 2,
-    LANG_KOREAN = 3,
-    LANG_JAPANESE = 4,
-    LANG_FRENCH = 5,
-    LANG_SPANISH = 6,
-    LANG_ITALIANO = 8,
-    LANG_PORTUGUESE = 9,
-    LANG_TURKISH = 10,
-    LANG_RUSSIAN = 11,
-    LANG_CHINESE_TRA = 12,
-    LANG_POLISH = 13
 };
 
 class Config {
@@ -573,11 +559,12 @@ public:
     static ShowFileList *instShowFileList; // _ZN12ShowFileList16instShowFileListE 4B GLOBAL .bss sec26 @0x6a18f8
 };
 
-class MachineInfo : public QDialog { // _ZTI11MachineInfo base _ZTI7QDialog
-public:
-    static MachineInfo *instMachineInfo; // _ZN11MachineInfo15instMachineInfoE 4B GLOBAL .bss sec26 @0x6a22ac
-    void updatePowerOff();
-};
+// Canonical MachineInfo per include/classes/MachineInfo.h
+// (_ZTI11MachineInfo base _ZTI7QDialog; SMO @0x3e1c28; ui +0x14,
+// m_serial +0x18, m_backTimer +0x1c, sizeof 0x20; instMachineInfo
+// @0x6a22ac, updatePowerOff decl there). Only inst*/updatePowerOff/
+// close used here; interior unaccessed.
+#include "../../include/classes/MachineInfo.h"
 
 #include "../../include/classes/FlashClient.h"
 
