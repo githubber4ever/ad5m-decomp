@@ -234,11 +234,19 @@ public:
     // 0x0026d4c4 (42 B) _ZN14GuiderFilament11qt_metacallEN11QMetaObject4CallEiPPv
     //   GuiderFilament::qt_metacall(QMetaObject::Call, int, void**);
 };
+// ILP32-only pins (LP64 hosts widen pointers; cf. SetFanDialog.h).
+// __builtin_offsetof on polymorphic Qt classes warns (-Winvalid-offsetof);
+// diagnostic pragma localizes suppression to these pins only (GCC 4.9-ok).
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
 typedef char guiderfilament_assert_qobject_head[(sizeof(QObject) == 8) ? 1 : -1];
 typedef char guiderfilament_assert_qdialog_end[(sizeof(QDialog) == 0x14) ? 1 : -1];
-typedef char guiderfilament_assert_ui[(offsetof(GuiderFilament, ui) == 0x14) ? 1 : -1];
-typedef char guiderfilament_assert_timer[(offsetof(GuiderFilament, m_timer) == 0x18) ? 1 : -1];
-typedef char guiderfilament_assert_state[(offsetof(GuiderFilament, m_state) == 0x34) ? 1 : -1];
+typedef char guiderfilament_assert_ui[( __builtin_offsetof(GuiderFilament, ui) == 0x14) ? 1 : -1];
+typedef char guiderfilament_assert_timer[( __builtin_offsetof(GuiderFilament, m_timer) == 0x18) ? 1 : -1];
+typedef char guiderfilament_assert_state[( __builtin_offsetof(GuiderFilament, m_state) == 0x34) ? 1 : -1];
 typedef char guiderfilament_assert_size[(sizeof(GuiderFilament) == 0x40) ? 1 : -1];
+#pragma GCC diagnostic pop
+#endif
 
 #endif // REBREW_SCAFFOLD_GUIDERFILAMENT_H

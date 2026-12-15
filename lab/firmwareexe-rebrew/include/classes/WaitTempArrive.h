@@ -159,10 +159,18 @@ public:
     // 0x0026ceb4 (38 B) _ZN14WaitTempArrive11qt_metacallEN11QMetaObject4CallEiPPv
     //   WaitTempArrive::qt_metacall(QMetaObject::Call, int, void**);
 };
+// ILP32-only pins (LP64 hosts widen pointers; cf. SetFanDialog.h).
+// __builtin_offsetof on polymorphic Qt classes warns (-Winvalid-offsetof);
+// diagnostic pragma localizes suppression to these pins only (GCC 4.9-ok).
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
 typedef char waittemp_assert_qobject_head[(sizeof(QObject) == 8) ? 1 : -1];
 typedef char waittemp_assert_qdialog_end[(sizeof(QDialog) == 0x14) ? 1 : -1];
-typedef char waittemp_assert_ui[(offsetof(WaitTempArrive, ui) == 0x14) ? 1 : -1];
-typedef char waittemp_assert_serial[(offsetof(WaitTempArrive, m_serial) == 0x18) ? 1 : -1];
+typedef char waittemp_assert_ui[( __builtin_offsetof(WaitTempArrive, ui) == 0x14) ? 1 : -1];
+typedef char waittemp_assert_serial[( __builtin_offsetof(WaitTempArrive, m_serial) == 0x18) ? 1 : -1];
 typedef char waittemp_assert_size[(sizeof(WaitTempArrive) == 0x1c) ? 1 : -1];
+#pragma GCC diagnostic pop
+#endif
 
 #endif // REBREW_SCAFFOLD_WAITTEMPARRIVE_H

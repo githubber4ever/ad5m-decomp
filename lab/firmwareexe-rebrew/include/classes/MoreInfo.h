@@ -590,10 +590,18 @@ public:
     // 0x002685e0 (48 B) _ZN8MoreInfo11qt_metacallEN11QMetaObject4CallEiPPv
     //   MoreInfo::qt_metacall(QMetaObject::Call, int, void**);
 };
+// ILP32-only pins (LP64 hosts widen pointers; cf. SetFanDialog.h).
+// __builtin_offsetof on polymorphic Qt classes warns (-Winvalid-offsetof);
+// diagnostic pragma localizes suppression to these pins only (GCC 4.9-ok).
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
 typedef char moreinfo_assert_qobject_head[(sizeof(QObject) == 8) ? 1 : -1];
 typedef char moreinfo_assert_qdialog_end[(sizeof(QDialog) == 0x14) ? 1 : -1];
-typedef char moreinfo_assert_ui[(offsetof(MoreInfo, ui) == 0x14) ? 1 : -1];
-typedef char moreinfo_assert_servo[(offsetof(MoreInfo, m_servoAngle) == 0x28) ? 1 : -1];
+typedef char moreinfo_assert_ui[( __builtin_offsetof(MoreInfo, ui) == 0x14) ? 1 : -1];
+typedef char moreinfo_assert_servo[( __builtin_offsetof(MoreInfo, m_servoAngle) == 0x28) ? 1 : -1];
 typedef char moreinfo_assert_size[(sizeof(MoreInfo) == 0x2c) ? 1 : -1];
+#pragma GCC diagnostic pop
+#endif
 
 #endif // REBREW_SCAFFOLD_MOREINFO_H

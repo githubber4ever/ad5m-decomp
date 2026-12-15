@@ -162,10 +162,18 @@ public:
     // 0x0027223c (46 B) _ZN24CloudSliceProgressDialog11qt_metacallEN11QMetaObject4CallEiPPv
     //   CloudSliceProgressDialog::qt_metacall(QMetaObject::Call, int, void**);
 };
+// ILP32-only pins (LP64 hosts widen pointers; cf. SetFanDialog.h).
+// __builtin_offsetof on polymorphic Qt classes warns (-Winvalid-offsetof);
+// diagnostic pragma localizes suppression to these pins only (GCC 4.9-ok).
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
 typedef char csprogress_assert_qobject_head[(sizeof(QObject) == 8) ? 1 : -1];
 typedef char csprogress_assert_qdialog_end[(sizeof(QDialog) == 0x14) ? 1 : -1];
-typedef char csprogress_assert_ui[(offsetof(CloudSliceProgressDialog, ui) == 0x14) ? 1 : -1];
-typedef char csprogress_assert_closed[(offsetof(CloudSliceProgressDialog, m_closed) == 0x18) ? 1 : -1];
+typedef char csprogress_assert_ui[( __builtin_offsetof(CloudSliceProgressDialog, ui) == 0x14) ? 1 : -1];
+typedef char csprogress_assert_closed[( __builtin_offsetof(CloudSliceProgressDialog, m_closed) == 0x18) ? 1 : -1];
 typedef char csprogress_assert_size[(sizeof(CloudSliceProgressDialog) == 0x1c) ? 1 : -1];
+#pragma GCC diagnostic pop
+#endif
 
 #endif // REBREW_SCAFFOLD_CLOUDSLICEPROGRESSDIALOG_H
