@@ -1,10 +1,45 @@
 #ifndef REBREW_SCAFFOLD_UPDATEMAINDIALOG_H
 #define REBREW_SCAFFOLD_UPDATEMAINDIALOG_H
 
+#include <QtCore/QMetaObject>
+#include <QtCore/QString>
+#include <QtCore/QTimer>
+#include <QtGui/QDialog>
+#include <stdint.h>
+
+class SerialObject;
+class QMovie;
+namespace Ui { class UpdateMainDialog; }
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003dfdf0) & vtable (_ZTV @ 0x003dfe00)
 class UpdateMainDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003dfaf0, super=QDialog)
 public:
+    static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2];
+    static UpdateMainDialog *instUpdateMainDialog; // @0x6a21b4 (nm-verified)
+    static inline QString tr(const char *s, const char *c = 0) { return staticMetaObject.tr(s, c); }
+    SerialObject *m_serial;   // +0x14 (ctor getInstance store)
+    QMovie *m_movie;          // +0x18 (ctor new(8))
+    bool m_field1c;           // +0x1c (ctor bool arg1; no meta/UI name attested -- do not invent)
+    bool m_isForce;           // +0x1d (ctor arg2; updateBtn ldrb @0x181b0c)
+    uint8_t pad_1e[0x20 - 0x1e]; // +0x1e..+0x1f
+    Ui::UpdateMainDialog *ui; // +0x20
+    bool m_showProgressBar;   // +0x24 (updateProcess gate)
+    bool m_findNewFirmware;   // +0x25 (updateProcess gate)
+    uint8_t pad_26[0x28 - 0x26]; // +0x26..+0x27
+    QTimer *m_timer;          // +0x28
+    bool m_first;             // +0x2c (showCheckProgress consume-once)
+    uint8_t pad_2d[0x30 - 0x2d]; // +0x2d..+0x2f (sizeof 0x30)
+    UpdateMainDialog(bool force, bool isForce, QWidget *parent = 0);
+    virtual ~UpdateMainDialog();
+    void updateProgress(); void showProgressBar(); void hideProgressBar(); void findNewFirmware();
+    void showCheckProgress(); void on_btnRecord_clicked(); void on_btnLogs_clicked();
+    void on_btnUpdate_clicked(); void on_btnUpdateForce_clicked(); void on_btnNo_clicked();
+    void on_restart_clicked(); void on_cancel_clicked();
+    void updateBtn(bool); void updateProcess();
+    void sig_updateProgress(); void sig_showProgressBar(); void sig_hideProgressBar(); void sig_findNewFirmware();
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_updateProgress()
     //   signal: sig_showProgressBar()
@@ -184,4 +219,12 @@ public:
 // nm-verified). SMO 16B @0x003dfaf0 super QDialog. Header body
 // stays comment-only (no src/ includer): adding real members
 // here without Qt headers would break includers.
+
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+typedef char rebrew_assert_UpdateMainDialog_serial_0x14[(__builtin_offsetof(UpdateMainDialog, m_serial) == 0x14) ? 1 : -1];
+typedef char rebrew_assert_UpdateMainDialog_ui_0x20[(__builtin_offsetof(UpdateMainDialog, ui) == 0x20) ? 1 : -1];
+typedef char rebrew_assert_UpdateMainDialog_timer_0x28[(__builtin_offsetof(UpdateMainDialog, m_timer) == 0x28) ? 1 : -1];
+typedef char rebrew_assert_UpdateMainDialog_sizeof_0x30[(sizeof(UpdateMainDialog) == 0x30) ? 1 : -1];
+#pragma GCC diagnostic pop
 #endif // REBREW_SCAFFOLD_UPDATEMAINDIALOG_H

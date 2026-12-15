@@ -1,10 +1,43 @@
 #ifndef REBREW_SCAFFOLD_RESUMEDIALOG_H
 #define REBREW_SCAFFOLD_RESUMEDIALOG_H
 
+#include <QtCore/QMetaObject>
+#include <QtCore/QString>
+#include <QtGui/QDialog>
+#include <QtGui/QLabel>
+#include <QtGui/QToolButton>
+#include <QtGui/QWidget>
+#include <stdint.h>
+
+#ifndef REBREW_ICON_TYPE_DEFINED
+#define REBREW_ICON_TYPE_DEFINED
+enum Icon_Type { Icon_Type_0 = 0, Icon_Type_1 = 1, Icon_Type_2 = 2, Icon_Type_3 = 3 };
+#endif
+// Ui view per setupUi @0x247ff8 (ff_batch7_ui.cpp UiResumeDialog twin):
+// five 4B stores, sizeof 0x14. Header spells Ui_ResumeDialog (setupUi
+// mangling _ZN19Ui_ResumeDialog7setupUiEP7QDialog evidences that name).
+struct Ui_ResumeDialog {
+    QWidget *widget;    // +0x00 "widget"
+    QLabel *title;      // +0x04 "title"
+    QToolButton *close; // +0x08 "close"
+    QLabel *label;      // +0x0c "label" (setLabelText [ui,#12] @0x2478a6)
+    QLabel *icon;       // +0x10 "icon" (setLabelText [ui,#16] @0x24782e)
+};
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e6fdc) & vtable (_ZTV @ 0x003e6fe8)
 class ResumeDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e6f48, super=QDialog)
 public:
+    static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2];
+    static ResumeDialog *instResumeDialog; // @0x6a2514 nm-verified
+    static inline QString tr(const char *s, const char *c = 0) { return staticMetaObject.tr(s, c); }
+    Ui_ResumeDialog *ui; // +0x14 (ctor new(20) str [r4,#20] @0x247b72; sizeof 0x18)
+    ResumeDialog(Icon_Type icon, QString title, QString text, QWidget *parent = 0);
+    virtual ~ResumeDialog();
+    void setLabelText(Icon_Type icon, QString text);
+    void on_close_clicked();
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   on_close_clicked()
 
@@ -135,7 +168,15 @@ public:
 // and is cross-checked against setupUi @0x247ff8 (20B alloc,
 // five str [r4,#imm] stores) and setLabelText @0x2477b4
 // ([ui,#12] setText/@0x2478a6, [ui,#16] setVisible/@0x24782e).
-// Header body stays comment-only (no src/ includer): pointer-only
-// stub in print_ui.cpp (inst only) and ff_batch7_ui.cpp
-// (on_close_clicked) keep the interior otherwise unaccessed.
+// Real Qt4.8.6 header (this run): ui slot + 5-slot Ui view
+// verbatim from ff_batch7_ui.cpp twin (offsets/cross-checks
+// above); no src/ TU includes it yet (print_ui.cpp/ff_batch7_ui.cpp
+// keep their spellings -- rehome is a toml-owner lane).
+
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+typedef char rebrew_assert_ResumeDialog_ui_0x14[(__builtin_offsetof(ResumeDialog, ui) == 0x14) ? 1 : -1];
+typedef char rebrew_assert_ResumeDialog_sizeof_0x18[(sizeof(ResumeDialog) == 0x18) ? 1 : -1];
+typedef char rebrew_assert_UiResumeDialog_label_0x0c[(__builtin_offsetof(Ui_ResumeDialog, label) == 0x0c) ? 1 : -1];
+#pragma GCC diagnostic pop
 #endif // REBREW_SCAFFOLD_RESUMEDIALOG_H

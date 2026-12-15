@@ -540,22 +540,11 @@ public:
 // +0x38, m_extrudeAmount +0x3c, m_filType +0x40 (Filament_Type).
 // ChangeFilament ctor @0x1a6cb4: same head through m_isIdle, then
 // m_filType +0x34, m_state +0x38, m_extrudeAmount +0x3c, m_feedRate
-// +0x40 (interior order differs from Load at +0x34). Pointer-only
-// here (only inst*/close used below); interior unaccessed, so no
-// member spelling is emitted and -O2 codegen is unchanged.
-class LoadFilament : public QWidget {
-public:
-    static LoadFilament *instLoadFilament; // _ZN12LoadFilament16instLoadFilamentE 4B GLOBAL .bss sec26 @0x6a207c
-    static const QMetaObject staticMetaObject; // 16B @0x3db738, super _ZN7QWidget16staticMetaObjectE @0x6a1820, stringdata _ZL31qt_meta_stringdata_LoadFilament 187B @0x3db748, data _ZL25qt_meta_data_LoadFilament 220B @0x3db804
-    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B) // _ZN12LoadFilament25staticMetaObjectExtraDataE 8B GLOBAL HIDDEN .rodata sec15 @0x3db9fc (SMO word3 extradata={0,0x26b36d})
-};
-
-class ChangeFilament : public QWidget {
-public:
-    static ChangeFilament *instChangeFilament; // _ZN14ChangeFilament18instChangeFilamentE 4B GLOBAL .bss sec26 @0x6a22c0
-    static const QMetaObject staticMetaObject; // 16B @0x3e2c00, super _ZN7QWidget16staticMetaObjectE @0x6a1820, stringdata _ZL33qt_meta_stringdata_ChangeFilament 189B @0x3e2c10, data _ZL27qt_meta_data_ChangeFilament 220B @0x3e2cd0
-    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B) // _ZN14ChangeFilament25staticMetaObjectExtraDataE 8B GLOBAL HIDDEN .rodata sec15 @0x3e2ecc (SMO word3 extradata={0,0x26dea1})
-};
+// +0x40 (interior order differs from Load at +0x34). Canonical
+// shared headers below (only inst*/close used here, interior
+// unaccessed); -O2 codegen verified by rebrew test.
+#include "../../include/classes/LoadFilament.h"
+#include "../../include/classes/ChangeFilament.h"
 
 class ClearFilament : public QWidget {
 public:
@@ -583,24 +572,7 @@ public:
     void updatePowerOff();
 };
 
-class FlashClient : public QObject {
-public:
-    static const QMetaObject staticMetaObject; // 16B @0x3da380, super _ZN7QObject16staticMetaObjectE @0x6a14b8, stringdata _ZL30qt_meta_stringdata_FlashClient 636B @0x3da390, data _ZL24qt_meta_data_FlashClient 500B @0x3da60c
-    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B) // _ZN11FlashClient25staticMetaObjectExtraDataE 8B GLOBAL HIDDEN .rodata sec15 @0x3da858 (SMO word3 extradata={0,0x26aa2d})
-    // Canonical interior per include/classes/FlashClient.h +
-    // polar_flash_client.cpp FlashClient (QObject 8B base):
-    // +0x08 word, std::string slots m_str_0c/m_str_14("/data")/
-    // m_str_20[12]/m_str_50[5]/m_str_68[7]/m_str_90.. (ctor empty-rep
-    // 0x6a12ac, not QString shared_null 0x6a1598), raw word gaps
-    // +0x10/+0x18/+0x1c/+0x64/+0x84..+0x8c/+0x98/+0xac/+0xb0/+0xb4/
-    // +0xb8..0xd7 (m_wordsB8[8], memset 32B @0x102c54)/+0xd8/+0xdc,
-    // +0xe0 int m_downloadProgress, +0xe4 pthread_mutex_t (24B)
-    // m_statusMutex, +0xfc pthread_mutex_t (24B) m_dlMutex, 0x114.
-    // Only cloudRun
-    // called here (m_flashClient->cloudRun), so no interior access
-    // and no codegen change.
-    void cloudRun();
-};
+#include "../../include/classes/FlashClient.h"
 
 // PrinterStatusManager: 4B trivially-copyable by-value class.
 // Evidence: setter _ZN10MainWindow23setPrinterStatusManagerE20PrinterStatusManager
@@ -658,12 +630,15 @@ public:
     static SelectDialog *instSelectDialog;
 };
 
+// Icon_Type canonical in include/classes/FlashClient.h (included above).
+#ifndef REBREW_ICON_TYPE_DEFINED
 enum Icon_Type {
     Icon_Type_0 = 0,
     Icon_Type_1 = 1,
     Icon_Type_2 = 2,
     Icon_Type_3 = 3
 };
+#endif
 
 class ConfirmDialog : public QDialog { // _ZTI13ConfirmDialog base _ZTI7QDialog
 public:

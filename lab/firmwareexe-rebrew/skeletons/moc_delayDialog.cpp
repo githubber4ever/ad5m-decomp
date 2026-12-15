@@ -10,7 +10,7 @@
 // dropped -- sole remaining unmatched row is _GLOBAL__sub_I.
 // Moc TU stays separate from delayDialog.cpp class TU.
 /* Auto-scaffolded TU skeleton from STT_FILE 'moc_delayDialog.cpp'
- * Total: 6 funcs (188 B), unmatched: 0 funcs (skeleton entries) */
+ * Total: 6 funcs (188 B), unmatched: 1 funcs (sole _GLOBAL__sub_I entry below; metacall tombstone dropped) */
 
 // VA 0x0003a3b0 (unanchored skeleton entry; matched bodies live in
 // src/firmwareexe TUs -- not a format-3 anchor, as no declaration

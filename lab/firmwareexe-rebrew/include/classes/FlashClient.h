@@ -1,10 +1,65 @@
 #ifndef REBREW_SCAFFOLD_FLASHCLIENT_H
 #define REBREW_SCAFFOLD_FLASHCLIENT_H
 
+#include <QtCore/QMetaObject>
+#include <QtCore/QObject>
+#include <QtCore/QString>
+#include <pthread.h>
+#include <stdint.h>
+#include <string>
+
+#ifndef REBREW_ICON_TYPE_DEFINED
+#define REBREW_ICON_TYPE_DEFINED
+enum Icon_Type { Icon_Type_0 = 0, Icon_Type_1 = 1, Icon_Type_2 = 2, Icon_Type_3 = 3 }; // _3 per ff_batch11_mainwindow.cpp ConfirmDialog use
+#endif
+struct StatusRsp;
+struct PrinterInfo;
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003da810) & vtable (_ZTV @ 0x003da820)
 class FlashClient : public QObject /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003da380, super=QObject)
 public:
+    static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2];
+    uint32_t m_word08;        // +0x08 raw (ctor no store; polar_flash_client.cpp)
+    std::string m_str_0c;     // +0x0c PrinterInfo+0 copy (empty-rep 0x6a12ac)
+    uint32_t m_word10;        // +0x10 raw
+    std::string m_str_14;     // +0x14 "/data" literal @0x39e2f8
+    uint32_t m_word18;        // +0x18 raw
+    uint32_t m_word1c;        // +0x1c raw
+    std::string m_str_20[12]; // +0x20..+0x4f PrinterInfo strings
+    std::string m_str_50[5];  // +0x50..+0x63
+    uint32_t m_word64;        // +0x64 raw (delaySetStatus ldr/str @0x102182)
+    std::string m_str_68[7];  // +0x68..+0x83
+    uint32_t m_word84;        // +0x84 raw staged @0x1021cc
+    uint32_t m_word88;        // +0x88 raw
+    uint32_t m_word8c;        // +0x8c raw
+    std::string m_str_90;     // +0x90
+    std::string m_str_94;     // +0x94
+    uint32_t m_word98;        // +0x98 raw @0x1021f2
+    std::string m_str_9c;     // +0x9c
+    std::string m_str_a0[3];  // +0xa0..+0xab
+    uint32_t m_wordAc;        // +0xac zeroed
+    uint32_t m_wordB0;        // +0xb0 raw
+    uint32_t m_wordB4;        // +0xb4 raw
+    uint32_t m_wordsB8[8];    // +0xb8..+0xd7 memset 32B zero @0x102c54
+    uint32_t m_wordD8;        // +0xd8 raw
+    std::string m_str_dc;     // +0xdc empty-rep, not QString shared_null
+    int m_downloadProgress;   // +0xe0 (set/getCurrentDownloadProgress, m_dlMutex)
+    pthread_mutex_t m_statusMutex; // +0xe4 24B (ctor init @0x102db4)
+    pthread_mutex_t m_dlMutex;     // +0xfc 24B (ctor init @0x102dbe)
+    FlashClient(PrinterInfo const &info, std::string const &dir);
+    virtual ~FlashClient();
+    void start(); void changeStatus(); void machineStatusMonitor(); void cloudRun();
+    void startPrint(QString); void doCmdPause(); void doCmdResume(); void doCmdCancel();
+    void doDownloadFile(StatusRsp *); void completePrint(); void idlePrint();
+    void cancelthreadPrint(); void setPrinterBusy(); void setPrinterReady(); void delaySetStatus();
+    void sig_cloudDownloadProgressClose(); void sig_cloudDownloadProgressShow(QString, QString, bool);
+    void sig_cloudDownloadErrorDialogShow(Icon_Type, QString); void sig_cloudregister_success();
+    void sig_cloudregister_failed(); void sig_cloudregister_code();
+    void sig_cloudstartprint(QString, bool, bool, bool); void sig_downloadfile(StatusRsp *);
+    void sig_printAction(std::string); void sig_printernameorauthtokenchange(); void sig_getShotFromFlash();
+    void setCurrentDownloadProgress(int); void getCurrentDownloadProgress(int &);
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_cloudDownloadProgressClose()
     //   signal: sig_cloudDownloadProgressShow(QString,QString,bool)
@@ -182,4 +237,13 @@ public:
 // ff_batch8_ui_extra.cpp (setPrinterBusy/Ready/
 // getCurrentDownloadProgress) keep this interior unaccessed;
 // do not redefine the class there.
+
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+typedef char rebrew_assert_FlashClient_str0c_0x0c[(__builtin_offsetof(FlashClient, m_str_0c) == 0x0c) ? 1 : -1];
+typedef char rebrew_assert_FlashClient_dl_0xe0[(__builtin_offsetof(FlashClient, m_downloadProgress) == 0xe0) ? 1 : -1];
+typedef char rebrew_assert_FlashClient_statusMutex_0xe4[(__builtin_offsetof(FlashClient, m_statusMutex) == 0xe4) ? 1 : -1];
+typedef char rebrew_assert_FlashClient_dlMutex_0xfc[(__builtin_offsetof(FlashClient, m_dlMutex) == 0xfc) ? 1 : -1];
+typedef char rebrew_assert_FlashClient_sizeof_0x114[(sizeof(FlashClient) == 0x114) ? 1 : -1];
+#pragma GCC diagnostic pop
 #endif // REBREW_SCAFFOLD_FLASHCLIENT_H

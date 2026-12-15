@@ -21,7 +21,7 @@
 // bound elsewhere (toml) are not listed here. Remaining entries
 // stay skeleton-only for the decompilation-owner lane.
 /* Auto-scaffolded TU skeleton from STT_FILE 'HttpCmdManager.cpp'
- * Total: 26 funcs (37,478 B), unmatched: 18 funcs */
+ * Total: 26 funcs (37,478 B), unmatched: 18 funcs (19 entries incl. _GLOBAL__sub_I; header note) */
 
 // VA 0x00038994 (unanchored skeleton entry; matched bodies live in
 // src/firmwareexe TUs -- not a format-3 anchor, as no declaration

@@ -11,7 +11,7 @@
 // nothing hand-written to move. Moc TU stays separate from
 // updateMainDialog.cpp class TU.
 /* Auto-scaffolded TU skeleton from STT_FILE 'moc_updateMainDialog.cpp'
- * Total: 10 funcs (460 B), unmatched: 0 funcs (skeleton entries) */
+ * Total: 10 funcs (460 B), unmatched: 1 funcs (sole _GLOBAL__sub_I entry below; metacall tombstone dropped) */
 
 // VA 0x0003a294 (unanchored skeleton entry; matched bodies live in
 // src/firmwareexe TUs -- not a format-3 anchor, as no declaration

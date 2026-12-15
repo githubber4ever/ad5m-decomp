@@ -1,10 +1,50 @@
 #ifndef REBREW_SCAFFOLD_LOADFILAMENT_H
 #define REBREW_SCAFFOLD_LOADFILAMENT_H
 
+#include <QtCore/QMetaObject>
+#include <QtCore/QString>
+#include <QtCore/QTimer>
+#include <QtGui/QWidget>
+#include <stdint.h>
+
+class SerialObject;
+namespace Ui { class LoadFilament; }
+#ifndef REBREW_FILAMENT_TYPE_DEFINED
+#define REBREW_FILAMENT_TYPE_DEFINED
+enum Filament_Type {
+    Filament_Type_0 = 0, Filament_Type_1 = 1, Filament_Type_2 = 2,
+    Filament_Type_3 = 3, Filament_Type_4 = 4, Filament_Type_5 = 5,
+    Filament_Type_6 = 6, Filament_Type_7 = 7, Filament_Type_8 = 8,
+    Filament_Type_9 = 9, Filament_Type_10 = 10, Filament_Type_11 = 11,
+    Filament_Type_12 = 12
+};
+#endif
+
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003db8f0) & vtable (_ZTV @ 0x003db900)
 class LoadFilament : public QWidget /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003db738, super=QWidget)
 public:
+    static LoadFilament *instLoadFilament; // nm-verified singleton (see tail note)
+    static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2];
+    static inline QString tr(const char *s, const char *c = 0) { return staticMetaObject.tr(s, c); }
+    Ui::LoadFilament *ui;       // +0x14
+    QTimer *m_timer;            // +0x18
+    SerialObject *m_serial;     // +0x1c
+    int m_targetTemp;           // +0x20 (ctor store)
+    int m_retryCount;           // +0x24 (doLoadProgress ++,>2)
+    int m_elapsedSec;           // +0x28 (doLoadProgress ++/s, >0x190/>0x258)
+    bool m_isIdle;              // +0x2c
+    uint8_t pad_2d[0x34 - 0x2d]; // +0x2d..+0x33
+    int m_state;                // +0x34
+    int m_stateCountdown;     // +0x38 (initWidget=40 @0x11abb8)
+    int m_extrudeAmount;        // +0x3c (=0x12c @0x11a638)
+    Filament_Type m_filType;    // +0x40 (showFilamentType store)
+
+    void showFilamentType(Filament_Type type, bool flag);
+    void initWidget();
+    void moveCenter();
+    void closeWidget();
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   closeWidget()
     //   slot:   doLoadProgress()
@@ -142,9 +182,15 @@ public:
 //   m_filType +0x40 (Filament_Type; showFilamentType store).
 // Tail order is Load-only: ChangeFilament swaps +0x34/+0x40.
 // Singleton instLoadFilament @0x6a207c (4B GLOBAL .bss sec26,
-// nm-verified). Header body stays comment-only (no src/
-// includer): memberful spelling lives in ff_batch11_dialogs.cpp;
-// ff_batch11_mainwindow.cpp keeps a pointer-only stub (only
-// inst*/close used there, interior unaccessed). Declaration-only
-// evidence above; rebrew test on every src/ TU is the gate.
+// nm-verified). Real Qt4.8.6 header (this run): members above verbatim from
+// ff_batch11_dialogs.cpp twin; ff_batch11_mainwindow.cpp now
+// includes this header instead of its pointer-only stub.
+// rebrew test on every src/ includer TU is the drift gate.
+
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+typedef char rebrew_assert_LoadFilament_ui_0x14[( __builtin_offsetof(LoadFilament, ui) == 0x14) ? 1 : -1];
+typedef char rebrew_assert_LoadFilament_timer_0x18[( __builtin_offsetof(LoadFilament, m_timer) == 0x18) ? 1 : -1];
+typedef char rebrew_assert_LoadFilament_sizeof_0x44[(sizeof(LoadFilament) == 0x44) ? 1 : -1];
+#pragma GCC diagnostic pop
 #endif // REBREW_SCAFFOLD_LOADFILAMENT_H
