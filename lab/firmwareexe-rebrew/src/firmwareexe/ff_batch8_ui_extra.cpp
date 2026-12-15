@@ -9,7 +9,7 @@
 // MainWindow::setPrinterStatus (0x4bd98),
 // Print::mainDoPrintSetControl (0x13b028) and
 // Settings::closeAllWidget (0x7c1b4, original settings.cpp, -O2;
-// .symtab Settings block 0x75xxx-0x78xxx, settings_ui.cpp);
+// settings.cpp TU spans 0x35c20..0x834c4, settings_ui.cpp);
 // definitions VA-ordered 0x449e0..0x13b028 (Settings block moved
 // before Print so 0x7c1b4 precedes 0x13b028; no
 // -ffunction-sections here: per-function compile makes order

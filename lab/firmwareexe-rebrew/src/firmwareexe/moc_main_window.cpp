@@ -1,6 +1,7 @@
 // TU boundary (consolidation review): class-owned moc signal-emitter TU
-// for MainWindow only, -O2 per rebrew-functions.toml, VA-contiguous
-// 0x002666b4..0x0026685c (18 signal indices 0..17). Already consolidated;
+// for MainWindow only, -O2 per rebrew-functions.toml, VA-ordered
+// 0x002666b4..0x0026685c (18 signal indices 0..17; 2B alignment gaps
+// after odd-size bodies, stock moc_mainWindow.cpp). Already consolidated;
 // do not merge with the other MainWindow moc units (metaObject in
 // moc_meta_object.cpp @0x002666a0, qt_metacall in moc_metacall.cpp) or
 // with main_window.cpp app bodies -- they are separate generated moc

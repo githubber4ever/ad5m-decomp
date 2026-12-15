@@ -4,7 +4,7 @@
 // per-cluster below: WifiInfo wifiinfo.cpp, HotPlug hotPlug.cpp,
 // PreBuild preBuild.cpp, ShowFileList showFileList.cpp,
 // NetworkWifi networkWifi.cpp, PlayCameraVideo
-// playCameraVideo.cpp, ShowCameraPicture.cpp, Print print.cpp,
+// playCameraVideo.cpp, ShowCameraPicture showCameraPicture.cpp, Print print.cpp,
 // HttpCmdManager HttpCmdManager.cpp); definitions within each
 // class block are VA-ordered
 // (WifiInfo 0xdc23c..0xdc54c ascending; ShowFileList

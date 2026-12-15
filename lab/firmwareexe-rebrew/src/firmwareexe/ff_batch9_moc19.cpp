@@ -4,8 +4,9 @@
 // unit, single class (UnloadFilament qt_static_metacall
 // .part.0 @0x26b418 + wrapper @0x26b488, -O2; stock FILE
 // moc_unloadFilament.cpp, VA-contiguous with qt_metacast
-// @0x26b498 / qt_metacall @0x26b4c4 in moc_metacall.cpp).
-// Renaming to the class-owned moc_unloadfilament.cpp needs a
+// @0x26b498 in moc_metacast.cpp / qt_metacall @0x26b4c4 in
+// moc_metacall.cpp; planner target moc_unload_filament.cpp).
+// Renaming to the class-owned moc_unload_filament.cpp needs a
 // rebrew rehome, which refuses C++ method names even for the
 // current file (re-probed with rebrew 6.154.0: bare
 // `0x26b488=src/firmwareexe/ff_batch9_moc19.cpp --dry-run` ->
