@@ -437,9 +437,15 @@ public:
 // into the evidenced named slots at identical sizeof (allocation
 // sizes in new-expressions below unchanged); no body in this TU
 // accesses these members except via the singleton pointers.
+// Canonical ::UiWaitMovieDialog (WaitMovieDialog.h /
+// ff_batch11_moreinfo.cpp: widget@+0x00, label@+0x04, showMessage@+0x08;
+// ctor-inlined setupUi @0xd2320, setLabelText @0xd2128 ldr [ui,#8]).
+// Forward-declared only here (ui never dereferenced in this TU);
+// the Ui::WaitMovieDialog spelling formerly used here has no
+// binary evidence (no Ui_*::setupUi symbol for this class).
+struct UiWaitMovieDialog;
 namespace Ui {
 class GuiderPrintState;
-class WaitMovieDialog;
 class ConfirmDialog;
 class ShowFileList;
 class Settings;
@@ -465,7 +471,7 @@ public:
     // (ctor @0xd2320: ui str [r4,#0x14], m_movie [r4,#0x18],
     // m_msg [r4,#0x1c], six strb-0 bools +0x20..+0x25, sizeof 0x28).
     // Bools stay field_0xNN: ctor zero-stores only, no name evidenced.
-    Ui::WaitMovieDialog *ui; // +0x14
+    UiWaitMovieDialog *ui; // +0x14 (WaitMovieDialog.h canonical)
     QMovie *m_movie;         // +0x18
     QString m_msg;           // +0x1c (4B stub slot)
     bool field_0x20;         // +0x20
@@ -480,9 +486,14 @@ public:
     static WaitMovieDialog *instWaitMovieDialog;
 };
 
+// Canonical spelling per ConfirmDialog.h/ff_batch11_dialogs.cpp
+// (Icon_Type_0/1/2; ctor _ZN13ConfirmDialogC1E9Icon_Type...
+// @0xd06ac mangles the unscoped enum name). Values unchanged;
+// enumerator names only (ICON_TYPE_* uses below renamed 1:1).
 enum Icon_Type {
-    ICON_TYPE_0 = 0,
-    ICON_TYPE_1 = 1
+    Icon_Type_0 = 0,
+    Icon_Type_1 = 1,
+    Icon_Type_2 = 2
 };
 
 class ConfirmDialog : public QDialog {
@@ -1961,7 +1972,7 @@ public:
 void MoreInfo::on_getCfg_clicked()
 {
     if (!MainWindow::instMainWindow->m_usbInserted) {
-        ConfirmDialog::instConfirmDialog = new ConfirmDialog(ICON_TYPE_1, tr("Please insert USB Disk !"), tr("Ok"), 0);
+        ConfirmDialog::instConfirmDialog = new ConfirmDialog(Icon_Type_1, tr("Please insert USB Disk !"), tr("Ok"), 0);
         ConfirmDialog::instConfirmDialog->show();
         return;
     }
@@ -1991,7 +2002,7 @@ void MoreInfo::on_getCfg_clicked()
 void MoreInfo::on_putCfg_clicked()
 {
     if (!MainWindow::instMainWindow->m_usbInserted) {
-        ConfirmDialog::instConfirmDialog = new ConfirmDialog(ICON_TYPE_1, tr("Please insert USB Disk !"), tr("Ok"), 0);
+        ConfirmDialog::instConfirmDialog = new ConfirmDialog(Icon_Type_1, tr("Please insert USB Disk !"), tr("Ok"), 0);
         ConfirmDialog::instConfirmDialog->show();
         return;
     }

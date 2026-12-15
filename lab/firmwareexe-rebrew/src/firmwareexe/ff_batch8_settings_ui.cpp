@@ -678,7 +678,8 @@ public:
     // +0xa5, m_autoCalibClose_a6/a7/a8 +0xa6..+0xa8, m_tvocMovie
     // +0xb0 + orange/green +0xb4/+0xb5, m_speed +0xb8, m_zOffset
     // +0xbc, m_zOffsetBase +0xc0, m_progressValue +0x100,
-    // m_printStatus +0x110, m_coolFan/m_chamberFan region +0x3dc.
+    // m_printStatus +0x110, m_tempType +0x118 (Print.h/print_ui.cpp
+    // canonical), m_coolFan/m_chamberFan region +0x3dc.
     uint8_t pad_54[0x0c];
     SerialObject *m_serial;       // +0x60 (canonical)
     uint8_t pad_64[0x01];
@@ -703,7 +704,9 @@ public:
     int m_progressValue;          // +0x100
     uint8_t pad_104[0x0c];
     int m_printStatus;            // +0x110
-    uint8_t pad_114[0x3dc - 0x114];
+    uint8_t pad_114[4];           // +0x114..+0x117 (Print.h canonical)
+    SetTempType m_tempType;       // +0x118 (Print.h/print_ui.cpp canonical; on_extruderL str.w 2/on_platform str.w 3)
+    uint8_t pad_11c[0x3dc - 0x11c];
     float m_coolFan;              // +0x3dc
     uint8_t pad_3e0[0x01];
     bool m_coolFanFlag;           // +0x3e1

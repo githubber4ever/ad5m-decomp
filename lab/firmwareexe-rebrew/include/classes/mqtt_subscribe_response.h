@@ -33,6 +33,12 @@ public:
     // 0x0037e4f4 (64 B) _ZN4mqtt18subscribe_responseD0Ev
     //   mqtt::subscribe_response::~subscribe_response();
 };
+// ILP32-only pin (LP64 hosts widen pointers): derived adds no data
+// members over server_response (32B verified layout in
+// mqtt_server_response.h), so sizeof stays 0x20.
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
+typedef char mqtt_subscribe_response_assert_size[(sizeof(subscribe_response) == 0x20) ? 1 : -1];
+#endif
 } // namespace mqtt
 
 #endif // REBREW_SCAFFOLD_MQTT_SUBSCRIBE_RESPONSE_H
