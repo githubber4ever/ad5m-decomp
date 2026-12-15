@@ -36,8 +36,20 @@
 // -O2 -ffunction-sections with real Qt 4.8.6 headers per
 // rebrew-functions.toml. The six formerly scaffold-only rows here
 // (operator= 0xdc54c, copyFail/copySuccessful, trim/
-// hideOneLableDialog, slot_beforeM114) now have full toml entries
-// and test RELOC via this file. Print::mainDoPrintSetControl (0x13b028) is
+// hideOneLableDialog, slot_beforeM114) test RELOC via this file but
+// have no file= binding row yet (8 anchors lack one: those six plus
+// Wifi::qt_static_metacall 0x269b94 and Print::qt_static_metacall
+// 0x26ba1c; toml rows carry cflags/status only, see
+// rebrew-functions.toml) -- do not cite them as bound rows.
+// Weak/library symbols emitted by this TU against staged Qt 4.8.6
+// headers (match-lib --dry-run -I build/upstream-libs/qt-4.8.6/
+// include: 53 matched, 4 EXACT + 49 RELOC) stay LIBRARY in toml,
+// never FUNCTION here: e.g. QStringD1 0x3ca10, QList<QString>
+// D2/detach_helper/free, QMutex::unlockInline 0x432d0 (Qt 4.8.6)
+// and std::string _M_dispose part @0x3288c, std::_List_base
+// <wifi_ap_t>::_M_clear @0xdb9c8 (libstdc++ GCC 4.9.4). EXCLUDE_OBJECT
+// D1 @0x150340 is first-party (defined in ff_batch9_struct_dtors.cpp).
+// Print::mainDoPrintSetControl (0x13b028) is
 // defined once, anchored in ff_batch8_ui_extra.cpp; see Print block.
 #include <QtCore/QList>
 #include <QtCore/QMutex>

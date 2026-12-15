@@ -58,6 +58,16 @@ while (( $# > 0 )); do
             ;;
     esac
 done
+# Validate the label before any filesystem/toolchain work so a bad
+# label fails fast with its own message (mirrors pack-stock-boot0.py:
+# 1..15 printable ASCII).
+if [[ -n "$commit_label" ]]; then
+    if [[ ${#commit_label} -ge 16 ]] || \
+       ! python3 -c 'import sys; b=sys.argv[1].encode("ascii"); sys.exit(0 if b and all(0x20 <= c < 0x7f for c in b) else 1)' "$commit_label" 2>/dev/null; then
+        echo "commit label must be 1..15 printable ASCII characters" >&2
+        exit 2
+    fi
+fi
 jobs=${JOBS:-4}
 if ! [[ $jobs =~ ^[0-9]+$ ]] || (( 10#$jobs < 1 )) || (( 10#$jobs > 1024 )); then
     echo "invalid JOBS (positive integer expected): $jobs" >&2
