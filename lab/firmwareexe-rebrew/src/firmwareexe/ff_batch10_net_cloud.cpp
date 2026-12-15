@@ -1086,6 +1086,25 @@ void MqttManager::sigUpdateMsg()
     QMetaObject::activate(this, &staticMetaObject, 4, 0);
 }
 
+// SYMBOL: _ZN11MqttManager19sigPrivateNoticeMsgESsSsSs
+// SIZE 34 (symtab @0x268675): activate idx 5, argv=_t1.._t3 by-value
+// (qt_meta_data_MqttManager @0x3d74e8 signalCount=9; canonical
+// binding mqtt_update_mgr.cpp -- emit-only here, no ADDRESS anchor).
+void MqttManager::sigPrivateNoticeMsg(std::string _t1, std::string _t2, std::string _t3)
+{
+    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)), const_cast<void*>(reinterpret_cast<const void*>(&_t3)) };
+    QMetaObject::activate(this, &staticMetaObject, 5, _a);
+}
+
+// SYMBOL: _ZN11MqttManager18sigSystemNoticeMsgESsSs
+// SIZE 32 (symtab @0x268699): activate idx 6, argv=_t1,_t2 by-value
+// (canonical binding mqtt_update_mgr.cpp; emit-only, no anchor).
+void MqttManager::sigSystemNoticeMsg(std::string _t1, std::string _t2)
+{
+    void *_a[] = { 0, const_cast<void*>(reinterpret_cast<const void*>(&_t1)), const_cast<void*>(reinterpret_cast<const void*>(&_t2)) };
+    QMetaObject::activate(this, &staticMetaObject, 6, _a);
+}
+
 // SYMBOL: _ZN11MqttManager13sigNimRecvMsgERKSs
 // SIZE 30 (symtab @0x268984): const std::string& emitter, activate idx 7
 void MqttManager::sigNimRecvMsg(const std::string &_t1)

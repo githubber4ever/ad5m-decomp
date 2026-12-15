@@ -62,10 +62,34 @@ struct QMetaObject {
     static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
 };
 
+class QEvent;
+class QTimerEvent;
+class QChildEvent;
 class QObject {
 public:
     QObject(QObject *parent = 0);
+    // Stock Qt 4.8.6 slot order (_ZTV24CloudDecompressingDialog
+    // @0x3e8220 264B, _ZTV12CameraFacade @0x3e5f00 56B, _ZTV6Serial
+    // @0x3d7b80 56B; AP = vtable+8): AP0 metaObject, AP1 qt_metacast,
+    // AP2 qt_metacall, AP3 D1/D2, AP4 D0, AP5 event, AP6 eventFilter,
+    // AP7 timerEvent, AP8 childEvent, AP9 customEvent, AP10
+    // connectNotify, AP11 disconnectNotify. Was dtor-only, putting
+    // D1/D0 at AP0/1; QWidget v1..v10/q_metacall pads then landed at
+    // AP2..12 with wrong identities (cf. moc_metacast.cpp:147 /
+    // ff_batch8_settings_ui.cpp QObject stub, same AP layout).
+    // No d_ptr member: this TU's stub bases stay vptr-only (4B),
+    // so derived pads below keep canonical +0x14 offsets.
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
     virtual ~QObject();
+    virtual bool event(QEvent *);
+    virtual bool eventFilter(QObject *, QEvent *);
+    virtual void timerEvent(QTimerEvent *);
+    virtual void childEvent(QChildEvent *);
+    virtual void customEvent(QEvent *);
+    virtual void connectNotify(const char *);
+    virtual void disconnectNotify(const char *);
 };
 
 class QApplication : public QObject {
@@ -107,21 +131,24 @@ public:
 
 class QWidget : public QObject {
 public:
-    virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
-    virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8();
-    virtual void v9(); virtual void v10();
+    // QWidget adds AP12 devType + AP13 setVisible (stock
+    // _ZNK7QWidget7devTypeEv, _ZN7QWidget10setVisibleEb UND @0x30cb4;
+    // _ZTV24CloudDecompressingDialog word15 = _ZN7QDialog10setVisibleEb
+    // @0x31c1c at AP13). Was v1..v10 placeholders at AP5..14; only
+    // setVisible is called in this TU (showDialog +0x34), now at
+    // stock AP13 via true Qt names/signatures (no phantom _ZN7QWidget2v*).
+    virtual int devType() const; // AP12
+    virtual void setVisible(bool visible); // AP13, +0x34
 };
 
 class QDialog : public QWidget {
 public:
-    // Stock slot 13 (+0x34) is QDialog::setVisible
-    // (_ZN7QDialog10setVisibleEb, PLT 0x31c1c; _ZTV24CloudDecompressingDialog
-    // 264B), not QWidget::setVisible (UND _ZN7QWidget10setVisibleEb
-    // @0x30cb4, a different slot). Stub slots: QObject dtor D1/D0
-    // (0/1), v1..v10 (2..11), QDialog::qt_metacall (12),
-    // QDialog::setVisible (13, +0x34) — matches showDialog's load.
+    // Override only: qt_metacall stays inherited AP2 (stock
+    // QDialog::qt_metacall overrides QObject's at same slot) and
+    // setVisible overrides QWidget::setVisible at AP13 with the
+    // stock QDialog mangling (_ZN7QDialog10setVisibleEb).
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
-    virtual void setVisible(bool visible); // +0x34, slot 13
+    virtual void setVisible(bool visible); // AP13 override, +0x34
 };
 
 class QAbstractSlider {
