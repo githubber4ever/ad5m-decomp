@@ -11,8 +11,7 @@
 // destroy, basic_fstream close .part.17, _M_dispose .part.7) are
 // third-party library code (Qt 4.8.6 / libstdc++ GCC 4.9.4 /
 // jsoncpp weak templates), not first-party PrintList members;
-// register
-// via `rebrew match-lib --apply` (toml outside scope). Only
+// register via `rebrew match-lib --apply` (toml outside scope). Only
 // PrintList::/GcodeFileInfo/SliceInfo own members are first-party.
 
 // ADDRESS: FIRMWAREEXE 0x00035fc0
