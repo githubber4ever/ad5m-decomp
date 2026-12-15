@@ -215,8 +215,9 @@ public:
 //     source for m_text @0xe6f84; no meta/UI semantic name (see below)
 //   +0xb4 m_unkB4: str.w r3(0),[r4,#0xb4] @0xe6f7a (only write; no
 //     read in ctor/dtor/Enter/get_key_letter/on_hidePasswd_clicked
-//     asm scans -- no meta/UI/symtab name exists for this slot, so
-//     the offset name is retained per no-guess rule, not renamed)
+//     instruction scans -- no meta/UI/symtab name exists for this
+//     slot, so the offset name is retained per no-guess rule,
+//     not renamed)
 //   +0xb8 m_unkB8: strb.w r5(0),[r4,#0xb8] @0xe70be (only write in
 //     same scans; likewise unnamed -- retained, see +0xb4)
 //   +0xb9 m_hidePasswd ctor arg1 (0xe6e1e), read del 0xe53e4/get_key
@@ -620,9 +621,9 @@ const QMetaObject *Keyboard::metaObject() const
 // TU-local spelling of Qt 4.8.6's inline QString copy/dtor for
 // qt_static_metacall case 0 only (see moc banner above). Layout
 // matches QString (single d pointer at +0) so activation reads the
-// same object. Ref/deref use __atomic fetch-op builtins (zero
-// inline asm; relaxed emits the same qatomic_armv6 ldrex/strex
-// loop with no dmb); free goes through operator delete.
+// same object. Ref/deref use __atomic fetch-op builtins (no
+// inline assembler; relaxed emits the same qatomic_armv6
+// ldrex/strex loop with no dmb); free goes through operator delete.
 // _ZdlPv (operator delete(void*), UND _ZdlPv@GLIBCXX_3.4 in
 // firmwareExe .dynsym) declared once at file scope: the former
 // `extern void _ZdlPv(void*)` mangled in C++ to _Z6_ZdlPvPv (not

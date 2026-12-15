@@ -519,6 +519,9 @@ QImage QrencodeApp::convertToGrayImage(const QImage &src)
 // named base64_chars exists in firmwareExe .symtab; not const (global
 // ctor writes it). Declaration only (defined in its own TU): defining
 // it here lets GCC fold the empty string and diverges from original.
+// The assembler-label qualifier below (written out in code as the
+// GCC label extension) pins the stock LOCAL symbol; a plain extern
+// would mangle to the absent GLOBAL spelling.
 extern const std::string g_Base64Chars __asm__("_ZL13g_Base64Chars"); // const: selects const operator[] matching original codegen; object itself is ctor-initialized in .bss
 
 // ADDRESS: FIRMWAREEXE 0x001b0568
