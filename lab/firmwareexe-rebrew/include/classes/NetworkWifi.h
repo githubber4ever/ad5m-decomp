@@ -104,8 +104,15 @@ public:
     void sig_hideOneLableDialog();
     void closeOneLabelDialog();
     void openOneLabelDialog(QString text);
+    // Qt4 slots (qt4-metaobjects.txt: NetworkWifi, 22 slots):
+    // closeMovieDialog @0x000dfa5c (864 B) and the () overload of
+    // changeUIForWIFIConnected below were missing from this header
+    // (present in staticMetaObject + .symtab); declared, not defined
+    // here (bodies unbound, remain in skeletons inventory).
+    void closeMovieDialog();
     void closeKeyboard();
     void enableSwitch();
+    void changeUIForWIFIConnected();
     void changeUIForWIFIConnected(QString text);
     void changeUIForWIFIConnectFailed(QString text);
     void changeUIForWIFIDisconnect();
@@ -124,7 +131,12 @@ public:
     void connectedEapWifi();
     void startSearchWifi();
     void getWifiScanResult(int _t1);
-    void trim(const std::string &s);
+    // Non-void helpers (.symtab; NOT in staticMetaObject): trim()
+    // takes the string by value (_ZN11NetworkWifi4trimESs);
+    // getPasswordBySSID returns QString (_ZN11NetworkWifi17getPasswordBySSIDERKSsS1_
+    // @0x000dc834). Declared only; bodies unbound.
+    void trim(std::string s);
+    QString getPasswordBySSID(const std::string &ssid, const std::string &password);
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_hideOneLableDialog()
 

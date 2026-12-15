@@ -20,9 +20,14 @@ struct FileInfo;
 
 // SHOW_FILES_LOCAL attested in ff_batch8_settings_ui.cpp +
 // ff_batch10_ui_core.cpp siblings; other enumerators unattested.
+// Guarded so PreBuild.h (same enum) can be co-included: single
+// definition, either include order.
+#ifndef REBREW_SHOW_FILES_FROM_WHERE_DEFINED
+#define REBREW_SHOW_FILES_FROM_WHERE_DEFINED 1
 enum ShowFilesFromWhere {
     SHOW_FILES_LOCAL = 1
 };
+#endif
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d5250) & vtable (_ZTV @ 0x003d5260)
 class ShowFileList : public QDialog /* +0x0 */ {
@@ -114,6 +119,19 @@ public:
     void on_local_clicked();
     void on_usb_clicked();
     void initLocalFileWidget();
+    // Non-slot helpers (.symtab; NOT in staticMetaObject). Declared
+    // only here; bound bodies live in sibling TUs with their own
+    // layout spellings (DatetimeToString in ff_batch8_final_o2.cpp,
+    // currentRootPath/copyDestRoot in ff_batch8_settings_ui.cpp,
+    // getQueueListFile in ff_batch8_app_helpers.cpp), so this header
+    // gains the signatures without redefining them. Return types:
+    // QString helpers by value (sibling bodies); getMd5 by value
+    // (_ZN12ShowFileList6getMd5E7QString @0x0007155c).
+    QString currentRootPath();
+    QString copyDestRoot();
+    QString DatetimeToString(long datetime);
+    QString getMd5(QString filePath);
+    void getQueueListFile(std::vector<ffsdk::FileInfo> &out);
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_copySuccessful()
     //   signal: sig_copyFail()

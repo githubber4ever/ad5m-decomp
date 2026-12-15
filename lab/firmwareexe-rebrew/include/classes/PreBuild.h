@@ -6,10 +6,14 @@
 
 // Constructor first argument (_ZN8PreBuildC1E18ShowFilesFromWhere7QString
 // P7QWidget @0x9affc; canonical ShowFileList.h enum, SHOW_FILES_LOCAL=1
-// attested in sibling bodies).
+// attested in sibling bodies). Guarded so ShowFileList.h (same enum)
+// can be co-included: single definition, either include order.
+#ifndef REBREW_SHOW_FILES_FROM_WHERE_DEFINED
+#define REBREW_SHOW_FILES_FROM_WHERE_DEFINED 1
 enum ShowFilesFromWhere {
     SHOW_FILES_LOCAL = 1
 };
+#endif
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d7918) & vtable (_ZTV @ 0x003d7928)
 class PreBuild : public QDialog /* +0x0 */ {
@@ -66,6 +70,16 @@ public:
     void on_up_clicked();
     void doEndUncompress();
     void flashCopyButton(bool flag);
+    // Non-slot helpers (.symtab; NOT in staticMetaObject except
+    // paintEvent @0x000999f8, vtable slot[29] above). Declared only;
+    // bodies unbound (inventory in skeletons/preBuild.cpp) except
+    // paintEvent, bound EXACT in ff_batch11_print_wifi sibling TU
+    // (flashforge_ui.cpp).
+    virtual void paintEvent(QPaintEvent *event);
+    void endUncompress();
+    void startUncompress();
+    void startPthreadUncompress();
+    void getFileInfo();
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_print(QString,bool,int)
     //   signal: sig_remove(QString)

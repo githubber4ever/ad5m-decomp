@@ -11,9 +11,14 @@
 // @0x55618 compares DEV_ADD; connect() SIGNAL strings
 // usbNotifyEvent(QString,dev_action_t,QString) /
 // cameraNotifyEvent(dev_action_t) @0x1166-0x1169 sibling).
+// Third value 2 evidenced by HotPlug::emitUsbNotifyEvent immediates
+// (movs r2,#0/#1/#2 @0xce858/0xce992/0xce9d0) and slot_mountfailed
+// (movs r2,#2 @0xcd514); stock name for 2 unattested, kept neutral
+// (ff_batch11_print_wifi.cpp canonical spelling).
 enum dev_action_t {
     DEV_ADD = 0,
-    DEV_REMOVE = 1
+    DEV_REMOVE = 1,
+    DEV_ACTION_2 = 2
 };
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d8374) & vtable (_ZTV @ 0x003d8380)
@@ -122,6 +127,7 @@ typedef char HotPlug_devName_at_0x0c[__builtin_offsetof(HotPlug, m_devName) == 0
 typedef char HotPlug_size_10[sizeof(HotPlug) == 0x10 ? 1 : -1];
 typedef char HotPlug_devAdd_zero[DEV_ADD == 0 ? 1 : -1];
 typedef char HotPlug_devRemove_one[DEV_REMOVE == 1 ? 1 : -1];
+typedef char HotPlug_devAction2_two[DEV_ACTION_2 == 2 ? 1 : -1];
 
 #if defined(__clang__)
 #pragma clang diagnostic pop
