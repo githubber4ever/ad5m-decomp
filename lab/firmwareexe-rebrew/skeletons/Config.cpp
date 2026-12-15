@@ -1,7 +1,15 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'Config.cpp'
- * Total: 202 funcs (49,422 B), unmatched: 19 funcs
+ * Total: 202 funcs (49,422 B), unmatched: 15 funcs
  * (setFlashCloudAccount @0xf3bd0 and setManualEnvLock @0xf609c
- * pruned: RELOC-bound in src/firmwareexe/ff_batch10_small.cpp).
+ * pruned: RELOC-bound in src/firmwareexe/ff_batch10_small.cpp;
+ * initLogConfig @0xed67c, getSelectExtruderTemp @0xee260,
+ * setOffsetBuild @0xf353c and getOffsetBuild @0xf36bc pruned
+ * 2026-12-15: bodies live in src/firmwareexe/
+ * ff_batch9_config_str.cpp under ADDRESS anchors -- stock
+ * Config.cpp TU, but toml rows are SIZE_MISMATCH/STUB orphans,
+ * not EXACT/RELOC-bound, so the TU stays fragmented into
+ * ff_batch8_config_get/_set + ff_batch9_config_str until a
+ * toml-scoped rehome; do not duplicate the bodies here).
  * Bound remainder lives in src/firmwareexe/ff_batch8_config_get.cpp
  * / ff_batch8_config_set.cpp. Inventory only. */
 
@@ -29,25 +37,9 @@
 // SYMBOL: _ZN6Config13writeToConfigEv
 // DEMANGLED: Config::writeToConfig()  (656 B)
 
-// ADDRESS: 0x000ed67c
-// SYMBOL: _ZN6Config13initLogConfigEv
-// DEMANGLED: Config::initLogConfig()  (222 B)
-
-// ADDRESS: 0x000ee260
-// SYMBOL: _ZN6Config21getSelectExtruderTempEv
-// DEMANGLED: Config::getSelectExtruderTemp()  (316 B)
-
 // ADDRESS: 0x000f2750
 // SYMBOL: _ZN6Config20updateFileModifyTimeERKSs
 // DEMANGLED: Config::updateFileModifyTime(std::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)  (3564 B)
-
-// ADDRESS: 0x000f353c
-// SYMBOL: _ZN6Config14setOffsetBuildEi
-// DEMANGLED: Config::setOffsetBuild(int)  (384 B)
-
-// ADDRESS: 0x000f36bc
-// SYMBOL: _ZN6Config14getOffsetBuildEv
-// DEMANGLED: Config::getOffsetBuild()  (348 B)
 
 // ADDRESS: 0x000f3818
 // SYMBOL: _ZN6Config17initGeneralConfigEv

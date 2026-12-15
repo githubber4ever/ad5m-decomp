@@ -9,6 +9,16 @@
 // rebind outside allowed paths; blocks stay grouped by class here
 // (CloudClient 0x2c72c0..0x2c73c8, then ffupserver::UpdateServerImpl
 // 0x2cb870 + 0x2ce560 download). All 4 rows RELOC, same -O0 flags.
+// Consolidation recheck 2026-12-15 (rebrew 6.154.0, lane 13):
+// planner (cpp_elf_import.py consolidate) maps
+// UpdateServerImpl.cpp->updateserverimpl.cpp (43 matched, 2
+// bound here, all -O0) and CloudClient.cpp->cloudclient.cpp
+// (41 matched, 2 bound here, all -O0); live rehome 0x2cb870 to
+// this file still errors "does not define UpdateServerImpl
+// destructor" and destinations stay outside this lane's
+// writable scope, so blocks stay grouped by class (-O0 only,
+// never merged with -O2 Qt TUs), VA-ordered. Per-file test:
+// 4 RELOC, unchanged.
 // LIBRARY audit 2026-12-14 (rebrew 6.154.0, --dry-run only):
 // `match-lib --source-dir <this TU> --cflags -O0 -std=gnu++11`
 // matches 41 (12 EXACT + 29 RELOC, 2172B): the 4 FUNCTION rows

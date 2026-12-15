@@ -163,6 +163,18 @@ public:
 // grouping already matches stock: SelectFilament bodies
 // 0x1195d8..0x1196e4 first, Language pressed+clicked
 // 0x1248c0..0x126f8c second, both -O2 plain.
+// Consolidation recheck 2026-12-15 (rebrew 6.154.0, lane 13):
+// planner (cpp_elf_import.py consolidate) maps
+// selectFilament.cpp->selectfilament.cpp (15 matched/19, 5
+// movable, all -O2) and language.cpp->language.cpp (30
+// matched/35, 3 movable, all -O2); live rehome 0x1195d8 to
+// this file still errors "does not define
+// SelectFilament::chooseFilamentFinished" and destinations
+// stay outside this lane's writable scope, so bodies stay
+// grouped class-owned VA-ordered here (37 anchors, all -O2).
+// Inline asm in stub QString::Data::deref (default no-Qt path)
+// mirrors upstream qatomic_armv6.h only; real-Qt path uses the
+// stock header inline -- not counted as a bound body.
 
 namespace Ui {
 class SelectFilament;

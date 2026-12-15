@@ -47,6 +47,14 @@
 // define Serial::Serial"/"_ZN6SerialC2ERKSsS1_S1_", and the
 // destinations serial.cpp/qtlog.cpp are not writable here, so
 // no split; 7 anchors VA-ordered, per-file test 7 RELOC.
+// Lane-13 recheck 2026-12-15 (rebrew 6.154.0): planner unchanged
+// (Serial.cpp->serial.cpp 13 matched/12 movable all -O2,
+// QtLog.cpp->qtlog.cpp 6/6 all -O2, no conflict); live rehome
+// 0xb2dc8 to this file still errors "does not define
+// Serial::Serial" and destinations serial.cpp/qtlog.cpp stay
+// outside this lane's writable scope, so bodies stay grouped
+// by class (Serial 0xb2dc8..0xb3720, QtLog 0xcc98c..0xcccd0)
+// VA-ordered here. Per-file test: 7 RELOC, unchanged.
 #ifndef QT_NO_EXCEPTIONS
 #define QT_NO_EXCEPTIONS 1
 #endif

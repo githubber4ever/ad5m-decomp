@@ -1,4 +1,12 @@
 // TU layout: anchor-only moc_NetworkEth TU (consolidated 2026-12-14).
+// Lane-13 recheck 2026-12-15 (rebrew 6.154.0): planner maps
+// moc_networkEth.cpp->moc_network_eth.cpp (5 matched/6, 2
+// movable 0x26aea8/0x26aeb8, all -O2, contiguous); live rehome
+// 0x26aeb8 to this file still errors "does not define
+// NetworkEth::qt_static_metacall" and destination
+// moc_network_eth.cpp stays outside this lane's writable
+// scope, so this single-anchor TU stays (EXACT 8B + RELOC
+// .part.1 unchanged). See blockers below.
 // Bound body lives in this TU (NetworkEth::qt_static_metacall
 // @0x26aeb8 below, adjacent in .symtab to NetworkStatic moc
 // @0x26b038 in ff_batch11_dialogs.cpp; .symtab order .part.1
