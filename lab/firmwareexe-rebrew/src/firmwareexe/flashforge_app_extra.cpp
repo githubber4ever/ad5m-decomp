@@ -133,9 +133,10 @@ public:
 // (+0x14) is QList<QString> and NetworkWifi::m_showList (+0x80)
 // is QList<WifiInfo*> in canonical ff_batch11_print_wifi.cpp;
 // pointer-sized here, no access in this TU to either.
-#if defined(__has_include) && __has_include(<QtCore/QMutex>) && __has_include(<QtCore/QList>)
+#if defined(__has_include) && __has_include(<QtCore/QMutex>) && __has_include(<QtCore/QList>) && __has_include(<QtCore/QPair>)
 #include <QtCore/QMutex>
 #include <QtCore/QList>
+#include <QtCore/QPair>
 #else
 class QMutex {
 public:
@@ -145,6 +146,16 @@ template <typename T>
 class QList {
 public:
     void *d;
+};
+// Qt 4.8.6 qpair.h:54 QPair<T1,T2> (first/second); trivial stub
+// spelling (no ctor/dtor) needed only as QList element type for
+// ShowFileList m_pairList below (include/classes/ShowFileList.h
+// +0x18); 4B QList slot unchanged, no body touches it. Matches
+// flashforge_ui.cpp stub and real header under the Qt include path.
+template <typename T1, typename T2>
+struct QPair {
+    T1 first;
+    T2 second;
 };
 #endif
 
@@ -348,9 +359,21 @@ public:
     ffsdk::Mutex m_streamMutex; // +0xcc (0x18B -> +0xe4)
     ffsdk::Mutex m_orcaMutex;   // +0xe4 (0x18B -> +0xfc)
     uint8_t padfc[0x34];    // +0xfc..+0x130
-    int m_cloudRunFlag;     // +0x130 (ff_batch11_mainwindow.cpp)
-    uint8_t pad134[0x04];   // +0x134..+0x138
-    bool m_cloudProgressFlag; // +0x138
+    // +0x130 canonical name m_cloudState per ff_batch11_mainwindow.cpp /
+    // ff_batch8_ui_extra.cpp (showCloudDownloadProgress @0x460a0 compares
+    // ==1 Flash / ==3 Polar at this slot); former m_cloudRunFlag here was
+    // the same storage, less specific. Same 4B width, layout-only here.
+    int m_cloudState;       // +0x130 (alias m_cloudRunFlag, superseded)
+    // +0x134 int m_downloadProgress per ff_batch11_mainwindow.cpp /
+    // ff_batch8_ui_extra.cpp (showCloudDownloadProgress @0x460a0 max-tracks
+    // this slot; cloudProgressShow zeroes it with +0x138). Former pad134
+    // was the same 4B slot, unnamed. Splitting keeps all later offsets.
+    int m_downloadProgress; // +0x134 (cloudProgressShow zeroes)
+    // +0x138 canonical name m_appDownloading per ff_batch11_mainwindow.cpp /
+    // ff_batch8_ui_extra.cpp (showCloudDownloadProgress @0x460a0 ldrb gates
+    // AppClient branch; appProgressShow @0x539e4 sets only this byte).
+    // Same offset/type; former m_cloudProgressFlag was the same storage.
+    bool m_appDownloading;  // +0x138 (alias m_cloudProgressFlag, superseded)
     uint8_t pad139[0x03];   // +0x139..+0x13c
     QTimer *m_cloudTimer;     // +0x13c (ff_batch11_mainwindow.cpp cloudProgressClose)
     bool m_appOpen;      // +0x140 (main_window.cpp/ff_batch11_mainwindow.cpp)
@@ -469,7 +492,14 @@ public:
     // the real Qt headers (not on this TU's recorded include path).
     uint8_t pad0[0x10];        // stub QDialog 4B vs 0x14 real (-> +0x14)
     QList<QString> m_selectedList; // +0x14 (ff_batch11_print_wifi.cpp canonical)
-    uint8_t pad18[8];          // +0x18..+0x20
+    // Canonical ShowFileList.h (ctor @0x6e24c): QListData shared_null
+    // @0x6a17fc stored +0x18 (@0x6e28c) and +0x1c (@0x6e2a0); ctor cleanup
+    // calls QList<QPair<QString,QString>>D1 on +0x18 (@0x6e64c) and
+    // QList<QString>D1 on +0x1c (@0x6e640). Typed spellings replace
+    // pad18 at identical offsets/sizes; no body in this TU touches them,
+    // so codegen is unchanged.
+    QList<QPair<QString, QString> > m_pairList; // +0x18 (4B)
+    QList<QString> m_strList1c;                 // +0x1c (4B)
     std::vector<ffsdk::FileInfo> m_queue; // +0x20 (ff_batch11_print_wifi.cpp canonical)
     int m_fromWhere;           // +0x2c (canonical, ff_batch11_print_wifi.cpp)
     uint8_t pad_30[2];
@@ -477,7 +507,12 @@ public:
     bool m_bPreBuildCopy;      // +0x33 (canonical)
     uint8_t pad_34[4];
     QString m_curPath;         // +0x38 (ff_batch11_print_wifi.cpp canonical)
-    uint8_t pad_3c[4];
+    // +0x3c/+0x3d bool flags per canonical ShowFileList.h (ctor strb 0
+    // @0x6e3e0/@0x6e3a6); former pad_3c[4] was the same 4B span plus
+    // pad_3e[2] to ui +0x40. Same offsets, untouched here.
+    bool m_flag3c;             // +0x3c (strb 0 @0x6e3e0; was pad_3c)
+    bool m_flag3d;             // +0x3d (strb 0 @0x6e3a6)
+    uint8_t pad_3e[2];         // +0x3e
     Ui_ShowFileList *ui;       // +0x40 (ff_batch11_print_wifi.cpp canonical)
     QPushButton *m_clickBtns[6]; // +0x44 (canonical)
     QWidget *m_bgFrames[6];    // +0x5c (canonical)
@@ -565,11 +600,28 @@ public:
     static PreBuild *instPreBuild;
     uint8_t pad0[0x10];
     Ui_PreBuild *ui; // +0x14 (canonical, ff_batch11_print_wifi.cpp PreBuild ui +0x14)
-    uint8_t pad_18[4];       // +0x18 (unattested slot, PreBuild.h)
+    // Canonical PreBuild.h (ctor @0x9affc): arg1 fromWhere str [r5,#0x18]
+    // @0x9b02e, QString shared_null stores +0x20/+0x24 @0x9b04c/@0x9b060,
+    // QMapData shared_null 0x6a15d8 @+0x34 store +0x2c @0x9b07c (QMapData* d
+    // slot), int -1 store +0x64 @0x9b210, QString shared_null stores
+    // +0x68..+0x74 @0x9b094-@0x9b0d0. Typed spellings replace pads at
+    // identical offsets/sizes; no body in this TU touches them, so
+    // codegen is unchanged. (Canonical PreBuild.h types +0x18 as
+    // ShowFilesFromWhere, same 4B width as int here and in
+    // ff_batch11_print_wifi.cpp.)
+    int m_fromWhere;         // +0x18 (ctor arg1; was pad_18)
     QString m_filePath;      // +0x1c (ff_batch11_print_wifi.cpp canonical)
-    uint8_t pad20[0x28 - 0x20]; // +0x20..+0x28 (unattested slots, PreBuild.h)
+    QString m_qstr20;        // +0x20 (ctor shared_null @0x9b04c; was pad20)
+    QString m_qstr24;        // +0x24 (ctor shared_null @0x9b060)
     int m_count;             // +0x28 (PreBuild.h/ff_batch11_print_wifi.cpp: zeroes @ctor, gates ui->up/down; was inside pad20)
-    uint8_t pad2c[0x7c - 0x2c]; // +0x2c..+0x7c (unattested slots, PreBuild.h)
+    void *m_qmapData2c;      // +0x2c (QMapData* d; 4B slot; was pad2c)
+    uint8_t pad_30[0x64 - 0x30]; // +0x30 (unattested slots; was pad2c)
+    int m_field64;           // +0x64 (-1 @0x9b210; was pad2c)
+    QString m_qstr68;        // +0x68 (was pad2c)
+    QString m_qstr6c;        // +0x6c (was pad2c)
+    QString m_qstr70;        // +0x70 (was pad2c)
+    QString m_qstr74;        // +0x74 (was pad2c)
+    uint8_t pad_78[0x7c - 0x78]; // +0x78 (unattested slot; was pad2c)
     bool m_bLevel;           // +0x7c (ff_batch11_print_wifi.cpp; layout-only here)
 
     void sig_endUncompress();
