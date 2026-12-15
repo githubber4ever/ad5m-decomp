@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 1080" width="1280" height="1080" role="img" aria-label="AD5M Stock Firmware Stack and From-Scratch Reconstruction Progress (L0 to L4)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 1264" width="1280" height="1264" role="img" aria-label="AD5M Stock Firmware Stack and From-Scratch Reconstruction Progress (L0 to L4)">
   <title>AD5M Stock Firmware Stack and From-Scratch Reconstruction Progress (L0 to L4)</title>
   <defs>
     <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -22,7 +22,7 @@
     </marker>
 
   </defs>
-  <rect x="1" y="1" width="1278" height="1078" rx="16" fill="url(#bgGrad)" stroke="#334155" stroke-width="1.5"/>
+  <rect x="1" y="1" width="1278" height="1262" rx="16" fill="url(#bgGrad)" stroke="#334155" stroke-width="1.5"/>
   <text x="40.0" y="46.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="23" font-weight="700" fill="#f8fafc" text-anchor="start">AD5M Stock Firmware Stack &amp; Reconstruction</text>
   <text x="40.0" y="71.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#94a3b8" text-anchor="start">FlashForge Adventurer 5M / 5M Pro (Allwinner T113-S3 · sun8iw20) — Boot &amp; Execution Stack (L0 → L4)</text>
   <rect x="770" y="28" width="220" height="28" rx="14" fill="#123524" stroke="#1f6a3c" stroke-width="1"/>
@@ -154,74 +154,99 @@
   <text x="64.0" y="563.5" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#4ade80" text-anchor="middle">L2</text>
   <line x1="82" y1="559.0" x2="102" y2="559.0" stroke="#475569" stroke-width="1.5" stroke-dasharray="3 3"/>
   <rect x="104" y="660" width="1136" height="166" rx="12" fill="#162032" stroke="#2a3b55" stroke-width="1.2"/>
-  <text x="122.0" y="688.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#f8fafc" text-anchor="start">Layer 3 — Userspace Rootfs &amp; Data</text>
-  <text x="1222.0" y="687.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="500" fill="#94a3b8" text-anchor="end">p6 ext4 (1.28 GiB) · p7 ext4 (6.07 GiB)</text>
-  <rect x="120.0" y="702" width="321.2" height="110" rx="9" fill="#1e293b" stroke="#334155" stroke-width="1"/>
-  <rect x="120.0" y="712" width="3.5" height="90" rx="1.75" fill="#22c55e"/>
-  <rect x="377.2" y="714.0" width="52.0" height="22.0" rx="11.0" fill="#123524" stroke="#1f6a3c" stroke-width="1"/>
-  <text x="403.2" y="728.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#4ade80" text-anchor="middle">100%</text>
-  <text x="134.0" y="729.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start">p6 Stock-ABI Rootfs</text>
-  <text x="134.0" y="752.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Buildroot + Klipper v0.11 + ad5m-tools</text>
-  <text x="134.0" y="770.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">Rootless deterministic ext4 image</text>
-  <rect x="134.0" y="790" width="293.2" height="8" rx="4" fill="#0b1220"/>
-  <rect x="134.0" y="790" width="293.2" height="8" rx="4" fill="#22c55e"/>
-  <rect x="455.2" y="702" width="433.6" height="110" rx="9" fill="#1e293b" stroke="#334155" stroke-width="1"/>
-  <rect x="455.2" y="712" width="3.5" height="90" rx="1.75" fill="#f59e0b"/>
-  <rect x="812.8" y="714.0" width="64.0" height="22.0" rx="11.0" fill="#3b260b" stroke="#854d0e" stroke-width="1"/>
-  <text x="844.8" y="728.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#fbbf24" text-anchor="middle">70.11%</text>
-  <text x="469.2" y="729.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start">firmwareExe (Qt 4.8.6 UI)</text>
-  <text x="469.2" y="752.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">70.11% total (13,314/18,989 · 1.10 MB matched)</text>
-  <text x="469.2" y="770.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">100% first-party (2,546/2,546) · 64.12% libs (10,543)</text>
-  <rect x="469.2" y="790" width="405.6" height="8" rx="4" fill="#0b1220"/>
-  <rect x="469.2" y="790" width="284.4" height="8" rx="4" fill="#f59e0b"/>
-  <rect x="902.8" y="702" width="321.2" height="110" rx="9" fill="#1e293b" stroke="#334155" stroke-width="1"/>
-  <rect x="902.8" y="712" width="3.5" height="90" rx="1.75" fill="#22c55e"/>
+  <text x="122.0" y="688.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#f8fafc" text-anchor="start">Layer 3a — Stock Userspace Apps, First-Party ELF Tools &amp; /opt/ Runtime Libs</text>
+  <text x="1222.0" y="687.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="500" fill="#94a3b8" text-anchor="end">Linaro GCC 4.9.4 · ARMv7 Soft-Float (0x5000202)</text>
+  <rect x="120.0" y="702" width="363.9" height="110" rx="9" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <rect x="120.0" y="712" width="3.5" height="90" rx="1.75" fill="#f59e0b"/>
+  <rect x="407.9" y="714.0" width="64.0" height="22.0" rx="11.0" fill="#3b260b" stroke="#854d0e" stroke-width="1"/>
+  <text x="439.9" y="728.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#fbbf24" text-anchor="middle">56.66%</text>
+  <text x="134.0" y="729.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start">firmwareExe (Qt 4.8.6 UI)</text>
+  <text x="134.0" y="752.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">56.66% funcs (13,344/23,553 · 1.17 MB .text)</text>
+  <text x="134.0" y="770.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">100% Qt4 metacalls · 4,832 TUs linked 1:1</text>
+  <rect x="134.0" y="790" width="335.9" height="8" rx="4" fill="#0b1220"/>
+  <rect x="134.0" y="790" width="190.3" height="8" rx="4" fill="#f59e0b"/>
+  <rect x="497.9" y="702" width="348.1" height="110" rx="9" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <rect x="497.9" y="712" width="3.5" height="90" rx="1.75" fill="#f59e0b"/>
+  <rect x="782.1" y="714.0" width="52.0" height="22.0" rx="11.0" fill="#3b260b" stroke="#854d0e" stroke-width="1"/>
+  <text x="808.1" y="728.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#fbbf24" text-anchor="middle">99.6%</text>
+  <text x="511.9" y="729.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start">First-Party ELF Tools (×4)</text>
+  <text x="511.9" y="752.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">play, serial-test, NationsCommand 100% 0-diff</text>
+  <text x="511.9" y="770.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">IAPCommand 25/26 EXACT · 233/234 funcs total</text>
+  <rect x="511.9" y="790" width="320.1" height="8" rx="4" fill="#0b1220"/>
+  <rect x="511.9" y="790" width="318.8" height="8" rx="4" fill="#f59e0b"/>
+  <rect x="860.1" y="702" width="363.9" height="110" rx="9" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <rect x="860.1" y="712" width="3.5" height="90" rx="1.75" fill="#22c55e"/>
   <rect x="1160.0" y="714.0" width="52.0" height="22.0" rx="11.0" fill="#123524" stroke="#1f6a3c" stroke-width="1"/>
   <text x="1186.0" y="728.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#4ade80" text-anchor="middle">100%</text>
-  <text x="916.8" y="729.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start">p7 UDISK &amp; Disk Assembler</text>
-  <text x="916.8" y="752.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">/data/ factory skeleton (6.07 GiB)</text>
-  <text x="916.8" y="770.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">7.8 GiB sparse image + Backup GPT</text>
-  <rect x="916.8" y="790" width="293.2" height="8" rx="4" fill="#0b1220"/>
-  <rect x="916.8" y="790" width="293.2" height="8" rx="4" fill="#22c55e"/>
+  <text x="874.1" y="729.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start">Stock /opt/ Runtime Libs (×8)</text>
+  <text x="874.1" y="752.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Qt 4.8.6 QWS, tslib, OpenSSL 1.0.2d, cURL, Boost</text>
+  <text x="874.1" y="770.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">x264, FFmpeg 4.0.2, ntpclient · 21/21 ABI PASS</text>
+  <rect x="874.1" y="790" width="335.9" height="8" rx="4" fill="#0b1220"/>
+  <rect x="874.1" y="790" width="335.9" height="8" rx="4" fill="#22c55e"/>
   <circle cx="64" cy="743.0" r="18" fill="#3b260b" stroke="#854d0e" stroke-width="1.5"/>
-  <text x="64.0" y="747.5" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#fbbf24" text-anchor="middle">L3</text>
+  <text x="64.0" y="747.5" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#fbbf24" text-anchor="middle">L3a</text>
   <line x1="82" y1="743.0" x2="102" y2="743.0" stroke="#475569" stroke-width="1.5" stroke-dasharray="3 3"/>
   <rect x="104" y="844" width="1136" height="166" rx="12" fill="#162032" stroke="#2a3b55" stroke-width="1.2"/>
-  <text x="122.0" y="872.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#f8fafc" text-anchor="start">Layer 4 — External N32G455 MCUs</text>
-  <text x="1222.0" y="871.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="500" fill="#94a3b8" text-anchor="end">Stock Klipper v0.11 · Unified #ifdef Tree · UART ttyS5 / ttyS1</text>
-  <rect x="120.0" y="886" width="358.7" height="110" rx="9" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <text x="122.0" y="872.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#f8fafc" text-anchor="start">Layer 3b — Rootfs &amp; Data Containers (p6 / p7)</text>
+  <text x="1222.0" y="871.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="500" fill="#94a3b8" text-anchor="end">p6 ext4 (1.28 GiB) · p7 ext4 (6.07 GiB)</text>
+  <rect x="120.0" y="886" width="545.0" height="110" rx="9" fill="#1e293b" stroke="#334155" stroke-width="1"/>
   <rect x="120.0" y="896" width="3.5" height="90" rx="1.75" fill="#22c55e"/>
-  <rect x="414.7" y="898.0" width="52.0" height="22.0" rx="11.0" fill="#123524" stroke="#1f6a3c" stroke-width="1"/>
-  <text x="440.7" y="912.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#4ade80" text-anchor="middle">100%</text>
-  <text x="134.0" y="913.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start">Mainboard Klipper v0.11</text>
-  <text x="134.0" y="936.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Mainboard-20230831.bin · UART ttyS5</text>
-  <text x="134.0" y="954.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">38,812/38,812 B · 1:1 SHA-256 (334/334)</text>
-  <rect x="134.0" y="974" width="330.7" height="8" rx="4" fill="#0b1220"/>
-  <rect x="134.0" y="974" width="330.7" height="8" rx="4" fill="#22c55e"/>
-  <rect x="492.7" y="886" width="358.7" height="110" rx="9" fill="#1e293b" stroke="#334155" stroke-width="1"/>
-  <rect x="492.7" y="896" width="3.5" height="90" rx="1.75" fill="#22c55e"/>
-  <rect x="787.3" y="898.0" width="52.0" height="22.0" rx="11.0" fill="#123524" stroke="#1f6a3c" stroke-width="1"/>
-  <text x="813.3" y="912.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#4ade80" text-anchor="middle">100%</text>
-  <text x="506.7" y="913.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start">Eboard Klipper v0.11</text>
-  <text x="506.7" y="936.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Eboard-20231012.hex · UART ttyS1</text>
-  <text x="506.7" y="954.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">33,608/33,608 B · 1:1 SHA-256 (300/300)</text>
-  <rect x="506.7" y="974" width="330.7" height="8" rx="4" fill="#0b1220"/>
-  <rect x="506.7" y="974" width="330.7" height="8" rx="4" fill="#22c55e"/>
-  <rect x="865.3" y="886" width="358.7" height="110" rx="9" fill="#1e293b" stroke="#334155" stroke-width="1"/>
-  <rect x="865.3" y="896" width="3.5" height="90" rx="1.75" fill="#22c55e"/>
+  <rect x="601.0" y="898.0" width="52.0" height="22.0" rx="11.0" fill="#123524" stroke="#1f6a3c" stroke-width="1"/>
+  <text x="627.0" y="912.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#4ade80" text-anchor="middle">100%</text>
+  <text x="134.0" y="913.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start">p6 Stock-ABI Rootfs</text>
+  <text x="134.0" y="936.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Buildroot + Klipper v0.11 + stock overlay</text>
+  <text x="134.0" y="954.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">Rootless deterministic ext4 image</text>
+  <rect x="134.0" y="974" width="517.0" height="8" rx="4" fill="#0b1220"/>
+  <rect x="134.0" y="974" width="517.0" height="8" rx="4" fill="#22c55e"/>
+  <rect x="679.0" y="886" width="545.0" height="110" rx="9" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <rect x="679.0" y="896" width="3.5" height="90" rx="1.75" fill="#22c55e"/>
   <rect x="1160.0" y="898.0" width="52.0" height="22.0" rx="11.0" fill="#123524" stroke="#1f6a3c" stroke-width="1"/>
   <text x="1186.0" y="912.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#4ade80" text-anchor="middle">100%</text>
-  <text x="879.3" y="913.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start">Eboard 64-KiB IAP</text>
-  <text x="879.3" y="936.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">9,356/9,356 B · 1:1 SHA-256 (ARMCC 5.06u6)</text>
-  <text x="879.3" y="954.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">63/63 C + 16/16 RT (0 diffs) + GCC drop-in</text>
-  <rect x="879.3" y="974" width="330.7" height="8" rx="4" fill="#0b1220"/>
-  <rect x="879.3" y="974" width="330.7" height="8" rx="4" fill="#22c55e"/>
-  <circle cx="64" cy="927.0" r="18" fill="#3b260b" stroke="#854d0e" stroke-width="1.5"/>
-  <text x="64.0" y="931.5" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#fbbf24" text-anchor="middle">L4</text>
+  <text x="693.0" y="913.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start">p7 UDISK &amp; Disk Assembler</text>
+  <text x="693.0" y="936.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">/data/ factory skeleton (6.07 GiB)</text>
+  <text x="693.0" y="954.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">7.8 GiB sparse image + Backup GPT</text>
+  <rect x="693.0" y="974" width="517.0" height="8" rx="4" fill="#0b1220"/>
+  <rect x="693.0" y="974" width="517.0" height="8" rx="4" fill="#22c55e"/>
+  <circle cx="64" cy="927.0" r="18" fill="#123524" stroke="#1f6a3c" stroke-width="1.5"/>
+  <text x="64.0" y="931.5" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#4ade80" text-anchor="middle">L3b</text>
   <line x1="82" y1="927.0" x2="102" y2="927.0" stroke="#475569" stroke-width="1.5" stroke-dasharray="3 3"/>
+  <rect x="104" y="1028" width="1136" height="166" rx="12" fill="#162032" stroke="#2a3b55" stroke-width="1.2"/>
+  <text x="122.0" y="1056.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#f8fafc" text-anchor="start">Layer 4 — External N32G455 MCUs</text>
+  <text x="1222.0" y="1055.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="500" fill="#94a3b8" text-anchor="end">Stock Klipper v0.11 · Unified #ifdef Tree · UART ttyS5 / ttyS1</text>
+  <rect x="120.0" y="1070" width="358.7" height="110" rx="9" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <rect x="120.0" y="1080" width="3.5" height="90" rx="1.75" fill="#22c55e"/>
+  <rect x="414.7" y="1082.0" width="52.0" height="22.0" rx="11.0" fill="#123524" stroke="#1f6a3c" stroke-width="1"/>
+  <text x="440.7" y="1096.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#4ade80" text-anchor="middle">100%</text>
+  <text x="134.0" y="1097.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start">Mainboard Klipper v0.11</text>
+  <text x="134.0" y="1120.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Mainboard-20230831.bin · UART ttyS5</text>
+  <text x="134.0" y="1138.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">38,812/38,812 B · 1:1 SHA-256 (334/334)</text>
+  <rect x="134.0" y="1158" width="330.7" height="8" rx="4" fill="#0b1220"/>
+  <rect x="134.0" y="1158" width="330.7" height="8" rx="4" fill="#22c55e"/>
+  <rect x="492.7" y="1070" width="358.7" height="110" rx="9" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <rect x="492.7" y="1080" width="3.5" height="90" rx="1.75" fill="#22c55e"/>
+  <rect x="787.3" y="1082.0" width="52.0" height="22.0" rx="11.0" fill="#123524" stroke="#1f6a3c" stroke-width="1"/>
+  <text x="813.3" y="1096.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#4ade80" text-anchor="middle">100%</text>
+  <text x="506.7" y="1097.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start">Eboard Klipper v0.11</text>
+  <text x="506.7" y="1120.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Eboard-20231012.hex · UART ttyS1</text>
+  <text x="506.7" y="1138.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">33,608/33,608 B · 1:1 SHA-256 (300/300)</text>
+  <rect x="506.7" y="1158" width="330.7" height="8" rx="4" fill="#0b1220"/>
+  <rect x="506.7" y="1158" width="330.7" height="8" rx="4" fill="#22c55e"/>
+  <rect x="865.3" y="1070" width="358.7" height="110" rx="9" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <rect x="865.3" y="1080" width="3.5" height="90" rx="1.75" fill="#22c55e"/>
+  <rect x="1160.0" y="1082.0" width="52.0" height="22.0" rx="11.0" fill="#123524" stroke="#1f6a3c" stroke-width="1"/>
+  <text x="1186.0" y="1096.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#4ade80" text-anchor="middle">100%</text>
+  <text x="879.3" y="1097.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start">Eboard 64-KiB IAP</text>
+  <text x="879.3" y="1120.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">9,356/9,356 B · 1:1 SHA-256 (ARMCC 5.06u6)</text>
+  <text x="879.3" y="1138.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">63/63 C + 16/16 RT (0 diffs) + GCC drop-in</text>
+  <rect x="879.3" y="1158" width="330.7" height="8" rx="4" fill="#0b1220"/>
+  <rect x="879.3" y="1158" width="330.7" height="8" rx="4" fill="#22c55e"/>
+  <circle cx="64" cy="1111.0" r="18" fill="#123524" stroke="#1f6a3c" stroke-width="1.5"/>
+  <text x="64.0" y="1115.5" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#4ade80" text-anchor="middle">L4</text>
+  <line x1="82" y1="1111.0" x2="102" y2="1111.0" stroke="#475569" stroke-width="1.5" stroke-dasharray="3 3"/>
   <line x1="64" y1="211.0" x2="64" y2="353.0" stroke="#64748b" stroke-width="2" marker-end="url(#arrowDown)"/>
   <line x1="64" y1="395.0" x2="64" y2="537.0" stroke="#64748b" stroke-width="2" marker-end="url(#arrowDown)"/>
   <line x1="64" y1="579.0" x2="64" y2="721.0" stroke="#64748b" stroke-width="2" marker-end="url(#arrowDown)"/>
   <line x1="64" y1="763.0" x2="64" y2="905.0" stroke="#64748b" stroke-width="2" marker-end="url(#arrowDown)"/>
-  <text x="40.0" y="1058.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">Note: Stock AD5M MCUs run Klipper v0.11; ReForge&#x27;s Klipper 13 is a separate replacement OS upgrade. Metrics verified against stock 7.8 GiB eMMC image &amp; Rebrew suites.</text>
+  <line x1="64" y1="947.0" x2="64" y2="1089.0" stroke="#64748b" stroke-width="2" marker-end="url(#arrowDown)"/>
+  <text x="40.0" y="1242.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">Note: Stock AD5M MCUs run Klipper v0.11; ReForge&#x27;s Klipper 13 is a separate replacement OS upgrade. Metrics verified against stock 7.8 GiB eMMC image &amp; Rebrew suites.</text>
 </svg>

@@ -1,0 +1,775 @@
+#!/usr/bin/env bash
+# Reproducible Linaro GCC 4.9.4 cross-build script for stock AD5M / 5M Pro
+# /opt/ runtime libraries (Track 2 of docs/board-notes/stock-p6-rootfs-manifest.md).
+#
+# Target libraries (exact stock versions & /opt/ staging paths):
+#   1. tslib     1.12       -> /opt/tslib-1.12/lib/libts.so.0
+#   2. openssl   1.0.2d     -> /opt/openssl-1.0.2d/lib/{libssl.so.1.0.0,libcrypto.so.1.0.0}
+#   3. curl      7.55.1     -> /opt/cloud/curl-7.55.1-https/lib/libcurl.so.4
+#   4. boost     1.58.0     -> /opt/cloud/boost/lib/libboost_{random,system,date_time}.so.1.58.0
+#   5. x264      API 148    -> /opt/x264/lib/libx264.so.148
+#   6. ffmpeg    4.0.2      -> /opt/ffmpeg-4.0.2/lib/lib{avutil.so.56,avformat.so.58,avcodec.so.58,avdevice.so.58,avfilter.so.7,postproc.so.55,swresample.so.3,swscale.so.5}
+#   7. qt        4.8.6 QWS  -> /opt/qt-4.8.6/lib/libQt{Core,Gui,Network}.so.4 (from third_party/qt, out-of-tree)
+#   8. ntpclient v2015_PRE  -> /opt/ntpclient
+
+set -euo pipefail
+
+abs_path() {
+    python3 -c 'import os,sys,re; p=os.path.normpath(sys.argv[1] if os.path.isabs(sys.argv[1]) else os.path.join(os.getcwd(), sys.argv[1])); print(re.sub(r"^/{2,}", "/", p))' "$1"
+}
+
+SCRIPT_PATH="$0"
+if [[ "$SCRIPT_PATH" != */* ]]; then
+    SCRIPT_PATH="$(command -v -- "$SCRIPT_PATH" || true)"
+    [[ -n "$SCRIPT_PATH" ]] || { echo "ERROR: cannot locate script '$0' on PATH" >&2; exit 2; }
+fi
+SCRIPT_PATH="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$SCRIPT_PATH")"
+REPO_ROOT="$(abs_path "${SCRIPT_PATH%/*}/../..")"
+
+# Default toolchain: Linaro GCC 4.9.4-2017.01 arm-linux-gnueabi (soft-float)
+TOOLCHAIN_PREFIX="${TOOLCHAIN_PREFIX:-$REPO_ROOT/build/toolchains/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-}"
+WORK_DIR="${WORK_DIR:-$REPO_ROOT/build/stock-opt-libs}"
+STAGE_DIR=""
+JOBS="${JOBS:-$(nproc 2>/dev/null || echo 2)}"
+FIRMWARE_EXE_REF="${FIRMWARE_EXE_REF:-$REPO_ROOT/original/firmwareexe-rebrew/firmwareExe}"
+
+# Exact stock ARMv7-A Cortex-A9 soft-float Thumb flags
+STOCK_ARCH_FLAGS="-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb"
+STOCK_CFLAGS="-O2 ${STOCK_ARCH_FLAGS}"
+STOCK_CXXFLAGS="-O2 ${STOCK_ARCH_FLAGS}"
+
+# Upstream source pins
+TSLIB_VER="1.12"
+TSLIB_TARBALL="tslib-1.12.tar.xz"
+TSLIB_URL="https://github.com/libts/tslib/releases/download/1.12/tslib-1.12.tar.xz"
+
+OPENSSL_VER="1.0.2d"
+OPENSSL_TARBALL="openssl-1.0.2d.tar.gz"
+OPENSSL_URL="https://www.openssl.org/source/old/1.0.2/openssl-1.0.2d.tar.gz"
+
+CURL_VER="7.55.1"
+CURL_TARBALL="curl-7.55.1.tar.gz"
+CURL_URL="https://curl.se/download/curl-7.55.1.tar.gz"
+
+BOOST_VER="1.58.0"
+BOOST_TARBALL="boost_1_58_0.tar.bz2"
+BOOST_URL="https://archives.boost.io/release/1.58.0/source/boost_1_58_0.tar.bz2"
+
+X264_VER="snapshot-20170101-2245-stable"
+X264_TARBALL="x264-snapshot-20170101-2245-stable.tar.bz2"
+X264_URL="https://download.videolan.org/pub/videolan/x264/snapshots/x264-snapshot-20170101-2245-stable.tar.bz2"
+
+FFMPEG_VER="4.0.2"
+FFMPEG_TARBALL="ffmpeg-4.0.2.tar.xz"
+FFMPEG_URL="https://ffmpeg.org/releases/ffmpeg-4.0.2.tar.xz"
+
+NTPCLIENT_VER="2015_365"
+NTPCLIENT_TARBALL="ntpclient_2015_365.tar.gz"
+NTPCLIENT_URL="http://doolittle.icarus.com/ntpclient/ntpclient_2015_365.tar.gz"
+
+QT_SRC_DIR="$REPO_ROOT/third_party/qt"
+
+ALL_LIBS=(tslib openssl curl boost x264 ffmpeg qt ntpclient)
+
+DO_ALL=0
+DO_VERIFY=0
+DO_LIST=0
+DO_CLEAN=0
+ONLY_LIST=""
+
+usage() {
+    cat >&2 <<EOF
+usage: $0 [OPTIONS]
+
+Cross-compile and verify stock AD5M / 5M Pro /opt/ runtime libraries using
+Linaro GCC 4.9.4 (${STOCK_ARCH_FLAGS}).
+
+Options:
+  --all                       Build all 8 libraries in dependency order
+  --only LIB1,LIB2,...        Build specific libraries (comma-separated)
+                              Valid: ${ALL_LIBS[*]}
+  --verify                    Verify ELF ABI (0x5000202), /lib/ld-linux.so.3,
+                              and exact DT_SONAME matching firmwareExe DT_NEEDED
+  --list                      List supported libraries, versions, and target paths
+  --clean                     Clean build directories for selected libraries before building
+  --work-dir DIR              Work/downloads/build directory (default: build/stock-opt-libs)
+  --stage-dir DIR             Staging rootfs directory (default: <work-dir>/rootfs)
+  --toolchain-prefix PREFIX   Cross-compiler prefix (default: Linaro GCC 4.9.4)
+  -j, --jobs N                Parallel build jobs (default: ${JOBS})
+  -h, --help                  Show this help message
+EOF
+}
+
+list_libs() {
+    cat <<EOF
+Library    Version     Target Path(s)
+---------  ----------  -------------------------------------------------------------------------
+tslib      1.12        /opt/tslib-1.12/lib/libts.so.0
+openssl    1.0.2d      /opt/openssl-1.0.2d/lib/{libssl.so.1.0.0,libcrypto.so.1.0.0}, bin/openssl
+curl       7.55.1      /opt/cloud/curl-7.55.1-https/lib/libcurl.so.4
+boost      1.58.0      /opt/cloud/boost/lib/libboost_{random,system,date_time}.so.1.58.0
+x264       API 148     /opt/x264/lib/libx264.so.148
+ffmpeg     4.0.2       /opt/ffmpeg-4.0.2/lib/lib{avutil.so.56,avformat.so.58,avcodec.so.58,
+                         avdevice.so.58,avfilter.so.7,postproc.so.55,swresample.so.3,swscale.so.5}
+qt         4.8.6 QWS   /opt/qt-4.8.6/lib/libQt{Core,Gui,Network}.so.4
+ntpclient  v2015_PRE   /opt/ntpclient
+EOF
+}
+
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --all) DO_ALL=1; shift ;;
+        --only)
+            [[ $# -ge 2 ]] || { echo "ERROR: --only requires an argument" >&2; exit 2; }
+            ONLY_LIST="$2"; shift 2 ;;
+        --only=*) ONLY_LIST="${1#*=}"; shift ;;
+        --verify) DO_VERIFY=1; shift ;;
+        --list) DO_LIST=1; shift ;;
+        --clean) DO_CLEAN=1; shift ;;
+        --work-dir)
+            [[ $# -ge 2 ]] || { echo "ERROR: --work-dir requires an argument" >&2; exit 2; }
+            WORK_DIR="$(abs_path "$2")"; shift 2 ;;
+        --stage-dir)
+            [[ $# -ge 2 ]] || { echo "ERROR: --stage-dir requires an argument" >&2; exit 2; }
+            STAGE_DIR="$(abs_path "$2")"; shift 2 ;;
+        --toolchain-prefix)
+            [[ $# -ge 2 ]] || { echo "ERROR: --toolchain-prefix requires an argument" >&2; exit 2; }
+            TOOLCHAIN_PREFIX="$2"; shift 2 ;;
+        -j|--jobs)
+            [[ $# -ge 2 ]] || { echo "ERROR: --jobs requires an argument" >&2; exit 2; }
+            JOBS="$2"; shift 2 ;;
+        -h|--help) usage; exit 0 ;;
+        *) echo "ERROR: unknown option: $1" >&2; usage; exit 2 ;;
+    esac
+done
+
+if [[ "$DO_LIST" -eq 1 ]]; then
+    list_libs
+    exit 0
+fi
+
+if [[ "$DO_ALL" -eq 0 && -z "$ONLY_LIST" && "$DO_VERIFY" -eq 0 ]]; then
+    usage
+    exit 2
+fi
+
+if [[ -z "$STAGE_DIR" ]]; then
+    STAGE_DIR="$WORK_DIR/rootfs"
+fi
+
+DL_DIR="$WORK_DIR/downloads"
+SRC_DIR="$WORK_DIR/src"
+BLD_DIR="$WORK_DIR/build"
+LOG_DIR="$WORK_DIR/logs"
+
+SELECTED_LIBS=()
+if [[ "$DO_ALL" -eq 1 ]]; then
+    SELECTED_LIBS=("${ALL_LIBS[@]}")
+elif [[ -n "$ONLY_LIST" ]]; then
+    IFS=',' read -r -a raw_libs <<< "$ONLY_LIST"
+    for item in "${raw_libs[@]}"; do
+        item="${item// /}"
+        [[ -n "$item" ]] || continue
+        valid=0
+        for known in "${ALL_LIBS[@]}"; do
+            if [[ "$item" == "$known" ]]; then
+                valid=1
+                break
+            fi
+        done
+        if [[ "$valid" -eq 0 ]]; then
+            echo "ERROR: unknown library '$item' (valid: ${ALL_LIBS[*]})" >&2
+            exit 2
+        fi
+        SELECTED_LIBS+=("$item")
+    done
+fi
+
+DO_BUILD=0
+if [[ "$DO_ALL" -eq 1 || -n "$ONLY_LIST" ]]; then
+    DO_BUILD=1
+fi
+
+log() {
+    echo "[$(date -u +%H:%M:%S)] $*"
+}
+
+check_toolchain() {
+    local cc="${TOOLCHAIN_PREFIX}gcc"
+    local cxx="${TOOLCHAIN_PREFIX}g++"
+    if [[ ! -x "$cc" || ! -x "$cxx" ]]; then
+        echo "ERROR: Linaro GCC 4.9.4 cross-compiler not found at: ${TOOLCHAIN_PREFIX}gcc" >&2
+        exit 1
+    fi
+    local ver
+    ver="$("$cc" --version | head -n 1)"
+    log "Toolchain: $ver"
+    if [[ "$ver" != *"4.9.4"* ]]; then
+        log "WARNING: expected Linaro GCC 4.9.4, got: $ver"
+    fi
+}
+
+download_file() {
+    local url="$1"
+    local dest="$DL_DIR/$2"
+    mkdir -p "$DL_DIR"
+    if [[ -f "$dest" && -s "$dest" ]]; then
+        log "Using cached tarball: $dest"
+        return 0
+    fi
+    log "Downloading $url -> $dest"
+    local tmp="${dest}.part"
+    rm -f "$tmp"
+    curl -fSL --retry 3 --retry-delay 2 -o "$tmp" "$url"
+    mv "$tmp" "$dest"
+}
+
+extract_tarball() {
+    local tarball="$DL_DIR/$1"
+    local target_dir="$2"
+    if [[ "$DO_CLEAN" -eq 1 ]]; then
+        rm -rf "$target_dir"
+    fi
+    if [[ -d "$target_dir" ]]; then
+        rm -rf "$target_dir"
+    fi
+    mkdir -p "$target_dir"
+    case "$tarball" in
+        *.tar.xz)  tar -xJf "$tarball" -C "$target_dir" --strip-components=1 ;;
+        *.tar.bz2) tar -xjf "$tarball" -C "$target_dir" --strip-components=1 ;;
+        *.tar.gz|*.tgz) tar -xzf "$tarball" -C "$target_dir" --strip-components=1 ;;
+        *) echo "ERROR: unsupported archive format: $tarball" >&2; return 1 ;;
+    esac
+}
+
+# =============================================================================
+# 1. tslib 1.12 -> /opt/tslib-1.12/lib/libts.so.0
+# =============================================================================
+build_tslib() {
+    log "=== Building tslib ${TSLIB_VER} ==="
+    download_file "$TSLIB_URL" "$TSLIB_TARBALL"
+    local bdir="$BLD_DIR/tslib-${TSLIB_VER}"
+    extract_tarball "$TSLIB_TARBALL" "$bdir"
+    (
+        cd "$bdir"
+        CC="${TOOLCHAIN_PREFIX}gcc" \
+        CXX="${TOOLCHAIN_PREFIX}g++" \
+        AR="${TOOLCHAIN_PREFIX}ar" \
+        RANLIB="${TOOLCHAIN_PREFIX}ranlib" \
+        STRIP="${TOOLCHAIN_PREFIX}strip" \
+        CFLAGS="$STOCK_CFLAGS" \
+        ac_cv_func_malloc_0_nonnull=yes \
+        ac_cv_func_realloc_0_nonnull=yes \
+        ./configure \
+            --host=arm-linux-gnueabi \
+            --prefix=/opt/tslib-1.12 \
+            --enable-shared \
+            --disable-static
+        make -j"$JOBS"
+        make DESTDIR="$STAGE_DIR" install
+    )
+    log "Installed tslib ${TSLIB_VER} -> $STAGE_DIR/opt/tslib-1.12"
+}
+
+# =============================================================================
+# 2. OpenSSL 1.0.2d -> /opt/openssl-1.0.2d/lib/{libssl.so.1.0.0,libcrypto.so.1.0.0}
+# =============================================================================
+build_openssl() {
+    log "=== Building OpenSSL ${OPENSSL_VER} ==="
+    download_file "$OPENSSL_URL" "$OPENSSL_TARBALL"
+    local bdir="$BLD_DIR/openssl-${OPENSSL_VER}"
+    extract_tarball "$OPENSSL_TARBALL" "$bdir"
+    (
+        cd "$bdir"
+        # OpenSSL 1.0.2d uses CC + CROSS_COMPILE or explicit CC; set CROSS_COMPILE=""
+        # and pass full CC/AR/RANLIB with stock ARMv7 soft-float flags.
+        # no-asm avoids ARM/Thumb-2 inline assembly mismatch under -mthumb.
+        CC="${TOOLCHAIN_PREFIX}gcc" \
+        AR="${TOOLCHAIN_PREFIX}ar r" \
+        RANLIB="${TOOLCHAIN_PREFIX}ranlib" \
+        NM="${TOOLCHAIN_PREFIX}nm" \
+        perl ./Configure linux-armv4 \
+            shared \
+            no-asm \
+            --prefix=/opt/openssl-1.0.2d \
+            --openssldir=/opt/openssl-1.0.2d/ssl \
+            $STOCK_CFLAGS
+        # OpenSSL 1.0.2d Makefile is not parallel-safe
+        make -j1 \
+            CC="${TOOLCHAIN_PREFIX}gcc" \
+            AR="${TOOLCHAIN_PREFIX}ar r" \
+            RANLIB="${TOOLCHAIN_PREFIX}ranlib"
+        make -j1 INSTALL_PREFIX="$STAGE_DIR" install_sw
+    )
+    log "Installed OpenSSL ${OPENSSL_VER} -> $STAGE_DIR/opt/openssl-1.0.2d"
+}
+
+# =============================================================================
+# 3. cURL 7.55.1 -> /opt/cloud/curl-7.55.1-https/lib/libcurl.so.4
+# =============================================================================
+build_curl() {
+    log "=== Building cURL ${CURL_VER} ==="
+    local ssl_dir="$STAGE_DIR/opt/openssl-1.0.2d"
+    if [[ ! -f "$ssl_dir/lib/libssl.so.1.0.0" ]]; then
+        log "OpenSSL 1.0.2d not staged yet; building openssl first..."
+        build_openssl
+    fi
+    download_file "$CURL_URL" "$CURL_TARBALL"
+    local sdir="$SRC_DIR/curl-${CURL_VER}"
+    local bdir="$BLD_DIR/curl-${CURL_VER}"
+    extract_tarball "$CURL_TARBALL" "$sdir"
+    rm -rf "$bdir" && mkdir -p "$bdir"
+    (
+        cd "$bdir"
+        CC="${TOOLCHAIN_PREFIX}gcc" \
+        AR="${TOOLCHAIN_PREFIX}ar" \
+        RANLIB="${TOOLCHAIN_PREFIX}ranlib" \
+        STRIP="${TOOLCHAIN_PREFIX}strip" \
+        CFLAGS="$STOCK_CFLAGS" \
+        CPPFLAGS="-I${ssl_dir}/include" \
+        LDFLAGS="-L${ssl_dir}/lib -Wl,-rpath-link,${ssl_dir}/lib" \
+        LIBS="-ldl" \
+        PKG_CONFIG_LIBDIR="${ssl_dir}/lib/pkgconfig" \
+        "$sdir/configure" \
+            --host=arm-linux-gnueabi \
+            --prefix=/opt/cloud/curl-7.55.1-https \
+            --with-ssl="$ssl_dir" \
+            --enable-shared \
+            --disable-static \
+            --disable-manual \
+            --disable-ldap \
+            --disable-ldaps \
+            --without-zlib \
+            --without-librtmp \
+            --without-libidn2 \
+            --without-nghttp2
+        make -j"$JOBS"
+        make DESTDIR="$STAGE_DIR" install
+    )
+    log "Installed cURL ${CURL_VER} -> $STAGE_DIR/opt/cloud/curl-7.55.1-https"
+}
+
+# =============================================================================
+# 4. Boost 1.58.0 -> /opt/cloud/boost/lib/libboost_{random,system,date_time}.so.1.58.0
+# =============================================================================
+build_boost() {
+    log "=== Building Boost ${BOOST_VER} (random, system, date_time) ==="
+    download_file "$BOOST_URL" "$BOOST_TARBALL"
+    local bdir="$BLD_DIR/boost_${BOOST_VER//./_}"
+    extract_tarball "$BOOST_TARBALL" "$bdir"
+    (
+        cd "$bdir"
+        ./bootstrap.sh --with-libraries=random,system,date_time
+        cat > user-config.jam <<EOF
+using gcc : arm : ${TOOLCHAIN_PREFIX}g++ : <compileflags>"${STOCK_CXXFLAGS}" <linkflags>"${STOCK_ARCH_FLAGS}" ;
+EOF
+        ./b2 -j"$JOBS" \
+            --user-config="$bdir/user-config.jam" \
+            toolset=gcc-arm \
+            target-os=linux \
+            architecture=arm \
+            address-model=32 \
+            variant=release \
+            link=shared \
+            threading=multi \
+            runtime-link=shared \
+            --with-random \
+            --with-system \
+            --with-date_time \
+            --prefix="$STAGE_DIR/opt/cloud/boost" \
+            install
+    )
+    log "Installed Boost ${BOOST_VER} -> $STAGE_DIR/opt/cloud/boost"
+}
+
+# =============================================================================
+# 5. x264 (API 148) -> /opt/x264/lib/libx264.so.148
+# =============================================================================
+build_x264() {
+    log "=== Building x264 (${X264_VER}, API 148) ==="
+    download_file "$X264_URL" "$X264_TARBALL"
+    local bdir="$BLD_DIR/x264-${X264_VER}"
+    extract_tarball "$X264_TARBALL" "$bdir"
+    (
+        cd "$bdir"
+        # --disable-asm ensures clean ARMv7 soft-float Thumb compilation without NEON/ARM-mode asm conflicts
+        ./configure \
+            --host=arm-linux-gnueabi \
+            --cross-prefix="$TOOLCHAIN_PREFIX" \
+            --prefix=/opt/x264 \
+            --enable-shared \
+            --enable-pic \
+            --disable-cli \
+            --disable-asm \
+            --extra-cflags="$STOCK_CFLAGS" \
+            --extra-ldflags="$STOCK_ARCH_FLAGS"
+        make -j"$JOBS"
+        make DESTDIR="$STAGE_DIR" install
+    )
+    log "Installed x264 (API 148) -> $STAGE_DIR/opt/x264"
+}
+
+# =============================================================================
+# 6. FFmpeg 4.0.2 -> /opt/ffmpeg-4.0.2/lib/lib{avutil,avformat,avcodec,avdevice,avfilter,postproc,swresample,swscale}
+# =============================================================================
+build_ffmpeg() {
+    log "=== Building FFmpeg ${FFMPEG_VER} ==="
+    local x264_dir="$STAGE_DIR/opt/x264"
+    if [[ ! -f "$x264_dir/lib/libx264.so.148" ]]; then
+        log "x264 (API 148) not staged yet; building x264 first..."
+        build_x264
+    fi
+    download_file "$FFMPEG_URL" "$FFMPEG_TARBALL"
+    local sdir="$SRC_DIR/ffmpeg-${FFMPEG_VER}"
+    local bdir="$BLD_DIR/ffmpeg-${FFMPEG_VER}"
+    extract_tarball "$FFMPEG_TARBALL" "$sdir"
+    rm -rf "$bdir" && mkdir -p "$bdir"
+    (
+        cd "$bdir"
+        PKG_CONFIG_LIBDIR="${x264_dir}/lib/pkgconfig" \
+        "$sdir/configure" \
+            --enable-cross-compile \
+            --cross-prefix="$TOOLCHAIN_PREFIX" \
+            --arch=arm \
+            --cpu=cortex-a9 \
+            --target-os=linux \
+            --prefix=/opt/ffmpeg-4.0.2 \
+            --enable-shared \
+            --disable-static \
+            --enable-gpl \
+            --enable-libx264 \
+            --enable-avutil \
+            --enable-avformat \
+            --enable-avcodec \
+            --enable-avdevice \
+            --enable-avfilter \
+            --enable-postproc \
+            --enable-swresample \
+            --enable-swscale \
+            --enable-thumb \
+            --disable-neon \
+            --disable-vfp \
+            --disable-doc \
+            --disable-programs \
+            --disable-debug \
+            --extra-cflags="${STOCK_CFLAGS} -I${x264_dir}/include" \
+            --extra-ldflags="${STOCK_ARCH_FLAGS} -L${x264_dir}/lib -Wl,-rpath-link,${x264_dir}/lib"
+        make -j"$JOBS"
+        make DESTDIR="$STAGE_DIR" install
+    )
+    log "Installed FFmpeg ${FFMPEG_VER} -> $STAGE_DIR/opt/ffmpeg-4.0.2"
+}
+
+# =============================================================================
+# 7. Qt 4.8.6 QWS (from third_party/qt, out-of-tree) -> /opt/qt-4.8.6/lib/libQt{Core,Gui,Network}.so.4
+# =============================================================================
+build_qt() {
+    log "=== Building Qt 4.8.6 QWS (out-of-tree from third_party/qt) ==="
+    if [[ ! -x "$QT_SRC_DIR/configure" ]]; then
+        echo "ERROR: Qt 4.8.6 source not found at $QT_SRC_DIR (run git submodule update --init third_party/qt)" >&2
+        exit 1
+    fi
+
+    local bdir="$BLD_DIR/qt-4.8.6"
+    local wdir="$WORK_DIR/qt-wrappers/bin"
+    if [[ "$DO_CLEAN" -eq 1 ]]; then
+        rm -rf "$bdir"
+    fi
+    rm -rf "$wdir"
+    mkdir -p "$bdir" "$wdir"
+
+    # Create target toolchain wrappers matching Qt's qws/linux-arm-gnueabi-g++ mkspec
+    # (which invokes arm-none-linux-gnueabi-*) without modifying third_party/qt.
+    cat > "$wdir/arm-none-linux-gnueabi-gcc" <<EOF
+#!/usr/bin/env bash
+exec "${TOOLCHAIN_PREFIX}gcc" ${STOCK_ARCH_FLAGS} "\$@"
+EOF
+    cat > "$wdir/arm-none-linux-gnueabi-g++" <<EOF
+#!/usr/bin/env bash
+exec "${TOOLCHAIN_PREFIX}g++" ${STOCK_ARCH_FLAGS} "\$@"
+EOF
+    chmod +x "$wdir/arm-none-linux-gnueabi-gcc" "$wdir/arm-none-linux-gnueabi-g++"
+    for tool in ar objcopy strip ranlib ld nm; do
+        ln -sf "${TOOLCHAIN_PREFIX}${tool}" "$wdir/arm-none-linux-gnueabi-${tool}"
+    done
+
+    # Host g++/gcc wrappers: Qt 4.8.6 host tools (qmake/moc/rcc/uic) require C++98 on modern GCC 13+
+    local host_gcc host_gxx
+    host_gcc="$(command -v gcc)"
+    host_gxx="$(command -v g++)"
+    cat > "$wdir/g++" <<EOF
+#!/usr/bin/env bash
+exec "${host_gxx}" -std=gnu++98 -Wno-narrowing -Wno-deprecated-declarations "\$@"
+EOF
+    cat > "$wdir/gcc" <<EOF
+#!/usr/bin/env bash
+exec "${host_gcc}" -Wno-deprecated-declarations "\$@"
+EOF
+    chmod +x "$wdir/g++" "$wdir/gcc"
+
+    local tslib_opts=()
+    local tslib_dir="$STAGE_DIR/opt/tslib-1.12"
+    if [[ -f "$tslib_dir/lib/libts.so.0" ]]; then
+        tslib_opts=(-qt-mouse-tslib "-I${tslib_dir}/include" "-L${tslib_dir}/lib")
+        log "Qt 4.8.6: enabling tslib support from $tslib_dir"
+    else
+        log "Qt 4.8.6: tslib not staged; building without tslib mouse plugin (build tslib first for -qt-mouse-tslib)"
+    fi
+
+    (
+        export PATH="$wdir:$PATH"
+        cd "$bdir"
+        if [[ ! -f "$bdir/Makefile" ]]; then
+            "$QT_SRC_DIR/configure" \
+                -prefix /opt/qt-4.8.6 \
+                -opensource \
+                -confirm-license \
+                -release \
+                -shared \
+                -embedded arm \
+                -little-endian \
+                -xplatform qws/linux-arm-gnueabi-g++ \
+                -depths 16,24,32 \
+                -qt-zlib \
+                -qt-libpng \
+                -qt-libjpeg \
+                -qt-freetype \
+                -qt-gfx-linuxfb \
+                -qt-kbd-linuxinput \
+                -qt-mouse-linuxinput \
+                "${tslib_opts[@]}" \
+                -no-webkit \
+                -no-script \
+                -no-scripttools \
+                -no-declarative \
+                -no-qt3support \
+                -no-phonon \
+                -no-multimedia \
+                -no-audio-backend \
+                -no-svg \
+                -no-xmlpatterns \
+                -no-opengl \
+                -no-dbus \
+                -no-sql-sqlite \
+                -no-nis \
+                -no-cups \
+                -no-pch \
+                -no-glib \
+                -no-gtkstyle \
+                -no-openssl \
+                -nomake examples \
+                -nomake demos \
+                -nomake docs \
+                -nomake tools \
+                -nomake translations
+        fi
+
+        # Out-of-tree fix for host GCC 9+ (does not touch third_party/qt or target GCC 4.9.4):
+        # Qt 4.8.6's Q_FOREACH uses `break` inside a GNU statement-expression in the inner for-loop's
+        # increment clause; on GCC 9+, `continue` inside foreach exits after the first element (breaking uic).
+        if [[ -f "$bdir/include/QtCore/qglobal.h" ]] && ! grep -q "QT4_GCC9_FOREACH_FIX" "$bdir/include/QtCore/qglobal.h"; then
+            cat >> "$bdir/include/QtCore/qglobal.h" <<'QGLOBAL_EOF'
+
+/* QT4_GCC9_FOREACH_FIX: host GCC >= 9 safe Q_FOREACH (target GCC 4.9.4 unaffected) */
+#if defined(__GNUC__) && (__GNUC__ >= 9) && defined(Q_FOREACH)
+#undef Q_FOREACH
+#define Q_FOREACH(variable, container) \
+for (QForeachContainer<__typeof__(container)> _container_(container); \
+     !_container_.brk && _container_.i != _container_.e; \
+     __extension__ ({ ++_container_.brk; ++_container_.i; })) \
+    for (variable = *_container_.i; !_container_.brk; --_container_.brk)
+#endif
+QGLOBAL_EOF
+        fi
+
+        make -j"$JOBS" sub-tools-bootstrap
+        make -j"$JOBS" sub-moc sub-rcc sub-uic
+        make -j"$JOBS" sub-corelib
+        make -j"$JOBS" sub-network
+        make -j"$JOBS" sub-gui
+        make INSTALL_ROOT="$STAGE_DIR" \
+            sub-corelib-install_subtargets \
+            sub-network-install_subtargets \
+            sub-gui-install_subtargets
+    )
+    log "Installed Qt 4.8.6 QWS (Core, Gui, Network) -> $STAGE_DIR/opt/qt-4.8.6"
+}
+
+# =============================================================================
+# 8. ntpclient v2015_PRE -> /opt/ntpclient
+# =============================================================================
+build_ntpclient() {
+    log "=== Building ntpclient (${NTPCLIENT_VER} / v2015_PRE) ==="
+    download_file "$NTPCLIENT_URL" "$NTPCLIENT_TARBALL"
+    local bdir="$BLD_DIR/ntpclient-${NTPCLIENT_VER}"
+    extract_tarball "$NTPCLIENT_TARBALL" "$bdir"
+    (
+        cd "$bdir"
+        make clean >/dev/null 2>&1 || true
+        make -j"$JOBS" \
+            CC="${TOOLCHAIN_PREFIX}gcc" \
+            CFLAGS="${STOCK_CFLAGS} -std=c89 -W -Wall -D_POSIX_C_SOURCE=199309 -D_BSD_SOURCE -DPRECISION_SIOCGSTAMP -DENABLE_DEBUG -DENABLE_REPLAY" \
+            LDFLAGS="$STOCK_ARCH_FLAGS" \
+            ntpclient
+        mkdir -p "$STAGE_DIR/opt"
+        install -m 0755 ntpclient "$STAGE_DIR/opt/ntpclient"
+    )
+    log "Installed ntpclient -> $STAGE_DIR/opt/ntpclient"
+}
+
+# =============================================================================
+# Verification: ELF ABI 0x5000202, /lib/ld-linux.so.3, exact DT_SONAME vs firmwareExe DT_NEEDED
+# =============================================================================
+verify_artifacts() {
+    local libs_to_verify=("$@")
+    if [[ ${#libs_to_verify[@]} -eq 0 ]]; then
+        libs_to_verify=("${ALL_LIBS[@]}")
+    fi
+
+    log "=== Verifying staged /opt/ artifacts in $STAGE_DIR ==="
+
+    local fw_needed=""
+    if [[ -f "$FIRMWARE_EXE_REF" ]]; then
+        fw_needed="$(readelf -d "$FIRMWARE_EXE_REF" | awk '/\(NEEDED\)/ { gsub(/^\[|\]$/, "", $NF); print $NF }')"
+        log "Cross-checking DT_SONAME against stock firmwareExe DT_NEEDED: $FIRMWARE_EXE_REF"
+    else
+        log "NOTE: stock firmwareExe not found at $FIRMWARE_EXE_REF; verifying against built-in manifest"
+    fi
+
+    local fail=0
+    local checked=0
+
+    check_elf() {
+        local relpath="$1"
+        local kind="$2"          # "so" or "exec"
+        local expected_soname="$3"
+        local fullpath="$STAGE_DIR/$relpath"
+
+        checked=$((checked + 1))
+        if [[ ! -e "$fullpath" ]]; then
+            echo "  [FAIL] MISSING: $relpath"
+            fail=$((fail + 1))
+            return
+        fi
+
+        local realp
+        realp="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$fullpath")"
+        local hdr
+        hdr="$(readelf -h "$realp" 2>/dev/null || true)"
+        local machine flags elf_class
+        elf_class="$(echo "$hdr" | awk -F: '/Class:/ { gsub(/^[ \t]+/, "", $2); print $2 }')"
+        machine="$(echo "$hdr" | awk -F: '/Machine:/ { gsub(/^[ \t]+/, "", $2); print $2 }')"
+        flags="$(echo "$hdr" | awk -F: '/Flags:/ { gsub(/^[ \t]+/, "", $2); print $2 }')"
+
+        local errs=()
+        if [[ "$elf_class" != "ELF32" ]]; then
+            errs+=("class=$elf_class (expected ELF32)")
+        fi
+        if [[ "$machine" != "ARM" ]]; then
+            errs+=("machine=$machine (expected ARM)")
+        fi
+        if [[ "$flags" != 0x5000202* ]]; then
+            errs+=("flags='$flags' (expected 0x5000202 soft-float EABI5)")
+        fi
+
+        if [[ "$kind" == "exec" ]]; then
+            local interp
+            interp="$(readelf -l "$realp" 2>/dev/null | sed -n 's/.*Requesting program interpreter: \([^]]*\).*/\1/p' | head -n 1)"
+            if [[ "$interp" != "/lib/ld-linux.so.3" ]]; then
+                errs+=("interp='$interp' (expected /lib/ld-linux.so.3)")
+            fi
+        else
+            local soname
+            soname="$(readelf -d "$realp" 2>/dev/null | awk '/\(SONAME\)/ { gsub(/^\[|\]$/, "", $NF); print $NF }' | head -n 1)"
+            if [[ "$soname" != "$expected_soname" ]]; then
+                errs+=("DT_SONAME='$soname' (expected '$expected_soname')")
+            fi
+            if [[ -n "$fw_needed" ]]; then
+                if ! grep -qxF "$expected_soname" <<< "$fw_needed"; then
+                    errs+=("'$expected_soname' not in firmwareExe DT_NEEDED")
+                fi
+            fi
+        fi
+
+        if [[ ${#errs[@]} -eq 0 ]]; then
+            if [[ "$kind" == "exec" ]]; then
+                echo "  [PASS] $relpath (ELF32 ARM, flags=0x5000202, interp=/lib/ld-linux.so.3)"
+            else
+                echo "  [PASS] $relpath (ELF32 ARM, flags=0x5000202, DT_SONAME=$expected_soname)"
+            fi
+        else
+            echo "  [FAIL] $relpath: ${errs[*]}"
+            fail=$((fail + 1))
+        fi
+    }
+
+    for lib in "${libs_to_verify[@]}"; do
+        case "$lib" in
+            tslib)
+                check_elf "opt/tslib-1.12/lib/libts.so.0" "so" "libts.so.0"
+                ;;
+            openssl)
+                check_elf "opt/openssl-1.0.2d/lib/libssl.so.1.0.0" "so" "libssl.so.1.0.0"
+                check_elf "opt/openssl-1.0.2d/lib/libcrypto.so.1.0.0" "so" "libcrypto.so.1.0.0"
+                check_elf "opt/openssl-1.0.2d/bin/openssl" "exec" ""
+                ;;
+            curl)
+                check_elf "opt/cloud/curl-7.55.1-https/lib/libcurl.so.4" "so" "libcurl.so.4"
+                ;;
+            boost)
+                check_elf "opt/cloud/boost/lib/libboost_random.so.1.58.0" "so" "libboost_random.so.1.58.0"
+                check_elf "opt/cloud/boost/lib/libboost_system.so.1.58.0" "so" "libboost_system.so.1.58.0"
+                check_elf "opt/cloud/boost/lib/libboost_date_time.so.1.58.0" "so" "libboost_date_time.so.1.58.0"
+                ;;
+            x264)
+                check_elf "opt/x264/lib/libx264.so.148" "so" "libx264.so.148"
+                ;;
+            ffmpeg)
+                check_elf "opt/ffmpeg-4.0.2/lib/libavutil.so.56" "so" "libavutil.so.56"
+                check_elf "opt/ffmpeg-4.0.2/lib/libavformat.so.58" "so" "libavformat.so.58"
+                check_elf "opt/ffmpeg-4.0.2/lib/libavcodec.so.58" "so" "libavcodec.so.58"
+                check_elf "opt/ffmpeg-4.0.2/lib/libavdevice.so.58" "so" "libavdevice.so.58"
+                check_elf "opt/ffmpeg-4.0.2/lib/libavfilter.so.7" "so" "libavfilter.so.7"
+                check_elf "opt/ffmpeg-4.0.2/lib/libpostproc.so.55" "so" "libpostproc.so.55"
+                check_elf "opt/ffmpeg-4.0.2/lib/libswresample.so.3" "so" "libswresample.so.3"
+                check_elf "opt/ffmpeg-4.0.2/lib/libswscale.so.5" "so" "libswscale.so.5"
+                ;;
+            qt)
+                check_elf "opt/qt-4.8.6/lib/libQtCore.so.4" "so" "libQtCore.so.4"
+                check_elf "opt/qt-4.8.6/lib/libQtGui.so.4" "so" "libQtGui.so.4"
+                check_elf "opt/qt-4.8.6/lib/libQtNetwork.so.4" "so" "libQtNetwork.so.4"
+                ;;
+            ntpclient)
+                check_elf "opt/ntpclient" "exec" ""
+                ;;
+        esac
+    done
+
+    echo "Verification summary: $((checked - fail))/$checked passed, $fail failed"
+    [[ "$fail" -eq 0 ]]
+}
+
+if [[ "$DO_BUILD" -eq 1 ]]; then
+    check_toolchain
+    mkdir -p "$DL_DIR" "$SRC_DIR" "$BLD_DIR" "$STAGE_DIR" "$LOG_DIR"
+    for lib in "${SELECTED_LIBS[@]}"; do
+        case "$lib" in
+            tslib)     build_tslib ;;
+            openssl)   build_openssl ;;
+            curl)      build_curl ;;
+            boost)     build_boost ;;
+            x264)      build_x264 ;;
+            ffmpeg)    build_ffmpeg ;;
+            qt)        build_qt ;;
+            ntpclient) build_ntpclient ;;
+        esac
+    done
+fi
+
+if [[ "$DO_VERIFY" -eq 1 ]]; then
+    if [[ ${#SELECTED_LIBS[@]} -gt 0 ]]; then
+        verify_artifacts "${SELECTED_LIBS[@]}"
+    else
+        verify_artifacts "${ALL_LIBS[@]}"
+    fi
+fi

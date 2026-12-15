@@ -7,8 +7,8 @@ PYTEST ?= $(shell ([ -x .venv/bin/pytest ] && echo "$$PWD/.venv/bin/pytest") || 
 PYTHON ?= python3
 
 .PHONY: help setup setup-submodules setup-qt setup-toolchains setup-toolchains-labs setup-tools \
-        check-env test-mcu test-eboard-iap test-firmwareexe build-firmwareexe test-release diagrams check-diagrams \
-        import-firmwareexe-meta
+        check-env test-mcu test-eboard-iap test-firmwareexe build-firmwareexe test-tools-rebrew build-opt-libs \
+        test-release diagrams check-diagrams import-firmwareexe-meta
 
 help:
 	@echo "maci0/ad5m-decomp — Stock Firmware Decompilation & Rebuild"
@@ -27,6 +27,8 @@ help:
 	@echo "  make test-eboard-iap        Run Rebrew tests (ARMCC 5.06u6) & build-eboard-iap.py --verify"
 	@echo "  make test-firmwareexe       Run Rebrew tests across lab/firmwareexe-rebrew"
 	@echo "  make build-firmwareexe      Compile, link, and verify reconstructed firmwareExe TUs into ELF"
+	@echo "  make test-tools-rebrew      Build & verify all 4 first-party ELF tools (play, serial-test, NationsCommand, IAPCommand)"
+	@echo "  make build-opt-libs         Cross-build & ABI-verify all 8 stock /opt/ runtime libraries (Linaro GCC 4.9.4)"
 	@echo "  make import-firmwareexe-meta Regenerate firmwareExe C++/Qt4/DWARF headers, metadata, and TU skeletons"
 	@echo "  make test-release           Run pytest release verification suites"
 	@echo "  make diagrams               Re-render SVG architecture/layout diagrams in docs/assets/"
@@ -72,6 +74,15 @@ test-firmwareexe:
 
 build-firmwareexe:
 	@$(PYTHON) lab/firmwareexe-rebrew/build-firmwareexe.py --verify
+
+test-tools-rebrew:
+	@$(PYTHON) lab/tools-rebrew/play/build.py
+	@$(PYTHON) lab/tools-rebrew/serial-test/build.py
+	@$(PYTHON) lab/tools-rebrew/nationscommand/build.py
+	@$(PYTHON) lab/tools-rebrew/iapcommand/build.py
+
+build-opt-libs:
+	@tools/build/build-stock-opt-libs.sh --all --verify
 
 import-firmwareexe-meta:
 	@mkdir -p lab/firmwareexe-rebrew/include/classes lab/firmwareexe-rebrew/metadata lab/firmwareexe-rebrew/skeletons

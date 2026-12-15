@@ -190,7 +190,7 @@ def status_colors(status: str) -> tuple[str, str, str, str]:
 
 
 def render_stack_architecture() -> str:
-    W, H = 1280, 1080
+    W, H = 1280, 1264
     out = svg_header(
         W,
         H,
@@ -354,27 +354,52 @@ def render_stack_architecture() -> str:
             ),
         ),
         StackLayer(
-            code="L3",
-            title="Layer 3 — Userspace Rootfs & Data",
+            code="L3a",
+            title="Layer 3a — Stock Userspace Apps, First-Party ELF Tools & /opt/ Runtime Libs",
+            meta="Linaro GCC 4.9.4 · ARMv7 Soft-Float (0x5000202)",
+            cards=(
+                StackCard(
+                    title="firmwareExe (Qt 4.8.6 UI)",
+                    line1="56.66% funcs (13,344/23,553 · 1.17 MB .text)",
+                    line2="100% Qt4 metacalls · 4,832 TUs linked 1:1",
+                    pct=56.66,
+                    pct_label="56.66%",
+                    status="wip",
+                    weight=1.15,
+                ),
+                StackCard(
+                    title="First-Party ELF Tools (×4)",
+                    line1="play, serial-test, NationsCommand 100% 0-diff",
+                    line2="IAPCommand 25/26 EXACT · 233/234 funcs total",
+                    pct=99.6,
+                    pct_label="99.6%",
+                    status="wip",
+                    weight=1.1,
+                ),
+                StackCard(
+                    title="Stock /opt/ Runtime Libs (×8)",
+                    line1="Qt 4.8.6 QWS, tslib, OpenSSL 1.0.2d, cURL, Boost",
+                    line2="x264, FFmpeg 4.0.2, ntpclient · 21/21 ABI PASS",
+                    pct=100.0,
+                    pct_label="100%",
+                    status="done",
+                    weight=1.15,
+                ),
+            ),
+        ),
+        StackLayer(
+            code="L3b",
+            title="Layer 3b — Rootfs & Data Containers (p6 / p7)",
             meta="p6 ext4 (1.28 GiB) · p7 ext4 (6.07 GiB)",
             cards=(
                 StackCard(
                     title="p6 Stock-ABI Rootfs",
-                    line1="Buildroot + Klipper v0.11 + ad5m-tools",
+                    line1="Buildroot + Klipper v0.11 + stock overlay",
                     line2="Rootless deterministic ext4 image",
                     pct=100.0,
                     pct_label="100%",
                     status="done",
                     weight=1.0,
-                ),
-                StackCard(
-                    title="firmwareExe (Qt 4.8.6 UI)",
-                    line1="70.11% total (13,314/18,989 · 1.10 MB matched)",
-                    line2="100% first-party (2,546/2,546) · 64.12% libs (10,543)",
-                    pct=70.11,
-                    pct_label="70.11%",
-                    status="wip",
-                    weight=1.35,
                 ),
                 StackCard(
                     title="p7 UDISK & Disk Assembler",
@@ -571,9 +596,10 @@ def render_stack_architecture() -> str:
             cx += cw + card_gap
 
         # Left rail badge
-        badge_fill = C_GREEN_BG if idx <= 2 else C_AMBER_BG
-        badge_bd = C_GREEN_BD if idx <= 2 else C_AMBER_BD
-        badge_fg = C_GREEN_TXT if idx <= 2 else C_AMBER_TXT
+        layer_done = all(c.status == "done" for c in layer.cards)
+        badge_fill = C_GREEN_BG if layer_done else C_AMBER_BG
+        badge_bd = C_GREEN_BD if layer_done else C_AMBER_BD
+        badge_fg = C_GREEN_TXT if layer_done else C_AMBER_TXT
         out.append(
             f'  <circle cx="{rail_x}" cy="{cy:.1f}" r="18" '
             f'fill="{badge_fill}" stroke="{badge_bd}" stroke-width="1.5"/>'

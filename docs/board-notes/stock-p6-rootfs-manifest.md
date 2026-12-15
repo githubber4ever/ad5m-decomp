@@ -45,12 +45,12 @@ All 14 ELFs are ARM 32-bit LSB (`EM_ARM`, EABI5). Except for Go (`ffstartup-arm`
 | 1 | `sub-kernel/8821cu.ko` | 2,441,368 | `7c0a03672622` | `REL` | Linaro GCC 5.3.1 | 11,815 / yes | ✅ **100% byte-identical** (`7c0a0367…`) |
 | 2 | `sub-software/firmwareExe` | 9,946,238 | `7cb00b58d269` | `EXEC` | Linaro GCC 4.9.4 | 60,204 / yes | 🔄 **Rebrew in progress** (`lab/firmwareexe-rebrew/`) |
 | 3 | `mencoder` | 20,487,189 | `7141547bc9e8` | `EXEC` static | Linaro GCC 4.9.4 | 36,108 / yes | ❌ MPlayer/MEncoder 1.2.1 (+ zlib 1.2.9, x264, FFmpeg) — not yet rebuilt |
-| 4 | `play` | 39,085 | `39bc9ad3f764` | `EXEC` | Linaro GCC 4.9.4 | 545 / yes | 🔄 First-party C++ (`buzzerPlay::play(TuneId)`); clean-room replacement in `ad5m-tools`, 1:1 decomp pending |
-| 5 | `sub-control/IAPCommand` | 18,666 | `87007f226836` | `EXEC` | Linaro GCC 4.9.4 | 201 / yes | 🔄 First-party C Eboard UART IAP flasher; clean-room replacement in `ad5m-tools`, 1:1 decomp pending |
-| 6 | `sub-control/NationsCommand` | 40,343 | `0743e57d8cef` | `EXEC` | Linaro GCC 4.9.4 | 340 / yes | 🔄 First-party C++ N32G455 UART ISP flasher; clean-room replacement in `ad5m-tools`, 1:1 decomp pending |
+| 4 | `play` | 39,085 | `39bc9ad3f764` | `EXEC` | Linaro GCC 4.9.4 | 545 / yes | ✅ **100.00% 0-diff** (`.text`/`.rodata`/`.data`/`.bss`, **106/106 funcs**) in [`lab/tools-rebrew/play/`](../../lab/tools-rebrew/play/) |
+| 5 | `sub-control/IAPCommand` | 18,666 | `87007f226836` | `EXEC` | Linaro GCC 4.9.4 | 201 / yes | 🔄 **25/26 EXACT** (26/26 exact VA & size, `.rodata`/`.data`/`.bss` 100% 0-diff) in [`lab/tools-rebrew/iapcommand/`](../../lab/tools-rebrew/iapcommand/) |
+| 6 | `sub-control/NationsCommand` | 40,343 | `0743e57d8cef` | `EXEC` | Linaro GCC 4.9.4 | 340 / yes | ✅ **100.00% 0-diff** (`.text`/`.rodata`/`.data`, **78/78 funcs**) in [`lab/tools-rebrew/nationscommand/`](../../lab/tools-rebrew/nationscommand/) |
 | 7 | `sub-library/ffstartup-arm` | 2,781,568 | `0c7a45215de7` | `EXEC` static | Go `go1.10.4` | 4,055 / yes | 🔄 First-party Go supervisor; clean-room replacement in `ad5m-tools`, 1:1 Go rebuild pending |
-| 8 | `sub-software/serial-test` | 26,347 | `b2574f188da0` | `EXEC` | Linaro GCC 4.9.4 | 242 / yes | ❌ First-party C++ diagnostic CLI (`Dremel3D`, `/dev/ttyUSB0`; unused by `run.sh`) |
-| 9 | `sub-software/ntpclient` | 18,268 | `7e91deed8081` | `EXEC` | Linaro GCC 4.9.4 | stripped | ❌ Larry Doolittle `ntpclient` v2015_PRE (GPLv2) — needs GCC 4.9.4 1:1 build |
+| 8 | `sub-software/serial-test` | 26,347 | `b2574f188da0` | `EXEC` | Linaro GCC 4.9.4 | 242 / yes | ✅ **100.00% 0-diff** (`.text`/`.rodata`/`.data`, **24/24 funcs**) in [`lab/tools-rebrew/serial-test/`](../../lab/tools-rebrew/serial-test/) |
+| 9 | `sub-software/ntpclient` | 18,268 | `7e91deed8081` | `EXEC` | Linaro GCC 4.9.4 | stripped | ✅ **Built & ABI-verified** (`0x5000202`, `/lib/ld-linux.so.3`) via [`build-stock-opt-libs.sh`](../../tools/build/build-stock-opt-libs.sh) |
 | 10 | `sub-software/zip` | 165,861 | `d4d2e30f37f7` | `EXEC` | Linaro GCC 4.9.4 | 726 / yes | 🔄 Info-ZIP Zip 3.0 (built by Buildroot with GCC 5.3.1; needs GCC 4.9.4 pin for 1:1) |
 | 11 | `sub-software/network/hostapd` | 1,004,676 | `287a1859ca2e` | `EXEC` | stripped (Linux 3.2 ABI) | stripped | 🔄 `hostapd` v2.7 (built by Buildroot; needs v2.7 pin for 1:1) |
 | 12 | `sub-software/network/iwlist` | 49,456 | `c8f631d5a922` | `EXEC` | Linaro GCC 5.3.1 | 417 / yes | 🔄 `wireless-tools` (`iwlist`, built by Buildroot) |
@@ -61,19 +61,19 @@ All 14 ELFs are ARM 32-bit LSB (`EM_ARM`, EABI5). Except for Go (`ffstartup-arm`
 
 ## 3. Base `p6` `/opt/` Runtime Libraries Required by `firmwareExe` (Not in OTA)
 
-From `sub-library/env.cfg`, `firmwareExe` `DT_NEEDED` (29 libs), and `stock-rootfs-provenance.md`:
+From `sub-library/env.cfg`, `firmwareExe` `DT_NEEDED` (29 libs), and `stock-rootfs-provenance.md` (built & ABI-verified via [`tools/build/build-stock-opt-libs.sh`](../../tools/build/build-stock-opt-libs.sh)):
 
-| `/opt/` Path on `p6` | Exact Stock Version | Libraries / Role | Status in `ad5m_stock_abi_defconfig` |
+| `/opt/` Path on `p6` | Exact Stock Version | Libraries / Role | Status (`build-stock-opt-libs.sh --verify`) |
 |---|---|---|---|
-| `/opt/qt-4.8.6/` | **Qt Embedded (QWS) 4.8.6** | `libQtCore.so.4`, `libQtGui.so.4`, `libQtNetwork.so.4`, fonts, plugins | ❌ Source submodule pinned (`third_party/qt`), not yet in rootfs |
-| `/opt/tslib-1.12/` | **tslib 1.12** | `libts.so.0`, `ts.conf`, `pointercal` (`LD_PRELOAD` in `env.cfg`) | ❌ Missing |
-| `/opt/openssl-1.0.2d/` | **OpenSSL 1.0.2d** | `libssl.so.1.0.0`, `libcrypto.so.1.0.0`, `openssl` CLI | ⚠️ System has OpenSSL 1.1/3.x (ABI-incompatible with 1.0.2d) |
-| `/opt/cloud/curl-7.55.1-https/` | **cURL 7.55.1** | `libcurl.so.4` | ❌ Missing |
-| `/opt/cloud/boost/` | **Boost 1.58.0** | `libboost_random/system/date_time.so.1.58.0` | ❌ Missing |
-| `/opt/cloud/socketio/` | **socket.io-client-cpp** | `libssioclient_arm.so.1` | ❌ Missing |
-| `/opt/ffmpeg-4.0.2/` | **FFmpeg 4.0.2** | `libav{util,format,codec,device,filter}`, `libpostproc`, `libsw{resample,scale}` | ❌ Missing |
-| `/opt/x264/` | **x264 (API 148)** | `libx264.so.148` | ❌ Missing |
-| `/opt/mjpg-streamer/` | **mjpg-streamer** | Camera HTTP stream | ❌ Missing |
+| `/opt/qt-4.8.6/` | **Qt Embedded (QWS) 4.8.6** | `libQtCore.so.4`, `libQtGui.so.4`, `libQtNetwork.so.4`, fonts, plugins | ✅ **Built & ABI-verified** (out-of-tree from `third_party/qt`, `0x5000202`) |
+| `/opt/tslib-1.12/` | **tslib 1.12** | `libts.so.0`, `ts.conf`, `pointercal` (`LD_PRELOAD` in `env.cfg`) | ✅ **Built & ABI-verified** (`libts.so.0`, `0x5000202`) |
+| `/opt/openssl-1.0.2d/` | **OpenSSL 1.0.2d** | `libssl.so.1.0.0`, `libcrypto.so.1.0.0`, `openssl` CLI | ✅ **Built & ABI-verified** (`libssl/libcrypto.so.1.0.0` + `openssl`, `0x5000202`) |
+| `/opt/cloud/curl-7.55.1-https/` | **cURL 7.55.1** | `libcurl.so.4` | ✅ **Built & ABI-verified** (`libcurl.so.4`, links OpenSSL 1.0.2d, `0x5000202`) |
+| `/opt/cloud/boost/` | **Boost 1.58.0** | `libboost_random/system/date_time.so.1.58.0` | ✅ **Built & ABI-verified** (3 `.so.1.58.0` libs, `0x5000202`) |
+| `/opt/cloud/socketio/` | **socket.io-client-cpp** | `libssioclient_arm.so.1` | ❌ Missing (next to add) |
+| `/opt/ffmpeg-4.0.2/` | **FFmpeg 4.0.2** | `libav{util,format,codec,device,filter}`, `libpostproc`, `libsw{resample,scale}` | ✅ **Built & ABI-verified** (all 8 `.so`s, links `libx264.so.148`, `0x5000202`) |
+| `/opt/x264/` | **x264 (API 148)** | `libx264.so.148` | ✅ **Built & ABI-verified** (`libx264.so.148`, `0x5000202`) |
+| `/opt/mjpg-streamer/` | **mjpg-streamer** | Camera HTTP stream | ❌ Missing (next to add) |
 | `/opt/klipper/` | **Klipper v0.11.0** (+ FF fork) | Printer host + `c_helper.so` | ✅ Built (`BR2_PACKAGE_AD5M_KLIPPER=y`) |
 | `/opt/Python-3.7.11/` + `/opt/libffi-3.4.4/` | **Python 3.7.11** + **libffi 3.4.4** | Klipper host runtime | 🔄 Replaced by Buildroot Python 3 + `libffi` |
 
