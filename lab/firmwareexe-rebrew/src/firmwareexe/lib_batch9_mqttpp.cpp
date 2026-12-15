@@ -389,6 +389,8 @@ mqtt::create_options::create_options(int mqttVersion, int maxBufferedMessages) {
     // Parse-only fallback for the default-std group (see header note):
     // the default ctor is declared-only in this TU, so there is no
     // C++98 body to delegate to; canonical gnu++11 delegates above.
+    // Duplicate anchor is required: rebrew rejects one anchor over
+    // #if/#else ("address must precede exactly one declaration").
     struct_id[0] = 0; struct_id[1] = 0; struct_id[2] = 0; struct_id[3] = 0;
     struct_version = 0;
     sendWhileDisconnected = 0;
