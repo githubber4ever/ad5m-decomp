@@ -3,22 +3,31 @@
 #include <string>
 #include <vector>
 
-// Consolidation re-verified 2026-12-14 (rebrew --no-promote = pass):
-// already class-grouped -O2 Qt TU (27 anchored bodies, VA-ordered
-// 0x00062288-0x00254fe8 across Home/ShowFileList/PreBuild/
+// Consolidation re-verified 2026-12-15 (rebrew --no-promote = pass):
+// already class-grouped -O2 Qt TU (28 anchored bodies, VA-ordered
+// 0x00062288-0x00269fd4 across Home/ShowFileList/PreBuild/
 // NetworkWifi/SetTempDialog/SetParameter/UpdateMainDialog/
 // NimManager sections below, no other in-scope TU defines these
-// symbols). No merge here: splitting per class or renaming would
-// need a rebrew rehome per VA (never hand-edited toml) + target
-// files out of writable scope this run; -O0 ffsdk/OSS TUs stay
-// separate. Bodies stay put, no VA moved, no duplicate VA created.
+// symbols). Matched per review lane: 27 first-party FUNCTION
+// RELOC rows plus NetworkWifi::qt_static_metacall @0x00269fd4
+// RELOC (510B, sourceless toml row: no kind/file/name/symbol yet,
+// like OSS PIC 0x00317dc0; `rebrew match-lib --dry-run` on this TU
+// RELOC-matches all 28 and `rebrew test --no-promote` passes, so
+// bodies are byte-correct; classify via a future CLI run whose
+// writable scope includes the toml -- never tag these FlashForge
+// FUNCTIONs as LIBRARY). No merge here: splitting per class or
+// renaming would need a rebrew rehome per VA (never hand-edited
+// toml) + target files out of writable scope this run; -O0
+// ffsdk/OSS TUs stay separate. Bodies stay put, no VA moved.
 // STT_FILE spans 8 original TUs here, not one: home.cpp,
 // showFileList.cpp, preBuild.cpp, networkWifi.cpp, setTempDialog.cpp,
 // setParameter.cpp, updateMainDialog.cpp, nimManager.cpp
 // (tools/cpp_elf_import.py tus, verified 2026-12-14).
 // Multi-class app-extra TU (consolidated slot thunks): Home
 // (0x00062288-0x000622b8), ShowFileList (0x00067904-0x0006e7d0),
-// PreBuild (0x000999dc-0x0009a0dc), NetworkWifi (0x000dc750-0x000dc760),
+// PreBuild (0x000999dc-0x0009a0dc), NetworkWifi (0x000dc750-0x000dc760
+// plus qt_static_metacall @0x00269fd4, moc dispatcher placed after
+// the NetworkWifi slot thunks; VA order holds within the class),
 // SetTempDialog (0x00116820-0x00116824), SetParameter
 // (0x001283c0-0x001283d4), UpdateMainDialog (0x001823d8-0x001824cc),
 // NimManager (0x00254f30-0x00254fe8) in VA order. All share -O2 Qt flags (see
