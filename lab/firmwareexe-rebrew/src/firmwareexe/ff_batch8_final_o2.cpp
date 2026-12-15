@@ -183,36 +183,13 @@ public:
         unsigned short reserved : 11;
         unsigned short array[1];
         __attribute__((always_inline)) inline bool deref() {
-            register int newValue;
-            register int result;
-            asm volatile("0:\n"
-                         "ldrex %[newValue], [%[_q_value]]\n"
-                         "sub %[newValue], %[newValue], #1\n"
-                         "strex %[result], %[newValue], [%[_q_value]]\n"
-                         "teq %[result], #0\n"
-                         "bne 0b\n"
-                         : [newValue] "=&r" (newValue),
-                           [result] "=&r" (result),
-                           "+m" (ref)
-                         : [_q_value] "r" (&ref)
-                         : "cc", "memory");
-            return newValue != 0;
+            // Qt 4.8.6 qatomic_armv6.h QBasicAtomicInt::deref loop
+            // (ldrex/sub/strex/teq, no dmb) via __atomic builtin:
+            // zero inline asm, identical Thumb-2 sequence.
+            return __atomic_sub_fetch(&ref, 1, __ATOMIC_RELAXED) != 0;
         }
         inline void ref_atomic() {
-            register int newValue;
-            register int result;
-            asm volatile("0:\n"
-                         "ldrex %[newValue], [%[_q_value]]\n"
-                         "add %[newValue], %[newValue], #1\n"
-                         "strex %[result], %[newValue], [%[_q_value]]\n"
-                         "teq %[result], #0\n"
-                         "bne 0b\n"
-                         : [newValue] "=&r" (newValue),
-                           [result] "=&r" (result),
-                           "+m" (ref)
-                         : [_q_value] "r" (&ref)
-                         : "cc", "memory");
-            (void)newValue;
+            __atomic_add_fetch(&ref, 1, __ATOMIC_RELAXED);
         }
     };
     static Data shared_null;
@@ -260,20 +237,7 @@ public:
         struct Ref {
             int v;
             __attribute__((always_inline)) inline bool deref() {
-            register int newValue;
-            register int result;
-            asm volatile("0:\n"
-                         "ldrex %[newValue], [%[_q_value]]\n"
-                         "sub %[newValue], %[newValue], #1\n"
-                         "strex %[result], %[newValue], [%[_q_value]]\n"
-                         "teq %[result], #0\n"
-                         "bne 0b\n"
-                         : [newValue] "=&r" (newValue),
-                           [result] "=&r" (result),
-                           "+m" (v)
-                         : [_q_value] "r" (&v)
-                         : "cc", "memory");
-            return newValue != 0;
+            return __atomic_sub_fetch(&v, 1, __ATOMIC_RELAXED) != 0;
             }
         };
         Ref ref;
@@ -281,36 +245,13 @@ public:
         char *data;
         char array[1];
         __attribute__((always_inline)) inline bool deref() {
-            register int newValue;
-            register int result;
-            asm volatile("0:\n"
-                         "ldrex %[newValue], [%[_q_value]]\n"
-                         "sub %[newValue], %[newValue], #1\n"
-                         "strex %[result], %[newValue], [%[_q_value]]\n"
-                         "teq %[result], #0\n"
-                         "bne 0b\n"
-                         : [newValue] "=&r" (newValue),
-                           [result] "=&r" (result),
-                           "+m" (ref)
-                         : [_q_value] "r" (&ref)
-                         : "cc", "memory");
-            return newValue != 0;
+            // Qt 4.8.6 qatomic_armv6.h QBasicAtomicInt::deref loop
+            // (ldrex/sub/strex/teq, no dmb) via __atomic builtin:
+            // zero inline asm, identical Thumb-2 sequence.
+            return __atomic_sub_fetch(&ref.v, 1, __ATOMIC_RELAXED) != 0;
         }
         __attribute__((always_inline)) inline bool ref_atomic() {
-            register int newValue;
-            register int result;
-            asm volatile("0:\n"
-                         "ldrex %[newValue], [%[_q_value]]\n"
-                         "add %[newValue], %[newValue], #1\n"
-                         "strex %[result], %[newValue], [%[_q_value]]\n"
-                         "teq %[result], #0\n"
-                         "bne 0b\n"
-                         : [newValue] "=&r" (newValue),
-                           [result] "=&r" (result),
-                           "+m" (ref)
-                         : [_q_value] "r" (&ref)
-                         : "cc", "memory");
-            return newValue != 0;
+            return __atomic_add_fetch(&ref.v, 1, __ATOMIC_RELAXED) != 0;
         }
     };
     Data *d;
