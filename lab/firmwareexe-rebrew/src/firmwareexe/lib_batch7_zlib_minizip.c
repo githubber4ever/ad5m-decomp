@@ -24,14 +24,21 @@ extern int unzOpenCurrentFile3(unzFile file, int *method, int *level, int raw, c
 extern int unzSetOffset64(unzFile file, ZPOS64_T pos);
 extern ZPOS64_T unzGetOffset64(unzFile file);
 
-// Stock unzip.c crypt build (rebrew match-lib probe, 6.154.0):
-// pinned zlib 1.2.11 unzip.c forces NOUNCRYPT, shrinking
+// Stock unzip.c crypt build (rebrew match-lib probe, 6.154.0;
+// re-verified 2026-12-15, dry-run only): pinned zlib 1.2.11
+// unzip.c forces NOUNCRYPT, shrinking
 // unzOpenCurrentFile3/unzReadCurrentFile/unzOpenInternal at -O0 to
 // 638B/888B/1384B vs stock 894B/1010B/1388B. Stock includes the
 // password crypt path (decrypt_byte/update_keys calls), so stock
 // used a variant without the forced NOUNCRYPT; that variant at
-// -O0 matches all three RELOC (3292B new). Registration needs
-// match-lib --apply (toml lane); wrappers in this TU stay bound.
+// -O0 matches all three RELOC (3292B). Reproduction needs crypt.h
+// on the include path (copying unzip.c alone compiles the crypt
+// path out and yields 834B/964B instead). Registration still needs
+// match-lib --apply (toml lane, out of scope here): as of the
+// recheck, unzOpenCurrentFile3 @0x002a9058 and unzReadCurrentFile
+// @0x002a949c have no row, and unzOpenInternal @0x002a798c is a
+// kind-less RELOC row (99.56%, updated_by=test), not LIBRARY.
+// Wrappers in this TU stay bound either way.
 
 // TU boundary (consolidation review, re-verified 2026-12-15):
 // wrap-only LIBRARY TU (see layout note below), per-function
