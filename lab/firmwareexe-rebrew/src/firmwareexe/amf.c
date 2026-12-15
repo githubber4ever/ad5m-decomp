@@ -10,9 +10,10 @@
 // VA-ordered bodies: 41 ADDRESS-anchored rows (21 file=-bound +
 // 20 formerly sourceless LIBRARY twins now anchored here;
 // rebrew test proves all 41 EXACT/RELOC in this TU at -O2).
-// AMFProp_GetBoolean/AMF_Dump/AMF3CD_AddProp (remaining 3 of 44;
-// declared/called here, not defined here) stay anchored only in
-// lib_batch7_rtmp.c (out of this lane's writable scope).
+// AMFProp_GetBoolean/AMF_Dump/AMF3CD_AddProp twins are defined
+// here VA-ordered without ADDRESS anchors: their toml rows stay
+// file=-bound to lib_batch7_rtmp.c (out of scope), and an anchor
+// here conflicts with that stored binding.
 // Project-default -O2 C flags, never merge with -O0/-O2 C++ batches.
 // RTMP_Log declared inline (upstream log.h pulls rtmp_sys.h);
 // levels ERROR=1/DEBUG=4 per log.h.
@@ -325,6 +326,16 @@ AMFDataType AMFProp_GetType(AMFObjectProperty *prop)
 double AMFProp_GetNumber(AMFObjectProperty *prop)
 {
     return prop->p_vu.p_number;
+}
+
+// LIBRARY twin AMFProp_GetBoolean @0x00248be0: toml row is bound to
+// lib_batch7_rtmp.c (LIBRARY, -O2); body below byte-matches RELOC
+// from upstream amf.c -- proven duplicate, not ADDRESS-anchored
+// here (anchor would conflict with stored binding; body compiles
+// into the TU object but is not a rebrew row in this file).
+int AMFProp_GetBoolean(AMFObjectProperty *prop)
+{
+    return prop->p_vu.p_number != 0;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00248bf8
@@ -680,6 +691,20 @@ AMF_GetProp(AMFObject *obj, const AVal *name, int nIndex)
   return (AMFObjectProperty *)&AMFProp_Invalid;
 }
 
+// LIBRARY twin AMF_Dump @0x00249040: toml row is bound to
+// lib_batch7_rtmp.c (LIBRARY, -O2); body below byte-matches RELOC
+// from upstream amf.c -- proven duplicate, not ADDRESS-anchored
+// here (anchor would conflict with stored binding).
+void AMF_Dump(AMFObject *obj)
+{
+    int n;
+    RTMP_Log(RTMP_LOGDEBUG, "(object begin)");
+    for (n = 0; n < obj->o_num; n++) {
+        AMFProp_Dump(&obj->o_props[n]);
+    }
+    RTMP_Log(RTMP_LOGDEBUG, "(object end)");
+}
+
 // LIBRARY twin AMFProp_Dump @0x00249080: toml row is sourceless match-lib
 // LIBRARY (librtmp rtmpdump 2.4, -O2 -DUSE_OPENSSL); body below
 // byte-matches RELOC from upstream amf.c -- proven duplicate, not
@@ -789,6 +814,17 @@ void AMFProp_Reset(AMFObjectProperty *prop)
         prop->p_vu.p_aval.av_val = NULL;
     }
     prop->p_type = AMF_INVALID;
+}
+
+// LIBRARY twin AMF3CD_AddProp @0x0024927c: toml row is bound to
+// lib_batch7_rtmp.c (LIBRARY, -O2); body below byte-matches RELOC
+// from upstream amf.c -- proven duplicate, not ADDRESS-anchored
+// here (anchor would conflict with stored binding).
+void AMF3CD_AddProp(AMF3ClassDef *cd, AVal *prop)
+{
+    if (!(cd->cd_num & 0x0f))
+        cd->cd_props = (AVal *)realloc(cd->cd_props, (cd->cd_num + 16) * sizeof(AVal));
+    cd->cd_props[cd->cd_num++] = *prop;
 }
 
 // LIBRARY twin AMF3_Decode @0x002492b0: toml row is sourceless match-lib

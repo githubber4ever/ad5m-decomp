@@ -65424,6 +65424,9 @@ note = "librtmp (amf.c)"
 symbol = "AMFProp_GetBoolean"
 status = "RELOC"
 similarity = 87.5
+moved_from = "src/firmwareexe/amf.c"
+updated_by = "rehome"
+updated_at = "2026-12-15T04:24:05+00:00"
 
 ["FIRMWAREEXE.0x00248be0".verification]
 source_hash = "bdb0ce64c8d0dc1ab98f717828127482ecb16d923965a44bc4e173140cfa8433"
@@ -65455,6 +65458,9 @@ note = "librtmp (amf.c)"
 symbol = "AMF_Dump"
 status = "RELOC"
 similarity = 82.608695
+moved_from = "src/firmwareexe/amf.c"
+updated_by = "rehome"
+updated_at = "2026-12-15T04:24:05+00:00"
 
 ["FIRMWAREEXE.0x00249040".verification]
 source_hash = "bdb0ce64c8d0dc1ab98f717828127482ecb16d923965a44bc4e173140cfa8433"
@@ -65486,6 +65492,9 @@ note = "librtmp (amf.c)"
 symbol = "AMF3CD_AddProp"
 status = "RELOC"
 similarity = 95.238095
+moved_from = "src/firmwareexe/amf.c"
+updated_by = "rehome"
+updated_at = "2026-12-15T04:24:05+00:00"
 
 ["FIRMWAREEXE.0x0024927c".verification]
 source_hash = "bdb0ce64c8d0dc1ab98f717828127482ecb16d923965a44bc4e173140cfa8433"
