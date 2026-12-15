@@ -26,11 +26,18 @@ typedef char ZOffTSizePin[sizeof(z_off_t) == 4 ? 1 : -1];
 #endif // ILP32
 
 // Stock zutil.c TU data dependency (not a function in this TU):
-// z_errmsg[10] is a 40B GLOBAL OBJECT in .rodata @0x61542c
-// (upstream zutil.c:34; referenced by zError, whose body stays in
-// lib_batch7_zlib_minizip.c -- see TU layout note below). Declared
-// extern here to pin the TU's data surface without emitting an
-// object or a second definition; no anchored codegen changes.
+// z_errmsg[10] is a 40B GLOBAL DEFAULT OBJECT in .rodata @0x61542c
+// (upstream zutil.c:34 `ZLIB_INTERNAL z_const char * const
+// z_errmsg[10]`, zutil.h:169; stock GLOBAL DEFAULT proves
+// HAVE_HIDDEN was not taken (ZLIB_INTERNAL=hidden, zutil.h:17);
+// ZLIB_CONST (z_const, zconf.h:249) leaves no binary trace -- either
+// expansion, `char *const` or `const char *const` below, has the
+// same 4B-stride layout, and this TU shares the latter spelling
+// with lib_batch7_zlib_minizip.c for the zError body; referenced by
+// zError, whose body stays in lib_batch7_zlib_minizip.c -- see TU
+// layout note below). Declared extern here to pin the TU's data
+// surface without emitting an object or a second definition; no
+// anchored codegen changes.
 extern const char *const z_errmsg[10];
 
 // Size pin for the claim above: 10 pointers x 4B (ARM32) == the

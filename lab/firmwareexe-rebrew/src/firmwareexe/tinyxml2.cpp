@@ -114,6 +114,29 @@ public:
     virtual void SetTracked();
     virtual void Clear();
 
+    // Ctor-proven internal layout pins (MemPoolT ctor @0x34ee58/0x34ef1c/
+    // 0x34efe0/0x34f0a4: DynArray ctor this+4, zeroes +0x38/+0x3c/+0x40/
+    // +0x44/+0x48; Alloc @0x34f684 uses _root +0x38, counters
+    // +0x3c/+0x40/+0x44/+0x48). Nested struct can name the private
+    // members without widening access (upstream private:); typedefs
+    // only, emitted only when LayoutPins<N> is instantiated below.
+    // ILP32-only: LP64 hosts widen pointers and shift offsets.
+    struct LayoutPins {
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
+        typedef char BlockPtrsPin[__builtin_offsetof(MemPoolT<ITEM_SIZE>, _blockPtrs) == 0x04 ? 1 : -1];
+        typedef char RootPin[__builtin_offsetof(MemPoolT<ITEM_SIZE>, _root) == 0x38 ? 1 : -1];
+        typedef char CurrentAllocsPin[__builtin_offsetof(MemPoolT<ITEM_SIZE>, _currentAllocs) == 0x3c ? 1 : -1];
+        typedef char NAllocsPin[__builtin_offsetof(MemPoolT<ITEM_SIZE>, _nAllocs) == 0x40 ? 1 : -1];
+        typedef char MaxAllocsPin[__builtin_offsetof(MemPoolT<ITEM_SIZE>, _maxAllocs) == 0x44 ? 1 : -1];
+        typedef char NUntrackedPin[__builtin_offsetof(MemPoolT<ITEM_SIZE>, _nUntracked) == 0x48 ? 1 : -1];
+        typedef char ItemNextPin[__builtin_offsetof(Item, next) == 0 ? 1 : -1];
+        typedef char ItemDataPin[__builtin_offsetof(Item, itemData) == 0 ? 1 : -1];
+        typedef char BlockItemsPin[__builtin_offsetof(Block, items) == 0 ? 1 : -1];
+        typedef char ItemSizePin[sizeof(Item) == ITEM_SIZE ? 1 : -1];
+        typedef char BlockSizePin[sizeof(Block) == ITEMS_PER_BLOCK * ITEM_SIZE ? 1 : -1];
+#endif // ILP32
+    };
+
 private:
     DynArray<Block *, 10> _blockPtrs;
     Item *_root;
@@ -122,6 +145,14 @@ private:
     int _maxAllocs;
     int _nUntracked;
 };
+
+// Force the four stock MemPoolT instantiations' LayoutPins (sizeof/
+// pool-stride pins below): a drift in any _root/counter offset or
+// Item/Block size fails here even though the members stay private.
+template struct MemPoolT<60>::LayoutPins;
+template struct MemPoolT<40>::LayoutPins;
+template struct MemPoolT<56>::LayoutPins;
+template struct MemPoolT<52>::LayoutPins;
 class XMLDocument;
 class XMLElement;
 class XMLAttribute;
@@ -873,6 +904,11 @@ public:
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
+// vptr-only abstract bases: MemPool (_ZTV 0x69e0f0 36B, D1/D0 NULL +
+// 5 pure slots, classes-rtti.json) and XMLVisitor (_ZTV 0x69c2d8 48B:
+// D1/D0 + 8 Visit*) carry no data members, so sizeof==4 (vptr, ARM32).
+typedef char MemPoolSizePin[sizeof(MemPool) == 4 ? 1 : -1];
+typedef char XMLVisitorSizePin[sizeof(XMLVisitor) == 4 ? 1 : -1];
 typedef char XMLNodeSizePin[sizeof(XMLNode) == 52 ? 1 : -1];
 typedef char XMLNodeDocumentPin[__builtin_offsetof(XMLNode, _document) == 0x04 ? 1 : -1];
 typedef char XMLNodeParentPin[__builtin_offsetof(XMLNode, _parent) == 0x08 ? 1 : -1];
@@ -919,19 +955,18 @@ typedef char MemPoolT56SizePin[sizeof(MemPoolT<56>) == 76 ? 1 : -1];
 typedef char MemPoolT52SizePin[sizeof(MemPoolT<52>) == 76 ? 1 : -1];
 // MemPoolT internal members stay private (upstream tinyxml2.h
 // private: _blockPtrs/_root/_currentAllocs/_nAllocs/_maxAllocs/
-// _nUntracked), so __builtin_offsetof cannot pin them from TU
-// scope without widening access (which would diverge from the
-// upstream declaration this TU mirrors). Their layout is pinned
-// transitively: all four sizeof(MemPoolT<N>)==76 pins above plus
-// the four XMLDocument pool offsets (+0x90/+0xdc/+0x128/+0x174,
-// stride 76) leave no room for an internal reorder that keeps
-// those strides. Binary proof for the shared tail: every
-// MemPoolT<N> ctor (60 @0x34ee58, 40 @0x34ef1c, 56 @0x34efe0,
-// 52 @0x34f0a4) calls DynArray<Block*,10> ctor at this+4 then
-// zeroes +0x38 (_root), +0x3c (_currentAllocs), +0x40 (_nAllocs),
-// +0x44 (_maxAllocs), +0x48 (_nUntracked); MemPoolT<60>::Alloc
-// @0x34f684 loads/stores _root at +0x38 and the counters at
-// +0x3c/+0x40/+0x44/+0x48 identically.
+// _nUntracked); their offsets are pinned directly by the nested
+// MemPoolT<N>::LayoutPins instantiations above (private access via
+// the nested struct, no widening), on top of the four
+// sizeof(MemPoolT<N>)==76 pins above and the four XMLDocument pool
+// offsets (+0x90/+0xdc/+0x128/+0x174, stride 76). Binary proof for
+// the shared tail: every MemPoolT<N> ctor (60 @0x34ee58, 40
+// @0x34ef1c, 56 @0x34efe0, 52 @0x34f0a4) calls
+// DynArray<Block*,10> ctor at this+4 then zeroes +0x38 (_root),
+// +0x3c (_currentAllocs), +0x40 (_nAllocs), +0x44 (_maxAllocs),
+// +0x48 (_nUntracked); MemPoolT<60>::Alloc @0x34f684 loads/stores
+// _root at +0x38 and the counters at +0x3c/+0x40/+0x44/+0x48
+// identically.
 typedef char DynArraySizePin[sizeof(DynArray<XMLNode *, 10>) == 52 ? 1 : -1];
 typedef char DynArrayMemPin[__builtin_offsetof(DynArray<XMLNode *, 10>, _mem) == 0 ? 1 : -1];
 typedef char DynArrayPoolPin[__builtin_offsetof(DynArray<XMLNode *, 10>, _pool) == 4 ? 1 : -1];
