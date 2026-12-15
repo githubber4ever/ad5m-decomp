@@ -307,6 +307,7 @@ def test_classes_qualified_namespace_and_lambda_skip(synthetic_elf: Path, tmp_pa
     spec = importlib.util.spec_from_file_location("cpp_elf_import", TOOL)
     assert spec is not None and spec.loader is not None
     mod = importlib.util.module_from_spec(spec)
+    sys.modules["cpp_elf_import"] = mod
     spec.loader.exec_module(mod)
     ns_dir = tmp_path / "headers_qualified"
     classes = [

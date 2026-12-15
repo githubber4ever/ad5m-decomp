@@ -42,7 +42,7 @@ done
 
 # 3. Configure T113-S3 audio codec routing via tinyalsa tinymix.
 if command -v tinymix >/dev/null 2>&1; then
-    tinymix set "ADC3" 1 >/dev/null 2>&1 || true
+    tinymix set "ADC3 Input MIC3 Boost Switch" 1 >/dev/null 2>&1 || true
     tinymix set "HpSpeaker Switch" 1 >/dev/null 2>&1 || true
     tinymix set "Headphone Switch" 1 >/dev/null 2>&1 || true
 fi
