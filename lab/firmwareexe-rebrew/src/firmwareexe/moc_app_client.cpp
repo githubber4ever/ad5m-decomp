@@ -126,7 +126,11 @@ public:
 // ctor/dtor calls. The ldrex loop below is Qt's own qatomic_armv6
 // spelling kept only in this no-Qt stub arm; the preferred arm
 // above includes real Qt headers (zero inline asm) when the Qt
-// include path is present.
+// include path is present. Hygiene exception, verified
+// 2026-12-15: including <QtCore/QBasicAtomicInt> here (recorded
+// cflags carry no Qt -I, so the stub arm is selected) collapses
+// qt_static_metacall to 475/5886B SIZE_MISMATCH; keep the asm
+// loop until the toml-owning lane rebinds this TU to Qt flags.
 struct QBasicAtomicInt {
     volatile int _q_value;
     bool ref() __attribute__((always_inline)) {
