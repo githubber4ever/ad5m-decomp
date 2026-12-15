@@ -1228,12 +1228,20 @@ def main(argv: list[str] | None = None) -> int:
             file=sys.stderr,
         )
         return 2
-    mb_base, mb_raw = load_elf_text(args.mainboard_elf)
-    eb_base, eb_raw = load_elf_text(args.eboard_elf)
-    mb_img = FirmwareImage("Mainboard-20230831", mb_base, mb_raw)
-    eb_img = FirmwareImage("Eboard-20231012", eb_base, eb_raw)
+    try:
+        mb_base, mb_raw = load_elf_text(args.mainboard_elf)
+        eb_base, eb_raw = load_elf_text(args.eboard_elf)
+        mb_img = FirmwareImage("Mainboard-20230831", mb_base, mb_raw)
+        eb_img = FirmwareImage("Eboard-20231012", eb_base, eb_raw)
+    except (ValueError, OSError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
 
-    anchored = load_anchored_functions(args.toml, mb_img)
+    try:
+        anchored = load_anchored_functions(args.toml, mb_img)
+    except (ValueError, OSError, KeyError) as exc:
+        print(f"error: cannot load anchored functions from {args.toml}: {exc}", file=sys.stderr)
+        return 2
     anchor_by_va = {f.va: f for f in anchored}
 
     # Discover all functions in both binaries (seeding Mainboard with known anchor boundaries)
