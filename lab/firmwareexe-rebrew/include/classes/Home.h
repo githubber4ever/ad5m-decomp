@@ -34,10 +34,10 @@ public:
     // _GLOBAL__sub_I__ZN4Home8instHomeE @0x00035a78).
     static Home *instHome;
     // Canonical layout (sizeof 0x28; ctor _ZN4HomeC1EP7QWidget
-    // @0x000646f0: Ui alloc 184B stored [this+0x14] @0x00064716,
-    // SerialObject::getInstance() stored [this+0x18] @0x000648a4,
-    // SetTempType 0 stored [this+0x1c] @0x00064884, QMovie new
-    // stored [this+0x20] @0x000648e6; ff_batch9_moc17.cpp /
+    // @0x000646f0: Ui alloc 184B stored [this+0x14] @0x64716,
+    // SerialObject::getInstance() stored [this+0x18] @0x648a4,
+    // SetTempType 0 stored [this+0x1c] @0x64884, QMovie new
+    // stored [this+0x20] @0x648e6; ff_batch9_moc17.cpp /
     // ff_batch10_ui_core.cpp / ff_batch11_dialogs.cpp). Real Qt
     // QDialog base is 0x14, so ui lands at +0x14 with no pad.
     // Member types are forward-declared pointer stubs matching
@@ -47,7 +47,9 @@ public:
     // tvoc_green.gif @0x39df94) vs orange branch (+0x25=0/+0x24=1
     // @0x61ade/@0x61ae6, loads tvoc_orange.gif @0x39e088); canonical
     // Print pair m_tvocOrangeShown/m_tvocGreenShown (checkTvocFan
-    // @0x12f140 loads same two gifs into +0xb4/+0xb5).
+    // @0x12f140 loads same two gifs into +0xb4/+0xb5). Tail bytes
+    // +0x26/+0x27 have no evidenced access (ctor strb block ends
+    // at +0x25); kept as size pad to sizeof 0x28, not named.
 private:
     Ui::Home *ui;           // +0x14 Ui::Home* (ctor str [r4,#20]; Ui::Home setupUi @0x65780)
     SerialObject *m_serial; // +0x18 SerialObject* (getInstance store; ff_batch10_ui_core.cpp m_serial +0x18)

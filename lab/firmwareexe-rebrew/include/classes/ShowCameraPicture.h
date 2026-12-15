@@ -53,7 +53,8 @@ public:
     // byte (@0x172806..@0x172816); byte +0x7d is toggled by
     // on_selectAllBtn (@0x16d0fa/@0x16d10c, cleared by
     // on_back_clicked @0x172176), complementing m_bSelectMode
-    // +0x7c (slot_click_btn reads +0x7c @0x171e74).
+    // +0x7c (slot_click_btn reads +0x7c @0x171e74). Tail bytes
+    // +0x7e/+0x7f have no evidenced access; kept as size tail.
 private:
     struct CameraFileItem { uint8_t data[20]; }; // 20B element (camera_ui.cpp canonical)
     uint8_t pad_14[0x18 - 0x14]; // +0x14..+0x17
@@ -68,8 +69,9 @@ private:
     uint8_t pad_58[0x6c - 0x58];   // +0x58..+0x6b
     int m_page;                    // +0x6c
     uint8_t pad_70[0x7c - 0x70];   // +0x70..+0x7b (ctor zeroes words; unnamed in binary)
-    bool m_bSelectMode;            // +0x7c (sizeof = 0x80)
+    bool m_bSelectMode;            // +0x7c
     bool m_bSelectAll;             // +0x7d (on_selectAllBtn_clicked ldrb/strb @0x16d0fa/@0x16d10c; on_back_clicked strb 0 @0x172176)
+    uint8_t pad_7e[2];             // +0x7e..+0x7f (sizeof = 0x80)
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_copySuccessful()
     //   signal: sig_copyFailed()

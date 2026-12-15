@@ -27,25 +27,26 @@ public:
     // at +0x20/+0x24; getPolarCloudAccount() swapped into +0x20
     // @0x0015dc6c / setPolarCloudAccount(this+0x20) @0x0015d1ee,
     // getPolarCloudPINCode() into +0x24 @0x0015dcbe (settings_ui.cpp)).
-    // +0x18 is the cached Config::getPolarCloudStatus() state
-    // (ctor @0x15dbbc calls it @0xefd00, then stores !r0 at +0x18
-    // @0x15dbcc / r0 at +0x18 @0x15ddb8; polarSwitch reads it as a
-    // tri-state @0x15d496 cmp #0/#1, sets 1 @0x15d546 and clears it
-    // on failure @0x15d61e; connectedPolarCloud stores 0 @0x15cf80,
-    // disconnectedPolarCloud stores 1 @0x15cd44 -- 0=on.png-connected
-    // (@0x3a2f00), 1=off.png-disconnected (@0x3a2f18) in ctor tail;
-    // full-word str leaves it a bool-sized cache). +0x1c is the
-    // Keyboard focus field selector (eventFilter stores the
-    // QEvent::type() halfword there @0x15c818 for the account
-    // line edit [ui+0x1c] and #3 @0x15c920 for the PIN edit
-    // [ui+0x20], then passes this+0x1c to the Keyboard ctor
-    // @0x15c870/@0x15c978 -- the focus-field index, 2/3 in the
-    // Keyboard arg6 slot). Neither is stored in D1 @0x15ca28.
+    // +0x18 is the cached Config::getPolarCloudStatus() word
+    // (ctor calls getPolarCloudStatus @0xefd00 at 0x15dbbc, then
+    // str 0 [this+0x18] @0x15dbcc / str r0 [this+0x18] @0x15ddb8;
+    // polarSwitch ldr [this+0x18] @0x15d496 as tri-state, str
+    // [this+0x18] @0x15d546/@0x15d620; connectedPolarCloud str
+    // [this+0x18] @0x15cf80, disconnectedPolarCloud str
+    // [this+0x18] @0x15cd44; settings_ui.cpp m_switchState
+    // spelling). Full-word ldr/str at every access proves int
+    // width, not bool byte. sizeof pin below is insensitive
+    // (bool+3pad vs int+QString shifts nothing), so asserts the
+    // word size. +0x1c..+0x1f has no this-relative access in any
+    // PolarConfig body: eventFilter's str [r7,#0x1c] @0x15c818 is
+    // stack (r7=sp+0x28 at 0x15c67a; stack slot for Keyboard arg),
+    // Keyboard ctor call @0x15c870 passes sp-based arg6. Kept as
+    // unnamed pad to m_account, not a focus-field member.
     // Vtable slot 6 is the eventFilter override @0x0015c66c.
 private:
     Ui::PolarConfig *ui; // +0x14 Ui::PolarConfig* (setupUi @0x15e038)
-    bool m_polarCloudStatus; // +0x18 (cached getPolarCloudStatus(); 0=connected/on.png, 1=disconnected/off.png)
-    int m_focusField;       // +0x1c (Keyboard focus-field selector: event type / 3)
+    int m_polarCloudStatus; // +0x18 (full-word ldr/str cached getPolarCloudStatus(); settings_ui.cpp m_switchState slot)
+    uint8_t pad_1c[4];      // +0x1c..+0x1f (no this-relative access; eventFilter [r7,#0x1c] is sp-relative)
     QString m_account; // +0x20 (get/setPolarCloudAccount)
     QString m_pinCode; // +0x24 (get/setPolarCloudPINCode; sizeof = 0x28)
     // --- Qt4 slots (staticMetaObject) ---
@@ -161,12 +162,12 @@ private:
 // Keyboard.h/CustomTemp.h). Members are private, so offsetof
 // here is ill-formed under GCC/Clang (access error, not just
 // -Winvalid-offsetof); pin layout via sizeof steps instead:
-// ui@+0x14 (QDialog 0x14 + ptr), bool+pad+int = +0x18..+0x1f,
-// then two 4B QString slots to sizeof 0x28.
+// ui@+0x14 (QDialog 0x14 + ptr), int + 4B pad = +0x18..+0x1f,
+// then two 4B QString slots to sizeof 0x28. Status pin asserts
+// int width (full-word accesses above), not bool.
 #if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
 typedef char polarconfig_assert_size[(sizeof(PolarConfig) == 0x28) ? 1 : -1];
-typedef char polarconfig_assert_status_size[(sizeof(bool) == 1) ? 1 : -1];
-typedef char polarconfig_assert_focus_size[(sizeof(int) == 4) ? 1 : -1];
+typedef char polarconfig_assert_status_size[(sizeof(int) == 4) ? 1 : -1];
 typedef char polarconfig_assert_qstring_size[(sizeof(QString) == 4) ? 1 : -1];
 #endif
 

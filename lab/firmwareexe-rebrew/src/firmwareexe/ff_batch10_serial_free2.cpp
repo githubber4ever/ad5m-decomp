@@ -244,9 +244,12 @@ public:
     QObjectData *d_ptr;  // +0x04 (QScopedPointer<QObjectData> upstream qobject.h:320)
 };
 class QTimer;
+// Qt 4.8.6 qmutex.h: sole member QMutexPrivate *d (4B ARM32).
+// Typed pointer spelling (was void* d; layout-identical). Decl-only
+// here: no body in this TU locks m_mutex (Wifi tail below).
+class QMutexPrivate;
 class QMutex {
-    // Qt 4.8.6 qmutex.h: opaque QMutexPrivate *d (4B ARM32).
-    void *d;
+    QMutexPrivate *d; // +0x00 (4B, qmutex.h d_ptr)
 };
 namespace WIFINAMESPACE {
 struct wifi_ap_t {
@@ -262,8 +265,10 @@ template <typename T>
 class QList {
     // Qt 4.8.6 qlist.h: sole member is QListData::Data *d (4B ARM32);
     // Data layout: ref@+0, alloc@+4, begin@+8, end@+12, array@+16
-    // (slot i at +16+4*i). Decl-only here (no body accesses it).
-    void *d;
+    // (slot i at +16+4*i). Typed Data* spelling (was void* d;
+    // layout-identical). Decl-only here (no body accesses it).
+    struct Data;
+    Data *d; // +0x00 (QListData::Data*, qlist.h)
 };
 class Wifi : public QObject {
 public:

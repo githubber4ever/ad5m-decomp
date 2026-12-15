@@ -465,9 +465,13 @@ public:
     void setDefaults(Value *root);
     void strictMode(Value *root);
     // Factory vptr@+0x00 + tail word@+0x04; settings_ at +0x08
-    // (C1 @0x338e9c: adds r3,#8 then ValueC1). Without the pad,
+    // (C1 @0x338e9c: adds r3,#8 then ValueC1; operator[]
+    // @0x339480 also adds #8 to this). Without the pad,
     // settings_ lands at +0x04. Cf. lib_batch8_jsoncpp.cpp
-    // StreamWriterBuilder pad_factory_ext_ spelling.
+    // StreamWriterBuilder pad_factory_ext_ spelling. The +0x04
+    // word is the Factory tail/reserved slot in this TU's
+    // spelling (upstream Factory is vptr-only; the pad word
+    // keeps settings_ at the binary-proven +0x08).
     uint32_t pad_factory_ext_; // +0x04 (Factory tail word)
     Value settings_; // +0x08 (C1 @0x00338e9a: Value ctor at this+8)
 };
