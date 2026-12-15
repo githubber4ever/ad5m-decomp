@@ -177,5 +177,15 @@ public:
     // 0x0026b894 (46 B) _ZN21CloudDownLoadProgress11qt_metacallEN11QMetaObject4CallEiPPv
     //   CloudDownLoadProgress::qt_metacall(QMetaObject::Call, int, void**);
 };
+// Offset-verified pins (real Qt 4.8.6 bases; fail compile on drift).
+typedef char clouddownloadprogress_assert_qdialog_end[(sizeof(QDialog) == 0x14) ? 1 : -1];
+typedef char clouddownloadprogress_assert_ui[( __builtin_offsetof(CloudDownLoadProgress, ui) == 0x14) ? 1 : -1];
+typedef char clouddownloadprogress_assert_field_0x18[( __builtin_offsetof(CloudDownLoadProgress, field_0x18) == 0x18) ? 1 : -1];
+typedef char clouddownloadprogress_assert_field_0x1c[( __builtin_offsetof(CloudDownLoadProgress, field_0x1c) == 0x1c) ? 1 : -1];
+typedef char clouddownloadprogress_assert_m_max[( __builtin_offsetof(CloudDownLoadProgress, m_max) == 0x20) ? 1 : -1];
+typedef char clouddownloadprogress_assert_size[(sizeof(CloudDownLoadProgress) == 0x24) ? 1 : -1];
+typedef char clouddownloadprogress_assert_ui_size[(sizeof(Ui_CloudDownLoadProgress) == 0x14) ? 1 : -1];
+typedef char clouddownloadprogress_assert_ui_progressbar[( __builtin_offsetof(Ui_CloudDownLoadProgress, progressBar) == 0x04) ? 1 : -1];
+typedef char clouddownloadprogress_assert_ui_progressnum[( __builtin_offsetof(Ui_CloudDownLoadProgress, progressNum) == 0x10) ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_CLOUDDOWNLOADPROGRESS_H

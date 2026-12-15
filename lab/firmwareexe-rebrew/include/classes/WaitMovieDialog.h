@@ -146,5 +146,15 @@ public:
     // 0x00269b08 (4 B) _ZN15WaitMovieDialog11qt_metacallEN11QMetaObject4CallEiPPv
     //   WaitMovieDialog::qt_metacall(QMetaObject::Call, int, void**);
 };
+// Offset-verified pins (real Qt 4.8.6 bases; fail compile on drift).
+typedef char waitmoviedialog_assert_qdialog_end[(sizeof(QDialog) == 0x14) ? 1 : -1];
+typedef char waitmoviedialog_assert_ui[( __builtin_offsetof(WaitMovieDialog, ui) == 0x14) ? 1 : -1];
+typedef char waitmoviedialog_assert_m_movie[( __builtin_offsetof(WaitMovieDialog, m_movie) == 0x18) ? 1 : -1];
+typedef char waitmoviedialog_assert_m_msg[( __builtin_offsetof(WaitMovieDialog, m_msg) == 0x1c) ? 1 : -1];
+typedef char waitmoviedialog_assert_field_0x20[( __builtin_offsetof(WaitMovieDialog, field_0x20) == 0x20) ? 1 : -1];
+typedef char waitmoviedialog_assert_field_0x25[( __builtin_offsetof(WaitMovieDialog, field_0x25) == 0x25) ? 1 : -1];
+typedef char waitmoviedialog_assert_size[(sizeof(WaitMovieDialog) == 0x28) ? 1 : -1];
+typedef char waitmoviedialog_assert_ui_size[(sizeof(UiWaitMovieDialog) == 0x0c) ? 1 : -1];
+typedef char waitmoviedialog_assert_ui_showmessage[( __builtin_offsetof(UiWaitMovieDialog, showMessage) == 0x08) ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_WAITMOVIEDIALOG_H

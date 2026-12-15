@@ -127,5 +127,11 @@ public:
     // 0x0026e004 (4 B) _ZN7MakeImg11qt_metacallEN11QMetaObject4CallEiPPv
     //   MakeImg::qt_metacall(QMetaObject::Call, int, void**);
 };
+// Offset-verified pins (real Qt 4.8.6 bases; fail compile on drift).
+typedef char makeimg_assert_qdialog_end[(sizeof(QDialog) == 0x14) ? 1 : -1];
+typedef char makeimg_assert_ui[( __builtin_offsetof(MakeImg, ui) == 0x14) ? 1 : -1];
+typedef char makeimg_assert_size[(sizeof(MakeImg) == 0x18) ? 1 : -1];
+typedef char makeimg_assert_ui_size[(sizeof(Ui_MakeImg) == 0x04) ? 1 : -1];
+typedef char makeimg_assert_ui_widget[( __builtin_offsetof(Ui_MakeImg, widget) == 0x00) ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_MAKEIMG_H

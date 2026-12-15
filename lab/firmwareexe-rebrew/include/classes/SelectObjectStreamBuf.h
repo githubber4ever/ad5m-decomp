@@ -132,5 +132,11 @@ public:
     // 0x00368068 (30 B) _ZN21SelectObjectStreamBufD0Ev
     //   SelectObjectStreamBuf::~SelectObjectStreamBuf();
 };
+// Offset-verified pins (Linaro 4.9.4 ARM32; fail compile on drift).
+typedef char selectobjectstreambuf_assert_frame_size[(sizeof(SelectObjectFrame) == 0x134) ? 1 : -1];
+typedef char selectobjectstreambuf_assert_frame_0x12c[( __builtin_offsetof(SelectObjectFrame, field_0x12c) == 0x12c) ? 1 : -1];
+typedef char selectobjectstreambuf_assert_frame_0x130[( __builtin_offsetof(SelectObjectFrame, field_0x130) == 0x130) ? 1 : -1];
+typedef char selectobjectstreambuf_assert_m_status[( __builtin_offsetof(SelectObjectStreamBuf, m_status) == 0x15c) ? 1 : -1];
+typedef char selectobjectstreambuf_assert_size[(sizeof(SelectObjectStreamBuf) == 0x160) ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_SELECTOBJECTSTREAMBUF_H

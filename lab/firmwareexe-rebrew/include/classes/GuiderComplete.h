@@ -31,8 +31,8 @@ public:
     // .symtab: instGuiderComplete @0x6a2264 4B .bss sec26; staticMetaObject @0x3e1468 16B .rodata sec15; qt_meta_stringdata @0x3e1478 35B, qt_meta_data @0x3e149c 80B.
     static GuiderComplete *instGuiderComplete;
     static const QMetaObject staticMetaObject;
-    // QDialog head ends +0x14: ctor @0x1982ea movs #0x14 (Ui alloc)
-    // then str [r4,#0x14] @0x1982e8; dtor @0x198210 ldr [r6,#0x14]
+    // QDialog head ends +0x14: ctor @0x1982da movs #0x14 (Ui alloc),
+    // str [r4,#0x14] @0x1982e8; dtor @0x198210 ldr [r6,#0x14]
     // then delete ui. No other member store in ctor/dtor or
     // on_home_clicked @0x1980e4, so ui is the sole member (+0x14).
     Ui_GuiderComplete *ui; // +0x14
@@ -137,5 +137,12 @@ public:
     // 0x0026d858 (38 B) _ZN14GuiderComplete11qt_metacallEN11QMetaObject4CallEiPPv
     //   GuiderComplete::qt_metacall(QMetaObject::Call, int, void**);
 };
+// Offset-verified pins (real Qt 4.8.6 bases; fail compile on drift).
+typedef char guidercomplete_assert_qdialog_end[(sizeof(QDialog) == 0x14) ? 1 : -1];
+typedef char guidercomplete_assert_ui[( __builtin_offsetof(GuiderComplete, ui) == 0x14) ? 1 : -1];
+typedef char guidercomplete_assert_size[(sizeof(GuiderComplete) == 0x18) ? 1 : -1];
+typedef char guidercomplete_assert_ui_size[(sizeof(Ui_GuiderComplete) == 0x14) ? 1 : -1];
+typedef char guidercomplete_assert_ui_home[( __builtin_offsetof(Ui_GuiderComplete, home) == 0x04) ? 1 : -1];
+typedef char guidercomplete_assert_ui_showmessage[( __builtin_offsetof(Ui_GuiderComplete, showMessage) == 0x10) ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_GUIDERCOMPLETE_H
