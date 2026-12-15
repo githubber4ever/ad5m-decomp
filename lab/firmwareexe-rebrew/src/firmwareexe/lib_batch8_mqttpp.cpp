@@ -85,7 +85,8 @@ struct MQTTProperty {
 struct MQTTProperties {
     // Pinned paho-mqtt-c MQTTProperties, canonical sibling view in
     // lib_batch9_mqttpp.cpp:56 (count/max_count/length/array; ctor
-    // @0x0037b168 zeroes all four, DFLT_C_STRUCT 16B @0x62853c).
+    // @0x0037b168 zeroes all four,
+    // _ZN4mqtt10properties13DFLT_C_STRUCTE 16B @0x62853c sec15).
     uint32_t count;      // +0x00
     uint32_t max_count;  // +0x04
     uint32_t length;     // +0x08

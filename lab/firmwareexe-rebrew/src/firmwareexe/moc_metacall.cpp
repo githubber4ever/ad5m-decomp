@@ -1143,8 +1143,10 @@ struct Ui_QrencodeApp;
 class QrencodeApp : public QWidget {
 public:
     // Canonical slots per ff_batch9_moc22.cpp QrencodeApp meta
-    // table (6 methods, verified vs qt_meta_data_QrencodeApp
-    // @0x3e3598: 6 methods, 0 signals) + flashforge_ui.cpp
+    // table (6 methods, verified vs _ZL24qt_meta_data_QrencodeApp
+    // @0x3e3598, 180B sec15: 6 methods, 0 signals; _ZTI11QrencodeApp
+    // @0x3e365c 12B base _ZTI7QWidget @0x6a1188, _ZTV11QrencodeApp
+    // @0x3e3668 252B) + flashforge_ui.cpp
     // (ui @+0x14, ctor @0x1aea59 str [this,#20]). The former
     // m_isNetWork bool @+0x18 (.bss @0x6a1c94) had no .symtab
     // symbol at that VA and no DWARF member (instQrencodeApp

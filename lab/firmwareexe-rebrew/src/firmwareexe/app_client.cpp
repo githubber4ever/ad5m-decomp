@@ -68,9 +68,13 @@ public:
 class GetConfigFile {
 public:
     // Binary singleton _ZZ13getConfigFilevE13getConfigFile @0x6a1fa8
-    // (.bss sec26, 4B OBJECT; ctor @0xf8358 stores Config* at +0,
-    // configFile() @0xf8374 loads [this+0]; canonical print_ui.cpp).
-    // Empty class was 1B vs stock 4B.
+    // (.bss sec26, 4B OBJECT, guard _ZGVZ13getConfigFilevE13getConfigFile
+    // @0x6a1fa4 4B; factory _Z13getConfigFilev @0xf8300 stores
+    // Config::getInstance() at [this+4] i.e. guard+4, ctor
+    // _ZN13GetConfigFileC1Ev @0xf8358 stores Config* at +0,
+    // configFile() @0xf8374 loads [this+0]). 4B, not the 8B
+    // QFile+QString spelling in some viewer TUs: no QFile/QString
+    // ctor/dtor PLT touches this object.
     Config *m_cfg; // +0x00
     Config *configFile();
 };

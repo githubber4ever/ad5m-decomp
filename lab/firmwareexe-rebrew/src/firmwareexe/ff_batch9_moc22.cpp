@@ -55,8 +55,10 @@
 // @0x0026ccb0 in moc_metacast.cpp, and app slots stay in
 // camera_ui.cpp. Settings decl below is the full 66-method
 // qt4-metaobjects.txt order (8 signals cases 0..7 + 58 slots,
-// qt_meta_data_Settings rev6); cases 43 (doRecommendX) / 44
-// (doRecommendY) dispatch via _t->doRecommendX/Y() here.
+// qt_meta_data_Settings rev6, _ZL21qt_meta_data_Settings
+// @0x3d5990 1380B sec15); cases 52 (doRecommendX) / 53
+// (doRecommendY) dispatch via _t->doRecommendX/Y() here (method
+// 43 here is startSavePrinter, per that string table).
 // _b9_seed below pins the
 // PlayCameraVideo .part.1 clone numbering, so do not inline it.
 // review-loop: keep - body/declaration order here is load-bearing:
@@ -268,6 +270,13 @@ public:
 
 class QrencodeApp : public QWidget {
 public:
+    // Stock chain: _ZTI11QrencodeApp @0x3e365c (12B sec15) base
+    // _ZTI7QWidget @0x6a1188, _ZTV11QrencodeApp @0x3e3668 (252B
+    // sec15); _ZL24qt_meta_data_QrencodeApp @0x3e3598 (180B:
+    // 6 methods, 0 signals) -- QWidget base hop in moc_metacall.
+    // showUserName/showUserThum/showNoNetwork/connectLost below
+    // are non-meta helpers (absent from qt_meta_data_*; present
+    // as _ZN11QrencodeApp* .symtab FUNCs), not slots.
     static const QMetaObject staticMetaObject;
     void showUserName(bool show);
     void showUserThum(bool show);
