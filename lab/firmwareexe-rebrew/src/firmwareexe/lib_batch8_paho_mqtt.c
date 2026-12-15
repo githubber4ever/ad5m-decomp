@@ -24,9 +24,8 @@
  * 26 plain--O2 rows. No VA-contiguous same-flag destination
  * exists in scope, so the three bodies stay here VA-ordered;
  * re-verified RELOC 3/3 after this note.
- * 2026-12-14 note (`match-lib --dry-run`, not re-runnable
- * lane-27: third_party/paho.mqtt.c is an uninitialized empty
- * submodule dir in this worktree): default -O2 probe matches
+ * 2026-12-14 note (`match-lib --dry-run` over
+ * third_party/paho.mqtt.c/src, re-runnable): default -O2 probe matches
  * 74 (41 EXACT, 33 RELOC, 3580B): 35 already LIBRARY-tomled,
  * 27 file-less LIBRARY verdicts, 3 file-less no-kind RELOC
  * verdicts, 9 absent from toml (MQTTAsyncUtils sourceless
@@ -42,11 +41,9 @@
  * Log_setTraceCallback @0x38f73c). Types per upstream Log.c/Log.h:
  * trace_destination is FILE*, *_name slots are char*, lines_written
  * is int, trace_callback is Log_traceCallback*. Upstream
- * paho-mqtt-c Log.h spells the level param `enum LOG_LEVELS`,
- * but the submodule source is not initialized in this worktree
- * and the binary evidences only slot order/types, so the param
- * stays `int` here (same ABI/codegen, RELOC-verified); no
- * LOG_LEVELS enumerator is claimed without that header.
+ * paho-mqtt-c Log.h:89 spells the level param
+ * `enum LOG_LEVELS`; the binary evidences only slot order/types,
+ * so the param stays `int` here (same ABI/codegen, RELOC-verified).
  * Size/section unchanged (5 words). */
 typedef void Log_traceCallback(int level, const char *message);
 static struct {

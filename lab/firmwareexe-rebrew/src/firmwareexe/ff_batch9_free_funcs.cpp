@@ -62,9 +62,8 @@
 // libc_nonshared.a 5 (1 EXACT, 4 RELOC, 96B: __libc_csu_init/fini,
 // __stat/__fstat/stat64 -- archive symbols bind firmwareExe names
 // stat/__fstat/stat64; __stat target name is stat).
-// Source-dir dry-runs (2026-12-14 note, not re-runnable in this
-// worktree: third_party/ submodules are uninitialized empty dirs,
-// so no source-dir probe was re-run lane-27): zlib 7 (1 EXACT,
+// Source-dir dry-runs (2026-12-14 note, re-runnable over
+// initialized third_party/ submodules): zlib 7 (1 EXACT,
 // 6 RELOC, 60B; all 7 already LIBRARY-tomled), libqrencode 32
 // (3 EXACT, 29 RELOC, 3350B; 2 LIBRARY-tomled + 30 file-less
 // LIBRARY verdicts), librtmp 56 (21 EXACT, 35 RELOC, 6798B;
