@@ -1,22 +1,25 @@
-// FileHandle ctor/handle/autoClose/setAutoClose (-O0 ffsdk TU).
-// Sole anchored definitions of these 4 VAs (0x002a2cec..0x002a2d68,
-// VA-contiguous with ~FileHandle @0x002a2d14 in ff_batch8_ffsdk.cpp,
-// same -O0 flags); unanchored duplicate bodies formerly in
-// ff_batch8_ffsdk.cpp were removed there, so each VA has exactly one
-// definition. The rebrew-functions.toml bindings name this file, and
-// `rebrew source binding rebind` rejects .cpp replacements here
-// (discovery defaults to .c sources) and `source rehome` refuses
-// qualified C++ names (re-verified 2026-12-14, rebrew 6.154.0), so
-// anchored definitions stay here until rehome works for .cpp TUs.
-// Consolidation re-verified 2026-12-14 (rebrew per-file
-// --no-promote: 4/4 EXACT): stock STT_FILE FileHandle.cpp block
-// is this file's 4 VAs interleaved with ~FileHandle @0x002a2d14
-// (anchored in ff_batch8_ffsdk.cpp, same -O0 flags — merging
-// that body here would need a toml rehome, out of scope; the
-// -O0 ffsdk TU is NOT merged with any -O2 Qt TU). Bodies in
-// strict VA order, no VA moved, no duplicate VA.
+// FileHandle ctor/~FileHandle/handle/autoClose/setAutoClose
+// (-O0 ffsdk TU). Anchored definitions of ctor/handle/
+// autoClose/setAutoClose (0x002a2cec..0x002a2d68); ~FileHandle
+// @0x002a2d14 (same -O0 flags, decl kept below) is defined without
+// a duplicate anchor here until its toml row in
+// ff_batch8_ffsdk.cpp is rehomed to this TU (toml is out of this
+// pass's scope; `rebrew source rehome` refuses qualified C++
+// names, re-verified 2026-12-14, rebrew 6.154.0 — so anchoring it
+// here as well would create a duplicate-VA definition). The -O0
+// ffsdk TU is NOT merged with any -O2 Qt TU. Bodies in strict VA
+// order (ctor, ~FileHandle, handle, autoClose, setAutoClose), no
+// VA moved, no duplicate VA.
 
 namespace ffsdk {
+
+// Canonical IOBase spelling (ff_batch8_ffsdk.cpp: close @0x278d54);
+// declared here so ~FileHandle's body sits with its class (same
+// -O0 flags) without emitting IOBase bodies in this TU.
+class IOBase {
+public:
+    static int close(int fd);
+};
 
 class FileHandle {
 public:
@@ -25,10 +28,8 @@ public:
     bool m_autoClose; // +0x04
 
     FileHandle(int fd, bool autoClose);
-    // Non-virtual dtor declared to match the canonical FileHandle
-    // spelling in ff_batch8_ffsdk.cpp/ff_batch10_o0_sdk.cpp/
-    // ff_batch11_o0_socket.cpp (_ZN5ffsdk10FileHandleD1Ev @0x2a2d15 (.symtab, Thumb bit set),
-    // closes fd when m_autoClose); definition stays in ff_batch8_ffsdk.cpp.
+    // Non-virtual dtor (_ZN5ffsdk10FileHandleD1Ev @0x2a2d14, closes fd
+    // when m_autoClose); body below, anchored in ff_batch8_ffsdk.cpp.
     ~FileHandle();
     int handle() const;
     bool autoClose() const;
@@ -56,6 +57,17 @@ typedef char FileHandle_size_must_be_0x08[sizeof(ffsdk::FileHandle) == 0x08 ? 1 
 ffsdk::FileHandle::FileHandle(int fd, bool autoClose)
     : m_fd(fd), m_autoClose(autoClose)
 {
+}
+
+// ~FileHandle @0x002a2d14: defined (unanchored) here in VA order
+// between the ctor and handle(); sole anchored definition stays
+// in ff_batch8_ffsdk.cpp (toml-bound there) until rehome works
+// for .cpp TUs — see header. No duplicate anchor.
+ffsdk::FileHandle::~FileHandle()
+{
+    if (m_autoClose) {
+        IOBase::close(m_fd);
+    }
 }
 
 // ADDRESS: FIRMWAREEXE 0x002a2d38
