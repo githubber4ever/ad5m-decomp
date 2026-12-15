@@ -233,10 +233,14 @@ public:
     // used only via metaObject()/qt_metacall in moc TUs) and its
     // extra-data _ZN15WaitMovieDialog25staticMetaObjectExtraDataE
     // @0x003d8b60, 8B OBJECT GLOBAL HIDDEN .rodata sec15
-    // = {0, qt_static_metacall @0x00269ac5} (SMO word3; lone void*
-    // typed it 4B). Decl-only here; no use in this TU.
+    // = {0, qt_static_metacall @0x00269ac5} (SMO word3; real Qt 4.8.6
+    // QMetaObjectExtraData type as in MoreInfo.h). Decl-only here.
     static const QMetaObject staticMetaObject;
-    static const void *const staticMetaObjectExtraData[2];
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     static WaitMovieDialog *instWaitMovieDialog;
     WaitMovieDialog(QString msg, QWidget *parent = 0);
 };
@@ -450,9 +454,13 @@ public:
     static const QMetaObject staticMetaObject;
     // _ZN8MoreInfo25staticMetaObjectExtraDataE @0x003d7390, 8B OBJECT
     // GLOBAL HIDDEN .rodata sec15 = {0, qt_static_metacall @0x0026821d}
-    // (Qt4 moc extra-data block, SMO word3; lone void* typed it 4B).
-    // Decl-only here, as staticMetaObject above.
-    static const void *const staticMetaObjectExtraData[2];
+    // (Qt4 moc extra-data block, SMO word3; real Qt 4.8.6
+    // QMetaObjectExtraData type as in MoreInfo.h). Decl-only here.
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     static inline QString tr(const char *s, const char *c = 0) {
         return staticMetaObject.tr(s, c);
     }
@@ -1240,8 +1248,13 @@ public:
     static const QMetaObject staticMetaObject;
     // _ZN11MachineInfo25staticMetaObjectExtraDataE @0x003e2bf8, 8B
     // OBJECT GLOBAL HIDDEN .rodata sec15 = {0, qt_static_metacall
-    // @0x0026da29} (SMO word3; lone void* typed it 4B). Decl-only.
-    static const void *const staticMetaObjectExtraData[2];
+    // @0x0026da29} (SMO word3; real Qt 4.8.6 QMetaObjectExtraData
+    // type as in MoreInfo.h). Decl-only.
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     Ui::MachineInfo *ui;      // 0x14
     // SerialObject *m_serial @+0x18 (machine_info.cpp ctor 0x19ff0c
     // getInstance store, on_btnFilament 0x19e9c0 load); unused here.

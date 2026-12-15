@@ -96,9 +96,13 @@ public:
     static const QMetaObject staticMetaObject;
     // _ZN16UpdateMainDialog25staticMetaObjectExtraDataE @0x003dff08, 8B
     // OBJECT GLOBAL HIDDEN .rodata sec15 = {0, qt_static_metacall
-    // @0x0026d005} (Qt4 moc extra-data block, SMO word3; lone void*
-    // typed it 4B). Decl-only here, as staticMetaObject above.
-    static const void *const staticMetaObjectExtraData[2];
+    // @0x0026d005} (Qt4 moc extra-data block, SMO word3; real Qt 4.8.6
+    // QMetaObjectExtraData type as in MoreInfo.h). Decl-only here.
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     // Qt4 signals @moc indices 0..3 (include/classes/UpdateMainDialog.h
     // staticMetaObject; qt_static_metacall below activates them directly).
     // Decl-only: definitions live in moc_ui_signals.cpp; defining here

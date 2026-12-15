@@ -124,9 +124,13 @@ public:
     static const QMetaObject staticMetaObject;
     // _ZN11FlashConfig25staticMetaObjectExtraDataE @0x003dc1f4, 8B OBJECT
     // GLOBAL HIDDEN .rodata sec15 = {0, qt_static_metacall @0x0026b565}
-    // (Qt4 moc extra-data block, SMO word3; cf. ff_batch9_moc03.cpp
-    // QMetaObjectExtraData struct spelling, 8B on ARM32).
-    static const void *const staticMetaObjectExtraData[2];
+    // (Qt4 moc extra-data block, SMO word3; real Qt 4.8.6
+    // QMetaObjectExtraData type as in MoreInfo.h/ff_batch9_moc03.cpp).
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     static FlashConfig *instFlashConfig;
     FlashConfig(QWidget *parent);
     ~FlashConfig();

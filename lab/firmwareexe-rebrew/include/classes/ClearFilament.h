@@ -117,8 +117,13 @@ public:
     static const QMetaObject staticMetaObject;
     // _ZN13ClearFilament25staticMetaObjectExtraDataE @0x003dbff4, 8B OBJECT
     // GLOBAL HIDDEN .rodata sec15 = {0, qt_static_metacall @0x0026b4f1}
-    // (Qt4 moc extra-data block, SMO word3; lone void* typed it 4B).
-    static const void *const staticMetaObjectExtraData[2];
+    // (Qt4 moc extra-data block, SMO word3; real Qt 4.8.6
+    // QMetaObjectExtraData type as in MoreInfo.h/ff_batch9_moc03.cpp).
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     static ClearFilament *instClearFilament;
     ClearFilament(ExtruderType type, QWidget *parent);
     ~ClearFilament();
