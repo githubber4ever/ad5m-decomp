@@ -4,11 +4,14 @@
 // std::string slots +0x0c..; m_downloadProgress@+0xe0;
 // m_statusMutex@+0xe4; m_dlMutex@+0xfc; polar_flash_client.cpp
 // ctor @0x00102b64). Bodies remain firstparty-matching lane.
-// Attribution (2026-12-14): _M_dispose .part.1 below is
-// libstdc++ (GCC 4.9.4) library code, not a FlashClient member;
-// register via `rebrew match-lib --archive libstdc++.a --apply`
-// (toml outside scope). All FlashClient::/thread/free rows are
-// first-party. _GLOBAL__sub_I_g_arg is TU-init glue.
+// Attribution (2026-12-14, corrected 2026-12-15): _M_dispose
+// .part.1 below is libstdc++ (GCC 4.9.4) library code, not a
+// FlashClient member; `--archive libstdc++.a --dry-run` (rebrew
+// 6.154.0) matches only 5 already-recorded rows (170B), not this
+// VA (0x001020a8, no toml row, 70B), so registration needs a
+// source-TU match, not the archive -- toml owner to apply.
+// All FlashClient::/thread/free rows are first-party.
+// _GLOBAL__sub_I_g_arg is TU-init glue.
 
 // ADDRESS: FIRMWAREEXE 0x0003707c
 // SYMBOL: _GLOBAL__sub_I_g_arg

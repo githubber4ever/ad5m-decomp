@@ -2,17 +2,23 @@
  * Total: 30 funcs (6,598 B), unmatched: 2 funcs */
 // Canonical layout: include/classes/mqtt_token.h
 // (mqtt::token::on_success @0x0037ddec below).
-// Attribution (2026-12-14): both rows below are
-// third-party library code, not first-party. _M_dispose
+// Attribution (2026-12-14, corrected 2026-12-15): both rows below
+// are third-party library code, not first-party. _M_dispose
 // .part.2 is libstdc++ (GCC 4.9.4) @0x0003321c (toml library
-// RELOC, note paho-mqtt-cpp 1.2.0); mqtt::token::on_success
-// @0x0037ddec (600B, _ZN4mqtt5token10on_successEP21MQTTAsync_
-// successData) is paho-mqtt-cpp 1.2.0 upstream token.cpp
-// `token::on_success(MQTTAsync_successData*)`, dry-run matched
-// RELOC via `rebrew match-lib --source-dir token.cpp -O3
-// -DNDEBUG -fPIC`; sibling row @0x0037e044 is the void* trampoline.
-// Register the 0x37ddec row via match-lib --apply (toml outside
-// scope); do not tag either row as first-party.
+// RELOC 76B; toml note 'paho-mqtt-cpp 1.2.0' is the matching TU's
+// note, not this symbol's origin -- cf. .part.1/.part.3 rows);
+// mqtt::token::on_success @0x0037ddec (600B,
+// _ZN4mqtt5token10on_successEP21MQTTAsync_successData) is
+// paho-mqtt-cpp 1.2.0 upstream token.cpp
+// `token::on_success(MQTTAsync_successData*)` by .symtab/name, but
+// does NOT dry-run match that TU: rebrew 6.154.0 `match-lib
+// --source-dir ../../third_party/paho.mqtt.cpp/src/token.cpp
+// --cflags -O3 -DNDEBUG -fPIC -std=c++11 -DOPENSSL` matches 39
+// RELOC/6456B (incl. void* trampoline @0x0037e044 + on_success5
+// @0x0037e04c) and excludes 0x37ddec -- do not claim a match or
+// --apply it from token.cpp until the plain overload is matched
+// (flags/TU variant TBD by toml owner); do not tag either row
+// as first-party.
 
 // ADDRESS: FIRMWAREEXE 0x0003321c
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.2

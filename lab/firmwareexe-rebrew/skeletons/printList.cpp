@@ -4,15 +4,19 @@
 // QReadWriteLock m_lock@+0x08; _Vector_base triple m_vec@+0x0c;
 // ff_batch9_utils_app.cpp ctor @0x000aa764). Bodies remain
 // firstparty-matching lane.
-// Attribution (2026-12-14): weak template/clone rows below
-// (QVector<QXmlStreamAttribute> free/realloc, QRead/WriteLocker
-// unlock, std::vector<GcodeFileInfo> dtor/operator=/insert,
+// Attribution (2026-12-14, corrected 2026-12-15): weak
+// template/clone rows below (QVector<QXmlStreamAttribute>
+// free/realloc, QRead/WriteLocker unlock,
+// std::vector<GcodeFileInfo> dtor/operator=/insert,
 // std::list<ffsdk::FileInfo> merge/sort, std::deque<Json::...>
-// destroy, basic_fstream close .part.17, _M_dispose .part.7) are
-// third-party library code (Qt 4.8.6 / libstdc++ GCC 4.9.4 /
-// jsoncpp weak templates), not first-party PrintList members;
-// register via `rebrew match-lib --apply` (toml outside scope). Only
-// PrintList::/GcodeFileInfo/SliceInfo own members are first-party.
+// destroy, basic_fstream close .part.17, _M_dispose .part.7
+// @0x000aa47c) are third-party library code (Qt 4.8.6 /
+// libstdc++ GCC 4.9.4 / jsoncpp weak templates), not first-party
+// PrintList members; _M_dispose .part.7 has no toml row and does
+// not match `--archive libstdc++.a --dry-run` (5 recorded rows
+// only) -- register via a source-TU `rebrew match-lib --apply`
+// (toml outside scope). Only PrintList::/GcodeFileInfo/SliceInfo
+// own members are first-party.
 
 // ADDRESS: FIRMWAREEXE 0x00035fc0
 // SYMBOL: _GLOBAL__sub_I__ZN9PrintList11getInstanceEv
