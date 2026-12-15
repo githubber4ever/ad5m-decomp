@@ -333,9 +333,16 @@ struct NetworkEth;
 struct NetworkHot;
 struct NetworkStatic;
 struct NetworkMode;
-struct WaitMovieDialog;
 } // namespace Ui
+// Canonical ::UiWaitMovieDialog (WaitMovieDialog.h/ff_batch11_moreinfo.cpp:
+// widget+0x00,label+0x04,showMessage+0x08; ctor-inlined setupUi @0xd2320,
+// setLabelText @0xd2128 ldr [ui,#8]). No Ui_*::setupUi symbol exists for
+// this class, so the former Ui::WaitMovieDialog spelling here had no
+// binary evidence (cf. ff_batch10_ui_core.cpp note). Forward-declared
+// only: closeWaitDialog touches only the singleton + close().
+struct UiWaitMovieDialog;
 class QMovie;
+class FlashClient; // FlashConfig.h canonical m_flashClient type
 
 class FlashConfig : public QWidget {
 public:
@@ -364,7 +371,10 @@ public:
     ];
     Ui::FlashConfig *ui; // +0x14 (ctor str [r4,#20] @0x122a8c)
     int m_cloudStatus;   // +0x18 (ctor/D1-proven plain word; no QString dtor here)
-    void *m_flashClient; // +0x1c (FlashClient*; void* keeps decl-only TU free of FlashClient layout)
+    FlashClient *m_flashClient; // +0x1c (FlashConfig.h canonical; ctor from
+                                // MainWindow+0x2e0 @0x122cc6, on_switchStatus
+                                // ldr [this+0x1c] -> FlashClient::clouldStop
+                                // @0x1227f4; ptr-only, never derefed here)
     FlashConfig(QWidget *parent);
     static FlashConfig *instFlashConfig; // _ZN11FlashConfig15instFlashConfigE
 };
@@ -425,7 +435,7 @@ public:
         0x0c
 #endif
     ];
-    Ui::WaitMovieDialog *ui; // +0x14
+    UiWaitMovieDialog *ui; // +0x14 (::UiWaitMovieDialog, WaitMovieDialog.h canonical)
     QMovie *m_movie;         // +0x18
     QString m_msg;           // +0x1c
     // +0x20..+0x25: six bool flags zeroed by ctor @0xd28d0..0xd28e6
@@ -471,8 +481,14 @@ public:
     WI_FI_key_mgmt m_wifiMgmt;
     QString m_connect;
 };
-class Wifi {
+class Wifi : public QObject { // _ZTI @0x3d9018 base _ZTI7QObject; WIFINAMESPACE_Wifi.h
 public:
+    // Qt4 Q_OBJECT overrides (vtable slots 0..2 @0x269b80/0x269f64/0x269f90);
+    // declared only: this TU holds Wifi* (NetworkWifi+0x64/NetworkHot+0x14)
+    // and never calls through it, so codegen unaffected.
+    const QMetaObject *metaObject() const;
+    void *qt_metacast(const char *name);
+    int qt_metacall(QMetaObject::Call, int, void **);
     void wifiStaStart();
     void wifiConnect(WifiInfo &info);
 };
