@@ -15,8 +15,9 @@
 #define FF_UTILS_QT 1
 #else
 #define FF_UTILS_QT 0
-// Stub fallback preserves the 10 plain -O2 rows under their stored
-// no-Qt cflags. Qt mode: real QString/QDateTime/QTextStream (stock
+// Stub fallback preserves the 11 anchored plain -O2 rows (9 bound
+// FUNCTION + convertToGrayImage/on_back_clicked sourceless) under
+// their stored no-Qt cflags. Qt mode: real QString/QDateTime/QTextStream (stock
 // PLTs for saveLog) + local QDebug stub (ff_batch11_mainwindow
 // pattern; real qdebug.h wraps QLatin1String in quotes, stock does
 // not) + QWidgetStub::close stub (ff_batch7_ui2 pattern). New bodies
