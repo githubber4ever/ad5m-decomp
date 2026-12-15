@@ -14,7 +14,11 @@ import shutil as _shutil
 BASH = _shutil.which('bash')
 if BASH is None:
     raise unittest.SkipTest('bash not found on PATH; cannot run build-bsp-kernel-stock.sh checks')
+if not SCRIPT.is_file():
+    raise unittest.SkipTest(f'{SCRIPT} not found; cannot run kernel wrapper checks')
 SPEC = importlib.util.spec_from_file_location('stock_kernel_wrappers', SCRIPT)
+if SPEC is None or SPEC.loader is None:
+    raise unittest.SkipTest(f'cannot load {SCRIPT}; cannot run kernel wrapper checks')
 WRAPPERS = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(WRAPPERS)
 

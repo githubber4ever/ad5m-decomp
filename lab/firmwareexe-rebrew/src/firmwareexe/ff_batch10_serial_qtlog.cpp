@@ -62,6 +62,10 @@
 // outside this lane's writable scope, so bodies stay grouped
 // by class (Serial 0xb2dc8..0xb3720, QtLog 0xcc98c..0xcccd0)
 // VA-ordered here. Per-file test: 7 RELOC, unchanged.
+// Hygiene recheck 2026-12-15 (rebrew 6.154.0, --dry-run): per-file
+// test still 7 RELOC (Serial ctor/read/write/open(path)/open,
+// QtLog ctor/shiftFiles), superseding the stale "4 VAs" counts
+// above; no body/binding change.
 #ifndef QT_NO_EXCEPTIONS
 #define QT_NO_EXCEPTIONS 1
 #endif

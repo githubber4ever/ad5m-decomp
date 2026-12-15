@@ -97,6 +97,13 @@
 // No new LIBRARY row is recorded from here: --apply writes the
 // toml, which is outside this TU's writable scope. Staged Qt
 // headers under build/upstream-libs/qt-4.8.6/include do exist.
+// Hygiene recheck 2026-12-15 (this worktree): the correction above
+// does not hold here -- `git submodule status` shows all 9
+// third_party/* gitlinks uninitialized ('-' prefix), qt pinned at
+// 0a2f2382541424726168804be2c90b91381608c6 (not 343df131f) and zlib
+// at cacf7f1d4e3d44d871b605da3b647f07d718623f, so --source-dir
+// probes cannot rerun here; only the staged Qt headers exist.
+// Per-file test still 35 EXACT + 11 RELOC; no body change.
 
 #include <stdint.h>
 #include <stddef.h>
