@@ -308,6 +308,9 @@ public:
     // @0xe5858, slot4 D0 @0xe5a4c (thumb-tagged), matching the
     // QObject/QDialog virtual order declared above.
     static const QMetaObject staticMetaObject;
+    // _ZN8Keyboard25staticMetaObjectExtraDataE @0x3d9fb0, 8B, as
+    // above. Declared-only (canonical SelectDialog spelling).
+    static const void *const staticMetaObjectExtraData[2];
 
     // Stock ctor _ZN8KeyboardC1Eb7QStringS0_bbiiS0_P7QWidget
     // @0xe6da8 (declared-only here; body in ff_batch11_kb_temp.cpp

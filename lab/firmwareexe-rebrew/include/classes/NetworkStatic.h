@@ -16,6 +16,11 @@ public:
     // GLOBAL sec15 (.rodata) = {superdata _ZN7QDialog16staticMetaObjectE,
     // stringdata, data, extradata (8B)}. Declared-only here.
     static const QMetaObject staticMetaObject;
+    // _ZN13NetworkStatic25staticMetaObjectExtraDataE @0x003daec8,
+    // 8B OBJECT GLOBAL HIDDEN sec15 (.rodata) = {0,
+    // qt_static_metacall @0x0026b039}; SMO word4 points here.
+    // Declared-only.
+    static const void *const staticMetaObjectExtraData[2];
     // Singleton _ZN13NetworkStatic17instNetworkStaticE @0x006a204c,
     // 4B OBJECT GLOBAL sec26 (.bss) = NetworkStatic* (canonical
     // settings_ui.cpp / ff_batch11_dialogs.cpp spelling).

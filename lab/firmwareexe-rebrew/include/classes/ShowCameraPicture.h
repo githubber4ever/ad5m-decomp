@@ -34,6 +34,11 @@ public:
     // extradata @0x003decb8 (8B)} (moc_show_camera_picture.cpp).
     // Declared-only here.
     static const QMetaObject staticMetaObject;
+    // _ZN17ShowCameraPicture25staticMetaObjectExtraDataE
+    // @0x003decb8, 8B OBJECT GLOBAL HIDDEN sec15 (.rodata) = {0,
+    // qt_static_metacall @0x0026cad5}; SMO word4 points here.
+    // Declared-only.
+    static const void *const staticMetaObjectExtraData[2];
     // Singleton _ZN17ShowCameraPicture21instShowCameraPictureE
     // @0x006a2160, 4B OBJECT GLOBAL sec26 (.bss) =
     // ShowCameraPicture* (canonical ff_batch11_kb_temp.cpp /

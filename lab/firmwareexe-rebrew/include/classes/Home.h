@@ -28,6 +28,10 @@ public:
     // @0x006a14c8, stringdata, data, extradata (8B)}. Declared-only
     // here (scaffold header, no definition).
     static const QMetaObject staticMetaObject;
+    // _ZN4Home25staticMetaObjectExtraDataE @0x003d4cc0, 8B OBJECT
+    // GLOBAL HIDDEN sec15 (.rodata) = {0, qt_static_metacall
+    // @0x002679dd}; SMO word4 points here. Declared-only.
+    static const void *const staticMetaObjectExtraData[2];
     // Singleton _ZN4Home8instHomeE @0x006a18e4, 4B OBJECT GLOBAL
     // sec26 (.bss) = Home* (canonical ff_batch9_moc17.cpp /
     // ff_batch10_ui_core.cpp spelling; home.cpp
