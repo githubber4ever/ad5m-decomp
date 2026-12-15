@@ -85,6 +85,13 @@
 // writable scope. Bodies stay grouped by class (Serial
 // 0xb2dc8..0xb3720, QtLog 0xcc98c..0xcccd0) VA-ordered; 7 anchors,
 // per-file test 7 RELOC, zero inline asm. No VA/body moved.
+// Consolidation recheck 2026-12-15 (lane-9b, rebrew 6.154.0):
+// live self-rehome probes (--dry-run) 0xb2dc8/0xcc98c to this
+// file still error "does not define Serial::Serial"/"QtLog::QtLog"
+// (and mangled-name form likewise); serial.cpp/qtlog.cpp
+// destinations + toml stay outside writable scope. TU-coverage:
+// Serial.cpp 10/20, QtLog.cpp 6/9 (distinct STT_FILEs, -O2).
+// Bodies stay class-grouped VA-ordered here; 7 anchors, 7 RELOC.
 #ifndef QT_NO_EXCEPTIONS
 #define QT_NO_EXCEPTIONS 1
 #endif

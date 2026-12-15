@@ -159,6 +159,13 @@
 // -O0 uniform). Splitting/merging -fno-exceptions siblings needs
 // rehome-per-VA (toml + siblings outside writable scope); -O0
 // boundary stands. Per-file test 35 EXACT + 11 RELOC, zero asm.
+// Consolidation recheck 2026-12-15 (lane-9b, rebrew 6.154.0):
+// live self-rehome probe 0x2ad7d8 errors "no function row" (13
+// unbound anchors have no canonical row); json_value/reader/
+// writer split + -fno-exceptions sibling merge need rehome-per-VA
+// (toml + siblings outside writable scope). In-file FILE-block
+// banners already group helpers per block; 43 anchors VA-ordered
+// 0x2ad7d8..0x2c5d54, 35 EXACT + 11 RELOC. No VA/body moved.
 
 #include <stdint.h>
 #include <stddef.h>

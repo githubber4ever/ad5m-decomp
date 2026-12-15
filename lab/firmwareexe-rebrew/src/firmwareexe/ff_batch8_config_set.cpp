@@ -55,6 +55,12 @@
 // Config::setLeftExtruderXOffset"; 5 cflags variants incl.
 // -ffunction-sections must not merge. Setter half stays
 // VA-ordered 0xed010..0xf4928; 69 anchors, 69 RELOC, zero asm.
+// Consolidation recheck 2026-12-15 (lane-9b, rebrew 6.154.0):
+// live self-rehome probe 0xed010 still errors "does not define
+// Config::setLeftExtruderXOffset"; config.cpp/getter/config_str
+// destinations + toml outside writable scope, 5 cflags variants
+// must not merge. Already class-owned Config.cpp setter half;
+// 69 anchors VA-ordered, 69 RELOC, zero asm. No VA/body moved.
 
 namespace ffsdk {
 class Mutex {

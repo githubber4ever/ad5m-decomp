@@ -69,6 +69,13 @@
 // PIC/exceptions splits (toml + siblings outside writable scope);
 // never merge -O0 PIC/non-PIC across flags. 87 anchors VA-ordered
 // 0x315a30..0x34e8b0, 7 EXACT + 80 RELOC, zero inline asm. No move.
+// Consolidation recheck 2026-12-15 (lane-9b, rebrew 6.154.0):
+// live self-rehome probe 0x315a30 still errors "does not define
+// ...XMLNode::FirstChildElement"; lib_batch7/8/9 -fPIC siblings
+// + toml outside writable scope, PIC/non-PIC must not merge.
+// Already one class-owned tinyxml2.cpp TU in strict VA order
+// (split runs are VA-ordered weak copies + XMLElement tail,
+// bannered above); 87 anchors, 7 EXACT + 80 RELOC. No move.
 
 namespace AlibabaCloud {
 namespace OSS {

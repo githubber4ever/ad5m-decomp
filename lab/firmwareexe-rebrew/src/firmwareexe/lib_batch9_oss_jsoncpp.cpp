@@ -55,6 +55,12 @@
 // grouping already class-owned VA-ordered (Value cluster,
 // Writer/Stream/CharReader/Builders/PathArgument banners);
 // 14 anchors 0x339ac8..0x347f94, 1 EXACT + 14 RELOC, zero asm.
+// Consolidation recheck 2026-12-15 (lane-9b, rebrew 6.154.0):
+// live self-rehome probes still error "does not define
+// ...ValueIteratorBase::isEqual"; non-PIC lib_batch7/8 siblings
+// + toml outside writable scope, PIC boundary must not merge.
+// Already -fPIC fragment of OSS jsoncpp.cpp, VA-ordered;
+// 14 anchors, 1 EXACT + 14 RELOC, zero asm. No VA/body moved.
 
 #include <stdint.h>
 #include <stddef.h>

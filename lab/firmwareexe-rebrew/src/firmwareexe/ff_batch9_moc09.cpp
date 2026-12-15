@@ -28,6 +28,17 @@
 // moc_license.cpp + sibling moc holders outside writable scope.
 // Keep moc fragment separated per ownership (not merged with
 // moc08/moc10); 2 anchors VA-ordered, 1 RELOC + 1 EXACT. No move.
+// Consolidation 2026-12-15 (lane-9b): live rehome (--dry-run)
+// 0x26d95c (License::qt_metacall, bound in moc_metacall.cpp) to
+// this file now succeeds (changed=true), exposing that this TU's
+// unanchored out-of-line qt_metacall diverged from the bound body
+// (direct qt_static_metacall call vs builtin_expect+part0 shim).
+// Aligned tail to bound moc_metacall.cpp/moc10 shape: free
+// qt_static_metacall_part0 shim + builtin_expect dispatch;
+// objdump proves .part.0 (30B) + full (8B) anchors byte-identical,
+// per-file test still 1 RELOC + 1 EXACT. No VA/binding moved
+// (rehome itself writes toml + moc_metacall.cpp, both out of
+// writable scope); duplicate definition consolidated in-file.
 #include <stdint.h>
 
 // Real Qt 4.8.6 headers when built with the Qt include path (same
@@ -230,17 +241,23 @@ void License::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, voi
     }
     (void)_a;
 }
-// License::qt_metacall (VA 0x0026d95c) is bound in moc_metacall.cpp and
-// intentionally carries no ADDRESS annotation here; the definition is kept
-// because the caller in this TU drives the .part.0 split of qt_static_metacall.
+// License::qt_metacall (VA 0x0026d95c) is bound in moc_metacall.cpp; its
+// body there dispatches via qt_static_metacall_part0(this, _id). Keep the
+// same free shim here (moc10 SetFanDialog pattern) so this TU's caller
+// drives the .part.0 split of qt_static_metacall without duplicating a
+// divergent out-of-line qt_metacall definition.
+void qt_static_metacall_part0(QObject *_o, int _id)
+{
+    License::qt_static_metacall(_o, QMetaObject::InvokeMetaMethod, _id, 0);
+}
 int License::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
     if (_id < 0)
         return _id;
     if (_c == QMetaObject::InvokeMetaMethod) {
-        if (_id < 4)
-            qt_static_metacall(this, _c, _id, _a);
+        if (__builtin_expect(_id < 4, 1))
+            qt_static_metacall_part0(this, _id);
         _id -= 4;
     }
     return _id;
