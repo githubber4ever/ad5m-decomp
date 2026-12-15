@@ -18,11 +18,13 @@
 // (Fb...): _ZNSt17_Function_handlerIFbRKN7httplib17MultipartFormDataEE...
 // _M_invoke @0x1ec940 1024B local `t` in firmwareExe .text, excluded
 // from first-party FUNCTION ownership (std::function closure glue).
-// Attribution (2026-12-14): _M_invoke @0x1ec940 (1024B) + _M_manager
-// @0x1e79f0 (78B) are cpp-httplib 0.14.3 LIBRARY std::function
-// instantiations, never FUNCTION; register only via `rebrew match-lib`
-// in toml-owning lane (cf. siblings @0x1f33c8+ LIBRARY cpp-httplib
-// 0.14.3). OrcaServer::request_upload_gcode @0x1f1320 stays FUNCTION.
+// Attribution (2026-12-14, re-verified 2026-12-15 AUTO_FIX): _M_invoke
+// @0x1ec940 (1024B) + _M_manager @0x1e79f0 (78B) are cpp-httplib 0.14.3
+// LIBRARY std::function instantiations, never FUNCTION; neither VA
+// has a rebrew-functions.toml row today (verified 2026-12-15), so
+// register only via `rebrew match-lib` in toml-owning lane (cf.
+// siblings @0x1f33c8+ LIBRARY cpp-httplib 0.14.3).
+// OrcaServer::request_upload_gcode @0x1f1320 stays FUNCTION.
 class OrcaServer_lambda_MultipartFormData_1 {
 public:
 };

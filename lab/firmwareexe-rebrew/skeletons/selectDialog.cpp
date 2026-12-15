@@ -12,6 +12,14 @@
  * free + @0xcf9f0 (36B WEAK QStringList dtor) are Qt 4.8.6 LIBRARY,
  * never FUNCTION; register via match-lib only (cf. main.cpp .isra.27
  * sibling @0xd37dc LIBRARY Qt 4.8.6). Remaining rows FUNCTION.
+ * Re-probed 2026-12-15 (AUTO_FIX, Linaro 4.9.4 -O2, staged Qt 4.8.6
+ * headers): a QStringList copy+dtor TU emits the 70B QList<QString>::
+ * free isra clone + 36B QList<QString> D1/D2 (match-lib RELOCs the
+ * bound @0x3cf48 D2 sibling, already LIBRARY Qt 4.8.6); the
+ * .isra.10 LOCAL clone and the QStringListD1/D2 WEAK alias at
+ * @0xcf9f0 are not emitted as named symbols by a user TU, so both
+ * rows stay toml-pending (no toml row today) for the toml-owning
+ * lane's match-lib --apply from such a TU, never FUNCTION anchors.
  * Layout: include/classes/SelectDialog.h (QDialog, ui@+0x14 in
  * canonical TUs); the Ui_* setupUi symbol below is the stock
  * generated class, distinct from the Ui::* pointer spelling. */

@@ -15,8 +15,11 @@
  * NOT match this 68B clone (only the 76B .part.2/.part.3 clones
  * @0x33054/@0x33184, already LIBRARY-bound sourceless); the bound
  * 68B siblings (@0x325a0 Qt 4.8.6, @0x3288c boost 1.58.0) registered
- * via source matches. Register @0x32aac via a source --flag-grid
- * match in the toml-owning lane, not archive-only.
+ * via source matches. Re-probed 2026-12-15 (AUTO_FIX): a -O2/-O3
+ * std::string<vector> TU emits only the 70B .part.0 clone (cmp-order
+ * fold vs stock 68B), so source/--flag-grid also misses @0x32aac
+ * today; toml-owning lane must register it from a TU whose clone
+ * folds to 68B (or archive member with that shape), not archive-only.
  * Remaining 6 rows are first-party FUNCTION, not LIBRARY.
  * Layout: include/classes/NetworkMode.h (QDialog 0x14, ui@+0x14);
  * the Ui_* setupUi symbol below is the stock generated class. */
