@@ -492,6 +492,10 @@ public:
 // emit no code.
 typedef char MoreInfo_size_must_be_0x2c[sizeof(MoreInfo) == 0x2c ? 1 : -1];
 typedef char MoreInfo_m_servoAngle_must_be_0x28[(offsetof(MoreInfo, m_servoAngle) == 0x28) ? 1 : -1];
+// Stock _ZN8MoreInfo12instMoreInfoE @0x6a1934, 4B OBJECT GLOBAL sec26
+// (.bss): zero-init singleton pointer. Sole definition (declared-only
+// in ff_batch7_extra/ff_batch10_ui_core; cf. instHome in ff_batch9_moc17).
+MoreInfo *MoreInfo::instMoreInfo;
 
 
 // --- MoreInfo (moreinfo.cpp, VA 0x0008cbc4-0x00091288) ---
@@ -1160,6 +1164,12 @@ struct MachineInfo {
 // local (header only forward-declares Ui::MachineInfo) and bodies
 // below keep their VA-ascending order.
 #include "../../include/classes/MachineInfo.h"
+// Stock _ZN11MachineInfo15instMachineInfoE @0x6a22ac + translator
+// _ZN11MachineInfo10translatorE @0x6a229c, 4B OBJECT GLOBAL sec26
+// (.bss): zero-init singleton pointers. Sole definitions
+// (declared-only in machine_info.cpp/ff_batch10_ui_core/ff_batch11_mainwindow).
+MachineInfo *MachineInfo::instMachineInfo;
+QTranslator *MachineInfo::translator;
 
 // ============================================================
 // MachineInfo implementations (machineInfo.cpp, VA 0x0019c4a4-0x0019fc54)

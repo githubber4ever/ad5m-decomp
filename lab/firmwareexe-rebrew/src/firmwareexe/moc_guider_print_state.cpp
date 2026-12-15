@@ -212,10 +212,14 @@ public:
     static const QMetaObject staticMetaObject;
     // _ZN16GuiderPrintState25staticMetaObjectExtraDataE @0x3e1460,
     // 8B OBJECT GLOBAL HIDDEN .rodata sec15 = {0,
-    // qt_static_metacall @0x26d7ad} (SMO word3;
-    // include/classes/GuiderPrintState.h canonical -- lone
-    // void* would type it 4B). Decl-only here (moc TU).
-    static const void *const staticMetaObjectExtraData[2];
+    // qt_static_metacall @0x26d7ad} (SMO word3; real Qt 4.8.6
+    // QMetaObjectExtraData type as in MoreInfo.h/ff_batch9_moc03.cpp
+    // canonical -- lone void* would type it 4B). Decl-only here (moc TU).
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     // Layout (no member accessed in this TU): ff_batch7_ui.cpp
     // canonical GuiderPrintState has ::Ui_GuiderPrintState *ui @+0x14
     // and setLabelText loads ui+0x14; stock new(24) in

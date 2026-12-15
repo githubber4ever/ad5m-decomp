@@ -233,14 +233,20 @@ class Home : public QDialog {
 public:
     // Stock _ZN4Home8instHomeE @0x6a18e4 (4B .bss sec26, GLOBAL
     // OBJECT; home.cpp _GLOBAL__sub_I__ZN4Home8instHomeE).
-    // Declared-only here (moc TU accesses no singleton).
+    // Defined below (sole definition; declared-only in
+    // ff_batch10_ui_core/ff_batch11_mainwindow etc.).
     static Home *instHome;
     static const QMetaObject staticMetaObject;
     // _ZN4Home25staticMetaObjectExtraDataE @0x3d4cc0, 8B OBJECT
     // GLOBAL HIDDEN .rodata sec15 = {0, qt_static_metacall
-    // @0x2679dd} (SMO word3; include/classes/Home.h canonical --
-    // lone void* would type it 4B). Decl-only here (moc TU).
-    static const void *const staticMetaObjectExtraData[2];
+    // @0x2679dd} (SMO word3; real Qt 4.8.6 QMetaObjectExtraData
+    // type as in MoreInfo.h/ff_batch9_moc03.cpp canonical -- lone
+    // void* would type it 4B). Decl-only here (moc TU).
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     // No member is accessed in this TU. Real Qt QWidget ends
     // @+0x14 (d_ptr @+0x04, QPaintDevice vptr2 @+0x08, data
     // @+0x10); both arms now spell that word (real QPaintDevice
@@ -291,6 +297,12 @@ public:
 #if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
 typedef char Home_size_must_be_0x28[sizeof(Home) == 0x28 ? 1 : -1];
 #endif
+// Stock _ZN4Home8instHomeE @0x6a18e4, 4B OBJECT GLOBAL sec26 (.bss):
+// zero-init singleton pointer. Sole definition (declared-only in
+// ff_batch10_ui_core/ff_batch11_mainwindow/main_window/
+// flashforge_app_extra; cf. GuiderPrintState::instGuiderPrintState
+// in moc_guider_print_state.cpp).
+Home *Home::instHome;
 // Unanchored consolidation bodies (unconditional so rebrew's
 // textual definition scan sees them; harmless in real-Qt arm):
 // moc_home.cpp cluster mates of the anchored qt_static_metacall
