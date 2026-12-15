@@ -13,22 +13,22 @@
  * stores int arg @+0x10 (str.w sl,[r6,#0x10] @0x37a85e) and
  * bool arg @+0x14 (str r4,[r6,#0x14] @0x37a866). Decl-only. */
 
-// ADDRESS: 0x0037a184
+// ADDRESS: FIRMWAREEXE 0x0037a184
 // SYMBOL: _ZN4mqtt7messageC2Ev
 // DEMANGLED: mqtt::message::message()  (80 B)
 
-// ADDRESS: 0x0037a45c
+// ADDRESS: FIRMWAREEXE 0x0037a45c
 // SYMBOL: _ZN4mqtt7messageaSERKS0_
 // DEMANGLED: mqtt::message::operator=(mqtt::message const&)  (456 B)
 
-// ADDRESS: 0x0037a624
+// ADDRESS: FIRMWAREEXE 0x0037a624
 // SYMBOL: _ZN4mqtt7messageaSEOS0_
 // DEMANGLED: mqtt::message::operator=(mqtt::message&&)  (396 B)
 
-// ADDRESS: 0x0037a7b0
+// ADDRESS: FIRMWAREEXE 0x0037a7b0
 // SYMBOL: _ZN4mqtt7messageC2ENS_10buffer_refIcEES2_ibRKNS_10propertiesE
 // DEMANGLED: mqtt::message::message(mqtt::buffer_ref<char>, mqtt::buffer_ref<char>, int, bool, mqtt::properties const&)  (464 B)
 
-// ADDRESS: 0x0037a980
+// ADDRESS: FIRMWAREEXE 0x0037a980
 // SYMBOL: _ZN4mqtt7messageC2ENS_10buffer_refIcEEPKvjibRKNS_10propertiesE
 // DEMANGLED: mqtt::message::message(mqtt::buffer_ref<char>, void const*, unsigned int, int, bool, mqtt::properties const&)  (512 B)

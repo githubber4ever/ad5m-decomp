@@ -6,6 +6,6 @@
  * m_pinCode@+0x24; sizeof 0x28). _GLOBAL__sub_I_ initializer
  * only; decl-only skeleton. */
 
-// ADDRESS: 0x00039fec
+// ADDRESS: FIRMWAREEXE 0x00039fec
 // SYMBOL: _GLOBAL__sub_I__ZN11PolarConfig18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 // DEMANGLED: _GLOBAL__sub_I__ZN11PolarConfig18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv  (54 B)
