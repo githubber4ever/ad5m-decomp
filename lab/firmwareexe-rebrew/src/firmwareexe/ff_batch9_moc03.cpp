@@ -107,8 +107,6 @@ namespace Ui {
 struct FlashConfig;
 } // namespace Ui
 
-class FlashClient;
-
 // _ZTI11FlashConfig @0x3dc0e8: base _ZTI7QWidget (binary TI word2
 // @0x6a1188 = _ZTI7QWidget VA; cf. ff_batch11_dialogs.cpp
 // FlashConfig:public QWidget, Ui::FlashConfig* ui@+0x14). Was
@@ -119,6 +117,8 @@ class FlashClient;
 // ff_batch11_dialogs.cpp FlashConfig canonical) - this TU touches
 // no members, so spelling the full tail is codegen-neutral and
 // keeps sizeof 0x20 honest in both stub and real-Qt builds.
+class FlashClient; // sole use: m_flashClient pointer below (+0x1c)
+
 class FlashConfig : public QWidget {
 public:
     Ui::FlashConfig *ui; // +0x14 (ff_batch11_dialogs.cpp Ui::FlashConfig*)

@@ -140,64 +140,6 @@ public:
     QObjectData *d_ptr;
 };
 
-namespace ffsdk {
-// Canonical layout per ffsdk.cpp:295: one pthread_mutex_t (0x18 on
-// ARM32). Replaces opaque pad[0x24] (no member follows m_progressMutex
-// in OrcaServer, so +0x21c and every lock offset are unchanged).
-class Mutex {
-public:
-    pthread_mutex_t m_mutex;
-    void lock();
-    void unlock();
-};
-}
-
-class Config {
-public:
-    void setPrinterName(const std::string &name);
-};
-
-class GetConfigFile {
-public:
-    Config *configFile();
-};
-
-GetConfigFile *getConfigFile();
-
-// Binary: _ZTI10MainWindow base is _ZTI11QMainWindow (ff_batch9_qwidget_thunks.cpp,
-// ff_batch10_ui_core.cpp; ff_batch11_mainwindow.cpp reads m_serial at
-// +0x14 through the QWidget part); doReName only calls
-// setPrinterName() on the singleton, so the base cannot alter it.
-// QWidget head per ff_batch7_ui.cpp (real Qt 4.8.6 shape):
-// QObject 8B + QPaintDevice 8B at +8 + QWidgetData *data at +0x10,
-// sizeof 0x14; named head replaces the opaque pad[0x14].
-class QPaintDevice {
-public:
-    uint16_t painters; // protected ushort painters (qpaintdevice.h:109)
-    virtual ~QPaintDevice();
-};
-
-class QWidget : public QObject, public QPaintDevice {
-public:
-    void *data; // +0x10 QWidgetData* (qwidget.h private `data`)
-};
-
-class QMainWindow : public QWidget {
-};
-
-enum APIType { APIType_0 = 0 };
-
-class MainWindow : public QMainWindow {
-public:
-    // Binary singleton _ZN10MainWindow14instMainWindowE @0x6a1878
-    // (.bss sec26, 4B OBJECT): doReName loads it (movw 0x1878/movt 0x6a).
-    // No g_mainWindow symbol exists in firmwareExe .symtab.
-    static MainWindow *instMainWindow;
-    void setPrinterName();
-    void setOpenLed(bool open);
-    int getMainMachineStatus();
-};
-
 /* Binary _ZL29qt_meta_stringdata_OrcaServer @0x3e5420, 1255B
  * (.rodata sec15): classname + 29 method signatures/tags in
  * qt_meta_data_OrcaServer order (19 signals, indices 0-18). */
@@ -266,6 +208,72 @@ static const char qt_meta_stringdata_OrcaServer[1255] =
 // 0x6a14b8, stringdata 0x3e5420 (1255B), data 0x3e5908 (660B, 30
 // methods/19 signals), extradata 0x3e5bf0}; activate indices 0-18
 // below match qt_meta_data_* method order exactly.
+// Sole-owner decl-only types for the impl bodies below
+// (ffsdk::Mutex layout, Config/GetConfigFile for doReName,
+// QPaintDevice/QWidget/QMainWindow/MainWindow singleton,
+// APIType for SerialObject::sendGcodeCmd) grouped here with
+// the SerialObject/ErrorDialog/HttplibServerBytes stubs
+// directly above OrcaServer; moved verbatim (codegen-neutral
+// decls only, bodies below unchanged, toml unchanged).
+namespace ffsdk {
+// Canonical layout per ffsdk.cpp:295: one pthread_mutex_t (0x18 on
+// ARM32). Replaces opaque pad[0x24] (no member follows m_progressMutex
+// in OrcaServer, so +0x21c and every lock offset are unchanged).
+class Mutex {
+public:
+    pthread_mutex_t m_mutex;
+    void lock();
+    void unlock();
+};
+}
+
+class Config {
+public:
+    void setPrinterName(const std::string &name);
+};
+
+class GetConfigFile {
+public:
+    Config *configFile();
+};
+
+GetConfigFile *getConfigFile();
+
+// Binary: _ZTI10MainWindow base is _ZTI11QMainWindow (ff_batch9_qwidget_thunks.cpp,
+// ff_batch10_ui_core.cpp; ff_batch11_mainwindow.cpp reads m_serial at
+// +0x14 through the QWidget part); doReName only calls
+// setPrinterName() on the singleton, so the base cannot alter it.
+// QWidget head per ff_batch7_ui.cpp (real Qt 4.8.6 shape):
+// QObject 8B + QPaintDevice 8B at +8 + QWidgetData *data at +0x10,
+// sizeof 0x14; named head replaces the opaque pad[0x14].
+class QPaintDevice {
+public:
+    uint16_t painters; // protected ushort painters (qpaintdevice.h:109)
+    virtual ~QPaintDevice();
+};
+
+class QWidget : public QObject, public QPaintDevice {
+public:
+    void *data; // +0x10 QWidgetData* (qwidget.h private `data`)
+};
+
+class QMainWindow : public QWidget {
+};
+
+enum APIType { APIType_0 = 0 };
+
+class MainWindow : public QMainWindow {
+public:
+    // Binary singleton _ZN10MainWindow14instMainWindowE @0x6a1878
+    // (.bss sec26, 4B OBJECT): doReName loads it (movw 0x1878/movt 0x6a).
+    // No g_mainWindow symbol exists in firmwareExe .symtab.
+    static MainWindow *instMainWindow;
+    void setPrinterName();
+    void setOpenLed(bool open);
+    int getMainMachineStatus();
+};
+
+
 // Sole-owner decl-only types used by this TU's bodies, grouped
 // with the class layout (consolidation, codegen-neutral: no
 // member/vtable emission; only the OrcaServer bodies below

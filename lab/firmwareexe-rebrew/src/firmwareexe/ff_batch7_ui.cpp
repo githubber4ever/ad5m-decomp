@@ -60,8 +60,9 @@ class QDialog : public QWidget {
 // (multiple owners) precede VA-ordered clusters; each sole-owner
 // decl (MoreInfoUi, UiUpdateFirmware, UiGuiderPrintState,
 // UiNetworkMode, Enum_Maintenance_Page, UiRecoveryProgress,
-// SerialObject, MainWindow) sits above its one owning cluster so
-// a future per-class split moves declaration with bodies.
+// UiTitle12, UiProgress, SerialObject, MainWindow) sits above
+// its one owning cluster so a future per-class split moves
+// declaration with bodies.
 // No body moved across files; toml unchanged.
 // Consolidation re-verified 2026-12-15 (rebrew 6.154.0,
 // REBREW_TOOLCHAIN_OVERLAY_DIR=toolchains): `cpp_elf_import.py
@@ -172,33 +173,15 @@ struct UiLabel12 {
     QLabel *label; // +12 "label" (SelectDialog/DelayDialog)
 };
 
-struct UiTitle12 {
-    QWidget *widget;       // +0 "widget" (Ui_CloudDownLoadProgress::setupUi @0x12e5fc: QWidget ctor PLT 0x313e8, str [r5,#0])
-    QProgressBar *progressBar; // +4 "progressBar" (setupUi @0x12e5fc: QProgressBar ctor PLT 0x2ea80, str [r5,#4])
-    QLabel *label;        // +8 "label" (CloudDownLoadProgress)
-    QLabel *title;        // +12 "title" (CloudDownLoadProgress)
-};
-
-// Canonical ProgressDialog Ui (ff_batch11_dialogs.cpp Ui::ProgressDialog):
-// widget@+0 then QProgressBar *progressBar at +4, and m_max at +0x18 in
-// ff_batch11_dialogs.cpp. This TU's setLabelText dereferences +8 and
-// setButtonText +12 through its own view -- neither matches that single
-// +4 slot, so keep the verified offsets (disasm 0xd2a4c/0xd2a54: ldr [ui,#0xc]
-// / [ui,#8]; setValue 0xd2a5c: [ui,#4] + m_max [this,#0x18]) and name the
-// slots by offset rather than claiming the canonical widget type.
-// (+0 slot: Ui widget, setupUi @0xd3128, as in UiLabel4/UiTitle12 below.)
-struct UiProgress {
-    QWidget *widget;           // +0 "widget" (setupUi @0xd3128)
-    QProgressBar *progressBar; // +4 "progressBar" (setupUi @0xd3128)
-    QLabel *label;             // +8 "label"
-    QAbstractButton *ok;       // +12 "ok" (setupUi @0xd3128 store [ui,#12])
-};
-
+// Sole-owner UiTitle12/UiProgress moved directly above their
+// owning clusters below (CloudDownLoadProgress/ProgressDialog);
+// only the multi-owner views above stay in this shared block.
 // ============================================================
 // VA-ordered class clusters (ELF .symtab): unit sort key is its
 // first ADDRESS VA; sole-owner Ui structs/enum sit above their
-// owning cluster below (UiUpdateFirmware, UiGuiderPrintState,
-// UiNetworkMode, Enum_Maintenance_Page, UiRecoveryProgress).
+// owning cluster below (UiTitle12, UiProgress, UiUpdateFirmware,
+// UiGuiderPrintState, UiMaintenanceDialog, UiNetworkMode,
+// UiResumeDialog, Enum_Maintenance_Page, UiRecoveryProgress).
 // Bases verified vs firmwareExe _ZTI* (12B si_class_type_info for
 // single inheritance; 32B __multi_class_type_info for _ZTI7QWidget,
 // see below) +
@@ -254,7 +237,7 @@ public:
 // QTextEdit *textEdit @+0x08. Only textEdit is used by this TU;
 // naming the two preceding pointer slots keeps the +8 offset
 // evidenced instead of an opaque pad (all slots 4B pointers).
-struct MoreInfoUi {
+struct MoreInfoUi { // sole owner: MoreInfo (this TU)
     QTabWidget *tabWidget; // +0x00 "tabWidget" (Ui::MoreInfo setupUi @0x950e8; ff_batch11_moreinfo.cpp QTabWidget*)
     QWidget *debug;     // +0x04 "debug" (Ui::MoreInfo setupUi @0x950e8)
     QTextEdit *textEdit; // +8 (Ui::MoreInfo in ff_batch11_moreinfo.cpp)
@@ -334,6 +317,22 @@ static inline __attribute__((always_inline)) int progressPercent(int m_max, int 
     return percent;
 }
 
+// Sole owner: ProgressDialog @0x000d2a4c (this TU).
+// Canonical ProgressDialog Ui (ff_batch11_dialogs.cpp Ui::ProgressDialog):
+// widget@+0 then QProgressBar *progressBar at +4, and m_max at +0x18 in
+// ff_batch11_dialogs.cpp. This TU's setLabelText dereferences +8 and
+// setButtonText +12 through its own view -- neither matches that single
+// +4 slot, so keep the verified offsets (disasm 0xd2a4c/0xd2a54: ldr [ui,#0xc]
+// / [ui,#8]; setValue 0xd2a5c: [ui,#4] + m_max [this,#0x18]) and name the
+// slots by offset rather than claiming the canonical widget type.
+// (+0 slot: Ui widget, setupUi @0xd3128.)
+struct UiProgress {
+    QWidget *widget;           // +0 "widget" (setupUi @0xd3128)
+    QProgressBar *progressBar; // +4 "progressBar" (setupUi @0xd3128)
+    QLabel *label;             // +8 "label"
+    QAbstractButton *ok;       // +12 "ok" (setupUi @0xd3128 store [ui,#12])
+};
+
 class ProgressDialog : public QDialog { // _ZTI14ProgressDialog @0x3d8c00 base _ZTI7QDialog; SMO @0x3d8b68 super QDialog
 public:
     UiProgress *ui; // +0x14
@@ -386,6 +385,13 @@ public:
 // ADDRESS: FIRMWAREEXE 0x0011b8ac
 // SYMBOL: _ZN12LoadFilament16on_close_clickedEv
 void LoadFilament::on_close_clicked() { closeWidget(); }
+
+struct UiTitle12 { // sole owner: CloudDownLoadProgress @0x0012debc
+    QWidget *widget;       // +0 "widget" (Ui_CloudDownLoadProgress::setupUi @0x12e5fc: QWidget ctor PLT 0x313e8, str [r5,#0])
+    QProgressBar *progressBar; // +4 "progressBar" (setupUi @0x12e5fc: QProgressBar ctor PLT 0x2ea80, str [r5,#4])
+    QLabel *label;        // +8 "label" (CloudDownLoadProgress)
+    QLabel *title;        // +12 "title" (CloudDownLoadProgress)
+};
 
 class CloudDownLoadProgress : public QDialog { // _ZTI21CloudDownLoadProgress @0x3dcb88 base _ZTI7QDialog; SMO @0x3dcac0 super QDialog
 public:
@@ -629,7 +635,7 @@ enum Enum_Maintenance_Page { // sole owner: MaintenanceDialog @0x1a7eac
 // no body in this TU dereferences close or previous/next as
 // QToolButton, so adding the slot and narrowing the pointer
 // types is codegen-neutral (all slots are 4B pointers).
-struct UiMaintenanceDialog {
+struct UiMaintenanceDialog { // sole owner: MaintenanceDialog @0x001a7eac
     QWidget *widget;       // +0 "widget" (QWidget ctor)
     QLabel *label;         // +4 "label" (QLabel ctor)
     QToolButton *previous; // +8 "previous" (QToolButton ctor)
@@ -778,7 +784,7 @@ void NetworkMode::on_reflash_clicked() { createPrintId(); }
 // QLabel, close@+0x08 "close" QToolButton, label@+0x0c "label" QLabel,
 // icon@+0x10 "icon" QLabel). Only the ui pointer slot is used by this
 // TU's on_close_clicked body; view is layout-only (pointer slots).
-struct UiResumeDialog {
+struct UiResumeDialog { // sole owner: ResumeDialog @0x0024797c
     QWidget *widget;      // +0x00 "widget"
     QLabel *title;        // +0x04 "title"
     QToolButton *close;   // +0x08 "close"
