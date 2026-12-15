@@ -13,14 +13,24 @@
 // SYMBOL: _GLOBAL__sub_I__Z20CopyProgressCBResultii
 // DEMANGLED: _GLOBAL__sub_I__Z20CopyProgressCBResultii  (148 B)
 
+// LIBRARY (libstdc++ GCC 4.9.4): _M_dispose clone, not ShowFileList
+// first-party. No toml row at this VA yet (bound clones are
+// .part.2/.part.3 @0x33054/0x33184); recording needs match-lib
+// --apply on the toml, outside this skeleton's writable scope.
 // ADDRESS: FIRMWAREEXE 0x00067808
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0
 // DEMANGLED: std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Rep::_M_dispose(std::allocator<char> const&) [clone .part.0]  (70 B)
 
+// LIBRARY (Qt 4.8.6): QList<QString>::free clone, not ShowFileList
+// first-party. No toml row at this VA yet; recording needs
+// match-lib --apply on the toml, outside this skeleton's scope.
 // ADDRESS: FIRMWAREEXE 0x00067850
 // SYMBOL: _ZN5QListI7QStringE4freeEPN9QListData4DataE.isra.26
 // DEMANGLED: QList<QString>::free(QListData::Data*) [clone .isra.26]  (70 B)
 
+// LIBRARY (Qt 4.8.6): QList<QPair<QString,QString>>::free clone,
+// not ShowFileList first-party. No toml row at this VA yet;
+// recording needs match-lib --apply on the toml (out of scope here).
 // ADDRESS: FIRMWAREEXE 0x00067898
 // SYMBOL: _ZN5QListI5QPairI7QStringS1_EE4freeEPN9QListData4DataE.isra.29
 // DEMANGLED: QList<QPair<QString, QString> >::free(QListData::Data*) [clone .isra.29]  (108 B)

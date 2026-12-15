@@ -14,6 +14,10 @@
 // SYMBOL: _GLOBAL__sub_I__ZN12CameraFacadeC2Ev
 // DEMANGLED: _GLOBAL__sub_I__ZN12CameraFacadeC2Ev  (148 B)
 
+// LIBRARY (libstdc++ GCC 4.9.4): _M_dispose clone, not CameraFacade
+// first-party. No toml row at this VA yet (bound clones are
+// .part.2/.part.3 @0x33054/0x33184); recording needs match-lib
+// --apply on the toml, outside this skeleton's writable scope.
 // ADDRESS: FIRMWAREEXE 0x00230e18
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0
 // DEMANGLED: std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Rep::_M_dispose(std::allocator<char> const&) [clone .part.0]  (70 B)

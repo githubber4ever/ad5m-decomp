@@ -9,6 +9,10 @@
 
 
 
+// LIBRARY (libstdc++ GCC 4.9.4): _M_dispose clone, not
+// PlayCameraVideo first-party. No toml row at this VA yet
+// (bound clones are .part.2/.part.3 @0x33054/0x33184);
+// recording needs match-lib --apply on the toml (out of scope here).
 // ADDRESS: FIRMWAREEXE 0x0003299c
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0
 // DEMANGLED: std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Rep::_M_dispose(std::allocator<char> const&) [clone .part.0]  (68 B)
