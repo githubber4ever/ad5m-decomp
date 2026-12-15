@@ -47,9 +47,34 @@ UBOOT_SRC="${UBOOT_SRC:-$REPO_ROOT/downloads/uboot-src.zip}"
 OPTEE_SRC="${OPTEE_SRC:-$REPO_ROOT/downloads/optee-src.tar.gz}"
 BOOT_RESOURCE_DIR="${BOOT_RESOURCE_DIR:-$REPO_ROOT/build/stock-os/boot-resource-input}"
 
-GCC72_PREFIX="${GCC72_PREFIX:-$REPO_ROOT/vendor/toolchains/gcc-linaro-7.2.1-2017.11-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-}"
-GCC46_PREFIX="${GCC46_PREFIX:-$REPO_ROOT/vendor/toolchains/gcc-linaro-arm-linux-gnueabi-2012.02-20120222_linux/bin/arm-linux-gnueabi-}"
-GCC53_PREFIX="${GCC53_PREFIX:-$REPO_ROOT/vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-}"
+# Toolchain defaults mirror build-stock-optee.sh / build-stock-optee-standby.sh:
+# vendor/, then build/ (link-worktree-build layout), then primary checkout.
+# Previously vendor/-only, so a build/-only or primary-only staged toolchain
+# false-failed in worktrees despite the sub-builders resolving it.
+_default_toolchain_prefix() {
+    local _name="$1" _cand
+    for _cand in "$REPO_ROOT/vendor/toolchains/${_name}" \
+                 "$REPO_ROOT/build/toolchains/${_name}"; do
+        [[ -x "${_cand}gcc" ]] && { printf '%s' "$_cand"; return 0; }
+    done
+    local _common _primary
+    _common="$(git -C "$REPO_ROOT" rev-parse --git-common-dir 2>/dev/null || true)"
+    if [[ -n "$_common" ]]; then
+        _primary="$(cd "$REPO_ROOT" && cd "$_common" 2>/dev/null && pwd -P || true)"
+        _primary="${_primary%/*}"
+        if [[ -n "$_primary" && "$_primary" != "$REPO_ROOT" ]]; then
+            for _cand in "$_primary/vendor/toolchains/${_name}" \
+                         "$_primary/build/toolchains/${_name}"; do
+                [[ -x "${_cand}gcc" ]] && { printf '%s' "$_cand"; return 0; }
+            done
+        fi
+    fi
+    printf '%s' "$REPO_ROOT/vendor/toolchains/${_name}"
+}
+GCC72_PREFIX="${GCC72_PREFIX:-$(_default_toolchain_prefix 'gcc-linaro-7.2.1-2017.11-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-')}"
+GCC46_PREFIX="${GCC46_PREFIX:-$(_default_toolchain_prefix 'gcc-linaro-arm-linux-gnueabi-2012.02-20120222_linux/bin/arm-linux-gnueabi-')}"
+GCC53_PREFIX="${GCC53_PREFIX:-$(_default_toolchain_prefix 'gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-')}"
+unset -f _default_toolchain_prefix
 BOOT0_COMMIT_LABEL="${BOOT0_COMMIT_LABEL:-}"
 
 STOCK_LAYOUT=0
