@@ -14,16 +14,23 @@
  * Total: 151 funcs (21,964 B), unmatched: 79 funcs
  * Attribution: the 78 mqtt::async_client bodies below are third-party
  * Paho MQTT C++ LIBRARY (third_party/paho.mqtt.cpp v1.2.0), never
- * first-party FUNCTION. Verified 2026-12-15 dry-run:
+ * first-party FUNCTION. Verified re-run 2026-12-15 dry-run:
  * `rebrew match-lib --source-dir
  * ../../third_party/paho.mqtt.cpp/src/async_client.cpp --dry-run
  * --note "paho-mqtt-cpp 1.2.0" -I ../../third_party/paho.mqtt.cpp/src
  * -I ../../third_party/paho.mqtt.c/src --cflags "-march=armv7-a
  * -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb
  * -mtls-dialect=gnu -O3 -DNDEBUG -fPIC -std=c++11 -DOPENSSL"`
- * matches 86 (22 EXACT, 64 RELOC, 5762 B) incl. this TU's 79
- * anchors; rows are sourceless LIBRARY in toml (no file binding
- * here -- skeleton carries no code, do not anchor bodies here).
+ * matches 86 (22 EXACT, 64 RELOC, 5762 B) repo-wide, but only 1 of
+ * the 79 anchors in this skeleton (0x3302c) is among them and in
+ * toml; the other 78 (0x371f30..0x376e30) have no toml row and do
+ * not byte-match upstream async_client.cpp at -O2/-O3/-O3 -DNDEBUG
+ * (dry-run --json, re-verified this run). They stay sourceless
+ * unmatched LIBRARY pending a flag/source variant -- do not
+ * claim them matched, and do not anchor bodies here. (Earlier
+ * claim that the dry-run matched this TU's 79 anchors was wrong:
+ * the 86 matches are interleaved callback/token/thread_queue
+ * instantiations at 0x42fdc..0x376f14, mostly already in toml.)
  * The first anchor @0x3302c is LIBRARY RELOC in toml (.isra.160
  * default_delete<thread_queue<...>> clone, 40B, per binary
  * symtab nm 0003302d; toml row symbol says .isra.158, a

@@ -26,10 +26,12 @@
  * verified 2026-12-15; kindless row, source=ff_batch7_net.cpp);
  * bind remaining first-party rows via `rebrew source register`,
  * library rows via `rebrew match-lib` -- never hand-edit
- * rebrew-functions.toml. Pinned libstdc++.a archive dry-run
- * (libstdc++ (GCC 4.9.4)) yields only 5 further matches repo-wide,
- * so the 2 library clones above stay sourceless-LIBRARY pending
- * a template-instantiation TU, not archive extraction.
+ * rebrew-functions.toml. The 2 library clones have no toml row
+ * either (audit 2026-12-15: neither VA present in
+ * rebrew-functions.toml), so they are unmatched LIBRARY, not
+ * sourceless-LIBRARY rows; they stay pending a
+ * template-instantiation TU / match-lib --apply in the toml
+ * lane, not archive extraction.
  * Consolidation audit (tu-coverage: GlobalDomainManager.cpp
  * 15/32 matched; moc_GlobalDomainManager.cpp 6/6 fully matched):
  * the 15 first-party rows below (urlEncode + 14 class bodies;
@@ -38,7 +40,7 @@
  * bodies (getDomains @0x1dee90 .. threadLoop @0x1e4afc) have no
  * toml row and no hand body in this lane
  * (firmwareexe-firstparty-matching owns decompiling them);
- * the 2 library clones stay LIBRARY (firmwareexe-library-
+ * the 2 library clones stay unmatched LIBRARY (firmwareexe-library-
  * attribution / match-lib owns them). Bound siblings stay in
  * their own TUs; class TU stays separate from the fully-bound
  * moc_GlobalDomainManager.cpp emitters. Do not merge with -O0
