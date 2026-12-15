@@ -549,28 +549,33 @@ int QtLog::getFileSize()
 //     [data+8]/[data+0xc] = QByteArray _Rep base/size) then
 //     write PLT 0x2ecfc with string data/size, qFree on the
 //     QByteArray buffer after (0x30470).
-// Early exits: openLog/getFileSize failures jump to epilogue
-// returning the negated errno value loaded via strerror path
-// @0xcd092 (ldr r6,[stderr]; strerror(r0); fprintf "write to log
-// failed: %s\n" @0x3a8e5c) shared with the write-failure tail;
-// shiftFiles failure writes "shiftFiles failed\n" via fwrite
-// (0x2e7a4, r2=0x12=18) and returns shift result at 0xcd070.
-// (unbound VA, no ADDRESS anchor: stock is `QString line;` then
-// `line.append(currentDateTimeUtc().toString(fmt))` -- ctor stores
-// shared_null, toString into temp, appends; 1074B vs stock 1006B
-// (frame 44 vs 52, extra QDateTime/temp cleanup paths). Earlier
-// initializer form was 994B/36B frame. Remaining delta is EH
-// cleanup layout for the format temp + QDateTime temporary.)
+// Early exits: openLog/getFileSize failures return the callee
+// negative directly (mov r4,r0; epilogue @0xccbc, no -errno
+// recompute); write failure shares @0xcd092 (strerror/fprintf
+// "write to log failed: %s\n" @0x3a8e5c, result=-errno via
+// __errno_location @0x2f800) and success clamps to 0
+// (cmp r4,#0; it ge; movge r4,#0 @0xccf82); shiftFiles failure
+// writes "shiftFiles failed\n" via fwrite (r2=0x12=18) @0xcd070.
+// Stock slot order (52B frame): QDateTime result at sp+4 is
+// currentDateTimeUtc()'s hidden return, computed BEFORE line's
+// shared_null store at sp+8; std::string text at sp+16 is
+// declared before the switch temps but built after toAscii.
+// (unbound VA, no ADDRESS anchor: ctor-temp formulation below
+// is 1066B vs stock 1006B; remaining delta is EH landing-pad
+// sharing -- stock calls ~QString/~QDateTime destructors
+// out-of-line per temp with one _M_dispose.part.0 cleanup,
+// candidate repeats inline QString dtor bodies per pad.)
 // SYMBOL: _ZN5QtLog7saveLogE9QtMsgTypeRK7QString
 int QtLog::saveLog(QtMsgType type, const QString &msg)
 {
     if (m_fd < 0) {
-        if (openLog() < 0)
-            return 0 - errno;
+        int openRet = openLog();
+        if (openRet < 0)
+            return openRet;
     }
     int fileSize = getFileSize();
     if (fileSize < 0)
-        return 0 - errno;
+        return fileSize;
     if (fileSize >= m_maxSize) {
         if (m_fd >= 0) {
             close(m_fd);
@@ -581,11 +586,13 @@ int QtLog::saveLog(QtMsgType type, const QString &msg)
             fwrite("shiftFiles failed\n", 1, 0x12, stderr);
             return shiftRet;
         }
-        if (openLog() < 0)
-            return 0 - errno;
+        int openRet2 = openLog();
+        if (openRet2 < 0)
+            return openRet2;
     }
+    QDateTime now = QDateTime::currentDateTimeUtc();
     QString line;
-    line.append(QDateTime::currentDateTimeUtc().toString("yyyy.MM.dd hh:mm:ss.zzz"));
+    line.append(now.toString("yyyy.MM.dd hh:mm:ss.zzz"));
     switch (type) {
     case QtDebugMsg: line.append(QString::fromAscii(" <DEBUG> ")); break;
     case QtWarningMsg: line.append(QString::fromAscii(" <WARNING> ")); break;
@@ -597,9 +604,10 @@ int QtLog::saveLog(QtMsgType type, const QString &msg)
     line.append(QString::fromAscii("\n"));
     QByteArray bytes = line.toAscii();
     std::string text(bytes.constData(), bytes.size());
-    int ret = write(m_fd, text.data(), text.size());
-    int result = ret;
-    if (result < 0) {
+    int result = write(m_fd, text.data(), text.size());
+    if (result >= 0)
+        result = 0;
+    else {
         fprintf(stderr, "write to log failed: %s\n", strerror(errno));
         result = 0 - errno;
     }
