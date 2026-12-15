@@ -99,16 +99,20 @@
  * TreeRemoveKey's 6B object tail-call relaxes to the stock 4B
  * only at link time, so the full-file verdict is bounded.
  * Consolidation: already library-owned single TU (28 EXACT rows + 7 EXACT + 8 RELOC bound rows incl. TreeSuccessor);
- * no merge with lib_batch7/8 fragments without a rebrew rebind.
- * Bound bodies below are in firmwareExe VA order
- * (0x382284..0x396f3c, .symtab contiguity per upstream TU
- * cluster); the 15 bound rows were formerly appended after the
- * original 28 out of VA order. The ten unbound bodies are
- * appended after TreeNextElement out of VA order (their recorded
- * verdicts do not exist yet, so interleaving buys nothing).
+ * 2026-12-15: trailing MQTTAsyncUtils/TreeRemoveKey cluster
+ * folded into VA order in-file (see below); still no merge
+ * with lib_batch7/8 fragments without a rebrew rebind.
+ * All 55 anchors below are in firmwareExe VA order
+ * (0x382284..0x39759c, .symtab contiguity per upstream TU
+ * cluster): the 15 formerly-appended bound rows and the ten
+ * unbound bodies (MQTTAsyncUtils cluster @0x3822b0..0x385af0
+ * incl. cmpkeys/randomJitter/unpersist*; TreeRemoveKey
+ * @0x39759c with the Tree.c block) were interleaved by VA in
+ * the 2026-12-15 consolidation; no body moved files, so no
+ * toml rebind is needed and no anchor changed.
  * Order does not affect per-function codegen (each anchor compiles
- * standalone at its recorded cflags); verified 43/43 bound
- * unchanged, 10 unbound anchors SKIP as above.
+ * standalone at its recorded cflags); verified 45/45 sized
+ * anchors unchanged, 10 unbound anchors SKIP as above.
  * Consolidation review 2026-12-14 (STT_FILE + .symtab, rebrew
  * 6.154.0): companion fragments stay split, not merged here --
  * lib_batch7_paho_mqtt.c (21 anchors: 13 bound rows + 8 unbound
@@ -123,7 +127,8 @@
  * keeping its -O2 -fPIC rows distinct from this TU's 26 plain -O2
  * rows; the fragment files are outside this lane's writable scope
  * and cannot be deleted here, so no definition is duplicated.
- * This TU verified unchanged: 43/43 bound (35 EXACT + 8 RELOC);
+ * This TU verified unchanged: 45/45 sized anchors (35 EXACT +
+ * 10 RELOC incl. sourceless cmpkeys/randomJitter);
  * 10 unbound anchors below SKIP full-file (no SIZE). */
 
 /* Layouts are upstream paho-mqtt-c 1.3.13 (third_party/paho.mqtt.c/src)
@@ -383,6 +388,348 @@ int cmdMessageIDCompare(void *a, void *b)
     MQTTQueuedCommand *cmd = (MQTTQueuedCommand *)a;
     return cmd->command.token == *(int *)b;
 }
+
+#define MQTT_PACKET_PUBLISH 3
+#define MQTT_PACKET_SUBSCRIBE 8
+#define MQTT_PACKET_UNSUBSCRIBE 10
+#define MQTT_PACKET_DISCONNECT 14
+#define MQTTVERSION_5_VALUE 5
+#define MQTTASYNC_SUCCESS_VALUE 0
+#define MQTTASYNC_FAILURE_VALUE -1
+#define PAHO_MEMORY_ERROR_VALUE -99
+extern void *TreeRemoveKeyIndex(Tree *aTree, void *key, int index);
+extern void StackTrace_entry(const char *name, int line, int level);
+extern void StackTrace_exit(const char *name, int line, void *rc, int level);
+extern void myfree(char *file, int line, void *p);
+extern void *mymalloc(char *file, int line, size_t size);
+extern void MQTTProperties_free(MQTTPropertiesObj *props);
+extern MQTTPropertiesObj MQTTProperties_copy(const MQTTPropertiesObj *props);
+extern ListElement *ListFindItem(List *aList, void *data, int (*compare)(void *, void *));
+/* Forward decls: definitions below at their VA anchors; the
+ * VA-ordered cluster above them (writeContinue/emptyMessageQueue/
+ * NULLPublish*) calls both. Attribute-free decls emit no code. */
+extern struct timeval MQTTTime_now(void);
+extern ListElement *ListNextElement(List *aList, ListElement **pos);
+extern void ListEmpty(List *aList);
+extern int MQTTAsync_addCommand(MQTTQueuedCommand *command, int command_size);
+extern List *MQTTAsync_handles;
+extern List *MQTTAsync_commands;
+static int retryLoopIntervalms = 5000;
+typedef struct {
+    void *msg;
+    char *topicName;
+    int topicLen;
+    unsigned int seqno;
+} QEntryObj;
+typedef struct {
+    char *serverURI;
+    int ssl;
+    int websocket;
+    ClientsObj *c;
+    uint8_t opaque1[0xE4 - 16];
+    List *responses;
+    uint8_t opaque2[0xF4 - 0xE8];
+    int shouldBeConnected;
+} MQTTAsyncsFull;
+typedef struct {
+    char struct_id[4];
+    int struct_version;
+    int timeout;
+    void *onSuccess;
+    void *onFailure;
+    void *context;
+    MQTTPropertiesObj properties;
+    int reasonCode;
+    void *onSuccess5;
+    void *onFailure5;
+} DisconnectOptionsObj;
+_Static_assert(offsetof(MQTTAsyncsFull, responses) == 0xE4, "responses off");
+_Static_assert(offsetof(MQTTAsyncsFull, shouldBeConnected) == 0xF4, "shouldBeConnected off");
+_Static_assert(offsetof(DisconnectOptionsObj, properties) == 24, "props off");
+_Static_assert(offsetof(DisconnectOptionsObj, onSuccess5) == 44, "onSuccess5 off");
+_Static_assert(offsetof(DisconnectOptionsObj, onFailure5) == 48, "onFailure5 off");
+
+// ADDRESS: FIRMWAREEXE 0x003822b0
+static void __attribute__((used)) MQTTAsync_freeCommand1(MQTTQueuedCommand *command)
+{
+    if (command->command.type == MQTT_PACKET_SUBSCRIBE) {
+        int i;
+        for (i = 0; i < command->command.details.sub.count; i++)
+            myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsyncUtils.c", 1025, command->command.details.sub.topics[i]);
+        myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsyncUtils.c", 1027, command->command.details.sub.topics);
+        command->command.details.sub.topics = NULL;
+        myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsyncUtils.c", 1029, command->command.details.sub.qoss);
+        command->command.details.sub.qoss = NULL;
+    } else if (command->command.type == MQTT_PACKET_UNSUBSCRIBE) {
+        int i;
+        for (i = 0; i < command->command.details.unsub.count; i++)
+            myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsyncUtils.c", 1037, command->command.details.unsub.topics[i]);
+        myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsyncUtils.c", 1039, command->command.details.unsub.topics);
+        command->command.details.unsub.topics = NULL;
+    } else if (command->command.type == MQTT_PACKET_PUBLISH) {
+        if (command->command.details.pub.destinationName)
+            myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsyncUtils.c", 1046, command->command.details.pub.destinationName);
+        command->command.details.pub.destinationName = NULL;
+        if (command->command.details.pub.payload)
+            myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsyncUtils.c", 1049, command->command.details.pub.payload);
+        command->command.details.pub.payload = NULL;
+    }
+    MQTTProperties_free(&command->command.properties);
+    if (command->not_restored && command->key)
+        myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsyncUtils.c", 1054, command->key);
+}
+
+/* Toml-bound LIBRARY (sourceless match-lib row, sized):
+ * upstream MQTTAsyncUtils.c:609 cmpkeys, persistence qsort
+ * comparator. Stock 62 B RELOC at plain -O2. */
+// ADDRESS: FIRMWAREEXE 0x00382704
+static int __attribute__((used)) cmpkeys(const void *p1, const void *p2)
+{
+    int key1 = atoi(strchr(*(char *const *)p1, '-') + 1);
+    int key2 = atoi(strchr(*(char *const *)p2, '-') + 1);
+    return (key1 == key2) ? 0 : ((key1 < key2) ? -1 : 1);
+}
+
+/* Persistence store vtable (MQTTClientPersistence.h): premove at
+ * +20, pkeys at +24 (confirmed by blx sites in both bodies). */
+typedef struct {
+    void *context;
+    void *popen_fn;
+    void *pclose_fn;
+    void *pput_fn;
+    void *pget_fn;
+    int (*premove)(void *handle, char *key);
+    int (*pkeys)(void *handle, char ***keys, int *nkeys);
+    void *pclear_fn;
+    void *pcontainskey_fn;
+} PersistenceObj;
+extern void Log(int level, int loglevel, const char *fmt, ...);
+
+/* Stock isra clone: call sites pass &qcmd->client (qcmd+80) and
+ * &qcmd->seqno (qcmd+84) after IPC splitting of the upstream
+ * MQTTAsync_unpersistCommand(MQTTAsync_queuedCommand*) body. */
+_Static_assert(offsetof(ClientsObj, phandle) == 124, "phandle off");
+_Static_assert(offsetof(ClientsObj, persistence) == 128, "persistence off");
+_Static_assert(offsetof(PersistenceObj, premove) == 20, "premove off");
+_Static_assert(offsetof(PersistenceObj, pkeys) == 24, "pkeys off");
+
+// ADDRESS: FIRMWAREEXE 0x00382744
+static int __attribute__((used)) MQTTAsync_unpersistCommand_isra(void *clientp_, void *seqno_)
+{
+    int rc = 0;
+    char key[11];
+    int chars = 0;
+    void **clientp = (void **)clientp_;
+    unsigned int *seqno = (unsigned int *)seqno_;
+    StackTrace_entry(__func__, 232, 3);
+    if (((MQTTAsyncsObj *)*clientp)->c->MQTTVersion >= 5)
+        chars = snprintf(key, sizeof(key), "%s%u", "c5-", *seqno);
+    else
+        chars = snprintf(key, sizeof(key), "%s%u", "c-", *seqno);
+    if (chars >= sizeof(key))
+    {
+        rc = -2;
+        Log(5, 0, "Error writing %d chars with snprintf", chars);
+    }
+    else if ((rc = ((PersistenceObj *)(((MQTTAsyncsObj *)*clientp)->c)->persistence)->premove(((MQTTAsyncsObj *)*clientp)->c->phandle, key)) != 0)
+        Log(5, 0, "Error %d removing command from persistence", rc);
+    StackTrace_exit(__func__, 244, &rc, 3);
+    return rc;
+}
+
+/* Toml-bound LIBRARY (sourceless match-lib row, sized):
+ * upstream MQTTAsyncUtils.c:119 MQTTAsync_randomJitter.
+ * Stock 116 B RELOC at plain -O2; min/max per
+ * upstream MQTTAsyncUtils.c:100 / Socket.h:91. */
+#define PAHO_MIN(a, b) (((a) < (b)) ? (a) : (b))
+#define PAHO_MAX(a, b) (((a) > (b)) ? (a) : (b))
+// ADDRESS: FIRMWAREEXE 0x00382934
+int MQTTAsync_randomJitter(int currentIntervalBase, int minInterval, int maxInterval)
+{
+    const int max_sleep = (int)(PAHO_MIN(maxInterval, currentIntervalBase) * 1.2);
+    const int min_sleep = (int)(PAHO_MAX(minInterval, currentIntervalBase) / 1.2);
+    if (min_sleep >= max_sleep)
+    {
+        return min_sleep;
+    }
+    {
+        int r;
+        int range = max_sleep - min_sleep + 1;
+        const int buckets = RAND_MAX / range;
+        const int limit = buckets * range;
+        do
+        {
+            r = rand();
+        } while (r >= limit);
+        {
+            const int randResult = r / buckets;
+            return min_sleep + randResult;
+        }
+    }
+}
+#undef PAHO_MIN
+#undef PAHO_MAX
+
+// ADDRESS: FIRMWAREEXE 0x00382de0
+int MQTTAsync_unpersistCommandsAndMessages(ClientsObj *c)
+{
+    int rc = 0;
+    char **msgkeys;
+    int nkeys;
+    int i = 0;
+    int messages_deleted = 0;
+    StackTrace_entry(__func__, 695, 3);
+    if (c->persistence && (rc = ((PersistenceObj *)c->persistence)->pkeys(c->phandle, &msgkeys, &nkeys)) == 0)
+    {
+        while (rc == 0 && i < nkeys)
+        {
+            if (strncmp(msgkeys[i], "c-", strlen("c-")) == 0 ||
+                strncmp(msgkeys[i], "c5-", strlen("c5-")) == 0 ||
+                strncmp(msgkeys[i], "q-", strlen("q-")) == 0 ||
+                strncmp(msgkeys[i], "q5-", strlen("q5-")) == 0)
+            {
+                if ((rc = ((PersistenceObj *)c->persistence)->premove(c->phandle, msgkeys[i])) == 0)
+                    messages_deleted++;
+                else
+                    Log(5, 0, "Error %d removing queued message from persistence", rc);
+            }
+            if (msgkeys[i])
+                myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsyncUtils.c", 711, msgkeys[i]);
+            i++;
+        }
+        if (msgkeys != NULL)
+            myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsyncUtils.c", 715, msgkeys);
+    }
+    Log(3, -1, "%d queued messages deleted for client %s", messages_deleted, c->clientID);
+    StackTrace_exit(__func__, 718, &rc, 3);
+    return rc;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0038363c
+void MQTTAsync_writeContinue(int socket)
+{
+    ListElement *found = ListFindItem(MQTTAsync_handles, &socket, clientSockCompare);
+    if (found != NULL) {
+        MQTTAsyncsObj *m = (MQTTAsyncsObj *)(found->content);
+        m->c->net.lastSent = MQTTTime_now();
+    }
+}
+
+// Plain -O2 pools __func__ via movw/movt here (144B); stock pools
+// it via ldr (136B), reproduced with per-function -fno-merge-constants
+// -ffunction-sections at verify time (same mechanism as
+// MQTTAsync_sleep in lib_batch7_paho_mqtt.c). Payload is
+// MQTTPersistence_message.payload at msg+12 (index 3).
+// ADDRESS: FIRMWAREEXE 0x0038396c
+void MQTTAsync_emptyMessageQueue(ClientsObj *client)
+{
+    StackTrace_entry(__func__, 1841, 3);
+    if (client->messageQueue->count > 0) {
+        ListElement *current = NULL;
+        while (ListNextElement(client->messageQueue, &current)) {
+            QEntryObj *qe = (QEntryObj *)(current->content);
+            myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsyncUtils.c", 1849, qe->topicName);
+            myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsyncUtils.c", 1850, ((void **)qe->msg)[3]);
+            myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsyncUtils.c", 1851, qe->msg);
+        }
+        ListEmpty(client->messageQueue);
+    }
+    StackTrace_exit(__func__, 1855, NULL, 3);
+}
+
+// ADDRESS: FIRMWAREEXE 0x003857f8
+void MQTTAsync_NULLPublishResponses(void *m_)
+{
+    MQTTAsyncsFull *m = (MQTTAsyncsFull *)m_;
+    StackTrace_entry(__func__, 2458, 3);
+    if (m->responses) {
+        ListElement *cur_response = NULL;
+        while (ListNextElement(m->responses, &cur_response)) {
+            MQTTQueuedCommand *command = (MQTTQueuedCommand *)(cur_response->content);
+            if (command->command.type == MQTT_PACKET_PUBLISH) {
+                command->command.details.pub.destinationName = NULL;
+                command->command.details.pub.payload = NULL;
+            }
+        }
+    }
+    StackTrace_exit(__func__, 2474, NULL, 3);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00385850
+void MQTTAsync_NULLPublishCommands(void *m)
+{
+    ListElement *current = NULL;
+    ListElement *next = NULL;
+    StackTrace_entry(__func__, 2489, 3);
+    current = ListNextElement(MQTTAsync_commands, &next);
+    ListNextElement(MQTTAsync_commands, &next);
+    while (current) {
+        MQTTQueuedCommand *command = (MQTTQueuedCommand *)(current->content);
+        if (command->client == m && command->command.type == MQTT_PACKET_PUBLISH) {
+            command->command.details.pub.destinationName = NULL;
+            command->command.details.pub.payload = NULL;
+        }
+        current = next;
+        ListNextElement(MQTTAsync_commands, &next);
+    }
+    StackTrace_exit(__func__, 2505, NULL, 3);
+}
+
+// ADDRESS: FIRMWAREEXE 0x00385ab4
+void setRetryLoopInterval(int keepalive)
+{
+    retryLoopIntervalms = (keepalive * 1000) / 10;
+    if (retryLoopIntervalms < 100)
+        retryLoopIntervalms = 100;
+    else if (retryLoopIntervalms > 5000)
+        retryLoopIntervalms = 5000;
+}
+
+// ADDRESS: FIRMWAREEXE 0x00385af0
+int MQTTAsync_disconnect1(void *handle, const DisconnectOptionsObj *options, int internal)
+{
+    MQTTAsyncsFull *m = (MQTTAsyncsFull *)handle;
+    int rc = MQTTASYNC_SUCCESS_VALUE;
+    MQTTQueuedCommand *dis;
+    StackTrace_entry(__func__, 2654, 3);
+    if (m == NULL || m->c == NULL) {
+        rc = MQTTASYNC_FAILURE_VALUE;
+        goto exit;
+    }
+    if (!internal)
+        m->shouldBeConnected = 0;
+    if (m->c->connected == 0) {
+        rc = -3;
+        goto exit;
+    }
+    if ((dis = (MQTTQueuedCommand *)mymalloc("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsyncUtils.c", 2669, sizeof(MQTTQueuedCommand))) == NULL) {
+        rc = PAHO_MEMORY_ERROR_VALUE;
+        goto exit;
+    }
+    memset(dis, 0, sizeof(MQTTQueuedCommand));
+    dis->client = m;
+    if (options) {
+        dis->command.onSuccess = options->onSuccess;
+        dis->command.onFailure = options->onFailure;
+        dis->command.onSuccess5 = options->onSuccess5;
+        dis->command.onFailure5 = options->onFailure5;
+        dis->command.context = options->context;
+        dis->command.details.dis.timeout = options->timeout;
+        if (m->c->MQTTVersion >= MQTTVERSION_5_VALUE && options->struct_version >= 1) {
+            dis->command.properties = MQTTProperties_copy(&options->properties);
+            dis->command.details.dis.reasonCode = options->reasonCode;
+        }
+    }
+    dis->command.type = MQTT_PACKET_DISCONNECT;
+    dis->command.details.dis.internal = internal;
+    /* Stock passes sizeof(dis)==4 (pointer), not 96, @0x385bb2:
+     * upstream MQTTAsyncUtils.c bug reproduced verbatim. */
+    rc = MQTTAsync_addCommand(dis, (int)sizeof(dis));
+exit:
+    StackTrace_exit(__func__, 2695, &rc, 3);
+    return rc;
+}
+
 
 // ADDRESS: FIRMWAREEXE 0x00386c1c
 struct timeval MQTTTime_start_clock(void)
@@ -800,208 +1147,6 @@ Node *TreeNextElement(Tree *aTree, Node *curnode)
     return curnode;
 }
 
-#define MQTT_PACKET_PUBLISH 3
-#define MQTT_PACKET_SUBSCRIBE 8
-#define MQTT_PACKET_UNSUBSCRIBE 10
-#define MQTT_PACKET_DISCONNECT 14
-#define MQTTVERSION_5_VALUE 5
-#define MQTTASYNC_SUCCESS_VALUE 0
-#define MQTTASYNC_FAILURE_VALUE -1
-#define PAHO_MEMORY_ERROR_VALUE -99
-extern void *TreeRemoveKeyIndex(Tree *aTree, void *key, int index);
-extern void StackTrace_entry(const char *name, int line, int level);
-extern void StackTrace_exit(const char *name, int line, void *rc, int level);
-extern void myfree(char *file, int line, void *p);
-extern void *mymalloc(char *file, int line, size_t size);
-extern void MQTTProperties_free(MQTTPropertiesObj *props);
-extern MQTTPropertiesObj MQTTProperties_copy(const MQTTPropertiesObj *props);
-extern ListElement *ListFindItem(List *aList, void *data, int (*compare)(void *, void *));
-extern void ListEmpty(List *aList);
-extern int MQTTAsync_addCommand(MQTTQueuedCommand *command, int command_size);
-extern List *MQTTAsync_handles;
-extern List *MQTTAsync_commands;
-static int retryLoopIntervalms = 5000;
-typedef struct {
-    void *msg;
-    char *topicName;
-    int topicLen;
-    unsigned int seqno;
-} QEntryObj;
-typedef struct {
-    char *serverURI;
-    int ssl;
-    int websocket;
-    ClientsObj *c;
-    uint8_t opaque1[0xE4 - 16];
-    List *responses;
-    uint8_t opaque2[0xF4 - 0xE8];
-    int shouldBeConnected;
-} MQTTAsyncsFull;
-typedef struct {
-    char struct_id[4];
-    int struct_version;
-    int timeout;
-    void *onSuccess;
-    void *onFailure;
-    void *context;
-    MQTTPropertiesObj properties;
-    int reasonCode;
-    void *onSuccess5;
-    void *onFailure5;
-} DisconnectOptionsObj;
-_Static_assert(offsetof(MQTTAsyncsFull, responses) == 0xE4, "responses off");
-_Static_assert(offsetof(MQTTAsyncsFull, shouldBeConnected) == 0xF4, "shouldBeConnected off");
-_Static_assert(offsetof(DisconnectOptionsObj, properties) == 24, "props off");
-_Static_assert(offsetof(DisconnectOptionsObj, onSuccess5) == 44, "onSuccess5 off");
-_Static_assert(offsetof(DisconnectOptionsObj, onFailure5) == 48, "onFailure5 off");
-// ADDRESS: FIRMWAREEXE 0x003822b0
-static void __attribute__((used)) MQTTAsync_freeCommand1(MQTTQueuedCommand *command)
-{
-    if (command->command.type == MQTT_PACKET_SUBSCRIBE) {
-        int i;
-        for (i = 0; i < command->command.details.sub.count; i++)
-            myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsyncUtils.c", 1025, command->command.details.sub.topics[i]);
-        myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsyncUtils.c", 1027, command->command.details.sub.topics);
-        command->command.details.sub.topics = NULL;
-        myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsyncUtils.c", 1029, command->command.details.sub.qoss);
-        command->command.details.sub.qoss = NULL;
-    } else if (command->command.type == MQTT_PACKET_UNSUBSCRIBE) {
-        int i;
-        for (i = 0; i < command->command.details.unsub.count; i++)
-            myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsyncUtils.c", 1037, command->command.details.unsub.topics[i]);
-        myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsyncUtils.c", 1039, command->command.details.unsub.topics);
-        command->command.details.unsub.topics = NULL;
-    } else if (command->command.type == MQTT_PACKET_PUBLISH) {
-        if (command->command.details.pub.destinationName)
-            myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsyncUtils.c", 1046, command->command.details.pub.destinationName);
-        command->command.details.pub.destinationName = NULL;
-        if (command->command.details.pub.payload)
-            myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsyncUtils.c", 1049, command->command.details.pub.payload);
-        command->command.details.pub.payload = NULL;
-    }
-    MQTTProperties_free(&command->command.properties);
-    if (command->not_restored && command->key)
-        myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsyncUtils.c", 1054, command->key);
-}
-// ADDRESS: FIRMWAREEXE 0x0038363c
-void MQTTAsync_writeContinue(int socket)
-{
-    ListElement *found = ListFindItem(MQTTAsync_handles, &socket, clientSockCompare);
-    if (found != NULL) {
-        MQTTAsyncsObj *m = (MQTTAsyncsObj *)(found->content);
-        m->c->net.lastSent = MQTTTime_now();
-    }
-}
-// Plain -O2 pools __func__ via movw/movt here (144B); stock pools
-// it via ldr (136B), reproduced with per-function -fno-merge-constants
-// -ffunction-sections at verify time (same mechanism as
-// MQTTAsync_sleep in lib_batch7_paho_mqtt.c). Payload is
-// MQTTPersistence_message.payload at msg+12 (index 3).
-// ADDRESS: FIRMWAREEXE 0x0038396c
-void MQTTAsync_emptyMessageQueue(ClientsObj *client)
-{
-    StackTrace_entry(__func__, 1841, 3);
-    if (client->messageQueue->count > 0) {
-        ListElement *current = NULL;
-        while (ListNextElement(client->messageQueue, &current)) {
-            QEntryObj *qe = (QEntryObj *)(current->content);
-            myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsyncUtils.c", 1849, qe->topicName);
-            myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsyncUtils.c", 1850, ((void **)qe->msg)[3]);
-            myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsyncUtils.c", 1851, qe->msg);
-        }
-        ListEmpty(client->messageQueue);
-    }
-    StackTrace_exit(__func__, 1855, NULL, 3);
-}
-// ADDRESS: FIRMWAREEXE 0x003857f8
-void MQTTAsync_NULLPublishResponses(void *m_)
-{
-    MQTTAsyncsFull *m = (MQTTAsyncsFull *)m_;
-    StackTrace_entry(__func__, 2458, 3);
-    if (m->responses) {
-        ListElement *cur_response = NULL;
-        while (ListNextElement(m->responses, &cur_response)) {
-            MQTTQueuedCommand *command = (MQTTQueuedCommand *)(cur_response->content);
-            if (command->command.type == MQTT_PACKET_PUBLISH) {
-                command->command.details.pub.destinationName = NULL;
-                command->command.details.pub.payload = NULL;
-            }
-        }
-    }
-    StackTrace_exit(__func__, 2474, NULL, 3);
-}
-// ADDRESS: FIRMWAREEXE 0x00385850
-void MQTTAsync_NULLPublishCommands(void *m)
-{
-    ListElement *current = NULL;
-    ListElement *next = NULL;
-    StackTrace_entry(__func__, 2489, 3);
-    current = ListNextElement(MQTTAsync_commands, &next);
-    ListNextElement(MQTTAsync_commands, &next);
-    while (current) {
-        MQTTQueuedCommand *command = (MQTTQueuedCommand *)(current->content);
-        if (command->client == m && command->command.type == MQTT_PACKET_PUBLISH) {
-            command->command.details.pub.destinationName = NULL;
-            command->command.details.pub.payload = NULL;
-        }
-        current = next;
-        ListNextElement(MQTTAsync_commands, &next);
-    }
-    StackTrace_exit(__func__, 2505, NULL, 3);
-}
-// ADDRESS: FIRMWAREEXE 0x00385ab4
-void setRetryLoopInterval(int keepalive)
-{
-    retryLoopIntervalms = (keepalive * 1000) / 10;
-    if (retryLoopIntervalms < 100)
-        retryLoopIntervalms = 100;
-    else if (retryLoopIntervalms > 5000)
-        retryLoopIntervalms = 5000;
-}
-// ADDRESS: FIRMWAREEXE 0x00385af0
-int MQTTAsync_disconnect1(void *handle, const DisconnectOptionsObj *options, int internal)
-{
-    MQTTAsyncsFull *m = (MQTTAsyncsFull *)handle;
-    int rc = MQTTASYNC_SUCCESS_VALUE;
-    MQTTQueuedCommand *dis;
-    StackTrace_entry(__func__, 2654, 3);
-    if (m == NULL || m->c == NULL) {
-        rc = MQTTASYNC_FAILURE_VALUE;
-        goto exit;
-    }
-    if (!internal)
-        m->shouldBeConnected = 0;
-    if (m->c->connected == 0) {
-        rc = -3;
-        goto exit;
-    }
-    if ((dis = (MQTTQueuedCommand *)mymalloc("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsyncUtils.c", 2669, sizeof(MQTTQueuedCommand))) == NULL) {
-        rc = PAHO_MEMORY_ERROR_VALUE;
-        goto exit;
-    }
-    memset(dis, 0, sizeof(MQTTQueuedCommand));
-    dis->client = m;
-    if (options) {
-        dis->command.onSuccess = options->onSuccess;
-        dis->command.onFailure = options->onFailure;
-        dis->command.onSuccess5 = options->onSuccess5;
-        dis->command.onFailure5 = options->onFailure5;
-        dis->command.context = options->context;
-        dis->command.details.dis.timeout = options->timeout;
-        if (m->c->MQTTVersion >= MQTTVERSION_5_VALUE && options->struct_version >= 1) {
-            dis->command.properties = MQTTProperties_copy(&options->properties);
-            dis->command.details.dis.reasonCode = options->reasonCode;
-        }
-    }
-    dis->command.type = MQTT_PACKET_DISCONNECT;
-    dis->command.details.dis.internal = internal;
-    /* Stock passes sizeof(dis)==4 (pointer), not 96, @0x385bb2:
-     * upstream MQTTAsyncUtils.c bug reproduced verbatim. */
-    rc = MQTTAsync_addCommand(dis, (int)sizeof(dis));
-exit:
-    StackTrace_exit(__func__, 2695, &rc, 3);
-    return rc;
-}
 // Unbound anchor: stock 4B is the linker-relaxed tail branch;
 // object is 6B (movs r2,#0; b.w), so size-verifying it here
 // would SIZE_MISMATCH. Needs a RELOC rebind, not a hand row.
@@ -1010,129 +1155,3 @@ void *TreeRemoveKey(Tree *aTree, void *key)
 {
     return TreeRemoveKeyIndex(aTree, key, 0);
 }
-
-/* Persistence store vtable (MQTTClientPersistence.h): premove at
- * +20, pkeys at +24 (confirmed by blx sites in both bodies). */
-typedef struct {
-    void *context;
-    void *popen_fn;
-    void *pclose_fn;
-    void *pput_fn;
-    void *pget_fn;
-    int (*premove)(void *handle, char *key);
-    int (*pkeys)(void *handle, char ***keys, int *nkeys);
-    void *pclear_fn;
-    void *pcontainskey_fn;
-} PersistenceObj;
-extern void Log(int level, int loglevel, const char *fmt, ...);
-
-/* Stock isra clone: call sites pass &qcmd->client (qcmd+80) and
- * &qcmd->seqno (qcmd+84) after IPC splitting of the upstream
- * MQTTAsync_unpersistCommand(MQTTAsync_queuedCommand*) body. */
-_Static_assert(offsetof(ClientsObj, phandle) == 124, "phandle off");
-_Static_assert(offsetof(ClientsObj, persistence) == 128, "persistence off");
-_Static_assert(offsetof(PersistenceObj, premove) == 20, "premove off");
-_Static_assert(offsetof(PersistenceObj, pkeys) == 24, "pkeys off");
-
-// ADDRESS: FIRMWAREEXE 0x00382744
-static int __attribute__((used)) MQTTAsync_unpersistCommand_isra(void *clientp_, void *seqno_)
-{
-    int rc = 0;
-    char key[11];
-    int chars = 0;
-    void **clientp = (void **)clientp_;
-    unsigned int *seqno = (unsigned int *)seqno_;
-    StackTrace_entry(__func__, 232, 3);
-    if (((MQTTAsyncsObj *)*clientp)->c->MQTTVersion >= 5)
-        chars = snprintf(key, sizeof(key), "%s%u", "c5-", *seqno);
-    else
-        chars = snprintf(key, sizeof(key), "%s%u", "c-", *seqno);
-    if (chars >= sizeof(key))
-    {
-        rc = -2;
-        Log(5, 0, "Error writing %d chars with snprintf", chars);
-    }
-    else if ((rc = ((PersistenceObj *)(((MQTTAsyncsObj *)*clientp)->c)->persistence)->premove(((MQTTAsyncsObj *)*clientp)->c->phandle, key)) != 0)
-        Log(5, 0, "Error %d removing command from persistence", rc);
-    StackTrace_exit(__func__, 244, &rc, 3);
-    return rc;
-}
-
-// ADDRESS: FIRMWAREEXE 0x00382de0
-int MQTTAsync_unpersistCommandsAndMessages(ClientsObj *c)
-{
-    int rc = 0;
-    char **msgkeys;
-    int nkeys;
-    int i = 0;
-    int messages_deleted = 0;
-    StackTrace_entry(__func__, 695, 3);
-    if (c->persistence && (rc = ((PersistenceObj *)c->persistence)->pkeys(c->phandle, &msgkeys, &nkeys)) == 0)
-    {
-        while (rc == 0 && i < nkeys)
-        {
-            if (strncmp(msgkeys[i], "c-", strlen("c-")) == 0 ||
-                strncmp(msgkeys[i], "c5-", strlen("c5-")) == 0 ||
-                strncmp(msgkeys[i], "q-", strlen("q-")) == 0 ||
-                strncmp(msgkeys[i], "q5-", strlen("q5-")) == 0)
-            {
-                if ((rc = ((PersistenceObj *)c->persistence)->premove(c->phandle, msgkeys[i])) == 0)
-                    messages_deleted++;
-                else
-                    Log(5, 0, "Error %d removing queued message from persistence", rc);
-            }
-            if (msgkeys[i])
-                myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsyncUtils.c", 711, msgkeys[i]);
-            i++;
-        }
-        if (msgkeys != NULL)
-            myfree("/opt/mqtt/paho.mqtt.c-1.3.13/src/MQTTAsyncUtils.c", 715, msgkeys);
-    }
-    Log(3, -1, "%d queued messages deleted for client %s", messages_deleted, c->clientID);
-    StackTrace_exit(__func__, 718, &rc, 3);
-    return rc;
-}
-
-/* Toml-bound LIBRARY (sourceless match-lib row, sized):
- * upstream MQTTAsyncUtils.c:609 cmpkeys, persistence qsort
- * comparator. Stock 62 B RELOC at plain -O2. */
-// ADDRESS: FIRMWAREEXE 0x00382704
-static int __attribute__((used)) cmpkeys(const void *p1, const void *p2)
-{
-    int key1 = atoi(strchr(*(char *const *)p1, '-') + 1);
-    int key2 = atoi(strchr(*(char *const *)p2, '-') + 1);
-    return (key1 == key2) ? 0 : ((key1 < key2) ? -1 : 1);
-}
-
-/* Toml-bound LIBRARY (sourceless match-lib row, sized):
- * upstream MQTTAsyncUtils.c:119 MQTTAsync_randomJitter.
- * Stock 116 B RELOC at plain -O2; min/max per
- * upstream MQTTAsyncUtils.c:100 / Socket.h:91. */
-#define PAHO_MIN(a, b) (((a) < (b)) ? (a) : (b))
-#define PAHO_MAX(a, b) (((a) > (b)) ? (a) : (b))
-// ADDRESS: FIRMWAREEXE 0x00382934
-int MQTTAsync_randomJitter(int currentIntervalBase, int minInterval, int maxInterval)
-{
-    const int max_sleep = (int)(PAHO_MIN(maxInterval, currentIntervalBase) * 1.2);
-    const int min_sleep = (int)(PAHO_MAX(minInterval, currentIntervalBase) / 1.2);
-    if (min_sleep >= max_sleep)
-    {
-        return min_sleep;
-    }
-    {
-        int r;
-        int range = max_sleep - min_sleep + 1;
-        const int buckets = RAND_MAX / range;
-        const int limit = buckets * range;
-        do
-        {
-            r = rand();
-        } while (r >= limit);
-        {
-            const int randResult = r / buckets;
-            return min_sleep + randResult;
-        }
-    }
-}
-#undef PAHO_MIN
-#undef PAHO_MAX
