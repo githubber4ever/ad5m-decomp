@@ -1039,6 +1039,57 @@ def extract_classes(img: ELFImage, class_filter: str | None = None) -> list[CppC
     return sorted(classes.values(), key=lambda c: c.name)
 
 
+# Qt 4.8.6 module per Qt class (no QtGui/QTimer.h, QtGui/QProcess.h,
+# QtGui/QThread.h, QtGui/QSettings.h exist; QTcpSocket/QAbstractSocket
+# are QtNetwork). Only classes an RTTI base can name need entries;
+# unknown Q* fall back to QtGui (widget classes) -- still a real
+# staged header for every QMainWindow/QDialog/QWidget-derived base.
+_QT_MODULE: dict[str, str] = {
+    **{n: "QtCore" for n in (
+        "QObject", "QCoreApplication", "QTimer", "QProcess", "QThread",
+        "QSettings", "QDir", "QFile", "QFileInfo", "QIODevice", "QBuffer",
+        "QByteArray", "QString", "QStringList", "QList", "QMutex",
+        "QMutexLocker", "QSemaphore", "QWaitCondition", "QEventLoop",
+        "QAbstractItemModel", "QDate", "QDateTime", "QTime", "QUrl",
+        "QPluginLoader", "QLibrary", "QSocketNotifier", "QTranslator",
+        "QSignalMapper", "QFileSystemWatcher", "QRegExp", "QVariant",
+        "QObjectList",
+    )},
+    **{n: "QtNetwork" for n in (
+        "QTcpSocket", "QTcpServer", "QUdpSocket", "QAbstractSocket",
+        "QHostAddress", "QHostInfo", "QNetworkAccessManager",
+        "QNetworkRequest", "QNetworkReply", "QFtp", "QHttp", "QHttpHeader",
+        "QSslSocket", "QSslCertificate", "QSslKey", "QAuthenticator",
+        "QNetworkCookie", "QNetworkCookieJar", "QLocalSocket", "QLocalServer",
+    )},
+    **{n: "QtSql" for n in (
+        "QSqlDatabase", "QSqlQuery", "QSqlError", "QSqlDriver", "QSqlResult",
+    )},
+    **{n: "QtXml" for n in (
+        "QDomDocument", "QDomNode", "QDomElement", "QXmlReader", "QXmlStreamWriter",
+    )},
+    **{n: "QtGui" for n in (
+        "QWidget", "QDialog", "QMainWindow", "QFrame", "QLabel",
+        "QPushButton", "QToolButton", "QRadioButton", "QCheckBox",
+        "QLineEdit", "QTextEdit", "QPlainTextEdit", "QTableWidget",
+        "QTableWidgetItem", "QListWidget", "QComboBox", "QGroupBox",
+        "QStackedWidget", "QProgressBar", "QMovie", "QImage", "QPixmap",
+        "QGridLayout", "QHBoxLayout", "QVBoxLayout", "QLayout", "QMenu",
+        "QMenuBar", "QStatusBar", "QToolBar", "QScrollArea", "QSlider",
+        "QSpinBox", "QDateEdit", "QTimeEdit", "QDateTimeEdit", "QTabWidget",
+        "QTreeWidget", "QTreeWidgetItem", "QWizard", "QFileDialog",
+        "QMessageBox", "QErrorMessage", "QInputDialog", "QColorDialog",
+        "QFontDialog", "QProgressDialog", "QPrintDialog", "QSystemTrayIcon",
+        "QUndoStack", "QAbstractButton", "QAbstractSlider", "QAbstractScrollArea",
+        "QAbstractItemView", "QGraphicsView", "QGraphicsWidget",
+    )},
+}
+
+
+def qt_module_for(class_name: str) -> str:
+    return _QT_MODULE.get(class_name, "QtGui")
+
+
 def emit_class_headers(
     classes: list[CppClassInfo],
     out_dir: Path,
@@ -1090,13 +1141,20 @@ def emit_class_headers(
                 # spelled without their (often undeclared) primary
                 # template + args; keep them as a comment so the
                 # header still parses (evidence stays in JSON).
-                b_is_foreign_qualified = "::" in b.name and not b.name.startswith((cls.name.rpartition("::")[0] + "::") if "::" in cls.name else "\0")
+                # Sibling-qualified bases (ssio::message for
+                # ssio::object_message, mqtt::server_response) spell
+                # as the relative leaf inside the shared namespace;
+                # commenting them out dropped the inheritance.
+                b_ns, _, b_leaf = b.name.rpartition("::")
+                b_same_ns = bool(b_ns) and b_ns == namespaces
+                b_is_foreign_qualified = "::" in b.name and not b_same_ns and not b.name.startswith((cls.name.rpartition("::")[0] + "::") if "::" in cls.name else "\0")
+                b_spell = b_leaf if b_same_ns else b.name
                 if "<" in b.name or "(" in b.name or "{" in b.name or b_is_foreign_qualified:
                     base_comments.append(f"// base {b.name} at +0x{b.offset:x} ({'virtual ' if b.is_virtual else ''}{'public' if b.is_public else 'private'})")
                     continue
                 vis = "public" if b.is_public else "private"
                 virt = "virtual " if b.is_virtual else ""
-                parts.append(f"{virt}{vis} {b.name} /* +0x{b.offset:x} */")
+                parts.append(f"{virt}{vis} {b_spell} /* +0x{b.offset:x} */")
             base_clause = (" : " + ", ".join(parts)) if parts else ""
 
         # Indent body one level per enclosing namespace so closing
@@ -1106,8 +1164,10 @@ def emit_class_headers(
         indent = "    " * len(ns_parts)
         # Real Qt 4.8.6 headers (not hand-rolled stubs) for evidenced
         # Qt bases / Q_OBJECT classes: <QtCore/QObject> for QObject
-        # ancestry + QMetaObject, <QtGui/<Base>> for QWidget-derived
-        # bases. Verified against build/upstream-libs/qt-4.8.6/include.
+        # ancestry + QMetaObject, module header per base class
+        # (QTimer/QProcess/QThread live in QtCore, QTcpSocket in
+        # QtNetwork -- hardcoding QtGui broke those includes).
+        # Verified against build/upstream-libs/qt-4.8.6/include.
         qt_includes: list[str] = []
         qm_pre = qt_metas.get(cls.name)
         base_names = [b.name for b in cls.bases if "<" not in b.name and "(" not in b.name and "{" not in b.name and "::" not in b.name]
@@ -1116,7 +1176,7 @@ def emit_class_headers(
             qt_includes.append("#include <QtCore/QMetaObject>")
         for n in base_names:
             if n.startswith("Q") and n not in ("QObject",):
-                qt_includes.append(f"#include <QtGui/{n}>")
+                qt_includes.append(f"#include <{qt_module_for(n)}/{n}>")
         lines = [
             f"#ifndef {guard}",
             f"#define {guard}",
@@ -1134,40 +1194,40 @@ def emit_class_headers(
         qm = qt_metas.get(cls.name)
         if qm is not None:
             lines.append(
-                f"    // Q_OBJECT (Qt4 QMetaObject rev={qm.revision} @ 0x{qm.va:08x}, super={qm.super_class or '<root>'})"
+                f"{indent}    // Q_OBJECT (Qt4 QMetaObject rev={qm.revision} @ 0x{qm.va:08x}, super={qm.super_class or '<root>'})"
             )
             if qm.properties:
                 for prop in qm.properties:
-                    lines.append(f"    // Q_PROPERTY({prop.type_name} {prop.name})  /* flags=0x{prop.flags:x} */")
+                    lines.append(f"{indent}    // Q_PROPERTY({prop.type_name} {prop.name})  /* flags=0x{prop.flags:x} */")
             if qm.enums:
                 for en in qm.enums:
                     vals = ", ".join(f"{k} = {v}" for k, v in en.values)
-                    lines.append(f"    // enum {en.name} {{ {vals} }};")
-        lines.append("public:")
+                    lines.append(f"{indent}    // enum {en.name} {{ {vals} }};")
+        lines.append(f"{indent}public:")
         if qm is not None:
-            lines.append(f"    static const QMetaObject staticMetaObject; // @0x{qm.va:08x} 16B")
+            lines.append(f"{indent}    static const QMetaObject staticMetaObject; // @0x{qm.va:08x} 16B")
             sigs = [m for m in qm.methods if m.kind == "signal"]
             slots = [m for m in qm.methods if m.kind == "slot"]
             if sigs:
-                lines.append("    // --- Qt4 signals (staticMetaObject) ---")
+                lines.append(f"{indent}    // --- Qt4 signals (staticMetaObject) ---")
                 for s in sigs:
-                    lines.append(f"    //   signal: {s.signature}")
+                    lines.append(f"{indent}    //   signal: {s.signature}")
                 lines.append("")
             if slots:
-                lines.append("    // --- Qt4 slots (staticMetaObject) ---")
+                lines.append(f"{indent}    // --- Qt4 slots (staticMetaObject) ---")
                 for s in slots:
-                    lines.append(f"    //   slot:   {s.signature}")
+                    lines.append(f"{indent}    //   slot:   {s.signature}")
                 lines.append("")
         if cls.vtable_slots:
-            lines.append("    // --- Virtual table slots ---")
+            lines.append(f"{indent}    // --- Virtual table slots ---")
             for sl in cls.vtable_slots:
-                lines.append(f"    // slot[{sl.index:2d}] @ 0x{sl.target_va:08x}: {sl.demangled}")
+                lines.append(f"{indent}    // slot[{sl.index:2d}] @ 0x{sl.target_va:08x}: {sl.demangled}")
             lines.append("")
         if cls.methods:
-            lines.append("    // --- Discovered methods (.symtab) ---")
+            lines.append(f"{indent}    // --- Discovered methods (.symtab) ---")
             for va, sz, sym, dm in cls.methods:
-                lines.append(f"    // 0x{va:08x} ({sz} B) {sym}")
-                lines.append(f"    //   {dm};")
+                lines.append(f"{indent}    // 0x{va:08x} ({sz} B) {sym}")
+                lines.append(f"{indent}    //   {dm};")
         lines.append(f"{indent}}};")
         lines.extend(f"{'    ' * i}}} // namespace {ns}" for i, ns in enumerate(reversed(ns_parts), start=len(ns_parts) - 1))
         lines.extend(["", f"#endif // {guard}", ""])
@@ -1368,12 +1428,51 @@ def _die_str(die: Any, attr: str) -> str:
     return val.decode("utf-8", errors="replace") if isinstance(val, bytes) else str(val)
 
 
+def _die_ref_target(die: Any, attr: str, cu_dies: dict[int, Any]) -> Any | None:
+    a = die.attributes.get(attr)
+    if a is None:
+        return None
+    off = die.cu.cu_offset + a.value if a.form.startswith("DW_FORM_ref") and a.form != "DW_FORM_ref_addr" else a.value
+    return cu_dies.get(off)
+
+
+def _array_bound(array_die: Any, cu_dies: dict[int, Any]) -> str:
+    """Declarator suffix for a DWARF array type, e.g. ``[16]``.
+
+    ``DW_AT_upper_bound`` is inclusive (char[16] -> 15), ``DW_AT_count``
+    is already a length. An unbounded/flexible array has neither form
+    on the subrange in stock firmwareExe DWARF; keep ``[]`` only then
+    (valid solely as a trailing member -- emitter sizes it from the
+    struct byte_size/next offset). Multi-dimensional arrays keep every
+    bound, outermost first, matching C declarator order.
+    """
+    bounds: list[str] = []
+    for child in array_die.iter_children():
+        if child.tag != "DW_TAG_subrange_type":
+            continue
+        cnt = child.attributes.get("DW_AT_count")
+        if cnt is not None:
+            cnt_die = _die_ref_target(child, "DW_AT_count", cu_dies) if cnt.form.startswith("DW_FORM_ref") else None
+            const = _die_str(cnt_die, "DW_AT_const_value") if cnt_die is not None else ""
+            bounds.append(f"[{const or int(cnt.value)}]")
+            continue
+        ub = child.attributes.get("DW_AT_upper_bound")
+        if ub is not None:
+            if isinstance(ub.value, int):
+                bounds.append(f"[{ub.value + 1}]")
+            else:
+                ub_die = _die_ref_target(child, "DW_AT_upper_bound", cu_dies)
+                const = _die_str(ub_die, "DW_AT_const_value") if ub_die is not None else ""
+                bounds.append(f"[{int(const) + 1}]" if const.lstrip("-").isdigit() else "[]")
+            continue
+        bounds.append("[]")
+    return "".join(bounds) or "[]"
+
+
 def _resolve_dwarf_type(die: Any, cu_dies: dict[int, Any], depth: int = 0) -> str:
     if depth > 8 or "DW_AT_type" not in die.attributes:
         return "void"
-    ref_attr = die.attributes["DW_AT_type"]
-    target_off = die.cu.cu_offset + ref_attr.value if ref_attr.form.startswith("DW_FORM_ref") and ref_attr.form != "DW_FORM_ref_addr" else ref_attr.value
-    t_die = cu_dies.get(target_off)
+    t_die = _die_ref_target(die, "DW_AT_type", cu_dies)
     if t_die is None:
         return "uint32_t"
     tag = t_die.tag
@@ -1383,13 +1482,19 @@ def _resolve_dwarf_type(die: Any, cu_dies: dict[int, Any], depth: int = 0) -> st
     if tag == "DW_TAG_const_type":
         return f"const {_resolve_dwarf_type(t_die, cu_dies, depth + 1)}"
     if tag == "DW_TAG_array_type":
-        return f"{_resolve_dwarf_type(t_die, cu_dies, depth + 1)}[]"
+        return f"{_resolve_dwarf_type(t_die, cu_dies, depth + 1)}{_array_bound(t_die, cu_dies)}"
+    if tag == "DW_TAG_reference_type":
+        return f"{_resolve_dwarf_type(t_die, cu_dies, depth + 1)} &"
+    if tag == "DW_TAG_rvalue_reference_type":
+        return f"{_resolve_dwarf_type(t_die, cu_dies, depth + 1)} &&"
     if tag in ("DW_TAG_base_type", "DW_TAG_typedef"):
         return name or "int"
     if tag == "DW_TAG_structure_type":
         return f"struct {name}" if name else "struct <anon>"
     if tag == "DW_TAG_union_type":
         return f"union {name}" if name else "union <anon>"
+    if tag == "DW_TAG_class_type":
+        return name or "struct <anon>"
     if tag == "DW_TAG_enumeration_type":
         return f"enum {name}" if name else "enum <anon>"
     return name or "void"
@@ -1412,7 +1517,7 @@ def extract_dwarf(img: ELFImage) -> dict[str, Any]:
         cu_dies = {d.offset: d for d in cu.iter_DIEs()}
 
         for die in cu.iter_DIEs():
-            if die.tag == "DW_TAG_structure_type":
+            if die.tag in ("DW_TAG_structure_type", "DW_TAG_class_type", "DW_TAG_union_type"):
                 sname = _die_str(die, "DW_AT_name")
                 bsize = die.attributes.get("DW_AT_byte_size")
                 if not sname or bsize is None or sname in structs:
@@ -1421,7 +1526,12 @@ def extract_dwarf(img: ELFImage) -> dict[str, Any]:
                 for child in die.iter_children():
                     if child.tag != "DW_TAG_member":
                         continue
-                    fname = _die_str(child, "DW_AT_name") or "<anon>"
+                    # Artificial members (_vptr.*) are compiler-generated
+                    # vtable pointers, not source fields; spelling them
+                    # would poison a recovered layout with a fake name.
+                    if "DW_AT_artificial" in child.attributes:
+                        continue
+                    fname = _die_str(child, "DW_AT_name") or f"_anon_{len(ds.fields)}"
                     loc = child.attributes.get("DW_AT_data_member_location")
                     off = int(loc.value) if (loc is not None and isinstance(loc.value, int)) else 0
                     tname = _resolve_dwarf_type(child, cu_dies)
@@ -1447,19 +1557,106 @@ def extract_dwarf(img: ELFImage) -> dict[str, Any]:
     }
 
 
+_DWARF_IDENT_RX = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+
+
+def _dwarf_fwd_name(type_name: str) -> str | None:
+    """Bare tag a field type needs forward-declared, else None."""
+    t = type_name.strip()
+    if t.startswith("struct ") and _DWARF_IDENT_RX.match(t[7:].strip()):
+        return t[7:].strip()
+    if _DWARF_IDENT_RX.match(t):
+        return t
+    return None
+
+
 def emit_dwarf_header(dwarf_data: dict[str, Any], out_path: Path) -> None:
     lines = [
         "/* Auto-extracted DWARF struct definitions */",
         "#ifndef REBREW_DWARF_TYPES_H",
         "#define REBREW_DWARF_TYPES_H",
         "#include <stdint.h>",
+        "#include <stddef.h>",
         "",
     ]
-    for st in dwarf_data["structs"]:
+    structs = list(dwarf_data["structs"])
+    defined = {s.name for s in structs}
+    # Forward-declare every non-defined tag/typedef spelling a field
+    # references (e.g. QRcode*, QRecLevel) so the header compiles
+    # standalone; a by-value field of an unknown tag stays an error
+    # worth seeing rather than a silently invented layout.
+    fwd: set[tuple[str, str]] = set()
+    for st in structs:
+        for fld in st.fields:
+            base = re.sub(r"(\[\d*\]|\s*\*|\s*&|\s*&&)+$", "", fld.type_name).strip()
+            base = re.sub(r"^(const\s+)+", "", base)
+            if base.startswith("struct ") and _DWARF_IDENT_RX.match(base[7:].strip()):
+                tag = base[7:].strip()
+                if tag not in defined:
+                    fwd.add(("struct", tag))
+            elif _DWARF_IDENT_RX.match(base) and base not in defined and not base.startswith("__") and base not in {
+                "void", "char", "short", "int", "long", "float", "double", "size_t",
+                "int8_t", "int16_t", "int32_t", "int64_t", "uint8_t", "uint16_t",
+                "uint32_t", "uint64_t", "signed", "unsigned", "bool", "_Bool",
+            }:
+                fwd.add(("typedef", base))
+    for kind, tag in sorted(fwd):
+        lines.append(f"struct {tag};" if kind == "struct" else f"typedef int {tag};")
+    if fwd:
+        lines.append("")
+    # Emit defined structs dependency-first (by-value field tags
+    # before their users, e.g. timespec before stat/stat64) so no
+    # field names an incomplete type; pointer-only cycles keep
+    # sorted order via the fallback below.
+    by_tag = {s.name: s for s in structs}
+    ordered: list[Any] = []
+    seen_tags: set[str] = set()
+    visiting: set[str] = set()
+
+    def visit(st: Any) -> None:
+        if st.name in seen_tags or st.name in visiting:
+            return
+        visiting.add(st.name)
+        for fld in st.fields:
+            base = re.sub(r"(\[\d*\]|\s*\*|\s*&|\s*&&)+$", "", fld.type_name).strip()
+            base = re.sub(r"^(const\s+)+", "", base)
+            dep = base[7:].strip() if base.startswith("struct ") else base
+            if dep in by_tag and fld.type_name.rstrip().endswith(("*", "&")) is False and "[" not in fld.type_name:
+                visit(by_tag[dep])
+        visiting.discard(st.name)
+        seen_tags.add(st.name)
+        ordered.append(st)
+
+    for st in structs:
+        visit(st)
+    structs = ordered
+    for si, st in enumerate(structs):
         lines.append(f"/* sizeof(struct {st.name}) == {st.byte_size} (0x{st.byte_size:x}) */")
         lines.append(f"struct {st.name} {{")
-        for fld in st.fields:
-            lines.append(f"    /* +0x{fld.offset:02x} */ {fld.type_name} {fld.name};")
+        for fi, fld in enumerate(st.fields):
+            type_name, fname = fld.type_name, fld.name
+            if not _DWARF_IDENT_RX.match(fname):
+                fname = re.sub(r"[^A-Za-z0-9_]", "_", fname)
+            # Split trailing array declarators off the element type so
+            # the line spells ``elem name[N]`` (C declarator order),
+            # never ``elem[N] name``. Sized bounds come from DWARF;
+            # a boundless [] is sized from the next field offset /
+            # struct size when the element is single-byte.
+            arr_m = re.match(r"^(.*?)\s*((?:\[\d*\])+)$", type_name)
+            if arr_m:
+                elem, arr = arr_m.group(1).strip(), arr_m.group(2)
+                if arr == "[]":
+                    nxt = st.fields[fi + 1].offset if fi + 1 < len(st.fields) else st.byte_size
+                    span = nxt - fld.offset
+                    if elem in ("char", "unsigned char", "signed char", "uint8_t", "int8_t") and span > 0:
+                        arr = f"[{span}]"
+                lines.append(f"    /* +0x{fld.offset:02x} */ {elem} {fname}{arr};")
+                continue
+            if type_name == "union <anon>":
+                nxt = st.fields[fi + 1].offset if fi + 1 < len(st.fields) else st.byte_size
+                lines.append(f"    /* +0x{fld.offset:02x} */ unsigned char {fname}[{max(nxt - fld.offset, 0)}]; /* anon union storage */")
+                continue
+            lines.append(f"    /* +0x{fld.offset:02x} */ {type_name} {fname};")
         lines.append("};")
         lines.append("")
     lines.append("#endif /* REBREW_DWARF_TYPES_H */")

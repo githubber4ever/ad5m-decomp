@@ -332,7 +332,7 @@ def test_classes_qualified_namespace_and_lambda_skip(synthetic_elf: Path, tmp_pa
     assert "} // namespace WIFINAMESPACE" in wifi
     deep = (ns_dir / "A_B_Deep.h").read_text(encoding="utf-8")
     assert "namespace A {" in deep and "namespace B {" in deep
-    assert "class Deep : public A::B::Base" in deep
+    assert "class Deep : public Base" in deep
     assert list(ns_dir.glob("*lambda*")) == []
     assert list(ns_dir.glob("*streambuf*")) == []
 
@@ -355,6 +355,53 @@ def test_qt4_metaobject(synthetic_elf: Path) -> None:
     )
 
 
+def _load_tool_module():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("cpp_elf_import", TOOL)
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["cpp_elf_import"] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_qt_module_for_core_network_classes() -> None:
+    mod = _load_tool_module()
+    assert mod.qt_module_for("QTimer") == "QtCore"
+    assert mod.qt_module_for("QProcess") == "QtCore"
+    assert mod.qt_module_for("QThread") == "QtCore"
+    assert mod.qt_module_for("QTcpSocket") == "QtNetwork"
+    assert mod.qt_module_for("QMainWindow") == "QtGui"
+    assert mod.qt_module_for("QDialog") == "QtGui"
+    qt_root = REPO_ROOT / "build" / "upstream-libs" / "qt-4.8.6" / "include"
+    if qt_root.is_dir():
+        for name, module in mod._QT_MODULE.items():
+            assert (qt_root / module / name).is_file(), f"{module}/{name} missing"
+
+
+def test_sibling_base_and_namespace_indent(tmp_path: Path) -> None:
+    mod = _load_tool_module()
+    classes = [
+        mod.CppClassInfo(
+            name="ssio::object_message",
+            rtti_va=0x1000,
+            bases=[mod.BaseClassInfo(name="ssio::message", offset=0)],
+        ),
+        mod.CppClassInfo(
+            name="WIFINAMESPACE::Wifi",
+            rtti_va=0x2000,
+            bases=[mod.BaseClassInfo(name="QObject", offset=0)],
+        ),
+    ]
+    assert mod.emit_class_headers(classes, tmp_path) == 2
+    ssio = (tmp_path / "ssio_object_message.h").read_text(encoding="utf-8")
+    assert "class object_message : public message" in ssio
+    wifi = (tmp_path / "WIFINAMESPACE_Wifi.h").read_text(encoding="utf-8")
+    assert "    class Wifi : public QObject" in wifi
+    assert "\n    public:" in wifi
+    assert "\npublic:" not in wifi
+
+
 def test_dwarf_structs_and_header(synthetic_elf: Path, tmp_path: Path) -> None:
     out_h = tmp_path / "dwarf_types.h"
     res = _run_tool(
@@ -374,7 +421,15 @@ def test_dwarf_structs_and_header(synthetic_elf: Path, tmp_path: Path) -> None:
 
     header_text = out_h.read_text(encoding="utf-8")
     assert "struct SensorPacket" in header_text
-    assert "/* +0x08 */" in header_text
+    assert "uint16_t temp_c" in header_text
+    if shutil.which("g++") is not None:
+        probe = subprocess.run(
+            ["g++", "-std=gnu++11", "-fsyntax-only", "-x", "c++", str(out_h)],
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+        assert probe.returncode == 0, probe.stderr
 
 
 @pytest.mark.skipif(not FIRMWARE_EXE.is_file(), reason="stock firmwareExe not present")
