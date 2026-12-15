@@ -369,7 +369,11 @@ private:
     // Tail spelled as trivial bytes (not nested DynArray) per the
     // _stack rule above: no body in this TU accesses it.
     bool _elementJustOpened; // +0x04
-    uint8_t _stackBlob05[0x3c - 0x05]; // +0x05..0x3b (_stack DynArray<const char*,10> blob + align pad)
+    // Ctor @0x34d4be: DynArray<const char*,10> C1 on this+8, so
+    // _stack blob is +0x08..0x3b (52B: _mem/_pool[10]/_allocated/
+    // _size), preceded by align pad +0x05..0x07 (not +0x05).
+    uint8_t pad05_[0x08 - 0x05]; // +0x05..0x07 (align _stack)
+    uint8_t _stack[0x3c - 0x08]; // +0x08..0x3b DynArray blob (52B)
     bool _firstElement;         // +0x3c
     uint8_t _pad3d[0x40 - 0x3d]; // +0x3d..0x3f (align _fp)
     FILE *_fp;                   // +0x40

@@ -93,6 +93,15 @@ public:
 
 class QWidget : public QObject {
 public:
+    // Canonical head per ff_batch9_moc03.cpp/ff_batch9_moc05.cpp
+    // (QPaintDevice secondary base 8B at +0x08 + QWidgetData* data
+    // at +0x10 -> QDialog head 0x14, Filament ui +0x14). Spelled as
+    // pad+data here (no secondary base/virtuals) so this stub's
+    // sizeof matches stock without emitting vtable thunks; bodies
+    // in this TU touch no members, so codegen is unchanged. Former
+    // empty QWidget put any ui member at +0x08, not stock +0x14.
+    unsigned char pad08_[0x10 - 0x08]; // +0x08..0x0f (QPaintDevice blob)
+    void *data;                  // +0x10 QWidgetData*
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 

@@ -287,7 +287,9 @@ public:
     // AckItem = the five std::string ackMsg args; request strings
     // from start() stores @0x1dada4). Flat 8B QObject head as above;
     // this TU defines only httpCmdThread (calls threadLoop), so
-    // codegen is unchanged and sizeof stays canonical (0x54).
+    // codegen is unchanged and sizeof stays canonical (0x58;
+    // m_net ends +0x54, rounded to 8-alignment from the u64
+    // members -- include/classes/HttpCmdManager.h assert).
     struct AckItem {
         std::string a;
         std::string b;
@@ -309,9 +311,14 @@ public:
     std::string m_authToken;            // +0x28 (start() arg2)
     std::string m_clientId;             // +0x2c (start() arg3)
     uint64_t m_cmdLastMsgId;            // +0x30 (start() 4th arg)
-    uint32_t m_u38;                     // +0x38
-    uint64_t m_u40;                     // +0x40
-    uint64_t m_u48;                     // +0x48
+    // Tail names per include/classes/HttpCmdManager.h / ctor
+    // @0x1d5a40 (str 3 @+0x38, strd 0 @+0x40/+0x48) and threadLoop
+    // @0x1dd80c (ldr +0x38 subs #1 cmp #600 @0x1dd966..0x1dd96a;
+    // ldrd/strd +0x40/+0x48 under m_mutex): u32 countdown/interval,
+    // two u64 idle timestamps. Former m_u38/m_u40/m_u48 unnamed.
+    uint32_t m_pollIntervalSec;         // +0x38 (ctor 3)
+    uint64_t m_lastPullMs;              // +0x40 (ldrd/strd @0x1ddc24)
+    uint64_t m_lastHeartbeatMs;         // +0x48 (ldrd @0x1dd938)
     class AppNetworkManager *m_net;     // +0x50 (canonical ff_batch10_net_cloud.cpp
                                         // HttpCmdManager::m_net, ctor new
                                         // AppNetworkManager(10) @0x1d5a40; typed
