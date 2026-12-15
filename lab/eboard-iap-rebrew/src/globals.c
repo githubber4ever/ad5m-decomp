@@ -49,6 +49,7 @@ char g_legacy_gcode_origin[72] =
     "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\tM117\n"
     "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\tG1 X0 Y0 Z0 F3000\n";
 char g_legacy_gcode_z70[13] = "G1 Z70 F400\n";
+/* 150B content + NUL + 1B pad: 151B would shift g_cmd_boot_flag to 0x200002b3. */
 char g_legacy_gcode_end[152] =
     "G90\nG28\nM132 X Y Z A B\n"
     "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\tG1 X0 Y25.5 Z20 F3000\n"

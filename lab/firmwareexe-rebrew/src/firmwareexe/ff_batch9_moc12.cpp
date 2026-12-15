@@ -242,7 +242,7 @@ public:
 };
 #if defined(FF_MOC12_REAL_QT)
 // Unanchored staged copy of moc_lcdProtect.cpp's qt_static_metacall
-// @0x0026e090 (14B): single private slot on_btnClose_clicked.
+// @0x0026e090 (10B per .symtab): single private slot on_btnClose_clicked.
 void LcdProtect::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     if (_c == QMetaObject::InvokeMetaMethod) {
