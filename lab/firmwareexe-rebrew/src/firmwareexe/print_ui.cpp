@@ -1,8 +1,14 @@
 // Consolidation re-verified 2026-12-15 (rebrew per-file
-// --no-promote: filamentTotalCount @0x00138228 is RELOC 296/296B
-// under plain -O2 here; prior SIZE_MISMATCH 310B note superseded);
-// and 0x0013b0bc is RELOC via explicit --va test,
-// skipped by file-level test for the stale toml row noted below):
+// --no-promote: 39 anchored rows RELOC, filamentTotalCount
+// @0x00138228 RELOC 296/296B under plain -O2 here, prior
+// SIZE_MISMATCH 310B note superseded; 0x0013b0bc RELOC 60/60B
+// via explicit --va/--symbol/--size test, skipped by file-level
+// test for the stale toml row noted below): TU already owns the
+// full plain- -O2 print.cpp anchored set plus banner-grouped
+// moc_print block under one flag set; no other print.cpp rows
+// can join without splitting -O3/-std/-ffunction-sections
+// variants (planner: 1x -O3, 12x -std=gnu++11 -ffunction-sections
+// elsewhere — never merge across opt levels).
 // bodies in strict VA order, no VA moved, no duplicate VA (each VA has
 // exactly one anchored definition tree-wide). Flags: plain -O2
 // project default for every file-bound row here; the two
