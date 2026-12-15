@@ -4,7 +4,9 @@
 #include <stdint.h>
 #include <QtGui/QDialog>
 #include <QtGui/QCheckBox>
+#include <QtGui/QLabel>
 #include <QtGui/QPushButton>
+#include <QtCore/QPair>
 #include <QtCore/QStringList>
 #include <vector>
 
@@ -52,9 +54,22 @@ public:
     // (ShowCameraImageVideo; currentRootPath cmp #1 @0x0016cc4c),
     // m_picBtns[4] +0x38, m_checkBoxes[4] +0x48, m_page +0x6c,
     // m_bSelectMode +0x7c (on_select_clicked toggle @0x0016ceec).
-    // +0x14 word (QDialog tail under the 0x14 real base) and the
-    // +0x1c/+0x34/+0x58/+0x70 gaps have no evidenced name. Ctor
-    // zeroes +0x68/+0x6c/+0x70/+0x74/+0x78 words and the +0x7c
+    // +0x14 word (QDialog tail under the 0x14 real base) has no
+    // evidenced name. The former +0x1c/+0x34/+0x58/+0x70 pads are
+    // typed members (ctor @0x1726ac / dtor @0x16d458 evidence):
+    // +0x1c QList<QPair<QString,QString>> (shared_null store
+    // @0x1726ec, cleanup QList<QPair<...>>D1 @0x172950/@0x16d750,
+    // same spelling as ShowFileList.h m_pairList), +0x34 QString
+    // (shared_null 0x6a1598 store str.w [r5,#52] @0x17271e +
+    // refcount bump, QStringD1 on this+0x34 in ctor cleanup
+    // @0x172970 and dtor @0x16d69e), m_labels[4] QLabel* +0x58
+    // (ctor stores ui+0x20/+0x24/+0x2c/+0x40 at +0x58/+0x5c/+0x60/
+    // +0x64 @0x1727fc..@0x172804; visibleBtn @0x16cc7c walks
+    // +0x58..+0x64 setVisible after m_picBtns +0x38..+0x44 --
+    // flashforge_ui.cpp m_labels spelling), +0x68 word zeroed by
+    // ctor @0x17280c between m_labels[3] (+0x64) and m_page
+    // (+0x6c); kept as pad_68 (no name evidenced). Ctor zeroes
+    // +0x68/+0x6c/+0x70/+0x74/+0x78 words and the +0x7c
     // byte (@0x172806..@0x172816); byte +0x7d is toggled by
     // on_selectAllBtn (@0x16d0fa/@0x16d10c, cleared by
     // on_back_clicked @0x172176), complementing m_bSelectMode
@@ -64,14 +79,15 @@ private:
     struct CameraFileItem { uint8_t data[20]; }; // 20B element (camera_ui.cpp canonical)
     uint8_t pad_14[0x18 - 0x14]; // +0x14..+0x17
     QList<QString> m_selectedList; // +0x18
-    uint8_t pad_1c[4];             // +0x1c..+0x1f
+    QList<QPair<QString, QString> > m_pairList; // +0x1c (4B; ctor shared_null @0x1726ec, QList<QPair<QString,QString>>D1 cleanup @0x172950/@0x16d750; ShowFileList.h spelling, name unattested)
     Ui::ShowCameraPicture *ui;     // +0x20 Ui::ShowCameraPicture* (setupUi @0x174da0)
     std::vector<CameraFileItem> m_files; // +0x24 (12B header)
     ShowCameraImageVideo m_mode;   // +0x30 ShowCameraImageVideo (Image=0, Video=1)
-    uint8_t pad_34[4];             // +0x34..+0x37
+    QString m_curPath;             // +0x34 (ctor shared_null store @0x17271e; QStringD1 cleanup @0x172970/dtor @0x16d69e; name per ShowFileList.h m_curPath +0x38 convention)
     QPushButton *m_picBtns[4];     // +0x38 QPushButton* x4 (pictureBtnStyle @0x0016cdcc)
     QCheckBox *m_checkBoxes[4];    // +0x48 QCheckBox* x4 (disableBox @0x0016cc14)
-    uint8_t pad_58[0x6c - 0x58];   // +0x58..+0x6b
+    QLabel *m_labels[4];           // +0x58 QLabel* x4 (ctor ui loads @0x1727fc..@0x172804; visibleBtn setVisible @0x16cc7c; flashforge_ui.cpp)
+    uint8_t pad_68[4];             // +0x68..+0x6b (ctor word zero @0x17280c; unnamed)
     int m_page;                    // +0x6c
     uint8_t pad_70[0x7c - 0x70];   // +0x70..+0x7b (ctor zeroes words; unnamed in binary)
     bool m_bSelectMode;            // +0x7c
@@ -258,6 +274,8 @@ private:
 // ILP32-only size pin (LP64 hosts widen pointers; cf. Keyboard.h).
 #if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
 typedef char showcamerapicture_assert_size[(sizeof(ShowCameraPicture) == 0x80) ? 1 : -1];
+typedef char showcamerapicture_assert_m_pairList[(sizeof(QList<QPair<QString, QString> >) == 4) ? 1 : -1];
+typedef char showcamerapicture_assert_m_curPath[(sizeof(QString) == 4) ? 1 : -1];
 #endif
 
 #endif // REBREW_SCAFFOLD_SHOWCAMERAPICTURE_H
