@@ -1257,6 +1257,19 @@ void MainWindow::on_filament_clicked()
     pthread_mutex_unlock(&m_pageMutex);
 }
 
+// ADDRESS: FIRMWAREEXE 0x00058f14
+// SYMBOL: _ZN10MainWindow22on_calibration_clickedEv
+void MainWindow::on_calibration_clicked()
+{
+    pthread_mutex_lock(&m_pageMutex);
+    if (m_mainWidget != MAIN_WIDGET_CALIBRATION) {
+        m_mainWidget = MAIN_WIDGET_CALIBRATION;
+        changeMainwindow(MAIN_WIDGET_CALIBRATION);
+        update();
+    }
+    pthread_mutex_unlock(&m_pageMutex);
+}
+
 // MainWindow::on_info_clicked @0x00058f48 candidate (no anchor row: stock calls
 // QStringD1, Linaro -O2 inlines ~QString here; near-miss lane).
 void MainWindow::on_info_clicked()
@@ -1277,19 +1290,6 @@ void MainWindow::on_info_clicked()
     if (m_mainWidget != MAIN_WIDGET_INFO) {
         m_mainWidget = MAIN_WIDGET_INFO;
         changeMainwindow(MAIN_WIDGET_INFO);
-        update();
-    }
-    pthread_mutex_unlock(&m_pageMutex);
-}
-
-// ADDRESS: FIRMWAREEXE 0x00058f14
-// SYMBOL: _ZN10MainWindow22on_calibration_clickedEv
-void MainWindow::on_calibration_clicked()
-{
-    pthread_mutex_lock(&m_pageMutex);
-    if (m_mainWidget != MAIN_WIDGET_CALIBRATION) {
-        m_mainWidget = MAIN_WIDGET_CALIBRATION;
-        changeMainwindow(MAIN_WIDGET_CALIBRATION);
         update();
     }
     pthread_mutex_unlock(&m_pageMutex);
