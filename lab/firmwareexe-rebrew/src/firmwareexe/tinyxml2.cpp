@@ -55,6 +55,12 @@ namespace tinyxml2 {
 // (same 4B slot, wrong pointee type). XMLDocument tail pools use
 // MemPoolT<sizeof(T)> exactly as upstream tinyxml2.h:1897-1900,
 // giving the stock pool sizes 60/40/56/52 proved below.
+// Access specifiers mirror upstream: DynArray members are private
+// there (lib_batch7/lib_batch8/lib_batch9 spell them private too;
+// this TU spells them public only so the offset pins below can name
+// them -- layout identical either way, no emission depends on it).
+// MemPoolT::_root is Item* upstream (this TU already; lib_batch7's
+// void* spelling is the same 4B slot).
 class MemPool {
 public:
     virtual ~MemPool() = 0;
@@ -399,8 +405,8 @@ public:
     XMLNode *_lastChild;     // +0x20
     XMLNode *_prev;          // +0x24
     XMLNode *_next;          // +0x28
-    void *_userData;         // +0x2c
-    MemPool *_memPool;       // +0x30 (total 0x34)
+    void *_userData;         // +0x2c (upstream void*; ctor 0x34ac9c zeroes +0x04..+0x30 stepwise, no accessors in any TU)
+    MemPool *_memPool;       // +0x30 (total 0x34; ctor zeroes it, CreateUnlinkedNode stores the pool here)
 
     XMLDocument *GetDocument();
     virtual XMLElement *ToElement();
@@ -766,28 +772,29 @@ public:
     // tinyxml2_extra.cpp XMLDocument (natural enum alignment).
     XMLError _errorID;           // +0x38 (ctor 0x34cb2c str [r3,#0x38])
     Whitespace _whitespaceMode;  // +0x3c
-    // Tail beyond _whitespaceMode proven by ctor 0x34cb2c stores and
-    // upstream tinyxml2.h XMLDocument (aliyun-oss-cpp-sdk vendored
-    // copy): mutable StrPair _errorStr at +0x40 (ctor StrPair at
-    // this+0x40; mutable so const ErrorStr() can call non-const
-    // GetStr, as in tinyxml2_extra.cpp), then _errorLineNum +0x4c,
-    // _charBuffer +0x50, _parseCurLineNum +0x54, _parsingDepth +0x58.
-    // DynArray/MemPoolT pools at +0x5c onward proven by ctor
-    // 0x34cb2c (DynArray<XMLNode*,10> at +0x5c, MemPoolT<60> at
-    // +0x90, MemPoolT<40> at +0xdc, MemPoolT<56> at +0x128,
-    // MemPoolT<52> at +0x174) and pool users: NewElement 0x34cd9c
+    // Tail beyond _whitespaceMode proven by ctor 0x34cb2c stores
+    // (strb +0x34/+0x35, str +0x38/+0x3c, StrPair ctor at this+0x40,
+    // str +0x4c/+0x50/+0x54/+0x58, DynArray ctor at this+0x5c,
+    // MemPoolT<60/40/56/52> ctors at this+0x90/+0xdc/+0x128/+0x174):
+    // mutable StrPair _errorStr at +0x40 (mutable so const ErrorStr()
+    // can call non-const GetStr, as in tinyxml2_extra.cpp), then
+    // _errorLineNum +0x4c, _charBuffer +0x50, _parseCurLineNum
+    // +0x54, _parsingDepth +0x58. Pool users: NewElement 0x34cd9c
     // passes this+0x90 to CreateUnlinkedNode<XMLElement,60>,
-    // CreateAttribute 0x34c8a8 uses this+0xdc (MemPoolT<40>),
+    // CreateAttribute 0x34c8a8 Alloc()s this+0xdc (MemPoolT<40>),
     // NewText 0x34cdf8 passes this+0x128 to
-    // CreateUnlinkedNode<XMLText,56>, NewComment 0x34cdc8 passes
-    // this+0x174 to CreateUnlinkedNode<XMLComment,52>. Upstream
-    // names the pools _elementPool/_attributePool/_textPool/
-    // _commentPool (tinyxml2.h:1897-1900, MemPoolT<sizeof(T)>),
-    // and sizeof(XMLElement)==60 / sizeof(XMLAttribute)==40 /
-    // sizeof(XMLText)==56 / sizeof(XMLComment)==52 reproduce the
-    // stock template arguments; tinyxml2_extra.cpp's _nodePool
-    // name for the +0x90 pool is the same slot. No method in this
-    // TU accesses the tail, so anchored codegen is unchanged.
+    // CreateUnlinkedNode<XMLText,56>, and this+0x174 (MemPoolT<52>)
+    // is shared by NewComment 0x34cdc8, NewDeclaration 0x34ce28 and
+    // NewUnknown 0x34ce68 (all three 52B types, all pass +0x174) --
+    // hence _nodePool52, not _commentPool: the earlier name implied
+    // a per-type pool the binary contradicts. Names _elementPool/
+    // _attributePool/_textPool follow upstream tinyxml2.h:1897-1900
+    // (MemPoolT<sizeof(T)>); sizeof(XMLElement)==60 /
+    // sizeof(XMLAttribute)==40 / sizeof(XMLText)==56 reproduce the
+    // stock template arguments. tinyxml2_extra.cpp's _nodePool
+    // (+0x90) / _elementPool (+0x128) / _textPool (+0x174) are shifted
+    // aliases for the same slots. No method in this TU accesses the
+    // tail, so anchored codegen is unchanged.
     mutable StrPair _errorStr;  // +0x40 (12B)
     int _errorLineNum;          // +0x4c
     char *_charBuffer;          // +0x50
@@ -797,7 +804,7 @@ public:
     MemPoolT<sizeof(XMLElement)> _elementPool;         // +0x90 MemPoolT<60>
     MemPoolT<sizeof(XMLAttribute)> _attributePool;     // +0xdc MemPoolT<40>
     MemPoolT<sizeof(XMLText)> _textPool;               // +0x128 MemPoolT<56>
-    MemPoolT<sizeof(XMLComment)> _commentPool;         // +0x174 MemPoolT<52>
+    MemPoolT<sizeof(XMLComment)> _nodePool52;          // +0x174 MemPoolT<52> (Comment/Declaration/Unknown)
 
     virtual XMLDocument *ToDocument();
     virtual const XMLDocument *ToDocument() const;
@@ -873,7 +880,7 @@ typedef char XMLDocumentUnlinkedPin[__builtin_offsetof(XMLDocument, _unlinked) =
 typedef char XMLDocumentElementPoolPin[__builtin_offsetof(XMLDocument, _elementPool) == 0x90 ? 1 : -1];
 typedef char XMLDocumentAttributePoolPin[__builtin_offsetof(XMLDocument, _attributePool) == 0xdc ? 1 : -1];
 typedef char XMLDocumentTextPoolPin[__builtin_offsetof(XMLDocument, _textPool) == 0x128 ? 1 : -1];
-typedef char XMLDocumentCommentPoolPin[__builtin_offsetof(XMLDocument, _commentPool) == 0x174 ? 1 : -1];
+typedef char XMLDocumentCommentPoolPin[__builtin_offsetof(XMLDocument, _nodePool52) == 0x174 ? 1 : -1];
 typedef char MemPoolTSizePin[sizeof(MemPoolT<60>) == 76 ? 1 : -1];
 // MemPoolT internal members stay private (upstream tinyxml2.h
 // private: _blockPtrs/_root/_currentAllocs/_nAllocs/_maxAllocs/
