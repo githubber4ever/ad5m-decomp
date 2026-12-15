@@ -1,5 +1,11 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'DownLoadFile.cpp'
  * Total: 13 funcs (3,488 B), unmatched: 6 funcs
+ * Sync note 2026-12-15: unanchored (untested, no toml row) bodies for
+ * ~DownLoadFile @0x0016c088 and the ctor @0x0016c21c already live in
+ * src/firmwareexe/ff_batch8_final_o2.cpp (kept there so a future toml
+ * row can bind them without rewriting that TU); they stay listed here
+ * because they are still unmatched -- do not duplicate them. The
+ * TU's only bound body is downloadSaveToStr @0x0016be24 (RELOC there).
  * Sync note: dropped the _ZNSs4_Rep10_M_disposeERKSaIcE.part.0
  * row -- the STT_FILE-attributed copy at 0x00032915 (68 B, .text
  * sec13, LOCAL FUNC per .symtab) is a compiler clone emitted in

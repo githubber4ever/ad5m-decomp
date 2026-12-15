@@ -1,5 +1,7 @@
-// TU layout (consolidation anchor, 1 anchored cluster + unanchored
-// orphans/thunks, class-blocked):
+// TU layout (consolidation anchor, 2 anchored clusters + unanchored
+// orphans/thunks, class-blocked; UrlSaveBase64::base64Decode
+// @0x0020f688 is a third anchored body after the thunks -- see its
+// section note below):
 //  1) Config cluster (VA-monotonic within cluster, grouped first):
 //     getBootstrapUrl @0x000ecc30 + setFlashCloudAccount @0x000f3bd0 +
 //     setRegionDomains @0x000f47e0 + setManualEnvLock @0x000f609c +
@@ -797,7 +799,16 @@ public:
 // declaration only (defined in its own TU, cf. ff_batch10_serial_free2.cpp
 // UrlSaveBase64::base64Encode twin) so GCC does not fold the rep.
 
-static inline bool is_base64(unsigned char c)
+// Non-static inline: `static inline` shrinks this TU's only caller
+// (base64Decode @0x0020f688, 490B) to 480B under the anchored rows'
+// -O2 -std=gnu++11 flags (plain -O2 stays 490B) -- a dialect-sensitive
+// register-allocation shift, verified 2026-12-15 by probing both flag
+// sets standalone. Plain `inline` emits no out-of-line copy in either
+// mode and keeps 490B under both, so the UrlSaveBase64 body is now
+// flag-insensitive within this TU (its stock TU also owns base64Encode
+// @0x0020f478 in ff_batch10_serial_free2.cpp, -O2 -std=gnu++11 --
+// consolidation there still needs a toml rebind, out of scope here).
+inline bool is_base64(unsigned char c)
 {
     return ((isalnum)(c) || (c == '+') || (c == '/'));
 }
