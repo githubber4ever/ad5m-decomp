@@ -12,6 +12,14 @@
 // getQuickPost @0x1b11ac).
 // Attribution: all 31 bound rows are first-party FUNCTION, not
 // LIBRARY; this TU carries zero LIBRARY rows.
+// LIBRARY audit re-verified 2026-12-15 (rebrew 6.154.0, match-lib
+// --dry-run only): zero LIBRARY rows bound here (31 FUNCTION/RELOC
+// first-party rows, 920B; toolchain-archive probes libstdc++.a
+// 5/170B already LIBRARY, libc_nonshared.a 5/96B not yet tomled,
+// libgcc.a/libsupc++.a 0; upstream source-dir dry-runs zlib 29/-O3
+// 15392B, libqrencode 32/-O2 3350B, librtmp 56/-O2 6798B,
+// paho-mqtt-c 156/-O3 -fPIC 22264B -- all already LIBRARY) touch
+// none of this TU's VAs. Do not hand-edit toml.
 // AppClient::doStartCheckMd5 @0x1b1a24 and
 // emitCloudDownloadErrorDialogShow @0x1b1b8c are VA-contiguous here
 // (startCheckMd5 @0x1b1a1c / doEndCheckMd5 @0x1b1ae0) but live in

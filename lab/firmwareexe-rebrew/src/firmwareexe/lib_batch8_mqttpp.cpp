@@ -9,7 +9,19 @@
 // third_party/paho.mqtt.cpp), kind="LIBRARY" (note "paho-mqtt-cpp
 // 1.2") in rebrew-functions.toml, -O2 -std=gnu++11 -fno-exceptions.
 // Third-party library code, not first-party rows; this TU carries
-// zero first-party FUNCTION rows. Verified against pinned upstream
+// zero first-party FUNCTION rows.
+// LIBRARY audit re-verified 2026-12-15 (rebrew 6.154.0, match-lib
+// --dry-run only): 31 LIBRARY rows bound here (16 EXACT + 15 RELOC,
+// 298B, note "paho-mqtt-cpp 1.2"), zero FUNCTION rows, plus the
+// sourceless tokenD0 LIBRARY row @0x003763c8 (18B, note
+// "paho-mqtt-cpp 1.2.0"; see below). Toolchain-archive probes
+// (libstdc++.a 5/170B already LIBRARY, libc_nonshared.a 5/96B not
+// yet tomled, libgcc.a/libsupc++.a 0) and upstream source-dir
+// dry-runs (zlib 29/-O3, libqrencode 32/-O2, librtmp 56/-O2,
+// paho-mqtt-c 156/-O3 -fPIC -- all already LIBRARY; paho.mqtt.cpp
+// source-dir 0 new this run) touch none of this TU's bound VAs
+// beyond its existing LIBRARY rows. Do not hand-edit toml.
+// Verified against pinned upstream
 // headers (callback/token/ssl_options/
 // connect_options/create_options/
 // properties/async_client) and stock disasm.

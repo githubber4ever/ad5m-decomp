@@ -12,6 +12,15 @@
 // (ff_batch11_serial_app, settings_ui) nor with -O0 ffsdk/OSS TUs.
 // Attribution: bound rows here are first-party FUNCTION, not LIBRARY
 // (0x0007ac1c is sourceless pending a FUNCTION bind; see below).
+// LIBRARY audit re-verified 2026-12-15 (rebrew 6.154.0, match-lib
+// --dry-run only): zero LIBRARY rows bound here (3 bound FUNCTION/
+// RELOC rows, 174B, plus sourceless 0x0007ac1c pending FUNCTION
+// bind, never LIBRARY; toolchain-archive probes libstdc++.a
+// 5/170B already LIBRARY, libc_nonshared.a 5/96B not yet tomled,
+// libgcc.a/libsupc++.a 0; upstream source-dir dry-runs zlib 29/-O3
+// 15392B, libqrencode 32/-O2 3350B, librtmp 56/-O2 6798B,
+// paho-mqtt-c 156/-O3 -fPIC 22264B -- all already LIBRARY) touch
+// none of this TU's VAs. Do not hand-edit toml.
 // Consolidation attempted 2026-12-13: compiling the three Settings
 // bodies verbatim inside settings_ui.cpp (Qt-include, -O2
 // -std=gnu++11 -ffunction-sections) yields nm sizes 74B/20B/148B

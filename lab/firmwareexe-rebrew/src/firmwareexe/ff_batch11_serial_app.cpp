@@ -12,6 +12,14 @@
 // rows); the Qt-include AppClient slots here (0x001b1264+) stay
 // separate because moving the plain rows under Qt cflags breaks
 // their codegen. All rows here are first-party, not library-attributed.
+// LIBRARY audit re-verified 2026-12-15 (rebrew 6.154.0, match-lib
+// --dry-run only): zero LIBRARY rows bound here (33 FUNCTION/RELOC
+// first-party rows, 4836B; toolchain-archive probes libstdc++.a
+// 5/170B already LIBRARY, libc_nonshared.a 5/96B not yet tomled,
+// libgcc.a/libsupc++.a 0; upstream source-dir dry-runs zlib 29/-O3
+// 15392B, libqrencode 32/-O2 3350B, librtmp 56/-O2 6798B,
+// paho-mqtt-c 156/-O3 -fPIC 22264B -- all already LIBRARY) touch
+// none of this TU's VAs. Do not hand-edit toml.
 // Original STT_FILE provenance (tu-coverage.txt / cpp_elf_import.py tus):
 // SerialObject.cpp 20 (0xb5508-0xbda50 VA range, incl. tails above),
 // FlashClient.cpp 2 (0x102a2c/0x102ab8), PolarClient.cpp 1 (0x15ef3c),

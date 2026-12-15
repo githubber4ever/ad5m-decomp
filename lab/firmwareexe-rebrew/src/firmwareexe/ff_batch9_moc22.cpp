@@ -7,7 +7,17 @@
 // (moc_settings.cpp: 0x00267d6c, tail below), bound rows use the
 // project -O2 default per rebrew-functions.toml (Attribution: bound
 // rows are first-party FUNCTION, not LIBRARY; the Settings row is
-// sourceless pending a FUNCTION bind). Stock STT_FILE df lines:
+// sourceless pending a FUNCTION bind).
+// LIBRARY audit re-verified 2026-12-15 (rebrew 6.154.0, match-lib
+// --dry-run only): zero LIBRARY rows bound here (5 bound FUNCTION
+// rows: 4 RELOC + 1 EXACT, 278B, plus sourceless Settings
+// 0x00267d6c pending FUNCTION bind, never LIBRARY; toolchain-
+// archive probes libstdc++.a 5/170B already LIBRARY,
+// libc_nonshared.a 5/96B not yet tomled, libgcc.a/libsupc++.a 0;
+// upstream source-dir dry-runs zlib 29/-O3 15392B, libqrencode
+// 32/-O2 3350B, librtmp 56/-O2 6798B, paho-mqtt-c 156/-O3 -fPIC
+// 22264B -- all already LIBRARY) touch none of this TU's VAs.
+// Stock STT_FILE df lines:
 // moc_settings 1870,
 // moc_printCompleteDialog 1918, moc_showBigPicture 2051,
 // moc_playCameraVideo 2059, moc_qrencodeApp 2181 -- five distinct
