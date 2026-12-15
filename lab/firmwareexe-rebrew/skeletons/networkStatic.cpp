@@ -24,10 +24,6 @@
 // SYMBOL: _ZN13NetworkStatic11eventFilterEP7QObjectP6QEvent
 // DEMANGLED: NetworkStatic::eventFilter(QObject*, QEvent*)  (890 B)
 
-// ADDRESS: 0x00112750
-// SYMBOL: _ZN13NetworkStaticD1Ev
-// DEMANGLED: NetworkStatic::~NetworkStatic()  (420 B)
-
 // ADDRESS: 0x00112918
 // SYMBOL: _ZN13NetworkStatic18closeStaticSettingEv
 // DEMANGLED: NetworkStatic::closeStaticSetting()  (776 B)

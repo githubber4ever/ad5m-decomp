@@ -12,10 +12,6 @@
 // SYMBOL: _GLOBAL__sub_I__ZN12SetFanDialog16instSetFanDialogE
 // DEMANGLED: _GLOBAL__sub_I__ZN12SetFanDialog16instSetFanDialogE  (148 B)
 
-// ADDRESS: 0x0019a7ec
-// SYMBOL: _ZN12SetFanDialogD1Ev
-// DEMANGLED: SetFanDialog::~SetFanDialog()  (416 B)
-
 // ADDRESS: 0x0019a9b0
 // SYMBOL: _ZN12SetFanDialogC1EP7QWidget
 // DEMANGLED: SetFanDialog::SetFanDialog(QWidget*)  (624 B)
