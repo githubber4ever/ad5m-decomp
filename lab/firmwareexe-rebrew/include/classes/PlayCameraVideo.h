@@ -7,6 +7,24 @@
 #include <QtGui/QToolButton>
 #include <QtGui/QWidget>
 
+// Icon_Type (oneButtonDialogShow 1st arg
+// _ZN15PlayCameraVideo19oneButtonDialogShowE9Icon_Type7QString
+// @0x1785ec; enumerators canonically named in
+// ff_batch11_dialogs.cpp / CancelDialog.h).
+enum Icon_Type {
+    Icon_Type_0 = 0,
+    Icon_Type_1 = 1,
+    Icon_Type_2 = 2
+};
+
+// FFmpeg types (finishPlayVideo args @0x178a40; pointer-only
+// here, owning TUs include the real FFmpeg headers).
+struct AVFormatContext;
+struct AVCodecContext;
+struct AVFrame;
+struct AVPacket;
+struct SwsContext;
+
 // Stock Ui_PlayCameraVideo (_ZN18Ui_PlayCameraVideo7setupUiEP7QDialog
 // @0x17c7d8, 28B alloc in ctor @0x1798a6): setupUi stores widget
 // pointers at +0x00 dataWidget, +0x04 playBtn, +0x08 exportBtn,
@@ -57,6 +75,28 @@ public:
     // member string exists (private, unexposed), label is evidentiary.
     QString m_filePath;              // +0x14 (ctor @0x179890)
     Ui_PlayCameraVideo *ui;          // +0x18 (ctor @0x1798ac, new 28)
+    PlayCameraVideo(QString filePath, QWidget *parent = 0);
+    virtual ~PlayCameraVideo();
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+    void sig_copyFinished();
+    void sig_copyFail();
+    void on_back_clicked();
+    void on_exportBtn_clicked();
+    void on_delectBtn_clicked();
+    void on_playBtn_clicked();
+    void slot_copyFinished();
+    void slot_copyFail();
+    void copyFinished();
+    void copyFail();
+    void copyProcess(int msec1, int msec2);
+    void delayTime(int msec);
+    void setEnableBtn(bool enable);
+    void oneButtonDialogShow(Icon_Type type, QString text);
+    void playVideo();
+    void finishPlayVideo(AVFormatContext *fmtCtx, AVCodecContext *codecCtx, AVFrame *frame, AVFrame *frame2, unsigned char *buffer, AVPacket *packet, SwsContext *swsCtx);
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_copyFinished()
     //   signal: sig_copyFail()

@@ -25,6 +25,7 @@
 
 #include <QtCore/QObject>
 #include <QtCore/QString>
+#include <string>
 #include <QtGui/QDialog>
 
 class QTableWidgetItem;
@@ -55,6 +56,13 @@ public:
     void enableSwitch();
     void startSearchWifi();
     void getWifiScanResult(int);
+    // Canonical non-moc decls (include/classes/NetworkWifi.h;
+    // symtab @0x269628..0x2699a8): declared-only here, bodies
+    // stay in app TUs; codegen-neutral for qt_static_metacall.
+    void closeOneLabelDialog();
+    void openOneLabelDialog(QString ssid);
+    void trim(const std::string &s);
+    static NetworkWifi *instNetworkWifi;
 };
 
 // ADDRESS: FIRMWAREEXE 0x00269fd4

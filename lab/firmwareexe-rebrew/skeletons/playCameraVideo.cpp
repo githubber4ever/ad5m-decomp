@@ -1,5 +1,13 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'playCameraVideo.cpp'
  * Total: 24 funcs (19,320 B), unmatched: 12 funcs */
+// Canonical: include/classes/PlayCameraVideo.h. VA list below is
+// the unmatched remainder of this original TU; matched
+// decls/bodies live in src/firmwareexe TUs (see
+// rebrew-functions.toml). Do not implement here without
+// toml rebind (rehome truncates C++ names).
+#include "classes/PlayCameraVideo.h"
+
+
 
 // ADDRESS: 0x0003299c
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0

@@ -1,5 +1,13 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'completePrintDialog.cpp'
  * Total: 11 funcs (4,698 B), unmatched: 5 funcs */
+// Canonical: include/classes/CompletePrintDialog.h. VA list below is
+// the unmatched remainder of this original TU; matched
+// decls/bodies live in src/firmwareexe TUs (see
+// rebrew-functions.toml). Do not implement here without
+// toml rebind (rehome truncates C++ names).
+#include "classes/CompletePrintDialog.h"
+
+
 
 // ADDRESS: 0x00038ec8
 // SYMBOL: _GLOBAL__sub_I__ZN19CompletePrintDialog23instCompletePrintDialogE

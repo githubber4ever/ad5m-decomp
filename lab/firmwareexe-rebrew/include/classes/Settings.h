@@ -6,42 +6,151 @@
 #include <QtCore/QTimer>
 #include <QtGui/QLabel>
 #include <QtGui/QDialog>
+#include <QtGui/QFrame>
+#include <QtGui/QPushButton>
+#include <QtGui/QTabWidget>
+#include <QtGui/QToolButton>
+#include <QtGui/QWidget>
 
 class SerialObject;
 
 // Stock Ui_Settings (_ZN11Ui_Settings7setupUiEP7QDialog @0x834c4,
 // 504B alloc == Settings sizeof): widget pointer slots proven by
-// setupUi ctor/setObjectName pairs; canonical partial map per
-// settings_ui.cpp (tabWidget@+0x00..hideCamera@+0x1f4) and
-// ff_batch11_kb_temp.cpp Ui::Settings pins. Only evidenced head/
-// tail slots spelled; interior gaps stay opaque storage so no
-// unevidenced name is invented. Global spelling matches stock
-// mangling; Ui::Settings is the uic namespace alias only.
+// setupUi ctor/setObjectName pairs; full typed map per
+// settings_ui.cpp (tabWidget@+0x00..hideCamera@+0x1f4, contiguous
+// 4B slots, types from setupUi ctor PLTs there) and
+// ff_batch11_kb_temp.cpp Ui::Settings pins. Global spelling
+// matches stock mangling; Ui::Settings is the uic namespace
+// alias only.
 struct Ui_Settings {
-    unsigned char pad_00[0xc0]; // +0x00..+0xbf head slots (tabWidget@+0x00 per settings_ui.cpp; unnamed here)
-    void *btnBoxLevel;          // +0xC0 "btnBoxLevel" (kb_temp pin)
-    void *btnBoxVitration;      // +0xC4 "btnBoxVitration" (settings_ui pin; stock spelling)
-    void *boxLevel;             // +0xC8 "boxLevel" (kb_temp pin)
-    unsigned char pad_cc[0xe0 - 0xcc];
-    void *framePrePrint;        // +0xe0 (settings_ui pin)
-    unsigned char pad_e4[0x100 - 0xe4];
-    void *step4;                // +0x100 (settings_ui pin)
-    unsigned char pad_104[4];   // +0x104 gap to remain
-    void *remain;               // +0x108 (settings_ui pin)
-    unsigned char pad_10c[0x1a4 - 0x10c];
-    void *tabCamera;            // +0x1a4 (kb_temp/settings_ui pin)
-    unsigned char pad_1a8[0x1b0 - 0x1a8];
-    void *cameraSwitch;         // +0x1b0 (kb_temp pin)
-    void *videoSwitch;          // +0x1b4 (kb_temp pin)
-    unsigned char pad_1b8[0x1c4 - 0x1b8];
-    void *pictureIcon;          // +0x1c4 (kb_temp pin)
-    unsigned char pad_1c8[0x1d8 - 0x1c8];
-    void *internal;             // +0x1d8 (kb_temp pin)
-    unsigned char pad_1dc[0x1e8 - 0x1dc];
-    void *external;             // +0x1e8 (settings_ui pin)
-    unsigned char pad_1ec[0x1f4 - 0x1ec];
-    void *hideCamera;           // +0x1f4 (kb_temp/settings_ui pin; sizeof 0x1f8)
+    QTabWidget *tabWidget;       // +0x00 "tabWidget"
+    QWidget *tabManual;          // +0x04 "tabManual"
+    QWidget *moveWidget;         // +0x08 "moveWidget"
+    QPushButton *move_y_up;      // +0x0c "move_y_up"
+    QPushButton *move_x_left;    // +0x10 "move_x_left"
+    QPushButton *move_x_right;   // +0x14 "move_x_right"
+    QPushButton *move_y_down;    // +0x18 "move_y_down"
+    QPushButton *move_z_up;      // +0x1c "move_z_up"
+    QPushButton *move_z_down;    // +0x20 "move_z_down"
+    QToolButton *xyIcon;         // +0x24 "xyIcon"
+    QToolButton *move_10;        // +0x28 "move_10"
+    QToolButton *move_50;        // +0x2c "move_50"
+    QToolButton *move_100;       // +0x30 "move_100"
+    QToolButton *move_home;      // +0x34 "move_home"
+    QToolButton *zIcon;          // +0x38 "zIcon"
+    QToolButton *xyzMutex;       // +0x3c "xyzMutex" (widget, not QMutex)
+    QPushButton *pos;            // +0x40 "pos"
+    QPushButton *yAxis;          // +0x44 "yAxis"
+    QPushButton *zAxis;          // +0x48 "zAxis"
+    QPushButton *xAxis;          // +0x4c "xAxis"
+    QPushButton *xAxis_2;        // +0x50 "xAxis_2"
+    QPushButton *yAxis_2;        // +0x54 "yAxis_2"
+    QPushButton *zAxis_2;        // +0x58 "zAxis_2"
+    QToolButton *move_test;      // +0x5c "move_test"
+    QToolButton *move_1;         // +0x60 "move_1"
+    QWidget *tabNetwork;         // +0x64 "tabNetwork"
+    QWidget *widget_3;           // +0x68 "widget_3"
+    QToolButton *network_eth;    // +0x6c "network_eth"
+    QToolButton *network_wifi;   // +0x70 "network_wifi"
+    QToolButton *network_host;   // +0x74 "network_host"
+    QToolButton *network_static; // +0x78 "network_static"
+    QLabel *network_wifi_icon;   // +0x7c "network_wifi_icon"
+    QLabel *network_eth_icon;    // +0x80 "network_eth_icon"
+    QLabel *network_host_icon;   // +0x84 "network_host_icon"
+    QLabel *network_static_icon; // +0x88 "network_static_icon"
+    QLabel *network_mode_icon;   // +0x8c "network_mode_icon"
+    QToolButton *network_mode;   // +0x90 "network_mode"
+    QWidget *tabCloud;           // +0x94 "tabCloud"
+    QWidget *widget_10;          // +0x98 "widget_10"
+    QLabel *boxPrinterOs;        // +0x9c "boxPrinterOs"
+    QLabel *boxFlashCloud;       // +0xa0 "boxFlashCloud"
+    QToolButton *btnPrinterOs;   // +0xa4 "btnPrinterOs"
+    QToolButton *btnFlashCloud;  // +0xa8 "btnFlashCloud"
+    QToolButton *btnApp;         // +0xac "btnApp"
+    QWidget *tabCalibration;     // +0xb0 "tabCalibration"
+    QWidget *readyWidget;        // +0xb4 "readyWidget"
+    QLabel *readyTip;            // +0xb8 "readyTip"
+    QToolButton *start;          // +0xbc "start"
+    QPushButton *btnBoxLevel;    // +0xc0 "btnBoxLevel"
+    QPushButton *btnBoxVitration;// +0xc4 "btnBoxVitration" (stock spelling)
+    QToolButton *boxLevel;       // +0xc8 "boxLevel"
+    QToolButton *boxVitration;   // +0xcc "boxVitration"
+    QToolButton *boxPid;         // +0xd0 "boxPid"
+    QPushButton *btnBoxPid;      // +0xd4 "btnBoxPid"
+    QWidget *calibrateWidget;    // +0xd8 "calibrateWidget"
+    QLabel *stepTip;             // +0xdc "stepTip" (label, setText target)
+    QFrame *framePrePrint;       // +0xe0 "framePrePrint"
+    QLabel *step2_tip;           // +0xe4 "step2_tip"
+    QToolButton *step1;          // +0xe8 "step1"
+    QToolButton *step3;          // +0xec "step3"
+    QLabel *step3_tip;           // +0xf0 "step3_tip"
+    QToolButton *step2;          // +0xf4 "step2"
+    QLabel *step1_tip;           // +0xf8 "step1_tip"
+    QLabel *line;                // +0xfc "line"
+    QToolButton *step4;          // +0x100 "step4"
+    QLabel *step4_tip;           // +0x104 "step4_tip"
+    QLabel *remain;              // +0x108 "remain"
+    QWidget *dataWidget;         // +0x10c "dataWidget"
+    QLabel *point4;              // +0x110 "point4"
+    QLabel *point5;              // +0x114 "point5"
+    QLabel *point1;              // +0x118 "point1"
+    QLabel *point3;              // +0x11c "point3"
+    QLabel *point2;              // +0x120 "point2"
+    QLabel *point9;              // +0x124 "point9"
+    QLabel *point6;              // +0x128 "point6"
+    QLabel *point10;             // +0x12c "point10"
+    QLabel *point8;              // +0x130 "point8"
+    QLabel *point7;              // +0x134 "point7"
+    QLabel *point11;             // +0x138 "point11"
+    QLabel *point12;             // +0x13c "point12"
+    QLabel *point13;             // +0x140 "point13"
+    QLabel *point14;             // +0x144 "point14"
+    QLabel *point15;             // +0x148 "point15"
+    QLabel *point18;             // +0x14c "point18"
+    QLabel *point17;             // +0x150 "point17"
+    QLabel *point19;             // +0x154 "point19"
+    QLabel *point16;             // +0x158 "point16"
+    QLabel *point20;             // +0x15c "point20"
+    QLabel *point23;             // +0x160 "point23"
+    QLabel *point25;             // +0x164 "point25"
+    QLabel *point24;             // +0x168 "point24"
+    QLabel *point21;             // +0x16c "point21"
+    QLabel *point22;             // +0x170 "point22"
+    QWidget *errorWidget;        // +0x174 "errorWidget"
+    QToolButton *zAutoStop;      // +0x178 "zAutoStop"
+    QLabel *warn;                // +0x17c "warn"
+    QToolButton *zAutoAgain;     // +0x180 "zAutoAgain"
+    QLabel *warnRed;             // +0x184 "warnRed"
+    QWidget *pidWidget;          // +0x188 "pidWidget"
+    QWidget *doWidget;           // +0x18c "doWidget"
+    QLabel *pidTip;              // +0x190 "pidTip"
+    QLabel *tempTip;             // +0x194 "tempTip"
+    QWidget *comWidget;          // +0x198 "comWidget"
+    QLabel *comIcon;             // +0x19c "comIcon"
+    QLabel *comTip;              // +0x1a0 "comTip"
+    QWidget *tabCamera;          // +0x1a4 "tabCamera"
+    QWidget *widget_11;          // +0x1a8 "widget_11"
+    QToolButton *cameraVideo;    // +0x1ac "cameraVideo"
+    QToolButton *cameraSwitch;   // +0x1b0 "cameraSwitch"
+    QToolButton *videoSwitch;    // +0x1b4 "videoSwitch"
+    QToolButton *camera;         // +0x1b8 "camera"
+    QToolButton *cameraPicture;  // +0x1bc "cameraPicture"
+    QToolButton *video;          // +0x1c0 "video"
+    QLabel *pictureIcon;         // +0x1c4 "pictureIcon"
+    QLabel *videoIcon;           // +0x1c8 "videoIcon"
+    QWidget *tabFilter;          // +0x1cc "tabFilter"
+    QLabel *levelTip1;           // +0x1d0 "levelTip1"
+    QWidget *widget;             // +0x1d4 "widget"
+    QToolButton *internal;       // +0x1d8 "internal"
+    QLabel *internalTip;         // +0x1dc "internalTip"
+    QWidget *widget_2;           // +0x1e0 "widget_2"
+    QLabel *externalTip;         // +0x1e4 "externalTip"
+    QToolButton *external;       // +0x1e8 "external"
+    QLabel *levelTip1_2;         // +0x1ec "levelTip1_2"
+    QLabel *hideFilter;          // +0x1f0 "hideFilter"
+    QLabel *hideCamera;          // +0x1f4 "hideCamera"
     void setupUi(QDialog *);
+
 };
 namespace Ui { typedef ::Ui_Settings Settings; }
 
@@ -109,6 +218,20 @@ public:
     bool m_cameraOpenRequested;      // +0x1f2
     unsigned char pad_1f3;           // +0x1f3 align to QMutex
     QMutex m_cameraMutex;            // +0x1f4 (4B d-pointer)
+    Settings(QWidget *parent = 0);
+    virtual ~Settings();
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *_clname);
+    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+    void sig_homeFinished();
+    void sig_doAutoCalibrationMesh(QString);
+    void setMainWindowButtonEnable(bool, bool, bool, bool, bool, bool);
+    void sig_recommendX();
+    void sig_recommendY();
+    void sig_shapeComplete();
+    void sig_PidComplete();
+    void sig_saveCfg();
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_homeFinished()
     //   signal: sig_doAutoCalibrationMesh(QString)
@@ -481,6 +604,12 @@ typedef char settings_assert_mesh[( __builtin_offsetof(Settings, m_mesh) == 0x4c
 typedef char settings_assert_meshlabels[( __builtin_offsetof(Settings, m_meshLabels) == 0x178) ? 1 : -1];
 typedef char settings_assert_mutex[( __builtin_offsetof(Settings, m_cameraMutex) == 0x1f4) ? 1 : -1];
 typedef char settings_assert_size[(sizeof(Settings) == 0x1f8) ? 1 : -1];
+typedef char settings_assert_ui_tabwidget[( __builtin_offsetof(Ui_Settings, tabWidget) == 0x00) ? 1 : -1];
+typedef char settings_assert_ui_btnboxlevel[( __builtin_offsetof(Ui_Settings, btnBoxLevel) == 0xc0) ? 1 : -1];
+typedef char settings_assert_ui_step4[( __builtin_offsetof(Ui_Settings, step4) == 0x100) ? 1 : -1];
+typedef char settings_assert_ui_remain[( __builtin_offsetof(Ui_Settings, remain) == 0x108) ? 1 : -1];
+typedef char settings_assert_ui_hidecamera[( __builtin_offsetof(Ui_Settings, hideCamera) == 0x1f4) ? 1 : -1];
+typedef char settings_assert_ui_size[(sizeof(Ui_Settings) == 0x1f8) ? 1 : -1];
 #pragma GCC diagnostic pop
 #endif
 

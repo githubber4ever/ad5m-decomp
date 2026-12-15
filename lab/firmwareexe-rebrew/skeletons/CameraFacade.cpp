@@ -1,5 +1,13 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'CameraFacade.cpp'
  * Total: 21 funcs (14,700 B), unmatched: 7 funcs */
+// Canonical: include/classes/CameraFacade.h. VA list below is
+// the unmatched remainder of this original TU; matched
+// decls/bodies live in src/firmwareexe TUs (see
+// rebrew-functions.toml). Do not implement here without
+// toml rebind (rehome truncates C++ names).
+#include "classes/CameraFacade.h"
+
+
 
 // ADDRESS: 0x00038dfc
 // SYMBOL: _GLOBAL__sub_I__ZN12CameraFacadeC2Ev

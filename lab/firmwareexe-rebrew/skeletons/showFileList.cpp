@@ -1,5 +1,13 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'showFileList.cpp'
  * Total: 91 funcs (56,454 B), unmatched: 58 funcs */
+// Canonical: include/classes/ShowFileList.h. VA list below is
+// the unmatched remainder of this original TU; matched
+// decls/bodies live in src/firmwareexe TUs (see
+// rebrew-functions.toml). Do not implement here without
+// toml rebind (rehome truncates C++ names).
+#include "classes/ShowFileList.h"
+
+
 
 // ADDRESS: 0x00035b8c
 // SYMBOL: _GLOBAL__sub_I__Z20CopyProgressCBResultii

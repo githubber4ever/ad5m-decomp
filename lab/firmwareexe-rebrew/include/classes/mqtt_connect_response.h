@@ -23,6 +23,10 @@ public:
     // (26B "N4mqtt16connect_responseE"), base
     // _ZTIN4mqtt15server_responseE @0x0069e904 (8B WEAK sec22,
     // __class_type_info: no base; its _ZTV @0x0069e948 16B)}.
+    // LIBRARY attribution (2026-12-14): mqtt::connect_response is
+    // third-party LIBRARY (paho-mqtt-cpp 1.2.0, toml kind=LIBRARY
+    // RELOC D1/D2 @0x0037e5a8 132B + D0 @0x0037e6a8 140B), not
+    // first-party FUNCTION. D1/D2 share one VA/body (alias pair).
     // slot[ 0] @ 0x0037e5a8: mqtt::connect_response::~connect_response() (D1/D2)
     // slot[ 1] @ 0x0037e6a8: mqtt::connect_response::~connect_response() (D0)
 

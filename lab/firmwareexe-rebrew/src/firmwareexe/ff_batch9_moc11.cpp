@@ -17,6 +17,7 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <string.h>
+#include <string>
 
 // Real Qt 4.8.6 headers when built with the Qt include path (same
 // __has_include pattern as ff_batch9_moc02.cpp/ff_batch9_moc03.cpp/
@@ -160,6 +161,21 @@ public:
     void on_Next_clicked();
     void on_drop_clicked();
     void on_refresh_clicked();
+    // Canonical non-moc decls (include/classes/GuiderQrencode.h;
+    // symtab methods 0x23f3..0x2426): declared-only here, bodies
+    // stay in app TUs; codegen-neutral for qt_static_metacall.*
+    void base64Encode();
+    void rsaEncrypt(std::string plain);
+    class QImage;
+    QImage convertToGrayImage(QImage src);
+    void createQrencode();
+    void showExistOut();
+    void showUserName();
+    void showUserThum();
+    void clearUserThum();
+    void showAccountPage();
+    void showNoNetwork();
+    void registerTimeOut();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual const QMetaObject *metaObject() const { return QObject::d_ptr->metaObject ? QObject::d_ptr->metaObject : &staticMetaObject; }
     virtual void *qt_metacast(const char *_clname);
