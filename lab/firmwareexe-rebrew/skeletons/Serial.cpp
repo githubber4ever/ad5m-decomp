@@ -1,5 +1,5 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'Serial.cpp'
- * Total: 20 funcs (9,508 B), unmatched: 10 funcs */
+ * Total: 20 funcs (9,508 B), unmatched: 7 funcs */
 
 // ADDRESS: 0x0003266c
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0
@@ -8,18 +8,6 @@
 // ADDRESS: 0x0003605c
 // SYMBOL: _GLOBAL__sub_I__ZN6SerialC2ERKSsS1_S1_
 // DEMANGLED: _GLOBAL__sub_I__ZN6SerialC2ERKSsS1_S1_  (42 B)
-
-// ADDRESS: 0x000b31e8
-// SYMBOL: _ZN6Serial4readEiPvj
-// DEMANGLED: Serial::read(int, void*, unsigned int)  (448 B)
-
-// ADDRESS: 0x000b33a8
-// SYMBOL: _ZN6Serial5writeEiPKvj
-// DEMANGLED: Serial::write(int, void const*, unsigned int)  (448 B)
-
-// ADDRESS: 0x000b3568
-// SYMBOL: _ZN6Serial4openEPKci
-// DEMANGLED: Serial::open(char const*, int)  (440 B)
 
 // ADDRESS: 0x000b3844
 // SYMBOL: _ZN6Serial8recvLineEPci
