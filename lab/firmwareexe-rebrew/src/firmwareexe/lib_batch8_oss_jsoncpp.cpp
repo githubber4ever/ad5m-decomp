@@ -79,8 +79,21 @@ class Value {
 public:
     class CZString {
     public:
+        // Canonical per lib_batch9_oss_jsoncpp.cpp CZString (8B:
+        // cstr_ +0x00, policy_:2/length_:30 word +0x04 aliased by
+        // index_ for array-index keys). Former opaque storage_
+        // misstated the type; same 4B slot, decl-only here (this
+        // TU never accesses storage_/index_), so codegen is
+        // unchanged (verified by rebrew test).
+        enum DuplicationPolicy { noDuplication = 0, duplicate, duplicateOnCopy };
         const char *cstr_;
-        uint32_t storage_;
+        union {
+            unsigned int index_;
+            struct {
+                unsigned int policy_ : 2;
+                unsigned int length_ : 30;
+            } storage_;
+        };
         bool operator<(const CZString &other) const;
     };
 

@@ -83,10 +83,32 @@ public:
     SelectDialog(Icon_Type type, QString msg, QString okText, QString cancelText, QWidget *parent = 0);
 };
 
-// Canonical layout per skeletons/changeFilament.cpp head + header
-// SMO @0x3e2c00 (super QWidget): ui +0x14, m_timer +0x18,
-// m_serial +0x1c (closeWidget loads [this+28]), m_isIdle +0x2c,
-// m_state +0x38. Unaccessed members stay pad (no codegen effect).
+// Canonical layout per ff_batch11_dialogs.cpp ChangeFilament
+// (ctor @0x1a6cb4, doLoadProgress @0x1a5ee4, showFilamentType
+// @0x1a5800) + header SMO @0x3e2c00 (super QWidget), sizeof 0x44:
+// ui +0x14, m_timer +0x18, m_serial +0x1c (closeWidget loads
+// [this+28]), m_targetTemp +0x20, m_retryCount +0x24, m_elapsedSec
+// +0x28, m_isIdle +0x2c, pad +0x2d..0x33, m_filType +0x34,
+// m_state +0x38, m_extrudeAmount +0x3c, m_feedRate +0x40.
+// closeWidget below touches only m_isIdle/m_state/m_timer/
+// m_serial; typing the remaining slots (former pad_20/pad_2d and
+// void* ui) is offset-identical, so codegen is unchanged.
+enum Filament_Type {
+    Filament_Type_0 = 0,
+    Filament_Type_1 = 1,
+    Filament_Type_2 = 2,
+    Filament_Type_3 = 3,
+    Filament_Type_4 = 4,
+    Filament_Type_5 = 5,
+    Filament_Type_6 = 6,
+    Filament_Type_7 = 7,
+    Filament_Type_8 = 8,
+    Filament_Type_9 = 9,
+    Filament_Type_10 = 10,
+    Filament_Type_11 = 11,
+    Filament_Type_12 = 12
+};
+namespace Ui { class ChangeFilament; }
 class ChangeFilament : public QWidget {
 public:
     static const QMetaObject staticMetaObject;
@@ -95,13 +117,18 @@ public:
         return staticMetaObject.tr(s, c);
     }
 
-    void *ui; // +0x14
+    Ui::ChangeFilament *ui; // +0x14
     QTimer *m_timer; // +0x18
     SerialObject *m_serial; // +0x1c
-    uint8_t pad_20[0x2c - 0x20];
+    int m_targetTemp; // +0x20
+    int m_retryCount; // +0x24
+    int m_elapsedSec; // +0x28
     bool m_isIdle; // +0x2c
-    uint8_t pad_2d[0x38 - 0x2d];
+    uint8_t pad_2d[0x34 - 0x2d];
+    Filament_Type m_filType; // +0x34
     int m_state; // +0x38
+    int m_extrudeAmount; // +0x3c
+    int m_feedRate; // +0x40
     void initWidget();
     void closeWidget();
 };
