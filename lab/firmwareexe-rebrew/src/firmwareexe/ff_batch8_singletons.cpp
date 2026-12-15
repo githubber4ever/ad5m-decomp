@@ -240,6 +240,12 @@ public:
     CameraFacade();
     virtual ~CameraFacade();
     void startShotPictureThread();
+    // Qt4 signals per staticMetaObject (_ZL31qt_meta_stringdata_
+    // CameraFacade @0x3e5e30 74B; data @0x3e5e7c 100B): bodies
+    // _ZN12CameraFacade20sig_mainCameraStatusEb @0x271638 (38B),
+    // _ZN12CameraFacade22sig_cameraHappendErrorEv @0x271660 (16B).
+    void sig_mainCameraStatus(bool);
+    void sig_cameraHappendError();
 };
 
 // Offset/size guards: fail at compile time if the stub QObject above
@@ -252,6 +258,8 @@ static_assert(offsetof(CameraFacade, m_openMutex) == 0x20, "CameraFacade m_openM
 static_assert(offsetof(CameraFacade, m_runningMutex) == 0x68, "CameraFacade m_runningMutex +0x68");
 static_assert(offsetof(CameraFacade, m_shotMutex) == 0x38, "CameraFacade m_shotMutex +0x38");
 static_assert(offsetof(CameraFacade, m_shotThreadMutex) == 0x80, "CameraFacade m_shotThreadMutex +0x80");
+static_assert(offsetof(CameraFacade, m_mutex0) == 0x08, "CameraFacade m_mutex0 +0x08");
+static_assert(offsetof(CameraFacade, m_mutex3) == 0x50, "CameraFacade m_mutex3 +0x50");
 static_assert(offsetof(CameraFacade, m_cameraRunning) == 0x98, "CameraFacade m_cameraRunning +0x98");
 static_assert(offsetof(CameraFacade, m_shotThreadStarted) == 0x9b, "CameraFacade m_shotThreadStarted +0x9b");
 static_assert(offsetof(CameraFacade, m_control) == 0x9c, "CameraFacade m_control +0x9c");

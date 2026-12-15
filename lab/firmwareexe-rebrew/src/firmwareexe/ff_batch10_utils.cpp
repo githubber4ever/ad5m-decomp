@@ -294,8 +294,18 @@ public:
     void setMax(int max);
 };
 
+// Canonical tail per ff_batch11_mainwindow.cpp (ctor
+// _ZN10LcdProtectC1EP7QWidget @0x1aa0d4: new(4) Ui store
+// [r5,#20] @0x1aa0fe, QString shared_null store [r5,#24]
+// @0x1aa104; caller new(0x1c)/28 in showLcdProtect
+// @0x499f6). Spelled here so this TU's LcdProtect layout
+// matches the canonical tail; on_btnClose_clicked below
+// touches no member, so this is codegen-neutral.
+namespace Ui { struct LcdProtect; }
 class LcdProtect : public QDialog {
 public:
+    Ui::LcdProtect *ui; // +0x14
+    QString m_message;  // +0x18 (QString shared_null init in ctor)
     void on_btnClose_clicked();
 };
 
