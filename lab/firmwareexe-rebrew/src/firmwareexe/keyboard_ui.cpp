@@ -634,7 +634,7 @@ struct QStringInlineCopy {
     void *d;
     explicit QStringInlineCopy(const QString &other) : d(other.d) {
         int *_q_value = &reinterpret_cast<QStringData *>(d)->ref;
-        (void)__atomic_add_fetch(_q_value, 1, __ATOMIC_RELAXED);
+        __atomic_add_fetch(_q_value, 1, __ATOMIC_RELAXED);
     }
     ~QStringInlineCopy() {
         int *_q_value = &reinterpret_cast<QStringData *>(d)->ref;
