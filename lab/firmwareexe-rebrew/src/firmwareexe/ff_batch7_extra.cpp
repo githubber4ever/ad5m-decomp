@@ -75,6 +75,10 @@ namespace Qt { enum ConnectionType { AutoConnection = 0 }; }
 #endif
 class QObject {
 public:
+    void *m_d; // +0x04 d_ptr: stock QObject is 8B (vptr+d_ptr, _ZTI7QObject
+               // @0x6a14d8 sec26 8B base-of-everything; moc_ui_signals.cpp
+               // sizeof(QObject)==8 typedef). Was vptr-only 4B, forcing
+               // downstream pads to grow 4B vs canonical headers.
     QObject(QObject *parent = 0);
     virtual ~QObject();
     // Real Qt 4.8.6: connect(..., Qt::ConnectionType) UND
@@ -88,7 +92,9 @@ public:
 class QThread : public QObject {
 public:
     enum Priority { IdlePriority = 0, NormalPriority = 7 };
-    void *m_d;
+    // No m_d member: stock `new QThread(0)` allocates 8B (startPolarCloud
+    // @0x45852 movs r0,#8), i.e. sizeof(QThread)==sizeof(QObject)==8; the
+    // d_ptr is QObject::m_d.
     QThread(QObject *parent = 0);
     // Real Qt 4.8.6: start(QThread::Priority) UND
     // _ZN7QThread5startENS_8PriorityE; int mangled to a phantom.
@@ -105,7 +111,7 @@ public:
 // qmutex.h/qstring.h) when built with the Qt include path; stub
 // fallback preserves RELOC matches under the default no-Qt cflags.
 // Stub layouts match the real headers (sizeof==4), so SerialObject
-// m_vsMutex at +0x1c8 and NetworkWifi m_ssid at +0x38 are unchanged.
+// m_vsMutex at +0x1c8 is unchanged.
 #if defined(__has_include) && __has_include(<QtCore/QMutex>) && __has_include(<QtCore/QString>)
 #include <QtCore/QMutex>
 #include <QtCore/QString>
@@ -142,7 +148,8 @@ class QToolButton : public QWidget {}; // Qt 4.8.6 QToolButton (ff_batch11_mainw
 class QLabel : public QWidget {};
 // Stock MachineInfo/MoreInfo base (ff_batch11_moreinfo.cpp:
 // _ZTI11MachineInfo/_ZTI8MoreInfo -> _ZTI7QDialog). Empty stub here:
-// adds no data members, so ui/m_backTimer offsets below are unchanged.
+// adds no data members; derived pads below use sizeof(QDialog) so
+// ui/m_backTimer offsets are unchanged now QObject stub is 8B.
 class QDialog : public QWidget {};
 // Stock MainWindow base is QMainWindow: _ZTI10MainWindow @0x3d47fc
 // (12B .rodata sec15) base slot -> _ZTI11QMainWindow @0x6a12f8
@@ -319,8 +326,8 @@ class SerialObject : public QObject { // _ZTI12SerialObject base _ZTI7QObject @0
 public:
     // Head split per canonical serial_object.cpp / ff_batch8_settings_ui.cpp:
     // m_homedStatus bool +0x1b0 (setHomedStatus); pad end unchanged.
-    // Stub QObject above is vptr-only (4B), so pad shrinks by 4 vs the
-    // former flat head; getVSInfoFilament offsets are unchanged.
+    // pad0 is sized via sizeof(QObject) (8B stub); getVSInfoFilament
+    // offsets are unchanged.
     uint8_t pad0[0x1b0 - sizeof(QObject)];
     bool m_homedStatus;     // +0x1b0 (serial_object.cpp)
     uint8_t pad0b[0x03];    // +0x1b1..+0x1b3
@@ -331,15 +338,11 @@ public:
 };
 
 // Canonical layout per polar_flash_client.cpp PolarClient (ctor
-// @0x15f36c; sizeof 0x110 via _Znwj there). This TU's stub QObject
-// is vptr-only (4B) and QString is 4B, matching real Qt4.8.6 member
-// sizes at the offsets used here. Only startPolarCloud (below, via
-// MainWindow m_polarClient +0x2d8) is defined here, so spelling the
-// canonical head is codegen-neutral at this TU's call sites.
+// @0x15f36c; sizeof 0x110 via _Znwj there). Stub QObject above is
+// 8B (vptr+d_ptr), so no pad_head: m_downloadFile lands +0x08.
 class DownLoadFile;
 class PolarClient : public QObject {
 public:
-    uint8_t pad_head[0x04];          // +0x04 (QObject slot; stub has no d_ptr)
     DownLoadFile *m_downloadFile;    // +0x08 (polar_flash_client.cpp canonical;
                                      // ctor str 0 @0x15f48a, null-checked passed
                                      // as this to abortDownloadFile @0x16792e)
@@ -437,7 +440,7 @@ struct Ui_MainWindow {
 };
 class MainWindow : public QMainWindow { // _ZTI10MainWindow -> _ZTI11QMainWindow (see QMainWindow stub above)
 public:
-    uint8_t pad0[0x170];
+    uint8_t pad0[0x174 - sizeof(QMainWindow)];
     pthread_mutex_t m_cameraMutex; // +0x174 (24B -> 0x18c; ff_batch10_ui_core.cpp m_cameraMutex)
     bool m_cameraOpBusy;           // +0x18c (main_window.cpp/ff_batch11_mainwindow.cpp m_cameraOpBusy; ff_batch10_ui_core.cpp m_cameraBusy spelling superseded)
     uint8_t pad1[0x0b];
@@ -493,7 +496,7 @@ UncompressDialog *UncompressDialog::instUncompressDialog;
 
 class PreBuild : public QDialog { // _ZTI8PreBuild @0x3d7918 -> _ZTI7QDialog @0x6a17f0
 public:
-    uint8_t pad0[0x10];
+    uint8_t pad0[0x14 - sizeof(QDialog)];
     Ui_PreBuild *ui; // +0x14
     uint8_t pad1[0x10];
     int m_count;     // +0x28
@@ -503,9 +506,8 @@ public:
 
 // Stock base is QDialog (_ZTI11NetworkWifi @0x003d94c4 -> _ZTI7QDialog
 // @0x006a17f0; ff_batch11_print_wifi.cpp NetworkWifi : public QDialog).
-// QWidget/QDialog stubs here are both 4B (vptr only) with no added data
-// members, so the QString below stays at +0x38 either way; declaring
-// the stock QDialog base keeps _ZTI11NetworkWifi's base pointer correct.
+// QWidget/QDialog stubs add no data members (8B via QObject m_d);
+// pad_ui below is sized via sizeof(QDialog) so QString stays +0x38.
 // Layout per canonical include/classes/NetworkWifi.h (real QDialog
 // head 0x14): ui@+0x14, pad_18@+0x18, WifiSignalLevel cache@+0x24,
 // pad_28 (QList scan-list head + QString shared_null pair) up to
@@ -522,7 +524,7 @@ public:
 // wifi_info.cpp/ff_batch11_print_wifi.cpp.
 class NetworkWifi : public QDialog {
 public:
-    uint8_t pad_ui[0x10];
+    uint8_t pad_ui[0x14 - sizeof(QDialog)];
     void *ui; // +0x14 (Ui::NetworkWifi*; pointer-sized stub, unaccessed here)
     uint8_t pad_18[0x24 - 0x18];
     int m_wifiStationStatusCache; // +0x24 (WifiSignalLevel; int stub)
@@ -540,7 +542,7 @@ public:
     // OBJECT GLOBAL sec26 (.bss), size 4. No g_customTemp symbol exists;
     // SelectFilament::on_defineType_clicked loads 0x6a2190 (0x119656).
     static CustomTemp *instCustomTemp;
-    uint8_t pad[0x20]; // total 36B
+    uint8_t pad[0x24 - sizeof(QDialog)]; // total 36B (stock _Znwj 36 in SelectFilament::on_defineType_clicked)
     CustomTemp(QWidget *parent = 0);
 };
 // Sole definition: 4B OBJECT GLOBAL .bss sec26 (see decl above).
@@ -548,7 +550,7 @@ CustomTemp *CustomTemp::instCustomTemp;
 
 class SelectFilament : public QDialog { // _ZTI14SelectFilament @0x3db618 -> _ZTI7QDialog
 public:
-    uint8_t pad0[0x14];
+    uint8_t pad0[0x18 - sizeof(QDialog)];
     int m_temp;          // +0x18
     Filament_Type m_type; // +0x1c
     SelectFilament(QWidget *parent = 0);
@@ -566,7 +568,7 @@ SelectFilament *SelectFilament::instSelectFilament;
 
 class LoadFilament : public QWidget { // stock base QWidget (ff_batch11_dialogs.cpp _ZTI12LoadFilament -> _ZTI7QWidget)
 public:
-    uint8_t pad0[0x1c];
+    uint8_t pad0[0x20 - sizeof(QWidget)];
     int m_targetTemp; // +0x20 (canonical m_targetTemp, ff_batch11_dialogs.cpp/printer_dialogs.cpp/ff_batch7_ui2.cpp; was m_temp)
     void showFilamentType(Filament_Type t, bool flag);
     void on_showFilamentType_clicked();
@@ -575,7 +577,7 @@ public:
 
 class GuiderFilament : public QDialog { // _ZTI14GuiderFilament @0x3e0bf4 -> _ZTI7QDialog
 public:
-    uint8_t pad0[0x1c];
+    uint8_t pad0[0x20 - sizeof(QDialog)];
     int m_targetTemp; // +0x20 (canonical m_targetTemp, ff_batch11_dialogs.cpp; was m_temp)
     void showFilamentType(Filament_Type t);
     void confirmType(Filament_Type t, int temp);
@@ -583,7 +585,7 @@ public:
 
 class ChangeFilament : public QWidget { // stock base QWidget (ff_batch11_dialogs.cpp _ZTI14ChangeFilament -> _ZTI7QWidget)
 public:
-    uint8_t pad0[0x1c];
+    uint8_t pad0[0x20 - sizeof(QWidget)];
     int m_targetTemp; // +0x20 (canonical m_targetTemp, ff_batch11_dialogs.cpp; was m_temp)
     void showFilamentType(Filament_Type t, bool flag);
     void confirmType(Filament_Type t, int temp);
@@ -595,7 +597,7 @@ public:
     // OBJECT GLOBAL sec26 (.bss), size 4. No g_moreInfo symbol exists;
     // MachineInfo::slot_debug loads 0x6a1934 (0x19ed82).
     static MoreInfo *instMoreInfo;
-    uint8_t pad[0x28]; // total 44B
+    uint8_t pad[0x2c - sizeof(QDialog)]; // total 44B (stock slot_debug _Znwj 44 @0x19eda2)
     MoreInfo(QWidget *parent = 0);
 };
 // Sole definition: 4B OBJECT GLOBAL .bss sec26 (see decl above).
@@ -611,13 +613,12 @@ struct Ui_MachineInfo {
 };
 class MachineInfo : public QDialog {
 public:
-    // QDialog/QWidget stub bases are 4B (vptr only) in this TU, so
-    // pad0[0x10] places ui at +0x14 and m_backTimer at +0x1c, matching
+    // pad0[0x14-sizeof(QDialog)] places ui at +0x14 and m_backTimer at +0x1c, matching
     // machine_info.cpp / ff_batch11_moreinfo.cpp canonical layout
     // (ui +0x14, m_serial +0x18, m_backTimer +0x1c; ctor getInstance
     // store @0x19ff0c per machine_info.cpp). slot_debug below loads
     // [this+0x1c] @0x19ed80, so m_serial stays layout-only here.
-    uint8_t pad0[0x10];
+    uint8_t pad0[0x14 - sizeof(QDialog)];
     Ui_MachineInfo *ui; // +0x14
     SerialObject *m_serial; // +0x18 (machine_info.cpp canonical name)
     QTimer *m_backTimer; // +0x1c (machine_info.cpp name; users: on_back_*)
