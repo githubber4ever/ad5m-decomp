@@ -111,6 +111,18 @@ struct NetworkEth;
 class QTimer;
 class NetworkEth : public QDialog {
 public:
+    // _ZN10NetworkEth16staticMetaObjectE @0x3da860 16B OBJECT GLOBAL
+    // .rodata sec15; _ZN10NetworkEth25staticMetaObjectExtraDataE
+    // @0x3daa38 8B OBJECT GLOBAL HIDDEN .rodata sec15 {0,
+    // qt_static_metacall @0x26aeb8} (SMO word3). Real Qt 4.8.6 type
+    // is QMetaObjectExtraData {objects*, static_metacall} (8B ARM32,
+    // cf. ff_batch9_moc03.cpp FlashConfig); Decl-only here.
+    static const QMetaObject staticMetaObject;
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     // Canonical head per dialogs NetworkEth (ui +0x14, timer +0x18);
     // stub base is vptr-only so pad keeps absolute offsets.
 #if defined(__has_include) && __has_include(<QtGui/QDialog>)

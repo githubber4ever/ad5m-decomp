@@ -200,6 +200,9 @@ public:
     // _ZN12CameraFacade16staticMetaObjectE: OBJECT GLOBAL sec 15
     // (.rodata), size 16 @0x3e5e20; superdata QObject SMO.
     static const QMetaObject staticMetaObject;
+    // _ZN12CameraFacade25staticMetaObjectExtraDataE @0x3e5f38 8B OBJECT GLOBAL HIDDEN .rodata sec15
+    // {0, qt_static_metacall} (SMO word3; .rodata words {0, metacall}).
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     uint8_t pad[0xa0 - sizeof(QObject)];
     CameraFacade();
     virtual ~CameraFacade();
@@ -336,6 +339,9 @@ public:
     // _ZN10MainWindow16staticMetaObjectE: OBJECT GLOBAL sec 15
     // (.rodata), size 16 @0x3d2c20; superdata QMainWindow SMO.
     static const QMetaObject staticMetaObject;
+    // _ZN10MainWindow25staticMetaObjectExtraDataE @0x3d4908 8B OBJECT GLOBAL HIDDEN .rodata sec15
+    // {0, qt_static_metacall} (SMO word3; .rodata words {0, metacall}).
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     static MainWindow *instMainWindow;
     // Canonical interior per main_window.cpp/ff_batch11_mainwindow.cpp
     // MainWindow (+0x14 m_serial .. +0x2e8 m_language). Only
@@ -375,6 +381,9 @@ public:
     // _ZN8Keyboard16staticMetaObjectE: OBJECT GLOBAL sec 15
     // (.rodata), size 16 @0x3d9770; superdata QDialog SMO.
     static const QMetaObject staticMetaObject;
+    // _ZN8Keyboard25staticMetaObjectExtraDataE @0x3d9fb0 8B OBJECT GLOBAL HIDDEN .rodata sec15
+    // {0, qt_static_metacall} (SMO word3; .rodata words {0, metacall}).
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     static Keyboard *instKeyboard;
     uint8_t pad_14[0xc8 - 0x14];
     Keyboard(bool a, QString title, QString content, bool b, bool c, int d, int e, QString f, QWidget *parent = 0);
@@ -385,6 +394,9 @@ public:
     // _ZN14GuiderQrencode16staticMetaObjectE: OBJECT GLOBAL sec 15
     // (.rodata), size 16 @0x3e6a48; superdata QWidget SMO.
     static const QMetaObject staticMetaObject;
+    // _ZN14GuiderQrencode25staticMetaObjectExtraDataE @0x3e6c84 8B OBJECT GLOBAL HIDDEN .rodata sec15
+    // {0, qt_static_metacall} (SMO word3; .rodata words {0, metacall}).
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     static GuiderQrencode *instGuiderQrencode;
     uint8_t pad_14[0x18 - 0x14];
     GuiderQrencode(QWidget *parent = 0);
@@ -395,6 +407,9 @@ public:
     // _ZN5Print16staticMetaObjectE: OBJECT GLOBAL sec 15
     // (.rodata), size 16 @0x3dcca8; superdata QDialog SMO.
     static const QMetaObject staticMetaObject;
+    // _ZN5Print25staticMetaObjectExtraDataE @0x3dde40 8B OBJECT GLOBAL HIDDEN .rodata sec15
+    // {0, qt_static_metacall} (SMO word3; .rodata words {0, metacall}).
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     static Print *instPrint;
 };
 
@@ -403,6 +418,9 @@ public:
     // _ZN15WaitMovieDialog16staticMetaObjectE: OBJECT GLOBAL sec
     // 15 (.rodata), size 16 @0x3d89d8; superdata QDialog SMO.
     static const QMetaObject staticMetaObject;
+    // _ZN15WaitMovieDialog25staticMetaObjectExtraDataE @0x3d8b60 8B OBJECT GLOBAL HIDDEN .rodata sec15
+    // {0, qt_static_metacall} (SMO word3; .rodata words {0, metacall}).
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     // ui +0x14 per ff_batch11_moreinfo.cpp canonical (ctor
     // @0xd2320 str [r4,#20] after new 12B Ui @0xd233c); tail
     // +0x18..+0x28 unaccessed here. Former pad_14 kept offsets.
@@ -416,6 +434,9 @@ public:
 class SelectDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    // _ZN12SelectDialog25staticMetaObjectExtraDataE @0x3d8590 8B OBJECT GLOBAL HIDDEN .rodata sec15
+    // {0, qt_static_metacall} (SMO word3; .rodata words {0, metacall}).
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     static inline QString tr(const char *s, const char *c = 0)
     {
         return staticMetaObject.tr(s, c);
@@ -431,6 +452,9 @@ public:
 class ConfirmDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    // _ZN13ConfirmDialog25staticMetaObjectExtraDataE @0x3d8760 8B OBJECT GLOBAL HIDDEN .rodata sec15
+    // {0, qt_static_metacall} (SMO word3; .rodata words {0, metacall}).
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     static inline QString tr(const char *s, const char *c = 0)
     {
         return staticMetaObject.tr(s, c);
@@ -697,6 +721,9 @@ class QTableWidgetItem;
 class GuiderLevelPrint : public QDialog { // _ZTI16GuiderLevelPrint base _ZTI7QDialog
 public:
     static const QMetaObject staticMetaObject;
+    // _ZN16GuiderLevelPrint25staticMetaObjectExtraDataE @0x3e1280 8B OBJECT GLOBAL HIDDEN .rodata sec15
+    // {0, qt_static_metacall} (SMO word3; .rodata words {0, metacall}).
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     static inline QString tr(const char *s, const char *c = 0)
     {
         return staticMetaObject.tr(s, c);
@@ -760,6 +787,9 @@ public:
 class CloudSliceQueueDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    // _ZN21CloudSliceQueueDialog25staticMetaObjectExtraDataE @0x3e7df0 8B OBJECT GLOBAL HIDDEN .rodata sec15
+    // {0, qt_static_metacall} (SMO word3; .rodata words {0, metacall}).
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     static inline QString tr(const char *s, const char *c = 0)
     {
         return staticMetaObject.tr(s, c);
@@ -781,6 +811,9 @@ public:
     // _ZN14ProgressDialog16staticMetaObjectE: OBJECT GLOBAL sec
     // 15 (.rodata), size 16 @0x3d8b68; superdata QDialog SMO.
     static const QMetaObject staticMetaObject;
+    // _ZN14ProgressDialog25staticMetaObjectExtraDataE @0x3d8d18 8B OBJECT GLOBAL HIDDEN .rodata sec15
+    // {0, qt_static_metacall} (SMO word3; .rodata words {0, metacall}).
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     Ui::ProgressDialog *ui; // 0x14
     int m_max;              // 0x18
 
@@ -792,6 +825,9 @@ public:
     // _ZN12SetParameter16staticMetaObjectE: OBJECT GLOBAL sec 15
     // (.rodata), size 16 @0x3dc868; superdata QDialog SMO.
     static const QMetaObject staticMetaObject;
+    // _ZN12SetParameter25staticMetaObjectExtraDataE @0x3dcab8 8B OBJECT GLOBAL HIDDEN .rodata sec15
+    // {0, qt_static_metacall} (SMO word3; .rodata words {0, metacall}).
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     Ui::SetParameter *ui; // 0x14
     int m_max;            // 0x18
     int m_min;            // 0x1c
@@ -804,6 +840,9 @@ public:
 class CloudSliceProgressDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    // _ZN24CloudSliceProgressDialog25staticMetaObjectExtraDataE @0x3e7fe8 8B OBJECT GLOBAL HIDDEN .rodata sec15
+    // {0, qt_static_metacall} (SMO word3; .rodata words {0, metacall}).
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     static inline QString tr(const char *s, const char *c = 0)
     {
         return staticMetaObject.tr(s, c);
@@ -823,6 +862,9 @@ public:
 class GuiderFilament : public QDialog { // _ZTI14GuiderFilament base _ZTI7QDialog
 public:
     static const QMetaObject staticMetaObject;
+    // _ZN14GuiderFilament25staticMetaObjectExtraDataE @0x3e0d08 8B OBJECT GLOBAL HIDDEN .rodata sec15
+    // {0, qt_static_metacall} (SMO word3; .rodata words {0, metacall}).
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     static inline QString tr(const char *s, const char *c = 0)
     {
         return staticMetaObject.tr(s, c);
@@ -852,6 +894,9 @@ public:
     // _ZN7License16staticMetaObjectE: OBJECT GLOBAL sec 15
     // (.rodata), size 16 @0x3e17d0; superdata QDialog SMO.
     static const QMetaObject staticMetaObject;
+    // _ZN7License25staticMetaObjectExtraDataE @0x3e19e0 8B OBJECT GLOBAL HIDDEN .rodata sec15
+    // {0, qt_static_metacall} (SMO word3; .rodata words {0, metacall}).
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     Ui::License *ui; // 0x14
     QFile m_file;    // 0x18
     bool m_flag;     // 0x20
@@ -865,6 +910,9 @@ public:
     // GLOBAL sec 15 (.rodata), size 16 @0x3dcac0; superdata
     // QDialog SMO.
     static const QMetaObject staticMetaObject;
+    // _ZN21CloudDownLoadProgress25staticMetaObjectExtraDataE @0x3dcca0 8B OBJECT GLOBAL HIDDEN .rodata sec15
+    // {0, qt_static_metacall} (SMO word3; .rodata words {0, metacall}).
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     Ui::CloudDownLoadProgress *ui; // 0x14
     uint8_t pad_18[0x20 - 0x18];
     int m_max; // 0x20
@@ -878,6 +926,9 @@ public:
 class GuiderWifi : public QDialog { // _ZTI10GuiderWifi base _ZTI7QDialog
 public:
     static const QMetaObject staticMetaObject;
+    // _ZN10GuiderWifi25staticMetaObjectExtraDataE @0x3e6a40 8B OBJECT GLOBAL HIDDEN .rodata sec15
+    // {0, qt_static_metacall} (SMO word3; .rodata words {0, metacall}).
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     static inline QString tr(const char *s, const char *c = 0)
     {
         return staticMetaObject.tr(s, c);
@@ -942,6 +993,9 @@ public:
 class NetworkStatic : public QDialog { // _ZTI13NetworkStatic base _ZTI7QDialog
 public:
     static const QMetaObject staticMetaObject;
+    // _ZN13NetworkStatic25staticMetaObjectExtraDataE @0x3daec8 8B OBJECT GLOBAL HIDDEN .rodata sec15
+    // {0, qt_static_metacall} (SMO word3; .rodata words {0, metacall}).
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     static inline QString tr(const char *s, const char *c = 0)
     {
         return staticMetaObject.tr(s, c);
@@ -970,6 +1024,9 @@ public:
 class WaitTempArrive : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    // _ZN14WaitTempArrive25staticMetaObjectExtraDataE @0x3df8d0 8B OBJECT GLOBAL HIDDEN .rodata sec15
+    // {0, qt_static_metacall} (SMO word3; .rodata words {0, metacall}).
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     static inline QString tr(const char *s, const char *c = 0)
     {
         return staticMetaObject.tr(s, c);
@@ -986,6 +1043,9 @@ public:
 class UpdateMainDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+    // _ZN16UpdateMainDialog25staticMetaObjectExtraDataE @0x3dff08 8B OBJECT GLOBAL HIDDEN .rodata sec15
+    // {0, qt_static_metacall} (SMO word3; .rodata words {0, metacall}).
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     static inline QString tr(const char *s, const char *c = 0)
     {
         return staticMetaObject.tr(s, c);
@@ -1018,6 +1078,9 @@ public:
 class NetworkEth : public QDialog { // _ZTI10NetworkEth base _ZTI7QDialog
 public:
     static const QMetaObject staticMetaObject;
+    // _ZN10NetworkEth25staticMetaObjectExtraDataE @0x3daa38 8B OBJECT GLOBAL HIDDEN .rodata sec15
+    // {0, qt_static_metacall} (SMO word3; .rodata words {0, metacall}).
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     static NetworkEth *instNetworkEth; // 0x6a2024
     static inline QString tr(const char *s, const char *c = 0)
     {
@@ -1042,6 +1105,9 @@ public:
     // _ZN11FlashConfig16staticMetaObjectE: OBJECT GLOBAL sec 15
     // (.rodata), size 16 @0x3dc000; superdata QWidget SMO.
     static const QMetaObject staticMetaObject;
+    // _ZN11FlashConfig25staticMetaObjectExtraDataE @0x3dc1f4 8B OBJECT GLOBAL HIDDEN .rodata sec15
+    // {0, qt_static_metacall} (SMO word3; .rodata words {0, metacall}).
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     Ui::FlashConfig *ui; // 0x14
 
     void setRegisterCode();
@@ -1051,6 +1117,9 @@ public:
 class LoadFilament : public QWidget {
 public:
     static const QMetaObject staticMetaObject;
+    // _ZN12LoadFilament25staticMetaObjectExtraDataE @0x3db9fc 8B OBJECT GLOBAL HIDDEN .rodata sec15
+    // {0, qt_static_metacall} (SMO word3; .rodata words {0, metacall}).
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     static inline QString tr(const char *s, const char *c = 0)
     {
         return staticMetaObject.tr(s, c);
@@ -1079,6 +1148,9 @@ public:
 class UnloadFilament : public QWidget {
 public:
     static const QMetaObject staticMetaObject;
+    // _ZN14UnloadFilament25staticMetaObjectExtraDataE @0x3dbe74 8B OBJECT GLOBAL HIDDEN .rodata sec15
+    // {0, qt_static_metacall} (SMO word3; .rodata words {0, metacall}).
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     static inline QString tr(const char *s, const char *c = 0)
     {
         return staticMetaObject.tr(s, c);
@@ -1102,6 +1174,9 @@ public:
 class ChangeFilament : public QWidget {
 public:
     static const QMetaObject staticMetaObject;
+    // _ZN14ChangeFilament25staticMetaObjectExtraDataE @0x3e2ecc 8B OBJECT GLOBAL HIDDEN .rodata sec15
+    // {0, qt_static_metacall} (SMO word3; .rodata words {0, metacall}).
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     static inline QString tr(const char *s, const char *c = 0)
     {
         return staticMetaObject.tr(s, c);
@@ -1132,6 +1207,9 @@ public:
     // _ZN12SetFanDialog16staticMetaObjectE: OBJECT GLOBAL sec 15
     // (.rodata), size 16 @0x3e19e8; superdata QDialog SMO.
     static const QMetaObject staticMetaObject;
+    // _ZN12SetFanDialog25staticMetaObjectExtraDataE @0x3e1c20 8B OBJECT GLOBAL HIDDEN .rodata sec15
+    // {0, qt_static_metacall} (SMO word3; .rodata words {0, metacall}).
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     Ui::SetFanDialog *ui;   // 0x14
     uint8_t pad_18[0x1c - 0x18];
     float m_chamberSpeed;   // 0x1c
@@ -1146,12 +1224,18 @@ public:
     // _ZN14ShowBigPicture16staticMetaObjectE: OBJECT GLOBAL sec
     // 15 (.rodata), size 16 @0x3decc0; superdata QDialog SMO.
     static const QMetaObject staticMetaObject;
+    // _ZN14ShowBigPicture25staticMetaObjectExtraDataE @0x3def60 8B OBJECT GLOBAL HIDDEN .rodata sec15
+    // {0, qt_static_metacall} (SMO word3; .rodata words {0, metacall}).
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     void oneButtonDialogShow(Icon_Type type, QString text);
 };
 
 class Home : public QDialog { // _ZTI4Home base _ZTI7QDialog
 public:
     static const QMetaObject staticMetaObject;
+    // _ZN4Home25staticMetaObjectExtraDataE @0x3d4cc0 8B OBJECT GLOBAL HIDDEN .rodata sec15
+    // {0, qt_static_metacall} (SMO word3; .rodata words {0, metacall}).
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     static inline QString tr(const char *s, const char *c = 0)
     {
         return staticMetaObject.tr(s, c);
@@ -1167,6 +1251,9 @@ public:
 class ClientAPI : public QObject {
 public:
     static const QMetaObject staticMetaObject;
+    // _ZN9ClientAPI25staticMetaObjectExtraDataE @0x3ddf20 8B OBJECT GLOBAL HIDDEN .rodata sec15
+    // {0, qt_static_metacall} (SMO word3; .rodata words {0, metacall}).
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
 
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
 };
@@ -1177,6 +1264,9 @@ public:
     // (.rodata), size 16 @0x3de068 (superdata QDialog). Present in
     // stock moc_polarConfig, missing here unlike Scanner et al.
     static const QMetaObject staticMetaObject;
+    // _ZN11PolarConfig25staticMetaObjectExtraDataE @0x3de318 8B OBJECT GLOBAL HIDDEN .rodata sec15
+    // {0, qt_static_metacall} (SMO word3; .rodata words {0, metacall}).
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     // Stock _ZTV11PolarConfig slot 6 (word 8) override (QObject/QDialog
     // eventFilter); virtual decl keeps this TU's class shape at stock.
     virtual bool eventFilter(QObject *watched, QEvent *event);
@@ -1197,6 +1287,9 @@ public:
     // index 0 is sig_showScanStr(QString), activate() in
     // moc_ui_signals.cpp. Previously undeclared in this TU.
     static const QMetaObject staticMetaObject;
+    // _ZN7Scanner25staticMetaObjectExtraDataE @0x3e0310 8B OBJECT GLOBAL HIDDEN .rodata sec15
+    // {0, qt_static_metacall} (SMO word3; .rodata words {0, metacall}).
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
 
     void sig_showScanStr(QString str);
     void on_clear_pressed();
