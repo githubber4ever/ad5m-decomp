@@ -96,7 +96,7 @@ public:
     // moc_language.cpp Language::staticMetaObject.
     static const QMetaObject staticMetaObject;
     // _ZN14SelectFilament25staticMetaObjectExtraDataE @0x3db730 8B HIDDEN .rodata (SMO word3 extradata={0,qt_static_metacall@0x26b2f1 Thumb}; paired with SMO @0x3db3a0 16B).
-    static const void *staticMetaObjectExtraData;
+    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall} (canonical scoped-header spelling; lone void* typed it 4B)
     void confirmType(Filament_Type, int);
     void on_btnPLA_clicked();
     void on_btnPLA_CF_clicked();
