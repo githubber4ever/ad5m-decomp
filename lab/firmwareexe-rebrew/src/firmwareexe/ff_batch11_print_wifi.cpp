@@ -1134,8 +1134,10 @@ public:
     QCheckBox *m_checkBoxes[4];       // +0x48
     uint8_t pad_58[0x6c - 0x58];
     int m_page;                       // +0x6c
-    uint8_t pad_70[0x7c - 0x70];
+    uint8_t pad_70[0x7c - 0x70];       // +0x70..+0x7b (ctor zeroes words; unnamed)
     bool m_bSelectMode;               // +0x7c
+    bool m_bSelectAll;                // +0x7d (on_selectAllBtn ldrb/strb @0x16d0fa/@0x16d10c; on_back strb 0 @0x172176; ShowCameraPicture.h canonical)
+    uint8_t pad_7e[2];                // +0x7e (sizeof = 0x80)
 
     void initWidgetShow(ShowCameraImageVideo mode);
     void getDiskFileList(QString path, bool flag);
@@ -1246,13 +1248,24 @@ public:
     AutoCloseDialog(QString text, int secs, QWidget *parent = 0);
 };
 
-// Layout s_0@+0x00, pad@+0x04, s_1@+0x14 (0x18B total) per
-// ff_batch9_struct_dtors.cpp EXCLUDE_OBJECT dtor (0x00150340).
+// Canonical EXCLUDE_OBJECT per print_ui.cpp / Print.h (0x18B total):
+// s_0@+0x00, b_04@+0x04 (strb @0x13ca58/@0x13ba2a), s_2@+0x08
+// (ldmia/stmia @0x13ca48/@0x13ba1a), s_3@+0x0c, b_10@+0x10
+// (strb @0x13ca62/@0x13ba34), s_1@+0x14; dtor @0x150340. Splitting
+// pad_04 at identical offsets/sizes; no body here touches it.
 struct EXCLUDE_OBJECT {
     std::string s_0;    // +0x00
-    uint8_t pad_04[0x10];
+    bool b_04;          // +0x04 (strb @0x13ca58/@0x13ba2a)
+    std::string s_2;    // +0x08 (ldmia/stmia copy @0x13ca48/@0x13ba1a)
+    std::string s_3;    // +0x0c
+    bool b_10;          // +0x10 (strb @0x13ca62/@0x13ba34)
+    uint8_t reserved_11[0x03]; // +0x11..+0x13 (no access evidenced)
     std::string s_1;    // +0x14
 };
+typedef char EXCLUDE_OBJECT_b_04_at_0x04[__builtin_offsetof(EXCLUDE_OBJECT, b_04) == 0x04 ? 1 : -1];
+typedef char EXCLUDE_OBJECT_s_2_at_0x08[__builtin_offsetof(EXCLUDE_OBJECT, s_2) == 0x08 ? 1 : -1];
+typedef char EXCLUDE_OBJECT_s_1_at_0x14[__builtin_offsetof(EXCLUDE_OBJECT, s_1) == 0x14 ? 1 : -1];
+typedef char EXCLUDE_OBJECT_size_must_be_0x18[sizeof(EXCLUDE_OBJECT) == 0x18 ? 1 : -1];
 
 class DrawWidget : public QDialog {
 public:
@@ -1406,6 +1419,10 @@ struct Ui_Print {
 
 enum ExtruderType { EXTRUDER_LEFT = 0 };
 
+// SetTempType (print_ui.cpp / Print.h canonical): values 2/3 stored
+// full-word at Print +0x118 by on_extruderL/on_platform.
+enum SetTempType { TEMP_EXTRUDER_L = 2, TEMP_PLATFORM = 3 };
+
 class Print : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
@@ -1445,7 +1462,9 @@ public:
     int m_progressValue;             // +0x100 (print_ui.cpp)
     uint8_t pad_104[0x110 - 0x104];
     int m_printStatus;               // +0x110 (print_ui.cpp)
-    uint8_t pad_114[0x3dc - 0x114];
+    uint8_t pad_114[4];              // +0x114..+0x117
+    SetTempType m_tempType;          // +0x118 (print_ui.cpp: on_extruderL str.w 2, on_platform str.w 3)
+    uint8_t pad_11c[0x3dc - 0x11c];
     float m_coolFan;                 // +0x3dc (print_ui.cpp)
     uint8_t pad_3e0[0x01];
     bool m_coolFanFlag;              // +0x3e1 (print_ui.cpp)
@@ -1562,6 +1581,7 @@ public:
 typedef char PrintPW_ui_at_0x2c[__builtin_offsetof(Print, ui) == 0x2c ? 1 : -1];
 typedef char PrintPW_mutex_at_0x50[__builtin_offsetof(Print, m_mutex) == 0x50 ? 1 : -1];
 typedef char PrintPW_speed_at_0xb8[__builtin_offsetof(Print, m_speed) == 0xb8 ? 1 : -1];
+typedef char PrintPW_tempType_at_0x118[__builtin_offsetof(Print, m_tempType) == 0x118 ? 1 : -1];
 typedef char PrintPW_coolFan_at_0x3dc[__builtin_offsetof(Print, m_coolFan) == 0x3dc ? 1 : -1];
 typedef char PrintPW_chamberFan_at_0x3e4[__builtin_offsetof(Print, m_chamberFan) == 0x3e4 ? 1 : -1];
 typedef char PrintPW_setInfo_at_0x3ec[__builtin_offsetof(Print, m_printSetInfo) == 0x3ec ? 1 : -1];

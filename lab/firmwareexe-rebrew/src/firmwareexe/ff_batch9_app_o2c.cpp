@@ -152,11 +152,14 @@ struct FileInfo; // canonical ff_batch11_print_wifi.cpp (12B vector element)
 // QLabel C1 + setObjectName @0x834c4); setVisible below resolves to
 // the inherited QWidget virtual slot 13 either way.
 struct SettingsUi {
-    QTabWidget *tabWidget; // +0x00
-    uint8_t pad4[0x1f0 - 4];
-    QLabel *hideFilter;  // +0x1f0 "hideFilter" (settings_ui.cpp setupUi @0x834c4)
-    QLabel *hideCamera; // +0x1f4
+    QTabWidget *tabWidget; // +0x00 "tabWidget"
+    uint8_t pad4[0x1f0 - 4]; // +0x04..+0x1ef (unattested slots; canonical Ui_Settings pins tabWidget@+0x00/hideCamera@+0x1f4)
+    QLabel *hideFilter;  // +0x1f0 "hideFilter" (setupUi @0x834c4)
+    QLabel *hideCamera; // +0x1f4 "hideCamera" (setupUi @0x834c4; setVisible in updateCameraPage)
 };
+typedef char SettingsUiPW_tabWidget_at_0x00[__builtin_offsetof(SettingsUi, tabWidget) == 0x00 ? 1 : -1];
+typedef char SettingsUiPW_hideCamera_at_0x1f4[__builtin_offsetof(SettingsUi, hideCamera) == 0x1f4 ? 1 : -1];
+typedef char SettingsUiPW_size_0x1f8[(sizeof(SettingsUi) == 0x1f8) ? 1 : -1];
 
 class QMainWindow : public QWidget {
 };
@@ -238,6 +241,10 @@ public:
     void append(const T &t);
 };
 
+// ShowFilesFromWhere (canonical ShowFileList.h/PreBuild.h enum;
+// SHOW_FILES_LOCAL=1 stored by initLocalFileWidget @0x6e174).
+enum ShowFilesFromWhere { SHOW_FILES_LOCAL = 1 };
+
 class PreBuild : public QDialog { // _ZTI8PreBuild base _ZTI7QDialog (moc_metacall.cpp QDialog::qt_metacall, _id<15)
 public:
     // _ZN8PreBuild16staticMetaObjectE @0x3d7648 (16B .rodata sec15);
@@ -252,19 +259,63 @@ public:
 // +0xa4 local, +0xa8 usb. No body in this TU touches ui, so codegen
 // is unchanged. listChara/listTime are QPushButton* there
 // (QPushButton C1 in setupUi); kept canonical here.
+// Field names are Ui_ShowFileList::setupUi (0x72d24) objectNames
+// stored at each offset (canonical ff_batch11_print_wifi.cpp
+// Ui_ShowFileList, 43 widget-pointer slots, sizeof 0xac). Head
+// slots typed QWidget* there (setupUi widget/tbtn/label ctor PLTs);
+// only groupBox/groupBox2/selectAllBtn/local/usb are named here
+// historically, expanded to the full canonical map at identical
+// offsets; no body in this TU touches ui, so codegen is unchanged.
+// listChara/listTime are QPushButton* there (QPushButton C1 in setupUi).
 struct Ui_ShowFileList {
-    uint8_t pad0[0x7c];
-    QWidget *groupBox; // +0x7c (was pageBar)
-    uint8_t pad1[4];
-    QPushButton *listChara;  // +0x84
-    QPushButton *listTime;   // +0x88
-    QWidget *groupBox2; // +0x8c (was selectBar)
-    uint8_t pad2[0x0c];
-    QWidget *selectAllBtn; // +0x9c
-    uint8_t pad3[4];
-    QWidget *local; // +0xa4
-    QWidget *usb;   // +0xa8
+    QWidget *widget;         // +0x00 "widget"
+    QWidget *widgetFile;     // +0x04 "widgetFile"
+    QWidget *label2;         // +0x08 "label2"
+    QWidget *box2;           // +0x0c "box2"
+    QWidget *tbtn2;          // +0x10 "tbtn2"
+    QWidget *box5;           // +0x14 "box5"
+    QWidget *back;           // +0x18 "back"
+    QWidget *tbtn3;          // +0x1c "tbtn3"
+    QWidget *tbtn4;          // +0x20 "tbtn4"
+    QWidget *tbtn5;          // +0x24 "tbtn5"
+    QWidget *printed2;       // +0x28 "printed2"
+    QWidget *label3;         // +0x2c "label3"
+    QWidget *label6;         // +0x30 "label6"
+    QWidget *box3;           // +0x34 "box3"
+    QWidget *printed4;       // +0x38 "printed4"
+    QWidget *tbtn1;          // +0x3c "tbtn1"
+    QWidget *printed3;       // +0x40 "printed3"
+    QWidget *box6;           // +0x44 "box6"
+    QWidget *label4;         // +0x48 "label4"
+    QWidget *label5;         // +0x4c "label5"
+    QWidget *printed6;       // +0x50 "printed6"
+    QWidget *label1;         // +0x54 "label1"
+    QWidget *box1;           // +0x58 "box1"
+    QWidget *box4;           // +0x5c "box4"
+    QWidget *tbtn6;          // +0x60 "tbtn6"
+    QWidget *printed1;       // +0x64 "printed1"
+    QWidget *printed5;       // +0x68 "printed5"
+    QWidget *pageWidget;     // +0x6c "pageWidget"
+    QWidget *label;          // +0x70 "label"
+    QWidget *up;             // +0x74 "up"
+    QWidget *down;           // +0x78 "down"
+    QWidget *groupBox;       // +0x7c "groupBox"
+    QWidget *select;         // +0x80 "select"
+    QPushButton *listChara;  // +0x84 "listChara"
+    QPushButton *listTime;   // +0x88 "listTime"
+    QWidget *groupBox2;      // +0x8c "groupBox2"
+    QWidget *selectCancel;   // +0x90 "selectCancel"
+    QWidget *deleteBtn;      // +0x94 "deleteBtn"
+    QWidget *copyBtn;        // +0x98 "copyBtn"
+    QWidget *selectAllBtn;   // +0x9c "selectAllBtn"
+    QWidget *widget_2;       // +0xa0 "widget_2"
+    QWidget *local;          // +0xa4 "local"
+    QWidget *usb;            // +0xa8 "usb"
 };
+typedef char UiShowFileListO2_widget_at_0x00[__builtin_offsetof(Ui_ShowFileList, widget) == 0x00 ? 1 : -1];
+typedef char UiShowFileListO2_back_at_0x18[__builtin_offsetof(Ui_ShowFileList, back) == 0x18 ? 1 : -1];
+typedef char UiShowFileListO2_usb_at_0xa8[__builtin_offsetof(Ui_ShowFileList, usb) == 0xa8 ? 1 : -1];
+typedef char UiShowFileListO2_size_0xac[(sizeof(Ui_ShowFileList) == 0xac) ? 1 : -1];
 
 class ShowFileList : public QDialog { // _ZTI12ShowFileList base _ZTI7QDialog
 public:
@@ -290,7 +341,7 @@ public:
     QList<QPair<QString, QString> > m_pairList; // +0x18 (4B stub)
     QList<QString> m_strList1c;            // +0x1c (4B stub)
     std::vector<ffsdk::FileInfo> m_queue; // +0x20 (12B, canonical)
-    int m_fromWhere;               // +0x2c
+    ShowFilesFromWhere m_fromWhere; // +0x2c (canonical ShowFileList.h enum; initLocalFileWidget stores SHOW_FILES_LOCAL=1)
     uint8_t pad30[2];              // +0x30..+0x31
     bool m_bSubDir;                // +0x32
     bool m_bPreBuildCopy;          // +0x33
