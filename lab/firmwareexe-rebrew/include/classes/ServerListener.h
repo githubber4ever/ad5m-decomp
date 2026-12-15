@@ -183,8 +183,8 @@ public:
     bool m_multicastCntStatus;      // +0x7c
     uint8_t pad1[0x03];             // +0x7d..+0x7f
     OrcaMulticast *m_multicast;     // +0x80
-    std::string m_printerName;      // +0x84
-    std::string m_string88;         // +0x88
+    std::string m_printerName;      // +0x84 (assign @0xfa7ac; ctor @0xfa814 stores empty-rep ptr @0x6a12ac to both +0x84/+0x88)
+    std::string m_string88;         // +0x88 (empty-rep store @0xfa818; inline string dtor in D1 @0xffb60)
     uint32_t m_word8c;              // +0x8c
     void *m_pair90[2];              // +0x90..+0x97
     void *m_pair98[2];              // +0x98..+0x9f
@@ -418,14 +418,16 @@ public:
 // Offset pins (fail compile on drift; emit no code): ctor
 // @0xfa7e4 members @+0x0c, QFile @+0xa8, timers @+0xb4/+0xb8,
 // heatBeatMutex @+0xc8 (setHeatBeatValue), QString tail @+0x118;
-// OrcaMulticast per ff_batch7_net.cpp layout above.
-typedef char serverlistener_assert_file[( __builtin_offsetof(ServerListener, m_file) == 0xa8) ? 1 : -1];
-typedef char serverlistener_assert_timerA[( __builtin_offsetof(ServerListener, m_timerA) == 0xb4) ? 1 : -1];
-typedef char serverlistener_assert_heatbeat[( __builtin_offsetof(ServerListener, m_heatBeatMutex) == 0xc8) ? 1 : -1];
-typedef char serverlistener_assert_qstring[( __builtin_offsetof(ServerListener, m_qstring118) == 0x118) ? 1 : -1];
+// OrcaMulticast per ff_batch7_net.cpp layout above. Spelled
+// offsetof (identical constant; -Winvalid-offsetof still fires
+// on polymorphic types).
+typedef char serverlistener_assert_file[(offsetof(ServerListener, m_file) == 0xa8) ? 1 : -1];
+typedef char serverlistener_assert_timerA[(offsetof(ServerListener, m_timerA) == 0xb4) ? 1 : -1];
+typedef char serverlistener_assert_heatbeat[(offsetof(ServerListener, m_heatBeatMutex) == 0xc8) ? 1 : -1];
+typedef char serverlistener_assert_qstring[(offsetof(ServerListener, m_qstring118) == 0x118) ? 1 : -1];
 typedef char serverlistener_assert_size[(sizeof(ServerListener) == 0x11c) ? 1 : -1];
 typedef char serverlistener_assert_orca_size[(sizeof(OrcaMulticast) == 0x54) ? 1 : -1];
-typedef char serverlistener_assert_orca_mutex[( __builtin_offsetof(OrcaMulticast, m_mutex) == 0x24) ? 1 : -1];
-typedef char serverlistener_assert_orca_status[( __builtin_offsetof(OrcaMulticast, m_status) == 0x50) ? 1 : -1];
+typedef char serverlistener_assert_orca_mutex[(offsetof(OrcaMulticast, m_mutex) == 0x24) ? 1 : -1];
+typedef char serverlistener_assert_orca_status[(offsetof(OrcaMulticast, m_status) == 0x50) ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_SERVERLISTENER_H

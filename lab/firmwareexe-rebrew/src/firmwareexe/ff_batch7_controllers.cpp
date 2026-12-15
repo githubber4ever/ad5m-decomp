@@ -258,6 +258,12 @@ public:
 // Offset pins (fail compile on drift; emit no code): tcflush
 // ldr [r0,#8] @0xb2eac, close termios add #0x18 @0xb308a,
 // setShutDown store +0xa8 (flashforge_ui.cpp).
+// NOTE (layout review): pins cover m_fd/m_oldTermios/m_shutDown
+// only; m_dev(+0x0c)/m_s2(+0x10)/m_s3(+0x14) and the termios pair
+// are decl-only here (this TU touches m_fd only), so their
+// offsets follow the defining TU ff_batch10_serial_qtlog.cpp
+// spelling above, not a pin in this TU. -Winvalid-offsetof fires
+// on polymorphic Serial (GCC 4.9); warning only, pins hold.
 typedef char serial_assert_m_fd[(offsetof(Serial, m_fd) == 0x08) ? 1 : -1];
 typedef char serial_assert_oldTermios[(offsetof(Serial, m_oldTermios) == 0x18) ? 1 : -1];
 typedef char serial_assert_m_shutDown[(offsetof(Serial, m_shutDown) == 0xa8) ? 1 : -1];

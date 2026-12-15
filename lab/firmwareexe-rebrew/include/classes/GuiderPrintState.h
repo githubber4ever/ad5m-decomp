@@ -22,6 +22,7 @@
 // store + setObjectName at each slot; setLabelText @0x19736c loads
 // ui+0x20 showMessage). Spelled as the stock class (not Ui::
 // struct) per the mangled symbol.
+#include <stddef.h>
 #include <QtCore/QMetaObject>
 #include <QtCore/QString>
 #include <QtGui/QDialog>
@@ -180,10 +181,11 @@ public:
 
 // Offset pins (fail compile on drift; emit no code): ui str
 // [this,#0x14] (ctor @0x197570, Ui new 0x24), setLabelText loads
-// [ui,#0x20] @0x19736c.
-typedef char guiderprintstate_assert_ui[( __builtin_offsetof(GuiderPrintState, ui) == 0x14) ? 1 : -1];
+// [ui,#0x20] @0x19736c. Spelled offsetof (identical constant;
+// -Winvalid-offsetof still fires on polymorphic type).
+typedef char guiderprintstate_assert_ui[(offsetof(GuiderPrintState, ui) == 0x14) ? 1 : -1];
 typedef char guiderprintstate_assert_size[(sizeof(GuiderPrintState) == 0x18) ? 1 : -1];
-typedef char guiderprintstate_assert_showmessage[( __builtin_offsetof(Ui_GuiderPrintState, showMessage) == 0x20) ? 1 : -1];
+typedef char guiderprintstate_assert_showmessage[(offsetof(Ui_GuiderPrintState, showMessage) == 0x20) ? 1 : -1];
 typedef char guiderprintstate_assert_ui_size[(sizeof(Ui_GuiderPrintState) == 0x24) ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_GUIDERPRINTSTATE_H

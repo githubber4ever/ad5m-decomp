@@ -15,6 +15,7 @@
 // the binary (no D1/D0 entries); slots 2/3 are
 // __cxa_pure_virtual. Header stays scaffold-only.
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x0060aaf8, 8B OBJECT GLOBAL sec15 .rodata) & vtable (_ZTV @ 0x0060aac0, 24B OBJECT GLOBAL sec15 .rodata)
+#include <stddef.h>
 #include <stdint.h>
 #include <string>
 
@@ -131,9 +132,12 @@ public:
 
 // Offset pins (fail compile on drift; emit no code): ctor
 // @0x2724f0 mode/new-Mutex/listener stores @+0x04/+0x08/+0x0c.
-typedef char commserver_assert_mode[( __builtin_offsetof(ffsdk::CommServer, m_mode) == 0x04) ? 1 : -1];
-typedef char commserver_assert_mutex[( __builtin_offsetof(ffsdk::CommServer, m_mutex) == 0x08) ? 1 : -1];
-typedef char commserver_assert_listener[( __builtin_offsetof(ffsdk::CommServer, m_listener) == 0x0c) ? 1 : -1];
+// Spelled offsetof (not __builtin_offsetof): identical constant
+// on Linaro 4.9.4; -Winvalid-offsetof still fires (polymorphic
+// type, GCC 4.9 offsetof limitation) -- warning only, pin holds.
+typedef char commserver_assert_mode[(offsetof(ffsdk::CommServer, m_mode) == 0x04) ? 1 : -1];
+typedef char commserver_assert_mutex[(offsetof(ffsdk::CommServer, m_mutex) == 0x08) ? 1 : -1];
+typedef char commserver_assert_listener[(offsetof(ffsdk::CommServer, m_listener) == 0x0c) ? 1 : -1];
 typedef char commserver_assert_size[(sizeof(ffsdk::CommServer) == 0x10) ? 1 : -1];
 
 #endif // REBREW_SCAFFOLD_FFSDK_COMMSERVER_H
