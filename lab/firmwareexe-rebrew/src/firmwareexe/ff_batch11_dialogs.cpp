@@ -10,7 +10,7 @@
 // (~NetworkEth @0x0010bdd8 432B, NetworkEth ctor @0x0010bfac 2038B,
 // Ui_NetworkEth::setupUi @0x0010c7a4 2350B WEAK) carry no ADDRESS
 // anchor: no rebrew-functions.toml row names those VAs yet, and an
-// anchor on an unbound VA yields Invalid SIZE: 0 (cf. c5bd7781);
+// anchor on an unbound VA yields an invalid size of 0 (cf. c5bd7781);
 // they stay unanchored until the metadata lane registers SIZE.
 // All 53 bound functions share -O2 Qt flags (-ffunction-sections + Qt 4.8.6
 // headers, see rebrew-functions.toml); do not merge -O0 TUs here
