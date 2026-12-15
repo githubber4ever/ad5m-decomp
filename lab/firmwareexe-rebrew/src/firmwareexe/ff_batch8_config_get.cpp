@@ -50,6 +50,15 @@
 // toml-scoped lane picks one canonical flag set and rehomes
 // per VA. Bodies unchanged; re-verified by direct Linaro 4.9.4
 // compile (49/49 anchors at stock sizes).
+// Probe corrected 2026-12-15 (rebrew 6.154.0): bare
+// getPlatformAppUrl rehome still refused ("does not define
+// getPlatformAppUrl") though defined at line 379, while
+// getLogLevel @0xed4c0 bare-:NAME dry-run succeeds — applying
+// it would rename the row to _getLogLevel, corrupting the
+// mangled FUNCTION row. Bare (no :NAME) refuses every member
+// (Config::getLogLevel etc.). Cross-file config.cpp move still
+// needs new TU path + toml writes outside scoped paths; no VA
+// moved. Bodies unchanged; verified 49/49 RELOC.
 #include <stdint.h>
 #include <stddef.h>
 #include <pthread.h>

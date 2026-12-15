@@ -91,6 +91,15 @@
 // split-offs still need toml writes + new TU paths outside this
 // lane's scope; sections 1-5 stay. Verified this run:
 // 15/15 RELOC (rebrew test --no-promote).
+// Probe corrected 2026-12-15 (rebrew 6.154.0): bare-:NAME rehome
+// succeeds same-file for exec_cmd_get_output @0xd7200 and
+// convertToGrayImage @0x1ac584 (dry-run JSON only; applying it
+// would rename rows to unqualified names/_exec_cmd_get_output
+// symbols, corrupting mangled FUNCTION rows) but not for
+// AliLiveUrlGenerator md5_hash/generateAuthKey/generateHLSAuthKey/
+// generateHLSPlayUrl. Qualified Class::member is parsed as a
+// second path. Cross-file split still needs new TU paths +
+// toml writes outside scoped paths; no VA moved. Bodies unchanged.
 
 // ============================================================
 // Section 1: CrashBacktrace TU — writeCrashToFd (0x000cd1c4, 190B) +

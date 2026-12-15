@@ -46,6 +46,17 @@
 // needs moc_meta_object.cpp (its metaObject body does not
 // define qt_static_metacall) plus moc_metacast.cpp/
 // moc_metacall.cpp (outside scope). No VA moved.
+// Probe corrected 2026-12-15 (rebrew 6.154.0): bare rehome
+// (@0x26df4c, no :NAME) still refused ("does not define
+// MaintenanceDialog::qt_static_metacall"), but bare-:NAME
+// (:qt_static_metacall) same-file dry-run succeeds for both
+// 0x26df4c/.part.0 and 0x26df64 — applying it would rename
+// rows to qt_static_metacall/_qt_static_metacall, corrupting
+// mangled FUNCTION rows. Qualified Class::member is parsed as
+// a second path. Cross-file moc_maintenance_dialog.cpp move
+// still needs new TU path + toml writes outside scoped paths;
+// companions stay in moc_meta_object/moc_metacast/moc_metacall.
+// No VA moved. Bodies unchanged; verified 2/2 (RELOC+EXACT).
 
 #include <stdint.h>
 #include <stddef.h>
