@@ -151,6 +151,13 @@ public:
     // slot[54] @ 0x00030754: QDialog::done(int)
     // slot[55] @ 0x0002f3a8: QDialog::accept()
     // slot[56] @ 0x0002f8fc: QDialog::reject()
+    // slot[57] @ 0xfffffff8: <QPaintDevice secondary vtable: offset-to-top -8>
+    // slot[58] @ 0x003db618: _ZTI14SelectFilament
+    // slot[59] @ 0x00119888: non-virtual thunk to SelectFilament::~SelectFilament() [D1]
+    // slot[60] @ 0x001198a4: non-virtual thunk to SelectFilament::~SelectFilament() [D0]
+    // slot[61] @ 0x0002e6e4: non-virtual thunk to QWidget::devType() const
+    // slot[62] @ 0x0002ebb8: non-virtual thunk to QWidget::paintEngine() const
+    // slot[63] @ 0x000303e8: non-virtual thunk to QWidget::metric(QPaintDevice::PaintDeviceMetric) const
 
     // --- Discovered methods (.symtab) ---
     // 0x001195d8 (20 B) _ZN14SelectFilament22chooseFilamentFinishedE13Filament_Type

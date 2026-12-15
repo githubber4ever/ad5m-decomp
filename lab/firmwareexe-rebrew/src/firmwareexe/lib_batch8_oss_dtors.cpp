@@ -26,8 +26,10 @@
 // CredentialsProvider (_ZTV @0x69cd88 20B), Signer (_ZTV @0x69e188 20B),
 // Client (_ZTV @0x69e1c8 24B), HttpClient (_ZTV @0x69e200 20B),
 // Executor (_ZTV @0x69e280 20B) and OutputFormat (_ZTV @0x69e490 28B,
-// D1 @0x36aba1 52B/D0 @0x36abd5 30B). Declaring those `= 0` above keeps
-// this TU's truncated _ZTV null-slotted like stock; the out-of-line
+// D1 @0x36aba1 52B/D0 @0x36abd5 30B). Declaring those `= 0` below keeps
+// this TU's truncated _ZTV null-slotted like stock (stock primary slots
+// are null/`__cxa_pure_virtual` @0x314dc except OutputFormat slot0=D1);
+// the out-of-line
 // `X::~X() {}` definitions below still emit their D1/D0 bodies for rebrew.
 // rebrew compares only the 30B D0 bodies (RELOC), not the vtables, and
 // full virtual sets live in the oss_* TUs. Do not add virtuals here.

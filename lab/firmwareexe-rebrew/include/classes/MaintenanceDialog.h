@@ -110,6 +110,13 @@ public:
     // slot[54] @ 0x00030754: QDialog::done(int)
     // slot[55] @ 0x0002f3a8: QDialog::accept()
     // slot[56] @ 0x0002f8fc: QDialog::reject()
+    // slot[57] @ 0xfffffff8: <QPaintDevice secondary vtable: offset-to-top -8>
+    // slot[58] @ 0x003e2fc4: _ZTI17MaintenanceDialog
+    // slot[59] @ 0x001a8080: non-virtual thunk to MaintenanceDialog::~MaintenanceDialog() [D1]
+    // slot[60] @ 0x001a809c: non-virtual thunk to MaintenanceDialog::~MaintenanceDialog() [D0]
+    // slot[61] @ 0x0002e6e4: non-virtual thunk to QWidget::devType() const
+    // slot[62] @ 0x0002ebb8: non-virtual thunk to QWidget::paintEngine() const
+    // slot[63] @ 0x000303e8: non-virtual thunk to QWidget::metric(QPaintDevice::PaintDeviceMetric) const
 
     // --- Discovered methods (.symtab) ---
     // 0x001a7d9c (270 B) _ZN17MaintenanceDialog18setMaintenanceTextE21Enum_Maintenance_Page
