@@ -27,7 +27,7 @@ public:
     FileHandle(int fd, bool autoClose);
     // Non-virtual dtor declared to match the canonical FileHandle
     // spelling in ff_batch8_ffsdk.cpp/ff_batch10_o0_sdk.cpp/
-    // ff_batch11_o0_socket.cpp (_ZN5ffsdk10FileHandleD1Ev @0x2a2d14,
+    // ff_batch11_o0_socket.cpp (_ZN5ffsdk10FileHandleD1Ev @0x2a2d15 (.symtab, Thumb bit set),
     // closes fd when m_autoClose); definition stays in ff_batch8_ffsdk.cpp.
     ~FileHandle();
     int handle() const;
@@ -43,7 +43,7 @@ public:
 // _ZTV/_ZTI for FileHandle (non-polymorphic; .symtab lists only
 // C1/C2/D1/D2/handle/autoClose/setAutoClose FUNC symbols).
 // Binary: C1 @0x2a2cec str fd->[this], strb autoClose->[this,#4];
-// D1 @0x2a2d14 ldrb [this,#4] gates close(ldr [this]); handle()
+// D1 @0x2a2d15 (.symtab, Thumb bit set) ldrb [this,#4] gates close(ldr [this]); handle()
 // @0x2d38 ldr [this]; autoClose() @0x2a2d50 ldrb [this,#4];
 // setAutoClose @0x2a2d68 strb ->[this,#4]. Identical spelling in
 // ff_batch8_ffsdk.cpp / ff_batch10_o0_sdk.cpp / ff_batch11_o0_socket.cpp.

@@ -518,7 +518,7 @@ public:
 };
 
 // _ZTI13SetTempDialog @0x3db280 base _ZTI7QDialog; ctor
-// _ZN13SetTempDialogC1E11SetTempTypeiP7QWidget @0x1178f8 (36B alloc):
+// _ZN13SetTempDialogC1E11SetTempTypeiP7QWidget @0x1178f9 (.symtab, Thumb bit set; 36B alloc):
 // on_extruderL/on_platform store new dialog and show via vtable
 // slot 13 (setVisible, [vptr+0x34]) -- spelling as in
 // ff_batch8_settings_ui.cpp Home handlers.
@@ -532,7 +532,7 @@ public:
 };
 
 // _ZTI15AutoCloseDialog @0x3e16b4 base _ZTI7QDialog; ctor
-// _ZN15AutoCloseDialogC1E7QStringiP7QWidget @0x198c54 (28B alloc):
+// _ZN15AutoCloseDialogC1E7QStringiP7QWidget @0x198c55 (.symtab, Thumb bit set; 28B alloc):
 // on_extruderL/on_platform else-branch (not m_bPrepared) assigns
 // _ZN15AutoCloseDialog19instAutoCloseDialogE @0x6a226c and shows it.
 class AutoCloseDialog : public QDialog {
@@ -841,8 +841,8 @@ public:
     // declarations after metaObject() are in that qt_meta_data order.
     static const QMetaObject staticMetaObject;
     // _ZN5Print25staticMetaObjectExtraDataE @0x3dde40, 8B OBJECT
-    // GLOBAL HIDDEN sec15 (.rodata) = {0, qt_static_metacall
-    // @0x26ba1d}; SMO word4 points here. Declared-only.
+    // GLOBAL HIDDEN sec15 (.rodata, 8B OBJECT) = {0, qt_static_metacall
+    // @0x26ba1d}; SMO word index 3 points here. Declared-only.
     static const void *const staticMetaObjectExtraData[2];
     // _ZN5Print9instPrintE @0x6a20fc, .bss sec26, 4B GLOBAL OBJECT.
     static Print *instPrint;
@@ -894,7 +894,7 @@ public:
     void completeDialogNext();
 
     const QMetaObject *metaObject() const;
-    // Stock _ZTV5Print slot 1: _ZN5Print11qt_metacastEPKc @0x26c10c
+    // Stock _ZTV5Print slot 1: _ZN5Print11qt_metacastEPKc @0x26c10d (.symtab, Thumb bit set)
     // (body anchored in moc_metacast.cpp; slot 0 metaObject and
     // slot 2 qt_metacall bodies are anchored below). Declared here
     // (override, like metaObject/qt_metacall) so this TU's Print

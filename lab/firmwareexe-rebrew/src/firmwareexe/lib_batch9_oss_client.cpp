@@ -11,10 +11,10 @@
 // rows, so the 131 bound VAs are ordered but not gap-free.
 // Six further anchors in this TU have no toml rows yet (cf.
 // print_ui.cpp 0x0013b0bc stale row): GetObject(shared_ptr)
-// @0x002df3e0 (138B), GetObject(file) @0x002df4e0 (138B),
-// GeneratePresignedUrl x3 @0x002dfc94 (60B) / @0x002dfcd0 (76B) /
-// @0x002dfd1c (76B, sizes from firmwareExe .symtab), and
-// GetObjectByUrl(url,file) @0x002dfe4c (134B) -- upstream
+// @0x002df3e1 (.symtab, Thumb bit set; 138B), GetObject(file)
+// @0x002df4e1 (138B), GeneratePresignedUrl x3 @0x002dfc95 (60B) /
+// @0x002dfcd1 (76B) / @0x002dfd1d (76B, sizes from firmwareExe
+// .symtab), and GetObjectByUrl(url,file) @0x002dfe4d (134B) -- upstream
 // OssClient.cc bodies, -O0 flags above. `rebrew source register
 // --dry-run` on this file reports 137 functions (131 bound + 6
 // unbound); binding the 6 needs a metadata write to
