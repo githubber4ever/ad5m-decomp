@@ -7,7 +7,7 @@
 #include <QtGui/QPushButton>
 #include <QtGui/QTableWidget>
 #include <QtGui/QToolButton>
-#include <cstdint>
+#include <stdint.h>
 #include <list>
 #include <string>
 
