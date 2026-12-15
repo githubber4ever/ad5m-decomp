@@ -337,8 +337,9 @@ static __attribute__((used)) size_t onWriteData(void *buffer, size_t size, size_
 // Unsigned-char return in decrypt_byte matches the
 // _ZL12decrypt_bytePmPKj mangling (C twin returns int) while emitting
 // identical -O0 code (uxtb + mov r0).
-// match-lib recheck 2026-12-14 (rebrew 6.154.0, --dry-run
-// --source-dir this TU at project -O2): 9 matched (4 EXACT + 5
+// match-lib recheck 2026-12-14/15 (rebrew 6.154.0, --dry-run
+// --source-dir this TU at project -O2): 10 matched incl. stray
+// below / 9 TU-owned (4 EXACT + 5
 // RELOC, 1146B) incl. one stray archive hit 0x5dbd0
 // _ZNKSt5ctypeIcE8do_widenEc (LIBRARY "Qt 4.8.6", already bound,
 // not part of this TU). The other 8 split exactly as above: 6

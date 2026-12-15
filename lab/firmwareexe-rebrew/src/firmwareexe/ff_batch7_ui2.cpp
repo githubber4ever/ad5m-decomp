@@ -11,10 +11,15 @@
 // CloudSlice pair. No bodies moved; trailer pad1 comment corrected
 // LIBRARY audit 2026-12-15 (rebrew 6.154.0, --dry-run only): zero LIBRARY rows bound here (32 FUNCTION first-party dialog rows);
 // toolchain-archive probes (libstdc++.a 5/170B already LIBRARY,
-// libc_nonshared.a 5/96B untomled, libgcc.a 0; upstream source-dir
-// dry-runs zlib 29/-O3, libqrencode 32/-O2, librtmp 56/-O2,
-// paho-mqtt-c 156/-O3 -fPIC -- all already LIBRARY) touch none of
-// this TU's VAs. Do not hand-edit toml.
+// libgcc.a 0, libsupc++.a 0, libssp_nonshared.a 0, libatomic.a 0;
+// upstream source-dir dry-runs zlib 29/-O3, libqrencode 32/-O2,
+// librtmp 56/-O2, paho-mqtt-c 156/-O3 -fPIC -- all already LIBRARY)
+// touch none of this TU's VAs; match-lib of this TU at stored -O2
+// matches exactly its 32 FUNCTION rows, zero rowless VAs. The
+// libc_nonshared.a 5/96B hits previously noted here belong to the
+// lib_batch7_rtmp.c lane (archive absent from Linaro 4.9.4 tree),
+// not to this TU. Do not hand-edit toml; never --apply from here
+// (would mis-tag the 32 FUNCTION rows LIBRARY).
 // (Ui::* owns +0x14, see CloudSlice* classes above).
 #include <stdint.h>
 

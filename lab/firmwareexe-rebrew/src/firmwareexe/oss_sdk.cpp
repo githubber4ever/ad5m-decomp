@@ -39,9 +39,14 @@
 // and test RELOC via ADDRESS/SYMBOL anchors. Do not hand-edit
 // toml rows. match-lib --source-dir with the stored -O0
 // -std=gnu++11 -fno-exceptions cflags matches 140 symbols from
-// this TU (57 EXACT + 83 RELOC, incl. implicit std::* instantiations
-// already LIBRARY-attributed sourceless elsewhere -- do not
-// --apply from this TU, it would collide with those rows).
+// this TU (57 EXACT + 83 RELOC, 5304B, incl. implicit std::*
+// instantiations already LIBRARY-attributed sourceless elsewhere
+// -- do not --apply from this TU, it would collide with those
+// rows; dry-run re-verified 2026-12-15, zero rowless VAs).
+// Toolchain-archive probes 2026-12-15: libstdc++.a 5 matched
+// (3 EXACT + 2 RELOC, 170B, all already LIBRARY), libgcc.a 0,
+// libsupc++.a 0, libssp_nonshared.a 0, libatomic.a 0; no
+// libc_nonshared.a in the Linaro 4.9.4 tree.
 // Every ADDRESS below now
 // carries its SYMBOL (verified vs firmwareExe .symtab + toml symbol
 // where C1/C2/D1/D2 aliases share a VA, e.g. CredentialsC2/D2).

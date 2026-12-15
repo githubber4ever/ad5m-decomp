@@ -11,25 +11,29 @@
 // sdk/src/external/json/) LIBRARY TU, -O0 -std=gnu++11 -fno-exceptions
 // (42 rows in rebrew-functions.toml bound LIBRARY to this file,
 // incl. 5 implicit std::* instantiations from <map>/<utility> --
-// _Rb_tree_iterator eq, move/swap -- with no explicit anchor below;
-// plus 19 anchored bodies below whose toml rows are sourceless
-// verdict-only (no kind/file/symbol; 1 EXACT + 18 RELOC, e.g.
-// CZStringC1(PKc...) @0x002adf38) -- same C++ bind-source block as
-// the zip-crypto twins in ff_batch10_serial_free.cpp: re-probed
-// 2026-12-14, `library bind-source` refuses .cpp/C++ symbols and
-// `source binding rebind` errors "outside the target/shared source
-// discovery roots" for this .cpp, so these 19 stay unbound until
-// rebrew gains C++ bind-source; bodies stay here and test via
+// _Rb_tree_iterator eq, move<const char*>, swap<const char*>,
+// move<unsigned&>, swap<unsigned&> @0x002b280c..0x002b28b4 --
+// with no explicit anchor below; plus 19 anchored bodies below
+// whose toml rows are sourceless verdict-only (no kind/file/
+// symbol; 1 EXACT + 18 RELOC, e.g. CZStringC1(PKc...) @0x002adf38)
+// -- same C++ bind-source block as the zip-crypto twins in
+// ff_batch10_serial_free.cpp: re-probed 2026-12-14, `library
+// bind-source` refuses .cpp/C++ symbols and `source binding
+// rebind` errors "outside the target/shared source discovery
+// roots" for this .cpp, so these 19 stay unbound until rebrew
+// gains C++ bind-source; bodies stay here and test via
 // ADDRESS/SYMBOL anchors. Do not hand-edit toml rows. match-lib
 // --source-dir with the stored -O0 -std=gnu++11 -fno-exceptions
 // cflags matches 70 symbols from this TU (61 RELOC + 9 EXACT,
-// re-verified 2026-12-15); 5 previously rowless std::* weak
+// re-verified 2026-12-15); 5 still-rowless std::* weak
 // instantiations are match-lib --apply candidates for the toml
 // lane (move<Json::Value&> @0x002b2750 EXACT 20B,
 // move<Value::ValueCache> @0x002b290c EXACT 20B, swap<ValueCache>
 // @0x002b2920 RELOC 60B, move<ValueHolder> @0x002b295c EXACT 20B,
 // swap<ValueHolder> @0x002b2970 RELOC 72B; 3 EXACT + 2 RELOC, 192B),
-// note "jsoncpp 1.8.4".)
+// note "jsoncpp 1.8.4". --apply is unsafe from this TU (it would
+// also touch the 19 sourceless rows as already-bound), so leave
+// row creation to the toml-owning lane.)
 // Anchored definitions VA-ordered under one hoisted layout
 // block (all Json classes declared above, no interleaved decls);
 // distinct from
