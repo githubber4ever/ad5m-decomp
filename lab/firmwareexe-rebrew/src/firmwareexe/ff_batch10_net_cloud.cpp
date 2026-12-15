@@ -8,7 +8,6 @@
 #include <sys/time.h>
 #include <iostream>
 #include <memory>
-#include <string>
 #include <vector>
 
 // TU layout (consolidated): -O2 -std=gnu++11 -ffunction-sections net/cloud

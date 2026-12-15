@@ -53,8 +53,11 @@
 // (Config/UpdateManager/GlobalApplication/CameraFacade) are
 // already individually grouped under per-class section headers
 // below (MoreInfo cluster first, then the 4 singletons) in VA
-// order with shared stubs hoisted once, so
-// no in-file reorg is needed. Cross-file split into class-owned
+// order with shared stubs hoisted once. Consolidation
+// 2026-12-15: duplicate QString/QMetaObject include removed
+// (included once in common stubs); Config keeps its required
+// fwd-decl + single full definition. Cross-file split
+// into class-owned
 // TUs (moreInfo.cpp etc.) needs `rebrew source rehome`: re-probed
 // 2026-12-14 (rebrew 6.154.0) -- rehome dry-run refuses C++
 // methods ("does not define <Class>::<method>"; qualified
@@ -155,9 +158,11 @@ public:
 
 // Forward decl only: GetConfigFile below holds Config* (pointer
 // member), so no complete type is needed until the bodies, which
-// follow the full Config decl in the VA-ordered block below
-// (MoreInfo 0x8ca3c.., Config 0xec878, UpdateManager 0x152de0,
-// GlobalApplication 0x1a9c20, CameraFacade 0x230e60).
+// follow the full Config decl in the singleton block below
+// (after WeightAdjust; MoreInfo 0x8ca3c.., Config 0xec878,
+// UpdateManager 0x152de0, GlobalApplication 0x1a9c20,
+// CameraFacade 0x230e60). Fwd-decl + one full definition is the
+// single declaration site-set for Config in this TU.
 class Config;
 
 // ============================================================
@@ -169,8 +174,8 @@ class Config;
 // Stub `void *d` matches real QString layout (single Data*, 4B on
 // ARM32), so operator+ codegen in on_zStart_clicked is unchanged.
 #if defined(__has_include) && __has_include(<QtCore/QString>)
-#include <QtCore/QString>
-#include <QtCore/QMetaObject>
+// QString/QMetaObject already included above (common stubs);
+// do not re-include here.
 #else
 class QString;
 // Qt 4.8.6 QMetaObject is 16B on ARM32 (qobjectdefs.h: {superdata,

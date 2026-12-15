@@ -103,9 +103,16 @@ public:
 
 // Class declarations grouped by originating upstream TU in body/VA order
 // (per-TU headers on bodies below); enums/HttpClient/ObjectMetaData hoisted above.
-// OutputFormat forward-declared here: SelectObjectRequest (SelectObjectRequest.cc)
-// precedes OutputFormat.cc in VA order but holds OutputFormat* members.
-class OutputFormat;
+// OutputFormat defined once here (consolidation 2026-12-15: replaces the
+// former fwd-decl + later empty definition): SelectObjectRequest
+// (SelectObjectRequest.cc) precedes OutputFormat.cc in VA order but
+// holds only OutputFormat* members; validate() body stays at its
+// VA-ordered site below (0x0036a238).
+class OutputFormat {
+public:
+    int validate() const;
+private:
+};
 
 class PutObjectRequest {
 public:
@@ -342,11 +349,8 @@ private:
     OutputFormat* m_outputFormat; // +0xbc, set by setOutputFormat()
 };
 
-class OutputFormat {
-public:
-    int validate() const;
-private:
-};
+// OutputFormat full definition moved up with its sole fwd-decl
+// site (see header note above); validate() body remains below.
 
 class CompleteMultipartUploadResult {
 public:
