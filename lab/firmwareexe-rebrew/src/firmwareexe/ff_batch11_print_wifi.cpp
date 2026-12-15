@@ -614,7 +614,14 @@ struct ConfirmDialog; // canonical Ui::ConfirmDialog* member type
 
 class ConfirmDialog : public QDialog {
 public:
+    // _ZN13ConfirmDialog16staticMetaObjectE @0x3d8598 (16B .rodata
+    // sec15); _ZTV13ConfirmDialog @0x3d8658 (264B) slots 0-4
+    // metaObject/qt_metacast/qt_metacall/D1/D0 (classes-rtti.json).
     static const QMetaObject staticMetaObject;
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *);
+    virtual int qt_metacall(QMetaObject::Call, int, void **);
+    virtual ~ConfirmDialog();
     static inline QString tr(const char *s, const char *c = 0) { return staticMetaObject.tr(s, c); }
     static ConfirmDialog *instConfirmDialog;
     // ui +0x14, sizeof 0x18 per ff_batch10_ui_core.cpp/
@@ -906,7 +913,14 @@ public:
 
 class PlayCameraVideo : public QDialog {
 public:
+    // _ZN15PlayCameraVideo16staticMetaObjectE @0x3def68 (16B .rodata
+    // sec15); _ZTV15PlayCameraVideo @0x3df128 (264B) slots 0-4
+    // metaObject/qt_metacast/qt_metacall/D2/D0 (classes-rtti.json).
     static const QMetaObject staticMetaObject;
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *);
+    virtual int qt_metacall(QMetaObject::Call, int, void **);
+    virtual ~PlayCameraVideo();
     static inline QString tr(const char *s, const char *c = 0) { return staticMetaObject.tr(s, c); }
 
     void oneButtonDialogShow(Icon_Type icon, QString msg);
@@ -1131,7 +1145,14 @@ struct Ui_ShowCameraPicture {
 
 class ShowCameraPicture : public QDialog {
 public:
+    // _ZN17ShowCameraPicture16staticMetaObjectE (16B .rodata sec15);
+    // _ZTV17ShowCameraPicture @0x3debb0 (264B) slots 0-4
+    // metaObject/qt_metacast/qt_metacall/D1/D0 (classes-rtti.json).
     static const QMetaObject staticMetaObject;
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *);
+    virtual int qt_metacall(QMetaObject::Call, int, void **);
+    virtual ~ShowCameraPicture();
     static inline QString tr(const char *s, const char *c = 0) { return staticMetaObject.tr(s, c); }
 
     uint8_t pad_14[0x0c];
@@ -1438,7 +1459,14 @@ enum SetTempType { TEMP_EXTRUDER_L = 2, TEMP_PLATFORM = 3 };
 
 class Print : public QDialog {
 public:
+    // _ZN5Print16staticMetaObjectE @0x3dcca8 (16B .rodata sec15);
+    // _ZTV5Print @0x3ddd38 (264B) slots 0-4
+    // metaObject/qt_metacast/qt_metacall/D1/D0 (classes-rtti.json).
     static const QMetaObject staticMetaObject;
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *);
+    virtual int qt_metacall(QMetaObject::Call, int, void **);
+    virtual ~Print();
     static inline QString tr(const char *s, const char *c = 0) { return staticMetaObject.tr(s, c); }
 
     // Pad splits per canonical print_ui.cpp Print (same offsets; no
