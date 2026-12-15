@@ -59,8 +59,11 @@ int can_check_config(uint32_t can_id, uint32_t gpio_pa, uint32_t can_pa,
 void can_get_addr(uint32_t can_id, uint32_t *gpio_va, uint32_t *can_va,
 		  uint32_t *ccu_va)
 {
+	/* Callers (platform_smc_handle) already reject can_id >= CAN_MAX_NUM,
+	 * but keep this exported accessor in-bounds on its own: an
+	 * unchecked index reads past can_ctrl_base[]. */
 	*gpio_va = (uint32_t)can_pin_base;
-	*can_va = (uint32_t)can_ctrl_base[can_id];
+	*can_va = can_id < CAN_MAX_NUM ? (uint32_t)can_ctrl_base[can_id] : 0;
 	*ccu_va = (uint32_t)can_ccu_base;
 }
 
