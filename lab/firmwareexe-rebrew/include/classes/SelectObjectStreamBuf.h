@@ -5,10 +5,31 @@
 #include <stdint.h>
 #include <streambuf>
 
-// Forward-declared for selectObject* signatures below (.symtab
-// _ZN21SelectObjectStreamBuf23selectObjectDepackFrameE...P17SelectObjectFrame);
-// layout not recovered in this lab, pointer-only use here.
-struct SelectObjectFrame;
+// SelectObjectFrame: frame storage embedded at SelectObjectStreamBuf
+// +0x28 (xsputn @0x36752c add.w #0x28 passes this+0x28 as frame*).
+// Layout from selectObjectTransferContent @0x3673d0 /
+// selectObjectDepackFrame @0x367234 accesses relative to frame*:
+// +0x00/+0x04/+0x08/+0x0c zeroed @0x3674ee..0x3674fa, frame+0x0c==4
+// check @0x3674a2; +0x10 depack str @0x3672d2; +0x14..0x17 length
+// bytes depack @0x36730c / transfer @0x3674aa; +0x1c..0x1f type
+// bytes depack @0x3672a2; payload memcpy dest frame+0x2c +
+// field_0x12c @0x36747c..0x36748a; field_0x12c offset ldr/str
+// @0x367456..0x36749a; field_0x130 total ldr @0x3674da. Frame base
+// = this+0x28, so field_0x12c == this+0x154 (ctor zero @0x367204).
+// Size evidenced to 0x134; unaccessed gap stays explicit pad.
+struct SelectObjectFrame {
+    int field_0x00;              // frame+0x00 (zero @0x3674ee)
+    int field_0x04;              // frame+0x04 (zero @0x3674f4)
+    int field_0x08;              // frame+0x08 (zero @0x3674fa)
+    int field_0x0c;              // frame+0x0c (type==4 @0x3674a2..a6)
+    int field_0x10;              // frame+0x10 (depack str @0x3672d2)
+    uint8_t field_0x14[4];       // frame+0x14..0x17 (transfer length bytes @0x3674aa)
+    uint8_t _pad_0x18[4];        // frame+0x18..0x1b (no access evidenced)
+    uint8_t field_0x1c[4];       // frame+0x1c..0x1f (depack type bytes @0x3672a2)
+    uint8_t field_0x20[0x12c - 0x20]; // frame+0x20..0x12b payload buffer (memcpy @0x36747c)
+    int field_0x12c;             // frame+0x12c (this+0x154, ctor zero @0x367204)
+    int field_0x130;             // frame+0x130 (this+0x158, transfer total @0x3674da)
+};
 
 namespace AlibabaCloud {
 namespace OSS {
@@ -57,13 +78,18 @@ public:
     // this+0x28 as the SelectObjectFrame* arg to
     // selectObjectTransferContent @0x3673d0 and stores #0x18ac5
     // at this+0x15c on error; ctor @0x3671bc zero-stores
-    // +0x15c/+0x154, stores flag arg at +0x2c and zeros
-    // +0x30/+0x34/+0x38 (all inside the +0x28 frame storage);
-    // LastStatus @0x36721c returns ldr [this+0x15c]. Frame type
-    // layout is not recovered here, so +0x28..+0x15b stays one
-    // opaque storage member sized to the evidenced end offset.
-    uint8_t field_0x28[0x15c - 0x28]; // +0x28..+0x15b (frame storage)
-    int m_status;                      // +0x15c (LastStatus return)
+    // +0x15c/+0x154, stores flag arg at +0x2c (frame+0x04) and
+    // zeros +0x30/+0x34/+0x38 (frame+0x08/+0x0c/+0x10);
+    // LastStatus @0x36721c returns ldr [this+0x15c]. The frame
+    // union member below replaces the former opaque
+    // field_0x28[0x134] storage: frame sizeof 0x134 places
+    // m_status at +0x15c identically (0x28+0x134=0x15c), and
+    // frame+0x12c == this+0x154 (ctor zero proved above).
+    union {
+        SelectObjectFrame m_frame;           // +0x28 (sizeof 0x134 -> +0x15c)
+        uint8_t field_0x28[0x15c - 0x28];    // +0x28..+0x15b (raw alias)
+    };
+    int m_status;                            // +0x15c (LastStatus return)
     SelectObjectStreamBuf(std::basic_iostream<char, std::char_traits<char> > &stream, int flag);
     ~SelectObjectStreamBuf();
     int LastStatus();

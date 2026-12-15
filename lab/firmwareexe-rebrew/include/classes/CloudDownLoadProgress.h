@@ -60,7 +60,12 @@ public:
     int m_max;                     // +0x20 (setValue ldr [r0,#0x20])
     CloudDownLoadProgress(QString title, QString label, QWidget *parent = 0);
     ~CloudDownLoadProgress();
-    void closeEvent(QCloseEvent *);
+    // virtual: _ZTV slot[32] @0x12dea4 is this override of
+    // QDialog::closeEvent (classes-rtti.json vtable_slots[32]);
+    // sibling TU ff_batch11_dialogs.cpp already spells it virtual.
+    // Declaration-only here (body in ff_batch7_ui2.cpp), so no
+    // codegen in includers changes.
+    virtual void closeEvent(QCloseEvent *);
     void setLabelText(QString text);
     void setTitle(QString title);
     void setValue(int value);

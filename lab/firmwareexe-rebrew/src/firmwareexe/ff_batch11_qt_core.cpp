@@ -198,26 +198,13 @@ public:
 // Bools stay field_0xNN: ctor zero-stores only, Qt meta (0
 // signals, 0 slots; qt_meta_data @0x3d89fc method count 0) names
 // none of them; no on_close_clicked symbol exists in .symtab.
-struct UiWaitMovieDialog;
-class QMovie;
-class WaitMovieDialog : public QDialog {
-public:
-    UiWaitMovieDialog *ui; // +0x14 (::UiWaitMovieDialog*; ff_batch7_ui.cpp:151
-              // UiShowMessage8{widget,label,showMessage}, setLabelText @0xd2128)
-    QMovie *m_movie;            // +0x18 (ctor @0xd2866 str [r4,#0x18];
-                                // QLabel::setMovie/QMovie::start PLT)
-    QString m_msg;              // +0x1c (ctor @0xd2354 str shared_null)
-    bool field_0x20;            // +0x20 (ctor strb.w 0 @0xd28d0)
-    bool field_0x21;            // +0x21 (ctor strb.w 0 @0xd28d6)
-    bool field_0x22;            // +0x22 (ctor strb.w 0 @0xd28de)
-    bool field_0x23;            // +0x23 (ctor strb.w 0 @0xd28da)
-    bool field_0x24;            // +0x24 (ctor strb.w 0 @0xd28e2)
-    bool field_0x25;            // +0x25 (ctor strb.w 0 @0xd28e6)
-    uint8_t pad_26[0x28 - 0x26]; // +0x26..+0x27
-    static WaitMovieDialog *instWaitMovieDialog;
-    WaitMovieDialog(QString msg, QWidget *parent = 0);
-    void setLabelText(QString text);
-};
+// Canonical header (include/classes/WaitMovieDialog.h): identical
+// offsets/types (ui +0x14 UiWaitMovieDialog*, m_movie +0x18 QMovie*,
+// m_msg +0x1c QString, field_0x20..0x25 bools, pad_26, sizeof 0x28;
+// ctor @0xd2320 evidence in header). Replaces the former local
+// duplicate declaration; verified: new WaitMovieDialog allocates
+// 0x28 and doStartCheckMd5 stays RELOC 188/188B (rebrew test).
+#include "../../include/classes/WaitMovieDialog.h"
 
 class AppClient : public QObject {
     // Stock _ZTI9AppClient @0x3e4c60 base slot = _ZTI7QObject
