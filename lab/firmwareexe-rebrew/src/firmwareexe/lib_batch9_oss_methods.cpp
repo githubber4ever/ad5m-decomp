@@ -1,5 +1,12 @@
 // TU layout: AlibabaCloud::OSS request/value methods, -O0 -fno-exceptions
-// (rebrew-functions.toml LIBRARY rows). VAs span 0x002dc31c..0x003604a8
+// (21 of 33 anchored rows are rebrew-functions.toml LIBRARY rows;
+// the 12 OssRequest-cluster anchors 0x002dc31c..0x002dcaf0 are
+// kindless test verdicts with no kind/file/note -- LIBRARY upstream
+// Aliyun OSS, not FUNCTION mis-tags; promoting them needs the
+// toml-owning lane's metadata CLI write, not this TU. Dry-run
+// match-lib of this TU at stored -O0 flags: 292 matched
+// (77 EXACT + 215 RELOC, 13682B) incl. weak/std instantiations,
+// probe only, do not --apply). VAs span 0x002dc31c..0x003604a8
 // across many small OSS classes; each class's other methods live in the
 // other lib_batch9_oss_* TUs by VA cluster - do not merge across -O0/-O2.
 // Class bodies here are deliberately partial (one/two methods per

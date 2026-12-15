@@ -28,9 +28,13 @@
 // LIBRARY attribution re-verified 2026-12-14: dry-run match-lib
 // (default -O2 project flags fails to compile this -O0 TU; stored
 // -O0 -std=gnu++11 -fno-exceptions flags required) matches 52
-// anchors (22 EXACT + 30 RELOC, 1924B), every one already
-// LIBRARY-bound (note "jsoncpp (aliyun-oss-cpp-sdk)"), no FUNCTION
-// mis-tag, no new row. Probe only; do not --apply.
+// anchors (22 EXACT + 30 RELOC, 1924B). 50 rows are already
+// LIBRARY-bound (note "jsoncpp (aliyun-oss-cpp-sdk)"); the two
+// throw*Error rows 0x0033a0e4/0x0033a124 are kindless test verdicts
+// (no kind/file/name/note in rebrew-functions.toml), not LIBRARY
+// and not FUNCTION mis-tags -- promoting them needs the
+// toml-owning lane's metadata CLI write, not this TU. No
+// FUNCTION mis-tag, no new row. Probe only; do not --apply.
 
 namespace AlibabaCloud {
 namespace OSS {

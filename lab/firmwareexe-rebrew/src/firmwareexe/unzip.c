@@ -1,7 +1,14 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/* TU layout: minizip unzip.c consolidated home, -O0 (toml rows).
+/* TU layout: minizip unzip.c consolidated home, -O0 (toml rows;
+   31 of 33 anchored rows are LIBRARY "minizip (zlib 1.2.11)";
+   unz64local_GetCurrentFileInfoInternal 0x002a8164 and
+   unz64local_CheckCurrentFileCoherencyHeader 0x002a8d90 are
+   kindless test verdicts -- upstream minizip, not FUNCTION
+   mis-tags; promoting them needs the toml-owning lane's metadata
+   CLI write, not this TU. Dry-run match-lib of this TU at -O0:
+   34 matched (17 EXACT + 17 RELOC, 8770B), probe only.).
    Consolidation note: this file is the class-owned TU for upstream
    unzip.c, VA-ordered 0x002a6fd0..0x002a9ce0. The unzip.c bodies still
    bound in zip.c (unzOpen2 0x002a7ef8 / unzOpen2_64 0x002a7f3c /
