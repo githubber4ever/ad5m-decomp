@@ -147,6 +147,15 @@ public:
     virtual int devType() const;
     virtual QPaintEngine *paintEngine() const;
     virtual int metric(PaintDeviceMetric metric) const;
+protected:
+    // Qt 4.8.6 qpaintdevice.h:109 `ushort painters` (after vptr;
+    // QPaintDevice is 8B incl. tail pad). Was vptr-only 4B here,
+    // so QWidget's m_widgetData0 @+0x0c actually spelled this
+    // subobject's painters+pad; canonical ff_batch7_ui.cpp /
+    // ff_batch9_qwidget_thunks.cpp spell painters + QWidgetData*
+    // @+0x10. Total QWidget/QDialog size (0x14) and every derived
+    // member offset are unchanged (see QWidget below).
+    uint16_t painters; // +0x04 (protected in qpaintdevice.h)
 };
 class QObject {
 public:
@@ -198,10 +207,9 @@ public:
     // ~Print D1/D0, devType, paintEngine, metric.
     // and _ZTI7QWidget @0x6a1188 (32B .bss sec26 OBJECT, R_ARM_COPY
     // from libQtGui, __vmi_class_type_info: QObject @+0,
-    // QPaintDevice @+8). QWidget size incl. d_ptr pad stays
-    // 0x14 (this+0x00 vptr, +0x04 d_ptr, +0x08 QPaintDevice vptr,
-    // +0x0c..+0x13 pad) -- the QPaintDevice vptr replaces 4B of the
-    // former widget_pad, so Print member offsets are unchanged.
+    // QPaintDevice @+8). QWidget size stays 0x14 (this+0x00 vptr,
+    // +0x04 d_ptr, +0x08 QPaintDevice vptr+painters, +0x10 data),
+    // so Print member offsets are unchanged.
     // event/eventFilter declared on QObject above (slots 5/6).
     virtual int devType() const;
     virtual void setVisible(bool visible);
@@ -245,13 +253,13 @@ public:
     virtual void fontChange(const QFont &);
     virtual void windowActivationChange(bool);
     virtual void languageChange();
-    // Qt 4.8.6 QWidget: QPaintDevice vptr (secondary base) @+0x08,
-    // then Q_DECLARE_PRIVATE d_ptr tail to +0x14. The two words are
-    // the QWidgetData* private pointer pair spelled as opaque words
-    // here (stock QWidgetPrivate layout is private-API, not in the
-    // public qwidget.h); offsets/total unchanged.
-    uint32_t m_widgetData0; // +0x0c (QWidgetData private word 0)
-    uint32_t m_widgetData1; // +0x10 (QWidgetData private word 1)
+    // Qt 4.8.6 qwidget.h:815 QWidgetData *data @+0x10 (after bases:
+    // QObject 8B + QPaintDevice 8B incl. painters @+0x08..+0x0f).
+    // Former two uint32 words @+0x0c/+0x10 spelled the 4B-vptr-only
+    // QPaintDevice stub's missing painters+pad as m_widgetData0;
+    // canonical ff_batch7_ui.cpp spells the single data pointer.
+    // sizeof(QWidget)==0x14 unchanged; no body here accesses data.
+    void *data; // +0x10 QWidgetData* (qwidget.h private `data`)
     bool close();
     void update();
     // initPrintStep (0x12f334, consolidated from ff_batch10_ui_core.cpp)
