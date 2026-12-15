@@ -1196,7 +1196,7 @@ def main(argv: list[str] | None = None) -> int:
     # Portable default: $FF5ADM_STOCK_DIR, else sibling ff5adm-fw-archive checkout.
     _stock_env = os.environ.get("FF5ADM_STOCK_DIR", "").strip()
     default_stock = (
-        Path(_stock_env).expanduser()
+        Path(os.path.expandvars(_stock_env)).expanduser()
         if _stock_env
         else repo_root.parent / "ff5adm-fw-archive" / "blobs" / "stock"
     )

@@ -13,7 +13,7 @@ MAPPINGS_DIR="$ARMCC_ROOT/ARM/sw/mappings"
 
 if [ ! -f "$ARMCC_BIN/armcc.exe" ] || [ ! -f "$MAPPINGS_DIR/mdk_lite.elmap" ]; then
   echo "error: ARMCC 5.06u6 (MDK-Lite) not found under $ARMCC_ROOT" >&2
-  echo "Install via: ../ad5m-decomp-deps/install.sh $REPO_ROOT" >&2
+  echo "Install via the ad5m-decomp-deps installer: <ad5m-decomp-deps>/install.sh $REPO_ROOT" >&2
   exit 2
 fi
 
