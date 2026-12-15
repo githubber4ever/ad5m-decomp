@@ -208,6 +208,7 @@ class TestSelectStockModel(unittest.TestCase):
                 capture_output=True,
                 text=True,
                 check=False,
+                timeout=60,
             )
             self.assertEqual(res_base.returncode, 0, res_base.stdout + res_base.stderr)
             summary_base = json.loads(res_base.stdout)
@@ -231,6 +232,7 @@ class TestSelectStockModel(unittest.TestCase):
                 capture_output=True,
                 text=True,
                 check=False,
+                timeout=60,
             )
             self.assertEqual(res_pro.returncode, 0, res_pro.stdout + res_pro.stderr)
             summary_pro = json.loads(res_pro.stdout)
@@ -276,6 +278,7 @@ class TestSelectStockModel(unittest.TestCase):
                 capture_output=True,
                 text=True,
                 check=False,
+                timeout=60,
             )
             self.assertNotEqual(res.returncode, 0)
             self.assertIn("missing_extra.cfg", res.stderr)
@@ -337,6 +340,7 @@ class TestPhase3EndToEndWholeDiskIntegration(unittest.TestCase):
                 capture_output=True,
                 text=True,
                 check=False,
+                timeout=60,
             )
             self.assertEqual(sp_res.returncode, 0, sp_res.stdout + sp_res.stderr)
             self.assertTrue((splashes_dir / "boot.img").is_file())
@@ -358,6 +362,7 @@ class TestPhase3EndToEndWholeDiskIntegration(unittest.TestCase):
                 capture_output=True,
                 text=True,
                 check=False,
+                timeout=60,
             )
             self.assertEqual(sel_res.returncode, 0, sel_res.stdout + sel_res.stderr)
 
@@ -388,6 +393,7 @@ class TestPhase3EndToEndWholeDiskIntegration(unittest.TestCase):
                 capture_output=True,
                 text=True,
                 check=False,
+                timeout=60,
             )
             self.assertEqual(ext4_res.returncode, 0, ext4_res.stdout + ext4_res.stderr)
 
@@ -406,6 +412,7 @@ class TestPhase3EndToEndWholeDiskIntegration(unittest.TestCase):
                     capture_output=True,
                     text=True,
                     check=True,
+                    timeout=60,
                 )
                 self.assertIn("Type: regular", stat_res.stdout, f"Missing /{rel} in rootfs.ext4")
 
@@ -435,6 +442,7 @@ class TestPhase3EndToEndWholeDiskIntegration(unittest.TestCase):
                 capture_output=True,
                 text=True,
                 check=False,
+                timeout=60,
             )
             self.assertEqual(disk_res.returncode, 0, disk_res.stdout + disk_res.stderr)
             self.assertEqual(disk_img.stat().st_size, 7818182656)
@@ -452,6 +460,7 @@ class TestPhase3EndToEndWholeDiskIntegration(unittest.TestCase):
                 capture_output=True,
                 text=True,
                 check=False,
+                timeout=60,
             )
             self.assertEqual(ver_res.returncode, 0, ver_res.stdout + ver_res.stderr)
             self.assertIn("PASS:", ver_res.stdout)

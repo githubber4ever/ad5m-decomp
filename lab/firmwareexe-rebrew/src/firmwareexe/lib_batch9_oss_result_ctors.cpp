@@ -59,8 +59,8 @@ namespace OSS {
 // vtable/typeinfo slots.
 // Canonical OssResult/OssObjectResult member offsets (same in
 // oss_sdk.cpp / lib_batch7_oss_sdk.cpp / lib_batch9_oss_ctors_
-// def_pic.cpp / lib_batch9_oss_dtors_pic.cpp; offsets asm-verified
-// via rebrew binary asm show):
+// def_pic.cpp / lib_batch9_oss_dtors_pic.cpp; offsets verified
+// against stock instructions (rebrew disassembly show):
 //   OssResult: vptr+0x00, parseDone_ bool+0x04
 //     (ParseDone ldrb [r3,#4] @0x315e3a; ctor strb 0,[this,#4]
 //      @0x320afa), pad[3]+0x05, requestId_ std::string+0x08
@@ -447,7 +447,7 @@ private:
 // Offset-verified sizeof pins (ARM32): OssResult 0x0c
 // (parseDone_+0x04 ldrb @0x315e3a, requestId_+0x08 adds @0x325416);
 // OssObjectResult 0x10 (versionId_+0x0c adds @0x32542e).
-// Member offsets (+0x04/+0x08/+0x0c) pinned by asm cited in header;
+// Member offsets (+0x04/+0x08/+0x0c) pinned by instructions cited above;
 // private-member offsetof is ill-formed here, so sizeof pins only.
 // C-array typedef; no code emitted. Derived Result classes add no
 // members in this TU (canonical members live in def_pic/dtors_pic
