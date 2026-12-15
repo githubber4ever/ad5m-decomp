@@ -56,6 +56,12 @@
 // dry-runs zlib 29/-O3, libqrencode 32/-O2, librtmp 56/-O2,
 // paho-mqtt-c 156/-O3 -fPIC -- all already LIBRARY) touch none of
 // this TU's VAs. Do not hand-edit toml.
+// LIBRARY re-audit 2026-12-15 (lane 28): same archive/source-dir
+// counts re-verified (libstdc++ 5/170B, libgcc 0, libc_nonshared
+// 5/96B, zlib 29/-O3, libqrencode 32/-O2, librtmp 56/-O2); zero
+// LIBRARY rows bound here; SetFanDialog/NetworkEth/
+// CompletePrintDialog/GuiderQrencode/CloudSliceProgressDialog
+// D0Ev rows above stay FUNCTION/RELOC.
 
 class MqttManager {
 public:

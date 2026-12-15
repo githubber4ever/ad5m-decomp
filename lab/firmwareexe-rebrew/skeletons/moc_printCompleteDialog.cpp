@@ -19,7 +19,7 @@
 
 /* Auto-scaffolded TU skeleton from STT_FILE 'moc_printCompleteDialog.cpp'
  * Total: 8 funcs (292 B), unmatched: 1 funcs
- * LIBRARY attribution (2026-12-14): no LIBRARY rows here.
+ * LIBRARY attribution (2026-12-14, re-verified 2026-12-15, lane 28): no LIBRARY rows here; libstdc++.a 5/170B, libgcc.a 0 touch neither VA.
  * _GLOBAL__sub_I @0x399ec (54B, nm) is first-party FUNCTION glue,
  * not LIBRARY; no toml row/anchor yet. Qt 4.8.6 is DT_NEEDED --
  * do not match-lib its symbols here. */

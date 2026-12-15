@@ -76,7 +76,11 @@
 // @0x0023f36c); QrencodeApp DECL stays in the hoisted layout block
 // above, so this is a body reorder only -- no binding, cflags or
 // codegen change (verified RELOC 18/18B after the move).
-// Attribution (2026-12-14): all anchored rows here are first-party
+// LIBRARY re-audit 2026-12-15 (lane 28): libstdc++.a 5/170B,
+// libgcc.a 0, libqrencode 32/-O2 --dry-runs touch none of this
+// TU's 10 anchors; convertToGrayImage @0x24066c toml row stays
+// sourceless verdict-only RELOC (no kind/file/symbol).
+// Attribution (2026-12-14, re-verified 2026-12-15): all anchored rows here are first-party
 // FUNCTION, never LIBRARY -- incl. GuiderQrencode::convertToGrayImage
 // @0x24066c (sourceless verdict-only toml row, see its anchor).
 // Never `--apply match-lib` from this TU: libstdc++/Qt weak helpers

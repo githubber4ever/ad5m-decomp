@@ -19,7 +19,10 @@
 // :NAME (mangled/demangled) forms split on `::` in PATH:NAME.
 // Keep both anchors here exactly once until rehome learns C++
 // method definitions (cf. ff_batch9_utils_app.cpp qrc probe).
-// Attribution (2026-12-14): both anchored rows are first-party
+// LIBRARY re-audit 2026-12-15 (lane 28): libstdc++.a 5/170B and
+// libgcc.a 0 --dry-runs touch neither anchored VA; both rows stay
+// FUNCTION (moc-generated). Qt 4.8.6 is DT_NEEDED, never LIBRARY here.
+// Attribution (2026-12-14, re-verified 2026-12-15): both anchored rows are first-party
 // FUNCTION (moc-generated), never LIBRARY. Qt 4.8.6 is DT_NEEDED;
 // its weak/template helpers are LIBRARY candidates for match-lib
 // only and must not be anchored here.

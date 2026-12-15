@@ -27,6 +27,10 @@
 // STT_FILE adler32.c is conflicted (mixed -O3 here vs -O2 wrapper
 // @0x2a6518 in lib_batch8_zlib_minizip.c, movable=1) -- never
 // merge across opt levels; wrapper stays in its -O2 TU.
+// LIBRARY re-audit 2026-12-15 (lane 28): upstream --source-dir
+// zlib/adler32.c -O3 -D_LARGEFILE64_SOURCE=1 --dry-run still
+// 4 matched (1 EXACT + 3 RELOC, 1052B incl. adler32 wrapper);
+// whole-zlib -O3 29 matched; all already LIBRARY in toml.
 
 typedef unsigned char Bytef;
 typedef unsigned int uInt;

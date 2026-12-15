@@ -43,13 +43,14 @@
 // rows in this TU stay LIBRARY via the hand-written namespace
 // bodies above and `rebrew test` (69-bound, incl. template
 // instantiations at file end).
-// Re-verified 2026-12-15: `git submodule status` shows all
-// third_party/* uninitialized (- prefix, empty dirs), so the
-// upstream --source-dir probe above cannot re-run in this
-// worktree (Source path not found); the 69 LIBRARY rows here
-// (16 EXACT + 53 RELOC in toml) still byte-match via
-// `rebrew test` on this TU. Init submodules before any
-// upstream-tree match-lib --apply; never retag these rows.
+// LIBRARY re-audit 2026-12-15 (lane 28): submodules initialized
+// in this worktree; upstream --source-dir tinyxml2.cpp
+// -O0 -std=gnu++11 -fno-exceptions -fPIC --dry-run now matches
+// 357 (95 EXACT + 262 RELOC, 24244B, compiled=1 failed=0) --
+// upstream impl wraps in AlibabaCloud::OSS::tinyxml2 (line 119),
+// so the 2026-12-14 global-name claim is stale; the 69 LIBRARY
+// rows here (16 EXACT + 53 RELOC in toml) still byte-match via
+// `rebrew test` on this TU. Never retag these rows.
 
 namespace AlibabaCloud {
 namespace OSS {

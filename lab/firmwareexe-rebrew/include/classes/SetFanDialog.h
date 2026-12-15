@@ -88,7 +88,7 @@ public:
     void *qt_metacast(const char *);
     int qt_metacall(QMetaObject::Call, int, void **);
     static void qt_static_metacall(QObject *, QMetaObject::Call, int, void **);
-    // Attribution (2026-12-14): SetFanDialog::* rows are first-party
+    // Attribution (2026-12-14, re-verified 2026-12-15): SetFanDialog::* rows are first-party
     // FUNCTION (moc-generated dispatch included), never LIBRARY.
     // initWidget @0x19a3d0 above is declared here (was only in the
     // discovered-methods comment) to match flashforge_ui.cpp.

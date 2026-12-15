@@ -21,7 +21,10 @@
  * only @0x33054/.part.2 and @0x33184/.part.3 (plus _Sp_counted_base
  * @0x42fec, ctype @0x5dbd0/@0x1f3370), none at @0x326b0 (per-TU
  * clone index); toml @0x330a0/.part.0 row came from an earlier
- * match-lib grid, not this archive probe. */
+ * match-lib grid, not this archive probe.
+ * LIBRARY re-audit 2026-12-15 (lane 28): same 5/170B archive
+ * result, no toml row at @0x326b0/@0x361d0/@0xccdd4; saveLog stays
+ * first-party FUNCTION candidate, never LIBRARY. */
 
 // LIBRARY libstdc++ (GCC 4.9.4) std::string _Rep dispose clone -- never FUNCTION.
 // ADDRESS: 0x000326b0

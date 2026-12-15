@@ -81,7 +81,7 @@ public:
     void *qt_metacast(const char *);
     int qt_metacall(QMetaObject::Call, int, void **);
     static void qt_static_metacall(QObject *, QMetaObject::Call, int, void **);
-    // Attribution (2026-12-14): CompletePrintDialog::* rows are
+    // Attribution (2026-12-14, re-verified 2026-12-15): CompletePrintDialog::* rows are
     // first-party FUNCTION (moc-generated dispatch included), never
     // LIBRARY. Qt 4.8.6 weak/template helpers emitted by includers
     // are LIBRARY candidates for match-lib only; do not anchor them

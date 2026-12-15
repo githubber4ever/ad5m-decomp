@@ -27,7 +27,12 @@
  * none at @0x32dc8 (per-TU clone index; archive hits only
  * @0x33054/.part.2, @0x33184/.part.3, @0x42fec, @0x5dbd0,
  * @0x1f3370). libqrencode 4.0.2 helpers called by createQrencode
- * stay LIBRARY in their own TUs (lib_batch7_qrencode.c). */
+ * stay LIBRARY in their own TUs (lib_batch7_qrencode.c).
+ * LIBRARY re-audit 2026-12-15 (lane 28): libqrencode --source-dir
+ * -O2 --dry-run 32 matched (3 EXACT + 29 RELOC, 3350B, already
+ * LIBRARY); no toml row at @0x32dc8; convertToGrayImage
+ * @0x24066c toml row is sourceless verdict-only RELOC (no
+ * kind/file/symbol), FUNCTION in ff_batch9_utils_app.cpp. */
 
 // LIBRARY libstdc++ (GCC 4.9.4) std::string _Rep dispose clone -- never FUNCTION.
 // ADDRESS: 0x00032dc8

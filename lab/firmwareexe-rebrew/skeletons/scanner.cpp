@@ -30,7 +30,11 @@
  * _M_erase @0x189560 (32B RELOC) and _M_get_insert_unique_pos
  * @0x189580 (104B RELOC); _M_emplace_hint_unique @0x1895e8 (248B)
  * did not match under -O2/-O3 variants probed -- remains unmatched
- * LIBRARY candidate. Register via match-lib --apply in toml lane. */
+ * LIBRARY candidate. Register via match-lib --apply in toml lane.
+ * LIBRARY re-audit 2026-12-15 (lane 28): map instantiation TU
+ * `-O2 -std=gnu++11` --dry-run still 2 RELOC (136B) at
+ * @0x189560/@0x189580, none at @0x1895e8/@0x329e0; no toml rows
+ * at any of the 4 VAs; _M_emplace_hint_unique stays unmatched. */
 
 // LIBRARY libstdc++ (GCC 4.9.4) std::string _Rep dispose clone -- never FUNCTION.
 // ADDRESS: 0x000329e0

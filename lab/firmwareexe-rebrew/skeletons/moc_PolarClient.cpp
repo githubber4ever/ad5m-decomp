@@ -13,7 +13,7 @@
 
 /* Auto-scaffolded TU skeleton from STT_FILE 'moc_PolarClient.cpp'
  * Total: 16 funcs (1,634 B), unmatched: 2 funcs
- * LIBRARY attribution (2026-12-14): no LIBRARY rows here.
+ * LIBRARY attribution (2026-12-14, re-verified 2026-12-15, lane 28): no LIBRARY rows here; libstdc++.a 5/170B, libgcc.a 0 touch neither VA.
  * _GLOBAL__sub_I @0x3a024 (80B, singleton/static-init glue, nm) and
  * qt_static_metacall @0x26c558 (1154B, moc-generated dispatch) are
  * first-party FUNCTION, not LIBRARY; no toml row/anchor yet.

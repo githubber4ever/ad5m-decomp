@@ -19,7 +19,10 @@
  * match-lib recheck 2026-12-15: libstdc++.a --dry-run matches
  * none at @0x3277c (per-TU clone index; archive hits only
  * @0x33054/.part.2, @0x33184/.part.3, @0x42fec, @0x5dbd0,
- * @0x1f3370). */
+ * @0x1f3370).
+ * LIBRARY re-audit 2026-12-15 (lane 28): same 5/170B archive
+ * result, no toml rows at the 17 unmatched VAs here; remaining
+ * 16 rows stay first-party FUNCTION. */
 
 // LIBRARY libstdc++ (GCC 4.9.4) std::string _Rep dispose clone -- never FUNCTION.
 // ADDRESS: 0x0003277c

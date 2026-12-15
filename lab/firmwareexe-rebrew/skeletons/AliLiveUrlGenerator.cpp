@@ -15,7 +15,10 @@
  * @0x42fec, ctype @0x5dbd0/@0x1f3370), none at this VA.
  * Reconfirmed 2026-12-15: same 5 archive matches, none at
  * @0x32ed8; clone index is per-TU so .part.4 never matches the
- * archive's .part.2/.part.3 bodies by symbol name. */
+ * archive's .part.2/.part.3 bodies by symbol name.
+ * LIBRARY re-audit 2026-12-15 (lane 28): libstdc++.a --dry-run
+ * still 5/170B (EXACT 3 + RELOC 2), none at @0x32ed8; no toml
+ * row at this VA; remaining 7 rows stay first-party FUNCTION. */
 
 // LIBRARY libstdc++ (GCC 4.9.4) std::string _Rep dispose clone -- never FUNCTION.
 // ADDRESS: 0x00032ed8

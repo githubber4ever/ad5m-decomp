@@ -97,7 +97,7 @@ public:
     void *qt_metacast(const char *);
     int qt_metacall(QMetaObject::Call, int, void **);
     static void qt_static_metacall(QObject *, QMetaObject::Call, int, void **);
-    // Attribution (2026-12-14): GuiderQrencode::* rows are
+    // Attribution (2026-12-14, re-verified 2026-12-15): GuiderQrencode::* rows are
     // first-party FUNCTION (moc-generated dispatch included), never
     // LIBRARY. createQrencode @0x241ee4 drives libqrencode 4.0.2
     // LIBRARY helpers but stays FUNCTION; convertToGrayImage

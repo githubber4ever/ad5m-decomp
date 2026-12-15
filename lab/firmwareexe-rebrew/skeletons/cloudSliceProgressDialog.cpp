@@ -11,7 +11,10 @@
 
 /* Auto-scaffolded TU skeleton from STT_FILE 'cloudSliceProgressDialog.cpp'
  * Total: 10 funcs (3,164 B), unmatched: 4 funcs
- * Attribution (2026-12-14): no library rows here. All 4 are
+ * LIBRARY re-audit 2026-12-15 (lane 28): libstdc++.a 5/170B,
+ * libgcc.a 0, libc_nonshared.a 5/96B (untomled) -- none at the
+ * 4 VAs below; D0 @0x264c0c stays FUNCTION in ff_batch7_dtors.cpp.
+ * Attribution (2026-12-14, re-verified 2026-12-15): no library rows here. All 4 are
  * first-party, not library: _GLOBAL__sub_I @0x394f8 (148B
  * singleton-init, nm), D1 @0x264a5c (424B), ctor C2 @0x264c28 (768B;
  * D0 @0x264c0c is the ff_batch7_dtors.cpp FUNCTION anchor), and

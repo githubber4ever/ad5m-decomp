@@ -60,7 +60,7 @@ public:
 // 0x002723f0 (58 B) _ZN5ffsdk10CommServer12CommListener11cmdReceivedERKSsiS3_RSsRb
 // 0x0027242c (18 B) _ZN5ffsdk10CommServer12CommListener11deviceEventERKNS_11DeviceEventE
 // 0x00272440 (174 B) _ZN5ffsdk10CommServer12CommListener11cmd_defaultERKSsiS3_RSs
-// Attribution (2026-12-14): CommListener::* rows are first-party
+// Attribution (2026-12-14, re-verified 2026-12-15): CommListener::* rows are first-party
 // FUNCTION, never LIBRARY. std::string helpers emitted by includers
 // are LIBRARY candidates for match-lib only; do not anchor them here.
 // Offset-verified pins (ctor @0x2723c4; fail compile on drift).

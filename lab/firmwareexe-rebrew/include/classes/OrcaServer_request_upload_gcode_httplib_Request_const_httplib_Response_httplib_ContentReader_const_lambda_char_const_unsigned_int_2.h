@@ -16,7 +16,7 @@
 // (OrcaServer_doOrcaServer_lambda_*_1.h, same pattern). No TU
 // includes this header for codegen; spelling a fake class here
 // would invent a mangling with no binary evidence.
-// Attribution (2026-12-14): _M_invoke @0x1e826c (44B local `t`, nm)
+// Attribution (2026-12-14, re-verified 2026-12-15): _M_invoke @0x1e826c (44B local `t`, nm)
 // and _M_manager @0x1e7a40 (72B `t` for lambda#2 E0_) are
 // cpp-httplib 0.14.3 LIBRARY std::function instantiations, never
 // FUNCTION; register only via `rebrew match-lib` in toml-owning
