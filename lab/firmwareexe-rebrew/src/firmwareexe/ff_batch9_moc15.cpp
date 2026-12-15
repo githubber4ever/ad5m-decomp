@@ -35,14 +35,20 @@
 // exist in settings_ui.cpp (pad + instNetworkMode, ctor declared) and,
 // header-comment only, ff_batch8_settings_ui.cpp (no NetworkMode
 // declaration or body there). Consolidation re-verified 2026-12-15
-// (lane 15, rebrew 6.154.0): no function can move between these
-// files without editing the out-of-scope owners and rebinding in
-// rebrew-functions.toml. Probe: same-file `rebrew source rehome
+// (lane 15, re-probed, rebrew 6.154.0): no function can move between
+// these files without editing the out-of-scope owners and rebinding
+// in rebrew-functions.toml. Probe: same-file `rebrew source rehome
 // 0x00270304=src/firmwareexe/ff_batch9_moc15.cpp --dry-run` is
-// refused (`does not define NetworkMode::qt_static_metacall`),
-// confirming rehome cannot resolve the C++ qualified definition
-// even to its current file (rebind refuses .cpp -- see
-// ff_batch8_singletons.cpp header), so the split is retained.
+// refused (`does not define NetworkMode::qt_static_metacall`);
+// explicit-name form for 0x0027031c
+// (...:_ZN11NetworkMode18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv)
+// is refused identically (the .part.1 VA's name form parses as a
+// path), confirming rehome cannot resolve the C++ qualified
+// definition even to its current file; `rebrew source binding
+// rebind 0x0027031c src/firmwareexe/ff_batch9_moc15.cpp --dry-run`
+// refuses .cpp replacements (`outside the target/shared source
+// discovery roots`; C control in lib_batch7_paho_mqtt.c binds),
+// so the split is retained.
 // STT_FILE audit 2026-12-15: tu-coverage.txt moc_networkMode.cpp
 // (5/6, 282B) is the sole stock TU for both anchored VAs
 // (0x270304/0x27031c, -O2 project-default, no per-row pin) --

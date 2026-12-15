@@ -65,14 +65,20 @@
 // --apply from this TU. OrcaServer signals consumed here
 // (Print::connectOrcaServer @0x0012f024) are first-party
 // FlashForge code (OrcaServer.h contract), not LIBRARY.
-// Consolidation probe 2026-12-15 (lane 15, rebrew 6.154.0):
-// same-file `rebrew source rehome 0x00046b6c=src/firmwareexe/
-// ff_batch8_settings_ui.cpp --dry-run` is refused (`does not
-// define MainWindow::showGuiderWidget`), so splitting blocks
-// into stock-named TUs (mainWindow/home/showFileList/settings/
-// SerialObject/networkWifi/print/nimManager/uncompressPrint)
-// needs binding-owned destinations + toml rehome, out of scope
-// here; blocks stay grouped class-owned as above.
+// Consolidation probe 2026-12-15 (lane 15, re-probed,
+// rebrew 6.154.0): same-file `rebrew source rehome 0x00046b6c=
+// src/firmwareexe/ff_batch8_settings_ui.cpp --dry-run` is refused
+// (`does not define MainWindow::showGuiderWidget`); explicit-name
+// form ...:_ZN10MainWindow16showGuiderWidgetEv is refused
+// identically, and `rebrew source binding rebind 0x00046b6c
+// src/firmwareexe/ff_batch8_settings_ui.cpp --dry-run` refuses
+// .cpp replacements (`outside the target/shared source
+// discovery roots`; C control in lib_batch7_paho_mqtt.c binds).
+// Splitting blocks into stock-named TUs (mainWindow/home/
+// showFileList/settings/SerialObject/networkWifi/print/
+// nimManager/uncompressPrint) therefore needs binding-owned
+// destinations + toml rehome (out of scope here); blocks stay
+// grouped class-owned as above, VA-ascending within each class.
 
 struct QMetaObject {
     // Binary staticMetaObject objects are 16B .rodata (e.g.
