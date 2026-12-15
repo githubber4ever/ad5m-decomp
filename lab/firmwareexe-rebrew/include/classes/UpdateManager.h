@@ -209,6 +209,25 @@ public:
     void sig_findNewVersion();
     void sig_isTheLatestVersion();
     void sig_upgradeCompleted();
+    // Remaining ordinary methods per .symtab (bodies in
+    // mqtt_update_mgr.cpp/ff_batch9_final_o2.cpp/ff_batch10_net_cloud.cpp);
+    // decl-only here: signatures from mangled names so this header
+    // spells the full class surface (was 15 of 29 methods).
+    void errorOccured(int code, const std::string &msg);
+    void decompressPacketToTempDir();
+    void renameTempDirToVersionDir();
+    void upgradeFirewareToPrinter();
+    void buildUpdateDescription(const ffupserver::PackageUpdateInfo &info, bool flag);
+    void downloadProgressCB(ffupserver::PackageType type, double dlTotal, double dlNow);
+    void checkCB(ffupserver::PackageUpdateInfo info);
+    void stopCheckUpdatePthread();
+    void stopDownloadVersion();
+    void startCheckUpdatePthread();
+    void checkDecompressedPacketDamage();
+    void checkAllPacketDamage();
+    int getFileMD5SUM(std::string &path, std::string &md5);
+    int checkPacketDamage(std::string &path, std::string &expectedMd5);
+    void downloadFinishedCB(int code, const std::string &msg);
     void checkUpdate(current_version &ver);
     void versionDetail(const QString &version, int &major, int &minor, int &patch);
     void setCurrentFirmwareUpdateProcess(update_firmware_process val);

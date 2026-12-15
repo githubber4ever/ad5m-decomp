@@ -2,6 +2,7 @@
 #define REBREW_SCAFFOLD_MACHINEINFO_H
 
 #include <stddef.h>
+#include <string>
 #include <QtCore/QString>
 #include <QtGui/QDialog>
 
@@ -425,6 +426,98 @@ public:
     void chooseLanguage(Language_Type type);
     void chooseExtruderInfo(QString type);
     void doTranslationLabel();
+    // Remaining slots/methods per .symtab list above (bodies in
+    // ff_batch11_moreinfo.cpp/machine_info.cpp twins); decl-only
+    // here so this header spells the full class surface instead
+    // of only signal/param slots. Signatures from mangled names:
+    // deleteLogFile(QString), on_btnLogs_clicked(),
+    // pingCheckNetwork(std::string by value, _ZN...ESs),
+    // getMediaLogCount() returns int (_ZN...Ev, count result).
+    void initWidget();
+    void updatePrinterName();
+    void updatePowerOff();
+    void deleteLogFile(QString path);
+    void copySuccessful();
+    void copyFailed();
+    void uploadSuccessful();
+    void uploadFailed();
+    void slot_copySuccessful();
+    void slot_copyFailed();
+    void slot_uploadSuccessful();
+    void slot_uploadFailed();
+    void slot_debug();
+    int getMediaLogCount();
+    void pingCheckNetwork(std::string cmd);
+    void on_btnUpdate_pressed();
+    void on_btnUpdate_clicked();
+    void on_btnUpdate_released();
+    void on_btnUpdate2_pressed();
+    void on_btnUpdate2_clicked();
+    void on_btnUpdate2_released();
+    void on_btnReset_pressed();
+    void on_btnReset_clicked();
+    void on_btnReset_released();
+    void on_btnAdmReset_pressed();
+    void on_btnAdmReset_clicked();
+    void on_btnAdmReset_released();
+    void on_btnLanguage_pressed();
+    void on_btnLanguage_clicked();
+    void on_btnLanguage_released();
+    void on_btnLanguage2_pressed();
+    void on_btnLanguage2_clicked();
+    void on_btnLanguage2_released();
+    void on_btnName_pressed();
+    void on_btnName_clicked();
+    void on_btnName_released();
+    void on_btnName2_pressed();
+    void on_btnName2_clicked();
+    void on_btnName2_released();
+    void on_btnLicense_pressed();
+    void on_btnLicense_clicked();
+    void on_btnLicense_released();
+    void on_btnLogs_pressed();
+    void on_btnLogs_clicked();
+    void on_btnLogs_released();
+    void on_btnUpload_pressed();
+    void on_btnUpload_clicked();
+    void on_btnUpload_released();
+    void on_btnWeight_pressed();
+    void on_btnWeight_clicked();
+    void on_btnWeight_released();
+    void on_btnFilament_clicked();
+    void on_btnFilamentSwitch_clicked();
+    void on_back_pressed();
+    void on_back_released();
+    void on_btnSale_pressed();
+    void on_btnSale_clicked();
+    void on_btnSale_released();
+    void on_btnMaintain_pressed();
+    void on_btnMaintain_clicked();
+    void on_btnMaintain_released();
+    void on_btnSound_clicked();
+    void on_btnSoundSwitch_clicked();
+    void on_btnPower_clicked();
+    void on_btnPowerSwitch_clicked();
+    void on_left_clicked();
+    void on_right_clicked();
+    void on_btnAccount_pressed();
+    void on_btnAccount_clicked();
+    void on_btnAccount_released();
+    void on_btnLocal_pressed();
+    void on_btnLocal_clicked();
+    void on_btnLocal_released();
+    void on_btnLocal2_pressed();
+    void on_btnLocal2_clicked();
+    void on_btnLocal2_released();
+    void on_btnExtruderType_pressed();
+    void on_btnExtruderType_clicked();
+    void on_btnExtruderType_released();
+    void on_btnExtruderType2_pressed();
+    void on_btnExtruderType2_clicked();
+    void on_btnExtruderType2_released();
+    void on_btnLcd_pressed();
+    void on_btnLcd_clicked();
+    void on_btnLcdSwitch_clicked();
 public:
     // +0x14 ui (ctor new @0x19fde0, str [this+0x14]; ff_batch11_moreinfo.cpp).
     // +0x18 m_serial (SerialObject::getInstance() store @0x19ff0c).
