@@ -105,9 +105,27 @@ public:
 #endif
 
 static void _b9_seed(int c, int id) {}
+// Stock Ui_NetworkEth is a top-level class (_ZN13Ui_NetworkEth7setupUiEP7QDialog
+// @0x10c7a4, see ff_batch11_dialogs.cpp); the Ui::NetworkEth pointer below is
+// the stub access spelling for this TU only (never dereferenced here, so
+// naming its slots changes no codegen). Layout evidenced by setupUi stores
+// str [ui,#off] @0x10c7a4.. and by connectedStyle @0x10b5b4 loading
+// [this+0x14]->[ui,#0x10] for setText (connectStatus).
 namespace Ui {
-struct NetworkEth;
+struct NetworkEth {
+    void *heatWidget;     // +0x00 QWidget* "heatWidget"
+    void *description;    // +0x04 QLabel* "description"
+    void *title;          // +0x08 QPushButton* "title"
+    void *label;          // +0x0c QLabel* "label"
+    void *connectStatus;  // +0x10 QToolButton* "connectStatus"
+    void *switchEth;      // +0x14 QToolButton* "switchEth"
+};
 } // namespace Ui
+namespace UiNetworkEthLayoutCheck {
+typedef char UiNetworkEth_connectStatus_at_0x10[__builtin_offsetof(Ui::NetworkEth, connectStatus) == 0x10 ? 1 : -1];
+typedef char UiNetworkEth_switchEth_at_0x14[__builtin_offsetof(Ui::NetworkEth, switchEth) == 0x14 ? 1 : -1];
+typedef char UiNetworkEth_size_0x18[(sizeof(Ui::NetworkEth) == 0x18) ? 1 : -1];
+} // namespace UiNetworkEthLayoutCheck
 class QTimer;
 class NetworkEth : public QDialog {
 public:
