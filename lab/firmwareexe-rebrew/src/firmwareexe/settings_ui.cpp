@@ -532,21 +532,21 @@ public:
 #endif
     ];
     Ui::NetworkWifi *ui; // +0x14
-    // +0x18/+0x1c: two QString members per ctor @0xdd068/@0xdd07c
-    // (QStringData singleton refs). Unlike NetworkHot below, no
-    // getSSIDName/getPassword-style getter takes this+0x18/+0x1c
-    // (NetworkWifi::getPasswordBySSID @0xdc834 takes stack args in
-    // itemClicked @0xe0caa), and canonical ff_batch11_print_wifi.cpp
-    // keeps this slot as pad_18 (real QString there regresses
-    // hideOneLableDialog to NEAR_MATCHING 92/94B) — but this TU only
-    // does alloc+ctor+setVisible in showNetworkWifi, so typing is
-    // codegen-neutral here (37/37 kept). No evidenced name; keep
-    // positional m_str18/m_str1c, do not guess SSID/password names.
-    QString m_str18; // +0x18 (ctor QStringData ref @0xdd068; unnamed in binary)
-    QString m_str1c; // +0x1c (ctor @0xdd07c; unnamed in binary)
-    uint8_t pad_20[0x04]; // +0x20..+0x23 (print_wifi pad_18 tail)
+    // +0x18/+0x1c: QList<WifiInfo*> heads (dtor @0xe180c: QListD1
+    // on this+0x18/+0x1c @0xe19b8/@0xe19b0, element loop over
+    // [this+0x18] @0xe1a44; ctor QListData shared_null stores
+    // @0xdd068/@0xdd07c). Was mis-typed QString m_str18/m_str1c
+    // (QStringD1 cleanup would differ in a TU defining the dtor).
+    // This TU only does alloc+ctor+setVisible, so retyping is
+    // codegen-neutral here; no SSID/password names evidenced.
+    void *m_wifiInfoList18; // +0x18 (QList<WifiInfo*> head, 4B; QListD1 @0xe19bc)
+    void *m_wifiInfoList1c; // +0x1c (QList<WifiInfo*> head, 4B; QListD1 @0xe19b4)
+    uint8_t pad_20[0x04]; // +0x20..+0x23 (unattested word)
     int m_wifiStationStatusCache; // +0x24 (ctor @0xdd41c)
-    uint8_t pad_28[0x3c - 0x28]; // +0x28..+0x3b
+    void *m_wifiApList28; // +0x28 (std::list<wifi_ap_t> head; dtor _List_base clear @0xe19ac bl 0xdb9c8, ctor self-slot stores @0xdd09c/@0xdd0a0)
+    uint8_t pad_2c[0x34 - 0x2c]; // +0x2c..+0x33 (second self-slot word + gap)
+    QString m_qstr34; // +0x34 (ctor QStringData shared_null @0xdd0a4; dtor QString deref @0xe1988)
+    QString m_qstr38; // +0x38 (ctor @0xdd0b8; dtor @0xe1968)
     WIFINAMESPACE::WifiInfo m_info; // +0x3c
     QTimer *m_wifiTimer; // +0x60 (ctor new 24 @0xdd380)
     WIFINAMESPACE::Wifi *m_wifi; // +0x64

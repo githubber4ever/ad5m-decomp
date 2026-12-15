@@ -590,12 +590,12 @@ public:
     void *m_pair98[2];              // +0x98..+0x9f (strd 0,0 @fa81c)
     void *m_pairA0[2];              // +0xa0..+0xa7 (strd 0,0 @faa1a)
     QFile m_file;                   // +0xa8..+0xaf (8B QObject head; ctor/close/dtor)
-    uint32_t pad_after_file;        // +0xb0..+0xb3 (unnamed ServerListener word before timers; was inside QFile opaque[12])
-    QTimer *m_timerA;               // +0xb4 (new QTimer + connect @faa44)
-    QTimer *m_timerB;               // +0xb8 (new QTimer, setInterval 1000 @faaa2)
+    uint32_t m_sendFileCount;       // +0xb0 (slot_checkSendFile @0xfff30: ldr/str/add @0x1000d0..0x1000e0, zeroed @0x10019a; was pad_after_file)
+    QTimer *m_checkSendFileTimer;   // +0xb4 (ctor new QTimer @0xfaa3c, connect timeout()->slot_checkSendFile() @0xfaa64, strings 0x39a678/0x3ae46c; slot_checkSendFile stop @0x100132)
+    QTimer *m_checkHeartBeatTimer;  // +0xb8 (ctor new QTimer @0xfaa76, connect timeout()->slot_checkHeartBeat() @0xfaa9e, strings 0x39a678/0x3ae484, setInterval 1000 @0xfaaa2; slot_checkHeartBeat stop @0xfacb6)
     int m_heatBeatValue;            // +0xbc
-    uint32_t m_wordC0;              // +0xc0 (ctor str 0 @faa10)
-    uint32_t m_wordC4;              // +0xc4 (ctor str 0 @faa14)
+    int m_heatBeatLastValue;        // +0xc0 (ctor str 0 @faa10; slot_checkHeartBeat: str last @0xfacd4, compare vs m_heatBeatValue @0xfa7a/fab7a; was m_wordC0)
+    int m_heatBeatRepeatCount;      // +0xc4 (ctor str 0 @faa14; slot_checkHeartBeat ++ @0xfab84, >10 reset path @0xfab86, cleared @0xfacd8; was m_wordC4)
     ffsdk::Mutex m_heatBeatMutex;   // +0xc8 (size 0x18 -> 0xe0)
     ffsdk::Mutex m_multicastMutex;  // +0xe0 (-> +0xf8)
     // Tail evidenced by ctor stores past +0xf8 (faa2a strb 0 @+0x110,
