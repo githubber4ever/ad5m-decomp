@@ -190,36 +190,50 @@ public:
 #endif
 };
 
-// Ui_QrencodeApp slots per Ui_QrencodeApp::setupUi @0x1af599 (stores
-// [r4,#N] + setObjectName strings, all in .rodata):
-//   +0x00 "back"          PLT 0x30048 GOT 0x69f434 _ZN11QToolButtonC1EP7QWidget
-//                         new 0x14, parent = QrencodeApp widget (r6)
-//   +0x04 "qrcodeWidget"  PLT 0x313e8 GOT 0x69faa8 _ZN7QWidgetC1EPS_6QFlags... parent widget
-//   +0x08 "qrcodeTip"     PLT 0x30cd8 GOT 0x69f858 _ZN6QLabelC1EP7QWidget... parent qrcodeWidget ([r4+4])
-//   +0x0c "widget"        PLT 0x313e8 _ZN7QWidgetC1... parent qrcodeWidget
-//   +0x10 "labelQrencode" PLT 0x30cd8 _ZN6QLabelC1... parent widget ([r4+0xc]);
-//                         setPalette on this+0x10 @0x1afa9c (QWidget method)
-//   +0x14 "refresh"       new 0x14, QWidgetC1 PLT 0x313e8 parent widget
-//                         (r6); setIconSize(10,70) pattern on [r4+0x14] is
-//                         QAbstractButton (icon) -- QToolButton : QAbstractButton
-//                         (qtoolbutton.h:59). registerTimeOut @0x1aa800 calls
-//                         flashforge_ui.cpp spellings widget@+0x14 there is a
-//                         collapsed view of this same +0x14 slot (setVisible).
-//   +0x18 "noNetworkWidget" PLT 0x313e8 QWidgetC1 parent refresh ([r4+0x14])
-//   +0x1c "noNetwork"     PLT 0x30cd8 QLabelC1 parent noNetworkWidget ([r4+0x18])
+// Ui_QrencodeApp slots per Ui_QrencodeApp::setupUi @0x1af599 (4048B
+// WEAK; stores [r4,#N] + setObjectName .rodata names, ctor PLTs
+// GOT-decoded from .plt stubs): 14 pointer slots +0x00..+0x34,
+// sizeof 0x38. PLT map: QWidgetC1 0x313e8 GOT 0x69faa8, QLabelC1
+// 0x30cd8 GOT 0x69f858, QToolButtonC1 0x2efc8 GOT 0x69eecc (the
+// former 0x30048/GOT 0x69f434 for "back" is operator new _Znwj, and
+// former QWidgetC1 for "refresh" was wrong: refresh is QToolButton
+//C1 @0x2efc8, store @0x1afaf4).
+//   +0x00 "back"            QToolButtonC1 (store @0x1af65a)
+//   +0x04 "qrcodeWidget"    QWidgetC1 (store @0x1af75c)
+//   +0x08 "qrcodeTip"       QLabelC1 (store @0x1af7c4)
+//   +0x0c "widget"          QWidgetC1 (store @0x1af896)
+//   +0x10 "labelQrencode"   QLabelC1 (store @0x1af934)
+//   +0x14 "refresh"         QToolButtonC1 (store @0x1afaf4)
+//   +0x18 "noNetworkWidget" QWidgetC1 (store @0x1afb94)
+//   +0x1c "noNetwork"       QLabelC1 (store @0x1afbfc)
+//   +0x20 "accountWidget"   QWidgetC1 (store @0x1afcb6)
+//   +0x24 "accountName"     QLabelC1 (store @0x1afd1e)
+//   +0x28 "out"             QToolButtonC1 (store @0x1afdcc)
+//   +0x2c "accountIcon"     QLabelC1 (store @0x1afe86)
+//   +0x30 "lanWidget"       QWidgetC1 (store @0x1b0036)
+//   +0x34 "lantip"          QLabelC1 (store @0x1b009e)
 // changePrinterName dereferences only [ui+4]->data; slot *types*
-// here are layout-only above (all pointer-sized, same offsets).
+// here are layout-only (all pointer-sized, same offsets). Trailing
+// slots +0x20..+0x34 were formerly hidden (struct truncated at
+// 0x20); extending sizeof changes no anchored body here (no
+// Ui_QrencodeApp allocation in this TU).
 class QToolButton;
 class QLabel;
 struct Ui_QrencodeApp {
-    QToolButton *back;          // +0x00 "back" (setupUi @0x1af65a)
+    QToolButton *back;          // +0x00 "back" (QToolButtonC1, store @0x1af65a)
     QWidgetStub *qrcodeWidget;  // +0x04 "qrcodeWidget" (changePrinterName @0x1af01e)
-    QLabel *qrcodeTip;          // +0x08 "qrcodeTip" (QLabel parent qrcodeWidget)
-    QWidgetStub *widget;        // +0x0c "widget" (QWidget parent qrcodeWidget)
-    QLabel *labelQrencode;      // +0x10 "labelQrencode" (QLabel parent widget)
-    QToolButton *refresh;       // +0x14 "refresh" (QWidget parent widget; icon button)
-    QWidgetStub *noNetworkWidget; // +0x18 "noNetworkWidget" (str [r4,#0x18] @0x1afb94)
-    QLabel *noNetwork;          // +0x1c "noNetwork" (QLabel parent noNetworkWidget)
+    QLabel *qrcodeTip;          // +0x08 "qrcodeTip" (QLabelC1)
+    QWidgetStub *widget;        // +0x0c "widget" (QWidgetC1)
+    QLabel *labelQrencode;      // +0x10 "labelQrencode" (QLabelC1)
+    QToolButton *refresh;       // +0x14 "refresh" (QToolButtonC1, store @0x1afaf4)
+    QWidgetStub *noNetworkWidget; // +0x18 "noNetworkWidget" (store @0x1afb94)
+    QLabel *noNetwork;          // +0x1c "noNetwork" (QLabelC1)
+    QWidgetStub *accountWidget; // +0x20 "accountWidget" (QWidgetC1, store @0x1afcb6)
+    QLabel *accountName;        // +0x24 "accountName" (QLabelC1, store @0x1afd1e)
+    QToolButton *out;           // +0x28 "out" (QToolButtonC1, store @0x1afdcc)
+    QLabel *accountIcon;        // +0x2c "accountIcon" (QLabelC1, store @0x1afe86)
+    QWidgetStub *lanWidget;     // +0x30 "lanWidget" (QWidgetC1, store @0x1b0036)
+    QLabel *lantip;             // +0x34 "lantip" (QLabelC1, store @0x1b009e)
 };
 
 // QrencodeApp (above Ui_QrencodeApp spelling) is distinct from GuiderQrencode
