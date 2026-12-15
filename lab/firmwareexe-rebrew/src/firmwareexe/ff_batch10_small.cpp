@@ -73,7 +73,23 @@
 // ~QObject (same order as polar_flash_client.cpp) or this TU emits
 // a 56B primary vtable with cmdReceived in the metaObject slot.
 struct QMetaObject {
-    enum Call { InvokeMetaMethod = 0 };
+    // Qt 4.8.6 qobjectdefs.h QMetaObject::Call enumerators in order
+    // (canonical spelling in ff_batch9_moc10.cpp/polar_flash_client.cpp;
+    // former InvokeMetaMethod-only stub was a conflicting cross-TU
+    // definition of ::QMetaObject). Mangling depends only on the
+    // nested enum type name, so expansion is codegen-neutral.
+    enum Call {
+        InvokeMetaMethod = 0,
+        ReadProperty,
+        WriteProperty,
+        ResetProperty,
+        QueryPropertyDesignable,
+        QueryPropertyScriptable,
+        QueryPropertyStored,
+        QueryPropertyEditable,
+        QueryPropertyUser,
+        CreateInstance
+    };
     const QMetaObject *superdata;
     const char *stringdata;
     const unsigned int *data;
@@ -151,8 +167,12 @@ namespace ffsdk {
 class Mutex {
 public:
     pthread_mutex_t m_mutex;
+    Mutex();
+    ~Mutex();
     void lock();
+    bool tryLock();
     void unlock();
+    void *threadMutex();
 };
 }
 
@@ -282,6 +302,11 @@ public:
     // qt_meta_data_ServerListener @0x3da184 (320B),
     // _ZN14ServerListener25staticMetaObjectExtraDataE @0x3da358 (8B)}.
     static const QMetaObject staticMetaObject;
+    // _ZN14ServerListener25staticMetaObjectExtraDataE @0x3da358
+    // (8B .rodata sec15, GLOBAL HIDDEN): [0, qt_static_metacall];
+    // array type gives 8B (lone void* typed it 4B, cf.
+    // polar_flash_client.cpp:564/ff_batch9_moc10.cpp SetFanDialog).
+    static const void *const staticMetaObjectExtraData[2];
     // Canonical layout recovered from ServerListener ctor
     // @0xfa7e4 (polar_flash_client.cpp ServerListener, same
     // spelling): bases QObject 8B + CommListener vptr @+0x08,
@@ -324,6 +349,8 @@ public:
     virtual void dataReceived(const char *data, int len, bool &ok);
 };
 typedef char ServerListener_size_must_be_0x11c[sizeof(ServerListener) == 0x11c ? 1 : -1];
+typedef char ServerListener_staticMetaObject_size_must_be_16[sizeof(ServerListener::staticMetaObject) == 16 ? 1 : -1];
+typedef char ServerListener_staticMetaObjectExtraData_size_must_be_8[sizeof(ServerListener::staticMetaObjectExtraData) == 8 ? 1 : -1];
 typedef char ServerListener_m_multicast_at_0x80[__builtin_offsetof(ServerListener, m_multicast) == 0x80 ? 1 : -1];
 typedef char ServerListener_m_heatBeatValue_at_0xbc[__builtin_offsetof(ServerListener, m_heatBeatValue) == 0xbc ? 1 : -1];
 typedef char ServerListener_m_heatBeatMutex_at_0xc8[__builtin_offsetof(ServerListener, m_heatBeatMutex) == 0xc8 ? 1 : -1];

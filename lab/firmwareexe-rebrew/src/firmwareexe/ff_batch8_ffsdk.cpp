@@ -83,7 +83,9 @@ public:
     Mutex();
     ~Mutex();
     void lock();
+    bool tryLock();
     void unlock();
+    void *threadMutex();
 };
 
 class CommServer {
