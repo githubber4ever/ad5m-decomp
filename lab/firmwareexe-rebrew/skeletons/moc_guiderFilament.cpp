@@ -9,6 +9,6 @@
  * Attribution: _GLOBAL__sub_I is a compiler-generated static-init
  * thunk (first-party TU init, FUNCTION-class), not LIBRARY. */
 
-// ADDRESS: 0x0003a420
+// ADDRESS: FIRMWAREEXE 0x0003a420
 // SYMBOL: _GLOBAL__sub_I__ZN14GuiderFilament18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 // DEMANGLED: _GLOBAL__sub_I__ZN14GuiderFilament18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv  (148 B)

@@ -12,18 +12,18 @@
  * Layout note: ctor alloc 24B (@0x44a68/@0x44b36) confirms
  * sizeof==0x18; canonical header needs no tail pad. */
 
-// ADDRESS: 0x000382a0
+// ADDRESS: FIRMWAREEXE 0x000382a0
 // SYMBOL: _GLOBAL__sub_I__ZN16GuiderPrintState20instGuiderPrintStateE
 // DEMANGLED: _GLOBAL__sub_I__ZN16GuiderPrintState20instGuiderPrintStateE  (148 B)
 
-// ADDRESS: 0x001973ac
+// ADDRESS: FIRMWAREEXE 0x001973ac
 // SYMBOL: _ZN16GuiderPrintStateD1Ev
 // DEMANGLED: GuiderPrintState::~GuiderPrintState()  (416 B)
 
-// ADDRESS: 0x00197570
+// ADDRESS: FIRMWAREEXE 0x00197570
 // SYMBOL: _ZN16GuiderPrintStateC2EP7QWidgetb
 // DEMANGLED: GuiderPrintState::GuiderPrintState(QWidget*, bool)  (568 B)
 
-// ADDRESS: 0x001977a8
+// ADDRESS: FIRMWAREEXE 0x001977a8
 // SYMBOL: _ZN19Ui_GuiderPrintState7setupUiEP7QDialog
 // DEMANGLED: Ui_GuiderPrintState::setupUi(QDialog*)  (2362 B)

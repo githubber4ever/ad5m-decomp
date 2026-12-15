@@ -11,14 +11,14 @@
  * Layout note: ctor @0x265f28 allocates 24B (movs r0,#24
  * @0x26666c), so sizeof==0x18 (QDialog head + ui* only). */
 
-// ADDRESS: 0x000395c4
+// ADDRESS: FIRMWAREEXE 0x000395c4
 // SYMBOL: _GLOBAL__sub_I__ZN24CloudDecompressingDialog28instCloudDecompressingDialogE
 // DEMANGLED: _GLOBAL__sub_I__ZN24CloudDecompressingDialog28instCloudDecompressingDialogE  (56 B)
 
-// ADDRESS: 0x00265d64
+// ADDRESS: FIRMWAREEXE 0x00265d64
 // SYMBOL: _ZN24CloudDecompressingDialogD2Ev
 // DEMANGLED: CloudDecompressingDialog::~CloudDecompressingDialog()  (416 B)
 
-// ADDRESS: 0x00265f28
+// ADDRESS: FIRMWAREEXE 0x00265f28
 // SYMBOL: _ZN24CloudDecompressingDialogC1EP7QWidget
 // DEMANGLED: CloudDecompressingDialog::CloudDecompressingDialog(QWidget*)  (1840 B)

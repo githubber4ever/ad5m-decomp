@@ -22,14 +22,14 @@
  * Layout note: mqtt::will_options members are library-owned
  * (upstream paho-mqtt-cpp); no first-party layout claimed. */
 
-// ADDRESS: 0x0037ed14
+// ADDRESS: FIRMWAREEXE 0x0037ed14
 // SYMBOL: _ZN4mqtt12will_optionsC2Ev
 // DEMANGLED: mqtt::will_options::will_options()  (296 B)
 
-// ADDRESS: 0x0037f5b0
+// ADDRESS: FIRMWAREEXE 0x0037f5b0
 // SYMBOL: _ZN4mqtt12will_optionsaSERKS0_
 // DEMANGLED: mqtt::will_options::operator=(mqtt::will_options const&)  (432 B)
 
-// ADDRESS: 0x0037f760
+// ADDRESS: FIRMWAREEXE 0x0037f760
 // SYMBOL: _ZN4mqtt12will_optionsaSEOS0_
 // DEMANGLED: mqtt::will_options::operator=(mqtt::will_options&&)  (364 B)

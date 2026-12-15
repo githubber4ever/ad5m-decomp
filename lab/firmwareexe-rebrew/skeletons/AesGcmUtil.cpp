@@ -10,10 +10,10 @@
  * Layout note: AesGcmUtil has no members evidenced (static
  * helpers encrypt/generateSign only); no class layout claimed. */
 
-// ADDRESS: 0x0025d1c4
+// ADDRESS: FIRMWAREEXE 0x0025d1c4
 // SYMBOL: _ZN10AesGcmUtil7encryptERK10QByteArrayS2_
 // DEMANGLED: AesGcmUtil::encrypt(QByteArray const&, QByteArray const&)  (366 B)
 
-// ADDRESS: 0x0025d334
+// ADDRESS: FIRMWAREEXE 0x0025d334
 // SYMBOL: _ZN10AesGcmUtil12generateSignERK7QStringxS2_
 // DEMANGLED: AesGcmUtil::generateSign(QString const&, long long, QString const&)  (508 B)
