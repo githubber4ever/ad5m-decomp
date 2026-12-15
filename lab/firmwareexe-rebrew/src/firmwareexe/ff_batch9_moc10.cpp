@@ -244,9 +244,10 @@ public:
     typedef char staticMetaObjectExtraData_size_must_be_8B[(sizeof(staticMetaObjectExtraData) == 8) ? 1 : -1];
     Ui::SetFanDialog *ui; // +0x14 (ctor str [this,#20] @0x19a9d4)
     // +0x18: ctor strb 0,[this,#24] @0x19ab34 (1B zero-init slot,
-    // semantic name unattested in any TU/.symtab -- keep pad name,
-    // do not guess); 3B tail pad to m_chamberSpeed alignment.
-    uint8_t pad_18[0x1c - 0x18];      // +0x18 (canonical ff_batch11_dialogs.cpp SetFanDialog)
+    // semantic name unattested in any TU/.symtab -- do not guess;
+    // canonical include/classes/SetFanDialog.h spelling).
+    uint8_t m_zeroInit_18;         // +0x18 (strb 0 @0x19ab34 only)
+    uint8_t pad_19[0x1c - 0x19];   // +0x19..+0x1b alignment to float
     float m_chamberSpeed;   // +0x1c
     SerialObject *m_serial; // +0x20
     void on_chamberDec_clicked();

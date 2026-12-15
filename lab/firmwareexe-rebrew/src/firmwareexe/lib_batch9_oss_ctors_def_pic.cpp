@@ -115,26 +115,29 @@ private:
     // marker_ string @+0x40 (ctor @0x303036 add #0x40; dtor
     // @0x2f155a add #0x40), tag_ Tag{key_,value_} @+0x50 8B (ctor
     // pair-ctor @0x30304e add #0x50 to 0x30338c; dtor Tag dtor
-    // @0x2f1550 add #0x50 to 0x2ed9ec). Zero-inits pin f1_
-    // @+0x3c (strb @0x303030), f3_ @+0x44 (strb @0x303042),
-    // f4_ @+0x4c (strb @0x30304a), f6_ @+0x58 (strb @0x30305c).
-    // Offsets byte-identical to former f0_/f1_/f2_/f5_ spelling
-    // (tag_ is the 4B _M word + p4_[4] tail = 8B Tag span).
-    _M prefix_;     // +0x38 std::string (was f0_)
-    uint8_t f1_;    // +0x3c (strb @0x303030)
-    uint8_t p1_[3]; // +0x3d..+0x3f
-    _M marker_;     // +0x40 std::string (was f2_)
-    uint8_t f3_;    // +0x44 (strb @0x303042)
-    uint8_t p2_[7]; // +0x45..+0x4b
-    uint8_t f4_;    // +0x4c (strb @0x30304a)
-    uint8_t p3_[3]; // +0x4d..+0x4f
-    _M tag_;        // +0x50 Tag{key_,value_} head word (was f5_)
-    uint8_t p4_[4]; // +0x54..+0x57 Tag tail (value_ word)
-    uint8_t f6_;    // +0x58 (strb @0x30305c)
+    // @0x2f1550 add #0x50 to 0x2ed9ec). Zero-inits pin
+    // prefixIsSet_ @+0x3c (strb @0x303030), markerIsSet_ @+0x44
+    // (strb @0x303042), maxKeysIsSet_ @+0x4c (strb @0x30304a),
+    // tagIsSet_ @+0x58 (strb @0x30305c); +0x48 word never stored by
+    // the default ctor (maxKeys_ default value, read gated on
+    // maxKeysIsSet_ in specialParameters: "max-keys" @0x3030f5 spans
+    // prefix/marker/max-keys/tag-key per lib_batch9_oss_client.cpp).
+    _M prefix_;     // +0x38 std::string
+    bool prefixIsSet_; // +0x3c
+    uint8_t pad1_[3]; // +0x3d..+0x3f
+    _M marker_;     // +0x40 std::string
+    bool markerIsSet_; // +0x44
+    uint8_t pad2_[3]; // +0x45..+0x47
+    int maxKeys_;    // +0x48
+    bool maxKeysIsSet_; // +0x4c
+    uint8_t pad3_[3]; // +0x4d..+0x4f
+    _M tag_;        // +0x50 Tag{key_,value_} head word
+    uint8_t pad4_[4]; // +0x54..+0x57 Tag tail (value_ word)
+    bool tagIsSet_; // +0x58
 };
 // ADDRESS: FIRMWAREEXE 0x00303004
 // SYMBOL: _ZN12AlibabaCloud3OSS18ListBucketsRequestC1Ev
-AlibabaCloud::OSS::ListBucketsRequest::ListBucketsRequest() : f1_(0), f3_(0), f4_(0), f6_(0) {}
+AlibabaCloud::OSS::ListBucketsRequest::ListBucketsRequest() : prefixIsSet_(0), markerIsSet_(0), maxKeysIsSet_(0), tagIsSet_(0) {}
 
 class OssResult {
 public:
@@ -633,12 +636,15 @@ class GetObjectResult : public OssObjectResult {
 public:
     GetObjectResult();
 private:
-    _M metadataHead0_; // +0x10 ObjectMetaData map head word0 (unnamed in sibling TUs)
-    _M metadataHead1_; // +0x14 ObjectMetaData map head word1 (unnamed in sibling TUs)
+    // Upstream per sdk/dtors_pic/outcome: bucket_ @+0x10, key_
+    // @+0x14, metadata_ @+0x18 (ObjectMetaData 48B; p1_+tail word
+    // is its remainder), content_ tail word @+0x48.
+    _M m_bucket; // +0x10
+    _M m_key;    // +0x14
     // lib_batch7_oss_sdk.cpp GetObjectResult::Metadata() string @+0x18.
     _M m_metadata; // +0x18
     uint8_t p1_[44];
-    _M f3_; // tail word, no accessor in sibling TUs (kept opaque)
+    _M m_content; // +0x48 shared_ptr<istream> head word
 };
 // ADDRESS: FIRMWAREEXE 0x00365928
 // SYMBOL: _ZN12AlibabaCloud3OSS15GetObjectResultC1Ev
@@ -674,11 +680,11 @@ private:
     // lib_batch7_oss_sdk.cpp CopyObjectResult setEtag/
     // setLastModified @0x3332d0/0x3332ec (standalone ETag @+0x10,
     // lastModified @+0x14; requestId/versionId live in the
-    // OssResult/OssObjectResult bases). f2_ @+0x18 has no
-    // accessor in sibling TUs; kept f2_.
+    // OssResult/OssObjectResult bases). +0x18 word is
+    // sourceVersionId_ per sdk/dtors_pic/outcome canonical decls.
     _M m_ETag;         // +0x10
     _M m_lastModified; // +0x14
-    _M f2_;
+    _M m_sourceVersionId; // +0x18
 };
 // ADDRESS: FIRMWAREEXE 0x00368458
 // SYMBOL: _ZN12AlibabaCloud3OSS16CopyObjectResultC1Ev
@@ -784,13 +790,14 @@ class InitiateMultipartUploadResult : public OssResult {
 public:
     InitiateMultipartUploadResult();
 private:
-    _M f0_;
-    _M f1_;
+    // Upstream per lib_batch8_oss_outcome.cpp: bucket_ @+0x0c,
+    // key_ @+0x10, uploadId_ @+0x14, encodingType_ @+0x18.
+    _M m_bucket; // +0x0c
+    _M m_key;    // +0x10
     // lib_batch7_oss_sdk.cpp UploadId() @0x32543c string @+0x14
-    // (standalone pad0_[0x14] there); f3_ @+0x18 unnamed in
-    // sibling TUs, kept f3_.
+    // (standalone pad0_[0x14] there).
     _M m_uploadId; // +0x14
-    _M f3_;
+    _M m_encodingType; // +0x18
 };
 // ADDRESS: FIRMWAREEXE 0x0036cd60
 // SYMBOL: _ZN12AlibabaCloud3OSS29InitiateMultipartUploadResultC1Ev
@@ -801,11 +808,11 @@ public:
     UploadPartCopyResult();
 private:
     // lib_batch7_oss_sdk.cpp LastModified()/ETag()
-    // @0x36e2c0/0x36e2d8 (standalone pad0_[0x10] there). f2_
-    // @+0x18 has no accessor in sibling TUs; kept f2_.
+    // @0x36e2c0/0x36e2d8 (standalone pad0_[0x10] there). +0x18
+    // word is m_sourceVersionId per sdk/dtors_pic canonical decls.
     _M m_lastModified; // +0x10
     _M m_ETag;         // +0x14
-    _M f2_;
+    _M m_sourceVersionId; // +0x18
 };
 // ADDRESS: FIRMWAREEXE 0x0036df68
 // SYMBOL: _ZN12AlibabaCloud3OSS20UploadPartCopyResultC1Ev
