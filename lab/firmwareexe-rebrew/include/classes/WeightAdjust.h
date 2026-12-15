@@ -14,6 +14,7 @@ public:
     // _ZN12WeightAdjust16instWeightAdjustE @0x6a21f8 4B .bss sec26
     static WeightAdjust *instWeightAdjust;
     static const QMetaObject staticMetaObject; // _ZN12WeightAdjust16staticMetaObjectE @0x3e0318 16B .rodata
+    static const void *const staticMetaObjectExtraData[2]; // _ZN12WeightAdjust25staticMetaObjectExtraDataE @0x3e05f0 8B .rodata sec15 {0,qt_static_metacall@0x26d2c5} (SMO word3; ff_batch9_moc03.cpp QMetaObjectExtraData, lone void* would type it 4B)
     // Verified layout (ctor 0x0018a798: ui str +0x14, m_serial
     // str +0x18 from SerialObject::getInstance, word str +0x1c,
     // QTimer new/ctor/connect/start stored +0x20; sizeof 0x24).

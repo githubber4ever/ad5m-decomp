@@ -521,6 +521,7 @@ public:
     SerialObject *m_serial; // +0x18
     float m_zPosition;      // +0x1c (goMove/on_Point store parsed Z: toFloat bits)
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN12WeightAdjust25staticMetaObjectExtraDataE @0x3e05f0 8B .rodata sec15 {0,qt_static_metacall@0x26d2c5} (SMO word3; ff_batch9_moc03.cpp QMetaObjectExtraData, lone void* would type it 4B)
 
     // Q_OBJECT tr spelling (_ZN12WeightAdjust16staticMetaObjectE
     // @0x3e0318 passed as r1 to QMetaObject::tr, PLT 0x303f4).

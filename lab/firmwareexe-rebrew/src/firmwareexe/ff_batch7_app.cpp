@@ -652,6 +652,7 @@ public:
 class ShowBigPicture : public QDialog { // _ZTI14ShowBigPicture base _ZTI7QDialog
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN14ShowBigPicture25staticMetaObjectExtraDataE @0x3def60 8B .rodata sec15 {0,qt_static_metacall@0x26cb65} (SMO word3; ff_batch9_moc03.cpp QMetaObjectExtraData, lone void* would type it 4B)
     void on_back_clicked();
     void on_exportBtn_clicked();
     void on_delectBtn_clicked();
@@ -670,6 +671,7 @@ public:
 class PrintCompleteDialog : public QDialog { // _ZTI19PrintCompleteDialog base _ZTI7QDialog
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN19PrintCompleteDialog25staticMetaObjectExtraDataE @0x3d89d0 8B .rodata sec15 {0,qt_static_metacall@0x2699e9} (SMO word3; ff_batch9_moc03.cpp QMetaObjectExtraData, lone void* would type it 4B)
     void on_confirm_clicked();
     void on_next_clicked();
     void on_close_clicked();

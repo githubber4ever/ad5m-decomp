@@ -14,6 +14,7 @@ public:
     // _ZN16GuiderLevelPrint20instGuiderLevelPrintE @0x6a223c 4B .bss sec26
     static GuiderLevelPrint *instGuiderLevelPrint;
     static const QMetaObject staticMetaObject; // _ZN16GuiderLevelPrint16staticMetaObjectE @0x3e0d10 16B .rodata
+    static const void *const staticMetaObjectExtraData[2]; // _ZN16GuiderLevelPrint25staticMetaObjectExtraDataE @0x3e1280 8B .rodata sec15 {0,qt_static_metacall@0x26d505} (SMO word3; ff_batch9_moc03.cpp QMetaObjectExtraData, lone void* would type it 4B)
     // Verified layout (ctor 0x00193afc; canonical
     // ff_batch11_dialogs.cpp/printer_dialogs.cpp/ff_batch8_ui_dialogs.cpp):
     // ui +0x14, m_serial +0x18, m_points[25] +0x1c..0x148,

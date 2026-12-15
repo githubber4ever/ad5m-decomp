@@ -15,6 +15,7 @@ public:
     // ff_batch11_mainwindow.cpp; _GLOBAL__sub_I_ initializer @0x0039464).
     static CloudSliceQueueDialog *instCloudSliceQueueDialog;
     static const QMetaObject staticMetaObject; // _ZN21CloudSliceQueueDialog16staticMetaObjectE @0x3e7c08 16B .rodata
+    static const void *const staticMetaObjectExtraData[2]; // _ZN21CloudSliceQueueDialog25staticMetaObjectExtraDataE @0x3e7df0 8B .rodata sec15 {0,qt_static_metacall@0x272141} (SMO word3; ff_batch9_moc03.cpp QMetaObjectExtraData, lone void* would type it 4B)
     // Verified layout (ctor 0x00263eb4, closeEvent 0x00264230;
     // canonical ff_batch11_dialogs.cpp/ff_batch7_ui2.cpp):
     // QDialog base 0x14, ui +0x14, m_closed +0x18, sizeof 0x1c.

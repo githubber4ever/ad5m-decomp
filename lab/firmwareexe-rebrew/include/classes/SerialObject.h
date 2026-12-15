@@ -35,6 +35,7 @@ public:
     // (serial_object.cpp/ff_batch11_moreinfo.cpp canonical).
     static QString m_dev;
     static const QMetaObject staticMetaObject; // _ZN12SerialObject16staticMetaObjectE @0x3d7bc0 16B .rodata
+    static const void *const staticMetaObjectExtraData[2]; // _ZN12SerialObject25staticMetaObjectExtraDataE @0x3d8250 8B .rodata sec15 {0,qt_static_metacall@0x268fad} (SMO word3; ff_batch9_moc03.cpp QMetaObjectExtraData, lone void* would type it 4B)
     // Verified layout (canonical serial_object.cpp; offsets
     // evidenced per-member there, sizeof 0x1e4):
     QMutex m_recoveryMutex;         // +0x08

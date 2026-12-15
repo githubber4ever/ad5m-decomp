@@ -13,6 +13,7 @@ class MqttManager : public QObject /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d7398, super=QObject)
 public:
     static const QMetaObject staticMetaObject; // _ZN11MqttManager16staticMetaObjectE @0x3d7398 16B .rodata
+    static const void *const staticMetaObjectExtraData[2]; // _ZN11MqttManager25staticMetaObjectExtraDataE @0x3d7640 8B .rodata sec15 {0,qt_static_metacall@0x2686b9} (SMO word3; ff_batch9_moc03.cpp QMetaObjectExtraData, lone void* would type it 4B)
     // Verified layout (ctor 0x0003dcc4; setRegInfo 0x0003e488;
     // getInstance .bss 68B @0x6a2324): m_client +0x08 (str in ctor,
     // ldr in getMqttCntStatus), word +0x0c, bools +0x10/+0x11/+0x12,
