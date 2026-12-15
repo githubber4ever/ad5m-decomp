@@ -29,6 +29,17 @@
 // itself; C rebind on ioapi.c passes discovery). Plain
 // -O2/-std=gnu++11 and VA contiguity are not the barrier; the
 // .cpp discovery/rebind path is. Keep the ff_batch9_moc10.cpp binding.
+// Consolidation re-probed 2026-12-15 (scoped lane): qt_metacast
+// 0x0026d9c0 (moc_metacast.cpp, VA-next after 0x26d9b8, same -O2)
+// cannot join this TU: adding its SetFanDialog declaration +
+// anchored body passes compile only with a duplicate class def,
+// and `rebrew test` refuses the anchor ("conflicts with stored
+// source binding moc_metacast.cpp"); `source rehome` with :NAME
+// rewrites name/symbol to qt_metacast/_qt_metacast and the row is
+// then skipped ("anchor names another function"), while without
+// :NAME it refuses C++ methods; `binding rebind` refuses .cpp.
+// Reverted; stays in moc_metacast.cpp until toml-owning lane
+// rehomes with qualified name preserved. No VA moved.
 #include <stdint.h>
 
 // Real Qt 4.8.6 headers when built with the Qt include path (same

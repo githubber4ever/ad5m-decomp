@@ -38,6 +38,13 @@
 // row" query form) and `binding rebind` refuses .cpp targets
 // (.c-only discovery). Already class-owned as moc_app_client.cpp;
 // no merge, no VA moved.
+// Re-probed 2026-12-15 (scoped lane): qt_metacast 0x26fe70 (next
+// VA after sig_excludeObjectsCmd 0x26fe50, same -O2) cannot anchor
+// here without a toml rehome preserving the qualified name;
+// short-name rehome corrupts name/symbol to qt_metacast/
+// _qt_metacast and test skips the row, `binding rebind` refuses
+// .cpp (verified ff_batch9_moc10.cpp 0x26d9c0, reverted). Stays in
+// moc_metacast.cpp; no VA moved.
 // Library-attribution audit 2026-12-14 lane-16, re-verified
 // 2026-12-14 (lane-16 repeat): 54 bound rows here are all
 // FUNCTION/RELOC (first-party AppClient moc emitters +

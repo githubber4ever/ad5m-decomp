@@ -32,6 +32,12 @@
 // outside discovery roots). All 11 rows share -O0 -std=gnu++11, so
 // flags are compatible; the barrier is tooling, not layout. Keep
 // this VA-sorted subset until the toml-owning lane rebinds.
+// Re-probed 2026-12-15 (scoped lane): `source rehome` without
+// :NAME refuses C++ methods in-place (current file), with short
+// :NAME rewrites name/symbol unqualified and test skips the row
+// (verified on moc_metacast 0x26d9c0, reverted); `binding rebind`
+// refuses .cpp discovery roots. Flags remain compatible (-O0
+// -std=gnu++11 all 11); barrier is tooling only. No VA moved.
 
 #include <stdint.h>
 #include <stddef.h>
