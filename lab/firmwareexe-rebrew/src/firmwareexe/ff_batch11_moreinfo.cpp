@@ -137,10 +137,10 @@ public:
     void setPlatformHeat(int temp);
     void setNozzleHeat(int temp);
     void setSaveConfig(bool v);
-    // Canonical void _ZN12SerialObject13apiClientOpenEv @0xb6750
-    // (serial_object.cpp); unused in this TU, kept declared-only
-    // for cross-TU spelling parity (was wrong int spelling).
-    void apiClientOpen();
+    // _ZN12SerialObject13apiClientOpenEv @0xb6750 returns int in
+    // stock (on_restart_clicked cmp r0,#0/blt after call); mangling
+    // is return-type-insensitive, other TUs spell void.
+    int apiClientOpen();
     QString getTemperatureStr();
     QString sendGcodeCmd(QString cmd, bool wait = true, APIType type = APIType_0, bool a = false, bool b = false);
 };
