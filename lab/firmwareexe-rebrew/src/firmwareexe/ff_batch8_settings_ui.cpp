@@ -206,6 +206,11 @@ public:
 class QDialog : public QWidget {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    // Binary slot 6 in QDialog-derived vtables is
+    // _ZN7QDialog11eventFilterEP7QObjectP6QEvent
+    // (e.g. _ZTV10NetworkEth slot6 @0x31f34), not QObject's.
+    // Declaration-only here, as the setVisible override below.
+    virtual bool eventFilter(QObject *watched, QEvent *event);
     // Binary AP slot 13 in QDialog-derived vtables (_ZTV10NetworkEth
     // word 15, _ZTV24CloudDecompressingDialog word 15) is
     // _ZN7QDialog10setVisibleEb (0x31c1c), not QWidget's (0x30cb4,

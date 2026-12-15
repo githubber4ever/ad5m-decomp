@@ -71,7 +71,7 @@
 // _ZTV11NetworkMode @0x3e5300 (264B, .rodata): header words
 // [0, _ZTI11NetworkMode], primary AP slots 0..2 =
 // metaObject/qt_metacast/qt_metacall @0x2702f0/0x270324/0x270350,
-// D1/D0 @0x1e68b0/0x1e6a58 at AP slots 3/4, QWidget/QDialog slots
+// D2/D0 @0x1e68b0/0x1e6a58 at AP slots 3/4, QWidget/QDialog slots
 // from slot 5; secondary QPaintDevice AP at +0xec (above):
 // offset-to-top -8, _ZTI, _ZThn8_D1 @0x1e6a50, _ZThn8_D0 @0x1e6a6c.
 // _ZTS11NetworkMode @0x3e52e4 (14B, .rodata) = "11NetworkMode".
@@ -220,7 +220,7 @@ public:
     static const QMetaObject staticMetaObject;
     // _ZN11NetworkMode25staticMetaObjectExtraDataE @0x3e5408 (8B
     // OBJECT GLOBAL HIDDEN .rodata): {0, qt_static_metacall
-    // @0x270310}. Declared-only here, same as SMO above.
+    // @0x27031c}. Declared-only here, same as SMO above.
     static const void *const staticMetaObjectExtraData[2];
     uint8_t pad0[0x14 - sizeof(QDialog)]; // +0x08..+0x13 QWidget/QPaintDevice storage (see above); 0x0c stub / 0 real Qt
     // Stock singleton: _ZN11NetworkMode15instNetworkModeE @0x6a239c
