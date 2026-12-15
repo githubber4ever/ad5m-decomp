@@ -1,6 +1,17 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <memory>
+// Real Qt 4.8.6 atomic header when the staged include path is
+// present (recorded Settings verification cflags carry it);
+// bare -O2 rows (CustomTemp) fall back to the TU-local asm loop
+// below, byte-identical to qatomic_armv6.h (no dmb, add.w/teq.w;
+// __sync/__atomic emit dmb+narrow forms, absent in target).
+#if defined(__has_include) && __has_include(<QtCore/QBasicAtomicInt>)
+#include <QtCore/QBasicAtomicInt>
+#define SETTINGS_QT_ATOMIC 1
+#else
+#define SETTINGS_QT_ATOMIC 0
+#endif
 
 // Settings TU (settings.cpp + moc_settings.cpp consolidated): body slots
 // at 0x00075xxx-0x0007bxxx followed by moc-generated meta-object methods
@@ -236,6 +247,9 @@ public:
         // __atomic_* emits 16-bit subs/cmp, absent in target (verified:
         // SIZE_MISMATCH 312/404B, 105/656B, 98/940B when substituted).
         inline void ref_atomic() {
+#if SETTINGS_QT_ATOMIC
+            reinterpret_cast<QBasicAtomicInt *>(&ref)->ref();
+#else
             register int newValue;
             register int result;
             asm volatile("0:\n"
@@ -250,8 +264,12 @@ public:
                          : [_q_value] "r" (&ref)
                          : "cc", "memory");
             (void)newValue;
+#endif
         }
         inline bool deref() {
+#if SETTINGS_QT_ATOMIC
+            return reinterpret_cast<QBasicAtomicInt *>(&ref)->deref();
+#else
             register int newValue;
             register int result;
             asm volatile("0:\n"
@@ -266,6 +284,7 @@ public:
                          : [_q_value] "r" (&ref)
                          : "cc", "memory");
             return newValue != 0;
+#endif
         }
     };
     Data *d;
