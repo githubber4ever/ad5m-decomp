@@ -48,8 +48,8 @@
 // lane, not done from this TU). Four std:: rows are mis-noted
 // "Qt 4.8.6" in the toml (ctype do_widen/narrow @0x0005dbd0/
 // @0x001f3370, _S_construct @0x000b2d5c, _M_dispose.part.0
-// @0x000325a0); no metadata retag command exists, so that fix
-// also belongs to the toml-owning lane.
+// @0x000325a0); the fix is `rebrew metadata <va> --note
+// 'libstdc++ (GCC 4.9.4)'` (toml-owning lane, not done from this TU).
 
 // Stock clientAPI.cpp was built against Qt configured with
 // QT_NO_EXCEPTIONS (qglobal.h: QT_TRY/QT_CATCH become if/else, so
