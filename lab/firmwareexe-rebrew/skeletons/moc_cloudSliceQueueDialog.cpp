@@ -4,6 +4,6 @@
  * Bound qt_static_metacall body lives in ff_batch7_moc.cpp;
  * only _GLOBAL__sub_I__ below is unmatched. Inventory. */
 
-// ADDRESS: 0x0003ac94
+// ADDRESS: FIRMWAREEXE 0x0003ac94
 // SYMBOL: _GLOBAL__sub_I__ZN21CloudSliceQueueDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
 // DEMANGLED: _GLOBAL__sub_I__ZN21CloudSliceQueueDialog18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv  (54 B)

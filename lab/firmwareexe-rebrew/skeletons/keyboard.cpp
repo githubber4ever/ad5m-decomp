@@ -11,23 +11,23 @@
  * a rebrew rehome (writes rebrew-functions.toml, out of lane
  * scope). Inventory only. */
 
-// ADDRESS: 0x000365fc
+// ADDRESS: FIRMWAREEXE 0x000365fc
 // SYMBOL: _GLOBAL__sub_I__ZN8Keyboard12LowerKeyCodeE
 // DEMANGLED: _GLOBAL__sub_I__ZN8Keyboard12LowerKeyCodeE  (2032 B)
 
-// ADDRESS: 0x000e5024
+// ADDRESS: FIRMWAREEXE 0x000e5024
 // SYMBOL: __tcf_0
 // DEMANGLED: __tcf_0  (48 B)
 
-// ADDRESS: 0x000e5054
+// ADDRESS: FIRMWAREEXE 0x000e5054
 // SYMBOL: __tcf_1
 // DEMANGLED: __tcf_1  (48 B)
 
-// ADDRESS: 0x000e5084
+// ADDRESS: FIRMWAREEXE 0x000e5084
 // SYMBOL: __tcf_2
 // DEMANGLED: __tcf_2  (48 B)
 
-// ADDRESS: 0x000e50b4
+// ADDRESS: FIRMWAREEXE 0x000e50b4
 // SYMBOL: _ZN8Keyboard11displayModeE18Table_Diaplay_Mode
 // DEMANGLED: Keyboard::displayMode(Table_Diaplay_Mode)  (728 B)
 
@@ -37,26 +37,26 @@
 // Bound body: ff_batch11_kb_temp.cpp (ADDRESS FIRMWAREEXE
 // 0x000e5498); toml row RELOC. First-party FUNCTION, not LIBRARY.
 
-// ADDRESS: 0x000e5858
+// ADDRESS: FIRMWAREEXE 0x000e5858
 // SYMBOL: _ZN8KeyboardD2Ev
 // DEMANGLED: Keyboard::~Keyboard()  (492 B)
 
-// ADDRESS: 0x000e5a68
+// ADDRESS: FIRMWAREEXE 0x000e5a68
 // SYMBOL: _ZN8Keyboard27on_pushButton_Enter_clickedEv
 // DEMANGLED: Keyboard::on_pushButton_Enter_clicked()  (2232 B)
 
-// ADDRESS: 0x000e6320
+// ADDRESS: FIRMWAREEXE 0x000e6320
 // SYMBOL: _ZN8Keyboard14get_key_letterE7QString
 // DEMANGLED: Keyboard::get_key_letter(QString)  (804 B)
 
-// ADDRESS: 0x000e6da8
+// ADDRESS: FIRMWAREEXE 0x000e6da8
 // SYMBOL: _ZN8KeyboardC1Eb7QStringS0_bbiiS0_P7QWidget
 // DEMANGLED: Keyboard::Keyboard(bool, QString, QString, bool, bool, int, int, QString, QWidget*)  (1468 B)
 
-// ADDRESS: 0x000e7364
+// ADDRESS: FIRMWAREEXE 0x000e7364
 // SYMBOL: _ZN11Ui_Keyboard13retranslateUiEP7QDialog
 // DEMANGLED: Ui_Keyboard::retranslateUi(QDialog*)  (4662 B)
 
-// ADDRESS: 0x000e859c
+// ADDRESS: FIRMWAREEXE 0x000e859c
 // SYMBOL: _ZN11Ui_Keyboard7setupUiEP7QDialog
 // DEMANGLED: Ui_Keyboard::setupUi(QDialog*)  (15454 B)

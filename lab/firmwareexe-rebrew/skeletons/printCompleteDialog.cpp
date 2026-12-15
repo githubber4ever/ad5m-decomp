@@ -12,18 +12,18 @@
  * rehome (writes rebrew-functions.toml, out of lane scope).
  * Inventory only, not a TU. */
 
-// ADDRESS: 0x00036318
+// ADDRESS: FIRMWAREEXE 0x00036318
 // SYMBOL: _GLOBAL__sub_I__ZN19PrintCompleteDialog23instPrintCompleteDialogE
 // DEMANGLED: _GLOBAL__sub_I__ZN19PrintCompleteDialog23instPrintCompleteDialogE  (54 B)
 
-// ADDRESS: 0x000d14c0
+// ADDRESS: FIRMWAREEXE 0x000d14c0
 // SYMBOL: _ZN19PrintCompleteDialogD2Ev
 // DEMANGLED: PrintCompleteDialog::~PrintCompleteDialog()  (416 B)
 
-// ADDRESS: 0x000d1684
+// ADDRESS: FIRMWAREEXE 0x000d1684
 // SYMBOL: _ZN19PrintCompleteDialogC1EP7QWidget7QString
 // DEMANGLED: PrintCompleteDialog::PrintCompleteDialog(QWidget*, QString)  (600 B)
 
-// ADDRESS: 0x000d18dc
+// ADDRESS: FIRMWAREEXE 0x000d18dc
 // SYMBOL: _ZN22Ui_PrintCompleteDialog7setupUiEP7QDialog
 // DEMANGLED: Ui_PrintCompleteDialog::setupUi(QDialog*)  (2124 B)
