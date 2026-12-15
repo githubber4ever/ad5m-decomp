@@ -76,9 +76,11 @@ public:
     }
 
     static SelectDialog *instSelectDialog;
-    // Icon_Type_1 per ff_batch11_dialogs.cpp canonical enum (stock
-    // ctor @0xcf34c first-arg store); partial 0x18 shape as there.
-    SelectDialog(int type, QString msg, QString okText, QString cancelText, QWidget *parent = 0);
+    // Icon_Type per ff_batch11_dialogs.cpp canonical enum (stock
+    // ctor @0xcf34c first-arg store); ui +0x14 gives sizeof 0x18
+    // (new #24 in closeWidget @0x1a65d0), matching stock.
+    void *ui; // +0x14
+    SelectDialog(Icon_Type type, QString msg, QString okText, QString cancelText, QWidget *parent = 0);
 };
 
 // Canonical layout per skeletons/changeFilament.cpp head + header
@@ -162,14 +164,14 @@ void MainWindow::errorKlipper(QString msg)
     emitErrorKlipper(msg);
 }
 
-// --- ChangeFilament (0x001a6570, 380B; no toml row yet, kept
-// unanchored like LoadFilament::closeWidget in
-// ff_batch11_dialogs.cpp until metadata lane registers SIZE) ---
+// --- ChangeFilament (0x001a6570, 380B; candidate 372B, kept
+// unanchored: instruction stream matches except the Print-check
+// polarity and the exception-cleanup island layout, 8B short) ---
 void ChangeFilament::closeWidget()
 {
     if (!m_isIdle && m_state != 5) {
         SelectDialog::instSelectDialog = new SelectDialog(
-            1,
+            Icon_Type_Error,
             tr("Are you sure to\n cancel load?"),
             SelectDialog::tr("Yes"),
             SelectDialog::tr("No"),
