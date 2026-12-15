@@ -1,5 +1,7 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'clouddownloadProgress.cpp'
- * Total: 12 funcs (3,688 B), unmatched: 5 funcs */
+ * Total: 12 funcs (3,688 B), unmatched: 5 funcs
+ * Canonical class layout: include/classes/CloudDownLoadProgress.h
+ * (offset-verified RTTI/Qt-meta layout; use it, do not redeclare). */
 
 // ADDRESS: 0x000377d8
 // SYMBOL: _GLOBAL__sub_I__ZN21CloudDownLoadProgress25instCloudDownLoadProgressE

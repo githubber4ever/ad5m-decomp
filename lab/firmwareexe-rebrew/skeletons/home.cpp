@@ -1,5 +1,7 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'home.cpp'
- * Total: 28 funcs (27,920 B), unmatched: 13 funcs */
+ * Total: 28 funcs (27,920 B), unmatched: 13 funcs
+ * Canonical class layout: include/classes/Home.h
+ * (offset-verified RTTI/Qt-meta layout; use it, do not redeclare). */
 
 // ADDRESS: 0x00035a78
 // SYMBOL: _GLOBAL__sub_I__ZN4Home8instHomeE

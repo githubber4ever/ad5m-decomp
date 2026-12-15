@@ -1,5 +1,7 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'SerialObject.cpp'
- * Total: 117 funcs (96,210 B), unmatched: 50 funcs */
+ * Total: 117 funcs (96,210 B), unmatched: 50 funcs
+ * Canonical class layout: include/classes/SerialObject.h
+ * (offset-verified RTTI/Qt-meta layout; use it, do not redeclare). */
 
 // ADDRESS: 0x00036088
 // SYMBOL: _GLOBAL__sub_I__ZN12SerialObject5m_devE

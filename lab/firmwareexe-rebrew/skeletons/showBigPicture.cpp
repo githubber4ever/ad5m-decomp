@@ -1,5 +1,7 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'showBigPicture.cpp'
- * Total: 19 funcs (10,040 B), unmatched: 11 funcs */
+ * Total: 19 funcs (10,040 B), unmatched: 11 funcs
+ * Canonical class layout: include/classes/ShowBigPicture.h
+ * (offset-verified RTTI/Qt-meta layout; use it, do not redeclare). */
 
 // ADDRESS: 0x00032958
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0

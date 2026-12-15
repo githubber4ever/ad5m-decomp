@@ -69,12 +69,21 @@
 // dry-runs for C++ methods but a real rehome writes the toml
 // (never hand-edit it); see ff_batch7_app.cpp header. Keep split.
 
+// Canonical names per ErrorDialog.h / ff_batch11_dialogs.cpp
+// (Icon_Type_0=0/1/2, ctor mangling E9Icon_Type) and
+// main_window.cpp / ServerListener.h (Machine_Status_Idle=0,
+// Machine_Status_CloudLoading=16). Former ICON_NONE/MACHINE_IDLE
+// matched only this TU's stub; enumerator names do not mangle,
+// values unchanged, so codegen is identical.
 enum Icon_Type {
-    ICON_NONE = 0
+    Icon_Type_0 = 0,
+    Icon_Type_1 = 1,
+    Icon_Type_2 = 2
 };
 
 enum Machine_Status {
-    MACHINE_IDLE = 0
+    Machine_Status_Idle = 0,
+    Machine_Status_CloudLoading = 16
 };
 
 struct StatusRsp;
@@ -1007,7 +1016,7 @@ void FlashClient::emitGetRegisterCode()
 // SYMBOL: _ZN11FlashClient30emitCloudDownloadProgressCloseEv
 void FlashClient::emitCloudDownloadProgressClose()
 {
-    MainWindow::instMainWindow->setMainMachineStatus(MACHINE_IDLE);
+    MainWindow::instMainWindow->setMainMachineStatus(Machine_Status_Idle);
     sig_cloudDownloadProgressClose();
 }
 
@@ -1381,7 +1390,7 @@ public:
     uint8_t pad_ed[0x03];            // +0xed..+0xef
     std::string string_0xf0;         // +0xf0 (empty-rep)
     bool m_sendingVideo;             // +0xf4
-    uint8_t pad3[0x03];
+    uint8_t pad_f5[0x03];            // +0xf5..+0xf7 (PolarClient.h canonical)
     QTimer *m_networkTimer;          // +0xf8
     int m_networkCheckCount;         // +0xfc (ctor str 0 @0x15f5f8;
                                      // slot_checkNetwork increments it and

@@ -1,5 +1,7 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'moc_appClient.cpp'
- * Total: 60 funcs (7,656 B), unmatched: 2 funcs */
+ * Total: 60 funcs (7,656 B), unmatched: 2 funcs
+ * Canonical class layout: include/classes/AppClient.h
+ * (offset-verified RTTI/Qt-meta layout; use it, do not redeclare). */
 
 // ADDRESS: 0x00032fe8
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0

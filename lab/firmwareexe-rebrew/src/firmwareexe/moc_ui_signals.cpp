@@ -23,6 +23,7 @@
 // decls hoisted above; bodies in VA order (33 classes).
 
 #include <string>
+#include <pthread.h>
 
 // Real Qt 4.8.6 headers when built with the Qt include path (same
 // __has_include pattern as moc_serial_object.cpp/ff_batch9_free_funcs.cpp);
@@ -333,15 +334,25 @@ public:
 // +0x08/+0x20/+0x38/+0x50/+0x68/+0x80 (only +0x68 m_runningMutex
 // locks m_cameraRunning at +0x98; +0x80 guards +0x9b
 // m_shotThreadStarted), m_control CameraControl* at +0x9c
-// (new 200 @0x230eb4). Full typed layout canonical in
-// camera_ui.cpp; here only the evidenced tail slots are spelled
-// (emitters access no field, codegen-neutral).
+// (new 200 @0x230eb4). Typed layout below mirrors camera_ui.cpp
+// canonical names/offsets (emitters access no field, so spelling
+// the span is codegen-neutral; former pad_08 byte span removed).
 class CameraFacade : public QObject {
 public:
     static const QMetaObject staticMetaObject;
-    unsigned char pad_08[0x98 - sizeof(QObject)]; // six-Mutex span +0x08..+0x97 (camera_ui.cpp)
+    // Typed six-Mutex span per camera_ui.cpp canonical CameraFacade
+    // (ctor @0x230e60 Mutex ctors at +0x08/+0x20/+0x38/+0x50/+0x68/
+    // +0x80; pthread_mutex_t is the 24B ARM32 storage inside
+    // ffsdk::Mutex there, identical offsets/size in both stub and
+    // real-Qt modes since sizeof(QObject)==8 either way).
+    pthread_mutex_t m_mutex0;       // +0x08 (unnamed slot; camera_ui m_mutex0)
+    pthread_mutex_t m_openMutex;    // +0x20 (24B -> +0x38)
+    pthread_mutex_t m_shotMutex;    // +0x38 (doShotPicture MutexLocker @0x231f26)
+    pthread_mutex_t m_mutex3;       // +0x50 (unnamed slot; camera_ui m_mutex3)
+    pthread_mutex_t m_runningMutex; // +0x68 (locks m_cameraRunning)
+    pthread_mutex_t m_shotThreadMutex; // +0x80 (startShotPictureThread @0x231a08)
     bool m_cameraRunning;          // +0x98 (set/getCameraRunning @0x230f5c/0x230f7c)
-    unsigned char pad_99[2];       // +0x99..+0x9a
+    unsigned char pad99[2];        // +0x99..+0x9a (camera_ui.cpp spelling)
     bool m_shotThreadStarted;      // +0x9b (ctor strb 0 @0x230eb0)
     struct CameraControl;
     CameraControl *m_control;    // +0x9c (ctor new CameraControl @0x230eba)

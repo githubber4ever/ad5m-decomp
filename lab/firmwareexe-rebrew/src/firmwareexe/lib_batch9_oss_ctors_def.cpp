@@ -297,7 +297,7 @@ private:
     _M tagSet_;
     uint8_t tagSet_tail_[8]; // +0x2c..+0x34 (tagSet sub-object span)
     uint8_t expiredObjectDeleteMarker_; // +0x34 bool
-    uint8_t pad_35_[3]; // +0x35..+0x37 (dtors TU alignment pad)
+    uint8_t p1_[3]; // +0x35..+0x37 (dtors TU LifecycleRule p1_ spelling)
     _M noncurrentVersionExpiration_;
     uint8_t noncurrentVersionExpiration_tail_[4]; // +0x3c..+0x40
     _M noncurrentVersionTransitionList_;
@@ -419,7 +419,7 @@ private:
     // @0x31e3f0: m_size_ int64 @+0x18, m_isLatest_ bool @+0x20).
     int64_t m_size_;       // +0x18 (int64 per dtors TU)
     bool m_isLatest_;      // +0x20
-    uint8_t pad_21_[3];    // +0x21..+0x23 tail pad (dtors TU pad0_)
+    uint8_t pad0_[3];      // +0x21..+0x23 tail pad (dtors TU pad0_ spelling)
     Owner owner_;
 };
 // ADDRESS: FIRMWAREEXE 0x0036215c
@@ -429,7 +429,7 @@ AlibabaCloud::OSS::ObjectVersionSummary::ObjectVersionSummary() {}
 // DeleteMarkerSummary (0x003621b4, 1 functions)
 // Upstream ListObjectVersionsResult.h DeleteMarkerSummary: key_/
 // versionid_/lastModified_ strings @+0x00..+0x08, isLatest_ bool
-// @+0x0c (pad_0d_ word), owner_ @+0x10.
+// @+0x0c (pad0_ word), owner_ @+0x10.
 class DeleteMarkerSummary {
 public:
     DeleteMarkerSummary();
@@ -440,7 +440,7 @@ private:
     // Per lib_batch9_oss_dtors.cpp DeleteMarkerSummary (D1
     // @0x31e4a0: m_isLatest_ bool @+0x0c).
     bool m_isLatest_; // +0x0c
-    uint8_t pad_0d_[3]; // +0x0d..+0x0f tail pad (dtors TU pad0_)
+    uint8_t pad0_[3]; // +0x0d..+0x0f tail pad (dtors TU pad0_ spelling)
     Owner owner_;
 };
 // ADDRESS: FIRMWAREEXE 0x003621b4

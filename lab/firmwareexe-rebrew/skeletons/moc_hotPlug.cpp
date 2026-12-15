@@ -1,4 +1,6 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'moc_hotPlug.cpp'
+ * Canonical class layout: include/classes/HotPlug.h
+ * (offset-verified RTTI/Qt-meta layout; use it, do not redeclare).
  * Total: 6 funcs (386 B), unmatched: 0 funcs
  * Consolidated: the sole unmatched function
  * (HotPlug::qt_static_metacall @0x00269764, 202B) now has a

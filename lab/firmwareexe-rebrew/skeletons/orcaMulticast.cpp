@@ -1,5 +1,8 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'orcaMulticast.cpp'
- * Total: 28 funcs (27,900 B), unmatched: 12 funcs */
+ * Total: 28 funcs (27,900 B), unmatched: 12 funcs
+ * Canonical class layout: ff_batch7_app.cpp/ff_batch7_net.cpp/
+ * ff_batch9_dtors_extra.cpp OrcaMulticast (typed s1..s3 + u16
+ * sockopt words; use those offsets, do not redeclare with pads). */
 
 // ADDRESS: 0x00038cbc
 // SYMBOL: _GLOBAL__sub_I__ZN13OrcaMulticastC2ERKSstttttththS1_
