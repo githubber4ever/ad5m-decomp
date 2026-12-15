@@ -20,8 +20,9 @@
 // merge -O0 ffsdk TUs here. Per-class homes (mainwindow.cpp etc.)
 // would need `rebrew source rehome` per VA (writes
 // rebrew-functions.toml) plus flag reconciliation with each class
-// TU (plain -O2 here vs -std=gnu++11/-ffunction-sections/-O0 there);
-// destinations+toml are outside this run's scope. Verified:
+// TU (plain -O2 here vs -std=gnu++11/-ffunction-sections/-O0 there),
+// scattering 92 one-symbol stubs across 92 class TUs for no TU gain.
+// Verified:
 // rebrew test --no-promote here 92/92 RELOC. Keep single TU.
 //
 // D0Ev body shape (verified vs stock .text/.symtab, e.g.

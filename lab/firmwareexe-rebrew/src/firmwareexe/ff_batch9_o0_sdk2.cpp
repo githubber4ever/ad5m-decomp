@@ -11,8 +11,11 @@
 // Split per original TU (ffsdk.cpp/NetworkServer.cpp/Utils.cpp/
 // ZipImpl.cpp/CloudClient.cpp/NetworkManager.cpp) would need
 // `rebrew source rehome` per VA (writes rebrew-functions.toml) to
-// destination files outside this run's in-scope list; companions
-// sharing these exact cflags (NetworkServer dtor/startup in
+// six new destination files for eight one-symbol clusters, and
+// Utils.cpp / FileManager.cpp companions elsewhere mix -O2 with
+// -O0 there (planner conflicts), so the flag group stays unified
+// here; companions sharing these exact cflags (NetworkServer
+// dtor/startup in
 // ff_batch8_ffsdk2.cpp/ff_batch10_o0_sdk.cpp) stay bound there.
 // Verified: rebrew test --no-promote here 8/8 RELOC. Not split.
 // Do not merge with -O2 Qt TUs. Class declarations for all eight bodies

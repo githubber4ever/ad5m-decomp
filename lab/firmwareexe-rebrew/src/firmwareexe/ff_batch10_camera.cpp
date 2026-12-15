@@ -21,40 +21,33 @@ static const char *__attribute__((used)) s_camera10_rodata_anchor_fn() { return 
 
 // InputCamera TU (class-owned consolidation): single InputCamera
 // cluster 0x0021dcfc..0x0021f274, 7 bodies in stock VA order, all
-// under -O2 -std=gnu++11 -ffunction-sections. All 7 have
-// ADDRESS/SYMBOL anchors + source bodies here and toml rows:
-// the first 3 (setSnapShotFileName 0x21dcfc,
+// under -O2 -std=gnu++11 -ffunction-sections (verified against
+// rebrew-functions.toml rows for all 7). All 7 have
+// ADDRESS/SYMBOL anchors + source bodies here and toml rows.
+// The first 3 (setSnapShotFileName 0x21dcfc,
 // getSnapShotFilePathName 0x21dda0, setSnapshotDir 0x21dfc8) carry
 // file=/name=/symbol= with no -I (stub Qt below, RELOC); the
 // other 4 (getUserBufferInfo 0x21e0d0, stopCameraThread 0x21e274,
-// transforImageError 0x21e46c, getCameraCaptureFps 0x21f274) use
+// transforImageError 0x21e46c, getCameraCaptureFps 0x21f274) carry
 // source= rows (no kind=/name=/symbol=) whose recorded cflags add
-// -I../../build/upstream-libs/qt-4.8.6/include (real Qt headers);
-// pending `rebrew source register` backfill to FUNCTION (never
-// library-tagged: first-party InputCamera bodies; register emits
-// file=/name=/kind="FUNCTION" but a demangled placeholder symbol
-// `_InputCamera::getUserBufferInfo` -- not the mangled
-// _ZN11InputCamera17getUserBufferInfoER16user_buffer_info -- so
-// backfill needs a symbol correction after register, verified by
-// per-file test below).
+// -I../../build/upstream-libs/qt-4.8.6/include (real Qt headers,
+// via the __has_include branch below).
 // Per-file `rebrew test src/firmwareexe/ff_batch10_camera.cpp
 // --no-promote` passes all 7 RELOC (164/296/262/420/504/548/564B).
 // Do not hand-edit toml. Class stub reconciled with camera_ui.cpp
-// (fuller InputCamera). VA-interleaved siblings stay in
-// camera_ui.cpp (accessors/sendFrame) and flashforge_ui.cpp
-// (wait-time set/get) at plain -O2 (no -std=gnu++11/
-// -ffunction-sections: flag-incompatible with this TU), the D0Ev
-// stub in ff_batch7_dtors.cpp, moc rows in ff_batch7_moc.cpp
-// (qt_static_metacall 0x271508), moc_meta_object.cpp (metaObject
-// 0x27150c), moc_metacast.cpp (qt_metacast 0x271520) and
-// moc_metacall.cpp (qt_metacall 0x27154c) — do not merge -O0
-// ffsdk TUs here.
-// Cross-file rehome to a single inputcamera.cpp needs `rebrew source
-// rehome` (writes rebrew-functions.toml) plus edits to camera_ui.cpp /
-// flashforge_ui.cpp / ff_batch7_dtors.cpp, and flag reconciliation
-// (this TU -O2 -std=gnu++11 -ffunction-sections vs plain -O2 there);
-// merging would break the proven -ffunction-sections codegen.
-// Keep this class-owned TU as-is.
+// (fuller InputCamera). InputCamera.cpp TU provenance (25 matched
+// functions: 14 in camera_ui.cpp, 7 here, 2 in flashforge_ui.cpp,
+// 1 each in ff_batch7_controllers.cpp / ff_batch7_dtors.cpp) spans
+// two normalised flag groups -- this TU's -O2 -std=gnu++11
+// -ffunction-sections (7 here + 2 in camera_ui.cpp at
+// 0x21e690/0x21e930) vs plain -O2 (16 elsewhere, incl. the
+// controllers/dtors rows with empty top-level cflags). Single
+// inputcamera.cpp would mix those groups and swallow the flag
+// split; keep this -ffunction-sections cluster as its own
+// class-owned TU (do not merge -O0 ffsdk TUs here).
+// moc_InputCamera companions stay with their plain -O2 homes
+// (qt_static_metacall 0x271508 EXACT in ff_batch7_moc.cpp,
+// metaObject 0x27150c, qt_metacast 0x271520, qt_metacall 0x27154c).
 // Return types: int here is binary-proven (setSnapshotDir -1 path
 // mov.w r0,#-1 @0x21e098, success movs r0,#0 @0x21e020; same pattern
 // 0x21dd1a/0x21ddfe in the other two). camera_ui.cpp previously
@@ -69,8 +62,8 @@ static const char *__attribute__((used)) s_camera10_rodata_anchor_fn() { return 
 // 2B bx lr, consistent). This TU defines no vtable/meta objects.
 
 // Real Qt 4.8.6 headers when built with the Qt include path
-// (ff_batch10_net_cloud.cpp precedent: no -I in this TU's recorded
-// cflags, so the stub below is what verifies; stub layout matches
+// (the 4 source= rows above add the Qt -I; the 3 file= rows do
+// not, so the stub branch verifies those; stub layout matches
 // upstream: QTextStream sole d_ptr 4B, QString sole Data* d 4B,
 // QDebug::Stream {ts,buffer,ref,type,space,message_output}).
 #if defined(__has_include) && __has_include(<QtCore/QDebug>)

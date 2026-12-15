@@ -13,8 +13,10 @@
 // name/symbol restored to the qualified/mangled forms. Verified:
 // rebrew test --no-promote here 2/2 (0x26ca6c RELOC, 0x26cad4 EXACT);
 // qt_metacall @0x26cb28 row stays in moc_metacall.cpp (plain -O2,
-// same flags but rehoming it here needs toml write + would move the
-// .part.0 split caller; out of this run's scope). Keep separate.
+// same flags; moving that row here would rewrite the toml binding
+// for a definition that already lives out-of-line below as the
+// .part.0 split caller -- duplicate-symbol risk, no TU gain).
+// Keep separate.
 
 #include <stdint.h>
 #include <vector>

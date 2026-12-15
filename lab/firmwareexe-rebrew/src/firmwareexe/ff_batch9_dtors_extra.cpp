@@ -77,9 +77,11 @@
 // Serial/QtLog, ffupserver CheckParam/DownloadParam, OrcaMulticast,
 // GlobalDomainManager qt_static_metacall. Do not split per-class or
 // merge -O0 SDK TUs; cross-file rehome needs rebrew source rehome
-// (toml + destination TUs out of this run's scope; companions in
-// ff_batch10_serial_qtlog.cpp are -ffunction-sections, in
-// ff_batch8_structs.cpp are -O0, in ff_batch7_*.cpp plain -O2).
+// (toml write for the 7 unbound rows plus destination TUs;
+// companions in ff_batch10_serial_qtlog.cpp are
+// -ffunction-sections, in ff_batch8_structs.cpp are -O0, in
+// ff_batch7_*.cpp plain -O2 -- flag-incompatible with the
+// -std=gnu++11 + Qt -I group here).
 #if !FF_HAVE_REAL_QT
 struct QMetaObject {
     // Qt 4.8.6 QMetaObject is 16B in stock (every

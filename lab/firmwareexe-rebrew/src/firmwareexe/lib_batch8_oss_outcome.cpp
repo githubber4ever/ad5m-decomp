@@ -45,7 +45,7 @@
 // libstdc++ __shared_count/_Sp_counted_base/__gthread helpers,
 // shared_ptr<HttpResponse>).
 // They stay sourceless (library-attributed): do not claim them for
-// this file without a toml rehome (out of scope here), and do not suppress
+// this file without a toml rehome (library-attribution lane), and do not suppress
 // them -- suppressing would change Outcome codegen. Zero of the 333
 // hits are FUNCTION-tagged in toml, so no first-party misattribution
 // hides in this TU's weak emissions. The other weak definitions
