@@ -631,6 +631,11 @@ ptrdiff_t AlibabaCloud::OSS::Json::Value::getOffsetLimit() const
     return limit_;
 }
 
+// --- StaticString (class-owned tail; decl above class Value) ---
+// Sole StaticString body in this TU (VA 0x00341cdc, after the
+// Value run); kept last by VA order, grouped under its class
+// banner instead of trailing the Value comments/offset cluster.
+
 // ADDRESS: FIRMWAREEXE 0x00341cdc
 // SYMBOL: _ZNK12AlibabaCloud3OSS4Json12StaticString5c_strEv
 const char *AlibabaCloud::OSS::Json::StaticString::c_str() const

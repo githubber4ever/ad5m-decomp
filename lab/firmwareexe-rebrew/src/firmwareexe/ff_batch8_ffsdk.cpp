@@ -49,12 +49,30 @@ namespace ffsdk {
 struct DeviceEvent;
 
 // Forward declarations for VA-ordered blocks below:
-// FileManager::~FileManager calls Utils::isThreadExists;
 // AsyncEntryListParam's callback mentions FileInfo.
+// Utils: decl + sole body grouped here (class-owned; body VA
+// 0x0027b62c). FileManager::~FileManager below calls it, so the
+// forward decl purpose is unchanged; per-function -O0 measurement
+// extracts by symbol, so moving the body to its decl is
+// codegen-neutral (all other bodies in this TU stay VA-ordered).
 class Utils {
 public:
     static bool isThreadExists(unsigned long tid);
 };
+
+// ADDRESS: FIRMWAREEXE 0x0027b62c
+// SYMBOL: _ZN5ffsdk5Utils14isThreadExistsEm
+bool ffsdk::Utils::isThreadExists(unsigned long tid)
+{
+    if (tid == 0) {
+        return false;
+    }
+    int ret = pthread_kill(tid, 0);
+    if (ret == ESRCH) {
+        return false;
+    }
+    return true;
+}
 
 struct FileInfo;
 
@@ -425,22 +443,6 @@ ffsdk::NetworkSocket::~NetworkSocket()
 {
     delete m_mutex;
     IOBase::close(m_socketFd);
-}
-
-// Utils class-owned body (VA slot; decl above, body here in VA order).
-
-// ADDRESS: FIRMWAREEXE 0x0027b62c
-// SYMBOL: _ZN5ffsdk5Utils14isThreadExistsEm
-bool ffsdk::Utils::isThreadExists(unsigned long tid)
-{
-    if (tid == 0) {
-        return false;
-    }
-    int ret = pthread_kill(tid, 0);
-    if (ret == ESRCH) {
-        return false;
-    }
-    return true;
 }
 
 // Consolidated Zip cluster: ZipImpl (decl-only here) + Zip bodies

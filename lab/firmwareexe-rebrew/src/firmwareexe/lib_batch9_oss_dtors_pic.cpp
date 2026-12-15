@@ -1461,8 +1461,11 @@ AlibabaCloud::OSS::HmacSha1Signer::~HmacSha1Signer() {}
 // SYMBOL: _ZN12AlibabaCloud3OSS6SignerD1Ev
 AlibabaCloud::OSS::Signer::~Signer() {}
 
-// HttpRequest/HttpResponse fully defined above (VA order); no
-// forward redeclaration needed here.
+// --- Http / OutputFormat cluster (VA 0x003503d4..0x0036ac5c) ---
+// HttpRequest/HttpResponse class defs + dtors are at
+// 0x0032f85b4/0x0032f89e8 above (VA order); no forward
+// redeclaration needed here. Client/HttpClient/Executor/
+// OutputFormat subclass dtors below stay VA-ordered.
 // Client/HttpClient/Executor/OutputFormat slot layout per stock vtables
 // (_ZTV...6ClientE 24B, _ZTV...10HttpClientE 20B, _ZTV...8ExecutorE 20B,
 // _ZTV...12OutputFormatE 28B): pure dtors + one pure virtual each
