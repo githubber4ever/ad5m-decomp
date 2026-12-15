@@ -12,7 +12,15 @@
  * here (declared-only in canonical SelectFilament decls).
  * Bodies below stay unmatched inventory only; do not redefine
  * the class here (canonical decls live in ff_batch7_extra.cpp /
- * language_filament_ui.cpp). */
+ * language_filament_ui.cpp).
+ * 2026-12-15 probe (moc_language.cpp, reverted): ctor @0x1198ac
+ * (588B) and dtor @0x1196e8 (416B) decoded clean (qDebug, setupUi,
+ * WA_DeleteOnClose, FramelessWindowHint, stylesheet, move(0,0),
+ * m_type=0/m_temp=220, btnPA/btnPC setVisible via vtbl+0x34) but
+ * land +36B/+24B over stock (landing-pad/regalloc delta only;
+ * SIZE registration via set_fields probed then reverted).
+ * setupUi @0x119af8 (2818B) and _GLOBAL__sub_I @0x37434 (148B)
+ * not attempted. */
 
 // ADDRESS: FIRMWAREEXE 0x00037434
 // SYMBOL: _GLOBAL__sub_I__ZN14SelectFilament18instSelectFilamentE
