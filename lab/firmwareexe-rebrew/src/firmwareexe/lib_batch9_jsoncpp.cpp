@@ -36,8 +36,11 @@
 // jsoncpp.cpp; do not duplicate those bodies here (symbol
 // collision). Reader::good/OurReader::good 0x002b8f50/0x002bbbac
 // anchor in lib_batch7_jsoncpp.cpp. Upstream jsoncpp.cpp dry-run
-// matches AlibabaCloud::OSS::Json (877 sourceless LIBRARY rows),
-// not plain Json:: -- see jsoncpp.cpp header.
+// matches AlibabaCloud::OSS::Json (880 sourceless LIBRARY rows:
+// 878 AlibabaCloud::OSS::Json symbols + 2 jsoncpp-noted helpers),
+// not plain Json:: -- see jsoncpp.cpp header. Count re-verified
+// 2026-12-15 against rebrew-functions.toml sourceless
+// jsoncpp-noted rows (was 877 at 2026-12-14 probe).
 
 namespace Json {
 
