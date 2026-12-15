@@ -151,6 +151,34 @@ public:
     QString DatetimeToString(long datetime);
     QString getMd5(QString filePath);
     void getQueueListFile(std::vector<ffsdk::FileInfo> &out);
+    // Remaining non-slot helpers (.symtab nm+c++filt; NOT in
+    // staticMetaObject). Corroborated in sibling TUs:
+    // refreshCheckBox(int,QString const&) in ff_batch8_final_o2.cpp,
+    // visibleBox/visibleBtn/showWidget in flashforge_ui.cpp,
+    // disableBox/selectBox in flashforge_app_extra.cpp. Declared
+    // only; bodies unbound (inventory skeletons/showFileList.cpp).
+    void disableBox();
+    void visibleBox(bool visible);
+    void selectBox(bool checked);
+    void visibleBtn(bool visible);
+    void showFileBusyDialog();
+    void showWidget();
+    void oneButtonDialogShow(QString msg, QString btnText);
+    void initRecord();
+    void startPthreadUncompress();
+    void endUncompress();
+    void buildCopyTaskList();
+    void copyProcess(int cur, int total);
+    void removeSelectItem(const QString &name);
+    void startUncompress();
+    void showFileMsgToWidget();
+    void prepareShowWidget();
+    void getDiskFileList(QString path);
+    void initSearchFileList();
+    void refreshCheckBox(int idx, const QString &name);
+    void initReview(ShowFilesFromWhere from);
+    void resetView();
+    void refreshAfterDelete();
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_copySuccessful()
     //   signal: sig_copyFail()

@@ -155,6 +155,21 @@ public:
     // Declared only; getPassword body unbound.
     std::string trim(const std::string &str);
     void getPasswordBySSID(const std::string &ssid, const std::string &password);
+    // Remaining non-slot helpers (.symtab; NOT in staticMetaObject):
+    // void getShowList(int) @0x000ddaac, void ensureConnectedWifiListed()
+    // @0x000de260, void getWIFIList() @0x000de580, void showList()
+    // @0x000dec6c, void onAddOtherNetworkClicked() @0x000e0170.
+    // Signatures per
+    // mangled .symtab (_ZN11NetworkWifi11getShowListEi etc.);
+    // getShowList(int) corroborated by ff_batch11_print_wifi.cpp
+    // m_perPage/m_pageCount notes; showList() declared in
+    // ff_batch11_print_wifi.cpp. Declared only; bodies unbound
+    // (inventory in skeletons/networkWifi.cpp).
+    void getShowList(int page);
+    void ensureConnectedWifiListed();
+    void getWIFIList();
+    void showList();
+    void onAddOtherNetworkClicked();
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_hideOneLableDialog()
 
