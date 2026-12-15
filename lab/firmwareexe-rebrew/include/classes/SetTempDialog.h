@@ -111,7 +111,7 @@ public:
     int m_curTemp;         // +0x20
 
     // --- Qt4 signals (staticMetaObject) ---
-    void sig_sendValue(int);
+    void sig_sendValue(int val); // param name per ff_batch11_kb_temp.cpp caller spelling (emit sig_sendValue(m_curTemp)); codegen-neutral
     // --- Qt4 slots (staticMetaObject) ---
     void on_decrease_clicked();
     void on_increase_clicked();

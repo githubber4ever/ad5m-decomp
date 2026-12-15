@@ -165,6 +165,7 @@ public:
     int m_page;                         // +0x6c
     uint8_t pad5[0x7c - 0x70];
     bool m_bSelectMode;                 // +0x7c
+    bool m_bSelectAll;                  // +0x7d (on_selectAllBtn_clicked ldrb/strb [this,#0x7d] @0x16d0fa/@0x16d10c; on_back_clicked strb 0 @0x172176; include/classes/ShowCameraPicture.h canonical -- was implicit tail pad here)
     void on_back_clicked();
     void on_up_pressed();
     void on_down_pressed();
@@ -193,6 +194,7 @@ typedef char ShowCameraPicture_m_picBtns_at_0x38[__builtin_offsetof(ShowCameraPi
 typedef char ShowCameraPicture_m_checkBoxes_at_0x48[__builtin_offsetof(ShowCameraPicture, m_checkBoxes) == 0x48 ? 1 : -1];
 typedef char ShowCameraPicture_m_page_at_0x6c[__builtin_offsetof(ShowCameraPicture, m_page) == 0x6c ? 1 : -1];
 typedef char ShowCameraPicture_m_bSelectMode_at_0x7c[__builtin_offsetof(ShowCameraPicture, m_bSelectMode) == 0x7c ? 1 : -1];
+typedef char ShowCameraPicture_m_bSelectAll_at_0x7d[__builtin_offsetof(ShowCameraPicture, m_bSelectAll) == 0x7d ? 1 : -1];
 typedef char ShowCameraPicture_size_0x80[sizeof(ShowCameraPicture) == 0x80 ? 1 : -1];
 // ADDRESS: FIRMWAREEXE 0x0026ca6c
 // SYMBOL: _ZN17ShowCameraPicture18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0

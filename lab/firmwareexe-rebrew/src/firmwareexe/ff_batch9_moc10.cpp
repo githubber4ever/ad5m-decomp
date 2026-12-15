@@ -212,6 +212,12 @@ public:
     // Declared-only (canonical moc_meta_object.cpp): stock
     // _ZN12SetFanDialog16staticMetaObjectE @0x3e19e8, 16B .rodata.
     static const QMetaObject staticMetaObject;
+    // Singleton _ZN12SetFanDialog16instSetFanDialogE @0x006a2294, 4B
+    // OBJECT GLOBAL .bss (include/classes/SetFanDialog.h canonical;
+    // printer_dialogs.cpp decl). Decl-only here: this moc TU touches
+    // no members/statics, so codegen-neutral. Was absent, misstating
+    // class storage vs canonical header/sibling TU.
+    static SetFanDialog *instSetFanDialog;
     // .symtab: _ZN12SetFanDialog16staticMetaObjectE 16B OBJECT
     // .rodata sec15; QMetaObject is 4 ptrs (super/stringdata/data/
     // extradata) = 16B.
