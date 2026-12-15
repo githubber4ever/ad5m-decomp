@@ -28,6 +28,18 @@
 // paho-mqtt-c 156/-O3 -fPIC -- all already LIBRARY) touch none of
 // this TU's VAs. Do not hand-edit toml.
 
+// Consolidation re-probe 2026-12-15 (rebrew 6.154.0, --dry-run +
+// tools/cpp_elf_import.py consolidate): bare rehome to a new
+// lowercase target refuses (is not a file) and to an existing
+// file refuses qualified names (does not define
+// CloudClient::generateSnapshot even for the owning file);
+// planner confirms 1 movable VA here for each of CloudClient.cpp
+// (33 movable / 5 already-home, all -O0, no conflicts) and
+// NetworkManager.cpp (13 movable / 1 already-home, all -O0, no
+// conflicts) -- both flag-compatible, still blocked only by the
+// binding store, so this unified -O0 TU stays intact. Do not
+// hand-move VAs without a rehome preserving qualified C++ names.
+
 #include <stdint.h>
 #include <stddef.h>
 #include <stdio.h>

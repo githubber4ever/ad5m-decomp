@@ -8,13 +8,17 @@
 // HttpCmdManager HttpCmdManager.cpp); definitions within each
 // class block are VA-ordered
 // (WifiInfo 0xdc23c..0xdc54c ascending; ShowFileList
-// 0x67988..0x6fd5c ascending -- copyFail 0x6a4a4 +
-// copySuccessful 0x6a5ec before on_listTime 0x6fc48,
-// on_listChara 0x6fd5c, initLocalFileWidget 0x6e174 before them,
-// NetworkWifi trim 0xdc78c before hideOneLableDialog 0xdf9fc;
-// -ffunction-sections makes order codegen-neutral, verified by
-// rebrew test: 44 anchored, 4 EXACT + 40 RELOC, 0 failures).
-// Class-split consolidation remains blocked: re-probed 2026-12-14
+// 0x67988..0x6fd5c ascending in file order: slot_click_btn_pressed
+// 0x67988, slot_click_btn_released 0x67a34, on_selectCancel 0x68420,
+// copyFail 0x6a4a4, copySuccessful 0x6a5ec, initLocalFileWidget
+// 0x6e174, on_listTime 0x6fc48, on_listChara 0x6fd5c; NetworkWifi
+// 0xdc690..0xdf9fc ascending: openOneLabelDialog 0xdc690, trim
+// 0xdc78c, hideOneLableDialog 0xdf9fc; Wifi getScanResult 0xd3f44
+// before qt_static_metacall 0x269b94 with unanchored moc emitters
+// between them; -ffunction-sections makes order codegen-neutral,
+// verified by rebrew test: 44 anchored, 4 EXACT + 40 RELOC,
+// 0 failures).
+// Class-split consolidation remains blocked: re-probed 2026-12-15
 // with rebrew 6.154.0, bare `rehome 0xVA=<path>` still refuses every
 // C++ method here ("does not define <Class>::<method>", even for
 // this owning file, e.g. WifiInfo::ssid 0xdc4ec, Print::

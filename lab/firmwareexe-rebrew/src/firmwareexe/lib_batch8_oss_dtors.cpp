@@ -6,8 +6,10 @@
 // kind="LIBRARY" (note "aliyun-oss-cpp-sdk (master)"), 116 RELOC D0
 // bodies. Third-party LIBRARY code, not first-party FUNCTION; keep
 // separate from first-party -O2 app TUs (cf. lib_batch7_jsoncpp.cpp).
-// TU layout: AlibabaCloud::OSS deleting destructors (D0) in VA order;
-// alphabetical class clusters regrouped by .symtab VA (0x002d6898..0x00371a60).
+// TU layout: AlibabaCloud::OSS deleting destructors (D0) in strict
+// .symtab VA order (0x002d6898..0x00371a60; VA is the primary key --
+// file order is not alphabetical, e.g. the ServiceRequest cluster
+// follows RetryStrategy by VA, not by name).
 // Flags: -O0 -std=gnu++11 -fno-exceptions (library TU; do not merge with -O2 Qt TUs).
 // No ADDRESS anchors here: anchor-derived names are unqualified (RetryStrategy::~RetryStrategy)
 // while toml names are AlibabaCloud::OSS::...::~..., so every record was binding-skipped.
