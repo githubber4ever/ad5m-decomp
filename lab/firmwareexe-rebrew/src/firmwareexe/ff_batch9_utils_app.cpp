@@ -561,9 +561,11 @@ int QtLog::saveLog(QtMsgType type, const QString &msg)
     QByteArray bytes = line.toAscii();
     std::string text(bytes.constData(), bytes.size());
     int ret = write(m_fd, text.data(), text.size());
-    int result = ret >= 0 ? 0 : 0 - errno;
-    if (result < 0)
+    int result = ret;
+    if (result < 0) {
         fprintf(stderr, "write to log failed: %s\n", strerror(errno));
+        result = 0 - errno;
+    }
     return result;
 }
 #endif
