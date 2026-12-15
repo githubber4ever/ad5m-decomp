@@ -325,6 +325,15 @@ class Print : public QDialog { // _ZTI5Print base _ZTI7QDialog (ff_batch9_qwidge
 public:
     void updateLedStatus();
     static Print *instPrint;
+    uint8_t pad_14[0x65 - 0x14];
+    bool m_bPrepared; // +0x65 (Print.h canonical)
+};
+
+class AutoCloseDialog : public QDialog {
+public:
+    static AutoCloseDialog *instAutoCloseDialog;
+    uint8_t pad_14[0x1c - 0x14];
+    AutoCloseDialog(QString text, int secs, QWidget *parent = 0);
 };
 
 class Filament : public QDialog { // _ZTI8Filament @0x3d60f8 base _ZTI7QDialog (ff_batch7_ui.cpp)
@@ -440,6 +449,11 @@ struct Ui_MainWindow {
 
 class MainWindow : public QMainWindow { // _ZTI10MainWindow base _ZTI11QMainWindow @0x6a12f8 (12B .bss sec26)
 public:
+    static const QMetaObject staticMetaObject;
+    static inline QString tr(const char *s, const char *c = 0)
+    {
+        return staticMetaObject.tr(s, c);
+    }
     static MainWindow *instMainWindow;
     SerialObject *m_serial;           // +0x14
     QString m_videoFile;              // +0x18 (ff_batch11_mainwindow.cpp MainWindow)
@@ -612,6 +626,10 @@ public:
     void setPrintFileName(QString name);
     void actionVideoStream(std::string action);
     void checkWifiSuccess(QString ssid);
+    void on_filament_clicked();
+    void on_build_clicked();
+    void on_settings_clicked();
+    void on_info_clicked();
     void on_calibration_clicked();
     void on_drop_clicked();
     void on_btnChineseTra_clicked();
@@ -1073,6 +1091,100 @@ void MainWindow::checkWifiSuccess(QString ssid)
     m_wifiFailCount = 0;
     m_wifiSsid = ssid;
     connectWifiSuccess();
+}
+
+// MainWindow::on_filament_clicked @0x00058e4c candidate (no anchor row: stock calls
+// QStringD1, Linaro -O2 inlines ~QString here; near-miss lane).
+void MainWindow::on_filament_clicked()
+{
+    if (Print::instPrint && !m_fanRunInit) {
+        QString msg = tr("Please pause the print.");
+        AutoCloseDialog::instAutoCloseDialog = new AutoCloseDialog(msg, 2, 0);
+        AutoCloseDialog::instAutoCloseDialog->show();
+        return;
+    }
+    pthread_mutex_lock(&m_pageMutex);
+    if (m_mainWidget != MAIN_WIDGET_FILAMENT) {
+        m_mainWidget = MAIN_WIDGET_FILAMENT;
+        changeMainwindow(MAIN_WIDGET_FILAMENT);
+        update();
+    }
+    pthread_mutex_unlock(&m_pageMutex);
+}
+
+// MainWindow::on_build_clicked @0x00058a94 candidate (no anchor row: stock calls
+// QStringD1, Linaro -O2 inlines ~QString here; near-miss lane).
+void MainWindow::on_build_clicked()
+{
+    if (Print::instPrint && !Print::instPrint->m_bPrepared) {
+        QString msg = tr("Preparation. operation not allowed.");
+        AutoCloseDialog::instAutoCloseDialog = new AutoCloseDialog(msg, 2, 0);
+        AutoCloseDialog::instAutoCloseDialog->show();
+        return;
+    }
+    if (m_opFilament) {
+        QString msg = tr("Operation filament.Please wait.");
+        AutoCloseDialog::instAutoCloseDialog = new AutoCloseDialog(msg, 2, 0);
+        AutoCloseDialog::instAutoCloseDialog->show();
+        return;
+    }
+    pthread_mutex_lock(&m_pageMutex);
+    if (m_mainWidget != MAIN_WIDGET_BUILD) {
+        m_mainWidget = MAIN_WIDGET_BUILD;
+        changeMainwindow(MAIN_WIDGET_BUILD);
+        update();
+    }
+    pthread_mutex_unlock(&m_pageMutex);
+}
+
+// MainWindow::on_settings_clicked @0x00058bcc candidate (no anchor row: stock calls
+// QStringD1, Linaro -O2 inlines ~QString here; near-miss lane).
+void MainWindow::on_settings_clicked()
+{
+    if (Print::instPrint && !Print::instPrint->m_bPrepared) {
+        QString msg = tr("Preparation. operation not allowed.");
+        AutoCloseDialog::instAutoCloseDialog = new AutoCloseDialog(msg, 2, 0);
+        AutoCloseDialog::instAutoCloseDialog->show();
+        return;
+    }
+    if (m_opFilament) {
+        QString msg = tr("Operation filament.Please wait.");
+        AutoCloseDialog::instAutoCloseDialog = new AutoCloseDialog(msg, 2, 0);
+        AutoCloseDialog::instAutoCloseDialog->show();
+        return;
+    }
+    pthread_mutex_lock(&m_pageMutex);
+    if (m_mainWidget != MAIN_WIDGET_SETTINGS) {
+        m_mainWidget = MAIN_WIDGET_SETTINGS;
+        changeMainwindow(MAIN_WIDGET_SETTINGS);
+        update();
+    }
+    pthread_mutex_unlock(&m_pageMutex);
+}
+
+// MainWindow::on_info_clicked @0x00058f48 candidate (no anchor row: stock calls
+// QStringD1, Linaro -O2 inlines ~QString here; near-miss lane).
+void MainWindow::on_info_clicked()
+{
+    if (Print::instPrint && !Print::instPrint->m_bPrepared) {
+        QString msg = tr("Preparation. operation not allowed.");
+        AutoCloseDialog::instAutoCloseDialog = new AutoCloseDialog(msg, 2, 0);
+        AutoCloseDialog::instAutoCloseDialog->show();
+        return;
+    }
+    if (m_opFilament) {
+        QString msg = tr("Operation filament.Please wait.");
+        AutoCloseDialog::instAutoCloseDialog = new AutoCloseDialog(msg, 2, 0);
+        AutoCloseDialog::instAutoCloseDialog->show();
+        return;
+    }
+    pthread_mutex_lock(&m_pageMutex);
+    if (m_mainWidget != MAIN_WIDGET_INFO) {
+        m_mainWidget = MAIN_WIDGET_INFO;
+        changeMainwindow(MAIN_WIDGET_INFO);
+        update();
+    }
+    pthread_mutex_unlock(&m_pageMutex);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00058f14

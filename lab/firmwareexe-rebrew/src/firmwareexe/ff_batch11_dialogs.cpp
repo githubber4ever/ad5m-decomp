@@ -1532,6 +1532,38 @@ void LoadFilament::initWidget()
     ui->labelImage->setStyleSheet("background-image: url(:/res/icon/filament/loadStepPro.png);background-repeat: no-repeat;color:#FFFFFF");
 }
 
+// LoadFilament::closeWidget @0x0011b3e0 (380B candidate; no anchor
+// row, see main_window.cpp quartet note on QString dtor inlining).
+void LoadFilament::closeWidget()
+{
+    if (!m_isIdle && m_state != 5) {
+        SelectDialog::instSelectDialog = new SelectDialog(
+            Icon_Type_1,
+            tr("Are you sure to\n cancel load?"),
+            SelectDialog::tr("Yes"),
+            SelectDialog::tr("No"),
+            0);
+        if (SelectDialog::instSelectDialog->exec() != QDialog::Accepted) {
+            return;
+        }
+        m_timer->stop();
+        m_serial->setNozzleHeat(0);
+        MainWindow::instMainWindow->setOperationFilament(false);
+        if (Print::instPrint == 0) {
+            MainWindow::instMainWindow->setPrinterStatus(false, false);
+        }
+        initWidget();
+    } else {
+        m_timer->stop();
+        m_serial->setNozzleHeat(0);
+        if (Print::instPrint == 0) {
+            MainWindow::instMainWindow->setPrinterStatus(false, false);
+        }
+        MainWindow::instMainWindow->setOperationFilament(false);
+        initWidget();
+    }
+}
+
 // ADDRESS: FIRMWAREEXE 0x0011b55c
 // SYMBOL: _ZN12LoadFilament16on_start_clickedEv
 void LoadFilament::on_start_clicked()
