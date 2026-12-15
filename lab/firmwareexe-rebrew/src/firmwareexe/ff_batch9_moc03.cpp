@@ -121,7 +121,15 @@ public:
     static const QMetaObject staticMetaObject; // 16B .rodata @0x3dc000
     // _ZN11FlashConfig25staticMetaObjectExtraDataE @0x3dc1f4 8B HIDDEN
     // .rodata (SMO word3 extradata; Qt 4.8.6 moc extra-data block).
-    static const void *staticMetaObjectExtraData;
+    // Real type is QMetaObjectExtraData {objects*, static_metacall}
+    // (qobjectdefs.h, 8B on ARM32; binary words {0, qt_static_metacall
+    // @0x26b565}); a lone `const void*` would type it 4B. Decl-only
+    // here (definition lives in the moc TU), so this is size-only.
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);

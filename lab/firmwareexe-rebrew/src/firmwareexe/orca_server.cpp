@@ -245,7 +245,10 @@ static const char qt_meta_stringdata_OrcaServer[] =
     "doPrintSetControl(float,int,int,int)\0"
     "doCameraControl(std::string)\0"
     "doChangeUserInfo(std::string,std::string)\0"
-    "\0"
+    // No trailing "\0" literal: the array initializer's implicit
+    // terminator supplies the final empty-string NUL. With it the
+    // object is 1256B; binary _ZL29qt_meta_stringdata_OrcaServer
+    // @0x3e5420 is 1255B .rodata (.symtab), bytes identical.
 ;
 
 // Stock _ZTV10OrcaServer @0x3e5bb8 (56B = 0x38, 12 slots + 2 header,
