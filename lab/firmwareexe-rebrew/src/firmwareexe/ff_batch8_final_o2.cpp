@@ -77,6 +77,15 @@ struct QMetaObject {
         QueryPropertyEditable = 7, QueryPropertyUser = 8,
         CreateInstance = 9
     };
+    // Stock 16B .rodata SMOs typed below (_ZN12CameraFacade16
+    // staticMetaObjectE @0x3e5e20 sz16, _ZN10GuiderWifi16
+    // staticMetaObjectE @0x3e64c0 sz16: {superdata,stringdata,
+    // data,extradata}; moc03 stub shape) -- enum-only stub
+    // typed them at 1B. Declared-only, no code emitted.
+    const QMetaObject *superdata;
+    const char *stringdata;
+    const unsigned int *data;
+    const void *extradata;
 };
 class QEvent;
 class QTimerEvent;
@@ -1028,8 +1037,14 @@ public:
     // _ZN12CameraFacade25staticMetaObjectExtraDataE @0x3e5f38
     // (8B OBJECT GLOBAL HIDDEN .rodata sec15: [0,
     // qt_static_metacall @0x2715f4]; SMO word4 points here).
+    // Real Qt4 type QMetaObjectExtraData {objects*,static_metacall}
+    // (qobjectdefs.h, 8B ARM32; moc03/machine_info.cpp precedent).
     // Declared-only here, same as staticMetaObject above.
-    static const void *const staticMetaObjectExtraData[2];
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     ffsdk::Mutex m_mutex0;          // +0x08 (unnamed Mutex slot; camera_ui.cpp)
     ffsdk::Mutex m_openMutex;       // +0x20 (camera_ui.cpp; locks +0x98 byte)
     ffsdk::Mutex m_shotMutex;       // +0x38 (ff_batch8_singletons.cpp: doShotPicture MutexLocker @0x231f1e)
@@ -1143,8 +1158,14 @@ public:
     // _ZN10GuiderWifi25staticMetaObjectExtraDataE @0x3e6a40
     // (8B OBJECT GLOBAL HIDDEN .rodata sec15: [0,
     // qt_static_metacall @0x271891]; SMO word4 points here).
+    // Real Qt4 type QMetaObjectExtraData {objects*,static_metacall}
+    // (qobjectdefs.h, 8B ARM32; moc03/machine_info.cpp precedent).
     // Declared-only here, same as staticMetaObject above.
-    static const void *const staticMetaObjectExtraData[2];
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     struct Ui {
         // Ui_GuiderWifi::setupUi @0x23e188 store+setObjectName
         // pairs (str r5,[r4,#off] after movw/movt string VA, e.g.
@@ -1265,6 +1286,12 @@ typedef char f8_assert_gw_wifiInfo[(offsetof(GuiderWifi, m_wifiInfo) == 0x3c) ? 
 typedef char f8_assert_gw_wifi[(offsetof(GuiderWifi, m_wifi) == 0x64) ? 1 : -1];
 typedef char f8_assert_gw_pageIndex[(offsetof(GuiderWifi, m_pageIndex) == 0x6c) ? 1 : -1];
 typedef char f8_assert_gw_showCount[(offsetof(GuiderWifi, m_showListCount) == 0x74) ? 1 : -1];
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
+typedef char f8_assert_qmetaobject_size[(sizeof(QMetaObject) == 0x10) ? 1 : -1];
+typedef char f8_assert_cf_extra_size[(sizeof(CameraFacade::QMetaObjectExtraData) == 0x08) ? 1 : -1];
+typedef char f8_assert_gw_extra_size[(sizeof(GuiderWifi::QMetaObjectExtraData) == 0x08) ? 1 : -1];
+typedef char f8_assert_qstring_data_size[(sizeof(QString::Data) == 20) ? 1 : -1];
+#endif
 
 // ADDRESS: FIRMWAREEXE 0x0023c80c
 // SYMBOL: _ZN10GuiderWifi18hideOneLableDialogEv

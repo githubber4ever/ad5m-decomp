@@ -39,8 +39,16 @@
 // stock-split note); do not remove them without re-verifying both rows.
 #include <stdint.h>
 
+// Stock 16B .rodata (_ZN12SelectDialog16staticMetaObjectE
+// @0x3d83c0 sz16: {superdata,stringdata,data,extradata}; moc03
+// stub shape) -- enum-only stub typed the SMO decl below at 1B.
+// Declared-only here, so no code emits either way.
 struct QMetaObject {
     enum Call { InvokeMetaMethod = 0 };
+    const QMetaObject *superdata;
+    const char *stringdata;
+    const unsigned int *data;
+    const void *extradata;
 };
 
 class QObject {
@@ -120,8 +128,15 @@ public:
     static const QMetaObject staticMetaObject;
     // _ZN12SelectDialog25staticMetaObjectExtraDataE @0x3d8590
     // (8B OBJECT GLOBAL HIDDEN .rodata sec15: [0, qt_static_metacall
-    // wrapper @0x2698d4]; SMO word4 points here). Declared-only.
-    static const void *const staticMetaObjectExtraData[2];
+    // wrapper @0x2698d4]; SMO word4 points here). Real Qt4 type is
+    // QMetaObjectExtraData {objects*, static_metacall} (qobjectdefs.h,
+    // 8B ARM32; moc03/machine_info.cpp precedent) -- void*[2] typed
+    // the words but not the struct. Declared-only.
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData;
     // _ZN12SelectDialog16instSelectDialogE @0x6a1dd0 (4B OBJECT
     // GLOBAL .bss sec26; canonical ff_batch11_dialogs.cpp spelling:
     // `static SelectDialog *instSelectDialog;`). Declared-only here.
@@ -131,6 +146,11 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
+
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
+typedef char SelectDialog_QMetaObject_size_must_be_0x10[sizeof(QMetaObject) == 0x10 ? 1 : -1];
+typedef char SelectDialog_ExtraData_size_must_be_0x08[sizeof(SelectDialog::QMetaObjectExtraData) == 0x08 ? 1 : -1];
+#endif
 
 // ============================================================
 // moc_selectDialog.cpp TU — qt_static_metacall (0x002698c4 .part.1 +
