@@ -5,6 +5,16 @@
  *  - Qt 4.8.6 templates: QList<QString>::free .isra.9 @0x000a20e4 (70B),
  *    QMap<int,MFConfig>::freeData .isra.13 @0x000a212c (94B),
  *    QMap<int,MFConfig>::detach_helper @0x000aa3c0 (188B)
+ * Probed 2026-12-15 (scoped lane): staged-Qt explicit instantiation
+ * (Linaro 4.9.4 -O2 -ffunction-sections, MFConfig={QString,QString})
+ * emits QList<QString>::free 0x46B and QMap freeData 0x5eB byte-identical
+ * to targets @0xa20e4/@0xa212c modulo blx relocs; detach_helper 0xceB
+ * vs 0xbcB target solely EH landing pads (target inlines freeData;
+ * -fno-exceptions emits 0xb6B). `rebrew match-lib --archive/--source-dir`
+ * returns 0 for these: target symbols carry .isra clones, candidate
+ * symbols are uncloned weak. Keep unbound; do not claim as FUNCTION.
+ * Same clone barrier for libstdc++ .part.0 _M_dispose (archive matches
+ * only .part.2/.part.3 already bound, 0 new via --apply).
  * Global evidence (.symtab): g_file_thum_mutex @0x006a1950, 24B OBJECT
  * GLOBAL .bss (sec26) -- ffsdk::Mutex (pthread_mutex_t 24B; ctor
  * _ZN5ffsdk5MutexC1Ev @0x00278e00 pthread_mutex_init on sole member).

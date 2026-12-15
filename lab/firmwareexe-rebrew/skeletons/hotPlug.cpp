@@ -4,7 +4,9 @@
  * Qt 4.8.6 weak template instantiation (clone of
  * _ZN7QListI7QStringE4freeEPN9QListData4DataE), not first-party HotPlug
  * code; route via rebrew match-lib against staged Qt headers, do not
- * hand-match as FUNCTION. Remaining 7 entries are first-party. */
+ * hand-match as FUNCTION. Remaining 7 entries are first-party.
+ * Probed 2026-12-15: staged-Qt QList<QString>::free 0x46B identical
+ * modulo relocs; match-lib returns 0 (target .isra.13 clone). */
 
 // ADDRESS: FIRMWAREEXE 0x00036220
 // SYMBOL: _GLOBAL__sub_I__ZN7HotPlugC2EP7QObject

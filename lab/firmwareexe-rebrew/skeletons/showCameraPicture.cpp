@@ -4,6 +4,8 @@
  *  - libstdc++: _M_dispose @0x0016caf8
  *  - Qt 4.8.6 templates: QList<QString>::free .isra.25 @0x0016cb40 (70B),
  *    QList<QPair<QString,QString>>::free .isra.28 @0x0016cb88 (108B)
+ * Probed 2026-12-15: staged-Qt QList<QString>::free 0x46B identical
+ * modulo relocs; match-lib returns 0 (.isra clones). Keep unbound.
  * _GLOBAL__sub_I @0x00037b38 (148B) is first-party TU-startup. */
 
 // ADDRESS: FIRMWAREEXE 0x00037b38

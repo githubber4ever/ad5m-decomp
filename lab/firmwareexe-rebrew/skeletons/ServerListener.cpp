@@ -3,6 +3,9 @@
  * Library cluster (2 clones, route via match-lib, not FUNCTION):
  *  - std::string::_Rep::_M_dispose .part.0 @0x000f983c (70B) — libstdc++
  *  - std::default_delete<FanRunInfo> .isra.13 @0x000f9884 (22B) — libstdc++
+ * Probed 2026-12-15: libstdc++.a match-lib matches only .part.2/.part.3
+ * _M_dispose (already bound); .part.0/.isra clones stay unmatchable by
+ * symbol-mode match-lib. Keep unbound LIBRARY, never FUNCTION.
  * std::* in ServerListener method signatures is first-party, not LIBRARY.
  * _GLOBAL__sub_I @0x00036f68 (274B) is first-party TU-startup. */
 
