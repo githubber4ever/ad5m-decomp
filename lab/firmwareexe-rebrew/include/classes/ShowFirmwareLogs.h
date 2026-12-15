@@ -3,6 +3,8 @@
 
 #include <QtGui/QDialog>
 #include <QtGui/QLabel>
+#include <QtGui/QToolButton>
+#include <QtGui/QWidget>
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003dffac) & vtable (_ZTV @ 0x003dffb8)
 class ShowFirmwareLogs : public QDialog /* +0x0 */ {
@@ -22,12 +24,29 @@ public:
     static ShowFirmwareLogs *instShowFirmwareLogs;
     // --- Canonical member layout (QDialog head 0x14B in canonical
     // TUs: Ui* ui at +0x14, per ff_batch10_ui_core.cpp DelayDialog
-    // UiLabel12* ui +0x14 and siblings). setDescription
-    // @0x00184fb0 asm: ldr r7,[r4,#0x14] (ui), ldr r7,[r7] (label@+0),
-    // calls QLabel::setText -- Ui struct first slot is the label.
-    // Declaration-only here (Ui type is a per-TU stub elsewhere; no
-    // TU odr-uses this member through this header) ---
-    struct Ui { QLabel *label; }; // +0x00 first slot (setDescription @0x00184fb0: ui->label->setText)
+    // UiLabel12* ui +0x14 and siblings). Ui_ShowFirmwareLogs::setupUi
+    // @0x001851c0 (alloc 0x1cB in ctor @0x00184d8c) stores seven
+    // pointer slots in order, each followed by setObjectName with
+    // the slot name (movw/movt string VA then str r5,[r4,#off]):
+    // +0x00 "widget" (QWidgetC1 @0x313e8), +0x04 "title" (QLabel
+    // @0x30cd8), +0x08 "back" (QToolButton @0x2efc8), +0x0c
+    // "label" (QLabel), +0x10 "records" (QLabel), +0x14
+    // "description" (ctor PLT @0x2f52c), +0x18 "title_3" (QLabel).
+    // setDescription @0x00184fb0 loads [this,#0x14] (ui) then
+    // [ui,#0x14] and calls QLabel::setText (blx @0x30264) --
+    // description is the +0x14 slot setText target, not +0x00.
+    // The +0x14 QWidget ctor PLT is undecodable from PLT bytes
+    // alone; typed QWidget* (pointer-only, declarations emit no
+    // code in this scaffold header). ---
+    struct Ui {
+        QWidget *widget;     // +0x00 "widget"
+        QLabel *title;       // +0x04 "title"
+        QToolButton *back;   // +0x08 "back" (on_back_clicked sender)
+        QLabel *label;       // +0x0c "label"
+        QLabel *records;     // +0x10 "records"
+        QWidget *description; // +0x14 "description" (setDescription setText @0x00184fb0)
+        QLabel *title_3;     // +0x18 "title_3"
+    };
     Ui *ui; // +0x14 (QDialog 20B head: QObject 8B + QWidget/QDialog pad)
     // --- Qt4 slots (staticMetaObject) ---
     //   slot:   on_back_clicked()
@@ -132,6 +151,10 @@ public:
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 typedef char rebrew_assert_ShowFirmwareLogs_ui_0x14[
     (__builtin_offsetof(ShowFirmwareLogs, ui) == 0x14) ? 1 : -1];
+typedef char rebrew_assert_ShowFirmwareLogs_description_0x14[
+    (__builtin_offsetof(ShowFirmwareLogs::Ui, description) == 0x14) ? 1 : -1];
+typedef char rebrew_assert_ShowFirmwareLogs_Ui_sizeof_0x1c[
+    (sizeof(ShowFirmwareLogs::Ui) == 0x1c) ? 1 : -1];
 typedef char rebrew_assert_ShowFirmwareLogs_sizeof_0x18[
     (sizeof(ShowFirmwareLogs) == 0x18) ? 1 : -1];
 #pragma GCC diagnostic pop

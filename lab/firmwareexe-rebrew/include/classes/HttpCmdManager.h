@@ -44,9 +44,17 @@ public:
     std::string m_authToken;      // +0x28 (start arg2; updateAuthToken store)
     std::string m_clientId;       // +0x2c (start arg3)
     uint64_t m_cmdLastMsgId;      // +0x30 (start 4th arg)
-    uint32_t m_u38;               // +0x38 (name not evidenced)
-    uint64_t m_u40;               // +0x40 (name not evidenced)
-    uint64_t m_u48;               // +0x48 (name not evidenced)
+    // +0x38/+0x40/+0x48 (ctor @0x001d5a40: str 3 @+0x38,
+    // strd 0 @+0x40/+0x48): threadLoop @0x001dd80c loads
+    // [this,#0x38], subs #1, cmp #0x258 (600) unsigned -- a
+    // countdown/interval in seconds; loads/strd the two 64-bit
+    // words at +0x40/+0x48 under m_mutex (dmb sy @0x1dda02)
+    // as idle timestamps compared with ldrd/cmpeq. Names are
+    // role descriptions from those accesses, not evidenced
+    // source names; offsets/types are the verified part.
+    uint32_t m_pollIntervalSec;     // +0x38 (ctor 3; threadLoop cmp 0x258)
+    uint64_t m_lastPullMs;          // +0x40 (strd/ldrd under m_mutex in threadLoop)
+    uint64_t m_lastHeartbeatMs;     // +0x48 (strd/ldrd under m_mutex in threadLoop)
     AppNetworkManager *m_net;     // +0x50 (new AppNetworkManager(10) in ctor @0x001d5a40; canonical ff_batch10_net_cloud.cpp)
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sigCmdMsg(std::string)
@@ -124,6 +132,12 @@ typedef char rebrew_assert_HttpCmdManager_m_baseUrl_0x24[
     (__builtin_offsetof(HttpCmdManager, m_baseUrl) == 0x24) ? 1 : -1];
 typedef char rebrew_assert_HttpCmdManager_m_cmdLastMsgId_0x30[
     (__builtin_offsetof(HttpCmdManager, m_cmdLastMsgId) == 0x30) ? 1 : -1];
+typedef char rebrew_assert_HttpCmdManager_m_pollIntervalSec_0x38[
+    (__builtin_offsetof(HttpCmdManager, m_pollIntervalSec) == 0x38) ? 1 : -1];
+typedef char rebrew_assert_HttpCmdManager_m_lastPullMs_0x40[
+    (__builtin_offsetof(HttpCmdManager, m_lastPullMs) == 0x40) ? 1 : -1];
+typedef char rebrew_assert_HttpCmdManager_m_lastHeartbeatMs_0x48[
+    (__builtin_offsetof(HttpCmdManager, m_lastHeartbeatMs) == 0x48) ? 1 : -1];
 typedef char rebrew_assert_HttpCmdManager_m_net_0x50[
     (__builtin_offsetof(HttpCmdManager, m_net) == 0x50) ? 1 : -1];
 typedef char rebrew_assert_HttpCmdManager_sizeof_0x58[
