@@ -8,15 +8,18 @@
 // project -O2 default per rebrew-functions.toml (Attribution: bound
 // rows are first-party FUNCTION, not LIBRARY; the Settings row is
 // sourceless pending a FUNCTION bind).
-// LIBRARY audit re-verified 2026-12-15 (rebrew 6.154.0, match-lib
-// --dry-run only): zero LIBRARY rows bound here (5 bound FUNCTION
-// rows: 4 RELOC + 1 EXACT, 278B, plus sourceless Settings
-// 0x00267d6c pending FUNCTION bind, never LIBRARY; toolchain-
-// archive probes libstdc++.a 5/170B already LIBRARY,
-// libc_nonshared.a 5/96B not yet tomled, libgcc.a/libsupc++.a 0;
-// upstream source-dir dry-runs zlib 29/-O3 15392B, libqrencode
-// 32/-O2 3350B, librtmp 56/-O2 6798B, paho-mqtt-c 156/-O3 -fPIC
-// 22264B -- all already LIBRARY) touch none of this TU's VAs.
+// LIBRARY audit re-verified 2026-12-15 (rebrew 6.154.0):
+// `rebrew test ff_batch9_moc22.cpp --no-promote` shows 5 bound
+// FUNCTION rows (4 RELOC + 1 EXACT, 74+8+78+72+46=278B; Settings
+// @0x00267d6c RELOC 870B also reports from this TU's anchor but its
+// toml row is nameless/file-less -- see below) and zero LIBRARY
+// rows bound here. Consolidation blocked in-scope: splitting the
+// five stock moc units (moc_settings/moc_printCompleteDialog/
+// moc_showBigPicture/moc_playCameraVideo/moc_qrencodeApp per
+// STT_FILE df above) into class-owned moc_*.cpp TUs needs toml-owner
+// `source rehome` writes + new files outside this lane's writable
+// scope, and the PlayCameraVideo .part.1 clone pin below is
+// load-bearing (review-loop: keep). Bodies stay put; no VA moved.
 // Stock STT_FILE df lines:
 // moc_settings 1870,
 // moc_printCompleteDialog 1918, moc_showBigPicture 2051,

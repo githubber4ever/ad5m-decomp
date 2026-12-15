@@ -16,6 +16,10 @@
 // stale skeleton entry is dropped (same consolidation as
 // print.cpp filamentTotalCount); entry order restored to strict
 // VA order (@0x1d56a4 no longer breaks the @0x1d5718 flank).
+// Consolidation re-verified 2026-12-15 (nm -S + toml scan): all 19
+// entries below are unbound (no toml row); AckItem ctor/dtor bodies
+// bound elsewhere (toml) are not listed here. Remaining entries
+// stay skeleton-only for the decompilation-owner lane.
 /* Auto-scaffolded TU skeleton from STT_FILE 'HttpCmdManager.cpp'
  * Total: 26 funcs (37,478 B), unmatched: 18 funcs */
 

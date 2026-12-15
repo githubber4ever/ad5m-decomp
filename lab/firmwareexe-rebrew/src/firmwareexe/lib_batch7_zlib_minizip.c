@@ -33,14 +33,19 @@ extern ZPOS64_T unzGetOffset64(unzFile file);
 // -O0 matches all three RELOC (3292B new). Registration needs
 // match-lib --apply (toml lane); wrappers in this TU stay bound.
 
-// TU boundary (consolidation review): wrap-only LIBRARY TU (see layout
-// note below), per-function bindings in rebrew-functions.toml: zutil.c
-// wrappers @0x002a61f0..0x002a621c at -O2, minizip unzip/zip/ioapi
-// wrappers @0x002a7f90..0x002ad3b0 at -O0. Already consolidated by
-// upstream TU grouping; do not merge the -O2 zutil group with the -O0
-// minizip group into crc32.c/zutil.c/unzip.c/zip.c/ioapi.c homes
-// without a rebrew rebind with binary+toolchain, and do not merge
-// across that -O2/-O0 boundary.
+// TU boundary (consolidation review, re-verified 2026-12-15):
+// wrap-only LIBRARY TU (see layout note below), per-function
+// bindings in rebrew-functions.toml: zutil.c wrappers
+// @0x002a61f0..0x002a621c at -O2, minizip unzip/zip/ioapi wrappers
+// @0x002a7f90..0x002ad3b0 at -O0. Canonical class-owned homes exist
+// (zutil.c/unzip.c/zip.c/ioapi.c in this directory) but their toml
+// rows bind elsewhere / stay sourceless (unzip.c header notes the
+// unzOpen* wrappers bound here; ioapi.c holds only call_*/fill_
+// 64_32 bodies @0x002acfe0..0x002ad0e4), so splitting this TU into
+// those homes needs toml-owner rehome/bind-source writes plus
+// edits to out-of-scope canonical files -- neither taken here.
+// Do not merge the -O2 zutil group with the -O0 minizip group, and
+// do not merge across that -O2/-O0 boundary. Bodies stay put.
 //
 // TU layout: LIBRARY wrappers in VA order grouped by upstream TU:
 // zutil.c (zlibVersion/zError/zcalloc/zcfree), unzip.c (unzOpen*,

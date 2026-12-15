@@ -20,13 +20,10 @@
 // ff_batch10_ui_core.cpp / ff_batch11_print_wifi.cpp have been
 // removed (verified: no other definition of these symbols in
 // those TUs); the single anchored copies here are canonical.
-// Consolidation blocked (re-probed 2026-12-14 with rebrew
-// 6.154.0): bare `rebrew source rehome 0x449e0=<dest>.cpp
-// --dry-run` refuses C++ methods ("does not define
-// MainWindow::guiderPrintResult", even for this owning file),
-// and qualified/mangled `:NAME` forms refuse, but the plain
-// short-name form works same-file (`0x449e0=...:guiderPrintResult`
-// dry-runs pass, re-verified this run). Cross-TU moves still
+// Consolidation blocked (re-probed 2026-12-15 with rebrew
+// 6.154.0): cross-TU short-name rehome dry-run refused
+// (`0x449e0=src/firmwareexe/ff_batch11_mainwindow.cpp:guiderPrintResult`
+// -> "does not define guiderPrintResult"). Cross-TU moves still
 // need the body present in the destination (stub-Qt bodies here
 // vs Qt-include rows in ff_batch11_mainwindow.cpp / ff_batch11_print_wifi.cpp:
 // different cflags) plus a toml-owner rehome write, both outside

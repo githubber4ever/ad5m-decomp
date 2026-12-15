@@ -18,20 +18,23 @@
 // cflags; see main_window.cpp header). moc_main_window/moc_meta_object/
 // moc_metacall stay separate generated moc TUs (stock
 // moc_mainWindow.cpp).
-// Consolidation re-verified 2026-12-14 (rebrew 6.154.0): this TU and
+// Consolidation re-verified 2026-12-15 (rebrew 6.154.0): this TU and
 // main_window.cpp share the same -O2 Qt flag family (this TU's rows
 // add QtCore/QtGui/QtNetwork include subdirs; main_window.cpp rows
 // record bare Qt roots) and one stock mainWindow.cpp STT_FILE range
 // (interleaved VAs, no overlap), so a per-class merge is flag-safe
-// modulo those include roots. Short-name rehome dry-runs now pass
-// (0x44968=...:doErrorKlipper, same-file no-op), but a real move still
-// writes rebrew-functions.toml and edits main_window.cpp -- both
-// outside this lane's writable scope (duplicating a body first would
-// create a duplicate-VA definition). Bodies stay put; no VA moved.
-// Re-verified 2026-12-14 (lane-16): same-file :startOpenShotPicture /
-// :qt_static_metacall rehome dry-runs pass in ff_batch8_singletons.cpp /
-// ff_batch9_moc16.cpp, confirming the short-name form; qualified/
-// mangled forms still refuse. Merge remains toml+target scoped.
+// modulo those include roots. Cross-TU rehome dry-run refused
+// (`0x449e0=...ff_batch11_mainwindow.cpp:guiderPrintResult` from
+// ff_batch8_ui_extra.cpp: "does not define guiderPrintResult") and
+// --from/--to dry-run refused (`src/firmwareexe/ff_batch11_mainwindow.cpp
+// does not define MainWindow::doErrorKlipper` for main_window.cpp);
+// a real move still writes rebrew-functions.toml and edits
+// main_window.cpp -- both outside this lane's writable scope
+// (duplicating a body first would create a duplicate-VA definition).
+// Bodies stay put; no VA moved.
+// Re-verified 2026-12-15 (lane-16): same-file short-name rehome
+// dry-run passes in ff_batch8_singletons.cpp (this file's cross-TU
+// forms refuse, see above). Merge remains toml+target scoped.
 // Bodies re-sorted 2026-12-14 into strict VA order (75 bodies,
 // 0x44968..0x5b82c): tail inversions interleaved at stock VA
 // positions, bodies byte-identical, no VA added/removed/duped.

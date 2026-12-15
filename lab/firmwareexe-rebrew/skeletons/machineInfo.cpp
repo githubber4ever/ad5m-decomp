@@ -9,6 +9,13 @@
 // @0x38528 150B + _M_dispose.part.0 @0x19b548 70B); the
 // MachineInfo::/Ui_ bodies below are listed for the owning lane,
 // not as this TU's unmatched rows. Do not rebind without toml.
+// Consolidation re-verified 2026-12-15 (toml scan): 27 of 30
+// entries unbound; deleteLogFile @0x19ca58 / on_btnFilament @0x19e93c
+// / on_btnSale @0x19edcc carry nameless SIZE_MISMATCH toml rows
+// (near-miss lane owns fixing, not this skeleton); no stale
+// matched entry to drop. Thin wrappers bound in machine_info.cpp
+// and heavier bodies in ff_batch11_moreinfo.cpp stay separate
+// (different cflags; merge needs toml-owner rehome).
 /* Auto-scaffolded TU skeleton from STT_FILE 'machineInfo.cpp'
  * Total: 100 funcs (41,722 B), unmatched: 30 funcs */
 
