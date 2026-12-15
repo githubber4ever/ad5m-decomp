@@ -124,6 +124,7 @@ public:
 namespace Qt { enum ConnectionType { AutoConnection = 0 }; }
 #else
 #include <QtCore/QString>
+#include <QtCore/qobjectdefs.h>
 #endif
 class QObject {
 public:
@@ -171,8 +172,9 @@ public:
 // Stub `void *d` matches real QString layout (single Data*, 4B on
 // ARM32), so operator+ codegen in on_zStart_clicked is unchanged.
 #if defined(__has_include) && __has_include(<QtCore/QString>)
-// QString/QMetaObject already included above (common stubs);
-// do not re-include here.
+// QString (above) + QMetaObject (qobjectdefs.h above) already
+// included in common stubs; do not re-include here. QString alone
+// does not declare QMetaObject (WeightAdjust::tr uses it).
 #else
 class QString;
 // Qt 4.8.6 QMetaObject is 16B on ARM32 (qobjectdefs.h: {superdata,
@@ -777,7 +779,8 @@ int UpdateManager::checkUpdateFromUpdateSever()
 // on_H2S500/on_H3S200 324B RELOC, on_Point 512B RELOC, goMove 366B
 // RELOC 366/366B with -O2 -std=gnu++11 -ffunction-sections
 // -I../../build/upstream-libs/qt-4.8.6/include{,/Qt{Core,Gui,
-// Network}}. goMove was NEAR_MATCHING 346/366B while the
+// Network}} (qobjectdefs.h now included in-TU for QMetaObject;
+// without it Qt-mode compile fails at WeightAdjust::tr). goMove was NEAR_MATCHING 346/366B while the
 // MainWindow/WaitMovieDialog singletons were defined in this TU
 // (.LANCHOR pair); decl-only singletons above restore stock
 // movw/movt pairs. Under this TU's bound stub-QString flags the

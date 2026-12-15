@@ -1,13 +1,20 @@
 /* Auto-scaffolded TU skeleton from STT_FILE 'mqttManager.cpp'
  * Total: 70 funcs (30,456 B), unmatched: 40 funcs
- * LIBRARY attribution note (2026-12-14): entries below with
- * mqtt::/Json::/std::/QList weak symbols (e.g. mqtt::exception,
- * mqtt::connect_options D2 @0x00043e50, QList<QPair<string,int>>
- * append/dtor, Json::Reader dtor, _Sp_counted_ptr_inplace helpers)
- * are third-party LIBRARY (paho-mqtt-cpp 1.2.0 / jsoncpp / libstdc++
- * weak templates), not first-party MqttManager FUNCTIONs; register
- * via `rebrew match-lib --apply` (toml outside scope). Only
- * MqttManager:: members are first-party.
+ * LIBRARY attribution note (2026-12-14; re-probed 2026-12-15):
+ * entries below with mqtt::/Json::/std::/QList weak symbols
+ * (e.g. mqtt::exception @0x00043894, mqtt::connect_options
+ * D2 @0x00043e50, QList<QPair<string,int>> append/dtor,
+ * Json::Reader dtor, _Sp_counted_ptr_inplace helpers) are
+ * third-party LIBRARY (paho-mqtt-cpp 1.2.0 / jsoncpp / libstdc++
+ * weak templates), not first-party MqttManager FUNCTIONs;
+ * register via `rebrew match-lib --apply` (toml outside scope).
+ * Upstream dry-runs 2026-12-15 (-O3 -DNDEBUG -fPIC -std=c++11,
+ * -I paho.mqtt.c/src -I paho.mqtt.cpp/src): connect_options.cpp
+ * 32 matched, async_client.cpp 86, token.cpp 39, message.cpp 12,
+ * properties.cpp 13 -- but connect_options D2 @0x00043e50 and
+ * exception C2 @0x00043894 still do not byte-match at
+ * -O0/-O2/-O3/-Os (no flag combo tried), so they stay listed
+ * here. Only MqttManager:: members are first-party.
  * Canonical layout (include/classes/MqttManager.h, _ZTI @0x3d75fc):
  * m_client+0x08, m_mqttCnt+0x0c (getMqttCntStatus @0x3d660 ldr
  * [this+0x0c]), bools+0x10/+0x11/+0x12, 10 std::string +0x14..+0x3c

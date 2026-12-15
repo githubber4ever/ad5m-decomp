@@ -11,11 +11,13 @@
 // flags (VA-ordered between DeleteObjectVersionsRequest::setRequestPayer
 // 0x00309060 and UploadPartRequest::setContentLength 0x0030b3f4 per
 // firmwareExe .symtab; formerly appended after UploadPartRequest::Body
-// 0x0030b494 out of VA order). Re-probed 2026-12-14: `match-lib
-// --apply` on this TU matches all 47 anchors (67 incl. weak helpers)
-// but skips rows that already exist, so these 4 verdict-only rows
-// keep no kind/note/file/name until toml gains the fields; bind-source
-// refuses C++/non-.c and source rebind refuses .cpp (source_ext=.c).
+// 0x0030b494 out of VA order). Re-probed 2026-12-14, re-verified
+// 2026-12-15: `match-lib --dry-run` on this TU matches all 47
+// anchors (67 incl. weak helpers, skipped_existing=0), so these 4
+// verdict-only rows still lack kind/note/file/name in toml only
+// until the toml lane runs `match-lib --apply` (toml outside TU
+// scope here); bind-source refuses C++/non-.c and source rebind
+// refuses .cpp (source_ext=.c).
 // The same --apply DID register 2 previously sourceless weak helpers
 // emitted by this TU: _Z41__static_initialization_and_destruction_0ii
 // @0x002c9f98 (72B RELOC) and _ZL18__gthread_active_pv @0x002cb0a4
@@ -28,11 +30,12 @@
 // no file=) — correctly not first-party FUNCTION; do not anchor
 // them here. Archive cross-check: libstdc++.a dry-run matched 5
 // (see ff_batch9_final_o2.cpp); libgcc.a matched 0.
-// LIBRARY re-probe 2026-12-14 (rebrew 6.154.0): upstream
-// libstdc++.a 5/170B all already LIBRARY (ctype rows mis-noted
-// "Qt 4.8.6" in toml, out of scope); the 4 verdict-only rows
-// above still lack kind/note/file in toml — bind via
-// `rebrew match-lib --apply` on this TU (toml outside scope).
+// LIBRARY re-probe 2026-12-14 (rebrew 6.154.0; re-verified
+// 2026-12-15): upstream libstdc++.a 5/170B all already LIBRARY
+// (ctype rows mis-noted "Qt 4.8.6" in toml, out of scope); the 4
+// verdict-only rows above still lack kind/note/file in toml —
+// filled by toml-lane `rebrew match-lib --apply` on this TU
+// (dry-run skipped_existing=0; toml outside TU scope here).
 // Re-verified 2026-12-14 (AUTO_FIX, rebrew 6.154.0): bound-flag
 // dry-run still 67 (42 EXACT + 25 RELOC, 2106B), 0 new; all 20
 // weak helpers already LIBRARY sourceless. Archive probes:
