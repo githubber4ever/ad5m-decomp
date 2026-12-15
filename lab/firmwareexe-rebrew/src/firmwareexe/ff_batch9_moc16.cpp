@@ -220,7 +220,15 @@ public:
     // @0x3e6c90 16B above). Declared only here (canonical
     // ff_batch9_moc03.cpp FlashConfig spelling; metacall bodies
     // below never reference it, codegen-neutral).
-    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B)
+    // Real Qt 4.8.6 type is QMetaObjectExtraData
+    // {objects*, static_metacall} (8B ARM32, qobjectdefs.h:478),
+    // not void*const[2]; nested spelling matches Serial.h /
+    // ff_batch9_moc03.cpp precedents (decl-only, codegen-neutral).
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData; // 8B .rodata {0,qt_static_metacall} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B)
     // _ZN10DrawWidget14instDrawWidgetE 4B GLOBAL @0x6a250c
     // (ff_batch11_print_wifi.cpp sole definition/use:
     // `DrawWidget::instDrawWidget = new DrawWidget(...)`).

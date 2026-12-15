@@ -12,11 +12,17 @@
 // Icon_Type (canonical enum spelling per CancelDialog.h et al.,
 // same values 0/1/2; duplicated here declaration-only to keep this
 // header self-contained without pulling sibling scaffold headers).
+// Guarded (REBREW_ICON_TYPE_DEFINED, cf. FlashClient.h/
+// ResumeDialog.h) so co-inclusion with those headers -- both
+// spell Icon_Type_3 -- compiles; values here stay 0/1/2.
+#ifndef REBREW_ICON_TYPE_DEFINED
+#define REBREW_ICON_TYPE_DEFINED
 enum Icon_Type {
     Icon_Type_0 = 0,
     Icon_Type_1 = 1,
     Icon_Type_2 = 2
 };
+#endif
 struct AppRegInfo;
 struct AppPostStatus;
 struct AppPrintingInfo;
@@ -59,7 +65,15 @@ public:
     // staticMetaObjectExtraData @0x3e4ca8 8B HIDDEN .rodata sec15
     // (canonical sibling spelling; declared-only, no definition here).
     static const QMetaObject staticMetaObject;
-    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall@0x26e751} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B)
+    // Real Qt 4.8.6 type is QMetaObjectExtraData
+    // {objects*, static_metacall} (8B ARM32, qobjectdefs.h:478),
+    // not void*const[2]; nested spelling matches Serial.h /
+    // ff_batch9_moc03.cpp precedents (decl-only, codegen-neutral).
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData; // 8B .rodata {0,qt_static_metacall@0x26e751} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B)
     // --- Qt4 signals (staticMetaObject) ---
     //   signal: sig_printAction(std::string)
     //   signal: sig_printStateClear(std::string)

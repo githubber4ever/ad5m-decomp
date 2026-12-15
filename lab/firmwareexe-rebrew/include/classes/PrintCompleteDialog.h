@@ -41,7 +41,15 @@ public:
     // staticMetaObjectExtraData @0x3d89d0 8B HIDDEN .rodata sec15
     // (canonical sibling spelling; declared-only, no definition here).
     static const QMetaObject staticMetaObject;
-    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall@0x2699e9} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B)
+    // Real Qt 4.8.6 type is QMetaObjectExtraData
+    // {objects*, static_metacall} (8B ARM32, qobjectdefs.h:478),
+    // not void*const[2]; nested spelling matches Serial.h /
+    // ff_batch9_moc03.cpp precedents (decl-only, codegen-neutral).
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData; // 8B .rodata {0,qt_static_metacall@0x2699e9} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B)
     // firmwareExe .symtab: _ZN19PrintCompleteDialog23instPrintCompleteDialogE
     // @0x006a1de8 4B OBJECT GLOBAL .bss sec26.
     static PrintCompleteDialog *instPrintCompleteDialog;
