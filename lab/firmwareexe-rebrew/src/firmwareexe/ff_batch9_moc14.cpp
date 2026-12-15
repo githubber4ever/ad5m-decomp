@@ -136,11 +136,19 @@ public:
     // is QMetaObjectExtraData {objects*, static_metacall} (8B ARM32,
     // cf. ff_batch9_moc03.cpp FlashConfig); Decl-only here.
     static const QMetaObject staticMetaObject;
+#if defined(__has_include) && __has_include(<QtCore/QMetaObject>)
+// Real Qt 4.8.6: ::QMetaObjectExtraData (qobjectdefs.h, global, 8B
+// {objects*, static_metacall}) -- same type as ff_batch11_dialogs.cpp
+// NetworkEth. A nested struct here would shadow it with a distinct
+// (if layout-identical) type in this branch only.
+    static const ::QMetaObjectExtraData staticMetaObjectExtraData;
+#else
     struct QMetaObjectExtraData {
         const QMetaObject **objects;
         void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
     };
     static const QMetaObjectExtraData staticMetaObjectExtraData;
+#endif
     // Canonical head per dialogs NetworkEth (ui +0x14, timer +0x18);
     // stub base is vptr-only so pad keeps absolute offsets.
 #if defined(__has_include) && __has_include(<QtGui/QDialog>)
