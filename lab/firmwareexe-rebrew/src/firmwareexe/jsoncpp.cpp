@@ -100,10 +100,31 @@
 // Hygiene recheck 2026-12-15 (this worktree): the correction above
 // does not hold here -- `git submodule status` shows all 9
 // third_party/* gitlinks uninitialized ('-' prefix), qt pinned at
-// 0a2f2382541424726168804be2c90b91381608c6 (not 343df131f) and zlib
-// at cacf7f1d4e3d44d871b605da3b647f07d718623f, so --source-dir
-// probes cannot rerun here; only the staged Qt headers exist.
-// Per-file test still 35 EXACT + 11 RELOC; no body change.
+// 343df131f7207d65932c6505769aa2fb7fc04713 (v4.8.6, not
+// 0a2f2382541424726168804be2c90b91381608c6 as previously written)
+// and zlib at cacf7f1d4e3d44d871b605da3b647f07d718623f, so
+// --source-dir probes against third_party/ cannot rerun here;
+// only the staged Qt headers exist. Per-file test still
+// 35 EXACT + 11 RELOC; no body change.
+// LIBRARY audit 2026-12-15 (lane-9, rebrew 6.154.0, --dry-run only):
+// applicability verified -- original/firmwareexe-rebrew/firmwareExe
+// (9,946,238B), Linaro 4.9.4 archives under build/toolchains/, and
+// build/upstream-libs/qt-4.8.6/include all present. match-lib
+// --source-dir this TU (-O0 -std=gnu++11): 144 (69 EXACT + 75 RELOC,
+// 6430B), reproducing the count above -- 98 not LIBRARY-bound
+// (83 no-row weak std::_Rb_tree/map + 15 kindless incl. the 13
+// unbound anchors); tinyxml2_extra.cpp 84 (7+77, 5050B) and
+// lib_batch9_oss_jsoncpp.cpp 44 (5+39, 1784B) all LIBRARY-bound.
+// --archive libstdc++.a: 5 (3 EXACT + 2 RELOC, 170B) all LIBRARY
+// (note: ctype do_widen/do_narrow rows carry note 'Qt 4.8.6' in
+// the toml despite std symbols -- toml-lane fix, not done here);
+// libgcc.a (lib/gcc/arm-linux-gnueabi/4.9.4/): 0; libc_nonshared.a:
+// 5 (1 EXACT + 4 RELOC, 96B) with no toml entry. Recording any of
+// these needs `rebrew match-lib --apply` on rebrew-functions.toml,
+// outside this lane's writable scope, so no row is recorded here.
+// Per-file tests (--no-promote): this TU 35 EXACT + 11 RELOC,
+// tinyxml2_extra 7 EXACT + 80 RELOC, lib_batch9_oss_jsoncpp
+// 1 EXACT + 14 RELOC. No body change.
 
 #include <stdint.h>
 #include <stddef.h>

@@ -38,6 +38,11 @@
 // rehome 0xed010 to this file (bare and mangled-name) still
 // errors "does not define ...", getter/str/config.cpp are
 // not writable here, so no merge; 69 anchors VA-ordered.
+// LIBRARY audit 2026-12-15 (lane-9, rebrew 6.154.0, --dry-run):
+// match-lib (-O2 -std=gnu++11) reproduced all 69 bound FUNCTION
+// rows (9284B RELOC); Config setters are first-party, no
+// third-party body in this TU, no LIBRARY mis-tag.
+// Per-file test (--no-promote) still 69 RELOC.
 
 namespace ffsdk {
 class Mutex {

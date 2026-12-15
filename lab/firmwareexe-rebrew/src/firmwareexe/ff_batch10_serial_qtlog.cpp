@@ -66,6 +66,12 @@
 // test still 7 RELOC (Serial ctor/read/write/open(path)/open,
 // QtLog ctor/shiftFiles), superseding the stale "4 VAs" counts
 // above; no body/binding change.
+// LIBRARY audit 2026-12-15 (lane-9, rebrew 6.154.0, --dry-run):
+// match-lib (-O2 -std=gnu++11 -ffunction-sections) 5 RELOC (1214B)
+// = 4 bound FUNCTION rows + _ZNSs4_Rep10_M_dispose.part.0
+// @0x000325a0 LIBRARY (toml note reads 'Qt 4.8.6', not
+// 'libstdc++ (GCC 4.9.4)' as written above -- toml-lane fix).
+// Per-file test 7 RELOC unchanged; no new LIBRARY row.
 #ifndef QT_NO_EXCEPTIONS
 #define QT_NO_EXCEPTIONS 1
 #endif

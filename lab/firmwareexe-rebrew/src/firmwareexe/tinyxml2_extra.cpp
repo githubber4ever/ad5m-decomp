@@ -55,6 +55,9 @@
 // they are not missing bindings. `rebrew test` verdicts 87 anchored
 // bodies: 7 EXACT + 80 RELOC -- no new row to record, LIBRARY
 // attribution confirmed, no FUNCTION mis-tag. Probe only.
+// LIBRARY audit 2026-12-15 (lane-9, rebrew 6.154.0, --dry-run):
+// reproduced 84 (7 EXACT + 77 RELOC, 5050B), all LIBRARY-bound;
+// per-file test (--no-promote) still 7 EXACT + 80 RELOC.
 
 namespace AlibabaCloud {
 namespace OSS {

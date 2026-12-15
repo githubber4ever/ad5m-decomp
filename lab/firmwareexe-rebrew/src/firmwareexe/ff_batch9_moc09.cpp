@@ -16,6 +16,10 @@
 // here, -O2); rehome 0x26d908 to moc_license.cpp errors "is
 // not a file" (destination not writable here), so no rename;
 // 2 anchors VA-ordered, per-file test 1 RELOC + 1 EXACT.
+// LIBRARY audit 2026-12-15 (lane-9, rebrew 6.154.0, --dry-run):
+// match-lib (-O2) reproduced both rows (30B RELOC + 8B EXACT) as
+// bound FUNCTION -- moc output is first-party, never LIBRARY.
+// Per-file test (--no-promote) still 1 RELOC + 1 EXACT.
 #include <stdint.h>
 
 // Real Qt 4.8.6 headers when built with the Qt include path (same

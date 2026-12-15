@@ -42,6 +42,9 @@
 // rebrew-functions.toml -- no new row to record, LIBRARY attribution
 // confirmed, no FUNCTION mis-tag. Probe only; `rebrew test` above
 // (15 rows: 1 EXACT + 14 RELOC) remains the per-TU verdict.
+// LIBRARY audit 2026-12-15 (lane-9, rebrew 6.154.0, --dry-run):
+// reproduced 44 (5 EXACT + 39 RELOC, 1784B), all LIBRARY-bound; no
+// new row. Per-file test (--no-promote) still 1 EXACT + 14 RELOC.
 
 #include <stdint.h>
 #include <stddef.h>
