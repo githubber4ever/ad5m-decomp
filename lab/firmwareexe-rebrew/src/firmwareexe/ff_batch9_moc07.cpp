@@ -176,6 +176,10 @@ public:
 #if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
 typedef char gs_assert_ui[(offsetof(GuiderStart, ui) == 0x14) ? 1 : -1];
 typedef char gs_assert_size[(sizeof(GuiderStart) == 0x18) ? 1 : -1];
+// Global-size pins vs .symtab: SMO @0x3e07f0 16B .rodata sec15,
+// instGuiderStart @0x6a2214 4B .bss sec26 (_ZN11GuiderStart15instGuiderStartE).
+typedef char gs_assert_smo[(sizeof(GuiderStart::staticMetaObject) == 16) ? 1 : -1];
+typedef char gs_assert_inst[(sizeof(GuiderStart::instGuiderStart) == 4) ? 1 : -1];
 #endif
 // ADDRESS: FIRMWAREEXE 0x0026d3bc
 // SYMBOL: _ZN11GuiderStart18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0

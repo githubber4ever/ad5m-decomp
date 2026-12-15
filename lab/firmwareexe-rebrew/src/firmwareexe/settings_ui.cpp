@@ -691,6 +691,17 @@ typedef char sui_assert_polar_ui[(offsetof(PolarConfig, ui) == 0x14) ? 1 : -1];
 typedef char sui_assert_waitMovie_size[(sizeof(WaitMovieDialog) == 0x28) ? 1 : -1];
 typedef char sui_assert_waitMovie_ui[(offsetof(WaitMovieDialog, ui) == 0x14) ? 1 : -1];
 typedef char sui_assert_waitMovie_msg[(offsetof(WaitMovieDialog, m_msg) == 0x1c) ? 1 : -1];
+// Global-size pins vs firmwareExe .symtab (.bss sec26 ptr singletons
+// 4B; .rodata sec15 SMO 16B / extraData 8B): fail compile on drift.
+// VAs in class comments above; SMO word dumps verified 2026-12-15.
+typedef char sui_assert_instFlashConfig[(sizeof(FlashConfig::instFlashConfig) == 4) ? 1 : -1];
+typedef char sui_assert_instPolarConfig[(sizeof(PolarConfig::instPolarConfig) == 4) ? 1 : -1];
+typedef char sui_assert_instWaitMovieDialog[(sizeof(WaitMovieDialog::instWaitMovieDialog) == 4) ? 1 : -1];
+typedef char sui_assert_instNetworkWifi[(sizeof(NetworkWifi::instNetworkWifi) == 4) ? 1 : -1];
+typedef char sui_assert_instNetworkEth[(sizeof(NetworkEth::instNetworkEth) == 4) ? 1 : -1];
+typedef char sui_assert_instNetworkHot[(sizeof(NetworkHot::instNetworkHot) == 4) ? 1 : -1];
+typedef char sui_assert_instNetworkStatic[(sizeof(NetworkStatic::instNetworkStatic) == 4) ? 1 : -1];
+typedef char sui_assert_instNetworkMode[(sizeof(NetworkMode::instNetworkMode) == 4) ? 1 : -1];
 #endif
 
 class Config {
@@ -1122,6 +1133,21 @@ typedef char sui_assert_set_isCamInit[(offsetof(Settings, m_isCameraInit) == 0x1
 typedef char sui_assert_set_camOpen[(offsetof(Settings, m_cameraOpenRequested) == 0x1f2) ? 1 : -1];
 typedef char sui_assert_set_camMutex[(offsetof(Settings, m_cameraMutex) == 0x1f4) ? 1 : -1];
 typedef char sui_assert_set_size[(sizeof(Settings) == 0x1f8) ? 1 : -1];
+// SMO/extraData/singleton pins vs .symtab: Settings SMO
+// @0x3d5370 16B / extraData @0x3d6018 8B .rodata sec15;
+// instSettings @0x6a190c 4B .bss sec26; MainWindow inst
+// @0x6a1878 4B; CameraFacade SMO @0x3e5e20 16B / extra @0x3e5f38 8B.
+typedef char sui_assert_smoSettings[(sizeof(Settings::staticMetaObject) == 16) ? 1 : -1];
+typedef char sui_assert_smoSettingsX[(sizeof(Settings::staticMetaObjectExtraData) == 8) ? 1 : -1];
+typedef char sui_assert_instSettings[(sizeof(Settings::instSettings) == 4) ? 1 : -1];
+typedef char sui_assert_smoCameraFacade[(sizeof(CameraFacade::staticMetaObject) == 16) ? 1 : -1];
+typedef char sui_assert_smoCameraFacadeX[(sizeof(CameraFacade::staticMetaObjectExtraData) == 8) ? 1 : -1];
+typedef char sui_assert_instMainWindow[(sizeof(MainWindow::instMainWindow) == 4) ? 1 : -1];
+// Singleton<CameraFacade> globals vs .symtab: m_mutex 24B
+// @0x6a18b8, m_instance 4B @0x6a18d0 (.bss sec26, guards
+// @0x6a1894/@0x6a1898; unique_ptr/raw ptr both 4B ILP32).
+typedef char sui_assert_singletonMutex[(sizeof(ffsdk::Singleton<CameraFacade>::m_mutex) == 24) ? 1 : -1];
+typedef char sui_assert_singletonInstance[(sizeof(ffsdk::Singleton<CameraFacade>::m_instance) == 4) ? 1 : -1];
 #endif
 
 // CustomTemp moc dispatch (stock moc_customTemp.cpp, STT_FILE
@@ -1186,6 +1212,12 @@ public:
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
+// CustomTemp SMO @0x3df238 16B / extraData @0x3df6d8 8B .rodata
+// sec15 vs .symtab (pins kept here: class defined below).
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
+typedef char sui_assert_smoCustomTemp[(sizeof(CustomTemp::staticMetaObject) == 16) ? 1 : -1];
+typedef char sui_assert_smoCustomTempX[(sizeof(CustomTemp::staticMetaObjectExtraData) == 8) ? 1 : -1];
+#endif
 
 // ADDRESS: FIRMWAREEXE 0x0026cd18
 // SYMBOL: _ZN10CustomTemp18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv.part.0
@@ -1242,7 +1274,12 @@ void Settings::initSettingNetworkWidget()
     m_cameraWidgetInited = false;
 }
 
+// _ZL9ICON_PATH in settings.cpp FILE block: 4B OBJECT LOCAL .bss
+// sec26 @0x6a18fc (QStringData* d, ILP32); pin vs drift.
 static QString ICON_PATH;
+#if defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4
+typedef char sui_assert_iconPath[(sizeof(ICON_PATH) == 4) ? 1 : -1];
+#endif
 
 // ADDRESS: FIRMWAREEXE 0x000756d8
 // SYMBOL: _ZN8Settings28initSettingCalibrationWidgetEv

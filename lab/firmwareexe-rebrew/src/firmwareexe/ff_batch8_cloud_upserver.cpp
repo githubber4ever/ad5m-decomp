@@ -583,6 +583,9 @@ typedef char us_assert_impl_checkParam[(offsetof(UpdateServerImpl, m_checkParam)
 typedef char us_assert_req_headers[(offsetof(RequestParam, headers) == 0x0c) ? 1 : -1];
 typedef char us_assert_req_size[(sizeof(RequestParam) == 0x24) ? 1 : -1];
 typedef char us_assert_resp_size[(sizeof(ResponseResult) == 0x08) ? 1 : -1];
+// httpHeaders vs .symtab: _ZN10ffupserver16UpdateServerImpl11httpHeadersE
+// @0x6a2cc8 12B OBJECT GLOBAL .bss sec26 (old-ABI vector triple).
+typedef char us_assert_httpHeaders[(sizeof(UpdateServerImpl::httpHeaders) == 12) ? 1 : -1];
 #endif
 
 // Canonical layout per ff_batch10_o0_sdk2.cpp ffupserver::NetworkManager
