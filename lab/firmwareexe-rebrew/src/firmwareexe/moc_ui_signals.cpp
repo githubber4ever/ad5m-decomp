@@ -76,7 +76,7 @@ struct QMetaObject {
     const QMetaObject *superdata;
     const char *stringdata;
     const unsigned int *data;
-    const void *extraData;
+    const void *extradata;
     static void activate(QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
 };
 // Stock bases per _ZTI<cls> base slot in firmwareExe .rodata (12B
@@ -123,6 +123,9 @@ enum Language_Type { LANGUAGE_TYPE_0 = 0 };
 class ShowFileList : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+#if !MOC_UI_SIGNALS_QT
+    static const void *const staticMetaObjectExtraData[2]; // _ZN12ShowFileList25staticMetaObjectExtraDataE @0x003d5368 8B .rodata sec15 (SMO word3; lone void* would type it 4B)
+#endif
     void sig_copySuccessful();
     void sig_copyFail();
     void sig_endUncompress();
@@ -132,6 +135,9 @@ public:
 class MoreInfo : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+#if !MOC_UI_SIGNALS_QT
+    static const void *const staticMetaObjectExtraData[2]; // _ZN8MoreInfo25staticMetaObjectExtraDataE @0x003d7390 8B .rodata sec15 (SMO word3; lone void* would type it 4B)
+#endif
     void sig_pidComplete();
 };
 
@@ -139,6 +145,9 @@ public:
 class PreBuild : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+#if !MOC_UI_SIGNALS_QT
+    static const void *const staticMetaObjectExtraData[2]; // _ZN8PreBuild25staticMetaObjectExtraDataE @0x003d7a30 8B .rodata sec15 (SMO word3; lone void* would type it 4B)
+#endif
     void sig_print(QString _t1, bool _t2, int _t3);
     void sig_remove(QString _t1);
     void sig_copy(QString _t1);
@@ -149,6 +158,9 @@ public:
 class Serial : public QObject {
 public:
     static const QMetaObject staticMetaObject;
+#if !MOC_UI_SIGNALS_QT
+    static const void *const staticMetaObjectExtraData[2]; // _ZN6Serial25staticMetaObjectExtraDataE @0x003d7bb8 8B .rodata sec15 (SMO word3; lone void* would type it 4B)
+#endif
     void sig_bedMesh(QString _t1);
 };
 
@@ -156,6 +168,9 @@ public:
 class HotPlug : public QObject {
 public:
     static const QMetaObject staticMetaObject;
+#if !MOC_UI_SIGNALS_QT
+    static const void *const staticMetaObjectExtraData[2]; // _ZN7HotPlug25staticMetaObjectExtraDataE @0x003d83b8 8B .rodata sec15 (SMO word3; lone void* would type it 4B)
+#endif
     void usbNotifyEvent(QString _t1, dev_action_t _t2, QString _t3);
     void cameraNotifyEvent(dev_action_t _t1);
 };
@@ -164,6 +179,9 @@ public:
 class ConfirmDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+#if !MOC_UI_SIGNALS_QT
+    static const void *const staticMetaObjectExtraData[2]; // _ZN13ConfirmDialog25staticMetaObjectExtraDataE @0x003d8760 8B .rodata sec15 (SMO word3; lone void* would type it 4B)
+#endif
     void sigClose();
 };
 
@@ -171,6 +189,9 @@ public:
 class PrintCompleteDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+#if !MOC_UI_SIGNALS_QT
+    static const void *const staticMetaObjectExtraData[2]; // _ZN19PrintCompleteDialog25staticMetaObjectExtraDataE @0x003d89d0 8B .rodata sec15 (SMO word3; lone void* would type it 4B)
+#endif
     void sig_confirm();
     void sig_next();
     void sig_close();
@@ -182,6 +203,9 @@ namespace WIFINAMESPACE {
 class Wifi : public QObject {
 public:
     static const QMetaObject staticMetaObject;
+#if !MOC_UI_SIGNALS_QT
+    static const void *const staticMetaObjectExtraData[2]; // _ZN13WIFINAMESPACE4Wifi25staticMetaObjectExtraDataE @0x3d9060 8B .rodata sec15 (SMO word3; lone void* would type it 4B)
+#endif
     void evt_wificonnecting(QString _t1);
     void evt_wificonnect_success(QString _t1);
     void evt_wificonnect_failed(QString _t1);
@@ -196,6 +220,9 @@ public:
 class NetworkWifi : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+#if !MOC_UI_SIGNALS_QT
+    static const void *const staticMetaObjectExtraData[2]; // _ZN11NetworkWifi25staticMetaObjectExtraDataE @0x003d95d8 8B .rodata sec15 (SMO word3; lone void* would type it 4B)
+#endif
     void sig_hideOneLableDialog();
 };
 
@@ -203,6 +230,9 @@ public:
 class NetworkHot : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+#if !MOC_UI_SIGNALS_QT
+    static const void *const staticMetaObjectExtraData[2]; // _ZN10NetworkHot25staticMetaObjectExtraDataE @0x003dac88 8B .rodata sec15 (SMO word3; lone void* would type it 4B)
+#endif
     void apThreadEnd();
 };
 
@@ -210,6 +240,9 @@ public:
 class SetTempDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+#if !MOC_UI_SIGNALS_QT
+    static const void *const staticMetaObjectExtraData[2]; // _ZN13SetTempDialog25staticMetaObjectExtraDataE @0x003db398 8B .rodata sec15 (SMO word3; lone void* would type it 4B)
+#endif
     void sig_sendValue(int _t1);
 };
 
@@ -217,6 +250,9 @@ public:
 class SelectFilament : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+#if !MOC_UI_SIGNALS_QT
+    static const void *const staticMetaObjectExtraData[2]; // _ZN14SelectFilament25staticMetaObjectExtraDataE @0x003db730 8B .rodata sec15 (SMO word3; lone void* would type it 4B)
+#endif
     void confirmType(Filament_Type _t1, int _t2);
 };
 
@@ -224,6 +260,9 @@ public:
 class Language : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+#if !MOC_UI_SIGNALS_QT
+    static const void *const staticMetaObjectExtraData[2]; // _ZN8Language25staticMetaObjectExtraDataE @0x003dc860 8B .rodata sec15 (SMO word3; lone void* would type it 4B)
+#endif
     void confirmLanguage(Language_Type _t1);
 };
 
@@ -231,6 +270,9 @@ public:
 class SetParameter : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+#if !MOC_UI_SIGNALS_QT
+    static const void *const staticMetaObjectExtraData[2]; // _ZN12SetParameter25staticMetaObjectExtraDataE @0x003dcab8 8B .rodata sec15 (SMO word3; lone void* would type it 4B)
+#endif
     void sig_sendValue(int _t1);
 };
 
@@ -238,6 +280,9 @@ public:
 class ClientAPI : public QObject {
 public:
     static const QMetaObject staticMetaObject;
+#if !MOC_UI_SIGNALS_QT
+    static const void *const staticMetaObjectExtraData[2]; // _ZN9ClientAPI25staticMetaObjectExtraDataE @0x003ddf20 8B .rodata sec15 (SMO word3; lone void* would type it 4B)
+#endif
     void sig_bedMesh(QString _t1);
 };
 
@@ -245,6 +290,9 @@ public:
 class ShowCameraPicture : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+#if !MOC_UI_SIGNALS_QT
+    static const void *const staticMetaObjectExtraData[2]; // _ZN17ShowCameraPicture25staticMetaObjectExtraDataE @0x003decb8 8B .rodata sec15 (SMO word3; lone void* would type it 4B)
+#endif
     void sig_copySuccessful();
     void sig_copyFailed();
 };
@@ -253,6 +301,9 @@ public:
 class ShowBigPicture : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+#if !MOC_UI_SIGNALS_QT
+    static const void *const staticMetaObjectExtraData[2]; // _ZN14ShowBigPicture25staticMetaObjectExtraDataE @0x003def60 8B .rodata sec15 (SMO word3; lone void* would type it 4B)
+#endif
     void sig_copySuccessful();
     void sig_copyFailed();
 };
@@ -289,6 +340,9 @@ struct Ui_PlayCameraVideo;
 class PlayCameraVideo : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+#if !MOC_UI_SIGNALS_QT
+    static const void *const staticMetaObjectExtraData[2]; // _ZN15PlayCameraVideo25staticMetaObjectExtraDataE @0x003df230 8B .rodata sec15 (SMO word3; lone void* would type it 4B)
+#endif
     static PlayCameraVideo *instPlayCameraVideo;
     unsigned char qpaintdevice_vptr2[0x14 - sizeof(QDialog)];
     QString m_filePath;          // +0x14 (ctor @0x179890)
@@ -302,6 +356,9 @@ public:
 class CustomTemp : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+#if !MOC_UI_SIGNALS_QT
+    static const void *const staticMetaObjectExtraData[2]; // _ZN10CustomTemp25staticMetaObjectExtraDataE @0x003df6d8 8B .rodata sec15 (SMO word3; lone void* would type it 4B)
+#endif
     void sig_sendValue(int _t1);
 };
 
@@ -309,6 +366,9 @@ public:
 class UpdateMainDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+#if !MOC_UI_SIGNALS_QT
+    static const void *const staticMetaObjectExtraData[2]; // _ZN16UpdateMainDialog25staticMetaObjectExtraDataE @0x003dff08 8B .rodata sec15 (SMO word3; lone void* would type it 4B)
+#endif
     void sig_updateProgress();
     void sig_showProgressBar();
     void sig_hideProgressBar();
@@ -319,6 +379,9 @@ public:
 class Scanner : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+#if !MOC_UI_SIGNALS_QT
+    static const void *const staticMetaObjectExtraData[2]; // _ZN7Scanner25staticMetaObjectExtraDataE @0x003e0310 8B .rodata sec15 (SMO word3; lone void* would type it 4B)
+#endif
     void sig_showScanStr(QString _t1);
 };
 
@@ -326,6 +389,9 @@ public:
 class GuiderLevelPrint : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+#if !MOC_UI_SIGNALS_QT
+    static const void *const staticMetaObjectExtraData[2]; // _ZN16GuiderLevelPrint25staticMetaObjectExtraDataE @0x003e1280 8B .rodata sec15 (SMO word3; lone void* would type it 4B)
+#endif
     void sig_doAutoCalibrationMesh(QString _t1);
     void sig_recommendX();
     void sig_recommendY();
@@ -337,6 +403,9 @@ public:
 class MachineInfo : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+#if !MOC_UI_SIGNALS_QT
+    static const void *const staticMetaObjectExtraData[2]; // _ZN11MachineInfo25staticMetaObjectExtraDataE @0x003e2bf8 8B .rodata sec15 (SMO word3; lone void* would type it 4B)
+#endif
     void sig_copySuccessful();
     void sig_copyFailed();
     void sig_uploadSuccessful();
@@ -348,6 +417,9 @@ public:
 class GlobalDomainManager : public QObject {
 public:
     static const QMetaObject staticMetaObject;
+#if !MOC_UI_SIGNALS_QT
+    static const void *const staticMetaObjectExtraData[2]; // _ZN19GlobalDomainManager25staticMetaObjectExtraDataE @0x003e4ec8 8B .rodata sec15 (SMO word3; lone void* would type it 4B)
+#endif
     // sigDomainChanged(std::string) is moc index 0, defined in ff_batch7_moc.cpp (0x00270128).
     void sigDomainChanged(std::string _t1);
     void sigAccountCleared();
@@ -357,6 +429,9 @@ public:
 class ExtruderTypeInfo : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+#if !MOC_UI_SIGNALS_QT
+    static const void *const staticMetaObjectExtraData[2]; // _ZN16ExtruderTypeInfo25staticMetaObjectExtraDataE @0x003e5208 8B .rodata sec15 (SMO word3; lone void* would type it 4B)
+#endif
     void confirmTypeInfo(QString _t1);
 };
 
@@ -372,6 +447,9 @@ public:
 class CameraFacade : public QObject {
 public:
     static const QMetaObject staticMetaObject;
+#if !MOC_UI_SIGNALS_QT
+    static const void *const staticMetaObjectExtraData[2]; // _ZN12CameraFacade25staticMetaObjectExtraDataE @0x003e5f38 8B .rodata sec15 (SMO word3; lone void* would type it 4B)
+#endif
     // Typed six-Mutex span per camera_ui.cpp canonical CameraFacade
     // (ctor @0x230e60 Mutex ctors at +0x08/+0x20/+0x38/+0x50/+0x68/
     // +0x80; pthread_mutex_t is the 24B ARM32 storage inside
@@ -399,6 +477,9 @@ public:
 class CompletePrintDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+#if !MOC_UI_SIGNALS_QT
+    static const void *const staticMetaObjectExtraData[2]; // _ZN19CompletePrintDialog25staticMetaObjectExtraDataE @0x003e62e8 8B .rodata sec15 (SMO word3; lone void* would type it 4B)
+#endif
     static CompletePrintDialog *instCompletePrintDialog;
     void sig_next();
     void sig_close();
@@ -415,6 +496,9 @@ CompletePrintDialog *CompletePrintDialog::instCompletePrintDialog;
 class ErrorDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+#if !MOC_UI_SIGNALS_QT
+    static const void *const staticMetaObjectExtraData[2]; // _ZN11ErrorDialog25staticMetaObjectExtraDataE @0x003e64b8 8B .rodata sec15 (SMO word3; lone void* would type it 4B)
+#endif
     void sigClose();
 };
 
@@ -422,6 +506,9 @@ public:
 class GuiderWifi : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+#if !MOC_UI_SIGNALS_QT
+    static const void *const staticMetaObjectExtraData[2]; // _ZN10GuiderWifi25staticMetaObjectExtraDataE @0x003e6a40 8B .rodata sec15 (SMO word3; lone void* would type it 4B)
+#endif
     void sig_hideOneLableDialog();
 };
 
@@ -429,6 +516,9 @@ public:
 class CancelDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+#if !MOC_UI_SIGNALS_QT
+    static const void *const staticMetaObjectExtraData[2]; // _ZN12CancelDialog25staticMetaObjectExtraDataE @0x003e7780 8B .rodata sec15 (SMO word3; lone void* would type it 4B)
+#endif
     void sig_close();
 };
 
@@ -436,6 +526,9 @@ public:
 class NimManager : public QObject {
 public:
     static const QMetaObject staticMetaObject;
+#if !MOC_UI_SIGNALS_QT
+    static const void *const staticMetaObjectExtraData[2]; // _ZN10NimManager25staticMetaObjectExtraDataE @0x003e7990 8B .rodata sec15 (SMO word3; lone void* would type it 4B)
+#endif
     void sigNimConnected();
     void sigNimLoginFailed();
     // sigNimRecvMsg(std::string) is moc index 2, defined in ff_batch7_moc.cpp (0x00271fb4).
@@ -449,6 +542,9 @@ public:
 class CloudSliceQueueDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+#if !MOC_UI_SIGNALS_QT
+    static const void *const staticMetaObjectExtraData[2]; // _ZN21CloudSliceQueueDialog25staticMetaObjectExtraDataE @0x003e7df0 8B .rodata sec15 (SMO word3; lone void* would type it 4B)
+#endif
     void sig_cancelQueue();
 };
 
@@ -456,6 +552,9 @@ public:
 class CloudSliceProgressDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
+#if !MOC_UI_SIGNALS_QT
+    static const void *const staticMetaObjectExtraData[2]; // _ZN24CloudSliceProgressDialog25staticMetaObjectExtraDataE @0x003e7fe8 8B .rodata sec15 (SMO word3; lone void* would type it 4B)
+#endif
     void sig_cancelSlice();
 };
 

@@ -204,6 +204,7 @@ public:
     // 16B .rodata OBJECT @0x003ddf28 (_ZN13UpdateManager16staticMetaObjectE);
     // qt_meta_data @0x003ddf90: 3 signals (signalCount=3).
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN13UpdateManager25staticMetaObjectExtraDataE @0x3de060 8B .rodata sec15 {0,qt_static_metacall@0x26c285} (SMO word3; lone void* would type it 4B)
     std::vector<UpdatePacket> m_packets; // +8 (QObject base +0x00..+0x07)
     int getFileMD5SUM(std::string &path, std::string &md5);
     int checkPacketDamage(std::string &path, std::string &expectedMd5);
@@ -468,6 +469,7 @@ public:
     // 16B .rodata OBJECT @0x003e4cb0 (_ZN14HttpCmdManager16staticMetaObjectE);
     // qt_meta_data @0x003e4cec: 1 signal sigCmdMsg(0).
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN14HttpCmdManager25staticMetaObjectExtraDataE @0x3e4d98 8B .rodata sec15 (SMO word3; lone void* would type it 4B)
     // Stock slots 0-2: _ZNK14HttpCmdManager10metaObjectEv
     // @0x26fecc, qt_metacast @0x26ffd4, qt_metacall @0x270000
     // (moc TUs). Same key-function fix as GlobalDomainManager.
@@ -505,6 +507,7 @@ public:
     // 16B .rodata OBJECT @0x003e4da0 (_ZN19GlobalDomainManager16staticMetaObjectE);
     // qt_meta_data @0x003e4e04: 2 signals sigDomainChanged(0)/sigAccountCleared(1).
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN19GlobalDomainManager25staticMetaObjectExtraDataE @0x3e4ec8 8B .rodata sec15 (SMO word3; lone void* would type it 4B)
     volatile bool m_stop;         // +0x08
     volatile pthread_t m_thread;  // +0x0c
     bool m_threadStarted;         // +0x10
@@ -583,6 +586,7 @@ public:
     // 16B .rodata OBJECT @0x003e7788 (_ZN10NimManager16staticMetaObjectE);
     // qt_meta_data @0x003e7848: signals 0..6 sigNimConnected..sigUpdateMsg.
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN10NimManager25staticMetaObjectExtraDataE @0x3e7990 8B .rodata sec15 (SMO word3; lone void* would type it 4B)
     uint8_t m_regInfo_ab_id_c[0x14]; // +0x08..+0x1b m_regInfo.a/b/id/c flat head (nim_manager.cpp canonical)
     std::string m_regInfo_d; // +0x1c m_regInfo.d (nim_manager.cpp canonical; sendP2PDataMsg target, was m_s1c)
     std::string m_regInfo_e; // +0x20 m_regInfo.e (nim_manager.cpp canonical; sendP2PDataMsg target, was m_s20)
@@ -603,6 +607,7 @@ public:
 class MqttManager : public QObject {
 public:
     static const QMetaObject staticMetaObject;
+    static const void *const staticMetaObjectExtraData[2]; // _ZN11MqttManager25staticMetaObjectExtraDataE @0x3d7640 8B .rodata sec15 {0,qt_static_metacall@0x2686b9} (SMO word3; lone void* would type it 4B)
     // Signal names/indices per qt_meta_stringdata_MqttManager
     // @0x3d73a8 (mqtt_update_mgr.cpp): 0 sigMqttConnected,
     // 1 sigMqttDisconnected, 2 sigMqttLoginFailed, 3 sigLogouted,
