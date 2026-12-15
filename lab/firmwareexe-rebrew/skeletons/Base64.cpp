@@ -8,6 +8,6 @@
  * _GLOBAL__sub_I_ initializer below stay unmatched here (no toml
  * row for any of the 3). Do not duplicate the definition. */
 
-// ADDRESS: 0x00038804
+// ADDRESS: FIRMWAREEXE 0x00038804
 // SYMBOL: _GLOBAL__sub_I__Z12base64EncodePKhjRSs
 // DEMANGLED: _GLOBAL__sub_I__Z12base64EncodePKhjRSs  (80 B)
