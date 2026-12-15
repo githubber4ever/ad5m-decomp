@@ -11,7 +11,10 @@
  * LIBRARY attribution (2026-12-14): @0xcf11c (70B LOCAL .isra.10) QList
  * free + @0xcf9f0 (36B WEAK QStringList dtor) are Qt 4.8.6 LIBRARY,
  * never FUNCTION; register via match-lib only (cf. main.cpp .isra.27
- * sibling @0xd37dc LIBRARY Qt 4.8.6). Remaining rows FUNCTION. */
+ * sibling @0xd37dc LIBRARY Qt 4.8.6). Remaining rows FUNCTION.
+ * Layout: include/classes/SelectDialog.h (QDialog, ui@+0x14 in
+ * canonical TUs); the Ui_* setupUi symbol below is the stock
+ * generated class, distinct from the Ui::* pointer spelling. */
 
 // ADDRESS: FIRMWAREEXE 0x0003624c
 // SYMBOL: _GLOBAL__sub_I__ZN12SelectDialog16instSelectDialogE

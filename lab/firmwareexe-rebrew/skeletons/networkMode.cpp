@@ -17,7 +17,9 @@
  * 68B siblings (@0x325a0 Qt 4.8.6, @0x3288c boost 1.58.0) registered
  * via source matches. Register @0x32aac via a source --flag-grid
  * match in the toml-owning lane, not archive-only.
- * Remaining 6 rows are first-party FUNCTION, not LIBRARY. */
+ * Remaining 6 rows are first-party FUNCTION, not LIBRARY.
+ * Layout: include/classes/NetworkMode.h (QDialog 0x14, ui@+0x14);
+ * the Ui_* setupUi symbol below is the stock generated class. */
 
 // LIBRARY libstdc++ (GCC 4.9.4) std::string _Rep dispose clone -- never FUNCTION.
 // ADDRESS: FIRMWAREEXE 0x00032aac

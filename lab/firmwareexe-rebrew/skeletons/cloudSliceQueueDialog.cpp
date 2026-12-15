@@ -6,7 +6,10 @@
  * ff_batch7_ui2.cpp (@0x264230), dtor in ff_batch7_dtors.cpp (@0x263e98),
  * moc dispatch @0x272140.. in ff_batch7_moc.cpp/moc_ui_signals.cpp/
  * moc_metacast.cpp/moc_metacall.cpp (no src setupUi body exists yet;
- * Ui::CloudSliceQueueDialog decl only in ff_batch11_dialogs.cpp:430).
+ * Ui::CloudSliceQueueDialog decl only in ff_batch11_dialogs.cpp:430;
+ * layout per include/classes/CloudSliceQueueDialog.h: ui@+0x14,
+ * m_closed@+0x18, sizeof 0x1c). The Ui_* setupUi symbol below is the
+ * stock generated class, distinct from the Ui::* pointer spelling.
  * Remaining 4 (ctor @0x263eb4, dtor
  * @0x263cf0 UNIQUE copy + @0x264250 setupUi, _GLOBAL__sub_I @0x39464) have
  * no toml row/anchor; do not fold into ff_batch11_dialogs (-O2 same

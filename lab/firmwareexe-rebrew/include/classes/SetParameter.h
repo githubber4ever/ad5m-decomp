@@ -32,7 +32,14 @@ public:
     static const QMetaObject staticMetaObject;
     // _ZN12SetParameter25staticMetaObjectExtraDataE @0x3dcab8 8B HIDDEN .rodata (SMO word3;
     // Qt 4.8.6 moc extra-data block, paired with SMO @0x3dc868 16B).
-    static const void *const staticMetaObjectExtraData[2]; // 8B .rodata {0,qt_static_metacall@0x26b761} (ff_batch9_moc03.cpp QMetaObjectExtraData; lone void* typed it 4B)
+    // Real Qt 4.8.6 type is QMetaObjectExtraData
+    // {objects*, static_metacall} (8B ARM32), not void*const[2];
+    // decl-only here (definition in moc TU; cf. Serial.h precedent).
+    struct QMetaObjectExtraData {
+        const QMetaObject **objects;
+        void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
+    };
+    static const QMetaObjectExtraData staticMetaObjectExtraData; // 8B .rodata {0,qt_static_metacall@0x26b761}
     // Verified layout (real Qt 4.8.6: QDialog ends +0x14):
     // ui +0x14, m_max +0x18, m_min +0x1c, m_cur +0x20 (canonical
     // ff_batch11_dialogs.cpp SetParameter; ctor @0x0012859c

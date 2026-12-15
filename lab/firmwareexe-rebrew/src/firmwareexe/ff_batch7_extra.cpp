@@ -640,35 +640,49 @@ public:
 // TU is declared in one block; only the D1 bodies sit at the tail
 // in VA order. inst globals @0x6a2214/@0x6a1dd0/@0x6a25a8/
 // @0x6a239c, ui@+0x14 (see tail bodies for .rodata file strings).
-struct Ui_GuiderStart {};
-struct Ui_SelectDialog {};
-struct Ui_CloudSliceQueueDialog {};
-struct Ui_NetworkMode {};
+// Ui types are the stock generated classes (setupUi manglings
+// _ZN14Ui_GuiderStart7setupUiEP7QDialog @0x18ca10,
+// _ZN15Ui_SelectDialog7setupUiEP7QDialog @0xcfa14,
+// _ZN24Ui_CloudSliceQueueDialog7setupUiEP7QDialog @0x264250,
+// _ZN14Ui_NetworkMode7setupUiEP7QDialog @0x1e6f34), spelled here
+// as incomplete Ui::* forward decls -- the canonical spelling in
+// ff_batch7_ui2.cpp/ff_batch11_dialogs.cpp -- not global Ui_*
+// structs (which would mangle differently if ever odr-used).
+// Only `delete ui` in the dtor bodies below odr-uses them (as
+// incomplete types, no size needed), so this is codegen-neutral
+// for the bound rows of this TU.
+namespace Ui {
+class GuiderStart;
+class SelectDialog;
+class CloudSliceQueueDialog;
+class NetworkMode;
+}
 class GuiderStart : public QDialog {
 public:
     void *pad0[(0x14 - sizeof(QDialog)) / sizeof(void *)];
-    Ui_GuiderStart *ui; // +0x14
+    Ui::GuiderStart *ui; // +0x14
     static GuiderStart *instGuiderStart;
     virtual ~GuiderStart();
 };
 class SelectDialog : public QDialog {
 public:
     void *pad0[(0x14 - sizeof(QDialog)) / sizeof(void *)];
-    Ui_SelectDialog *ui; // +0x14
+    Ui::SelectDialog *ui; // +0x14
     static SelectDialog *instSelectDialog;
     virtual ~SelectDialog();
 };
 class CloudSliceQueueDialog : public QDialog {
 public:
     void *pad0[(0x14 - sizeof(QDialog)) / sizeof(void *)];
-    Ui_CloudSliceQueueDialog *ui; // +0x14
+    Ui::CloudSliceQueueDialog *ui; // +0x14
+    bool m_closed; // +0x18 (canonical CloudSliceQueueDialog.h/ff_batch7_ui2.cpp; strb in closeEvent @0x264230)
     static CloudSliceQueueDialog *instCloudSliceQueueDialog;
     virtual ~CloudSliceQueueDialog();
 };
 class NetworkMode : public QDialog {
 public:
     void *pad0[(0x14 - sizeof(QDialog)) / sizeof(void *)];
-    Ui_NetworkMode *ui; // +0x14
+    Ui::NetworkMode *ui; // +0x14
     static NetworkMode *instNetworkMode;
     virtual ~NetworkMode();
 };

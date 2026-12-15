@@ -8,7 +8,11 @@
  * (dtor @0x18c608, ctor @0x18c7cc, Ui_GuiderStart::setupUi @0x18ca10,
  * _GLOBAL__sub_I @0x380e4) have no toml row/anchor; keep separate from
  * moc_guiderStart/ff_batch7_* until bodies exist (same -O2, but pulling
- * ctor/setupUi here without anchors would duplicate symbols). */
+ * ctor/setupUi here without anchors would duplicate symbols).
+ * Layout: include/classes/GuiderStart.h (QDialog 0x14, ui@+0x14,
+ * sizeof 0x18, instGuiderStart @0x6a2214); the Ui_* setupUi symbols
+ * below are the stock generated Ui_GuiderStart class, distinct from
+ * the Ui::GuiderStart pointer spelling in TU-local decls. */
 
 // ADDRESS: FIRMWAREEXE 0x000380e4
 // SYMBOL: _GLOBAL__sub_I__ZN11GuiderStart15instGuiderStartE
