@@ -23,6 +23,9 @@ public:
 };
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d9650) & vtable (_ZTV @ 0x003d9660)
+// LIBRARY audit 2026-12-15: OneLableDialog/Ui_OneLableDialog are
+// first-party FUNCTION (stock oneLableDialog.cpp, setupUi inlined
+// in ctor), never Qt 4.8.6 LIBRARY; Qt weak rows sourceless in toml.
 class OneLableDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d95e0, super=QDialog)
 public:

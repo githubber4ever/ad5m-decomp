@@ -6,7 +6,18 @@
  * entryList @0x274c8c below still unmatched (the ffsdk.cpp
  * forwarder @0x273e74 is the distinct instance overload, already
  * bound RELOC; the static overload here has no anchored body).
- * Inventory only. */
+ * Inventory only.
+ * LIBRARY audit 2026-12-15: entryList @0x274c8c and other
+ * ffsdk::FileManager/* bodies below are first-party FUNCTION
+ * (bound copies in ff_batch8_ffsdk.cpp / ff_batch8_o0_extra.cpp
+ * -O0 -std=gnu++11); the interleaved std::* weak helpers
+ * (std::function/std::vector<_FileInfo>/__gnu_cxx iterators,
+ * operator delete @0x2753a8, ~140 of the 175 unmatched) are
+ * LIBRARY ('libstdc++ (GCC 4.9.4)'), never FUNCTION. No toml rows
+ * for the unmatched below; recording needs toml-scoped
+ * `match-lib --apply` (libstdc++.a dry-run 2026-12-15: 5 already
+ * recorded, libgcc.a 0; template instantiations need a TU probe,
+ * not archive byte pairs). Inventory only. */
 
 // ADDRESS: FIRMWAREEXE 0x00274c8c
 // SYMBOL: _ZN5ffsdk11FileManager9entryListERSt6vectorINS_8FileInfoESaIS2_EERKSsbbbS7_RKS1_ISsSaISsEE

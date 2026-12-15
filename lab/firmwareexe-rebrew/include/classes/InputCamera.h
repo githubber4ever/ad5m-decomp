@@ -5,6 +5,10 @@
 #include <QtCore/QObject>
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e5c64) & vtable (_ZTV @ 0x003e5c70)
+// LIBRARY audit 2026-12-15: InputCamera is first-party FUNCTION
+// (FlashForge camera QObject; m_rtmp* members are its own state),
+// never librtmp LIBRARY (third_party/rtmpdump, toml notes
+// 'librtmp (rtmpdump 2.4)'/'librtmp (amf.c)' etc. in lib_batch7_rtmp.c).
 class InputCamera : public QObject /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e5bf8, super=QObject)
 public:

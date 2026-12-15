@@ -31,7 +31,9 @@
 // moc_drawWidget.cpp), not Qt LIBRARY rows (Qt 4.8.6 LIBRARY weak
 // symbols live sourceless in toml). qt_metacall @0x00271c10 stays
 // bound in moc_metacall.cpp (no anchor here, key-function hop
-// only). Whole-file test: 2/2 pass, re-verified this run.
+// only). Whole-file test: 2/2 pass, re-verified 2026-12-15
+// (this run, --no-promote). match-lib dry-run 2026-12-15:
+// libstdc++.a 5 already-recorded LIBRARY (170B), libgcc.a 0 new.
 
 struct QMetaObject {
     // Full Qt 4.8.6 qobjectdefs.h Call (InvokeMetaMethod=0 ..

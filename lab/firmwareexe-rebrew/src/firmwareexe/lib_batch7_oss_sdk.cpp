@@ -39,6 +39,13 @@
 // third_party/aliyun-oss-cpp-sdk/sdk/src/model/ (one class per
 // file); this TU is their -O0 -fno-exceptions consolidation, and
 // the declaration clusters above are alphabetical by class.
+// LIBRARY audit 2026-12-15: all 212 rows bound here are LIBRARY
+// (164 EXACT + 48 RELOC, note 'aliyun-oss-cpp-sdk (master)'),
+// zero FUNCTION -- correct; whole-file test passes --no-promote.
+// Pinned submodule third_party/aliyun-oss-cpp-sdk is currently
+// uninitialized, so no fresh match-lib --source-dir probe was run;
+// existing bindings are the verified consolidation at -O0
+// -fno-exceptions. Never re-tag as first-party FUNCTION.
 
 namespace AlibabaCloud {
 namespace OSS {

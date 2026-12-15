@@ -7,7 +7,13 @@
  * / moc_metacall.cpp / moc_ui_signals.cpp; D1/ctor/setupUi
  * below still unmatched. Physical customTemp.cpp TU merge
  * needs a rebrew rehome (writes rebrew-functions.toml, out of
- * lane scope). Inventory only. */
+ * lane scope). Inventory only.
+ * LIBRARY audit 2026-12-15: CustomTemp/Ui_CustomTemp bodies below
+ * (D1/ctor/retranslateUi/setupUi) are first-party FUNCTION (moc
+ * generated from stock customTemp.cpp), never LIBRARY; no Qt
+ * 4.8.6 LIBRARY weak rows here (those live sourceless in toml,
+ * note 'Qt 4.8.6'). _GLOBAL__sub_I @0x37cf4 is the TU initializer,
+ * also FUNCTION. No toml rows for the unmatched below. */
 
 // ADDRESS: FIRMWAREEXE 0x00037cf4
 // SYMBOL: _GLOBAL__sub_I__ZN10CustomTemp14instCustomTempE

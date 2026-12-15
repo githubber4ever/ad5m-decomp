@@ -26,6 +26,11 @@ namespace mqtt {
 // D1 server_response @0x37e3f8 calls
 // MQTTProperties_free(this+0x04) via str.w [r0],#4.
 // Former vptr-only spelling understated sizeof to 4B.
+// LIBRARY audit 2026-12-15: mqtt::server_response is third-party
+// Eclipse Paho MQTT C++ v1.2.0 (pinned third_party/paho.mqtt.cpp,
+// currently uninitialized); its toml rows are LIBRARY
+// ('paho-mqtt-cpp 1.2.0'), never first-party FUNCTION. Declared-only
+// layout view; bodies live in the paho TU.
 class server_response {
 public:
     virtual ~server_response();

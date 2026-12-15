@@ -53,6 +53,11 @@
 // (9 anchored + 3 anchorless), 0 duplicate VAs vs any sibling TU;
 // split retained -- physical file split/rename needs a toml-scoped
 // rehome (writes rebrew-functions.toml, outside this lane).
+// LIBRARY audit 2026-12-15: all 12 bound rows here are first-party
+// FUNCTION (RELOC, ffsdk/ffupserver bodies), zero LIBRARY; the
+// std::function/vector helpers they call are libstdc++ instantiations
+// emitted in the FileManager.cpp TU (skeletons/FileManager.cpp audit),
+// LIBRARY 'libstdc++ (GCC 4.9.4)' when recorded, never FUNCTION here.
 
 // ============================================================
 // ffsdk cluster (0x002724f0-0x0027af74, 6 anchored + 2 anchorless

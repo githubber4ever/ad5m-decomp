@@ -7,7 +7,14 @@
  * moc_metacast.cpp / moc_metacall.cpp; D1/ctor/setupUi below
  * still unmatched. Physical
  * testQrencode.cpp TU merge needs a rebrew rehome (writes
- * rebrew-functions.toml, out of lane scope). Inventory. */
+ * rebrew-functions.toml, out of lane scope). Inventory.
+ * LIBRARY audit 2026-12-15: TestQrencode/Ui_ bodies below
+ * (D2/ctor/setupUi WEAK, _GLOBAL__sub_I__) are first-party
+ * FUNCTION (stock testQrencode.cpp; TestQrencode is a Qt dialog
+ * showing a QR image, not libqrencode itself), never LIBRARY.
+ * The interleaved std clone _M_dispose.part.0 @0x32d40 is
+ * LIBRARY ('libstdc++ (GCC 4.9.4)'), never FUNCTION; no toml row
+ * yet -- recording needs toml-scoped `match-lib --apply`. */
 
 // ADDRESS: FIRMWAREEXE 0x00032d40
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0

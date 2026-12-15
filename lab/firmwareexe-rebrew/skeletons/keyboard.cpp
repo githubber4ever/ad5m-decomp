@@ -9,7 +9,13 @@
  * moc_metacast.cpp / moc_metacall.cpp; D1/ctor/setupUi below
  * still unmatched. Physical keyboard.cpp TU merge needs
  * a rebrew rehome (writes rebrew-functions.toml, out of lane
- * scope). Inventory only. */
+ * scope). Inventory only.
+ * LIBRARY audit 2026-12-15: Keyboard/Ui_Keyboard bodies below
+ * (displayMode/D1/ctor/setupUi, __tcf_0..2, _GLOBAL__sub_I) are
+ * first-party FUNCTION (moc/ui from stock keyboard.cpp), never
+ * LIBRARY; no Qt 4.8.6 LIBRARY weak rows here (sourceless in toml).
+ * on_hidePasswd_clicked @0xe5498 above is likewise FUNCTION RELOC.
+ * No toml rows for the unmatched ADDRESS blocks below. */
 
 // ADDRESS: FIRMWAREEXE 0x000365fc
 // SYMBOL: _GLOBAL__sub_I__ZN8Keyboard12LowerKeyCodeE

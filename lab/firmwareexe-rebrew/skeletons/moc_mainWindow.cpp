@@ -3,7 +3,13 @@
  * Canonical layout: include/classes/MainWindow.h. Bound pieces:
  * metaObject moc_meta_object.cpp, signals moc_main_window.cpp,
  * qt_metacall moc_metacall.cpp; qt_static_metacall @0x266894
- * below still unmatched. Inventory only. */
+ * below still unmatched. Inventory only.
+ * LIBRARY audit 2026-12-15: MainWindow qt_static_metacall
+ * @0x266894 and _GLOBAL__sub_I__ @0x395fc are first-party FUNCTION
+ * (stock moc_mainWindow.cpp), never LIBRARY. The interleaved
+ * std clone _M_dispose.part.0 @0x32f1c is LIBRARY
+ * ('libstdc++ (GCC 4.9.4)'), never FUNCTION; no toml row yet --
+ * recording needs toml-scoped `match-lib --apply`. */
 
 // ADDRESS: FIRMWAREEXE 0x00032f1c
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0

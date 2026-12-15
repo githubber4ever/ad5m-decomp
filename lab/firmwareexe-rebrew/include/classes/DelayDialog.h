@@ -25,6 +25,10 @@ public:
 };
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e06d4) & vtable (_ZTV @ 0x003e06e0)
+// LIBRARY audit 2026-12-15: DelayDialog/Ui_DelayDialog are
+// first-party FUNCTION (stock delayDialog.cpp; setupUi WEAK is
+// uic-generated first-party, not Qt 4.8.6 LIBRARY). Qt weak rows
+// for its types live sourceless in toml (note 'Qt 4.8.6').
 class DelayDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e05f8, super=QDialog)
 public:

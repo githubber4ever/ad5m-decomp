@@ -10,7 +10,12 @@
  * moc_ui_signals.cpp; D1/ctor/setupUi below still unmatched.
  * Physical printCompleteDialog.cpp TU merge needs a rebrew
  * rehome (writes rebrew-functions.toml, out of lane scope).
- * Inventory only, not a TU. */
+ * Inventory only, not a TU.
+ * LIBRARY audit 2026-12-15: PrintCompleteDialog/Ui_ bodies below
+ * (D2/ctor/setupUi WEAK, _GLOBAL__sub_I__) are first-party
+ * FUNCTION (stock printCompleteDialog.cpp / uic), never LIBRARY;
+ * no Qt 4.8.6 LIBRARY weak rows here (sourceless in toml).
+ * No toml rows for the unmatched below. */
 
 // ADDRESS: FIRMWAREEXE 0x00036318
 // SYMBOL: _GLOBAL__sub_I__ZN19PrintCompleteDialog23instPrintCompleteDialogE

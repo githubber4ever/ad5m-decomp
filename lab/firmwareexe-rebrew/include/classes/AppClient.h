@@ -5,6 +5,10 @@
 #include <QtCore/QObject>
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e4c60) & vtable (_ZTV @ 0x003e4c70)
+// LIBRARY audit 2026-12-15: AppClient (FlashForge QObject, signals
+// below) is first-party FUNCTION (stock appClient.cpp/moc), never
+// LIBRARY; Qt 4.8.6 template/weak LIBRARY rows emitted for its
+// signal types live sourceless in toml (note 'Qt 4.8.6').
 class AppClient : public QObject /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003e3770, super=QObject)
 public:

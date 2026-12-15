@@ -14,6 +14,11 @@
 // rebrew-functions.toml incl. the std:: instantiations -- they
 // are first-party-template instantiations, not toolchain
 // libstdc++ LIBRARY rows, cf. update_server.cpp),
+// LIBRARY audit 2026-12-15 re-verified: 38 bound rows here are
+// FUNCTION (13 EXACT + 25 RELOC in toml); the 17 std::_Sp_counted_ptr
+// rows stay FUNCTION as first-party-template instantiations for
+// ssio::* types (toolchain libstdc++ LIBRARY rows are the sourceless
+// generic std::* instantiations, cf. FileManager.cpp skeleton).
 // VA-contiguous 0x0016af70-0x0016b754 in firmwareExe .symtab, all
 // -O2 -std=gnu++11 (verified flag-homogeneous),
 // no other TU defines these ssio:: symbols).

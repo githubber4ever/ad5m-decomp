@@ -13,6 +13,11 @@
 // widget@+0x00 (QWidget ctor PLT 0x313e8, "widget" @0x39e884,
 // str [r4,#0] @0x234f68), labelQrencode@+0x04 (QLabel ctor PLT
 // 0x30cd8, "labelQrencode" @0x3bfd28, str [r4,#4] @0x235008).
+// LIBRARY audit 2026-12-15: TestQrencode/Ui_TestQrencode are
+// first-party FlashForge Qt dialog (FUNCTION, stock
+// testQrencode.cpp), never libqrencode LIBRARY (third_party/
+// libqrencode v4.0.2, toml note 'libqrencode 4.0.2'); the dialog
+// merely displays a QR image. Qt 4.8.6 weak rows stay sourceless.
 class Ui_TestQrencode {
 public:
     QWidget *widget;      // +0x00 "widget"

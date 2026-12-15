@@ -6,7 +6,17 @@
  * leftTrim/rightTrim/trim @0x27aebc..) is a DISTINCT class/TU;
  * do not merge across the flag boundary. Skeleton-only members
  * split(boost)/createThread/killall/system @0x217060.. stay here
- * (see ff_batch10_utils.cpp header). Inventory only. */
+ * (see ff_batch10_utils.cpp header). Inventory only.
+ * LIBRARY audit 2026-12-15: ::Utils bodies (split/createThread/
+ * killall/system @0x217060..) are first-party FUNCTION; the
+ * interleaved boost::* regex clones (perl_matcher/regex_search/
+ * basic_regex @0x32bdc..0x1d714) and std::* string/vector helpers
+ * (incl. _M_dispose.part.2 @0x216ad4) are LIBRARY -- boost 1.58.0
+ * (dynamically linked, DEPENDENCIES.md; weak copies emitted here)
+ * resp. 'libstdc++ (GCC 4.9.4)', never FUNCTION. No toml rows for
+ * the unmatched below; recording needs toml-scoped
+ * `match-lib --apply` against Boost 1.58 / libstdc++.a probes.
+ * Inventory only. */
 
 // ADDRESS: FIRMWAREEXE 0x00032bdc
 // SYMBOL: _ZNK5boost10shared_ptrINS_20regex_traits_wrapperINS_12regex_traitsIcNS_16cpp_regex_traitsIcEEEEEEEdeEv.isra.56.part.57

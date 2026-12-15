@@ -30,6 +30,9 @@ public:
 };
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003d88bc) & vtable (_ZTV @ 0x003d88c8)
+// LIBRARY audit 2026-12-15: PrintCompleteDialog/Ui_ are first-party
+// FUNCTION (stock printCompleteDialog.cpp; setupUi WEAK is uic
+// first-party, not Qt 4.8.6 LIBRARY; Qt weak rows sourceless in toml).
 class PrintCompleteDialog : public QDialog /* +0x0 */ {
     // Q_OBJECT (Qt4 QMetaObject rev=6 @ 0x003d8768, super=QDialog)
 public:
