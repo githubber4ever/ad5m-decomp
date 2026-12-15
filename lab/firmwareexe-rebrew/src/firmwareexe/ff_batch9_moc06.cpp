@@ -227,11 +227,16 @@ void DelayDialog::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id,
     (void)_a;
 }
 
-// Unanchored caller (cf. ff_batch9_moc02.cpp Filament): GCC 4.9.4 only
-// partial-inlines qt_static_metacall into .part.0 (24B) + 8B wrapper
-// when a same-TU qt_metacall calls it; declaration-only left a single
-// 26B body (EXTRACT_ERROR/SIZE_MISMATCH). Stock dispatcher anchor
-// 0x0026d380 stays in moc_metacall.cpp; no ADDRESS anchor here.
+// Staged consolidation 2026-12-15 (moc_delayDialog.cpp class TU):
+// qt_metacall @0x0026d380 (38B, bound in moc_metacall.cpp, RELOC)
+// staged unanchored here in VA order after qt_static_metacall.
+// GCC 4.9.4 only partial-inlines qt_static_metacall into .part.0
+// (24B) + 8B wrapper when a same-TU qt_metacall calls it;
+// declaration-only left a single 26B body (EXTRACT_ERROR/
+// SIZE_MISMATCH), so this caller body is required for the two
+// anchored rows above to keep their RELOC/EXACT verdicts. Do not
+// anchor this copy: duplicate VA would conflict with the stored
+// binding (rehome dry-run refused this run -- see header).
 int DelayDialog::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QDialog::qt_metacall(_c, _id, _a);
@@ -242,3 +247,15 @@ int DelayDialog::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
     }
     return _id;
 }
+// Consolidation re-verified 2026-12-15 (this lane, rebrew 6.154.0):
+// `source rehome 0xb6628=src/firmwareexe/serial_object.cpp` still
+// refuses the C++ member ("does not define
+// SerialObject::setVSInfoFilament") and the :SYMBOL form likewise,
+// confirming anchored cross-file moves stay blocked; the staged
+// unanchored copies in serial_object.cpp / global_domain_manager.cpp
+// / here are therefore the stable consolidation form until a
+// symbol-preserving rehome lands. This TU now textually owns the
+// full moc_delayDialog.cpp VA run present in scope (metaObject
+// staged, qt_static_metacall anchored, qt_metacall staged);
+// qt_metacast @0x0026d354 stays bound in moc_metacast.cpp (see
+// header note on its stub-vtable tail shape).

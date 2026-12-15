@@ -388,6 +388,9 @@ public:
     void setSaveConfig(bool enable);
     void setConnectFlashPrint(bool connected);
     bool getE0Filament();
+    // Staged consolidation (see VA-order note at setE0Filament below):
+    // setE0Filament @0xb5868 has no toml row.
+    void setE0Filament(bool enable);
     void setIsPrinting(bool printing);
     bool isPrinting();
     void setCanPoweroff(bool enable);
@@ -534,6 +537,26 @@ bool SerialObject::getE0Filament()
     bool ret = m_e0Filament;
     m_e0Mutex.unlock();
     return ret;
+}
+
+// Staged consolidation 2026-12-15: setE0Filament @0xb5868 (394B
+// stock per skeleton inventory, SerialObject.cpp TU) has no
+// rebrew-functions.toml row, so no ADDRESS anchor (anchoring an
+// unbound VA yields invalid size 0 / SKIP); body staged unanchored
+// in VA order between getE0Filament @0xb59f4 and setIsPrinting
+// @0xb65e8. Verified vs stock (`rebrew binary asm show 0xb5868`):
+// add.w r5,r0,#0x34 (m_e0Mutex lock) then strb.w r6,[r7,#0x79]
+// (m_e0Filament store) -- same mutex pair as getE0Filament above;
+// the 394B tail is the stock log/extra epilogue, not reproduced by
+// this minimal body (staged text only, do not anchor).
+// Default project -O2 stub flags, like every bound row in this TU;
+// the staged-Qt (-std=gnu++11 -ffunction-sections) fragments in
+// ff_batch11_serial_app.cpp are NOT staged here (see note (b) below).
+void SerialObject::setE0Filament(bool enable)
+{
+    m_e0Mutex.lock();
+    m_e0Filament = enable;
+    m_e0Mutex.unlock();
 }
 
 // ADDRESS: FIRMWAREEXE 0x000b65e8
@@ -770,6 +793,15 @@ void SerialObject::setNozzleHeat(int temp)
 {
     setRightNozzleTemp(temp);
 }
+
+// Staged-destructor consolidation probed 2026-12-15 and reverted:
+// declaring `virtual ~SerialObject()` in the stub-branch class makes
+// the destructor the key function, so GCC emits a local vtable and
+// every bound body gains a vptr store (stopBuild 8B->NEAR_MATCHING
+// 7/8B, setzAdjustPrinting SIZE_MISMATCH). D1 @0xb8968 / D0
+// @0xb8b60 (bound in ff_batch7_dtors.cpp) therefore stay out of this
+// TU until a rebind can move the D0 row with a vtable-compatible
+// spelling; do not re-add the declaration here.
 
 // --- Consolidation provenance (SerialObject fragmented TUs) ---
 // .symtab STT_FILE: single original SerialObject.cpp TU (contiguous
