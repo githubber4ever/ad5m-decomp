@@ -174,6 +174,17 @@ public:
     void slot_timer();
     void slot_move();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+    // Stock _ZTV14WaitTempArrive @0x3df7c8 slots 2/3 (after 8B
+    // header) are WaitTempArrive::metaObject @0x26ce55 /
+    // qt_metacast @0x26ce89, defined in moc_meta_object.cpp /
+    // moc_metacast.cpp. Declaring the overrides here (undef
+    // bodies, not duplicated) keeps this TU's emitted vtable
+    // relocs on those symbols instead of QDialog::metaObject/
+    // qt_metacast (verified in compiled .o relocs). No member
+    // is accessed here, so qt_static_metacall/qt_metacall
+    // codegen is unchanged.
+    virtual const QMetaObject *metaObject() const;
+    virtual void *qt_metacast(const char *);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 // ADDRESS: FIRMWAREEXE 0x0026ce68
