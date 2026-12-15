@@ -2,8 +2,16 @@
 #define STANDBY_DRAM_STATE_H
 #include <stdint.h>
 
+/* Sizes hold on any ABI (uint32 words): saved SP 4B, DRAM snapshot
+ * 110 words / 440B. Linked standby.elf: standby_saved_sp at 0x220d0
+ * (4B), standby_dram_state at 0x220d4 (440B) ending at 0x2228c, which
+ * places standby_clock_saved_aux and standby_twi_state where stock
+ * puts them; a [100]/[106] declaration would shift both by 16B+.
+ * Pinning here (not only in dram-state.c) keeps every includer honest. */
 extern uint32_t standby_saved_sp;
 extern uint32_t standby_dram_state[110];
+_Static_assert(sizeof(standby_saved_sp) == 4, "saved SP word");
+_Static_assert(sizeof(standby_dram_state) == 440, "DRAM snapshot 110 words");
 void standby_dram_restore_lanes(void);
 int standby_dram_configure_modulation(uint32_t *parameters, volatile uint32_t *control,
                                      volatile uint32_t *modulation);
