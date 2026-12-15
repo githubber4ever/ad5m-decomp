@@ -9,13 +9,15 @@
 
 /* Auto-scaffolded TU skeleton from STT_FILE 'moc_networkHot.cpp'
  * Total: 6 funcs (322 B), unmatched: 1 funcs
- * Consolidation (re-verified 2026-12-14): sole unmatched row is
+ * Consolidation (re-verified 2026-12-15): sole unmatched row is
  * compiler-generated _GLOBAL__sub_I static-init glue (54 B) -- no
  * hand body to move. Bound moc siblings verified in .symtab
  * (VA-contiguous 0x26af18..0x26aff4): metaObject @0x26af18
  * (moc_meta_object.cpp), qt_static_metacall @0x26af2c (140 B
- * file-less RELOC, no kind/file/symbol in toml; body anchored
- * in ff_batch7_moc.cpp, pending toml-owner rebind), apThreadEnd
+ * file-less RELOC verdict, no kind/file/symbol in toml; body
+ * anchored in ff_batch7_moc.cpp and re-proven RELOC there
+ * 140/140B --no-promote, toml row still file-less pending owner
+ * register; cf. ff_batch7_moc.cpp TU boundary), apThreadEnd
  * @0x26afb8 (moc_ui_signals.cpp), qt_metacast @0x26afc8
  * (moc_metacast.cpp), qt_metacall @0x26aff4 (moc_metacall.cpp)
  * -- all -O2. Class TU networkHot.cpp
