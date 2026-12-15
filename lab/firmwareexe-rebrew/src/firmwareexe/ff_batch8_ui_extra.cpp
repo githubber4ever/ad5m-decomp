@@ -32,6 +32,17 @@
 // different cflags) plus a toml-owner rehome write, both outside
 // this lane's writable scope; `binding rebind` additionally
 // refuses paths outside its discovery roots. Bodies stay put; no VA moved.
+// Qt-included rows (FlashClient::emitSig* below) need the real
+// QDebug inline expansion; plain-cflags rows keep the stubs.
+#if defined(__has_include) && __has_include(<QtCore/QDebug>)
+#define UI_EXTRA_QT 1
+#include <QtCore/QObject>
+#include <QtCore/QDebug>
+#include <QtCore/QPoint>
+#include <QtGui/QWidget>
+#include <QtGui/QDialog>
+#else
+#define UI_EXTRA_QT 0
 struct QMetaObject {
     // Real Qt 4.8.6 qobjectdefs.h Call (10 values); stock symbol is
     // _ZN7QObject11qt_metacallEN11QMetaObject4CallEiPPv (UND,
@@ -89,6 +100,7 @@ public:
 // MainWindow/Print blocks above Settings derive QDialog, so the
 // empty stub must precede them; definitions below unchanged.
 class QDialog : public QWidget {};
+#endif
 
 // ============================================================
 // MainWindow
@@ -130,12 +142,23 @@ class QToolButton : public QWidget {};
     // interior). Stub-Qt TU keeps this
     // non-polymorphic pointer-only decl (methods non-virtual,
     // m_flashClient +0x2e0 pinned below); no codegen change.
+#if UI_EXTRA_QT
+class FlashClient : public QObject {
+public:
+    void setPrinterBusy();
+    void setPrinterReady();
+    void getCurrentDownloadProgress(int &progress);
+    void emitSigCloseCamera();
+    void emitSigOpenCamera();
+};
+#else
 class FlashClient {
 public:
     void setPrinterBusy();
     void setPrinterReady();
     void getCurrentDownloadProgress(int &progress);
 };
+#endif
 
 class PolarClient {
 public:
@@ -517,3 +540,19 @@ void Print::mainDoPrintSetControl(float zOff, int speed, int chamberFan, int coo
     }
 }
 
+
+#if UI_EXTRA_QT
+// ADDRESS: FIRMWAREEXE 0x00105210
+// SYMBOL: _ZN11FlashClient18emitSigCloseCameraEv
+void FlashClient::emitSigCloseCamera()
+{
+    qDebug() << "../source/cloud/FlashClient.cpp" << __func__;
+}
+
+// ADDRESS: FIRMWAREEXE 0x0010539c
+// SYMBOL: _ZN11FlashClient17emitSigOpenCameraEv
+void FlashClient::emitSigOpenCamera()
+{
+    qDebug() << "../source/cloud/FlashClient.cpp" << __func__;
+}
+#endif
