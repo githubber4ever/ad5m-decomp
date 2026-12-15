@@ -190,7 +190,7 @@ public:
 // loop there — single spelling in this TU; __atomic_fetch_add would
 // emit narrow adds/cmp absent in target @0x15fdfc/@0x164b44/@0x164bec).
 // Second qCritical arg in target is
-// __FUNCTION__ (_ZZN11PolarClient15mustStopConnectEvE8__func__
+// __func__ (_ZZN11PolarClient15mustStopConnectEvE8__func__
 // @0x3b6880 etc., ldr [pc] pool load), not a string literal.
 #if !POLAR_QT_ATOMIC
 enum QtMsgType { QtDebugMsg = 0, QtWarningMsg = 1, QtCriticalMsg = 2, QtFatalMsg = 3, QtSystemMsg = 2 };
@@ -443,8 +443,10 @@ public:
         // cmd_default]. dataReceived is pure (matching ffsdk.cpp /
         // ff_batch8_ffsdk.cpp); a non-pure decl here emitted a
         // concrete slot in this TU's ServerListener correction.
-        // No in-class members: base ctor @0x2723c4 stores vptr+0,
-        // 0@+4, 0@+8 (m_a/m_b in ff_batch9_o0_sdk.cpp).
+        // Canonical m_a/m_b (include/classes/ffsdk_CommServer_CommListener.h,
+        // sizeof 0x0c): base ctor @0x2723c4 stores vptr+0, 0@+4, 0@+8.
+        // In ServerListener (secondary base @+0x08) these land at
+        // +0x0c/+0x10, formerly spelled as ServerListener words.
         // _ZN5ffsdk10CommServer12CommListener16MachineStatusMsgE
         // @0x6a07c0 / ...13MotionModeMsgE @0x6a07e0: OBJECT GLOBAL
         // .data sec25, 32B each = 8x const char* (.symtab-verified,
@@ -457,6 +459,8 @@ public:
         virtual void dataReceived(const char *data, int len, bool &ok) = 0;
         virtual void deviceEvent(const DeviceEvent &ev);
         virtual int cmd_default(const std::string &type, int code, const std::string &param, std::string &resp);
+        void *m_a; // +0x04 (ctor @0x2723c4 zero-store; name unattested)
+        void *m_b; // +0x08 (ctor @0x2723c4 zero-store; name unattested)
     };
 };
 } // namespace ffsdk
@@ -556,8 +560,6 @@ public:
     // set/getMulticaseCntStatus bodies prove a bool (strb/ldrb
     // @0xfa770/@0xfa78e, initOrcaMulticast zeroes byte @0xf99c8).
     // Bool spelling kept (anchored bodies); array ends at +0x7b.
-    uint32_t m_listenerWord0c;      // +0x0c
-    uint32_t m_listenerWord10;      // +0x10
     const char *m_statusNames[26];  // +0x14..+0x7b
     bool m_multicastCntStatus;      // +0x7c
     uint8_t pad1[0x03];             // +0x7d..+0x7f
@@ -1529,7 +1531,7 @@ void PolarClient::emitShotPic()
 // SYMBOL: _ZN11PolarClient15mustStopConnectEv
 void PolarClient::mustStopConnect()
 {
-    qCritical() << "../source/cloud/PolarClient.cpp" << __FUNCTION__;
+    qCritical() << "../source/cloud/PolarClient.cpp" << __func__;
     m_stopFlag = false;
 }
 
@@ -1544,7 +1546,7 @@ void PolarClient::unregisterPrinter()
 // SYMBOL: _ZN11PolarClient8OnOpenedEv
 void PolarClient::OnOpened()
 {
-    qCritical() << "../source/cloud/PolarClient.cpp" << __FUNCTION__ << 1177;
+    qCritical() << "../source/cloud/PolarClient.cpp" << __func__ << 1177;
     MainWindow::instMainWindow->m_cloudState = 3;
 }
 
@@ -1552,7 +1554,7 @@ void PolarClient::OnOpened()
 // SYMBOL: _ZN11PolarClient8OnFailedEv
 void PolarClient::OnFailed()
 {
-    qCritical() << "../source/cloud/PolarClient.cpp" << __FUNCTION__ << 1183;
+    qCritical() << "../source/cloud/PolarClient.cpp" << __func__ << 1183;
 }
 
 // ADDRESS: FIRMWAREEXE 0x001688cc
