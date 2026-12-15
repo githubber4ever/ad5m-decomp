@@ -8,14 +8,14 @@
  * slots @0x1e6540/@0x1e68b0/@0x1e6a74/@0x1e6f34, _GLOBAL__sub_I
  * @0x38a98, stray _M_dispose.part.0 @0x32aac) have no toml row/anchor;
  * keep separate until bodies exist.
- * LIBRARY attribution (2026-12-14): @0x32aac (skeleton odd Thumb
- * 0x32aad, 68B LOCAL .part.0, nm-verified) is libstdc++ (GCC 4.9.4)
+ * LIBRARY attribution (2026-12-14): @0x32aac (68B LOCAL .part.0,
+ * nm-verified) is libstdc++ (GCC 4.9.4)
  * LIBRARY, never FUNCTION; register only via `rebrew match-lib
  * --archive libstdc++.a` in toml-owning lane, never anchor as body.
  * Remaining 6 rows are first-party FUNCTION, not LIBRARY. */
 
 // LIBRARY libstdc++ (GCC 4.9.4) std::string _Rep dispose clone -- never FUNCTION.
-// ADDRESS: FIRMWAREEXE 0x00032aad
+// ADDRESS: FIRMWAREEXE 0x00032aac
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0
 // DEMANGLED: std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Rep::_M_dispose(std::allocator<char> const&) [clone .part.0]  (68 B)
 
