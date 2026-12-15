@@ -554,8 +554,12 @@ struct Ui_PlayCameraVideo {
 // ============================================================
 class PlayCameraVideo : public QDialog {
 public:
-    uint8_t pad0[0x14];
-    Ui_PlayCameraVideo *ui; // +0x18
+    // m_filePath +0x14 (ctor @0x179890 arg QString rep store; canonical
+    // include/classes/PlayCameraVideo.h) precedes ui* +0x18; stub
+    // QDialog head is 0x10 so pad brings m_filePath to +0x14.
+    uint8_t pad0[0x14 - sizeof(QDialog)];
+    QString m_filePath;           // +0x14 (ctor @0x179890)
+    Ui_PlayCameraVideo *ui;       // +0x18 (ctor @0x1798ac)
 
     void sig_copyFinished();
     void sig_copyFail();

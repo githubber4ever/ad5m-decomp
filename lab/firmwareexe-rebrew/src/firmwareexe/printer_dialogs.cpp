@@ -95,6 +95,7 @@
 #include <QtGui/QWidget>
 #include <QtGui/QDialog>
 #include <QtGui/QPushButton>
+#include <QtGui/QToolButton>
 #include <QtGui/QLabel>
 #include <QtCore/QDebug>
 enum APIType { APIType_0 = 0, APIType_1 = 1, APIType_5 = 5 };
@@ -894,21 +895,26 @@ void GuiderLevelPrint::on_drop_clicked()
 // ff_batch9_qwidget_thunks.cpp), not QWidget.
 enum Icon_Type { Icon_Type_0 = 0, Icon_Type_1 = 1, Icon_Type_2 = 2, Icon_Type_3 = 3 };
 
+// Canonical Ui head (setupUi @0x235b58 stores widget/title/label/
+// icon/close/next at +0x00/+0x04/+0x08/+0x0c/+0x10/+0x14; ctor PLTs
+// type close/next as QToolButton -- include/classes/
+// CompletePrintDialog.h). Spelled once here (stub branch); the
+// tail real-Qt block reuses it instead of a second definition.
+class Ui_CompletePrintDialog {
+public:
+    QWidget *widget;       // +0x00 "widget"
+    QLabel *title;         // +0x04 "title"
+    QLabel *label;         // +0x08 "label"
+    QLabel *icon;          // +0x0c "icon"
+    QToolButton *close;    // +0x10 "close"
+    QToolButton *next;     // +0x14 "next"
+};
+
 class CompletePrintDialog : public QDialog {
 public:
     void sig_next();
     void sig_close();
-
-    struct UiView {
-        QWidget *widget;
-        QLabel *title;
-        QLabel *label;
-        QLabel *icon;
-        void *close;
-        void *next;
-    };
-    UiView *ui; // +0x14 (setupUi store @0x235b58; stub-branch
-                // bodies above never touch it, size-neutral there)
+    Ui_CompletePrintDialog *ui; // +0x14 (ctor str [this,#20] @0x2356d2)
 
     void setStateClear();
     void on_close_clicked();
@@ -1219,12 +1225,12 @@ SetFanDialog::~SetFanDialog()
 // Icon_Type and defines the two bodies against that class via
 // the QDialog-derived head: ui is the first derived member in
 // the real-Qt layout (+0x14, include/classes/
-// CompletePrintDialog.h); the stub class has no data members,
-// so the bodies reach ui through a layout-identical view.
-// Ui head per CompletePrintDialog.h (setupUi @0x235b58 stores
-// widget/title/label/icon/close/next at
-// +0x00/+0x04/+0x08/+0x0c/+0x10/+0x14); setLabelText loads icon
-// [ui,#12] and label [ui,#8]. PLT evidence (stock GOT):
+// CompletePrintDialog.h); ui at +0x14 on the stub-section class
+// above (stub bodies never touch it; this block's bodies load
+// icon [ui,#12] / label [ui,#8]). Ui head ::Ui_CompletePrintDialog
+// is spelled once with the stub-section class (void* close/next
+// slots typed QToolButton* per setupUi ctor PLTs + header).
+// PLT evidence (stock GOT):
 // 0x314ac QWidget::move(const QPoint&) on [ui,#8] label with
 // QPoint{8,90}/{8,40} by value, 0x2fce4 QString::fromAscii
 // temp, 0x2fe38 QWidget::setStyleSheet, 0x300f8
@@ -1235,16 +1241,6 @@ SetFanDialog::~SetFanDialog()
 // case3 success @0x2352f2, default (bhi) success @0x235436. Each
 // success block is duplicated in stock (not fallthrough-shared:
 // GCC 4.9 emits 456B/173 insns only with per-case bodies).
-
-class Ui_CompletePrintDialog {
-public:
-    QWidget *widget;
-    QLabel *title;
-    QLabel *label;
-    QLabel *icon;
-    QToolButton *close;
-    QToolButton *next;
-};
 
 // ADDRESS: FIRMWAREEXE 0x002352dc
 // SYMBOL: _ZN19CompletePrintDialog12setLabelTextE9Icon_Type7QString
@@ -1284,7 +1280,7 @@ void CompletePrintDialog::setLabelText(Icon_Type type, QString text)
 CompletePrintDialog::~CompletePrintDialog()
 {
     qCritical() << "../source/dialog/completePrintDialog.cpp" << "~CompletePrintDialog";
-    UiView *oldUi = ui;
+    Ui_CompletePrintDialog *oldUi = ui;
     // instCompletePrintDialog @0x6a24c8; in this TU's layout the
     // ICON_PATH anchor sits 4B below it (stock: movw/movt
     // 0x6a24c4 then str [r3,#4]), unlike the +16 siblings.
