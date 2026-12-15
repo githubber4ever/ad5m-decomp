@@ -70,6 +70,12 @@ public:
     void on_next_clicked();
     void sig_next();
     void sig_close();
+    // Qt4 moc trio (vtable slots 0-2 below; decl-only here, bodies
+    // in moc TUs -- cf. Filament.h/CloudSliceProgressDialog.h).
+    const QMetaObject *metaObject() const;
+    void *qt_metacast(const char *);
+    int qt_metacall(QMetaObject::Call, int, void **);
+    static void qt_static_metacall(QObject *, QMetaObject::Call, int, void **);
     // Attribution (2026-12-14): CompletePrintDialog::* rows are
     // first-party FUNCTION (moc-generated dispatch included), never
     // LIBRARY. Qt 4.8.6 weak/template helpers emitted by includers

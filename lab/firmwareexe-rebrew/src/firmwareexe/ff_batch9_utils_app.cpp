@@ -266,7 +266,9 @@ public:
     // ctor @0x242700 str [this,#20]); spelled void* here only because
     // convertToGrayImage @0x24066c never touches ui and the canonical
     // Ui type needs the full header include path absent in this TU.
-    // Name kept `ui` (not ui_stub) to match canonical header.
+    // Name kept `ui` (not ui_stub) to match canonical header. Offset
+    // pinned below (QWidgetStub head is flat words, so ui is +0x14
+    // by construction; pin fails compile if head layout drifts).
     void *ui; // +0x14 (canonical Ui::GuiderQrencode* in GuiderQrencode.h)
     QImage convertToGrayImage(const QImage &src);
 #if FF_UTILS_QT
@@ -290,6 +292,16 @@ public:
     void createQrencode();
     void changePrinterName();
 };
+
+// Offset pins (ctor/changePrinterName asm: GuiderQrencode ui
+// str [this,#20] @0x242724, QrencodeApp ui ldr [r0,#0x14]
+// @0x1af01c, QWidgetStub data at +0x10): fail compile on head drift.
+// Typedef-char form (TU default cflags lack -std=gnu++11).
+typedef char utils_assert_qwidget_data[(sizeof(QWidgetStub::data) == 4 &&
+    __builtin_offsetof(QWidgetStub, data) == 0x10) ? 1 : -1];
+typedef char utils_assert_guider_ui[( __builtin_offsetof(GuiderQrencode, ui) == 0x14) ? 1 : -1];
+typedef char utils_assert_qrencode_ui[( __builtin_offsetof(QrencodeApp, ui) == 0x14) ? 1 : -1];
+typedef char utils_assert_qrencode_widget[( __builtin_offsetof(Ui_QrencodeApp, qrcodeWidget) == 0x04) ? 1 : -1];
 
 #if !FF_UTILS_QT
 struct QMetaObject {

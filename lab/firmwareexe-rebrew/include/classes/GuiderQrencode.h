@@ -86,6 +86,12 @@ public:
     void on_Next_clicked();
     void on_drop_clicked();
     void on_refresh_clicked();
+    // Qt4 moc trio (vtable slots 0-2 below; decl-only here, bodies
+    // in moc TUs -- cf. Filament.h/CloudSliceProgressDialog.h).
+    const QMetaObject *metaObject() const;
+    void *qt_metacast(const char *);
+    int qt_metacall(QMetaObject::Call, int, void **);
+    static void qt_static_metacall(QObject *, QMetaObject::Call, int, void **);
     // Attribution (2026-12-14): GuiderQrencode::* rows are
     // first-party FUNCTION (moc-generated dispatch included), never
     // LIBRARY. createQrencode @0x241ee4 drives libqrencode 4.0.2

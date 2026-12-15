@@ -10,20 +10,27 @@
 class QLabel;
 class QToolButton;
 class SerialObject;
-namespace Ui {
-// Ui_SetFanDialog (ctor @0x19a9b0 news 32B, movs r0,#32 @0x19a9c6
-// -> str [this,#20] @0x19a9d4; the 20B at @0x19accc in setupUi is a
-// QWidget alloc, not this struct): setupUi @0x19ac20 stores 8 ptr
-// slots +0x00..+0x1c (str [r4,#0] @0x19ace8 .. str [r4,#28] @0x19b1c0).
-// All slots objdump-verified 2026-12-14 (per-slot str + setObjectName
-// .rodata VA + PLT ctor): +0x00 "onePagewidget" QWidget (@0x19ace8,
-// @0x3a6278), +0x04 "labelChamberFan" QLabel (@0x3b3774), +0x08
-// "chamberFan" QLabel (@0x39e884), +0x0c "chamberInc" QToolButton
-// (@0x3b3768), +0x10 "clearFan" QLabel (@0x3bcc34), +0x14
-// "clearFanSwitch" QToolButton (@0x3bcc84), +0x18 "chamberDec"
-// QToolButton (@0x3b375c), +0x1c "toolButton" QToolButton (@0x3b0674);
-// sizeof(Ui::SetFanDialog)==0x20.
-struct SetFanDialog {
+// Stock Ui type is the global class ::Ui_SetFanDialog, not Ui:::
+// _ZN15Ui_SetFanDialog7setupUiEP7QDialog @0x19ac20 WEAK (nm-verified);
+// Ui::SetFanDialog would mangle setupUi as _ZN2Ui12SetFanDialog...
+// with no binary evidence. Layout per setupUi @0x19ac20 (ctor
+// @0x19a9b0 news 32B, movs r0,#32 @0x19a9c6 -> str [this,#20]
+// @0x19a9d4; the 20B at @0x19accc in setupUi is a QWidget alloc, not
+// this struct): 8 ptr slots +0x00..+0x1c (str [r4,#0] @0x19ace8 ..
+// str [r4,#28] @0x19b1c0). All slots objdump-verified 2026-12-14
+// (per-slot str + setObjectName .rodata VA + PLT ctor): +0x00
+// "onePagewidget" QWidget (@0x19ace8, @0x3a6278), +0x04
+// "labelChamberFan" QLabel (@0x3b3774), +0x08 "chamberFan" QLabel
+// (@0x39e884), +0x0c "chamberInc" QToolButton (@0x3b3768), +0x10
+// "clearFan" QLabel (@0x3bcc34), +0x14 "clearFanSwitch" QToolButton
+// (@0x3bcc84), +0x18 "chamberDec" QToolButton (@0x3b375c), +0x1c
+// "toolButton" QToolButton (@0x3b0674); sizeof(::Ui_SetFanDialog)
+// ==0x20. setupUi decl mangles to the stock WEAK symbol; sibling
+// TUs spelling Ui::SetFanDialog keep that name locally (moc TU
+// offsets unchanged, all 4B ptrs) -- this header is canonical for
+// the mangling.
+class Ui_SetFanDialog {
+public:
     QWidget *onePagewidget;      // +0x00 "onePagewidget" (QWidgetC1)
     QLabel *labelChamberFan;     // +0x04 "labelChamberFan" (QLabelC1)
     QLabel *chamberFan;          // +0x08 "chamberFan" (QLabelC1)
@@ -32,7 +39,10 @@ struct SetFanDialog {
     QToolButton *clearFanSwitch; // +0x14 "clearFanSwitch" (QToolButtonC1)
     QToolButton *chamberDec;     // +0x18 "chamberDec" (QToolButtonC1)
     QToolButton *toolButton;     // +0x1c "toolButton" (QToolButtonC1)
+    void setupUi(QDialog *);
 };
+namespace Ui {
+typedef ::Ui_SetFanDialog SetFanDialog;
 } // namespace Ui
 
 // Auto-scaffolded from ELF RTTI (_ZTI @ 0x003e1b08) & vtable (_ZTV @ 0x003e1b18)
@@ -57,7 +67,7 @@ public:
     // float alignment; m_chamberSpeed float +0x1c (on_chamberDec
     // @0x19a3d8 ldr/str [r5,#28]); m_serial SerialObject* +0x20
     // (ff_batch11_dialogs.cpp / ff_batch9_moc10.cpp canonical).
-    Ui::SetFanDialog *ui;          // +0x14
+    ::Ui_SetFanDialog *ui;         // +0x14 (stock ::Ui_SetFanDialog, see above)
     uint8_t pad_18[0x1c - 0x18];    // +0x18 (strb 0 only; name unattested)
     float m_chamberSpeed;          // +0x1c
     SerialObject *m_serial;        // +0x20
@@ -68,6 +78,12 @@ public:
     void on_clearFanSwitch_clicked();
     void on_toolButton_clicked();
     void initWidget(); // _ZN12SetFanDialog10initWidgetEv @0x19a3d0 (2B, flashforge_ui.cpp)
+    // Qt4 moc trio (vtable slots 0-2 below; decl-only here, bodies
+    // in moc TUs -- cf. Filament.h/CloudSliceProgressDialog.h).
+    const QMetaObject *metaObject() const;
+    void *qt_metacast(const char *);
+    int qt_metacall(QMetaObject::Call, int, void **);
+    static void qt_static_metacall(QObject *, QMetaObject::Call, int, void **);
     // Attribution (2026-12-14): SetFanDialog::* rows are first-party
     // FUNCTION (moc-generated dispatch included), never LIBRARY.
     // initWidget @0x19a3d0 above is declared here (was only in the
@@ -192,7 +208,7 @@ typedef char setfandialog_assert_qdialog_end[(sizeof(QDialog) == 0x14) ? 1 : -1]
 typedef char setfandialog_assert_ui[( __builtin_offsetof(SetFanDialog, ui) == 0x14) ? 1 : -1];
 typedef char setfandialog_assert_m_chamberSpeed[( __builtin_offsetof(SetFanDialog, m_chamberSpeed) == 0x1c) ? 1 : -1];
 typedef char setfandialog_assert_m_serial[( __builtin_offsetof(SetFanDialog, m_serial) == 0x20) ? 1 : -1];
-typedef char setfandialog_assert_ui_size[(sizeof(Ui::SetFanDialog) == 0x20) ? 1 : -1];
+typedef char setfandialog_assert_ui_size[(sizeof(::Ui_SetFanDialog) == 0x20) ? 1 : -1];
 typedef char setfandialog_assert_size[(sizeof(SetFanDialog) == 0x24) ? 1 : -1];
 #pragma GCC diagnostic pop
 #endif
