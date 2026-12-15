@@ -122,6 +122,17 @@ public:
     void on_unload_clicked();
     void on_clear_clicked();
     static void qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a);
+    // Declared before qt_metacall (moc order, as in
+    // moc_meta_object.cpp where metaObject is defined): metaObject
+    // is the key function, so this TU emits no _ZTV8Filament.
+    // Defining qt_metacall here without it made this TU the
+    // key-function TU: GCC emitted a truncated 20B _ZTV8Filament
+    // (offset+TI+3 slots, .rodata) here vs stock 264B OBJECT
+    // .rodata @0x3d6108 (2 header words + 64 slots; QWidget/
+    // QDialog slots precede D1/D0 @0x8b495/0x8b63d), colliding
+    // with the canonical vtable from moc_meta_object.cpp at link.
+    // Declared-only here; body stays in moc_meta_object.cpp.
+    virtual const QMetaObject *metaObject() const;
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 // ADDRESS: FIRMWAREEXE 0x00268194
