@@ -90,20 +90,16 @@ public:
         // newValue != 0 (qatomic_armv6.h:113-149 ldrex/add|sub/strex
         // loop: ref() !=0, deref() !=0), so ~QString's
         // `if (!d->ref.deref()) free(d)` (qstring.h:880) frees only
-        // when the count reaches 0. This stub uses the upstream
-        // asm verbatim (qatomic_armv6.h ref/deref): __atomic
-        // relaxed instead emits narrow subs/adds+cmp, stock is
-        // wide sub.w/add.w+teq, so the asm is required for the
-        // orphan rows' encodings (verified 2026-12-15).
+        // when the count reaches 0. This stub spells the upstream
+        // ldrex/strex loop with __atomic fetch-op builtins (zero
+        // inline asm; relaxed emits the same loop with no dmb).
+        // The orphan rows stay SIZE_MISMATCH either way (see
+        // ~QString below), so no inline asm is warranted here.
         __attribute__((always_inline)) inline bool deref() {
-            register int newValue; register int result;
-            asm volatile("0:\n ldrex %[newValue], [%[_q_value]]\n sub %[newValue], %[newValue], #1\n strex %[result], %[newValue], [%[_q_value]]\n teq %[result], #0\n bne 0b\n" : [newValue] "=&r" (newValue), [result] "=&r" (result), "+m" (ref) : [_q_value] "r" (&ref) : "cc", "memory");
-            return newValue != 0;
+            return __atomic_sub_fetch(&ref, 1, __ATOMIC_RELAXED) != 0;
         }
         inline void ref_atomic() {
-            register int newValue; register int result;
-            asm volatile("0:\n ldrex %[newValue], [%[_q_value]]\n add %[newValue], %[newValue], #1\n strex %[result], %[newValue], [%[_q_value]]\n teq %[result], #0\n bne 0b\n" : [newValue] "=&r" (newValue), [result] "=&r" (result), "+m" (ref) : [_q_value] "r" (&ref) : "cc", "memory");
-            (void)newValue;
+            (void)__atomic_add_fetch(&ref, 1, __ATOMIC_RELAXED);
         }
     };
     static Data shared_null;
@@ -123,8 +119,7 @@ public:
     // but calls them out-of-line in EH landings, a split no
     // single inline spelling reproduces at budget=9 (plain
     // inline ~QString calls it in the mainline; always_inline
-    // inlines it in EH too; Qt asm deref loops match the wide
-    // sub.w/add.w/teq.w encodings but EH still inlines).
+    // inlines it in EH too).
     // --param max-inline-insns-single=12 inlines the
     // std::string _M_dispose in initLogConfig's mainline
     // (248 vs 222B, EH still .part.0) but regresses sibling
