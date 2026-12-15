@@ -68,30 +68,17 @@ class QDialog : public QWidget {
 // consolidate --rebrew-toml rebrew-functions.toml` still plans
 // every cluster here to a class-owned target outside this lane
 // (filament/moreInfo/selectDialog/progressdialog/delayDialog/
-// resumeDialog/... .cpp, none writable here) and `source rehome`
-// still refuses C++ methods ("does not define
-// DelayDialog::setLabelText" on its own home file), `source
-// binding rebind` still refuses .cpp replacements ("outside the
-// target/shared source discovery roots"), so no VA moves, no new
-// file, no toml write is possible in this scope; `rebrew test
+// resumeDialog/... .cpp, none writable here), so no VA moves
+// and no new file are taken; `rebrew test
 // src/firmwareexe/ff_batch7_ui.cpp --no-promote` re-confirms
-// 52/52 anchored bodies (50 bound, 296B + 2 setValue 82B each)
-// with zero duplicate VAs.
-// Attribution: first-party UI slots (not library rows). 50 of 52
+// 52/52 anchored bodies with zero duplicate VAs.
+// Attribution: first-party UI slots (not library rows). All 52
 // anchored bodies are kind="FUNCTION" bound to this file in
-// rebrew-functions.toml (48 RELOC + 2 EXACT, 296B);
+// rebrew-functions.toml (48 RELOC + 2 EXACT, 296B, plus
 // ProgressDialog::setValue @0x000d2a5c and
-// RecoveryProgressDialog::setValue @0x00253040 (82B RELOC each,
-// byte-identical bodies, shared progressPercent helper above)
-// are anchored here and RELOC-verified by `rebrew test` on this
-// file, but remain verification-only rows in
-// rebrew-functions.toml (no file=/kind=/symbol= binding yet):
-// `rebrew test` without --no-promote refreshes their verification
-// hashes without binding them, and `rebrew source rehome` refuses
-// them (no function row); `rebrew source binding rebind` refuses
-// a .cpp replacement because rebrew-project.toml sets no
-// source_ext (defaults .c, so discovery misses .cpp) -- fixing
-// that toml is outside this TU's writable scope; do not retag
+// RecoveryProgressDialog::setValue @0x00253040, 82B RELOC each,
+// byte-identical bodies, shared progressPercent helper above),
+// bound via `rebrew source register` on this file -- do not retag
 // as LIBRARY --
 // symbols _ZN14ProgressDialog8setValueEi /
 // _ZN22RecoveryProgressDialog8setValueEi are first-party

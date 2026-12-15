@@ -22011,7 +22011,7 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x001e8204".verification]
-source_hash = "6bd5405e7ed26bcfe8c68d2fbe7c4997617f0ef2c56872f43c0fec294fdf08f8"
+source_hash = "ce20c87671789ee0a781bd22fc7f6beccfd8e3e8536bcac9080387eac091f7a9"
 reference_hash = "5b27ebb2cb0948be004d5b53c29c6fcb6d8f3106b98e33393f37c308befcfe05"
 reference_size = "36"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -22022,7 +22022,7 @@ module = "FIRMWAREEXE"
 va = "0x1e8204"
 context_hash = ""
 defines = "(none)"
-input_hash = "4cbec8c5a4b5f3d5c69907609ecf46cda0c15761cb52e3c60d2d310910d27dc6"
+input_hash = "7e9542eeaf74ccfad02117b4bb179f2c21bc10208f4217172a66f35cbdd6b000"
 aligned_pairs = 5
 target_instructions = 11
 candidate_instructions = 11
@@ -22030,7 +22030,7 @@ hunks = 4
 similarity = 45.454545
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:29:19+00:00"
+measured_at = "2026-12-15T06:44:03+00:00"
 ["FIRMWAREEXE.0x001e8228"]
 size = 68
 file = "src/firmwareexe/orca_server.cpp"
@@ -22043,7 +22043,7 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x001e8228".verification]
-source_hash = "6bd5405e7ed26bcfe8c68d2fbe7c4997617f0ef2c56872f43c0fec294fdf08f8"
+source_hash = "ce20c87671789ee0a781bd22fc7f6beccfd8e3e8536bcac9080387eac091f7a9"
 reference_hash = "aa240fa5aa415b2a450093560fe9d2fff9bcd1532d3d1b7836c7338c35e097c5"
 reference_size = "68"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -22054,7 +22054,7 @@ module = "FIRMWAREEXE"
 va = "0x1e8228"
 context_hash = ""
 defines = "(none)"
-input_hash = "73a37247e13b3a012c135b40daf9b68f01ea139f8715577d5dd02b9143d897ee"
+input_hash = "949af4c147ace033a8d756b61e62cc3409cd56a57eff9adc739ab3b59da3ce5e"
 aligned_pairs = 18
 target_instructions = 23
 candidate_instructions = 23
@@ -22062,7 +22062,7 @@ hunks = 4
 similarity = 78.260869
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:29:19+00:00"
+measured_at = "2026-12-15T06:44:03+00:00"
 ["FIRMWAREEXE.0x001e8298"]
 size = 30
 file = "src/firmwareexe/orca_server.cpp"
@@ -22075,7 +22075,7 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x001e8298".verification]
-source_hash = "6bd5405e7ed26bcfe8c68d2fbe7c4997617f0ef2c56872f43c0fec294fdf08f8"
+source_hash = "ce20c87671789ee0a781bd22fc7f6beccfd8e3e8536bcac9080387eac091f7a9"
 reference_hash = "1b2d24f6c76634ee695980e88f0acaac6a09faf6bab1763109db4c9e7973da68"
 reference_size = "30"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -22086,7 +22086,7 @@ module = "FIRMWAREEXE"
 va = "0x1e8298"
 context_hash = ""
 defines = "(none)"
-input_hash = "d5eacdcca234c418a5d7c5b4426994128161024e7d2bb838da664e0a335ce6d8"
+input_hash = "8bad952915a156c681e791542a4a486ca81813b45f59b3764670105c71cbe9cd"
 aligned_pairs = 10
 target_instructions = 10
 candidate_instructions = 10
@@ -22094,7 +22094,7 @@ hunks = 0
 similarity = 100.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:29:19+00:00"
+measured_at = "2026-12-15T06:44:03+00:00"
 ["FIRMWAREEXE.0x001e82b8"]
 size = 32
 file = "src/firmwareexe/orca_server.cpp"
@@ -22107,7 +22107,7 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x001e82b8".verification]
-source_hash = "6bd5405e7ed26bcfe8c68d2fbe7c4997617f0ef2c56872f43c0fec294fdf08f8"
+source_hash = "ce20c87671789ee0a781bd22fc7f6beccfd8e3e8536bcac9080387eac091f7a9"
 reference_hash = "377b33aaeb4f5802f1424c3215458514fcc92fda42edb8c15e300b08208d4351"
 reference_size = "32"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -22118,7 +22118,7 @@ module = "FIRMWAREEXE"
 va = "0x1e82b8"
 context_hash = ""
 defines = "(none)"
-input_hash = "d714562c9566372ff8f9a650951eec58baa76bd119d244f95480e0dc7d20e67a"
+input_hash = "d580d68bc5c6b032cfa18074e8fac14d52629c6b90b62d2ebcbd7443c409f0d5"
 aligned_pairs = 11
 target_instructions = 11
 candidate_instructions = 11
@@ -22126,7 +22126,7 @@ hunks = 0
 similarity = 100.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:29:19+00:00"
+measured_at = "2026-12-15T06:44:03+00:00"
 ["FIRMWAREEXE.0x00270378"]
 size = 20
 file = "src/firmwareexe/orca_server.cpp"
@@ -22139,7 +22139,7 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x00270378".verification]
-source_hash = "6bd5405e7ed26bcfe8c68d2fbe7c4997617f0ef2c56872f43c0fec294fdf08f8"
+source_hash = "ce20c87671789ee0a781bd22fc7f6beccfd8e3e8536bcac9080387eac091f7a9"
 reference_hash = "2c4ed00b960ab56d93b5362a9073bada6d2e78d777f4ae79e09e2ff52c0cedec"
 reference_size = "20"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -22150,7 +22150,7 @@ module = "FIRMWAREEXE"
 va = "0x270378"
 context_hash = ""
 defines = "(none)"
-input_hash = "d6ef2e25f389efb0694895d980f1900d7ef92df22d59d6297598d07898485278"
+input_hash = "ff112ed4446eee9e400b70eccdb9c6cb414b2280213cb1c5a9516320aa197da1"
 aligned_pairs = 6
 target_instructions = 8
 candidate_instructions = 8
@@ -22158,7 +22158,7 @@ hunks = 1
 similarity = 75.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:29:19+00:00"
+measured_at = "2026-12-15T06:44:03+00:00"
 ["FIRMWAREEXE.0x002703d4"]
 size = 30
 file = "src/firmwareexe/orca_server.cpp"
@@ -22171,7 +22171,7 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x002703d4".verification]
-source_hash = "6bd5405e7ed26bcfe8c68d2fbe7c4997617f0ef2c56872f43c0fec294fdf08f8"
+source_hash = "ce20c87671789ee0a781bd22fc7f6beccfd8e3e8536bcac9080387eac091f7a9"
 reference_hash = "d4588f21adb60f1505f3906ab713c76967a7f7a93bfd4c4f12d75f38a27ea172"
 reference_size = "30"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -22182,7 +22182,7 @@ module = "FIRMWAREEXE"
 va = "0x2703d4"
 context_hash = ""
 defines = "(none)"
-input_hash = "22cfa28f70628a0bcf898f33009756e8b8fbd04df22d574ea7e279ea28ca8955"
+input_hash = "28f001f867e4ac313a4e58271d02fcdc23e9354657173c79bc099bd31fd61ec0"
 aligned_pairs = 9
 target_instructions = 12
 candidate_instructions = 12
@@ -22190,7 +22190,7 @@ hunks = 3
 similarity = 75.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:29:19+00:00"
+measured_at = "2026-12-15T06:44:03+00:00"
 ["FIRMWAREEXE.0x002703f4"]
 size = 30
 file = "src/firmwareexe/orca_server.cpp"
@@ -22203,7 +22203,7 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x002703f4".verification]
-source_hash = "6bd5405e7ed26bcfe8c68d2fbe7c4997617f0ef2c56872f43c0fec294fdf08f8"
+source_hash = "ce20c87671789ee0a781bd22fc7f6beccfd8e3e8536bcac9080387eac091f7a9"
 reference_hash = "3e8eee2f1a4558688b1d4b111109374f187890fd26ca206593e3b18f9bbc1651"
 reference_size = "30"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -22214,7 +22214,7 @@ module = "FIRMWAREEXE"
 va = "0x2703f4"
 context_hash = ""
 defines = "(none)"
-input_hash = "9b179807dcff903262193e02f398ebfdcb7a61c7aa765e2767383f7b50f518c9"
+input_hash = "18e9b94da109d5fd04949c2d950be0ce036cdf1e9562320853d19d66422c86ce"
 aligned_pairs = 9
 target_instructions = 12
 candidate_instructions = 12
@@ -22222,7 +22222,7 @@ hunks = 2
 similarity = 75.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:29:19+00:00"
+measured_at = "2026-12-15T06:44:03+00:00"
 ["FIRMWAREEXE.0x00270414"]
 size = 16
 file = "src/firmwareexe/orca_server.cpp"
@@ -22235,7 +22235,7 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x00270414".verification]
-source_hash = "6bd5405e7ed26bcfe8c68d2fbe7c4997617f0ef2c56872f43c0fec294fdf08f8"
+source_hash = "ce20c87671789ee0a781bd22fc7f6beccfd8e3e8536bcac9080387eac091f7a9"
 reference_hash = "14b1d376aeb943d70aada080d4f96441eac3f81fe80ec39ce1595562199eaa6e"
 reference_size = "16"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -22246,7 +22246,7 @@ module = "FIRMWAREEXE"
 va = "0x270414"
 context_hash = ""
 defines = "(none)"
-input_hash = "a0fb727a30f2e403e2ed3ada5f2629a5bd91f1721fed4c125ffd2a68655a1d48"
+input_hash = "9df4c6734681801f932963c6a50785367195d47bc573eba243848fe7d3999c6f"
 aligned_pairs = 2
 target_instructions = 5
 candidate_instructions = 5
@@ -22254,7 +22254,7 @@ hunks = 3
 similarity = 40.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:29:19+00:00"
+measured_at = "2026-12-15T06:44:03+00:00"
 ["FIRMWAREEXE.0x00270424"]
 size = 30
 file = "src/firmwareexe/orca_server.cpp"
@@ -22267,7 +22267,7 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x00270424".verification]
-source_hash = "6bd5405e7ed26bcfe8c68d2fbe7c4997617f0ef2c56872f43c0fec294fdf08f8"
+source_hash = "ce20c87671789ee0a781bd22fc7f6beccfd8e3e8536bcac9080387eac091f7a9"
 reference_hash = "2c0c31b2c7aaf6b7b369339e2450bd4b733589c909470f47b8bd24e1a498a1e4"
 reference_size = "30"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -22278,7 +22278,7 @@ module = "FIRMWAREEXE"
 va = "0x270424"
 context_hash = ""
 defines = "(none)"
-input_hash = "945fd1bb8ba3de10c2c0afd758d084b23514d6ee7a327f8721f7f2e31bc757ac"
+input_hash = "9aed9e6d4e0415306cc3900544e89ba3a2be2fb2258a9181898bb80956c61088"
 aligned_pairs = 9
 target_instructions = 12
 candidate_instructions = 12
@@ -22286,7 +22286,7 @@ hunks = 2
 similarity = 75.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:29:19+00:00"
+measured_at = "2026-12-15T06:44:03+00:00"
 ["FIRMWAREEXE.0x00270444"]
 size = 32
 file = "src/firmwareexe/orca_server.cpp"
@@ -22299,7 +22299,7 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x00270444".verification]
-source_hash = "6bd5405e7ed26bcfe8c68d2fbe7c4997617f0ef2c56872f43c0fec294fdf08f8"
+source_hash = "ce20c87671789ee0a781bd22fc7f6beccfd8e3e8536bcac9080387eac091f7a9"
 reference_hash = "6b4e92036ba7f4eac239044f206387bd9413b5bc8d52136b2313ab88f81d4646"
 reference_size = "32"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -22310,7 +22310,7 @@ module = "FIRMWAREEXE"
 va = "0x270444"
 context_hash = ""
 defines = "(none)"
-input_hash = "bd77f2eca37376994474c1ed2504732b487a7cef34e739c7303144a7b365b974"
+input_hash = "d37a592509f76716cfb950c86d9fa53dd172a13b118c7be274e9dc38b2d017cc"
 aligned_pairs = 10
 target_instructions = 13
 candidate_instructions = 13
@@ -22318,7 +22318,7 @@ hunks = 2
 similarity = 76.923076
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:29:19+00:00"
+measured_at = "2026-12-15T06:44:03+00:00"
 ["FIRMWAREEXE.0x00270464"]
 size = 30
 file = "src/firmwareexe/orca_server.cpp"
@@ -22331,7 +22331,7 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x00270464".verification]
-source_hash = "6bd5405e7ed26bcfe8c68d2fbe7c4997617f0ef2c56872f43c0fec294fdf08f8"
+source_hash = "ce20c87671789ee0a781bd22fc7f6beccfd8e3e8536bcac9080387eac091f7a9"
 reference_hash = "4cabb9eb7fae301f0870e754ed6f7f0f0001abe7307d646ecef3555951ad000c"
 reference_size = "30"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -22342,7 +22342,7 @@ module = "FIRMWAREEXE"
 va = "0x270464"
 context_hash = ""
 defines = "(none)"
-input_hash = "6fef0a4aafe991faf4ff23a8df43e43bb058043c47a6e00d78b2728269c24bb8"
+input_hash = "fc9e68d3c3c15c7d7a7e080dd146ef784ddf1b0eed1140f10c11ff275eab5a85"
 aligned_pairs = 9
 target_instructions = 12
 candidate_instructions = 12
@@ -22350,7 +22350,7 @@ hunks = 2
 similarity = 75.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:29:19+00:00"
+measured_at = "2026-12-15T06:44:03+00:00"
 ["FIRMWAREEXE.0x00270484"]
 size = 30
 file = "src/firmwareexe/orca_server.cpp"
@@ -22363,7 +22363,7 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x00270484".verification]
-source_hash = "6bd5405e7ed26bcfe8c68d2fbe7c4997617f0ef2c56872f43c0fec294fdf08f8"
+source_hash = "ce20c87671789ee0a781bd22fc7f6beccfd8e3e8536bcac9080387eac091f7a9"
 reference_hash = "c059c15a1b4ed3597715dd779ec940d5f2a2968126342764768746dc672b921d"
 reference_size = "30"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -22374,7 +22374,7 @@ module = "FIRMWAREEXE"
 va = "0x270484"
 context_hash = ""
 defines = "(none)"
-input_hash = "95eba21ff4c50aa451e8a1fc1e7bff46b277c1db3e3b81182c3a2f86fcb95546"
+input_hash = "885eccffbaab6f2fc31aae29cf71c95a15802728029ccca507867717c3bf74ed"
 aligned_pairs = 9
 target_instructions = 12
 candidate_instructions = 12
@@ -22382,7 +22382,7 @@ hunks = 2
 similarity = 75.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:29:19+00:00"
+measured_at = "2026-12-15T06:44:03+00:00"
 ["FIRMWAREEXE.0x002704a4"]
 size = 30
 file = "src/firmwareexe/orca_server.cpp"
@@ -22395,7 +22395,7 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x002704a4".verification]
-source_hash = "6bd5405e7ed26bcfe8c68d2fbe7c4997617f0ef2c56872f43c0fec294fdf08f8"
+source_hash = "ce20c87671789ee0a781bd22fc7f6beccfd8e3e8536bcac9080387eac091f7a9"
 reference_hash = "34f987267f6065429b543f787d99a5f042d79276ff8e48816a0b0cd07ed74478"
 reference_size = "30"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -22406,7 +22406,7 @@ module = "FIRMWAREEXE"
 va = "0x2704a4"
 context_hash = ""
 defines = "(none)"
-input_hash = "796eddb9d4fcb7e261fcc266e8426ff66de65e6a989b6e409f5b98759922dec4"
+input_hash = "52ed4e72d997d3f2d8fab16dfd1ead6de93a59da2b676e7d9b77c25aef9d55fe"
 aligned_pairs = 9
 target_instructions = 12
 candidate_instructions = 12
@@ -22414,7 +22414,7 @@ hunks = 2
 similarity = 75.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:29:19+00:00"
+measured_at = "2026-12-15T06:44:03+00:00"
 ["FIRMWAREEXE.0x002704c4"]
 size = 32
 file = "src/firmwareexe/orca_server.cpp"
@@ -22427,7 +22427,7 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x002704c4".verification]
-source_hash = "6bd5405e7ed26bcfe8c68d2fbe7c4997617f0ef2c56872f43c0fec294fdf08f8"
+source_hash = "ce20c87671789ee0a781bd22fc7f6beccfd8e3e8536bcac9080387eac091f7a9"
 reference_hash = "12062353624ba3030fb121afe783ba2e39ac460bb99c53aa6053af12314e61f9"
 reference_size = "32"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -22438,7 +22438,7 @@ module = "FIRMWAREEXE"
 va = "0x2704c4"
 context_hash = ""
 defines = "(none)"
-input_hash = "67cb1d2c986235996076fc8bde6dcf669c360c1eda7b6f48ead941cda716cb16"
+input_hash = "45b8e17db8a0faa6d09da196c9c652bb0a73e40a50a147626d6160e475e5560e"
 aligned_pairs = 10
 target_instructions = 13
 candidate_instructions = 13
@@ -22446,7 +22446,7 @@ hunks = 2
 similarity = 76.923076
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:29:19+00:00"
+measured_at = "2026-12-15T06:44:03+00:00"
 ["FIRMWAREEXE.0x002704e4"]
 size = 36
 file = "src/firmwareexe/orca_server.cpp"
@@ -22459,7 +22459,7 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x002704e4".verification]
-source_hash = "6bd5405e7ed26bcfe8c68d2fbe7c4997617f0ef2c56872f43c0fec294fdf08f8"
+source_hash = "ce20c87671789ee0a781bd22fc7f6beccfd8e3e8536bcac9080387eac091f7a9"
 reference_hash = "b79dd89340c8ccaf1b43b0a6f0ad6ff4fef1c78c4e557c7821640603bb65adbf"
 reference_size = "36"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -22470,7 +22470,7 @@ module = "FIRMWAREEXE"
 va = "0x2704e4"
 context_hash = ""
 defines = "(none)"
-input_hash = "9f26054d78ec0c5a01e6c4d1d17fc80608a4d785fb9f95ef48e133e64070cea0"
+input_hash = "9eaab35d41232c37d31ed0472c15ad397572203f0ac1695d8fa2c54d6ecfba7f"
 aligned_pairs = 12
 target_instructions = 15
 candidate_instructions = 15
@@ -22478,7 +22478,7 @@ hunks = 2
 similarity = 80.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:29:19+00:00"
+measured_at = "2026-12-15T06:44:03+00:00"
 ["FIRMWAREEXE.0x00270508"]
 size = 32
 file = "src/firmwareexe/orca_server.cpp"
@@ -22491,7 +22491,7 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x00270508".verification]
-source_hash = "6bd5405e7ed26bcfe8c68d2fbe7c4997617f0ef2c56872f43c0fec294fdf08f8"
+source_hash = "ce20c87671789ee0a781bd22fc7f6beccfd8e3e8536bcac9080387eac091f7a9"
 reference_hash = "c834d44f3ad5891a8291b775ec127ee4000476992697f76b501b4630550f587a"
 reference_size = "32"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -22502,7 +22502,7 @@ module = "FIRMWAREEXE"
 va = "0x270508"
 context_hash = ""
 defines = "(none)"
-input_hash = "5947dc40993743f0cae0f7ce3c2065b6bb36bdafb96c998388a6130149435e6b"
+input_hash = "cc5198beb6bb042a6a74b51ca387907e6c53a46bdf712b305d04404e5eba63a6"
 aligned_pairs = 10
 target_instructions = 13
 candidate_instructions = 13
@@ -22510,7 +22510,7 @@ hunks = 2
 similarity = 76.923076
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:29:19+00:00"
+measured_at = "2026-12-15T06:44:03+00:00"
 ["FIRMWAREEXE.0x00270528"]
 size = 54
 file = "src/firmwareexe/orca_server.cpp"
@@ -22523,7 +22523,7 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x00270528".verification]
-source_hash = "6bd5405e7ed26bcfe8c68d2fbe7c4997617f0ef2c56872f43c0fec294fdf08f8"
+source_hash = "ce20c87671789ee0a781bd22fc7f6beccfd8e3e8536bcac9080387eac091f7a9"
 reference_hash = "6cbe58bd5004ca1c5f49be3cbaf95ea8002de12a493b0d706da5261ab3901789"
 reference_size = "54"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -22534,7 +22534,7 @@ module = "FIRMWAREEXE"
 va = "0x270528"
 context_hash = ""
 defines = "(none)"
-input_hash = "c48f9768c37176c6bdb9c6c07149500ac389d6f6ab96bf167b66d2d7fc664b29"
+input_hash = "effbaf8d2ed8312e498610d3b2986743a0b5d03010a5b25c570a9ec3b7adbd8f"
 aligned_pairs = 19
 target_instructions = 22
 candidate_instructions = 22
@@ -22542,7 +22542,7 @@ hunks = 3
 similarity = 86.363636
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:29:19+00:00"
+measured_at = "2026-12-15T06:44:03+00:00"
 ["FIRMWAREEXE.0x00270560"]
 size = 32
 file = "src/firmwareexe/orca_server.cpp"
@@ -22555,7 +22555,7 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x00270560".verification]
-source_hash = "6bd5405e7ed26bcfe8c68d2fbe7c4997617f0ef2c56872f43c0fec294fdf08f8"
+source_hash = "ce20c87671789ee0a781bd22fc7f6beccfd8e3e8536bcac9080387eac091f7a9"
 reference_hash = "423a32cff34d752369bcd79dc890b64f51fd7e3f3406c97f484c54252b565e13"
 reference_size = "32"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -22566,7 +22566,7 @@ module = "FIRMWAREEXE"
 va = "0x270560"
 context_hash = ""
 defines = "(none)"
-input_hash = "3b8d73dc611c47a01d9934afeebc1bc0bab19b181e032a724fef071f0e2b5f6c"
+input_hash = "c5b5af12aaf70ef455e1a94e8001ffb27d140646e609821c1b1bc060da5879de"
 aligned_pairs = 10
 target_instructions = 13
 candidate_instructions = 13
@@ -22574,7 +22574,7 @@ hunks = 2
 similarity = 76.923076
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:29:19+00:00"
+measured_at = "2026-12-15T06:44:03+00:00"
 ["FIRMWAREEXE.0x00270580"]
 size = 54
 file = "src/firmwareexe/orca_server.cpp"
@@ -22587,7 +22587,7 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x00270580".verification]
-source_hash = "6bd5405e7ed26bcfe8c68d2fbe7c4997617f0ef2c56872f43c0fec294fdf08f8"
+source_hash = "ce20c87671789ee0a781bd22fc7f6beccfd8e3e8536bcac9080387eac091f7a9"
 reference_hash = "9b421c73581128db9779cb9d7b5e560e2b9a54d8a30bbd5e1a9148994c365785"
 reference_size = "54"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -22598,7 +22598,7 @@ module = "FIRMWAREEXE"
 va = "0x270580"
 context_hash = ""
 defines = "(none)"
-input_hash = "310df1dd16d61dba26e4a87e72b3d192141cab573718f3fdddffb89cfd6a274d"
+input_hash = "afaeeecee507e0ba33632ca648c95036e544a7bafb2e2e1f1807055b07a0b31e"
 aligned_pairs = 19
 target_instructions = 22
 candidate_instructions = 22
@@ -22606,7 +22606,7 @@ hunks = 3
 similarity = 86.363636
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:29:19+00:00"
+measured_at = "2026-12-15T06:44:03+00:00"
 ["FIRMWAREEXE.0x002705b8"]
 size = 16
 file = "src/firmwareexe/orca_server.cpp"
@@ -22619,7 +22619,7 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x002705b8".verification]
-source_hash = "6bd5405e7ed26bcfe8c68d2fbe7c4997617f0ef2c56872f43c0fec294fdf08f8"
+source_hash = "ce20c87671789ee0a781bd22fc7f6beccfd8e3e8536bcac9080387eac091f7a9"
 reference_hash = "23286e7e61555c73ab91c3cd64ac892e315dbebff5325b014590467d064685ed"
 reference_size = "16"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -22630,7 +22630,7 @@ module = "FIRMWAREEXE"
 va = "0x2705b8"
 context_hash = ""
 defines = "(none)"
-input_hash = "45528e6d7aa45f16a8426f1beb297f4a407759276936d17ef13ec0bc04a03298"
+input_hash = "ec83c7e997cc8f44da621187a4af84fef3a1ef0fe6b756601e0ce8e886960ac4"
 aligned_pairs = 2
 target_instructions = 5
 candidate_instructions = 5
@@ -22638,7 +22638,7 @@ hunks = 3
 similarity = 40.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:29:19+00:00"
+measured_at = "2026-12-15T06:44:03+00:00"
 ["FIRMWAREEXE.0x002705c8"]
 size = 16
 file = "src/firmwareexe/orca_server.cpp"
@@ -22651,7 +22651,7 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x002705c8".verification]
-source_hash = "6bd5405e7ed26bcfe8c68d2fbe7c4997617f0ef2c56872f43c0fec294fdf08f8"
+source_hash = "ce20c87671789ee0a781bd22fc7f6beccfd8e3e8536bcac9080387eac091f7a9"
 reference_hash = "4b2d59378b67047ad01493aadc26419bb0615d6d7c8793298b9fbb86ed69a9ac"
 reference_size = "16"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -22662,7 +22662,7 @@ module = "FIRMWAREEXE"
 va = "0x2705c8"
 context_hash = ""
 defines = "(none)"
-input_hash = "6aede7dedc12830862d8d6dda9427b8baee16b09034c37ddf9efe12646590ce1"
+input_hash = "b47b1402afd58e14760e36fb6c82c590ee73a368fb8f6f3e97aa42707c9048bc"
 aligned_pairs = 2
 target_instructions = 5
 candidate_instructions = 5
@@ -22670,7 +22670,7 @@ hunks = 3
 similarity = 40.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:29:19+00:00"
+measured_at = "2026-12-15T06:44:03+00:00"
 ["FIRMWAREEXE.0x002705d8"]
 size = 42
 file = "src/firmwareexe/orca_server.cpp"
@@ -22683,7 +22683,7 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x002705d8".verification]
-source_hash = "6bd5405e7ed26bcfe8c68d2fbe7c4997617f0ef2c56872f43c0fec294fdf08f8"
+source_hash = "ce20c87671789ee0a781bd22fc7f6beccfd8e3e8536bcac9080387eac091f7a9"
 reference_hash = "3953e1dad008a232c85496e3c1c2ead61e397a81ceaa17c483dd08caf7b7b4c8"
 reference_size = "42"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -22694,7 +22694,7 @@ module = "FIRMWAREEXE"
 va = "0x2705d8"
 context_hash = ""
 defines = "(none)"
-input_hash = "bbbdb7aee2ea47dce14172c81596afe68eb4c778e09e3fc56bdad2bf5d3ad22d"
+input_hash = "c13a96dbb6a33505184037d0473156d6b53a4192608847a1b72be28f4100c1b8"
 aligned_pairs = 13
 target_instructions = 16
 candidate_instructions = 16
@@ -22702,7 +22702,7 @@ hunks = 2
 similarity = 81.25
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:29:19+00:00"
+measured_at = "2026-12-15T06:44:03+00:00"
 ["FIRMWAREEXE.0x00270604"]
 size = 36
 file = "src/firmwareexe/orca_server.cpp"
@@ -22715,7 +22715,7 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x00270604".verification]
-source_hash = "6bd5405e7ed26bcfe8c68d2fbe7c4997617f0ef2c56872f43c0fec294fdf08f8"
+source_hash = "ce20c87671789ee0a781bd22fc7f6beccfd8e3e8536bcac9080387eac091f7a9"
 reference_hash = "7a33b0d1a718dd359c42a77fb2f85e9f6cacbb4b2b7410f33fb82150c3ef731e"
 reference_size = "36"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -22726,7 +22726,7 @@ module = "FIRMWAREEXE"
 va = "0x270604"
 context_hash = ""
 defines = "(none)"
-input_hash = "246bf2576560b9bf41586bd13fac9eaba43dc70f26f21804bda422e0b581e914"
+input_hash = "93fd4193996b2e5b444d355b2549559197f4ae1a9425c4e75801fd09150de922"
 aligned_pairs = 12
 target_instructions = 15
 candidate_instructions = 15
@@ -22734,7 +22734,7 @@ hunks = 2
 similarity = 80.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:29:19+00:00"
+measured_at = "2026-12-15T06:44:03+00:00"
 ["FIRMWAREEXE.0x00270628"]
 size = 54
 file = "src/firmwareexe/orca_server.cpp"
@@ -22747,7 +22747,7 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x00270628".verification]
-source_hash = "6bd5405e7ed26bcfe8c68d2fbe7c4997617f0ef2c56872f43c0fec294fdf08f8"
+source_hash = "ce20c87671789ee0a781bd22fc7f6beccfd8e3e8536bcac9080387eac091f7a9"
 reference_hash = "484bd14c47a29647f2d6dbef8ae441e80489db535e078b1d8d0073b4fcbc44ef"
 reference_size = "54"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -22758,7 +22758,7 @@ module = "FIRMWAREEXE"
 va = "0x270628"
 context_hash = ""
 defines = "(none)"
-input_hash = "ed81a097a5d7e5c58f67885e4ecb6ca2195a517a7ebbae5aa459d48e2900e740"
+input_hash = "64a50d872d14adabcd838d4cb6206fc1c9ec4527168121ed9c39f6642be6d7da"
 aligned_pairs = 17
 target_instructions = 20
 candidate_instructions = 20
@@ -22766,7 +22766,7 @@ hunks = 2
 similarity = 85.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:29:19+00:00"
+measured_at = "2026-12-15T06:44:03+00:00"
 ["FIRMWAREEXE.0x002714ac"]
 size = 44
 file = "src/firmwareexe/orca_server.cpp"
@@ -22779,7 +22779,7 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x002714ac".verification]
-source_hash = "6bd5405e7ed26bcfe8c68d2fbe7c4997617f0ef2c56872f43c0fec294fdf08f8"
+source_hash = "ce20c87671789ee0a781bd22fc7f6beccfd8e3e8536bcac9080387eac091f7a9"
 reference_hash = "1976a8f8fbdfd78bc254585b55f729ee75f416a24a67923b0dbe38cea10bf09e"
 reference_size = "44"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -22790,7 +22790,7 @@ module = "FIRMWAREEXE"
 va = "0x2714ac"
 context_hash = ""
 defines = "(none)"
-input_hash = "9115f4f4ce22d8d8915d95fd398ba61d18f5d9e20799a8659f116cadf7cab42f"
+input_hash = "8c02c90cc2fddb5948486a08df60c79fbb4cd561e9327bb1d1ad7de3651cc872"
 aligned_pairs = 15
 target_instructions = 19
 candidate_instructions = 19
@@ -22798,7 +22798,7 @@ hunks = 3
 similarity = 78.947368
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:29:19+00:00"
+measured_at = "2026-12-15T06:44:03+00:00"
 ["FIRMWAREEXE.0x002714d8"]
 size = 48
 file = "src/firmwareexe/orca_server.cpp"
@@ -22811,7 +22811,7 @@ updated_by = "verify"
 updated_at = "2026-12-12T16:56:48+00:00"
 
 ["FIRMWAREEXE.0x002714d8".verification]
-source_hash = "6bd5405e7ed26bcfe8c68d2fbe7c4997617f0ef2c56872f43c0fec294fdf08f8"
+source_hash = "ce20c87671789ee0a781bd22fc7f6beccfd8e3e8536bcac9080387eac091f7a9"
 reference_hash = "32f131a63343780e275285edcd3254d9243c8e41ab3cf23b6ae5c488ff26a30a"
 reference_size = "48"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -22822,7 +22822,7 @@ module = "FIRMWAREEXE"
 va = "0x2714d8"
 context_hash = ""
 defines = "(none)"
-input_hash = "ab58cf0d4f2a12c2be60b41048f5dd4a6ef899318680d79f5ac3d60547ddcb5b"
+input_hash = "f6c77e514f2b54dbf02043cfee16c557c66fad8c7f1952e600ae7095a4f7a9f0"
 aligned_pairs = 21
 target_instructions = 22
 candidate_instructions = 22
@@ -22830,7 +22830,7 @@ hunks = 1
 similarity = 95.454545
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:29:19+00:00"
+measured_at = "2026-12-15T06:44:03+00:00"
 ["FIRMWAREEXE.0x0015ef00"]
 size = 30
 file = "src/firmwareexe/polar_flash_client.cpp"
@@ -53730,7 +53730,7 @@ status = "RELOC"
 similarity = 0.0
 
 ["FIRMWAREEXE.0x0008b9f0".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "3e92fdfd8f801c92dfff274f5bc669ace27bab5e473296221c5a5140073c8c2f"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -53741,7 +53741,7 @@ module = "FIRMWAREEXE"
 va = "0x8b9f0"
 context_hash = ""
 defines = "(none)"
-input_hash = "0aa4f68ff61453caad1c85ea2b20df0c4006d26a72fac23e046c7f20707a2af3"
+input_hash = "44dd87ce5b032816f31b24fa54088df91104a19e50b4b681e0f1ead65adf4713"
 aligned_pairs = 0
 target_instructions = 1
 candidate_instructions = 1
@@ -53749,7 +53749,7 @@ hunks = 1
 similarity = 0.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:33+00:00"
+measured_at = "2026-12-15T06:43:46+00:00"
 ["FIRMWAREEXE.0x0008bd8c"]
 size = 4
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -53760,7 +53760,7 @@ status = "RELOC"
 similarity = 0.0
 
 ["FIRMWAREEXE.0x0008bd8c".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "3e92fdfd8f801c92dfff274f5bc669ace27bab5e473296221c5a5140073c8c2f"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -53771,7 +53771,7 @@ module = "FIRMWAREEXE"
 va = "0x8bd8c"
 context_hash = ""
 defines = "(none)"
-input_hash = "1b5645ec72de203bb80ffec57a11c6ed32b0b310b9af8abc788055483b959a30"
+input_hash = "c96134b9d5e4a9e5baa3b7edbe45a95c93bbae37312328080e5674df91f67112"
 aligned_pairs = 0
 target_instructions = 1
 candidate_instructions = 1
@@ -53779,7 +53779,7 @@ hunks = 1
 similarity = 0.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:33+00:00"
+measured_at = "2026-12-15T06:43:46+00:00"
 ["FIRMWAREEXE.0x0008c3b8"]
 size = 4
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -53790,7 +53790,7 @@ status = "RELOC"
 similarity = 0.0
 
 ["FIRMWAREEXE.0x0008c3b8".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "a7398d9ec1b0e0ff793d6818f459255931205ade59cc9fc68de192335c4f115f"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -53801,7 +53801,7 @@ module = "FIRMWAREEXE"
 va = "0x8c3b8"
 context_hash = ""
 defines = "(none)"
-input_hash = "1089e1f65aa289115acbc8320b7a4217ceb3310ddfbeb301f2c271294c4213cc"
+input_hash = "6cb9eeddded12b942733d3e547951514c69159c51a2ffebe80ddb0544684f309"
 aligned_pairs = 0
 target_instructions = 1
 candidate_instructions = 1
@@ -53809,7 +53809,7 @@ hunks = 1
 similarity = 0.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:33+00:00"
+measured_at = "2026-12-15T06:43:46+00:00"
 ["FIRMWAREEXE.0x0008e3b4"]
 size = 8
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -53820,7 +53820,7 @@ status = "RELOC"
 similarity = 66.666666
 
 ["FIRMWAREEXE.0x0008e3b4".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "548827c1dc418fed501d9a6f66cacc17340cd48866bcc11eb001f138601e6a08"
 reference_size = "8"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -53831,7 +53831,7 @@ module = "FIRMWAREEXE"
 va = "0x8e3b4"
 context_hash = ""
 defines = "(none)"
-input_hash = "9fd52db965d777108c978155f352b47eac8933a4d5d97a5b53ba23b4682c8ac2"
+input_hash = "13a2d10532280b8bb38047aefe6f0ae53b9a07df5642b978f542c83ce5f781f4"
 aligned_pairs = 2
 target_instructions = 3
 candidate_instructions = 3
@@ -53839,7 +53839,7 @@ hunks = 1
 similarity = 66.666666
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:33+00:00"
+measured_at = "2026-12-15T06:43:46+00:00"
 ["FIRMWAREEXE.0x0008fd44"]
 size = 4
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -53850,7 +53850,7 @@ status = "RELOC"
 similarity = 0.0
 
 ["FIRMWAREEXE.0x0008fd44".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "eab416db842ceb6f4fa1a36cfd8488ff8da283086a5dc9ddf5357d9db9ea9c34"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -53861,7 +53861,7 @@ module = "FIRMWAREEXE"
 va = "0x8fd44"
 context_hash = ""
 defines = "(none)"
-input_hash = "7cd23497d0b58f710d5162cf050c54601847fce8da907a63bb26ef239890ab34"
+input_hash = "729eeed102fdc1193c25d84399f8f4984993d6e9b33415b8c378584b00d03dda"
 aligned_pairs = 0
 target_instructions = 1
 candidate_instructions = 1
@@ -53869,7 +53869,7 @@ hunks = 1
 similarity = 0.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:33+00:00"
+measured_at = "2026-12-15T06:43:46+00:00"
 ["FIRMWAREEXE.0x0009009c"]
 size = 12
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -53880,7 +53880,7 @@ status = "RELOC"
 similarity = 80.0
 
 ["FIRMWAREEXE.0x0009009c".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "793896b796f33290f840a185636ffd5de49679ec2bb82bc657533a552405b728"
 reference_size = "12"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -53891,7 +53891,7 @@ module = "FIRMWAREEXE"
 va = "0x9009c"
 context_hash = ""
 defines = "(none)"
-input_hash = "e54c91021c4a311adcd4e44c408d23296cfe4269aedb0a7d9babfdc2d35b27ec"
+input_hash = "fe8c06bbfc9299de8af88e31c2db4fbb294020e512b6d1e22c35f74840426acd"
 aligned_pairs = 4
 target_instructions = 5
 candidate_instructions = 5
@@ -53899,7 +53899,7 @@ hunks = 1
 similarity = 80.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:33+00:00"
+measured_at = "2026-12-15T06:43:46+00:00"
 ["FIRMWAREEXE.0x00091354"]
 size = 8
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -53910,7 +53910,7 @@ status = "RELOC"
 similarity = 66.666666
 
 ["FIRMWAREEXE.0x00091354".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "d2088a61a87b12d561d93ff2c4523acb55f122a29fcb696d2a680b27452001a1"
 reference_size = "8"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -53921,7 +53921,7 @@ module = "FIRMWAREEXE"
 va = "0x91354"
 context_hash = ""
 defines = "(none)"
-input_hash = "ad507baa6a330ac45cf9cc03cb758d112290a8bfad0ce8f20d57c1c4264c3c57"
+input_hash = "8dd9ad5a34fa1e5fe05f46789cebcf64ecf5183284ae617f1777f4f745983c60"
 aligned_pairs = 2
 target_instructions = 3
 candidate_instructions = 3
@@ -53929,7 +53929,7 @@ hunks = 1
 similarity = 66.666666
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:33+00:00"
+measured_at = "2026-12-15T06:43:46+00:00"
 ["FIRMWAREEXE.0x000cf164"]
 size = 8
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -53940,7 +53940,7 @@ status = "RELOC"
 similarity = 66.666666
 
 ["FIRMWAREEXE.0x000cf164".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "e528e40b50e0a9d9580b4bd86842f472548b12d3c30c19a79f14c7323542da13"
 reference_size = "8"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -53951,7 +53951,7 @@ module = "FIRMWAREEXE"
 va = "0xcf164"
 context_hash = ""
 defines = "(none)"
-input_hash = "48e051dbaa1c0e533ff2f5b48989a90f6148e395e4dab9d51a595afc50ee9671"
+input_hash = "d2fb9c68b0272e17c164916b5dd7673c38c9e658c5b7185547b901c351f642ca"
 aligned_pairs = 2
 target_instructions = 3
 candidate_instructions = 3
@@ -53959,7 +53959,7 @@ hunks = 1
 similarity = 66.666666
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:33+00:00"
+measured_at = "2026-12-15T06:43:46+00:00"
 ["FIRMWAREEXE.0x000cf184"]
 size = 4
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -53970,7 +53970,7 @@ status = "RELOC"
 similarity = 0.0
 
 ["FIRMWAREEXE.0x000cf184".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "5010b1e748b2b7fe0178210535f6f365e00396e0372be45d2575442c61a0aa44"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -53981,7 +53981,7 @@ module = "FIRMWAREEXE"
 va = "0xcf184"
 context_hash = ""
 defines = "(none)"
-input_hash = "58c813299ce924762391c232deaeb09b92aa24bf75c48267a03f5cfc21916e03"
+input_hash = "2d440bb1cd7843276844e6e494a7ea371eac78c8b7c4bb563cd8beb9bdefdeb6"
 aligned_pairs = 0
 target_instructions = 1
 candidate_instructions = 1
@@ -53989,7 +53989,7 @@ hunks = 1
 similarity = 0.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:33+00:00"
+measured_at = "2026-12-15T06:43:46+00:00"
 ["FIRMWAREEXE.0x000d2128"]
 size = 8
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -54000,7 +54000,7 @@ status = "RELOC"
 similarity = 66.666666
 
 ["FIRMWAREEXE.0x000d2128".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "5fc5ad15c04e6a26ce8245f186fa932ff733f9a23331378a998025fadcfb475f"
 reference_size = "8"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -54011,7 +54011,7 @@ module = "FIRMWAREEXE"
 va = "0xd2128"
 context_hash = ""
 defines = "(none)"
-input_hash = "856e1c5c6666f23da33e2bfe17bbb08d875fe7504d2b07ec34b2cfe5280800dc"
+input_hash = "4dc2ed6a546e1d1b39654889c6e142c257cc5aa3e45bdadc393940b7b25b84e8"
 aligned_pairs = 2
 target_instructions = 3
 candidate_instructions = 3
@@ -54019,7 +54019,7 @@ hunks = 1
 similarity = 66.666666
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:33+00:00"
+measured_at = "2026-12-15T06:43:46+00:00"
 ["FIRMWAREEXE.0x000d2a4c"]
 size = 8
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -54030,7 +54030,7 @@ status = "RELOC"
 similarity = 66.666666
 
 ["FIRMWAREEXE.0x000d2a4c".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "80729d7135509380102e90df3411407093bc6e0eb8c8d96fa6f5b99f4cb2a807"
 reference_size = "8"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -54041,7 +54041,7 @@ module = "FIRMWAREEXE"
 va = "0xd2a4c"
 context_hash = ""
 defines = "(none)"
-input_hash = "0d5a1f22228782af8363fc3ac09203775bf77998d68e7689c31812aa940e440a"
+input_hash = "7b469242f045147eefa747922f0baadf318951ce1b63fa20d4cdbbf8a0b0ea0c"
 aligned_pairs = 2
 target_instructions = 3
 candidate_instructions = 3
@@ -54049,7 +54049,7 @@ hunks = 1
 similarity = 66.666666
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:33+00:00"
+measured_at = "2026-12-15T06:43:46+00:00"
 ["FIRMWAREEXE.0x000d2a54"]
 size = 8
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -54060,7 +54060,7 @@ status = "RELOC"
 similarity = 66.666666
 
 ["FIRMWAREEXE.0x000d2a54".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "a375c2f6763acc5f2fcca556611bb86b21dc0a707a840ec0924746d4b72169fa"
 reference_size = "8"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -54071,7 +54071,7 @@ module = "FIRMWAREEXE"
 va = "0xd2a54"
 context_hash = ""
 defines = "(none)"
-input_hash = "c113215e265076d9ad014d8ad7651ec6d618bad66ba8e57e5dbfda3154817039"
+input_hash = "aed6e4ff65d593146dfa25d047492bbce477aefd72ff18691bfa1a2fd6683b93"
 aligned_pairs = 2
 target_instructions = 3
 candidate_instructions = 3
@@ -54079,7 +54079,7 @@ hunks = 1
 similarity = 66.666666
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:33+00:00"
+measured_at = "2026-12-15T06:43:46+00:00"
 ["FIRMWAREEXE.0x000d2ab0"]
 size = 4
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -54090,7 +54090,7 @@ status = "RELOC"
 similarity = 0.0
 
 ["FIRMWAREEXE.0x000d2ab0".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "1d92f3a6c19621beed64ea79eb90a30cbf3c8078250ce0a8d5e9cca5b6590fdc"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -54101,7 +54101,7 @@ module = "FIRMWAREEXE"
 va = "0xd2ab0"
 context_hash = ""
 defines = "(none)"
-input_hash = "0184419db14978284bf75a2020cd58c301c268c6f1856b0ba7aead2e93940a30"
+input_hash = "f47cefc9562a756472a9ea51669441a05e480602e272a653acb4029e755e5567"
 aligned_pairs = 0
 target_instructions = 1
 candidate_instructions = 1
@@ -54109,7 +54109,7 @@ hunks = 1
 similarity = 0.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:33+00:00"
+measured_at = "2026-12-15T06:43:47+00:00"
 ["FIRMWAREEXE.0x000e48e0"]
 size = 8
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -54120,7 +54120,7 @@ status = "RELOC"
 similarity = 66.666666
 
 ["FIRMWAREEXE.0x000e48e0".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "7a0e43716a5af8be246761c72d4a013f4af5fc157956f2a5974e12292c38d490"
 reference_size = "8"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -54131,7 +54131,7 @@ module = "FIRMWAREEXE"
 va = "0xe48e0"
 context_hash = ""
 defines = "(none)"
-input_hash = "6cbf834a2f4e997875a8c5f11347a15263b23a9daff6d1b06b88004792ee8cfa"
+input_hash = "95d68086add085206537c97e420150db8aaeff383dea563e58c78734e16dc67a"
 aligned_pairs = 2
 target_instructions = 3
 candidate_instructions = 3
@@ -54139,7 +54139,7 @@ hunks = 1
 similarity = 66.666666
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:33+00:00"
+measured_at = "2026-12-15T06:43:47+00:00"
 ["FIRMWAREEXE.0x0011b8ac"]
 size = 4
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -54150,7 +54150,7 @@ status = "RELOC"
 similarity = 100.0
 
 ["FIRMWAREEXE.0x0011b8ac".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "27c0c20fc5e34c9e3151356c20e63816577ed090d36a2ed3ff034b86c453db28"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -54161,7 +54161,7 @@ module = "FIRMWAREEXE"
 va = "0x11b8ac"
 context_hash = ""
 defines = "(none)"
-input_hash = "cd855b9aa1107e4f65df5f4fb63614fa5514b8babd806282febd1f4bb052c987"
+input_hash = "43a0a62b659e917a9d50b63df901f0cf966d6fe2cbf5e9ff6ca9f2e57c94f233"
 aligned_pairs = 1
 target_instructions = 1
 candidate_instructions = 1
@@ -54169,7 +54169,7 @@ hunks = 0
 similarity = 100.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:33+00:00"
+measured_at = "2026-12-15T06:43:47+00:00"
 ["FIRMWAREEXE.0x0012debc"]
 size = 8
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -54180,7 +54180,7 @@ status = "RELOC"
 similarity = 66.666666
 
 ["FIRMWAREEXE.0x0012debc".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "8fbc0ebaa993bafbd6c1a22d7ce7d0ba679368cf14070c979211ab43628170c1"
 reference_size = "8"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -54191,7 +54191,7 @@ module = "FIRMWAREEXE"
 va = "0x12debc"
 context_hash = ""
 defines = "(none)"
-input_hash = "13b4e2889773306644fddd4bfa38c5ab140a76546c3b431b21789ef6b3d1d053"
+input_hash = "3095d450abee7b810c61f710c1681ecc27ee36411faa8f0d7c211356a0837a64"
 aligned_pairs = 2
 target_instructions = 3
 candidate_instructions = 3
@@ -54199,7 +54199,7 @@ hunks = 1
 similarity = 66.666666
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:33+00:00"
+measured_at = "2026-12-15T06:43:47+00:00"
 ["FIRMWAREEXE.0x0012dec4"]
 size = 8
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -54210,7 +54210,7 @@ status = "RELOC"
 similarity = 66.666666
 
 ["FIRMWAREEXE.0x0012dec4".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "b8544cc4810caa008f2928dfce6e2fab0e663f9efb91eab12dc25ddf5c4886b8"
 reference_size = "8"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -54221,7 +54221,7 @@ module = "FIRMWAREEXE"
 va = "0x12dec4"
 context_hash = ""
 defines = "(none)"
-input_hash = "8ba3b654907af0462c95398151c198a0208b45489eb4a24c6d149b4bf0f893a1"
+input_hash = "f233df42ab90db5bc52f75963776fed3973b4e019084254e9595fa6663f08129"
 aligned_pairs = 2
 target_instructions = 3
 candidate_instructions = 3
@@ -54229,7 +54229,7 @@ hunks = 1
 similarity = 66.666666
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:33+00:00"
+measured_at = "2026-12-15T06:43:47+00:00"
 ["FIRMWAREEXE.0x0015da34"]
 size = 4
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -54240,7 +54240,7 @@ status = "RELOC"
 similarity = 100.0
 
 ["FIRMWAREEXE.0x0015da34".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "ce78081f15813b155a38e047f67a55892e24f7224338cf4d16a5960b3b031898"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -54251,7 +54251,7 @@ module = "FIRMWAREEXE"
 va = "0x15da34"
 context_hash = ""
 defines = "(none)"
-input_hash = "f6d8d70867772dd757bda2c57ff9d3bcfb1e3529687e27d4659794acf2fc7280"
+input_hash = "d041ca60357ecf7fbbfc8460851d062af3fb14aed1d15ec95f07e92287c47b0f"
 aligned_pairs = 1
 target_instructions = 1
 candidate_instructions = 1
@@ -54259,7 +54259,7 @@ hunks = 0
 similarity = 100.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:33+00:00"
+measured_at = "2026-12-15T06:43:47+00:00"
 ["FIRMWAREEXE.0x00175f78"]
 size = 2
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -54270,7 +54270,7 @@ status = "EXACT"
 similarity = 100.0
 
 ["FIRMWAREEXE.0x00175f78".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
 reference_size = "2"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -54281,7 +54281,7 @@ module = "FIRMWAREEXE"
 va = "0x175f78"
 context_hash = ""
 defines = "(none)"
-input_hash = "fda193eb1a5aefb981a00b08a0f7202969fd9848439e9e7a157e4b0cf392a599"
+input_hash = "f1980e4ec3e4d3a6cbee690f7ec366df9d2fbdac4a07eab2bb9d7a1f19f99d5a"
 aligned_pairs = 1
 target_instructions = 1
 candidate_instructions = 1
@@ -54289,7 +54289,7 @@ hunks = 0
 similarity = 100.0
 status = "EXACT"
 writer = "test"
-measured_at = "2026-12-14T02:32:33+00:00"
+measured_at = "2026-12-15T06:43:47+00:00"
 ["FIRMWAREEXE.0x00175f7c"]
 size = 4
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -54300,7 +54300,7 @@ status = "RELOC"
 similarity = 0.0
 
 ["FIRMWAREEXE.0x00175f7c".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "f95713d0b821c78f98a387c1a469711cd85791a9004aa8ad6389570c37003276"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -54311,7 +54311,7 @@ module = "FIRMWAREEXE"
 va = "0x175f7c"
 context_hash = ""
 defines = "(none)"
-input_hash = "d633afd3f91f3e726dc545a37a488ed5eb7c363d478e0a3bd5e8353c2903722a"
+input_hash = "66ac19771c70f2374ff5f36913e82ef4a4604bcd4f893eaa6b31420c2ce1234c"
 aligned_pairs = 0
 target_instructions = 1
 candidate_instructions = 1
@@ -54319,7 +54319,7 @@ hunks = 1
 similarity = 0.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:33+00:00"
+measured_at = "2026-12-15T06:43:47+00:00"
 ["FIRMWAREEXE.0x001760ac"]
 size = 4
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -54330,7 +54330,7 @@ status = "RELOC"
 similarity = 100.0
 
 ["FIRMWAREEXE.0x001760ac".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "353c9b421e2641ca9ce9da5d9bbbec1ed8d2d5c4d3bf846dc57c002321b048a0"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -54341,7 +54341,7 @@ module = "FIRMWAREEXE"
 va = "0x1760ac"
 context_hash = ""
 defines = "(none)"
-input_hash = "92f866f8066ef6e191505bdbda930062fb9b6c1868f22eb8854eda3db2afb460"
+input_hash = "6185eebe47e26679a575367d2d44f21eecb0d7bc747f45bf66e1f1d23d61fd6c"
 aligned_pairs = 1
 target_instructions = 1
 candidate_instructions = 1
@@ -54349,7 +54349,7 @@ hunks = 0
 similarity = 100.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:33+00:00"
+measured_at = "2026-12-15T06:43:47+00:00"
 ["FIRMWAREEXE.0x001760b0"]
 size = 4
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -54360,7 +54360,7 @@ status = "RELOC"
 similarity = 100.0
 
 ["FIRMWAREEXE.0x001760b0".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "75ddf296fe918cf797510cc28767c32eb9db6b1d9fbece344c9b27d22e739181"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -54371,7 +54371,7 @@ module = "FIRMWAREEXE"
 va = "0x1760b0"
 context_hash = ""
 defines = "(none)"
-input_hash = "1adf4e2a5257f9c5f12bc34fdf04f3c8bf3b087c78f2fc25068f4935cc8c9522"
+input_hash = "0bc38da741f08fb8c60db8209f69e0426588d99d27e3d81940600c897ed03d74"
 aligned_pairs = 1
 target_instructions = 1
 candidate_instructions = 1
@@ -54379,7 +54379,7 @@ hunks = 0
 similarity = 100.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:33+00:00"
+measured_at = "2026-12-15T06:43:47+00:00"
 ["FIRMWAREEXE.0x001785e4"]
 size = 2
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -54390,7 +54390,7 @@ status = "EXACT"
 similarity = 100.0
 
 ["FIRMWAREEXE.0x001785e4".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
 reference_size = "2"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -54401,7 +54401,7 @@ module = "FIRMWAREEXE"
 va = "0x1785e4"
 context_hash = ""
 defines = "(none)"
-input_hash = "31c30f0fc13cc3f1fb0e475e4da09f0c786fec903d11dba361c86f469107684d"
+input_hash = "3f1139501f803925200b3b53636454f62155a66a71f40c7a80e744982624fedc"
 aligned_pairs = 1
 target_instructions = 1
 candidate_instructions = 1
@@ -54409,7 +54409,7 @@ hunks = 0
 similarity = 100.0
 status = "EXACT"
 writer = "test"
-measured_at = "2026-12-14T02:32:33+00:00"
+measured_at = "2026-12-15T06:43:47+00:00"
 ["FIRMWAREEXE.0x001804e8"]
 size = 8
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -54420,7 +54420,7 @@ status = "RELOC"
 similarity = 66.666666
 
 ["FIRMWAREEXE.0x001804e8".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "b8554f65c53355235f44b6434674ac3a9fddfb8dfaeea61b4b16872629e9b2f9"
 reference_size = "8"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -54431,7 +54431,7 @@ module = "FIRMWAREEXE"
 va = "0x1804e8"
 context_hash = ""
 defines = "(none)"
-input_hash = "2f01132dbbf522230516394615492b6bf83ae583295764ed571b8c0b184ec7fc"
+input_hash = "c3c538fb2ff694ba2cd66dc20eca68aaffffa89082de09c718df3d979510d9f1"
 aligned_pairs = 2
 target_instructions = 3
 candidate_instructions = 3
@@ -54439,7 +54439,7 @@ hunks = 1
 similarity = 66.666666
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:33+00:00"
+measured_at = "2026-12-15T06:43:47+00:00"
 ["FIRMWAREEXE.0x0018053c"]
 size = 4
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -54450,7 +54450,7 @@ status = "RELOC"
 similarity = 0.0
 
 ["FIRMWAREEXE.0x0018053c".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "f768c444e1f1620494898b998f1081f45f8525d86d3a69be5b4f2e164e8d4d8a"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -54461,7 +54461,7 @@ module = "FIRMWAREEXE"
 va = "0x18053c"
 context_hash = ""
 defines = "(none)"
-input_hash = "c80353a3a37dcbbcee451a399081f142131ef1e5d047b940c611b7589f432979"
+input_hash = "f92b2493bdc03151d531209e8e296dc474dd85cbff42c83441fef91c1993d6d7"
 aligned_pairs = 0
 target_instructions = 1
 candidate_instructions = 1
@@ -54469,7 +54469,7 @@ hunks = 1
 similarity = 0.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:33+00:00"
+measured_at = "2026-12-15T06:43:47+00:00"
 ["FIRMWAREEXE.0x00184ba4"]
 size = 4
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -54480,7 +54480,7 @@ status = "RELOC"
 similarity = 0.0
 
 ["FIRMWAREEXE.0x00184ba4".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "be528ddacfa589ee77c4b0f49e10a04bc07a4a8296dba15576ab257058c381fa"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -54491,7 +54491,7 @@ module = "FIRMWAREEXE"
 va = "0x184ba4"
 context_hash = ""
 defines = "(none)"
-input_hash = "fdae2981946fb3be834b425608b878770806e3a496b7f2036c764f59cfbadc88"
+input_hash = "83abd7bcb189eca2cff12d00e4c6bad50fdf2096dc71052cac1dca17ee0e28c6"
 aligned_pairs = 0
 target_instructions = 1
 candidate_instructions = 1
@@ -54499,7 +54499,7 @@ hunks = 1
 similarity = 0.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:33+00:00"
+measured_at = "2026-12-15T06:43:47+00:00"
 ["FIRMWAREEXE.0x001860d0"]
 size = 4
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -54510,7 +54510,7 @@ status = "RELOC"
 similarity = 100.0
 
 ["FIRMWAREEXE.0x001860d0".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "ece215c2c05da23e6bdd0677188d3d60be3ecfa3ffdf20a3f78b68e779491fd0"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -54521,7 +54521,7 @@ module = "FIRMWAREEXE"
 va = "0x1860d0"
 context_hash = ""
 defines = "(none)"
-input_hash = "754345b973eb98694dc5f7c0b0f1139f7cc03418b8bcf7c3352657d5a73637dc"
+input_hash = "56c9dc9f4d64904f9bb6e81b142e12d71da344ddb20d102e68426204f2c48b1c"
 aligned_pairs = 1
 target_instructions = 1
 candidate_instructions = 1
@@ -54529,7 +54529,7 @@ hunks = 0
 similarity = 100.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:33+00:00"
+measured_at = "2026-12-15T06:43:47+00:00"
 ["FIRMWAREEXE.0x00189974"]
 size = 4
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -54540,7 +54540,7 @@ status = "RELOC"
 similarity = 0.0
 
 ["FIRMWAREEXE.0x00189974".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "fcb5497051a8c651829cc5234ea1ccfa3608db114318f76b28b8e2c0806fe8e1"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -54551,7 +54551,7 @@ module = "FIRMWAREEXE"
 va = "0x189974"
 context_hash = ""
 defines = "(none)"
-input_hash = "e4638a11c10cab2edaa4b7c6247b7ddb3cce1e6d792d4352792d5c6ab9b43643"
+input_hash = "cbc4bd19c5176afb26edd9fb96fbe718e14b3787ed402f0e244e8f7a5d4e9a48"
 aligned_pairs = 0
 target_instructions = 1
 candidate_instructions = 1
@@ -54559,7 +54559,7 @@ hunks = 1
 similarity = 0.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:33+00:00"
+measured_at = "2026-12-15T06:43:47+00:00"
 ["FIRMWAREEXE.0x0018b8b0"]
 size = 8
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -54570,7 +54570,7 @@ status = "RELOC"
 similarity = 66.666666
 
 ["FIRMWAREEXE.0x0018b8b0".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "d50c757d5de26b89a36f09e0b33b35031ad1baa36f00baba50acee5af1a6f2a0"
 reference_size = "8"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -54581,7 +54581,7 @@ module = "FIRMWAREEXE"
 va = "0x18b8b0"
 context_hash = ""
 defines = "(none)"
-input_hash = "d7b64536e5cdf6663b8a4492fe1d7248a16c13d7e23bd1b767e26c41463030a0"
+input_hash = "3e77cdfc1a213bdba3c2f17cab29b26a593b4b2b1c5ad98876718ffe8ebf95d0"
 aligned_pairs = 2
 target_instructions = 3
 candidate_instructions = 3
@@ -54589,7 +54589,7 @@ hunks = 1
 similarity = 66.666666
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:33+00:00"
+measured_at = "2026-12-15T06:43:47+00:00"
 ["FIRMWAREEXE.0x0018bb18"]
 size = 4
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -54600,7 +54600,7 @@ status = "RELOC"
 similarity = 0.0
 
 ["FIRMWAREEXE.0x0018bb18".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "7744b2b1f08bca47ef3419d97a15a6c59238af106297f2bdf2efc5aaa89c1a5d"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -54611,7 +54611,7 @@ module = "FIRMWAREEXE"
 va = "0x18bb18"
 context_hash = ""
 defines = "(none)"
-input_hash = "952b8c72702a23f4509ad453cb67f9f3050803ed3af0a325798383f93bff881f"
+input_hash = "4f86341b3384d44ed7c4ec03ecf57f99deda7373b4d6862963604ad9eea97113"
 aligned_pairs = 0
 target_instructions = 1
 candidate_instructions = 1
@@ -54619,7 +54619,7 @@ hunks = 1
 similarity = 0.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:33+00:00"
+measured_at = "2026-12-15T06:43:47+00:00"
 ["FIRMWAREEXE.0x0018d4a4"]
 size = 4
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -54630,7 +54630,7 @@ status = "RELOC"
 similarity = 100.0
 
 ["FIRMWAREEXE.0x0018d4a4".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "fdb2a320daffb2a50fd9c82839f036fde1ddbe91e9dc4f5be75db771bb600a71"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -54641,7 +54641,7 @@ module = "FIRMWAREEXE"
 va = "0x18d4a4"
 context_hash = ""
 defines = "(none)"
-input_hash = "6e96414f19b0667db60bf8f3c4e752b4d442817f53dbb83f7b6cb3c9ec98fc2d"
+input_hash = "5097005bcecf3cfff343e0f2e904a5452d0980f61b6a38c40663520c0f02feb4"
 aligned_pairs = 1
 target_instructions = 1
 candidate_instructions = 1
@@ -54649,7 +54649,7 @@ hunks = 0
 similarity = 100.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:33+00:00"
+measured_at = "2026-12-15T06:43:47+00:00"
 ["FIRMWAREEXE.0x0019736c"]
 size = 8
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -54660,7 +54660,7 @@ status = "RELOC"
 similarity = 66.666666
 
 ["FIRMWAREEXE.0x0019736c".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "5cbff1b779aa1f7bb653228ec7afed06a8bb9f00da7ebcb69550a76e175ab476"
 reference_size = "8"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -54671,7 +54671,7 @@ module = "FIRMWAREEXE"
 va = "0x19736c"
 context_hash = ""
 defines = "(none)"
-input_hash = "48846603befbf44266cb7ce71e60784fd3038356a1d379dbe9ec68a635823184"
+input_hash = "5643d2adf3c6d0e9c9eea6253d049673055c6026aab72dc0d97f0087adf16e99"
 aligned_pairs = 2
 target_instructions = 3
 candidate_instructions = 3
@@ -54679,7 +54679,7 @@ hunks = 1
 similarity = 66.666666
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:33+00:00"
+measured_at = "2026-12-15T06:43:47+00:00"
 ["FIRMWAREEXE.0x00198a64"]
 size = 8
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -54690,7 +54690,7 @@ status = "RELOC"
 similarity = 66.666666
 
 ["FIRMWAREEXE.0x00198a64".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "fa25eda67fd2d4ef58f331736353f631b0181b6a02a527bb851179c99bf6faea"
 reference_size = "8"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -54701,7 +54701,7 @@ module = "FIRMWAREEXE"
 va = "0x198a64"
 context_hash = ""
 defines = "(none)"
-input_hash = "f7fdf539a202e361900e99bd220caf1a9f2cf4e132ffb787bcf49fbdc076bd59"
+input_hash = "ef0f9fbb0183ab7ff3785df7abe4f09a36afed2e6f520baae1fbb6db3a60f5f8"
 aligned_pairs = 2
 target_instructions = 3
 candidate_instructions = 3
@@ -54709,7 +54709,7 @@ hunks = 1
 similarity = 66.666666
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:33+00:00"
+measured_at = "2026-12-15T06:43:47+00:00"
 ["FIRMWAREEXE.0x00198a6c"]
 size = 4
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -54720,7 +54720,7 @@ status = "RELOC"
 similarity = 0.0
 
 ["FIRMWAREEXE.0x00198a6c".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "ca603216d6d566802e2c6edd8ad5569a63e9ac7f982088a044da7cd4423770a8"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -54731,7 +54731,7 @@ module = "FIRMWAREEXE"
 va = "0x198a6c"
 context_hash = ""
 defines = "(none)"
-input_hash = "a1e138a393cf82b81dd1f89536b92d3f463e15bc99b6233249ffed3d1752180e"
+input_hash = "c815ac59c9375f6f2ca86895641036b6a86d9fbee112925b0397ac545c397751"
 aligned_pairs = 0
 target_instructions = 1
 candidate_instructions = 1
@@ -54739,7 +54739,7 @@ hunks = 1
 similarity = 0.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:33+00:00"
+measured_at = "2026-12-15T06:43:47+00:00"
 ["FIRMWAREEXE.0x0019a3d4"]
 size = 4
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -54750,7 +54750,7 @@ status = "RELOC"
 similarity = 0.0
 
 ["FIRMWAREEXE.0x0019a3d4".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "e33c4b8d19da7149a51efbc463edcb280054691229f4c07b73df32e0fdaf8a15"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -54761,7 +54761,7 @@ module = "FIRMWAREEXE"
 va = "0x19a3d4"
 context_hash = ""
 defines = "(none)"
-input_hash = "cf2ce978a7c53641b3be91062a7074f0741dd514d8af3b3549f92a95b07f63e4"
+input_hash = "41a874504e0469f19b330d684eb6c51086ebb4a86c573d2f573bd5644ea7227e"
 aligned_pairs = 0
 target_instructions = 1
 candidate_instructions = 1
@@ -54769,7 +54769,7 @@ hunks = 1
 similarity = 0.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:33+00:00"
+measured_at = "2026-12-15T06:43:47+00:00"
 ["FIRMWAREEXE.0x001a69f8"]
 size = 4
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -54780,7 +54780,7 @@ status = "RELOC"
 similarity = 100.0
 
 ["FIRMWAREEXE.0x001a69f8".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "1376991fcb2f73390e5dc63ee1156b2760a8d305f75c3d4fb4da2cc605a4ac9c"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -54791,7 +54791,7 @@ module = "FIRMWAREEXE"
 va = "0x1a69f8"
 context_hash = ""
 defines = "(none)"
-input_hash = "e0e05e4b73406b4cef09d745e7d0c747036d1fbacf73bafab0971f8c9675921f"
+input_hash = "31438f5a25195aa02b1c5c0a857319332c449247d0826e2779de94a9f804aa7e"
 aligned_pairs = 1
 target_instructions = 1
 candidate_instructions = 1
@@ -54799,7 +54799,7 @@ hunks = 0
 similarity = 100.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:33+00:00"
+measured_at = "2026-12-15T06:43:47+00:00"
 ["FIRMWAREEXE.0x001a7eac"]
 size = 8
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -54810,7 +54810,7 @@ status = "RELOC"
 similarity = 100.0
 
 ["FIRMWAREEXE.0x001a7eac".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "837d0c4056bc88bc281b50a7729a7dd3ecffceb16c2e7016db5ca1f0c5ab0416"
 reference_size = "8"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -54821,7 +54821,7 @@ module = "FIRMWAREEXE"
 va = "0x1a7eac"
 context_hash = ""
 defines = "(none)"
-input_hash = "98811afbd47abd15786b1c5e0f9c66af42571327508b1d5f75ea2829509fb1b1"
+input_hash = "7220a1f616ed51a6f328cd58d7de506fb0c6be5185a57f731740afc47797aa07"
 aligned_pairs = 3
 target_instructions = 3
 candidate_instructions = 3
@@ -54829,7 +54829,7 @@ hunks = 0
 similarity = 100.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:33+00:00"
+measured_at = "2026-12-15T06:43:47+00:00"
 ["FIRMWAREEXE.0x001a7eb4"]
 size = 4
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -54840,7 +54840,7 @@ status = "RELOC"
 similarity = 0.0
 
 ["FIRMWAREEXE.0x001a7eb4".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "ad48227d29e81e27b4ee6d54ae5a350900623c22204a12a8f55bc4571a7cab04"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -54851,7 +54851,7 @@ module = "FIRMWAREEXE"
 va = "0x1a7eb4"
 context_hash = ""
 defines = "(none)"
-input_hash = "b6b04087ceb7a77e987f48d81ee2766e1f7f5f897ed7af0109a44f8572fd77fb"
+input_hash = "ffa5935d6e08903d175b49d428998f3572d88e79c6bb2c0992085936e3b35d11"
 aligned_pairs = 0
 target_instructions = 1
 candidate_instructions = 1
@@ -54859,7 +54859,7 @@ hunks = 1
 similarity = 0.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:34+00:00"
+measured_at = "2026-12-15T06:43:47+00:00"
 ["FIRMWAREEXE.0x001a7eb8"]
 size = 8
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -54870,7 +54870,7 @@ status = "RELOC"
 similarity = 100.0
 
 ["FIRMWAREEXE.0x001a7eb8".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "336a58cc20e3d8a5d1dd980141e9c9f1d9480b96cf8f251f3f9d94bb6cf89c68"
 reference_size = "8"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -54881,7 +54881,7 @@ module = "FIRMWAREEXE"
 va = "0x1a7eb8"
 context_hash = ""
 defines = "(none)"
-input_hash = "be1a6dc4b7546905f21257bb2973c4460a5458ad041ac0b198eb3710f7da28a8"
+input_hash = "8f0ace6d538ba774ba9693b06aea8344e4fc66dd9682b5be0403928f73907a25"
 aligned_pairs = 3
 target_instructions = 3
 candidate_instructions = 3
@@ -54889,7 +54889,7 @@ hunks = 0
 similarity = 100.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:34+00:00"
+measured_at = "2026-12-15T06:43:47+00:00"
 ["FIRMWAREEXE.0x001a9ce4"]
 size = 14
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -54900,7 +54900,7 @@ status = "RELOC"
 similarity = 25.0
 
 ["FIRMWAREEXE.0x001a9ce4".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "9c4e304c7276a516f168cd5dffc6ce68b1d23fdd1b6f81af21d21ec81e0d71b2"
 reference_size = "14"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -54911,7 +54911,7 @@ module = "FIRMWAREEXE"
 va = "0x1a9ce4"
 context_hash = ""
 defines = "(none)"
-input_hash = "5de48a6ee7b560821783de12c477dfd34da6610fe42e203c010803f1e2957dcf"
+input_hash = "b0f21879785f60af57eebf405db0a36eeaeb39ceb64e00f9aa63fca49b638b2b"
 aligned_pairs = 1
 target_instructions = 4
 candidate_instructions = 4
@@ -54919,7 +54919,7 @@ hunks = 2
 similarity = 25.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:34+00:00"
+measured_at = "2026-12-15T06:43:47+00:00"
 ["FIRMWAREEXE.0x001aa5b8"]
 size = 4
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -54930,7 +54930,7 @@ status = "RELOC"
 similarity = 0.0
 
 ["FIRMWAREEXE.0x001aa5b8".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "4163a4450b75126cf7b5f365e6e736e849c68a9e3e44afb7504e20d440993fa4"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -54941,7 +54941,7 @@ module = "FIRMWAREEXE"
 va = "0x1aa5b8"
 context_hash = ""
 defines = "(none)"
-input_hash = "2cf81a659d70106ec68c621568e5c5c8f120c2c30c882a537f9a12957153f417"
+input_hash = "e648c088fbbd75b4c390bc3bb82f051fc8b5513ab374dd91c8fb44be93dd6090"
 aligned_pairs = 0
 target_instructions = 1
 candidate_instructions = 1
@@ -54949,7 +54949,7 @@ hunks = 1
 similarity = 0.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:34+00:00"
+measured_at = "2026-12-15T06:43:47+00:00"
 ["FIRMWAREEXE.0x001e5534"]
 size = 4
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -54960,7 +54960,7 @@ status = "RELOC"
 similarity = 0.0
 
 ["FIRMWAREEXE.0x001e5534".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "d2cac5c244b00b0bb048a6a9dadb313f63df5132a4dca0ed6dceb0f7aba28904"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -54971,7 +54971,7 @@ module = "FIRMWAREEXE"
 va = "0x1e5534"
 context_hash = ""
 defines = "(none)"
-input_hash = "cd5a3ae453214fe92aea09fa66bb3e360624f5a6a0a31f0524e3f71818486f47"
+input_hash = "2f63ca2dd7727bf0fb9ea4c31e8487e536ce99df1ef06f6834182fbc213f5997"
 aligned_pairs = 0
 target_instructions = 1
 candidate_instructions = 1
@@ -54979,7 +54979,7 @@ hunks = 1
 similarity = 0.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:34+00:00"
+measured_at = "2026-12-15T06:43:47+00:00"
 ["FIRMWAREEXE.0x001e68a0"]
 size = 10
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -54990,7 +54990,7 @@ status = "RELOC"
 similarity = 75.0
 
 ["FIRMWAREEXE.0x001e68a0".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "411a208ba24c33d3b76a6ef7f6381675d0a2565fbfc79168d0c5b42c840be8bc"
 reference_size = "10"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -55001,7 +55001,7 @@ module = "FIRMWAREEXE"
 va = "0x1e68a0"
 context_hash = ""
 defines = "(none)"
-input_hash = "0e5c6862bc4fb1a5c30cf84cf434796d5c01dd2bb1230f9871c03454241cf1c4"
+input_hash = "a6edc5aeefe3df18c51c63b289898fb3389a90b6aa6ee35a9b85fcfa4949b216"
 aligned_pairs = 3
 target_instructions = 4
 candidate_instructions = 4
@@ -55009,7 +55009,7 @@ hunks = 1
 similarity = 75.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:34+00:00"
+measured_at = "2026-12-15T06:43:47+00:00"
 ["FIRMWAREEXE.0x001e68ac"]
 size = 4
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -55020,7 +55020,7 @@ status = "RELOC"
 similarity = 100.0
 
 ["FIRMWAREEXE.0x001e68ac".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "54fad9d4b219e656bd0b91c94f6b1f1a8886e81c56675494d72da3098c11a97f"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -55031,7 +55031,7 @@ module = "FIRMWAREEXE"
 va = "0x1e68ac"
 context_hash = ""
 defines = "(none)"
-input_hash = "840fd7cdde11bba1b3eddaf21e9ccc0539751b4fb5191e2be4c850c8a0e36481"
+input_hash = "c4b39cdaec721f42e565694c227d7c3b4c1e6bcdf0c835308cea05f6bc368037"
 aligned_pairs = 1
 target_instructions = 1
 candidate_instructions = 1
@@ -55039,7 +55039,7 @@ hunks = 0
 similarity = 100.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:34+00:00"
+measured_at = "2026-12-15T06:43:47+00:00"
 ["FIRMWAREEXE.0x0024797c"]
 size = 4
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -55050,7 +55050,7 @@ status = "RELOC"
 similarity = 0.0
 
 ["FIRMWAREEXE.0x0024797c".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "cd1c395f9ed6a22f75f3c46f3c629d93361f38f8a86c38b0a2d864552ed7f52e"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -55061,7 +55061,7 @@ module = "FIRMWAREEXE"
 va = "0x24797c"
 context_hash = ""
 defines = "(none)"
-input_hash = "d6e38367b415b93ba6752f8d002e6e29f4bd5b5af2e94114b210a86a917f44b7"
+input_hash = "b32016a0420afa12b77ab5e8e8d7a8f07b3577be7f1239fe30b8d85c999dcbd3"
 aligned_pairs = 0
 target_instructions = 1
 candidate_instructions = 1
@@ -55069,7 +55069,7 @@ hunks = 1
 similarity = 0.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:34+00:00"
+measured_at = "2026-12-15T06:43:47+00:00"
 ["FIRMWAREEXE.0x00251df0"]
 size = 8
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -55080,7 +55080,7 @@ status = "RELOC"
 similarity = 66.666666
 
 ["FIRMWAREEXE.0x00251df0".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "4f3376c81bc76f126bd7ff14294351a980d64f026c119bd1e6610fcddc8c9d02"
 reference_size = "8"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -55091,7 +55091,7 @@ module = "FIRMWAREEXE"
 va = "0x251df0"
 context_hash = ""
 defines = "(none)"
-input_hash = "698b47b66f694c36e0cf6242e7f74b638efcafd8fb610c2175976ad24a4bef76"
+input_hash = "dcc990d9bfb6056cb922ad90c1667e21b8353db845ee7d2185b95a8442f7f526"
 aligned_pairs = 2
 target_instructions = 3
 candidate_instructions = 3
@@ -55099,7 +55099,7 @@ hunks = 1
 similarity = 66.666666
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:34+00:00"
+measured_at = "2026-12-15T06:43:47+00:00"
 ["FIRMWAREEXE.0x00252714"]
 size = 8
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -55110,7 +55110,7 @@ status = "RELOC"
 similarity = 66.666666
 
 ["FIRMWAREEXE.0x00252714".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "6dff36e45bcd76acc3efaea4c6e5b309aad82a2fb9ab73cd9064cda377114cb8"
 reference_size = "8"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -55121,7 +55121,7 @@ module = "FIRMWAREEXE"
 va = "0x252714"
 context_hash = ""
 defines = "(none)"
-input_hash = "56b07cd5fb1902f032a5e4fee3fb39bf238ae7491d4470007754341b855a5528"
+input_hash = "e1b545446bb99d7138e49c4ddb603501a3778e27f7ff0a7a8c763540b2a8cfe6"
 aligned_pairs = 2
 target_instructions = 3
 candidate_instructions = 3
@@ -55129,7 +55129,7 @@ hunks = 1
 similarity = 66.666666
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:34+00:00"
+measured_at = "2026-12-15T06:43:47+00:00"
 ["FIRMWAREEXE.0x00253038"]
 size = 8
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -55140,7 +55140,7 @@ status = "RELOC"
 similarity = 66.666666
 
 ["FIRMWAREEXE.0x00253038".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "c18b28f289ba0de505bc18eb4b3015e71fe8587779ec95f98f00c4f6c54ca85d"
 reference_size = "8"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -55151,7 +55151,7 @@ module = "FIRMWAREEXE"
 va = "0x253038"
 context_hash = ""
 defines = "(none)"
-input_hash = "b5be5877600dfc3e29418d3a21b446bc094b446e2510780aeccfe19e96c41aff"
+input_hash = "52210e5a10a677bafed1ef905668be6529e5eac57efd61c3d61b82ec5a383de7"
 aligned_pairs = 2
 target_instructions = 3
 candidate_instructions = 3
@@ -55159,7 +55159,7 @@ hunks = 1
 similarity = 66.666666
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:34+00:00"
+measured_at = "2026-12-15T06:43:47+00:00"
 ["FIRMWAREEXE.0x0025c798"]
 size = 8
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -55170,7 +55170,7 @@ status = "RELOC"
 similarity = 66.666666
 
 ["FIRMWAREEXE.0x0025c798".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "784712d99cf69f9daafc0fec6082ba8b12cdd1ad50f7151049d51a168075969a"
 reference_size = "8"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -55181,7 +55181,7 @@ module = "FIRMWAREEXE"
 va = "0x25c798"
 context_hash = ""
 defines = "(none)"
-input_hash = "31e0fe22c35393d806023eb0245aad5cc8f81b314c0a2697ac63e2801c102ffb"
+input_hash = "777fa232aa14ef441a5b907f535815e3b5eaca1c8191409c380d9212c3e09373"
 aligned_pairs = 2
 target_instructions = 3
 candidate_instructions = 3
@@ -55189,7 +55189,7 @@ hunks = 1
 similarity = 66.666666
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:34+00:00"
+measured_at = "2026-12-15T06:43:47+00:00"
 ["FIRMWAREEXE.0x0025c7a0"]
 size = 4
 file = "src/firmwareexe/ff_batch7_ui.cpp"
@@ -55203,7 +55203,7 @@ status = "RELOC"
 similarity = 0.0
 
 ["FIRMWAREEXE.0x0025c7a0".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "127ff7aa9809b0c12e6b6dbe94bfee96feba51f851a24408f90763fafd0ca283"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -55214,7 +55214,7 @@ module = "FIRMWAREEXE"
 va = "0x25c7a0"
 context_hash = ""
 defines = "(none)"
-input_hash = "8a8923c9647211384f79112d0b5a748d6c5c04ee7d046e2492377f239790b90c"
+input_hash = "42f8f77dd2534093e275c85e9f88dd0a7bea1c5e8b56400b8ef42dc23b0c95af"
 aligned_pairs = 0
 target_instructions = 1
 candidate_instructions = 1
@@ -55222,7 +55222,7 @@ hunks = 1
 similarity = 0.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:34+00:00"
+measured_at = "2026-12-15T06:43:47+00:00"
 ["FIRMWAREEXE.0x00064c8c"]
 size = 36
 file = "src/firmwareexe/ff_batch7_ui2.cpp"
@@ -95100,7 +95100,7 @@ status = "RELOC"
 similarity = 33.333333
 
 ["FIRMWAREEXE.0x002a3548".verification]
-source_hash = "b877670eb95e65c75d97510dec1f8b094f3d7f90649c04df884c89f7c903a771"
+source_hash = "e0897e1fd45629451aed74adfa2fa1fe32b14b943ef395d4018fa2d001261954"
 reference_hash = "4b24a0a355aaa4e592ccea8cebc9f266c06db8a27a17a0fe64e07c3b343eab24"
 reference_size = "10"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -95111,7 +95111,7 @@ module = "FIRMWAREEXE"
 va = "0x2a3548"
 context_hash = ""
 defines = "(none)"
-input_hash = "5df424fe1777ab3fcd61acec38a6a235e0930622644a55dceead40e7c83659a4"
+input_hash = "004026e86e0c87fdb36646f91129223089f9ed86dbd8775e3e762c0a0aafb523"
 aligned_pairs = 1
 target_instructions = 3
 candidate_instructions = 3
@@ -95119,7 +95119,7 @@ hunks = 1
 similarity = 33.333333
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:29:05+00:00"
+measured_at = "2026-12-15T06:45:05+00:00"
 ["FIRMWAREEXE.0x002a6518"]
 size = 4
 file = "src/firmwareexe/lib_batch8_zlib_minizip.c"
@@ -95131,7 +95131,7 @@ status = "RELOC"
 similarity = 100.0
 
 ["FIRMWAREEXE.0x002a6518".verification]
-source_hash = "b877670eb95e65c75d97510dec1f8b094f3d7f90649c04df884c89f7c903a771"
+source_hash = "e0897e1fd45629451aed74adfa2fa1fe32b14b943ef395d4018fa2d001261954"
 reference_hash = "d5a614a1d5e982e5cfbc4af3bac0efa856cf574763d97e2b604f828a7ef93b2e"
 reference_size = "4"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -95142,7 +95142,7 @@ module = "FIRMWAREEXE"
 va = "0x2a6518"
 context_hash = ""
 defines = "(none)"
-input_hash = "39072487537b9be663c7d97041839db96724572cce4aa403c2bf6a4cc3f8be7a"
+input_hash = "9c87b336f7eacbf1cd341fabf8387a453ef3737440e9f1e817022e228a2506e8"
 aligned_pairs = 1
 target_instructions = 1
 candidate_instructions = 1
@@ -95150,7 +95150,7 @@ hunks = 0
 similarity = 100.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:29:05+00:00"
+measured_at = "2026-12-15T06:45:05+00:00"
 
 ["FIRMWAREEXE.0x000434e8"]
 size = 794
@@ -98769,7 +98769,7 @@ updated_by = "verify"
 updated_at = "2026-12-13T06:57:00+00:00"
 
 ["FIRMWAREEXE.0x000f83bc".verification]
-source_hash = "511883f883c35179743dbe2cf3045b12298771ca8f6d65daf28e5247f9ef4cb5"
+source_hash = "b2cc9ec0750afba225a5c7bc5bb045ff6794bb6c7de64048e0a02c6486a633ac"
 reference_hash = "1bbcab78f2a3dd8552cd76e8ed626c9a8b222519e1c8e80c7874173a67d46c34"
 reference_size = "92"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -98780,7 +98780,7 @@ module = "FIRMWAREEXE"
 va = "0xf83bc"
 context_hash = ""
 defines = "(none)"
-input_hash = "ae2e07b8d7950258368cf4ba53a7a871d1fd63758694f66683d9275faaa327ea"
+input_hash = "943a832526289011ba1ecd8a06810e35ad332896201fe306653d46ee7177ed77"
 aligned_pairs = 28
 target_instructions = 33
 candidate_instructions = 33
@@ -98788,7 +98788,7 @@ hunks = 4
 similarity = 84.848484
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:28:09+00:00"
+measured_at = "2026-12-15T06:44:51+00:00"
 ["FIRMWAREEXE.0x000fff28"]
 size = 8
 file = "src/firmwareexe/ff_batch9_qwidget_thunks.cpp"
@@ -98998,7 +98998,7 @@ updated_by = "verify"
 updated_at = "2026-12-13T06:57:00+00:00"
 
 ["FIRMWAREEXE.0x0010afb4".verification]
-source_hash = "511883f883c35179743dbe2cf3045b12298771ca8f6d65daf28e5247f9ef4cb5"
+source_hash = "b2cc9ec0750afba225a5c7bc5bb045ff6794bb6c7de64048e0a02c6486a633ac"
 reference_hash = "3f2902bc079991a49bc2c2a59a49aea33542eb688484c95b2014a43dc450bb20"
 reference_size = "1536"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -99009,7 +99009,7 @@ module = "FIRMWAREEXE"
 va = "0x10afb4"
 context_hash = ""
 defines = "(none)"
-input_hash = "9834c0546d9c9611020895c95da89de5fae9589a455ad616825bc271ae9e7798"
+input_hash = "3366984ddf9345fc0a7c86f6feddae3eb64346f659e7947ca9bdcbd008d655ca"
 aligned_pairs = 443
 target_instructions = 502
 candidate_instructions = 502
@@ -99017,7 +99017,7 @@ hunks = 40
 similarity = 88.247011
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:28:09+00:00"
+measured_at = "2026-12-15T06:44:51+00:00"
 ["FIRMWAREEXE.0x0010bf88"]
 size = 8
 file = "src/firmwareexe/ff_batch9_qwidget_thunks.cpp"
@@ -102186,7 +102186,7 @@ updated_by = "verify"
 updated_at = "2026-12-13T06:57:01+00:00"
 
 ["FIRMWAREEXE.0x001d19e8".verification]
-source_hash = "511883f883c35179743dbe2cf3045b12298771ca8f6d65daf28e5247f9ef4cb5"
+source_hash = "b2cc9ec0750afba225a5c7bc5bb045ff6794bb6c7de64048e0a02c6486a633ac"
 reference_hash = "c0d38ed6dd772c31ecbb5a38ae869ba359bf76d48937fc07f2c4c7bc42825177"
 reference_size = "468"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -102197,7 +102197,7 @@ module = "FIRMWAREEXE"
 va = "0x1d19e8"
 context_hash = ""
 defines = "(none)"
-input_hash = "76acaa6104ba263dafbe7b60d94824fdafc65daed93e39fd039f37ca76b4ce26"
+input_hash = "61e24fbac3b4f940e33732459d901b979938febb66a6311c74c8c215b5dc0200"
 aligned_pairs = 143
 target_instructions = 163
 candidate_instructions = 163
@@ -102205,7 +102205,7 @@ hunks = 14
 similarity = 87.730061
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:28:09+00:00"
+measured_at = "2026-12-15T06:44:51+00:00"
 ["FIRMWAREEXE.0x001d1bbc"]
 size = 880
 file = "src/firmwareexe/ff_batch9_config_str.cpp"
@@ -104326,7 +104326,7 @@ updated_by = "verify"
 updated_at = "2026-12-13T06:57:03+00:00"
 
 ["FIRMWAREEXE.0x0026b54c".verification]
-source_hash = "3ec119289c25980728dcde51de164fb7829c76e49c7ca3a31be846f714eef632"
+source_hash = "02b6276dcb8bfe7b727c275aaf500c480c61d890f0dc3667c726c24b6e7b7da0"
 reference_hash = "9bdece0f611ac7a94b4803deae16a199dc760d2e6c618a0e9ef8c330fd9cd700"
 reference_size = "24"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -104337,7 +104337,7 @@ module = "FIRMWAREEXE"
 va = "0x26b54c"
 context_hash = ""
 defines = "(none)"
-input_hash = "607cef82f3eb99eede5061fec8bfadcd515df2c9ce6081d4a66baff75f3e310d"
+input_hash = "dd4b6966d822cbb930ee803c686b5ae2762c4c3e33c6e060eb95985d888645e7"
 aligned_pairs = 9
 target_instructions = 9
 candidate_instructions = 9
@@ -104345,7 +104345,7 @@ hunks = 0
 similarity = 100.0
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:28:45+00:00"
+measured_at = "2026-12-15T06:44:17+00:00"
 ["FIRMWAREEXE.0x0026b564"]
 size = 8
 file = "src/firmwareexe/ff_batch9_moc03.cpp"
@@ -104358,7 +104358,7 @@ updated_by = "verify"
 updated_at = "2026-12-13T06:57:03+00:00"
 
 ["FIRMWAREEXE.0x0026b564".verification]
-source_hash = "3ec119289c25980728dcde51de164fb7829c76e49c7ca3a31be846f714eef632"
+source_hash = "02b6276dcb8bfe7b727c275aaf500c480c61d890f0dc3667c726c24b6e7b7da0"
 reference_hash = "79139a806dd576445a3010325fc1e0435439be3795422a4bb01e3bc95bea6704"
 reference_size = "8"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -104369,7 +104369,7 @@ module = "FIRMWAREEXE"
 va = "0x26b564"
 context_hash = ""
 defines = "(none)"
-input_hash = "527d7960aada7d142b85f3d2638cfc1b5b85ab9803607a49048ad16b72661edc"
+input_hash = "16d23fb5deb0ea6e2c6b59d7f7d1e9978fba454882147f9b378d7eb909db5f62"
 aligned_pairs = 4
 target_instructions = 4
 candidate_instructions = 4
@@ -104377,7 +104377,7 @@ hunks = 0
 similarity = 100.0
 status = "EXACT"
 writer = "test"
-measured_at = "2026-12-14T02:28:45+00:00"
+measured_at = "2026-12-15T06:44:17+00:00"
 ["FIRMWAREEXE.0x0026b5d4"]
 size = 236
 file = "src/firmwareexe/moc_language.cpp"
@@ -127726,7 +127726,7 @@ updated_at = "2026-12-13T08:48:30+00:00"
 similarity = 65.714285
 
 ["FIRMWAREEXE.0x000cc92c".verification]
-source_hash = "8cd58e5b6eb2112bd97b98fadfb5ec4ac79b2beab71e323be68777b06bd09531"
+source_hash = "62781f5a9d27ebbd82f568d1311b0931d785b4bbc87b951e489a8f6f4f5b3c37"
 reference_hash = "88edd736ee64d0b2c55cc3ec6fc6b64593fa5f42e7c589013c7d1cc153979173"
 reference_size = "94"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -127737,7 +127737,7 @@ module = "FIRMWAREEXE"
 va = "0xcc92c"
 context_hash = ""
 defines = "(none)"
-input_hash = "d614cd1c021af84a6380114d899ea2c330909e9e85d2c7871b4a189bd21d1982"
+input_hash = "88298f780110e89dbad52d932fc39f1d0d7101c2273f7454e894e44e1a8db147"
 aligned_pairs = 23
 target_instructions = 35
 candidate_instructions = 35
@@ -127745,7 +127745,7 @@ hunks = 9
 similarity = 65.714285
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:28:21+00:00"
+measured_at = "2026-12-15T06:44:34+00:00"
 ["FIRMWAREEXE.0x000cc98c"]
 size = 396
 file = "src/firmwareexe/ff_batch10_serial_qtlog.cpp"
@@ -230442,9 +230442,13 @@ status = "RELOC"
 similarity = 78.125
 updated_by = "test"
 updated_at = "2026-12-13T17:52:16+00:00"
+file = "src/firmwareexe/ff_batch7_ui.cpp"
+name = "ProgressDialog::setValue"
+kind = "FUNCTION"
+symbol = "_ZN14ProgressDialog8setValueEi"
 
 ["FIRMWAREEXE.0x000d2a5c".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "00c5657d61463234a23e85191a142034b83c6d5809c7ad4464044bd6a803c15c"
 reference_size = "82"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -230455,7 +230459,7 @@ module = "FIRMWAREEXE"
 va = "0xd2a5c"
 context_hash = ""
 defines = "(none)"
-input_hash = "ab9b3b4cb1a04239167f7c3ec9ba5239fb115ec45fecad67ec8522508437cc10"
+input_hash = "df5c48bad01ef4b4bc54e018b384f1043df95f88db47e6e4b5a10e9644993c10"
 aligned_pairs = 25
 target_instructions = 32
 candidate_instructions = 32
@@ -230463,7 +230467,7 @@ hunks = 6
 similarity = 78.125
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:33+00:00"
+measured_at = "2026-12-15T06:43:47+00:00"
 
 [["FIRMWAREEXE.0x000d2a5c".status_history]]
 old_status = "STUB"
@@ -230476,9 +230480,13 @@ status = "RELOC"
 similarity = 78.125
 updated_by = "test"
 updated_at = "2026-12-13T17:52:17+00:00"
+file = "src/firmwareexe/ff_batch7_ui.cpp"
+name = "RecoveryProgressDialog::setValue"
+kind = "FUNCTION"
+symbol = "_ZN22RecoveryProgressDialog8setValueEi"
 
 ["FIRMWAREEXE.0x00253040".verification]
-source_hash = "556cf0e1ea68cb8ce6143ef201d7aeb97455a7a650e9ebe6f9a498cb20a0e70e"
+source_hash = "4903fce32cb864292afa4201d2a3003338517d95e02efa6f8adbf8257ecebd3a"
 reference_hash = "75740bc5b86c5425dfe3735c10a313286723daf47c35019a76716b0b2f68578a"
 reference_size = "82"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -230489,7 +230497,7 @@ module = "FIRMWAREEXE"
 va = "0x253040"
 context_hash = ""
 defines = "(none)"
-input_hash = "2e38148d99b950d7741fafbe1caed72683a8f19d15dfe8514089c11cd3b5b5e8"
+input_hash = "83abc2383c39cfbccf14f6552545ff8dd2a42604a97a43dc800ffde809de7953"
 aligned_pairs = 25
 target_instructions = 32
 candidate_instructions = 32
@@ -230497,7 +230505,7 @@ hunks = 6
 similarity = 78.125
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:32:34+00:00"
+measured_at = "2026-12-15T06:43:47+00:00"
 
 [["FIRMWAREEXE.0x00253040".status_history]]
 old_status = "STUB"
@@ -232690,9 +232698,13 @@ updated_at = "2026-12-13T21:24:56+00:00"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
 status = "RELOC"
 similarity = 80.533751
+file = "src/firmwareexe/orca_server.cpp"
+name = "OrcaServer::qt_static_metacall"
+kind = "FUNCTION"
+symbol = "_ZN10OrcaServer18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv"
 
 ["FIRMWAREEXE.0x00270660".verification]
-source_hash = "6bd5405e7ed26bcfe8c68d2fbe7c4997617f0ef2c56872f43c0fec294fdf08f8"
+source_hash = "ce20c87671789ee0a781bd22fc7f6beccfd8e3e8536bcac9080387eac091f7a9"
 reference_hash = "4e51361a4a6b9e228563525ab50300d9161bd5a6effb9e7f2e18a557c7d9667e"
 reference_size = "3658"
 headers_hash = "e848bc34b34cb0c274452eecc8d4189a8342c309d4f8292db8d9c5a89b759c5d"
@@ -232703,7 +232715,7 @@ module = "FIRMWAREEXE"
 va = "0x270660"
 context_hash = ""
 defines = "(none)"
-input_hash = "df96fa3222bfa76c171095c078eb8a5950c4ad37ef8f4578569f794139e2a744"
+input_hash = "4cdcdd84be34076641ef5bec700b701c53f83931a8c91aa11d836c224649bb6e"
 aligned_pairs = 1026
 target_instructions = 1274
 candidate_instructions = 1274
@@ -232711,7 +232723,7 @@ hunks = 156
 similarity = 80.533751
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-14T02:29:19+00:00"
+measured_at = "2026-12-15T06:44:03+00:00"
 
 [["FIRMWAREEXE.0x00270660".status_history]]
 old_status = "SIZE_MISMATCH"
