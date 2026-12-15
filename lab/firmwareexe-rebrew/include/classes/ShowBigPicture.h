@@ -176,4 +176,13 @@ public:
     //   ShowBigPicture::qt_metacall(QMetaObject::Call, int, void**);
 };
 
+// Offset-verified layout pins (staged Qt 4.8.6 headers, ARM32):
+// QDialog base 0x14 + QString 4B (m_filePath, +0x14) + Ui* 4B = 0x1c;
+// Ui struct 6 pointers = 0x18 (matches 24B alloc in ctor; see
+// Verified layout comment above). sizeof(ShowBigPicture) itself is
+// not read back from a stock _Znwj in the bound TUs, so these pins
+// guard the header field arithmetic only.
+typedef char sbp_assert_size[(sizeof(ShowBigPicture) == 0x1c) ? 1 : -1];
+typedef char sbp_assert_ui_size[(sizeof(ShowBigPicture::Ui_ShowBigPicture) == 0x18) ? 1 : -1];
+
 #endif // REBREW_SCAFFOLD_SHOWBIGPICTURE_H

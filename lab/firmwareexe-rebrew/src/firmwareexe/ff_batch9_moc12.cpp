@@ -44,22 +44,67 @@
 
 #include <stddef.h>
 
+// Real Qt 4.8.6 headers when built with the Qt include path (same
+// __has_include pattern as ff_batch9_moc02.cpp/moc_serial_object.cpp);
+// stub fallback preserves EXACT/RELOC matches under the default no-Qt
+// cflags recorded in rebrew-functions.toml (no -I Qt there, so the
+// stub branch is what rebrew compiles). Real Q_OBJECT declares
+// virtual int qt_metacall(QMetaObject::Call, int, void **) on
+// QObject, QWidget and QDialog, so the stub signatures match.
+#if defined(__has_include) && __has_include(<QtCore/QMetaObject>) && __has_include(<QtCore/QObject>) && __has_include(<QtGui/QWidget>) && __has_include(<QtGui/QDialog>)
+#include <QtCore/QMetaObject>
+#include <QtCore/QObject>
+#include <QtGui/QWidget>
+#include <QtGui/QDialog>
+#else
 struct QMetaObject {
-    enum Call { InvokeMetaMethod = 0 };
+    // Stock Qt 4.8.6 QMetaObject is 16B OBJECT .rodata sec15
+    // (moc05 canonical spelling): superdata/stringdata/data/extraData
+    // at +0x00/+0x04/+0x08/+0x0c, superdata word =
+    // _ZN7QDialog16staticMetaObjectE @0x6a14c8. The former 4B
+    // pointers-only stub understated sizeof(QMetaObject).
+    const QMetaObject *superdata;   // +0x00
+    const char *stringdata;         // +0x04
+    const unsigned int *data;       // +0x08
+    const void *extraData;          // +0x0c
+    // Full Qt 4.8.6 QMetaObject::Call (qobjectdefs.h, 10 values);
+    // mangling carries only the enum name and this TU compares only
+    // ==0 (InvokeMetaMethod), so extending the former single-entry
+    // stub is codegen-neutral for qt_static_metacall/qt_metacall.
+    enum Call {
+        InvokeMetaMethod = 0,
+        ReadProperty,
+        WriteProperty,
+        ResetProperty,
+        QueryPropertyDesignable,
+        QueryPropertyScriptable,
+        QueryPropertyStored,
+        QueryPropertyEditable,
+        QueryPropertyUser,
+        CreateInstance
+    };
 };
 
 class QObject {
 public:
+    // d_ptr at +0x04 (QObject 8B on ARM32: vptr + d_ptr, moc02/moc05
+    // canonical stub): the former vptr-only 4B stub understated
+    // sizeof(QObject/QWidget/QDialog); bodies here touch no members,
+    // so qt_static_metacall/qt_metacall codegen is unchanged.
+    void *d_ptr; // +0x04
     // Stock Qt 4.8.6 vtable order (firmwareExe _ZTV12WeightAdjust
     // @0x3e04e8, 264B sec15 .rodata: slot0 metaObject @0x26d279,
     // slot1 qt_metacast @0x26d2cd, slot2 qt_metacall @0x26d2f9,
     // slot3 D1 @0x18a5c5, slot4 D0 @0x18a77d; Q_OBJECT macro in
     // qobjectdefs.h precedes ~QObject in qobject.h): qt_metacall
     // is slot 2 (+0x08 from vptr), not slot 0.
+    // No virtual ~QObject here (moc02 precedent): declaring it makes
+    // GCC emit local WeightAdjust D1/D0 thunks in this TU, shifting
+    // the qt_static_metacall .part.0 split under test. WeightAdjust
+    // still declares its own ~WeightAdjust() below (slot 3/4).
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
-    virtual ~QObject();
 };
 
 class QWidget : public QObject {
@@ -71,6 +116,7 @@ class QDialog : public QWidget {
 public:
     virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
+#endif
 
 // Canonical base: QDialog (moc_metacall.cpp defers to QDialog::qt_metacall
 // with 9 methods -- qt_meta_data_WeightAdjust @0x3e03dc (240B, .rodata):
