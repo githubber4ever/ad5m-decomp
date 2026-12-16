@@ -3,14 +3,16 @@
 # /opt/ runtime libraries (Track 2 of docs/board-notes/stock-p6-rootfs-manifest.md).
 #
 # Target libraries (exact stock versions & /opt/ staging paths):
-#   1. tslib     1.12       -> /opt/tslib-1.12/lib/libts.so.0
-#   2. openssl   1.0.2d     -> /opt/openssl-1.0.2d/lib/{libssl.so.1.0.0,libcrypto.so.1.0.0}
-#   3. curl      7.55.1     -> /opt/cloud/curl-7.55.1-https/lib/libcurl.so.4
-#   4. boost     1.58.0     -> /opt/cloud/boost/lib/libboost_{random,system,date_time}.so.1.58.0
-#   5. x264      API 148    -> /opt/x264/lib/libx264.so.148
-#   6. ffmpeg    4.0.2      -> /opt/ffmpeg-4.0.2/lib/lib{avutil.so.56,avformat.so.58,avcodec.so.58,avdevice.so.58,avfilter.so.7,postproc.so.55,swresample.so.3,swscale.so.5}
-#   7. qt        4.8.6 QWS  -> /opt/qt-4.8.6/lib/libQt{Core,Gui,Network}.so.4 (from third_party/qt, out-of-tree)
-#   8. ntpclient v2015_PRE  -> /opt/ntpclient
+#   1. tslib         1.12       -> /opt/tslib-1.12/lib/libts.so.0
+#   2. openssl       1.0.2d     -> /opt/openssl-1.0.2d/lib/{libssl.so.1.0.0,libcrypto.so.1.0.0}
+#   3. curl          7.55.1     -> /opt/cloud/curl-7.55.1-https/lib/libcurl.so.4
+#   4. boost         1.58.0     -> /opt/cloud/boost/lib/libboost_{random,system,date_time}.so.1.58.0
+#   5. socketio      1.6.1      -> /opt/cloud/socketio/lib/libssioclient_arm.so.1
+#   6. x264          API 148    -> /opt/x264/lib/libx264.so.148
+#   7. ffmpeg        4.0.2      -> /opt/ffmpeg-4.0.2/lib/lib{avutil.so.56,avformat.so.58,avcodec.so.58,avdevice.so.58,avfilter.so.7,postproc.so.55,swresample.so.3,swscale.so.5}
+#   8. qt            4.8.6 QWS  -> /opt/qt-4.8.6/lib/libQt{Core,Gui,Network}.so.4 (from third_party/qt, out-of-tree)
+#   9. ntpclient     v2015_PRE  -> /opt/ntpclient
+#  10. mjpg-streamer v2.0       -> /opt/mjpg-streamer/{mjpg_streamer,input_uvc.so,output_http.so,input_file.so,output_file.so}
 
 set -euo pipefail
 
@@ -55,6 +57,16 @@ BOOST_VER="1.58.0"
 BOOST_TARBALL="boost_1_58_0.tar.bz2"
 BOOST_URL="https://archives.boost.io/release/1.58.0/source/boost_1_58_0.tar.bz2"
 
+SOCKETIO_VER="1.6.1"
+SOCKETIO_TARBALL="socket.io-client-cpp-1.6.1.tar.gz"
+SOCKETIO_URL="https://github.com/socketio/socket.io-client-cpp/archive/refs/tags/1.6.1.tar.gz"
+RAPIDJSON_COMMIT="a36110e11874bcf35af854940e0ce910c19a8b49"
+RAPIDJSON_TARBALL="rapidjson-${RAPIDJSON_COMMIT:0:12}.tar.gz"
+RAPIDJSON_URL="https://github.com/Tencent/rapidjson/archive/${RAPIDJSON_COMMIT}.tar.gz"
+WEBSOCKETPP_COMMIT="ac5d7ea5af9734de965688b54a7860259887b537"
+WEBSOCKETPP_TARBALL="websocketpp-${WEBSOCKETPP_COMMIT:0:12}.tar.gz"
+WEBSOCKETPP_URL="https://github.com/zaphoyd/websocketpp/archive/${WEBSOCKETPP_COMMIT}.tar.gz"
+
 X264_VER="snapshot-20170101-2245-stable"
 X264_TARBALL="x264-snapshot-20170101-2245-stable.tar.bz2"
 X264_URL="https://download.videolan.org/pub/videolan/x264/snapshots/x264-snapshot-20170101-2245-stable.tar.bz2"
@@ -67,9 +79,14 @@ NTPCLIENT_VER="2015_365"
 NTPCLIENT_TARBALL="ntpclient_2015_365.tar.gz"
 NTPCLIENT_URL="http://doolittle.icarus.com/ntpclient/ntpclient_2015_365.tar.gz"
 
+MJPG_STREAMER_COMMIT="310b29f4a94c46652b20c4b7b6e5cf24e532af39"
+MJPG_STREAMER_VER="2.0-${MJPG_STREAMER_COMMIT:0:8}"
+MJPG_STREAMER_TARBALL="mjpg-streamer-${MJPG_STREAMER_COMMIT:0:12}.tar.gz"
+MJPG_STREAMER_URL="https://github.com/jacksonliam/mjpg-streamer/archive/${MJPG_STREAMER_COMMIT}.tar.gz"
+
 QT_SRC_DIR="$REPO_ROOT/third_party/qt"
 
-ALL_LIBS=(tslib openssl curl boost x264 ffmpeg qt ntpclient)
+ALL_LIBS=(tslib openssl curl boost socketio x264 ffmpeg qt ntpclient mjpg-streamer)
 
 DO_ALL=0
 DO_VERIFY=0
@@ -85,13 +102,13 @@ Cross-compile and verify stock AD5M / 5M Pro /opt/ runtime libraries using
 Linaro GCC 4.9.4 (${STOCK_ARCH_FLAGS}).
 
 Options:
-  --all                       Build all 8 libraries in dependency order
-  --only LIB1,LIB2,...        Build specific libraries (comma-separated)
+  --all                       Build all 10 packages in dependency order
+  --only LIB1,LIB2,...        Build specific packages (comma-separated)
                               Valid: ${ALL_LIBS[*]}
   --verify                    Verify ELF ABI (0x5000202), /lib/ld-linux.so.3,
                               and exact DT_SONAME matching firmwareExe DT_NEEDED
-  --list                      List supported libraries, versions, and target paths
-  --clean                     Clean build directories for selected libraries before building
+  --list                      List supported packages, versions, and target paths
+  --clean                     Clean build directories for selected packages before building
   --work-dir DIR              Work/downloads/build directory (default: build/stock-opt-libs)
   --stage-dir DIR             Staging rootfs directory (default: <work-dir>/rootfs)
   --toolchain-prefix PREFIX   Cross-compiler prefix (default: Linaro GCC 4.9.4)
@@ -102,17 +119,20 @@ EOF
 
 list_libs() {
     cat <<EOF
-Library    Version     Target Path(s)
----------  ----------  -------------------------------------------------------------------------
-tslib      1.12        /opt/tslib-1.12/lib/libts.so.0
-openssl    1.0.2d      /opt/openssl-1.0.2d/lib/{libssl.so.1.0.0,libcrypto.so.1.0.0}, bin/openssl
-curl       7.55.1      /opt/cloud/curl-7.55.1-https/lib/libcurl.so.4
-boost      1.58.0      /opt/cloud/boost/lib/libboost_{random,system,date_time}.so.1.58.0
-x264       API 148     /opt/x264/lib/libx264.so.148
-ffmpeg     4.0.2       /opt/ffmpeg-4.0.2/lib/lib{avutil.so.56,avformat.so.58,avcodec.so.58,
-                         avdevice.so.58,avfilter.so.7,postproc.so.55,swresample.so.3,swscale.so.5}
-qt         4.8.6 QWS   /opt/qt-4.8.6/lib/libQt{Core,Gui,Network}.so.4
-ntpclient  v2015_PRE   /opt/ntpclient
+Package        Version        Target Path(s)
+-------------  -------------  -------------------------------------------------------------------------
+tslib          1.12           /opt/tslib-1.12/lib/libts.so.0
+openssl        1.0.2d         /opt/openssl-1.0.2d/lib/{libssl.so.1.0.0,libcrypto.so.1.0.0}, bin/openssl
+curl           7.55.1         /opt/cloud/curl-7.55.1-https/lib/libcurl.so.4
+boost          1.58.0         /opt/cloud/boost/lib/libboost_{random,system,date_time}.so.1.58.0
+socketio       1.6.1          /opt/cloud/socketio/lib/libssioclient_arm.so.1
+x264           API 148        /opt/x264/lib/libx264.so.148
+ffmpeg         4.0.2          /opt/ffmpeg-4.0.2/lib/lib{avutil.so.56,avformat.so.58,avcodec.so.58,
+                                avdevice.so.58,avfilter.so.7,postproc.so.55,swresample.so.3,swscale.so.5}
+qt             4.8.6 QWS      /opt/qt-4.8.6/lib/libQt{Core,Gui,Network}.so.4
+ntpclient      v2015_PRE      /opt/ntpclient
+mjpg-streamer  ${MJPG_STREAMER_VER}  /opt/mjpg-streamer/{mjpg_streamer,input_uvc.so,output_http.so,
+                                input_file.so,output_file.so}
 EOF
 }
 
@@ -383,7 +403,100 @@ EOF
 }
 
 # =============================================================================
-# 5. x264 (API 148) -> /opt/x264/lib/libx264.so.148
+# 5. socket.io-client-cpp 1.6.1 -> /opt/cloud/socketio/lib/libssioclient_arm.so.1
+# =============================================================================
+build_socketio() {
+    log "=== Building socket.io-client-cpp ${SOCKETIO_VER} (libssioclient_arm.so.1) ==="
+    local boost_dir="$STAGE_DIR/opt/cloud/boost"
+    local ssl_dir="$STAGE_DIR/opt/openssl-1.0.2d"
+    if [[ ! -f "$boost_dir/lib/libboost_system.so.1.58.0" || ! -f "$boost_dir/lib/libboost_random.so.1.58.0" || ! -f "$boost_dir/lib/libboost_date_time.so.1.58.0" ]]; then
+        log "Boost 1.58.0 not staged yet; building boost first..."
+        build_boost
+    fi
+    if [[ ! -f "$ssl_dir/lib/libssl.so.1.0.0" || ! -f "$ssl_dir/lib/libcrypto.so.1.0.0" ]]; then
+        log "OpenSSL 1.0.2d not staged yet; building openssl first..."
+        build_openssl
+    fi
+
+    download_file "$SOCKETIO_URL" "$SOCKETIO_TARBALL"
+    download_file "$RAPIDJSON_URL" "$RAPIDJSON_TARBALL"
+    download_file "$WEBSOCKETPP_URL" "$WEBSOCKETPP_TARBALL"
+
+    local sdir="$SRC_DIR/socketio-${SOCKETIO_VER}"
+    local bdir="$BLD_DIR/socketio-${SOCKETIO_VER}"
+    extract_tarball "$SOCKETIO_TARBALL" "$sdir"
+    extract_tarball "$RAPIDJSON_TARBALL" "$sdir/lib/rapidjson"
+    extract_tarball "$WEBSOCKETPP_TARBALL" "$sdir/lib/websocketpp"
+
+    rm -rf "$bdir" && mkdir -p "$bdir"
+    cp -r "$sdir/src" "$bdir/src"
+
+    # FlashForge stock firmwareExe ABI parity:
+    # Stock libssioclient_arm.so.1 renames `namespace sio` -> `namespace ssio` and
+    # `socket::emit` -> `socket::io_emit` (to avoid Qt4 `#define emit` collisions).
+    python3 - "$bdir/src" <<'PY'
+import os, re, sys
+root = sys.argv[1]
+for dirpath, _, filenames in os.walk(root):
+    for fn in filenames:
+        if not fn.endswith(('.h', '.cpp')):
+            continue
+        p = os.path.join(dirpath, fn)
+        with open(p, 'r') as f:
+            s = f.read()
+        s = re.sub(r'\bnamespace\s+sio\b', 'namespace ssio', s)
+        s = re.sub(r'\bsio::', 'ssio::', s)
+        if fn in ('sio_socket.h', 'sio_socket.cpp'):
+            s = re.sub(r'\bemit\b', 'io_emit', s)
+        with open(p, 'w') as f:
+            f.write(s)
+PY
+
+    (
+        cd "$bdir"
+        local cxx="${TOOLCHAIN_PREFIX}g++"
+        local common_flags=(
+            $STOCK_CXXFLAGS
+            -std=c++11
+            -fPIC
+            -DSIO_TLS
+            -DBOOST_DATE_TIME_NO_LIB
+            -DBOOST_REGEX_NO_LIB
+            -I"$bdir/src"
+            -I"$sdir/lib/websocketpp"
+            -I"$sdir/lib/rapidjson/include"
+            -I"${boost_dir}/include"
+            -I"${ssl_dir}/include"
+        )
+        "$cxx" "${common_flags[@]}" -c "$bdir/src/sio_client.cpp" -o "$bdir/sio_client.o"
+        "$cxx" "${common_flags[@]}" -c "$bdir/src/sio_socket.cpp" -o "$bdir/sio_socket.o"
+        "$cxx" "${common_flags[@]}" -c "$bdir/src/internal/sio_client_impl.cpp" -o "$bdir/sio_client_impl.o"
+        "$cxx" "${common_flags[@]}" -c "$bdir/src/internal/sio_packet.cpp" -o "$bdir/sio_packet.o"
+        "$cxx" $STOCK_ARCH_FLAGS -shared \
+            -Wl,-soname,libssioclient_arm.so.1 \
+            "$bdir/sio_client.o" \
+            "$bdir/sio_socket.o" \
+            "$bdir/sio_client_impl.o" \
+            "$bdir/sio_packet.o" \
+            -L"${boost_dir}/lib" \
+            -L"${ssl_dir}/lib" \
+            -Wl,-rpath-link,"${boost_dir}/lib" \
+            -Wl,-rpath-link,"${ssl_dir}/lib" \
+            -lboost_system -lboost_date_time -lboost_random \
+            -lssl -lcrypto -lpthread \
+            -o "$bdir/libssioclient_arm.so.1"
+
+        mkdir -p "$STAGE_DIR/opt/cloud/socketio/lib" "$STAGE_DIR/opt/cloud/socketio/include"
+        install -m 0755 "$bdir/libssioclient_arm.so.1" "$STAGE_DIR/opt/cloud/socketio/lib/libssioclient_arm.so.1"
+        ln -sf libssioclient_arm.so.1 "$STAGE_DIR/opt/cloud/socketio/lib/libssioclient_arm.so"
+        install -m 0644 "$bdir/src/sio_client.h" "$bdir/src/sio_message.h" "$bdir/src/sio_socket.h" \
+            "$STAGE_DIR/opt/cloud/socketio/include/"
+    )
+    log "Installed socket.io-client-cpp ${SOCKETIO_VER} -> $STAGE_DIR/opt/cloud/socketio/lib/libssioclient_arm.so.1"
+}
+
+# =============================================================================
+# 6. x264 (API 148) -> /opt/x264/lib/libx264.so.148
 # =============================================================================
 build_x264() {
     log "=== Building x264 (${X264_VER}, API 148) ==="
@@ -618,6 +731,76 @@ build_ntpclient() {
 }
 
 # =============================================================================
+# 10. mjpg-streamer (jacksonliam/mjpg-streamer) -> /opt/mjpg-streamer/
+# =============================================================================
+build_mjpg_streamer() {
+    log "=== Building mjpg-streamer (${MJPG_STREAMER_VER}) ==="
+    download_file "$MJPG_STREAMER_URL" "$MJPG_STREAMER_TARBALL"
+    local sdir="$SRC_DIR/mjpg-streamer-${MJPG_STREAMER_VER}"
+    local bdir="$BLD_DIR/mjpg-streamer-${MJPG_STREAMER_VER}"
+    extract_tarball "$MJPG_STREAMER_TARBALL" "$sdir"
+    rm -rf "$bdir" && mkdir -p "$bdir"
+
+    local exp="$sdir/mjpg-streamer-experimental"
+    local cc="${TOOLCHAIN_PREFIX}gcc"
+    (
+        cd "$bdir"
+        # Core mjpg_streamer binary (RUNPATH -> /opt/mjpg-streamer for dlopen plugins)
+        "$cc" $STOCK_CFLAGS -Wall -DLINUX -D_GNU_SOURCE \
+            -DGIT_HASH="\"${MJPG_STREAMER_COMMIT}\"" \
+            -I"$exp" \
+            "$exp/mjpg_streamer.c" \
+            "$exp/utils.c" \
+            -Wl,--enable-new-dtags -Wl,-rpath,/opt/mjpg-streamer \
+            -lpthread -ldl \
+            -o "$bdir/mjpg_streamer"
+
+        # input_uvc.so: native UVC MJPEG passthrough (-DNO_LIBJPEG omits jpeg_utils.c,
+        # avoiding external libjpeg runtime dependency on stock AD5M rootfs)
+        "$cc" $STOCK_CFLAGS -Wall -fPIC -shared -DLINUX -D_GNU_SOURCE -DNO_LIBJPEG \
+            -I"$exp" \
+            -Wl,-soname,input_uvc.so \
+            "$exp/plugins/input_uvc/dynctrl.c" \
+            "$exp/plugins/input_uvc/input_uvc.c" \
+            "$exp/plugins/input_uvc/v4l2uvc.c" \
+            -o "$bdir/input_uvc.so"
+
+        # output_http.so: HTTP MJPEG / snapshot streamer
+        "$cc" $STOCK_CFLAGS -Wall -fPIC -shared -DLINUX -D_GNU_SOURCE \
+            -I"$exp" \
+            -Wl,-soname,output_http.so \
+            "$exp/plugins/output_http/httpd.c" \
+            "$exp/plugins/output_http/output_http.c" \
+            -o "$bdir/output_http.so"
+
+        # input_file.so: standard file-input plugin
+        "$cc" $STOCK_CFLAGS -Wall -fPIC -shared -DLINUX -D_GNU_SOURCE \
+            -I"$exp" \
+            -Wl,-soname,input_file.so \
+            "$exp/plugins/input_file/input_file.c" \
+            -o "$bdir/input_file.so"
+
+        # output_file.so: file-output snapshot plugin (used by stock firmwareExe)
+        "$cc" $STOCK_CFLAGS -Wall -fPIC -shared -DLINUX -D_GNU_SOURCE \
+            -I"$exp" \
+            -Wl,-soname,output_file.so \
+            "$exp/plugins/output_file/output_file.c" \
+            -o "$bdir/output_file.so"
+
+        local dst="$STAGE_DIR/opt/mjpg-streamer"
+        mkdir -p "$dst/bin" "$dst/www"
+        install -m 0755 "$bdir/mjpg_streamer" "$dst/mjpg_streamer"
+        ln -sf ../mjpg_streamer "$dst/bin/mjpg_streamer"
+        install -m 0755 "$bdir/input_uvc.so" "$dst/input_uvc.so"
+        install -m 0755 "$bdir/output_http.so" "$dst/output_http.so"
+        install -m 0755 "$bdir/input_file.so" "$dst/input_file.so"
+        install -m 0755 "$bdir/output_file.so" "$dst/output_file.so"
+        cp -a "$exp/www/." "$dst/www/"
+    )
+    log "Installed mjpg-streamer (${MJPG_STREAMER_VER}) -> $STAGE_DIR/opt/mjpg-streamer"
+}
+
+# =============================================================================
 # Verification: ELF ABI 0x5000202, /lib/ld-linux.so.3, exact DT_SONAME vs firmwareExe DT_NEEDED
 # =============================================================================
 verify_artifacts() {
@@ -641,7 +824,7 @@ verify_artifacts() {
 
     check_elf() {
         local relpath="$1"
-        local kind="$2"          # "so" or "exec"
+        local kind="$2"          # "so" (firmwareExe DT_NEEDED), "plugin" (dlopen .so), or "exec"
         local expected_soname="$3"
         local fullpath="$STAGE_DIR/$relpath"
 
@@ -684,7 +867,7 @@ verify_artifacts() {
             if [[ "$soname" != "$expected_soname" ]]; then
                 errs+=("DT_SONAME='$soname' (expected '$expected_soname')")
             fi
-            if [[ -n "$fw_needed" ]]; then
+            if [[ "$kind" == "so" && -n "$fw_needed" ]]; then
                 if ! grep -qxF "$expected_soname" <<< "$fw_needed"; then
                     errs+=("'$expected_soname' not in firmwareExe DT_NEEDED")
                 fi
@@ -721,6 +904,9 @@ verify_artifacts() {
                 check_elf "opt/cloud/boost/lib/libboost_system.so.1.58.0" "so" "libboost_system.so.1.58.0"
                 check_elf "opt/cloud/boost/lib/libboost_date_time.so.1.58.0" "so" "libboost_date_time.so.1.58.0"
                 ;;
+            socketio)
+                check_elf "opt/cloud/socketio/lib/libssioclient_arm.so.1" "so" "libssioclient_arm.so.1"
+                ;;
             x264)
                 check_elf "opt/x264/lib/libx264.so.148" "so" "libx264.so.148"
                 ;;
@@ -742,6 +928,13 @@ verify_artifacts() {
             ntpclient)
                 check_elf "opt/ntpclient" "exec" ""
                 ;;
+            mjpg-streamer)
+                check_elf "opt/mjpg-streamer/mjpg_streamer" "exec" ""
+                check_elf "opt/mjpg-streamer/input_uvc.so" "plugin" "input_uvc.so"
+                check_elf "opt/mjpg-streamer/output_http.so" "plugin" "output_http.so"
+                check_elf "opt/mjpg-streamer/input_file.so" "plugin" "input_file.so"
+                check_elf "opt/mjpg-streamer/output_file.so" "plugin" "output_file.so"
+                ;;
         esac
     done
 
@@ -754,14 +947,16 @@ if [[ "$DO_BUILD" -eq 1 ]]; then
     mkdir -p "$DL_DIR" "$SRC_DIR" "$BLD_DIR" "$STAGE_DIR" "$LOG_DIR"
     for lib in "${SELECTED_LIBS[@]}"; do
         case "$lib" in
-            tslib)     build_tslib ;;
-            openssl)   build_openssl ;;
-            curl)      build_curl ;;
-            boost)     build_boost ;;
-            x264)      build_x264 ;;
-            ffmpeg)    build_ffmpeg ;;
-            qt)        build_qt ;;
-            ntpclient) build_ntpclient ;;
+            tslib)         build_tslib ;;
+            openssl)       build_openssl ;;
+            curl)          build_curl ;;
+            boost)         build_boost ;;
+            socketio)      build_socketio ;;
+            x264)          build_x264 ;;
+            ffmpeg)        build_ffmpeg ;;
+            qt)            build_qt ;;
+            ntpclient)     build_ntpclient ;;
+            mjpg-streamer) build_mjpg_streamer ;;
         esac
     done
 fi
