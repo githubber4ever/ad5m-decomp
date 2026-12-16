@@ -377,9 +377,9 @@ def render_stack_architecture() -> str:
                     weight=1.15,
                 ),
                 StackCard(
-                    title="Stock /opt/ & OTA Libs (×14)",
+                    title="Stock /opt/ & OTA Libs (×15)",
                     line1="Qt4, tslib, OpenSSL, cURL, Boost, socketio, FFmpeg",
-                    line2="x264, nim-stubs, mjpg, zip, iwlist, hostapd · 32/32",
+                    line2="x264, mencoder, mjpg, nim, zip, iwlist, hostapd · 33/33",
                     pct=100.0,
                     pct_label="100%",
                     status="done",

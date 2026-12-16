@@ -44,7 +44,7 @@ All 14 ELFs are ARM 32-bit LSB (`EM_ARM`, EABI5). Except for Go (`ffstartup-arm`
 |---|---|---:|---|---|---|---|---|
 | 1 | `sub-kernel/8821cu.ko` | 2,441,368 | `7c0a03672622` | `REL` | Linaro GCC 5.3.1 | 11,815 / yes | ✅ **100% byte-identical** (`7c0a0367…`) |
 | 2 | `sub-software/firmwareExe` | 9,946,238 | `7cb00b58d269` | `EXEC` | Linaro GCC 4.9.4 | 60,204 / yes | 🔄 **Rebrew in progress** (`lab/firmwareexe-rebrew/`) |
-| 3 | `mencoder` | 20,487,189 | `7141547bc9e8` | `EXEC` static | Linaro GCC 4.9.4 | 36,108 / yes | ❌ MPlayer/MEncoder 1.2.1 (+ zlib 1.2.9, x264, FFmpeg) — not yet rebuilt |
+| 3 | `mencoder` | 20,487,189 | `7141547bc9e8` | `EXEC` static | Linaro GCC 4.9.4 | 36,108 / yes | ✅ **Built & verified** (MPlayer/MEncoder 1.2.1 + static zlib, `0x5000202`, `qemu-arm -ovc/-of/-oac help` 100% identical) via [`build-stock-opt-libs.sh`](../../tools/build/build-stock-opt-libs.sh) |
 | 4 | `play` | 39,085 | `39bc9ad3f764` | `EXEC` | Linaro GCC 4.9.4 | 545 / yes | ✅ **100.00% 0-diff** (`.text`/`.rodata`/`.data`/`.bss`, **106/106 funcs**) in [`lab/tools-rebrew/play/`](../../lab/tools-rebrew/play/) |
 | 5 | `sub-control/IAPCommand` | 18,666 | `87007f226836` | `EXEC` | Linaro GCC 4.9.4 | 201 / yes | 🔄 **25/26 EXACT** (26/26 exact VA & size, `.rodata`/`.data`/`.bss` 100% 0-diff) in [`lab/tools-rebrew/iapcommand/`](../../lab/tools-rebrew/iapcommand/) |
 | 6 | `sub-control/NationsCommand` | 40,343 | `0743e57d8cef` | `EXEC` | Linaro GCC 4.9.4 | 340 / yes | ✅ **100.00% 0-diff** (`.text`/`.rodata`/`.data`, **78/78 funcs**) in [`lab/tools-rebrew/nationscommand/`](../../lab/tools-rebrew/nationscommand/) |

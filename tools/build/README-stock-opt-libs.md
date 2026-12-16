@@ -13,22 +13,22 @@ Reproducible Linaro GCC 4.9.4 cross-build pipeline and ABI verification manifest
 - **Target ELF invariants** (verified by `--verify`):
   - Class / Machine: `ELF32`, LSB, `ARM` (`EM_ARM`)
   - EABI Flags: `0x5000202` (`Version5 EABI, soft-float ABI`)
-  - Program interpreter (executables): `/lib/ld-linux.so.3`
+  - Program interpreter (dynamic executables): `/lib/ld-linux.so.3` (or static `EXEC` with no `PT_INTERP`/`PT_DYNAMIC` for `mencoder`)
   - `DT_SONAME` (shared libraries): exact match against `original/firmwareexe-rebrew/firmwareExe` `DT_NEEDED` entries
 
 ## Usage
 
 ```bash
-# List all 14 supported packages, versions, and target staging paths
+# List all 15 supported packages, versions, and target staging paths
 tools/build/build-stock-opt-libs.sh --list
 
-# Build all 14 packages in dependency order and verify all 32 ELF artifacts + 29/29 firmwareExe DT_NEEDED
+# Build all 15 packages in dependency order and verify all 33 ELF artifacts + 29/29 firmwareExe DT_NEEDED
 tools/build/build-stock-opt-libs.sh --all --verify
 
 # Build a subset of packages (automatically pulls in required deps such as openssl/boost for socketio, openssl for curl/hostapd, or x264 for ffmpeg)
 tools/build/build-stock-opt-libs.sh --only tslib,openssl,curl --verify
 tools/build/build-stock-opt-libs.sh --only socketio,mjpg-streamer --verify
-tools/build/build-stock-opt-libs.sh --only nim-stubs,zip,iwlist,hostapd --verify
+tools/build/build-stock-opt-libs.sh --only nim-stubs,zip,iwlist,hostapd,mencoder --verify
 tools/build/build-stock-opt-libs.sh --only qt --verify
 
 # Re-verify already-staged artifacts (and 29/29 firmwareExe DT_NEEDED resolution) without rebuilding
@@ -38,11 +38,11 @@ tools/build/build-stock-opt-libs.sh --verify
 tools/build/build-stock-opt-libs.sh --clean --only qt --verify
 ```
 
-Downloads, unpacked sources, out-of-tree build directories, and the staged rootfs tree are written exclusively under `build/stock-opt-libs/` (overridable via `--work-dir` and `--stage-dir`). The `third_party/qt` submodule is built strictly out-of-tree and remains clean.
+Downloads, unpacked sources, out-of-tree build directories, and the staged rootfs tree are written exclusively under `build/stock-opt-libs/` (overridable via `--work-dir` and `--stage-dir`). The `third_party/qt` and `third_party/zlib` submodules are built strictly out-of-tree and remain clean.
 
 ## Component Manifest & Verification Results
 
-All 14 components (32 ELF binaries/libraries/plugins) were cross-compiled with Linaro GCC 4.9.4 and passed `--verify` (`32/32 passed, 0 failed`), achieving **`29/29` (100%) `DT_NEEDED` library resolution** for `original/firmwareexe-rebrew/firmwareExe` across `build/stock-opt-libs/rootfs/` (22 staged `/opt/` `.so`s) and the Linaro GCC 4.9.4 sysroot `/lib/` (7 glibc/GCC runtime `.so`s: `libdl.so.2`, `libpthread.so.0`, `libstdc++.so.6`, `libm.so.6`, `libgcc_s.so.1`, `libc.so.6`, `ld-linux.so.3`):
+All 15 components (33 ELF binaries/libraries/plugins) were cross-compiled with Linaro GCC 4.9.4 and passed `--verify` (`33/33 passed, 0 failed`), achieving **`29/29` (100%) `DT_NEEDED` library resolution** for `original/firmwareexe-rebrew/firmwareExe` across `build/stock-opt-libs/rootfs/` (22 staged `/opt/` `.so`s) and the Linaro GCC 4.9.4 sysroot `/lib/` (7 glibc/GCC runtime `.so`s: `libdl.so.2`, `libpthread.so.0`, `libstdc++.so.6`, `libm.so.6`, `libgcc_s.so.1`, `libc.so.6`, `ld-linux.so.3`):
 
 | # | Component | Exact Version | Upstream Source | Staged Path (`<stage>/...`) | Size (B) | ELF Flags | `DT_SONAME` / `PT_INTERP` | Status |
 |---|---|---|---|---|---:|---|---|---|
@@ -78,6 +78,7 @@ All 14 components (32 ELF binaries/libraries/plugins) were cross-compiled with L
 | 12 | `zip` | `3.0` | `downloads.sourceforge.net/project/infozip/Zip 3.x (latest)/3.0/zip30.tar.gz` | `/bin/zip` | 169,498 | `0x5000202` | `/lib/ld-linux.so.3` | PASS |
 | 13 | `iwlist` | `wireless_tools.29` | `hewlettpackard.github.io/wireless-tools/wireless_tools.29.tar.gz` | `/sbin/iwlist` | 57,568 | `0x5000202` | `/lib/ld-linux.so.3` | PASS |
 | 14 | `hostapd` | `2.7` | `w1.fi/releases/hostapd-2.7.tar.gz` + static `libnl-3.2.25` | `/opt/PROGRAM/software/5.2.0/network/hostapd` | 3,173,381 | `0x5000202` | `/lib/ld-linux.so.3` | PASS |
+| 15 | `mencoder` | `1.2.1` | `mplayerhq.hu/MPlayer/releases/MPlayer-1.2.1.tar.xz` + static `third_party/zlib` (`1.2.11`) | `/opt/mencoder` | 17,262,937 | `0x5000202` | static `EXEC` | PASS |
 
 ### Verified Inter-Library Links
 
@@ -89,6 +90,7 @@ All 14 components (32 ELF binaries/libraries/plugins) were cross-compiled with L
 - `libnim.so` exports all `15/15` `nim_*` symbols imported (`UND`) by stock `firmwareExe`, and both `libnim.so` and `libnim_chatroom.so` link only `libc.so.6`.
 - `zip` links only `libc.so.6`; `iwlist` statically embeds `libiw.a` (`BUILD_STATIC=y`) and links only `libm.so.6` and `libc.so.6`.
 - `hostapd` enables `CONFIG_DRIVER_NL80211=y` + `CONFIG_DRIVER_HOSTAP=y` + `CONFIG_TLS=openssl`, statically embeds `libnl-3.2.25` (`libnl-genl-3.a`, `libnl-3.a`), and links `libcrypto.so.1.0.0` (from staged OpenSSL 1.0.2d) plus `libm.so.6`, `libdl.so.2`, `librt.so.1`, `libc.so.6`.
+- `mencoder` is a fully static ARMv7 soft-float `EXEC` (`MEncoder 1.2.1-4.9.4`, no `PT_INTERP`/`PT_DYNAMIC`), embedding internal FFmpeg (`lavc`/`lavf`), `mf://` image-sequence timelapse input, and static `libz.a` (built out-of-tree from `third_party/zlib`).
 
 ## Build Notes & Portability Details
 
@@ -115,3 +117,6 @@ All 14 components (32 ELF binaries/libraries/plugins) were cross-compiled with L
     - Automatically uses Linaro GCC 5.3.1 if present in `build/toolchains/`, falling back to Linaro GCC 4.9.4 (both emit `ELF32 ARM`, `0x5000202`, `/lib/ld-linux.so.3`). Built with `BUILD_STATIC=y` so `libiw.a` is linked statically into `/sbin/iwlist`.
 11. **`hostapd 2.7` (`/opt/PROGRAM/software/5.2.0/network/hostapd`)**:
     - Builds a static `libnl-3.2.25` (`--enable-static --disable-shared --disable-cli --disable-pthreads`) into the build tree and compiles `hostapd 2.7` with `CONFIG_DRIVER_NL80211=y`, `CONFIG_LIBNL32=y`, `CONFIG_DRIVER_HOSTAP=y`, `CONFIG_DRIVER_NONE=y`, `CONFIG_IEEE80211N=y`, `CONFIG_IEEE80211AC=y`, `CONFIG_IEEE80211W=y`, and `CONFIG_TLS=openssl` against staged OpenSSL 1.0.2d.
+12. **`MPlayer/MEncoder 1.2.1` (`/opt/mencoder`, static)**:
+    - Mirrors the stock OTA 5.2.0 `/opt/mencoder` configure flags (recovered from the stock binary's embedded configuration string), compiled `mencoder`-only (`--disable-mplayer --enable-mencoder --enable-static`) with Linaro GCC 4.9.4 and static `libz.a` built out-of-tree from `third_party/zlib`.
+    - Matches stock `-ovc help` (`copy`, `frameno`, `raw`, `lavc`), `-of help` (`avi`, `mpeg`, `lavf`, `rawvideo`, `rawaudio`), `-oac help` (`copy`, `pcm`, `lavc`), and `mf://` multi-file timelapse input (verified under `LC_ALL=C qemu-arm`).

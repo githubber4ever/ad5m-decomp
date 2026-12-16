@@ -17,6 +17,7 @@
 #  12. zip           3.0        -> /bin/zip
 #  13. iwlist        wt.29      -> /sbin/iwlist
 #  14. hostapd       2.7        -> /opt/PROGRAM/software/5.2.0/network/hostapd
+#  15. mencoder      1.2.1      -> /opt/mencoder (static)
 
 set -euo pipefail
 
@@ -106,9 +107,14 @@ HOSTAPD_VER="2.7"
 HOSTAPD_TARBALL="hostapd-2.7.tar.gz"
 HOSTAPD_URL="https://w1.fi/releases/hostapd-2.7.tar.gz"
 
-QT_SRC_DIR="$REPO_ROOT/third_party/qt"
+MENCODER_VER="1.2.1"
+MENCODER_TARBALL="MPlayer-1.2.1.tar.xz"
+MENCODER_URL="https://mplayerhq.hu/MPlayer/releases/MPlayer-1.2.1.tar.xz"
 
-ALL_LIBS=(tslib openssl curl boost socketio x264 ffmpeg qt ntpclient mjpg-streamer nim-stubs zip iwlist hostapd)
+QT_SRC_DIR="$REPO_ROOT/third_party/qt"
+ZLIB_SRC_DIR="$REPO_ROOT/third_party/zlib"
+
+ALL_LIBS=(tslib openssl curl boost socketio x264 ffmpeg qt ntpclient mjpg-streamer nim-stubs zip iwlist hostapd mencoder)
 
 DO_ALL=0
 DO_VERIFY=0
@@ -160,6 +166,7 @@ nim-stubs      ${NIM_STUBS_VER}  /opt/nim/lib/{libnim.so,libnim_chatroom.so}
 zip            ${ZIP_VER}             /bin/zip
 iwlist         wt.${WIRELESS_TOOLS_VER}           /sbin/iwlist
 hostapd        ${HOSTAPD_VER}             /opt/PROGRAM/software/5.2.0/network/hostapd
+mencoder       ${MENCODER_VER}           /opt/mencoder (static)
 EOF
 }
 
@@ -1097,6 +1104,88 @@ EOF
 }
 
 # =============================================================================
+# 15. MPlayer/MEncoder 1.2.1 (static) -> /opt/mencoder
+# =============================================================================
+build_mencoder() {
+    log "=== Building MPlayer/MEncoder ${MENCODER_VER} (static) ==="
+    if [[ ! -f "$ZLIB_SRC_DIR/zlib.h" ]]; then
+        echo "ERROR: zlib source not found at $ZLIB_SRC_DIR" >&2
+        exit 1
+    fi
+
+    # Build static libz.a out-of-tree from third_party/zlib (leaves third_party/zlib untouched)
+    local zlib_prefix="$BLD_DIR/zlib-mencoder-install"
+    if [[ ! -f "$zlib_prefix/lib/libz.a" || "$DO_CLEAN" -eq 1 ]]; then
+        log "Building static zlib from third_party/zlib for mencoder..."
+        local z_bdir="$BLD_DIR/zlib-mencoder"
+        rm -rf "$z_bdir" "$zlib_prefix"
+        cp -a "$ZLIB_SRC_DIR" "$z_bdir"
+        (
+            cd "$z_bdir"
+            CC="${TOOLCHAIN_PREFIX}gcc" \
+            AR="${TOOLCHAIN_PREFIX}ar" \
+            RANLIB="${TOOLCHAIN_PREFIX}ranlib" \
+            CFLAGS="$STOCK_CFLAGS" \
+            ./configure --static --prefix="$zlib_prefix"
+            make -j"$JOBS" libz.a
+            make install
+        )
+    fi
+
+    download_file "$MENCODER_URL" "$MENCODER_TARBALL"
+    local bdir="$BLD_DIR/MPlayer-${MENCODER_VER}"
+    extract_tarball "$MENCODER_TARBALL" "$bdir"
+    (
+        cd "$bdir"
+        # Match stock OTA 5.2.0 /opt/mencoder configure flags (MPlayer 1.2.1, static ARMv7 soft-float,
+        # internal FFmpeg lavc/lavf + mf:// timelapse + static zlib, mencoder-only).
+        ./configure \
+            --enable-cross-compile \
+            --host-cc=gcc \
+            --cc="${TOOLCHAIN_PREFIX}gcc" \
+            --as="${TOOLCHAIN_PREFIX}as" \
+            --ar="${TOOLCHAIN_PREFIX}ar" \
+            --ranlib="${TOOLCHAIN_PREFIX}ranlib" \
+            --target=arm-linux-gnueabi \
+            --extra-cflags="${STOCK_CFLAGS} -I${zlib_prefix}/include" \
+            --extra-ldflags="${STOCK_ARCH_FLAGS} -L${zlib_prefix}/lib" \
+            --enable-static \
+            --disable-mplayer \
+            --enable-mencoder \
+            --disable-dvdread \
+            --disable-win32dll \
+            --enable-fbdev \
+            --disable-live \
+            --disable-mp3lame \
+            --disable-armv5te \
+            --disable-ivtv \
+            --disable-libdirac-lavc \
+            --disable-libschroedinger-lavc \
+            --disable-mpg123 \
+            --disable-liba52 \
+            --disable-sortsub \
+            --disable-w32threads \
+            --disable-os2threads \
+            --disable-gnutls \
+            --disable-tga \
+            --disable-pnm \
+            --disable-md5sum \
+            --disable-x11 \
+            --disable-xv \
+            --disable-gl \
+            --disable-alsa \
+            --disable-pulse \
+            --disable-sdl \
+            --disable-freetype \
+            --disable-fontconfig
+        make -j"$JOBS" mencoder
+        mkdir -p "$STAGE_DIR/opt"
+        install -m 0755 "$bdir/mencoder" "$STAGE_DIR/opt/mencoder"
+    )
+    log "Installed MEncoder ${MENCODER_VER} (static) -> $STAGE_DIR/opt/mencoder"
+}
+
+# =============================================================================
 # Verification: ELF ABI 0x5000202, /lib/ld-linux.so.3, exact DT_SONAME vs firmwareExe DT_NEEDED
 # =============================================================================
 verify_artifacts() {
@@ -1120,7 +1209,7 @@ verify_artifacts() {
 
     check_elf() {
         local relpath="$1"
-        local kind="$2"          # "so" (firmwareExe DT_NEEDED), "plugin" (dlopen .so), or "exec"
+        local kind="$2"          # "so" (firmwareExe DT_NEEDED), "plugin" (dlopen .so), "exec", or "static-exec"
         local expected_soname="$3"
         local fullpath="$STAGE_DIR/$relpath"
 
@@ -1135,8 +1224,9 @@ verify_artifacts() {
         realp="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$fullpath")"
         local hdr
         hdr="$(readelf -h "$realp" 2>/dev/null || true)"
-        local machine flags elf_class
+        local machine flags elf_class elf_type
         elf_class="$(echo "$hdr" | awk -F: '/Class:/ { gsub(/^[ \t]+/, "", $2); print $2 }')"
+        elf_type="$(echo "$hdr" | awk -F: '/Type:/ { gsub(/^[ \t]+/, "", $2); print $2 }')"
         machine="$(echo "$hdr" | awk -F: '/Machine:/ { gsub(/^[ \t]+/, "", $2); print $2 }')"
         flags="$(echo "$hdr" | awk -F: '/Flags:/ { gsub(/^[ \t]+/, "", $2); print $2 }')"
 
@@ -1157,6 +1247,15 @@ verify_artifacts() {
             if [[ "$interp" != "/lib/ld-linux.so.3" ]]; then
                 errs+=("interp='$interp' (expected /lib/ld-linux.so.3)")
             fi
+        elif [[ "$kind" == "static-exec" ]]; then
+            if [[ "$elf_type" != EXEC* ]]; then
+                errs+=("type='$elf_type' (expected EXEC)")
+            fi
+            local phdrs
+            phdrs="$(readelf -l "$realp" 2>/dev/null || true)"
+            if grep -qE '^[[:space:]]+(INTERP|DYNAMIC)[[:space:]]' <<< "$phdrs"; then
+                errs+=("not statically linked (found PT_INTERP or PT_DYNAMIC)")
+            fi
         else
             local soname
             soname="$(readelf -d "$realp" 2>/dev/null | awk '/\(SONAME\)/ { gsub(/^\[|\]$/, "", $NF); print $NF }' | head -n 1)"
@@ -1173,6 +1272,8 @@ verify_artifacts() {
         if [[ ${#errs[@]} -eq 0 ]]; then
             if [[ "$kind" == "exec" ]]; then
                 echo "  [PASS] $relpath (ELF32 ARM, flags=0x5000202, interp=/lib/ld-linux.so.3)"
+            elif [[ "$kind" == "static-exec" ]]; then
+                echo "  [PASS] $relpath (ELF32 ARM, flags=0x5000202, static executable)"
             else
                 echo "  [PASS] $relpath (ELF32 ARM, flags=0x5000202, DT_SONAME=$expected_soname)"
             fi
@@ -1262,6 +1363,9 @@ verify_artifacts() {
             hostapd)
                 check_elf "opt/PROGRAM/software/5.2.0/network/hostapd" "exec" ""
                 ;;
+            mencoder)
+                check_elf "opt/mencoder" "static-exec" ""
+                ;;
         esac
     done
 
@@ -1324,6 +1428,7 @@ if [[ "$DO_BUILD" -eq 1 ]]; then
             zip)           build_zip ;;
             iwlist)        build_iwlist ;;
             hostapd)       build_hostapd ;;
+            mencoder)      build_mencoder ;;
         esac
     done
 fi
