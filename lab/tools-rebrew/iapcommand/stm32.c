@@ -40,13 +40,13 @@ int stm32Reboot(void)
 /*
  * no-rerun-cse-after-loop prevents 195r.cse2 from CSEing const_int 1 between
  * pkt[0] = 0x01 and serialRead(..., 1), restoring the stock {r4..r9, lr}
- * prologue and 1044-byte stack frame.  __builtin_expect(ack != 6, 0) on the
- * retry loop backedge keeps -fcrossjumping enabled (so 224r.jump2 still
- * head-merges movw of &board to 0x1146a) while preventing 224r.jump2 from
- * crossjumping the two ack == 6 checks.  All 91/91 instructions (270/270 B)
- * match stock instruction-for-instruction, differing only in 36 B of IRA
- * r4..r7 register numbering (r4=p, r5=&board, r6=&ack, r7=num vs stock
- * r4=&ack, r5=p, r6=num, r7=&board).
+ * prologue and 1044-byte stack frame.  The while (r != 0 || ack != 6) loop
+ * with an inner break naturally prevents 224r.jump2 from crossjumping the two
+ * ack == 6 checks (no __builtin_expect needed), restores 100% exact .rodata
+ * string order (972/972 B), and gives IRA r4=&ack, r8=crc, r9=len matching
+ * stock.  All 91/91 instructions (270/270 B) match stock opcode-for-opcode
+ * (244/270 B byte-identical; remaining 26 B are 24 B of r5..r7 register bits
+ * and 2 B of loop-back branch targets at 0x114fa/0x11500).
  */
 __attribute__((optimize("no-rerun-cse-after-loop")))
 int stm32Write(MemMap *map)
@@ -73,12 +73,13 @@ int stm32Write(MemMap *map)
             *(uint16_t *)(pkt + 1028) = crc;
 
             serialWrite(board.fd, pkt, sizeof(pkt));
-            if (serialRead(board.fd, &ack, 1) != 0 || ack != 6) {
-                do {
-                    printf("send error. again\n");
-                    serialWrite(board.fd, pkt, sizeof(pkt));
-                } while (serialRead(board.fd, &ack, 1) != 0 ||
-                         __builtin_expect(ack != 6, 0));
+            int r = serialRead(board.fd, &ack, 1);
+            while (r != 0 || ack != 6) {
+                printf("send error. again\n");
+                serialWrite(board.fd, pkt, sizeof(pkt));
+                r = serialRead(board.fd, &ack, 1);
+                if (r == 0 && ack == 6)
+                    break;
             }
             printf("The %dth frame data transmission is completed.\n", num);
             p = p->next;
