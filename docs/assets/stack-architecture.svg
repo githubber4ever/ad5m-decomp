@@ -159,28 +159,28 @@
   <rect x="120.0" y="702" width="358.7" height="110" rx="9" fill="#1e293b" stroke="#334155" stroke-width="1"/>
   <rect x="120.0" y="712" width="3.5" height="90" rx="1.75" fill="#f59e0b"/>
   <rect x="402.7" y="714.0" width="64.0" height="22.0" rx="11.0" fill="#3b260b" stroke="#854d0e" stroke-width="1"/>
-  <text x="434.7" y="728.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#fbbf24" text-anchor="middle">56.66%</text>
+  <text x="434.7" y="728.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#fbbf24" text-anchor="middle">56.84%</text>
   <text x="134.0" y="729.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start">firmwareExe (Qt 4.8.6 UI)</text>
-  <text x="134.0" y="752.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">56.66% funcs (13,344/23,553 · 1.17 MB .text)</text>
-  <text x="134.0" y="770.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">100% Qt4 metacalls · 4,832 TUs linked 1:1</text>
+  <text x="134.0" y="752.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">56.84% funcs (13,387/23,553 · 1.19 MB .text)</text>
+  <text x="134.0" y="770.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">4,875 TUs linked 1:1 · 29/29 DT_NEEDED PASS</text>
   <rect x="134.0" y="790" width="330.7" height="8" rx="4" fill="#0b1220"/>
-  <rect x="134.0" y="790" width="187.4" height="8" rx="4" fill="#f59e0b"/>
+  <rect x="134.0" y="790" width="188.0" height="8" rx="4" fill="#f59e0b"/>
   <rect x="492.7" y="702" width="358.7" height="110" rx="9" fill="#1e293b" stroke="#334155" stroke-width="1"/>
   <rect x="492.7" y="712" width="3.5" height="90" rx="1.75" fill="#f59e0b"/>
   <rect x="787.3" y="714.0" width="52.0" height="22.0" rx="11.0" fill="#3b260b" stroke="#854d0e" stroke-width="1"/>
-  <text x="813.3" y="728.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#fbbf24" text-anchor="middle">98.9%</text>
+  <text x="813.3" y="728.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#fbbf24" text-anchor="middle">99.6%</text>
   <text x="506.7" y="729.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start">First-Party ELF Tools (×5)</text>
-  <text x="506.7" y="752.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">play, serial-test, NationsCmd 100% · IAP 25/26</text>
-  <text x="506.7" y="770.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">ffstartup-arm (Go 1.10.4) 35/37 · 268/271 funcs</text>
+  <text x="506.7" y="752.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">play, serial-test, NationsCmd, ffstartup 100%</text>
+  <text x="506.7" y="770.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">IAPCommand 25/26 · 270/271 funcs (4/5 100%)</text>
   <rect x="506.7" y="790" width="330.7" height="8" rx="4" fill="#0b1220"/>
-  <rect x="506.7" y="790" width="327.0" height="8" rx="4" fill="#f59e0b"/>
+  <rect x="506.7" y="790" width="329.3" height="8" rx="4" fill="#f59e0b"/>
   <rect x="865.3" y="702" width="358.7" height="110" rx="9" fill="#1e293b" stroke="#334155" stroke-width="1"/>
   <rect x="865.3" y="712" width="3.5" height="90" rx="1.75" fill="#22c55e"/>
   <rect x="1160.0" y="714.0" width="52.0" height="22.0" rx="11.0" fill="#123524" stroke="#1f6a3c" stroke-width="1"/>
   <text x="1186.0" y="728.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#4ade80" text-anchor="middle">100%</text>
-  <text x="879.3" y="729.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start">Stock /opt/ Runtime Libs (×10)</text>
-  <text x="879.3" y="752.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Qt4, tslib, OpenSSL, cURL, Boost, socketio, x264</text>
-  <text x="879.3" y="770.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">FFmpeg 4.0.2, ntpclient, mjpg-streamer · 27/27 PASS</text>
+  <text x="879.3" y="729.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start">Stock /opt/ &amp; OTA Libs (×14)</text>
+  <text x="879.3" y="752.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Qt4, tslib, OpenSSL, cURL, Boost, socketio, FFmpeg</text>
+  <text x="879.3" y="770.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">x264, nim-stubs, mjpg, zip, iwlist, hostapd · 32/32</text>
   <rect x="879.3" y="790" width="330.7" height="8" rx="4" fill="#0b1220"/>
   <rect x="879.3" y="790" width="330.7" height="8" rx="4" fill="#22c55e"/>
   <circle cx="64" cy="743.0" r="18" fill="#3b260b" stroke="#854d0e" stroke-width="1.5"/>
