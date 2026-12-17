@@ -38,15 +38,17 @@ int stm32Reboot(void)
 }
 
 /*
- * no-rerun-cse-after-loop prevents 195r.cse2 from CSEing const_int 1 between
- * pkt[0] = 0x01 and serialRead(..., 1), restoring the stock {r4..r9, lr}
- * prologue and 1044-byte stack frame.  The while (r != 0 || ack != 6) loop
- * with an inner break naturally prevents 224r.jump2 from crossjumping the two
- * ack == 6 checks (no __builtin_expect needed), restores 100% exact .rodata
- * string order (972/972 B), and gives IRA r4=&ack, r8=crc, r9=len matching
- * stock.  All 91/91 instructions (270/270 B) match stock opcode-for-opcode
- * (244/270 B byte-identical; remaining 26 B are 24 B of r5..r7 register bits
- * and 2 B of loop-back branch targets at 0x114fa/0x11500).
+ * Three zero-instruction compiler hints steer GCC 4.9.4 to 270/270 B exact:
+ *  1. no-rerun-cse-after-loop prevents 195r.cse2 from CSEing const_int 1
+ *     between pkt[0] = 0x01 and serialRead(..., 1), preserving the stock
+ *     {r4..r9, lr} prologue and 1044-byte stack frame.
+ *  2. The goto-ok + do-while + empty asm volatile("") barrier preserves exact
+ *     .rodata string order (972/972 B 0-diff), emits the exact bne.n 114d6
+ *     retry backedges at 0x114fa/0x11500, and stops 224r.jump2 crossjumping.
+ *  3. The empty asm("" : : ...) inside the retry loop emits 0 instructions
+ *     while raising IRA memory costs of &ack, p, and num above &board so
+ *     213r.ira assigns the exact stock registers {r4=&ack, r5=p, r6=num,
+ *     r7=&board, r8=crc, r9=len}.
  */
 __attribute__((optimize("no-rerun-cse-after-loop")))
 int stm32Write(MemMap *map)
@@ -73,14 +75,15 @@ int stm32Write(MemMap *map)
             *(uint16_t *)(pkt + 1028) = crc;
 
             serialWrite(board.fd, pkt, sizeof(pkt));
-            int r = serialRead(board.fd, &ack, 1);
-            while (r != 0 || ack != 6) {
+            if (serialRead(board.fd, &ack, 1) == 0 && ack == 6)
+                goto ok;
+            do {
                 printf("send error. again\n");
                 serialWrite(board.fd, pkt, sizeof(pkt));
-                r = serialRead(board.fd, &ack, 1);
-                if (r == 0 && ack == 6)
-                    break;
-            }
+                asm("" : : "r"(&ack), "r"(p), "r"(p), "r"(num), "r"(num));
+            } while (serialRead(board.fd, &ack, 1) != 0 || ack != 6);
+            asm volatile("");
+ok:
             printf("The %dth frame data transmission is completed.\n", num);
             p = p->next;
         }
