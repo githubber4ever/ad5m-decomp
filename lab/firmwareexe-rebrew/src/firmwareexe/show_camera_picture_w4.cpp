@@ -737,7 +737,8 @@ void ShowCameraPicture::copyProcess(int copied, int total) {
     }
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x0016f630 _ZN17ShowCameraPicture14slot_usbRemoveEv
+// ADDRESS: FIRMWAREEXE 0x0016f630
+// SYMBOL: _ZN17ShowCameraPicture14slot_usbRemoveEv
 void ShowCameraPicture::slot_usbRemove() {
     qCritical() << __FILE__ << __func__;
     if (m_bCopying) {
@@ -1295,7 +1296,8 @@ void ShowCameraPicture::on_down_pressed() {
     }
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x001735cc _ZN17ShowCameraPicture13on_up_pressedEv
+// ADDRESS: FIRMWAREEXE 0x001735cc
+// SYMBOL: _ZN17ShowCameraPicture13on_up_pressedEv
 void ShowCameraPicture::on_up_pressed() {
     QString fullPath;
     QString fileName;

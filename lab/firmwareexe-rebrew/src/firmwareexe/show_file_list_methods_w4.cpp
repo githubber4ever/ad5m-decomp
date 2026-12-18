@@ -299,7 +299,8 @@ ShowFileList *ShowFileList::instShowFileList = 0;
 
 static const char *__attribute__((used)) s_rodata_anchor() { if (ICON_PATH.size()) { s_p0 = 1; s_p1 = 2; s_p2 = 3; } return __func__; }
 
-// UNPROMOTED: FIRMWAREEXE 0x00068694 _ZN12ShowFileListD1Ev
+// ADDRESS: FIRMWAREEXE 0x00068694
+// SYMBOL: _ZN12ShowFileListD1Ev
 ShowFileList::~ShowFileList()
 {
     qCritical() << "../source/UI/showFileList.cpp" << "~ShowFileList";
@@ -532,7 +533,8 @@ void ShowFileList::on_listChara_pressed()
     }
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x0006aa7c _ZN12ShowFileList11copyProcessEii
+// ADDRESS: FIRMWAREEXE 0x0006aa7c
+// SYMBOL: _ZN12ShowFileList11copyProcessEii
 void ShowFileList::copyProcess(int cur, int total)
 {
     if (cur == total) {
@@ -584,7 +586,8 @@ void ShowFileList::prepareShowWidget()
     }
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x0006e24c _ZN12ShowFileListC1E18ShowFilesFromWhereP7QWidget
+// ADDRESS: FIRMWAREEXE 0x0006e24c
+// SYMBOL: _ZN12ShowFileListC1E18ShowFilesFromWhereP7QWidget
 ShowFileList::ShowFileList(ShowFilesFromWhere fromWhere, QWidget *parent)
     : QDialog(parent), m_fromWhere(fromWhere), ui(new Ui_ShowFileList)
 {

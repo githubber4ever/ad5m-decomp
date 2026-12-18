@@ -714,7 +714,8 @@ struct CameraOpArg {
     bool open;
 };
 
-// UNPROMOTED: FIRMWAREEXE 0x0004914c _ZN10MainWindow13firstMainShowEv
+// ADDRESS: FIRMWAREEXE 0x0004914c
+// SYMBOL: _ZN10MainWindow13firstMainShowEv
 void MainWindow::firstMainShow()
 {
     WaitMovieDialog::instWaitMovieDialog = new WaitMovieDialog(tr("Initialization..."), 0);
@@ -735,7 +736,8 @@ void MainWindow::firstMainShow()
     pthread_detach(tid);
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x00049b14 _ZN10MainWindow10doPowerOffEv
+// ADDRESS: FIRMWAREEXE 0x00049b14
+// SYMBOL: _ZN10MainWindow10doPowerOffEv
 void MainWindow::doPowerOff()
 {
     qDebug() << "../source/mainWindow.cpp" << __func__;
@@ -757,7 +759,8 @@ void MainWindow::doPowerOff()
     }
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x0004a540 _ZN10MainWindow9initTimerEv
+// ADDRESS: FIRMWAREEXE 0x0004a540
+// SYMBOL: _ZN10MainWindow9initTimerEv
 void MainWindow::initTimer()
 {
     qDebug() << "../source/mainWindow.cpp" << __func__;
@@ -778,7 +781,8 @@ void MainWindow::initTimer()
     connect(this, SIGNAL(guiderTranlate()), this, SLOT(doGuiderTranlate()));
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x0004a9b0 _ZN10MainWindow16initSerialObjectEv
+// ADDRESS: FIRMWAREEXE 0x0004a9b0
+// SYMBOL: _ZN10MainWindow16initSerialObjectEv
 void MainWindow::initSerialObject()
 {
     qDebug() << "../source/mainWindow.cpp" << __func__;
@@ -843,7 +847,8 @@ void MainWindow::closeCamera()
     pthread_detach(tid);
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x00052d8c _ZN10MainWindow16connectNetworkDoEv
+// ADDRESS: FIRMWAREEXE 0x00052d8c
+// SYMBOL: _ZN10MainWindow16connectNetworkDoEv
 void MainWindow::connectNetworkDo()
 {
     qCritical() << "../source/mainWindow.cpp" << __func__;
@@ -884,16 +889,17 @@ void MainWindow::connectNetworkDo()
     }
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x00053f2c _ZN10MainWindow26startPthreadMainUncompressEb
+// ADDRESS: FIRMWAREEXE 0x00053f2c
+// SYMBOL: _ZN10MainWindow26startPthreadMainUncompressEb
 void MainWindow::startPthreadMainUncompress(bool isPrintNow)
 {
     qDebug() << "../source/mainWindow.cpp" << __func__ << "isPrintNow: " << isPrintNow;
     if (isPrintNow) {
         QString msg = tr("Extracting file,please wait...");
-        if (UncompressDialog::instUncompressDialog) {
-            UncompressDialog::instUncompressDialog->setLabelText(msg);
-        } else {
+        if (!UncompressDialog::instUncompressDialog) {
             UncompressDialog::instUncompressDialog = new UncompressDialog(msg, 0);
+        } else {
+            UncompressDialog::instUncompressDialog->setLabelText(msg);
         }
         UncompressDialog::instUncompressDialog->show();
         repaint();
@@ -932,7 +938,8 @@ void MainWindow::setOpenLed(bool open)
     pthread_mutex_unlock(&m_ledMutex);
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x00055f5c _ZN10MainWindow15checkEthHotPlugEv
+// ADDRESS: FIRMWAREEXE 0x00055f5c
+// SYMBOL: _ZN10MainWindow15checkEthHotPlugEv
 void MainWindow::checkEthHotPlug()
 {
     int fd = open("/sys/class/net/eth0/carrier", O_RDONLY);
@@ -954,7 +961,8 @@ void MainWindow::checkEthHotPlug()
     }
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x00057188 _ZN10MainWindow27doSetMainWindowButtonEnableEbbbbbb
+// ADDRESS: FIRMWAREEXE 0x00057188
+// SYMBOL: _ZN10MainWindow27doSetMainWindowButtonEnableEbbbbbb
 void MainWindow::doSetMainWindowButtonEnable(bool isHome, bool isFileList, bool isSetting, bool isFilament, bool isCalibration, bool isInfo)
 {
     qDebug() << "../source/mainWindow.cpp" << __func__
@@ -1034,7 +1042,8 @@ void MainWindow::doSetMainWindowButtonEnable(bool isHome, bool isFileList, bool 
     update();
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x00058a94 _ZN10MainWindow16on_build_clickedEv
+// ADDRESS: FIRMWAREEXE 0x00058a94
+// SYMBOL: _ZN10MainWindow16on_build_clickedEv
 void MainWindow::on_build_clicked()
 {
     if (Print::instPrint && !Print::instPrint->m_bPrepared) {
@@ -1058,7 +1067,8 @@ void MainWindow::on_build_clicked()
     pthread_mutex_unlock(&m_pageMutex);
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x00058bcc _ZN10MainWindow19on_settings_clickedEv
+// ADDRESS: FIRMWAREEXE 0x00058bcc
+// SYMBOL: _ZN10MainWindow19on_settings_clickedEv
 void MainWindow::on_settings_clicked()
 {
     if (Print::instPrint && !Print::instPrint->m_bPrepared) {
@@ -1082,7 +1092,8 @@ void MainWindow::on_settings_clicked()
     pthread_mutex_unlock(&m_pageMutex);
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x00058e4c _ZN10MainWindow19on_filament_clickedEv
+// ADDRESS: FIRMWAREEXE 0x00058e4c
+// SYMBOL: _ZN10MainWindow19on_filament_clickedEv
 void MainWindow::on_filament_clicked()
 {
     if (Print::instPrint && !m_fanRunInit) {
@@ -1100,7 +1111,8 @@ void MainWindow::on_filament_clicked()
     pthread_mutex_unlock(&m_pageMutex);
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x00058f48 _ZN10MainWindow15on_info_clickedEv
+// ADDRESS: FIRMWAREEXE 0x00058f48
+// SYMBOL: _ZN10MainWindow15on_info_clickedEv
 void MainWindow::on_info_clicked()
 {
     if (Print::instPrint && !Print::instPrint->m_bPrepared) {
@@ -1159,7 +1171,8 @@ void MainWindow::checkSendCmd()
     }
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x000593a0 _ZN10MainWindow15on_home_clickedEv
+// ADDRESS: FIRMWAREEXE 0x000593a0
+// SYMBOL: _ZN10MainWindow15on_home_clickedEv
 void MainWindow::on_home_clicked()
 {
     if (Print::instPrint && !Print::instPrint->m_bPrepared) {

@@ -529,7 +529,8 @@ void AppClient::doDownloadUserSuccess() {
     m_downloadingUser = false;
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x001b82c4 _ZN9AppClient18doDownloadUserFailEv
+// ADDRESS: FIRMWAREEXE 0x001b82c4
+// SYMBOL: _ZN9AppClient18doDownloadUserFailEv
 void AppClient::doDownloadUserFail() {
     qDebug() << "../source/app/appClient.cpp" << __FUNCTION__;
     m_downloadingUser = false;
@@ -872,7 +873,8 @@ void AppClient::doCloudSliceTaskSame(std::string sliceTaskId) {
     qDebug() << "../source/app/appClient.cpp" << __FUNCTION__ << "HTTP rsp:" << QString().fromStdString(response);
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x001c9614 _ZN9AppClient26doCloudSliceStartDeviceRetESsSs
+// ADDRESS: FIRMWAREEXE 0x001c9614
+// SYMBOL: _ZN9AppClient26doCloudSliceStartDeviceRetESsSs
 void AppClient::doCloudSliceStartDeviceRet(std::string sliceTaskId, std::string result) {
     qDebug() << "../source/app/appClient.cpp" << __FUNCTION__ << "sliceTaskId:" << QString().fromStdString(sliceTaskId);
     Json::Value root;
@@ -891,7 +893,8 @@ void AppClient::doCloudSliceStartDeviceRet(std::string sliceTaskId, std::string 
     qDebug() << "../source/app/appClient.cpp" << __FUNCTION__ << "HTTP rsp:" << QString().fromStdString(response);
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x001c9a74 _ZN9AppClient18doCloudSliceCancelESsSs
+// ADDRESS: FIRMWAREEXE 0x001c9a74
+// SYMBOL: _ZN9AppClient18doCloudSliceCancelESsSs
 void AppClient::doCloudSliceCancel(std::string sliceTaskId, std::string result) {
     qDebug() << "../source/app/appClient.cpp" << __FUNCTION__ << "sliceTaskId:" << QString().fromStdString(sliceTaskId);
     Json::Value root;

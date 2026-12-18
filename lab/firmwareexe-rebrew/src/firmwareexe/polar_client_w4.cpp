@@ -410,7 +410,8 @@ static_assert(offsetof(PolarClient, m_client.m_clientMutex) == 0x100, "m_clientM
 static_assert(offsetof(PolarClient, m_client.m_clientObject) == 0x10c, "m_clientObject");
 static_assert(sizeof(PolarClient) == 0x110, "PolarClient size");
 
-// UNPROMOTED: FIRMWAREEXE 0x0015f018 _ZN11PolarClient18readFileIntoStringEPc
+// ADDRESS: FIRMWAREEXE 0x0015f018
+// SYMBOL: _ZN11PolarClient18readFileIntoStringEPc
 std::string PolarClient::readFileIntoString(char *filename)
 {
     std::ifstream ifile(filename);
@@ -1244,7 +1245,8 @@ void PolarClient::OnNewMessage(const std::string &name, const std::shared_ptr<ss
     }
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x0016a9d0 _ZN11PolarClient18polarPictureUpdateEv
+// ADDRESS: FIRMWAREEXE 0x0016a9d0
+// SYMBOL: _ZN11PolarClient18polarPictureUpdateEv
 void PolarClient::polarPictureUpdate()
 {
     auto getFlag = [this]() -> bool {

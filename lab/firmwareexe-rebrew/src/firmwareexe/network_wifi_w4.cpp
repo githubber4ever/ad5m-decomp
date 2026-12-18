@@ -728,7 +728,8 @@ void NetworkWifi::on_switchWifi_clicked() {
     }
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x000e3014 _ZN11NetworkWifi17itemDoubleClickedEP16QTableWidgetItem
+// ADDRESS: FIRMWAREEXE 0x000e3014
+// SYMBOL: _ZN11NetworkWifi17itemDoubleClickedEP16QTableWidgetItem
 void NetworkWifi::itemDoubleClicked(QTableWidgetItem *item) {
     if (item != 0 && item->row() >= 0 && item->row() < m_wifiInfoList1c.size() &&
         m_wifiInfoList1c.at(item->row()) == m_otherWifiInfo) {
