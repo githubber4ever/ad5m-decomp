@@ -1120,7 +1120,8 @@ void ShowCameraPicture::on_back_clicked() {
     }
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x001726ac _ZN17ShowCameraPictureC2E20ShowCameraImageVideoP7QWidget
+// ADDRESS: FIRMWAREEXE 0x001726ac
+// SYMBOL: _ZN17ShowCameraPictureC2E20ShowCameraImageVideoP7QWidget
 ShowCameraPicture::ShowCameraPicture(ShowCameraImageVideo mode, QWidget *parent)
     : QDialog(parent), ui(new Ui::ShowCameraPicture), m_mode(mode) {
     qCritical() << __FILE__ << __func__;

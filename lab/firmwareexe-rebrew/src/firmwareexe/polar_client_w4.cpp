@@ -158,7 +158,7 @@ struct PrintContinueConfig {
     QString s2;              // +0x0c
     int i0;                  // +0x10
     int i1;                  // +0x14
-    int i2;                  // +0x18
+    float i2;                // +0x18
     int speedPrinting;       // +0x1c
     int i3;                  // +0x20
     int i4;                  // +0x24
@@ -740,7 +740,8 @@ void PolarClient::handleCmdUnregisterResponse(const std::string &name, const std
     m_client.m_clientObject->socket()->close();
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x001625a0 _ZN11PolarClient20setPolarPrinterJobIdESs
+// ADDRESS: FIRMWAREEXE 0x001625a0
+// SYMBOL: _ZN11PolarClient20setPolarPrinterJobIdESs
 void PolarClient::setPolarPrinterJobId(std::string jobId)
 {
     qDebug() << "../source/cloud/PolarClient.cpp" << __func__ << " jobId:" << QString().fromStdString(jobId);
