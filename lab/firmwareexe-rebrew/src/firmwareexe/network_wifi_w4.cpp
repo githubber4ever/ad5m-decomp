@@ -396,7 +396,8 @@ void NetworkWifi::ensureConnectedWifiListed() {
     m_wifiInfoList18.prepend(info);
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x000dfa5c _ZN11NetworkWifi16closeMovieDialogEv
+// ADDRESS: FIRMWAREEXE 0x000dfa5c
+// SYMBOL: _ZN11NetworkWifi16closeMovieDialogEv
 void NetworkWifi::closeMovieDialog() {
     if (m_flag68 || MainWindow::instMainWindow->getMainNetworkIp().isEmpty()) {
         QTimer::singleShot(1000, this, SLOT(closeMovieDialog()));
@@ -413,6 +414,7 @@ void NetworkWifi::closeMovieDialog() {
     }
     if (m_wifiInfoList18.isEmpty()) {
         qCritical() << "../source/UI/networkWifi.cpp" << __FUNCTION__ << " wifiList=0";
+        m_curPage = 0;
         return;
     }
     ensureConnectedWifiListed();
