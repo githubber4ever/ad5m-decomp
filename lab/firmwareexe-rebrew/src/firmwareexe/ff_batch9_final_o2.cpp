@@ -882,8 +882,7 @@ void WeightAdjust::goMove()
     m_zPosition = ParseXYZEFField(resp, "Z:").toFloat();
 }
 
-// ADDRESS: FIRMWAREEXE 0x00189850
-// SYMBOL: _ZN12WeightAdjust14getWeightValueEv
+// UNPROMOTED: former SIZE_MISMATCH for FIRMWAREEXE 0x00189850 (promoted in weight_adjust_w12.cpp)
 void WeightAdjust::getWeightValue()
 {
     // Stock: MainWindow::instMainWindow->getWeightValue() (bl
