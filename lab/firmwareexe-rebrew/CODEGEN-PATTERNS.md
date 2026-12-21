@@ -151,10 +151,21 @@ Stock `firmwareExe` static initializer functions (`_GLOBAL__sub_I_<first_global_
 | **54 B** | `static const QString ICON_PATH = ":/res/icon/";` | [`sub_i_cancel_dialog_w14.cpp`](src/firmwareexe/sub_i_cancel_dialog_w14.cpp) |
 | **56 B** | Padding + `ICON_PATH` | `sub_i_*_w14.cpp` |
 | **80 B** | `ICON_PATH` + `<iostream>` | [`sub_i_qtlog_w14.cpp`](src/firmwareexe/sub_i_qtlog_w14.cpp) |
+| **120 B** | 3 `QString`s (`ICON_PATH` + `OSS_KEY_A`, `OSS_KEY_B`) | [`sub_i_oss_log_uploader_w15.cpp`](src/firmwareexe/sub_i_oss_log_uploader_w15.cpp) |
 | **148 B** | `ICON_PATH` + `<iostream>` + 2 Paho `std::string`s (`LIB_NAME`, `COPYRIGHT`) | [`sub_i_mqtt_mgr_w14.cpp`](src/firmwareexe/sub_i_mqtt_mgr_w14.cpp), [`sub_i_wifi_w14.cpp`](src/firmwareexe/sub_i_wifi_w14.cpp), [`sub_i_network_static_w14.cpp`](src/firmwareexe/sub_i_network_static_w14.cpp) |
+| **150 B** | `<iostream>` + `ICON_PATH` + 2 Paho `std::string`s (reordered preamble) or `QString` + `.bss` global ref pulled into `.LANCHOR0` | [`sub_i_input_camera_w15.cpp`](src/firmwareexe/sub_i_input_camera_w15.cpp), [`sub_i_machine_info_w15.cpp`](src/firmwareexe/sub_i_machine_info_w15.cpp) |
+| **154 B** | `ICON_PATH` + `<iostream>` + 2 Paho `std::string`s + non-static `.bss` global referenced to pull it into `.LANCHOR0` (without `-fno-toplevel-reorder`) | [`sub_i_log_flag_w15.cpp`](src/firmwareexe/sub_i_log_flag_w15.cpp), [`sub_i_update_main_dialog_w15.cpp`](src/firmwareexe/sub_i_update_main_dialog_w15.cpp) |
+| **180 B** | 148 B preamble + `struct Arg` (2 `std::string` fields) | [`sub_i_arg_w15.cpp`](src/firmwareexe/sub_i_arg_w15.cpp) |
+| **196 B** | 148 B preamble + `struct ThreadArg` (10 `std::string` fields) | [`sub_i_g_arg_w15.cpp`](src/firmwareexe/sub_i_g_arg_w15.cpp) |
+| **242 B** | `ICON_PATH` + `<iostream>` + 5 `Config` URL `std::string`s (`DEFAULT_PLATFORM_APP_URL`, `DEFAULT_PLATFORM_HEALTHX_URL`, `TEST_PLATFORM_APP_URL`, `DEFAULT_BOOTSTRAP_URL`, `TEST_BOOTSTRAP_URL`) | [`sub_i_config_w15.cpp`](src/firmwareexe/sub_i_config_w15.cpp) |
+| **274 B** | 148 B preamble + 1 `ffsdk::Singleton<FanRunInfo|CameraFacade>` (`m_instance` + `m_mutex`) | [`sub_i_print_w15.cpp`](src/firmwareexe/sub_i_print_w15.cpp), [`sub_i_settings_w15.cpp`](src/firmwareexe/sub_i_settings_w15.cpp), [`sub_i_orca_server_w15.cpp`](src/firmwareexe/sub_i_orca_server_w15.cpp), [`sub_i_network_wifi_w15.cpp`](src/firmwareexe/sub_i_network_wifi_w15.cpp) *(11 TUs)* |
+| **326 B** | 148 B preamble + `ffsdk::Singleton<FanRunInfo>` + `static QString SerialObject::m_str` | [`sub_i_serial_object_w15.cpp`](src/firmwareexe/sub_i_serial_object_w15.cpp) |
+| **390 B** | 148 B preamble + both `ffsdk::Singleton<CameraFacade>` **and** `ffsdk::Singleton<FanRunInfo>` (in that order) | [`sub_i_main_window_w15.cpp`](src/firmwareexe/sub_i_main_window_w15.cpp) |
 
 ### Key `rebrew` / GCC quirks
 - **GCC ignores `weak` on `_GLOBAL__sub_I_<sym>`** — the symbol name is always derived from the first non-static global symbol initialized or defined in the TU.
+- **Pulling `.bss` globals into `.LANCHOR0` without `-fno-toplevel-reorder`:** when a stock TU's initializer loads the address of a zero-initialized global (e.g. `logFlag`, `MachineInfo::translator`, `UpdateMainDialog::instUpdateMainDialog`) alongside `ICON_PATH` / Paho strings, add a small exported helper function (`_ref_logFlag()`, `_ref_translator_mi()`, `_ref_update_main_dialog()`) that reads the global. That prevents GCC from dropping/reordering it and reproduces the 150 B / 154 B `.LANCHOR0` layout.
+- **`ffsdk::Singleton<T>` ordering:** each `Singleton<T>` (`m_instance` + `m_mutex`) adds +126 B (`148 → 274 B`, and with both `CameraFacade` then `FanRunInfo`, `148 → 390 B` in [`sub_i_main_window_w15.cpp`](src/firmwareexe/sub_i_main_window_w15.cpp)). Always reference `m_instance.get()` and `&m_mutex` in the exact stock order so GCC emits matching init/atexit calls.
 - **Anchor comment placement:** place a dummy `static void _sub_i_anchor() {}` **below** the static data member definitions (or explicit template instantiations) so `rebrew` has a function node to attach `// ADDRESS:` / `// SYMBOL:` and persist the match in `rebrew-functions.toml`:
 
   ```cpp
@@ -165,7 +176,8 @@ Stock `firmwareExe` static initializer functions (`_GLOBAL__sub_I_<first_global_
   static void _sub_i_anchor() {}
   ```
 
-  Used across all 34 `sub_i_*_w14.cpp` TUs and template-heavy TUs such as [`src/firmwareexe/oss_sdk_req_w14.cpp`](src/firmwareexe/oss_sdk_req_w14.cpp).
+  Used across all 34 `sub_i_*_w14.cpp` TUs, the Wave 15 `sub_i_*_w15.cpp` TUs, and template-heavy TUs such as [`src/firmwareexe/oss_sdk_req_w14.cpp`](src/firmwareexe/oss_sdk_req_w14.cpp).
+- **Multiple explicit template instantiations (`_anchor_1/2/3`):** when a single TU needs multiple `rebrew`-tracked explicit template instantiations (e.g. `std::deque<buzzerPlay::TuneId>` helpers in [`src/firmwareexe/buzzer_deque_w15.cpp`](src/firmwareexe/buzzer_deque_w15.cpp)), place one dummy `static void _anchor_1() {}`, `_anchor_2() {}`, `_anchor_3() {}` immediately after each explicit instantiation line so each symbol gets its own `// ADDRESS:` / `// SYMBOL:` attachment point.
 
 ---
 
