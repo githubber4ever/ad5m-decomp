@@ -333349,3 +333349,158 @@ similarity = 69.198312
 status = "RELOC"
 writer = "test"
 measured_at = "2026-12-21T13:28:51+00:00"
+
+["FIRMWAREEXE.0x001534e8"]
+size = 1340
+updated_by = "test"
+updated_at = "2026-12-21T14:14:20+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
+toolchain = "linaro-arm-4.9.4-g++"
+status = "RELOC"
+similarity = 81.521739
+
+["FIRMWAREEXE.0x001534e8".verification]
+source_hash = "34d136011eda883d2d3ae8edd083ceaeca9f5287709e4c92a69cddc0b3333f62"
+reference_hash = "4c260b7c3ed085b80e693b3c01b0f1470ccc4daf1582961ae655f6d0ea5c0b5f"
+reference_size = "1340"
+headers_hash = "ca0a656c019535824d9d6dadbf9fdde986af706a91fc8680299344897113cc6d"
+compiler_hash = "35246dbadc16187b1eb3d68b540d662e5c803480e1a46b2afbb2f5a256298707"
+toolchain = "linaro-arm-4.9.4-g++"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
+module = "FIRMWAREEXE"
+va = "0x1534e8"
+context_hash = ""
+defines = "(none)"
+input_hash = "25b63d89f04430787ac4c6cd995da71caebcabb82adfd558c9aa606f63a3e5cf"
+aligned_pairs = 375
+target_instructions = 460
+candidate_instructions = 460
+hunks = 63
+similarity = 81.521739
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-21T14:14:20+00:00"
+
+["FIRMWAREEXE.0x00227c18"]
+size = 1492
+updated_by = "test"
+updated_at = "2026-12-21T14:14:26+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork -DQT_NO_EXCEPTIONS"
+toolchain = "linaro-arm-4.9.4-g++"
+status = "RELOC"
+similarity = 80.0
+
+["FIRMWAREEXE.0x00227c18".verification]
+source_hash = "b809bd2ad6621ca79e24ebcb42036c5f02c093f7e97d32b12493d005970492b8"
+reference_hash = "4f17f7bb6a065dde07b97f8d4d2283bbe3608d5f49d73865b8e9a424a9ae1d9b"
+reference_size = "1492"
+headers_hash = "6c3dfe1ca8c441eabd7c7e6bad57539358480314dac0eeddc17de26afe67330c"
+compiler_hash = "35246dbadc16187b1eb3d68b540d662e5c803480e1a46b2afbb2f5a256298707"
+toolchain = "linaro-arm-4.9.4-g++"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork -DQT_NO_EXCEPTIONS"
+module = "FIRMWAREEXE"
+va = "0x227c18"
+context_hash = ""
+defines = "(none)"
+input_hash = "2de6e3b121b77f39420681333b51d69e66dd55dd00c980f15374374e87341cad"
+aligned_pairs = 424
+target_instructions = 530
+candidate_instructions = 530
+hunks = 87
+similarity = 80.0
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-21T14:14:26+00:00"
+
+["FIRMWAREEXE.0x002281ec"]
+size = 1338
+updated_by = "test"
+updated_at = "2026-12-21T14:14:30+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork -DQT_NO_EXCEPTIONS"
+toolchain = "linaro-arm-4.9.4-g++"
+status = "RELOC"
+similarity = 85.743801
+
+["FIRMWAREEXE.0x002281ec".verification]
+source_hash = "b809bd2ad6621ca79e24ebcb42036c5f02c093f7e97d32b12493d005970492b8"
+reference_hash = "e70664f3841e2ed0b61af74a5dacc6b62b869487be77df25fa4136e6be9a7e22"
+reference_size = "1338"
+headers_hash = "6c3dfe1ca8c441eabd7c7e6bad57539358480314dac0eeddc17de26afe67330c"
+compiler_hash = "35246dbadc16187b1eb3d68b540d662e5c803480e1a46b2afbb2f5a256298707"
+toolchain = "linaro-arm-4.9.4-g++"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork -DQT_NO_EXCEPTIONS"
+module = "FIRMWAREEXE"
+va = "0x2281ec"
+context_hash = ""
+defines = "(none)"
+input_hash = "fd11a3f39a7ac68e0a12d8ce75746683bcdeeef8c51412e9145e5e14aa552ae5"
+aligned_pairs = 415
+target_instructions = 484
+candidate_instructions = 484
+hunks = 61
+similarity = 85.743801
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-21T14:14:30+00:00"
+
+["FIRMWAREEXE.0x00229194"]
+size = 1396
+updated_by = "test"
+updated_at = "2026-12-21T14:14:34+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork -DQT_NO_EXCEPTIONS"
+toolchain = "linaro-arm-4.9.4-g++"
+status = "RELOC"
+similarity = 82.965931
+
+["FIRMWAREEXE.0x00229194".verification]
+source_hash = "b809bd2ad6621ca79e24ebcb42036c5f02c093f7e97d32b12493d005970492b8"
+reference_hash = "a93f1ab094209b893a29267682d3d437c3099fb21358eba6db940f32fc7bdf1e"
+reference_size = "1396"
+headers_hash = "6c3dfe1ca8c441eabd7c7e6bad57539358480314dac0eeddc17de26afe67330c"
+compiler_hash = "35246dbadc16187b1eb3d68b540d662e5c803480e1a46b2afbb2f5a256298707"
+toolchain = "linaro-arm-4.9.4-g++"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork -DQT_NO_EXCEPTIONS"
+module = "FIRMWAREEXE"
+va = "0x229194"
+context_hash = ""
+defines = "(none)"
+input_hash = "32660df48b9ffc504dabe4bd6ac2423ffb6fb4e1ff5efb4a5df68e2e184ed61b"
+aligned_pairs = 414
+target_instructions = 499
+candidate_instructions = 499
+hunks = 75
+similarity = 82.965931
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-21T14:14:34+00:00"
+
+["FIRMWAREEXE.0x00229708"]
+size = 1952
+updated_by = "test"
+updated_at = "2026-12-21T14:14:39+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork -DQT_NO_EXCEPTIONS"
+toolchain = "linaro-arm-4.9.4-g++"
+status = "RELOC"
+similarity = 82.853025
+
+["FIRMWAREEXE.0x00229708".verification]
+source_hash = "b809bd2ad6621ca79e24ebcb42036c5f02c093f7e97d32b12493d005970492b8"
+reference_hash = "f13fe685df1c3f93ebc35d817b5dfc8a401fc669e9f867cd166406d7797d08d0"
+reference_size = "1952"
+headers_hash = "6c3dfe1ca8c441eabd7c7e6bad57539358480314dac0eeddc17de26afe67330c"
+compiler_hash = "35246dbadc16187b1eb3d68b540d662e5c803480e1a46b2afbb2f5a256298707"
+toolchain = "linaro-arm-4.9.4-g++"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork -DQT_NO_EXCEPTIONS"
+module = "FIRMWAREEXE"
+va = "0x229708"
+context_hash = ""
+defines = "(none)"
+input_hash = "ebd723b0c79d959c0a04744980d1177e5207a7fb8f23f23f9074edf664c54911"
+aligned_pairs = 575
+target_instructions = 694
+candidate_instructions = 694
+hunks = 107
+similarity = 82.853025
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-21T14:14:39+00:00"
