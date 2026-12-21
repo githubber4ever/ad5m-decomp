@@ -194,3 +194,14 @@ Statically linked `aliyun-oss-cpp-sdk` code in `firmwareExe` is split across two
 - **`T(T&&) noexcept` (with no user-declared `~T()`):** eliminates 16 B EH landing pads in `-O0` `new_allocator::construct` / `_Construct` and triggers `__make_move_if_noexcept_iterator` ([`src/firmwareexe/ffsdk_stl_w16.cpp`](src/firmwareexe/ffsdk_stl_w16.cpp), [`src/firmwareexe/ffupserver_stl_w16.cpp`](src/firmwareexe/ffupserver_stl_w16.cpp)).
 - **`-fno-devirtualize-speculatively`:** removes the 24 B `_M_destroy` devirtualization check in `-O3` Paho `mqtt::disconnect_options::operator=` ([`src/firmwareexe/mqttpp_w16.cpp`](src/firmwareexe/mqttpp_w16.cpp)).
 - **`#line` directives + EOF `_anchor_<va>()` stubs:** matching upstream `jsoncpp` 1.8.4 line numbers (`Value::Value` L412, `Reader::addComment` L383/386, `OurReader::addComment` L1347/1350) preserves exact embedded line numbers, while EOF `_anchor_<va>()` stubs let `rebrew` persist all 16 matches in `rebrew-functions.toml` ([`src/firmwareexe/jsoncpp_w16.cpp`](src/firmwareexe/jsoncpp_w16.cpp)).
+
+---
+
+## 10. Wave 17 Codegen Patterns (`_M_dispose.part.*`, `jsoncpp`, `QList` Padding, `CURLcode`, `retire`)
+
+- **`_ZNSs4_Rep10_M_disposeERKSaIcE.part.*` partial-inlining clones:** `-O2` emits the 70 B variant while `-O2 -fno-reorder-blocks` emits the 68 B variant ([`src/firmwareexe/str_dispose_part_w17.cpp`](src/firmwareexe/str_dispose_part_w17.cpp), 50 matches).
+- **`-O0` `jsoncpp` 1.8.4 `Json::Value` methods:** `#define JSON_USE_EXCEPTION 1` + replacing direct `type_` bitfield reads with out-of-line `type()` ([`src/firmwareexe/jsoncpp_w17.cpp`](src/firmwareexe/jsoncpp_w17.cpp)).
+- **`QList<T>` element struct tail padding:** removing explicit `pad11[3]` prevents GCC from copying trailing padding bytes ([`src/firmwareexe/qt_templates_w17.cpp`](src/firmwareexe/qt_templates_w17.cpp), `QList<EXCLUDE_OBJECT>`).
+- **`enum CURLcode` return type & `-fno-section-anchors`:** `enum CURLcode` return type in `-O0` `NetworkManager::download` ([`src/firmwareexe/ffupserver_w17.cpp`](src/firmwareexe/ffupserver_w17.cpp)) and `-fno-section-anchors` for `MqttManager::mqttInit` lambda ([`src/firmwareexe/func_handlers_w17.cpp`](src/firmwareexe/func_handlers_w17.cpp)).
+- **`rebrew` `binding_history` `retire` constraint:** retired VAs (`0x27c18c`/`0x27c1c0`/`0x27c254`) compile EXACT but `rebrew test` refuses to persist a verdict until un-retired.
+
