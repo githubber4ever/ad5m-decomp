@@ -213,3 +213,11 @@ Statically linked `aliyun-oss-cpp-sdk` code in `firmwareExe` is split across two
 - **Boost 1.58.0 (`-I../../build/stock-opt-libs/build/boost_1_58_0`):** scoped `BOOST_ASSERT` `-DMATCH_RESULTS_LINE_OFFSET=-5` aligns `-O0` `match_results.hpp` assert lines while preserving `-O2` `.part.*` stock 1.58.0 line numbers ([`src/firmwareexe/boost_small_w18.cpp`](src/firmwareexe/boost_small_w18.cpp), 16 matches).
 - **`cpp-httplib 0.14.3`:** adding second callers in a template-emitter helper prevents single-use inlining of `std::function::operator()` ([`src/firmwareexe/httplib_a_w18.cpp`](src/firmwareexe/httplib_a_w18.cpp)).
 - **`-O0` `ffsdk::FileManager::entryList`:** `bool isDir = S_ISDIR(st.st_mode) != 0;` matches stock branch codegen instead of `ite` ([`src/firmwareexe/ffsdk_o0_w18.cpp`](src/firmwareexe/ffsdk_o0_w18.cpp)).
+
+---
+
+## 12. Wave 19 Codegen Patterns (`inline-unit-growth=6`, Nested Struct EH Layout, Unrolled `std::string` Fields)
+
+- **`--param inline-unit-growth=6`:** prevents GCC from recursively inlining `boost::cpp_regex_traits<char>::isctype` inside `mask_horizontal`, unlocking all 4 word-boundary matchers ([`src/firmwareexe/boost_o2_w19.cpp`](src/firmwareexe/boost_o2_w19.cpp)).
+- **Nested struct dtors & flattened member-initializer lists for C++ EH:** replacing flat byte padding with nested structs having out-of-line dtors (`Config::Config`, 9 config structs) or flattening member subobjects directly into the member-initializer list (`PolarClient`) shrinks and aligns C++ EH landing pads exactly ([`src/firmwareexe/config_ctor_w19.cpp`](src/firmwareexe/config_ctor_w19.cpp), [`src/firmwareexe/core_ctors_w19.cpp`](src/firmwareexe/core_ctors_w19.cpp)).
+- **Unrolling fixed `std::string` arrays into individual fields:** splitting fixed `std::string` arrays into individual member fields (`FlashClient::FlashClient`) eliminates GCC's init/dtor loop and matches stock's unrolled codegen ([`src/firmwareexe/flash_client_ctor_w19.cpp`](src/firmwareexe/flash_client_ctor_w19.cpp)).
