@@ -205,3 +205,11 @@ Statically linked `aliyun-oss-cpp-sdk` code in `firmwareExe` is split across two
 - **`enum CURLcode` return type & `-fno-section-anchors`:** `enum CURLcode` return type in `-O0` `NetworkManager::download` ([`src/firmwareexe/ffupserver_w17.cpp`](src/firmwareexe/ffupserver_w17.cpp)) and `-fno-section-anchors` for `MqttManager::mqttInit` lambda ([`src/firmwareexe/func_handlers_w17.cpp`](src/firmwareexe/func_handlers_w17.cpp)).
 - **`rebrew` `binding_history` `retire` constraint:** retired VAs (`0x27c18c`/`0x27c1c0`/`0x27c254`) compile EXACT but `rebrew test` refuses to persist a verdict until un-retired.
 
+---
+
+## 11. Wave 18 Codegen Patterns (`-ffunction-sections` Relocs, Boost 1.58.0, `cpp-httplib`, `S_ISDIR`)
+
+- **`-O0 -ffunction-sections` turns local static `bl` calls into `R_ARM_THM_CALL` relocations:** lets `rebrew` RELOC-normalize calls to local static helpers, unlocking all 11 remaining `-O0` `Json::` functions in [`src/firmwareexe/jsoncpp_w18.cpp`](src/firmwareexe/jsoncpp_w18.cpp) and closing `Json::` 100%.
+- **Boost 1.58.0 (`-I../../build/stock-opt-libs/build/boost_1_58_0`):** scoped `BOOST_ASSERT` `-DMATCH_RESULTS_LINE_OFFSET=-5` aligns `-O0` `match_results.hpp` assert lines while preserving `-O2` `.part.*` stock 1.58.0 line numbers ([`src/firmwareexe/boost_small_w18.cpp`](src/firmwareexe/boost_small_w18.cpp), 16 matches).
+- **`cpp-httplib 0.14.3`:** adding second callers in a template-emitter helper prevents single-use inlining of `std::function::operator()` ([`src/firmwareexe/httplib_a_w18.cpp`](src/firmwareexe/httplib_a_w18.cpp)).
+- **`-O0` `ffsdk::FileManager::entryList`:** `bool isDir = S_ISDIR(st.st_mode) != 0;` matches stock branch codegen instead of `ite` ([`src/firmwareexe/ffsdk_o0_w18.cpp`](src/firmwareexe/ffsdk_o0_w18.cpp)).
