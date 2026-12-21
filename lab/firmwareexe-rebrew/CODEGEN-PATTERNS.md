@@ -186,3 +186,11 @@ Stock `firmwareExe` static initializer functions (`_GLOBAL__sub_I_<first_global_
 Statically linked `aliyun-oss-cpp-sdk` code in `firmwareExe` is split across two optimization profiles:
 - **`-O0 -fno-exceptions -fPIC`:** request/model methods and SDK implementation code (e.g. [`src/firmwareexe/oss_sdk_req_w14.cpp`](src/firmwareexe/oss_sdk_req_w14.cpp), plus upstream `match-lib` objects).
 - **`-O2`:** compiler-generated/inlined destructors instantiated in optimized first-party TUs (e.g. [`src/firmwareexe/oss_sdk_dtors_w14.cpp`](src/firmwareexe/oss_sdk_dtors_w14.cpp)).
+
+---
+
+## 9. Wave 16 Codegen Patterns (STL `noexcept`, Paho `-fno-devirtualize-speculatively`, `jsoncpp` `#line`)
+
+- **`T(T&&) noexcept` (with no user-declared `~T()`):** eliminates 16 B EH landing pads in `-O0` `new_allocator::construct` / `_Construct` and triggers `__make_move_if_noexcept_iterator` ([`src/firmwareexe/ffsdk_stl_w16.cpp`](src/firmwareexe/ffsdk_stl_w16.cpp), [`src/firmwareexe/ffupserver_stl_w16.cpp`](src/firmwareexe/ffupserver_stl_w16.cpp)).
+- **`-fno-devirtualize-speculatively`:** removes the 24 B `_M_destroy` devirtualization check in `-O3` Paho `mqtt::disconnect_options::operator=` ([`src/firmwareexe/mqttpp_w16.cpp`](src/firmwareexe/mqttpp_w16.cpp)).
+- **`#line` directives + EOF `_anchor_<va>()` stubs:** matching upstream `jsoncpp` 1.8.4 line numbers (`Value::Value` L412, `Reader::addComment` L383/386, `OurReader::addComment` L1347/1350) preserves exact embedded line numbers, while EOF `_anchor_<va>()` stubs let `rebrew` persist all 16 matches in `rebrew-functions.toml` ([`src/firmwareexe/jsoncpp_w16.cpp`](src/firmwareexe/jsoncpp_w16.cpp)).
