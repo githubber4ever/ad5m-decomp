@@ -373,7 +373,7 @@ rebrew toolchain status linaro-arm-5.3.1 --json
 rebrew test --all --no-promote
 ```
 
-#### 3. `lab/firmwareexe-rebrew/` (Main Qt 4.8.6 Touchscreen UI — 18,333 / 18,989 matched functions, 96.55%)
+#### 3. `lab/firmwareexe-rebrew/` (Main Qt 4.8.6 Touchscreen UI — 18,340 / 18,989 matched functions, 96.58%)
 ```bash
 # Stage stock firmwareExe from Adventurer5MPro-5.2.0.tgz
 ./lab/firmwareexe-rebrew/extract-firmwareexe.py /path/to/Adventurer5MPro-5.2.0.tgz
