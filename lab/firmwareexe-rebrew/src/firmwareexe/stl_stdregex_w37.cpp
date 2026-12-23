@@ -125,3 +125,7 @@ static void _anchor_00208070() {}
 // ADDRESS: FIRMWAREEXE 0x00207828
 // SYMBOL: _ZNKSt8__detail15_BracketMatcherISt12regex_traitsIcELb0ELb1EE8_M_applyEcSt17integral_constantIbLb0EE
 static void _anchor_00207828() {}
+
+// ADDRESS: FIRMWAREEXE 0x001e8b1c
+// SYMBOL: _ZNSt8__detail9_CompilerISt12regex_traitsIcEE14_M_match_tokenENS_12_ScannerBase7_TokenTE.part.626
+static void _anchor_001e8b1c() {}
