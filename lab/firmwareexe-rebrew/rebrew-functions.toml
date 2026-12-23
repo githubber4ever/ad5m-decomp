@@ -236041,10 +236041,33 @@ symbol = "_ZN7httplib22default_socket_optionsEi"
 status = "RELOC"
 size = 28
 note = "cpp-httplib 0.14.3"
-cflags = "-std=c++11 -O2 -mthumb -mfloat-abi=soft -pthread"
-updated_by = "match"
-updated_at = "2026-12-14T08:53:12+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -std=c++11 -O2 -pthread"
+updated_by = "test"
+updated_at = "2026-12-23T00:59:00+00:00"
+toolchain = "linaro-arm-4.9.4-g++"
+similarity = 90.90909
 
+["FIRMWAREEXE.0x001f36c8".verification]
+source_hash = "3605638a138fabb6ff27687f45e7f5033a8ffc556ee9fbbe61deb23a864313a1"
+reference_hash = "1744d3a956764e358f9de5e9900ff4567684f43fd1860ba57fc42887c14e939f"
+reference_size = "28"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "ea6efd45781d906852ae3b4b62430ae637cf8dce230c0cb70c0426ae6b15b4fb"
+toolchain = "linaro-arm-4.9.4-g++"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -std=c++11 -O2 -pthread"
+module = "FIRMWAREEXE"
+va = "0x1f36c8"
+context_hash = ""
+defines = "(none)"
+input_hash = "25608790703b7a6e6c022986b7dbc40bdfbcead456a30f52f43279b98ac5504d"
+aligned_pairs = 10
+target_instructions = 11
+candidate_instructions = 11
+hunks = 1
+similarity = 90.90909
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-23T00:59:00+00:00"
 ["FIRMWAREEXE.0x001f36e4"]
 name = "_ZN7httplib6detail12BufferStream4readEPcj"
 kind = "LIBRARY"
@@ -236965,10 +236988,33 @@ symbol = "_ZN7httplib6detail23trim_double_quotes_copyERKSs"
 status = "RELOC"
 size = 54
 note = "cpp-httplib 0.14.3"
-cflags = "-std=c++11 -O2 -mthumb -mfloat-abi=soft -pthread"
-updated_by = "match"
-updated_at = "2026-12-14T08:53:12+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -std=c++11 -O2 -pthread"
+updated_by = "test"
+updated_at = "2026-12-23T00:59:05+00:00"
+toolchain = "linaro-arm-4.9.4-g++"
+similarity = 91.304347
 
+["FIRMWAREEXE.0x001f5d04".verification]
+source_hash = "3605638a138fabb6ff27687f45e7f5033a8ffc556ee9fbbe61deb23a864313a1"
+reference_hash = "73c3e2b25867712c035636739a99b10b99b60a2b74c9a294d7a0b5956499c5e2"
+reference_size = "54"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "ea6efd45781d906852ae3b4b62430ae637cf8dce230c0cb70c0426ae6b15b4fb"
+toolchain = "linaro-arm-4.9.4-g++"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -std=c++11 -O2 -pthread"
+module = "FIRMWAREEXE"
+va = "0x1f5d04"
+context_hash = ""
+defines = "(none)"
+input_hash = "57a9c13693d7aa05e3f1da2f7779980858b69d15a5cbc59061ca43d36fff58fa"
+aligned_pairs = 21
+target_instructions = 23
+candidate_instructions = 23
+hunks = 2
+similarity = 91.304347
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-23T00:59:06+00:00"
 ["FIRMWAREEXE.0x001f5e20"]
 name = "_ZN7httplib6detail24skip_content_with_lengthERNS_6StreamEy"
 kind = "LIBRARY"
@@ -236976,10 +237022,33 @@ symbol = "_ZN7httplib6detail24skip_content_with_lengthERNS_6StreamEy"
 status = "EXACT"
 size = 84
 note = "cpp-httplib 0.14.3"
-cflags = "-std=c++11 -O2 -mthumb -mfloat-abi=soft -pthread"
-updated_by = "match"
-updated_at = "2026-12-14T08:53:12+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -std=c++11 -O2 -pthread"
+updated_by = "test"
+updated_at = "2026-12-23T00:59:14+00:00"
+toolchain = "linaro-arm-4.9.4-g++"
+similarity = 100.0
 
+["FIRMWAREEXE.0x001f5e20".verification]
+source_hash = "3605638a138fabb6ff27687f45e7f5033a8ffc556ee9fbbe61deb23a864313a1"
+reference_hash = "8678386643b9912f9ec5b948233e943fec0350721270cf9c5a06a3cbd8237ab2"
+reference_size = "84"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "ea6efd45781d906852ae3b4b62430ae637cf8dce230c0cb70c0426ae6b15b4fb"
+toolchain = "linaro-arm-4.9.4-g++"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -std=c++11 -O2 -pthread"
+module = "FIRMWAREEXE"
+va = "0x1f5e20"
+context_hash = ""
+defines = "(none)"
+input_hash = "35d85d8be28df9ce97550cca7650b8ea614fe3b3b0712b3f71e3fc06e7baa369"
+aligned_pairs = 32
+target_instructions = 32
+candidate_instructions = 32
+hunks = 0
+similarity = 100.0
+status = "EXACT"
+writer = "test"
+measured_at = "2026-12-23T00:59:14+00:00"
 ["FIRMWAREEXE.0x001f5e74"]
 name = "_ZNK7httplib6detail23MultipartFormDataParser8buf_findERKSs"
 kind = "LIBRARY"
@@ -236998,10 +237067,33 @@ symbol = "_ZN7httplib6detail27get_range_offset_and_lengthERKNS_7RequestEjj"
 status = "EXACT"
 size = 60
 note = "cpp-httplib 0.14.3"
-cflags = "-std=c++11 -O2 -mthumb -mfloat-abi=soft -pthread"
-updated_by = "match"
-updated_at = "2026-12-14T08:53:12+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -std=c++11 -O2 -pthread"
+updated_by = "test"
+updated_at = "2026-12-23T00:59:09+00:00"
+toolchain = "linaro-arm-4.9.4-g++"
+similarity = 100.0
 
+["FIRMWAREEXE.0x001f5ef0".verification]
+source_hash = "3605638a138fabb6ff27687f45e7f5033a8ffc556ee9fbbe61deb23a864313a1"
+reference_hash = "3c4cb378554f6b16b70d397ebf268ad49e428268e6d36158decc24b8f0450fc4"
+reference_size = "60"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "ea6efd45781d906852ae3b4b62430ae637cf8dce230c0cb70c0426ae6b15b4fb"
+toolchain = "linaro-arm-4.9.4-g++"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -std=c++11 -O2 -pthread"
+module = "FIRMWAREEXE"
+va = "0x1f5ef0"
+context_hash = ""
+defines = "(none)"
+input_hash = "8d74870573a2a12d744a390272c2588e9bb856a3f2daec11965332cd0334f5f3"
+aligned_pairs = 26
+target_instructions = 26
+candidate_instructions = 26
+hunks = 0
+similarity = 100.0
+status = "EXACT"
+writer = "test"
+measured_at = "2026-12-23T00:59:10+00:00"
 ["FIRMWAREEXE.0x001f5fd0"]
 name = "_ZN7httplib6detail23MultipartFormDataParserD2Ev"
 kind = "LIBRARY"
@@ -237218,10 +237310,33 @@ symbol = "_ZN7httplib6detail13write_headersERNS_6StreamERKSt8multimapISsSsNS0_2c
 status = "RELOC"
 size = 106
 note = "cpp-httplib 0.14.3"
-cflags = "-std=c++11 -O2 -mthumb -mfloat-abi=soft -pthread"
-updated_by = "match"
-updated_at = "2026-12-14T08:53:12+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -std=c++11 -O2 -pthread"
+updated_by = "test"
+updated_at = "2026-12-23T00:59:18+00:00"
+toolchain = "linaro-arm-4.9.4-g++"
+similarity = 88.095238
 
+["FIRMWAREEXE.0x001f6918".verification]
+source_hash = "3605638a138fabb6ff27687f45e7f5033a8ffc556ee9fbbe61deb23a864313a1"
+reference_hash = "53185f0828dac15dfa2c675fcd776384e93feb50d73359f9a77a20309f5a2497"
+reference_size = "106"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "ea6efd45781d906852ae3b4b62430ae637cf8dce230c0cb70c0426ae6b15b4fb"
+toolchain = "linaro-arm-4.9.4-g++"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -std=c++11 -O2 -pthread"
+module = "FIRMWAREEXE"
+va = "0x1f6918"
+context_hash = ""
+defines = "(none)"
+input_hash = "8ae8df448765826530cec056b79b3edc8ac78a24ab9dd140aa8d57f1ad1bf355"
+aligned_pairs = 37
+target_instructions = 42
+candidate_instructions = 42
+hunks = 5
+similarity = 88.095238
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-23T00:59:18+00:00"
 ["FIRMWAREEXE.0x001f6984"]
 name = "_ZNSt6vectorISt9sub_matchIN9__gnu_cxx17__normal_iteratorIPKcSsEEESaIS6_EEC2ERKS8_"
 kind = "LIBRARY"
@@ -237416,10 +237531,33 @@ symbol = "_ZNK7httplib7Request16get_header_valueERKSsj"
 status = "RELOC"
 size = 86
 note = "cpp-httplib 0.14.3"
-cflags = "-std=c++11 -O2 -mthumb -mfloat-abi=soft -pthread"
-updated_by = "match"
-updated_at = "2026-12-14T08:53:12+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -std=c++11 -O2 -pthread"
+updated_by = "test"
+updated_at = "2026-12-23T00:59:27+00:00"
+toolchain = "linaro-arm-4.9.4-g++"
+similarity = 85.714285
 
+["FIRMWAREEXE.0x001f7a44".verification]
+source_hash = "3605638a138fabb6ff27687f45e7f5033a8ffc556ee9fbbe61deb23a864313a1"
+reference_hash = "5fee2e5f9095028b82106c3558452bcebf39389ebccdb98107117bb6fedc596a"
+reference_size = "86"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "ea6efd45781d906852ae3b4b62430ae637cf8dce230c0cb70c0426ae6b15b4fb"
+toolchain = "linaro-arm-4.9.4-g++"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -std=c++11 -O2 -pthread"
+module = "FIRMWAREEXE"
+va = "0x1f7a44"
+context_hash = ""
+defines = "(none)"
+input_hash = "66fe873bd89812982afee129ca52eb3126c674d1d3489c75f4c5acdb0552e34b"
+aligned_pairs = 30
+target_instructions = 35
+candidate_instructions = 35
+hunks = 5
+similarity = 85.714285
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-23T00:59:27+00:00"
 ["FIRMWAREEXE.0x001f7a9c"]
 name = "_ZNK7httplib7Request22is_multipart_form_dataEv"
 kind = "LIBRARY"
@@ -237724,10 +237862,33 @@ symbol = "_ZN7httplib8Response10set_headerERKSsS2_"
 status = "RELOC"
 size = 78
 note = "cpp-httplib 0.14.3"
-cflags = "-std=c++11 -O2 -mthumb -mfloat-abi=soft -pthread"
-updated_by = "match"
-updated_at = "2026-12-14T08:53:12+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -std=c++11 -O2 -pthread"
+updated_by = "test"
+updated_at = "2026-12-23T00:59:22+00:00"
+toolchain = "linaro-arm-4.9.4-g++"
+similarity = 100.0
 
+["FIRMWAREEXE.0x001f9e74".verification]
+source_hash = "3605638a138fabb6ff27687f45e7f5033a8ffc556ee9fbbe61deb23a864313a1"
+reference_hash = "9419a0f8808356788461091d17d3620104ff37577c61c9a448580fa400986422"
+reference_size = "78"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "ea6efd45781d906852ae3b4b62430ae637cf8dce230c0cb70c0426ae6b15b4fb"
+toolchain = "linaro-arm-4.9.4-g++"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -std=c++11 -O2 -pthread"
+module = "FIRMWAREEXE"
+va = "0x1f9e74"
+context_hash = ""
+defines = "(none)"
+input_hash = "a0a31db875e002222f56b480ea8fa7b7e42e5943a94d8d832413ea954ad7a305"
+aligned_pairs = 36
+target_instructions = 36
+candidate_instructions = 36
+hunks = 0
+similarity = 100.0
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-23T00:59:23+00:00"
 ["FIRMWAREEXE.0x001f9ec4"]
 name = "_ZN7httplib8Response20set_content_providerEjRKSsSt8functionIFbjjRNS_8DataSinkEEES3_IFvbEE"
 kind = "LIBRARY"
@@ -334961,3 +335122,65 @@ similarity = 78.571428
 status = "RELOC"
 writer = "test"
 measured_at = "2026-12-23T00:25:45+00:00"
+
+["FIRMWAREEXE.0x001415dc"]
+size = 592
+updated_by = "test"
+updated_at = "2026-12-23T00:59:33+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include --param large-unit-insns=0 --param inline-unit-growth=39"
+toolchain = "linaro-arm-4.9.4-g++"
+status = "RELOC"
+similarity = 70.334928
+
+["FIRMWAREEXE.0x001415dc".verification]
+source_hash = "5490c384a5c8a742157668b35e9dfd9a20aef1249807f87e692b2f87937c4576"
+reference_hash = "e5865a4642bb59c1c89c96d38680272657f2903c4c95461097d9db6f72d35475"
+reference_size = "592"
+headers_hash = "fbb7fd492a87762dd0840d7215be05f42ab868de91195b9669470f708cee5a49"
+compiler_hash = "ea6efd45781d906852ae3b4b62430ae637cf8dce230c0cb70c0426ae6b15b4fb"
+toolchain = "linaro-arm-4.9.4-g++"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include --param large-unit-insns=0 --param inline-unit-growth=39"
+module = "FIRMWAREEXE"
+va = "0x1415dc"
+context_hash = ""
+defines = "(none)"
+input_hash = "85fe43194c3dc4100e28a2d5c9b95024d6df6c03b62d0b1d1a72d81f2458d3cd"
+aligned_pairs = 147
+target_instructions = 209
+candidate_instructions = 209
+hunks = 46
+similarity = 70.334928
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-23T00:59:33+00:00"
+
+["FIRMWAREEXE.0x0004b484"]
+size = 720
+updated_by = "test"
+updated_at = "2026-12-23T00:59:39+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork --param large-unit-insns=0 --param inline-unit-growth=10"
+toolchain = "linaro-arm-4.9.4-g++"
+status = "RELOC"
+similarity = 70.8
+
+["FIRMWAREEXE.0x0004b484".verification]
+source_hash = "a4d5520895a548605d148cc6d1b3fb725fb01125a9147e167f11c2b72d769d95"
+reference_hash = "ea9269da3b7ff0609c8caad96b817747e5fb16720996283cae22488e4759a77a"
+reference_size = "720"
+headers_hash = "d4d27db6280a1eb8a6cc7da967f0978b5862ff4a276fbb640d76eb0a831673ad"
+compiler_hash = "ea6efd45781d906852ae3b4b62430ae637cf8dce230c0cb70c0426ae6b15b4fb"
+toolchain = "linaro-arm-4.9.4-g++"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork --param large-unit-insns=0 --param inline-unit-growth=10"
+module = "FIRMWAREEXE"
+va = "0x4b484"
+context_hash = ""
+defines = "(none)"
+input_hash = "4962b41746e46398aec0bdef5c06e8750ce2a8b42ee693b964a006ac57df25e9"
+aligned_pairs = 177
+target_instructions = 250
+candidate_instructions = 250
+hunks = 52
+similarity = 70.8
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-23T00:59:39+00:00"
