@@ -431,10 +431,10 @@ def render_stack_architecture() -> str:
             cards=(
                 StackCard(
                     title="firmwareExe (Qt 4.8.6 UI)",
-                    line1="97.19% funcs (18,455/18,989) · 70.84% .text",
-                    line2="2.52/3.56 MB .text · 749/749 TUs (1.42 MB)",
-                    pct=70.84,
-                    pct_label="70.84%",
+                    line1="97.24% funcs (18,465/18,989) · 71.14% .text",
+                    line2="2.53/3.56 MB .text · 754/754 TUs (1.43 MB)",
+                    pct=71.14,
+                    pct_label="71.14%",
                     status="wip",
                     usage="used",
                     weight=1.15,
