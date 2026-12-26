@@ -131,6 +131,7 @@ def main() -> int:
     ap.add_argument("--lui", type=int, default=100, help="large-unit-insns value (default 100)")
     ap.add_argument("--extra", default="", help="Extra cflags to append to every config")
     ap.add_argument("--no-eh", action="store_true", help="Also sweep with -DQT_NO_EXCEPTIONS")
+    ap.add_argument("--lfi", action="store_true", help="Also sweep --param large-function-insns (hot/cold EH split)")
     ap.add_argument("--jobs", type=int, default=2)
     args = ap.parse_args()
 
@@ -170,6 +171,9 @@ def main() -> int:
         configs.append(base + ["-DQT_NO_EXCEPTIONS"] + extra)
         for g in range(args.iug_min, args.iug_max + 1, 2):
             configs.append(base + ["-DQT_NO_EXCEPTIONS", "--param", f"large-unit-insns={args.lui}", "--param", f"inline-unit-growth={g}"] + extra)
+    if args.lfi:
+        for lfi in list(range(200, 1000, 20)) + list(range(1000, 2750, 50)):
+            configs.append(base + ["--param", f"large-function-insns={lfi}"] + extra)
 
     target_syms = {sym for _, sym, _ in targets}
     best: dict[str, tuple[int, int, list[str]]] = {}  # sym -> (abs_delta, signed_delta, cflags)
