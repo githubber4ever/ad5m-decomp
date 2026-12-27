@@ -349224,3 +349224,33 @@ similarity = 83.940042
 status = "RELOC"
 writer = "test"
 measured_at = "2026-12-26T18:24:41+00:00"
+
+["FIRMWAREEXE.0x0025d334"]
+size = 508
+updated_by = "test"
+updated_at = "2026-12-27T03:50:51+00:00"
+cflags = "-O2 -std=gnu++11 -ffunction-sections -Iinclude -I../../build/upstream-libs/qt-4.8.6/include"
+status = "RELOC"
+similarity = 81.17647
+
+["FIRMWAREEXE.0x0025d334".verification]
+source_hash = "41fe00640444bbb2b0a0f8b466bd8b4acc86f3bc1fdba02e6a3c8b59d9be6bc2"
+reference_hash = "ededd06296fb0098ccc94b458d308e1648a8894e1eda751efdfb78c880def2a3"
+reference_size = "508"
+headers_hash = "8df3be197144b59469629aa563158653d771bced2eeff09a8e018c3f46fc6471"
+compiler_hash = "b0e0c74ab26d1da8fcd19c978bfb7c503b06ea12b8f6da55fd7795d327e4248c"
+toolchain = "(default)"
+cflags = "-O2 -std=gnu++11 -ffunction-sections -Iinclude -I../../build/upstream-libs/qt-4.8.6/include"
+module = "FIRMWAREEXE"
+va = "0x25d334"
+context_hash = ""
+defines = "(none)"
+input_hash = "40bd8d9b380506fee46b062b71277ef79ff6216a53e0b8ad2ff6cba39d6350de"
+aligned_pairs = 138
+target_instructions = 170
+candidate_instructions = 170
+hunks = 27
+similarity = 81.17647
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-27T03:50:51+00:00"

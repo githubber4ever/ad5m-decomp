@@ -132,6 +132,7 @@ def main() -> int:
     ap.add_argument("--extra", default="", help="Extra cflags to append to every config")
     ap.add_argument("--no-eh", action="store_true", help="Also sweep with -DQT_NO_EXCEPTIONS")
     ap.add_argument("--lfi", action="store_true", help="Also sweep --param large-function-insns (hot/cold EH split)")
+    ap.add_argument("--lui-fine", action="store_true", help="2nd-stage fine large-unit-insns sweep for 1-insn budget granularity when iug brackets target size")
     ap.add_argument("--jobs", type=int, default=2)
     args = ap.parse_args()
 
@@ -174,23 +175,29 @@ def main() -> int:
     if args.lfi:
         for lfi in list(range(200, 1000, 20)) + list(range(1000, 2750, 50)):
             configs.append(base + ["--param", f"large-function-insns={lfi}"] + extra)
+            if args.no_eh:
+                configs.append(base + ["-DQT_NO_EXCEPTIONS", "--param", f"large-function-insns={lfi}"] + extra)
 
     target_syms = {sym for _, sym, _ in targets}
     best: dict[str, tuple[int, int, list[str]]] = {}  # sym -> (abs_delta, signed_delta, cflags)
     exact_hits: dict[str, list[list[str]]] = {sym: [] for _, sym, _ in targets}
+    iug_deltas: dict[tuple[str, bool], dict[int, int]] = {}  # (sym, no_eh) -> {g: delta}
 
-    print(f"Sweeping {len(configs)} configs with -j{args.jobs}...")
-    with tempfile.TemporaryDirectory(prefix="ipa_sweep_") as td:
-        tmpdir = Path(td)
+    def run_batch(batch: list[list[str]], tmpdir: Path, start_idx: int = 0) -> None:
         with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as ex:
             futs = [
-                ex.submit(compile_and_measure, src, cf, target_syms, tmpdir, idx)
-                for idx, cf in enumerate(configs)
+                ex.submit(compile_and_measure, src, cf, target_syms, tmpdir, start_idx + idx)
+                for idx, cf in enumerate(batch)
             ]
             for fut in concurrent.futures.as_completed(futs):
                 cf, got, err = fut.result()
                 if got is None:
                     continue
+                no_eh_flag = "-DQT_NO_EXCEPTIONS" in cf
+                g_val: int | None = None
+                for tok in cf:
+                    if tok.startswith("inline-unit-growth="):
+                        g_val = int(tok.split("=", 1)[1])
                 for va, sym, sz in targets:
                     if sym not in got:
                         continue
@@ -200,6 +207,34 @@ def main() -> int:
                         best[sym] = (ad, delta, cf)
                     if delta == 0:
                         exact_hits[sym].append(cf)
+                    if g_val is not None and f"large-unit-insns={args.lui}" in cf:
+                        iug_deltas.setdefault((sym, no_eh_flag), {})[g_val] = delta
+
+    print(f"Sweeping {len(configs)} configs with -j{args.jobs}...")
+    with tempfile.TemporaryDirectory(prefix="ipa_sweep_") as td:
+        tmpdir = Path(td)
+        run_batch(configs, tmpdir, 0)
+
+        if args.lui_fine:
+            fine_configs: list[list[str]] = []
+            seen_cf: set[tuple[str, ...]] = set()
+            for (sym, no_eh_flag), gmap in iug_deltas.items():
+                if exact_hits[sym]:
+                    continue
+                gs = sorted(gmap)
+                for g1, g2 in zip(gs, gs[1:]):
+                    if g1 > 0 and gmap[g1] < 0 < gmap[g2]:
+                        prefix = base + (["-DQT_NO_EXCEPTIONS"] if no_eh_flag else [])
+                        for lui in list(range(1000, 12000, 250)):
+                            cf = prefix + ["--param", f"large-unit-insns={lui}", "--param", f"inline-unit-growth={g1}"] + extra
+                            key = tuple(cf)
+                            if key not in seen_cf:
+                                seen_cf.add(key)
+                                fine_configs.append(cf)
+                        break
+            if fine_configs:
+                print(f"Stage 2 (--lui-fine): sweeping {len(fine_configs)} fine large-unit-insns configs...")
+                run_batch(fine_configs, tmpdir, len(configs))
 
     print("\n=== Summary ===")
     matches_found = 0
