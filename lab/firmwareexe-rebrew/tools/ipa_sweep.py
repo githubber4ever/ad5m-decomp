@@ -173,7 +173,7 @@ def main() -> int:
         for g in range(args.iug_min, args.iug_max + 1, 2):
             configs.append(base + ["-DQT_NO_EXCEPTIONS", "--param", f"large-unit-insns={args.lui}", "--param", f"inline-unit-growth={g}"] + extra)
     if args.lfi:
-        for lfi in list(range(200, 1000, 20)) + list(range(1000, 2750, 50)):
+        for lfi in list(range(50, 200, 10)) + list(range(200, 1000, 20)) + list(range(1000, 2750, 50)):
             configs.append(base + ["--param", f"large-function-insns={lfi}"] + extra)
             if args.no_eh:
                 configs.append(base + ["-DQT_NO_EXCEPTIONS", "--param", f"large-function-insns={lfi}"] + extra)
