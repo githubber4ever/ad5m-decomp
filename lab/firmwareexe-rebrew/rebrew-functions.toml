@@ -349254,3 +349254,63 @@ similarity = 81.17647
 status = "RELOC"
 writer = "test"
 measured_at = "2026-12-27T03:50:51+00:00"
+
+["FIRMWAREEXE.0x000681e4"]
+size = 246
+updated_by = "test"
+updated_at = "2026-12-27T04:21:26+00:00"
+cflags = "-O2 -std=gnu++11 -ffunction-sections -DQT_NO_EXCEPTIONS -Iinclude -I../../build/upstream-libs/qt-4.8.6/include"
+status = "RELOC"
+similarity = 91.304347
+
+["FIRMWAREEXE.0x000681e4".verification]
+source_hash = "14e9fa00ee478b72fce060fe4df52a0d625bb413dc68adcd3f2776026cea138e"
+reference_hash = "59dcebf06f2bf62dcaed8d50dfd10aaa4f52634f1060893d8445e54275a82a7f"
+reference_size = "246"
+headers_hash = "e4699a1af3c257e1d32c81fe4eaad9deb5c8b28105fd50bd33debc49661c90ba"
+compiler_hash = "b0e0c74ab26d1da8fcd19c978bfb7c503b06ea12b8f6da55fd7795d327e4248c"
+toolchain = "(default)"
+cflags = "-O2 -std=gnu++11 -ffunction-sections -DQT_NO_EXCEPTIONS -Iinclude -I../../build/upstream-libs/qt-4.8.6/include"
+module = "FIRMWAREEXE"
+va = "0x681e4"
+context_hash = ""
+defines = "(none)"
+input_hash = "70f4b3c204181bef48dc2cc746f869cf1a561f26b23c9da60fbff7316d248e3d"
+aligned_pairs = 84
+target_instructions = 92
+candidate_instructions = 92
+hunks = 7
+similarity = 91.304347
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-27T04:21:26+00:00"
+
+["FIRMWAREEXE.0x000e2a40"]
+size = 1490
+updated_by = "test"
+updated_at = "2026-12-27T04:21:33+00:00"
+cflags = "-O2 -std=gnu++11 -ffunction-sections -DQT_NO_EXCEPTIONS -Iinclude -I../../build/upstream-libs/qt-4.8.6/include"
+status = "RELOC"
+similarity = 75.670498
+
+["FIRMWAREEXE.0x000e2a40".verification]
+source_hash = "da169c4355f60ecc7e21749bd8e1150249a95a3e46ca3401e2da343c3c3b8ec1"
+reference_hash = "df40620d31a31d2993f31341a62421feb621c13b7bd0cf05ab8800acdc2dc236"
+reference_size = "1490"
+headers_hash = "9094725407dcc4c976e4d6267eb474bcd9219bd68ad74ce075e2e5b519697a3f"
+compiler_hash = "b0e0c74ab26d1da8fcd19c978bfb7c503b06ea12b8f6da55fd7795d327e4248c"
+toolchain = "(default)"
+cflags = "-O2 -std=gnu++11 -ffunction-sections -DQT_NO_EXCEPTIONS -Iinclude -I../../build/upstream-libs/qt-4.8.6/include"
+module = "FIRMWAREEXE"
+va = "0xe2a40"
+context_hash = ""
+defines = "(none)"
+input_hash = "ed80fb96745e179ce2fcf29badb650d16cd769e61e2b3ff6fd888f3a36732cda"
+aligned_pairs = 395
+target_instructions = 522
+candidate_instructions = 522
+hunks = 95
+similarity = 75.670498
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-27T04:21:33+00:00"
