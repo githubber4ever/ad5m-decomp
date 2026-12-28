@@ -61,6 +61,7 @@ public:
 static const char kRodataAnchor[] = "qren_thum_twins_w43";
 const void *qren_thum_twins_w43_rodata_anchor() { return kRodataAnchor; }
 
+// The grayscale path still uses different Pixmap and size stack slots.
 // UNPROMOTED: FIRMWAREEXE 0x002407c8
 // UNPROMOTED_SYMBOL: _ZN14GuiderQrencode12showUserThumEb
 void GuiderQrencode::showUserThum(bool isColor) {

@@ -146,8 +146,9 @@ void _w33_emit_ssio_map(ssio_map_t &m, const char *k, const std::shared_ptr<ssio
     tmp.clear();
 }
 
-// --- 8-10. std::deque<Json::Reader::ErrorInfo>::_M_destroy_data_aux [clone .isra.*] ---
+// --- 8-9. std::deque<Json::Reader::ErrorInfo>::_M_destroy_data_aux [clone .isra.*] ---
 
+// The two builds still assign different registers in the outlined disposal loops.
 // UNPROMOTED: FIRMWAREEXE 0x000ec258
 // UNPROMOTED_SYMBOL: _ZNSt5dequeIN4Json6Reader9ErrorInfoESaIS2_EE19_M_destroy_data_auxESt15_Deque_iteratorIS2_RS2_PS2_ES8_.isra.26
 static void _anchor_000ec258() {}
@@ -155,10 +156,6 @@ static void _anchor_000ec258() {}
 // UNPROMOTED: FIRMWAREEXE 0x001b0b40
 // UNPROMOTED_SYMBOL: _ZNSt5dequeIN4Json6Reader9ErrorInfoESaIS2_EE19_M_destroy_data_auxESt15_Deque_iteratorIS2_RS2_PS2_ES8_.isra.199
 static void _anchor_001b0b40() {}
-
-// UNPROMOTED: FIRMWAREEXE 0x0003d2e8
-// UNPROMOTED_SYMBOL: _ZNSt5dequeIN4Json6Reader9ErrorInfoESaIS2_EE19_M_destroy_data_auxESt15_Deque_iteratorIS2_RS2_PS2_ES8_.isra.106
-static void _anchor_0003d2e8() {}
 
 void _w33_emit_deque_errorinfo(std::deque<Json::Reader::ErrorInfo> &d,
                                const Json::Reader::ErrorInfo &ei) {

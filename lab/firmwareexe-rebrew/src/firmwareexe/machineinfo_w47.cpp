@@ -194,6 +194,7 @@ public:
     QString getMediaLogCount();
 };
 
+// The package loop still uses different registers and branch order.
 // UNPROMOTED: FIRMWAREEXE 0x0019c644
 // UNPROMOTED_SYMBOL: _ZN11MachineInfo20on_btnUpdate_clickedEv
 void MachineInfo::on_btnUpdate_clicked() {

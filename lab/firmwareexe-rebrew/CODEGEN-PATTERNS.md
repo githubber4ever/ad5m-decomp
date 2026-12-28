@@ -106,6 +106,7 @@ GCC 4.9.4's inlining and partial-inlining decisions depend heavily on the size a
   - [`src/firmwareexe/print_w12.cpp`](src/firmwareexe/print_w12.cpp) (`inline-unit-growth=30`, `47`, `50`)
 - `-fno-inline-functions-called-once`: forces cold-EH `~QString()` and `std::string::_Rep::_M_dispose.part.*` helpers to stay out-of-line.
 - `REBREW_INLINE_QDEBUG_BUFFER_DTOR` with `REBREW_OUTLINE_QSTRING_DTOR`: keeps the stream's QString release inline while calls clean up its log arguments. The three `MoreInfo` worker launchers use this profile with inline unit growth 36 and `-DQT_NO_EXCEPTIONS`. `MachineInfo::receiveData` uses the same profile with the default inline budget.
+- `MachineInfo::receiveLocal` needs one out-of-line QString cleanup. A scoped owner calls the stock destructor for the trimmed name and permits the Qt logging cleanups to inline.
 - `--param max-inline-insns-single=N`: e.g. `max-inline-insns-single=30` on `0x001726ac` in [`src/firmwareexe/show_camera_picture_w11.cpp`](src/firmwareexe/show_camera_picture_w11.cpp).
 - `-fno-partial-inlining`: prevents splitting cold paths into `.part.0` clones.
 - `-finline-functions`: verified on `0x001d0e94` when stock aggressively inlined small helpers.

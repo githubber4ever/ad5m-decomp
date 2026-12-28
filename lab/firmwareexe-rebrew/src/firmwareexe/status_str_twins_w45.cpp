@@ -38,6 +38,7 @@ public:
     std::string getStatusString();
 };
 
+// The 360-byte build still orders the jump-table targets differently.
 // UNPROMOTED: FIRMWAREEXE 0x001e82d8
 // UNPROMOTED_SYMBOL: _ZN10OrcaServer15getStatusStringEv
 std::string OrcaServer::getStatusString() {
@@ -101,6 +102,7 @@ std::string OrcaServer::getStatusString() {
     return status;
 }
 
+// The 360-byte build still orders the jump-table targets differently.
 // UNPROMOTED: FIRMWAREEXE 0x001b1fe8
 // UNPROMOTED_SYMBOL: _ZN9AppClient15getStatusStringEv
 std::string AppClient::getStatusString() {

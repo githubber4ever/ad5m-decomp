@@ -1112,7 +1112,7 @@ struct ThreadDownloadFileArg {
 };
 
 static int downloadProgress(void *clientp, double dltotal, double dlnow, double ultotal, double ulnow);
-
+// The log and QString temporaries still use different stack slots.
 // UNPROMOTED: FIRMWAREEXE 0x001688fc _ZL18threadDownloadFilePv
 static void *__attribute__((used)) threadDownloadFile(void *arg)
 {

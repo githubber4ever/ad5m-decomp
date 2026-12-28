@@ -183,7 +183,7 @@ QString MainWindow::getLatestVersionNumber(QString &dirPath) {
     }
     return latest;
 }
-
+// The 456-byte build still orders log spacing or exception cleanups differently.
 // UNPROMOTED: 0x0004de84 size 456
 // UNPROMOTED_SYMBOL: _ZN10MainWindow15doNotifyWanBindEv
 void MainWindow::doNotifyWanBind() {
