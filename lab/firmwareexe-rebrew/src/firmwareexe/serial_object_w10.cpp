@@ -87,7 +87,8 @@ void SerialObject::deletePrinterData()
     }
 }
 
-// UNPROMOTED: SerialObject::waitArriveTemperature 0x000b76e4 (346 B) - best 286/346 B (plain BASE, no -DQT_NO_EXCEPTIONS)
+// ADDRESS: FIRMWAREEXE 0x000b76e4
+// SYMBOL: _ZN12SerialObject21waitArriveTemperatureEbbb
 bool SerialObject::waitArriveTemperature(bool b0, bool isNozzle, bool isBed)
 {
     (void)b0;
@@ -109,7 +110,7 @@ bool SerialObject::waitArriveTemperature(bool b0, bool isNozzle, bool isBed)
     } else if (!isNozzle && isBed) {
         float real = getBedRealTemp();
         int target = (int)getBedTargetTemp();
-        if (target < 10) {
+        if (__builtin_expect(target < 10, 1)) {
             return true;
         }
         int diff = (int)real - target;

@@ -89,6 +89,8 @@ Two reliable workarounds:
 
 Adjacent Qt branches can have different QString cleanup. In `ShowFileList::initSearchFileList`, use `QString::fromAscii` for the local path and direct string assignment for the USB path. The explicit temporary reproduces the local branch's cleanup and keeps its `show()` calls in the stock block.
 
+In `SerialObject::waitArriveTemperature`, predicting the bed-only low-target exit puts the shared temperature comparison in the stock block. The change also reproduces which registers hold the nozzle flag and the mutex locker.
+
 GCC 4.9.4's inlining and partial-inlining decisions depend heavily on the size and contents of the whole translation unit, not just the function under test.
 
 ### Commonly tuned flags
