@@ -402,3 +402,47 @@ UpdateMainDialog::UpdateMainDialog(bool isInstall, bool isForce, QWidget *parent
         QCoreApplication::processEvents();
     }
 }
+
+// ADDRESS: FIRMWAREEXE 0x00181c00
+// SYMBOL: _ZN16UpdateMainDialog15findNewFirmwareEv
+void UpdateMainDialog::findNewFirmware()
+{
+    if (!instUpdateMainDialog)
+        return;
+    if (!m_isInstall) {
+        ffupserver::PackageUpdateInfo info;
+        MainWindow::instMainWindow->m_updateManager->getPackageUpdateInfo(info);
+        const unsigned int count = info.pkgs.size();
+        if (__builtin_expect(count != 0, 1)) {
+            auto entry = info.pkgs.begin();
+            unsigned int i = 0;
+            do {
+                if (entry->forceUpdate == 1) {
+                    m_isForce = true;
+                    if (count <= ++i)
+                        break;
+                } else if (count <= ++i) {
+                    break;
+                }
+                ++entry;
+            } while (i < count);
+        }
+        updateBtn(true);
+        ui->widgetSearch->setVisible(false);
+        ui->widgetComplete->setVisible(false);
+        ui->widgetMain->setVisible(true);
+    } else {
+        ui->widgetSearch->setVisible(true);
+        ui->widgetComplete->setVisible(false);
+        ui->widgetMain->setVisible(false);
+        ui->btnRecord->setVisible(false);
+        ui->btnUpdate->setVisible(false);
+        ui->btnNo->setVisible(false);
+        ui->searchTip->setText(tr("Installing..."));
+        update();
+        repaint();
+        QCoreApplication::processEvents();
+        sleep(3);
+        MainWindow::instMainWindow->m_updateManager->startInstallUpdatePackets();
+    }
+}

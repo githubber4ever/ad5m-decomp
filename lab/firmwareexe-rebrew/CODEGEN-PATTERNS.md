@@ -101,6 +101,8 @@ GCC 4.9.4's inlining and partial-inlining decisions depend heavily on the size a
 
 Adding `Settings::doCameraOpFinished` to the Settings translation unit made GCC inline an extra QString destructor in `on_camera_clicked`. Reducing inline unit growth from 60 to 58 preserves the stock cleanup in both handlers.
 
+In `UpdateMainDialog::findNewFirmware`, predicting a nonempty package list keeps the counter initialization conditional and reproduces the stock loop and vector cleanup layout.
+
 ### Commonly tuned flags
 - `--param large-unit-insns=100 --param inline-unit-growth=N` (sweeping `N` from `0` to `180`):
   - [`src/firmwareexe/app_client_w9.cpp`](src/firmwareexe/app_client_w9.cpp) (`inline-unit-growth=20`)
