@@ -509,18 +509,18 @@ public:
     void suspendForEncode(bool suspend);
 };
 
-// The 588-byte build schedules the mutex address after the call argument.
-// UNPROMOTED: FIRMWAREEXE 0x002302b4
-// UNPROMOTED_SYMBOL: _ZN13CameraControl16suspendForEncodeEb
+// ADDRESS: FIRMWAREEXE 0x002302b4
+// SYMBOL: _ZN13CameraControl16suspendForEncodeEb
 void CameraControl::suspendForEncode(bool suspend)
 {
     qDebug() << "../source/videoStreamer/CameraControl.cpp" << __func__
              << "suspend: " << suspend;
     if (suspend) {
+        ffsdk::Mutex *mutex = &m_mutex;
         setRtmpStreamStatus(false);
-        m_mutex.lock();
+        mutex->lock();
         m_suspended = true;
-        m_mutex.unlock();
+        mutex->unlock();
     } else {
         m_mutex.lock();
         m_suspended = false;

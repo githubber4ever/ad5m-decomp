@@ -350452,3 +350452,33 @@ similarity = 88.095238
 status = "RELOC"
 writer = "test"
 measured_at = "2026-12-28T14:23:39+00:00"
+
+["FIRMWAREEXE.0x002302b4"]
+size = 588
+updated_by = "test"
+updated_at = "2026-12-28T14:29:05+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -Iinclude -Iinclude/qt_outline_overrides -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork -I../../build/upstream-libs/qt-4.8.6/include/QtXml -I../../build/upstream-libs/qt-4.8.6/include/QtDBus -I../../build/stock-opt-libs/build/boost_1_58_0 -I../../build/stock-opt-libs/build/openssl-1.0.2d/include -fno-crossjumping"
+status = "RELOC"
+similarity = 80.28169
+
+["FIRMWAREEXE.0x002302b4".verification]
+source_hash = "095d453923ec02cd41a133c24b2970fe03b5086f8423e8b163d937ae1702621d"
+reference_hash = "fe0e8d035a4e7550cb983fcfe794aa5b6fd6d576ce0f3be9e9a9f2901e7ca91d"
+reference_size = "588"
+headers_hash = "171fed96cb53e238aae7370d7ba0da753f87b4d4b7e690c085510baeb3fceff4"
+compiler_hash = "1f1801838d32f9bdadc218de481fd2d99a4b32fe0e80b3fe34503dd31fa18634"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -Iinclude -Iinclude/qt_outline_overrides -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork -I../../build/upstream-libs/qt-4.8.6/include/QtXml -I../../build/upstream-libs/qt-4.8.6/include/QtDBus -I../../build/stock-opt-libs/build/boost_1_58_0 -I../../build/stock-opt-libs/build/openssl-1.0.2d/include -fno-crossjumping"
+module = "FIRMWAREEXE"
+va = "0x2302b4"
+context_hash = ""
+defines = "(none)"
+input_hash = "de9259730b8ac492bbfcb2aba780ae4360416067adeb4e6ce43c3d308bd388c4"
+aligned_pairs = 171
+target_instructions = 213
+candidate_instructions = 213
+hunks = 34
+similarity = 80.28169
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-28T14:29:54+00:00"
