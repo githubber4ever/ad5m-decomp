@@ -194,11 +194,24 @@ void MachineInfo::receiveData(QString data) {
     initWidget();
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x001a10b4 (672/648B)
-// UNPROMOTED_SYMBOL: _ZN11MachineInfo12receiveLocalE7QString
+// The ordinary QString scope inlines this cleanup. Stock keeps it out of line.
+extern "C" void destroyQString(QString *) __asm__("_ZN7QStringD1Ev");
+
+struct TrimmedName {
+    union { QString value; };
+    explicit TrimmedName(const QString &source) : value(source.trimmed()) {}
+    ~TrimmedName() { destroyQString(&value); }
+};
+
+// ADDRESS: FIRMWAREEXE 0x001a10b4
+// SYMBOL: _ZN11MachineInfo12receiveLocalE7QString
 void MachineInfo::receiveLocal(QString data) {
     qCritical() << "../source/UI/machineInfo.cpp" << __FUNCTION__ << data;
-    getConfigFile()->configFile()->setPrinterLocalName(data.trimmed().toStdString());
+    {
+        Config *config = getConfigFile()->configFile();
+        TrimmedName name(data);
+        config->setPrinterLocalName(name.value.toStdString());
+    }
     initWidget();
 }
 
