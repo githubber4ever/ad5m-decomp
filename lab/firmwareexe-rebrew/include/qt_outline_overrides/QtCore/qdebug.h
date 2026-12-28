@@ -59,14 +59,23 @@ QT_BEGIN_NAMESPACE
 
 QT_MODULE(Core)
 
+#ifdef REBREW_OUTLINE_QDEBUG_BUFFER_DTOR
+extern "C" void _ZN7QStringD1Ev(QString *);
+#endif
+
 class Q_CORE_EXPORT QDebug
 {
     struct Stream {
-        Stream(QIODevice *device) : ts(device), ref(1), type(QtDebugMsg), space(true), message_output(false) {}
-        Stream(QString *string) : ts(string, QIODevice::WriteOnly), ref(1), type(QtDebugMsg), space(true), message_output(false) {}
-        Stream(QtMsgType t) : ts(&buffer, QIODevice::WriteOnly), ref(1), type(t), space(true), message_output(true) {}
+        Stream(QIODevice *device) : ts(device), buffer(), ref(1), type(QtDebugMsg), space(true), message_output(false) {}
+        Stream(QString *string) : ts(string, QIODevice::WriteOnly), buffer(), ref(1), type(QtDebugMsg), space(true), message_output(false) {}
+        Stream(QtMsgType t) : ts(&buffer, QIODevice::WriteOnly), buffer(), ref(1), type(t), space(true), message_output(true) {}
         QTextStream ts;
+#ifdef REBREW_OUTLINE_QDEBUG_BUFFER_DTOR
+        union { QString buffer; };
+        ~Stream() { _ZN7QStringD1Ev(&buffer); }
+#else
         QString buffer;
+#endif
         int ref;
         QtMsgType type;
         bool space;

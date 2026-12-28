@@ -15,18 +15,23 @@ namespace Ui {
 class MachineInfo {};
 }
 
+class QTranslator;
+
 class MachineInfo : public QDialog {
 public:
     static MachineInfo *instMachineInfo;
+    static QTranslator *translator;
     Ui::MachineInfo *ui; // +0x14
     virtual ~MachineInfo();
 };
+QTranslator *MachineInfo::translator;
+QTranslator *machineInfoTranslator() { return MachineInfo::translator; }
 MachineInfo *MachineInfo::instMachineInfo = 0;
 
 static const char *__attribute__((used)) s_rodata_anchor() { return __func__; }
 
-// UNPROMOTED: FIRMWAREEXE 0x001a0f10
-// UNPROMOTED_SYMBOL: _ZN11MachineInfoD2Ev
+// ADDRESS: FIRMWAREEXE 0x001a0f10
+// SYMBOL: _ZN11MachineInfoD2Ev
 MachineInfo::~MachineInfo() {
     qCritical() << "../source/UI/machineInfo.cpp" << __func__;
     instMachineInfo = 0;

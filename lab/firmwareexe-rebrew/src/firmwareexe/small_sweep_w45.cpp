@@ -191,8 +191,8 @@ public:
                  int (*progressCb)(void *, double, double, double, double), void *progressData);
 };
 
-// UNPROMOTED: 0x0020f948
-// UNPROMOTED_SYMBOL: _ZN12VideoNetwork3getERKSsRKSt6vectorISsSaISsEERSs
+// ADDRESS: FIRMWAREEXE 0x0020f948
+// SYMBOL: _ZN12VideoNetwork3getERKSsRKSt6vectorISsSaISsEERSs
 int VideoNetwork::get(const std::string &url, const std::vector<std::string> &headers, std::string &out) {
     MemoryStruct mem;
     mem.memory = 0;
@@ -217,22 +217,29 @@ int VideoNetwork::get(const std::string &url, const std::vector<std::string> &he
         curl_easy_setopt(curl, 20011, write_func_common);
         curl_easy_setopt(curl, 10001, &mem);
         int res = curl_easy_perform(curl);
-        if (res == 0) {
+        if (res == 0)
+            goto success;
+        if (res == 27)
+            goto reset;
+        out = "";
+        ret = -1;
+        goto done;
+    success: {
             if (mem.size == 0) {
                 out = "";
             } else {
                 mem.memory[mem.size] = '\0';
                 out = mem.memory;
             }
-        } else if (res == 27) {
+            goto done;
+        }
+    reset: {
             curl_global_cleanup();
             curl_global_init(3);
             out = "";
             ret = -1;
-        } else {
-            out = "";
-            ret = -1;
         }
+    done:
         if (mem.memory) {
             free(mem.memory);
         }

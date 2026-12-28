@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 640" width="1120" height="640" role="img" aria-labelledby="t d">
-<title id="t">firmwareExe by module</title><desc id="d">Block area shows the size of the machine code. Hatching shows the share without matching source yet: 17.99% of all function bytes.</desc>
+<title id="t">firmwareExe by module</title><desc id="d">Block area shows the size of the machine code. Hatching shows the share without matching source yet: 17.97% of all function bytes.</desc>
 <style>.h{font:750 26px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:115%;fill:#fbeef0}.s{font:400 14px 'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}.n{font:600 13px 'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif}.b{font:400 11.5px 'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif}</style>
 <defs><pattern id="open" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#1a0d14" fill-opacity=".72"/><rect width="1.6" height="7" fill="#8d7a80"/></pattern></defs>
 <path fill="#1a0d14" d="M20,0 H1120 V640 H0 V20 Z"/>
 <text class="h" x="28" y="46">firmwareExe by module</text>
-<text class="s" x="28" y="70">18,729 of 18,989 functions match, 4,138 of them byte for byte. Block area is code size, and hatching is code not matched yet.</text>
+<text class="s" x="28" y="70">18,731 of 18,989 functions match, 4,138 of them byte for byte. Block area is code size, and hatching is code not matched yet.</text>
 <g><title>C++ standard library: 9,288 of 9,294 functions, 494,488 of 496,060 bytes matched</title><rect x="29.5" y="93.5" width="260.4" height="272.9" fill="#5c394b"/>
 <rect x="29.5" y="365.5" width="260.4" height="0.9" fill="url(#open)"/>
 <text class="n" x="38.5" y="112.5" fill="#fbeef0">C++ standard library</text>
@@ -24,10 +24,10 @@
 <text class="n" x="301.9" y="280" fill="#11080d">Print jobs</text>
 <text class="b" x="301.9" y="296" fill="#11080d">59% of bytes</text>
 </g>
-<g><title>Settings pages: 410 of 437 functions, 188,334 of 224,370 bytes matched</title><rect x="292.9" y="421.6" width="202.5" height="156.9" fill="#f0689e"/>
-<rect x="292.9" y="553.3" width="202.5" height="25.2" fill="url(#open)"/>
+<g><title>Settings pages: 411 of 437 functions, 188,718 of 224,370 bytes matched</title><rect x="292.9" y="421.6" width="202.5" height="156.9" fill="#f0689e"/>
+<rect x="292.9" y="553.6" width="202.5" height="24.9" fill="url(#open)"/>
 <text class="n" x="301.9" y="440.6" fill="#11080d">Settings pages</text>
-<text class="b" x="301.9" y="456.6" fill="#11080d">83% of bytes</text>
+<text class="b" x="301.9" y="456.6" fill="#11080d">84% of bytes</text>
 </g>
 <g><title>Main window: 360 of 390 functions, 115,378 of 176,532 bytes matched</title><rect x="498.4" y="93.5" width="131.9" height="188.7" fill="#f0689e"/>
 <rect x="498.4" y="216.8" width="131.9" height="65.4" fill="url(#open)"/>
@@ -141,8 +141,8 @@
 <g><title>On-screen keyboard: 56 of 57 functions, 30,254 of 31,722 bytes matched</title><rect x="1037" y="376.6" width="53.5" height="79.3" fill="#f0689e"/>
 <rect x="1037" y="452.3" width="53.5" height="3.7" fill="url(#open)"/>
 </g>
-<g><title>Live video: 40 of 42 functions, 27,002 of 30,552 bytes matched</title><rect x="907.5" y="458.9" width="69.4" height="58.9" fill="#b795f5"/>
-<rect x="907.5" y="510.9" width="69.4" height="6.8" fill="url(#open)"/>
+<g><title>Live video: 41 of 42 functions, 27,312 of 30,552 bytes matched</title><rect x="907.5" y="458.9" width="69.4" height="58.9" fill="#b795f5"/>
+<rect x="907.5" y="511.5" width="69.4" height="6.2" fill="url(#open)"/>
 <text class="n" x="916.5" y="477.9" fill="#11080d">Live</text>
 <text class="n" x="916.5" y="493.9" fill="#11080d">video</text>
 </g>
