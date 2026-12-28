@@ -349494,3 +349494,33 @@ similarity = 77.338129
 status = "RELOC"
 writer = "test"
 measured_at = "2026-12-28T04:52:43+00:00"
+
+["FIRMWAREEXE.0x001e9a7c"]
+size = 1870
+updated_by = "test"
+updated_at = "2026-12-28T06:20:35+00:00"
+cflags = "-O2 -std=gnu++11 -ffunction-sections -DQT_NO_EXCEPTIONS -Iinclude/qt_outline_overrides -Iinclude -I../../build/upstream-libs/qt-4.8.6/include -DREBREW_OUTLINE_QSTRING_DTOR -DREBREW_OUTLINE_QDEBUG_DTOR -DREBREW_OUTLINE_QDEBUG_STR -fno-inline-small-functions"
+status = "RELOC"
+similarity = 79.57317
+
+["FIRMWAREEXE.0x001e9a7c".verification]
+source_hash = "68ce51364fb243d2c86c4b946d6010db2b51bdacb25d45a598dccb5eacfdf730"
+reference_hash = "8e59dda118cd4284c6930d4e699832cf916992479e54b939d7aab4e7fd4c4ee4"
+reference_size = "1870"
+headers_hash = "4f40f0f864045990d3b346b365d8cb077b9f6ce19eee57a3899c97ec18b731d0"
+compiler_hash = "b0e0c74ab26d1da8fcd19c978bfb7c503b06ea12b8f6da55fd7795d327e4248c"
+toolchain = "(default)"
+cflags = "-O2 -std=gnu++11 -ffunction-sections -DQT_NO_EXCEPTIONS -Iinclude/qt_outline_overrides -Iinclude -I../../build/upstream-libs/qt-4.8.6/include -DREBREW_OUTLINE_QSTRING_DTOR -DREBREW_OUTLINE_QDEBUG_DTOR -DREBREW_OUTLINE_QDEBUG_STR -fno-inline-small-functions"
+module = "FIRMWAREEXE"
+va = "0x1e9a7c"
+context_hash = ""
+defines = "(none)"
+input_hash = "08270a2e8a8fccaed997b4f3b674fd235b7d409097e948b30bcd3c5584248328"
+aligned_pairs = 522
+target_instructions = 656
+candidate_instructions = 656
+hunks = 105
+similarity = 79.57317
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-28T06:20:35+00:00"
