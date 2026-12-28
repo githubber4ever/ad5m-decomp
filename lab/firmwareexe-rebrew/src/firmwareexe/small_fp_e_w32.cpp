@@ -509,6 +509,7 @@ public:
     void suspendForEncode(bool suspend);
 };
 
+// The 588-byte build schedules the mutex address after the call argument.
 // UNPROMOTED: FIRMWAREEXE 0x002302b4
 // UNPROMOTED_SYMBOL: _ZN13CameraControl16suspendForEncodeEb
 void CameraControl::suspendForEncode(bool suspend)

@@ -382,6 +382,7 @@ QImage gxImage(const QString &filePath, int w, int h, bool keepAspect)
 // ============================================================================
 // 8. bootSerialMainEboardMcu (0x0003b5e8, 660 B)
 // ============================================================================
+// The ready-error branch and shared epilogue still land in different blocks.
 // UNPROMOTED: FIRMWAREEXE 0x0003b5e8
 // UNPROMOTED_SYMBOL: _Z23bootSerialMainEboardMcuv
 int bootSerialMainEboardMcu()

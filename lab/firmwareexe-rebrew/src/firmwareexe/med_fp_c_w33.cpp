@@ -243,6 +243,7 @@ void Scanner::showScanStr(QString scanStr) {
     ui->lineEdit->setText(scanStr);
 }
 
+// The 734-byte build still uses a 36-byte frame instead of 28.
 // UNPROMOTED: FIRMWAREEXE 0x0003b8a4
 // UNPROMOTED_SYMBOL: _Z8initFontR12QApplication
 void initFont(QApplication &a) {

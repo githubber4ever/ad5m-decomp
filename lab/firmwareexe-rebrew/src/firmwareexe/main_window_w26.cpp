@@ -461,7 +461,7 @@ void MainWindow::connectEthSuccess() {
         connectNetworkDo();
     }
 }
-
+// The timer-stop branch still lands after the camera-error log.
 // UNPROMOTED: FIRMWAREEXE 0x00051a1c
 // UNPROMOTED_SYMBOL: _ZN10MainWindow14doVideoTimeOutEv
 void MainWindow::doVideoTimeOut() {

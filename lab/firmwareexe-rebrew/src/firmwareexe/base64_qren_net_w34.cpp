@@ -92,6 +92,7 @@ public:
                            void *progressData);
 };
 
+// The 876-byte build differs in log spacing and exception cleanup order.
 // UNPROMOTED: FIRMWAREEXE 0x001ab0ac
 // UNPROMOTED_SYMBOL: _ZN11QrencodeApp12base64EncodeEPKhj
 std::string QrencodeApp::base64Encode(const unsigned char *bytes_to_encode, unsigned int in_len) {
@@ -123,6 +124,7 @@ std::string QrencodeApp::base64Encode(const unsigned char *bytes_to_encode, unsi
     return encoded;
 }
 
+// The 876-byte build differs in log spacing and exception cleanup order.
 // UNPROMOTED: FIRMWAREEXE 0x0023fcf8
 // UNPROMOTED_SYMBOL: _ZN14GuiderQrencode12base64EncodeEPKhj
 std::string GuiderQrencode::base64Encode(const unsigned char *bytes_to_encode, unsigned int in_len) {

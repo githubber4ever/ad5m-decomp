@@ -135,6 +135,7 @@ public:
     static QString generateSign(const QString &key, qint64 timestamp, const QString &secret);
 };
 
+// The retry loop still uses different registers and an equality exit test.
 // UNPROMOTED: 0x001bbd94
 // UNPROMOTED_SYMBOL: _Z12appRegThreadPv
 void *appRegThread(void *arg) {
