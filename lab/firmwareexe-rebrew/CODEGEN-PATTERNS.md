@@ -106,6 +106,8 @@ In `UpdateMainDialog::findNewFirmware`, predicting a nonempty package list keeps
 
 In `CameraControl::suspendForEncode`, bind the mutex pointer inside the suspend branch before stopping the stream. Combined with `-fno-crossjumping`, this puts the mutex address calculation before the receiver move for the stream call.
 
+In `MainWindow::doNotifyWanBind`, mark the first log line's optional space with a cold label and the second with `__builtin_expect`. With `--param builtin-expect-probability=90`, GCC places both spacing blocks in stock order.
+
 ### Commonly tuned flags
 - `--param large-unit-insns=100 --param inline-unit-growth=N` (sweeping `N` from `0` to `180`):
   - [`src/firmwareexe/app_client_w9.cpp`](src/firmwareexe/app_client_w9.cpp) (`inline-unit-growth=20`)
