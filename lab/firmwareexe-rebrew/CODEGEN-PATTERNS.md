@@ -199,7 +199,7 @@ Statically linked `aliyun-oss-cpp-sdk` code in `firmwareExe` is split across two
 
 ## 10. Wave 17 codegen patterns (`_M_dispose.part.*`, `jsoncpp`, `QList` padding, `CURLcode`, `retire`)
 
-- `_ZNSs4_Rep10_M_disposeERKSaIcE.part.*` partial-inlining clones: `-O2` emits the 70 B variant while `-O2 -fno-reorder-blocks` emits the 68 B variant ([`src/firmwareexe/str_dispose_part_w17.cpp`](src/firmwareexe/str_dispose_part_w17.cpp), 50 matches).
+- `_ZNSs4_Rep10_M_disposeERKSaIcE.part.*` partial-inlining clones: `-O2` emits the 70 B variant while `-O2 -fno-reorder-blocks` emits the 68 B variant ([`src/firmwareexe/str_dispose_part_w17.cpp`](src/firmwareexe/str_dispose_part_w17.cpp), 50 matches). The clones at `0x0020fdf0` and `0x00216ad4` use `--param max-grow-copy-bb-insns=0` to share the comparison between the atomic and single-threaded paths.
 - `-O0` `jsoncpp` 1.8.4 `Json::Value` methods: `#define JSON_USE_EXCEPTION 1` + replacing direct `type_` bitfield reads with out-of-line `type()` ([`src/firmwareexe/jsoncpp_w17.cpp`](src/firmwareexe/jsoncpp_w17.cpp)).
 - `QList<T>` element struct tail padding: removing explicit `pad11[3]` prevents GCC from copying trailing padding bytes ([`src/firmwareexe/qt_templates_w17.cpp`](src/firmwareexe/qt_templates_w17.cpp), `QList<EXCLUDE_OBJECT>`).
 - `enum CURLcode` return type and `-fno-section-anchors`: `enum CURLcode` return type in `-O0` `NetworkManager::download` ([`src/firmwareexe/ffupserver_w17.cpp`](src/firmwareexe/ffupserver_w17.cpp)) and `-fno-section-anchors` for `MqttManager::mqttInit` lambda ([`src/firmwareexe/func_handlers_w17.cpp`](src/firmwareexe/func_handlers_w17.cpp)).

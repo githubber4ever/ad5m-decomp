@@ -5,3 +5,5 @@
 The project maintainer requested continued stock matching for `firmwareExe`. `TreeRemoveKey` now assembles its short branch against a local copy of the Paho helper and matches all 4 bytes. The httplib append assertion clone matches all 32 bytes after relocation masking. Its four audited operands agree with stock.
 
 `MachineInfo::~MachineInfo` and `VideoNetwork::get` matched 384 and 310 bytes after relocation masking. The operand audit found no differences. The destructor's section-relative store was checked separately against the object and stock symbol tables. Both stores address `MachineInfo::instMachineInfo`.
+
+The two string disposal clones at `0x0020fdf0` and `0x00216ad4` each matched 68 bytes after relocation masking. Limiting basic-block copying reproduced the stock branch layout. The operand audit checked 104 operands across the translation unit with no differences or unresolved operands.

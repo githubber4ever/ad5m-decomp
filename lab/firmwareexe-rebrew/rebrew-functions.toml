@@ -349852,3 +349852,63 @@ similarity = 75.0
 status = "RELOC"
 writer = "test"
 measured_at = "2026-12-28T09:33:29+00:00"
+
+["FIRMWAREEXE.0x0020fdf0"]
+size = 68
+updated_by = "test"
+updated_at = "2026-12-28T09:36:52+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections --param max-grow-copy-bb-insns=0"
+status = "RELOC"
+similarity = 86.363636
+
+["FIRMWAREEXE.0x0020fdf0".verification]
+source_hash = "96b800b6d8c8def15ad2c8b6c41596e3164b9dfe41ccc1fd4102b62fee9b292d"
+reference_hash = "c382256e7ca0438da09bddf772a89878e09246956d601b8039eca14f69dca23a"
+reference_size = "68"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "1f1801838d32f9bdadc218de481fd2d99a4b32fe0e80b3fe34503dd31fa18634"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections --param max-grow-copy-bb-insns=0"
+module = "FIRMWAREEXE"
+va = "0x20fdf0"
+context_hash = ""
+defines = "(none)"
+input_hash = "ca4263303b560fe24e929d68751bd49987d9e49fd3083ed5f6e8bfd38741ba8b"
+aligned_pairs = 19
+target_instructions = 22
+candidate_instructions = 22
+hunks = 3
+similarity = 86.363636
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-28T09:36:52+00:00"
+
+["FIRMWAREEXE.0x00216ad4"]
+size = 68
+updated_by = "test"
+updated_at = "2026-12-28T09:37:12+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections --param max-grow-copy-bb-insns=0"
+status = "RELOC"
+similarity = 86.363636
+
+["FIRMWAREEXE.0x00216ad4".verification]
+source_hash = "96b800b6d8c8def15ad2c8b6c41596e3164b9dfe41ccc1fd4102b62fee9b292d"
+reference_hash = "e8235be50d85c73ef70aca9b3c15df913a669b42d7bdbaf6031694e8ba2e0eb8"
+reference_size = "68"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "1f1801838d32f9bdadc218de481fd2d99a4b32fe0e80b3fe34503dd31fa18634"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections --param max-grow-copy-bb-insns=0"
+module = "FIRMWAREEXE"
+va = "0x216ad4"
+context_hash = ""
+defines = "(none)"
+input_hash = "6472018599d592f715ba534fdcf753f899f3e6d8c93795336d0fc841501e3839"
+aligned_pairs = 19
+target_instructions = 22
+candidate_instructions = 22
+hunks = 3
+similarity = 86.363636
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-28T09:37:12+00:00"

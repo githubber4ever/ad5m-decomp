@@ -226,3 +226,11 @@ static void _anchor_00230e18() {}
 // SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0
 static void _anchor_0027038c() {}
 
+
+// ADDRESS: FIRMWAREEXE 0x0020fdf0
+// SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0
+static void _anchor_0020fdf0() {}
+
+// ADDRESS: FIRMWAREEXE 0x00216ad4
+// SYMBOL: _ZNSs4_Rep10_M_disposeERKSaIcE.part.0
+static void _anchor_00216ad4() {}
