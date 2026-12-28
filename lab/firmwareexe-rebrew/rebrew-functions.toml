@@ -346803,7 +346803,7 @@ status = "RELOC"
 similarity = 71.304347
 
 ["FIRMWAREEXE.0x00078980".verification]
-source_hash = "6af221ae6e200afecbaaada237e14d78b1e1e2f0b032400c8658710a2334bbad"
+source_hash = "f7b5ce596c1b2ffe50fb20a9083e2ab2fd9bb8fa998c5b35f5ee5ba55350bb12"
 reference_hash = "4cad61b8caf3a7e3018ab414eb2a261bf376891bc716e52b226888daf97722e2"
 reference_size = "698"
 headers_hash = "17522d71a2496a073361eae69d80067a58f024449a1f94240b735874c7002c22"
@@ -346814,7 +346814,7 @@ module = "FIRMWAREEXE"
 va = "0x78980"
 context_hash = ""
 defines = "(none)"
-input_hash = "fc506c167083a690b7a6629392b68a49d63ccdf44cfad7435a6edfad91202593"
+input_hash = "20c4ab17055f1f0c951133efdd9094c0771318d1f4a59a333e47695bda9961af"
 aligned_pairs = 164
 target_instructions = 230
 candidate_instructions = 230
@@ -346822,7 +346822,7 @@ hunks = 53
 similarity = 71.304347
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-28T14:18:55+00:00"
+measured_at = "2026-12-28T14:25:44+00:00"
 
 ["FIRMWAREEXE.0x00108ec0"]
 size = 568
@@ -350402,7 +350402,7 @@ status = "RELOC"
 similarity = 76.515151
 
 ["FIRMWAREEXE.0x00078c3c".verification]
-source_hash = "6af221ae6e200afecbaaada237e14d78b1e1e2f0b032400c8658710a2334bbad"
+source_hash = "f7b5ce596c1b2ffe50fb20a9083e2ab2fd9bb8fa998c5b35f5ee5ba55350bb12"
 reference_hash = "2bbb553c8e4334d5760d369382a8bb66765d59e391bd447466c7ddd8f3b87932"
 reference_size = "766"
 headers_hash = "17522d71a2496a073361eae69d80067a58f024449a1f94240b735874c7002c22"
@@ -350413,7 +350413,7 @@ module = "FIRMWAREEXE"
 va = "0x78c3c"
 context_hash = ""
 defines = "(none)"
-input_hash = "d48c26da41b685e63e25571c9762f73e5d54ecd77626e0d314ec2891649bd83f"
+input_hash = "88f1485b89896f0afdf64d54a11c1a31ddc3b2c8f3c8df26fbb148c949602a71"
 aligned_pairs = 202
 target_instructions = 264
 candidate_instructions = 264
@@ -350421,7 +350421,7 @@ hunks = 54
 similarity = 76.515151
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-28T14:19:00+00:00"
+measured_at = "2026-12-28T14:25:52+00:00"
 
 ["FIRMWAREEXE.0x00181c00"]
 size = 898

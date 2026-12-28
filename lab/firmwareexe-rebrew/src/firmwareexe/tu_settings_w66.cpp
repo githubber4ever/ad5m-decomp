@@ -49,6 +49,8 @@ enum APIType {
     API_5 = 5
 };
 
+enum Move_Mode { MOVE_MODE_HOME = 4 };
+
 enum Machine_Status {
     MACHINE_STATUS_0 = 0,
     MACHINE_STATUS_1 = 1
@@ -64,6 +66,7 @@ enum ShowCameraImageVideo {
     ShowCameraImageVideo_Video = 1
 };
 
+void *pthreadGoHome(void *arg);
 void *pthreadSaveCfg(void *arg);
 void *pthreadShaperXY(void *arg);
 void *pthreadSettingsCalibration(void *arg);
@@ -141,6 +144,7 @@ public:
 class MainWindow : public QMainWindow {
 public:
     void setPrinterStatus(bool busy, bool status);
+    void setMoveMode(Move_Mode mode);
     void setMainMachineStatus(Machine_Status status);
     bool getOpenLed();
     bool getHomeCompleted();
@@ -452,6 +456,7 @@ public:
     void showPrinterOsCloud();
     void on_btnPrinterOs_clicked();
     void initSettingCloudWidget();
+    void on_move_home_clicked();
     void on_move_1_clicked();
     void on_move_10_clicked();
     void on_move_50_clicked();
@@ -2099,4 +2104,31 @@ void Settings::appDoCalibration(std::string level, std::string vibration)
     }
     closeAllWidget();
     on_start_clicked();
+}
+// Logging temporary cleanup still differs on the thread creation paths.
+// UNPROMOTED: FIRMWAREEXE 0x0007e194
+// UNPROMOTED_SYMBOL: _ZN8Settings20on_move_home_clickedEv
+void Settings::on_move_home_clicked()
+{
+    if (!checkAllowOperation())
+        return;
+    MainWindow::instMainWindow->setMoveMode(MOVE_MODE_HOME);
+    MainWindow::instMainWindow->setMainMachineStatus(MACHINE_STATUS_1);
+    WaitMovieDialog::instWaitMovieDialog = new WaitMovieDialog(tr("Homing, please wait."), 0);
+    WaitMovieDialog::instWaitMovieDialog->show();
+    repaint();
+    QCoreApplication::processEvents();
+
+    pthread_t tid = 0;
+    pthread_attr_t attr;
+    pthread_attr_init(&attr);
+    pthread_attr_setstacksize(&attr, 0x100000);
+    if (pthread_create(&tid, &attr, pthreadGoHome, this) != 0) {
+        qCritical() << "../source/UI/settings.cpp" << __FUNCTION__ << "create pthread error";
+    }
+    size_t stacksize;
+    pthread_attr_getstacksize(&attr, &stacksize);
+    pthread_attr_destroy(&attr);
+    qDebug() << "../source/UI/settings.cpp" << __FUNCTION__ << "pthread size: " << stacksize;
+    pthread_detach(tid);
 }
