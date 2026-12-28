@@ -349614,3 +349614,53 @@ similarity = 69.863013
 status = "RELOC"
 writer = "test"
 measured_at = "2026-12-28T07:51:47+00:00"
+
+["FIRMWAREEXE.0x00372178"]
+name = "_ZTv0_n108_N4mqtt12async_client12set_callbackERNS_8callbackE"
+kind = "LIBRARY"
+symbol = "_ZTv0_n108_N4mqtt12async_client12set_callbackERNS_8callbackE"
+status = "EXACT"
+size = 10
+note = "paho-mqtt-cpp 1.2.0+ (upstream 147554f)"
+updated_by = "match"
+updated_at = "2026-12-28T08:59:48+00:00"
+
+["FIRMWAREEXE.0x00373958"]
+name = "_ZTv0_n12_N4mqtt12async_client12remove_tokenEPNS_5tokenE"
+kind = "LIBRARY"
+symbol = "_ZTv0_n12_N4mqtt12async_client12remove_tokenEPNS_5tokenE"
+status = "EXACT"
+size = 10
+note = "paho-mqtt-cpp 1.2.0+ (upstream 147554f)"
+updated_by = "match"
+updated_at = "2026-12-28T08:59:48+00:00"
+
+["FIRMWAREEXE.0x003753a8"]
+name = "_ZTv0_n152_N4mqtt12async_client14stop_consumingEv"
+kind = "LIBRARY"
+symbol = "_ZTv0_n152_N4mqtt12async_client14stop_consumingEv"
+status = "EXACT"
+size = 10
+note = "paho-mqtt-cpp 1.2.0+ (upstream 147554f)"
+updated_by = "match"
+updated_at = "2026-12-28T08:59:48+00:00"
+
+["FIRMWAREEXE.0x003754a0"]
+name = "_ZTv0_n16_N4mqtt12async_clientD1Ev"
+kind = "LIBRARY"
+symbol = "_ZTv0_n16_N4mqtt12async_clientD1Ev"
+status = "EXACT"
+size = 10
+note = "paho-mqtt-cpp 1.2.0+ (upstream 147554f)"
+updated_by = "match"
+updated_at = "2026-12-28T08:59:48+00:00"
+
+["FIRMWAREEXE.0x00375a70"]
+name = "_ZTv0_n148_N4mqtt12async_client15start_consumingEv"
+kind = "LIBRARY"
+symbol = "_ZTv0_n148_N4mqtt12async_client15start_consumingEv"
+status = "EXACT"
+size = 10
+note = "paho-mqtt-cpp 1.2.0+ (upstream 147554f)"
+updated_by = "match"
+updated_at = "2026-12-28T08:59:48+00:00"
