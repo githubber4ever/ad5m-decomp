@@ -57,6 +57,7 @@ Examples:
 - [`src/firmwareexe/network_static_ctor_w14.cpp`](src/firmwareexe/network_static_ctor_w14.cpp): `ICON_PATH` + `<iostream>` + `mqtt::*` preamble placed in a dedicated ctor TU so `NetworkStatic::instNetworkStatic` lands at the stock offset.
 - [`src/firmwareexe/progress_dialogs_w12.cpp`](src/firmwareexe/progress_dialogs_w12.cpp): `RecoveryProgressDialog::setMax` (`0x00253094`) uses `// CFLAGS-EXTRA: -fno-section-anchors` to suppress anchored addressing.
 - [`src/firmwareexe/tu_sfl_w109.cpp`](src/firmwareexe/tu_sfl_w109.cpp): removing unused `<iostream>` places `ICON_PATH` at anchor offset zero. An operand audit can report the compiler's local anchor as unknown. Check the object's symbol section and offset against the stock address and access offset.
+- [`src/firmwareexe/machineinfo_dtor_w129.cpp`](src/firmwareexe/machineinfo_dtor_w129.cpp): the audit labels the stock anchor `ICON_PATH` at `0x006a2298`. The store at anchor offset `0x14` clears `MachineInfo::instMachineInfo` in both the compiled object and stock.
 
 Rule of thumb: put each singleton constructor or destructor in its own TU when multiple `Class::inst*` symbols share a file and shift each other's anchor offsets.
 

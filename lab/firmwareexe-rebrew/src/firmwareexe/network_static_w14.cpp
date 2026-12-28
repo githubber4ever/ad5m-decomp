@@ -29,8 +29,8 @@ private:
 class Keyboard : public QDialog {
 public:
     static Keyboard *instKeyboard;
-    Keyboard(bool isNum, QString title, QString text, bool isPwd, bool isEmail,
-             int maxLen, int type, QString placeholder, QWidget *parent = 0);
+    Keyboard(bool hidePasswd, QString initText, QString text, bool notEmpty, bool checkLength,
+             int minLength, int maxLength, QString hint, QWidget *parent = 0);
 private:
     uint8_t pad[0xc8 - sizeof(QDialog)];
 };
@@ -64,6 +64,7 @@ public:
 
 // UNPROMOTED: 0x1122e8 size 890
 // UNPROMOTED_SYMBOL: _ZN13NetworkStatic11eventFilterEP7QObjectP6QEvent
+// Keyboard argument cleanup still differs from stock.
 bool NetworkStatic::eventFilter(QObject *obj, QEvent *event)
 {
     if (!m_isStatic) {
@@ -100,11 +101,12 @@ bool NetworkStatic::eventFilter(QObject *obj, QEvent *event)
         text = ui->labelDns->text();
         title = ui->editDns->text();
     } else {
-        return false;
+        return true;
     }
 
+    const int editIndex = m_editIndex;
     if (Keyboard::instKeyboard == nullptr) {
-        Keyboard::instKeyboard = new Keyboard(m_editIndex != 8, title, text, false, false, 30, 0, QString(""), nullptr);
+        Keyboard::instKeyboard = new Keyboard(false, title, text, editIndex != 8, false, 0, 30, QString(""), nullptr);
         connect(Keyboard::instKeyboard, SIGNAL(sendData(QString)), this, SLOT(receiveData(QString)));
         Keyboard::instKeyboard->setVisible(true);
     }

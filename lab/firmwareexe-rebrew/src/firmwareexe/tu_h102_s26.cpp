@@ -228,6 +228,7 @@ struct BuzzerPlayer {
     pthread_mutex_t mutex;
 };
 
+// Register allocation and loop layout still differ.
 // UNPROMOTED: FIRMWAREEXE 0x001a95bc
 // UNPROMOTED_SYMBOL: _Z19PlayerThreadHandlerPv
 void *PlayerThreadHandler(void *arg)
@@ -240,23 +241,26 @@ void *PlayerThreadHandler(void *arg)
     close(fd);
 
     int enableFd = open(player->enablePath, O_RDWR);
-    int periodFd;
     int dutyFd;
+    int periodFd;
     if (enableFd < 0) {
         fprintf(stderr, "enable fd open failed\n");
         periodFd = -1;
         dutyFd = -1;
+        close(enableFd);
         goto fail;
     }
     periodFd = open(player->periodPath, O_RDWR);
     if (periodFd < 0) {
         fprintf(stderr, "period  fd open failed\n");
         dutyFd = -1;
+        close(periodFd);
         goto fail;
     }
     dutyFd = open(player->dutyPath, O_RDWR);
     if (dutyFd < 0) {
         fprintf(stderr, "Duty fd open failed\n");
+        close(dutyFd);
         goto fail;
     }
 
@@ -269,7 +273,7 @@ void *PlayerThreadHandler(void *arg)
     while (true) {
         pthread_testcancel();
         usleep(200000);
-        buzzerPlay::TuneId id;
+        buzzerPlay::Note *notes;
         {
             LockGuard guard(&player->mutex);
             if (!player->running) {
@@ -278,25 +282,26 @@ void *PlayerThreadHandler(void *arg)
             if (player->queue.size() == 0) {
                 continue;
             }
-            id = player->queue.front();
+            notes = buzzerPlay::voiceList[player->queue.front()];
             player->queue.pop_front();
         }
 
-        buzzerPlay::Note *notes = buzzerPlay::voiceList[id];
-        if (!notes) {
+        if (__builtin_expect(!notes, 0)) {
             continue;
         }
-        while (notes->freq != 0 || notes->duration != 0) {
+        for (;;) {
             if (notes->freq > 0) {
                 int period = 1000000000 / notes->freq;
                 sprintf(buf, "%d", period);
                 write(periodFd, buf, strlen(buf));
-                sprintf(buf, "%d", period / 2);
+                sprintf(buf, "%d", period >> 1);
                 write(dutyFd, buf, strlen(buf));
                 write(enableFd, "1", 1);
                 usleep(notes->duration * 1000);
                 write(enableFd, "0", 1);
             } else {
+                if (notes->freq == 0 && notes->duration == 0)
+                    break;
                 usleep(notes->duration * 1000);
             }
             ++notes;
@@ -310,7 +315,6 @@ done:
     return NULL;
 
 fail:
-    close(dutyFd);
     pthread_mutex_lock(&player->mutex);
     player->running = false;
     close(dutyFd);
