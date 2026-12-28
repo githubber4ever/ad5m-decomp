@@ -27,3 +27,5 @@ The new matches passed operand inspection. The camera timeout now uses the stock
 `MainWindow::doNotifyWanBind` matched 456 bytes after relocation masking. All 35 audited operands agreed with stock.
 
 `appRegThread` matched 296 bytes after relocation masking. All 19 audited operands agreed with stock.
+
+`PlayerThreadHandler` matched 570 bytes after relocation masking. All 52 audited operands agreed with stock.
