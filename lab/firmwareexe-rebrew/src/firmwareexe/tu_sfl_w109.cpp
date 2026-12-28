@@ -4,7 +4,6 @@
 #include <time.h>
 #include <string>
 #include <vector>
-#include <iostream>
 #include <unistd.h>
 
 #include <QtCore/QByteArray>
@@ -270,8 +269,8 @@ void ShowFileList::slot_copySuccessful()
     update();
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x0006de54
-// UNPROMOTED_SYMBOL: _ZN12ShowFileList18initSearchFileListEv
+// ADDRESS: FIRMWAREEXE 0x0006de54
+// SYMBOL: _ZN12ShowFileList18initSearchFileListEv
 void ShowFileList::initSearchFileList()
 {
     qDebug() << "../source/UI/showFileList.cpp" << __FUNCTION__;
@@ -302,9 +301,9 @@ void ShowFileList::initSearchFileList()
         m_checkBox[i]->setVisible(false);
     }
     if (m_fromWhere == SHOW_FILES_LOCAL) {
-        m_diskPath = "/data";
-        ui->listChara->setVisible(true);
-        ui->listTime->setVisible(true);
+        m_diskPath = QString::fromAscii("/data");
+        ui->listChara->show();
+        ui->listTime->show();
     } else if (m_fromWhere == SHOW_FILES_USB) {
         m_diskPath = "/media";
         ui->listChara->setVisible(true);

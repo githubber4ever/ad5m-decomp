@@ -56,6 +56,7 @@ Examples:
 - [`src/firmwareexe/filament_dialogs_w12.cpp`](src/firmwareexe/filament_dialogs_w12.cpp): separates filament dialog singleton definitions to align `.bss` offsets.
 - [`src/firmwareexe/network_static_ctor_w14.cpp`](src/firmwareexe/network_static_ctor_w14.cpp): `ICON_PATH` + `<iostream>` + `mqtt::*` preamble placed in a dedicated ctor TU so `NetworkStatic::instNetworkStatic` lands at the stock offset.
 - [`src/firmwareexe/progress_dialogs_w12.cpp`](src/firmwareexe/progress_dialogs_w12.cpp): `RecoveryProgressDialog::setMax` (`0x00253094`) uses `// CFLAGS-EXTRA: -fno-section-anchors` to suppress anchored addressing.
+- [`src/firmwareexe/tu_sfl_w109.cpp`](src/firmwareexe/tu_sfl_w109.cpp): removing unused `<iostream>` places `ICON_PATH` at anchor offset zero. An operand audit can report the compiler's local anchor as unknown. Check the object's symbol section and offset against the stock address and access offset.
 
 Rule of thumb: put each singleton constructor or destructor in its own TU when multiple `Class::inst*` symbols share a file and shift each other's anchor offsets.
 
@@ -85,6 +86,8 @@ Two reliable workarounds:
 ---
 
 ## 4. Inlining budget and TU context
+
+Adjacent Qt branches can have different QString cleanup. In `ShowFileList::initSearchFileList`, use `QString::fromAscii` for the local path and direct string assignment for the USB path. The explicit temporary reproduces the local branch's cleanup and keeps its `show()` calls in the stock block.
 
 GCC 4.9.4's inlining and partial-inlining decisions depend heavily on the size and contents of the whole translation unit, not just the function under test.
 
