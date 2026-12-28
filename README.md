@@ -16,17 +16,17 @@ The work is clean-room and covers the stock firmware and OS image for the printe
 
 | Part | What it does | Rebuilt | State |
 |---|---|---:|---|
-| [`firmwareExe`](lab/firmwareexe-rebrew/README.md) | Touchscreen UI, cloud, Wi-Fi, camera, updates, Klipper host bridge | 18,753 / 18,989 functions (98.76%) | In progress, 236 to match |
+| [`firmwareExe`](lab/firmwareexe-rebrew/README.md) | Touchscreen UI, cloud, Wi-Fi, camera, updates, Klipper host bridge | 18,754 / 18,989 functions (98.76%) | In progress, 235 to match |
 | [First-party tools](lab/tools-rebrew/README.md) | Buzzer, UART diagnostics, MCU flashing, supervisor | 271 / 271 functions | Complete |
 | [OP-TEE](lab/optee-rebrew/README.md) | Secure boot, crypto, keybox, power standby | 300,248 / 300,248 B | Complete |
 | [Motion MCUs](lab/mcu-rebrew/README.md) | Klipper v0.11 on the mainboard and extruder board | 72,420 / 72,420 B | Complete |
 | [Extruder bootloader](lab/eboard-iap-rebrew/README.md) | Factory 64-KiB bootloader that takes firmware updates over serial (IAP) | 9,356 / 9,356 B | Complete |
 | [HiFi4 DSP](lab/dsp-rebrew/README.md) | FreeRTOS firmware for the audio core, unused at printer runtime | 261,240 / 261,240 B | Complete |
 
-By size, `firmwareExe` is at 2,922,646 of 3,559,576 B of machine code in `.text` (82.11%). A function can match in two ways:
+By size, `firmwareExe` is at 2,922,942 of 3,559,576 B of machine code in `.text` (82.11%). A function can match in two ways:
 
 - EXACT (4,138 functions): every byte is the same.
-- RELOC (14,615 functions): the instructions are the same, but addresses are not compared, so a call target or string can still be wrong. [An audit compares them](lab/firmwareexe-rebrew/README.md#what-reloc-does-not-check) for 6,945 functions.
+- RELOC (14,616 functions): the instructions are the same, but addresses are not compared, so a call target or string can still be wrong. [An audit compares them](lab/firmwareexe-rebrew/README.md#what-reloc-does-not-check) for 6,945 functions.
 
 Everything around these parts, from boot0 and U-Boot to the kernel, partitions and libraries, is in the [status tracker](docs/board-notes/full-firmware-rebuild-tracker.md).
 

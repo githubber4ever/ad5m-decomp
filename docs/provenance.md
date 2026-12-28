@@ -25,3 +25,5 @@ The new matches passed operand inspection. The camera timeout now uses the stock
 `CameraControl::suspendForEncode` matched 588 bytes after relocation masking. All 81 operands checked across its translation unit agreed with stock.
 
 `MainWindow::doNotifyWanBind` matched 456 bytes after relocation masking. All 35 audited operands agreed with stock.
+
+`appRegThread` matched 296 bytes after relocation masking. All 19 audited operands agreed with stock.
