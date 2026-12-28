@@ -23,3 +23,5 @@ The new matches passed operand inspection. The camera timeout now uses the stock
 `UpdateMainDialog::findNewFirmware` matched 898 bytes after relocation masking. All 582 operands checked across the translation unit agreed with stock.
 
 `CameraControl::suspendForEncode` matched 588 bytes after relocation masking. All 81 operands checked across its translation unit agreed with stock.
+
+`MainWindow::doNotifyWanBind` matched 456 bytes after relocation masking. All 35 audited operands agreed with stock.
