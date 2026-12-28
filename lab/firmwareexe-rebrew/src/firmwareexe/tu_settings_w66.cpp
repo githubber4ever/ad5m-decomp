@@ -472,6 +472,7 @@ public:
     void on_cameraVideo_clicked();
     void on_camera_clicked();
     void closeWaitDialog();
+    void doCameraOpFinished(bool success, bool running);
     void changeCameraPage(bool status);
     void on_cameraSwitch_clicked();
     void on_video_clicked();
@@ -1134,6 +1135,43 @@ void Settings::on_camera_clicked()
     }
     QTimer::singleShot(2000, this, SLOT(closeWaitDialog()));
     m_cameraMutex.unlock();
+}
+
+// ADDRESS: FIRMWAREEXE 0x00078c3c
+// SYMBOL: _ZN8Settings18doCameraOpFinishedEbb
+void Settings::doCameraOpFinished(bool success, bool running)
+{
+    if (WaitMovieDialog::instWaitMovieDialog) {
+        WaitMovieDialog::instWaitMovieDialog->close();
+        WaitMovieDialog::instWaitMovieDialog = 0;
+    }
+    m_isCameraInit = false;
+    ui->cameraSwitch->setEnabled(true);
+    if (success) {
+        if (running) {
+            m_cameraStatus = true;
+            getConfigFile()->configFile()->setCameraStatus(true);
+            ui->cameraSwitch->setIcon(QIcon(ICON_PATH + "ON.png"));
+            m_cameraOpenRequested = false;
+        } else {
+            m_cameraStatus = false;
+            ui->cameraSwitch->setIcon(QIcon(ICON_PATH + "OFF.png"));
+        }
+    } else {
+        m_cameraStatus = false;
+        ui->cameraSwitch->setIcon(QIcon(ICON_PATH + "OFF.png"));
+    }
+    if (m_cameraWidgetInited && m_cameraOpenRequested && m_cameraVideoStatus &&
+        !ffsdk::Singleton<CameraFacade>::getInstance()->getCameraRunning() &&
+        !m_isCameraInit && !MainWindow::instMainWindow->isCameraOpBusy()) {
+        m_cameraOpenRequested = false;
+        m_cameraStatus = false;
+        m_isCameraInit = true;
+        ui->cameraSwitch->setEnabled(false);
+        MainWindow::instMainWindow->openCamera();
+    } else {
+        update();
+    }
 }
 
 // CONTEXT-ONLY (0x00078f3c)

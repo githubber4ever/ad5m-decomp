@@ -99,6 +99,8 @@ In `MainWindow::slotEndUncompress`, returning early from the no-print path puts 
 
 GCC 4.9.4's inlining and partial-inlining decisions depend heavily on the size and contents of the whole translation unit, not just the function under test.
 
+Adding `Settings::doCameraOpFinished` to the Settings translation unit made GCC inline an extra QString destructor in `on_camera_clicked`. Reducing inline unit growth from 60 to 58 preserves the stock cleanup in both handlers.
+
 ### Commonly tuned flags
 - `--param large-unit-insns=100 --param inline-unit-growth=N` (sweeping `N` from `0` to `180`):
   - [`src/firmwareexe/app_client_w9.cpp`](src/firmwareexe/app_client_w9.cpp) (`inline-unit-growth=20`)
