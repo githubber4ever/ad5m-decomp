@@ -41,6 +41,8 @@ The other matched functions have no source file of their own here, so their oper
 
 `build-firmwareexe.py --verify` does not catch wrong operands. It splices into a copy of the stock file and keeps the stock operand where ours differs, so the output SHA-256 equals stock by construction.
 
+With the default source extension, `rebrew test --all` skips C++ files that have only source anchors. Verify those functions with `rebrew test <file> --va <address> --symbol <ELF-name> --size <bytes> --cflags <flags> --no-promote` and the operand audit. When bulk discovery includes C++ files, repeated local clone names can make a call relocation ambiguous. Both MachineInfo name receivers call the stock string disposal clone at `0x0019b548`. Bulk verification flags those calls, while explicit verification and the operand audit agree.
+
 ## Setup
 
 Run from the repository root:
