@@ -507,6 +507,8 @@ public:
     void on_boxLevel_clicked();
     void appDoCircleFanControl(std::string a, std::string b);
     void closeAllWidget();
+    void appDoCalibration(std::string level, std::string vibration);
+    void on_start_clicked();
     void on_move_test_clicked();
     void doAutoCalibrationMesh();
     void completePidCalibrate();
@@ -2070,4 +2072,31 @@ void Settings::showBedMeshInfo(QString info)
         QString str = QString().number(temp) + "/" + QString().number(target) + " \xe2\x84\x83";
         ui->tempTip->setText(str);
     }
+}
+
+// Stylesheet temporary cleanup still differs in the level and vibration branches.
+// UNPROMOTED: FIRMWAREEXE 0x0007f508
+// UNPROMOTED_SYMBOL: _ZN8Settings16appDoCalibrationESsSs
+void Settings::appDoCalibration(std::string level, std::string vibration)
+{
+    qDebug() << __FUNCTION__ << "level: " << QString().fromStdString(level)
+             << "vibration: " << QString().fromStdString(vibration);
+    ui->tabWidget->setCurrentIndex(3);
+    initSettingCalibrationWidget();
+    if (level == "open") {
+        ui->boxLevel->setStyleSheet("background-image: url(:/res/icon/settings/checked.png);background-color: #3E3E3E;border:0px;background-repeat: no-repeat;background-position: center;");
+        m_levelChecked = true;
+    } else {
+        ui->boxLevel->setStyleSheet("background-image: url(:/res/icon/settings/unchecked.png);background-color: #3E3E3E;border:0px;background-repeat: no-repeat;background-position: center;");
+        m_levelChecked = false;
+    }
+    if (vibration == "open") {
+        ui->boxVitration->setStyleSheet("background-image: url(:/res/icon/settings/checked.png);background-color: #3E3E3E;border:0px;background-repeat: no-repeat;background-position: center;");
+        m_vitrationChecked = true;
+    } else {
+        ui->boxVitration->setStyleSheet("background-image: url(:/res/icon/settings/unchecked.png);background-color: #3E3E3E;border:0px;background-repeat: no-repeat;background-position: center;");
+        m_vitrationChecked = false;
+    }
+    closeAllWidget();
+    on_start_clicked();
 }
