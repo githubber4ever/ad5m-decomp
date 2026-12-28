@@ -102,6 +102,8 @@ GCC 4.9.4's inlining and partial-inlining decisions depend heavily on the size a
 
 Adding `Settings::doCameraOpFinished` to the Settings translation unit made GCC inline an extra QString destructor in `on_camera_clicked`. Reducing inline unit growth from 60 to 58 preserves the stock cleanup in both handlers.
 
+In `Settings::on_video_clicked`, using `std::unique_ptr::reset` for the camera singleton reproduces the stock register allocation and instruction widths. Inline unit growth 58 preserves the neighboring camera handlers.
+
 In `UpdateMainDialog::findNewFirmware`, predicting a nonempty package list keeps the counter initialization conditional and reproduces the stock loop and vector cleanup layout.
 
 In `CameraControl::suspendForEncode`, bind the mutex pointer inside the suspend branch before stopping the stream. Combined with `-fno-crossjumping`, this puts the mutex address calculation before the receiver move for the stream call.

@@ -1,15 +1,14 @@
 // Whole-TU recombination of settings.cpp (0x000755ec..0x00080fc4).
 // All already-matched Settings methods are included in original VA order as
 // CONTEXT-ONLY (no // ADDRESS: or // UNPROMOTED: tags).
-// Target unmatched functions (7):
-//   0x00078980  _ZN8Settings17on_camera_clickedEv
-//   0x00079038  _ZN8Settings16on_video_clickedEv
+// Unmatched settings handlers:
 //   0x0007c258  _ZN8Settings20on_move_test_clickedEv
 //   0x0007dcf0  _ZN8Settings17doAutoCalibrationEv
 //   0x0007ea9c  _ZN8Settings14doPidCalibrateEv
 //   0x0007f94c  _ZN8Settings26slot_doAutoCalibrationMeshE7QString
 //   0x00080fc4  _ZN8Settings15showBedMeshInfoE7QString
 
+#include <memory>
 #include <pthread.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -88,21 +87,16 @@ template <typename T>
 class Singleton {
 public:
     static T *getInstance() {
-        if (m_instance == 0) {
+        if (!m_instance) {
             MutexLocker locker(&m_mutex);
-            if (m_instance == 0) {
-                T *tmp = new T();
-                T *old = m_instance;
-                m_instance = tmp;
-                if (old) {
-                    delete old;
-                }
+            if (!m_instance) {
+                m_instance.reset(new T());
             }
         }
-        return m_instance;
+        return m_instance.get();
     }
     static T *instance() { return getInstance(); }
-    static T *m_instance;
+    static std::unique_ptr<T> m_instance;
     static Mutex m_mutex;
 };
 } // namespace ffsdk
@@ -1206,8 +1200,8 @@ void Settings::on_cameraSwitch_clicked()
     on_camera_clicked();
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x00079038
-// UNPROMOTED_SYMBOL: _ZN8Settings16on_video_clickedEv
+// ADDRESS: FIRMWAREEXE 0x00079038
+// SYMBOL: _ZN8Settings16on_video_clickedEv
 void Settings::on_video_clicked()
 {
     if (m_cameraVideoStatus) {
