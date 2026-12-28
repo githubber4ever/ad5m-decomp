@@ -3815,30 +3815,73 @@ dialog::backdrop {
 
 /* ---------- coverage and notes ---------- */
 
-.verdicts {
+.coverage-overview {
   margin-bottom: clamp(40px, 5vw, 70px);
+  border: 1px solid var(--trace);
+  background: var(--deep);
 }
-.whole {
-  display: flex;
-  gap: 3px;
-  height: 44px;
-  margin-bottom: 20px;
-}
-.whole .fill {
-  flex: 0 1 auto;
-  min-width: 3px;
-  height: 100%;
-}
+.coverage-measures,
 .verdicts ul {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px 34px;
+  grid-template-columns: 1fr 1fr minmax(0, 0.76fr);
+}
+.coverage-measure,
+.coverage-open,
+.verdicts li {
+  min-width: 0;
+  padding: clamp(16px, 2.5vw, 32px);
+}
+.coverage-measure + .coverage-measure,
+.coverage-open,
+.verdicts li + li {
+  border-left: 1px solid var(--trace);
+}
+.coverage-measure,
+.coverage-open {
+  display: grid;
+  gap: 9px;
+  align-content: start;
+}
+.coverage-label {
+  color: var(--dim);
+  font: 500 0.75rem / 1.4 var(--mono);
+}
+.coverage-measures strong {
+  font: 800 clamp(2rem, 4.9vw, 5rem) / 1 var(--display);
+  letter-spacing: -0.055em;
+  font-variant-numeric: tabular-nums;
+}
+.coverage-measure .bar {
+  height: 10px;
+  margin-top: 4px;
+}
+.coverage-open {
+  position: relative;
+  background: var(--metal-1);
+  color: var(--gold);
+  text-decoration: none;
+}
+.coverage-open .coverage-label {
+  color: inherit;
+}
+.coverage-open > svg {
+  position: absolute;
+  right: clamp(16px, 2.5vw, 32px);
+  bottom: clamp(16px, 2.5vw, 32px);
+}
+.coverage-open:hover {
+  background: var(--metal-2);
+}
+.coverage-count {
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+.verdicts {
+  border-top: 1px solid var(--trace);
 }
 .verdicts a {
   display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  align-items: baseline;
-  gap: 0 12px;
+  gap: 6px;
   color: var(--ink);
   text-decoration: none;
 }
@@ -3846,19 +3889,14 @@ dialog::backdrop {
   display: flex;
   align-items: center;
   gap: 9px;
+  text-transform: capitalize;
+  font-weight: 700;
 }
-.verdicts strong {
-  font: 800 clamp(1.7rem, 1.1rem + 2vw, 3rem) / 1 var(--display);
-  font-stretch: 122%;
-  letter-spacing: -0.02em;
-}
-.verdicts a:hover strong {
+.verdicts a:hover span {
   color: var(--gold);
 }
 .verdicts small {
-  grid-column: 1 / -1;
-  margin-top: 6px;
-  font-size: 1rem;
+  font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
 }
 .verdicts p {
@@ -3867,22 +3905,33 @@ dialog::backdrop {
   color: var(--dim);
   font-size: 0.9688rem;
 }
+.coverage-toolbar h2 {
+  margin-inline-end: auto;
+}
 .cover {
   margin-top: 14px;
 }
-.cover a {
+.coverage-row {
   display: grid;
-  grid-template-columns: 190px minmax(0, 1fr) 62px 13.5rem;
+  grid-template-columns: minmax(155px, 210px) minmax(0, 1fr) 65px 13rem;
   align-items: center;
   gap: 18px;
-  padding: 5px 0;
+  min-height: 46px;
+  padding: 6px 0;
+  border-top: 1px solid var(--trace);
+}
+.cover .name,
+.coverage-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.coverage-link {
+  justify-self: start;
   color: var(--ink);
   text-decoration: none;
 }
-.cover a:hover {
-  background: var(--metal-1);
-}
-.cover a:hover .name {
+.coverage-link:hover {
   color: var(--gold);
 }
 .cover .bar {
@@ -3913,12 +3962,11 @@ dialog::backdrop {
   margin-right: 6px;
 }
 @media (max-width: 860px) {
-  .verdicts ul,
   .two {
     grid-template-columns: minmax(0, 1fr);
     gap: 26px;
   }
-  .cover a {
+  .coverage-row {
     grid-template-columns: minmax(0, 1fr) max-content max-content;
     gap: 3px 14px;
     padding: 8px 0;
@@ -3926,6 +3974,29 @@ dialog::backdrop {
   .cover .len {
     grid-column: 1 / -1;
     grid-row: 2;
+  }
+}
+@media (max-width: 600px) {
+  .coverage-measures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .coverage-open {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--trace);
+    border-left: 0;
+  }
+  .verdicts ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .verdicts li + li {
+    border-top: 1px solid var(--trace);
+    border-left: 0;
+  }
+  .coverage-row {
+    grid-template-columns: minmax(0, 1fr) max-content;
+  }
+  .coverage-row small {
+    grid-column: 1 / -1;
   }
 }
 .curios > li {

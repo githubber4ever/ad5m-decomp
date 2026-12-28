@@ -4,20 +4,23 @@ import { breakable, bytes, h, hex, icon, num, percent } from "../dom";
 import { proofText, shareOf, sizeText } from "../strata";
 import { type View, bar, chips, lead, levels, swatch } from "../ui";
 
-type Row = { label: string; href: string; color: string; count: number; matched: number; bytes: number; exactBytes: number; matchedBytes: number };
+type Row = { label: string; href: string; remainingHref?: string; color: string; count: number; exact: number; matched: number; bytes: number; exactBytes: number; matchedBytes: number };
 
-function tally(fw: Firmware, key: (i: number) => number, row: (k: number) => Pick<Row, "label" | "href" | "color">): Row[] {
+function tally(fw: Firmware, key: (i: number) => number, row: (k: number) => Pick<Row, "label" | "href" | "remainingHref" | "color">): Row[] {
   const out = new Map<number, Row>();
   for (let i = 0; i < fw.count; i++) {
     const k = key(i);
     let r = out.get(k);
     if (!r) {
-      r = { ...row(k), count: 0, matched: 0, bytes: 0, exactBytes: 0, matchedBytes: 0 };
+      r = { ...row(k), count: 0, exact: 0, matched: 0, bytes: 0, exactBytes: 0, matchedBytes: 0 };
       out.set(k, r);
     }
     r.count++;
     r.bytes += fw.size[i];
-    if (fw.status[i] === 0) r.exactBytes += fw.size[i];
+    if (fw.status[i] === 0) {
+      r.exact++;
+      r.exactBytes += fw.size[i];
+    }
     if (isMatched(fw.status[i])) {
       r.matched++;
       r.matchedBytes += fw.size[i];
@@ -29,7 +32,10 @@ function tally(fw: Firmware, key: (i: number) => number, row: (k: number) => Pic
 export async function coverage(): Promise<View> {
   const [fw, stack] = await Promise.all([loadFirmware(), loadStack()]);
   const t = fw.total;
-  const modules = tally(fw, (i) => fw.module[i], (k) => ({ label: fw.modules[k].label, href: `#/block/${fw.modules[k].id}`, color: GROUP_COLOR[fw.modules[k].group] }));
+  const modules = tally(fw, (i) => fw.module[i], (k) => {
+    const { id, label, group } = fw.modules[k];
+    return { label, href: `#/block/${id}`, remainingHref: `#/functions?status=unmatched&block=${encodeURIComponent(id)}`, color: GROUP_COLOR[group] };
+  });
   const unitModule = new Map<number, number>();
   for (let i = 0; i < fw.count; i++) if (fw.unit[i] >= 0 && !unitModule.has(fw.unit[i])) unitModule.set(fw.unit[i], fw.module[i]);
   const units = tally(fw, (i) => fw.unit[i], (k) => {
@@ -37,22 +43,31 @@ export async function coverage(): Promise<View> {
     return { label: k < 0 ? "No unit recorded" : fw.units[k], href: `#/block/${m.id}`, color: k < 0 ? "#a9808f" : GROUP_COLOR[m.group] };
   }).filter((r) => r.matchedBytes < r.bytes);
   const left = (r: Row): number => r.bytes - r.matchedBytes;
-  const longest = Math.max(...modules.map((r) => r.bytes));
-
+  let metric: "bytes" | "functions" = "bytes";
+  let order: "left" | "size" | "share" = "left";
   const box = h("ol", { class: "cover" });
-  const fill = (order: string): void => {
-    const sorted = [...modules].sort(order === "left" ? (a, b) => left(b) - left(a) : order === "share" ? (a, b) => a.matchedBytes / a.bytes - b.matchedBytes / b.bytes : (a, b) => b.bytes - a.bytes);
-    box.replaceChildren(
-      ...sorted.map((r) =>
-        h(
-          "li",
-          {},
-          h("a", { href: r.href }, h("span", { class: "name" }, r.label), h("span", { class: "len", style: `--w:${Math.max(0.5, (r.bytes / longest) * 100).toFixed(2)}%` }, levels(r.exactBytes, r.matchedBytes - r.exactBytes, r.bytes, r.color)), h("b", {}, percent(r.matchedBytes, r.bytes)), h("small", {}, left(r) ? `${bytes(left(r))} left in ${num(r.count - r.matched)} ${r.count - r.matched === 1 ? "function" : "functions"}` : "all matched")),
-        ),
-      ),
-    );
+  const fill = (): void => {
+    const byBytes = metric === "bytes";
+    const rows = modules.map((r) => ({
+      ...r,
+      total: byBytes ? r.bytes : r.count,
+      done: byBytes ? r.matchedBytes : r.matched,
+      identical: byBytes ? r.exactBytes : r.exact,
+    }));
+    const longest = Math.max(...rows.map((r) => r.total));
+    rows.sort(order === "left" ? (a, b) => (b.total - b.done) - (a.total - a.done) : order === "share" ? (a, b) => a.done / a.total - b.done / b.total : (a, b) => b.total - a.total);
+    box.replaceChildren(...rows.map((r) => {
+      const remaining = r.count - r.matched;
+      const summary = remaining ? `${num(remaining)} ${remaining === 1 ? "function" : "functions"} · ${bytes(left(r))} left` : "Complete";
+      return h("li", {}, h("div", { class: "coverage-row" },
+        h("a", { class: "coverage-link name", href: r.href }, swatch(r.color), r.label),
+        h("span", { class: "len", style: `--w:${Math.max(0.5, (r.total / longest) * 100).toFixed(2)}%` }, levels(r.identical, r.done - r.identical, r.total, r.color)),
+        h("b", {}, percent(r.done, r.total, 1)),
+        h("small", {}, remaining ? h("a", { class: "coverage-link", href: r.remainingHref, "aria-label": `${r.label}, ${summary}` }, summary, icon("right")) : summary),
+      ));
+    }));
   };
-  fill("left");
+  fill();
   const open = [...fw.va.keys()].filter((i) => !isMatched(fw.status[i]));
   const small = open.sort((a, b) => fw.size[a] - fw.size[b]).slice(0, 12);
 
@@ -66,11 +81,9 @@ export async function coverage(): Promise<View> {
     { status: 1, name: "relocated", href: "reloc", ...sums[1] },
     { status: 3, name: "not matched", href: "unmatched", ...rest },
   ];
-  const share = (n: number): string => percent(n, t.functionBytes);
   const three = h(
     "div",
     { class: "verdicts" },
-    h("div", { class: "whole", role: "img", "aria-label": `Share of the bytes: ${parts.map((p) => `${share(p.bytes)} ${p.name}`).join(", ")}` }, ...parts.map((p) => h("i", { class: `fill f${p.status}`, style: `width:${((p.bytes / t.functionBytes) * 100).toFixed(3)}%` }))),
     h(
       "ul",
       {},
@@ -78,11 +91,31 @@ export async function coverage(): Promise<View> {
         h(
           "li",
           {},
-          h("a", { href: `#/functions?status=${p.href}` }, h("strong", {}, share(p.bytes)), h("span", {}, h("i", { class: `fill f${p.status}`, "aria-hidden": "true" }), p.name), h("small", {}, `${num(p.count)} functions, ${num(p.bytes)} bytes`)),
+          h("a", { href: `#/functions?status=${p.href}` }, h("span", {}, h("i", { class: `fill f${p.status}`, "aria-hidden": "true" }), p.name, icon("right")), h("small", {}, `${num(p.count)} functions · ${num(p.bytes)} B`)),
           h("p", {}, STATUS_DOC[p.status]),
         ),
       ),
     ),
+  );
+  const measure = (label: string, exact: number, matched: number, total: number): HTMLElement =>
+    h("div", { class: "coverage-measure" },
+      h("span", { class: "coverage-label" }, label),
+      h("strong", {}, percent(matched, total, 2)),
+      levels(exact, matched - exact, total, "var(--green)"),
+      h("span", { class: "coverage-count" }, `${num(matched)} / ${num(total)} matched`),
+    );
+  const overview = h("section", { class: "coverage-overview", "aria-label": "Reconstruction progress" },
+    h("div", { class: "coverage-measures" },
+      measure("Functions", t.exact, t.matched, t.functions),
+      measure("Code bytes", t.exactBytes, t.matchedBytes, t.functionBytes),
+      h("a", { class: "coverage-open", href: "#/functions?status=unmatched" },
+        h("span", { class: "coverage-label" }, "Functions remaining"),
+        h("strong", {}, num(rest.count)),
+        h("span", { class: "coverage-count" }, `${num(rest.bytes)} B left`),
+        icon("right"),
+      ),
+    ),
+    three,
   );
 
   return {
@@ -90,10 +123,13 @@ export async function coverage(): Promise<View> {
     node: h(
       "div",
       { class: "page" },
-      lead("Coverage", `${num(t.matched)} of ${num(t.functions)} functions in firmwareExe match (${percent(t.matched, t.functions, 2)}). Together they hold ${num(t.matchedBytes)} of ${num(t.bytes)} bytes of code (${percent(t.matchedBytes, t.bytes, 2)}). The total includes ${num(t.bytes - t.functionBytes)} bytes of padding between functions.`),
-      three,
-      h("div", { class: "toolbar" }, h("h2", {}, "Blocks of firmwareExe"), chips("Order", [{ id: "left", text: "Most bytes left" }, { id: "size", text: "Largest" }, { id: "share", text: "Least matched" }], "left", fill)),
-      h("p", { class: "note" }, "Longer bars mean more code. Solid parts are exact, ruled parts are relocated and hatched parts are not matched."),
+      lead("Coverage", "Match status for firmwareExe. Code byte totals exclude padding between functions."),
+      overview,
+      h("div", { class: "toolbar coverage-toolbar" },
+        h("h2", {}, "Firmware blocks"),
+        chips<"bytes" | "functions">("Measure", [{ id: "bytes", text: "Bytes" }, { id: "functions", text: "Functions" }], metric, (value) => { metric = value; fill(); }),
+        chips<"left" | "size" | "share">("Order", [{ id: "left", text: "Most left" }, { id: "size", text: "Largest" }, { id: "share", text: "Lowest %" }], order, (value) => { order = value; fill(); }),
+      ),
       box,
       h(
         "div",
