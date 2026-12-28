@@ -17,3 +17,5 @@ Thirteen more `firmwareExe` functions matched after relocation masking, covering
 The new matches passed operand inspection. The camera timeout now uses the stock camera singleton members. The existing MoreInfo constructor now calls `Ui_MoreInfo::setupUi`. Its anchor plus 16 resolves to `MoreInfo::instMoreInfo` in the stock and rebuilt symbol tables.
 
 `MachineInfo::receiveLocal` matched another 648 bytes after relocation masking. Its trimmed name uses the stock out-of-line QString destructor. All 113 operands checked in the translation unit agreed with stock.
+
+`Settings::doCameraOpFinished` matched 766 bytes after relocation masking. The operand audit checked both camera handlers. The four reported anchors resolve to the Settings `ICON_PATH` at offset zero.
