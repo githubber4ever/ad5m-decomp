@@ -59,22 +59,22 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Closed | switch |  | Opening | The switch is locked, a wait dialog appears and a worker thread starts. |  |  | [`tu_settings_w66.cpp:1133`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/tu_settings_w66.cpp#L1133) |
-| 1 | Opening | switch |  | Opening | The worker is still busy, so the tap is ignored. |  |  | [`tu_settings_w66.cpp:1110`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/tu_settings_w66.cpp#L1110) |
-| 2 | Closing | switch |  | Closing | The worker is still busy, so the tap is ignored. |  |  | [`tu_settings_w66.cpp:1110`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/tu_settings_w66.cpp#L1110) |
+| 0 | Closed | switch |  | Opening | The switch is locked, a wait dialog appears and a worker thread starts. |  |  | [`tu_settings_w66.cpp:1141`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/tu_settings_w66.cpp#L1141) |
+| 1 | Opening | switch |  | Opening | The worker is still busy, so the tap is ignored. |  |  | [`tu_settings_w66.cpp:1118`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/tu_settings_w66.cpp#L1118) |
+| 2 | Closing | switch |  | Closing | The worker is still busy, so the tap is ignored. |  |  | [`tu_settings_w66.cpp:1118`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/tu_settings_w66.cpp#L1118) |
 | 3 | Opening | done |  | Open result | The worker looks for the camera and opens it. |  |  | [`ff_batch7_extra.cpp:761`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_extra.cpp#L761) |
 | 4 | Reopening | done |  | Open result | The camera was closed and is opened again. |  |  | [`rodata_dbg_free_w15.cpp:159`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/rodata_dbg_free_w15.cpp#L159) |
 | 5 | Open result | automatic | `!found` | Closed | No video device was found. The camera setting is turned off and an error appears. |  |  | [`main_window_w20.cpp:158`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/main_window_w20.cpp#L158) |
 | 6 | Open result | automatic | `!opens` | Closed | The device could not be opened. Still pictures stop. |  |  | [`camera_ui.cpp:1157`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/camera_ui.cpp#L1157) |
 | 7 | Open result | automatic |  | Running | The camera runs, and the setting is stored for the next start. | `cameraOn = 1`<br>`failures = 0` | `camera-capture` | [`camera_ui.cpp:1183`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/camera_ui.cpp#L1183) |
 | 8 | Running | switch | `!threadStarts` | Running | The worker thread could not be created. The camera keeps running. |  |  | [`main_window_methods_w4.cpp:842`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp#L842) |
-| 9 | Running | switch |  | Closing | The switch is locked and a worker thread closes the camera. |  |  | [`tu_settings_w66.cpp:1123`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/tu_settings_w66.cpp#L1123) |
+| 9 | Running | switch |  | Closing | The switch is locked and a worker thread closes the camera. |  |  | [`tu_settings_w66.cpp:1131`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/tu_settings_w66.cpp#L1131) |
 | 10 | Closing | done |  | Closed | The camera is off. The video setting is turned off as well. | `cameraOn = 0` |  | [`camera_ui.cpp:1196`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/camera_ui.cpp#L1196) |
 | 11 | Running | five-seconds | `!pictureOk && failures >= 9` | Reopening | The tenth picture in a row failed. The camera is closed and opened again. | `failures = 0`<br>`cameraOn = 0` |  | [`camera_facade.cpp:162`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/camera_facade.cpp#L162) |
 | 12 | Running | five-seconds | `!pictureOk` | Running | The picture failed. The camera stays on for now. | `failures++` |  | [`camera_facade.cpp:159`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/camera_facade.cpp#L159) |
 | 13 | Running | five-seconds |  | Running | The picture is stored and the count of failures starts over. | `failures = 0` |  | [`camera_facade.cpp:165`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/camera_facade.cpp#L165) |
 | 14 | any state | five-seconds |  | same state | The camera is not running, so no picture is taken. |  |  | [`camera_facade.cpp:157`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/camera_facade.cpp#L157) |
-| 15 | Reopening | switch |  | Opening | The reopening does not count as busy, so a second worker starts beside it. |  |  | [`tu_settings_w66.cpp:1110`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/tu_settings_w66.cpp#L1110) |
+| 15 | Reopening | switch |  | Opening | The reopening does not count as busy, so a second worker starts beside it. |  |  | [`tu_settings_w66.cpp:1118`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/tu_settings_w66.cpp#L1118) |
 | 16 | any state | plugged-in |  | same state | The settings page offers the camera. This handler does not open it. | `plugged = 1` |  | [`ff_batch11_mainwindow.cpp:1731`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp#L1731) |
 | 17 | any state | unplugged |  | same state | The settings page hides the camera. A running camera is not closed here, so the failing pictures end it. | `plugged = 0` |  | [`ff_batch11_mainwindow.cpp:1734`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp#L1734) |
 

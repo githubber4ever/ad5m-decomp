@@ -21,3 +21,5 @@ The new matches passed operand inspection. The camera timeout now uses the stock
 `Settings::doCameraOpFinished` matched 766 bytes after relocation masking. The operand audit checked both camera handlers. The four reported anchors resolve to the Settings `ICON_PATH` at offset zero.
 
 `UpdateMainDialog::findNewFirmware` matched 898 bytes after relocation masking. All 582 operands checked across the translation unit agreed with stock.
+
+`CameraControl::suspendForEncode` matched 588 bytes after relocation masking. All 81 operands checked across its translation unit agreed with stock.
