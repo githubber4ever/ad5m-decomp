@@ -120,9 +120,8 @@ void *pthreadShaperX(void *arg);
 void *pthreadShaperY(void *arg);
 void *pthreadPIDCalibrate(void *arg);
 
-namespace Ui {
+struct Ui_MoreInfo {
 
-struct MoreInfo {
     QTabWidget *tabWidget;          // 0x00
     QWidget *debug;                 // 0x04
     QTextEdit *textEdit;            // 0x08
@@ -257,7 +256,8 @@ struct MoreInfo {
     void setupUi(QDialog *parent);
 };
 
-} // namespace Ui
+namespace Ui { struct MoreInfo : Ui_MoreInfo {}; }
+
 
 typedef char UiMoreInfo_size_must_be_0x208[sizeof(Ui::MoreInfo) == 0x208 ? 1 : -1];
 
