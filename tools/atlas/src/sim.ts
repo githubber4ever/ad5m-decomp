@@ -91,3 +91,17 @@ export class Sim {
     }
   }
 }
+
+/**
+ * The event an automatic run fires next: the one whose transition ran least often, so that a run gets around.
+ * Events that can happen in any state, such as a power cut, would end most runs early. They wait until nothing else
+ * is possible.
+ */
+export function nextEvent(sim: Sim, taken: number[], random: () => number = Math.random): string | undefined {
+  const possible = sim.availableEvents().filter((e) => e.enabled).map((e) => ({ id: e.id, edge: sim.enabled(e.id) }));
+  const usual = possible.filter((e) => sim.m.transitions[e.edge].from !== "*");
+  const list = (usual.length ? usual : possible).map((e) => ({ ...e, times: taken.filter((i) => i === e.edge).length }));
+  const least = Math.min(...list.map((e) => e.times));
+  const best = list.filter((e) => e.times === least);
+  return best[Math.floor(random() * best.length)]?.id;
+}

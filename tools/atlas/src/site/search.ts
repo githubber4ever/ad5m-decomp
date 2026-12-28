@@ -69,6 +69,8 @@ export function palette(pages: { title: string; note: string; href: string }[]):
   document.body.append(dialog);
   let active = 0;
   let run = 0;
+  let latest: Promise<void> = Promise.resolve();
+  let listsPages = false;
   const options = (): HTMLAnchorElement[] => [...hits.querySelectorAll<HTMLAnchorElement>("a")];
   const mark = (to: number): void => {
     const all = options();
@@ -88,7 +90,15 @@ export function palette(pages: { title: string; note: string; href: string }[]):
     const mine = ++run;
     const text = input.value.trim().toLowerCase();
     sections ??= build(asPages);
-    const all = await sections;
+    if (text && listsPages) {
+      // The page list does not answer the typed text, so it must not stay while the data loads.
+      hits.replaceChildren();
+      mark(0);
+      note.textContent = "Searching";
+    }
+    listsPages = !text;
+    // The pages need no data, so an empty search is never blank.
+    const all = text ? await sections : [];
     if (mine !== run) return;
     const out: HTMLElement[] = [];
     let id = 0;
@@ -153,11 +163,23 @@ export function palette(pages: { title: string; note: string; href: string }[]):
     hits.replaceChildren(...out);
     mark(0);
   };
-  input.addEventListener("input", () => void show());
+  /** Open the marked result, after the results for the typed text have arrived. */
+  const open = async (): Promise<void> => {
+    let seen: Promise<void>;
+    do {
+      seen = latest;
+      await seen;
+    } while (seen !== latest);
+    if (dialog.open) options()[active]?.click();
+  };
+  input.addEventListener("input", () => {
+    latest = show();
+  });
   input.addEventListener("keydown", (ev) => {
     if (ev.key === "ArrowDown") mark(active + 1);
     else if (ev.key === "ArrowUp") mark(active - 1);
-    else if (ev.key === "Enter") options()[active]?.click();
+    else if (ev.key === "Enter") void open();
+    else if (ev.key === "Escape") dialog.close();
     else return;
     ev.preventDefault();
   });
@@ -172,7 +194,7 @@ export function palette(pages: { title: string; note: string; href: string }[]):
       if (dialog.open) return;
       dialog.showModal();
       input.select();
-      void show();
+      latest = show();
     },
   };
 }

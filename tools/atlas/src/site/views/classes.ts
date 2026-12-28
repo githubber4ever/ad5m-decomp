@@ -14,7 +14,7 @@ async function loadTree(): Promise<Tree> {
   const all = await loadClasses();
   const kids = new Map<string, ClassInfo[]>();
   for (const c of all) for (const b of c.bases) kids.set(b.name, [...(kids.get(b.name) ?? []), c]);
-  for (const list of kids.values()) list.sort((a, b) => a.name.localeCompare(b.name));
+  for (const list of kids.values()) list.sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }));
   tree = { all, byName: new Map(all.map((c) => [c.name, c])), kids };
   return tree;
 }
@@ -50,7 +50,7 @@ export async function classes(_params: string[], query: URLSearchParams): Promis
 
   const text = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
   const cols: Column<ClassInfo>[] = [
-    { id: "name", title: "Class", width: "minmax(0, 3fr)", cell: (c) => h("code", { title: c.name }, short(c.name)), compare: (a, b) => text(a.name.toLowerCase(), b.name.toLowerCase()) },
+    { id: "name", title: "Class", width: "minmax(0, 3fr)", cell: (c) => h("code", { title: c.name }, short(c.name)), compare: (a, b) => a.name.localeCompare(b.name, "en", { numeric: true }) },
     { id: "base", title: "Derives from", width: "minmax(0, 2fr)", from: 760, cell: (c) => h("code", {}, c.bases.map((b) => short(b.name)).join(", ")), compare: (a, b) => text(a.bases[0]?.name ?? "~", b.bases[0]?.name ?? "~") },
     { id: "module", title: "Block", width: "minmax(0, 1.5fr)", from: 940, cell: (c) => h("span", { class: "with-swatch" }, swatch(color.get(c.name) as string), h("span", {}, fw.modules.find((m) => m.id === c.module)?.label ?? c.module)), compare: (a, b) => text(a.module, b.module) },
     { id: "virtual", title: "Virtual", width: "84px", numeric: true, from: 520, cell: (c) => num(c.vtable?.slots.length ?? 0), compare: (a, b) => (a.vtable?.slots.length ?? 0) - (b.vtable?.slots.length ?? 0) },

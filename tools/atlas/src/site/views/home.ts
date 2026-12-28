@@ -1,5 +1,5 @@
 import type { Component, Library } from "../../contract";
-import { type Firmware, GROUP_COLOR, LEGEND, STATUS_DOC, bareName, isMatched, loadFirmware, loadIndex, loadLibraries, loadStack } from "../data";
+import { type Firmware, GROUP_COLOR, LEGEND, SLICE_COLOR, STATUS_DOC, bareName, isMatched, loadDrawing, loadFirmware, loadIndex, loadLibraries, loadMachine, loadStack } from "../data";
 import { blockName } from "../die/layout";
 import { DieView, type Focus } from "../die/view";
 import { inspector } from "../die/inspector";
@@ -7,6 +7,7 @@ import { dieList } from "../die/list";
 import { breakable, bytes, h, hex, icon, num, percent, reducedMotion, toast } from "../dom";
 import { band, proofText, sizeText, thickness } from "../strata";
 import { type View as Page, iconButton, levels, parse, setTitle, statusMark, swatch } from "../ui";
+import { workbench } from "./machine";
 
 let page: { node: HTMLElement; go: (params: string[], query: URLSearchParams) => string; view: DieView } | undefined;
 
@@ -260,6 +261,37 @@ function create(fw: Firmware, libraries: Library[], stack: Component[]): NonNull
 
 // ---------- the story below the chip ----------
 
+const EXAMPLE = "ui-supervisor";
+
+/** One machine that runs right on the front page. It loads when it comes near the screen. */
+function tryOut(): HTMLElement {
+  const box = h("div", { class: "try" });
+  const node = h(
+    "section",
+    { class: "chapter wide" },
+    h("div", { class: "say" }, h("h2", {}, "Run a piece of it"), h("p", {}, "This is the program that starts the touchscreen application, read from the code and drawn as a machine. Press Run, or fire the events yourself: let the application crash and see how the printer falls back to the version before it.")),
+    box,
+    h("p", { class: "after" }, h("a", { class: "go", href: `#/m/${EXAMPLE}` }, "Open it with its source lines", icon("right"))),
+  );
+  const load = async (): Promise<void> => {
+    try {
+      const [index, m, drawing] = await Promise.all([loadIndex(), loadMachine(EXAMPLE), loadDrawing(EXAMPLE)]);
+      const bench = workbench(m, drawing, new Map(index.machines.map((x) => [x.id, x])), index.revision, new URLSearchParams(), true);
+      bench.node.style.setProperty("--c", SLICE_COLOR[m.subsystem]);
+      box.append(bench.node);
+    } catch {
+      node.remove();
+    }
+  };
+  const seen = new IntersectionObserver((list) => {
+    if (!list.some((e) => e.isIntersecting)) return;
+    seen.disconnect();
+    void load();
+  }, { rootMargin: "600px" });
+  seen.observe(node);
+  return node;
+}
+
 function story(fw: Firmware, stack: Component[], toChip: () => void): HTMLElement {
   const t = fw.total;
   const open = [...fw.va.keys()].filter((i) => !isMatched(fw.status[i])).sort((a, b) => fw.size[b] - fw.size[a]);
@@ -292,6 +324,7 @@ function story(fw: Firmware, stack: Component[], toChip: () => void): HTMLElemen
       ),
       h("p", { class: "after" }, h("a", { class: "go", href: "#/stack" }, `See all ${num(stack.length)} parts of the firmware`, icon("right"))),
     ),
+    tryOut(),
     h(
       "section",
       { class: "chapter" },

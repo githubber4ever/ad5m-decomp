@@ -1,7 +1,7 @@
 import type { Machine } from "../../schema";
 import { type MachineEntry, SLICE_COLOR, SLICE_LABEL, loadIndex } from "../data";
 import { type IconName, h, icon, num, plural } from "../dom";
-import { NotFound, type View, chips, empty, field, lead } from "../ui";
+import { NotFound, type View, button, chips, empty, field, lead } from "../ui";
 import { KIND_TEXT } from "./machine";
 
 const SLICE_ORDER = ["boot", "mcu", "printer", "ui", "network", "cloud"];
@@ -18,6 +18,11 @@ export async function machines(params: string[]): Promise<View> {
   let text = "";
   let kind = "all";
   let only = slice ?? "all";
+  /** Goes to the page without filters. */
+  const clear = (): void => {
+    if (location.hash === "#/machines") dispatchEvent(new HashChangeEvent("hashchange"));
+    else location.hash = "#/machines";
+  };
 
   const link = (m: MachineEntry, head: boolean): HTMLElement => h("a", { href: `#/m/${m.id}`, class: head ? "feature" : "part-link", title: m.summary }, icon(m.kind as IconName, KIND_TEXT[m.kind]), h("span", {}, m.title), m.states ? h("small", {}, String(m.states)) : null);
   const box = h("div", { class: "floor" });
@@ -51,12 +56,12 @@ export async function machines(params: string[]): Promise<View> {
         h(
           "section",
           { class: "slice", style: `--c:${SLICE_COLOR[s]}` },
-          h("header", {}, h("h2", {}, SLICE_LABEL[s]), h("p", {}, overview?.summary ?? ""), h("p", { class: "slice-go" }, overview ? h("a", { href: `#/m/${overview.id}` }, "Run the overview machine") : null, h("span", {}, plural(list.length, "machine")))),
+          h("header", {}, h("h2", {}, SLICE_LABEL[s]), h("p", {}, overview?.summary ?? ""), h("p", { class: "slice-go" }, overview ? h("a", { href: `#/m/${overview.id}` }, "Run the overview machine") : null, h("span", {}, filtering ? `${found.length} of ${plural(list.length, "machine")}` : plural(list.length, "machine")))),
           h("ul", { class: "cells" }, ...cells),
         ),
       ];
     });
-    box.replaceChildren(...(sections.length ? sections : [empty("No machine matches", all.length ? "Remove a filter or use fewer words." : "No machines have been written yet.")]));
+    box.replaceChildren(...(sections.length ? sections : [empty("No machine matches", all.length ? "Remove a filter or use fewer words." : "No machines have been written yet.", all.length ? button("Reset the filters", "reset", clear) : undefined)]));
   };
   const input = h("input", { type: "search", placeholder: "Filter by name or behavior", spellcheck: "false" });
   input.addEventListener("input", () => {

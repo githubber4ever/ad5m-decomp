@@ -29,7 +29,7 @@ export async function curiosities(_params: string[], query: URLSearchParams): Pr
           return h(
             "li",
             { id: slug(c.title) },
-            h("header", {}, h("h2", { tabindex: -1 }, c.title), h("p", { class: "tagline" }, icon(kind.icon), kind.text, m ? h("a", { href: `#/m/${m.id}` }, m.title) : null)),
+            h("header", {}, h("h2", { tabindex: -1 }, c.title), h("p", { class: "tagline" }, icon(kind.icon), kind.text, m ? h("a", { href: `#/m/${m.id}` }, m.title) : null, m?.states ? h("a", { class: "run", href: `#/m/${m.id}?play=1`, "aria-label": `Run ${m.title}` }, icon("play"), "Run") : null)),
             h("div", {}, h("p", {}, c.text), h("p", { class: "evidence" }, c.basis === "source" ? "Seen in " : "From the notes in ", ...c.evidence.flatMap((e, i) => [i ? ", " : "", evidence(e, index.revision)]))),
           );
         }),

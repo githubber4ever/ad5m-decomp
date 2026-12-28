@@ -394,6 +394,12 @@ export async function graph(_params: string[], query: URLSearchParams): Promise<
       ctx.fillStyle = tone;
       ctx.fillText(text, px, py);
     };
+    // The frames of the two ends of a path are taken before any name is written.
+    for (const i of [picked, target]) {
+      if (i < 0) continue;
+      const s = Math.max(6, r[i] * k) + 9;
+      taken.push([sx(i) - s, sy(i) - s, sx(i) + s, sy(i) + s]);
+    }
     ctx.textAlign = "center";
     if (!dim && k < 0.55) {
       ctx.font = `800 ${W < 600 ? 13 : 21}px "Anybody Variable", sans-serif`;

@@ -1,5 +1,5 @@
 import type { Curiosity, Machine, State, Transition, Variable } from "../../schema";
-import { Sim, type Step } from "../../sim";
+import { Sim, type Step, nextEvent } from "../../sim";
 import { type MachineEntry, SLICE_COLOR, SLICE_LABEL, loadCuriosities, loadDrawing, loadIndex, loadMachine } from "../data";
 import { type Child, type IconName, breakable, copyText, h, icon, num, onResize, plural, reducedMotion, repoUrl, s } from "../dom";
 import { NotFound, type View, button, iconButton, trail } from "../ui";
@@ -13,7 +13,11 @@ const byName = (m: Machine): Map<string, Variable> => new Map(m.variables.map((v
 export const valueText = (v: Variable, n: number): string => v.values?.[String(n)] ?? (v.type === "bool" ? (n ? "yes" : "no") : num(n));
 
 /** Link to the cited line, with the file name as text. */
-export const cite = (ref: string, revision: string): HTMLElement => h("a", { href: repoUrl(ref, revision), rel: "noopener", class: "ext cite", title: ref }, h("code", {}, breakable(ref.split("/").pop() as string)), "\u2060", icon("out", "opens GitHub"));
+export const cite = (ref: string, revision: string): HTMLElement => {
+  // The icon stays on the line of the last part of the name.
+  const [, name, end] = /^(.*?)(:\d+|[^:]{0,6})$/.exec(ref.split("/").pop() as string) as RegExpExecArray;
+  return h("a", { href: repoUrl(ref, revision), rel: "noopener", class: "ext cite", title: ref }, h("code", {}, breakable(name)), h("span", { class: "nowrap" }, h("code", {}, end), icon("out", "opens GitHub")));
+};
 
 export async function machine(params: string[], query: URLSearchParams): Promise<View> {
   const id = params[1] ?? "";
@@ -104,7 +108,8 @@ function tables(m: Machine, known: Map<string, MachineEntry>, revision: string):
 
 // ---------- diagram and simulator ----------
 
-function workbench(m: Machine, drawing: string, known: Map<string, MachineEntry>, revision: string, query: URLSearchParams): { node: HTMLElement; done: () => void } {
+/** `embedded` is a machine inside another page: it leaves the address and the keyboard alone and has no records below. */
+export function workbench(m: Machine, drawing: string, known: Map<string, MachineEntry>, revision: string, query: URLSearchParams, embedded = false): { node: HTMLElement; done: () => void } {
   const sim = new Sim(m);
   const vars = byName(m);
   const states = new Map(m.states.map((x) => [x.id, x]));
@@ -176,10 +181,12 @@ function workbench(m: Machine, drawing: string, known: Map<string, MachineEntry>
     play.setAttribute("aria-pressed", "false");
   };
   const auto = (): void => {
-    const ready = sim.availableEvents().filter((e) => e.enabled);
     if (sim.enabled(undefined) >= 0) fire(undefined);
-    else if (ready.length) fire(ready[Math.floor(Math.random() * ready.length)].id);
-    else stop();
+    else {
+      const next = nextEvent(sim, frames.flatMap((f) => f.steps.map((x) => x.index)));
+      if (next && node.isConnected) fire(next);
+      else stop();
+    }
   };
 
   // ---------- diagram ----------
@@ -205,17 +212,19 @@ function workbench(m: Machine, drawing: string, known: Map<string, MachineEntry>
       stop();
       return;
     }
+    // A run that has come to its end starts over.
+    if (sim.enabled(undefined) < 0 && !nextEvent(sim, [])) reset();
     play.replaceChildren(icon("pause"), "Pause");
     play.setAttribute("aria-pressed", "true");
     timer = window.setInterval(auto, 850);
     auto();
   });
-  play.title = "Fire a random possible event about once a second";
+  play.title = "Fire a possible event about once a second";
   const panel = h(
     "aside",
     { class: "panel", "aria-label": "Simulator" },
     now,
-    h("div", { class: "drive" }, back, play, iconButton("Start over", "reset", reset), button("Copy link", "link", () => void copyText(location.href, "Link to this run copied."))),
+    h("div", { class: "drive" }, back, play, iconButton("Start over", "reset", reset), embedded ? null : button("Copy link", "link", () => void copyText(location.href, "Link to this run copied."))),
     h("h2", { class: "live-only" }, "Events"),
     eventBox,
     m.variables.length ? h("h2", {}, "Variables") : null,
@@ -354,13 +363,14 @@ function workbench(m: Machine, drawing: string, known: Map<string, MachineEntry>
   };
 
   const share = (): void => {
+    if (embedded) return;
     const run = frames.slice(1, at + 1).map((x) => x.token).join(".");
     const parts = [run && `run=${encodeURIComponent(run).replace(/%3A/g, ":").replace(/%40/g, "@")}`, pick && "state" in pick && `state=${pick.state}`].filter(Boolean);
     history.replaceState(null, "", `#/m/${m.id}${parts.length ? `?${parts.join("&")}` : ""}`);
   };
 
   const logBox = h("section", { class: "logbox" }, h("h2", {}, "History"), log);
-  const node = h("section", { class: "bench", "aria-label": "Interactive diagram" }, canvas, panel, wave, logBox);
+  const node = h("section", { class: "bench", "aria-label": "Interactive diagram" }, h("div", { class: "diagram-box" }, canvas, pan.bar), panel, embedded ? null : wave, embedded ? null : logBox);
 
   // ---------- start: replay a shared run ----------
 
@@ -389,7 +399,7 @@ function workbench(m: Machine, drawing: string, known: Map<string, MachineEntry>
     else return;
     ev.preventDefault();
   };
-  document.addEventListener("keydown", keys);
+  if (!embedded) document.addEventListener("keydown", keys);
   // A link can point to a state, or to an event: then the first transition that answers it is shown.
   const wanted = query.get("state") ?? "";
   const edge = m.transitions.findIndex((t) => t.event && t.event === query.get("event"));
@@ -400,6 +410,7 @@ function workbench(m: Machine, drawing: string, known: Map<string, MachineEntry>
     pan.open(first, after(first));
     update();
     if (pick) canvas.scrollIntoView({ block: "center" });
+    if (query.has("play")) play.click();
   });
   return {
     node,
@@ -425,6 +436,8 @@ function stepLine(t: Transition, step: Step, label: (id: string) => string, revi
 
 type Box = { x: number; y: number; w: number; h: number };
 type Pan = {
+  /** Legend and zoom buttons, which stand below the drawing. */
+  bar: HTMLElement;
   /** `next` lists the states that can follow: the view shows them too where it can. */
   open: (state: string, next: string[]) => void;
   follow: (state: string, next: string[]) => void;
@@ -434,7 +447,7 @@ type Pan = {
 
 /** Puts the generated drawing on the page and adds pan, zoom and selection. */
 function diagram(canvas: HTMLElement, drawing: string, label: (id: string) => string, onpick: (p: Pick) => void, onopen: (child: string) => void): Pan {
-  const none: Pan = { open: () => {}, follow: () => {}, mark: () => {}, done: () => {} };
+  const none: Pan = { bar: h("div"), open: () => {}, follow: () => {}, mark: () => {}, done: () => {} };
   const doc = new DOMParser().parseFromString(drawing, "image/svg+xml");
   if (!drawing || doc.querySelector("parsererror")) {
     canvas.append(h("p", { class: "note" }, "The drawing could not be loaded. The simulator and the table below still work."));
@@ -607,14 +620,16 @@ function diagram(canvas: HTMLElement, drawing: string, label: (id: string) => st
       onpick({ state: id });
     });
   }
-  canvas.append(
+  const bar = h(
+    "div",
+    { class: "diagram-bar" },
     h(
       "ul",
       { class: "diagram-key", "aria-label": "Lines in the diagram" },
       ...(["can", "blocked", "took"] as const).map((k) => h("li", {}, s("svg", { class: "icon", viewBox: "0 0 26 8", "aria-hidden": "true" }, s("g", { class: `fa-edge ${k}` }, s("path", { class: "fa-line", d: "M0,4 H26" }))), { can: "Possible now", blocked: "Condition not met", took: "Taken in the last step" }[k])),
     ),
+    h("div", { class: "diagram-tools" }, iconButton("Zoom in", "plus", () => zoom(1.3)), iconButton("Zoom out", "minus", () => zoom(1 / 1.3)), iconButton("Show the whole diagram", "fit", fit)),
   );
-  canvas.append(h("div", { class: "diagram-tools" }, iconButton("Zoom in", "plus", () => zoom(1.3)), iconButton("Zoom out", "minus", () => zoom(1 / 1.3)), iconButton("Show the whole diagram", "fit", fit)));
   const watch = onResize(() => {
     const k = scaleOf(goal);
     if (canvas.clientWidth && Number.isFinite(k)) {
@@ -629,10 +644,11 @@ function diagram(canvas: HTMLElement, drawing: string, label: (id: string) => st
   addEventListener("beforeprint", onPrint);
   addEventListener("afterprint", apply);
   return {
+    bar,
     open: (state, next) => {
       // A drawing too large to read as a whole opens at reading size on its current state.
       const k = fitScale();
-      goal = (k < 0.8 && around(state, next, Math.max(0.92, k))) || boxAt(k, home.x + home.w / 2, home.y + home.h / 2);
+      goal = (k < 0.72 && around(state, next, Math.max(0.92, k))) || boxAt(k, home.x + home.w / 2, home.y + home.h / 2);
       view = { ...goal };
       apply();
       watch.observe(canvas);
