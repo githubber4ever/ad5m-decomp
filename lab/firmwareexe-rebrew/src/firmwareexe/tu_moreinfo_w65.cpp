@@ -990,8 +990,8 @@ MoreInfo::~MoreInfo() {
     delete ui;
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x00092554
-// UNPROMOTED_SYMBOL: _ZN8MoreInfo10doPidStartEv
+// ADDRESS: FIRMWAREEXE 0x00092554
+// SYMBOL: _ZN8MoreInfo10doPidStartEv
 void MoreInfo::doPidStart() {
     pthread_t tid = 0;
     pthread_attr_t attr;
@@ -1003,12 +1003,12 @@ void MoreInfo::doPidStart() {
     size_t stacksize;
     pthread_attr_getstacksize(&attr, &stacksize);
     pthread_attr_destroy(&attr);
-    qCritical() << "../source/UI/moreInfo.cpp" << __func__ << "pthread size: " << stacksize;
+    qDebug() << "../source/UI/moreInfo.cpp" << __func__ << "pthread size: " << stacksize;
     pthread_detach(tid);
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x00092840
-// UNPROMOTED_SYMBOL: _ZN8MoreInfo17on_startX_clickedEv
+// ADDRESS: FIRMWAREEXE 0x00092840
+// SYMBOL: _ZN8MoreInfo17on_startX_clickedEv
 void MoreInfo::on_startX_clicked() {
     ui->xLineEdit->clear();
     pthread_t tid = 0;
@@ -1021,12 +1021,12 @@ void MoreInfo::on_startX_clicked() {
     size_t stacksize;
     pthread_attr_getstacksize(&attr, &stacksize);
     pthread_attr_destroy(&attr);
-    qCritical() << s_moreinfo_file() << __FUNCTION__ << "pthread size: " << stacksize;
+    qDebug() << s_moreinfo_file() << __FUNCTION__ << "pthread size: " << stacksize;
     pthread_detach(tid);
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x00092b38
-// UNPROMOTED_SYMBOL: _ZN8MoreInfo17on_startY_clickedEv
+// ADDRESS: FIRMWAREEXE 0x00092b38
+// SYMBOL: _ZN8MoreInfo17on_startY_clickedEv
 void MoreInfo::on_startY_clicked() {
     ui->yLineEdit->clear();
     pthread_t tid = 0;
@@ -1039,7 +1039,7 @@ void MoreInfo::on_startY_clicked() {
     size_t stacksize;
     pthread_attr_getstacksize(&attr, &stacksize);
     pthread_attr_destroy(&attr);
-    qCritical() << s_moreinfo_file() << __FUNCTION__ << "pthread size: " << stacksize;
+    qDebug() << s_moreinfo_file() << __FUNCTION__ << "pthread size: " << stacksize;
     pthread_detach(tid);
 }
 

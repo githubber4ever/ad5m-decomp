@@ -651,6 +651,9 @@ private:
     static Data *fromAscii_helper(const char *str, int size = -1);
     void replace_helper(uint *indices, int nIndices, int blen, const QChar *after, int alen);
     friend class QCharRef;
+#ifdef REBREW_INLINE_QDEBUG_BUFFER_DTOR
+    friend class QDebug;
+#endif
     friend class QCFString;
     friend class QTextCodec;
     friend class QStringRef;

@@ -73,6 +73,13 @@ class Q_CORE_EXPORT QDebug
 #ifdef REBREW_OUTLINE_QDEBUG_BUFFER_DTOR
         union { QString buffer; };
         ~Stream() { _ZN7QStringD1Ev(&buffer); }
+#elif defined(REBREW_INLINE_QDEBUG_BUFFER_DTOR)
+        // Keep this release inline when logging temporaries use the out-of-line QString destructor.
+        union { QString buffer; };
+        ~Stream() {
+            if (!buffer.data_ptr()->ref.deref())
+                QString::free(buffer.data_ptr());
+        }
 #else
         QString buffer;
 #endif
