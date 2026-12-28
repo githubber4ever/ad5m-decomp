@@ -350512,3 +350512,33 @@ similarity = 73.75
 status = "RELOC"
 writer = "test"
 measured_at = "2026-12-28T14:59:02+00:00"
+
+["FIRMWAREEXE.0x001bbd94"]
+size = 296
+updated_by = "test"
+updated_at = "2026-12-28T15:03:42+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -Iinclude -Iinclude/qt_outline_overrides -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -fno-ivopts"
+status = "RELOC"
+similarity = 78.571428
+
+["FIRMWAREEXE.0x001bbd94".verification]
+source_hash = "9c10eebf2d1c92ee0e4e60f6aa653bea2b297bda05b736312621d00e3414a261"
+reference_hash = "76971be0674a97fac4af55e17fd8d07c0c17c6177a6880c2c8bb7b7be04b12ff"
+reference_size = "296"
+headers_hash = "96d8592fded663ca3a63d49422a1f83ea492b11a45f5a7d4d0df684565da6d26"
+compiler_hash = "1f1801838d32f9bdadc218de481fd2d99a4b32fe0e80b3fe34503dd31fa18634"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -Iinclude -Iinclude/qt_outline_overrides -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -fno-ivopts"
+module = "FIRMWAREEXE"
+va = "0x1bbd94"
+context_hash = ""
+defines = "(none)"
+input_hash = "2ef8d306edd6144206c2e92ff2d6ce3ece35b78e2a76b486b145fc825ed6f134"
+aligned_pairs = 77
+target_instructions = 98
+candidate_instructions = 98
+hunks = 11
+similarity = 78.571428
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-28T15:05:04+00:00"
