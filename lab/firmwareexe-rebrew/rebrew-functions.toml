@@ -350302,3 +350302,33 @@ similarity = 75.444839
 status = "RELOC"
 writer = "test"
 measured_at = "2026-12-28T10:48:10+00:00"
+
+["FIRMWAREEXE.0x001edffc"]
+size = 2408
+updated_by = "test"
+updated_at = "2026-12-28T10:50:48+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -Iinclude -Iinclude/qt_outline_overrides -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork -I../../build/upstream-libs/qt-4.8.6/include/QtXml -I../../build/upstream-libs/qt-4.8.6/include/QtDBus -I../../build/stock-opt-libs/build/boost_1_58_0 -I../../build/stock-opt-libs/build/openssl-1.0.2d/include -DQT_NO_EXCEPTIONS -DREBREW_OUTLINE_QDEBUG_CTOR -DREBREW_OUTLINE_QDEBUG_DTOR -DREBREW_OUTLINE_QDEBUG_STR --param large-unit-insns=100 --param inline-unit-growth=25"
+status = "RELOC"
+similarity = 82.707622
+
+["FIRMWAREEXE.0x001edffc".verification]
+source_hash = "c9a66322b4fe0510c115934c09e5213f17f2af29134195eb142b731d973f4939"
+reference_hash = "81c446e3aefb636e2b0e0e3a8866240bd56517a5419c20500a6bdb29b3c0985d"
+reference_size = "2408"
+headers_hash = "d07a43dcc12ebcb82d19cef7ff008fd8578ce8575dbf2f4ba875c3254641b662"
+compiler_hash = "1f1801838d32f9bdadc218de481fd2d99a4b32fe0e80b3fe34503dd31fa18634"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -Iinclude -Iinclude/qt_outline_overrides -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork -I../../build/upstream-libs/qt-4.8.6/include/QtXml -I../../build/upstream-libs/qt-4.8.6/include/QtDBus -I../../build/stock-opt-libs/build/boost_1_58_0 -I../../build/stock-opt-libs/build/openssl-1.0.2d/include -DQT_NO_EXCEPTIONS -DREBREW_OUTLINE_QDEBUG_CTOR -DREBREW_OUTLINE_QDEBUG_DTOR -DREBREW_OUTLINE_QDEBUG_STR --param large-unit-insns=100 --param inline-unit-growth=25"
+module = "FIRMWAREEXE"
+va = "0x1edffc"
+context_hash = ""
+defines = "(none)"
+input_hash = "f71a71a7e6d6465c58869920e74f23e0311439a18be3555dd25fc5e17f4bd591"
+aligned_pairs = 727
+target_instructions = 879
+candidate_instructions = 879
+hunks = 120
+similarity = 82.707622
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-28T10:50:48+00:00"

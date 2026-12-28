@@ -931,8 +931,8 @@ Json::Value OrcaServer::getGcodeListDetail(GcodeFileInfo info) {
     return detail;
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x001edffc
-// UNPROMOTED_SYMBOL: _ZN10OrcaServer18request_gcode_listERKN7httplib7RequestERNS0_8ResponseE
+// ADDRESS: FIRMWAREEXE 0x001edffc
+// SYMBOL: _ZN10OrcaServer18request_gcode_listERKN7httplib7RequestERNS0_8ResponseE
 void OrcaServer::request_gcode_list(const httplib::Request &req, httplib::Response &res) {
     qDebug() << "../source/httplib/orcaServer.cpp" << __FUNCTION__;
     std::string errMsg;
@@ -957,7 +957,7 @@ void OrcaServer::request_gcode_list(const httplib::Request &req, httplib::Respon
     suffixes.push_back(".gcode");
     suffixes.push_back(".3mf");
     if (ffsdk::FileManager::entryList(files, dataDir.toStdString(), false, true, true, "", suffixes) != 0) {
-        qDebug() << "../source/httplib/orcaServer.cpp" << __FUNCTION__ << "ffsdk::FileManager::entryList error";
+        qWarning() << "../source/httplib/orcaServer.cpp" << __FUNCTION__ << "ffsdk::FileManager::entryList error";
         return;
     }
     std::list<ffsdk::FileInfo> fileList;
