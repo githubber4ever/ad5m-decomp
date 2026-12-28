@@ -11,3 +11,7 @@ The two string disposal clones at `0x0020fdf0` and `0x00216ad4` each matched 68 
 `SerialObject::checkLevelPinStatus` matched 616 bytes after relocation masking. The reconstruction uses the stock call ABI and reproduces which QString cleanups are inlined. All 52 audited operands agreed with stock.
 
 `MainWindow::checkAppTip` matched 276 bytes after relocation masking. The dialog allocation path was moved after the shared show path to reproduce the stock cleanup order. All 23 audited operands agreed with stock.
+
+Thirteen more `firmwareExe` functions matched after relocation masking, covering 10,280 bytes. The matches include the printing-info snapshot, file-list setup, three print routines, camera timeout, serial boot, deque cleanup, three MoreInfo launchers, the Orca file-list response and the MachineInfo name receiver.
+
+The new matches passed operand inspection. The camera timeout now uses the stock camera singleton members. The existing MoreInfo constructor now calls `Ui_MoreInfo::setupUi`. Its anchor plus 16 resolves to `MoreInfo::instMoreInfo` in the stock and rebuilt symbol tables.
