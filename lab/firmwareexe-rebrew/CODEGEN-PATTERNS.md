@@ -91,6 +91,8 @@ Adjacent Qt branches can have different QString cleanup. In `ShowFileList::initS
 
 In `SerialObject::waitArriveTemperature`, predicting the bed-only low-target exit puts the shared temperature comparison in the stock block. The change also reproduces which registers hold the nozzle flag and the mutex locker.
 
+In `MainWindow::slotEndUncompress`, returning early from the no-print path puts the exception cleanups in the stock order. Put the Qt header override before the upstream Qt include paths to keep the final QString destructor out of line.
+
 GCC 4.9.4's inlining and partial-inlining decisions depend heavily on the size and contents of the whole translation unit, not just the function under test.
 
 ### Commonly tuned flags

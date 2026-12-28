@@ -171,8 +171,8 @@ int MainWindow::doOpenCameraSync()
     return openRet;
 }
 
-// UNPROMOTED: 0x00054f38 size 876
-// UNPROMOTED_SYMBOL: _ZN10MainWindow17slotEndUncompressE7QStringbbb
+// ADDRESS: FIRMWAREEXE 0x00054f38
+// SYMBOL: _ZN10MainWindow17slotEndUncompressE7QStringbbb
 void MainWindow::slotEndUncompress(QString filePath, bool isLocalPrint, bool isPrintNow, bool isLevel)
 {
     qDebug() << "../source/mainWindow.cpp" << __FUNCTION__ << "filePath: " << filePath;
@@ -184,13 +184,13 @@ void MainWindow::slotEndUncompress(QString filePath, bool isLocalPrint, bool isP
         UncompressDialog::instUncompressDialog->setVisible(false);
         UncompressDialog::instUncompressDialog->close();
         UncompressDialog::instUncompressDialog = 0;
-        update();
-        QCoreApplication::processEvents();
     }
-    if (isPrintNow) {
-        setMainMachineStatus(Machine_Status_5);
-        emitUncompressFinishedPrint(filePath, isLevel, isLocalPrint, -1);
-    } else {
+    repaint();
+    QCoreApplication::processEvents();
+    if (!isPrintNow) {
         setMainMachineStatus(Machine_Status_0);
+        return;
     }
+    setMainMachineStatus(Machine_Status_5);
+    emitUncompressFinishedPrint(filePath, isLevel, isLocalPrint, -1);
 }
