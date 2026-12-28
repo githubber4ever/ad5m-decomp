@@ -98,6 +98,8 @@ GCC 4.9.4's inlining and partial-inlining decisions depend heavily on the size a
 - `-fno-partial-inlining`: prevents splitting cold paths into `.part.0` clones.
 - `-finline-functions`: verified on `0x001d0e94` when stock aggressively inlined small helpers.
 
+- Repeated field loads: if stock reloads an asynchronously updated field, a local volatile reference keeps the second load without changing other reads. `AppClient::getPrintingInfo` reloads elapsed time after storing the first copy.
+
 ### Sibling TU context (`// UNPROMOTED-CTX:`)
 
 Keep unpromoted sibling definitions in the TU (marked with `// UNPROMOTED-CTX:`) when their presence and definition order steer GCC's partial inlining of `std::string::_Rep::_M_dispose.part.*` or outlining of `~QByteArray()` / `~QString()`:

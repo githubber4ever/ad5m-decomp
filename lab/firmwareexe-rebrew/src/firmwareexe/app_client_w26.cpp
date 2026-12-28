@@ -389,20 +389,22 @@ bool AppClient::doUploadStatus(std::string status) {
     return false;
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x001b233c
-// UNPROMOTED_SYMBOL: _ZN9AppClient15getPrintingInfoER15AppPrintingInfo
+// ADDRESS: FIRMWAREEXE 0x001b233c
+// SYMBOL: _ZN9AppClient15getPrintingInfoER15AppPrintingInfo
 void AppClient::getPrintingInfo(AppPrintingInfo &info) {
     m_printingMutex.lock();
     if (Print::instPrint != 0) {
         MainWindow *mw = MainWindow::instMainWindow;
+        const float progress = mw->m_f1c4;
         if (mw->m_b1c0) {
-            m_printingInfo.u10 = (int)((float)mw->m_i1bc * (1.0 - (double)mw->m_f1c4));
+            m_printingInfo.u10 = (int)((float)mw->m_i1bc * (1.0 - (double)progress));
         } else {
             m_printingInfo.u10 = 0;
         }
         m_printingInfo.u1 = mw->m_i1b8;
-        m_printingInfo.u0 = mw->m_f1c4;
-        m_printingInfo.u11 = mw->m_i1b8;
+        const volatile int &elapsed = mw->m_i1b8;
+        m_printingInfo.u11 = elapsed;
+        m_printingInfo.u0 = progress;
         m_printingInfo.s3 = QFileInfo(mw->getPrintFileName()).fileName().toStdString();
         m_printingInfo.u12 = m_serial->getCurrentPrintFilamentLength();
         PrintSetInfo setInfo;
@@ -412,9 +414,9 @@ void AppClient::getPrintingInfo(AppPrintingInfo &info) {
         m_printingInfo.u4 = setInfo.m_f14;
         m_printingInfo.u5 = setInfo.m_f18;
         m_printingInfo.u6 = setInfo.m_f1c;
-        m_printingInfo.u7 = setInfo.m_f20;
         m_printingInfo.u8 = setInfo.m_chamberFan;
         m_printingInfo.u9 = setInfo.m_f28;
+        m_printingInfo.u7 = setInfo.m_f20;
         m_printingInfo.s0 = getJobId();
         m_printingInfo.s4 = setInfo.m_s1;
         m_printingInfo.s5 = setInfo.m_s2;
