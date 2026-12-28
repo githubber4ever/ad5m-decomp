@@ -104,6 +104,8 @@ Adding `Settings::doCameraOpFinished` to the Settings translation unit made GCC 
 
 In `Settings::on_video_clicked`, using `std::unique_ptr::reset` for the camera singleton reproduces the stock register allocation and instruction widths. Inline unit growth 58 preserves the neighboring camera handlers.
 
+In `Settings::on_move_test_clicked`, each `QString().number(pos)` leaves a default-constructed receiver with its own refcount cleanup. The qualified static call omits that cleanup.
+
 In `UpdateMainDialog::findNewFirmware`, predicting a nonempty package list keeps the counter initialization conditional and reproduces the stock loop and vector cleanup layout.
 
 In `CameraControl::suspendForEncode`, bind the mutex pointer inside the suspend branch before stopping the stream. Combined with `-fno-crossjumping`, this puts the mutex address calculation before the receiver move for the stream call.

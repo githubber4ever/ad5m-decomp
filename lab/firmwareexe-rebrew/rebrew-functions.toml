@@ -350602,3 +350602,33 @@ similarity = 74.576271
 status = "RELOC"
 writer = "test"
 measured_at = "2026-12-28T18:38:08+00:00"
+
+["FIRMWAREEXE.0x0007c258"]
+size = 1056
+updated_by = "test"
+updated_at = "2026-12-28T18:40:18+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include --param large-unit-insns=100 --param inline-unit-growth=58"
+status = "RELOC"
+similarity = 80.169971
+
+["FIRMWAREEXE.0x0007c258".verification]
+source_hash = "f82e2d626116fc8635bf2ffb183b81ec98e7dbe552684b194c161b1dd56e4daa"
+reference_hash = "9e8bc995f3881c172f45e7b4b6a8409f8b5572b1b9bc8ddaae7c7defc1b90123"
+reference_size = "1056"
+headers_hash = "17522d71a2496a073361eae69d80067a58f024449a1f94240b735874c7002c22"
+compiler_hash = "1f1801838d32f9bdadc218de481fd2d99a4b32fe0e80b3fe34503dd31fa18634"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include --param large-unit-insns=100 --param inline-unit-growth=58"
+module = "FIRMWAREEXE"
+va = "0x7c258"
+context_hash = ""
+defines = "(none)"
+input_hash = "9a96fbf3dd7441257df11b86471a186f43d8edcbbca442f95e0b5602dabc1c73"
+aligned_pairs = 283
+target_instructions = 353
+candidate_instructions = 353
+hunks = 60
+similarity = 80.169971
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-28T18:40:18+00:00"

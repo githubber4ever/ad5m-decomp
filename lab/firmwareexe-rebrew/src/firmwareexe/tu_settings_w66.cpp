@@ -2,7 +2,6 @@
 // All already-matched Settings methods are included in original VA order as
 // CONTEXT-ONLY (no // ADDRESS: or // UNPROMOTED: tags).
 // Unmatched settings handlers:
-//   0x0007c258  _ZN8Settings20on_move_test_clickedEv
 //   0x0007dcf0  _ZN8Settings17doAutoCalibrationEv
 //   0x0007ea9c  _ZN8Settings14doPidCalibrateEv
 //   0x0007f94c  _ZN8Settings26slot_doAutoCalibrationMeshE7QString
@@ -1632,8 +1631,8 @@ void Settings::closeAllWidget()
     if (ShowCameraPicture::instShowCameraPicture) { ShowCameraPicture::instShowCameraPicture->close(); ShowCameraPicture::instShowCameraPicture = 0; }
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x0007c258
-// UNPROMOTED_SYMBOL: _ZN8Settings20on_move_test_clickedEv
+// ADDRESS: FIRMWAREEXE 0x0007c258
+// SYMBOL: _ZN8Settings20on_move_test_clickedEv
 void Settings::on_move_test_clicked()
 {
     m_serial->sendGcodeCmd("G1 X50 Y50 F1200", true, API_0, false, false);
@@ -1641,10 +1640,10 @@ void Settings::on_move_test_clicked()
     QString cmd = "";
     float pos = 50.0f;
     for (int i = 0; i < 80; ++i) {
-        cmd = "G1 X" + QString::number(pos) + " Y" + QString::number(pos) + " F600";
+        cmd = "G1 X" + QString().number(pos) + " Y" + QString().number(pos) + " F600";
         m_serial->sendGcodeCmd(cmd, true, API_0, false, false);
         m_serial->sendGcodeCmd("", true, API_3, false, false);
-        pos += 0.025;
+        pos -= 0.025;
     }
 }
 
