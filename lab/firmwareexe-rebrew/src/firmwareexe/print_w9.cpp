@@ -102,15 +102,16 @@ void Print::slot_preparationFinished()
     QTimer::singleShot(10, this, SLOT(preHeatingPrint()));
 }
 
-// UNPROMOTED: Print::initWidget() 0x00146fe8 (430 B) - best 136/456 B at lui=100 iug=25 (NO -DQT_NO_EXCEPTIONS)
+// ADDRESS: FIRMWAREEXE 0x00146fe8
+// SYMBOL: _ZN5Print10initWidgetEv
 void Print::initWidget()
 {
-    QString suffix = m_filePath.split("/").last().split('.').last();
+    QString suffix = m_filePath.split("/").last().split('.').last().trimmed();
     QString path;
     if (suffix == "3mf") {
         startPthreadUncompress();
-    } else {
-        path = m_filePath;
-        getPrintFileDetailMsg(path);
+        return;
     }
+    path = m_filePath;
+    getPrintFileDetailMsg(path);
 }

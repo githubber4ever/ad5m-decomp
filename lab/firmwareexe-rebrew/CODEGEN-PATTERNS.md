@@ -93,6 +93,8 @@ In `SerialObject::waitArriveTemperature`, predicting the bed-only low-target exi
 
 In `MainWindow::slotEndUncompress`, returning early from the no-print path puts the exception cleanups in the stock order. Put the Qt header override before the upstream Qt include paths to keep the final QString destructor out of line.
 
+`Print::initWidget` also matches with an early return. With inline unit growth 25, trimming the suffix and returning after starting decompression reproduces which QString cleanups stay inline.
+
 GCC 4.9.4's inlining and partial-inlining decisions depend heavily on the size and contents of the whole translation unit, not just the function under test.
 
 ### Commonly tuned flags
