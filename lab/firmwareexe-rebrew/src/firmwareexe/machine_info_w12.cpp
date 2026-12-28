@@ -185,8 +185,8 @@ MachineInfo::~MachineInfo() {
     delete ui;
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x001a133c (684/620B)
-// UNPROMOTED_SYMBOL: _ZN11MachineInfo11receiveDataE7QString
+// ADDRESS: FIRMWAREEXE 0x001a133c
+// SYMBOL: _ZN11MachineInfo11receiveDataE7QString
 void MachineInfo::receiveData(QString data) {
     qCritical() << "../source/UI/machineInfo.cpp" << __FUNCTION__ << data;
     getConfigFile()->configFile()->setPrinterName(data.trimmed().toStdString());

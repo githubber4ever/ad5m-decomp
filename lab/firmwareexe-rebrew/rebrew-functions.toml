@@ -350332,3 +350332,33 @@ similarity = 82.707622
 status = "RELOC"
 writer = "test"
 measured_at = "2026-12-28T10:50:48+00:00"
+
+["FIRMWAREEXE.0x001a133c"]
+size = 620
+updated_by = "test"
+updated_at = "2026-12-28T10:52:04+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -Iinclude -Iinclude/qt_outline_overrides -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork -DQT_NO_EXCEPTIONS -DREBREW_OUTLINE_QSTRING_DTOR -DREBREW_INLINE_QDEBUG_BUFFER_DTOR"
+status = "RELOC"
+similarity = 76.106194
+
+["FIRMWAREEXE.0x001a133c".verification]
+source_hash = "468ac3fa3d03679965fbc3325bb783e36adb067884590a513808927bcc5c3fea"
+reference_hash = "061983ac9f2604e64287b0a5071e455f4940efc8a2e7f0a4438b53c7b0b38fdf"
+reference_size = "620"
+headers_hash = "ef5d7c848c13631b1be1b0e95489fd1ea6e57494ef7f5242c2d9617f61e239e3"
+compiler_hash = "1f1801838d32f9bdadc218de481fd2d99a4b32fe0e80b3fe34503dd31fa18634"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -Iinclude -Iinclude/qt_outline_overrides -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork -DQT_NO_EXCEPTIONS -DREBREW_OUTLINE_QSTRING_DTOR -DREBREW_INLINE_QDEBUG_BUFFER_DTOR"
+module = "FIRMWAREEXE"
+va = "0x1a133c"
+context_hash = ""
+defines = "(none)"
+input_hash = "ee142761246d6114a3c579cb98f7c07c1988d86800ea85b23c90163b1abe5cfa"
+aligned_pairs = 172
+target_instructions = 226
+candidate_instructions = 226
+hunks = 41
+similarity = 76.106194
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-28T10:52:04+00:00"
