@@ -19,3 +19,5 @@ The new matches passed operand inspection. The camera timeout now uses the stock
 `MachineInfo::receiveLocal` matched another 648 bytes after relocation masking. Its trimmed name uses the stock out-of-line QString destructor. All 113 operands checked in the translation unit agreed with stock.
 
 `Settings::doCameraOpFinished` matched 766 bytes after relocation masking. The operand audit checked both camera handlers. The four reported anchors resolve to the Settings `ICON_PATH` at offset zero.
+
+`UpdateMainDialog::findNewFirmware` matched 898 bytes after relocation masking. All 582 operands checked across the translation unit agreed with stock.
