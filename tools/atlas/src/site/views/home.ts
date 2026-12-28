@@ -6,7 +6,7 @@ import { inspector } from "../die/inspector";
 import { dieList } from "../die/list";
 import { breakable, bytes, h, hex, icon, num, percent, reducedMotion, toast } from "../dom";
 import { band, proofText, sizeText, thickness } from "../strata";
-import { type View as Page, iconButton, levels, parse, setTitle, statusMark, swatch } from "../ui";
+import { type View as Page, iconButton, levels, parse, select, setTitle, statusMark, statusTag, swatch } from "../ui";
 import { workbench } from "./machine";
 
 let page: { node: HTMLElement; go: (params: string[], query: URLSearchParams) => string; view: DieView } | undefined;
@@ -158,6 +158,7 @@ function create(fw: Firmware, libraries: Library[], stack: Component[]): NonNull
   small.addEventListener("change", adapt);
 
   const left = fw.total.functions - fw.total.matched;
+  const samplerTitle = h("h2", { id: "function-sampler", tabindex: -1 }, "Sample the firmware");
   const toGroup = (g: (typeof groups)[number]): void => {
     if (listed) listBox.querySelector(`[data-group="${g.members[0]}"]`)?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth" });
     else view.showGroup(g.members);
@@ -205,7 +206,14 @@ function create(fw: Firmware, libraries: Library[], stack: Component[]): NonNull
       h(
         "div",
         { class: "instruments" },
-        ruler,
+        h("div", { class: "instrument-readout" }, ruler, fw.count > 0 && h("button", {
+          type: "button",
+          class: "go sampler-jump",
+          onclick: () => {
+            samplerTitle.focus({ preventScroll: true });
+            samplerTitle.scrollIntoView({ behavior: reducedMotion() ? "instant" : "smooth" });
+          },
+        }, "Sampler", icon("down"))),
         h(
           "div",
           { class: "controls" },
@@ -221,7 +229,7 @@ function create(fw: Firmware, libraries: Library[], stack: Component[]): NonNull
   adapt();
   view.setInset(() => ({ top: path.offsetHeight, right: small.matches ? 0 : side.offsetWidth }));
 
-  const node = h("div", { class: "home" }, hero, story(fw, stack, () => visit("#/")));
+  const node = h("div", { class: "home" }, hero, story(fw, stack, samplerTitle, () => visit("#/")));
   /** Shows the place that an address names. Returns the page title. */
   const go = ([kind, a, b]: string[], query: URLSearchParams): string => {
     const list = !kind && query.get("view") === "list";
@@ -292,7 +300,51 @@ function tryOut(): HTMLElement {
   return node;
 }
 
-function story(fw: Firmware, stack: Component[], toChip: () => void): HTMLElement {
+function sampler(fw: Firmware, open: number[], title: HTMLElement): HTMLElement {
+  const cell = h("i", { class: "sample-cell", "aria-hidden": "true" });
+  const readout = h("div", { class: "sample-readout", "aria-live": "polite", "aria-atomic": "true" });
+  const inspect = h("a", { class: "btn primary" }, "Locate on chip", icon("right"));
+  let onlyOpen = false;
+  let current = -1;
+
+  const draw = (): void => {
+    const length = onlyOpen ? open.length : fw.count;
+    const previous = onlyOpen ? open.indexOf(current) : current;
+    let index = Math.floor(Math.random() * (length - Number(length > 1 && previous >= 0)));
+    if (length > 1 && previous >= 0 && index >= previous) index++;
+    current = onlyOpen ? open[index] : index;
+    const module = fw.modules[fw.module[current]];
+    const status = fw.status[current];
+    const address = hex(fw.va[current]);
+    cell.dataset.status = status < 2 ? String(status) : "3";
+    cell.style.setProperty("--c", GROUP_COLOR[module.group]);
+    readout.replaceChildren(
+      h("code", { class: "sample-address" }, address),
+      h("h3", {}, h("code", {}, breakable(bareName(fw.name[current])))),
+      h("div", { class: "sample-meta" }, h("span", {}, swatch(GROUP_COLOR[module.group]), module.label), statusTag(status), h("code", {}, `${num(fw.size[current])} B`)),
+    );
+    inspect.href = link(["fn", address]);
+  };
+
+  const pools: [string, string][] = [["all", "All functions"]];
+  if (open.length) pools.push(["open", "Unmatched only"]);
+  const filter = select("Sample pool", pools, "all", (value) => {
+    onlyOpen = value === "open";
+    draw();
+  });
+  draw();
+  return h(
+    "section",
+    { class: "chapter sampler", "aria-labelledby": title.id },
+    h("div", { class: "say" }, title, h("p", {}, "Draw a function from the touchscreen program and find its cell on the chip.")),
+    h("div", { class: "sample-panel" },
+      h("div", { class: "sample-specimen" }, h("div", { class: "sample-mask" }, cell), readout),
+      h("div", { class: "sample-actions" }, filter, h("button", { type: "button", class: "btn", onclick: draw }, icon("reset"), "Draw another"), inspect),
+    ),
+  );
+}
+
+function story(fw: Firmware, stack: Component[], samplerTitle: HTMLElement, toChip: () => void): HTMLElement {
   const t = fw.total;
   const open = [...fw.va.keys()].filter((i) => !isMatched(fw.status[i])).sort((a, b) => fw.size[b] - fw.size[a]);
   const openBytes = open.reduce((a, i) => a + fw.size[i], 0);
@@ -311,6 +363,7 @@ function story(fw: Firmware, stack: Component[], toChip: () => void): HTMLElemen
   return h(
     "div",
     { class: "story" },
+    fw.count > 0 && sampler(fw, open, samplerTitle),
     h(
       "section",
       { class: "chapter" },

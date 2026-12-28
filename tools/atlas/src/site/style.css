@@ -1074,6 +1074,18 @@ dialog::backdrop {
   gap: 10px;
   width: 268px;
 }
+.instrument-readout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.instrument-readout .ruler {
+  width: 158px;
+}
+.sampler-jump {
+  min-height: 44px;
+}
 .controls,
 .zoom {
   display: flex;
@@ -1397,6 +1409,91 @@ dialog::backdrop {
 .say p {
   max-width: 62ch;
   color: var(--dim);
+}
+.sampler h2 {
+  scroll-margin-top: calc(var(--top) + 24px);
+}
+.sample-panel {
+  min-width: 0;
+  border: 1px solid var(--trace);
+  background: var(--substrate);
+}
+.sample-specimen {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(14px, 3vw, 32px);
+  padding: clamp(14px, 3vw, 32px);
+}
+.sample-mask {
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  border: 1px solid var(--trace);
+  background: var(--deep);
+}
+.sample-cell {
+  display: block;
+  width: clamp(28px, 5vw, 64px);
+  aspect-ratio: 1;
+  background: var(--c);
+}
+.sample-cell[data-status="1"] {
+  clip-path: polygon(0 0, 75% 0, 100% 25%, 100% 100%, 0 100%);
+}
+.sample-cell[data-status="3"] {
+  border: 1px solid var(--c);
+  background: var(--hatch);
+}
+.sample-address {
+  color: var(--dim);
+  font-size: 0.8125rem;
+}
+.sample-readout h3 {
+  margin: 6px 0 12px;
+  font-size: clamp(1rem, 1.4vw, 1.4rem);
+  overflow-wrap: anywhere;
+}
+.sample-meta,
+.sample-meta > span,
+.sample-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sample-meta {
+  flex-wrap: wrap;
+  column-gap: 18px;
+  color: var(--dim);
+  font-size: 0.875rem;
+}
+.sample-actions {
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px clamp(14px, 3vw, 32px);
+  border-top: 1px solid var(--trace);
+  background: var(--metal-1);
+}
+.sample-actions .btn,
+.sample-actions select {
+  min-height: 44px;
+}
+.sample-actions .primary {
+  margin-inline-start: auto;
+}
+@media (max-width: 540px) {
+  .sample-actions .primary {
+    margin-inline-start: 0;
+  }
+}
+@media (max-width: 380px) {
+  .sample-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sample-actions select {
+    width: 100%;
+  }
 }
 .after {
   grid-column: -2;
