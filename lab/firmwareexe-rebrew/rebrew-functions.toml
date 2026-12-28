@@ -250285,14 +250285,57 @@ status = "RELOC"
 writer = "test"
 measured_at = "2026-12-25T13:15:02+00:00"
 ["FIRMWAREEXE.0x0039759c"]
+updated_by = "test"
+updated_at = "2026-12-28T09:22:44+00:00"
+file = "src/firmwareexe/paho_tree_remove.c"
+name = "TreeRemoveKey"
+symbol = "TreeRemoveKey"
+kind = "FUNCTION"
+size = 4
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O3 -DNDEBUG -fPIC -fvisibility=hidden"
+status = "EXACT"
+similarity = 100.0
+
+[["FIRMWAREEXE.0x0039759c".binding_history]]
+action = "rebind"
+reason = "The C wrapper and its local helper reproduce the stock short branch."
+changed_at = "2026-12-28T09:21:15.247912+00:00"
+counterpart_va = 0
+
+["FIRMWAREEXE.0x0039759c".binding_history.previous]
 file = "src/firmwareexe/paho_mqtt_c.c"
 name = "TreeRemoveKey"
 kind = "FUNCTION"
 symbol = "_TreeRemoveKey"
 blocker = "movs r2,#0; b.n 0x3974ec (stock 4B) vs candidate movs r2,#0; b.w TreeRemoveKeyIndex (6B object, linker-relaxes only at link; --linked unavailable on host-native linaro toolchain)"
-updated_by = "blocker"
-updated_at = "2026-12-15T04:52:44+00:00"
 
+["FIRMWAREEXE.0x0039759c".binding_history.replacement]
+file = "src/firmwareexe/paho_tree_remove.c"
+name = "TreeRemoveKey"
+symbol = "TreeRemoveKey"
+kind = "FUNCTION"
+
+["FIRMWAREEXE.0x0039759c".verification]
+source_hash = "98b544f3bc5100ed885bae652411eb28c18e6194f35d9eb33cfc71daa1f0878e"
+reference_hash = "231dd9b2761c1cf7a9fcbeb65aee1ae8621e725ebc6e2cb53be2370e707b73db"
+reference_size = "4"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "1f1801838d32f9bdadc218de481fd2d99a4b32fe0e80b3fe34503dd31fa18634"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O3 -DNDEBUG -fPIC -fvisibility=hidden"
+module = "FIRMWAREEXE"
+va = "0x39759c"
+context_hash = ""
+defines = "(none)"
+input_hash = "6592849bcba37e50b2d2b8680057c1580cd80a8c4c2b97a441eafea046e953a8"
+aligned_pairs = 2
+target_instructions = 2
+candidate_instructions = 2
+hunks = 0
+similarity = 100.0
+status = "EXACT"
+writer = "test"
+measured_at = "2026-12-28T09:22:44+00:00"
 ["FIRMWAREEXE.0x002352dc"]
 size = 456
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork -DQT_NO_EXCEPTIONS"
@@ -349719,3 +349762,33 @@ size = 12
 note = "librtmp (rtmpdump 2.4, fa8646d)"
 updated_by = "match"
 updated_at = "2026-12-28T09:04:46+00:00"
+
+["FIRMWAREEXE.0x00032af0"]
+size = 32
+updated_by = "test"
+updated_at = "2026-12-28T09:24:55+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections"
+status = "RELOC"
+similarity = 30.0
+
+["FIRMWAREEXE.0x00032af0".verification]
+source_hash = "9b7a78ce0c7b3c6966bc2dbcc5d702fc9700be6c648cce49343d08d2da35e9c1"
+reference_hash = "aa951ba9a4ea86c2039a666152301283623f17620a4fca5285efe97d2a69d85d"
+reference_size = "32"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "1f1801838d32f9bdadc218de481fd2d99a4b32fe0e80b3fe34503dd31fa18634"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections"
+module = "FIRMWAREEXE"
+va = "0x32af0"
+context_hash = ""
+defines = "(none)"
+input_hash = "7b0d297b13e491ad7841a0a0062544d44f9443741445986f36b182a2a49e3421"
+aligned_pairs = 3
+target_instructions = 10
+candidate_instructions = 10
+hunks = 3
+similarity = 30.0
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-28T09:24:55+00:00"

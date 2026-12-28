@@ -72,16 +72,16 @@
  * (file= absent), so no rebind is needed to test them here.
  * MQTTAsync_sleep/lock/unlock @0x382900/@0x3829a8/@0x3829cc are
  * already kind=LIBRARY in the toml (lib_batch7 bodies).
- * TreeRemoveKey @0x39759c (4 B) is absent from the match-lib
- * dry-run: the verbatim upstream tail-call below assembles
+ * TreeRemoveKey @0x39759c now lives in paho_tree_remove.c. The
+ * former external tail-call assembled
  * b.w/JUMP24 (6B object), relaxed only at link to b.n
  * @3974ec (objdump-verified). A pinned b.n body is 4B/JUMP11
  * but rebrew test measures it NEAR_MATCHING 3/4B (type-102
  * JUMP11 has no _ARM_MOV_FIELDS entry, and offset 2 in a 4B
  * function fails the r <= min_len-4 guard in
  * smart_reloc_compare), so neither form promotes here; the
- * clean tail-call is kept (no inline asm) and its toml row
- * stays FUNCTION with blocker, no SIZE.
+ * old tail-call stayed in C and its row remained a FUNCTION
+ * with a blocker and no SIZE until the move.
  * This TU's 28+15 rows are unaffected (43 anchors: 35 EXACT +
  * 8 RELOC, 1,542 B; of these 28 are bound LIBRARY rows -- 26
  * plain -O2 plus MQTTTime_difftime/MQTTPacket_VBIdecode at
@@ -1186,18 +1186,4 @@ Node *TreeNextElement(Tree *aTree, Node *curnode)
         curnode = parent;
     }
     return curnode;
-}
-
-/* Tree.c internal (upstream Tree.c prov; TreeRemoveKey tail-call). */
-extern void *TreeRemoveKeyIndex(Tree *aTree, void *key, int index);
-// Stock 4B is the linker-relaxed short tail branch to
-// TreeRemoveKeyIndex @0x3974ec (movs r2,#0; b.n). Verbatim
-// upstream tail-call assembles b.w (6B object, JUMP24 reloc)
-// and only relaxes at link; match-lib at -O2 records no match
-// for it either. A pinned b.n body would be 4B/JUMP11 but
-// still measures NEAR_MATCHING 3/4B (see TU header).
-// ADDRESS: FIRMWAREEXE 0x0039759c
-void *TreeRemoveKey(Tree *aTree, void *key)
-{
-    return TreeRemoveKeyIndex(aTree, key, 0);
 }
