@@ -46,29 +46,20 @@ std::string OrcaServer::getStatusString() {
     }
     std::string status;
     switch (MainWindow::instMainWindow->getMainMachineStatus()) {
+    case 5:
+    case 7:
+        status = "printing";
+        break;
     case 0:
     case 11:
     case 12:
         status = "ready";
         break;
-    case 1:
-        status = "busy";
-        break;
-    case 2:
-        status = "pause";
-        break;
-    case 3:
-        status = "pausing";
-        break;
-    case 4:
-        status = "canceling";
-        break;
-    case 5:
-    case 7:
-        status = "printing";
-        break;
     case 6:
         status = "heating";
+        break;
+    case 16:
+        status = "sending";
         break;
     case 8:
         status = "error";
@@ -82,17 +73,26 @@ std::string OrcaServer::getStatusString() {
     case 13:
         status = "completed";
         break;
+    case 3:
+        status = "pausing";
+        break;
+    case 4:
+        status = "canceling";
+        break;
+    case 2:
+        status = "pause";
+        break;
     case 14:
         status = "downloading";
         break;
     case 15:
         status = "cloud_slicing";
         break;
-    case 16:
-        status = "sending";
-        break;
     case 17:
         status = "unzipping";
+        break;
+    case 1:
+        status = "busy";
         break;
     default:
         status = "ready";
@@ -109,29 +109,20 @@ std::string AppClient::getStatusString() {
     }
     std::string status;
     switch (MainWindow::instMainWindow->getMainMachineStatus()) {
+    case 5:
+    case 7:
+        status = "printing";
+        break;
     case 0:
     case 11:
     case 12:
         status = "ready";
         break;
-    case 1:
-        status = "busy";
-        break;
-    case 2:
-        status = "pause";
-        break;
-    case 3:
-        status = "pausing";
-        break;
-    case 4:
-        status = "canceling";
-        break;
-    case 5:
-    case 7:
-        status = "printing";
-        break;
     case 6:
         status = "heating";
+        break;
+    case 16:
+        status = "sending";
         break;
     case 8:
         status = "error";
@@ -145,17 +136,26 @@ std::string AppClient::getStatusString() {
     case 13:
         status = "completed";
         break;
+    case 3:
+        status = "pausing";
+        break;
+    case 4:
+        status = "canceling";
+        break;
+    case 2:
+        status = "pause";
+        break;
     case 14:
         status = "downloading";
         break;
     case 15:
         status = "cloud_slicing";
         break;
-    case 16:
-        status = "sending";
-        break;
     case 17:
         status = "unzipping";
+        break;
+    case 1:
+        status = "busy";
         break;
     default:
         status = "ready";
