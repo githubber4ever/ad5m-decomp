@@ -348273,18 +348273,18 @@ status = "RELOC"
 similarity = 76.52027
 
 ["FIRMWAREEXE.0x0014731c".verification]
-source_hash = "64528ec4e0319ff570fb5753881f597efcb8ffa3ef4cc580f5e90b08730a00c9"
+source_hash = "888adb763c2d27a5a4f9e195fa98770504f8fbafb527b60937125c476f61cb6c"
 reference_hash = "b89a21e96751bd047665efebeaf81306749dd87a02d76bebd2fe541c4dc274d0"
 reference_size = "1722"
-headers_hash = "2dda3a31b1ce76a0cb66cd821f79f72af302c5a699a37244f181d6a9d15f4432"
-compiler_hash = "41892f4260565814d243c17c5a7cdec703ae7e015ed08047edddb0bbf28ba92d"
+headers_hash = "ab08a4cc8efb905bbc75c3622645fd544c46072c33e03be688981bd857b585a9"
+compiler_hash = "1f1801838d32f9bdadc218de481fd2d99a4b32fe0e80b3fe34503dd31fa18634"
 toolchain = "(default)"
 cflags = "-O2 -std=gnu++11 -ffunction-sections -Iinclude/qt_outline_overrides -I../../build/upstream-libs/qt-4.8.6/include -DREBREW_OUTLINE_QDEBUG_DTOR -DREBREW_OUTLINE_QDEBUG_STR --param large-unit-insns=100 --param inline-unit-growth=52"
 module = "FIRMWAREEXE"
 va = "0x14731c"
 context_hash = ""
 defines = "(none)"
-input_hash = "3e2172955058e3f4768726f2a4f4302db564da531789d643e6c0ed0c7c638c33"
+input_hash = "09a5a2bdd6c3a93fad5faadaa73537cb3a651cebe147b1b4b4742c35e4e6a9a2"
 aligned_pairs = 453
 target_instructions = 592
 candidate_instructions = 592
@@ -348292,7 +348292,7 @@ hunks = 114
 similarity = 76.52027
 status = "RELOC"
 writer = "test"
-measured_at = "2026-12-26T04:08:21+00:00"
+measured_at = "2026-12-28T14:33:10+00:00"
 
 ["FIRMWAREEXE.0x0003fdb0"]
 size = 1136

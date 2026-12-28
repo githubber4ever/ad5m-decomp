@@ -1128,24 +1128,25 @@ void Print::resetChamberFan()
     update();
 }
 
-// CONTEXT-ONLY: FIRMWAREEXE 0x0013aa88 _ZN5Print16resetCoollingFanEv
+// Exception cleanup blocks still differ in order.
+// UNPROMOTED: FIRMWAREEXE 0x0013aa88
+// UNPROMOTED_SYMBOL: _ZN5Print16resetCoollingFanEv
 void Print::resetCoollingFan()
 {
     if (m_rightCoolFan < 0.1) {
         m_rightCoolFan = 0.0f;
-    } else if (m_rightCoolFan > 1.0f) {
+    } else if (m_rightCoolFan >= 1.0f) {
         m_rightCoolFan = 1.0f;
     }
-    qDebug() << QString(__func__) << QString("rightCoolFan:") << m_rightCoolFan;
+    qDebug() << __func__ << "rightCoolFan:" << m_rightCoolFan;
     PrintSetInfo info;
     getPrintSetInfo(info);
     info.m_f28 = static_cast<int>(m_rightCoolFan * 100.0f);
     setPrintSetInfo(info);
     m_serial->setCoolRightFanControl(m_rightCoolFan);
     ui->label_rightCoolFan->setText(QString().number(static_cast<int>(m_rightCoolFan * 100.0f)) + "%");
-    m_serial->setAsynGcodeAdjustRightCoolFan(
-        "M106 S" + QString().number(m_rightCoolFan * 255.0f) + " T0",
-        QString().number(m_rightCoolFan));
+    const QString command = "M106 S" + QString().number(m_rightCoolFan * 255.0f) + " T0";
+    m_serial->setAsynGcodeAdjustRightCoolFan(command, QString().number(m_rightCoolFan));
     if (m_rightCoolFan > 0.0f) {
         ffsdk::Singleton<FanRunInfo>::getInstance()->getFanInfo().isRightCoolFanOpen = true;
     } else {
