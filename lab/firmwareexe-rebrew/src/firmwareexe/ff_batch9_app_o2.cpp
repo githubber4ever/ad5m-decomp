@@ -249,8 +249,8 @@ void __attribute__((used)) _buzzerPlay_pop_front_helper(std::deque<buzzerPlay::T
     q.pop_front();
 }
 
-// ADDRESS: FIRMWAREEXE 0x001a95bc
-// SYMBOL: _Z19PlayerThreadHandlerPv
+// UNPROMOTED: FIRMWAREEXE 0x001a95bc
+// UNPROMOTED_SYMBOL: _Z19PlayerThreadHandlerPv
 void *PlayerThreadHandler(void *arg)
 {
     buzzerPlay *self = static_cast<buzzerPlay *>(arg);

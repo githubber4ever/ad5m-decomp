@@ -228,11 +228,16 @@ struct BuzzerPlayer {
     pthread_mutex_t mutex;
 };
 
-// Register allocation and loop layout still differ.
-// UNPROMOTED: FIRMWAREEXE 0x001a95bc
-// UNPROMOTED_SYMBOL: _Z19PlayerThreadHandlerPv
+// ADDRESS: FIRMWAREEXE 0x001a95bc
+// SYMBOL: _Z19PlayerThreadHandlerPv
 void *PlayerThreadHandler(void *arg)
 {
+    struct LockGuard {
+        pthread_mutex_t *m;
+        explicit LockGuard(pthread_mutex_t *p) : m(p) { pthread_mutex_lock(m); }
+        ~LockGuard() { pthread_mutex_unlock(m); }
+    };
+
     BuzzerPlayer *player = static_cast<BuzzerPlayer *>(arg);
     char buf[100];
 
@@ -264,16 +269,10 @@ void *PlayerThreadHandler(void *arg)
         goto fail;
     }
 
-    struct LockGuard {
-        pthread_mutex_t *m;
-        explicit LockGuard(pthread_mutex_t *p) : m(p) { pthread_mutex_lock(m); }
-        ~LockGuard() { pthread_mutex_unlock(m); }
-    };
-
     while (true) {
         pthread_testcancel();
         usleep(200000);
-        buzzerPlay::Note *notes;
+        const buzzerPlay::Note *notes;
         {
             LockGuard guard(&player->mutex);
             if (!player->running) {
@@ -289,9 +288,15 @@ void *PlayerThreadHandler(void *arg)
         if (__builtin_expect(!notes, 0)) {
             continue;
         }
-        for (;;) {
-            if (notes->freq > 0) {
-                int period = 1000000000 / notes->freq;
+        do {
+            const int freq = notes->freq;
+            if (freq == 0 && !notes->duration) {
+                break;
+            }
+            if (freq <= 0) {
+                usleep(notes->duration * 1000);
+            } else {
+                int period = 1000000000 / freq;
                 sprintf(buf, "%d", period);
                 write(periodFd, buf, strlen(buf));
                 sprintf(buf, "%d", period >> 1);
@@ -299,13 +304,9 @@ void *PlayerThreadHandler(void *arg)
                 write(enableFd, "1", 1);
                 usleep(notes->duration * 1000);
                 write(enableFd, "0", 1);
-            } else {
-                if (notes->freq == 0 && notes->duration == 0)
-                    break;
-                usleep(notes->duration * 1000);
             }
             ++notes;
-        }
+        } while (true);
     }
 
 done:
@@ -315,13 +316,14 @@ done:
     return NULL;
 
 fail:
-    pthread_mutex_lock(&player->mutex);
-    player->running = false;
-    close(dutyFd);
-    close(periodFd);
-    close(enableFd);
-    pthread_mutex_unlock(&player->mutex);
-    return reinterpret_cast<void *>(-1);
+    {
+        LockGuard guard(&player->mutex);
+        player->running = false;
+        close(dutyFd);
+        close(periodFd);
+        close(enableFd);
+        return reinterpret_cast<void *>(-1);
+    }
 }
 
 void _keep_deque_pop(BuzzerPlayer *p) {
