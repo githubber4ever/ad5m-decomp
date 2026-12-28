@@ -29,3 +29,7 @@ The new matches passed operand inspection. The camera timeout now uses the stock
 `appRegThread` matched 296 bytes after relocation masking. All 19 audited operands agreed with stock.
 
 `PlayerThreadHandler` matched 570 bytes after relocation masking. All 52 audited operands agreed with stock.
+
+`Settings::on_video_clicked` matched 706 bytes after relocation masking. All 50 audited operands and both manually resolved `ICON_PATH` references agreed with stock.
+
+`Settings::on_move_test_clicked` matched 1,056 bytes after relocation masking. All 62 audited operands agreed with stock.
