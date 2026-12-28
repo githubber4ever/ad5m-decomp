@@ -131017,22 +131017,28 @@ measured_at = "2026-12-25T08:46:08+00:00"
 size = 146
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O0"
 updated_by = "test"
-updated_at = "2026-12-24T00:45:54+00:00"
+updated_at = "2026-12-28T09:14:00+00:00"
 toolchain = "linaro-arm-4.9.4-g++"
+file = "src/firmwareexe/zip_keys_w17.cpp"
+name = "update_keys"
+symbol = "_ZL11update_keysPmPKji"
+kind = "FUNCTION"
+status = "EXACT"
+similarity = 100.0
 
 ["FIRMWAREEXE.0x0027c1c0".verification]
-source_hash = "45e78d8cb0e53d3f9fb3aeb2547bf5954a7fd0d48c345044a23c2d7c8f179400"
+source_hash = "2a1f43e8d485ded14391815ecf1b2274116f6833dc65d726aeab9acf6ea34138"
 reference_hash = "2cf923009db44878fe81b8f38b2c56aeffd03eb9dcd8a7b2deade870448bcf1a"
 reference_size = "146"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
-toolchain = "(default)"
-cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections"
+compiler_hash = "1f1801838d32f9bdadc218de481fd2d99a4b32fe0e80b3fe34503dd31fa18634"
+toolchain = "linaro-arm-4.9.4-g++"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O0"
 module = "FIRMWAREEXE"
 va = "0x27c1c0"
 context_hash = ""
 defines = "(none)"
-input_hash = "5aa4816353dfc7d6235dd7ca77a2e2166e4d8fab82816a903570eb68f66d95f6"
+input_hash = "e21a6e3bd46dedeae1128ef589719f3155e952d71bf9ecd35d5fe4079434232d"
 aligned_pairs = 70
 target_instructions = 70
 candidate_instructions = 70
@@ -131040,7 +131046,7 @@ hunks = 0
 similarity = 100.0
 status = "EXACT"
 writer = "test"
-measured_at = "2026-12-13T20:58:51+00:00"
+measured_at = "2026-12-28T09:14:00+00:00"
 
 [["FIRMWAREEXE.0x0027c1c0".binding_history]]
 action = "retire"
@@ -131081,6 +131087,45 @@ writer = "test"
 measured_at = "2026-12-13T20:58:51+00:00"
 
 ["FIRMWAREEXE.0x0027c1c0".binding_history.replacement]
+
+[["FIRMWAREEXE.0x0027c1c0".binding_history]]
+action = "rebind"
+reason = "zip_keys_w17.cpp compiles EXACT; same crypt.h helper as 0x27c18c and 0x27c254"
+changed_at = "2026-12-28T09:13:30.490834+00:00"
+counterpart_va = 0
+
+["FIRMWAREEXE.0x0027c1c0".binding_history.previous]
+size = 146
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O0"
+toolchain = "linaro-arm-4.9.4-g++"
+
+["FIRMWAREEXE.0x0027c1c0".binding_history.previous.verification]
+source_hash = "45e78d8cb0e53d3f9fb3aeb2547bf5954a7fd0d48c345044a23c2d7c8f179400"
+reference_hash = "2cf923009db44878fe81b8f38b2c56aeffd03eb9dcd8a7b2deade870448bcf1a"
+reference_size = "146"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "dff07e02b57be974070334887e7efafb0d69658013e7346657ea5f3965b9c2d1"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections"
+module = "FIRMWAREEXE"
+va = "0x27c1c0"
+context_hash = ""
+defines = "(none)"
+input_hash = "5aa4816353dfc7d6235dd7ca77a2e2166e4d8fab82816a903570eb68f66d95f6"
+aligned_pairs = 70
+target_instructions = 70
+candidate_instructions = 70
+hunks = 0
+similarity = 100.0
+status = "EXACT"
+writer = "test"
+measured_at = "2026-12-13T20:58:51+00:00"
+
+["FIRMWAREEXE.0x0027c1c0".binding_history.replacement]
+file = "src/firmwareexe/zip_keys_w17.cpp"
+name = "update_keys"
+symbol = "_ZL11update_keysPmPKji"
+kind = "FUNCTION"
 ["FIRMWAREEXE.0x0027d4c4"]
 size = 264
 file = "src/firmwareexe/ff_batch10_o0_sdk.cpp"
@@ -233035,14 +233080,14 @@ source_hash = "2a1f43e8d485ded14391815ecf1b2274116f6833dc65d726aeab9acf6ea34138"
 reference_hash = "e024fc4ebaf11d807a5b210df2b61ae27c4ecf132b245e882a191c43dc2ab18f"
 reference_size = "90"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "41892f4260565814d243c17c5a7cdec703ae7e015ed08047edddb0bbf28ba92d"
+compiler_hash = "1f1801838d32f9bdadc218de481fd2d99a4b32fe0e80b3fe34503dd31fa18634"
 toolchain = "linaro-arm-4.9.4-g++"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O0"
 module = "FIRMWAREEXE"
 va = "0x27c254"
 context_hash = ""
 defines = "(none)"
-input_hash = "bcd666657a1ceb0fd84fd62decd5cf2b128007289ba714e026742a3f2735efa1"
+input_hash = "14401656a165c84a4c754e4a9acc6b91c7a1718775989125e88dba9fb6760756"
 aligned_pairs = 37
 target_instructions = 37
 candidate_instructions = 37
@@ -233050,7 +233095,7 @@ hunks = 0
 similarity = 100.0
 status = "EXACT"
 writer = "test"
-measured_at = "2026-12-24T19:50:06+00:00"
+measured_at = "2026-12-28T09:14:00+00:00"
 
 [["FIRMWAREEXE.0x0027c254".binding_history]]
 action = "retire"
@@ -235738,14 +235783,14 @@ source_hash = "2a1f43e8d485ded14391815ecf1b2274116f6833dc65d726aeab9acf6ea34138"
 reference_hash = "58a1bec34a10767c6969fca5b5e6cf9fe5aa6909ebe3a3445cea518e04193faf"
 reference_size = "50"
 headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-compiler_hash = "41892f4260565814d243c17c5a7cdec703ae7e015ed08047edddb0bbf28ba92d"
+compiler_hash = "1f1801838d32f9bdadc218de481fd2d99a4b32fe0e80b3fe34503dd31fa18634"
 toolchain = "linaro-arm-4.9.4-g++"
 cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O0"
 module = "FIRMWAREEXE"
 va = "0x27c18c"
 context_hash = ""
 defines = "(none)"
-input_hash = "591adf7e8d9cc2466387a8e6d726843abb22e0600ff31a5c5e12f9768390a225"
+input_hash = "3d8b0ad9e7bb6e19a36ac0d4ecd7560ae8a4f68494281803e799381c67dfb659"
 aligned_pairs = 22
 target_instructions = 22
 candidate_instructions = 22
@@ -235753,7 +235798,7 @@ hunks = 0
 similarity = 100.0
 status = "EXACT"
 writer = "test"
-measured_at = "2026-12-24T19:50:01+00:00"
+measured_at = "2026-12-28T09:14:00+00:00"
 
 [["FIRMWAREEXE.0x0027c18c".binding_history]]
 action = "retire"
@@ -349664,3 +349709,13 @@ size = 10
 note = "paho-mqtt-cpp 1.2.0+ (upstream 147554f)"
 updated_by = "match"
 updated_at = "2026-12-28T08:59:48+00:00"
+
+["FIRMWAREEXE.0x0024bac4"]
+name = "RTMPPacket_Alloc"
+kind = "LIBRARY"
+symbol = "RTMPPacket_Alloc"
+status = "EXACT"
+size = 12
+note = "librtmp (rtmpdump 2.4, fa8646d)"
+updated_by = "match"
+updated_at = "2026-12-28T09:04:46+00:00"
