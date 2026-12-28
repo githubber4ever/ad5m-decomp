@@ -766,7 +766,7 @@ int ServerListener::cmd_M112(std::string &rsp)
 int ServerListener::cmd_M114(std::string &rsp)
 {
     QString str = m_serialObject->sendGcodeCmd(QString("M114"), true, API_TYPE_0, false, false);
-    QString pos = str.replace(QString("A"), QString("E")).trimmed();
+    QString pos = str.replace(QString("E"), QString("A")).trimmed();
     rsp = "CMD M114 Received.\r\n";
     if (pos.isNull() || pos.isEmpty()) {
         rsp += "X:10 Y:10 Z:10 A:5 B:0\r\n";

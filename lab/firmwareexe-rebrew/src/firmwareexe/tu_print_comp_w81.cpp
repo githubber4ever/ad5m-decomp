@@ -1125,7 +1125,7 @@ void Print::homePrintCompleted()
     connect(CompletePrintDialog::instCompletePrintDialog, SIGNAL(sig_next()), this, SLOT(completeDialogNext()));
     connect(CompletePrintDialog::instCompletePrintDialog, SIGNAL(sig_close()), this, SLOT(completeDialogClose()));
     CompletePrintDialog::instCompletePrintDialog->setVisible(true);
-    close();
+    repaint();
     QCoreApplication::processEvents();
 }
 

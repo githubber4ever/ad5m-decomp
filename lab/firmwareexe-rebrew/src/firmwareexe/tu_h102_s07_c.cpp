@@ -203,6 +203,7 @@ public:
 class ConfirmDialog : public QDialog {
 public:
     static ConfirmDialog *instConfirmDialog;
+    static const QMetaObject staticMetaObject;
     uint8_t pad[0x18 - sizeof(QDialog)];
     ConfirmDialog(Icon_Type icon, QString msg, QString btn, QWidget *parent = 0);
     void setLabelText(Icon_Type icon, QString msg);
@@ -297,6 +298,7 @@ class MainWindow : public QMainWindow {
 public:
     static MainWindow *instMainWindow;
     static const QMetaObject staticMetaObject;
+    static inline QString tr(const char *s, const char *c = 0) { return staticMetaObject.tr(s, c); }
 
     uint8_t pad_14_serial[0x14 - 0x14];
     SerialObject *m_serial;            // +0x14
@@ -799,7 +801,7 @@ void MainWindow::showPrintWidget(QString fileName, bool a, bool b, int c) {
     }
     if (!errMsg.isEmpty()) {
         if (ConfirmDialog::instConfirmDialog == NULL) {
-            ConfirmDialog::instConfirmDialog = new ConfirmDialog(Icon_Type_1, errMsg, tr("Ok"));
+            ConfirmDialog::instConfirmDialog = new ConfirmDialog(Icon_Type_1, errMsg, ConfirmDialog::staticMetaObject.tr("Ok", 0));
         } else {
             ConfirmDialog::instConfirmDialog->setLabelText(Icon_Type_1, errMsg);
         }

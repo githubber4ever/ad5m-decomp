@@ -1040,7 +1040,7 @@ void Print::homePrintCancel()
     }
     connect(CancelDialog::instCancelDialog, SIGNAL(sig_close()), this, SLOT(cancelDialogClose()));
     CancelDialog::instCancelDialog->setVisible(true);
-    close();
+    repaint();
     QCoreApplication::processEvents();
 }
 

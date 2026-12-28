@@ -1220,8 +1220,8 @@ int ServerListener::cmd_M28(const std::string &param, std::string &rsp)
         return -1;
     }
     int64_t fileSize = rx.cap(1).toLongLong();
-    QString filepath = QString::fromAscii(rx.cap(2).trimmed().toStdString().c_str());
-    QString filename = QString::fromAscii(rx.cap(3).trimmed().toStdString().c_str());
+    QString filepath = QString::fromUtf8(rx.cap(2).trimmed().toStdString().c_str());
+    QString filename = QString::fromUtf8(rx.cap(3).trimmed().toStdString().c_str());
     m_fileSize = fileSize;
     qDebug() << "filepath: " << filepath;
     qDebug() << "filename: " << filename;
@@ -1231,7 +1231,7 @@ int ServerListener::cmd_M28(const std::string &param, std::string &rsp)
     if (freeSpace < m_fileSize) {
         rsp += "out of space\r\n";
         rsp += "ok\r\n";
-        qDebug("ack: %s", rsp.c_str());
+        qCritical("ack: %s", rsp.c_str());
         emit sig_dialogOneButtonShow(Icon_Type_1, tr("Insufficient RAM"));
         return -1;
     }
@@ -1242,7 +1242,7 @@ int ServerListener::cmd_M28(const std::string &param, std::string &rsp)
         rsp += fullPath.toStdString().c_str();
         rsp += "\r\n";
         rsp += "ok\r\n";
-        qDebug("ack: %s", rsp.c_str());
+        qCritical("ack: %s", rsp.c_str());
         return -1;
     }
     rsp += "Writing to file: ";
