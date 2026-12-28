@@ -7,3 +7,5 @@ The project maintainer requested continued stock matching for `firmwareExe`. `Tr
 `MachineInfo::~MachineInfo` and `VideoNetwork::get` matched 384 and 310 bytes after relocation masking. The operand audit found no differences. The destructor's section-relative store was checked separately against the object and stock symbol tables. Both stores address `MachineInfo::instMachineInfo`.
 
 The two string disposal clones at `0x0020fdf0` and `0x00216ad4` each matched 68 bytes after relocation masking. Limiting basic-block copying reproduced the stock branch layout. The operand audit checked 104 operands across the translation unit with no differences or unresolved operands.
+
+`SerialObject::checkLevelPinStatus` matched 616 bytes after relocation masking. The reconstruction uses the stock call ABI and reproduces which QString cleanups are inlined. All 52 audited operands agreed with stock.
