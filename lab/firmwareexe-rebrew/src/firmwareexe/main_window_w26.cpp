@@ -6,8 +6,8 @@
 #include <pthread.h>
 #include <netinet/in.h>
 #include <arpa/inet.h>
+#include <memory>
 #include <string>
-
 #include <QtCore/QCoreApplication>
 #include <QtCore/QMetaObject>
 #include <QtCore/QMutex>
@@ -165,23 +165,7 @@ public:
 
 class CameraFacade {
 public:
-    static CameraFacade *m_instance;
-    static ffsdk::Mutex m_mutex;
     uint8_t pad[0xa0 - sizeof(void *)];
-    static CameraFacade *getInstance() {
-        if (m_instance == NULL) {
-            ffsdk::MutexLocker locker(&m_mutex);
-            if (m_instance == NULL) {
-                CameraFacade *p = new CameraFacade();
-                CameraFacade *old = m_instance;
-                m_instance = p;
-                if (old != NULL) {
-                    delete old;
-                }
-            }
-        }
-        return m_instance;
-    }
     CameraFacade();
     virtual void v0();
     virtual void v1();
@@ -189,12 +173,28 @@ public:
     virtual ~CameraFacade();
     bool getCameraErrorStatus();
 };
-
+namespace ffsdk {
+template <typename T>
+class Singleton {
+public:
+    static T *instance() {
+        if (!m_instance.get()) {
+            MutexLocker locker(&m_mutex);
+            if (!m_instance.get()) {
+                m_instance.reset(new T());
+            }
+        }
+        return m_instance.get();
+    }
+private:
+    static std::unique_ptr<T> m_instance;
+    static Mutex m_mutex;
+};
+} // namespace ffsdk
 class CloudSliceQueueDialog : public QDialog {
 public:
     static CloudSliceQueueDialog *instCloudSliceQueueDialog;
 };
-
 class CloudTaskLoadingDialog : public QDialog {
 public:
     static CloudTaskLoadingDialog *instCloudTaskLoadingDialog;
@@ -461,27 +461,27 @@ void MainWindow::connectEthSuccess() {
         connectNetworkDo();
     }
 }
-// The timer-stop branch still lands after the camera-error log.
-// UNPROMOTED: FIRMWAREEXE 0x00051a1c
-// UNPROMOTED_SYMBOL: _ZN10MainWindow14doVideoTimeOutEv
+
+// ADDRESS: FIRMWAREEXE 0x00051a1c
+// SYMBOL: _ZN10MainWindow14doVideoTimeOutEv
 void MainWindow::doVideoTimeOut() {
-    bool err = CameraFacade::getInstance()->getCameraErrorStatus();
+    bool err = ffsdk::Singleton<CameraFacade>::instance()->getCameraErrorStatus();
     qDebug() << "../source/mainWindow.cpp" << __FUNCTION__
              << "m_videoOpen: " << m_videoOpen
              << " timeCount: " << m_videoTimeCount
              << " error: " << err;
     m_videoTimeCount++;
-    if (!m_videoOpen) {
+    if (m_videoOpen) {
+        if (err) {
+            qDebug() << "../source/mainWindow.cpp" << __FUNCTION__ << "camera error will closeVideoStream";
+            closeVideoStream();
+        } else if (__builtin_expect(m_videoTimeCount >= 270, 1)) {
+            qDebug() << "../source/mainWindow.cpp" << __FUNCTION__ << "time out will closeVideoStream";
+            closeVideoStream();
+        }
+    } else {
         m_videoTimer->stop();
         m_videoTimeCount = 0;
-        return;
-    }
-    if (err) {
-        qDebug() << "../source/mainWindow.cpp" << __FUNCTION__ << "camera error will closeVideoStream";
-        closeVideoStream();
-    } else if (m_videoTimeCount >= 270) {
-        qDebug() << "../source/mainWindow.cpp" << __FUNCTION__ << "time out will closeVideoStream";
-        closeVideoStream();
     }
 }
 
