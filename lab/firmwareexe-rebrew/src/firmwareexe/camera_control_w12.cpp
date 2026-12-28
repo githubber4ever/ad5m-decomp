@@ -142,6 +142,9 @@ void CameraControl::suspendForEncode(bool suspend)
     }
 }
 
+// Stack slots and cleanup branches still differ.
+// UNPROMOTED: FIRMWAREEXE 0x00230b64
+// UNPROMOTED_SYMBOL: _ZN13CameraControl18syncCreateSnapShotEv
 int CameraControl::syncCreateSnapShot()
 {
     m_suspendMutex.lock();
