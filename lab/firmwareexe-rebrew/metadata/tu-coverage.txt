@@ -32,9 +32,9 @@
    19/20          1,224      14,964  scanner.cpp
    18/19            890      20,130  networkStatic.cpp
    19/20            692       5,928  CameraControl.cpp
-   19/20            668       9,508  Serial.cpp
    28/28              0      27,920  home.cpp
   117/117             0      53,350  moreInfo.cpp
+   20/20              0       9,508  Serial.cpp
     9/9               0       2,242  QtLog.cpp
     9/9               0       5,462  cameraRun.cpp
    12/12              0       7,280  networkEth.cpp

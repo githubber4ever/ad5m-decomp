@@ -2,13 +2,13 @@
   "elf": "original/firmwareexe-rebrew/firmwareExe",
   "tus": 431,
   "functions": 18989,
-  "matched_functions": 18915,
+  "matched_functions": 18916,
   "near_miss_functions": 0,
   "near_miss_bytes": 0,
   "status_counts": {
     "EXACT": 4138,
-    "RELOC": 14777,
-    "UNMATCHED": 74
+    "RELOC": 14778,
+    "UNMATCHED": 73
   },
   "classes": 534,
   "vtables": 386,
