@@ -5,9 +5,9 @@
   142/149        31,128     138,328  print.cpp
    23/26         17,548      37,478  HttpCmdManager.cpp
    86/91         14,990      56,454  showFileList.cpp
-  298/300        10,576     115,862  mainWindow.cpp
    38/42          9,638      33,706  networkWifi.cpp
    28/29          9,482      17,876  main.cpp
+  299/300         8,890     115,862  mainWindow.cpp
    31/32          8,690      26,414  GlobalDomainManager.cpp
    43/45          8,396      35,260  printList.cpp
    20/21          7,764      14,700  CameraFacade.cpp
