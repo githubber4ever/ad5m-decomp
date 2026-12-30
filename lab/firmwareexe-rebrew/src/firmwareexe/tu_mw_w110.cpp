@@ -213,11 +213,11 @@ public:
     bool getCameraErrorStatus();
 };
 
-class ConfirmDialog : public QWidget {
+class ConfirmDialog : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
     static ConfirmDialog *instConfirmDialog;
-    uint8_t pad[0x18 - sizeof(QWidget)];
+    uint8_t pad[0x18 - sizeof(QDialog)];
 
     ConfirmDialog(Icon_Type type, QString text, QString btnText, QWidget *parent);
     void setLabelText(Icon_Type type, QString text);
@@ -232,10 +232,10 @@ public:
     SelectDialog(Icon_Type type, QString text, QString yesText, QString noText, QWidget *parent);
 };
 
-class OneLableDialog : public QWidget {
+class OneLableDialog : public QDialog {
 public:
     static OneLableDialog *instOneLableDialog;
-    uint8_t pad[0x1c - sizeof(QWidget)];
+    uint8_t pad[0x1c - sizeof(QDialog)];
 
     OneLableDialog(QString text, QWidget *parent);
     void setLabelText(QString text);
@@ -247,11 +247,11 @@ struct PrintContinueConfig {
     QString s1;              // +0x08
     QString s2;              // +0x0c
     int i0;                  // +0x10
-    int i1;                  // +0x14
+    float zOffset;           // +0x14
     float i2;                // +0x18
     int speedPrinting;       // +0x1c
     int i3;                  // +0x20
-    int i4;                  // +0x24
+    int nozzleRightTemp;     // +0x24
     int i5;                  // +0x28
     int i6;                  // +0x2c
     int i7;                  // +0x30
@@ -273,11 +273,11 @@ struct PrintContinueConfig {
 
 class CPowerSavingModeFile {
 public:
-    void getPowerSavingMode(PrintContinueConfig &cfg);
-    void setPowerSavingMode(PrintContinueConfig cfg);
+    int getPowerSavingMode(PrintContinueConfig &cfg);
+    int setPowerSavingMode(PrintContinueConfig cfg);
 };
 
-CPowerSavingModeFile *PowerSavingModeFile();
+CPowerSavingModeFile &PowerSavingModeFile();
 
 class WaitMovieDialog : public QDialog {
 public:
@@ -782,7 +782,7 @@ void MainWindow::checkRocoveryPrint() {
             ConfirmDialog::instConfirmDialog->setLabelText(Icon_Warn, msg);
         } else {
             ConfirmDialog::instConfirmDialog = new ConfirmDialog(
-                Icon_Warn, msg, ConfirmDialog::staticMetaObject.tr("Ok", 0), 0);
+                Icon_Warn, QString(msg), ConfirmDialog::staticMetaObject.tr("Ok", 0), nullptr);
         }
         ConfirmDialog::instConfirmDialog->setVisible(true);
         return;
@@ -794,15 +794,15 @@ void MainWindow::checkRocoveryPrint() {
             ConfirmDialog::instConfirmDialog->setLabelText(Icon_Warn, msg);
         } else {
             ConfirmDialog::instConfirmDialog = new ConfirmDialog(
-                Icon_Warn, msg, ConfirmDialog::staticMetaObject.tr("Ok", 0), 0);
+                Icon_Warn, QString(msg), ConfirmDialog::staticMetaObject.tr("Ok", 0), nullptr);
         }
         ConfirmDialog::instConfirmDialog->setVisible(true);
         return;
     }
 
     PrintContinueConfig cfg;
-    PowerSavingModeFile()->getPowerSavingMode(cfg);
-    int targetNozzleTemp = cfg.i4;
+    PowerSavingModeFile().getPowerSavingMode(cfg);
+    int targetNozzleTemp = cfg.nozzleRightTemp;
 
     if (cfg.status == "ON") {
         SelectDialog::instSelectDialog = new SelectDialog(
@@ -815,7 +815,7 @@ void MainWindow::checkRocoveryPrint() {
             m_isRecoveryPrint = true;
         } else {
             cfg.status = "OFF";
-            PowerSavingModeFile()->setPowerSavingMode(cfg);
+            PowerSavingModeFile().setPowerSavingMode(cfg);
             m_isRecoveryPrint = false;
         }
         QString msg = MainWindow::staticMetaObject.tr("Please wait the temperature.", 0);
@@ -888,16 +888,18 @@ void MainWindow::startFlashCloud() {
             this, SLOT(slot_getShotPictureFromFlash()));
 }
 
+extern template void std::vector<std::string>::emplace_back<std::string>(std::string &&);
+
 // CONTEXT-ONLY (0x0004c7f8)
 QString MainWindow::mcuVersion() {
     qCritical() << "../source/mainWindow.cpp" << __func__;
 
+    std::vector<ffsdk::FileInfo> files;
     std::vector<std::string> suffix;
-    suffix.push_back(".xz");
+    suffix.emplace_back(std::string(".xz"));
 
     QString ver("0.0.0");
     QString fileName;
-    std::vector<ffsdk::FileInfo> files;
 
     if (ffsdk::FileManager::entryList(files, "/opt/PROGRAM/control",
                                       false, false, false, "",

@@ -157,11 +157,12 @@ void addLevelPrintData()
     }
 
     QList<QString> lines;
+    QString line;
     bool hasSaveConfig = false;
     bool printerOpened = printerFile.open(QIODevice::ReadWrite);
     if (printerOpened) {
         while (!printerFile.atEnd()) {
-            QString line = QString::fromAscii(printerFile.readLine());
+            line = printerFile.readLine();
             lines.append(line);
             if (line.contains("SAVE_CONFIG")) {
                 hasSaveConfig = true;
@@ -176,19 +177,25 @@ void addLevelPrintData()
         lines.append("#*# DO NOT EDIT THIS BLOCK OR BELOW. The contents are auto-generated.\n");
     }
 
-    if (levelFile.open(QIODevice::ReadWrite)) {
-        while (!levelFile.atEnd()) {
-            QString line = QString::fromAscii(levelFile.readLine());
-            lines.append(line);
-        }
-        sync();
-        levelFile.close();
+    if (!levelFile.open(QIODevice::ReadWrite)) {
+        return;
     }
+    while (!levelFile.atEnd()) {
+        line = levelFile.readLine();
+        lines.append(line);
+    }
+    sync();
+    levelFile.close();
 
     if (printerOpened) {
-        tmpFile.open(QIODevice::ReadWrite | QIODevice::Truncate);
+        if (!tmpFile.open(QIODevice::ReadWrite | QIODevice::Truncate)) {
+            return;
+        }
         for (int i = 0; i < lines.size(); ++i) {
-            tmpFile.write(lines[i].toStdString().c_str());
+            const std::string bytes = lines[i].toStdString();
+            if (tmpFile.write(bytes.data(), bytes.size()) != static_cast<qint64>(bytes.size())) {
+                return;
+            }
             qDebug() << __FUNCTION__ << " data: " << lines[i];
         }
         sync();
@@ -202,7 +209,7 @@ void addLevelPrintData()
 
         int retry = 5;
         while (retry > 0) {
-            bool ret = tmpFile.rename(printerPath);
+            bool ret = QFile::rename(tmpPath, printerPath);
             qDebug() << __FUNCTION__ << "rename ret: " << ret;
             sync();
             sleep(1);

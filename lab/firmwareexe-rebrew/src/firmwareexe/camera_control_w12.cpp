@@ -142,40 +142,42 @@ void CameraControl::suspendForEncode(bool suspend)
     }
 }
 
-// Stack slots and cleanup branches still differ.
+// The retry and QDebug cleanup blocks still differ from stock.
 // UNPROMOTED: FIRMWAREEXE 0x00230b64
 // UNPROMOTED_SYMBOL: _ZN13CameraControl18syncCreateSnapShotEv
 int CameraControl::syncCreateSnapShot()
 {
+    int ret = 0;
     m_suspendMutex.lock();
     bool suspended = m_suspended;
     m_suspendMutex.unlock();
-    if (suspended || m_inputCamera == 0) {
-        return 0;
+    if (!suspended && m_inputCamera) {
+        m_inputCamera->setSnapShot(true);
+        int retries = 30;
+        do {
+            usleep(200000);
+            m_suspendMutex.lock();
+            suspended = m_suspended;
+            m_suspendMutex.unlock();
+            if (suspended) {
+                ret = 0;
+                goto cleanup;
+            }
+            if (!m_inputCamera) {
+                ret = 0;
+                goto cleanup;
+            }
+            ret = m_inputCamera->getSnapShot();
+            if (!ret) {
+                sync();
+                goto cleanup;
+            }
+        } while (--retries != 0);
+        qCritical() << "../source/videoStreamer/CameraControl.cpp" << __FUNCTION__
+                    << " getSnapShot timeOut : " << m_inputCamera->getSnapShot();
+        ret = -1;
+cleanup:
+        m_inputCamera->setSnapShot(false);
     }
-    m_inputCamera->setSnapShot(true);
-    int retry = 30;
-    while (retry > 0) {
-        usleep(200000);
-        m_suspendMutex.lock();
-        bool s = m_suspended;
-        m_suspendMutex.unlock();
-        if (s) {
-            m_inputCamera->setSnapShot(false);
-            return 0;
-        }
-        if (m_inputCamera == 0) {
-            m_inputCamera->setSnapShot(false);
-            return 0;
-        }
-        if (!m_inputCamera->getSnapShot()) {
-            sync();
-            m_inputCamera->setSnapShot(false);
-            return 0;
-        }
-        retry--;
-    }
-    qCritical() << "../source/videoStreamer/CameraControl.cpp" << __FUNCTION__ << " getSnapShot timeOut : " << m_inputCamera->getSnapShot();
-    m_inputCamera->setSnapShot(false);
-    return -1;
+    return ret;
 }

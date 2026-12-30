@@ -7,14 +7,18 @@
 #include <QtCore/QString>
 #include <QtGui/QApplication>
 #include <QtGui/QDialog>
+#include <QtGui/QGraphicsOpacityEffect>
+#include <QtGui/QMouseEvent>
 #include <QtGui/QPushButton>
 #include <QtGui/QToolButton>
 #include <QtGui/QWidget>
 
 static const QString ICON_PATH = ":/res/icon/";
 
+#include <deque>
 #include <iostream>
 #include <string>
+#include <vector>
 
 namespace mqtt {
 static const std::string VERSION = "Paho MQTT C++ (mqttpp) v. 1.2";
@@ -99,6 +103,7 @@ public:
     void on_close_clicked();
     void on_xInc_clicked();
     void on_xDec_clicked();
+    void mousePressEvent(QMouseEvent *event);
 };
 
 DrawWidget *DrawWidget::instDrawWidget = 0;
@@ -302,4 +307,122 @@ void DrawWidget::on_xDec_clicked() {
     }
     qDebug() << "../source/dialog/drawWidget.cpp" << __FUNCTION__ << "x/y scale: " << m_scaleX;
     this->update();
+}
+
+namespace Json {
+enum ValueType {
+    nullValue, intValue, uintValue, realValue, stringValue, booleanValue, arrayValue, objectValue
+};
+
+class Value {
+public:
+    Value(ValueType type = nullValue);
+    ~Value();
+    Value &operator[](int index);
+    bool isArray() const;
+    unsigned int size() const;
+    float asFloat() const;
+
+private:
+    alignas(double) uint8_t data[0x18];
+};
+
+class Reader {
+public:
+    Reader();
+    bool parse(const std::string &document, Value &root, bool collectComments = true);
+
+private:
+    struct ErrorInfo {
+        uint8_t token[0x0c];
+        std::string message;
+        const char *extra;
+    };
+    struct Features {
+        bool allowComments;
+        bool strictRoot;
+        bool allowDroppedNullPlaceholders;
+        bool allowNumericKeys;
+    };
+    std::deque<Value *> nodes;
+    std::deque<ErrorInfo> errors;
+    std::string document;
+    const char *begin;
+    const char *end;
+    const char *current;
+    const char *lastValueEnd;
+    Value *lastValue;
+    std::string commentsBefore;
+    Features features;
+    bool collectComments;
+};
+}
+
+struct Vec2d {
+    double x;
+    double y;
+};
+
+bool Point_In_Polygon_2D(double x, double y, const std::vector<Vec2d> &polygon);
+
+void DrawWidget::mousePressEvent(QMouseEvent *event)
+{
+    qDebug() << " press x/y : " << event->x() << event->y();
+    const float x = (event->x() - 400) / m_scaleX - m_x;
+    const float y = -((event->y() - 240) / m_scaleY) - m_y;
+    qDebug() << " after x/y : " << x << y;
+
+    std::vector<Vec2d> polygon;
+    Json::Value root;
+    for (int index = 0; index < m_exclude.size(); ++index) {
+        polygon.clear();
+        bool parsed;
+        {
+            Json::Reader reader;
+            parsed = reader.parse(m_exclude.at(index).s_1, root);
+        }
+        if (!parsed) {
+            qDebug() << __func__ << "warn:: not Json.";
+            continue;
+        }
+        if (!root.isArray()) {
+            qDebug() << " is not array";
+            continue;
+        }
+        const int pointCount = static_cast<int>(root.size());
+        for (int point = 0; point < pointCount; ++point) {
+            polygon.emplace_back(Vec2d{root[point][0].asFloat(), root[point][1].asFloat()});
+        }
+        if (polygon.empty() || !Point_In_Polygon_2D(x, y, polygon))
+            continue;
+
+        qDebug() << "Point is internal : name-> " << QString().fromStdString(m_exclude.at(index).s_0);
+        if (m_exclude.at(index).b_10)
+            continue;
+
+        EXCLUDE_OBJECT selected = {};
+        selected.b_04 = !m_exclude.at(index).b_04;
+        selected.pair_08[0] = m_exclude.at(index).pair_08[0];
+        selected.pair_08[1] = m_exclude.at(index).pair_08[1];
+        selected.s_0 = m_exclude.at(index).s_0;
+        selected.b_10 = m_exclude.at(index).b_10;
+        selected.s_1 = m_exclude.at(index).s_1;
+        m_exclude.removeAt(index);
+        m_exclude.insert(index, selected);
+        break;
+    }
+
+    bool canApply = false;
+    for (int index = 0; index < m_exclude.size(); ++index) {
+        const EXCLUDE_OBJECT &entry = m_exclude.at(index);
+        if (!entry.b_10 && entry.b_04) {
+            canApply = true;
+            break;
+        }
+    }
+    ui->set->setEnabled(canApply);
+    QGraphicsOpacityEffect *opacity = qobject_cast<QGraphicsOpacityEffect *>(ui->set->graphicsEffect());
+    if (opacity)
+        opacity->setOpacity(canApply ? 1.0f : 0.4f);
+    update();
 }

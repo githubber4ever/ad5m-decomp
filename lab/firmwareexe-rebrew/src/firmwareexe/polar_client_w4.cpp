@@ -95,6 +95,8 @@ public:
 class Print {
 public:
     static Print *instPrint;
+    float getProgressValue();
+    QString getPrintFilePathName();
 };
 
 class SerialObject {
@@ -144,6 +146,15 @@ public:
     int m_cloudState; // +0x130
     uint8_t pad1[0x5c];
     int m_polarState; // +0x190
+    uint8_t paddingToPrintTime[0x24];
+    int m_printBuildTime;
+    int m_printTimeUsed;
+    bool m_useReportedTime;
+
+    float getNozzleRightRealTemp();
+    float getNozzleRightTargetTemp();
+    float getBedRealTemp();
+    float getBedTargetTemp();
 
     void setMainMachineStatus(Machine_Status status);
     bool getNetworkConnectStatus();
@@ -1282,4 +1293,79 @@ void PolarClient::polarPictureUpdate()
         DownLoadFile dl(10, 10);
         dl.postFormData(s_a8, s_b0, s_ac, s_b4, s_b8, s_bc, s_c0, s_c4, s_a4, picPath, NULL);
     }
+}
+
+extern const char *Cloud_Print_State_String[];
+
+// The progress string cleanup and stack layout still differ from stock.
+void PolarClient::statusUpdate()
+{
+    pthread_mutex_lock(&m_videoMutex);
+    if (!m_stopFlag || !MainWindow::instMainWindow->getNetworkConnectStatus()) {
+        qDebug() << "../source/cloud/PolarClient.cpp" << "Polar no open or no connect network";
+        pthread_mutex_unlock(&m_videoMutex);
+        return;
+    }
+
+    double progress = Print::instPrint ? Print::instPrint->getProgressValue() : 0.0;
+    const QString detail = [&] {
+        const QString percent = QString::number(progress * 100.0, 'd', 1);
+        QString prefix = QString::fromAscii("Percent Complete: ");
+        prefix.append(percent);
+        QString result(prefix);
+        result.append(QString::fromAscii("%"));
+        return result;
+    }();
+    int fileSize = 0;
+    if (Print::instPrint) {
+        const QString path = Print::instPrint->getPrintFilePathName().trimmed();
+        QFile file(path);
+        fileSize = file.size();
+    }
+    MainWindow *window = MainWindow::instMainWindow;
+    if (window->m_polarState == 3) {
+        if (window->m_useReportedTime)
+            m_currentPrintState = window->m_printTimeUsed;
+        else
+            m_currentPrintState = progress > 0.0 ? static_cast<int>(window->m_printBuildTime / progress) : 0;
+    }
+    if (window->getNetworkConnectStatus()) {
+        MainWindow::instMainWindow->m_cloudState = 3;
+        ssio::message::ptr message = ssio::object_message::create();
+        auto &fields = message->get_map();
+        using ssio::int_message;
+        using ssio::double_message;
+        using ssio::string_message;
+        fields.insert(std::make_pair("serialNumber", string_message::create(m_polarCloudSerialNo)));
+        fields.insert(std::make_pair("status", int_message::create(static_cast<unsigned int>(MainWindow::instMainWindow->m_polarState))));
+        fields.insert(std::make_pair("progress", string_message::create(std::string(Cloud_Print_State_String[MainWindow::instMainWindow->m_polarState]))));
+        fields.insert(std::make_pair("progressDetail", string_message::create(detail.toStdString())));
+        fields.insert(std::make_pair("estimatedTime", int_message::create(m_currentPrintState)));
+        fields.insert(std::make_pair("filamentUsed", int_message::create(0)));
+        fields.insert(std::make_pair("startTime", string_message::create(std::string(""))));
+        fields.insert(std::make_pair("printSeconds", int_message::create(MainWindow::instMainWindow->m_printBuildTime)));
+        fields.insert(std::make_pair("bytesRead", int_message::create(static_cast<int>(fileSize * progress))));
+        fields.insert(std::make_pair("fileSize", int_message::create(fileSize)));
+        const int nozzleReal = MainWindow::instMainWindow->getNozzleRightRealTemp();
+        const int nozzleTarget = MainWindow::instMainWindow->getNozzleRightTargetTemp();
+        fields.insert(std::make_pair("tool0", double_message::create(nozzleReal)));
+        fields.insert(std::make_pair("tool1", double_message::create(0)));
+        fields.insert(std::make_pair("targetTool0", double_message::create(nozzleTarget)));
+        fields.insert(std::make_pair("targetTool1", double_message::create(0)));
+        const int bedReal = MainWindow::instMainWindow->getBedRealTemp();
+        const int bedTarget = MainWindow::instMainWindow->getBedTargetTemp();
+        fields.insert(std::make_pair("bed", double_message::create(bedReal)));
+        fields.insert(std::make_pair("targetBed", double_message::create(bedTarget)));
+        fields.insert(std::make_pair("jobId", string_message::create(m_printerJobId)));
+        fields.insert(std::make_pair("file", string_message::create(std::string(""))));
+        fields.insert(std::make_pair("config", string_message::create(std::string(""))));
+        fields.insert(std::make_pair("securityCode", string_message::create(std::string(""))));
+        m_client.m_clientObject->socket()->io_emit("status", message);
+        qCritical() << "../source/cloud/PolarClient.cpp" << __FUNCTION__ << "send finish"
+                    << QString().fromStdString(m_polarCloudSerialNo) << "  jobId:"
+                    << QString().fromStdString(m_printerJobId);
+    } else {
+        MainWindow::instMainWindow->m_cloudState = 0;
+    }
+    pthread_mutex_unlock(&m_videoMutex);
 }

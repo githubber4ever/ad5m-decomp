@@ -480,9 +480,9 @@ Json::Value AppClient::getGcodeDetail(GcodeFileInfo info) {
     Json::Value item(Json::nullValue);
     QString slotIds = PrintList::getInstance()->getFileSlotId(info.s30);
     if (info.f08 & 1) {
-        std::string color = info.s34.section(QRegExp(";"), 0, 0).trimmed().toStdString();
-        std::string mat = info.s38.section(QRegExp(";"), 0, 0).trimmed().toStdString();
-        QString slot = slotIds.section(QRegExp(";"), 0, 0).trimmed();
+        std::string color = info.s34.section(QRegExp(";"), 0, 0, QString::SectionSkipEmpty).trimmed().toStdString();
+        std::string mat = info.s38.section(QRegExp(";"), 0, 0, QString::SectionSkipEmpty).trimmed().toStdString();
+        QString slot = slotIds.section(QRegExp(";"), 0, 0, QString::SectionSkipEmpty).trimmed();
         item["toolID"] = 0;
         item["slotID"] = slot.toInt();
         item["materialName"] = mat;

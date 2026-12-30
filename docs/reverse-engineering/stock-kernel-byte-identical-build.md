@@ -1,559 +1,176 @@
 # Byte-identical reproduction of the stock AD5M Pro kernel (historical 2026-06-04 study)
 
-Status (rechecked 2026-10-25): historical experiment (+128 B Image, 5,915,891 diffs starting at `0xf968c`, 1,021,580 leading matching bytes, exact banner and `IKCONFIG.gz`). It is superseded by the 2026-10-26 reconstruction, which matches stock `Image`/`zImage`/`uImage` byte for byte with a link-time or patched 20-B GNU build ID. Use the [current recipe](../board-notes/stock-bringup-rebuild.md#accepted-kernel-result-and-remaining-bring-up-target) (`build-bsp-kernel-stock.sh` now takes source archives, references, and a fresh output dir).
+Status (rechecked 2026-10-25): historical experiment (+128 B `Image`, 5,915,891 diffs from `0xf968c`, 1,021,580 leading matching bytes, exact banner & `IKCONFIG.gz`), superseded by the 2026-10-26 byte-identical reconstruction with a link-time or patched 20-B GNU build ID. Use the [current recipe](../board-notes/stock-bringup-rebuild.md#accepted-kernel-result-and-remaining-bring-up-target) (`build-bsp-kernel-stock.sh` now takes source archives, references, and a fresh output dir).
 
 See also: [`stock-kernel-modules-packaging.md`](stock-kernel-modules-packaging.md) · [`2026-06-04-bsp-kernel-rebuild-findings.md`](https://github.com/maci0/reforge/blob/main/docs/research/kernel/2026-06-04-bsp-kernel-rebuild-findings.md) · [`2026-06-04-brick-safe-kernel-test-paths.md`](https://github.com/maci0/reforge/blob/main/docs/research/kernel/2026-06-04-brick-safe-kernel-test-paths.md).
 
 ## Summary (2026-06-04 study)
 - Public-source build: `iLotusK9/linux_kernel_aw_t113@349a0b9` + Linaro 5.3.1 + captured `.config` + apply/revert patch (`0001-byte-identical-reproduction.patch`).
-- The delta is +128 B (`mod 128 = 44` for both; `mod 256 = 44` vs `172`, 256-B `.data` alignment crossing); exact `vermagic`, Linux banner (`#52`), `IKCONFIG.gz`, and first 1,021,580 B; ~15 net-extra symbols are dead drivers (§6).
-
----
+- Delta is +128 B (`mod 128 = 44` for both; `mod 256 = 44` vs `172`, 256-B `.data` alignment crossing); exact `vermagic`, banner (`#52`), `IKCONFIG.gz`, and first 1,021,580 B; ~15 net-extra symbols are dead drivers (§6).
 
 ## 1. Build configuration
 
 | Aspect | Value | Source |
 |---|---|---|
-| Kernel | `Linux 5.4.61` | BSP submodule + captured `.config` |
-| Toolchain (host) | Linaro GCC 5.3-2016.05 (`5.3.1 20160412`) + `ld` 2.25 Linaro 2016_02 | matches stock's Linux-version banner byte-for-byte |
-| Source tree path | `/home/linux/work/hard_t113_s3/t113/T113/T113-Linux-Auto-v1.1/kernel/linux-5.4/` | extracted from stock kernel's embedded `__FILE__` strings; matched via `bind-mount` of our submodule |
-| `SOURCE_DATE_EPOCH` | `1692776013` (2023-08-23 15:33:33 CST) | captured from stock's banner |
-| `KBUILD_BUILD_USER` | `root` | captured |
-| `KBUILD_BUILD_HOST` | `linux-virtual-machine` | captured |
-| `KBUILD_BUILD_TIMESTAMP` | `Wed Aug 23 15:33:33 CST 2023` | captured |
-| `KBUILD_BUILD_VERSION` | `52` (the `#52` in banner) | captured |
-| `LOCALVERSION` | (empty) | captured |
-| `.scmversion` | empty file | suppresses kbuild's `+` suffix |
-| `vermagic` | `5.4.61 SMP preempt mod_unload ARMv7 p2v8` | byte-identical to stock |
-| GCC plugins | disabled via forced `CONFIG_PLUGIN_HOSTCC=""` | stock host had no g++ on PATH |
-| Pinning artifact | `pins.lock` rows `tina-bsp-kernel`, `gcc-linaro-5.3.1` | sha256-verified |
+| Kernel / toolchain | `Linux 5.4.61` · Linaro GCC 5.3-2016.05 (`5.3.1 20160412`) + `ld` 2.25 Linaro 2016_02 | BSP submodule + `.config` + banner |
+| Source tree path | `/home/linux/work/hard_t113_s3/t113/T113/T113-Linux-Auto-v1.1/kernel/linux-5.4/` | Stock `__FILE__` strings; matched via bind-mount |
+| Build metadata | `SOURCE_DATE_EPOCH=1692776013`, `KBUILD_BUILD_USER=root`, `KBUILD_BUILD_HOST=linux-virtual-machine`, `KBUILD_BUILD_TIMESTAMP="Wed Aug 23 15:33:33 CST 2023"`, `KBUILD_BUILD_VERSION=52`, empty `LOCALVERSION` & `.scmversion` | Captured from stock banner (`#52`; `.scmversion` suppresses `+`) |
+| `vermagic` | `5.4.61 SMP preempt mod_unload ARMv7 p2v8` | Byte-identical to stock |
+| GCC plugins / pins | `CONFIG_PLUGIN_HOSTCC=""` (stock host had no `g++`); `pins.lock` rows `tina-bsp-kernel`, `gcc-linaro-5.3.1` | sha256-verified |
 
-Create `vendor/toolchains` with `mkdir -p vendor/toolchains` before running
-`FETCH_LINARO=1 ./vendor/fetch.sh` to download Linaro 5.3.1 (sha256
-`77cccd433d680251c8b9bfa01890cb6921548513a39fac35c1f4b9f0a47e5aa4`).
-Total size 176 MB; gitignored. The installed and live ReForge userland runs on
-the existing stock kernel; neither the `.tgz` installer nor the live launcher
-installs a kernel. Buildroot separately produces a BSP kernel artifact with its
-own GCC 15 toolchain at `-Os` (`make kernel`). The standalone GCC 9.5.0
-crosstool build (`build-bsp-kernel.sh`) is another reference/comparison artifact; see
-[`../research/kernel/2026-06-04-bsp-kernel-rebuild-findings.md`](https://github.com/maci0/reforge/blob/main/docs/research/kernel/2026-06-04-bsp-kernel-rebuild-findings.md)
-and [`../research/kernel/2026-06-06-kernel-compiler-and-size-options.md`](https://github.com/maci0/reforge/blob/main/docs/research/kernel/2026-06-06-kernel-compiler-and-size-options.md).
+Fetch Linaro 5.3.1 (176 MB, gitignored, sha256 `77cccd433d680251c8b9bfa01890cb6921548513a39fac35c1f4b9f0a47e5aa4`) via `mkdir -p vendor/toolchains && FETCH_LINARO=1 ./vendor/fetch.sh`. Installed/live ReForge userland runs on the stock kernel (neither `.tgz` nor live launcher installs a kernel). Buildroot (`make kernel`, GCC 15 `-Os`) and standalone GCC 9.5.0 (`build-bsp-kernel.sh`) are separate reference builds; see [`2026-06-04-bsp-kernel-rebuild-findings.md`](https://github.com/maci0/reforge/blob/main/docs/research/kernel/2026-06-04-bsp-kernel-rebuild-findings.md) and [`2026-06-06-kernel-compiler-and-size-options.md`](https://github.com/maci0/reforge/blob/main/docs/research/kernel/2026-06-06-kernel-compiler-and-size-options.md).
 
----
+## 2. Reproducer (historical 2026-06-04 runner)
 
-## 2. Reproducer (2026-06-04 runner, historical)
-
-### 2.1 One-time setup
+No-arg commands below record the former runner and do not run against today's script (use [current recipe](../board-notes/stock-bringup-rebuild.md)):
 
 ```sh
-# 1. Pin the Linaro toolchain + extract under vendor/toolchains/
-mkdir -p vendor/toolchains
-FETCH_LINARO=1 ./vendor/fetch.sh
-
-# 2. Make the stock build-path resolvable as a real directory.
-#    kbuild's realpath dereferences symlinks (which would change __FILE__
-#    strings), so we use a bind-mount, not a symlink.
+# One-time setup (bind-mount, not symlink, so kbuild realpath preserves __FILE__;
+# does not survive a reboot; add to /etc/fstab if you want it permanent):
+mkdir -p vendor/toolchains && FETCH_LINARO=1 ./vendor/fetch.sh
 sudo mkdir -p /home/linux/work/hard_t113_s3/t113/T113/T113-Linux-Auto-v1.1/kernel
 sudo chown -R $USER /home/linux
 sudo mount --bind $(pwd)/vendor/kernels/tina-bsp-kernel \
     /home/linux/work/hard_t113_s3/t113/T113/T113-Linux-Auto-v1.1/kernel/linux-5.4
-```
 
-The bind-mount survives across builds but does not survive a reboot. Add
-to `/etc/fstab` if you want it permanent.
+# Historical build (~28 s, byte-deterministic; outputs in build/bsp-kernel-rebuild-stock/artifacts/):
+# Image.ours-linaro, Image.stock (symlink), vmlinux.ours-linaro, System.map.ours-linaro
+make bsp-kernel-stock   # or tools/build/build-bsp-kernel-stock.sh
 
-### 2.2 Each build (historical)
-
-The no-argument commands below record the former runner. They do not run against
-today’s script. Use the [current source-archive recipe](../board-notes/stock-bringup-rebuild.md)
-with its required source archives, reference images and fresh output directory.
-
-```sh
-make bsp-kernel-stock
-# or directly:
-tools/build/build-bsp-kernel-stock.sh
-```
-
-Output: `build/bsp-kernel-rebuild-stock/artifacts/`
-
-| File | What |
-|---|---|
-| `Image.ours-linaro` | the rebuilt kernel image |
-| `Image.stock` | symlink to the cached stock image extracted from the golden eMMC dump |
-| `vmlinux.ours-linaro` | full vmlinux for symbol/section inspection |
-| `System.map.ours-linaro` | symbol map (matches `ours-linaro` only) |
-
-The build takes ~28 seconds on a modern host. Re-runs are deterministic
-to the byte: the same patch, submodule commit and Linaro
-toolchain always produce the same Image.
-
-### 2.3 Verification
-
-```sh
-# Image-size delta (should be +128 B):
+# Verify size delta (+128 B) and IKCONFIG.gz byte-identity:
 python3 -c "
 import os
 o = os.path.getsize('build/bsp-kernel-rebuild-stock/artifacts/Image.ours-linaro')
 s = os.path.getsize('build/bsp-kernel-rebuild/artifacts/Image.stock')
 print(f'ours - stock = {o-s:+} B ({100*(o-s)/s:+.6f}%)')"
-
-# IKCONFIG.gz byte-identical?  (should match)
 diff <(zcat docs/board-notes/stock-kernel-config-5.4.61.txt.gz) \
-     <(python3 -c "
-data = open('build/bsp-kernel-rebuild-stock/artifacts/vmlinux.ours-linaro','rb').read()
-import gzip, io
-st = data.find(b'IKCFG_ST'); ed = data.find(b'IKCFG_ED')
-print(gzip.decompress(data[st+8:ed]).decode())")
+     <(python3 -c "import gzip; d=open('build/bsp-kernel-rebuild-stock/artifacts/vmlinux.ours-linaro','rb').read(); print(gzip.decompress(d[d.find(b'IKCFG_ST')+8:d.find(b'IKCFG_ED')]).decode())")
 ```
-
----
 
 ## 3. Patch overlay structure
 
-All modifications to the BSP submodule are packaged into a single patch
-file that the build script applies before `make` and reverts on exit:
-
-- Patch: [`../../vendor/kernels/patches/0001-byte-identical-reproduction.patch`](../../vendor/kernels/patches/0001-byte-identical-reproduction.patch)
-  (~27.5 KB; applies cleanly against pinned BSP commit `349a0b9`)
-- Patches README: [`../../vendor/kernels/patches/README.md`](../../vendor/kernels/patches/README.md)
-- Build script installs `trap revert_patch EXIT INT TERM`, so the submodule
-  returns to pristine state regardless of how the build exits.
-
-The patch consists of seven groups:
+[`0001-byte-identical-reproduction.patch`](../../vendor/kernels/patches/0001-byte-identical-reproduction.patch) (~27.5 KB against `349a0b9`; see [`vendor/kernels/patches/README.md`](../../vendor/kernels/patches/README.md)) is applied before `make` and reverted via `trap revert_patch EXIT INT TERM`. Seven groups close IKCONFIG byte-identically and cut ours-only symbols from 529 to 484:
 
 | # | Patch group | Why |
 |---|---|---|
-| 1 | CAN_SUN8I wiring in `drivers/net/can/{Kconfig,Makefile}` | Stock's IKCONFIG has `CONFIG_CAN_SUN8I=y`. Our BSP submodule has the orphan `sunxi_can.c` + `sunxi_can_asm.S` sources but no Kconfig/Makefile wiring. Adds a `config CAN_SUN8I` stanza + `obj-$(CONFIG_CAN_SUN8I) += sunxi_can.o sunxi_can_asm.o`. |
-| 2 | Reconstructed `drivers/net/can/sunxi_can_asm.h` (new file) | Closed-source from the Auto SDK overlay; the public BSP omits it, leaving `sunxi_can.c` uncompilable. 30 `SUNXI_*` register/bit defines reconstructed from mainline `sun4i_can.c`; 12 `can_asm_*` prototypes inferred from `sunxi_can.c` call-site analysis. |
-| 3 | Stub `drivers/staging/rtl8821cu/Kconfig` + `source` line in `drivers/staging/Kconfig` | Captured stock `.config` has `CONFIG_RTL8821CU=m`. The real Realtek vendor source is not shipped in the public BSP; the stub lets `olddefconfig` resolve the symbol at the correct IKCONFIG position (right after `R8188EU`). There is no Makefile target, so no module is produced; the symbol exists only in the config. |
-| 4 | `depends on FORCE_HIDE_NEWER_BSP` added to 14 newer Kconfig stanzas | Our submodule has 14 Kconfig entries that didn't exist when FF built. Each would emit a `# CONFIG_X is not set` line in IKCONFIG that stock's doesn't have. `FORCE_HIDE_NEWER_BSP` is an undefined symbol, so Kconfig treats it as `n` and the stanzas are invisible to `olddefconfig`. Affected: `BT_HCIUART_RTL3WIRE`, `RTL8189FS`, `PINCTRL_SUN55IW3` + `_R`, `MFD_ACX00`, `SND_SOC_SUNXI_{SPDIF,DMIC,DAUDIO,COMPONENTS}` + the V2 menu header, `SND_SOC_TD100`, `RPMSG_SUNXI_TTY` + `_CLIENT_SAMPLE`. |
-| 5 | `CONFIG_PLUGIN_HOSTCC` override in `scripts/gcc-plugins/Kconfig` | Replaces `default "$(shell,...)"` with `default ""`. Stock's host had no g++ on PATH (probe evaluated empty); ours does. With `PLUGIN_HOSTCC=""`, `CONFIG_GCC_PLUGINS` auto-hides (it has `depends on PLUGIN_HOSTCC != ""`). |
-| 6 | PWM chrdev import: `drivers/pwm/pwm-sunxi-g_dev.c` (new file from `ayueying/linux-5.4`) + Makefile line `obj-$(CONFIG_PWM_SUNXI_GROUP) += pwm-sunxi-g_dev.o` | The iLotusK9 BSP submodule dropped this file. Stock has 9 PWM symbols (`sunxi_pwm_class/dev/exit/fops/init/open/release/unlocked_ioctl` + `__initcall_sunxi_pwm_init6`) from it. The file is identical to stock's Auto-SDK version (Copyright "2019 AllWinner"; sha256 `f53450ae74…`, 5,668 B). |
-| 7 | BT-coex removal in `drivers/bluetooth/{hci_uart.h,Makefile}` | iLotusK9's BSP added a Realtek BT-WiFi coex stack (`rtk_coex.c`, 30 symbols) after FF's snapshot. Comments out `#define BTCOEX` in `hci_uart.h:15` (the file's only gate) and drops `hci_uart-y += rtk_coex.o`. |
-
-After all seven groups apply, the embedded IKCONFIG.gz is byte-identical
-to stock and 45 of 529 baseline ours-only symbols are gone (484 remain).
-
----
+| 1 | `CAN_SUN8I` in `drivers/net/can/{Kconfig,Makefile}` | Stock IKCONFIG has `CONFIG_CAN_SUN8I=y`; BSP had orphan `sunxi_can.c` + `sunxi_can_asm.S` without wiring. |
+| 2 | Reconstructed `drivers/net/can/sunxi_can_asm.h` | Omitted from public BSP; 30 `SUNXI_*` defs from mainline `sun4i_can.c` + 12 `can_asm_*` prototypes from call sites. |
+| 3 | Stub `drivers/staging/rtl8821cu/Kconfig` + `source` in `drivers/staging/Kconfig` | Stock has `CONFIG_RTL8821CU=m` right after `R8188EU`; no Makefile target (config-only stub). |
+| 4 | `depends on FORCE_HIDE_NEWER_BSP` on 14 newer Kconfig stanzas | `FORCE_HIDE_NEWER_BSP` is undefined so Kconfig treats it as `n`, hiding post-FF entries from `olddefconfig`: `BT_HCIUART_RTL3WIRE`, `RTL8189FS`, `PINCTRL_SUN55IW3{,_R}`, `MFD_ACX00`, `SND_SOC_SUNXI_{SPDIF,DMIC,DAUDIO,COMPONENTS}` + V2 menu, `SND_SOC_TD100`, `RPMSG_SUNXI_TTY{,_CLIENT_SAMPLE}`. |
+| 5 | `CONFIG_PLUGIN_HOSTCC` default `""` in `scripts/gcc-plugins/Kconfig` | Auto-hides `CONFIG_GCC_PLUGINS` to match stock host without `g++`. |
+| 6 | Import `drivers/pwm/pwm-sunxi-g_dev.c` (`ayueying/linux-5.4`, 5,668 B, sha256 `f53450ae74…`, 2019 AllWinner) + Makefile | Restores 9 stock PWM symbols (`sunxi_pwm_{class,dev,exit,fops,init,open,release,unlocked_ioctl}`, `__initcall_sunxi_pwm_init6`). |
+| 7 | Comment out `#define BTCOEX` (`drivers/bluetooth/hci_uart.h:15`) + drop `rtk_coex.o` | Removes 30 post-FF Realtek BT-WiFi coex symbols. |
 
 ## 4. Byte breakdown of the residual delta
 
-```
-Image.ours-linaro:    12,970,284  bytes
-Image.stock:          12,970,156  bytes
-                      ──────────
-                      +128  bytes  total Δ
+`Image.ours-linaro` (12,970,284 B) − `Image.stock` (12,970,156 B) = **+128 B** (`IKCONFIG.gz`: 0 B Δ):
 
-  IKCONFIG.gz:          0 bytes Δ (byte-identical embedded `.config`)
-  rest of Image:     +128 bytes Δ (256-byte linker alignment artifact)
-```
-
-### Section breakdown (vs stock)
-
-| Region | ours bytes | stock bytes | Δ |
+| Region | ours B | stock B | Δ |
 |---|---:|---:|---:|
-| `kallsyms_offsets`         | 4 × 72,486 = 289,944 | 4 × 72,471 = 289,884 | +60 |
-| `kallsyms_names`           | 877,876 | 878,060 | −184 |
-| `kallsyms_markers`         | 1,136 | 1,136 | 0 |
-| `kallsyms_token_table`     | 920 | 920 | 0 |
-| `kallsyms_token_index`     | 512 | 512 | 0 |
-| `kallsyms_relative_base+num_syms` | 8 | 8 | 0 |
-| `kallsyms total`           | 1,170,756 | 1,170,520 | **+236** |
-| Non-kallsyms (text + rodata + data + init + bss) | - | - | −108 |
-| **Image total** | 12,970,284 | 12,970,156 | **+128** |
+| `kallsyms_offsets` | 4×72,486 = 289,944 | 4×72,471 = 289,884 | +60 |
+| `kallsyms_names` | 877,876 | 878,060 | −184 |
+| `kallsyms_{markers,token_table,token_index,base+num}` | 1,136 + 920 + 512 + 8 | same | 0 |
+| **kallsyms total** | 1,170,756 | 1,170,520 | **+236** |
+| Non-kallsyms (text/rodata/data/init/bss) | n/a | n/a | −108 |
+| **Image total** | **12,970,284** | **12,970,156** | **+128** |
 
-The +236 B kallsyms growth is from 15 net-extra symbols (avg ~16 B each
-including offsets + compressed names + token-index churn). The −108 B
-non-kallsyms shrinkage is mostly stock's `disp2`
-bootlogo code and `sunxi_ir_recv` driver code, which we don't have.
++236 B kallsyms is from 15 net-extra symbols; −108 B non-kallsyms is mostly missing `disp2` bootlogo and `sunxi_ir_recv`. Both sizes share `mod 128 = 44`, while `mod 256` is `44` vs `172` (Δ = 128): one `.data`/`.bss` section crossed a 256-B linker alignment boundary, quantizing small deltas into 0 B or 128 B steps.
 
-### Why the total is exactly +128
-
-```
-ours  size mod 128 = 44      stock size mod 128 = 44   (same cache line)
-ours  size mod 256 = 44      stock size mod 256 = 172  (Δ = 128)
-```
-
-Both images land at the same offset within a 128-byte cache line. The
-128-byte delta is one of our `.data`/`.bss` sections crossing a 256-byte
-alignment boundary that stock's doesn't. The linker pads the next
-section to the next 256-byte align, costing exactly 0x80 (128) bytes
-regardless of the underlying source change.
-
-The total therefore moves in steps: small symbol-set differences either
-cost 0 B or one full alignment block (128 B), depending on which side of
-the boundary the build lands.
-
----
-
-## 5. Validation: what is byte-identical and what is not
+## 5. Validation: byte-identical vs differing
 
 | Property | ours-linaro | stock | Match? |
 |---|---|---|---|
 | `vermagic` | `5.4.61 SMP preempt mod_unload ARMv7 p2v8` | same | exact |
-| Linux-version banner | `Linux version 5.4.61 (root@linux-virtual-machine) (gcc version 5.3.1 20160412 (Linaro GCC 5.3-2016.05) ) #52 SMP PREEMPT Wed Aug 23 15:33:33 CST 2023` | same | exact |
-| `__FILE__` strings (paths embedded in `BUG_ON`, `WARN`, `pr_*`) | `/home/linux/work/hard_t113_s3/t113/T113/T113-Linux-Auto-v1.1/kernel/linux-5.4/...` | same | exact (via bind-mount) |
-| `IKCONFIG.gz` embedded blob | 26,144 bytes | 26,144 bytes | byte-identical |
-| `EXPORT_SYMBOL` count | 9,055 | 9,056 | 1 export missing (the `sunxi_smc_get_tcoffer_ver` symbol from newer-SoC code we hid) |
-| `__create_page_tables` constants (file 0x15c–0x245) | shifted | (reference) | shifted because some symbol at the kernel end is ~896 B higher |
-| First post-kallsyms divergence | file 0xf968c (sys_call_table area) | (reference) | first 1 MB of Image is identical |
-| Image total size | 12,970,284 B | 12,970,156 B | +128 B |
+| Linux banner | `Linux version 5.4.61 (root@linux-virtual-machine) (gcc version 5.3.1 20160412 (Linaro GCC 5.3-2016.05) ) #52 SMP PREEMPT Wed Aug 23 15:33:33 CST 2023` | same | exact |
+| `__FILE__` strings | `/home/linux/work/hard_t113_s3/t113/T113/T113-Linux-Auto-v1.1/kernel/linux-5.4/...` | same | exact (bind-mount) |
+| `IKCONFIG.gz` | 26,144 B | 26,144 B | exact |
+| `EXPORT_SYMBOL` count | 9,055 | 9,056 | −1 (`sunxi_smc_get_tcoffer_ver` hidden) |
+| `__create_page_tables` (`0x15c..0x245`) | shifted (~896 B higher end symbol) | ref | shifted |
+| First post-kallsyms diff | `0xf968c` (`sys_call_table` area; first 1 MB identical) | ref | 5,915,891 B differ |
+| Image size | 12,970,284 B | 12,970,156 B | +128 B |
 
----
+## 6. Dead-driver audit
 
-## 6. Dead-driver audit: which residual differences matter
+Cross-referenced against stock DTB (`fw-analysis/k-3.1.3/sunxi.dtb`) and userspace (`printer.base.cfg`, `fe-3.1.3.str`, `env.cfg`, `k-3.1.3/run.sh`):
 
-Cross-referenced every remaining ours-only / stock-only symbol group
-against the stock device tree (`fw-analysis/k-3.1.3/sunxi.dtb`,
-`dtc`-decompiled) and stock firmware userspace
-(`fw-analysis/x-3.1.3/printer.base.cfg`, `fw-analysis/fe-3.1.3.str`,
-`fw-analysis/lib-3.1.3/env.cfg`, `fw-analysis/k-3.1.3/run.sh`):
-
-| Subsystem | Side | DTB status | Userspace consumer | Verdict |
+| Subsystem | Side | DTB | Userspace consumer | Verdict |
 |---|---|---|---|---|
-| `sunxi_can` (CAN bus) | both | `can@0x0` `status="disabled"` | none; MCU comm is UART (`/dev/ttyS1` `eboard`, `/dev/ttyS5` `mcu`) | dead |
-| PWM sysfs (`pwm-sunxi-group.c`) | both | `pwm@2000c00` `okay`, `pwm3@2000c13` `okay` | `/sys/class/pwm/pwmchip{0..3}/pwm*/{export,enable,period,duty_cycle}` (FF daemon) | alive: heater/fan/light |
-| PWM chrdev (`pwm-sunxi-g_dev.c`), patch group 6 | stock only, now both | (no separate DT node) | no reference to `/dev/sunxi_pwm*` anywhere in firmware | dead (patch adds 5,668 B of dead code purely for kallsyms match) |
-| IR `sunxi_ir_recv_*` (stock) vs `sunxi_irrx_*` (ours) | swap | `s_cir@7040000` `okay`, `ir_tx` `okay` | `/dev/input/event0` is the TSLIB touchscreen (`TSLIB_TSDEVICE`, `QWS_MOUSE_PROTO=TSLIB:/dev/input/event0`); no IR consumer | dead: AD5M Pro has no IR remote |
-| Bootlogo (`boot_code`, `fb_free_bootlogo_buffer`, `need_free_boot_fb`) | stock only | not DT-driven (kernel framebuffer feature) | `k-*.tar/bootlogo.bmp` + `fastbootlogo.bmp` copied to `/media/bootlogo.bmp` by `k-*/run.sh` | alive: FF logo at boot |
-| `disp_mgr_dmabuf_list_add` (Allwinner `disp2`) | stock only | `disp@5000000` `okay`, `lcd_fb0@0` `okay` | Klipper / Qt UI use `/dev/fb0` on the 5" LCD | alive: LCD touchscreen |
-| MII sysfs attrs (`dev_attr_mii_reg`, `mii_reg_show`) | stock only | `gmac@0/@1` `okay` | not referenced in any FF config or daemon | dead (debug-only sysfs) |
-| SPI slave (`sunxi_spi_slave_set_txdata`) | stock only | `spi@4025000`, `spi@4026000` both `okay` | no `spidev`/spi-slave userspace consumer | dead |
-| Realtek BT-coex stack (`rtk_btcoex_*`, `rtl_l2_*`, `udpsocket_*`) | ours only, now none | (newer-BSP addition; no DT node) | gated by `CONFIG_BT_HCIUART_RTL3WIRE` which is off | dead (removed by patch group 7) |
-| DCXO ictrl (`dcxo_ictrl_attr/show/store`) | ours only | (newer T113 revision support; no DT node) | N/A | dead |
-| Newer-SoC plumbing (`sun20iw1p1_ths`, `sun55i_wdt_reg`, `sunxi_smc_get_tcoffer_ver`, `sunxi_rtc_v201_data`) | ours only | (different SoC dies) | N/A | dead |
+| `sunxi_can` | both | `can@0x0` `disabled` | None (MCUs use `/dev/ttyS1`, `/dev/ttyS5`) | dead |
+| PWM sysfs (`pwm-sunxi-group.c`) | both | `pwm@2000c00`, `pwm3@2000c13` `okay` | `/sys/class/pwm/pwmchip{0..3}/pwm*/{export,enable,period,duty_cycle}` | alive (heater/fan/light) |
+| PWM chrdev (`pwm-sunxi-g_dev.c`, group 6) | now both | none | No `/dev/sunxi_pwm*` ref | dead (5,668 B for kallsyms match) |
+| IR `sunxi_ir_recv_*` vs `sunxi_irrx_*` | swap | `s_cir@7040000`, `ir_tx` `okay` | `/dev/input/event0` is TSLIB touchscreen (`QWS_MOUSE_PROTO=TSLIB:/dev/input/event0`) | dead (no IR remote) |
+| Bootlogo (`boot_code`, `fb_free_bootlogo_buffer`, `need_free_boot_fb`) | stock only | FB feature | `bootlogo.bmp` / `fastbootlogo.bmp` → `/media/` | alive (boot logo) |
+| `disp_mgr_dmabuf_list_add` (`disp2`) | stock only | `disp@5000000`, `lcd_fb0@0` `okay` | `/dev/fb0` 5" LCD | alive (LCD) |
+| MII sysfs (`dev_attr_mii_reg`, `mii_reg_show`) | stock only | `gmac@0/@1` `okay` | None | dead (debug sysfs) |
+| SPI slave (`sunxi_spi_slave_set_txdata`) | stock only | `spi@4025000`/`4026000` `okay` | None | dead |
+| BT-coex (`rtk_btcoex_*`, `rtl_l2_*`, `udpsocket_*`) | removed (group 7) | none | `BT_HCIUART_RTL3WIRE` off | dead |
+| DCXO (`dcxo_ictrl_*`) & newer SoC (`sun20iw1p1_ths`, `sun55i_wdt_reg`, `sunxi_smc_get_tcoffer_ver`, `sunxi_rtc_v201_data`) | ours only | none | N/A | dead |
 
-### Interpretation
+Only bootlogo handoff (3 `disp2` symbols) was live and unmatched here; all other residual symbol diffs are dead code on AD5M Pro.
 
-- The only stock-only group that is used at runtime and that we
-  don't currently match is the bootlogo handoff (3 kernel symbols
-  inside the closed-source Allwinner `disp2` driver). Closing the +128 B
-  exactly requires acquiring an older `disp2` snapshot (see §8).
-- All other residual symbol differences (CAN, IR, MII, SPI slave, BT
-  coex, DCXO, newer-SoC) are dead code on this printer. They
-  contribute to the +128 B alignment crossing but cannot change runtime
-  behaviour because the device-tree nodes are `disabled` or have no
-  userspace consumer.
+**Future lean-kernel strip candidates** (GCC 9.5.0 estimated ~60 KB below; GCC 15 `-Os` lean-config estimates ~1.5 MB; see [`2026-06-06-kernel-compiler-and-size-options.md`](https://github.com/maci0/reforge/blob/main/docs/research/kernel/2026-06-06-kernel-compiler-and-size-options.md); not deployed; current stock & Buildroot configs retain CAN/IR/BT): `CONFIG_CAN_SUN8I=n` (~7 KB), `pwm-sunxi-g_dev` (5.7 KB), `CONFIG_IR{,_RX}_SUNXI=n` (~25 KB), BT-coex (~20 KB, already dropped), SPI slave + MII sysfs (~4–6 KB).
 
-### Consequences for a future replacement kernel
-
-A Buildroot kernel artifact (GCC 15, `-Os`, `make kernel`) has no obligation
-to match stock's IKCONFIG and could strip the dead code. It is not installed
-by the current userland packaging. The GCC 9.5.0 reference
-build estimated ~60 KB of `.text` removable from the table below; the later
-gcc-15 analysis went much further (`-Os` is already on, and a lean-config pass
-predicts ~1.5 MB strippable); see
-[`../research/kernel/2026-06-06-kernel-compiler-and-size-options.md`](https://github.com/maci0/reforge/blob/main/docs/research/kernel/2026-06-06-kernel-compiler-and-size-options.md).
-The dead-driver candidates:
-
-| Drop | Saved | Why safe |
-|---|---:|---|
-| `CONFIG_CAN_SUN8I=n` | ~7 KB | CAN bus is `disabled` in DTB and MCU comm is UART |
-| `pwm-sunxi-g_dev` source + Makefile line | 5.7 KB | no userspace uses the chrdev (sysfs is enough) |
-| `CONFIG_IR_SUNXI=n` + `CONFIG_IR_RX_SUNXI=n` | ~25 KB | no IR remote on AD5M Pro |
-| BT-coex (already removed by patch group 7) | ~20 KB | RTL3WIRE off |
-| SPI slave + MII sysfs | ~4-6 KB | no userspace consumer |
-
-The byte-identical-attempt build keeps everything to preserve IKCONFIG
-byte-identity. The installed stock kernel retains those features; the current
-Buildroot device config also keeps CAN, IR and Bluetooth enabled. The table
-above lists candidates, not deployed kernel changes.
-
----
-
-## 7. Status by L-tier (from the rebuild-and-diff plan)
+## 7. Status by L-tier (2026-06-04 study)
 
 | Tier | Goal | Status |
 |---|---|---|
-| L1 Functional equivalence | Tier 1+2+3 functional checks pass | done, see [`../research/kernel/2026-06-04-bsp-kernel-rebuild-findings.md`](https://github.com/maci0/reforge/blob/main/docs/research/kernel/2026-06-04-bsp-kernel-rebuild-findings.md) (GCC 9.5.0 build) |
-| L2 `vermagic` + banner byte-identical | toolchain identification + build metadata match | done (Linaro 5.3.1 build) |
-| L3 Image byte-identical | `Image.ours == Image.stock` | not reached: +128 B (alignment artifact) |
-| L4 Byte-identical `boot.img` (`mmcblk0p4`) | Image + ramdisk + Android-boot-image header byte-identical | Pending L3; mechanical after that (have stock ramdisk + DTB + header parameters) |
-| L5 Byte-identical kernel-OTA `kernel-2.1.6.tar` | + matching tar metadata | Trivial after L4 |
+| L1 | Functional equivalence (Tier 1+2+3) | Done ([GCC 9.5.0 findings](https://github.com/maci0/reforge/blob/main/docs/research/kernel/2026-06-04-bsp-kernel-rebuild-findings.md)) |
+| L2 | `vermagic` + banner byte-identical | Done (Linaro 5.3.1) |
+| L3 | `Image` byte-identical | Not reached in 2026-06-04 study (+128 B alignment artifact) |
+| L4 / L5 | `boot.img` (`p4`) / `kernel-2.1.6.tar` byte-identical | Mechanical after L3 |
 
----
+## 8. Options evaluated for the +128 B residual
 
-## 8. Closing the residual +128 B
+- **Path A (acquire Auto SDK / older `disp2`):** Closed-source `disp2` bootlogo symbols, older `sunxi-ir-dev.c` (`longsleep/linux-pine64` has 5/7 symbols, arm64), and Auto SDK `sunxi_can_asm.h` were not publicly mirrored (§9).
+- **Path B (manual substitutions):** Diminishing returns beyond §3's 7 groups (adapting arm64 IR, removing DCXO/newer-SoC Kconfig `select`s).
+- **Path C (accept +128 B in 2026-06-04 study, chosen then):** Functional parity, exact `vermagic`/banner/`IKCONFIG.gz`/first 1 MB; 5,915,891 B differ from `0xf968c`; all substantive diffs are dead code (§6).
 
-### Path A: acquire the Auto SDK / older `disp2` snapshot (optimal)
+## 9. Upstream SDK availability sweep
 
-Of the ~15 net-extra symbols remaining, the only ones we can't recover
-from public GitHub sources are:
+Stock `__FILE__` path shows Allwinner `T113-Linux-Auto-v1.1`. Per Tina SDK docs (`device/config/chips/t113[_i]/configs/{evb1,evb1_auto,evb1_auto_nand}`), `evb1_auto` is the default eMMC boot template (not automotive).
 
-- Bootlogo handoff (`boot_code`, `fb_free_bootlogo_buffer`,
-  `need_free_boot_fb`), inside the closed-source Allwinner `disp2`
-  driver. The version of `disp2` shipped in every public BSP fork we
-  inspected (`iLotusK9`, `ayueying`, `Noooooob233`, `paulwratt`,
-  `guanglun`, `open-cores`, `cfelicio`) doesn't have these symbols.
-  An older `disp2` overlay would close the alignment delta.
-- The older `sunxi-ir-dev.c` with the `sunxi_ir_recv_*` naming
-  (`longsleep/linux-pine64` has 5 of 7 stock symbols but is arm64 and
-  needs adaptation).
-- The exact original Auto SDK `sunxi_can_asm.h` (closed-source).
+### Public mirrors & code search
 
-See §9 for the full SDK-availability sweep. The source is gated and
-not publicly mirrored as of this writing.
-
-### Path B: manual code substitutions (partly done)
-
-The seven patch groups in §3 already do this for the substitutions we
-could recover from public sources. Further substitutions offer
-diminishing returns:
-
-- Substitute `longsleep/linux-pine64`'s older `sunxi-ir-dev.c` (5 of 7
-  IR symbols; arm64-typed code needs adaptation).
-- Disable our DCXO + newer-SoC drivers by removing their `select`
-  lines from upstream Kconfigs.
-
-### Path C: accept the +128 bytes (chosen)
-
-The +128 B delta does not matter in practice:
-
-- Functional equivalence confirmed via Tier 1+2+3.
-- `vermagic`, Linux-version banner, build metadata all byte-identical.
-- IKCONFIG.gz byte-identical (the embedded `.config`).
-- First 1 MB of the Image byte-identical.
-- 5,915,891 bytes differ at equal offsets, starting at `0xf968c`.
-- All substantive residual differences are dead code on this printer
-  (§6). The +128 B cannot manifest as a runtime behaviour change.
-
----
-
-## 9. Upstream SDK availability: public-internet sweep
-
-FF's stock kernel was built from the Allwinner `T113-Linux-Auto-v1.1`
-SDK (extracted from the build path `/home/linux/work/hard_t113_s3/t113/T113/T113-Linux-Auto-v1.1/kernel/linux-5.4/` embedded in stock `__FILE__` strings).
-This section records the search for that source, the closest
-public mirrors, and what each one does and doesn't contain.
-
-### 9.1 What "Auto" means
-
-Decoded via the Tina SDK target-config tree documentation: in
-`device/config/chips/t113[_i]/configs/`, the available board variants are
-`evb1`, `evb1_auto`, and `evb1_auto_nand`. Per the LXG blog and 100ASK
-documentation, `evb1_auto` is "the default EMMC boot template", not
-"automotive". `T113-Linux-Auto-v1.1` is the Allwinner internal release
-name for the eMMC-boot SDK variant, version 1.1.
-
-FF's AD5M Pro uses eMMC for `mmcblk0`, so they used `evb1_auto` as their
-base Allwinner board template, then layered their own customisations on
-top.
-
-### 9.2 Public mirrors evaluated
-
-| Repo (or other source) | Description | Has our missing symbols? |
+| Source | Description | Missing symbols? |
 |---|---|---|
-| `iLotusK9/linux_kernel_aw_t113@349a0b9` | Single-commit "import from mangopi-sbc" flat snapshot. Pinned as our BSP submodule. | No bootlogo, no older IR. Newer than FF's. |
-| `cfelicio/tina-linux-5.4@ec045c7e` (2025-01-06) | Single-commit, described as "Kernel used for the Flashforge Adventurer 5M (PRO) 3D Printer". Used by Carlos Felicio to build working USB-serial modules for AD5M Pro. Slightly closer to FF than iLotusK9 (`dev_disp.c` +3.4 KB, `dev_fb.c` +761 B). | No bootlogo symbols anywhere. Confirmed via grep + GitHub code search. |
-| `ayueying/linux-5.4@ff6b1361` (2022-09-08) | 3-commit, Allwinner Tina-Linux 5.4 base. Has the older `pwm-sunxi-g_dev.c` we incorporated. | PWM ok; no bootlogo; same `sunxi_irrx_*` IR naming. |
-| `Noooooob233/tina-d1-linux-5.4` | D1 series mirror of ayueying-equivalent base. | Identical IR file to ayueying (20,258 B). |
-| `paulwratt/mangopi-sbc-tina-linux-5.4`, `guanglun/longan-t113-linux-5.4`, `open-cores/tina-t113-linux-5.4-new` | Various mangopi-sbc / Longan Tina-Linux mirrors. | Same as iLotusK9-class snapshots. |
-| `longsleep/linux-pine64` | Pine64 Allwinner BSP. Has `sunxi-ir-dev.c` with `sunxi_ir_recv_*` (5 of 7 stock symbols). | arm64-typed, needs adaptation. Confirms older naming exists publicly. |
-| `armbian/linux@sun8i` | Armbian's sun8i BSP mirror. | `dev_disp.c` exists at the canonical path; no bootlogo. |
-| `DongshanPI/100ASK_T113-Pro_TinaSDK` (Tina4) `100ASK_T113-PRO_TinaSDK5` (Tina5) `T113i_DevKitF_Tina5SDK` | 100ASK (韦东山) board-specific patch overlays. The actual BSP source is a separate Baidu-pan download referenced by these repos. | Couldn't inspect without the base tarball. |
-| `100askTeam/Tina5-LinuxSDK` | Official Tina5 SDK wrapper. | Skeleton without lichee kernel tree. |
-| `Tina-Linux/linux-5.4`, `mangopi-sbc/tina-linux-5.4` | Referenced by Buildroot configs and forum posts. | DELETED (GitHub 404). |
+| `iLotusK9/linux_kernel_aw_t113@349a0b9` | Flat `mangopi-sbc` import (BSP submodule pin) | No bootlogo, newer IR |
+| `cfelicio/tina-linux-5.4@ec045c7e` (2025-01-06) | Used by Carlos Felicio for AD5M USB-serial kmods (`dev_disp.c` +3.4 KB, `dev_fb.c` +761 B vs iLotusK9) | No bootlogo |
+| `ayueying/linux-5.4@ff6b1361` (2022-09-08) / `Noooooob233/tina-d1-linux-5.4` | Has `pwm-sunxi-g_dev.c` (incorporated) | No bootlogo; `sunxi_irrx_*` (20,258 B) |
+| `paulwratt/mangopi-sbc-tina-linux-5.4`, `guanglun/longan-t113-linux-5.4`, `open-cores/tina-t113-linux-5.4-new`, `armbian/linux@sun8i` | Tina/Longan/sun8i mirrors | No bootlogo |
+| `longsleep/linux-pine64` | Pine64 BSP | 5/7 `sunxi_ir_recv_*` (arm64) |
+| `DongshanPI/100ASK_T113-Pro_TinaSDK*`, `100askTeam/Tina5-LinuxSDK` | Overlays/skeleton without lichee kernel tree (base tarball on Baidu Pan) | Uninspected |
+| `Tina-Linux/linux-5.4`, `mangopi-sbc/tina-linux-5.4` | Upstream originals | Deleted (404) |
 
-### 9.3 Code search: the bootlogo symbols are nowhere public
+GitHub Code Search, Sourcegraph, and direct mirror checks returned zero hits for `boot_code`, `fb_free_bootlogo_buffer`, `need_free_boot_fb` (grep.app was HTTP 429 rate-limited, with no positive results during earlier attempts).
 
-The symbols `boot_code`, `fb_free_bootlogo_buffer`, `need_free_boot_fb`
-return zero hits on:
+### Gated distribution channels (2026-11-13: SharePoint returned HTTP 403 anonymously, current authenticated access not re-verified; 2026-06-04 authenticated inspection below)
 
-- GitHub Code Search (`api.github.com/search/code`)
-- Sourcegraph public-code search (`sourcegraph.com/search`)
-- grep.app (HTTP 429 rate-limited but no positive results during earlier attempts)
-- Direct `curl` against the obvious file paths in all repos above
+- **OneDrive mirror ([Ohmbed Kernel Substack](https://ohmbedkernel.substack.com/p/embedded-linux-with-t113-s3-part), [SharePoint link](https://pham1998-my.sharepoint.com/:u:/g/personal/quangphuoc_pham1998_onmicrosoft_com/ERBXYam6mHpNg1Rdh0HeohkBxOJkypNFj6kCwWINp_9D1Q?e=FEauTz)):** ~11 GB `tina-linux.tar.gz` (Microsoft login required; `lichee.zip` 663 MB + `prebuilt.zip` 1,009 MB from LCMaker LCPI-T113 VMware image). Inspected 2026-06-04: negative: `HEAD` `0d4903ebd9d2194ad914686d5b0fc1ddacf11a9d` (Linux 5.4.61 `"Kleptomaniac Octopus"`, `evb1`/`mq_r` only, no `evb1_auto`) is byte-identical (`md5sum`) to our `iLotusK9` submodule across `sunxi_can.c`, `sunxi_can_asm.S`, `sunxi-ir-dev.c`, `pwm/Makefile`, `hci_uart.h`, `dev_disp.c`, `dev_fb.c`, and lacks the same 4 files (`sunxi_can_asm.h`, `pwm-sunxi-g_dev.c`, `rtl8821cu/`, bootlogo funcs). Still useful for `brandy-2.0`, Tina build scripts, and `prebuilt.zip`.
+- **Baidu Pan (not verified working):** [100ASK `Tina-SDK` (`pwd=qcw7`)](https://pan.baidu.com/s/13uKlqDXImmMl9cgKc41tZg?pwd=qcw7), [aw-ol topic 1034](https://bbs.aw-ol.com/topic/1034), 100ASK `tina5sdk-bsp-50ae436fe556be2253856af283b1e094.tar.gz` (~3.3 GB); Baidu account/client gated; original `T113-Linux-Auto-v1.1` link broken.
+- **Allwinner portal (`https://open.allwinnertech.com/`):** NDA + SSH-key approval required.
+- **FlashForge GPL (`flashforge.com/gpl`, `/legal/gpl`):** 404; published `FlashForge/AD5M_Series_Klipper` (GPL-3) but not Linux kernel (flagged in Issue #1).
 
-The disp2 driver itself (`drivers/video/fbdev/sunxi/disp2/disp/dev_fb.c`,
-`dev_disp.c`) is open-source on multiple mirrors, but the bootlogo
-handoff functions appear only in the closed `T113-Linux-Auto-v1.1`
-release or in a FlashForge-specific patch on top of it.
-
-### 9.4 Known SDK distribution channels (none verified working)
-
-Availability check (2026-11-13): anonymous access to the SharePoint mirror
-returned HTTP 403. The authenticated download described below is the 2026-06-04
-record; current authenticated access was not re-verified.
-
-| Channel | URL | Status |
-|---|---|---|
-| OneDrive mirror (Ohmbed Kernel Substack), downloaded and inspected | <https://pham1998-my.sharepoint.com/:u:/g/personal/quangphuoc_pham1998_onmicrosoft_com/ERBXYam6mHpNg1Rdh0HeohkBxOJkypNFj6kCwWINp_9D1Q?e=FEauTz> | Sign-in gated (302 redirect to login) but the link does work with any Microsoft account (personal / school / work). ~11 GB outer `tina-linux.tar.gz` (gzip + nested `lichee.zip` 663 MB + `prebuilt.zip` 1009 MB). Provenance: Quang Phuoc Pham, a Vietnamese embedded-Linux developer, extracted the SDK from an LCMaker (LCPI-T113 dev-board) VMware image. Documented in the Substack post "[Embedded Linux with T113-s3 (Part 1)](https://ohmbedkernel.substack.com/p/embedded-linux-with-t113-s3-part)". Inspection result: §9.4.1 below. |
-| Baidu pan (DongshanPI / 100ASK distribution) | <https://pan.baidu.com/s/13uKlqDXImmMl9cgKc41tZg?pwd=qcw7> (code `qcw7`) | Listed for `Tina-SDK_DevelopLearningKits-V1/DongshanNezhaSTU-TinaV2.0-SDK`. Requires Baidu account + (typically) Baidu Disk client for >4 GB downloads. Not verified working (an earlier attempt to reach the original `T113-Linux-Auto-v1.1` Baidu link found it broken). |
-| Baidu pan (D1-H / T113 SDK collection thread) | <https://bbs.aw-ol.com/topic/1034> | Aggregator forum thread with multiple Baidu pan links for D1-H / D1s / T113 / R528. Same Baidu-account barrier. |
-| OneDrive / WeiDongShan mirror | mentioned in 100ASK's `tina5sdk-bsp-50ae436fe556be2253856af283b1e094.tar.gz` (~3.3 GB Tina5 base) | Baidu-only as far as we found. |
-| Allwinner customer portal | <https://open.allwinnertech.com/> | NDA + SSH-key authorisation required. Per docs.100ask.net: "Customers need to apply to the business/technical support window for SDK download permission. The application needs to provide an SSH public key for server authentication; after authorisation, code can be synced via repo." Not realistically obtainable without commercial Allwinner relationship. |
-| FlashForge GPL disclosure | `flashforge.com/gpl`, `/legal/gpl` | Both 404. FF has published `FlashForge/AD5M_Series_Klipper` (GPL-3 Klipper source) but has not published their Linux kernel source despite shipping it under GPLv2. Issue #1 on the Klipper repo already flags this as an apparent partial-compliance concern. |
-
-#### 9.4.1 OneDrive mirror inspection result (negative)
-
-Downloaded and inspected on 2026-06-04. The 11 GB outer `tina-linux.tar.gz`
-is the upstream `github.com/mangopi-sbc/Tina-Linux` SDK, the same
-repo our `iLotusK9/linux_kernel_aw_t113` submodule was imported from
-before that GitHub org was deleted. The relevant top-level structure:
-
-| Path inside tarball | Size | What |
-|---|---:|---|
-| `Tina-Linux/lichee.zip` | 663 MB | Inner ZIP containing the full lichee/ tree (linux-5.4 + brandy-2.0 u-boot + spl-pub) |
-| `Tina-Linux/prebuilt.zip` | 1009 MB | Tina toolchain + prebuilt binaries (`riscv64-linux-x86_64-20200528`, `gcc-linaro-7.2.1-2017.11-x86_64_arm-linux-gnueabi`, etc.) |
-| `Tina-Linux/.git/modules/lichee/linux-5.4/HEAD` | - | `0d4903ebd9d2194ad914686d5b0fc1ddacf11a9d` (≡ `paulwratt/mangopi-sbc-tina-linux-5.4@HEAD`) |
-| `Tina-Linux/lichee/linux-5.4/Makefile` | - | `VERSION=5 PATCHLEVEL=4 SUBLEVEL=61 NAME="Kleptomaniac Octopus"` |
-| `Tina-Linux/device/config/chips/t113/configs/` | - | Has `evb1` and `mq_r` only; no `evb1_auto` |
-
-Byte-identity verification (md5sum tarball vs our submodule):
-
-| File | Match |
-|---|---|
-| `drivers/net/can/sunxi_can.c` | identical |
-| `drivers/net/can/sunxi_can_asm.S` | identical |
-| `drivers/media/rc/sunxi-ir-dev.c` | identical |
-| `drivers/pwm/Makefile` | identical |
-| `drivers/bluetooth/hci_uart.h` | identical |
-| `drivers/video/fbdev/sunxi/disp2/disp/dev_disp.c` | identical |
-| `drivers/video/fbdev/sunxi/disp2/disp/dev_fb.c` | identical |
-
-Missing files: the OneDrive SDK does not contain:
-
-| File we needed | Result |
-|---|---|
-| `drivers/net/can/sunxi_can_asm.h` (closed header) | not in lichee.zip |
-| `drivers/pwm/pwm-sunxi-g_dev.c` (stock PWM chrdev) | not in lichee.zip |
-| `drivers/staging/rtl8821cu/{Kconfig,Makefile}` | not in lichee.zip |
-| `disp2` bootlogo functions (`fb_free_bootlogo_buffer`, `need_free_boot_fb`) | `grep -rln` across full lichee.zip: no hits |
-
-Verdict: this mirror is byte-identical to our existing `iLotusK9`
-submodule for kernel source (same upstream content under a different
-flat re-import SHA `349a0b9...` vs the original `0d4903eb...`). The
-four closed-source files FF used are absent here too, which confirms
-that they are not part of any public Tina-Linux distribution, only of
-the NDA-restricted `T113-Linux-Auto-v1.1` Allwinner release.
-
-The SDK is still useful for: (a) the brandy-2.0 u-boot source
-(parallel rebuild path), (b) the Tina build-system scripts
-(`build/envsetup.sh`, `lunch`, `mboot`, `pack`) for understanding the
-original end-to-end build process, (c) the `prebuilt.zip` toolchain
-set (though we have Linaro 5.3.1 pinned independently).
-
-### 9.5 Carlos Felicio's module build and 9.6 Conclusion
-
-[Carlos Felicio's post](https://carlosfelic.io/misc/enabling-serial-over-usb-on-the-flashforge-adventurer-5m-pro/) (Oct 2025) proves `cfelicio/tina-linux-5.4` + Linaro 7.4.1 suffices for `vermagic`-matched USB-serial modules (`5.4.61 SMP preempt mod_unload ARMv7 p2v8`), though it lacks the bootlogo symbols. Because `T113-Linux-Auto-v1.1` is not publicly hosted (and the Ohmbed OneDrive archive is consumer `mangopi-sbc` Tina-Linux missing the same four files), closing the historical +128 B delta required reverse-engineering the missing functions from the binary (later completed in [`stock-bringup-rebuild.md`](../board-notes/stock-bringup-rebuild.md)).
+[Carlos Felicio's post](https://carlosfelic.io/misc/enabling-serial-over-usb-on-the-flashforge-adventurer-5m-pro/) (Oct 2025) confirmed `cfelicio/tina-linux-5.4` + Linaro 7.4.1 builds `vermagic`-matched USB-serial modules (`5.4.61 SMP preempt mod_unload ARMv7 p2v8`). Closing the historical +128 B delta required reverse-engineering the missing functions (later completed in [`stock-bringup-rebuild.md`](../board-notes/stock-bringup-rebuild.md)).
 
 ## 10. Sources
 
-### Internal evidence
-- [`../../tools/build/build-bsp-kernel-stock.sh`](../../tools/build/build-bsp-kernel-stock.sh):
-  the byte-identical-attempt build script (every reproducibility
-  knob documented in inline comments)
-- [`../../tools/build/build-bsp-kernel.sh`](https://github.com/maci0/reforge/blob/main/tools/build/build-bsp-kernel.sh):
-  the functional-equivalence build with GCC 9.5.0 (companion script;
-  no Linaro toolchain needed)
-- [`../../vendor/kernels/patches/0001-byte-identical-reproduction.patch`](../../vendor/kernels/patches/0001-byte-identical-reproduction.patch):
-  the apply-on-build patch (26.7 KB)
-- [`../../vendor/kernels/patches/README.md`](../../vendor/kernels/patches/README.md):
-  patch convention (apply/revert harness, no submodule pollution)
-- [`../../vendor/upstream-snippets/pwm-sunxi-g_dev/pwm-sunxi-g_dev.c`](../../vendor/upstream-snippets/pwm-sunxi-g_dev/pwm-sunxi-g_dev.c):
-  patch group 6 PWM driver (sha256 `f53450ae74…`, 5,668 B; from
-  `ayueying/linux-5.4` @ 2022-09-08; Copyright (C) 2019 AllWinner)
-- [`../board-notes/stock-kernel-config-5.4.61.txt.gz`](../board-notes/stock-kernel-config-5.4.61.txt.gz):
-  captured stock `.config` (byte-identical to embedded IKCONFIG)
-- Linaro 5.3.1 toolchain under `vendor/toolchains/`. See the
-  [vendor setup](../../vendor/README.md) for `FETCH_LINARO=1`.
-- The 2026-06-04 iteration loop, iterations 0–4 (baseline, then
-  substitutions, then alignment diagnosis); progression summarized in Appendix A
-  below (the loop's own `autoresearch.*` working files were not retained)
-- [`kallsyms-symbol-diff.md`](kallsyms-symbol-diff.md):
-  the full ours-vs-stock kallsyms classification (baseline +
-  post-iter-4 snapshot)
-- `build/bsp-kernel-rebuild/artifacts/Image.stock`: golden stock image
-  extracted from the eMMC dump (used as the reference for all diffs)
-
-### Dead-driver audit evidence trail
-- `fw-analysis/k-3.1.3/sunxi.dtb`: stock device tree (decompiled via
-  `dtc -I dtb -O dts`); the source of `status` strings per node
-- `fw-analysis/x-3.1.3/printer.base.cfg`: stock Klipper printer config
-  (`[mcu] serial: /dev/ttyS5`, `[mcu eboard] serial: /dev/ttyS1`
-  confirms MCU comm is UART, not CAN)
-- `fw-analysis/fe-3.1.3.str`: strings dump of the FlashForge daemon
-  binary (shows the `/sys/class/pwm/pwmchip*/pwm*/{enable,period,
-  duty_cycle}` paths used at runtime, and the absence of
-  `/dev/sunxi_pwm*`)
-- `fw-analysis/lib-3.1.3/env.cfg`: `TSLIB_TSDEVICE=/dev/input/event0`
-  confirms `event0` is the touchscreen, not IR
-- `fw-analysis/k-3.1.3/run.sh`: references `bootlogo.bmp` /
-  `fastbootlogo.bmp` (confirms the bootlogo handoff is used)
-
-### External references
-- Linaro 5.3-2016.05 toolchain (publicly archived):
-  <https://releases.linaro.org/components/toolchain/binaries/5.3-2016.05/arm-linux-gnueabi/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi.tar.xz>
-  (sha256 `77cccd433d680251c8b9bfa01890cb6921548513a39fac35c1f4b9f0a47e5aa4`)
-- BSP submodule pin: `iLotusK9/linux_kernel_aw_t113@349a0b9` (single-commit
-  flat import labelled "from mangopi-sbc"; the upstream
-  `mangopi-sbc/tina-linux-5.4` was deleted from GitHub)
-- PWM driver source: `ayueying/linux-5.4@master`,
-  file `drivers/pwm/pwm-sunxi-g_dev.c` (Copyright "2019 AllWinner")
-- AD5M Pro-specific Tina-Linux mirror (Carlos Felicio):
-  `cfelicio/tina-linux-5.4@ec045c7e`, used by
-  [Enable USB Serial (FTDI230X / Palette 2) on Flashforge Adventurer 5M (Pro)](https://carlosfelic.io/misc/enabling-serial-over-usb-on-the-flashforge-adventurer-5m-pro/)
-  to build vermagic-matched modules
-- Ohmbed Kernel Substack OneDrive mirror of ~11 GB Tina-Linux SDK
-  (sign-in gated): post
-  [Embedded Linux with T113-s3 (Part 1)](https://ohmbedkernel.substack.com/p/embedded-linux-with-t113-s3-part)
-- LXG blog on Tina SDK target-config tree (decoded `evb1_auto` = eMMC
-  variant): <http://lixiaogang03.github.io/2023/10/18/T113-Linux%E7%B3%BB%E7%BB%9F/>
-- Allwinner customer portal (NDA): <https://open.allwinnertech.com/>
-- Mainline `drivers/net/can/sun4i_can.c`: canonical SUNXI CAN
-  register map used as reference for the reconstructed
-  `sunxi_can_asm.h`
-- `bbs.aw-ol.com/topic/1926`: community documentation of the
-  `CONFIG_CAN_SUN8I` Kconfig + Makefile wiring pattern
-- `bbs.aw-ol.com/topic/1034`: D1-H / D1s / T113 / R528 SDK aggregator
-  forum thread with multiple Baidu pan distribution links
-- Linux kernel `Documentation/admin-guide/reproducible-builds.rst`:
-  `SOURCE_DATE_EPOCH` and `KBUILD_BUILD_*` semantics
-- Linux kernel `scripts/setlocalversion`: `.scmversion` semantics for
-  the trailing `+` suppression
-- Linux kernel `kernel/kallsyms.c`: kallsyms encoding format used by
-  our from-scratch decoder (`kallsyms-symbol-diff.md`)
-
----
+- **Repo artifacts:** [`build-bsp-kernel-stock.sh`](../../tools/build/build-bsp-kernel-stock.sh), [`build-bsp-kernel.sh`](https://github.com/maci0/reforge/blob/main/tools/build/build-bsp-kernel.sh), [`0001-byte-identical-reproduction.patch`](../../vendor/kernels/patches/0001-byte-identical-reproduction.patch) (26.7 KB), [`vendor/kernels/patches/README.md`](../../vendor/kernels/patches/README.md), [`pwm-sunxi-g_dev.c`](../../vendor/upstream-snippets/pwm-sunxi-g_dev/pwm-sunxi-g_dev.c), [`stock-kernel-config-5.4.61.txt.gz`](../board-notes/stock-kernel-config-5.4.61.txt.gz), [`vendor/README.md`](../../vendor/README.md), [`kallsyms-symbol-diff.md`](kallsyms-symbol-diff.md), `build/bsp-kernel-rebuild/artifacts/Image.stock`.
+- **Dead-driver evidence:** `fw-analysis/{k-3.1.3/sunxi.dtb,x-3.1.3/printer.base.cfg,fe-3.1.3.str,lib-3.1.3/env.cfg,k-3.1.3/run.sh}`.
+- **External:** [Linaro 5.3-2016.05](https://releases.linaro.org/components/toolchain/binaries/5.3-2016.05/arm-linux-gnueabi/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi.tar.xz) (`77cccd433d680251c8b9bfa01890cb6921548513a39fac35c1f4b9f0a47e5aa4`), [LXG `evb1_auto` post](http://lixiaogang03.github.io/2023/10/18/T113-Linux%E7%B3%BB%E7%BB%9F/), mainline `sun4i_can.c`, `bbs.aw-ol.com/topic/1926`, Linux `reproducible-builds.rst`, `scripts/setlocalversion`, `kernel/kallsyms.c`.
 
 ## Appendix A: build progression history
 
-The +128 B residual was reached in two passes followed by an iteration loop.
+1. **Pass 1 (GCC 9.5.0, local path):** −756 B (−0.0058%); Tier 1 (boots in QEMU) / Tier 2 (modules cross-load against stock) / Tier 3 (exports byte-identical) pass, `vermagic` differs (`9.5.0` vs `5.3.1`).
+2. **Pass 2 (Linaro 5.3.1):**
+   - No `CAN_SUN8I`: −96 B total
+   - + `CAN_SUN8I` + header: +91 IKCONFIG, +37 non-IKCONFIG → +128 B
+   - + 12 `FORCE_HIDE_NEWER_BSP`: +14 / +114 → +128 B
+   - + `RTL8821CU` stub: +12 / +116 → +128 B
+   - + Audio V2 hidden + `PLUGIN_HOSTCC=""`: 0 / +128 → +128 B
+3. **Iterations 3–4 (`autoresearch.*` logs not retained):**
 
-### Pass 1: functional equivalence (GCC 9.5.0)
-
-| Build | Δ |
-|---|---:|
-| GCC 9.5.0, local source path | −756 B (−0.0058 %) |
-
-vermagic differs by toolchain version string (`9.5.0` vs `5.3.1`).
-Tier 1 (boots in qemu), Tier 2 (modules cross-load against stock),
-Tier 3 (exports byte-identical) all pass. Documented in
-[`../research/kernel/2026-06-04-bsp-kernel-rebuild-findings.md`](https://github.com/maci0/reforge/blob/main/docs/research/kernel/2026-06-04-bsp-kernel-rebuild-findings.md).
-
-### Pass 2: byte-identical attempt (Linaro 5.3.1)
-
-| Build state | IKCONFIG Δ | non-IKCONFIG Δ | Total Δ |
-|---|---:|---:|---:|
-| Linaro toolchain only, no CAN_SUN8I | (n/a) | (n/a) | −96 B |
-| + CAN_SUN8I wired with reconstructed header | +91 | +37 | +128 B |
-| + 12 Kconfig hides (FORCE_HIDE_NEWER_BSP) | +14 | +114 | +128 B |
-| + RTL8821CU stub at correct path | +12 | +116 | +128 B |
-| + Audio V2 menu header hidden + PLUGIN_HOSTCC forced "" | 0 | +128 | +128 B |
-
-### Iterations 3 and 4 (substitutions for stock-only sources)
-
-| Iter | Change | ours-only Δ | stock-only Δ | kallsyms Δ | non-kallsyms Δ | Total Δ | first_diff |
+| Iter | Change | ours-only | stock-only | kallsyms Δ | non-kallsyms Δ | Total Δ | first_diff |
 |---|---|---:|---:|---:|---:|---:|---|
-| iter 0 baseline | (above pass-2 state) | 529 | 490 | +824 B | −696 B | +128 B | 0x15c |
-| iter 3 | imported `pwm-sunxi-g_dev.c` (recovered 9 stock-only PWM symbols) | 529 | 474 | +1088 B | −960 B | +128 B | 0x15c |
-| iter 4 | removed `#define BTCOEX` + `hci_uart-y += rtk_coex.o` (removed 30 ours-only BT-coex symbols) | 484 | 472 | +236 B | −108 B | +128 B | 0xf968c |
-
-The total stayed at +128 B because section alignment absorbed each
-shift. After iter 4 the first 1 MB of the Image is byte-identical to
-stock and the residual is fully attributable to the 256-byte
-alignment crossing described in §4.
-
-The per-iteration log and decision dashboard were in the loop's
-working files (`autoresearch.jsonl` / `.md`), which were not retained; the table
-above is the preserved summary.
+| 0 | Pass-2 baseline | 529 | 490 | +824 B | −696 B | +128 B | `0x15c` |
+| 3 | + `pwm-sunxi-g_dev.c` (+9 PWM syms) | 529 | 474 | +1,088 B | −960 B | +128 B | `0x15c` |
+| 4 | − `BTCOEX` / `rtk_coex.o` (−30 syms) | 484 | 472 | +236 B | −108 B | +128 B | `0xf968c` |

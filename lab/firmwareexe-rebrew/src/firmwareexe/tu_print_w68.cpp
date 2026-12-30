@@ -1,4 +1,5 @@
 #include <memory>
+#include <pthread.h>
 #include <stdint.h>
 #include <string>
 #include <unistd.h>
@@ -10,7 +11,6 @@
 #include <QtCore/QFileInfo>
 #include <QtCore/QIODevice>
 #include <QtCore/QMetaObject>
-#include <QtCore/QMutex>
 #include <QtCore/QObject>
 #include <QtCore/QString>
 #include <QtCore/QStringList>
@@ -323,8 +323,8 @@ public:
     uint8_t pad64[0x65 - 0x64];
     bool m_prepared;                // +0x65
     uint8_t pad66[0x80 - 0x66];
-    QMutex m_qtMutex;               // +0x80
-    uint8_t pad84[0x9a - 0x80 - sizeof(QMutex)];
+    pthread_mutex_t m_progressMutex; // +0x80
+    uint8_t pad98[0x9a - 0x80 - sizeof(pthread_mutex_t)];
     bool m_isRecovery;              // +0x9a
     uint8_t pad9b[0xaa - 0x9b];
     bool m_aa;                      // +0xaa
@@ -609,9 +609,9 @@ void Print::getTemperature()
     }
 
     if (m_printState == 2) {
-        m_qtMutex.lock();
+        pthread_mutex_lock(&m_progressMutex);
         m_buildTime++;
-        m_qtMutex.unlock();
+        pthread_mutex_unlock(&m_progressMutex);
         MainWindow::instMainWindow->setPrintBuildTime(m_buildTime);
 
         m_minCounter++;
@@ -850,10 +850,10 @@ void Print::resetChamberFan()
 {
     if (m_chamberFan < 0.1) {
         m_chamberFan = 0.0f;
-    } else if (m_chamberFan > 1.0f) {
+    } else if (m_chamberFan >= 1.0f) {
         m_chamberFan = 1.0f;
     }
-    qDebug() << QString(__func__) << QString("chamberFan:") << m_chamberFan;
+    qDebug() << __func__ << "chamberFan:" << m_chamberFan;
     PrintSetInfo info;
     getPrintSetInfo(info);
     info.m_chamberFan = static_cast<int>(m_chamberFan * 100.0f);

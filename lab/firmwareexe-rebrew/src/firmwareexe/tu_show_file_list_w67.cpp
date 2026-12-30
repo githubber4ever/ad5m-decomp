@@ -1066,7 +1066,25 @@ void ShowFileList::on_back_clicked()
 {
     m_bSelectAll = false;
     if (m_bSelectMode) {
-        if (m_selectedList.isEmpty() || m_diskPath == "/data" || m_diskPath.contains("/media")) {
+        if (m_selectedList.isEmpty()) {
+            m_bSelectMode = false;
+            m_selectedList.clear();
+            for (QCheckBox *checkBox : m_checkBox) {
+                checkBox->setVisible(false);
+            }
+            QCheckBox **box = m_checkBox;
+            QCheckBox **end = m_checkBox + 6;
+            while (box != end) {
+                (*box++)->setChecked(false);
+                if (box == end) {
+                    break;
+                }
+                (*box++)->setChecked(false);
+            }
+            update();
+            return;
+        }
+        if (m_diskPath == "/data" || m_diskPath.contains("/media")) {
             m_bSelectMode = false;
             m_selectedList.clear();
             for (int i = 0; i < 6; ++i) {
@@ -1085,7 +1103,7 @@ void ShowFileList::on_back_clicked()
     }
     QDir dir(m_diskPath);
     dir.cdUp();
-    m_diskPath = dir.absolutePath();
+    dir.absolutePath().swap(m_diskPath);
     qDebug() << "../source/UI/showFileList.cpp" << __FUNCTION__ << " search path: " << m_diskPath;
     getDiskFileList(m_diskPath);
     if (m_diskPath == "/data" || m_diskPath == "/media") {

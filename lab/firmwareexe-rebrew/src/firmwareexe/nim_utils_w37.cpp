@@ -188,29 +188,6 @@ static QString calcFileMd5(const QString &filePath) {
 
 QString (*volatile keep_calcFileMd5_w37)(const QString &) = calcFileMd5;
 
-// UNPROMOTED: FIRMWAREEXE 0x000cd570 _Z13getMountPointRK7QStringRS_
-// UNPROMOTED_SYMBOL: _Z13getMountPointRK7QStringRS_
-// Close reconstruction (36.65% raw, 332/347 insns); remaining diff is libstdc++ getline/ifstream scheduling and ~QList merging.
-bool getMountPoint(const QString &dev, QString &mountPoint) {
-    if (access("/proc/mounts", R_OK) != 0) {
-        return true;
-    }
-    std::ifstream ifs("/proc/mounts");
-    std::string line;
-    if (ifs) {
-        while (std::getline(ifs, line)) {
-            QStringList parts = QString(line.c_str()).split(QRegExp("\\s+"), QString::SkipEmptyParts);
-            if (parts.size() > 2 && parts.at(0) == ("/dev/" + dev)) {
-                mountPoint = parts.at(1);
-                return true;
-            }
-        }
-        ifs.close();
-        return false;
-    }
-    return errno != 0;
-}
-
 // UNPROMOTED-CTX: trigger _ZNSs4_Rep10_M_disposeERKSaIcE.part.0 partial inlining
 extern std::string _ctx_get_str();
 static void __attribute__((used)) _ctx_dispose_part0() {

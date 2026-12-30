@@ -174,7 +174,7 @@
       "to": "lan-session",
       "event": "lan-connect",
       "doc": "The LAN HTTP server answers slicers on the local network.",
-      "src": "docs/reverse-engineering/stock-ui/firmwareexe-reverse-engineering.md:156"
+      "src": "docs/reverse-engineering/stock-ui/firmwareexe-reverse-engineering.md:47"
     },
     {
       "from": "ready",

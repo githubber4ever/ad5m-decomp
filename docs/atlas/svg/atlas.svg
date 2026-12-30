@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 640" width="1120" height="640" role="img" aria-labelledby="t d">
-<title id="t">firmwareExe by module</title><desc id="d">Block area shows the size of the machine code. Hatching shows the share without matching source yet: 17.48% of all function bytes.</desc>
+<title id="t">firmwareExe by module</title><desc id="d">Block area shows the size of the machine code. Hatching shows the share without matching source yet: 16.21% of all function bytes.</desc>
 <style>.h{font:750 26px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:115%;fill:#fbeef0}.s{font:400 14px 'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}.n{font:600 13px 'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif}.b{font:400 11.5px 'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif}</style>
 <defs><pattern id="open" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#1a0d14" fill-opacity=".72"/><rect width="1.6" height="7" fill="#8d7a80"/></pattern></defs>
 <path fill="#1a0d14" d="M20,0 H1120 V640 H0 V20 Z"/>
 <text class="h" x="28" y="46">firmwareExe by module</text>
-<text class="s" x="28" y="70">18,757 of 18,989 functions match, 4,138 of them byte for byte. Block area is code size, and hatching is code not matched yet.</text>
+<text class="s" x="28" y="70">18,784 of 18,989 functions match, 4,138 of them byte for byte. Block area is code size, and hatching is code not matched yet.</text>
 <g><title>C++ standard library: 9,291 of 9,294 functions, 495,024 of 496,060 bytes matched</title><rect x="29.5" y="93.5" width="260.4" height="272.9" fill="#5c394b"/>
 <rect x="29.5" y="365.8" width="260.4" height="0.6" fill="url(#open)"/>
 <text class="n" x="38.5" y="112.5" fill="#fbeef0">C++ standard library</text>
@@ -14,38 +14,37 @@
 <text class="n" x="38.5" y="388.4" fill="#fbeef0">Alibaba Cloud OSS SDK</text>
 <text class="b" x="38.5" y="404.4" fill="#fbeef0">100% of bytes</text>
 </g>
-<g><title>FlashForge app service: 330 of 363 functions, 113,932 of 235,028 bytes matched</title><rect x="292.9" y="93.5" width="202.5" height="164.5" fill="#5fb4f0"/>
-<rect x="292.9" y="173.2" width="202.5" height="84.8" fill="url(#open)"/>
+<g><title>FlashForge app service: 331 of 363 functions, 118,626 of 235,028 bytes matched</title><rect x="292.9" y="93.5" width="202.5" height="164.5" fill="#5fb4f0"/>
+<rect x="292.9" y="176.5" width="202.5" height="81.5" fill="url(#open)"/>
 <text class="n" x="301.9" y="112.5" fill="#11080d">FlashForge app service</text>
-<text class="b" x="301.9" y="128.5" fill="#11080d">48% of bytes</text>
+<text class="b" x="301.9" y="128.5" fill="#11080d">50% of bytes</text>
 </g>
-<g><title>Print jobs: 207 of 237 functions, 134,252 of 225,328 bytes matched</title><rect x="292.9" y="261" width="202.5" height="157.6" fill="#f58a4c"/>
-<rect x="292.9" y="354.9" width="202.5" height="63.7" fill="url(#open)"/>
+<g><title>Print jobs: 216 of 237 functions, 148,118 of 225,328 bytes matched</title><rect x="292.9" y="261" width="202.5" height="157.6" fill="#f58a4c"/>
+<rect x="292.9" y="364.6" width="202.5" height="54" fill="url(#open)"/>
 <text class="n" x="301.9" y="280" fill="#11080d">Print jobs</text>
-<text class="b" x="301.9" y="296" fill="#11080d">59% of bytes</text>
+<text class="b" x="301.9" y="296" fill="#11080d">65% of bytes</text>
 </g>
-<g><title>Settings pages: 419 of 437 functions, 194,782 of 224,370 bytes matched</title><rect x="292.9" y="421.6" width="202.5" height="156.9" fill="#f0689e"/>
-<rect x="292.9" y="557.8" width="202.5" height="20.7" fill="url(#open)"/>
+<g><title>Settings pages: 420 of 437 functions, 196,784 of 224,370 bytes matched</title><rect x="292.9" y="421.6" width="202.5" height="156.9" fill="#f0689e"/>
+<rect x="292.9" y="559.2" width="202.5" height="19.3" fill="url(#open)"/>
 <text class="n" x="301.9" y="440.6" fill="#11080d">Settings pages</text>
-<text class="b" x="301.9" y="456.6" fill="#11080d">86% of bytes</text>
+<text class="b" x="301.9" y="456.6" fill="#11080d">87% of bytes</text>
 </g>
-<g><title>Main window: 365 of 390 functions, 118,170 of 176,532 bytes matched</title><rect x="498.4" y="93.5" width="131.9" height="188.7" fill="#f0689e"/>
-<rect x="498.4" y="219.8" width="131.9" height="62.4" fill="url(#open)"/>
+<g><title>Main window: 370 of 390 functions, 125,476 of 176,532 bytes matched</title><rect x="498.4" y="93.5" width="131.9" height="188.7" fill="#f0689e"/>
+<rect x="498.4" y="227.6" width="131.9" height="54.6" fill="url(#open)"/>
 <text class="n" x="507.4" y="112.5" fill="#11080d">Main window</text>
-<text class="b" x="507.4" y="128.5" fill="#11080d">66% of bytes</text>
+<text class="b" x="507.4" y="128.5" fill="#11080d">71% of bytes</text>
 </g>
-<g><title>Eclipse Paho MQTT: 668 of 669 functions, 154,436 of 155,436 bytes matched</title><rect x="498.4" y="285.2" width="131.9" height="165.8" fill="#5c394b"/>
-<rect x="498.4" y="450" width="131.9" height="1.1" fill="url(#open)"/>
+<g><title>Eclipse Paho MQTT: 669 of 669 functions, 155,436 of 155,436 bytes matched</title><rect x="498.4" y="285.2" width="131.9" height="165.8" fill="#5c394b"/>
 <text class="n" x="507.4" y="304.2" fill="#fbeef0">Eclipse Paho</text>
 <text class="n" x="507.4" y="320.2" fill="#fbeef0">MQTT</text>
-<text class="b" x="507.4" y="336.2" fill="#fbeef0">99% of bytes</text>
+<text class="b" x="507.4" y="336.2" fill="#fbeef0">100% of bytes</text>
 </g>
 <g><title>Boost 1.58.0: 707 of 707 functions, 117,384 of 117,384 bytes matched</title><rect x="498.4" y="454" width="131.9" height="124.5" fill="#5c394b"/>
 <text class="n" x="507.4" y="473" fill="#fbeef0">Boost 1.58.0</text>
 <text class="b" x="507.4" y="489" fill="#fbeef0">100% of bytes</text>
 </g>
-<g><title>Motion board link: 170 of 187 functions, 45,140 of 117,290 bytes matched</title><rect x="633.3" y="93.5" width="134.4" height="122" fill="#f58a4c"/>
-<rect x="633.3" y="140.5" width="134.4" height="75.1" fill="url(#open)"/>
+<g><title>Motion board link: 171 of 187 functions, 47,108 of 117,290 bytes matched</title><rect x="633.3" y="93.5" width="134.4" height="122" fill="#f58a4c"/>
+<rect x="633.3" y="142.5" width="134.4" height="73" fill="url(#open)"/>
 <text class="n" x="642.3" y="112.5" fill="#11080d">Motion board</text>
 <text class="n" x="642.3" y="128.5" fill="#11080d">link</text>
 </g>
@@ -54,10 +53,10 @@
 <text class="n" x="779.6" y="112.5" fill="#11080d">Setup guide</text>
 <text class="b" x="779.6" y="128.5" fill="#11080d">93% of bytes</text>
 </g>
-<g><title>Wi-Fi: 145 of 167 functions, 54,550 of 94,022 bytes matched</title><rect x="892.8" y="93.5" width="107.1" height="122" fill="#5fb4f0"/>
-<rect x="892.8" y="164.3" width="107.1" height="51.2" fill="url(#open)"/>
+<g><title>Wi-Fi: 147 of 167 functions, 57,030 of 94,022 bytes matched</title><rect x="892.8" y="93.5" width="107.1" height="122" fill="#5fb4f0"/>
+<rect x="892.8" y="167.5" width="107.1" height="48" fill="url(#open)"/>
 <text class="n" x="901.8" y="112.5" fill="#11080d">Wi-Fi</text>
-<text class="b" x="901.8" y="128.5" fill="#11080d">58% of bytes</text>
+<text class="b" x="901.8" y="128.5" fill="#11080d">60% of bytes</text>
 </g>
 <g><title>Local HTTP server: 80 of 89 functions, 43,652 of 77,292 bytes matched</title><rect x="1003" y="93.5" width="87.5" height="122" fill="#5fb4f0"/>
 <rect x="1003" y="162.4" width="87.5" height="53.1" fill="url(#open)"/>
@@ -75,20 +74,21 @@
 <text class="n" x="642.3" y="376.7" fill="#11080d">update</text>
 <text class="b" x="642.3" y="392.7" fill="#11080d">100% of bytes</text>
 </g>
-<g><title>System services: 119 of 131 functions, 55,160 of 73,984 bytes matched</title><rect x="633.3" y="461.9" width="87.6" height="116.6" fill="#c3d95a"/>
-<rect x="633.3" y="548.8" width="87.6" height="29.7" fill="url(#open)"/>
+<g><title>System services: 121 of 131 functions, 56,902 of 73,984 bytes matched</title><rect x="633.3" y="461.9" width="87.6" height="116.6" fill="#c3d95a"/>
+<rect x="633.3" y="551.6" width="87.6" height="26.9" fill="url(#open)"/>
 <text class="n" x="642.3" y="480.9" fill="#11080d">System</text>
 <text class="n" x="642.3" y="496.9" fill="#11080d">services</text>
-<text class="b" x="642.3" y="512.9" fill="#11080d">74% of bytes</text>
+<text class="b" x="642.3" y="512.9" fill="#11080d">76% of bytes</text>
 </g>
 <g><title>jsoncpp: 396 of 396 functions, 66,708 of 66,708 bytes matched</title><rect x="723.9" y="218.5" width="98.7" height="93" fill="#5c394b"/>
 <text class="n" x="732.9" y="237.5" fill="#fbeef0">jsoncpp</text>
 <text class="b" x="732.9" y="253.5" fill="#fbeef0">100% of bytes</text>
 </g>
-<g><title>File browser: 91 of 103 functions, 34,358 of 63,512 bytes matched</title><rect x="723.9" y="314.6" width="98.7" height="88.4" fill="#f0689e"/>
-<rect x="723.9" y="362.4" width="98.7" height="40.6" fill="url(#open)"/>
+<g><title>File browser: 94 of 103 functions, 41,696 of 63,512 bytes matched</title><rect x="723.9" y="314.6" width="98.7" height="88.4" fill="#f0689e"/>
+<rect x="723.9" y="372.7" width="98.7" height="30.4" fill="url(#open)"/>
 <text class="n" x="732.9" y="333.6" fill="#11080d">File</text>
 <text class="n" x="732.9" y="349.6" fill="#11080d">browser</text>
+<text class="b" x="732.9" y="365.6" fill="#11080d">65% of bytes</text>
 </g>
 <g><title>Polar Cloud client: 90 of 102 functions, 35,744 of 62,908 bytes matched</title><rect x="723.9" y="406" width="98.7" height="87.6" fill="#5fb4f0"/>
 <rect x="723.9" y="455.8" width="98.7" height="37.8" fill="url(#open)"/>
@@ -105,8 +105,8 @@
 <text class="n" x="834.6" y="237.5" fill="#11080d">Filament</text>
 <text class="b" x="834.6" y="253.5" fill="#11080d">100% of bytes</text>
 </g>
-<g><title>Pictures and time-lapse: 78 of 85 functions, 40,068 of 57,790 bytes matched</title><rect x="915.9" y="218.5" width="86" height="92.1" fill="#b795f5"/>
-<rect x="915.9" y="282.4" width="86" height="28.2" fill="url(#open)"/>
+<g><title>Pictures and time-lapse: 79 of 85 functions, 41,146 of 57,790 bytes matched</title><rect x="915.9" y="218.5" width="86" height="92.1" fill="#b795f5"/>
+<rect x="915.9" y="284.1" width="86" height="26.5" fill="url(#open)"/>
 </g>
 <g><title>Dialogs: 235 of 235 functions, 57,564 of 57,564 bytes matched</title><rect x="1004.9" y="218.5" width="85.6" height="92.1" fill="#f0689e"/>
 <text class="n" x="1013.9" y="237.5" fill="#11080d">Dialogs</text>
@@ -137,8 +137,7 @@
 <g><title>FlashCloud client: 56 of 61 functions, 26,344 of 36,356 bytes matched</title><rect x="972.3" y="376.6" width="61.7" height="79.3" fill="#5fb4f0"/>
 <rect x="972.3" y="434.1" width="61.7" height="21.8" fill="url(#open)"/>
 </g>
-<g><title>On-screen keyboard: 56 of 57 functions, 30,254 of 31,722 bytes matched</title><rect x="1037" y="376.6" width="53.5" height="79.3" fill="#f0689e"/>
-<rect x="1037" y="452.3" width="53.5" height="3.7" fill="url(#open)"/>
+<g><title>On-screen keyboard: 57 of 57 functions, 31,722 of 31,722 bytes matched</title><rect x="1037" y="376.6" width="53.5" height="79.3" fill="#f0689e"/>
 </g>
 <g><title>Live video: 41 of 42 functions, 27,312 of 30,552 bytes matched</title><rect x="907.5" y="458.9" width="69.4" height="58.9" fill="#b795f5"/>
 <rect x="907.5" y="511.5" width="69.4" height="6.2" fill="url(#open)"/>

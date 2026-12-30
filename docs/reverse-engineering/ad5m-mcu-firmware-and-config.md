@@ -1,178 +1,73 @@
 # AD5M MCU firmware (v11 / v13) and config baselines
 
-Date: 2026-06-02 (revised 2026-06-04: the stock config comes from the 3.1.3 OTA tar root; the 5.0.3/5.1.2/5.1.4 OTAs omit it).
-See also: [`ad5m-pro-klipper-hardware-config.md`](ad5m-pro-klipper-hardware-config.md) (complete 3-source pin map).
+Date: 2026-06-02 (revised 2026-06-04: stock config comes from 3.1.3 OTA tar root; 5.0.3/5.1.2/5.1.4 omit it). Complete 3-source pin map: [`ad5m-pro-klipper-hardware-config.md`](ad5m-pro-klipper-hardware-config.md).
 
-Sources (in order of authority):
-1. `pro-3.1.3.tgz` tar root (`./printer.cfg` + `./printer.base.cfg`, alongside `software-3.1.3`/`control-2.2.3`/`kernel-2.1.6`/`library-2.3.0`): the only self-contained stock OTA that carries the config (`pro-5.0.3`, `pro-5.1.2`, `ff-pro-5.1.2-factory`, `pro-5.1.4` omit it).
-2. `tools/recovery/archive/Adventurer5M-factory.tar.xz` (`opt/config/{printer.cfg,printer.cfg.tmp,printer.base.cfg}`), `tools/recovery/golden.img.gz` (`p6:/opt/config/`), and `reference/ad5m-factory-config/`. All are byte-identical to (1).
+Sources (authority order):
+1. `pro-3.1.3.tgz` tar root (`./printer.cfg`, `./printer.base.cfg`, alongside `software-3.1.3`/`control-2.2.3`/`kernel-2.1.6`/`library-2.3.0`): only self-contained OTA carrying config (`pro-5.0.3`, `pro-5.1.2`, `ff-pro-5.1.2-factory`, `pro-5.1.4` omit it).
+2. `tools/recovery/archive/Adventurer5M-factory.tar.xz` (`opt/config/{printer.cfg,printer.cfg.tmp,printer.base.cfg}`), `tools/recovery/golden.img.gz` (`p6:/opt/config/`), `reference/ad5m-factory-config/`: all byte-identical to (1).
 3. Live forge-x (`192.168.0.158:/opt/config`), `xblax/flashforge_ad5m_klipper_mod`, `ghzserg/zmod`, Klipper `docs/Config_Changes.md` @ `v0.13.0`.
 
----
+## 1. MCU firmware versions (v11 / v13) and stock config location
 
-## 1. MCU firmware versions: v11 and v13
+- Two Nationstech N32G455 MCUs @ 230400 baud: `mcu` (`/dev/ttyS5`), `eboard` (`/dev/ttyS1`). Native Klipper: v0.11 on FF5M/Pro (`?-20230317_182329-ubuntu20-virtual-machine`), v0.12 on AD5X; mods offer v0.13.
+- `query_adxl345` note (corrected 2026-06-04, `2026-06-04-klipper-v0.11-fork-deltas.md` §3): `clock=%u` was added before v0.11.0 (`query_adxl345 oid=%c clock=%u rest_ticks=%u`), so all 105 MCU commands match from v0.11 to v0.13 (historical mismatch was v0.10).
+- Stock `control-2.2.3.tar.xz`: `Mainboard-20230831.bin`, `Eboard-20231012.hex` (embedded build `20230317`), `NationsCommand`, `IAPCommand`, `mcu.img`.
+- **xblax** auto-flashes v0.13 (host `v0.13.0-285`, single v13 config, auto-downgrades on uninstall/dual-boot); **ZMod** defaults to native v11/v12 with opt-in v13 (`UPDATE_MCU [FORCE=11/12/13]`, `klipper13=1` in `mod_data/variables.cfg`; revert: delete `klipper13=1` + power-cycle; single config; `FIX_UPDATE_MCU`/`FIX_KLIPPER`). **Coupling rule:** run `UPDATE_MCU` before flashing stock or removing a v13 mod.
+- Extract config without eMMC reader: `tar -xf pro-3.1.3.tgz ./printer.cfg ./printer.base.cfg`. `ff-pro-unbrick.tgz:img/factory-config.raw` is a per-unit calibration blob, not Klipper; USB-serial `printer111.cfg` exists only in factory rootfs (`reference/ad5m-factory-config/printer111.cfg`). On-device `printer.cfg` includes `printer.base.cfg`, `./mod/config/stock.cfg`, overrides, `./mod_data/user.cfg`, and `SAVE_CONFIG`.
 
-- Two Nationstech N32G455 MCUs at 230400 baud: `mcu` (`/dev/ttyS5`), `eboard` (`/dev/ttyS1`).
-- Native Klipper versions: v0.11 on FF5M/Pro (`?-20230317_182329-ubuntu20-virtual-machine`), v0.12 on AD5X; mods offer v0.13.
-- `query_adxl345` protocol note (corrected 2026-06-04, `2026-06-04-klipper-v0.11-fork-deltas.md` §3): `clock=%u` was inserted between v0.10 and v0.11.0 (`query_adxl345 oid=%c clock=%u rest_ticks=%u`), so a v0.13 host and v0.11 MCU do not mismatch on `query_adxl345` (the historical mismatch came from a v0.10-era host); all 105 MCU commands match from v0.11 to v0.13.
-- Held stock MCU bundle (`control-2.2.3.tar.xz`): `Mainboard-20230831.bin`, `Eboard-20231012.hex` (packaging dates; embedded build is `20230317`), `NationsCommand`, `IAPCommand`, `mcu.img`.
+## 2. Load cell and TVOC implementation
 
-| | xblax (`flashforge_ad5m_klipper_mod`) | ZMod (`ghzserg/zmod`) |
-|---|---|---|
-| MCU / Host | Auto-flashes v0.13 (auto-downgrades on uninstall/dual-boot); host `v0.13.0-285` | Native v11/v12 default; v13 opt-in (`UPDATE_MCU [FORCE=11/12/13]`, `klipper13=1` in `mod_data/variables.cfg`) |
-| Config / Risk | Single v13 config; auto MCU downgrade | Single config for both; revert = delete `klipper13=1` + power-cycle; `FIX_UPDATE_MCU`/`FIX_KLIPPER` |
+- **Stock (v11) & ZMod** use vanilla Klipper sensor types + leveling H-pins:
+  - `[temperature_sensor weightValue]`: `sensor_type: MAX31856`, `sensor_pin: PD5`, sw-SPI sclk/mosi/miso `PD6`/`PD7`/`PD8`, `gcode_id: W`
+  - `[temperature_sensor tvocValue]`: `sensor_type: MAX31865`, `sensor_pin: PD4`, sw-SPI sclk/mosi/miso `PE3`/`PE4`/`PE5`, `gcode_id: V`
+  - `[output_pin level_h1/h2/h3/level_clear]` + `[probe] pin: !PB4`, `z_offset: -0.25` (set `z_offset` explicitly; only the FlashForge fork defaults it)
+- **xblax (v13)** uses custom out-of-tree modules (`[flashforge_loadcell]`/`[flashforge_tvoc]`, `sensor_type: flashforge_{loadcell,tvoc}`).
 
-**Coupling rule:** Run `UPDATE_MCU` before flashing stock or removing a v13 mod so MCU and host versions stay aligned.
+ReForge's `printer.base.cfg` originally inherited the xblax form, causing "Unknown temperature sensor" on vanilla Klipper. Rebasing on stock/ZMod (`MAX31856` + `MAX31865` + `[adxl345]` + `[probe] pin:!PB4 z_offset:-0.25`) restores load-cell Z-probe, TVOC, and bed mesh with vanilla Klipper and native v11 MCUs (`!PB4` is the loadcell comparator digital trigger, identical across all three).
 
----
+## 3. Authoritative stock AD5M config (3.1.3 OTA, cross-validated)
 
-## 2. Stock config location
-
-To get the config without an eMMC reader, run `tar -xf pro-3.1.3.tgz ./printer.cfg ./printer.base.cfg` (the files are byte-identical to `p6:/opt/config/`, `Adventurer5M-factory.tar.xz`, and `reference/ad5m-factory-config/`). `ff-pro-unbrick.tgz:img/factory-config.raw` is a proprietary per-unit calibration blob, not Klipper. The tarball also has `printer.cfg.tmp`; the USB-serial `printer111.cfg` exists only in the factory rootfs (`reference/ad5m-factory-config/printer111.cfg`). On-device `printer.cfg` includes `printer.base.cfg`, `./mod/config/stock.cfg`, bed/extruder overrides, `./mod_data/user.cfg`, and `SAVE_CONFIG`.
-
----
-
-## 3. Load cell and TVOC implementation
-
-The two mods differ here, and ReForge inherited the wrong variant:
-
-- Stock (v11) and ZMod read the load cell and air sensors as standard Klipper
-  sensor types that vanilla Klipper supports out of the box, plus three leveling H-pins:
-  ```
-  [temperature_sensor weightValue]   # the load cell amplifier
-  sensor_type: MAX31856
-  sensor_pin: PD5
-  spi_software_sclk_pin: PD6
-  spi_software_mosi_pin: PD7
-  spi_software_miso_pin: PD8
-  gcode_id: W
-  [temperature_sensor tvocValue]
-  sensor_type: MAX31865
-  sensor_pin: PD4
-  spi_software_sclk_pin: PE3
-  spi_software_mosi_pin: PE4
-  spi_software_miso_pin: PE5
-  gcode_id: V
-  [output_pin level_h1] / [level_h2] / [level_h3] / [level_clear]
-  [probe]
-  pin: !PB4
-  z_offset: -0.25
-  ```
-- xblax (v13) uses custom out-of-tree Klipper modules:
-  ```
-  [flashforge_loadcell]
-  mcu: mcu
-  [temperature_sensor Load_Cell]
-  sensor_type: flashforge_loadcell
-  [flashforge_tvoc]
-  mcu: mcu
-  [temperature_sensor TVOC_Value]
-  sensor_type: flashforge_tvoc
-  ```
-
-ReForge's `printer.base.cfg` inherited the xblax form (`flashforge_loadcell` /
-`flashforge_tvoc`), which vanilla Klipper lacks. The result was the "Unknown temperature sensor" error we
-hit and worked around by stripping the sections. The correct fix is to base
-ReForge's config on the stock / ZMod form (`MAX31856` + `MAX31865` + `[adxl345]` +
-`[probe] pin:!PB4`), all of it supported by vanilla Klipper, so the load cell Z-probe, TVOC readout and
-bed mesh come back without any custom module, against the native v11 MCU.
-
-> The Z-probe is a plain `[probe] pin: !PB4` in all three (stock, xblax, ZMod). The
-> "probe = the loadcell, dead without the module" assumption in the earlier strip was wrong:
-> `!PB4` is the loadcell comparator's digital trigger and works as a standard probe pin; it
-> only needed `z_offset` (stock: `-0.25`), which the FlashForge fork defaulted.
-
----
-
-## 4. Authoritative stock AD5M config (3.1.3 OTA, cross-validated)
-
-Verbatim key values (`printer.base.cfg` unless noted; `printer.cfg` is the override layer).
-Extracted from `pro-3.1.3.tgz` (root-level `printer.cfg` + `printer.base.cfg`) and
-cross-checked against the eMMC dump (`p6:/opt/config/`) and the factory rootfs
-(`Adventurer5M-factory.tar.xz:opt/config/`). All three are byte-identical.
+Verbatim values (`printer.base.cfg` unless noted; byte-identical across `pro-3.1.3.tgz`, `p6:/opt/config/`, and `Adventurer5M-factory.tar.xz`):
 
 | Section | Stock value |
 |---|---|
-| `[mcu]` / `[mcu eboard]` | serial `/dev/ttyS5` / `/dev/ttyS1`, baud `230400`, `restart_method: command` |
-| `[stepper_x]` | step `PC1` dir `PC0` en `!PA1`, microsteps `16`, rotation_distance 40, endstop `!eboard:PA15`, pos_endstop `110`, max `125` min `-125`, homing_speed `50`, retract `10`@`25` |
-| `[stepper_y]` | step `PA3` dir `PA2` en `!PA6`, rotation `40`, endstop `!eboard:PB11`, pos_endstop `110`, max `125` min `-125`, homing_speed `50`, retract `10`@`25` |
-| `[stepper_z]` | step `PC4` dir `PA7` en `!PB1`, rotation `8`, endstop `PB15`, pos_endstop `220`, max `230` min `-10`, homing_speed `20`, retract `5`@`10` |
-| `[extruder]` (printer.cfg) | step `eboard:PB14` dir `!eboard:PB15` en `!eboard:PB12`, microsteps `16`, rotation_distance 4.7, `Generic 3950` @ `eboard:PA0`, heater `eboard:PA8`, min_extrude_temp `100`, PA `0.035`/`0.040`, max_extrude_only `1500`, max_cross_section `1000`; PID (SAVE_CONFIG) Kp 38.331 Ki 6.084 Kd 60.372 |
-| `[heater_bed]` (printer.cfg) | heater `PB9`, `Generic 3950` @ `PC3`, pullup `4700`, PID Kp 32.79 Ki 4.970 Kd 54.118, max_temp `130` |
-| `[tmc2209 stepper_x/y]` | uart `PC2`/`PA4`, run_current 0.9, sense `0.10`, interpolate True |
-| `[tmc2209 stepper_z]` | uart `PC5`, run 0.6 hold 0.6, sense `0.10` |
-| `[tmc2209 extruder]` (printer.cfg) | uart `eboard:PB10`, run 0.8 hold 0.8, sense `0.10` |
-| `[adxl345]` | cs `eboard:PA4`, software SPI sclk `eboard:PA5` mosi `eboard:PA7` miso `eboard:PA6`, axes_map `x,y,z`, rate 800 |
-| `[resonance_tester]` | accel_chip `adxl345`, freq `5..100`, probe_points `0,0,100` |
-| `[probe]` | pin `!PB4`, z_offset -0.25, speed `5`, samples `3`, average, tolerance `0.100`, retries `2` |
-| `[bed_mesh]` | speed `300`, horizontal_move_z `5`, move_check `8`, mesh `±105`, 5×5, pps 3×3, bicubic `0.2` |
-| `[printer]` | corexy, max_velocity `600`, max_accel `20000`, max_accel_to_decel 5000, max_z_velocity `25`, max_z_accel `500`, square_corner_velocity `25` |
-| loadcell/TVOC | `MAX31856 weightValue` (PD5 + sw-SPI PD6/7/8, gcode_id W); `MAX31865 tvocValue` (PD4 + sw-SPI PE3/4/5, gcode_id V) |
-| leveling | `level_h1/h2/h3` = `PG2/PG3/PG4`, `level_clear` = `PD10`, `check_level_pin` = `!PE0` |
-| misc | `servo my_servo` `PC9` (factory `initial_angle: 90`; forge-x/ZMod use 115), `idle_timeout 600`, `pause_resume recover_velocity 50`, fans: `heat_fan eboard:PB4`, `fanM106 eboard:PB5`, `chamber_fan PC6/PC7 hw_pwm`, `internal_fan PB8`, `external_fan PB6`, `fan_generic pcb_fan PB7` (factory; forge-x renames it `controller_fan driver_fan`); M106/M107/M900 macros |
+| `[mcu]` / `[mcu eboard]` | `/dev/ttyS5` / `/dev/ttyS1`, `230400`, `restart_method: command` |
+| `[stepper_x]` / `[stepper_y]` | X: step/dir/en `PC1`/`PC0`/`!PA1`, endstop `!eboard:PA15`; Y: step/dir/en `PA3`/`PA2`/`!PA6`, endstop `!eboard:PB11`; both: 16 µsteps, rot 40, `pos_endstop 110`, `min -125` `max 125`, `homing_speed 50`, retract `10@25` |
+| `[stepper_z]` | step/dir/en `PC4`/`PA7`/`!PB1`, rot 8, endstop `PB15`, `pos_endstop 220`, `min -10` `max 230`, `homing_speed 20`, retract `5@10` |
+| `[extruder]` (`printer.cfg`) | step `eboard:PB14`, dir `!eboard:PB15`, en `!eboard:PB12`, 16 µsteps, rot `4.7`, `Generic 3950` @ `eboard:PA0`, heater `eboard:PA8`, `min_extrude_temp 100`, PA `0.035`/`0.040`, `max_extrude_only 1500`, `max_cross_section 1000`, PID `38.331/6.084/60.372` |
+| `[heater_bed]` (`printer.cfg`) | heater `PB9`, `Generic 3950` @ `PC3`, pullup `4700`, PID `32.79/4.970/54.118`, `max_temp 130` |
+| `[tmc2209]` (`sense 0.10`) | X uart `PC2` / Y uart `PA4` (`run 0.9`, interp True); Z uart `PC5` (`0.6/0.6`); E uart `eboard:PB10` (`0.8/0.8`, `printer.cfg`) |
+| `[adxl345]` / `[resonance_tester]` | cs `eboard:PA4`, sw-SPI sclk `eboard:PA5`, mosi `eboard:PA7`, miso `eboard:PA6`, `x,y,z`, 800 Hz; freq `5..100`, `probe_points 0,0,100` |
+| `[probe]` / `[bed_mesh]` | `!PB4`, `z_offset -0.25`, speed 5, 3 samples avg, tol `0.100`, 2 retries; mesh `±105`, 5×5, pps 3×3, bicubic `0.2`, speed 300, `horizontal_move_z 5`, `move_check 8` |
+| `[printer]` | `corexy`, `max_velocity 600`, `max_accel 20000`, `max_accel_to_decel 5000`, `max_z_velocity 25`, `max_z_accel 500`, `square_corner_velocity 25` |
+| Loadcell / TVOC / Leveling | `MAX31856` `PD5` (sw-SPI sclk/mosi/miso `PD6`/`PD7`/`PD8`, `W`); `MAX31865` `PD4` (sw-SPI sclk/mosi/miso `PE3`/`PE4`/`PE5`, `V`); `level_h1..3` `PG2/3/4`, `level_clear PD10`, `check_level_pin !PE0` |
+| Misc | `servo my_servo PC9` (`initial_angle 90`; forge-x/ZMod use 115), `idle_timeout 600`, `pause_resume` `recover_velocity 50`; fans: `heat_fan eboard:PB4`, `fanM106 eboard:PB5`, `chamber_fan PC6/PC7` hw_pwm, `internal_fan PB8`, `external_fan PB6`, `fan_generic pcb_fan PB7` (forge-x: `controller_fan driver_fan`); `M106`/`M107`/`M900` macros |
 
----
+## 4. Parameter deltas: stock (v11), xblax (v13), ZMod (v11), ReForge
 
-## 5. Parameter differences: stock (v11), xblax (v13), ZMod (v11), ReForge
+MCUs, TMC2209s, ADXL345, resonance_tester, and X/Y/Z pins are identical across stock/xblax/ZMod:
 
-`[mcu]`, `[mcu eboard]`, all four `[tmc2209]`, `[adxl345]`, `[resonance_tester]`, and the
-X/Y/Z pin assignments are identical across stock / xblax / ZMod. The differences:
-
-| Parameter | Stock (v11) | xblax (v13) | ZMod (v11) | ReForge (current, post-strip) |
+| Parameter | Stock (v11) | xblax (v13) | ZMod (v11) | ReForge (post-strip) |
 |---|---|---|---|---|
-| X/Y position_max / min | 125 / −125 | 110.1 / −110 | 125 / −125 | 125 / −125 |
-| X/Y homing_speed | 50 | 25 | 50 | 50 |
-| Z homing_speed | 20 | 25 | 20 | 20 |
-| second_homing_speed | - | 2.5 | - | - |
-| extruder rotation_distance | 4.7 | 4.4 | 4.7 | 4.7 (tuning.cfg on the device sets 4.4) |
-| extruder PID (Kp/Ki/Kd) | 38.331/6.084/60.372 | 33.443/4.372/63.961 | 20.109/1.943/52.031 | 38.331/6.084/60.372 |
-| heater_bed PID (Kp/Ki/Kd) | 32.79/4.970/54.118 | 74.793/1.619/863.863 | 32.79/4.970/54.118 | 32.79/4.970/54.118 |
-| min_extrude_temp | 100 | default 170 | 100 | (inherits) |
+| X/Y max/min & homing | `125/−125`, `50` (Z `20`) | `110.1/−110`, `25` (Z `25`, 2nd `2.5`) | `125/−125`, `50` (Z `20`) | `125/−125`, `50` (Z `20`) |
+| Extruder rot / min_temp | `4.7` / `100` | `4.4` / `170` | `4.7` / `100` | `4.7` (`4.4` in `tuning.cfg`) / inherits |
+| Extruder / Bed PID | `38.331/6.084/60.372` / `32.79/4.970/54.118` | `33.443/4.372/63.961` / `74.793/1.619/863.863` | `20.109/1.943/52.031` / stock bed | stock |
 | `[printer]` cruise | `max_accel_to_decel 5000` | `minimum_cruise_ratio 0.5` | `max_accel_to_decel 5000` | `max_accel_to_decel 5000` |
-| probe samples | 3 (avg, tol) | 1 | 3 (avg, tol) | disabled |
-| bed_mesh horizontal_move_z / move_check | 5 / 8 | 1 / 5 | 5 / 8 | disabled |
-| input_shaper x/y | (SAVE_CONFIG 52.2/48.2 mzv) | mzv 52.5 / zv 50 | mzv 47.4 / mzv 46.2 | disabled |
-| loadcell / TVOC | MAX31856 / MAX31865 | flashforge_loadcell / flashforge_tvoc | MAX31856 / MAX31865 | stripped (was xblax-form) |
-| firmware_retraction | - | present (0.8/35) | - | present |
+| Probe / mesh / shaper | 3 samples / `5`/`8` / `52.2`/`48.2` mzv | 1 sample / `1`/`5` / `mzv 52.5`/`zv 50` | 3 samples / `5`/`8` / `47.4`/`46.2` mzv | disabled |
+| Loadcell/TVOC & retract | `MAX31856`/`MAX31865` / none | `flashforge_*` / `0.8`/`35` | `MAX31856`/`MAX31865` / none | stripped / present |
 
-ReForge's numeric values follow stock/ZMod (v11), but its load cell and TVOC
-sections used the xblax (v13) custom-module form. That mismatch forced the strips.
-The `[printer]` cruise spelling (`max_accel_to_decel` vs `minimum_cruise_ratio`) is the one
-config setting that depends purely on the Klipper version (see §6, 20240313).
+## 5. Klipper v0.11 → v0.13 config changes (`Config_Changes.md`; v0.11.0 = 2022-11-29, v0.12.0 = 2023-10-13, v0.13.0 = 2025-04-10)
 
----
+- `20230201`: `[bed_mesh]` drops `default` autoload (add `BED_MESH_PROFILE LOAD=default` in `START_PRINT`).
+- `20230525`: `SHAPER_CALIBRATE` applies immediately if `[input_shaper]` enabled.
+- `20240215`: `SET_EXTRUDER_STEP_DISTANCE`, `SYNC_STEPPER_TO_EXTRUDER`, `shared_heater` removed.
+- `20240313`: `max_accel_to_decel` deprecated → `minimum_cruise_ratio` (still accepted w/ warning in v0.13).
+- `20240415`: `[virtual_sdcard] on_error_gcode` defaults to `TURN_OFF_HEATERS`.
+- `20240912`: `[output_pin]` `maximum_mcu_duration`/`static_value` removed; `SET_PIN`/`SET_SERVO`/`SET_FAN_SPEED`/`M106`/`M107` collated (only the latest rapid update may apply).
+- `20241112`: `CHIPS=` (`TEST_RESONANCES`, `SHAPER_CALIBRATE`) requires full chip name. `20241203`: sweeping resonance test needs ±30 mm X/Y clearance (centered `0,0,100` is fine; restore old via `sweeping_period: 0`, `accel_per_hz: 75`). `20250131`: `SAVE_VARIABLE` needs lowercase `VARIABLE=`.
 
-## 6. Upstream Klipper changes from v0.11 to v0.13 that affect the config
+## 6. Recommendations for ReForge
 
-From `Klipper3d/klipper` `docs/Config_Changes.md` @ `v0.13.0` (v0.11.0 = 2022-11-29,
-v0.12.0 = 2023-10-13, v0.13.0 = 2025-04-10). AD5M-relevant entries:
-
-- 20230201: `[bed_mesh]` no longer auto-loads the `default` profile at startup; add
-  `BED_MESH_PROFILE LOAD=default` to `START_PRINT`.
-- 20230525: `SHAPER_CALIBRATE` applies shaper params immediately if `[input_shaper]` is
-  already enabled.
-- 20240215: `SET_EXTRUDER_STEP_DISTANCE` / `SYNC_STEPPER_TO_EXTRUDER` removed; extruder
-  `shared_heater` removed.
-- 20240313: `[printer] max_accel_to_decel` is deprecated; use `minimum_cruise_ratio`.
-  (This is the difference between stock/ZMod v11, `max_accel_to_decel:5000`, and xblax v13,
-  `minimum_cruise_ratio:0.5`. v0.13 still accepts the old key with a deprecation warning.)
-- 20240415: `[virtual_sdcard] on_error_gcode` now defaults to `TURN_OFF_HEATERS`.
-- 20240912: `[output_pin]` `maximum_mcu_duration`/`static_value` removed; `SET_PIN`/
-  `SET_SERVO`/`SET_FAN_SPEED`/`M106`/`M107` are now collated (only the latest rapid update
-  may apply).
-- 20241112: `CHIPS=` in `TEST_RESONANCES`/`SHAPER_CALIBRATE` needs the full chip name.
-- 20241203: the resonance test now makes slow sweeping moves; test point(s) need ±30 mm
-  X/Y clearance; restore old behavior with `sweeping_period: 0` + `accel_per_hz: 75` in
-  `[resonance_tester]`. (`probe_points: 0,0,100` is centered, so it's fine.)
-- 20250131: `SAVE_VARIABLE` requires lowercase `VARIABLE=` value.
-
-(Per-version printer.cfg for the AD5M is otherwise unchanged: ZMod ships one config for
-both v11 and v13, and only the MCU firmware and the host Klipper binary change.)
-
----
-
-## 7. Recommendations for ReForge
-
-- A. v11 path (lowest risk, no MCU flash): rebase `printer.base.cfg` on stock (`MAX31856`, `MAX31865`, `[adxl345]`, `[probe] pin:!PB4 z_offset:-0.25`, `level_h*`), pin host Klipper to v0.11 (proven on-unit: `shaper_freq_x 52.2 / y 48.2`), use `max_accel_to_decel: 5000`.
-- B. v13 path (upstream parity): flash both MCUs to v0.13 via IAP, run v0.13 host with `minimum_cruise_ratio: 0.5`, and keep the xblax-style automatic downgrade to stock on uninstall/dual-boot.
-- Switching between v11 and v13: do as ZMod does, with one config and a flag (like `klipper13=1`) that swaps MCU firmware, host Klipper, and the cruise parameter atomically.
+- **v11 path (lowest risk, no MCU flash):** rebase `printer.base.cfg` on stock (`MAX31856`, `MAX31865`, `[adxl345]`, `[probe] pin:!PB4 z_offset:-0.25`, `level_h*`), pin host Klipper v0.11 (`shaper_freq_x 52.2`/`y 48.2`), keep `max_accel_to_decel: 5000`.
+- **v13 path:** flash both MCUs via IAP, run v0.13 host with `minimum_cruise_ratio: 0.5`, keep xblax-style auto-downgrade on uninstall/dual-boot.
+- **Switching:** follow ZMod (single config + atomic flag like `klipper13=1` swapping MCU fw, host Klipper, and cruise key).

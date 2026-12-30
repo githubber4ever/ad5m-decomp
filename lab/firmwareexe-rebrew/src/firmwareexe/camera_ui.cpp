@@ -283,7 +283,7 @@ class QMainWindow : public QWidget {
 class OutputHttp {
 public:
     void clearStreamerClient();
-    void stopHttpServerPthread();
+    int stopHttpServerPthread();
 };
 
 class Config {

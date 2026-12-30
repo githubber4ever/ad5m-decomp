@@ -504,19 +504,21 @@ void AppClient::doRegSuccess() {
 std::string AppClient::getUserThumName() {
     AppRegInfo info;
     getAppRegInfo(info);
-    std::string userImage = info.s24;
+    std::string userImage;
+    userImage = info.s24;
     if (userImage.empty()) {
-        qDebug() << "../source/app/appClient.cpp" << __FUNCTION__ << "info.UserImage 为空";
+        qDebug() << __FUNCTION__ << "info.UserImage 为空";
         return "";
     }
     try {
-        QString fileName = QString::fromStdString(userImage).split("e").last();
+        QString fileName = QString::fromStdString(userImage);
+        fileName = fileName.split("/").last();
         qDebug() << "../source/app/appClient.cpp" << __FUNCTION__ << "最终头像名：" << fileName;
         return fileName.toStdString();
     } catch (...) {
         qDebug() << __FUNCTION__ << "错误：info.UserImage 已损坏！";
-        return "";
     }
+    return "";
 }
 
 // ADDRESS: FIRMWAREEXE 0x001ba664

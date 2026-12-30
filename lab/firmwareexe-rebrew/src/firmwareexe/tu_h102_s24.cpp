@@ -135,10 +135,7 @@ struct wifi_ap_t {
     std::string s_2;
 };
 
-static bool __attribute__((noinline)) isCountryKeyLine(const std::string &line)
-{
-    return line.find("country=") == 0;
-}
+bool isCountryKeyLine(const std::string &line);
 
 class Wifi : public QObject {
     Q_OBJECT
@@ -214,13 +211,13 @@ std::string WIFINAMESPACE::Wifi::getConfigCountry()
     }
     std::string line;
     while (std::getline(ifs, line)) {
-        if (!line.empty() && line[line.size() - 1] == '\r') {
+        if (!line.empty() && line.back() == '\r') {
             line.erase(line.size() - 1, 1);
         }
         if (isCountryKeyLine(line)) {
             size_t pos = line.find("country=");
             std::string val = line.substr(pos + 8);
-            while (!val.empty() && (val[val.size() - 1] == ' ' || val[val.size() - 1] == '\t')) {
+            while (!val.empty() && (val.back() == ' ' || val.back() == '\t')) {
                 val.erase(val.size() - 1, 1);
             }
             return val;

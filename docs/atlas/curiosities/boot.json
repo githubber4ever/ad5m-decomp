@@ -228,7 +228,7 @@
     "category": "odd",
     "machine": "linux-init",
     "text": "The stock root file system contains the file THIS_IS_NOT_YOUR_ROOT_FILESYSTEM. Buildroot puts it into its work folder to warn people not to ship that folder.",
-    "evidence": ["docs/board-notes/stock-rootfs-provenance.md:33"],
+    "evidence": ["docs/board-notes/stock-rootfs-provenance.md:17"],
     "basis": "doc"
   }
 ]

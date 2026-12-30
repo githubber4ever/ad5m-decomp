@@ -31,15 +31,15 @@ public:
     void setLabelText(QString msg);
 };
 
-class MainWindowMI : public QWidget {
+class MainWindow : public QWidget {
 public:
-    static MainWindowMI *instMainWindow;
+    static MainWindow *instMainWindow;
     uint8_t pad_14[0x1a9 - 0x14];
     bool m_bUsbExist; // +0x1a9
     QString getMainNetworkIp();
 };
 
-extern void *pthreadCopyLogs(void *);
+extern void *pthreadCopyLogfiles(void *);
 extern void *pthreadUploadLogs(void *);
 
 class MachineInfo : public QDialog {
@@ -55,8 +55,8 @@ public:
 // UNPROMOTED: 0x001a15a8
 // UNPROMOTED_SYMBOL: _ZN11MachineInfo18on_btnLogs_clickedEv
 void MachineInfo::on_btnLogs_clicked() {
-    if (!MainWindowMI::instMainWindow->m_bUsbExist) {
-        ConfirmDialog::instConfirmDialog = new ConfirmDialog(ICON_TYPE_1, tr("Please insert USB Disk !"), tr("Ok"), NULL);
+    if (!MainWindow::instMainWindow->m_bUsbExist) {
+        ConfirmDialog::instConfirmDialog = new ConfirmDialog{ICON_TYPE_1, tr("Please insert USB Disk !"), tr("Ok"), nullptr};
         ConfirmDialog::instConfirmDialog->show();
         return;
     }
@@ -72,14 +72,15 @@ void MachineInfo::on_btnLogs_clicked() {
     pthread_attr_t attr;
     pthread_attr_init(&attr);
     pthread_attr_setstacksize(&attr, 2 * 1024 * 1024);
-    int ret = pthread_create(&pid, &attr, pthreadCopyLogs, this);
+    int ret = pthread_create(&pid, &attr, pthreadCopyLogfiles, this);
     if (ret != 0) {
         qCritical() << "../source/UI/machineInfo.cpp" << __FUNCTION__ << "create pthread error";
     }
-    size_t stacksize = 0;
+    size_t stacksize;
     pthread_attr_getstacksize(&attr, &stacksize);
     pthread_attr_destroy(&attr);
     qDebug() << "../source/UI/machineInfo.cpp" << __FUNCTION__ << "pthread size: " << (unsigned int)stacksize;
+    pthread_detach(pid);
 }
 
 #include <QtCore/QTimer>
@@ -164,7 +165,7 @@ void GuiderLevelPrint::startTestShaper() {
 // UNPROMOTED: 0x001a0100
 // UNPROMOTED_SYMBOL: _ZN11MachineInfo20on_btnUpload_clickedEv
 void MachineInfo::on_btnUpload_clicked() {
-    if (MainWindowMI::instMainWindow->getMainNetworkIp().trimmed().isEmpty()) {
+    if (MainWindow::instMainWindow->getMainNetworkIp().trimmed().isEmpty()) {
         if (ConfirmDialog::instConfirmDialog != NULL) {
             ConfirmDialog::instConfirmDialog->setLabelText(ICON_TYPE_1, tr("Please connect to\nthe network"));
         } else {
@@ -193,4 +194,5 @@ void MachineInfo::on_btnUpload_clicked() {
     pthread_attr_getstacksize(&attr, &stacksize);
     pthread_attr_destroy(&attr);
     qDebug() << "../source/UI/machineInfo.cpp" << __func__ << "pthread size: " << (unsigned int)stacksize;
+    pthread_detach(pid);
 }

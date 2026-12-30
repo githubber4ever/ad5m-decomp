@@ -586,11 +586,22 @@ long long ShowCameraPicture::buildCopyTaskList() {
                 qCritical() << __func__ << 781 << "task count limit:" << 5000;
                 return -1;
             }
-            QString dstPath = dstDir + "/" + fi.fileName();
-            m_pairList.append(qMakePair(src, dstPath));
+            {
+                const QString prefix = dstDir + "/";
+                const QString name = fi.fileName();
+                QString dstPath = prefix;
+                dstPath.append(name);
+                m_pairList.append(qMakePair(src, dstPath));
+            }
             totalBytes += fi.size();
         } else {
-            QString subDstDir = dstDir + "/" + fi.fileName();
+            const QString subDstDir = [&] {
+                const QString prefix = dstDir + "/";
+                const QString name = fi.fileName();
+                QString path = prefix;
+                path.append(name);
+                return path;
+            }();
             if (!ffsdk::FileManager::exists(subDstDir.toStdString())) {
                 if (ffsdk::FileManager::mkdir(subDstDir.toStdString()) != 0) {
                     qCritical() << __func__ << 792 << "mkdir fail:" << subDstDir;
@@ -604,7 +615,8 @@ long long ShowCameraPicture::buildCopyTaskList() {
                 return -1;
             }
             for (size_t i = 0; i < children.size(); ++i) {
-                queue.append(qMakePair(QString().fromStdString(children[i].path), subDstDir));
+                const QString childPath = QString().fromStdString(children[i].path);
+                queue.append(qMakePair(childPath, subDstDir));
             }
         }
     }
@@ -1400,7 +1412,13 @@ void *pthreadCopyCameraImage(void *arg) {
         QString srcPath = tasks.at(i).first;
         QString targetPath = tasks.at(i).second;
         qDebug() << "ffsdk::FileManager::copy start targetPath:" << targetPath;
-        int ret = ffsdk::FileManager::copy(srcPath.toStdString(), targetPath.toStdString(), std::bind(CameraCopyProgressCB, std::placeholders::_1, std::placeholders::_2));
+        int ret;
+        {
+            const std::string source = srcPath.toStdString();
+            const std::string destination = targetPath.toStdString();
+            ret = ffsdk::FileManager::copy(source, destination,
+                std::bind(CameraCopyProgressCB, std::placeholders::_1, std::placeholders::_2));
+        }
         qDebug() << "ffsdk::FileManager::copy end";
         if (ret != 0) {
             qDebug() << "copy file fail, copy error";
@@ -1412,7 +1430,8 @@ void *pthreadCopyCameraImage(void *arg) {
         long long srcSize = QFileInfo(srcPath).size();
         long long dstSize = QFileInfo(targetPath).size();
         if (srcSize != dstSize) {
-            QFile(targetPath).remove();
+            QFile incompleteCopy(targetPath);
+            incompleteCopy.remove();
             sync();
             self->sig_copyFailed();
             qCritical() << __func__ << 902 << "size not same, src:" << srcSize << "dst:" << dstSize;
@@ -1424,12 +1443,13 @@ void *pthreadCopyCameraImage(void *arg) {
         if (srcFileMd5Str.isEmpty() || dstFileMd5Str.isEmpty()) {
             qCritical() << __func__ << 911 << "md5 read fail, retry once";
             sync();
-            srcFileMd5Str = calcFileMd5(srcPath);
-            dstFileMd5Str = calcFileMd5(targetPath);
+            calcFileMd5(srcPath).swap(srcFileMd5Str);
+            calcFileMd5(targetPath).swap(dstFileMd5Str);
         }
         qDebug() << __func__ << "srcFileMd5Str=" << srcFileMd5Str << "dstFileMd5Str=" << dstFileMd5Str;
         if (srcFileMd5Str.isEmpty() || dstFileMd5Str.isEmpty() || srcFileMd5Str != dstFileMd5Str) {
-            QFile(targetPath).remove();
+            QFile incompleteCopy(targetPath);
+            incompleteCopy.remove();
             sync();
             self->sig_copyFailed();
             if (srcFileMd5Str.isEmpty() || dstFileMd5Str.isEmpty()) {

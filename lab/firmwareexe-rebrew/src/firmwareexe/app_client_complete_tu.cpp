@@ -1,0 +1,1595 @@
+#include <QtCore/QBuffer>
+#include <QtCore/QDebug>
+#include <QtCore/QFile>
+#include <QtCore/QList>
+#include <QtCore/QObject>
+#include <QtCore/QRegExp>
+#include <QtCore/QString>
+#include <QtCore/QStringList>
+#include <QtGui/QDialog>
+#include <QtGui/QImage>
+#include <QtGui/QPixmap>
+
+#include <atomic>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <deque>
+#include <iostream>
+#include <mutex>
+#include <new>
+#include <pthread.h>
+#include <string>
+#include <unistd.h>
+#include <vector>
+
+namespace ffsdk {
+enum FileType { TYPE_NONE, TYPE_FILE, TYPE_DIR };
+
+struct FileInfo {
+    FileType type;
+    unsigned int size;
+    long mtime;
+    std::string name;
+    std::string user;
+};
+
+class FileManager {
+public:
+    static std::string fileName(const std::string &path);
+    static int entryList(std::vector<FileInfo> &files, const std::string &path,
+                         bool recursive, bool includeSpecial, bool sort,
+                         const std::string &pattern, const std::vector<std::string> &suffixes);
+};
+
+class Mutex {
+    pthread_mutex_t native_;
+public:
+    void lock();
+    void unlock();
+};
+
+class MutexLocker {
+    Mutex *m_;
+public:
+    explicit MutexLocker(Mutex *m) : m_(m) { m_->lock(); }
+    ~MutexLocker() { m_->unlock(); }
+    void unlock() { m_->unlock(); }
+};
+} // namespace ffsdk
+
+enum Machine_Status {
+    Machine_Status_Idle = 0,
+    Machine_Status_Busy = 1,
+    Machine_Status_Pause = 2,
+    Machine_Status_Pausing = 3,
+    Machine_Status_Canceling = 4,
+    Machine_Status_Printing = 5,
+    Machine_Status_Heating = 6,
+    Machine_Status_Printing7 = 7,
+    Machine_Status_Error = 8,
+    Machine_Status_Cancel = 9,
+    Machine_Status_CalibrateDoing = 10,
+    Machine_Status_Ready11 = 11,
+    Machine_Status_Ready12 = 12,
+    Machine_Status_Completed = 13,
+    Machine_Status_Downloading = 14,
+    Machine_Status_CloudSlicing = 15,
+    Machine_Status_Sending = 16,
+    Machine_Status_Unzipping = 17
+};
+
+class ErrorDialog {
+public:
+    static ErrorDialog *instErrorDialog;
+};
+
+class CloudTaskLoadingDialog : public QDialog {
+public:
+    static CloudTaskLoadingDialog *instCloudTaskLoadingDialog;
+};
+
+class MainWindow {
+public:
+    static MainWindow *instMainWindow;
+    Machine_Status getMainMachineStatus();
+    void setMainMachineStatus(Machine_Status status);
+    QString getErrorCode();
+    float getNozzleRightRealTemp();
+    float getNozzleRightTargetTemp();
+    float getBedRealTemp();
+    float getBedTargetTemp();
+    float getTvocValue();
+};
+
+struct EXCLUDE_OBJECT {
+    std::string name;
+    uint8_t pad_04[0x0c];
+    bool excluded;
+};
+
+class Print {
+    uint8_t pad00[0x110];
+public:
+    static Print *instPrint;
+    enum State { Playing = 2, Paused = 4 };
+    State m_printState;
+    uint8_t pad114[0x424 - 0x114];
+    QList<EXCLUDE_OBJECT> m_excludeObjects;
+};
+
+struct GcodeFileInfo {
+    int f00;           // +0x00 printingTime
+    int f04;           // +0x04 gcodeToolCnt
+    int f08;           // +0x08 useMatlStation
+    uint8_t pad0c[0x10];
+    float arr2[4];     // +0x1c..+0x2b (arr2[0] = filamentWeight)
+    float f2c;         // +0x2c totalFilamentWeight
+    QString s30;       // +0x30 fileName
+    QString s34;       // +0x34 materialColor
+    QString s38;       // +0x38 materialName
+};
+
+class PrintList {
+public:
+    static PrintList *getInstance();
+    bool getFileIfsEnable(QString fileName);
+    QString getFileSlotId(QString fileName);
+};
+
+namespace Json {
+enum ValueType {
+    nullValue = 0, intValue, uintValue, realValue, stringValue, booleanValue, arrayValue, objectValue
+};
+class Value {
+public:
+    alignas(double) uint8_t data[0x18];
+    Value(ValueType type = nullValue);
+    Value(int value);
+    Value(unsigned long long value);
+    Value(double value);
+    Value(bool value);
+    Value(const char *value);
+    Value(const std::string &value);
+    Value(const Value &other);
+    Value(Value &&other);
+    ~Value();
+    Value &append(Value &&value);
+    bool isNull() const;
+    bool isMember(const char *key) const;
+    bool isInt() const;
+    bool isString() const;
+    bool isObject() const;
+    bool isArray() const;
+    unsigned int size() const;
+    int asInt() const;
+    float asFloat() const;
+    std::string asString() const;
+    Value &operator=(const Value &other);
+    Value &operator=(Value &&other);
+    Value &operator[](const char *key);
+    Value &operator[](int index);
+};
+
+class Writer {
+public:
+    virtual ~Writer();
+};
+
+class FastWriter : public Writer {
+public:
+    FastWriter();
+    std::string write(const Value &root);
+private:
+    std::string document_;
+    bool yamlCompatibilityEnabled_;
+    bool dropNullPlaceholders_;
+    bool omitEndingLineFeed_;
+};
+
+class Reader {
+public:
+    struct ErrorInfo {
+        uint8_t token_[0x0c];
+        std::string message_;
+        uint8_t extra_[0x04];
+    };
+    struct Features {
+        bool allowComments_;
+        bool strictRoot_;
+        bool allowDroppedNullPlaceholders_;
+        bool allowNumericKeys_;
+    };
+    typedef std::deque<Value *> Nodes;
+    Nodes nodes_;
+    std::deque<ErrorInfo> errors_;
+    std::string document_;
+    const char *begin_;
+    const char *end_;
+    const char *current_;
+    const char *lastValueEnd_;
+    Value *lastValue_;
+    std::string commentsBefore_;
+    Features features_;
+    bool collectComments_;
+
+    Reader();
+    bool parse(const std::string &document, Value &root, bool collectComments = true);
+};
+} // namespace Json
+
+struct AppRegInfo {
+    std::string s00, s04, s08, s0c, s10, s14, s18, s1c, s20, s24;
+    int i28, i2c;
+    std::string s30, s34, s38, s3c, s40;
+    uint64_t u48;
+    std::string s50, s54, s58, s5c, s60, s64, s68, s6c, s70, s74, s78, s7c;
+    AppRegInfo() {}
+    AppRegInfo(const AppRegInfo &other);
+    ~AppRegInfo();
+};
+
+struct AppPrintingInfo {
+    std::string s0, s1, thumUrl, s3;
+    float u0;
+    int u1, u2, u3, u4, u5, u6;
+    float u7;
+    int u8, u9, u10, u11;
+    float u12, u13, u14;
+    std::string s4, s5;
+    AppPrintingInfo() {}
+    ~AppPrintingInfo();
+};
+
+struct AppPostStatus {
+    std::string s00, s04, s08, s0c, s10, s14, s18, s1c;
+    std::string s20, s24, s28, s2c, s30, s34, s38, s3c;
+    int i40, i44;
+    float i48;
+    int i4c, i50, i54, i58, i5c;
+    int i60, i64, i68, i6c, i70, i74, i78, i7c;
+    std::string s80, s84;
+    int i88;
+    float i8c;
+    std::string s90, s94, s98, s9c, sa0, sa4, sa8;
+    int iac;
+    AppPrintingInfo printingInfo;
+    bool b104, b105;
+    AppPostStatus() {}
+    ~AppPostStatus();
+};
+
+struct AppDownloadInfo {
+    std::string jobId;
+    std::string filepath;
+    std::string filename;
+    std::string thumbPath;
+    std::string digest;
+    bool printNow;
+    bool leveling;
+    AppDownloadInfo(const AppDownloadInfo &o)
+        : jobId(o.jobId), filepath(o.filepath), filename(o.filename),
+          thumbPath(o.thumbPath), digest(o.digest),
+          printNow(o.printNow), leveling(o.leveling) {}
+    ~AppDownloadInfo();
+};
+
+struct AppLocalIDInfo {
+    std::string token;
+    std::string thumb;
+    std::string sn;
+    std::string filename;
+    AppLocalIDInfo(const AppLocalIDInfo &o)
+        : token(o.token), thumb(o.thumb), sn(o.sn), filename(o.filename) {}
+    ~AppLocalIDInfo() {}
+};
+
+static_assert(sizeof(AppRegInfo) == 0x80, "AppRegInfo size");
+static_assert(sizeof(AppPrintingInfo) == 0x54, "AppPrintingInfo size");
+static_assert(sizeof(AppPostStatus) == 0x108, "AppPostStatus size");
+static_assert(sizeof(AppLocalIDInfo) == 0x10, "AppLocalIDInfo size");
+static_assert(sizeof(ffsdk::FileInfo) == 0x14, "FileInfo size");
+
+class Config {
+public:
+    std::string getExtruderTypeInfo();
+    std::string getUserName();
+    void setUserInfo(const std::string &userImage, const std::string &userName);
+    std::string getPrinterLanguage();
+    int getPrinterTotalTime();
+    bool getPowerStatus();
+    int getPowerDelayTime();
+    std::string getPrinterLocalName();
+    std::string getPolarCloudSerialNo();
+    std::string getFlashCloudRegCode();
+};
+
+class GetConfigFile {
+public:
+    Config *configFile();
+};
+
+GetConfigFile *getConfigFile();
+unsigned long long getDeviceCapability();
+QPixmap readFileGetPixmap(const QString &path, int width, int height, bool keepAspect);
+
+class MqttManager {
+public:
+    void sendTeamDataMsg(const std::string &message);
+};
+
+class HttpCmdManager {
+public:
+    void updateAuthToken(const std::string &token);
+};
+
+class GlobalDomainManager {
+public:
+    void setAccelerate(bool enable);
+};
+
+class AppNetworkManager {
+public:
+    int get(const std::string &url, const std::vector<std::string> &headers, std::string &response);
+    int post(const std::string &url, const std::vector<std::string> &headers,
+             const std::string &body, std::string &response);
+    int download(const std::string &url, const std::string &savePath,
+                 int (*progressCallback)(void *, double, double, double, double), void *context);
+};
+
+class SerialObject;
+
+void *downloadUserInfoThread(void *arg);
+void *appDownloadFileThread(void *argument);
+void *appLocalIDThread(void *arg);
+int appDownloadProgress(void *context, double, double, double, double);
+
+class AppClient : public QObject {
+    friend void *downloadUserInfoThread(void *arg);
+    friend void *appDownloadFileThread(void *argument);
+    friend void *appLocalIDThread(void *arg);
+    uint8_t pad08[0x198 - sizeof(QObject)];
+    AppDownloadInfo m_downloadInfo;     // +0x198
+    uint8_t pad1b0[0x218 - 0x1b0];
+    AppLocalIDInfo m_localIdInfo;       // +0x218
+    std::string m_ossAccessKeySecret;   // +0x228
+    std::string m_ossAccessKeyId;       // +0x22c
+    std::string m_ossBucket;            // +0x230
+    std::string m_ossEndpoint;          // +0x234
+    uint8_t pad238[0x26a - 0x238];
+    bool m_isDownloading;               // +0x26a
+    uint8_t pad26b[0x26d - 0x26b];
+    std::atomic<bool> m_needRebind;     // +0x26d
+    uint8_t pad26e[0x298 - 0x26e];
+    MqttManager *m_mqttManager;         // +0x298
+    HttpCmdManager *m_httpCmdMgr;       // +0x29c
+    uint8_t pad2a0[0x2c8 - 0x2a0];
+    std::string m_strUploadStatus;      // +0x2c8
+    std::string m_previousStatus;       // +0x2cc
+    uint8_t pad2d0[0x2d4 - 0x2d0];
+    int m_downloadProgress;             // +0x2d4
+    int m_downloadState;                // +0x2d8
+    uint8_t pad2dc[0x2fc - 0x2dc];
+    GlobalDomainManager *m_domainMgr;   // +0x2fc
+    uint8_t pad300[0x34c - 0x300];
+    ffsdk::Mutex m_statusMutex;         // +0x34c
+    ffsdk::Mutex m_newJobMutex;         // +0x364
+    SerialObject *m_serial;             // +0x37c
+    uint8_t pad380[0x3f4 - 0x380];
+    AppNetworkManager *m_netMgr;        // +0x3f4
+    uint8_t pad3f8[0x424 - 0x3f8];
+    std::string m_storageUrl;           // +0x424
+    uint8_t pad428[0x440 - 0x428];
+    bool m_connected;                   // +0x440
+
+public:
+    void getAppRegInfo(AppRegInfo &info);
+    int setAppRegInfo(AppRegInfo &info);
+    void getAppPostStatus(AppPostStatus &status);
+    void setAppPostStatus(AppPostStatus &status);
+    void getPrintingInfo(AppPrintingInfo &info);
+    void setPrintingInfo(AppPrintingInfo &info);
+    void setJobID(std::string id);
+    std::string getBaseUrl();
+    std::string timeToString(long time);
+    std::string getIpAddress();
+    std::string getStreamAddress();
+    std::string getHlsStreamAddress();
+    std::string getLightStatus();
+    std::string getInternalStatus();
+    std::string getExternalStatus();
+    float getCumulativeFilament();
+    float getDiskFree();
+    int printerInfoTojson(const AppPostStatus &status, std::string &output);
+    void startPrintFile(QString path, bool printNow, bool leveling);
+    void reportJobDownload(const std::string &id, const std::string &status,
+                           int percentage, const std::string &error);
+    void emitCloudDownloadProgressShow(QString title, QString message);
+    void emitCloudDownloadErrorDialogShow(QString title, QString message);
+    void emitRegisterSuccess();
+    void sig_cloudDownloadProgressClose();
+    void sig_DownloadUserFail();
+    void sig_DownloadUserSuccess();
+
+    std::string getStatusString();
+    Json::Value getGcodeDetail(GcodeFileInfo info);
+    bool checkNeedUploadStatus(std::string status);
+    std::string getUserThumName();
+    int reportPrintJobReturn(const std::string &jobId, const std::string &result,
+                             const std::string &errorCode);
+    int appExistOut();
+    int appRegisterPrinter();
+    int getUserInfo();
+    int refreshAuthToken();
+    int postWithTokenRetry(const std::string &url, const std::string &body,
+                           std::string &rsp, int &code);
+    bool doUploadStatus(std::string status);
+    int doNewjob(std::string id, std::string filepath, std::string filename,
+                 std::string thumbPath, std::string digest, bool printNow, bool leveling);
+    int appStartPostStatus();
+    int ossInfo();
+    Json::Value getGcodeListDetail(GcodeFileInfo info, std::string storageUrl,
+                                   std::string storageKey);
+    void doLocalFileUpdate();
+};
+
+static const QString ICON_PATH = ":/res/icon/";
+
+// Draft for 0x001b1fe8 (_ZN9AppClient15getStatusStringEv)
+std::string AppClient::getStatusString()
+{
+    if (ErrorDialog::instErrorDialog) {
+        return std::string("error");
+    }
+    std::string status;
+    switch (MainWindow::instMainWindow->getMainMachineStatus()) {
+    case Machine_Status_Printing:
+    case Machine_Status_Printing7:
+        status = "printing";
+        break;
+    case Machine_Status_Idle:
+        status = "ready";
+        break;
+    case Machine_Status_Heating:
+        status = "heating";
+        break;
+    case Machine_Status_Sending:
+        status = "sending";
+        break;
+    case Machine_Status_Error:
+        status = "error";
+        break;
+    case Machine_Status_Cancel:
+        status = "cancel";
+        break;
+    case Machine_Status_CalibrateDoing:
+        status = "calibrate_doing";
+        break;
+    case Machine_Status_Completed:
+        status = "completed";
+        break;
+    case Machine_Status_Pausing:
+        status = "pausing";
+        break;
+    case Machine_Status_Canceling:
+        status = "canceling";
+        break;
+    case Machine_Status_Pause:
+        status = "pause";
+        break;
+    case Machine_Status_Downloading:
+        status = "downloading";
+        break;
+    case Machine_Status_CloudSlicing:
+        status = "cloud_slicing";
+        break;
+    case Machine_Status_Unzipping:
+        status = "unzipping";
+        break;
+    case Machine_Status_Busy:
+        status = "busy";
+        break;
+    default:
+        status = "ready";
+        break;
+    }
+    return status;
+}
+
+// CTX-copy of 0x001b2cbc (original in app_client_get_gcode_detail.cpp)
+Json::Value AppClient::getGcodeDetail(GcodeFileInfo info)
+{
+    Json::Value detail(Json::nullValue);
+    detail["name"] = ffsdk::FileManager::fileName(info.s30.toStdString());
+    detail["printingTime"] = info.f00;
+    detail["totalFilamentWeight"] = static_cast<double>(info.f2c);
+    Json::Value datas;
+    datas = Json::Value(Json::arrayValue);
+    bool ifs = PrintList::getInstance()->getFileIfsEnable(info.s30);
+    detail["useMatlStation"] = (info.f04 > 0 && ifs);
+    detail["gcodeToolCnt"] = info.f04;
+    Json::Value item(Json::nullValue);
+    QString slotIds = PrintList::getInstance()->getFileSlotId(info.s30);
+    for (int i = 0; i < 1; ++i) {
+        if (info.f08 & (1 << i)) {
+            std::string color = info.s34.section(QRegExp(";"), 0, 0, QString::SectionSkipEmpty).trimmed().toStdString();
+            std::string mat = info.s38.section(QRegExp(";"), 0, 0, QString::SectionSkipEmpty).trimmed().toStdString();
+            QString slot = slotIds.section(QRegExp(";"), 0, 0, QString::SectionSkipEmpty).trimmed();
+            item["toolID"] = 0;
+            item["slotID"] = slot.toInt();
+            item["materialName"] = mat;
+            item["materialColor"] = color;
+            item["filamentWeight"] = static_cast<double>(info.arr2[0]);
+            datas[i] = item;
+        }
+    }
+    detail["gcodeToolDatas"] = datas;
+    detail["storageUrl"] = m_storageUrl;
+    return detail;
+}
+
+// Draft for 0x001b3254 (_ZN9AppClient21checkNeedUploadStatusESs)
+bool AppClient::checkNeedUploadStatus(std::string status)
+{
+    if (m_strUploadStatus.empty()) {
+        m_strUploadStatus = status;
+        return true;
+    }
+    if (m_strUploadStatus == status) {
+        return false;
+    }
+
+    Json::Reader oldReader;
+    Json::Value oldStatus;
+    if (!oldReader.parse(m_strUploadStatus, oldStatus)) {
+        m_strUploadStatus = status;
+        return false;
+    }
+
+    Json::Reader newReader;
+    Json::Value newStatus;
+    if (!newReader.parse(status, newStatus)) {
+        return false;
+    }
+
+    m_strUploadStatus = status;
+    if (!oldStatus.isMember("payload") || !newStatus.isMember("payload")) {
+        return false;
+    }
+
+    if (oldStatus["payload"]["data"]["printerName"].asString() != newStatus["payload"]["data"]["printerName"].asString()) {
+        return true;
+    }
+    if (oldStatus["payload"]["data"]["deviceID"].asString() != newStatus["payload"]["data"]["deviceID"].asString()) {
+        return true;
+    }
+    if (oldStatus["payload"]["data"]["status"].asString() != newStatus["payload"]["data"]["status"].asString()) {
+        return true;
+    }
+    if (oldStatus["payload"]["data"]["nozzleModel"].asString() != newStatus["payload"]["data"]["nozzleModel"].asString()) {
+        return true;
+    }
+    if (oldStatus["payload"]["data"]["jobID"].asString() != newStatus["payload"]["data"]["jobID"].asString()) {
+        return true;
+    }
+    if (oldStatus["payload"]["data"]["location"].asString() != newStatus["payload"]["data"]["location"].asString()) {
+        return true;
+    }
+    if (oldStatus["payload"]["data"]["errorCode"].asString() != newStatus["payload"]["data"]["errorCode"].asString()) {
+        return true;
+    }
+    if (oldStatus["payload"]["data"]["language"].asString() != newStatus["payload"]["data"]["language"].asString()) {
+        return true;
+    }
+    if (oldStatus["payload"]["data"]["modelWeight"].asFloat() != newStatus["payload"]["data"]["modelWeight"].asFloat()) {
+        return true;
+    }
+    if (oldStatus["payload"]["data"]["rightFilamentType"].asString() != newStatus["payload"]["data"]["rightFilamentType"].asString()) {
+        return true;
+    }
+    if (oldStatus["payload"]["data"]["LeftFilamentType"].asString() != newStatus["payload"]["data"]["LeftFilamentType"].asString()) {
+        return true;
+    }
+    if (oldStatus["payload"]["data"]["delayClose"].asString() != newStatus["payload"]["data"]["delayClose"].asString()) {
+        return true;
+    }
+    const int oldTime = oldStatus["payload"]["data"]["delayTime"].asInt();
+    return oldTime != newStatus["payload"]["data"]["delayTime"].asInt();
+}
+
+// CTX-copy of 0x001b76a4 (original in app_client_get_user_thum_name.cpp)
+std::string AppClient::getUserThumName()
+{
+    AppRegInfo info;
+    getAppRegInfo(info);
+    std::string img;
+    try {
+        img = info.s24;
+    } catch (...) {
+        qDebug() << __func__ << "错误：info.UserImage 已损坏！";
+        return "";
+    }
+
+    if (img.empty()) {
+        qDebug() << __func__ << "info.UserImage 为空";
+        return "";
+    }
+
+    QString url = QString::fromStdString(img);
+    url = url.split("/").last();
+    qDebug() << "../source/app/appClient.cpp" << __func__ << "最终头像名：" << url;
+    return url.toStdString();
+}
+
+// CTX-copy of 0x001b7d34 (original in app_download_user_info.cpp)
+void *downloadUserInfoThread(void *arg)
+{
+    qDebug() << "../source/app/appClient.cpp" << __func__ << "start";
+    AppClient *client = static_cast<AppClient *>(arg);
+    AppRegInfo info;
+    client->getAppRegInfo(info);
+    QString fileName = QString().fromStdString(info.s24);
+    fileName = fileName.split("/").last();
+    if (fileName.isEmpty()) {
+        client->sig_DownloadUserFail();
+        qDebug() << "../source/app/appClient.cpp" << __func__ << " fail";
+        return nullptr;
+    }
+    std::string savePath = QString("/root/").toStdString() + fileName.toStdString();
+    std::string tmpPath = savePath + ".tmp";
+    int ret = client->m_netMgr->download(info.s24, tmpPath, nullptr, client);
+    if (ret < 0 || std::rename(tmpPath.c_str(), savePath.c_str()) != 0) {
+        std::string cmd = "rm -f " + tmpPath;
+        std::system(cmd.c_str());
+        client->sig_DownloadUserFail();
+        qDebug() << __func__ << 1232 << " fail, ret: " << ret;
+    } else {
+        client->sig_DownloadUserSuccess();
+        qDebug() << "../source/app/appClient.cpp" << __func__ << " success";
+    }
+    return nullptr;
+}
+
+// CTX-copy of 0x001b8798 (original in appclient_report_print_job.cpp)
+int AppClient::reportPrintJobReturn(const std::string &jobId, const std::string &result,
+                                    const std::string &errorCode)
+{
+    AppPostStatus status;
+    getAppPostStatus(status);
+    Json::Value data;
+    data["jobId"] = jobId;
+    data["deviceId"] = status.s04;
+    data["result"] = result;
+    data["errorCode"] = errorCode;
+    Json::FastWriter writer;
+    const std::string body = writer.write(data);
+
+    std::vector<std::string> headers;
+    headers.emplace_back(std::string("Content-Type: application/json"));
+    headers.emplace_back("authToken: " + status.s14);
+    std::string response;
+    const std::string url = getBaseUrl() + "/api/v3/model/orca_job/device/print_job_return";
+
+    qDebug() << __func__ << "url: " << QString().fromStdString(url);
+    qDebug() << __func__ << "data: " << QString().fromStdString(body);
+    const int postResult = m_netMgr->post(url, headers, body, response);
+    qDebug() << __func__ << "rsp: " << QString().fromStdString(response);
+
+    if (postResult != 0) {
+        qDebug() << __func__ << "report print job return failed";
+        return -1;
+    }
+    if (QString().fromStdString(response).contains("page not found") || response.empty())
+        return -1;
+
+    Json::Reader reader;
+    if (!reader.parse(response, data)) {
+        return -1;
+    }
+    if (data.isMember("code") && data["code"].isInt()) {
+        if (data["code"].asInt() == 0)
+            return 0;
+        if (data.isMember("msg") && data["msg"].isString()) {
+            const std::string message = data["msg"].asString();
+            qDebug() << __func__ << "error message: " << QString().fromStdString(message);
+        }
+        return -1;
+    }
+    return 0;
+}
+
+// ADDRESS: FIRMWAREEXE 0x001b91ec
+// SYMBOL: _ZN9AppClient11appExistOutEv
+int AppClient::appExistOut()
+{
+    AppPostStatus status;
+    getAppPostStatus(status);
+    Json::Value root(Json::nullValue);
+    root["deviceID"] = status.s04;
+    Json::FastWriter writer;
+    std::string body = writer.write(root);
+    std::vector<std::string> headers;
+    headers.emplace_back(std::string("Content-Type: application/json"));
+    headers.emplace_back("authToken: " + status.s14);
+    std::string rsp;
+    std::string url = getBaseUrl() + "/api/v2/external/truck/firmware/unregister";
+    qDebug() << "../source/app/appClient.cpp" << __FUNCTION__ << "unregister url: " << QString().fromStdString(url);
+    for (const auto &header : headers) {
+        std::cout << "  " << header << std::endl;
+    }
+    int ret = m_netMgr->post(url, headers, body, rsp);
+    qDebug() << __FUNCTION__ << "unregister rsp: " << QString().fromStdString(rsp);
+    if (ret != 0) {
+        qDebug() << __FUNCTION__ << "app register printer failed";
+        return -1;
+    }
+    if (QString().fromStdString(rsp).contains("page not found") || rsp.empty()) {
+        return -1;
+    }
+    Json::Reader reader;
+    if (!reader.parse(rsp, root))
+        return -1;
+    if (root.isMember("code") && root["code"].isInt()) {
+        if (root["code"].asInt() == 0)
+            return 0;
+        if (root.isMember("msg") && root["msg"].isString()) {
+            std::string msg = root["msg"].asString();
+        }
+    }
+    return -1;
+}
+
+// CTX-copy of 0x001baf18 (original in app_client_register_printer.cpp)
+int AppClient::appRegisterPrinter()
+{
+    AppRegInfo info;
+    getAppRegInfo(info);
+    if (info.s08.empty() || info.s0c.empty() || info.s10.empty() ||
+        info.s30.empty() || info.s18.empty() || info.s1c.empty() || info.s04.empty()) {
+        qDebug() << __func__ << "invalid printer info";
+        return -1;
+    }
+
+    Json::Value root;
+    root["printerName"] = info.s04;
+    root["vid"] = info.s08;
+    root["pid"] = info.s0c;
+    root["sn"] = info.s10;
+    root["mac"] = info.s14;
+    root["printerType"] = info.s18;
+    root["measure"] = info.s1c;
+    root["version"] = info.s30;
+    root["nozzleModel"] = getConfigFile()->configFile()->getExtruderTypeInfo();
+    root["capabilities"]["supportHttpCallback"] = true;
+    root["capability"] = getDeviceCapability();
+
+    Json::FastWriter writer;
+    std::string body = writer.write(root);
+    std::vector<std::string> headers;
+    headers.emplace_back(std::string("Content-Type: application/json"));
+    std::string rsp;
+    std::string url = getBaseUrl() + "/api/v2/external/truck/firmware/register";
+    qDebug() << __func__ << "url: " << QString().fromStdString(url);
+    int ret = m_netMgr->post(url, headers, body, rsp);
+    qDebug() << __func__ << "register rsp: " << QString().fromStdString(rsp);
+    if (ret != 0) {
+        qDebug() << __func__ << "app register printer failed";
+        return -1;
+    }
+    if (QString().fromStdString(rsp).contains("page not found") || rsp.empty()) {
+        return -1;
+    }
+
+    Json::Reader reader;
+    if (!reader.parse(rsp, root, true)) {
+        return -1;
+    }
+    if (root.isMember("code") && root["code"].isInt()) {
+        int code = root["code"].asInt();
+        if (code != 0) {
+            if (code == 110003) {
+                if (!getConfigFile()->configFile()->getUserName().empty()) {
+                    getConfigFile()->configFile()->setUserInfo("", "");
+                }
+                m_needRebind.store(true);
+                if (m_domainMgr) {
+                    m_domainMgr->setAccelerate(true);
+                }
+            }
+            if (root.isMember("msg") && root["msg"].isString()) {
+                std::string msg = root["msg"].asString();
+            }
+            return -1;
+        }
+    }
+
+    Json::Value data;
+    if (root.isMember("data") && root["data"].isObject()) {
+        data = root["data"];
+    }
+    if (data.isMember("authToken") && data["authToken"].isString())
+        info.s34 = data["authToken"].asString();
+    if (data.isMember("printerName") && data["printerName"].isString())
+        info.s04 = data["printerName"].asString();
+    if (data.isMember("mac") && data["mac"].isString())
+        info.s14 = data["mac"].asString();
+    if (data.isMember("sn") && data["sn"].isString())
+        info.s10 = data["sn"].asString();
+    if (data.isMember("deviceId") && data["deviceId"].isString())
+        info.s38 = data["deviceId"].asString();
+    if (data.isMember("userName") && data["userName"].isString())
+        info.s20 = data["userName"].asString();
+    if (data.isMember("userImage") && data["userImage"].isString())
+        info.s24 = data["userImage"].asString();
+    if (data.isMember("server") && data["server"].isString())
+        info.s60 = data["server"].asString();
+    if (data.isMember("mqttPassword") && data["mqttPassword"].isString())
+        info.s64 = data["mqttPassword"].asString();
+    if (data.isMember("mqttName") && data["mqttName"].isString())
+        info.s68 = data["mqttName"].asString();
+    if (data.isMember("gTopic") && data["gTopic"].isString())
+        info.s6c = data["gTopic"].asString();
+    if (data.isMember("pTopic") && data["pTopic"].isString())
+        info.s70 = data["pTopic"].asString();
+    if (data.isMember("commonTopics") && data["commonTopics"].isArray()) {
+        Json::Value topics = data["commonTopics"];
+        for (unsigned int i = 0; i < topics.size(); ++i) {
+            if (topics[i].isString()) {
+                if (i == 0)
+                    info.s78 = topics[i].asString();
+                else
+                    info.s7c = topics[i].asString();
+            }
+        }
+    }
+
+    getConfigFile()->configFile()->setUserInfo(info.s24, info.s20);
+    if (!info.s60.empty() && !info.s10.empty() && !info.s64.empty() &&
+        !info.s68.empty() && !info.s6c.empty()) {
+        setAppRegInfo(info);
+        if (m_httpCmdMgr)
+            m_httpCmdMgr->updateAuthToken(info.s34);
+        emitRegisterSuccess();
+        return 0;
+    }
+    return -1;
+}
+
+// CTX-copy of 0x001bbebc (original in app_client_get_user_info.cpp)
+int AppClient::getUserInfo()
+{
+    AppRegInfo info;
+    getAppRegInfo(info);
+    if (info.s08.empty() || info.s0c.empty() || info.s10.empty() ||
+        info.s30.empty() || info.s18.empty()) {
+        qDebug() << __func__ << "invalid printer info";
+        return -1;
+    }
+
+    Json::Value root;
+    root["printerName"] = info.s04;
+    root["vid"] = info.s08;
+    root["pid"] = info.s0c;
+    root["sn"] = info.s10;
+    root["mac"] = info.s14;
+    root["printerType"] = info.s18;
+    root["measure"] = info.s1c;
+    root["version"] = info.s30;
+    root["nozzleModel"] = getConfigFile()->configFile()->getExtruderTypeInfo();
+    root["capabilities"]["supportHttpCallback"] = true;
+    root["capability"] = getDeviceCapability();
+
+    Json::FastWriter writer;
+    const std::string body = writer.write(root);
+    std::vector<std::string> headers;
+    headers.emplace_back(std::string("Content-Type: application/json"));
+    std::string response;
+    const std::string url = getBaseUrl() + "/api/v2/external/truck/firmware/register";
+    qDebug() << __func__ << "url: " << QString().fromStdString(url);
+    const int postRet = m_netMgr->post(url, headers, body, response);
+    qDebug() << __func__ << "register rsp: " << QString().fromStdString(response);
+    if (postRet != 0) {
+        qDebug() << __func__ << "app register printer failed";
+        return -1;
+    }
+
+    if (QString().fromStdString(response).contains("page not found") || response.empty())
+        return -1;
+
+    Json::Reader reader;
+    if (!reader.parse(response, root, true))
+        return -1;
+    int ret = -1;
+    if (root.isMember("code") && root["code"].isInt()) {
+        const int code = root["code"].asInt();
+        if (code != 0) {
+            if (code == 110003 && !getConfigFile()->configFile()->getUserName().empty()) {
+                getConfigFile()->configFile()->setUserInfo("", "");
+                return -2;
+            }
+            return -1;
+        }
+    }
+
+    Json::Value data;
+    if (root.isMember("data") && root["data"].isObject())
+        data = root["data"];
+    if (data.isMember("authToken") && data["authToken"].isString())
+        info.s34 = data["authToken"].asString();
+    if (data.isMember("printerName") && data["printerName"].isString())
+        info.s04 = data["printerName"].asString();
+    if (data.isMember("mac") && data["mac"].isString())
+        info.s14 = data["mac"].asString();
+    if (data.isMember("sn") && data["sn"].isString())
+        info.s10 = data["sn"].asString();
+    if (data.isMember("deviceId") && data["deviceId"].isString())
+        info.s38 = data["deviceId"].asString();
+    if (data.isMember("userName") && data["userName"].isString())
+        info.s20 = data["userName"].asString();
+    if (data.isMember("userImage") && data["userImage"].isString())
+        info.s24 = data["userImage"].asString();
+    if (data.isMember("server") && data["server"].isString())
+        info.s60 = data["server"].asString();
+    if (data.isMember("mqttPassword") && data["mqttPassword"].isString())
+        info.s64 = data["mqttPassword"].asString();
+    if (data.isMember("mqttName") && data["mqttName"].isString())
+        info.s68 = data["mqttName"].asString();
+    if (data.isMember("gTopic") && data["gTopic"].isString())
+        info.s6c = data["gTopic"].asString();
+    if (data.isMember("pTopic") && data["pTopic"].isString())
+        info.s70 = data["pTopic"].asString();
+    if (data.isMember("commonTopics") && data["commonTopics"].isArray()) {
+        Json::Value topics = data["commonTopics"];
+        for (unsigned int i = 0; i < topics.size(); ++i) {
+            if (topics[static_cast<int>(i)].isString()) {
+                if (i == 0)
+                    info.s78 = topics[static_cast<int>(i)].asString();
+                else
+                    info.s7c = topics[static_cast<int>(i)].asString();
+            }
+        }
+    }
+    getConfigFile()->configFile()->setUserInfo(info.s24, info.s20);
+    setAppRegInfo(info);
+    if (m_httpCmdMgr != nullptr)
+        m_httpCmdMgr->updateAuthToken(info.s34);
+    return ret;
+}
+
+// CTX-copy of 0x001bcccc (original in app_client_refresh_token.cpp)
+int AppClient::refreshAuthToken()
+{
+    AppRegInfo info;
+    getAppRegInfo(info);
+    if (info.s08.empty() || info.s0c.empty() || info.s10.empty() ||
+        info.s30.empty() || info.s18.empty()) {
+        qDebug() << __func__ << 846 << "invalid printer info";
+        return -1;
+    }
+
+    Json::Value root;
+    root["printerName"] = info.s04;
+    root["vid"] = info.s08;
+    root["pid"] = info.s0c;
+    root["sn"] = info.s10;
+    root["mac"] = info.s14;
+    root["printerType"] = info.s18;
+    root["measure"] = info.s1c;
+    root["version"] = info.s30;
+    root["nozzleModel"] = getConfigFile()->configFile()->getExtruderTypeInfo();
+    root["capability"] = getDeviceCapability();
+
+    Json::FastWriter writer;
+    const std::string body = writer.write(root);
+    std::vector<std::string> headers;
+    headers.emplace_back(std::string("Content-Type: application/json"));
+    std::string response;
+    const std::string url = getBaseUrl() + "/api/v2/external/truck/firmware/register";
+    const int postRet = m_netMgr->post(url, headers, body, response);
+    if (postRet != 0 || response.empty() ||
+        QString::fromStdString(response).indexOf("page not found") != -1) {
+        qWarning() << __func__ << 872 << "refresh token network error, ret=" << postRet;
+        return -1;
+    }
+
+    Json::Reader reader;
+    Json::Value rsp;
+    if (!reader.parse(response, rsp, true)) {
+        qWarning() << __func__ << 879 << "refresh token rsp not json";
+        return -1;
+    }
+
+    if (rsp.isMember("code") && rsp["code"].isInt() && __builtin_expect(rsp["code"].asInt() != 0, 1)) {
+        qWarning() << __func__ << 883 << "refresh token failed, code=" << rsp["code"].asInt();
+        return -1;
+    }
+
+    if (!rsp.isMember("data") || !rsp["data"].isObject()) {
+        qWarning() << __func__ << 887 << "refresh token rsp has no data";
+        return -1;
+    }
+
+    Json::Value data = rsp["data"];
+    if (!data.isMember("authToken") || !data["authToken"].isString() ||
+        data["authToken"].asString().empty()) {
+        qWarning() << __func__ << 893 << "refresh token rsp has no valid authToken";
+        return -1;
+    }
+
+    AppRegInfo updated;
+    getAppRegInfo(updated);
+    updated.s34 = data["authToken"].asString();
+    setAppRegInfo(updated);
+    qDebug() << __func__ << 902 << "auth token refreshed";
+    return 0;
+}
+
+// Draft for 0x001bd4d0 (_ZN9AppClient18postWithTokenRetryERKSsS1_RSsRi)
+int AppClient::postWithTokenRetry(const std::string &url, const std::string &body,
+                                  std::string &rsp, int &code)
+{
+    code = -1;
+    for (int attempt = 0; attempt < 2; ++attempt) {
+        AppRegInfo info;
+        getAppRegInfo(info);
+
+        std::vector<std::string> headers;
+        headers.emplace_back(std::string("Content-Type: application/json"));
+        headers.emplace_back("authToken: " + info.s34);
+
+        rsp.clear();
+        const int ret = m_netMgr->post(url, headers, body, rsp);
+        if (ret != 0)
+            return ret;
+        if (rsp.empty())
+            return -1;
+
+        Json::Reader reader;
+        Json::Value root;
+        if (__builtin_expect(reader.parse(rsp, root, true), 1)) {
+            if (root.isMember("code") && root["code"].isInt())
+                code = root["code"].asInt();
+            if (code != 110001 || attempt != 0)
+                return 0;
+            qWarning() << __func__ << 941 << "device token invalid, try refresh token";
+            if (refreshAuthToken() == 0)
+                continue;
+        }
+        return 0;
+    }
+    return 0;
+}
+
+// CTX-copy of 0x001bda0c (original in app_client_do_upload_status.cpp)
+bool AppClient::doUploadStatus(std::string status)
+{
+    std::vector<std::string> headers;
+    headers.emplace_back(std::string("Content-Type: application/json"));
+    std::string response;
+    const std::string url = getBaseUrl() + "/api/v2/external/truck/firmware/device/status/upload";
+    const int ret = m_netMgr->post(url, headers, status, response);
+    qDebug() << __func__ << "rsp: " << QString().fromStdString(response);
+    if (ret != 0)
+        return false;
+
+    if (QString().fromStdString(response).contains("page not found") || response.empty())
+        return false;
+
+    Json::Reader reader;
+    Json::Value root;
+    if (reader.parse(response, root, true)) {
+        if (root.isMember("code") && root["code"].isInt()) {
+            if (root["code"].asInt() != 0) {
+                if (root.isMember("msg") && root["msg"].isString()) {
+                    const std::string msg = root["msg"].asString();
+                }
+                return false;
+            }
+        }
+        return true;
+    }
+    return false;
+}
+
+static bool isJobFileName(const std::string &name)
+{
+    return !name.empty() && name != "." && name != ".." &&
+           name.find_first_of("/\\") == std::string::npos && name.find('\0') == std::string::npos;
+}
+
+// Draft for 0x001be2d0 (_ZN9AppClient8doNewjobESsSsSsSsSsbb)
+int AppClient::doNewjob(std::string id, std::string filepath, std::string filename,
+                        std::string thumbPath, std::string digest, bool printNow, bool leveling)
+{
+    ffsdk::MutexLocker lock(&m_newJobMutex);
+    qDebug() << "../source/app/appClient.cpp" << __func__;
+    if (CloudTaskLoadingDialog::instCloudTaskLoadingDialog)
+        CloudTaskLoadingDialog::instCloudTaskLoadingDialog->close();
+
+    const Machine_Status state = MainWindow::instMainWindow->getMainMachineStatus();
+    if (m_isDownloading || (state != Machine_Status_Idle && state != Machine_Status_CloudSlicing && state != Machine_Status_Sending)) {
+        qDebug() << __func__ << " m_isDownloading: " << m_isDownloading << " or is not ready";
+        reportPrintJobReturn(id, "failed", "E0001");
+        return -1;
+    }
+    if (filepath.empty() && !filename.empty() && !isJobFileName(filename)) {
+        reportPrintJobReturn(id, "failed", "E0001");
+        return -1;
+    }
+
+    m_isDownloading = true;
+    qDebug() << __func__ << " id: " << QString().fromStdString(id);
+    qDebug() << __func__ << " filename: " << QString().fromStdString(filename);
+
+    m_downloadInfo.jobId = id;
+    setJobID(id);
+    m_downloadInfo.filepath = filepath;
+    m_downloadInfo.filename = filename;
+    m_downloadInfo.thumbPath = thumbPath;
+    m_downloadInfo.digest = digest;
+    m_downloadInfo.printNow = printNow;
+    m_downloadInfo.leveling = leveling;
+    m_storageUrl = filepath;
+
+    AppPrintingInfo info;
+    getPrintingInfo(info);
+    info.thumUrl = thumbPath;
+    setPrintingInfo(info);
+    m_downloadProgress = 0;
+    m_downloadState = 0;
+
+    if (!filepath.empty() || filename.empty()) {
+        pthread_attr_t attributes;
+        pthread_attr_init(&attributes);
+        pthread_attr_setstacksize(&attributes, 0x800000);
+        pthread_t thread;
+        if (pthread_create(&thread, &attributes, appDownloadFileThread, this) != 0) {
+            qCritical() << "../source/app/appClient.cpp" << __func__ << "create pthread error";
+            pthread_attr_destroy(&attributes);
+            m_isDownloading = false;
+            lock.unlock();
+            return -1;
+        }
+        size_t stackSize;
+        pthread_attr_getstacksize(&attributes, &stackSize);
+        pthread_attr_destroy(&attributes);
+        qDebug() << "../source/app/appClient.cpp" << __func__ << "pthread size: " << stackSize;
+        pthread_detach(thread);
+        lock.unlock();
+        return 0;
+    }
+
+    MainWindow::instMainWindow->setMainMachineStatus(Machine_Status_Idle);
+    const QString filePath = QString("/data") + "/" + QString().fromStdString(filename);
+    startPrintFile(filePath, printNow, leveling);
+    m_isDownloading = false;
+    reportPrintJobReturn(id, "success", "");
+    lock.unlock();
+    return 0;
+}
+
+// Draft for 0x001beafc (_Z21appDownloadFileThreadPv)
+void *appDownloadFileThread(void *argument)
+{
+    AppClient *client = static_cast<AppClient *>(argument);
+    AppDownloadInfo info = client->m_downloadInfo;
+
+    std::system("echo 3 > /proc/sys/vm/drop_caches");
+    std::string destination = QString("/data").toStdString() + "/" + info.filename;
+    qDebug() << __func__ << "url: " << QString::fromStdString(info.filepath);
+    qDebug() << __func__ << "save disk: " << QString::fromStdString(destination);
+    MainWindow::instMainWindow->setMainMachineStatus(Machine_Status_Downloading);
+    if (info.filepath.empty() || info.filename.empty()) {
+        client->emitCloudDownloadErrorDialogShow(QString(), QObject::tr("Fail to download model"));
+        client->reportJobDownload(info.jobId, "failed", 0, "E0002");
+        std::system("echo 3 > /proc/sys/vm/drop_caches");
+        return nullptr;
+    }
+
+    client->reportJobDownload(info.jobId, "downloading", 0, "");
+    client->emitCloudDownloadProgressShow(QString::fromStdString(info.filename),
+                                          QObject::tr("Cloud tasks downloading..."));
+
+    if (client->m_netMgr->download(info.filepath, destination, appDownloadProgress, client) >= 0) {
+        sync();
+        client->reportJobDownload(info.jobId, "success", 100, "");
+        client->m_isDownloading = false;
+        client->sig_cloudDownloadProgressClose();
+        std::system("echo 3 > /proc/sys/vm/drop_caches");
+        client->startPrintFile(QString::fromStdString(destination), info.printNow, info.leveling);
+        client->reportPrintJobReturn(info.jobId, "success", "");
+        qCritical() << "App download: " << QString().fromStdString(destination) << "\n";
+    } else {
+        std::string cmd = "rm -f " + destination;
+        std::system(cmd.c_str());
+        client->sig_cloudDownloadProgressClose();
+        client->emitCloudDownloadErrorDialogShow(QString(), QObject::tr("Fail to download model"));
+        client->reportJobDownload(info.jobId, "failed", 0, "E0003");
+        std::system("echo 3 > /proc/sys/vm/drop_caches");
+    }
+    return nullptr;
+}
+
+// Draft for 0x001c0390 (_ZN9AppClient18appStartPostStatusEv)
+int AppClient::appStartPostStatus()
+{
+    if (!m_connected) {
+        qDebug() << "../source/app/appClient.cpp" << __func__ << " wifi down: ---------------------";
+        return 0;
+    }
+
+    std::unique_lock<ffsdk::Mutex> lock(m_statusMutex);
+    AppRegInfo registration;
+    getAppRegInfo(registration);
+    AppPostStatus status;
+    getAppPostStatus(status);
+    status.s00 = registration.s04;
+    status.s04 = registration.s38;
+    status.s08 = registration.s10;
+    status.s0c = registration.s14;
+    status.s10 = QString("0024").toStdString();
+    status.s14 = registration.s34;
+    status.s24 = registration.s30;
+    status.s28 = registration.s1c;
+    status.s2c = getIpAddress();
+    status.s30.assign("close", 5);
+    const std::string errorCode = MainWindow::instMainWindow->getErrorCode().toStdString();
+    if (ErrorDialog::instErrorDialog || errorCode == "E0018")
+        status.s1c = errorCode;
+    else
+        status.s1c.assign("");
+    status.s18 = getStatusString();
+    status.s38 = getStreamAddress();
+    status.s3c = getHlsStreamAddress();
+    status.s34 = getLightStatus();
+    status.i40 = 0;
+    status.i44 = 0;
+    status.s94 = getConfigFile()->configFile()->getPrinterLanguage();
+    status.i4c = getConfigFile()->configFile()->getPrinterTotalTime() / 60;
+    status.i50 = static_cast<int>(static_cast<unsigned>(getConfigFile()->configFile()->getPrinterTotalTime()) * 60u);
+    status.i48 = getCumulativeFilament();
+    status.i54 = static_cast<int>(MainWindow::instMainWindow->getNozzleRightRealTemp());
+    status.i58 = static_cast<int>(MainWindow::instMainWindow->getNozzleRightRealTemp());
+    status.i5c = static_cast<int>(MainWindow::instMainWindow->getNozzleRightTargetTemp());
+    status.i60 = static_cast<int>(MainWindow::instMainWindow->getNozzleRightTargetTemp());
+    status.i64 = static_cast<int>(MainWindow::instMainWindow->getBedRealTemp());
+    status.i68 = static_cast<int>(MainWindow::instMainWindow->getBedTargetTemp());
+    status.s98 = getInternalStatus();
+    status.s9c = getExternalStatus();
+    const bool powerOn = getConfigFile()->configFile()->getPowerStatus();
+    status.sa4.assign(powerOn ? "open" : "close", powerOn ? 4 : 5);
+    status.iac = getConfigFile()->configFile()->getPowerDelayTime();
+    status.sa0 = getConfigFile()->configFile()->getPrinterLocalName();
+    status.i6c = 0;
+    status.i70 = 0;
+    status.i74 = static_cast<int>(MainWindow::instMainWindow->getTvocValue());
+    status.i78 = 1;
+    status.i7c = 0;
+    status.s80 = getConfigFile()->configFile()->getPolarCloudSerialNo();
+    status.s84 = getConfigFile()->configFile()->getFlashCloudRegCode();
+    status.i88 = 0;
+    status.i8c = getDiskFree();
+    status.s90 = getConfigFile()->configFile()->getExtruderTypeInfo();
+    status.b104 = true;
+    status.b105 = false;
+    if (Print::instPrint &&
+        (Print::instPrint->m_printState == Print::Playing || Print::instPrint->m_printState == Print::Paused)) {
+        QList<EXCLUDE_OBJECT> objects = Print::instPrint->m_excludeObjects;
+        status.b105 = objects.end() - objects.begin() >= 2;
+    }
+
+    AppPrintingInfo printing;
+    getPrintingInfo(printing);
+    status.printingInfo = printing;
+    qDebug() << "../source/app/appClient.cpp" << __func__ << " status.printingInfo = printingInfo end";
+    setAppPostStatus(status);
+
+    std::string request;
+    printerInfoTojson(status, request);
+    if (checkNeedUploadStatus(request)) {
+        Json::Reader reader;
+        Json::Value root;
+        if (!reader.parse(request, root, true))
+            return 0;
+        if (root.isMember("payload")) {
+            Json::Value data = root["payload"]["data"];
+            Json::FastWriter writer;
+            const std::string message = writer.write(data);
+            for (int attempts = 3; attempts > 0; --attempts) {
+                if (doUploadStatus(message))
+                    break;
+                if (m_mqttManager) {
+                    Json::Value event;
+                    event["eventType"] = "device_keep_alive";
+                    event["deviceID"] = registration.s38;
+                    Json::FastWriter w;
+                    m_mqttManager->sendTeamDataMsg(w.write(event));
+                }
+            }
+        }
+    }
+
+    if (m_mqttManager) {
+        if (m_previousStatus != request) {
+            m_mqttManager->sendTeamDataMsg(request);
+            m_previousStatus = request;
+        } else {
+            Json::Value event;
+            event["eventType"] = "device_keep_alive";
+            event["deviceID"] = registration.s38;
+            Json::FastWriter w;
+            m_mqttManager->sendTeamDataMsg(w.write(event));
+        }
+    }
+    lock.unlock();
+    return 0;
+}
+
+// CTX-copy of 0x001c1454 (original in app_local_id_thread.cpp)
+void *appLocalIDThread(void *arg)
+{
+    AppClient *client = static_cast<AppClient *>(arg);
+    AppLocalIDInfo info = client->m_localIdInfo;
+    Json::Value root;
+    std::string url = client->getBaseUrl() + "/api/v2/external/truck/firmware/device/local_job";
+    QString cmd = "curl -k -X POST -H 'authToken: " + QString::fromStdString(info.token)
+        + "' -F 'thumb=@" + QString::fromStdString(info.thumb)
+        + "' -F 'sn=" + QString::fromStdString(info.sn)
+        + "' -F 'filename=" + QString::fromStdString(info.filename)
+        + "' " + QString::fromStdString(url);
+    cmd = cmd.trimmed();
+    qDebug() << __func__ << "request: " << cmd;
+
+    FILE *fp = popen(cmd.toStdString().c_str(), "r");
+    if (!fp) {
+        qCritical() << "../source/app/appClient.cpp" << __func__ << "upload localID error";
+        return nullptr;
+    }
+
+    char buf[512];
+    std::string raw;
+    while (!feof(fp)) {
+        size_t n = fread(buf, 1, sizeof(buf), fp);
+        if (ferror(fp))
+            return nullptr;
+        buf[n] = '\0';
+        raw += buf;
+    }
+    pclose(fp);
+
+    std::string rsp;
+    rsp = QString().fromStdString(raw).trimmed().toStdString();
+    qDebug() << __func__ << "rsp: " << QString().fromStdString(rsp);
+
+    if (QString().fromStdString(rsp).contains("page not found") || rsp.empty()) {
+        qDebug() << __func__ << "page not found";
+        return nullptr;
+    }
+
+    Json::Reader reader;
+    if (!reader.parse(rsp, root, true)) {
+        qDebug() << __func__ << "rsp parse error";
+        return nullptr;
+    }
+
+    if (root.isMember("code") && root["code"].isInt()) {
+        if (root["code"].asInt() != 0) {
+            if (root.isMember("msg") && root["msg"].isString()) {
+                std::string msg = root["msg"].asString();
+            }
+            qDebug() << __func__ << "errorCode != 0";
+            return nullptr;
+        }
+    }
+
+    std::string jobID = "";
+    std::string deviceID = "";
+    std::string thumbPath = "";
+    Json::Value data;
+    if (root.isMember("data") && root["data"].isObject())
+        data = root["data"];
+    if (data.isMember("jobID") && data["jobID"].isString())
+        jobID = data["jobID"].asString();
+    if (data.isMember("deviceID") && data["deviceID"].isString())
+        deviceID = data["deviceID"].asString();
+    if (data.isMember("thumbPath") && data["thumbPath"].isString())
+        thumbPath = data["thumbPath"].asString();
+
+    if (!jobID.empty() && !deviceID.empty()) {
+        qDebug() << "../source/app/appClient.cpp" << __func__ << "local jobId: " << QString::fromStdString(jobID);
+        qDebug() << "../source/app/appClient.cpp" << __func__ << "local deviceId: " << QString::fromStdString(deviceID);
+        AppPostStatus status;
+        client->getAppPostStatus(status);
+        status.printingInfo.s0 = jobID;
+        status.s04 = deviceID;
+        client->setAppPostStatus(status);
+        AppPrintingInfo pinfo;
+        client->getPrintingInfo(pinfo);
+        pinfo.thumUrl = thumbPath;
+        client->setPrintingInfo(pinfo);
+        client->setJobID(jobID);
+    }
+    return nullptr;
+}
+
+// Draft for 0x001c3ca4 (_ZN9AppClient7ossInfoEv). Keep request tokens and credentials out of logs.
+int AppClient::ossInfo()
+{
+    AppRegInfo registration;
+    getAppRegInfo(registration);
+    Json::Value root;
+    const std::vector<std::string> headers;
+    std::string response;
+    const std::string endpoint = getBaseUrl() + "/api/v2/external/truck/firmware/device/oss_access";
+    const std::string query = "?deviceID=" + registration.s38 + "&authToken=" + registration.s34;
+    qDebug() << __func__ << "url: " << QString().fromStdString(endpoint + query);
+    int ret = m_netMgr->get(endpoint + query, headers, response);
+    qDebug() << __func__ << "rsp: " << QString().fromStdString(response);
+    if (ret != 0) {
+        qDebug() << __func__ << "app ossInfo printer failed";
+        return -1;
+    }
+    if (QString().fromStdString(response).indexOf("page not found") != -1)
+        return -1;
+    if (response.empty())
+        return -1;
+
+    Json::Reader reader;
+    if (!reader.parse(response, root, true))
+        return -1;
+    if (root.isMember("code") && root["code"].isInt() && root["code"].asInt() != 0) {
+        if (root.isMember("msg") && root["msg"].isString()) {
+            std::string msg = root["msg"].asString();
+        }
+        return -1;
+    }
+
+    Json::Value data;
+    if (root.isMember("data") && root["data"].isObject())
+        data = root["data"];
+    if (data.isMember("accessKeySecret") && data["accessKeySecret"].isString())
+        m_ossAccessKeySecret = data["accessKeySecret"].asString();
+    if (data.isMember("accessKeyID") && data["accessKeyID"].isString())
+        m_ossAccessKeyId = data["accessKeyID"].asString();
+    if (data.isMember("bucket") && data["bucket"].isString())
+        m_ossBucket = data["bucket"].asString();
+    if (data.isMember("endpoint") && data["endpoint"].isString())
+        m_ossEndpoint = data["endpoint"].asString();
+
+    if (m_ossAccessKeySecret.empty() || m_ossAccessKeyId.empty() ||
+        m_ossBucket.empty() || m_ossEndpoint.empty())
+        return -1;
+
+    qDebug() << "../source/app/appClient.cpp" << __func__ << "m_ossAccessKeySecret: " << QString().fromStdString(m_ossAccessKeySecret);
+    qDebug() << "../source/app/appClient.cpp" << __func__ << "m_ossAccessKeyId: " << QString().fromStdString(m_ossAccessKeyId);
+    qDebug() << "../source/app/appClient.cpp" << __func__ << "m_ossBucket: " << QString().fromStdString(m_ossBucket);
+    qDebug() << "../source/app/appClient.cpp" << __func__ << "m_ossEndpoint: " << QString().fromStdString(m_ossEndpoint);
+    return 0;
+}
+
+// Draft for 0x001c8a94 (_ZN9AppClient18getGcodeListDetailE13GcodeFileInfoSsSs)
+Json::Value AppClient::getGcodeListDetail(GcodeFileInfo info, std::string storageUrl,
+                                          std::string storageKey)
+{
+    Json::Value detail;
+    detail["name"] = ffsdk::FileManager::fileName(info.s30.toStdString());
+    detail["storageUrl"] = storageUrl;
+    detail["storageKey"] = storageKey;
+    detail["printingTime"] = info.f00;
+    detail["totalFilamentWeight"] = static_cast<double>(info.f2c);
+    qDebug() << __func__ << 4741 << "file:" << info.s30
+             << "printingTime:" << info.f00
+             << "totalFilamentWeight:" << info.f2c;
+
+    Json::Value toolDatas(Json::arrayValue);
+    const bool ifsEnabled = PrintList::getInstance()->getFileIfsEnable(info.s30);
+    detail["useMatlStation"] = info.f04 > 0 && ifsEnabled;
+    detail["gcodeToolCnt"] = info.f04;
+
+    Json::Value tool;
+    const QString slotIds = PrintList::getInstance()->getFileSlotId(info.s30);
+    if (info.f08 & 1) {
+        const std::string materialColor = info.s34
+            .section(QRegExp(";"), 0, 0, QString::SectionSkipEmpty).trimmed().toStdString();
+        const std::string materialName = info.s38
+            .section(QRegExp(";"), 0, 0, QString::SectionSkipEmpty).trimmed().toStdString();
+        const QString slot = slotIds.section(QRegExp(";"), 0, 0, QString::SectionSkipEmpty).trimmed();
+
+        tool["toolID"] = 0;
+        tool["slotID"] = slot.toInt();
+        tool["materialName"] = materialName;
+        tool["materialColor"] = materialColor;
+        tool["filamentWeight"] = static_cast<double>(info.arr2[0]);
+        toolDatas[0] = tool;
+        qDebug() << __func__ << 4767 << "i:" << 0 << "count:" << 0
+                 << "filamentWeight:" << info.arr2[0];
+    }
+
+    detail["gcodeToolDatas"] = toolDatas;
+    return detail.isNull() ? Json::Value() : std::move(detail);
+}
+
+// Draft for 0x001cc884 (_ZN9AppClient17doLocalFileUpdateEv)
+#ifdef USE_EXT_TPL
+extern template std::vector<std::string>::~vector();
+extern template void std::vector<std::string>::emplace_back<std::string>(std::string &&);
+extern template std::vector<ffsdk::FileInfo>::~vector();
+#endif
+void AppClient::doLocalFileUpdate()
+{
+    std::vector<ffsdk::FileInfo> entries;
+    std::vector<std::string> suffixes;
+    suffixes.emplace_back(std::string(".g"));
+    suffixes.emplace_back(std::string(".gx"));
+    suffixes.emplace_back(std::string(".gcode"));
+    suffixes.emplace_back(std::string(".3mf"));
+
+    const int listRet = ffsdk::FileManager::entryList(entries, QString("/data").toStdString(),
+                                                      false, true, true, "", suffixes);
+    if (listRet != 0 || entries.size() == 0) {
+        qDebug() << __func__ << "ffsdk::FileManager::entryList error or is empty";
+        return;
+    }
+
+    AppPostStatus status;
+    getAppPostStatus(status);
+    Json::Value request;
+    request["deviceID"] = status.s04;
+    Json::Value files;
+    Json::Value file;
+    for (unsigned int i = 0; i < entries.size(); ++i) {
+        file["name"] = entries[i].name;
+        file["time"] = timeToString(entries[i].mtime);
+        files[static_cast<int>(i)] = file;
+    }
+    request["files"] = files;
+    Json::FastWriter writer;
+    const std::string body = writer.write(request);
+    std::vector<std::string> headers;
+    headers.emplace_back(std::string("Content-Type: application/json"));
+    std::string response;
+    const std::string url = getBaseUrl() + "/api/v2/external/truck/firmware/device/localFileName";
+    qDebug() << __func__ << "url: " << QString().fromStdString(url);
+    qDebug() << __func__ << "data: " << QString().fromStdString(body);
+    m_netMgr->post(url, headers, body, response);
+    qDebug() << __func__ << "rsp: " << QString().fromStdString(response);
+
+    for (unsigned int i = 0; i < entries.size(); ++i) {
+        const QPixmap thumbnail = readFileGetPixmap(QString().fromStdString(entries[i].name), 200, 200, true);
+        const QString imagePath = "/data/updateFile.bmp";
+        if (!thumbnail.isNull()) {
+            thumbnail.save(imagePath);
+        } else {
+            QFile().copy(ICON_PATH + "G_File.bmp", imagePath);
+        }
+        sync();
+
+        QImage image(imagePath);
+        QByteArray bytes;
+        QBuffer buffer(&bytes);
+        image.save(&buffer, "BMP");
+        const QByteArray base64 = bytes.toBase64();
+        buffer.close();
+        const QString encoded(base64);
+
+        Json::Value thumbnailRequest;
+        thumbnailRequest["deviceID"] = status.s04;
+        thumbnailRequest["fileName"] = entries[i].name;
+        {
+            const QByteArray encodedBytes = encoded.toAscii();
+            thumbnailRequest["image"] = std::string(encodedBytes.constData(), encodedBytes.size());
+        }
+        Json::FastWriter thumbnailWriter;
+        const std::string thumbnailBody = thumbnailWriter.write(thumbnailRequest);
+        std::vector<std::string> thumbnailHeaders;
+        thumbnailHeaders.emplace_back(std::string("Content-Type: application/json"));
+        std::string thumbnailResponse;
+        const std::string thumbnailUrl =
+            getBaseUrl() + "/api/v2/external/truck/firmware/device/localFileThum";
+        qDebug() << __func__ << "url: " << QString().fromStdString(thumbnailUrl);
+        qDebug() << __func__ << "data: " << QString().fromStdString(thumbnailBody);
+        const int result = m_netMgr->post(thumbnailUrl, thumbnailHeaders, thumbnailBody, thumbnailResponse);
+        qDebug() << __func__ << "thum rsp: " << QString().fromStdString(thumbnailResponse);
+        qDebug() << __func__ << "thum ret: " << result;
+    }
+}

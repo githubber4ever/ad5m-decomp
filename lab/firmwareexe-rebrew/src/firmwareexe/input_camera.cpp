@@ -560,3 +560,59 @@ int InputCamera::detectingCameraDevices() {
     return 0;
 }
 
+
+int InputCamera::runCamera() {
+    qCritical() << "../source/videoStreamer/InputCamera.cpp" << __FUNCTION__;
+    int attempt = 1;
+    m_transforImageError = false;
+    int ret;
+    do {
+        ret = detectingCameraDevices();
+        if (ret < 0) {
+            continue;
+        }
+        ret = openCameraDevice();
+        if (ret < 0) {
+            continue;
+        }
+        ret = checkCameraCapability();
+        if (ret < 0) {
+            goto close_device;
+        }
+        ret = setCameraFrameFormat();
+        if (ret < 0) {
+            qCritical() << "ioctl VIDIOC_S_FMT error: " << strerror(errno) << "  cameraFD: " << m_fd;
+            closeCameraDevice();
+            if (attempt == 2) {
+                qCritical() << "../source/videoStreamer/InputCamera.cpp" << __FUNCTION__
+                            << "retry" << attempt << "after" << 1 << "s due to EBUSY";
+                sleep(1);
+            }
+            continue;
+        }
+        ret = setCameraCaptureFps();
+        if (ret < 0) {
+            goto close_device;
+        }
+        ret = requestVideoBufferFromTheKernel();
+        if (ret < 0) {
+            goto close_device;
+        }
+        ret = mapVideoBufferToUserSpace();
+        if (ret < 0) {
+            goto close_device;
+        }
+        ret = startCaptureImage();
+        if (ret >= 0) {
+            break;
+        }
+        startCaptureImageError();
+        continue;
+
+    close_device:
+        closeCameraDevice();
+    } while (attempt++ != 3);
+
+    qDebug() << "../source/videoStreamer/InputCamera.cpp" << __FUNCTION__ << "ret: " << ret;
+    return ret;
+}

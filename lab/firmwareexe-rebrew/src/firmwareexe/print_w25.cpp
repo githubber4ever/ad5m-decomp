@@ -230,9 +230,10 @@ void Print::on_pause_clicked()
     showPrintState(m_printState);
     if (m_prepared) {
         if (m_printMode != 0) {
-            if (m_printState != Print_State_Stop && m_printState != Print_State_Complete
-                && m_printState != Print_State_Pause && m_printState != Print_State_Paused
-                && !(m_printMode == 2 && m_printState == Print_State_Resuming)
+            const bool finished = m_printState == Print_State_Stop || m_printState == Print_State_Complete;
+            const bool paused = m_printState == Print_State_Pause || m_printState == Print_State_Paused;
+            if (!(finished | paused)
+                && !(m_printState == Print_State_Resuming && m_printMode == 2)
                 && ui->btn_pause->isEnabled()) {
                 m_ac = true;
                 ui->btn_pause->setVisible(false);
@@ -240,30 +241,7 @@ void Print::on_pause_clicked()
                 m_printState = Print_State_Pause;
                 MainWindow::instMainWindow->setMoveMode(Move_Mode_1);
                 MainWindow::instMainWindow->setMainMachineStatus(Machine_Status_3);
-                if (m_printMode == 1) {
-                    int nozzleTemp = (int)m_serial->getNozzleRightTargetTemp();
-                    int bedTemp = (int)m_serial->getBedTargetTemp();
-                    if (nozzleTemp > 50) {
-                        m_pauseNozzleTemp = nozzleTemp;
-                    }
-                    if (bedTemp > 20) {
-                        m_pauseBedTemp = bedTemp;
-                    }
-                    m_serial->setRightNozzleTemp(0);
-                    m_serial->setPlatformHeat(0);
-                    QString msg = tr("Paused");
-                    if (AutoCloseDialog::instAutoCloseDialog) {
-                        AutoCloseDialog::instAutoCloseDialog->setLabelText(msg);
-                    } else {
-                        AutoCloseDialog::instAutoCloseDialog = new AutoCloseDialog(msg, 2, 0);
-                    }
-                    AutoCloseDialog::instAutoCloseDialog->setVisible(true);
-                    QTimer::singleShot(500, this, "1delayPauseStatus()");
-                    ui->label_state->setText(tr("- Paused -"));
-                    MainWindow::instMainWindow->setMainMachineStatus(Machine_Status_2);
-                    printPauseToMain();
-                    m_printState = Print_State_Paused;
-                } else {
+                if (m_printMode != 1) {
                     QString msg = tr("Pause...");
                     if (OneLableDialog::instOneLableDialog) {
                         OneLableDialog::instOneLableDialog->setLabelText(msg);
@@ -272,7 +250,30 @@ void Print::on_pause_clicked()
                         OneLableDialog::instOneLableDialog->setVisible(true);
                     }
                     m_serial->pauseBuild();
+                    return;
                 }
+                int nozzleTemp = (int)m_serial->getNozzleRightTargetTemp();
+                int bedTemp = (int)m_serial->getBedTargetTemp();
+                if (nozzleTemp > 50) {
+                    m_pauseNozzleTemp = nozzleTemp;
+                }
+                if (bedTemp > 20) {
+                    m_pauseBedTemp = bedTemp;
+                }
+                m_serial->setRightNozzleTemp(0);
+                m_serial->setPlatformHeat(0);
+                QString msg = tr("Paused");
+                if (AutoCloseDialog::instAutoCloseDialog) {
+                    AutoCloseDialog::instAutoCloseDialog->setLabelText(msg);
+                } else {
+                    AutoCloseDialog::instAutoCloseDialog = new AutoCloseDialog(msg, 2, 0);
+                }
+                AutoCloseDialog::instAutoCloseDialog->setVisible(true);
+                QTimer::singleShot(500, this, "1delayPauseStatus()");
+                ui->label_state->setText(tr("- Paused -"));
+                MainWindow::instMainWindow->setMainMachineStatus(Machine_Status_2);
+                printPauseToMain();
+                m_printState = Print_State_Paused;
             }
         }
     } else {
@@ -296,25 +297,24 @@ void Print::doChamberFanValue(float value)
     update();
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x00136930
-// UNPROMOTED_SYMBOL: _ZN5Print15doEndUncompressEi
+// ADDRESS: FIRMWAREEXE 0x00136930
+// SYMBOL: _ZN5Print15doEndUncompressEi
 void Print::doEndUncompress(int ret)
 {
     qDebug() << "../source/UI/print.cpp" << __FUNCTION__ << "ret: " << ret;
-    if (m_isLocal) {
-        if (UncompressPrint::instUncompressPrint) {
-            UncompressPrint::instUncompressPrint->setVisible(false);
-            UncompressPrint::instUncompressPrint->close();
-            UncompressPrint::instUncompressPrint = 0;
-            qDebug() << "../source/UI/print.cpp" << __FUNCTION__ << "UncompressPrint::instUncompressPrint will close";
-        }
-    } else {
+    if (!m_isLocal) {
         CloudDecompressingDialog::closeDialog();
+    }
+    if (UncompressPrint::instUncompressPrint) {
+        UncompressPrint::instUncompressPrint->setVisible(false);
+        UncompressPrint::instUncompressPrint->close();
+        UncompressPrint::instUncompressPrint = 0;
+        qDebug() << "../source/UI/print.cpp" << __FUNCTION__ << "UncompressPrint::instUncompressPrint will close";
     }
     repaint();
     QCoreApplication::processEvents();
     if (ret < 0) {
-        ConfirmDialog::instConfirmDialog = new ConfirmDialog(Icon_Type_1, tr("File error"), tr("Ok"), 0);
+        ConfirmDialog::instConfirmDialog = new ConfirmDialog{Icon_Type_1, tr("File error"), tr("Ok"), nullptr};
         ConfirmDialog::instConfirmDialog->setVisible(true);
         close();
     }
@@ -349,8 +349,8 @@ void Print::showPrintProgress(float progress, bool flag)
     update();
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x00135b60
-// UNPROMOTED_SYMBOL: _ZN5Print22startPthreadUncompressEv
+// ADDRESS: FIRMWAREEXE 0x00135b60
+// SYMBOL: _ZN5Print22startPthreadUncompressEv
 void Print::startPthreadUncompress()
 {
     qDebug() << "../source/UI/print.cpp" << __FUNCTION__;
@@ -373,8 +373,11 @@ void Print::startPthreadUncompress()
     pthread_attr_setstacksize(&attr, 0x400000);
     if (pthread_create(&tid, &attr, pthreadUncompressPrint, this) != 0) {
         qCritical() << "../source/UI/print.cpp" << __FUNCTION__ << "create pthread error";
-        UncompressPrint::instUncompressPrint->setVisible(false);
-        UncompressPrint::instUncompressPrint->close();
+        if (UncompressPrint::instUncompressPrint) {
+            UncompressPrint::instUncompressPrint->setVisible(false);
+            UncompressPrint::instUncompressPrint->close();
+            UncompressPrint::instUncompressPrint = nullptr;
+        }
     }
     size_t stacksize;
     pthread_attr_getstacksize(&attr, &stacksize);

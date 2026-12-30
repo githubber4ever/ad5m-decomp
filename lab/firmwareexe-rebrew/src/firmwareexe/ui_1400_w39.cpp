@@ -65,8 +65,12 @@ enum Icon_Type {
 };
 
 class ConfirmDialog : public QDialog {
+    char reserved[0x18 - sizeof(QDialog)];
+
 public:
+    static const QMetaObject staticMetaObject;
     static ConfirmDialog *instConfirmDialog;
+    static QString tr(const char *message) { return staticMetaObject.tr(message, nullptr); }
     ConfirmDialog(Icon_Type icon, QString text, QString btnText, QWidget *parent = 0);
 };
 
@@ -82,9 +86,9 @@ public:
 
 GetConfigFile *getConfigFile();
 
-class LanguageDialog : public QObject {
+class Language : public QDialog {
 public:
-    static LanguageDialog *instLanguageDialog;
+    static Language *instLanguage;
 };
 
 enum APIType {
@@ -269,7 +273,7 @@ void MachineInfo::chooseLanguage(Language_Type type)
         ConfirmDialog::instConfirmDialog->setVisible(true);
     }
 
-    disconnect(LanguageDialog::instLanguageDialog,
+    disconnect(Language::instLanguage,
                SIGNAL(confirmLanguage(Language_Type)),
                this,
                SLOT(chooseLanguage(Language_Type)));
@@ -336,15 +340,14 @@ bool HotPlug::StartSearchUdisk()
 
     while (it.hasNext()) {
         it.next();
-        devName = it.fileInfo().fileName();
+        it.fileInfo().fileName().swap(devName);
         if (rx.indexIn(devName) != -1) {
             QString cap = rx.cap(0);
-            if (!cap.isEmpty()) {
-                if (mountDev(cap, mountPath)) {
-                    QString path = QString("/dev/%1").arg(cap);
-                    m_devName = mountPath;
-                    emit usbNotifyEvent(path, dev_action_t(0), mountPath);
-                }
+            if (!cap.isEmpty() && mountDev(cap, mountPath)) {
+                QString path = QString("/dev/%1").arg(cap);
+                m_devName = mountPath;
+                emit usbNotifyEvent(path, dev_action_t(0), mountPath);
+                return true;
             }
             foundRaw = false;
         } else {
@@ -358,7 +361,7 @@ bool HotPlug::StartSearchUdisk()
     if (foundRaw) {
         if (!devName.isEmpty()) {
             if (mountDev(devName, mountPath)) {
-                devPath = QString("/dev/%1").arg(devName);
+                QString("/dev/%1").arg(devName).swap(devPath);
                 m_devName = mountPath;
                 emit usbNotifyEvent(usbDev, dev_action_t(0), mountPath);
             }

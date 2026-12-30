@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <stdint.h>
 #include <stddef.h>
 #include <string.h>
@@ -304,4 +305,99 @@ int OrcaMulticast::start(const std::string &ifname1, const std::string &ifname2)
     }
     qDebug("multicast start");
     return 0;
+}
+
+void *multicastThreadFund(void *arg) {
+    auto *multicast = static_cast<OrcaMulticast *>(arg);
+    if (!multicast) {
+        qDebug("multicast thread param invalid");
+        static int invalidArgument = -1;
+        pthread_exit(&invalidArgument);
+    }
+
+    qDebug("multicast thread start");
+    MulticastReply reply;
+    bzero(&reply, sizeof(reply));
+    reply.field18 = htons(multicast->m_field18);
+    reply.field1a = htons(multicast->m_field1a);
+    reply.port10 = htons(multicast->m_port10);
+    reply.field1c = htons(multicast->m_field1c);
+    reply.field22 = multicast->m_field22;
+    reply.field16 = htons(multicast->m_field16);
+    reply.field1e = htons(multicast->m_field1e);
+    const uint64_t capability = getDeviceCapability();
+    reply.capability = (uint64_t(htonl(uint32_t(capability))) << 32)
+                     | htonl(uint32_t(capability >> 32));
+    strncpy(reply.version, QString("5.2.0 20261110").section(" ", 0, 0)
+                               .toStdString().c_str(), sizeof(reply.version) - 1);
+
+    const int maxFd = std::max(std::max(multicast->m_mcSock1, multicast->m_mcSock2),
+                               std::max(multicast->m_bcSock1, multicast->m_bcSock2));
+    for (;;) {
+        fd_set readable;
+        FD_ZERO(&readable);
+        const int fd0 = multicast->m_mcSock1;
+        if (fd0 > 0 && fd0 < FD_SETSIZE) {
+            FD_SET(fd0, &readable);
+        }
+        const int fd1 = multicast->m_mcSock2;
+        if (fd1 > 0 && fd1 < FD_SETSIZE) {
+            FD_SET(fd1, &readable);
+        }
+        const int fd2 = multicast->m_bcSock1;
+        if (fd2 > 0 && fd2 < FD_SETSIZE) {
+            FD_SET(fd2, &readable);
+        }
+        const int fd3 = multicast->m_bcSock2;
+        if (fd3 > 0 && fd3 < FD_SETSIZE) {
+            FD_SET(fd3, &readable);
+        }
+        timeval timeout = {10, 0};
+        const int ready = select(std::min(maxFd, FD_SETSIZE - 1) + 1, &readable,
+                                 nullptr, nullptr, &timeout);
+        if (ready <= 0) {
+            if (ready != 0) {
+                qDebug() << "select error: " << QString(strerror(errno));
+            }
+            continue;
+        }
+
+        qDebug("message arrived");
+        memset(reply.sn, 0, sizeof(reply.sn));
+        strncpy(reply.sn, multicast->m_sn.c_str(), sizeof(reply.sn));
+        memset(reply.name, 0, sizeof(reply.name));
+        strncpy(reply.name, multicast->m_name.c_str(), sizeof(reply.name));
+        reply.statusCode = htons(multicast->statusCode());
+        reply.field20 = multicast->getField20();
+        reply.field21 = multicast->getField21();
+
+        const int selected0 = multicast->m_mcSock1;
+        if (selected0 > 0 && selected0 < FD_SETSIZE && FD_ISSET(selected0, &readable)) {
+            qDebug("socket 1 message arrived");
+            if (processSocket(selected0, reply) < 0) {
+                qDebug("recv data from socket 1 error");
+            }
+        }
+        const int selected1 = multicast->m_mcSock2;
+        if (selected1 > 0 && selected1 < FD_SETSIZE && FD_ISSET(selected1, &readable)) {
+            qDebug("socket 2 message arrived");
+            if (processSocket(selected1, reply) < 0) {
+                qDebug("recv data from sock 2 error");
+            }
+        }
+        const int selected2 = multicast->m_bcSock1;
+        if (selected2 > 0 && selected2 < FD_SETSIZE && FD_ISSET(selected2, &readable)) {
+            qDebug("BC socket 1 message arrived");
+            if (processSocket(selected2, reply) < 0) {
+                qDebug("recv data from bc sock 2 error");
+            }
+        }
+        const int selected3 = multicast->m_bcSock2;
+        if (selected3 > 0 && selected3 < FD_SETSIZE && FD_ISSET(selected3, &readable)) {
+            qDebug("BC socket 2 message arrived");
+            if (processSocket(selected3, reply) < 0) {
+                qDebug("recv data from bc sock 2 error");
+            }
+        }
+    }
 }

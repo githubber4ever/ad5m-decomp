@@ -436,7 +436,7 @@ Machines: [USB package installer](machines/boot/usb-update-package.md), [Printer
 
 The stock root file system contains the file THIS_IS_NOT_YOUR_ROOT_FILESYSTEM. Buildroot puts it into its work folder to warn people not to ship that folder.
 
-Machine: [Linux init](machines/boot/linux-init.md). Evidence (verified notes): [`stock-rootfs-provenance.md:33`](../../docs/board-notes/stock-rootfs-provenance.md#L33).
+Machine: [Linux init](machines/boot/linux-init.md). Evidence (verified notes): [`stock-rootfs-provenance.md:17`](../../docs/board-notes/stock-rootfs-provenance.md#L17).
 
 ### Some pins are hidden commands
 

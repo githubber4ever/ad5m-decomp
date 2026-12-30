@@ -111,10 +111,10 @@ long long ShowFileList::buildCopyTaskList() {
         return -1;
     }
     std::vector<std::string> suffixs;
-    suffixs.push_back(std::string(".g"));
-    suffixs.push_back(std::string(".gx"));
-    suffixs.push_back(std::string(".gcode"));
-    suffixs.push_back(std::string(".3mf"));
+    suffixs.emplace_back(std::string(".g"));
+    suffixs.emplace_back(std::string(".gx"));
+    suffixs.emplace_back(std::string(".gcode"));
+    suffixs.emplace_back(std::string(".3mf"));
     QList<QPair<QString, QString> > queue;
     for (int i = 0; i < m_selectedList.size(); ++i) {
         queue.append(qMakePair(m_selectedList.at(i), destRoot));
@@ -129,7 +129,7 @@ long long ShowFileList::buildCopyTaskList() {
         }
         QFileInfo fi(src);
         if (!fi.exists()) {
-            qCritical() << __FUNCTION__ << 1156 << "src not exist, skip:" << src;
+            qWarning() << __FUNCTION__ << 1156 << "src not exist, skip:" << src;
             continue;
         }
         if (!fi.isDir()) {
@@ -137,8 +137,13 @@ long long ShowFileList::buildCopyTaskList() {
                 qCritical() << __FUNCTION__ << 1161 << "task count limit:" << 5000;
                 return -1;
             }
-            QString dstPath = dstDir + "/" + fi.fileName();
-            m_pairList.append(qMakePair(src, dstPath));
+            {
+                const QString prefix = dstDir + "/";
+                const QString name = fi.fileName();
+                QString dstPath = prefix;
+                dstPath.append(name);
+                m_pairList.append(qMakePair(src, dstPath));
+            }
             totalBytes += fi.size();
         } else {
             std::vector<ffsdk::FileInfo> children;
@@ -147,7 +152,8 @@ long long ShowFileList::buildCopyTaskList() {
                 return -1;
             }
             for (size_t i = 0; i < children.size(); ++i) {
-                queue.append(qMakePair(QString().fromStdString(children[i].path), dstDir));
+                const QString childPath = QString().fromStdString(children[i].path);
+                queue.append(qMakePair(childPath, dstDir));
             }
         }
     }

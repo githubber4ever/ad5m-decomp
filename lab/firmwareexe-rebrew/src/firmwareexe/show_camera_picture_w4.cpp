@@ -1016,18 +1016,14 @@ void ShowCameraPicture::on_deleteBtn_clicked() {
     }
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x00171d30 _ZN17ShowCameraPicture22slot_click_btn_clickedEv
+// ADDRESS: FIRMWAREEXE 0x00171d30
+// SYMBOL: _ZN17ShowCameraPicture22slot_click_btn_clickedEv
 void ShowCameraPicture::slot_click_btn_clicked() {
     QObject *btn = sender();
-    int index = -1;
-    for (int i = 0; i < 4; ++i) {
-        if (btn == m_picBtns[i]) {
-            index = i;
-            break;
-        }
-    }
-    if (index == -1) {
-        return;
+    int index = 0;
+    while (btn != m_picBtns[index]) {
+        if (++index == 4)
+            return;
     }
     int dex = index + m_page * 4;
     if (dex < 0 || (size_t)dex >= m_files.size()) {
@@ -1038,7 +1034,7 @@ void ShowCameraPicture::slot_click_btn_clicked() {
     qDebug() << "../source/UI/showCameraPicture.cpp" << __func__ << "select fileName:" << fileName;
     if (m_files[dex].type == 2) {
         if (m_bSelectMode) {
-            if (m_selectedList.contains(fileName)) {
+            if (m_selectedList.indexOf(fileName, 0) >= 0) {
                 m_selectedList.removeOne(fileName);
                 m_checkBoxes[index]->setChecked(false);
             } else {
@@ -1055,7 +1051,7 @@ void ShowCameraPicture::slot_click_btn_clicked() {
         }
     } else if (m_bSelectMode) {
         QString fullPath = QString().fromStdString(m_files[dex].path);
-        if (m_selectedList.contains(fullPath)) {
+        if (m_selectedList.indexOf(fullPath, 0) >= 0) {
             m_selectedList.removeOne(fullPath);
             m_checkBoxes[index]->setChecked(false);
         } else {

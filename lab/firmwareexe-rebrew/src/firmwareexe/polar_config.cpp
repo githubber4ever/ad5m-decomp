@@ -406,3 +406,58 @@ PolarConfig::PolarConfig(QWidget *parent) :
     connect(MainWindow::instMainWindow->m_polarClient, SIGNAL(sig_error_close_polarcloud()), this, SLOT(disconnectedPolarCloud()));
     connect(MainWindow::instMainWindow->m_polarClient, SIGNAL(sig_conneted_polarcloud()), this, SLOT(connectedPolarCloud()));
 }
+
+// Stock at 0x0015d39c differs in stop-path ordering and exception cleanup.
+void PolarConfig::polarSwitch()
+{
+    qCritical() << "../source/UI/polarConfig.cpp" << __func__;
+
+    switch (m_polarCloudStatus) {
+    case 0:
+        m_polarCloudStatus = 1;
+        break;
+    case 1:
+        if (MainWindow::instMainWindow->getNetworkConnectStatus() &&
+            MainWindow::instMainWindow->getNetworkType() != 3) {
+            m_polarCloudStatus = 0;
+        } else {
+            if (ConfirmDialog::instConfirmDialog) {
+                ConfirmDialog::instConfirmDialog->setLabelText(Icon_Type_1, tr("Please connect to\nthe network"));
+            } else {
+                ConfirmDialog::instConfirmDialog = new ConfirmDialog{
+                    Icon_Type_1, tr("Please connect to\nthe network"), ConfirmDialog::tr("Ok"), nullptr};
+            }
+            ConfirmDialog::instConfirmDialog->show();
+            return;
+        }
+        break;
+    default:
+        break;
+    }
+
+    switch (m_polarCloudStatus) {
+    case 0:
+        if (getConfigFile()->configFile()->getFlashCloudStatus())
+            MainWindow::instMainWindow->m_flashClient->clouldStop();
+        getConfigFile()->configFile()->setFlashCloudStatus(false);
+        getConfigFile()->configFile()->setPolarCloudAccount(m_account.toStdString());
+        getConfigFile()->configFile()->setPolarCloudPINCode(m_pinCode.toStdString());
+        getConfigFile()->configFile()->setPolarCloudStatus(true);
+        MainWindow::instMainWindow->m_polarClient->polarCloudStart();
+        ui->polarSelectShowBtn->setIcon(QIcon(ICON_PATH + "settings/network/on.png"));
+        break;
+    case 1:
+        MainWindow::instMainWindow->m_polarClient->mustStopConnect();
+        MainWindow::instMainWindow->m_polarClient->polarCloudStop();
+        getConfigFile()->configFile()->setPolarCloudStatus(false);
+        ui->polarSelectShowBtn->setIcon(QIcon(ICON_PATH + "settings/network/off.png"));
+        if (!WaitMovieDialog::instWaitMovieDialog) {
+            WaitMovieDialog::instWaitMovieDialog = new WaitMovieDialog{tr("Please wait..."), nullptr};
+            WaitMovieDialog::instWaitMovieDialog->show();
+        }
+        QTimer::singleShot(5000, this, SLOT(slot_disconnectDialog()));
+        break;
+    default:
+        break;
+    }
+}

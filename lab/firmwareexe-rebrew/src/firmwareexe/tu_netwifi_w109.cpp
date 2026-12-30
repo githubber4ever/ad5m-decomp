@@ -244,21 +244,21 @@ public:
 
 NetworkWifi *__attribute__((aligned(16))) NetworkWifi::instNetworkWifi = 0;
 
-// UNPROMOTED: FIRMWAREEXE 0x000dd038
-// UNPROMOTED_SYMBOL: _ZN11NetworkWifiC1EP7QWidget
+// ADDRESS: FIRMWAREEXE 0x000dd038
+// SYMBOL: _ZN11NetworkWifiC1EP7QWidget
 NetworkWifi::NetworkWifi(QWidget *parent) :
     QDialog(parent),
     ui(new Ui::NetworkWifi)
 {
-    qCritical() << "../source/UI/networkWifi.cpp" << __FUNCTION__;
+    qCritical() << "../source/UI/networkWifi.cpp" << "NetworkWifi";
     ui->setupUi(this);
     setAttribute(Qt::WA_DeleteOnClose, true);
     setWindowFlags(Qt::FramelessWindowHint);
     instNetworkWifi = this;
     move(250, 2);
     m_perPage = 6;
-    ui->tableWidget->verticalHeader()->setVisible(false);
     ui->tableWidget->horizontalHeader()->setVisible(false);
+    ui->tableWidget->verticalHeader()->setVisible(false);
     ui->tableWidget->setRowCount(0);
     ui->tableWidget->setColumnCount(4);
     ui->tableWidget->setIconSize(QSize(40, 40));
@@ -266,18 +266,19 @@ NetworkWifi::NetworkWifi(QWidget *parent) :
     ui->tableWidget->setSelectionBehavior(QAbstractItemView::SelectRows);
     ui->tableWidget->setSelectionMode(QAbstractItemView::SingleSelection);
     ui->tableWidget->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    ui->tableWidget->setFrameShape(QFrame::NoFrame);
-    ui->tableWidget->setFocusPolicy(Qt::TabFocus);
+    ui->tableWidget->setFocusPolicy(Qt::NoFocus);
+    ui->tableWidget->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     ui->tableWidget->setColumnWidth(0, 1);
     ui->tableWidget->setColumnWidth(1, 40);
     ui->tableWidget->setColumnWidth(2, 250);
     ui->tableWidget->setColumnWidth(3, 40);
+    WIFINAMESPACE::Wifi *wifi = MainWindow::instMainWindow->m_wifi;
     m_curPage = 0;
     m_wifiListSize = 0;
-    m_wifi = MainWindow::instMainWindow->m_wifi;
+    m_wifi = wifi;
     m_pageCount = 1;
     m_otherWifiInfo = new WIFINAMESPACE::WifiInfo(
-        tr("add_other_network"),
+        QString("add_other_network"),
         WIFINAMESPACE::LOCK_FLAG_0,
         WIFINAMESPACE::SIGNAL_LEVEL_0,
         WIFINAMESPACE::KEY_MGMT_0);
@@ -293,15 +294,20 @@ NetworkWifi::NetworkWifi(QWidget *parent) :
     m_flag6a = false;
     m_flag6b = false;
     m_receiveData = "";
-    m_wifiTimer = new QTimer(this);
-    m_wifiTimer->setInterval(600);
-    m_wifiTimer->setSingleShot(true);
+    m_wifiTimer = new QTimer;
+    m_wifiTimer->start(600);
+    m_wifiTimer->stop();
     connect(m_wifiTimer, SIGNAL(timeout()), this, SLOT(timerOut()));
     connect(ui->tableWidget, SIGNAL(itemClicked(QTableWidgetItem*)), this, SLOT(itemDoClicked(QTableWidgetItem*)));
     connect(m_wifi, SIGNAL(emitScanFinished(int)), this, SLOT(getWifiScanResult(int)));
     connect(this, SIGNAL(sig_hideOneLableDialog()), this, SLOT(hideOneLableDialog()));
     int status = getConfigFile()->configFile()->getWifiStationStatus();
-    if (status == 0) {
+    if (status) {
+        m_wifiStationStatusCache = 0;
+        ui->label_2->setVisible(false);
+        ui->switchWifi->setIcon(QIcon(ICON_PATH + "settings/network/on.png"));
+        QTimer::singleShot(1, this, SLOT(getInitWIFIList()));
+    } else {
         m_wifiStationStatusCache = 1;
         if (WaitMovieDialog::instWaitMovieDialog) {
             WaitMovieDialog *w = WaitMovieDialog::instWaitMovieDialog;
@@ -313,11 +319,6 @@ NetworkWifi::NetworkWifi(QWidget *parent) :
         ui->switchWifi->setIcon(QIcon(ICON_PATH + "settings/network/off.png"));
         ui->tableWidget->setVisible(false);
         ui->widgetPage->setVisible(false);
-    } else {
-        m_wifiStationStatusCache = 0;
-        ui->label_2->setVisible(false);
-        ui->switchWifi->setIcon(QIcon(ICON_PATH + "settings/network/on.png"));
-        QTimer::singleShot(1, this, SLOT(getInitWIFIList()));
     }
 }
 
@@ -395,8 +396,8 @@ void NetworkWifi::getWIFIList() {
     ensureConnectedWifiListed();
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x000e180c
-// UNPROMOTED_SYMBOL: _ZN11NetworkWifiD2Ev
+// ADDRESS: FIRMWAREEXE 0x000e180c
+// SYMBOL: _ZN11NetworkWifiD2Ev
 NetworkWifi::~NetworkWifi() {
     qCritical() << "../source/UI/networkWifi.cpp" << __FUNCTION__ << "m_wifiList.size(): " << m_wifiInfoList18.size();
     if (WaitMovieDialog::instWaitMovieDialog) {
@@ -404,10 +405,12 @@ NetworkWifi::~NetworkWifi() {
         WaitMovieDialog::instWaitMovieDialog = 0;
         delete dlg;
     }
-    for (int i = 0; i < m_wifiInfoList18.size(); ++i) {
-        qCritical() << "../source/UI/networkWifi.cpp" << __FUNCTION__ << "i:" << i;
-        if (m_wifiInfoList18.at(i)) {
-            delete m_wifiInfoList18.at(i);
+    if (__builtin_expect(m_wifiInfoList18.size() > 0, 1)) {
+        for (int i = 0; i < m_wifiInfoList18.size(); ++i) {
+            qCritical() << "../source/UI/networkWifi.cpp" << __FUNCTION__ << "i:" << i;
+            if (m_wifiInfoList18.at(i)) {
+                delete m_wifiInfoList18.at(i);
+            }
         }
     }
     if (m_otherWifiInfo) {

@@ -1,467 +1,86 @@
 # Byte-identical bring-up: remaining gaps
 
-DSP status updated 2026-10-31; baseline implementation `2e5c7dd`. **The complete captured machine image and original boot chain are not yet byte-for-byte reproducible from source.** For history and recipes, see [stock-bringup-rebuild.md](stock-bringup-rebuild.md); for offsets and hashes, see [stock-boot-artifacts.json](stock-boot-artifacts.json).
+DSP status updated 2026-10-31; baseline `2e5c7dd`. **The complete captured machine image and original boot chain are not yet byte-for-byte reproducible from source.** For history/recipes, see [stock-bringup-rebuild.md](stock-bringup-rebuild.md); for offsets/hashes, see [stock-boot-artifacts.json](stock-boot-artifacts.json).
 
-"Identical" means complete-file byte equality, including metadata and padding. Size equality, matching function shapes, valid checksums, or successful boot do not establish equality; source reconstruction, repeatability, stock equality, and hardware validation are separate claims.
+"Identical" means whole-file byte equality, including metadata and padding. Size equality, matching function shapes, valid checksums, or successful boot do not establish equality; source reconstruction, repeatability, stock equality, and hardware validation are separate claims.
 
-Scope: G01 to G05 cover early boot; G09 runtime source closure; G10 the factory MCUs; G12 physical validation; G06/G07/G11 full partitions, the whole disk, and stock userspace (the updated ReForge userspace is a separate target); G08 the accepted kernel ELF/debug residual.
+Scope: G01–G05 early boot; G09 runtime source closure; G10 factory MCUs; G12 physical validation; G06/G07/G11 partitions, whole disk, and stock userspace (updated ReForge userspace is separate); G08 accepted kernel ELF/debug residual.
 
 ## Verified results that are not open binary gaps
 
 | Component | Established result | Limit |
 |---|---|---|
-| `boot0` (primary & backup) | All 49,152 bytes match stock (`f9397c286a0faba8cf19d7583b8f508470ce5e2ea1e6c53621d77d9f9b66093e`) with opt-in `BOOT0_COMMIT_LABEL=5224261` across two clean builds. | Natural archive-only mode (`dcc60dce...`) remains default; `5224261` came from factory `boot0` and the original Git commit remains unrecovered. |
-| 2023 primary & 2025 backup U-Boot | Both 966,656-byte builds match stock byte-for-byte: 2023 primary (`31aaa8a085b4985dafdad87d97637fcc1d35a300101295edfaf51c826ff53019`) and April 2025 backup (`b31940650d2072b403cd109b4def5e435abf1326f8fd1292d67c83d0898ecfe3`). | Both verified across two independent clean builds (`tools/build/build-stock-uboot.sh`). |
-| Kernel, primary TOC, backup TOC & U-Boot control DTBs | All four recovered DTS builds match stock byte-for-byte, including `toc-backup.dts` (`9cc6dbe97217514628c34741d905224e75e28c0958745cc552cbe438fc7f1e04`). | LCD PWM7 kernel/backup-TOC trees and PWM6 primary TOC tree are deliberately distinct. |
-| OP-TEE SRAM standby (`standby.bin` & 16-KiB wrapper) | All 8,400 standby bytes (`4b3d43d353d9419e107d556a2e4ded905ad658a59816ae0c18097b8b67decdca`) and all 16,384 wrapper bytes (`0x4000..0x7fff`) match stock. | Covers only the standby program and its wrapper. The main OP-TEE carrier is also byte-identical (300,248 B, 0 diffs); see G02. |
-| 36-MiB reserved + GPT area (`reserved-gpt.bin`) | All 37,748,736 bytes match stock (`e5ac1cabf2b26e2b942dc44eaa4cc34ebba589f0cc11ece2d70cf680c97dd868`) via declarative `tools/build/build-stock-reserved-gpt.py`. | The embedded TOC1s are byte-identical from source-built parts (G05). |
-| Kernel delivery Image / zImage / uImage | All three delivery files match stock after the explicitly authorized 20-byte raw Image build-ID patch. | Natural `Image.source` and `vmlinux` remain unmodified. Original ELF/debug provenance is still open under G08. |
-| Deployed flat RTL8821CU module | Complete 2,441,368-byte file matches stock, including naturally generated source-version/build-ID fields; SHA-256 `7c0a036726227752359556f8e109683d5ce836bb65ec64afd46bfb754d6afa69`. | This proves the selected flat module, not every module/firmware variant elsewhere in the rootfs. |
-| Both environment partitions | Complete 1-MiB files match stock, including redundant-format flag, CRC, record order and padding. | Does not prove their placement inside a newly generated whole-disk image. |
-| Complete DSP0 FreeRTOS ELF & 1-MiB `dsp0.part` | All 261,240 ELF bytes (`61ed4f199ca3b15f96c245a709282e1a4798b14d0f23a5e2930577487ebd20d1`) and all 1,048,576 bytes of `dsp0.part` (`3ce7c4ff5b9953986c63193acde1ca8783fe6a0a1ef12df9f8983cbdc018efb1`) match stock; two independent clean builds produce identical outputs. | On-hardware flashing remains separate (G12). [Recipe and proof](../../lab/dsp-rebrew/README.md#complete-byte-identical-dsp0-elf). |
-| ReForge rootfs | Fresh source build and ARM QEMU integration pass, including live Moonraker API and source-built Mainsail. | Updated distribution, not stock rootfs equality; one full fresh build, not two-image reproducibility certification. |
-| Optional Klipper 13 firmware | Two clean newlib/MCU closures reproduce all 12 packaged files; matching host package also builds. | Intentional v13 upgrade, not the factory MCU firmware. Same source-built compiler binaries were reused across the repeat-build test. |
+| `boot0` (primary & backup) | All 49,152 B match stock (`f9397c286a0faba8cf19d7583b8f508470ce5e2ea1e6c53621d77d9f9b66093e`) across 2 clean builds with opt-in `BOOT0_COMMIT_LABEL=5224261`. | Archive-only mode (`dcc60dce...`) remains default; `5224261` came from factory `boot0` and the original Git commit is unrecovered. |
+| 2023 primary & 2025 backup U-Boot | Both 966,656-B builds match stock across 2 clean builds (`tools/build/build-stock-uboot.sh`): 2023 (`31aaa8a085b4985dafdad87d97637fcc1d35a300101295edfaf51c826ff53019`), Apr 2025 (`b31940650d2072b403cd109b4def5e435abf1326f8fd1292d67c83d0898ecfe3`). | None |
+| Kernel, primary/backup TOC & U-Boot control DTBs | All 4 recovered DTS builds match stock, incl. `toc-backup.dts` (`9cc6dbe97217514628c34741d905224e75e28c0958745cc552cbe438fc7f1e04`). | LCD PWM7 (kernel/backup TOC) and PWM6 (primary TOC) are intentionally distinct. |
+| OP-TEE SRAM standby & wrapper | All 8,400 standby B (`4b3d43d353d9419e107d556a2e4ded905ad658a59816ae0c18097b8b67decdca`) and 16,384 wrapper B (`0x4000..0x7fff`) match stock. | Main carrier is also byte-identical (300,248 B, 0 diffs; G02). |
+| 36-MiB `reserved-gpt.bin` | All 37,748,736 B match stock (`e5ac1cabf2b26e2b942dc44eaa4cc34ebba589f0cc11ece2d70cf680c97dd868`) via `tools/build/build-stock-reserved-gpt.py`. | Embedded TOC1s are byte-identical from source-built parts (G05). |
+| Kernel delivery `Image`/`zImage`/`uImage` | All 3 match stock after user-authorized 20-B raw `Image` build-ID patch. | Natural `Image.source` and `vmlinux` remain untouched; ELF/debug provenance open (G08). |
+| Deployed flat RTL8821CU module | All 2,441,368 B match stock (`7c0a036726227752359556f8e109683d5ce836bb65ec64afd46bfb754d6afa69`), natural `srcversion`/build-ID. | Covers selected flat module only, not other rootfs module/firmware variants. |
+| Both env partitions | Both 1-MiB files match stock (active flag, CRC, record order, padding). | Does not prove whole-disk placement alone. |
+| Complete DSP0 ELF & `dsp0.part` | All 261,240 ELF B (`61ed4f199ca3b15f96c245a709282e1a4798b14d0f23a5e2930577487ebd20d1`) and 1,048,576 `dsp0.part` B (`3ce7c4ff5b9953986c63193acde1ca8783fe6a0a1ef12df9f8983cbdc018efb1`) match stock across 2 clean builds ([proof](../../lab/dsp-rebrew/README.md#complete-byte-identical-dsp0-elf)). | Hardware flashing separate (G12). |
+| ReForge rootfs | Fresh source build + ARM QEMU integration pass (live Moonraker API, source-built Mainsail). | Updated distro, not stock equality; 1 fresh build (not two-build certified). |
+| Optional Klipper 13 | 2 clean newlib/MCU closures reproduce all 12 packaged files; matching host package also builds. | Intentional v13 upgrade, not factory MCU; same source-built compilers reused. |
 
-The integrated Buildroot kernel uses GCC 15. The stock-identical kernel delivery
-comes from the separate historical-toolchain recipe. These outputs have distinct
-provenance even though the integrated device DTB now matches stock exactly.
+Integrated Buildroot kernel (GCC 15) and stock-identical kernel delivery (historical toolchain) have distinct provenance even though Buildroot's device DTB matches stock.
 
 ## G01: boot0 source label and derived checksum (CLOSED with explicit build-version input)
 
-Closed for byte-identical packaging (49,152 / 49,152 bytes match); original
-Git commit remains unrecovered. Two independent clean builds with opt-in
-`BOOT0_COMMIT_LABEL=5224261` / `--commit-label 5224261` (reference-free 4-arg
-mode in `tools/build/build-stock-boot0.sh`) produce SHA-256
-`f9397c286a0faba8cf19d7583b8f508470ce5e2ea1e6c53621d77d9f9b66093e`, matching
-factory `boot0.bin` byte-for-byte with regenerated additive checksum
-`0x778af875`. Default archive-only mode (no label) is preserved and produces
-SHA-256 `dcc60dce4700e9658f3f8c5d25ccdde1d5424b5cbeed16910ea1200779f45cc4`.
-
-Provenance note: the local Tina SDK archive had no `brandy-2.0/spl/.git` and
-public mirrors stripped Allwinner's internal Gerrit history. Label `5224261` is
-explicitly supplied as a documented factory build-version input; the original
-source commit remains unrecovered. See
-[the boot0 recipe and source provenance](../../tools/build/README-stock-boot0.md).
+Closed for byte-identical packaging (49,152 B); original Git commit unrecovered. Two clean builds with opt-in `BOOT0_COMMIT_LABEL=5224261` / `--commit-label 5224261` (reference-free 4-arg mode in `tools/build/build-stock-boot0.sh`) yield SHA-256 `f9397c286a0faba8cf19d7583b8f508470ce5e2ea1e6c53621d77d9f9b66093e` (regenerated additive checksum `0x778af875`). Default archive-only mode yields `dcc60dce4700e9658f3f8c5d25ccdde1d5424b5cbeed16910ea1200779f45cc4`. Local Tina SDK lacked `brandy-2.0/spl/.git` and public mirrors stripped Allwinner's Gerrit history; `5224261` is an explicit factory build-version input ([recipe](../../tools/build/README-stock-boot0.md)).
 
 ## G02: OP-TEE runtime, layout and original build inputs (CLOSED)
 
-Closed 2026-12-12 (`ae6640a3`): `optee.bin` is byte-identical, 300,248 B, 0 diffs, 1,229/1,229 `.ARM.exidx` ([metrics](../../lab/optee-rebrew/README.md#reconstruction-metrics)). The rest of this section records the state before that. The standalone SRAM standby (8,400 B) and its 16-KiB carrier wrapper are
-byte-identical. The main carrier matches the exact stock size (`300,248` B, 0-byte
-delta, 0 compiler warnings) with `1,219 / 1,229` (99.2%) `.ARM.exidx` functions
-matched. The original Allwinner carrier is 300,248 bytes, SHA-256
-`7ccd7a54ae2142f68d6bac60e3e2b36ccbfa2ec677aa6ce84342cc6f1b821c99`. The current clean
-source candidate (Stage 6, patches 0019 to 0032) has:
-- Size and determinism: 300,248 bytes (0-byte size delta), default
-  SHA-256 `b5b422315b729792b889593af98609985a038339d8b9d116c04fa480e53fc92b`
-  (`OPTEE_STOCK_METADATA=1` SHA-256
-  `31cf07dbae4f72ab78bf54baadc74ed8f1656addc7e7f2434e10eb932f41f566`), 0
-  compiler warnings under `WARNS=3`, and two clean builds that compare equal (`cmp -s` exit 0).
-- Exact sections and metadata: `.rodata` at `0x41b34000`, `ldelf` at `0x348c4`,
-  `.data` at `0x41b49000` (`0x4d8` B, 0 non-pointer word diffs), a 16-KiB
-  standby wrapper (`0x4000..0x7fff`) with 0 differing bytes, and a TA RSA public key
-  (`0x39c64`) byte-identical to upstream `keys/default_ta.pem`. The
-  opt-in `OPTEE_STOCK_METADATA=1` reproduces the exact stock version banner
-  (`53fe17e2-dirty #6 Fri Feb 18 08:54:51 UTC 2022`).
-- Functions: 1,217 / 1,229 default (1,219 / 1,229 with
-  `OPTEE_STOCK_METADATA=1`), with the first 240 functions (`0x41b02000..0x41b108dc`)
-  at exact stock VAs; `vendor-ce-sid/` 46/49 exact (`sunxi_efuse.c` 13/13,
-  `sunxi_ce.c` 9/9, `sunxi_can*.c` 9/9, `sunxi_hash.c` 3/3; `.data` 688/688 B
-  exact) and `sunxi_utils.c` 4/5 exact. Only 4 near-exact pure-C functions
-  (`tee_shm_phys_to_virt` 19 diffs, `sunxi_ta_preprocess` 81 diffs,
-  `secure_object_down` 94 hw diffs, `sunxi_keybox_store` 688/696 B) and 10
-  `.ARM.exidx` entries (`__tee_entry_fast` 724 vs 756 B + adjacent
-  vendor entries) remain before whole-file byte identity.
+Closed 2026-12-12 (`ae6640a3`): `optee.bin` is byte-identical to stock (300,248 B, SHA-256 `7ccd7a54ae2142f68d6bac60e3e2b36ccbfa2ec677aa6ce84342cc6f1b821c99`, 0 diffs, 1,229/1,229 `.ARM.exidx`; [metrics](../../lab/optee-rebrew/README.md#reconstruction-metrics)). Vendor revision `53fe17e2-dirty`, its dirty changes, build number 6, and February 18, 2022 build inputs have not been recovered. Below records the pre-closure Stage 6 audit trail (QEMU cases use simulated register banks and test substitutes; privileged paths and physical suspend/reset/CPU-off were not executed):
 
-Remaining work:
-
-- Standalone SRAM standby program (CLOSED, byte-identical): original carrier offsets `0x4000..0x60cf`
-  contain an 8,400-byte independently linked initialized image for SRAM address
-  `0x20000`. Its 240-byte parameter header precedes ARM entry at `0x200f0`.
-  All initialized code/data build from reconstructed C/ARM source plus the
-  published division runtime. The [source recipe](../../tools/build/build-stock-optee-standby.sh)
-  now reproduces all 8,400 bytes (SHA-256
-  `4b3d43d353d9419e107d556a2e4ded905ad658a59816ae0c18097b8b67decdca`, zero size delta,
-  zero differing bytes, independently verified across two clean builds;
-  `standby.elf` SHA-256 `cd994954b2d2af2851a5bddd5aff79932b29fe7c38c723741978c5cd5bc0716b`).
-  The earlier 16-byte BSS gap (444 vs 460 bytes) is closed by Allwinner's own
-  `mctl_standby` declaration `static unsigned int reg[110];` (440 bytes, `0x1b8`),
-  bumped from `reg[100]` (400 bytes in D1 `sun20iw1p1` `mctl_standby-sun8iw20.S` from
-  `cc-t113/lichee_brandy-2.0_opensbi`) when `reg[100..105]` were added on `sun8iw20p1`
-  and directly confirmed by DWARF debug info (`DW_AT_name: reg`, `DW_AT_upper_bound: 109`,
-  size `0x1b8`) in Allwinner's `mctl_standby-sun300iw1p1.c`
-  (`sam-yangjj/tina-v821-v1.3-rtos` `libdram_standby.a`). The `cc-t113` `sunxi-standby`
-  tree also confirms the inclusive BSS clear loop (`while (tmp_ptr <= (char *)&__bss_end)`)
-  and 12-byte `standby_twi.c` BSS (`TwiClkRegBak`, `TwiCtlRegBak`, `twi_reg`).
-  With `standby_dram_state[110]` in `vendor/optee/standby-src/dram-state.{c,h}`,
-  every BSS symbol matches stock exactly (`0x220d0` saved SP, `0x220d4` DRAM state,
-  `0x2228c` clock auxiliary word, `0x22290` TWI state, `0x2229c` `__bss_end`).
-  Exact hashes and provenance are in the [complete-image proof](stock-optee-standby-full-proof.json).
-  The 240-byte initialized parameter area matches all bytes. Its DRAM prefix
-  follows the BSP type; some extension meanings and original debug names remain
-  unknown. Both copied-source builds reproduce every object and the ELF/bin,
-  and the strict checker rejects byte or trailing-length mismatches.
-  ARM tests exercise snapshot/write/restore behavior in four virtual MMIO banks,
-  prior clock/TWI/register/regulator paths and real source division/stack helpers.
-  Entry, privileged CP15/WFI, PLL lock and full DRAM resume execution remain
-  untested. The source SRAM image is embedded in the main secure-OS
-  carrier through a source assembly wrapper (`0008-source-standby-wrapper.patch`).
-  Its 12 ARM NOPs arise from 256-byte alignment, followed by zero alignment to the
-  16 KiB boundary. All 7,984 alignment-tail bytes already matched stock, so the
-  entire 16,384-byte standby wrapper (`0x4000..0x7fff`) in `optee.bin` is now
-  byte-identical to stock; no stock executable bytes are used as build inputs.
-  Two independent source builds produce identical `optee.bin` and `tee.bin`. Their
-  debug ELFs differ; every allocated section's content and attributes (excluding
-  file offset) match between builds.
-  The stock caller's SRAM copy and entry sequence is identified, but its service
-  bindings/resume integration are unfinished. Whole carrier equality remains
-  false. No physical suspend/resume test ran.
-  [Wrapper proof](stock-optee-standby-wrapper-proof.json) records hashes,
-  section-level repeat checks and the unnormalized stock comparison.
-  [Source history](../../vendor/optee/standby-src/README.md) retains the
-  instruction/data/relocation proofs and limitations.
-- Vendor services: the 172-byte hash-list installer is now reconstructed as
-  readable Thumb source with genuine symbolic relocations. All bytes outside its
-  eleven real relocation fields match the original, and its unwind descriptor
-  also matches. ARM QEMU verifies copying, count/log updates, allocation failure
-  and zero entries. The 400-byte SMC routine is also reconstructed, including
-  its real MMIO constants, twelve symbolic relocation fields and exact unwind
-  descriptor. QEMU verifies region selection, split/rounded mappings, 64-bit
-  offsets and exhaustion against a simulated register bank.
-  The 336-byte hardware-identification routine is now source-built with its
-  original XOR data, return paths and `CANTUNWIND` policy. Fifteen QEMU cases
-  preserve original acceptance/rejection, diagnostics and edge behavior.
-  Remaining service integration still requires complete instruction/data
-  verification, especially SRAM standby and its callers.
-  The suspend caller's five host cache/MMU helpers now have retained Thumb
-  source: 198 bytes, with all 190 non-external-call bytes matching directly
-  under an independent test link. Two external `dcache_op_all` call fields
-  are genuine relocations. Its 20-byte upstream entry body matches stock.
-  Six QEMU cases execute the real delay; privileged paths remain unexecuted.
-  The caller invokes D-cache disable before SRAM, then MMU enable followed by
-  MMU disable on return; this observed order is retained for further caller
-  reconstruction. [Host helper proof](stock-optee-host-mmu-proof.json)
-  records addresses, source hash, relocation checks and execution limits.
-  The 532-byte suspend caller now also has retained source, with all 380 bytes
-  outside its 38 genuine call/data relocations matching. Ten QEMU cases verify
-  parameter/header/wrapper copies, twelve diagnostics and entry/return order
-  using explicit test substitutes for the SRAM program and privileged services.
-  This does not exercise actual DRAM or CP15 behavior. Resume/configuration
-  recovery and production wiring are still open.
-  [Caller evidence](stock-optee-host-suspend-proof.json) records the limits.
-  The 52-byte standby-type reader is now source-built too: 36 bytes match
-  outside four genuine relocations. All 1,024 tested flag combinations confirm
-  only request bit 3 selects audio standby, with its original diagnostic and
-  no request mutation. The ten caller cases now use this actual reader.
-  [Type-reader proof](stock-optee-host-type-proof.json) also identifies the
-  resume pointer as an ARM branch to the separate routine at `0x41b0c52c`;
-  the request producer remains unfinished. The ARM resume vector and 156-byte
-  reset-style routine now have retained source: all 100 bytes outside fourteen
-  genuine body relocations match stock. Independent linking checks every ARM,
-  Thumb and conditional-park target. All three setup bodies are now identified/reconstructed;
-  no empty implementations are supplied. Four upstream helper bodies (92 bytes)
-  match stock directly and can be reused. Restoring stock `TTBCR_N_VALUE=5`
-  (upstream uses 7) reduces `core_init_mmu_regs` raw differences from 31 to 11.
-  Outside its six genuine relocation fields only the panic-line immediate
-  differs: stock 253 versus upstream 249. No line-number override is applied.
-  This restores the 128 MiB TTBR0 split and 512-byte per-thread user L1 tables.
-  [MMU split proof](stock-optee-mmu-split-proof.json) records two matching
-  deployable builds and the whole-carrier comparison, which still fails.
-  [Resume evidence](stock-optee-host-resume-proof.json) records each binding
-  comparison. This path has not executed; full service integration remains open.
-  Two vendor calls are now identified as `plat_cpu_reset_late` and `console_init`.
-  The late-reset hook has 232 retained source bytes; all 196 bytes outside nine
-  real relocations match, including a matching compact unwind descriptor.
-  It is integrated as a strong platform hook, replacing the upstream weak
-  default; the primary reset path calls the real implementation. Existing
-  console C source is reused, with 128 host test cases for UART selection,
-  diagnostic arguments and registration. Its instruction shape is not yet
-  identical. Primary resume source is now recovered; full suspend dispatch remains open.
-  [Late reset and console evidence](stock-optee-late-reset-proof.json) records
-  two clean deployable repeats and the exact execution/identity limits.
-  The final call is `generic_boot_resume_primary`, established by its own
-  diagnostic (the earlier secondary-init description was incorrect). Its
-  84-byte unit matches all 44 bytes outside ten genuine relocations; unwind
-  policy also matches. Sixteen QEMU cases exercise its instructions with an
-  explicit NSACR model and thread/monitor/GIC recorders, preserving other bits,
-  call order, diagnostic arguments and return. Two return-only hook bodies
-  match their original two-byte instructions; original hook names are unknown.
-  [Primary-resume evidence](stock-optee-resume-primary-proof.json) also records
-  operation `0xb2000214`, whose dispatcher case supplies the saved resume entry.
-  That producer and dispatcher are not yet reconstructed or wired into the
-  carrier. No privileged hardware resume execution is claimed.
-  Enabling the observed secondary-boot/PSCI input combination recovers four
-  original functions directly from unmodified upstream source: core release,
-  core entry lookup, standard SMC dispatch and PSCI dispatch. Their 330 bytes
-  match outside 23 real relocation fields (238 other bytes). No spin-table
-  source write was manually removed; the compiler eliminates it naturally
-  when PSCI removes its last reader. Two clean builds repeat deployable bytes.
-  [Secondary boot proof](stock-optee-secondary-boot-proof.json) records each
-  relocation and all thirteen PSCI target bindings. One carrier override
-  remains different from stock: system suspend, whose recovered wrapper still needs integration. They are not complete
-  platform implementations yet; no physical secondary/power action ran.
-  PSCI version and feature reporting now have C platform overrides. All 42
-  instruction bytes match stock directly, without normalization or relocation
-  exclusions, as do their unwind descriptors. The original response is PSCI
-  1.0 and only four advertised IDs (VERSION, SYSTEM_RESET, FEATURES and
-  SYSTEM_SUSPEND). QEMU checks 262,148 function IDs and the version response.
-  [Identification proof](stock-optee-psci-identification-proof.json) records
-  exact function hashes and two clean deployable repeats. The advertised
-  power operations are still among the unresolved implementations.
-  The `psci_system_suspend` wrapper is now retained C source. Its 28-byte unit
-  matches all 16 bytes outside three real relocations and has the original
-  unwind descriptor. Production headers confirm the monitor return-field ABI.
-  Ten composed QEMU cases run the wrapper, the actual caller and the actual type reader in turn,
-  with test-only privileged/SRAM services. Both saved resume fields are updated
-  before standby; only `mon_lr` changes in the monitor context. The observed
-  two-byte return-only hook is retained exactly. [System-suspend proof](stock-optee-system-suspend-proof.json)
-  records the checks. This wrapper is not linked into the carrier yet: runtime
-  configuration and dispatch remain incomplete. No PSCI override body remains unrecovered, but one carrier override remains unfinished, including
-  this wrapper's integration. No hardware suspend was attempted.
-  CPU-on and affinity-info now have retained Thumb source, together with their
-  outlined current-core query. The three units total 252 bytes; all 172 bytes
-  outside twenty genuine relocations match stock. Both compact unwind
-  descriptors and the twelve-byte current-core unwind payload match. QEMU
-  passes 1,024 CPU-on, 6,288 affinity and one assertion case using private
-  register banks. Tests preserve the low-byte CPU-ID check, ignored affinity
-  level, ARM shift edges and the affinity query's control-bit side effect.
-  [CPU-control proof](stock-optee-cpu-control-proof.json) records those exact
-  limits. Both base producers are now verified in original `plat_init`:
-  `cpucfg_base` maps `0x09010000`, and `rtc_base` maps `0x07000400`.
-  Existing source initializes both identically; patch 0013 links the two strong
-  overrides into the carrier. It also reuses the upstream 24-byte context setter,
-  matching outside its sole real pointer relocation. Two clean builds repeat
-  deployable bytes and the full unit suite passes. CPU suspend
-  still needs source recovery; system-suspend/full dispatcher
-  integration also remains open.
-  The watchdog reset override is now linked too: its 32-byte text/literal unit
-  matches all 28 bytes outside one real mapper-call relocation, and the
-  twelve-byte unwind payload matches. The source already registers the original
-  `0x07020800` IO region. Four QEMU cases check the original two writes and
-  non-returning wait loop against private register banks, with signal-based
-  loop termination. [Reset proof](stock-optee-system-reset-proof.json) records
-  two clean deployable repeats and strict whole-carrier failure. No physical
-  watchdog, host or printer reset ran. Remaining PSCI source recovery is CPU
-  suspend; system-suspend and full standby/dispatcher wiring remain open.
-  CPU-off is now linked as a strong override. Its 60-byte unit matches all
-  36 bytes outside six genuine relocations; unwind metadata matches. It reuses
-  unchanged upstream cache-shutdown (52 bytes, three relocations) and SMP-disable
-  (20 bytes, no relocations) helpers. All other helper bytes match stock.
-  Five invalid-core cases and four terminal CPU1 cases pass under QEMU with
-  explicit cache/mask providers and signal-based wait termination.
-  [CPU-off proof](stock-optee-cpu-off-proof.json) records two clean deployable
-  repeats and the remaining whole-carrier mismatch. No physical CPU-off ran.
-  CPU suspend is now a strong linked override too. Its 204-byte unit matches
-  all 152 bytes outside thirteen real relocations, and its compact unwind
-  descriptor matches. The associated 14-byte GIC-disable helper matches all
-  instruction bytes directly. Ten rejected-state and eight terminal-path QEMU
-  cases check both cores, all four affinity levels, RTC/GIC state and original
-  call ordering using private register banks and explicit service models.
-  [CPU-suspend proof](stock-optee-cpu-suspend-proof.json) records two clean
-  deployable repeats. All eight platform PSCI override bodies are now retained
-  source; seven are linked, while the system-suspend wrapper still needs full
-  configuration/standby/dispatcher integration. Whole-image identity and
-  physical suspend/resume remain unproven.
-  The OEM ARISC wake handler is now source-linked through the fast dispatcher.
-  Its 200-byte unit matches all 180 bytes outside five real relocations;
-  its unwind record and original 16-byte settings initializer also match.
-  The complete 1,024-IRQ bitmap is restored, including IRQ 35 selecting audio
-  standby. The stock thread-count query establishes four threads, now restored
-  as a real configuration input. The compiled dispatcher passes the wake
-  domain replay and four-thread query under QEMU.
-  [ARISC proof](stock-optee-arisc-wakeup-proof.json) records clean deployable
-  repeats. The separate voltage/configuration buffer producer remains missing.
-  The generic copy command `0xb2000213` maps both addresses through
-  `phys_to_virt_io`, which searches secure/nonsecure IO regions; it does not
-  establish a general secure-BSS writer. The mapper matches 28 bytes outside
-  four call relocations. No direct ARM B/BL callers of the two kernel copy/
-  resume wrappers occur in the verified kernel text; indirect callers and
-  other images remain unchecked. [Producer investigation](stock-optee-config-producer-proof.json)
-  records this limit. The configuration allocation extent remains unproven.
-  Exact complete linked instruction/data comparison remains necessary.
-  [Installer evidence](stock-optee-hash-installer-proof.json),
-  [SMC evidence](stock-optee-smc-proof.json) and
-  [hardware-policy evidence](stock-optee-hardware-policy-proof.json) record the limits.
-- Complete core correspondence: the pre-installer baseline mapped 913
-  source/original functions covering 125,412 bytes, including normalized matches checked
-  against 2,541 known-callee/string constraints with no contradictions. These
-  partial mappings are not whole-program equality; the complete correspondence
-  graph has not been regenerated after these service reconstructions. Unmatched MMU, TA/syscall,
-  thread and vendor code still needs explanation.
-  A fresh object-section comparison identifies 17 sections (2,860 bytes)
-  whose sole remaining nonrelocation difference is one byte in a MOV/MOVW
-  immediate. For example `tee_mmu_map_param` has 557 versus 558 and
-  `copy_in_params` has 51 versus 52. These remain actual differences;
-  source-line/build metadata overrides are not applied.
-  [Immediate comparison](stock-optee-core-immediates-proof.json) records each
-  section, real relocation fields and full decoded instruction. It does not
-  certify relocation targets or original function boundaries. Larger unmatched
-  core routines remain separate source/configuration work.
-  The [target audit](stock-optee-core-targets-proof.json) checks 135 relocation
-  targets: 55 direct callee bodies match outside their own relocations and 50
-  strings match. It rejects the initial apparent `core_mmu_get_entry` mapping
-  at `0x41b0d630` (actually the setter), then locates the real getter at
-  `0x41b0d700` by its function-name string. All three getter callee bodies and
-  all three strings match. Its stock assertion line 1363 versus source 1322
-  has the same +41 shift as the setter. The single immediate-byte difference
-  remains; original source edits must explain it. Nine other callee bodies
-  differ, eleven definitions are ambiguous/missing and ten data targets remain
-  unresolved. The regression checks both the correct identity and rejected
-  lookalike. No production build inputs changed.
-  Runtime memory-bound inputs are now restored in `core_pbuf_is`: core RAM
-  spans 512 KiB, TA bounds use `tee_mm_sec_ddr.lo/hi`, and shared-memory bounds
-  use the runtime shared-memory globals. All 164 bytes outside sixteen real
-  relocation fields match the original 228-byte section. QEMU executes the
-  production core function and buffer helper across 19,280 range samples,
-  checks both sides of the core upper bound and empty/unknown attributes.
-  The enum is taken verbatim from the production header. Two clean builds
-  repeat deployable bytes and the full unit suite passes. The core VA size
-  input also affects derived generic RAM layout; full map ordering and runtime
-  integration still require comparison. [Memory-bounds proof](stock-optee-memory-bounds-proof.json)
-  records the exact limits; no hardware memory mappings were changed.
-- Layout and integration: all 16 recovered physical-map records match their
-  names, types, addresses and lengths, but record order is not certified. The
-  first 8,192 header bytes match except three genuine link-derived public-key
-  offset words; those offsets follow the candidate's different symbol addresses.
-  They must converge through correct code/data layout, not forced addresses.
-- Original provenance: vendor revision `53fe17e2-dirty`, its dirty changes,
-  build number 6 and February 18, 2022 build inputs have not been recovered.
-  The recipe deliberately identifies itself as `3.7.0-reforge-reconstruction`.
-
-The typed vendor header, 48-byte early reset routine, actual UART console,
-log level 3 and physical mappings are now source-built. Twelve platform/helper
-bodies, totalling 1,528 bytes, match outside genuine relocation fields. The other
-eleven platform objects remain byte-identical after debug removal across the
-hardware-policy change.
-The candidate remains **research-only and not a verified deployable secure OS**.
-
-A differential `-O2` core build approached the original size but lost 579
-previous function matches / 67,018 matched bytes and gained none. It was rejected;
-current `-Os` is retained. Current small-code crypto and memory permissions have
-positive instruction/table evidence. Further blind option/size tuning is not a
-substitute for missing-code recovery.
-
-To close: compile the recovered standalone SRAM program, vendor services and
-remaining authentic configuration/source changes; reproduce the carrier and
-compare every byte with no permitted exceptions. See [the OP-TEE recipe](../../vendor/optee/stock-patches/README.md).
+- **Stage 6 carrier baseline (patches 0019–0032):** 300,248 B (0-B delta, 0 `WARNS=3` warnings, 2 equal clean builds; default SHA-256 `b5b422315b729792b889593af98609985a038339d8b9d116c04fa480e53fc92b`, `OPTEE_STOCK_METADATA=1` SHA-256 `31cf07dbae4f72ab78bf54baadc74ed8f1656addc7e7f2434e10eb932f41f566` reproducing banner `53fe17e2-dirty #6 Fri Feb 18 08:54:51 UTC 2022`; default recipe identifies as `3.7.0-reforge-reconstruction`). Exact `.rodata` (`0x41b34000`), `ldelf` (`0x348c4`), `.data` (`0x41b49000`, `0x4d8` B, 0 non-pointer word diffs), TA RSA key (`0x39c64` = `keys/default_ta.pem`), 1,217/1,229 default (1,219/1,229 with stock metadata) `.ARM.exidx`, first 240 funcs (`0x41b02000..0x41b108dc`) at exact VAs, `vendor-ce-sid/` 46/49 exact (`sunxi_efuse.c` 13/13, `sunxi_ce.c` 9/9, `sunxi_can*.c` 9/9, `sunxi_hash.c` 3/3, `.data` 688/688 B), `sunxi_utils.c` 4/5 exact. Pre-closure residual was 4 near-exact pure-C funcs (`tee_shm_phys_to_virt` 19 diffs, `sunxi_ta_preprocess` 81 diffs, `secure_object_down` 94 hw diffs, `sunxi_keybox_store` 688/696 B) + 10 `.ARM.exidx` entries (`__tee_entry_fast` 724 vs 756 B + adjacent vendor entries). `-O2` was rejected (−579 matches / −67,018 B, 0 gained); `-Os` retained.
+- **SRAM standby (CLOSED, byte-identical):** Offsets `0x4000..0x60cf` hold an 8,400-B image linked for SRAM `0x20000` (240-B param header + ARM entry `0x200f0`). [`build-stock-optee-standby.sh`](../../tools/build/build-stock-optee-standby.sh) reproduces all 8,400 B across 2 clean builds with no stock executable bytes used as build inputs (`4b3d43d353d9419e107d556a2e4ded905ad658a59816ae0c18097b8b67decdca`; `standby.elf` `cd994954b2d2af2851a5bddd5aff79932b29fe7c38c723741978c5cd5bc0716b`; [proof](stock-optee-standby-full-proof.json), [history](../../vendor/optee/standby-src/README.md)). Earlier 16-B BSS gap (444 vs 460 B) closed by Allwinner's `static unsigned int reg[110];` (440 B / `0x1b8`, bumped from D1 `reg[100]` in `cc-t113/lichee_brandy-2.0_opensbi` when `reg[100..105]` were added on `sun8iw20p1`; confirmed by DWARF `DW_AT_upper_bound: 109` in `sam-yangjj/tina-v821-v1.3-rtos` `libdram_standby.a`), plus inclusive BSS clear (`<= &__bss_end`) and 12-B `standby_twi.c` BSS (`TwiClkRegBak`, `TwiCtlRegBak`, `twi_reg`). Exact BSS map in `vendor/optee/standby-src/dram-state.{c,h}`: `0x220d0` saved SP, `0x220d4` DRAM state, `0x2228c` clock aux, `0x22290` TWI state, `0x2229c` `__bss_end`. `0008-source-standby-wrapper.patch` embeds standby + 7,984-B alignment tail (12 ARM NOPs to 256 B, then zeroes to 16 KiB at `0x4000..0x7fff`, 16,384/16,384 B match; [wrapper proof](stock-optee-standby-wrapper-proof.json)). ARM tests cover 4 virtual MMIO banks, clock/TWI/regulator, and division/stack helpers (entry, CP15/WFI, PLL lock, full DRAM resume untested).
+- **Vendor services & PSCI overrides (reconstructed & QEMU-tested before final closure):**
+  - Hash installer (172 B, 11 relocs, unwind match; [proof](stock-optee-hash-installer-proof.json)), SMC mapper (400 B, 12 relocs, unwind match; [proof](stock-optee-smc-proof.json)), hardware-ID policy (336 B, XOR data, `CANTUNWIND`, 15 QEMU cases; [proof](stock-optee-hardware-policy-proof.json)).
+  - Host cache/MMU helpers (5 funcs, 198 B, 190 non-reloc B + 2 `dcache_op_all` relocs, 20-B entry, 6 QEMU cases; preserves D-cache disable → SRAM → MMU enable → MMU disable; [proof](stock-optee-host-mmu-proof.json)).
+  - Suspend caller (532 B, 380 non-reloc B, 38 relocs, 10 QEMU cases; [proof](stock-optee-host-suspend-proof.json)) and standby-type reader (52 B, 36 non-reloc B, 4 relocs, 1,024 flag combos proving bit 3 selects audio standby, resume vector to `0x41b0c52c`; [proof](stock-optee-host-type-proof.json)).
+  - ARM resume vector + 156-B reset routine (100 non-reloc B, 14 relocs, 4 upstream helpers 92 B; [proof](stock-optee-host-resume-proof.json)); `TTBCR_N_VALUE=5` restores 128-MiB TTBR0 split and 512-B user L1 tables (`core_init_mmu_regs` diffs 31→11, 6 relocs + panic line 253 vs 249; [proof](stock-optee-mmu-split-proof.json)).
+  - `plat_cpu_reset_late` (232 B, 196 non-reloc B, 9 relocs, compact unwind) + `console_init` (128 host cases; [proof](stock-optee-late-reset-proof.json)); `generic_boot_resume_primary` (84 B, 44 non-reloc B, 10 relocs, 16 QEMU cases, two 2-B return hooks, op `0xb2000214` supplies saved entry; [proof](stock-optee-resume-primary-proof.json)).
+  - Secondary-boot/PSCI upstream recovery: 4 funcs (330 B, 238 non-reloc B, 23 relocs, 13 PSCI bindings; spin-table eliminated naturally; [proof](stock-optee-secondary-boot-proof.json)).
+  - PSCI overrides (all 8 bodies recovered): version/features (42 B exact, PSCI 1.0 + 4 IDs: VERSION, SYSTEM_RESET, FEATURES, SYSTEM_SUSPEND; 262,148 QEMU IDs; [proof](stock-optee-psci-identification-proof.json)); `psci_system_suspend` (28 B, 16 non-reloc B, 3 relocs, 10 composed QEMU cases updating saved resume fields + `mon_lr`; [proof](stock-optee-system-suspend-proof.json)); CPU-on + affinity-info + current-core (252 B, 172 non-reloc B, 20 relocs, 1,024 CPU-on + 6,288 affinity + 1 assert QEMU cases, `cpucfg_base=0x09010000`, `rtc_base=0x07000400`, patch 0013 + 24-B context setter; [proof](stock-optee-cpu-control-proof.json)); watchdog reset (32 B, 28 non-reloc B, 1 reloc, `0x07020800`, 4 QEMU cases; [proof](stock-optee-system-reset-proof.json)); CPU-off (60 B, 36 non-reloc B, 6 relocs + upstream cache-shutdown 52 B / SMP-disable 20 B, 9 QEMU cases; [proof](stock-optee-cpu-off-proof.json)); CPU-suspend (204 B, 152 non-reloc B, 13 relocs + 14-B GIC-disable exact, 18 QEMU cases; [proof](stock-optee-cpu-suspend-proof.json)).
+  - OEM ARISC wake handler (200 B, 180 non-reloc B, 5 relocs, 16-B init, 1,024-IRQ bitmap incl. IRQ 35 audio standby, 4 threads restored; [proof](stock-optee-arisc-wakeup-proof.json)); generic copy `0xb2000213` uses `phys_to_virt_io` (28 non-reloc B, 4 relocs; no direct ARM B/BL callers in verified kernel text, indirect callers and other images remain unchecked; [proof](stock-optee-config-producer-proof.json)).
+- **Core correspondence & memory bounds (pre-closure):** Pre-installer baseline mapped 913 funcs (125,412 B, 2,541 constraints). 17 sections (2,860 B) differed by 1 MOV/MOVW immediate byte (`tee_mmu_map_param` 557 vs 558, `copy_in_params` 51 vs 52; [proof](stock-optee-core-immediates-proof.json)). Target audit ([proof](stock-optee-core-targets-proof.json)) checked 135 targets (55 callees + 50 strings match), rejecting lookalike `core_mmu_get_entry` at `0x41b0d630` (setter) and finding true getter at `0x41b0d700` (+41 assert-line shift: 1363 vs 1322). `core_pbuf_is` restored 512-KiB core RAM, `tee_mm_sec_ddr.lo/hi`, and shared-memory bounds (228 B, 164 non-reloc B, 16 relocs, 19,280 QEMU samples; [proof](stock-optee-memory-bounds-proof.json)). 16 physical-map records matched names/types/addrs/lengths; first 8,192 header B matched outside 3 link-derived pubkey offset words; 12 platform/helper bodies (1,528 B) matched outside relocs. Recipe: [vendor/optee/stock-patches/README.md](../../vendor/optee/stock-patches/README.md).
 
 ## G03: DSP0 firmware and 1-MiB `dsp0.part` partition (CLOSED)
 
-Closed. Both the 261,240-byte DSP0 ELF and the full 1,048,576-byte `dsp0.part`
-flash partition now reproduce byte-identically from source. U-Boot loads
-this firmware from p5.
-
-- Verified complete ELF: 261,240 bytes, SHA-256
-  `61ed4f199ca3b15f96c245a709282e1a4798b14d0f23a5e2930577487ebd20d1`.
-  Recorded source version: `sun8iw20_fpga_v0.5.0-37-gfb1fe0d`. Reconstructed
-  from pristine `pdscomp/oc-freertos-dsp-xt` commit
-  `91148809209fa0d5eb4591273fd08233cf9cc48f` + `cohort-candidate.config` +
-  `stock-dsp.patch` via Rebrew's `run_toolchain` and XCC 14.04
-  (`reforge/xtensa-xcc:14.04-ri2020.4-aw_axi_cfg0`), stripped with `xt-strip`,
-  and packed with upstream `freertos/pack/dsp_pack.c`.
-- Verified complete 1-MiB partition (`dsp0.part`): 1,048,576 bytes, SHA-256
-  `3ce7c4ff5b9953986c63193acde1ca8783fe6a0a1ef12df9f8983cbdc018efb1`. The 392
-  non-zero tail bytes at `0x3fc78..0x3fe00` are exact stale bytes from 64 KiB
-  earlier (`dsp0.elf[0x2fc78:0x2fe00]`) left by an unzeroed 64-KiB flash-writer
-  buffer written out to a 512-byte sector boundary (`0x3fe00`), followed by
-  zeroes through 1 MiB. Two independent clean builds (the second with no
-  reference input) produce byte-identical `dsp0.elf` and `dsp0.part`; twelve
-  controls reject 1-byte flips across key sections, the partition tail, and
-  truncation. See the
-  [full DSP recipe](../../lab/dsp-rebrew/README.md#complete-byte-identical-dsp0-elf),
-  [patch](../../lab/dsp-rebrew/stock-dsp.patch), and
-  [proof](../../lab/dsp-rebrew/dsp-proof.json).
-- Earlier component milestone (retained): the stock-retained FreeRTOS C core
-  and `heap_4` (58 functions, 10,305 initialized bytes, 263,152 BSS bytes) also
-  remains verified independently via the
-  [sealed kernel recipe](../../lab/dsp-rebrew/README.md#complete-kernel-c-component),
-  [layout/input pins](../../lab/dsp-rebrew/kernel-layout.json),
-  [proof](../../lab/dsp-rebrew/kernel-proof.json), and
-  [version evidence](../../lab/dsp-rebrew/freertos-version-proof.json).
-- A separate, earlier externally produced 257,240-byte candidate remains a
-  historical [static comparison](stock-dsp-static-comparison-proof.json). No DSP
-  firmware was flashed or tested on hardware (covered by G12).
+Closed. Both the 261,240-B DSP0 ELF (loaded by U-Boot from `p5`) and 1,048,576-B `dsp0.part` reproduce byte-identically from source:
+- **Complete ELF:** 261,240 B, SHA-256 `61ed4f199ca3b15f96c245a709282e1a4798b14d0f23a5e2930577487ebd20d1`, version `sun8iw20_fpga_v0.5.0-37-gfb1fe0d`, from `pdscomp/oc-freertos-dsp-xt@91148809209fa0d5eb4591273fd08233cf9cc48f` + `cohort-candidate.config` + [`stock-dsp.patch`](../../lab/dsp-rebrew/stock-dsp.patch) via Rebrew + XCC 14.04 (`reforge/xtensa-xcc:14.04-ri2020.4-aw_axi_cfg0`), `xt-strip`, and `freertos/pack/dsp_pack.c`.
+- **Complete `dsp0.part`:** 1,048,576 B, SHA-256 `3ce7c4ff5b9953986c63193acde1ca8783fe6a0a1ef12df9f8983cbdc018efb1`. The 392 non-zero tail bytes (`0x3fc78..0x3fe00`) copy `dsp0.elf[0x2fc78:0x2fe00]` (unzeroed 64-KiB flash-writer buffer flushed to 512-B sector boundary `0x3fe00`), then zeroes to 1 MiB. Two clean builds (second reference-free) match; 12 controls reject 1-byte flips and truncation ([recipe](../../lab/dsp-rebrew/README.md#complete-byte-identical-dsp0-elf), [proof](../../lab/dsp-rebrew/dsp-proof.json)).
+- **Retained kernel milestone:** FreeRTOS C core + `heap_4` (58 funcs, 10,305 init B, 263,152 BSS B) independently verified ([recipe](../../lab/dsp-rebrew/README.md#complete-kernel-c-component), [layout](../../lab/dsp-rebrew/kernel-layout.json), [proof](../../lab/dsp-rebrew/kernel-proof.json), [version](../../lab/dsp-rebrew/freertos-version-proof.json)). Historical 257,240-B external candidate: [static comparison](stock-dsp-static-comparison-proof.json). Hardware test under G12.
 
 ## G04: 2025 backup U-Boot and backup TOC DTB (CLOSED)
 
-Closed. Both the April 18, 2025 backup U-Boot (`2018.05-g2a24076-dirty`) and
-the backup TOC DTB now reproduce byte-identically from source.
-
-- 2025 backup U-Boot: `tools/build/build-stock-uboot.sh` (with
-  `tools/build/patches/stock-uboot-2025-backup.patch`) reproduces all 966,656
-  bytes across two independent clean builds (`cmp` exit 0), matching factory
-  `u-boot-backup.bin` SHA-256
-  `b31940650d2072b403cd109b4def5e435abf1326f8fd1292d67c83d0898ecfe3` (0 differing
-  bytes). The 2023 primary U-Boot stays byte-identical
-  (`31aaa8a0...`).
-- Backup TOC DTB: `br-external/board/ad5m/stock/toc-backup.dts` (PWM7,
-  padded to 59,392 bytes) reproduces SHA-256
-  `9cc6dbe97217514628c34741d905224e75e28c0958745cc552cbe438fc7f1e04` (0
-  differing bytes).
+Closed. Both reproduce byte-identically from source:
+- **2025 backup U-Boot (`2018.05-g2a24076-dirty`, 2025-04-18):** `tools/build/build-stock-uboot.sh` + `tools/build/patches/stock-uboot-2025-backup.patch` reproduces 966,656 B across 2 clean builds, SHA-256 `b31940650d2072b403cd109b4def5e435abf1326f8fd1292d67c83d0898ecfe3` (2023 primary stays `31aaa8a0...`).
+- **Backup TOC DTB:** `br-external/board/ad5m/stock/toc-backup.dts` (PWM7, padded to 59,392 B), SHA-256 `9cc6dbe97217514628c34741d905224e75e28c0958745cc552cbe438fc7f1e04`.
 
 ## G05: complete primary/backup TOC packaging (CLOSED)
 
-The container format, primary/backup U-Boot, and primary/backup DTBs are all
-byte-identical from source, and so is the OP-TEE carrier (G02).
-The source [TOC1 packer](../../tools/build/pack-stock-toc1.py) reproduces both
-1,343,488-byte containers byte-for-byte using our source-built 2023/2025 U-Boot
-and primary/backup DTBs and the source-built `optee.bin`:
-
-- Primary: 1,343,488 bytes, SHA-256
-  `9345c28b17c90b994e7688bf611ca275b5be230ce6e9a0e9e74b8c7983f1bc07`.
-- Golden backup: 1,343,488 bytes, SHA-256
-  `8f6d733683e8e3bba479584983002be88fca56de01b08b4ddc8f0d84a9664849`.
-
-Closed 2026-12-12 (`ae6640a3`), when the OP-TEE carrier (G02) became byte-identical and
-`pack-stock-toc1.py` could take the source-built `optee.bin`. See
-[the recipe](../../tools/build/README-stock-toc1.md).
+Closed 2026-12-12 (`ae6640a3`) once OP-TEE (G02) closed. [`pack-stock-toc1.py`](../../tools/build/pack-stock-toc1.py) reproduces both 1,343,488-B containers byte-for-byte from source-built U-Boot, DTBs, and `optee.bin` ([recipe](../../tools/build/README-stock-toc1.md)):
+- Primary: `9345c28b17c90b994e7688bf611ca275b5be230ce6e9a0e9e74b8c7983f1bc07`
+- Golden backup: `8f6d733683e8e3bba479584983002be88fca56de01b08b4ddc8f0d84a9664849`
 
 ## G06: boot-resource FAT filesystem and inactive Android carrier
 
-The active FAT16 structure and payloads match in full. The remaining 1,175,863
-differing bytes are forensically confirmed as unrecoverable machine-runtime
-residuals.
-
-`tools/build/build-stock-boot-resource.py` implements Allwinner `fsbuild` FAT16
-(`tot32=262144`, `vol_lab="Volumn"`, 2× 256-sector FATs, 4 sectors/cluster,
-35,264,512 bytes). Across two independent clean builds in `--stock-layout` mode
-audited against factory `boot-resource.part`, there are 0 differing bytes
-across the BPB, FAT1, FAT2, all active root entries `0..22`, trailing root
-entries, `wavefile/` & `bat/` subdirs, and all 26 active file payloads
-(20,261,769 bytes). All 1,175,863 differing bytes are unrecoverable
-historical/runtime residuals: deleted root entry `[23]` (`\xe5OOT    BMP`, 20 B),
-`uImage` cluster 2883 slack (512 B), `lcd_compatible_index.txt` cluster 2911
-slack (1,879 B of leaked live U-Boot DRAM heap/stack with `0x4486xxxx` pointers
-and `[mmc`/`sunxi-mmc0` logs), and 626 unallocated clusters (1,173,452 B of
-deleted BMP remnants). The inactive p4 Android `boot.img` remains separate.
+`tools/build/build-stock-boot-resource.py` (`--stock-layout`, Allwinner `fsbuild` FAT16: `tot32=262144`, `vol_lab="Volumn"`, 2× 256-sector FATs, 4 sectors/cluster, 35,264,512 B) matches factory `boot-resource.part` with 0 diffs across BPB, FAT1/2, active root entries `0..22`, trailing entries, `wavefile/` & `bat/`, and all 26 active payloads (20,261,769 B) across 2 clean builds. All 1,175,863 differing bytes are unrecoverable runtime residuals: deleted root entry `[23]` (`\xe5OOT    BMP`, 20 B), `uImage` cluster 2883 slack (512 B), `lcd_compatible_index.txt` cluster 2911 slack (1,879 B of U-Boot DRAM heap/stack with `0x4486xxxx` pointers and `[mmc`/`sunxi-mmc0` logs), and 626 unallocated clusters (1,173,452 B of deleted BMP remnants). Inactive `p4` Android `boot.img` remains separate.
 
 ## G07: GPT, reserved areas and whole captured disk
 
-The entire 36-MiB reserved + GPT disk prefix (`reserved-gpt.bin`, 37,748,736
-bytes) now reproduces byte-identically.
-
-`tools/build/build-stock-reserved-gpt.py` reconstructs all 7 non-zero regions
-across the 36 MiB prefix (protective MBR, primary GPT header with Allwinner
-`reserved1=1` and computed CRC32s, 7 GPT entries, `boot0` primary @ `0x2000` &
-backup @ `0x20000`, Allwinner `sdmmc_arg` `MMC_PRIV_INFO` 124-B record @ LBA
-24504 with computed byte-sum `0x399c`, `sunxi-package` @ `0xc00000` & backup @
-`0x1004000`, and 20-MiB `SUNXI_MMC_LOGICAL_OFFSET` MBR+GPT mirror @
-`0x01400000`). Two independent clean builds match factory `reserved-gpt.bin`
-byte-for-byte: SHA-256
-`e5ac1cabf2b26e2b942dc44eaa4cc34ebba589f0cc11ece2d70cf680c97dd868`.
-
-The original rootfs (`p6`) and UDISK (`p7`) ext4 filesystem snapshots
-(allocation, timestamps, journals, logs, and user state) remain outside
-source-only whole-disk equality.
+`tools/build/build-stock-reserved-gpt.py` reproduces the full 36-MiB prefix (`reserved-gpt.bin`, 37,748,736 B, SHA-256 `e5ac1cabf2b26e2b942dc44eaa4cc34ebba589f0cc11ece2d70cf680c97dd868`) across 2 clean builds: protective MBR, primary GPT (`reserved1=1`, computed CRC32s, 7 entries), `boot0` @ `0x2000`/`0x20000`, `sdmmc_arg` (`MMC_PRIV_INFO` 124 B @ LBA 24504, byte-sum `0x399c`), `sunxi-package` @ `0xc00000`/`0x1004000`, and 20-MiB `SUNXI_MMC_LOGICAL_OFFSET` MBR+GPT mirror @ `0x01400000`. Stock `p6` (`rootfs`) and `p7` (`UDISK`) ext4 snapshots (allocation, timestamps, journals, logs, user state) remain outside source-only whole-disk equality.
 
 ## G08: accepted kernel ELF/debug provenance residual
 
-The natural raw `Image` differs only in 20 build-ID bytes (`0xacc154..0xacc167`; 0-byte size delta). The user-authorized patch closes delivery `Image`/`zImage`/`uImage` after verifying whole-file SHA-256; `Image.source` and `vmlinux` remain untouched. The original unstripped ELF, debug sections, symbol/string tables, and build inputs remain unavailable. Closing natural ELF identity requires recovering those inputs; this residual is accepted only for delivered kernel bring-up ([stock-bringup-rebuild.md](stock-bringup-rebuild.md)).
+Natural raw `Image` differs only in 20 build-ID bytes (`0xacc154..0xacc167`; 0-B size delta). The user-authorized patch closes delivery `Image`/`zImage`/`uImage` after verifying whole-file SHA-256; `Image.source` and `vmlinux` stay untouched. Original unstripped ELF, debug sections, symbol/string tables, and build inputs remain unavailable; residual is accepted only for delivered kernel bring-up ([stock-bringup-rebuild.md](stock-bringup-rebuild.md)).
 
 ## G09: historical toolchain/runtime source closure
 
-Historical Linaro compilers are pinned binary tools without demonstrated source bootstraps.
-- `boot0` runtime (closed 2026-10-28): `_udivsi3`, `_divsi3`, `_dvmd_lnx` (1,332 text bytes) compile from unmodified GNU ARM source ([README](../../vendor/runtime/gcc-7.2.0-arm/README.md), [proof](stock-boot0-runtime-proof.json)); compiler `libgcc.a` and opaque DRAM archive remain excluded.
-- Link audit (2026-10-28, [proof](stock-runtime-link-audit.json)): 5/6 stages are target-runtime source-closed (`boot0`, `u-boot` [3 members from own `arch/arm/lib/lib.a`], `kernel`, `rtl8821cu`, `optee` core [193 own archive members, 0 from `libgcc.a`] + `optee-standby`). Only `dsp0` links prebuilt Cadence XCC 14.04 target archives (`libc.a`, `libm.a`, `libxtutil.a`, `libhal.a`, `libgcc.a`, LSP crt/xtos) without `dsp0.map`. Git discovery in OP-TEE is bounded so parent repos cannot contaminate version strings.
+Historical Linaro compilers are pinned binary tools without source bootstraps.
+- `boot0` runtime (closed 2026-10-28): `_udivsi3`, `_divsi3`, `_dvmd_lnx` (1,332 text B) compile from unmodified GNU ARM source ([README](../../vendor/runtime/gcc-7.2.0-arm/README.md), [proof](stock-boot0-runtime-proof.json)); compiler `libgcc.a` and opaque DRAM archive remain excluded.
+- Link audit (2026-10-28, [proof](stock-runtime-link-audit.json)): 5/6 stages are target-runtime source-closed (`boot0`, `u-boot` [3 members from own `arch/arm/lib/lib.a`], `kernel`, `rtl8821cu`, `optee` core [193 own archive members, 0 `libgcc.a`] + `optee-standby`). Only `dsp0` links prebuilt Cadence XCC 14.04 target archives (`libc.a`, `libm.a`, `libxtutil.a`, `libhal.a`, `libgcc.a`, LSP crt/xtos) without `dsp0.map`. Git discovery in OP-TEE is bounded so parent repos cannot contaminate version strings.
 
 ## G10: factory MCU applications and retained IAP
 
@@ -473,20 +92,20 @@ Optional Klipper v13 does not reproduce factory firmware:
 | `Eboard-20231012.hex` (OTA) | 94,590 | `c8621a4279770d1c13e0e32c17d608979536bc4eb3f4516443d15c13dd65bcac` |
 | Decoded Eboard app | 33,608 | `fd56bf0baa636e254a5db4124b95f5416e9b6dbae54472a4d0a17b0d6979b3a8` |
 
-Both identify `?-20230317_182329-ubuntu20-virtual-machine` (GCC 9.2.1, binutils 2.34, 144 MHz, SP `0x20020000`, `stm32f103xe` label). Audit across 27 OTAs confirms Nationstech N32G455 (Cortex-M4F, FPU enabled, 144 MHz, `newlib-nano`, `-mfpu=fpv4-sp-d16 -mfloat-abi=softfp`, no `-flto`) built in an unpublished N32G45x StdPeriph project reusing one 2023-03-17 `compile_time_request.c`, with proprietary Mainboard UART/DMA/float loadcell+TVOC spoofing code; Eboard app starts at `0x08010000` and the 64-KiB IAP (`0x08000000`) is absent from all 27 OTAs (`eboard_run` is a host launcher; `mcu.img` is a splash). Closing requires N32-aware source/toolchain recovery and SWD/vendor capture of the IAP. Never substitute v13 or infer identity from public Klipper host sources.
+Both identify `?-20230317_182329-ubuntu20-virtual-machine` (GCC 9.2.1, binutils 2.34, 144 MHz, SP `0x20020000`, `stm32f103xe` label). Audit across 27 OTAs confirms Nationstech N32G455 (Cortex-M4F, FPU on, 144 MHz, `newlib-nano`, `-mfpu=fpv4-sp-d16 -mfloat-abi=softfp`, no `-flto`) in an unpublished N32G45x StdPeriph project reusing one 2023-03-17 `compile_time_request.c`, with proprietary Mainboard UART/DMA/float loadcell+TVOC spoofing code; Eboard app starts at `0x08010000` and the 64-KiB IAP (`0x08000000`) is absent from all 27 OTAs (`eboard_run` is a host launcher; `mcu.img` is a splash). Closing requires N32-aware source/toolchain recovery and SWD/vendor IAP capture. Never substitute v13 or infer identity from public Klipper host sources.
 
 ## G11: remaining deployed components and updated userspace scope
 
-Not every module, firmware variant, or vendor userspace asset in the original rootfs is audited. Flat `/lib/modules/8821cu.ko` equality does not generalize to `/lib/modules/5.4.61/8821cu.ko` without comparison; built-in kernel code (incl. MCU UART) is covered by raw `Image` equality. Updated ReForge services and v13 target newer versions and establish neither stock equality nor two-build rootfs reproducibility.
+Not every module, firmware variant, or userspace asset in stock rootfs is audited. Flat `/lib/modules/8821cu.ko` equality does not generalize to `/lib/modules/5.4.61/8821cu.ko` without comparison; built-in kernel code (incl. MCU UART) is covered by raw `Image` equality. Updated ReForge services and v13 establish neither stock equality nor two-build rootfs reproducibility.
 
 ## G12: physical validation and end-to-end acceptance
 
-No bootloader/env/flash write, physical printer boot, or MCU flash has run. QEMU does not validate T113 BROM, slot selection, SRAM suspend/resume, PMIC/DRAM timing, IRQ routing, real kmod loading, MCU UART, or calibration; matching zram vermagic/exports is static evidence only. Acceptance requires source-closed builds, strict hashes, exact containers/partitions, and a recorded hardware bring-up/recovery test (hardware success cannot waive byte mismatches; byte equality does not replace hardware testing).
+No bootloader/env/flash write, physical printer boot, or MCU flash has run. QEMU does not validate T113 BROM, slot selection, SRAM suspend/resume, PMIC/DRAM timing, IRQ routing, real kmod loading, MCU UART, or calibration; matching zram vermagic/exports is static evidence only. Acceptance requires source-closed builds, strict hashes, exact containers/partitions, and recorded hardware bring-up/recovery testing (hardware success cannot waive byte mismatches; byte equality does not replace hardware testing).
 
 ## Evidence and maintenance
 
 Committed entry points: [`build-stock-boot0.sh`](../../tools/build/build-stock-boot0.sh) + [`pack-stock-boot0.py`](../../tools/build/pack-stock-boot0.py) · [`build-stock-optee.sh`](../../tools/build/build-stock-optee.sh) + [`vendor/optee/stock-patches/README.md`](../../vendor/optee/stock-patches/README.md) · [`build-stock-uboot.sh`](../../tools/build/build-stock-uboot.sh) · [`build-bsp-kernel-stock.sh`](../../tools/build/build-bsp-kernel-stock.sh) + [`patch-stock-kernel-build-id.py`](../../tools/build/patch-stock-kernel-build-id.py) + [`build-stock-board-data.py`](../../tools/build/build-stock-board-data.py).
 
-Local retained research state (not portable build inputs): `/tmp/reforge-boot0-source/closure-proof.json`, `build/stock-boot0-source-closure-check/manifest.json`, `/tmp/reforge-stock-optee/header-reconstruction/final-clean-proof.json`, `/tmp/reforge-optee-core-config/report.json`, `/tmp/reforge-stock-dsp/{reproduction-status.json,docker-host-network-probe-results.json}` (portable DSP recipe/proof: [`lab/dsp-rebrew/`](../../lab/dsp-rebrew/README.md)), `/tmp/reforge-factory-mcu-audit/report.json`, `/tmp/reforge-rootfs-clean-proof/{build-report.json,integration.log,full-stack-smoke.log,device-dtb-report.json}`.
+Local retained research state (not portable build inputs): `/tmp/reforge-boot0-source/closure-proof.json`, `build/stock-boot0-source-closure-check/manifest.json`, `/tmp/reforge-stock-optee/header-reconstruction/final-clean-proof.json`, `/tmp/reforge-optee-core-config/report.json`, `/tmp/reforge-stock-dsp/{reproduction-status.json,docker-host-network-probe-results.json}` (portable recipe/proof: [`lab/dsp-rebrew/`](../../lab/dsp-rebrew/README.md)), `/tmp/reforge-factory-mcu-audit/report.json`, `/tmp/reforge-rootfs-clean-proof/{build-report.json,integration.log,full-stack-smoke.log,device-dtb-report.json}`.
 
 Close a gap only when stated evidence is produced; never promote `/tmp` experiments to verified recipes without sealing and rerunning.

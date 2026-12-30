@@ -417,8 +417,8 @@ bool ethInsertStatus()
 // ============================================================================
 // TARGET 4: createQrenCode (0x000a3c2c, 890 B)
 // ============================================================================
-// UNPROMOTED: FIRMWAREEXE 0x000a3c2c
-// UNPROMOTED_SYMBOL: _Z14createQrenCode7QStringi
+// ADDRESS: FIRMWAREEXE 0x000a3c2c
+// SYMBOL: _Z14createQrenCode7QStringi
 QPixmap createQrenCode(QString text, int size)
 {
     qDebug() << __FUNCTION__ << "qrencode: " << text;
@@ -436,13 +436,13 @@ QPixmap createQrenCode(QString text, int size)
     image.fill(0);
     unsigned char *data = qrcode->data;
     for (int y = 0; y < qrcode->width; ++y) {
-        int bit = 5;
-        for (int x = 0; x < qrcode->width; ++x) {
-            unsigned int v = ((*data++) & 1) << bit;
-            if (v) {
-                v = 1;
+        for (int x = 0, bit = 5; x < qrcode->width; ++x) {
+            if (((*data) & 1) << bit) {
+                image.setPixel(x, y, 1);
+            } else {
+                image.setPixel(x, y, 0);
             }
-            image.setPixel(x, y, v);
+            data++;
             if (--bit < 0) {
                 bit = 7;
             }

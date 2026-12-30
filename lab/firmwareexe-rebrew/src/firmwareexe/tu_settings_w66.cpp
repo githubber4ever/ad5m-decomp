@@ -2063,10 +2063,10 @@ void Settings::showBedMeshInfo(QString info)
     if (info.contains("B:") && info.contains("T0:") && info.contains("V:")) {
         int start = info.indexOf("T0") + 3;
         int end = info.indexOf("V:");
-        info = info.mid(start, end - start);
+        info = info.mid(start, end - start).trimmed();
         int slash = info.indexOf("/");
-        int temp = info.mid(0, slash).toFloat();
-        int target = info.mid(slash + 1, info.length() - slash).toFloat();
+        int temp = info.mid(0, slash).trimmed().toFloat();
+        int target = info.mid(slash + 1, info.length() - slash).trimmed().toFloat();
         QString str = QString().number(temp) + "/" + QString().number(target) + " \xe2\x84\x83";
         ui->tempTip->setText(str);
     }

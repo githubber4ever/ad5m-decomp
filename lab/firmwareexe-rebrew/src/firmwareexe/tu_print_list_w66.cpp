@@ -1,6 +1,7 @@
 #include <pthread.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <unistd.h>
 #include <deque>
 #include <fstream>
 #include <iostream>
@@ -29,7 +30,8 @@ static const std::string COPYRIGHT = "Copyright (c) 2013-2020 Frank Pagliughi";
 
 namespace Json {
 enum ValueType {
-    nullValue = 0
+    nullValue = 0,
+    objectValue = 6
 };
 
 class Value {
@@ -300,21 +302,28 @@ int PrintList::timeSum(QString timeStr) {
 Json::Value PrintList::parseFile() {
     Json::Reader reader;
     Json::Value root;
-    root = Json::Value();
-    std::fstream file("/usr/data/config/fileSlotId.json", std::ios::in);
-    if (!file.is_open()) {
+    root = Json::Value(Json::objectValue);
+    if (access("/usr/data/config/fileSlotId.json", F_OK) < 0) {
         creatSoltIdFile();
-        file.close();
         return root;
     }
-    if (reader.parse(file, root, true)) {
+    std::fstream file;
+    file.open("/usr/data/config/fileSlotId.json", std::ios::in);
+    if (file.is_open()) {
+        if (!reader.parse(file, root, true)) {
+            file.close();
+            return root;
+        }
         file.close();
-        qDebug() << QString::fromStdString(root.toStyledString());
-        return root;
+        {
+            const std::string styled = root.toStyledString();
+            const QString text = QString::fromStdString(styled);
+            if (text.indexOf("[") == -1 && text.indexOf("]") == -1) {
+                creatSoltIdFile();
+                root.clear();
+            }
+        }
     }
-    creatSoltIdFile();
-    root.clear();
-    file.close();
     return root;
 }
 
@@ -343,20 +352,26 @@ QString PrintList::getFileSlotId(QString filePath) {
 // UNPROMOTED: FIRMWAREEXE 0x000abde8
 // UNPROMOTED_SYMBOL: _ZN9PrintList16getFileIfsEnableE7QString
 bool PrintList::getFileIfsEnable(QString filePath) {
+    bool enabled = true;
     Json::Value root;
     root = parseFile();
-    if (root.isObject() && root.isMember("FileSoltId")) {
+    if (!root.isObject())
+        return true;
+    if (!root.isMember("FileSoltId"))
+        return true;
+    {
         Json::Value arr = root["FileSoltId"];
         std::string name;
         QFileInfo info(filePath);
         for (unsigned int i = 0; i < arr.size(); ++i) {
             name = arr[(int)i]["name"].asString();
             if (name == info.fileName().toStdString()) {
-                return arr[(int)i]["IFSEnable"].asBool();
+                enabled = arr[(int)i]["IFSEnable"].asBool();
+                break;
             }
         }
     }
-    return true;
+    return enabled;
 }
 
 // UNPROMOTED: FIRMWAREEXE 0x000ac03c
@@ -420,7 +435,7 @@ GcodeFileInfo PrintList::getGcodeFileInfo(const QString &filePath) {
     info.f08 = 0;
     info.s30 = filePath;
 
-    QString suffix = filePath.split("/", QString::SkipEmptyParts).last().split('.', QString::SkipEmptyParts).last().trimmed();
+    QString suffix = filePath.split("/").last().split('.').last().trimmed();
     if (suffix == "3mf") {
         SliceInfo sliceInfo = unZip3MfPrintFile(filePath);
         info.f04 = sliceInfo.f04 >= 4 ? 4 : sliceInfo.f04;
@@ -432,8 +447,8 @@ GcodeFileInfo PrintList::getGcodeFileInfo(const QString &filePath) {
 
         QString slotIds = getFileSlotId(filePath);
         for (int i = 0; i < info.f04; ++i) {
-            info.arr2[i] = sliceInfo.s18.section(QRegExp(";"), i, i).trimmed().toFloat();
-            QString idStr = slotIds.section(QRegExp(";"), i, i).trimmed();
+            info.arr2[i] = sliceInfo.s18.section(QRegExp(";"), i, i, QString::SectionSkipEmpty).trimmed().toFloat();
+            QString idStr = slotIds.section(QRegExp(";"), i, i, QString::SectionSkipEmpty).trimmed();
             if (!idStr.isEmpty()) {
                 info.arr1[i] = idStr.toUInt();
             }
@@ -448,10 +463,10 @@ GcodeFileInfo PrintList::getGcodeFileInfo(const QString &filePath) {
     }
 
     if (suffix == "gx" || suffix == "g3drem") {
-        char buf[60];
-        if (file.read(buf, 60) >= 60) {
-            info.f00 = *(int *)(buf + 28);
-            file.seek(*(unsigned int *)(buf + 24));
+        uint32_t header[15];
+        if (static_cast<int>(file.read(reinterpret_cast<char *>(header), sizeof(header))) >= 60) {
+            info.f00 = header[7];
+            file.seek(header[6]);
         }
     }
 
@@ -466,36 +481,36 @@ GcodeFileInfo PrintList::getGcodeFileInfo(const QString &filePath) {
             isOrca = true;
         }
         if (line.contains("; filament used [g]")) {
-            QStringList weights = line.split("=", QString::SkipEmptyParts).last().split(QRegExp("[ ,]+"), QString::SkipEmptyParts);
+            QStringList weights = line.split("=").last().split(QRegExp("[ ,]+"), QString::SkipEmptyParts);
             int n = weights.size() > 4 ? 4 : weights.size();
             if (n > 0) {
                 for (int i = 0; i < n; ++i) {
-                    info.arr2[i] = QString::number(weights.at(i).toFloat(), 'f', 2).toFloat();
+                    info.arr2[i] = QString("%1").number(weights.at(i).toFloat(), 'f', 2).toFloat();
                     info.f2c += info.arr2[i];
                 }
             } else {
-                info.f2c = line.section(QRegExp("[=]"), 1, 1).trimmed().toFloat();
+                info.f2c = line.section(QRegExp("[=]"), 1, 1, QString::SectionSkipEmpty).trimmed().toFloat();
             }
         }
         if (line.contains("estimated printing time") || line.contains("total estimated time")) {
-            if (isOrca && line.contains("estimated printing time")) {
-                QString timeStr = line.split("=", QString::SkipEmptyParts).last();
+            if (line.contains("estimated printing time")) {
+                QString timeStr = line.split("=").last();
                 info.f00 = timeSum(timeStr);
-            } else if (line.contains("total estimated time")) {
-                int start = line.indexOf("total", 0, Qt::CaseInsensitive);
-                int len = line.length() - line.indexOf("total", 0, Qt::CaseInsensitive);
+            } else {
+                int start = line.indexOf("total");
+                int len = line.length() - line.indexOf("total");
                 QString timeStr = line.mid(start, len);
-                timeStr = timeStr.section(QRegExp("[:]"), 1, 1).trimmed();
-                QStringList parts = timeStr.split(" ", QString::SkipEmptyParts);
+                timeStr = timeStr.section(QRegExp("[:]"), 1, 1, QString::SectionSkipEmpty).trimmed();
+                QStringList parts = timeStr.split(" ");
                 int h = 0, m = 0, s = 0;
                 for (int i = 0; i < parts.size(); ++i) {
-                    if (parts.at(i).contains("h", Qt::CaseInsensitive)) {
+                    if (parts.at(i).contains("h")) {
                         h = QString(parts.at(i)).replace("h", "").trimmed().toInt();
                     }
-                    if (parts.at(i).contains("m", Qt::CaseInsensitive)) {
+                    if (parts.at(i).contains("m")) {
                         m = QString(parts.at(i)).replace("m", "").trimmed().toInt();
                     }
-                    if (parts.at(i).contains("s", Qt::CaseInsensitive)) {
+                    if (parts.at(i).contains("s")) {
                         s = QString(parts.at(i)).replace("s", "").trimmed().toInt();
                     }
                 }
@@ -525,8 +540,8 @@ void PrintList::addFront(QString filePath) {
     m_vec.insert(m_vec.begin(), info);
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x000b0830
-// UNPROMOTED_SYMBOL: _ZN9PrintList10doFileScanEv
+// ADDRESS: FIRMWAREEXE 0x000b0830
+// SYMBOL: _ZN9PrintList10doFileScanEv
 void PrintList::doFileScan() {
     std::vector<ffsdk::FileInfo> files;
     QString path("/data");
@@ -560,7 +575,9 @@ void PrintList::doFileScan() {
     int size = files.size();
     qDebug() << "../source/common/printList.cpp" << __FUNCTION__ << "printList size: " << size;
 
-    for (int i = 0; i < size && i < 20; ++i) {
+    if (size >= 20)
+        size = 20;
+    for (int i = 0; i < size; ++i) {
         if (files[i].type == ffsdk::FileType_File) {
             info = getGcodeFileInfo(QString::fromStdString(files[i].name));
             tmpList.push_back(info);

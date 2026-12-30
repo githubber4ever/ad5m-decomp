@@ -665,45 +665,43 @@ void SerialObject::resumePrintPreHeating()
 void SerialObject::closePrintFan(QString cmd)
 {
     qDebug() << __func__ << " M107";
-    int t = 0;
-    if (cmd.indexOf("T", 0, Qt::CaseSensitive) != -1) {
-        t = ParseXYZEFField(cmd, "T").trimmed().toInt(0, 10);
-    }
     int p = 0;
+    if (cmd.indexOf("T", 0, Qt::CaseSensitive) != -1) {
+        p = ParseXYZEFField(cmd, "T").trimmed().toInt(0, 10);
+    }
     if (cmd.indexOf("P", 0, Qt::CaseSensitive) != -1) {
         p = ParseXYZEFField(cmd, "P").trimmed().toInt(0, 10);
     }
-    if (p == 0) {
-        if (!m_b7d) {
+    if (p == 1) {
+        if (!m_b7c) {
+            coolLeftFanValue(0.0f);
+            sendGcodeCmd(cmd, true, API_TYPE_0, false, false);
+            ffsdk::Singleton<FanRunInfo>::instance()->getFanInfo()->leftFan = false;
+            m_ps_x = QString::fromAscii("0.0");
+        }
+    } else if (p <= 0) {
+        if (p == 0 && !m_b7d) {
             m_mutex84.lock();
             m_i80 = 0;
             m_mutex84.unlock();
             sendGcodeCmd(cmd, true, API_TYPE_0, false, false);
             ffsdk::Singleton<FanRunInfo>::instance()->getFanInfo()->rightFan = false;
-            m_ps_y = "0.0";
-        }
-    } else if (p == 1) {
-        if (!m_b7c) {
-            coolLeftFanValue(0.0f);
-            sendGcodeCmd(cmd, true, API_TYPE_0, false, false);
-            ffsdk::Singleton<FanRunInfo>::instance()->getFanInfo()->leftFan = false;
-            m_ps_x = "0.0";
+            m_ps_y = QString::fromAscii("0.0");
         }
     } else if (p == 101) {
         if (!m_b7e) {
             chamberFanValue(0.0f);
             sendGcodeCmd("SET_FAN_SPEED FAN=chamber_fan SPEED=0.0", true, API_TYPE_0, false, false);
             ffsdk::Singleton<FanRunInfo>::instance()->getFanInfo()->chamberFan = false;
-            m_ps_z = "0.0";
+            m_ps_z = QString::fromAscii("0.0");
         }
     } else if (p == 102) {
         if (!m_b7f) {
             clearFanValue(0.0f);
             ffsdk::Singleton<FanRunInfo>::instance()->getFanInfo()->clearFan = false;
-            m_ps_e = "0.0";
+            m_ps_e = QString::fromAscii("0.0");
         }
     }
-    (void)t;
 }
 
 // CONTEXT-ONLY: 0x000c1d10 (matched in serial_object.cpp)

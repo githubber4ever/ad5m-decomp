@@ -63,7 +63,7 @@ void *hotPlugMonitor(void *arg)
     int fd = socket(AF_NETLINK, SOCK_DGRAM, NETLINK_KOBJECT_UEVENT);
     setsockopt(fd, SOL_SOCKET, SO_RCVBUF, &buflen, sizeof(buflen));
     if (bind(fd, (struct sockaddr *)&nls, sizeof(nls)) < 0) {
-        printf("bind to usb fd failed: %s\n", strerror(errno));
+        qWarning("bind to usb fd failed: %s\n", strerror(errno));
         return NULL;
     }
 
@@ -82,7 +82,7 @@ void *hotPlugMonitor(void *arg)
         pfd.revents = 0;
         int ret = ppoll(&pfd, 1, NULL, &sigmask);
         if (ret < 0) {
-            printf("poll error: %s\n", strerror(errno));
+            qWarning("poll error: %s\n", strerror(errno));
             continue;
         }
         if (bFindSd) {

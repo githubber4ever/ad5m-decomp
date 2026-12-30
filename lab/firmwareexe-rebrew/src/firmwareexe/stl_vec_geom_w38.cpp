@@ -41,34 +41,51 @@ static void _anchor_000b21d4() {}
 // --- 3. Point_In_Polygon_2D(double, double, const std::vector<Vec2d>&) ---
 static inline bool IsPointOnLine(double px0, double py0, double px1, double py1, double px2, double py2) {
     bool flag = false;
-    double d1 = (px1 - px0) * (py2 - py0) - (px2 - px0) * (py1 - py0);
+    const double dx1 = px1 - px0;
+    const double dy2 = py2 - py0;
+    const double dx2 = px2 - px0;
+    const double dy1 = py1 - py0;
+    const double d1 = dx1 * dy2 - dx2 * dy1;
     if ((fabs(d1) < 1e-6) && ((px0 - px1) * (px0 - px2) <= 0) && ((py0 - py1) * (py0 - py2) <= 0)) {
         flag = true;
     }
     return flag;
 }
 
-static inline bool IsIntersect(double px1, double py1, double px2, double py2, double px3, double py3, double px4, double py4) {
-    bool flag = false;
-    double d = (px2 - px1) * (py4 - py3) - (py2 - py1) * (px4 - px3);
-    if (d != 0) {
-        double r = ((py1 - py3) * (px4 - px3) - (px1 - px3) * (py4 - py3)) / d;
-        double s = ((py1 - py3) * (px2 - px1) - (px1 - px3) * (py2 - py1)) / d;
-        if ((r >= 0) && (r <= 1) && (s >= 0) && (s <= 1)) {
-            flag = true;
-        }
-    }
-    return flag;
+static inline bool intersectsRay(double x, double y, double rayEnd, double x1, double y1, double x2, double y2)
+{
+    const double edgeX = x2 - x1;
+    const double edgeY = y2 - y1;
+    const double rayY = y - y;
+    const double rayX = rayEnd - x;
+    const double determinant = edgeX * rayY - edgeY * rayX;
+    if (determinant == 0)
+        return false;
+
+    const double yOffset = y1 - y;
+    const double xOffset = x1 - x;
+    const double r = (yOffset * rayX - xOffset * rayY) / determinant;
+    if (!(r >= 0 && r <= 1))
+        return false;
+
+    const double s = (yOffset * edgeX - edgeY * xOffset) / determinant;
+    return s >= 0 && s <= 1;
 }
 
 bool Point_In_Polygon_2D(double x, double y, const std::vector<Vec2d> &POL) {
-    double minX = std::numeric_limits<double>::max();
-    for (unsigned int i = 0; i < POL.size(); i++) {
-        if (POL[i].x < minX) minX = POL[i].x;
+    const size_t vertexCount = POL.size();
+    double linePoint2x = std::numeric_limits<double>::max();
+    if (vertexCount) {
+        auto p = POL.begin();
+        do {
+            if (linePoint2x > p->x)
+                linePoint2x = p->x;
+            ++p;
+        } while (p != POL.end());
+        linePoint2x -= 10.0;
     }
-    double linePoint2x = minX - 10.0;
     int count = 0;
-    for (unsigned int i = 0; i < POL.size() - 1; i++) {
+    for (size_t i = 0; vertexCount > 0 && i < vertexCount - 1; ++i) {
         double cx1 = POL[i].x, cy1 = POL[i].y;
         double cx2 = POL[i + 1].x, cy2 = POL[i + 1].y;
         if (IsPointOnLine(x, y, cx1, cy1, cx2, cy2)) return true;
@@ -76,12 +93,12 @@ bool Point_In_Polygon_2D(double x, double y, const std::vector<Vec2d> &POL) {
         if (IsPointOnLine(cx1, cy1, x, y, linePoint2x, y)) {
             if (cy1 > cy2) count++;
         } else if (IsPointOnLine(cx2, cy2, x, y, linePoint2x, y)) {
-            if (cy2 > cy1) count++;
-        } else if (IsIntersect(x, y, linePoint2x, y, cx1, cy1, cx2, cy2)) {
+            if (cy1 < cy2) count++;
+        } else if (intersectsRay(x, y, linePoint2x, cx1, cy1, cx2, cy2)) {
             count++;
         }
     }
-    return (count % 2) == 1;
+    return (count & 1) != 0;
 }
 // UNPROMOTED: FIRMWAREEXE 0x0024403c
 // UNPROMOTED_SYMBOL: _Z19Point_In_Polygon_2DddRKSt6vectorI5Vec2dSaIS0_EE

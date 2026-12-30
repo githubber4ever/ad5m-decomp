@@ -313,8 +313,10 @@ void Config::initPlatformConfig() {
     if (baseDir.empty()) {
         baseDir = ".";
     }
-    std::string configDir = baseDir + "/config";
-    std::string serverJsonPath = configDir + "/server.json";
+    std::string configDir(baseDir);
+    configDir.append("/config");
+    std::string serverJsonPath(configDir);
+    serverJsonPath.append("/server.json");
     QDir().mkpath(QString::fromStdString(configDir));
 
     bool needSave = false;
@@ -339,7 +341,7 @@ void Config::initPlatformConfig() {
 
     if (m_platformJson.isMember("bootstrapUrl") && m_platformJson["bootstrapUrl"].isString()
         && !m_platformJson["bootstrapUrl"].asString().empty()) {
-        m_bootstrapUrl = m_platformJson["bootstrapUrl"].asString();
+        m_platformJson["bootstrapUrl"].asString().swap(m_bootstrapUrl);
     } else {
         m_bootstrapUrl = DEFAULT_BOOTSTRAP_URL;
         m_platformJson["bootstrapUrl"] = Json::Value(m_bootstrapUrl);
@@ -347,7 +349,7 @@ void Config::initPlatformConfig() {
     }
 
     if (m_platformJson.isMember("appUrl") && m_platformJson["appUrl"].isString()) {
-        m_platformAppUrl = m_platformJson["appUrl"].asString();
+        m_platformJson["appUrl"].asString().swap(m_platformAppUrl);
     } else {
         m_platformAppUrl.clear();
         m_platformJson["appUrl"] = Json::Value(m_platformAppUrl);
@@ -355,7 +357,7 @@ void Config::initPlatformConfig() {
     }
 
     if (m_platformJson.isMember("healthxUrl")) {
-        m_platformHealthxUrl = m_platformJson["healthxUrl"].asString();
+        m_platformJson["healthxUrl"].asString().swap(m_platformHealthxUrl);
     } else {
         m_platformHealthxUrl = DEFAULT_PLATFORM_HEALTHX_URL;
         m_platformJson["healthxUrl"] = Json::Value(m_platformHealthxUrl);
@@ -365,16 +367,16 @@ void Config::initPlatformConfig() {
     m_appUrl = m_platformAppUrl;
 
     if (m_platformJson.isMember("sliceWeb")) {
-        m_sliceWeb = m_platformJson["sliceWeb"].asString();
+        m_platformJson["sliceWeb"].asString().swap(m_sliceWeb);
     }
     if (m_platformJson.isMember("web")) {
-        m_web = m_platformJson["web"].asString();
+        m_platformJson["web"].asString().swap(m_web);
     }
     if (m_platformJson.isMember("version")) {
-        m_version = m_platformJson["version"].asString();
+        m_platformJson["version"].asString().swap(m_version);
     }
     if (m_platformJson.isMember("report")) {
-        m_report = m_platformJson["report"].asString();
+        m_platformJson["report"].asString().swap(m_report);
     }
     if (m_platformJson.isMember("lastDomainSyncMs")) {
         m_lastDomainSyncMs = m_platformJson["lastDomainSyncMs"].asInt64();

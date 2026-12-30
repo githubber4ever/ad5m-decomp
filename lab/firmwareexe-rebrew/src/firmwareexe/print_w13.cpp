@@ -330,11 +330,21 @@ void Print::homePrintResume()
     ui->label_state->setText(tr("- Pre-Heating -"));
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x00142f6c
-// UNPROMOTED_SYMBOL: _ZN5Print16doAppPrintActionESs
+extern "C" void destroyQString(QString *) __asm__("_ZN7QStringD1Ev");
+
+namespace {
+struct PrintActionText {
+    union { QString value; };
+    PrintActionText(const QString &empty, const std::string &action) : value(empty.fromStdString(action)) {}
+    ~PrintActionText() { destroyQString(&value); }
+};
+}
+
+// ADDRESS: FIRMWAREEXE 0x00142f6c
+// SYMBOL: _ZN5Print16doAppPrintActionESs
 void Print::doAppPrintAction(std::string action)
 {
-    qDebug() << "../source/UI/print.cpp" << __FUNCTION__ << "action: " << QString::fromStdString(action);
+    qDebug() << "../source/UI/print.cpp" << __FUNCTION__ << "action: " << PrintActionText(QString(), action).value;
     showPrintState((Enum_Print_State)m_printState);
     if (m_isCancel) {
         qDebug() << "../source/UI/print.cpp" << __FUNCTION__ << "has cancel ignore command ";
@@ -350,7 +360,7 @@ void Print::doAppPrintAction(std::string action)
             on_resume_clicked();
         }
     } else if (action == "pause") {
-        if (m_printState != 6 && m_printState != 7 && m_printState != 3 && m_printState != 4) {
+        if (m_printState != 3 && m_printState != 4 && m_printState != 6 && m_printState != 7) {
             on_pause_clicked();
         }
     }

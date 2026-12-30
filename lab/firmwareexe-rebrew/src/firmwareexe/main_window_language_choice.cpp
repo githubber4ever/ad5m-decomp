@@ -105,21 +105,21 @@ void MainWindow::chooseLanguage(Language_Type language)
 
     std::string country;
     switch (language) {
-    case LANG_ENGLISH: country = "US"; break;
+    case LANG_ENGLISH: country.assign("US", 2); break;
     case LANG_CHINESE:
-    case LANG_CHINESE_TRA: country = "CN"; break;
-    case LANG_GERMAN: country = "DE"; break;
-    case LANG_KOREAN: country = "KR"; break;
-    case LANG_JAPANESE: country = "JP"; break;
-    case LANG_FRENCH: country = "FR"; break;
-    case LANG_SPANISH: country = "ES"; break;
-    case LANG_ARABIC: country = "SA"; break;
-    case LANG_ITALIANO: country = "IT"; break;
-    case LANG_PORTUGUESE: country = "PT"; break;
-    case LANG_TURKISH: country = "TR"; break;
-    case LANG_RUSSIAN: country = "RU"; break;
-    case LANG_POLISH: country = "PL"; break;
-    default: country = ""; break;
+    case LANG_CHINESE_TRA: country.assign("CN", 2); break;
+    case LANG_GERMAN: country.assign("DE", 2); break;
+    case LANG_KOREAN: country.assign("KR", 2); break;
+    case LANG_JAPANESE: country.assign("JP", 2); break;
+    case LANG_FRENCH: country.assign("FR", 2); break;
+    case LANG_SPANISH: country.assign("ES", 2); break;
+    case LANG_ARABIC: country.assign("SA", 2); break;
+    case LANG_ITALIANO: country.assign("IT", 2); break;
+    case LANG_PORTUGUESE: country.assign("PT", 2); break;
+    case LANG_TURKISH: country.assign("TR", 2); break;
+    case LANG_RUSSIAN: country.assign("RU", 2); break;
+    case LANG_POLISH: country.assign("PL", 2); break;
+    default: country.assign("", 0); break;
     }
     if (m_wifi && !country.empty()) {
         m_wifi->writeCountryToConfig(country);
@@ -135,6 +135,6 @@ void MainWindow::chooseLanguage(Language_Type language)
     } else {
         ConfirmDialog::instConfirmDialog = new ConfirmDialog(
             ICON_WARN, tr("Language initialization failed.\nPlease try again!"), ConfirmDialog::tr("Ok"), 0);
-        ConfirmDialog::instConfirmDialog->show();
+        ConfirmDialog::instConfirmDialog->setVisible(true);
     }
 }

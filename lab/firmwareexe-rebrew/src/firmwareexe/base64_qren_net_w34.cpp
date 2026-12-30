@@ -131,7 +131,7 @@ std::string GuiderQrencode::base64Encode(const unsigned char *bytes_to_encode, u
     char *buffer = 0;
     std::string encoded("");
 
-    if (in_len == 0 || bytes_to_encode == 0) {
+    if (bytes_to_encode == 0 || in_len == 0) {
         qCritical() << "../source/guider/guiderQrencode.cpp" << __FUNCTION__ << "base64 empty";
         return "";
     }

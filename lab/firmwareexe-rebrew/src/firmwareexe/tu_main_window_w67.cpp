@@ -620,14 +620,14 @@ QString MainWindow::mcuVersion() {
                                       false, false, false, "",
                                       std::vector<std::string>()) == 0) {
         for (size_t i = 0; i < files.size(); ++i) {
-            fileName = QString().fromStdString(ffsdk::FileManager::fileName(files[i].path));
-            qCritical() << __func__ << "fileName:" << fileName;
+            QString().fromStdString(ffsdk::FileManager::fileName(files[i].path)).swap(fileName);
+            qDebug() << __func__ << "fileName:" << fileName;
             if (files[i].type == 2) {
                 ver = fileName;
             }
         }
     } else {
-        ver = "0.0.0";
+        QString::fromAscii("0.0.0").swap(ver);
     }
 
     qCritical() << "../source/mainWindow.cpp" << __func__ << "end";

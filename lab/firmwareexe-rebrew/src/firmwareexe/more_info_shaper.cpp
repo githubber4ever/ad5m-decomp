@@ -36,26 +36,25 @@ void MoreInfo::showInputShaperInfo(QString info)
         return;
 
     const QStringList fields = info.split(',', QString::KeepEmptyParts, Qt::CaseSensitive);
-    if (fields.size() < 2) {
+    if (fields.size() >= 2) {
+        QString type = fields.at(0).trimmed();
+        type = type.mid(type.indexOf('=') + 1, type.length()).trimmed();
+        qDebug() << "type: " << type;
+
+        QString frequency = fields.at(1).trimmed();
+        frequency = frequency.mid(frequency.indexOf('=') + 1, frequency.length())
+                        .replace("Hz", "").trimmed();
+        qDebug() << "Hz: " << frequency;
+
+        if (info.indexOf("shaper_type_y") != -1) {
+            const QString command = "SHAPER_FREQ_Y=" + frequency + " SHAPER_TYPE_Y=" + type;
+            ui->yLineEdit->setText(command);
+        }
+        if (info.indexOf("shaper_type_x") != -1) {
+            const QString command = "SHAPER_FREQ_X=" + frequency + " SHAPER_TYPE_X=" + type;
+            ui->xLineEdit->setText(command);
+        }
+    } else {
         ui->shaperTextEdit->append("Recommended ERROR");
-        return;
-    }
-
-    QString type = fields.at(0).trimmed();
-    type = type.mid(type.indexOf('=') + 1, type.length()).trimmed();
-    qDebug() << "type: " << type;
-
-    QString frequency = fields.at(1).trimmed();
-    frequency = frequency.mid(frequency.indexOf('=') + 1, frequency.length())
-                    .replace("Hz", "").trimmed();
-    qDebug() << "Hz: " << frequency;
-
-    if (info.indexOf("shaper_type_y") != -1) {
-        const QString command = "SHAPER_FREQ_Y=" + frequency + " SHAPER_TYPE_Y=" + type;
-        ui->yLineEdit->setText(command);
-    }
-    if (info.indexOf("shaper_type_x") != -1) {
-        const QString command = "SHAPER_FREQ_X=" + frequency + " SHAPER_TYPE_X=" + type;
-        ui->xLineEdit->setText(command);
     }
 }

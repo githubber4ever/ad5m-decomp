@@ -1,63 +1,11 @@
-# firmwareExe: ffsdk support layer, filesystem map, USB, display/GPIO
+# `firmwareExe`: `ffsdk` layer, filesystem map, USB, display/GPIO
 
-This note covers the `ffsdk` support layer, the complete filesystem the app touches, USB hotplug, fan/PWM, and
-display/backlight control.
-
-## ffsdk support layer
-- `ffsdk::FileManager` provides path-bound file operations for ShowFileList, OrcaServer and the print pipeline:
-  `entryList(vector<FileInfo>&, …, exts)` (extension-filtered dir list), `asyncEntryList`,
-  `copy(src,dst,progressCb)` / `asyncCopy`, `remove`/`removeDir`/`mkdir`/`rename`/`exists`,
-  `makeFileInfo(stat)`. A copy is verified by comparing two MD5s (`srcFileMd5Str` vs `dstFileMd5Str`; on a mismatch `copy file
-  fail, md5 not same`) and aborts on `copy fail , usb remove`. Print exts: `.gcode`, `.3mf`, `.gx`.
-- `ffsdk::Utils`: `system(string)` (all shell-outs), `killall(string)` (udhcpc/hostapd/udhcpd/
-  wpa_supplicant/wpa_cli/mjpg_streamer), `createThread`/`isThreadExists`, string helpers
-  (`split`/`trim`/`startWith`/`endWith` via Boost.Regex). Siblings: `ffsdk::Zip` (minizip),
-  `ffsdk::NetworkServer`/`Socket` (CRC32-framed TCP), `ffsdk::Mutex`, `ffsdk::Singleton<T>`.
-
-## USB hotplug (`HotPlug`)
-- Netlink-uevent monitor thread `hotPlugMonitor`; parses `(add|remove)@.+/block/sd[a-z]/(sd[a-z][0-9]+)`.
-  `dev_action_t ∈ {add, remove}`. Emits `usbNotifyEvent(dev, action, mountDir)`.
-- Mount: the free functions `mountDev`/`unmountDev` mount `/dev/sdaN` at `/media` with the VFAT/exFAT options
-  `codepage=936,iocharset=utf8` (GBK+UTF-8) and check `/proc/mounts`. On failure: `slot_mountfailed`
-  → `MainWindow::sig_usbUnmount` → UI `slot_usbRemove`.
-- Imported files go to `/data/3mf/usb` (+ `/thum`). Browsing uses `ShowFileList::flashUDiskFileList`.
-- The same code handles camera hotplug (`cameraNotifyEvent`, probes `/dev/video0`) and Ethernet
-  (`checkEthHotPlug`, `cat /sys/class/net/eth0/carrier`).
-
-## Fans / PWM
-- `FanRunInfo` (singleton) tracks run time in `/opt/config/Adventurer5M.json`: `printerTotalTime`,
-  `powerTime`, `protectTotalTime`, `filamentCumulative`, `filterAir`/`keepTime`/`fanSpeed`/`fanSwitch`
-  (air-filter life against accumulated fan time).
-- Raw PWM, 4 chips: `/sys/class/pwm/pwmchip{0..3}/` → `export` then `pwm{6,1,2,3}/{enable,period,
-  duty_cycle}`.
-- The fans are driven through Klipper G-code (not direct sysfs): `SET_FAN_SPEED FAN=<pcb_fan|chamber_fan|
-  internal_fan|external_fan|fanM106> SPEED=<v>`.
-
-## Display / backlight / GPIO
-- Backlight brightness (Allwinner dispdbg, needs `mount -t debugfs none /sys/kernel/debug`):
-  `echo lcd0 > .../dispdbg/name; echo setbl > .../command; echo <0..255> > .../param; echo 1 > .../start`.
-  Persisted as `brightNess` (`Config::get/setBrightness`).
-- Panel power GPIO203: `echo 203 > /sys/class/gpio/export; echo out > gpio203/direction;
-  echo 0/1 > gpio203/value`.
-- Chamber/extruder LED: `Config::get/setExtruderLight` → `SET_LED LED=chamber_led WHITE=0/1`.
-
-## Complete filesystem map
-/data (mutable): `3mf/{model,temp,thum,usb,usb/thum}`, `queue`, `camera/{,jpeg,jpeg-video,video,
-cloud}` (+ `cloud/cloud.jpg`), `uploadThumbnail`, `logFiles/` (+ `firmwareExe.core`, `dmesg.*.log`,
-`meminfo.*.log`), `Adventurer5M-…-log.zip`, `*.bmp` (M662/updateFile), `Cube-PLA-Test.gcode`.
-/opt: `PROGRAM/{,control,software/}` (install+OTA), `config/Adventurer5M.json` (main config),
-`config/{printer.cfg,printer.base.cfg,levelPrint.cfg,PowerOff,test.gx}`, `klipper/start.sh`,
-`mjpg-streamer/`, `qt-4.8.6/`/`Guider3Plus/qt4.8.6/`, `key.priv`/`key.pub`/`cacert.pem`, `ntpclient`,
-`mencoder`, `freecach.sh`.
-/etc: `MAC`, `resolv.conf`, `rtl_hostapd_2G.conf`, `wpa_supplicant.conf`.
-/tmp: `printer`, `uds` (Klippy socket). /var: `run/udhcpc.pid`, `run/wpa_supplicant`,
-`lib/misc/udhcpd.leases`. /media: USB mount root.
-/proc /sys: `sys/kernel/core_pattern` (→ firmwareExe.core), `vm/drop_caches`, `meminfo`,
-`mounts`, `pwm`, `gpio203`, `net/eth0/carrier`, `kernel/debug/dispdbg/*`.
-/dev: `ttyS5`/`ttyS1` (MCU), `tty*board`, `video0`, `input/event*`, `sda`/`sdaN`.
-
-## Security notes
-- Default credentials in config: user `admin`, pass `ff123456` (`userID`/`userPass` in
-  `Adventurer5M.json`).
-- Log-export zip password hardcoded: `FFP0286&*%root`.
-- `core_pattern` writes to `/data/logFiles/firmwareExe.core` (crash dumps may contain secrets and are uploaded with the logs).
+- **`ffsdk` layer:** `FileManager` provides `entryList`/`asyncEntryList` (`.gcode`, `.3mf`, `.gx`), `copy`/`asyncCopy` (dual-MD5 verified `srcFileMd5Str` vs `dstFileMd5Str`; aborts on USB removal), `remove`/`removeDir`/`mkdir`/`rename`/`exists`, `makeFileInfo`. `Utils` wraps `system()`, `killall()` (`udhcpc`/`hostapd`/`udhcpd`/`wpa_supplicant`/`wpa_cli`/`mjpg_streamer`), threads (`createThread`/`isThreadExists`), Boost.Regex strings (`split`/`trim`/`startWith`/`endWith`). Siblings: `Zip` (minizip), `NetworkServer`/`Socket` (CRC32-framed TCP), `Mutex`, `Singleton<T>`.
+- **Hotplug (`HotPlug`):** Netlink thread `hotPlugMonitor` parses `(add|remove)@.+/block/sd[a-z]/(sd[a-z][0-9]+)`, emits `usbNotifyEvent`; `mountDev`/`unmountDev` mount `/dev/sdaN` at `/media` (`codepage=936,iocharset=utf8`, checked via `/proc/mounts`; failure → `slot_mountfailed` → `sig_usbUnmount` → `slot_usbRemove`). Imports go to `/data/3mf/usb{,/thum}` (`ShowFileList::flashUDiskFileList`). Also handles camera (`/dev/video0`, `cameraNotifyEvent`) and Ethernet (`checkEthHotPlug`, `/sys/class/net/eth0/carrier`).
+- **Fans / PWM:** `FanRunInfo` tracks `printerTotalTime`, `powerTime`, `protectTotalTime`, `filamentCumulative`, `filterAir`/`keepTime`/`fanSpeed`/`fanSwitch` in `/opt/config/Adventurer5M.json`. Raw PWM chips: `/sys/class/pwm/pwmchip{0..3}/export` first, then `pwm{6,1,2,3}/{enable,period,duty_cycle}`. Fans are driven via Klipper `SET_FAN_SPEED FAN={pcb,chamber,internal,external}_fan|fanM106 SPEED=<v>`.
+- **Display / GPIO / LED:** Backlight (`brightNess`) needs `mount -t debugfs none /sys/kernel/debug`, then `echo lcd0 > /sys/kernel/debug/dispdbg/name; echo setbl > .../command; echo <0..255> > .../param; echo 1 > .../start`; panel power via `echo 203 > /sys/class/gpio/export; echo out > /sys/class/gpio/gpio203/direction; echo 0/1 > .../value`; chamber LED via `SET_LED LED=chamber_led WHITE=0/1`.
+- **Filesystem map:**
+  - `/data`: `3mf/{model,temp,thum,usb,usb/thum}`, `queue`, `camera/{,jpeg,jpeg-video,video,cloud/cloud.jpg}`, `uploadThumbnail`, `logFiles/{firmwareExe.core,dmesg.*.log,meminfo.*.log}`, `Adventurer5M-…-log.zip`, `*.bmp` (M662/updateFile), `Cube-PLA-Test.gcode`.
+  - `/opt`: `PROGRAM/{,control,software/}`, `config/{Adventurer5M.json,printer.cfg,printer.base.cfg,levelPrint.cfg,PowerOff,test.gx}`, `klipper/start.sh`, `mjpg-streamer/`, `qt-4.8.6/`/`Guider3Plus/qt4.8.6/`, `key.{priv,pub}`, `cacert.pem`, `ntpclient`, `mencoder`, `freecach.sh`.
+  - `/etc`: `MAC`, `resolv.conf`, `rtl_hostapd_2G.conf`, `wpa_supplicant.conf`. `/tmp`: `printer`, `uds` (Klippy socket). `/var`: `run/{udhcpc.pid,wpa_supplicant}`, `lib/misc/udhcpd.leases`. `/media`: USB mount. `/proc`/`/sys`: `/proc/sys/kernel/core_pattern`, `/proc/sys/vm/drop_caches`, `/proc/{meminfo,mounts}`, `/sys/class/pwm`, `/sys/class/gpio/gpio203`, `/sys/class/net/eth0/carrier`, `/sys/kernel/debug/dispdbg/*`. `/dev`: `ttyS5`/`ttyS1` (MCUs), `tty*board`, `video0`, `input/event*`, `sda*`.
+- **Security:** Default creds `admin`/`ff123456`; hardcoded log-zip password `FFP0286&*%root`; `core_pattern` writes `/data/logFiles/firmwareExe.core` (may leak secrets in uploaded logs).

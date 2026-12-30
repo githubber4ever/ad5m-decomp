@@ -127,7 +127,16 @@ public:
 #else
     QDebug &operator<<(signed int t);
 #endif
+#ifdef REBREW_QDEBUG_UINT_UNLIKELY_SPACE
+    inline QDebug &operator<<(unsigned int t) {
+        stream->ts << t;
+        if (__builtin_expect(stream->space, 0))
+            stream->ts << ' ';
+        return *this;
+    }
+#else
     inline QDebug &operator<<(unsigned int t) { stream->ts << t; return maybeSpace(); }
+#endif
     inline QDebug &operator<<(signed long t) { stream->ts << t; return maybeSpace(); }
     inline QDebug &operator<<(unsigned long t) { stream->ts << t; return maybeSpace(); }
     inline QDebug &operator<<(qint64 t)

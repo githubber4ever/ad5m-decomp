@@ -96,44 +96,45 @@ void MainWindow::recoveryPrintHeating()
     const int realTemp = m_serial->getNozzleRightRealTemp();
     const int targetTemp = m_serial->getNozzleRightTargetTemp();
     const QString label = tr("Please wait the temperature.") + "\n" + tr("Extruder: ")
-                          + QString::number(realTemp) + " / " + QString::number(targetTemp);
+                          + QString().number(realTemp) + " / " + QString().number(targetTemp);
     if (OneLableDialog::instOneLableDialog)
         OneLableDialog::instOneLableDialog->setLabelText(label);
     update();
 
-    if (targetTemp == 0 || realTemp < targetTemp - 2) {
-        QTimer::singleShot(1000, this, SLOT(recoveryPrintHeating()));
-        return;
-    }
+    if (targetTemp != 0 && realTemp >= targetTemp - 2) {
+        m_serial->sendGcodeCmd("G92 E0", true, API_TYPE_0, false, false);
+        m_serial->sendGcodeCmd("G1 E-1 F1000", true, API_TYPE_0, false, false);
+        m_serial->setRightNozzleTemp(0);
+        if (OneLableDialog::instOneLableDialog) {
+            OneLableDialog::instOneLableDialog->close();
+            OneLableDialog::instOneLableDialog = 0;
+        }
 
-    m_serial->sendGcodeCmd("G92 E0", true, API_TYPE_0, false, false);
-    m_serial->sendGcodeCmd("G1 E-1 F1000", true, API_TYPE_0, false, false);
-    m_serial->setRightNozzleTemp(0);
-    if (OneLableDialog::instOneLableDialog) {
-        OneLableDialog::instOneLableDialog->close();
-        OneLableDialog::instOneLableDialog = 0;
-    }
+        if (m_isRecoveryPrint) {
+            PrintContinueConfig cfg;
+            PowerSavingModeFile().getPowerSavingMode(cfg);
+            const bool levelPrint = cfg.levelPrint == "ON";
+            showPrintWidget(cfg.fileName, levelPrint, true, cfg.platerId);
+        } else {
+            PrintContinueConfig cfg;
+            PowerSavingModeFile().getPowerSavingMode(cfg);
+            qDebug() << "../source/mainWindow.cpp" << __func__ << "powerOff: " << cfg.powerFlag;
+            if (cfg.levelPrint == "ON")
+                deleteLevelPrintData();
+            sync();
 
-    if (m_isRecoveryPrint) {
-        PrintContinueConfig cfg;
-        PowerSavingModeFile().getPowerSavingMode(cfg);
-        showPrintWidget(cfg.fileName, cfg.levelPrint == "ON", true, cfg.platerId);
+            const QString homing = tr("Go Homing...");
+            if (WaitMovieDialog::instWaitMovieDialog)
+                WaitMovieDialog::instWaitMovieDialog->setLabelText(homing);
+            else
+                WaitMovieDialog::instWaitMovieDialog = new WaitMovieDialog(homing);
+            WaitMovieDialog::instWaitMovieDialog->setVisible(true);
+            repaint();
+            QCoreApplication::processEvents();
+            QTimer::singleShot(20, this, SLOT(goHome()));
+        }
+        m_isRecoveryPrint = false;
     } else {
-        PrintContinueConfig cfg;
-        PowerSavingModeFile().getPowerSavingMode(cfg);
-        qDebug() << "../source/mainWindow.cpp" << __func__ << "powerOff: " << cfg.powerFlag;
-        if (cfg.levelPrint == "ON")
-            deleteLevelPrintData();
-        sync();
-
-        const QString homing = tr("Go Homing...");
-        if (WaitMovieDialog::instWaitMovieDialog)
-            WaitMovieDialog::instWaitMovieDialog->setLabelText(homing);
-        else
-            WaitMovieDialog::instWaitMovieDialog = new WaitMovieDialog(homing);
-        WaitMovieDialog::instWaitMovieDialog->setVisible(true);
-        repaint();
-        QCoreApplication::processEvents();
-        QTimer::singleShot(20, this, SLOT(goHome()));
+        QTimer::singleShot(1000, this, SLOT(recoveryPrintHeating()));
     }
 }

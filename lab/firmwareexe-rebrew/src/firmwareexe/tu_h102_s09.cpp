@@ -1421,11 +1421,13 @@ void MainWindow::updateStatusBarInfo() {
     }
 }
 
+bool qStringComparisonHelper(const QString &text, const char *ascii);
+
 // UNPROMOTED: FIRMWAREEXE 0x00046658
 // UNPROMOTED_SYMBOL: _ZN10MainWindow18guiderInitLanguageEv
 void MainWindow::guiderInitLanguage() {
-    QString language;
-    language = QString::fromStdString(getConfigFile()->configFile()->getPrinterLanguage());
+    const QString language = static_cast<const QString &>(
+        QString().fromStdString(getConfigFile()->configFile()->getPrinterLanguage()));
     if (language == "chinese-cn") {
         ui->btnChinese->setStyleSheet(
             "font:24px;color:#FFFFFF;border-radius: 10px;background-color:#328DFB;border: 0px;");
@@ -1441,28 +1443,28 @@ void MainWindow::guiderInitLanguage() {
     } else if (language == "french") {
         ui->btnFrence->setStyleSheet(
             "font:24px;color:#FFFFFF;border-radius: 10px;background-color:#328DFB;border: 0px;");
-    } else if (language == "japanese") {
+    } else if (qStringComparisonHelper(language, "japanese")) {
         ui->btnJapanese->setStyleSheet(
             "font:24px;color:#FFFFFF;border-radius: 10px;background-color:#328DFB;border: 0px;");
     } else if (language == "korean") {
         ui->btnKorean->setStyleSheet(
             "font:24px;color:#FFFFFF;border-radius: 10px;background-color:#328DFB;border: 0px;");
-    } else if (language == "italiano") {
+    } else if (qStringComparisonHelper(language, "italiano")) {
         ui->btnItaliano->setStyleSheet(
             "font:24px;color:#FFFFFF;border-radius: 10px;background-color:#328DFB;border: 0px;");
-    } else if (language == "portuguese") {
+    } else if (qStringComparisonHelper(language, "portuguese")) {
         ui->btnPortuguese->setStyleSheet(
             "font:24px;color:#FFFFFF;border-radius: 10px;background-color:#328DFB;border: 0px;");
-    } else if (language == "turkish") {
+    } else if (qStringComparisonHelper(language, "turkish")) {
         ui->btnTurkish->setStyleSheet(
             "font:24px;color:#FFFFFF;border-radius: 10px;background-color:#328DFB;border: 0px;");
-    } else if (language == "russian") {
+    } else if (qStringComparisonHelper(language, "russian")) {
         ui->btnRussian->setStyleSheet(
             "font:24px;color:#FFFFFF;border-radius: 10px;background-color:#328DFB;border: 0px;");
-    } else if (language == "chinese-tra") {
+    } else if (qStringComparisonHelper(language, "chinese-tra")) {
         ui->btnChineseTra->setStyleSheet(
             "font:24px;color:#FFFFFF;border-radius: 10px;background-color:#328DFB;border: 0px;");
-    } else if (language == "polish") {
+    } else if (qStringComparisonHelper(language, "polish")) {
         ui->btnPolish->setStyleSheet(
             "font:24px;color:#FFFFFF;border-radius: 10px;background-color:#328DFB;border: 0px;");
     }

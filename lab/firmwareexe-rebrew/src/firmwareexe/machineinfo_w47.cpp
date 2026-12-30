@@ -194,7 +194,7 @@ public:
     QString getMediaLogCount();
 };
 
-// The package loop still uses different registers and branch order.
+// The package loop matches stock except for the cursor and counter registers.
 // UNPROMOTED: FIRMWAREEXE 0x0019c644
 // UNPROMOTED_SYMBOL: _ZN11MachineInfo20on_btnUpdate_clickedEv
 void MachineInfo::on_btnUpdate_clicked() {
@@ -214,10 +214,21 @@ void MachineInfo::on_btnUpdate_clicked() {
     ffupserver::PackageUpdateInfo info;
     MainWindow::instMainWindow->m_updateManager->getPackageUpdateInfo(info);
     bool hasFlag = false;
-    for (unsigned int i = 0; i < info.packages.size(); ++i) {
-        if (info.packages[i].flag == 1) {
-            hasFlag = true;
-        }
+    const unsigned int count = info.packages.size();
+    if (count != 0) {
+        const auto *entry = info.packages.data();
+        unsigned int visited = 0;
+        do {
+            if (entry->flag == 1) {
+                hasFlag = true;
+                if (count <= ++visited) {
+                    break;
+                }
+            } else if (count <= ++visited) {
+                break;
+            }
+            ++entry;
+        } while (visited < count);
     }
     UpdateMainDialog::instUpdateMainDialog = new UpdateMainDialog(false, hasFlag, 0);
     UpdateMainDialog::instUpdateMainDialog->show();
@@ -296,12 +307,12 @@ QString MachineInfo::getMediaLogCount() {
     FILE *fp = popen(cmd.toStdString().c_str(), "r");
     if (fp != 0) {
         char buf[10] = {0};
-        fgets(buf, 10, fp);
+        fread(buf, 1, sizeof(buf), fp);
         pclose(fp);
-        qCritical() << "/media log count:" << QString(buf).trimmed();
+        qDebug() << "/media log count:" << QString(buf).trimmed();
         return QString(buf).trimmed();
     } else {
-        qCritical() << "../source/UI/machineInfo.cpp" << __FUNCTION__ << "popen file error";
+        qWarning() << "../source/UI/machineInfo.cpp" << __FUNCTION__ << "popen file error";
         return "0";
     }
 }

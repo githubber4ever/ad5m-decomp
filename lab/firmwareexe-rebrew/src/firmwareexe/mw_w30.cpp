@@ -98,15 +98,16 @@ public:
 class ConfirmDialog : public QDialog {
 public:
     static ConfirmDialog *instConfirmDialog;
+    static const QMetaObject staticMetaObject;
     uint8_t pad[0x18 - sizeof(QDialog)];
     ConfirmDialog(Icon_Type icon, QString msg, QString btn, QWidget *parent = 0);
     void setLabelText(Icon_Type icon, QString msg);
 };
 
-class Scanner : public QWidget {
+class Scanner : public QDialog {
 public:
     static Scanner *instScanner;
-    uint8_t pad[0x4c - sizeof(QWidget)];
+    uint8_t pad[0x4c - sizeof(QDialog)];
     Scanner(QString dev, QWidget *parent = 0);
 };
 
@@ -281,16 +282,15 @@ bool MainWindow::setSystemTimezone(const std::string &tz) {
     return true;
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x000541fc
-// UNPROMOTED_SYMBOL: _ZN10MainWindow14slot_ThreadM23E7QStringbbb
+// ADDRESS: FIRMWAREEXE 0x000541fc
+// SYMBOL: _ZN10MainWindow14slot_ThreadM23E7QStringbbb
 void MainWindow::slot_ThreadM23(QString fileListPath, bool isLocalPrint, bool isPrint, bool isLevel) {
     qDebug() << __FUNCTION__ << "fileListPath: " << fileListPath;
     qDebug() << __FUNCTION__ << "isLocalPrint: " << isLocalPrint << "isPrint: " << isPrint << " isLevel: " << isLevel;
-    QFile file(fileListPath);
-    if (!file.exists()) {
+    if (!QFile(fileListPath).exists()) {
         QString msg = MainWindow::staticMetaObject.tr("File does not exist", 0);
         if (ConfirmDialog::instConfirmDialog == NULL) {
-            ConfirmDialog::instConfirmDialog = new ConfirmDialog(Icon_Type_1, msg, MainWindow::staticMetaObject.tr("Ok", 0));
+            ConfirmDialog::instConfirmDialog = new ConfirmDialog(Icon_Type_1, QString(msg), ConfirmDialog::staticMetaObject.tr("Ok", 0), nullptr);
         } else {
             ConfirmDialog::instConfirmDialog->setLabelText(Icon_Type_1, msg);
         }
@@ -300,8 +300,8 @@ void MainWindow::slot_ThreadM23(QString fileListPath, bool isLocalPrint, bool is
     getConfigFile()->configFile()->updateFileModifyTime(fileListPath.toStdString());
     m_filePath = fileListPath;
     m_isLocalPrint = isLocalPrint;
-    m_isPrint = isPrint;
     m_isLevel = isLevel;
+    m_isPrint = isPrint;
     system("echo 3 > /proc/sys/vm/drop_caches");
     if (!isPrint) {
         m_appClient->uploadOssFileList();
@@ -311,21 +311,26 @@ void MainWindow::slot_ThreadM23(QString fileListPath, bool isLocalPrint, bool is
     }
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x00056de8 (928 B) - NEAR_MATCHING (924/928 B at --param large-unit-insns=0 --param inline-unit-growth=2, exact stack frame offset -84 for buf[20]/cmd[64], target calls out-of-line QDebug::QDebug(QtMsgType) & QString::~QString())
+// UNPROMOTED: FIRMWAREEXE 0x00056de8
 // UNPROMOTED_SYMBOL: _ZN10MainWindow11showScannerEv
 void MainWindow::showScanner() {
+    constexpr size_t readSize = 20;
+    constexpr size_t commandSize = 64;
     QString eventPath;
     for (int i = 1; i < 8; ++i) {
-        char cmd[64];
+        char buffer[readSize + commandSize];
+        // The read terminator can reuse the first command byte after popen.
+        char *cmd = buffer + readSize;
         sprintf(cmd, "cat /sys/class/input/event%d/device/name", i);
         FILE *fp = popen(cmd, "r");
-        if (!fp) {
+        if (__builtin_expect(fp == nullptr, 0)) {
             qWarning() << "../source/mainWindow.cpp" << __FUNCTION__ << "popen file error";
             continue;
         }
-        char buf[20] = {0};
+        char *buf = buffer;
+        memset(buf, 0, readSize);
         while (!feof(fp)) {
-            size_t n = fread(buf, 1, 20, fp);
+            size_t n = fread(buf, 1, readSize, fp);
             if (ferror(fp)) {
                 std::cout << "fread error: " << strerror(errno) << std::endl;
             }
@@ -333,12 +338,17 @@ void MainWindow::showScanner() {
         }
         pclose(fp);
         qDebug() << "input device name:" << QString(buf).trimmed();
-        if (QString(buf).contains("Barcode Reader") || QString(buf).contains("HID")) {
-            eventPath = "/dev/input/event" + QString("%1").arg(i);
-            Scanner::instScanner = new Scanner(eventPath, 0);
-            Scanner::instScanner->show();
-            break;
+        {
+            const QString deviceName(buf);
+            if (deviceName.indexOf(QString("Barcode Reader")) == -1 &&
+                deviceName.indexOf(QString("HID")) == -1) {
+                continue;
+            }
+            eventPath = "/dev/input/event" + QString("%1").number(i);
         }
+        Scanner::instScanner = new Scanner(eventPath, 0);
+        Scanner::instScanner->QDialog::exec();
+        break;
     }
     QTimer::singleShot(10, this, "1firstMainShow()");
 }

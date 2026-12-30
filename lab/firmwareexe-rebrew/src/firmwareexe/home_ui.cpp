@@ -14,6 +14,7 @@ static const QString ICON_PATH = ":/res/icon/";
 
 #include <iostream>
 #include <string>
+#include <sys/statfs.h>
 
 namespace mqtt {
 static const std::string VERSION = "Paho MQTT C++ (mqttpp) v. 1.2";
@@ -48,6 +49,7 @@ public:
     static MainWindow *instMainWindow;
     float getNozzleRightRealTemp();
     float getBedRealTemp();
+    QString getMainNetworkIp();
 };
 
 class ConfirmDialog : public QDialog {
@@ -390,6 +392,8 @@ public:
     bool checkNozzleTemperature();
     bool checkBedTemperature();
     void getTempValue(int value);
+    void initWidget();
+    QString mcuVersion();
 
 private:
     Ui::Home *ui;           // +0x14
@@ -433,4 +437,62 @@ void Home::getTempValue(int value) {
         break;
     }
     disconnect(SetTempDialog::instSetTempDialog, SIGNAL(sig_sendValue(int)), this, SLOT(getTempValue(int)));
+}
+
+class Config {
+public:
+    std::string getPrinterSerialNumber();
+    int getPrinterTotalTime();
+    float getFilamentCumulative();
+    std::string getPolarCloudSerialNo();
+    std::string getFlashCloudRegCode();
+};
+
+class GetConfigFile {
+public:
+    Config *configFile();
+};
+
+GetConfigFile *getConfigFile();
+QString getEtcMacAddress();
+
+// ADDRESS: FIRMWAREEXE 0x000638e0
+// SYMBOL: _ZN4Home10initWidgetEv
+void Home::initWidget()
+{
+    const QString version = QString("5.2.0 20261110").section(QChar(' '), 0, 0).trimmed();
+    ui->firmwareVersion->setText(version + "-" + mcuVersion());
+
+    struct statfs diskInfo;
+    if (statfs("/data", &diskInfo) < 0) {
+        qDebug() << "check space failed";
+    }
+    // Stock reads the statistics even if statfs fails.
+    const long long bytes = diskInfo.f_bavail * static_cast<long long>(diskInfo.f_bsize);
+    const float available = static_cast<float>(bytes) / 1073741824.0f;
+    qDebug() << __func__ << " avail:" << available;
+    ui->ram->setText(QString().number(available, 'f', 2) + "G");
+    ui->volume->setText(QString("220 X 220 X 220") + "mm");
+    ui->ipAddress->setText(MainWindow::instMainWindow->getMainNetworkIp());
+    ui->mac->setText(getEtcMacAddress());
+
+    const std::string configuredSerial = getConfigFile()->configFile()->getPrinterSerialNumber();
+    std::string serial;
+    if (configuredSerial == "123456")
+        serial = "abcdefg";
+    else
+        serial = configuredSerial;
+    ui->serialNo->setText(QString().fromStdString(serial));
+
+    const QString hours = QString::number(getConfigFile()->configFile()->getPrinterTotalTime() / 60) +
+                          " " + tr(" hours");
+    const float meters = getConfigFile()->configFile()->getFilamentCumulative() / 1000.0f;
+    const QString filament = QString::number(meters, 'g', 6) + " " + tr(" m");
+    ui->filamentUsage->setText(filament);
+    ui->timeUsage->setText(hours);
+
+    const QString polar = QString().fromStdString(getConfigFile()->configFile()->getPolarCloudSerialNo());
+    const QString flash = QString().fromStdString(getConfigFile()->configFile()->getFlashCloudRegCode());
+    ui->polar->setText(polar);
+    ui->flash->setText(flash);
 }

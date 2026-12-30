@@ -7,6 +7,15 @@
 #include <QtCore/QString>
 #include <QtGui/QMainWindow>
 
+static const char *__attribute__((used)) s_rodata_anchor_mwso() { return __func__; }
+
+static void __attribute__((used)) _ctx_mutex_unlock(QMutex *m)
+{
+    m->unlock();
+    m->unlock();
+    m->unlock();
+}
+
 namespace ffsdk {
 class Mutex {
     char storage[0x18];

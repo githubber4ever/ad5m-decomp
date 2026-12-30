@@ -38,7 +38,7 @@ public:
     std::string getStatusString();
 };
 
-// The 360-byte build still orders the jump-table targets differently.
+// The jump-table targets still differ from stock.
 // UNPROMOTED: FIRMWAREEXE 0x001e82d8
 // UNPROMOTED_SYMBOL: _ZN10OrcaServer15getStatusStringEv
 std::string OrcaServer::getStatusString() {
@@ -56,6 +56,9 @@ std::string OrcaServer::getStatusString() {
     case 12:
         status = "ready";
         break;
+    default:
+        status = "ready";
+        break;
     case 6:
         status = "heating";
         break;
@@ -95,14 +98,11 @@ std::string OrcaServer::getStatusString() {
     case 1:
         status = "busy";
         break;
-    default:
-        status = "ready";
-        break;
     }
     return status;
 }
 
-// The 360-byte build still orders the jump-table targets differently.
+// The jump-table targets still differ from stock.
 // UNPROMOTED: FIRMWAREEXE 0x001b1fe8
 // UNPROMOTED_SYMBOL: _ZN9AppClient15getStatusStringEv
 std::string AppClient::getStatusString() {
@@ -120,6 +120,9 @@ std::string AppClient::getStatusString() {
     case 12:
         status = "ready";
         break;
+    default:
+        status = "ready";
+        break;
     case 6:
         status = "heating";
         break;
@@ -158,9 +161,6 @@ std::string AppClient::getStatusString() {
         break;
     case 1:
         status = "busy";
-        break;
-    default:
-        status = "ready";
         break;
     }
     return status;

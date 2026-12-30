@@ -27,8 +27,8 @@ QString ParseXYZEFField(QString line, QString field) {
     return QString(value);
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x0003b8a4
-// UNPROMOTED_SYMBOL: _Z8initFontR12QApplication
+// ADDRESS: FIRMWAREEXE 0x0003b8a4
+// SYMBOL: _Z8initFontR12QApplication
 void initFont(QApplication &app) {
     QTextCodec *codec = QTextCodec::codecForName("utf-8");
     QTextCodec::setCodecForCStrings(codec);
@@ -41,14 +41,16 @@ void initFont(QApplication &app) {
     }
 
     QStringList families = QFontDatabase::applicationFontFamilies(fontId);
-    if (families.isEmpty()) {
+    if (families.size() <= 0) {
         throw QObject::tr("Load Font Error");
     }
 
-    qDebug() << "Big font name:" << families.at(0);
-    QFont font(families.at(0));
-    font.setPointSize(14);
-    app.setFont(font);
+    qCritical() << "Big font name:" << families.at(0);
+    {
+        QFont font(families.at(0));
+        font.setPointSize(14);
+        app.setFont(font);
+    }
 }
 
 // ADDRESS: FIRMWAREEXE 0x000a33e8

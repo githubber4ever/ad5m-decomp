@@ -256,14 +256,14 @@
       "to": "last-check",
       "event": "confirm",
       "doc": "Marked objects and remaining objects are counted.",
-      "src": "lab/firmwareexe-rebrew/src/firmwareexe/draw_widget.cpp:248"
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/draw_widget.cpp:253"
     },
     {
       "from": "last-check",
       "to": "drawing",
       "guard": "marked >= objects - skipped && objects > skipped",
       "doc": "The message \"Unable to skip the last model.\" appears and nothing changes.",
-      "src": "lab/firmwareexe-rebrew/src/firmwareexe/draw_widget.cpp:256"
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/draw_widget.cpp:261"
     },
     {
       "from": "last-check",
@@ -273,14 +273,14 @@
         "marked = 0"
       ],
       "doc": "The marked objects are skipped from now on and the drawing closes.",
-      "src": "lab/firmwareexe-rebrew/src/firmwareexe/draw_widget.cpp:263"
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/draw_widget.cpp:268"
     },
     {
       "from": "drawing",
       "to": "available",
       "event": "close",
       "doc": "The drawing closes and nothing changes.",
-      "src": "lab/firmwareexe-rebrew/src/firmwareexe/draw_widget.cpp:272"
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/draw_widget.cpp:277"
     },
     {
       "from": "drawing",
@@ -290,7 +290,7 @@
         "zoom += 5"
       ],
       "doc": "The scale grows by 0.5. There is no upper limit.",
-      "src": "lab/firmwareexe-rebrew/src/firmwareexe/draw_widget.cpp:286"
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/draw_widget.cpp:291"
     },
     {
       "from": "drawing",
@@ -300,7 +300,7 @@
         "zoom = max(5, zoom - 5)"
       ],
       "doc": "The scale shrinks by 0.5 and stops at 0.5.",
-      "src": "lab/firmwareexe-rebrew/src/firmwareexe/draw_widget.cpp:298"
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/draw_widget.cpp:303"
     },
     {
       "from": "available",

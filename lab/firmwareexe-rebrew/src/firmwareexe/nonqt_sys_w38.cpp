@@ -82,25 +82,25 @@ void *inputEventMonitor(void *arg) {
     qCritical() << "../source/UI/scanner.cpp" << __func__;
     QString str("");
     while (true) {
-        ssize_t ret = read(scanner->m_fd, &scanner->m_event, sizeof(scanner->m_event));
-        if (ret <= 0) {
-            printf("ret = %d, (%s)\n", (int)ret, strerror(errno));
-            pthread_exit(NULL);
-        }
-        if (scanner->m_event.type != 1 || scanner->m_event.code > 256 || scanner->m_event.value == 0) {
+        do {
+            const ssize_t ret = read(scanner->m_fd, &scanner->m_event, sizeof(scanner->m_event));
+            if (ret <= 0) {
+                printf("ret = %d, (%s)\n", static_cast<int>(ret), strerror(errno));
+                pthread_exit(nullptr);
+            }
+        } while (scanner->m_event.type != 1 || scanner->m_event.code > 256
+                 || scanner->m_event.value == 0);
+        const uint16_t code = scanner->m_event.code;
+        if (code == 28) {
+            qDebug() << "../source/UI/scanner.cpp" << __func__ << "1 code=" << str;
+            scanner->emitInputEvent(str);
+            QString::fromAscii("").swap(str);
             continue;
         }
-        uint8_t code = (uint8_t)scanner->m_event.code;
-        if (code == 28) {
-            qCritical() << "../source/UI/scanner.cpp" << __func__ << "1 code=" << str;
-            scanner->emitInputEvent(str);
-            str = "";
-        } else {
-            std::map<signed char, char>::iterator it = scanner->m_keymap.find((signed char)code);
-            if (it != scanner->m_keymap.end()) {
-                str.append(QChar(it->second));
-                qCritical() << "input char: " << it->second;
-            }
+        const auto it = scanner->m_keymap.find(static_cast<signed char>(code));
+        if (it != scanner->m_keymap.end()) {
+            str.append(QChar::fromAscii(it->second));
+            qDebug() << "input char: " << it->second;
         }
     }
 }

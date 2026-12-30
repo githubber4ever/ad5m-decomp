@@ -33,7 +33,14 @@ struct wifi_ap_t {
 
 static bool __attribute__((noinline)) isCountryKeyLine(const std::string &line)
 {
-    return line.find("country=") == 0;
+    const size_t pos = line.find("country=");
+    if (pos == std::string::npos)
+        return false;
+    for (size_t i = 0; i < pos; ++i) {
+        if (line[i] != ' ' && line[i] != '\t')
+            return false;
+    }
+    return true;
 }
 
 class Wifi : public QObject {
@@ -61,7 +68,7 @@ public:
     bool m_46;
 
     void HotPointManager();
-    int exec_cmd_get_output(const std::string &cmd, std::string &output);
+    static int exec_cmd_get_output(const std::string &cmd, std::string &output);
 
     bool wifiApStop();
     int removeSsid(QString ssid);
@@ -154,9 +161,10 @@ std::string WIFINAMESPACE::Wifi::getCountry()
     }
     std::istringstream iss(output);
     std::string line;
-    std::getline(iss, line);
-    while (!line.empty() && (line[line.size() - 1] == '\n' || line[line.size() - 1] == '\r')) {
-        line.erase(line.size() - 1, 1);
+    if (std::getline(iss, line, '\n')) {
+        while (!line.empty() && (line[line.size() - 1] == '\n' || line[line.size() - 1] == '\r')) {
+            line.erase(line.size() - 1, 1);
+        }
     }
     if (line.empty() || line == "FAIL") {
         return "";

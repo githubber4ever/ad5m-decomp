@@ -246,50 +246,42 @@ QImage gxImage(const QString &fileName, int width, int height, bool keepAspect) 
     QFile file(fileName);
     file.open(QIODevice::ReadOnly);
     int headerSize = 60;
-    char header[headerSize];
-    int n = file.read(header, headerSize);
+    uint32_t header[headerSize / 4];
+    int n = file.read(reinterpret_cast<char *>(header), headerSize);
     if (n >= headerSize) {
-        int bmpOff = *reinterpret_cast<int *>(header + 16);
-        int gcodeOff = *reinterpret_cast<int *>(header + 20);
-        int dataOff = *reinterpret_cast<int *>(header + 24);
-        if (dataOff != gcodeOff) {
-            int len = dataOff - gcodeOff;
-            if (len > 0 && len < file.size()) {
-                char buf[len];
-                file.seek(gcodeOff);
-                int n = file.read(buf, len);
-                QByteArray ba(buf, n);
-                img = QImage::fromData(ba);
-                if (keepAspect) {
-                    img.scaled(QSize(width, height), Qt::KeepAspectRatio);
-                } else {
-                    img.scaled(QSize(width, height), Qt::IgnoreAspectRatio);
-                }
-                file.close();
-                sync();
+        if (header[6] != header[5]) {
+            int len = header[6] - header[5];
+            if (len <= 0 || len >= file.size()) {
+                return img;
+            }
+            char buf[len];
+            file.seek(header[5]);
+            int n = file.read(buf, len);
+            img = QImage::fromData(QByteArray(buf, n));
+            if (keepAspect) {
+                img.scaled(QSize(width, height), Qt::KeepAspectRatio);
+            } else {
+                img.scaled(QSize(width, height), Qt::IgnoreAspectRatio);
             }
         } else {
-            int len = dataOff - bmpOff;
-            if (len > 0 && len < file.size()) {
-                char buf[len + 1];
-                memset(buf, 0, len + 1);
-                file.seek(bmpOff);
-                int n = file.read(buf, len);
-                QByteArray ba(buf, n);
-                img = QImage::fromData(ba);
-                if (keepAspect) {
-                    img.scaled(QSize(width, height), Qt::KeepAspectRatio);
-                } else {
-                    img.scaled(QSize(width, height), Qt::IgnoreAspectRatio);
-                }
-                file.close();
-                sync();
+            int len = header[6] - header[4];
+            if (len <= 0 || len >= file.size()) {
+                return img;
+            }
+            char buf[len + 1];
+            memset(buf, 0, len + 1);
+            file.seek(header[4]);
+            int n = file.read(buf, len);
+            img = QImage::fromData(QByteArray(buf, n));
+            if (keepAspect) {
+                img.scaled(QSize(width, height), Qt::KeepAspectRatio);
+            } else {
+                img.scaled(QSize(width, height), Qt::IgnoreAspectRatio);
             }
         }
-    } else {
-        file.close();
-        sync();
     }
+    file.close();
+    sync();
     return img;
 }
 
@@ -299,30 +291,31 @@ int Serial::recvLine(char *buf, int len) {
     if (len <= 1) {
         return -2;
     }
+    fd_set fds;
+    struct timeval tv;
     int total = 0;
     do {
-        fd_set fds;
         FD_ZERO(&fds);
         FD_SET(m_fd, &fds);
-        struct timeval tv = m_tv;
+        tv = m_tv;
         int ret = select(m_fd + 1, &fds, NULL, NULL, &tv);
         if (ret == 0) {
             return -2;
-        } else if (ret == -1) {
-            if (errno == EINTR) {
-                continue;
+        }
+        if (ret == -1) {
+            if (errno != EINTR) {
+                perror("recvLine error");
+                return -2;
             }
-            perror("recvLine error");
-            return -2;
-        } else if (ret == 1) {
-            if (FD_ISSET(m_fd, &fds)) {
-                int n = read(m_fd, buf + total, 1);
-                qDebug() << "buf:" << buf;
-                if (n > 0) {
-                    total += n;
-                    if (buf[total - n] == '\n') {
-                        return total;
-                    }
+        } else if (ret == 1 && FD_ISSET(m_fd, &fds)) {
+            const int n = read(m_fd, buf + total, 1);
+            const int received = total + (n > 0 ? n : 0);
+            qDebug() << "buf:" << QString::fromAscii(buf, received);
+            if (n > 0) {
+                const char last = buf[total];
+                total = received;
+                if (last == '\n') {
+                    return total;
                 }
             }
         }

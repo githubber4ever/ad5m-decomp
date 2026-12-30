@@ -1,420 +1,85 @@
 # Stock kernel module packaging on the AD5M Pro
 
-> Current status: the flat `/lib/modules/8821cu.ko` now reproduces byte-for-byte from pinned public source ([build audit](../board-notes/stock-bringup-rebuild.md)). This supersedes the earlier "not feasible without NDA SDK" note in §12. The two-path packaging and ELF facts below remain historical evidence; absence of vendor strings does not alone prove unmodified source history.
+> Current status: flat `/lib/modules/8821cu.ko` reproduces byte-for-byte from pinned public source ([build audit](../board-notes/stock-bringup-rebuild.md)), superseding the historical "not feasible without NDA SDK" note in §8. Packaging and ELF facts below remain historical evidence; absence of vendor strings does not alone prove unmodified source history.
 
 Date: 2026-06-04 · See also: [`../board-notes/README.md`](../board-notes/README.md) · [`boot.md`](https://github.com/maci0/reforge/blob/main/docs/boot.md) §4 · [`2026-06-04-bsp-kernel-rebuild-findings.md`](https://github.com/maci0/reforge/blob/main/docs/research/kernel/2026-06-04-bsp-kernel-rebuild-findings.md).
 
 ## Summary
 
-- Two separate paths: the standard kbuild directory `/lib/modules/5.4.61/` holds the factory `make modules_install` + `depmod` inventory for drivers loaded on hotplug through `request_module()` (cameras, touchscreen, crypto, alt Wi-Fi). The flat `/lib/modules/8821cu.ko` is the fixed file that belongs to the OTA and that `/opt/auto_run.sh` explicitly `insmod`s (no `uname -r`, no on-device `depmod`).
-- Bit-equivalent code/metadata: Both `8821cu.ko` copies share identical `.text`/`.data`/`.rodata`/`.modinfo`/`__param`/`.symtab` (`v5.12.0-16-g5229e7f95.20210118_COEX20200730-5151`, `intree:Y`, `vermagic`). The flat copy is 36,200 B larger solely because its install bypassed `strip --strip-debug`.
-- Inert DWARF: the retained `.debug_*` covers only `8821cu.mod.c` (empty `debug_aranges`; `addr2line` returns `?` for all driver functions because Realtek's Makefile stripped `-g` on driver `.c` files). It costs no runtime memory, and the rootfs has no gdb/kgdb/addr2line tools.
-- Vanilla Realtek: there are zero FF strings/symbols. The only additions are Allwinner-Auto-SDK Kconfig/Makefile wiring and `MODULE_IMPORT_NS(VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver)` (needed for `vfs_getattr` because of `CONFIG_LOAD_PHY_PARA_FROM_FILE=y`). The driver matches the `morrownr/8821cu-20210916` lineage.
-- Never hotfixed: `kernel-2.1.6.tar` payloads across `pro-3.1.3`, `5.0.3`, `5.1.2`, and `5.1.4` have identical MD5s (the tar owner changed from `larry/larry` to `wsl/wsl`).
+- **Two paths:** `/lib/modules/5.4.61/` holds factory `make modules_install` + `depmod` output for `request_module()` hotplug (cameras, touch, crypto, alt Wi-Fi); flat `/lib/modules/8821cu.ko` is the OTA target explicitly `insmod`ed by `/opt/auto_run.sh` (no `uname -r`, no on-device `depmod`).
+- **Bit-equivalent code/metadata:** Both `8821cu.ko` copies have identical `.text`/`.data`/`.rodata`/`.modinfo`/`__param`/`.symtab` (`v5.12.0-16-g5229e7f95.20210118_COEX20200730-5151`, `intree:Y`, `vermagic`). Flat copy is +36,200 B solely from bypassing `strip --strip-debug`.
+- **Inert DWARF:** `.debug_*` covers only `8821cu.mod.c` (empty `debug_aranges`; `addr2line` returns `?` for all driver funcs because Realtek's Makefile strips `-g` on driver `.c` files). Costs 0 runtime RAM; rootfs has no `gdb`/`kgdb`/`addr2line`/`crash`.
+- **Vanilla Realtek:** 0 FF strings/symbols; only Allwinner-Auto-SDK Kconfig/Makefile wiring + `MODULE_IMPORT_NS(VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver)` (for `vfs_getattr` under `CONFIG_LOAD_PHY_PARA_FROM_FILE=y`). Same `v5.12.0` lineage as `morrownr/8821cu-20210916`.
+- **Never hotfixed:** `kernel-2.1.6.tar` payloads across `pro-3.1.3`, `5.0.3`, `5.1.2`, `5.1.4` have identical MD5s (only tar owner changed `larry/larry` → `wsl/wsl`).
 
 ## 1. Two-path rootfs layout (`Adventurer5M-factory.tar.xz`)
 
-```
-lib/modules/                                         ← flat path
-├── 8821cu.ko                                       (2,441,368 B, with .debug_*)
-└── 5.4.61/                                          ← standard kbuild layout
-    ├── 8821cu.ko                                   (2,405,168 B, stripped)
-    ├── modules.dep / modules.dep.bin               (depmod output)
-    ├── modules.alias / modules.alias.bin           (MODALIAS → name index)
-    ├── modules.symbols / modules.symbols.bin
-    ├── modules.devname
-    ├── modules.order
-    ├── modules.builtin / modules.builtin.bin
-    ├── modules.softdep
-    ├── Module.symvers                              (CRCs for symbol versioning)
-    │
-    ├── xr829.ko                                    (602 KB, with .debug_*)
-    ├── xr829_wep.ko                                (780 KB, stripped)
-    ├── xr819s.ko                                   (546 KB, stripped)
-    ├── xradio_btlpm.ko                             ( 22 KB, stripped)
-    │
-    ├── gc030a_mipi.ko / gc0310_mipi.ko / gc2385_mipi.ko / gc5025_mipi.ko
-    ├── imx278_mipi.ko / imx278_2lane_mipi.ko / imx386_mipi.ko / imx386_2lane_mipi.ko
-    ├── ov2680_mipi.ko / ov5640.ko / ov8858_r2a_4lane.ko
-    ├── c2590_mipi.ko / sp5409_mipi.ko / nvp6158.ko    (all stripped)
-    │
-    ├── gt9xxnew_ts.ko                              (Goodix touchscreen, stripped)
-    ├── md5.ko / sha1_generic.ko                    (crypto, stripped)
-    ├── sunxi-ce.ko                                 (Allwinner Crypto Engine, stripped)
-    └── vf-test.ko                                  (Allwinner test, stripped)
-```
+- Flat: `/lib/modules/8821cu.ko` (`2,441,368 B`, w/ `.debug_*`)
+- Standard kbuild (`/lib/modules/5.4.61/`): `8821cu.ko` (`2,405,168 B`, stripped), `modules.{dep,alias,symbols,builtin}{,.bin}`, `modules.{devname,order,softdep}`, `Module.symvers`, `xr829.ko` (602 KB, w/ `.debug_*`), `xr829_wep.ko` (780 KB), `xr819s.ko` (546 KB), `xradio_btlpm.ko` (22 KB), camera sensors (`gc030a/0310/2385/5025_mipi`, `imx278/386{,_2lane}_mipi`, `ov2680_mipi`, `ov5640`, `ov8858_r2a_4lane`, `c2590_mipi`, `sp5409_mipi`, `nvp6158`), `gt9xxnew_ts.ko`, `md5.ko`, `sha1_generic.ko`, `sunxi-ce.ko`, `vf-test.ko` (all stripped except `xr829.ko`).
 
-The standard `5.4.61/` layout is a complete kbuild `make modules_install`
-output. The flat `/lib/modules/8821cu.ko` sits on top.
-
-## 2. The two `8821cu.ko` copies: byte-level diff
+## 2. Byte-level diff of the two `8821cu.ko` copies
 
 | Property | `/lib/modules/8821cu.ko` (flat) | `/lib/modules/5.4.61/8821cu.ko` (standard) |
 |---|---|---|
-| Size | 2,441,368 B | 2,405,168 B (−36,200 B) |
+| Size / ELF sections | 2,441,368 B / 48 | 2,405,168 B (−36,200 B) / 41 (−7 debug) |
 | MD5 | `609e66d877c7bdb89e9bc826fea42c59` | `9eef6f1a1af4a9f6bea5488320350749` |
 | Build-ID | `1b43ea87f9b4edd2fd9b48de9c8050a0013855ba` | `f7c284a28abb198174b3a16157d2c3ce0f10869c` |
-| ELF sections | 48 | 41 (= 48 − 7 debug sections) |
-| `.text` size | `0x11ec74` (1,174,132 B) | `0x11ec74`, identical |
-| `.data` size | `0x375f0` | `0x375f0`, identical |
-| `.rodata` size | `0x191ac` | `0x191ac`, identical |
-| `.modinfo` size | `0x23fa` | `0x23fa`, identical |
-| `__param` size | `0x974` | `0x974`, identical |
-| `.debug_info` | present | absent |
-| `.debug_abbrev` | present | absent |
-| `.debug_aranges` | present | absent |
-| `.debug_line` | present | absent |
-| `.debug_str` | present | absent |
-| `.rel.debug_*` (relocations) | present | absent |
+| `.text` / `.data` / `.rodata` / `.modinfo` / `__param` | `0x11ec74` (1,174,132 B) / `0x375f0` / `0x191ac` / `0x23fa` / `0x974` | Identical |
+| `.debug_{info,abbrev,aranges,line,str}` + `.rel.debug_*` | Present | Absent |
 
-All shared modinfo fields match exactly: `version`, `srcversion`, `vermagic`,
-`license`, `author`, `intree:Y`, `staging:Y`, `import_ns` (×2). They are
-bit-equivalent in code, data, and metadata; the only delta is debug-info
-presence and the build-ID that comes with it.
+All modinfo fields (`version`, `srcversion`, `vermagic`, `license`, `author`, `intree:Y`, `staging:Y`, `import_ns` ×2) match; only debug sections and resulting build-ID differ.
 
-## 3. The OTA refresh path touches only the flat copy
+## 3. OTA refresh and runtime loader
 
-From the stock 3.1.3 OTA tarball (`fw-analysis/pro-3.1.3.tgz`, the
-kernel-update component `k-3.1.3/`), the install script `run.sh` shows:
+- `k-3.1.3/run.sh` copies `$WORK_DIR/$WIFI_DRIVER` (`MD5 609e66d877…`) directly to `/lib/modules/8821cu.ko` (no `uname -r`), leaving `/lib/modules/5.4.61/` untouched.
+- `/opt/auto_run.sh` (launched at `rcS:50`, [`boot.md`](https://github.com/maci0/reforge/blob/main/docs/boot.md) §4) runs `insmod /lib/modules/8821cu.ko; sleep 2` directly rather than `modprobe`.
 
-```sh
-# upgrade 8821cu (flat-path install — no uname -r in the target)
-if [ -f $WORK_DIR/$WIFI_DRIVER ]; then
-    echo "update 8821cu.ko"
-    cp_file $WORK_DIR/$WIFI_DRIVER /lib/modules/8821cu.ko
-    sync
-    sleep 1
-fi
-```
-
-The OTA-shipped `k-3.1.3/8821cu.ko` has MD5 `609e66d877…` and is byte-identical
-to the flat copy on disk. So OTAs roll forward the flat copy and never
-touch `/lib/modules/5.4.61/`. The standard-path copy never changes from its
-factory state.
-
-## 4. The runtime loader: `auto_run.sh` uses the flat path
-
-Per [`../boot.md`](https://github.com/maci0/reforge/blob/main/docs/boot.md) §4, the stock `/opt/auto_run.sh` runs at
-`rcS:50` and includes:
-
-```sh
-insmod /lib/modules/8821cu.ko
-sleep 2
-```
-
-That is, it `insmod`s the flat copy explicitly, by absolute path. It does
-not use `modprobe` (which would consult `modules.dep` / `modules.alias`
-and load from `/lib/modules/5.4.61/...`).
-
-## 5. What the DWARF debug info contains
-
-DWARF analysis of the flat `8821cu.ko`:
+## 4. What the retained DWARF contains
 
 | Field | Value |
 |---|---|
-| Compilation units | 1 (exactly one `DW_TAG_compile_unit` in the whole `.debug_info` section) |
-| Source file | `drivers/staging/rtl8821cu/8821cu.mod.c` (the modpost wrapper) |
-| Compiler producer | `GNU C89 5.3.1 20160412 -mlittle-endian -mabi=aapcs-linux -mfpu=vfp -marm -march=armv7-a -mfloat-abi=soft -mtune=cortex-a9 -mtls-dialect=gnu -g -Os -std=gnu90 ...` |
+| CUs / source | 1 CU: `drivers/staging/rtl8821cu/8821cu.mod.c` (`xr829.ko` likewise has 1 CU: `…/auto/kernel/xr829/xr829.mod.c`) |
+| Producer | `GNU C89 5.3.1 20160412 -mlittle-endian -mabi=aapcs-linux -mfpu=vfp -marm -march=armv7-a -mfloat-abi=soft -mtune=cortex-a9 -mtls-dialect=gnu -g -Os -std=gnu90 ...` |
 | `DW_AT_comp_dir` | `/home/linux/work/hard_t113/T113-Linux-Auto-v1.1/out/kernel/build` |
-| `debug_aranges` content | empty: the raw bytes are a 20-byte header + the terminator (`00 00 00 00 00 00 00 00`). With zero address ranges, the DWARF declares that it covers no executable code |
-| `debug_line` files | only `int-ll64.h` (a kernel header of type aliases like `typedef __u8 = unsigned char`); no `.c` source file appears |
+| `debug_aranges` / `debug_line` | Empty (20-B header + 8-B zero terminator); only `int-ll64.h`, zero `.c` driver lines |
 
-The DWARF covers only `8821cu.mod.c`, the file that `scripts/Makefile.modpost`
-auto-generates after the main driver build, to emit:
+`arm-linux-gnueabi-addr2line -e 8821cu.ko -fp 0x00000008` returns `rtw_mp_cmd_hdl at rtw_cmd.c:?` (function and `.c` filename come from `.symtab`/`STT_FILE`, present in both copies; line is `?` for every driver function). The 36 KB describes only the modpost wrapper (`MODULE_INFO`, `MODULE_LICENSE`/`AUTHOR`/`DESCRIPTION`, `MODULE_ALIAS`, `__module_init`/`exit`, `__ksymtab`/`__kcrctab`, `.modinfo`).
 
-- `MODULE_INFO(intree, "Y")`, `MODULE_INFO(staging, "Y")`, `MODULE_INFO(vermagic, "...")`
-- `MODULE_LICENSE("GPL")`, `MODULE_AUTHOR(...)`, `MODULE_DESCRIPTION(...)`
-- `MODULE_ALIAS(...)` × N (one per USB device ID the driver supports)
-- `__module_init` / `__module_exit` linkage
-- `__ksymtab_*` / `__kcrctab_*` entries for any `EXPORT_SYMBOL` in the module
-- Per-arch `.modinfo` blob
+## 5. SDK hint and why the flat copy is unstripped
 
-Type information in the DWARF is the kernel's standard primitives only
-(`__u8`, `__s32`, `long unsigned int`, etc.), which is what `.mod.c` needs to
-reference. No driver function symbols and no source-line tables for
-`rtw_cmd.c` / `rtw_io.c` / etc. appear in the DWARF.
+`comp_dir` reveals `T113-Linux-Auto-v1.1` (where `Auto` = Allwinner's `evb1_auto` eMMC board template, not automotive; see [`stock-kernel-byte-identical-build.md`](stock-kernel-byte-identical-build.md) §9). That SDK adds `drivers/staging/rtl8821cu/` and `platform/framework/auto/kernel/xr829/` on top of the `iLotusK9`-class 5.4.61 base and is typically available only to commercial T113 licensees (FF presumably licensed it; unlike public DongshanPI/100ASK Tina4/5).
 
-`xr829.ko` is the same: its DWARF has 1 CU, with source `…/auto/kernel/xr829/xr829.mod.c`.
+Kernel `.config` enables `CONFIG_DEBUG_INFO=y`, `CONFIG_DEBUG_KERNEL=y`, `CONFIG_KALLSYMS_ALL=y`, `CONFIG_MAGIC_SYSRQ=y`, `CONFIG_UNWINDER_ARM=y` (`KGDB`/`KDB` off). Realtek's Makefile strips `-g` from driver `.c` files, while `Makefile.modpost` compiles `.mod.c` with `-g`. `make modules_install` (`INSTALL_MOD_STRIP=1`) strips 23/25 modules in `5.4.61/`; flat `8821cu.ko` (copied pre-strip) and out-of-tree `xr829.ko` keep wrapper DWARF (`insmod` ignores non-`SHF_ALLOC` sections, so 0 runtime RAM cost).
 
-### Test: `addr2line` cannot resolve a single line
+## 6. Frozen OTA payload, in-tree status, and ReForge alignment
 
-Resolving the first real driver function in the `.symtab` with
-`addr2line` gives:
+- **Why two paths:** flat path avoids `uname -r` and `depmod` (absent on rootfs) and matches `auto_run.sh`; `5.4.61/` serves `request_module()` hotplug via BusyBox `modprobe`.
+- **Frozen kernel bundle:** `kernel-2.1.6.tar` across `pro-3.1.3`, `5.0.3`, `5.1.2`, `5.1.4` has identical MD5s (`8821cu.ko` `609e66d877…`, `uImage` `9f145b0b10…`, `sunxi.dtb` `c4aabbae50…`, `run.sh` `8eef8d43a0…`, `rcS` `a25c992521…`; no Wi-Fi files in `software`/`library`/`control`). Only tar owner/date changed (`larry/larry` 2023-08-01 → `wsl/wsl` 2025-09-28 in 5.0.3/5.1.2, repacked 2026-05-09 in 5.1.4). ReForge owns kernel/driver OTAs via [`ota.md`](https://github.com/maci0/reforge/blob/main/docs/ota.md).
+- **"In-tree" correction:** `8821cu` is vendor-origin (never upstreamed), but built **in-tree** (`intree:Y` under `drivers/staging/rtl8821cu/` via `make modules`). Our public BSP snapshot lacked that directory (dropping `CONFIG_RTL8821CU=m` at `olddefconfig`), though stock `8821cu.ko` loads cleanly on rebuilt 5.4.61 (`vermagic` exact: `5.4.61 SMP preempt mod_unload ARMv7 p2v8`, GPL, 99.99% export match).
+- **ReForge alignment:** `modules/{zram,f2fs}-bsp/` mirror this flat-path + explicit-`insmod` pattern (`/mod/modules/`: `S35zram` loads `zram.ko` + `zsmalloc.ko`; `packaging/live/flashforge_init.sh` loads `crc32_generic.ko` + `f2fs.ko`; `loop.ko` dropped with 2-partition USB layout), avoiding `depmod`/udev coupling.
 
-```
-$ arm-linux-gnueabi-addr2line -e 8821cu.ko -fp 0x00000008
-rtw_mp_cmd_hdl at rtw_cmd.c:?
-```
+## 7. Vanilla Realtek provenance (zero FF patches)
 
-The function name comes from `.symtab` (which both copies preserve;
-that is why `file` reports both as "not stripped"). The `.c` filename comes
-from the `FILE` symbol that the linker preserves in `.symtab` from each `.o`.
-The source line is `?`, because there is no `.debug_line` entry for any `.c`
-source file in the entire DWARF. Every real driver function decodes to
-`?` for the line number.
+`8821cu.ko` (`v5.12.0-16-g5229e7f95.20210118_COEX20200730-5151`) matches the standard Realtek `v5.12.0` + COEX `20200730-5151` layout (`core/{,crypto/}`, `hal/{,rtl8821c/,btc/,efuse/}`, `os_dep/linux/`, `8821cu.mod.c`), the same upstream lineage as [`morrownr/8821cu-20210916`](https://github.com/morrownr/8821cu-20210916).
 
-The flat copy therefore ships no usable debug info. Its extra
-36 KB are inert ELF sections that describe one wrapper
-file, which itself has zero executable code (`debug_aranges` is
-empty). They can't be used to step through anything in gdb, to decode panic
-backtraces to source lines, or by `crash` or any other kernel
-debugger. This leftover DWARF survived the
-flat-copy install path because nothing in that path runs `strip --strip-debug`.
-For what an off-device engineer might want from a crash log
-(function name + offset to source line), the bare `.symtab` already does as
-much as the bare `.ko` allows, because the real driver `.c` files have no
-`.debug_*` either way.
+- **Strings/symbols audit:** 0 hits for `flash|adventurer|ff5m|forge|ad5m`, `^(ff_|fforge_|sunxi_rtl_|t113_|aw_)`, or `^(sunxi_can|sunxi_pwm_|sunxi_ir_)`; `download_flash_88xx`/`read_flash_88xx` are stock Realtek 88xx functions.
+- **Three differences (all Allwinner/upstream defaults, 0 FF patches):**
+  1. `MODULE_IMPORT_NS(VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver)` ×2 (Allwinner Auto SDK integration for `vfs_getattr`, same Android-GKI backport handled in `modules/f2fs-bsp/build.sh`; ×2 from multiple `.o` files).
+  2. `CONFIG_LOAD_PHY_PARA_FROM_FILE=y` (vanilla Realtek default, triggers `filp_open`/`kernel_read` → `vfs_getattr`).
+  3. `CONFIG_PLATFORM_AUTODETECT=y` (vanilla default; no T113 `CONFIG_PLATFORM_*` block).
+- **Consequences:** Pure GPL Realtek + GPL Allwinner wiring (zero proprietary FF code); FF never maintained or hotfixed it (any Realtek fixes from 2021-01-18 onward are absent from the shipped binary); `morrownr/8821cu-20210916` is plug-compatible with 5 years of kernel API fixes.
 
-## 6. The "T113-Linux-Auto-v1.1" SDK hint
-
-The `comp_dir` path reveals the build environment FF used:
-
-```
-/home/linux/work/hard_t113/T113-Linux-Auto-v1.1/out/kernel/build
-└─ user: linux
-└─ workspace: hard_t113
-└─ SDK: T113-Linux-Auto-v1.1     ← Tina SDK, "Auto" = the eMMC-boot board template
-└─ build dir: out/kernel/build
-```
-
-> Correction (see [`stock-kernel-byte-identical-build.md`](stock-kernel-byte-identical-build.md) §9.1):
-> "Auto" here is not "automotive". It is the Allwinner Tina board template
-> name (`evb1_auto`): the eMMC-boot configuration of the T113 EVB, not an
-> automotive-Linux SDK variant. The earlier "automotive" reading below is
-> superseded; keep it only as the original transcription. It carries the same
-> kernel base
-(`iLotusK9/linux_kernel_aw_t113`-equivalent BSP) plus an "Auto" overlay that
-adds the `drivers/staging/rtl8821cu/` source tree and others (`platform/framework/auto/kernel/xr829/` etc., as seen in the `xr829.ko` `comp_dir`).
-
-This SDK is not the public DongshanPI/100ASK Tina4/Tina5 SDKs, which are
-"general embedded Linux" variants. T113-Linux-Auto-v1.1 is a separate
-Allwinner-distributed package, typically available only to commercial T113
-licensees. FF presumably licensed it (or obtained it through their OEM
-chain).
-
-## 7. Why the flat copy is unstripped
-
-Kernel `.config` enables `CONFIG_DEBUG_INFO=y`, `CONFIG_DEBUG_KERNEL=y`, `CONFIG_KALLSYMS_ALL=y`, `CONFIG_MAGIC_SYSRQ=y`, `CONFIG_UNWINDER_ARM=y` (`KGDB`/`KDB` disabled; no `gdb`/`addr2line`/`crash` on rootfs). Realtek's Makefile strips `-g` from driver `.c` files, while `Makefile.modpost` compiles `8821cu.mod.c` with kernel `-g` (~36 KB empty-range DWARF). `make modules_install` (`INSTALL_MOD_STRIP=1`) strips 23/25 modules in `/lib/modules/5.4.61/`; flat `/lib/modules/8821cu.ko` (copied pre-strip) and out-of-tree `xr829.ko` (`platform/framework/auto/kernel/xr829/`, bypassing `INSTALL_MOD_STRIP`) retain wrapper DWARF. `insmod` ignores non-`SHF_ALLOC` sections, so the 36 KB costs 0 runtime RAM.
-
-## 8. Two separate paths and the frozen OTA payload
-
-- Why the flat path instead of `/lib/modules/5.4.61/`: it avoids hardcoding `uname -r`, avoids `depmod` (not shipped on rootfs), and matches `auto_run.sh`'s literal `insmod /lib/modules/8821cu.ko` so OTA writes take effect immediately. Standard `/lib/modules/5.4.61/` stays for `make modules_install` and kernel `request_module()` hotplug (cameras, Goodix touch, crypto, alt Wi-Fi/BT via BusyBox `modprobe`).
-- The hotfix channel was never used: `kernel-2.1.6.tar` across `pro-3.1.3`, `5.0.3`, `5.1.2`, and `5.1.4` carries bit-identical payloads (`8821cu.ko` `609e66d877…`, `uImage` `9f145b0b10…`, `sunxi.dtb` `c4aabbae50…`, `run.sh` `8eef8d43a0…`, `rcS` `a25c992521…`; zero Wi-Fi files in `software`/`library`/`control` tarballs). The tar owner changed from `larry/larry` (2023-08-01) to `wsl/wsl` (2025-09-28, reused verbatim in 5.0.3 and 5.1.2; repacked 2026-05-09 in 5.1.4), indicating a frozen 2023 kernel bundle. ReForge can therefore treat stock kernel parity as fixed and own kernel/driver OTAs via [`ota.md`](https://github.com/maci0/reforge/blob/main/docs/ota.md).
-
-## 9. "In-tree" and "out-of-tree", corrected
-
-The earlier wording in [`../board-notes/README.md`](../board-notes/README.md)
-called `8821cu` "out-of-tree in the stock BSP". That's true in the
-source-origin sense: the Realtek driver was never upstreamed to mainline
-Linux. It is misleading in the build-integration sense: the modinfo
-explicitly says `intree: Y`, and the file lives at
-`drivers/staging/rtl8821cu/` under the Auto SDK's kernel tree, built via the
-kernel's own `make modules`. The precise breakdown:
-
-| Question | Answer for `8821cu` |
-|---|---|
-| Origin of the source? | Realtek vendor (proprietary GPL, never upstreamed) |
-| Where does the source live in the build tree? | `drivers/staging/rtl8821cu/` (in Allwinner Auto SDK overlay, not in our public BSP snapshot) |
-| How is the source built? | `make modules` (in-tree). `modinfo`'s `intree: Y` confirms. |
-| How is the resulting `.ko` installed? | Two copies: the standard kbuild path (`/lib/modules/5.4.61/8821cu.ko`, stripped) + a flat duplicate (`/lib/modules/8821cu.ko`, unstripped). |
-| How is it loaded at runtime? | `auto_run.sh` runs `insmod /lib/modules/8821cu.ko` explicitly. |
-| Does our rebuilt kernel reproduce it? | No. Our BSP snapshot lacks the `drivers/staging/rtl8821cu/` source. The captured `.config` symbol `CONFIG_RTL8821CU=m` silently drops at `olddefconfig` time. |
-| Will the stock `.ko` load on our rebuilt kernel? | Yes. `vermagic` matches byte-for-byte (`5.4.61 SMP preempt mod_unload ARMv7 p2v8`); GPL license; all referenced kernel symbols are present (verified via Tier 3 export coincidence at 99.99 %). |
-
-## 10. What ReForge already does the same way
-
-ReForge's own kernel modules (`modules/zram-bsp/` and `modules/f2fs-bsp/`)
-follow the same FF flat-path + explicit-insmod pattern, for the same
-reasons (no depmod runtime, no udev hotplug auto-load, predictable load
-order). Concretely:
-
-- Build: out-of-band against the BSP kernel headers (per the
-  `modules/.../build.sh` scripts), producing `dist/*.ko`
-- Install: copied into ReForge's `/mod/modules/` directly, with no
-  `modules_install` and no `depmod`
-- Load: explicit `insmod` from `S35zram` (for `zram.ko` + `zsmalloc.ko`) and
-  from `packaging/live/flashforge_init.sh` (for `crc32_generic.ko` +
-  `f2fs.ko`; the earlier loop-mounted layout also loaded `loop.ko`, dropped
-  with the 2-partition USB layout)
-- Vermagic: built against the stock 5.4.61 BSP so the resulting `.ko`
-  carries `5.4.61 SMP preempt mod_unload ARMv7 p2v8` and loads on the stock
-  device unchanged
-
-This supports our existing design choice: we don't need depmod /
-udev / modprobe for the small set of modules ReForge ships. Explicit
-`insmod` at known absolute paths holds up better against partial filesystem
-corruption, doesn't require maintaining `modules.dep` after OTA updates, and
-matches how the stock device already works.
-
-## 11. FF's `8821cu.ko` was never patched on top of vanilla Realtek
-
-FF never uses the hotfix mechanism (§8). This section asks whether
-FF ever customized the WiFi driver source in the first place
-or ships pure vanilla Realtek. Binary inspection shows
-vanilla Realtek with only Allwinner-SDK build-integration
-scaffolding and zero FF-side source changes.
-
-### What FF's binary corresponds to
-
-From modinfo: `version: v5.12.0-16-g5229e7f95.20210118_COEX20200730-5151`. This
-is the Realtek vendor release `v5.12.0` + 16 commits past it (HEAD
-`g5229e7f95`), released 2021-01-18, bundled with Realtek's COEX (WiFi/BT
-coexistence) stack version `20200730-5151`. This is the exact same
-upstream lineage as the actively maintained community fork
-[`morrownr/8821cu-20210916`](https://github.com/morrownr/8821cu-20210916)
-(both versions trace to the same Realtek `v5.12.0` base). The 5-year-old
-binary FF still ships is essentially the upstream Realtek source as of
-20210118.
-
-### Source-tree layout (from FILE symbols + DWARF strings)
-
-`readelf -s` + `strings` show the driver was compiled from a tree at
-`/home/linux/work/hard_t113/T113-Linux-Auto-v1.1/kernel/linux-5.4/drivers/staging/rtl8821cu/`
-with the standard Realtek layout intact:
-
-```
-drivers/staging/rtl8821cu/
-├── core/                 (rtw_cmd, rtw_mlme, rtw_ap, rtw_p2p, rtw_xmit, ...)
-├── core/crypto/          (aes-*, ccmp, gcmp, sha256-*)
-├── hal/                  (hal_com, hal_dm, hal_btcoex, halmac_*)
-├── hal/rtl8821c/         (rtl8821c_cmd, rtl8821c_halinit, rtl8821c_ops, ...)
-├── hal/btc/              (halbtc8821c1ant, halbtc8821c2ant, halbtc8821cwifionly)
-├── hal/efuse/            (HalEfuseMask8821C_USB)
-├── os_dep/linux/         (ioctl_cfg80211, ioctl_mp)
-└── 8821cu.mod.c          (modpost-generated)
-```
-
-There are no FF-added subdirectories, and no `ff_*.c`, `ad5m_*.c` or `flashforge_*.c` files.
-There are no `sunxi_rtl_*.c` or `t113_*.c` files either: the Allwinner integration didn't
-add source files, just Kconfig/Makefile wiring.
-
-### Strings and symbols sweep
-
-| Probe | Hits in `8821cu.ko` |
-|---|---|
-| `strings 8821cu.ko \| grep -iE 'flash\|adventurer\|ff5m\|forge\|ad5m'` | 0 |
-| Symbols matching `^(ff_\|fforge_\|sunxi_rtl_\|t113_\|aw_)` | 0 |
-| Symbols matching `^(sunxi_can\|sunxi_pwm_\|sunxi_ir_)` (other Allwinner drivers) | 0; the driver doesn't touch other Allwinner subsystems |
-| `download_flash_88xx` / `read_flash_88xx` | present, but these are stock Realtek functions (88xx is the Realtek chip family), not FF-related |
-| Source paths starting with `drivers/staging/rtl8821cu/` | every `.c` file in the build (per FILE symbols), all standard Realtek paths |
-
-### The three differences from "pure vanilla"
-
-All three are Allwinner-Auto-SDK build-integration scaffolding, not
-functional source changes:
-
-| Delta | What it does | Origin | Functional effect |
-|---|---|---|---|
-| `MODULE_IMPORT_NS(VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver)` ×2 | Declares the module imports kernel symbols from this namespace, satisfying the kernel-side check when the driver references `vfs_getattr`. | Allwinner Auto SDK: Tina-Auto's kernel exports `vfs_getattr` in this namespace (Android-GKI-style backport, same reason our `modules/f2fs-bsp/build.sh` patches `loop.c`). Not in upstream Realtek source. | None at runtime; satisfies the kernel's namespace-check at module load. The double occurrence is modpost collecting the pragma from multiple `.o` files in the link set. |
-| `CONFIG_LOAD_PHY_PARA_FROM_FILE=y` | Activates `filp_open` + `kernel_read` from `/lib/firmware/` for PHY parameter loading (instead of `request_firmware()`). | Vanilla Realtek default, confirmed in morrownr's Makefile (`CONFIG_LOAD_PHY_PARA_FROM_FILE = y` in the default config block). | This is what causes the driver to need the VFS namespace import. Not an FF choice. |
-| No `CONFIG_PLATFORM_*` block | Uses `CONFIG_PLATFORM_AUTODETECT=y`. | Vanilla: Realtek's upstream Makefile already defaults to AUTODETECT and has no T113 platform block (the closest are `PLATFORM_ARM_SUN6I/SUN7I/SUN8I_W3P1/W5P1` for older Allwinner SoCs, all years older than T113-S3). | None: autodetect mode covers what the T113 needs (little-endian, cfg80211, USB HCI). |
-
-### The provenance chain
-
-```
-Realtek vendor source (v5.12.0 + 16 commits + COEX 20200730-5151)
-  release date: 2021-01-18
-  layout: drivers/staging/rtl8821cu/{core,hal,os_dep,platform,...}
-  ↓  no FF / Allwinner patches
-
-Allwinner Auto SDK imports it verbatim at drivers/staging/rtl8821cu/
-  T113-Linux-Auto-v1.1 SDK (the comp_dir we extracted from DWARF)
-  ↓  adds 3 integration items:
-     1. Kconfig: "config RTL8821CU tristate ..."
-     2. Makefile: "obj-$(CONFIG_RTL8821CU) += 8821cu.o"
-     3. MODULE_IMPORT_NS pragma in (one of the) .c files
-  ↓  NO source-level patches to the Realtek driver
-
-FlashForge builds the Tina-Linux-Auto kernel with the above
-  Linaro GCC 5.3.1 20160412 + GNU ld 2.25.0 Linaro 2016_02
-  Result: 8821cu.ko (in-tree built per `intree: Y` in modinfo)
-  ↓  NO FF-side source patches
-  ↓  NO FF-side build customizations beyond the kernel `.config`
-
-FF OTA packages and re-ships unchanged in pro-3.1.3.tgz / 5.0.3 / 5.1.2 / 5.1.4
-  (4 OTAs, bit-identical kernel payload — §8 verified)
-```
-
-### Consequences
-
-1. FF is not maintaining the driver in any sense. They imported it once
-   via the Allwinner Auto SDK and have not touched it since. Any Realtek
-   fixes from 2021-01-18 onward are absent from the shipped binary.
-
-2. Community forks are plug-compatible. The morrownr fork
-   (`8821cu-20210916`) shares the exact same Realtek base. A binary built
-   from morrownr against our rebuilt BSP kernel would be functionally
-   equivalent to the FF binary, plus 5 years of community fixes for newer
-   kernel API (vfs_getattr namespace handling, kernel_read signature
-   changes, etc.).
-
-3. Zero proprietary FF code is in the binary, so there is nothing to clean-room
-   replicate and nothing to license around. It is pure GPL Realtek + GPL Allwinner
-   integration scaffolding.
-
-4. The earlier finding that FF never shipped a kernel-OTA hotfix (§8)
-   has a stronger reading: they do not use the hotfix
-   mechanism, and they don't have any source to ship as a hotfix in the
-   first place. The Auto SDK build environment that originally produced
-   the binary is presumably gone (per the `larry/larry` to `wsl/wsl` tar
-   owner change in §8), and the Realtek-supplied source they used is
-   long since superseded upstream.
-
-## 12. Practical implications for ReForge
+## 8. Practical implications for ReForge
 
 | Scenario | Action |
 |---|---|
-| Need WiFi to work under ReForge today | Use the stock `8821cu.ko` as-is. `vermagic` matches our rebuilt kernel; just copy the `.ko` and `insmod` it (forge-x's chroot model already does this on the live device). |
-| Want to rebuild `8821cu.ko` from public source | Drop `morrownr/8821cu-20210916` (or equivalent community fork of the same Realtek `v5.12.0` base) into our BSP at `drivers/net/wireless/rtl8821cu/`, add the Kconfig + Makefile wiring, set `CONFIG_RTL8821CU=m`. Build will produce a functionally equivalent `.ko`. |
-| Want Plan-5-style mainline WiFi | Use `CONFIG_RTW88_8821CU=m` (mainline 6.2+, solid 6.12+). Different driver entirely (rtw88 family, not the Realtek vendor source). Station-mode-solid; AP/monitor weaker but irrelevant for a printer. Already documented in `../board-notes/README.md`. |
-| Need byte-identical reproduction of stock's `.ko` | Requires the T113-Linux-Auto-v1.1 SDK (Allwinner Auto distribution; not publicly available) + matching Linaro `arm-linux-gnueabi-gcc 5.3.1 20160412` + the SDK's strip-bypass-cp pipeline that produces the flat copy. Not feasible without acquiring the proprietary SDK. |
-
----
+| Working Wi-Fi on stock 5.4.61 | Reuse stock `8821cu.ko` (`vermagic` matches; explicit `insmod`). |
+| Functional source rebuild | Drop `morrownr/8821cu-20210916` into `drivers/net/wireless/rtl8821cu/` with Kconfig/Makefile (`CONFIG_RTL8821CU=m`). |
+| Mainline Linux (Plan 5) | Use `CONFIG_RTW88_8821CU=m` (mainline 6.2+, solid 6.12+; station-mode-solid, AP/monitor weaker; see `../board-notes/README.md`). |
+| Byte-identical stock `.ko` | Historical note: originally thought to require NDA `T113-Linux-Auto-v1.1`; **now achieved from pinned public source** ([`stock-bringup-rebuild.md`](../board-notes/stock-bringup-rebuild.md)). |
 
 ## Sources
 
-### Internal evidence
-- `reforge/tools/recovery/archive/Adventurer5M-factory.tar.xz`: factory
-  rootfs (extracted file listing, `/lib/modules/` layout)
-- `fw-analysis/pro-3.1.3.tgz`, directory `k-3.1.3/`: stock 3.1.3 OTA kernel-update
-  component (`run.sh`, `8821cu.ko`, `sunxi.dtb`, `uImage`)
-- `fw-analysis/k-3.1.3/8821cu.ko`: extracted OTA copy of the flat `.ko`
-- `reforge/docs/board-notes/stock-kernel-config-5.4.61.txt.gz`: running
-  `/proc/config.gz` (the `CONFIG_DEBUG_INFO=y` + `CONFIG_MAGIC_SYSRQ=y`
-  evidence)
-- `reforge/docs/boot.md` §4: the `auto_run.sh` flow that does `insmod
-  /lib/modules/8821cu.ko`
-- `reforge/docs/research/kernel/2026-06-04-bsp-kernel-rebuild-findings.md`: vermagic
-  match between our rebuilt kernel and stock
-
-### Analysis commands run for this finding
-
-Illustrative command transcript; angle brackets and `...` stand for selected
-artifact paths. This is not a copy-and-run shell script.
-
-```text
-# extract every module + classify by debug-info presence
-tar -tJf Adventurer5M-factory.tar.xz | grep lib/modules
-tar -xJf Adventurer5M-factory.tar.xz -C /tmp/ff-modules \
-    lib/modules/8821cu.ko lib/modules/5.4.61/{8821cu,xr829,...}.ko
-for m in /tmp/ff-modules/lib/modules/**/*.ko; do
-    arm-linux-gnueabi-readelf -SW "$m" | grep -c '\.debug_info'
-done
-
-# modinfo + section sizes
-modinfo /tmp/ff-modules/lib/modules/8821cu.ko
-arm-linux-gnueabi-readelf -SW <both copies>
-diff <(readelf-decode flat) <(readelf-decode standard)
-
-# DWARF inspection
-arm-linux-gnueabi-readelf --debug-dump=info <flat-copy> \
-    | grep -E "DW_AT_(producer|comp_dir|name)"
-```
-
-### External
-- Linux kernel `scripts/Makefile.modpost`: generates `.mod.c` wrappers
-- Linux kernel `scripts/Makefile.modinst` + `INSTALL_MOD_STRIP`: module
-  strip-on-install behavior
-- Realtek RTL8821CU driver `v5.12.0-16-g5229e7f95` (vendor tarball lineage)
-- Community fork of the same driver:
-  <https://github.com/morrownr/8821cu-20210916>
+- Internal: `Adventurer5M-factory.tar.xz`, `fw-analysis/pro-3.1.3.tgz` (`k-3.1.3/`), `stock-kernel-config-5.4.61.txt.gz`, `boot.md` §4, `2026-06-04-bsp-kernel-rebuild-findings.md`.
+- External: Linux `scripts/Makefile.{modpost,modinst}` (`INSTALL_MOD_STRIP`), Realtek `v5.12.0-16-g5229e7f95`, [`morrownr/8821cu-20210916`](https://github.com/morrownr/8821cu-20210916).
+- Inspection commands: `tar -tJf Adventurer5M-factory.tar.xz | grep lib/modules`, `arm-linux-gnueabi-readelf -SW <ko>`, `modinfo <ko>`, `arm-linux-gnueabi-readelf --debug-dump=info <ko> | grep -E "DW_AT_(producer|comp_dir|name)"`.

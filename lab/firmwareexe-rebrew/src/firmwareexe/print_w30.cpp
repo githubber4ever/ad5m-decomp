@@ -126,6 +126,7 @@ public:
 
 class SelectDialog : public QDialog {
 public:
+    static const QMetaObject staticMetaObject;
     static SelectDialog *instSelectDialog;
     SelectDialog(Icon_Type icon, QString msg, QString yesText, QString noText, QWidget *parent = 0);
     void setLabelText(QString text);
@@ -216,28 +217,30 @@ public:
     void on_stop_clicked();
 };
 
-// UNPROMOTED: FIRMWAREEXE 0x00136cbc
-// UNPROMOTED_SYMBOL: _ZN5Print10makeJpgDirEv
+// ADDRESS: FIRMWAREEXE 0x00136cbc
+// SYMBOL: _ZN5Print10makeJpgDirEv
 void Print::makeJpgDir()
 {
     QFileInfo fi(m_fileName);
-    QString baseName = fi.baseName().trimmed();
-    if (baseName.contains(" ")) {
-        baseName.replace(" ", " ");
+    QString baseName = fi.completeBaseName().trimmed();
+    if (baseName.contains(QString(" "))) {
+        baseName.replace(QString(" "), QString(" "));
     }
     QString dir = QString("/data/camera/jpeg") + QString("/") + baseName;
-    if (ffsdk::FileManager::exists(dir.toStdString())) {
-        if (m_isRecovery) {
-            qDebug() << "../source/UI/print.cpp" << __FUNCTION__ << "Recovery Print Not removeDir";
-        } else {
-            ffsdk::FileManager::removeDir(dir.toStdString(), true);
-            if (!ffsdk::FileManager::mkdir(dir.toStdString())) {
-                qCritical() << "../source/UI/print.cpp" << __FUNCTION__ << "create video folder:" << dir << "\n";
-            }
-        }
-    } else {
+    if (!ffsdk::FileManager::exists(dir.toStdString())) {
         ffsdk::FileManager::mkdir(dir.toStdString());
+    } else {
+        if (m_isRecovery) {
+            qDebug() << "../source/UI/print.cpp" << "Recovery Print Not removeDir";
+            return;
+        }
+        ffsdk::FileManager::removeDir(dir.toStdString(), false);
+        sync();
+        ffsdk::FileManager::mkdir(dir.toStdString());
+        sync();
     }
+    qCritical() << "../source/UI/print.cpp" << __func__
+                << "create video folder:" << dir << "\n";
 }
 
 // UNPROMOTED: FIRMWAREEXE 0x0013a510
@@ -246,7 +249,7 @@ void Print::resetChamberFan()
 {
     if (m_chamberFan < 0.1) {
         m_chamberFan = 0.0f;
-    } else if (m_chamberFan > 1.0f) {
+    } else if (m_chamberFan >= 1.0f) {
         m_chamberFan = 1.0f;
     }
     qDebug() << __FUNCTION__ << "chamberFan:" << m_chamberFan;
@@ -267,8 +270,8 @@ void Print::resetChamberFan()
     update();
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x00143234
-// UNPROMOTED_SYMBOL: _ZN5Print15on_stop_clickedEv
+// ADDRESS: FIRMWAREEXE 0x00143234
+// SYMBOL: _ZN5Print15on_stop_clickedEv
 void Print::on_stop_clicked()
 {
     m_mutex.lock();
@@ -289,7 +292,8 @@ void Print::on_stop_clicked()
             SelectDialog::instSelectDialog->setLabelText(QString(msg));
         } else {
             SelectDialog::instSelectDialog = new SelectDialog(
-                Icon_Type_1, QString(msg), QObject::tr("Yes"), QObject::tr("No"), 0);
+                Icon_Type_1, QString(msg), SelectDialog::staticMetaObject.tr("Yes", 0),
+                SelectDialog::staticMetaObject.tr("No", 0), nullptr);
         }
         m_mutex.unlock();
         int ret = SelectDialog::instSelectDialog->exec();
@@ -298,8 +302,9 @@ void Print::on_stop_clicked()
             m_printState = Print_State_Stop;
             m_ab = true;
             m_isCancel = true;
+            const QString cancelText = tr("Cancel printing...");
             if (OneLableDialog::instOneLableDialog) {
-                OneLableDialog::instOneLableDialog->setLabelText(tr("Cancel printing..."));
+                OneLableDialog::instOneLableDialog->setLabelText(cancelText);
             } else {
                 OneLableDialog::instOneLableDialog = new OneLableDialog(tr("Cancel printing..."), 0);
             }
@@ -314,7 +319,8 @@ void Print::on_stop_clicked()
             SelectDialog::instSelectDialog->setLabelText(QString(msg));
         } else {
             SelectDialog::instSelectDialog = new SelectDialog(
-                Icon_Type_1, QString(msg), QObject::tr("Yes"), QObject::tr("No"), 0);
+                Icon_Type_1, QString(msg), SelectDialog::staticMetaObject.tr("Yes", 0),
+                SelectDialog::staticMetaObject.tr("No", 0), nullptr);
         }
         int ret = SelectDialog::instSelectDialog->exec();
         QCoreApplication::processEvents();
@@ -330,24 +336,25 @@ void Print::on_stop_clicked()
 void Print::resetZOffset()
 {
     qDebug() << "../source/UI/print.cpp" << __FUNCTION__ << "==================" << m_zOffset;
-    if (m_zOffset < -5.0f) {
+    if (m_zOffset <= -5.0f) {
         m_zOffset = -5.0f;
-    } else if (m_zOffset > 5.0f) {
+    } else if (m_zOffset >= 5.0f) {
         m_zOffset = 5.0f;
     }
     m_serial->setAsynGcodeAdjustZ(
         "SET_GCODE_OFFSET Z=" + QString().number(m_zOffset, 'f', 3) + " MOVE=1");
     qDebug() << __FUNCTION__ << "send offset : " << m_zOffset << " adjust: " << m_zAdjust;
-    if (m_zOffset != 0.0f && m_zOffset < 0.009999 && m_zOffset > -0.00999) {
+    if ((m_zOffset > 0.0f && m_zOffset < 0.009999) ||
+        (m_zOffset > -0.00999 && m_zOffset < 0.0f)) {
         m_zOffset = 0.0f;
     }
     PrintSetInfo info;
     getPrintSetInfo(info);
-    info.m_zOffset = m_zOffset + m_zAdjust;
+    info.m_zOffset = m_zOffset - m_zAdjust;
     setPrintSetInfo(info);
-    ui->label_zOffset->setText(QString().number(m_zOffset + m_zAdjust, 'f', 3) + "mm");
-    m_serial->setzAdjustPrinting(QString().number(m_zOffset + m_zAdjust, 'f', 3));
-    getConfigFile()->configFile()->setzProbeOffset(m_zOffset + m_zAdjust);
+    ui->label_zOffset->setText(QString().number(m_zOffset - m_zAdjust, 'f', 3) + "mm");
+    m_serial->setzAdjustPrinting(QString().number(m_zOffset - m_zAdjust, 'f', 3));
+    getConfigFile()->configFile()->setzProbeOffset(m_zOffset - m_zAdjust);
     update();
 }
 

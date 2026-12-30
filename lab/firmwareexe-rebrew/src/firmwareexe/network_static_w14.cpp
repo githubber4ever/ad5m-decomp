@@ -77,36 +77,36 @@ bool NetworkStatic::eventFilter(QObject *obj, QEvent *event)
             return false;
         }
         m_editIndex = 6;
-        text = ui->labelIp->text();
-        title = ui->editIp->text();
+        ui->labelIp->text().swap(text);
+        ui->editIp->text().swap(title);
     } else if (obj == ui->editGateway) {
         if (event->type() != QEvent::MouseButtonPress) {
             return false;
         }
         m_editIndex = 7;
-        text = ui->labelGateway->text();
-        title = ui->editGateway->text();
+        ui->labelGateway->text().swap(text);
+        ui->editGateway->text().swap(title);
     } else if (obj == ui->editNetmask) {
         if (event->type() != QEvent::MouseButtonPress) {
             return false;
         }
         m_editIndex = 9;
-        text = ui->labelNetmask->text();
-        title = ui->editNetmask->text();
+        ui->labelNetmask->text().swap(text);
+        ui->editNetmask->text().swap(title);
     } else if (obj == ui->editDns) {
         if (event->type() != QEvent::MouseButtonPress) {
             return false;
         }
         m_editIndex = 8;
-        text = ui->labelDns->text();
-        title = ui->editDns->text();
+        ui->labelDns->text().swap(text);
+        ui->editDns->text().swap(title);
     } else {
         return true;
     }
 
     const int editIndex = m_editIndex;
     if (Keyboard::instKeyboard == nullptr) {
-        Keyboard::instKeyboard = new Keyboard(false, title, text, editIndex != 8, false, 0, 30, QString(""), nullptr);
+        Keyboard::instKeyboard = new Keyboard(false, title, text, editIndex != 8, false, 0, 30, "", nullptr);
         connect(Keyboard::instKeyboard, SIGNAL(sendData(QString)), this, SLOT(receiveData(QString)));
         Keyboard::instKeyboard->setVisible(true);
     }

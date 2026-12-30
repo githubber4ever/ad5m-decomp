@@ -7,6 +7,7 @@
 #include <QtGui/QColor>
 #include <QtGui/QDialog>
 #include <QtGui/QFont>
+#include <QtGui/QFontMetrics>
 #include <QtGui/QFrame>
 #include <QtGui/QGridLayout>
 #include <QtGui/QGroupBox>
@@ -21,6 +22,8 @@
 #include <QtGui/QTextEdit>
 #include <QtGui/QToolButton>
 #include <QtGui/QWidget>
+
+static const char *__attribute__((used)) keyboardLogAnchor() { return __func__; }
 
 class Ui_Keyboard {
 public:
@@ -108,19 +111,44 @@ namespace Ui {
     class Keyboard : public Ui_Keyboard {};
 }
 
+enum Table_Diaplay_Mode {
+    MODE_NUM = 0,
+    MODE_CAP = 1,
+    MODE_LOWER = 2,
+    MODE_SPECIAL = 3
+};
+
 class Keyboard : public QDialog {
+    Q_OBJECT
+
 public:
     static QString LowerKeyCode[26];
     static QString CapKeyCode[26];
     static QString SpecialCode[27];
     static Keyboard *instKeyboard;
+
+    Keyboard(bool hidePasswd, QString initText, QString tip, bool notEmpty,
+             bool checkLength, int minLength, int maxLength, QString hint, QWidget *parent);
     ~Keyboard();
+
+    void displayMode(Table_Diaplay_Mode mode);
+
 private:
-    Ui::Keyboard *ui;        // +0x14
-    uint8_t pad18[0xac - 0x18];
-    QString m_text;          // +0xac
-    QString m_initText;      // +0xb0
-    uint8_t padb4[0xc8 - 0xb4];
+    Ui::Keyboard *ui;
+    Table_Diaplay_Mode m_displayMode;
+    int m_specialPage;
+    QToolButton *m_letterBtns[26];
+    QToolButton *m_specialBtns[9];
+    QString m_text;
+    QString m_initText;
+    uint32_t m_unkB4;
+    bool m_unkB8;
+    bool m_hidePasswd;
+    bool m_hidePasswdVisible;
+    bool m_notEmpty;
+    bool m_checkLength;
+    int m_minLength;
+    int m_maxLength;
 };
 
 static const QString ICON_PATH = ":/res/icon/";
@@ -142,6 +170,98 @@ Keyboard::~Keyboard() {
         instKeyboard = 0;
         delete ui;
     }
+}
+
+// ADDRESS: FIRMWAREEXE 0x000e6da8
+// SYMBOL: _ZN8KeyboardC1Eb7QStringS0_bbiiS0_P7QWidget
+Keyboard::Keyboard(bool hidePasswd, QString initText, QString tip, bool notEmpty,
+                   bool checkLength, int minLength, int maxLength, QString hint, QWidget *parent)
+    : QDialog(parent),
+      ui(new Ui::Keyboard),
+      m_initText(initText),
+      m_hidePasswd(hidePasswd),
+      m_notEmpty(notEmpty),
+      m_checkLength(checkLength),
+      m_minLength(minLength),
+      m_maxLength(maxLength)
+{
+    qCritical() << "../source/UI/keyboard.cpp" << __func__;
+
+    ui->setupUi(this);
+    setAttribute(Qt::WA_DeleteOnClose);
+    setWindowFlags(Qt::FramelessWindowHint);
+    m_hidePasswdVisible = hidePasswd;
+    instKeyboard = this;
+    resize(800, 480);
+    move(0, 0);
+
+    m_unkB4 = 0;
+    m_displayMode = MODE_NUM;
+    m_text = m_initText.trimmed();
+
+    QString caption;
+    QString tipText(tip);
+    QFontMetrics metrics(ui->tip->font());
+    caption = metrics.elidedText(tipText, Qt::ElideRight, ui->tip->width());
+    ui->tip->setText(caption);
+    if (!hint.isEmpty())
+        ui->pinyin->setPlaceholderText(hint);
+    if (hidePasswd) {
+        QString masked;
+        masked.fill(QChar('*'), m_text.size());
+        ui->pinyin->setText(masked);
+    } else {
+        ui->hidePasswd->hide();
+        ui->pinyin->setText(m_text);
+    }
+
+    m_unkB8 = false;
+    m_letterBtns[0] = ui->toolButton_a;
+    m_letterBtns[1] = ui->toolButton_b;
+    m_letterBtns[2] = ui->toolButton_c;
+    m_letterBtns[3] = ui->toolButton_d;
+    m_letterBtns[4] = ui->toolButton_e;
+    m_letterBtns[5] = ui->toolButton_f;
+    m_letterBtns[6] = ui->toolButton_g;
+    m_letterBtns[7] = ui->toolButton_h;
+    m_letterBtns[8] = ui->toolButton_i;
+    m_letterBtns[9] = ui->toolButton_j;
+    m_letterBtns[10] = ui->toolButton_k;
+    m_letterBtns[11] = ui->toolButton_l;
+    m_letterBtns[12] = ui->toolButton_m;
+    m_letterBtns[13] = ui->toolButton_n;
+    m_letterBtns[14] = ui->toolButton_o;
+    m_letterBtns[15] = ui->toolButton_p;
+    m_letterBtns[16] = ui->toolButton_q;
+    m_letterBtns[17] = ui->toolButton_r;
+    m_letterBtns[18] = ui->toolButton_s;
+    m_letterBtns[19] = ui->toolButton_t;
+    m_letterBtns[20] = ui->toolButton_u;
+    m_letterBtns[21] = ui->toolButton_v;
+    m_letterBtns[22] = ui->toolButton_w;
+    m_letterBtns[23] = ui->toolButton_x;
+    m_letterBtns[24] = ui->toolButton_y;
+    m_letterBtns[25] = ui->toolButton_z;
+    m_specialBtns[0] = ui->special1;
+    m_specialBtns[1] = ui->special2;
+    m_specialBtns[2] = ui->special3;
+    m_specialBtns[3] = ui->special4;
+    m_specialBtns[4] = ui->special5;
+    m_specialBtns[5] = ui->special6;
+    m_specialBtns[6] = ui->special7;
+    m_specialBtns[7] = ui->special8;
+    m_specialBtns[8] = ui->special9;
+
+    for (int index = 0; index < 26; ++index) {
+        m_letterBtns[index]->setText(LowerKeyCode[index]);
+        connect(m_letterBtns[index], SIGNAL(pressed()), this, SLOT(slot_click_btn_file()));
+    }
+    int special = -1;
+    do {
+        connect(m_specialBtns[++special], SIGNAL(pressed()), this, SLOT(slot_special_clicked()));
+    } while (special != 8);
+
+    displayMode(m_displayMode);
 }
 
 // ADDRESS: FIRMWAREEXE 0x000e7364

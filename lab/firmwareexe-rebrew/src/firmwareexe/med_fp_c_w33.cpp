@@ -96,7 +96,7 @@ public:
     GcodeFileInfo getGcodeFileInfo(const QString &filePath);
 };
 
-extern void AnalysisGcodeOffset(const char *line, const char *field, const char *delim, char *out);
+extern char *AnalysisGcodeOffset(const char *line, const char *field, const char *delim, char *out);
 
 namespace ffupserver {
 struct PackageItem {
@@ -199,16 +199,17 @@ void PrintList::remove(QString fileName) {
     }
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x000a2b70
-// UNPROMOTED_SYMBOL: _Z15ParseXYZEFField7QStringS_
+// Stock logs exceptions and exits with an uninitialized result.
+// ADDRESS: FIRMWAREEXE 0x000a2b70
+// SYMBOL: _Z15ParseXYZEFField7QStringS_
 QString ParseXYZEFField(QString line, QString field) {
-    char buf[20] = {0};
     try {
+        char buf[20] = {};
         QString s = line + " ";
         AnalysisGcodeOffset(s.toStdString().c_str(), field.toStdString().c_str(), " ", buf);
         return QString(buf);
     } catch (...) {
-        qDebug() << QString("ParseXYZEFField: error");
+        qDebug() << "ParseXYZEFField: error";
     }
 }
 

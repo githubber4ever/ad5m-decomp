@@ -3,10 +3,12 @@
 #include <unistd.h>
 
 #include <QtCore/QDebug>
+#include <QtCore/QFile>
 #include <QtCore/QFileInfo>
 #include <QtCore/QMutex>
 #include <QtCore/QMutexLocker>
 #include <QtCore/QObject>
+#include <QtCore/QRegExp>
 #include <QtCore/QString>
 #include <QtCore/QStringList>
 
@@ -168,7 +170,7 @@ public:
     QString m_s164;                 // +0x164
     QString m_s168;                 // +0x168
     QString m_s16c;                 // +0x16c
-    uint8_t pad170[4];              // +0x170
+    QString m_recoveryZ;            // +0x170
     bool m_b174;                    // +0x174
     bool m_b175;                    // +0x175
     bool m_b176;                    // +0x176
@@ -211,6 +213,11 @@ public:
     void closePrintFan(QString cmd);
     void initPrint(bool isRecovery);
     void testReadPrint(QString fileName, bool flag);
+    int seekNumOfRowsOfFile(QFile &file, GXFileHeader *header, bool recovery);
+    int getRecoveryPrintSeek(QString fileName);
+    int getRecoveryPrintSeekFromFile(QString fileName, int savedPosition);
+    void openRecoveryProgressDialog(int size);
+    void closeRecoveryProgressDialog();
 };
 
 // ADDRESS: FIRMWAREEXE 0x000b96e4
@@ -357,27 +364,31 @@ void SerialObject::testReadPrint(QString fileName, bool)
 {
     QFileInfo fileInfo(fileName);
     std::ifstream ifs;
-    std::string line;
     m_b14 = false;
+    std::string line;
     m_list0c.clear();
     m_b16 = false;
     m_b15 = false;
     if (fileInfo.suffix() == "gx") {
         ifs.open(fileName.toStdString(), std::ios::in | std::ios::binary);
-        if (ifs) {
-            GXFileHeader header;
-            ifs.read(reinterpret_cast<char *>(&header), sizeof(header));
-            ifs.close();
-            ifs.open(fileName.toStdString().c_str(), std::ios::in);
-            if (ifs) {
-                ifs.seekg(header.gcodeStart, std::ios::beg);
-            }
+        if (!ifs) {
+            return;
         }
+        GXFileHeader header;
+        if (!ifs.read(reinterpret_cast<char *>(&header), sizeof(header))) {
+            return;
+        }
+        ifs.close();
+        ifs.open(fileName.toStdString().c_str(), std::ios::in);
+        if (!ifs) {
+            return;
+        }
+        ifs.seekg(static_cast<uint32_t>(header.gcodeStart), std::ios::beg);
     } else {
         ifs.open(fileName.toStdString(), std::ios::in | std::ios::binary);
     }
     while (std::getline(ifs, line)) {
-        m_list0c.append(QString::fromStdString(line).trimmed());
+        m_list0c.append(QString(line.c_str()).trimmed());
         if (m_list0c.size() == 400) {
             m_b14 = true;
             qDebug() << __func__ << " length = 400";
@@ -389,4 +400,469 @@ void SerialObject::testReadPrint(QString fileName, bool)
         }
     }
     m_b15 = true;
+}
+
+
+int SerialObject::seekNumOfRowsOfFile(QFile &file, GXFileHeader *header, bool recovery)
+{
+    qDebug() << __func__;
+    QString x("");
+    QString y("");
+    QString e("");
+    QString z("");
+    QString feed("");
+    QString recoveryXY("");
+    QString lineXY;
+    QString line;
+    QRegExp trailingZeros;
+    trailingZeros.setPattern("(\\.){0,1}0+$");
+
+    double recoveryZ = 0;
+    if (recovery) {
+        const QStringList saved = m_powerCfg.s1.split(",");
+        const double savedX = QString().number(saved.value(0).toDouble(), 'f', 3).toDouble();
+        const double savedY = QString().number(saved.value(1).toDouble(), 'f', 3).toDouble();
+        recoveryZ = QString().number(saved.value(2).toDouble(), 'f', 3).toDouble();
+        // Stock also formats temporary coordinates without leading zeros.
+        QString formattedX = QString("%1").arg(savedX, 0, 'f', 3).replace(trailingZeros, "");
+        QString formattedY = QString("%1").arg(savedY, 0, 'f', 3).replace(trailingZeros, "");
+        if (savedX < 1.0 && savedX > -1.0) {
+            formattedX.replace("0.", ".");
+        }
+        if (savedY < 1.0 && savedY > -1.0) {
+            formattedY.replace("0.", ".");
+        }
+
+        recoveryXY = "X" + QString("%1").arg(savedX, 0, 'f', 3).replace(trailingZeros, "")
+                   + " Y" + QString("%1").arg(savedY, 0, 'f', 3).replace(trailingZeros, "");
+        qDebug() << __func__ << " gCodePowerStr: " << recoveryXY << " gz: " << recoveryZ;
+    }
+
+    if (header) {
+        file.seek(static_cast<uint32_t>(header->gcodeStart));
+    }
+
+    int rows = 0;
+    int belowLine = 0;
+    int stableLine = 0;
+    int sameZCount = 0;
+    double previousZ = 0;
+    bool stableZ = false;
+    bool found = false;
+
+    while (!file.atEnd()) {
+        ++rows;
+        {
+            const QByteArray rawLine = file.readLine();
+            const QByteArray trimmed = rawLine.trimmed();
+            line = QString::fromAscii(trimmed.constData(), qstrnlen(trimmed.constData(), trimmed.size()));
+        }
+        if (!recovery || found || line.mid(0, 1) == ";") {
+            continue;
+        }
+
+        if (line.contains("G1") || line.contains("G0") || line.contains("G2") || line.contains("G3")) {
+            if (line.contains("X")) {
+                x = ParseXYZEFField(line, "X");
+                m_s15c = x;
+            }
+            if (line.contains("Y")) {
+                y = ParseXYZEFField(line, "Y");
+                m_s160 = y;
+            }
+            if (line.contains("Z")) {
+                z = ParseXYZEFField(line, "Z");
+                m_s164 = z;
+            }
+            if (line.contains("E")) {
+                e = ParseXYZEFField(line, "E");
+                m_s168 = e;
+            }
+            if (line.contains("F")) {
+                feed = ParseXYZEFField(line, "F");
+                m_s16c = feed;
+            }
+        }
+
+        const QString lineZText = QString().number(z.toDouble(), 'f', 2);
+        const QString savedZText = QString().number(recoveryZ, 'f', 2);
+        const double lineZ = lineZText.toDouble();
+        lineXY = QString("X").append(QString("%1").arg(x.toDouble(), 0, 'f', 3).replace(trailingZeros, ""))
+               + " Y" + QString("%1").arg(y.toDouble(), 0, 'f', 3).replace(trailingZeros, "");
+        if (lineXY == recoveryXY) {
+            if (lineZText == savedZText) {
+                m_i158 = rows;
+                m_recoveryZ = lineZText;
+                qDebug() << __func__ << "gz=checkz recovery find line: " << rows;
+                found = true;
+            } else if (lineZ - recoveryZ > 0.09) {
+                m_i158 = rows;
+                m_recoveryZ = savedZText;
+                qDebug() << __func__ << "gz!=checkz recovery find line: " << rows;
+                found = true;
+            }
+        }
+
+        if (recoveryZ > lineZText.toDouble() && !stableZ) {
+            belowLine = rows;
+        }
+        if (lineZText.toDouble() - recoveryZ >= 0.0
+            && lineZText.toDouble() - recoveryZ < 0.3 && !stableZ) {
+            if (previousZ == lineZText.toDouble()) {
+                stableZ = ++sameZCount >= 10;
+                if (stableZ) {
+                    sameZCount = 0;
+                    stableLine = rows;
+                }
+            } else {
+                previousZ = lineZText.toDouble();
+                sameZCount = 0;
+            }
+            qDebug() << __func__ << " find eoffset and maxz: " << stableLine
+                     << " find: " << found;
+        }
+    }
+
+    if (!found) {
+        m_i158 = stableLine ? qMax(stableLine, belowLine) : belowLine;
+        qDebug() << __func__ << "isFind = false; minz/maxz: " << belowLine << "/" << stableLine
+                 << " result: " << m_i158 << " line: " << rows;
+    }
+    if (m_i158 <= 0) {
+        m_i158 = 0;
+    }
+    qDebug() << "File lines: " << rows;
+    return rows;
+}
+
+
+int SerialObject::getRecoveryPrintSeek(QString fileName)
+{
+    QString line;
+    QString x("0.0");
+    QString y("0.0");
+    QString e("0.0");
+    QString z("0.0");
+    QString feed("0.0");
+    QString primaryXY("");
+    QString secondaryXY("");
+    QString lineXY;
+    QRegExp trailingZeros;
+    trailingZeros.setPattern("(\\.){0,1}0+$");
+
+    openRecoveryProgressDialog(QFileInfo(fileName).size());
+    const QString extension = fileName.split("/").last().split(QChar('.')).last().trimmed();
+    int position = 0;
+    if (extension == "gx") {
+        QFile headerFile(fileName);
+        headerFile.open(QIODevice::ReadOnly);
+        GXFileHeader header;
+        if (headerFile.read(reinterpret_cast<char *>(&header), sizeof(header)) >= static_cast<qint64>(sizeof(header))) {
+            position = header.gcodeStart;
+        }
+        headerFile.close();
+    }
+
+    const int savedPosition = m_powerCfg.i10;
+    const auto formatCoordinate = [&trailingZeros](double value) {
+        return QString("%1").arg(value, 0, 'f', 3).replace(trailingZeros, "");
+    };
+    const auto formatXY = [&formatCoordinate](double coordX, double coordY) {
+        return "X" + formatCoordinate(coordX) + " Y" + formatCoordinate(coordY);
+    };
+    const auto roundCoordinate = [](const QString &coordinate) {
+        return QString().number(coordinate.toDouble(), 'f', 3).toDouble();
+    };
+
+    const QStringList primary = m_powerCfg.s1.split(",");
+    const double primaryX = roundCoordinate(primary.value(0));
+    const double primaryY = roundCoordinate(primary.value(1));
+    const double primaryZ = roundCoordinate(primary.value(2));
+    QString primaryXText = formatCoordinate(primaryX);
+    QString primaryYText = formatCoordinate(primaryY);
+    if (primaryX < 1.0 && primaryX > -1.0) {
+        primaryXText.replace("0.", ".");
+    }
+    if (primaryY < 1.0 && primaryY > -1.0) {
+        primaryYText.replace("0.", ".");
+    }
+    primaryXY = formatXY(primaryX, primaryY);
+    qDebug() << __func__ << " gCodePowerStr: " << primaryXY << " gz: " << primaryZ;
+
+    const QStringList secondary = m_powerCfg.s2.split(",");
+    const double secondaryX = roundCoordinate(secondary.value(0));
+    const double secondaryY = roundCoordinate(secondary.value(1));
+    const double secondaryZ = roundCoordinate(secondary.value(2));
+    QString secondaryXText = formatCoordinate(secondaryX);
+    QString secondaryYText = formatCoordinate(secondaryY);
+    if (secondaryX < 1.0 && secondaryX > -1.0) {
+        secondaryXText.replace("0.", ".");
+    }
+    if (secondaryY < 1.0 && secondaryY > -1.0) {
+        secondaryYText.replace("0.", ".");
+    }
+    secondaryXY = formatXY(secondaryX, secondaryY);
+    qDebug() << __func__ << " gCodePowerStr2: " << secondaryXY << " gz2: " << secondaryZ;
+
+    int primaryPosition = 0;
+    int secondaryPosition = 0;
+    bool foundPrimary = false;
+    bool foundSecondary = false;
+    QFile file(fileName);
+    if (file.open(QIODevice::ReadOnly)) {
+        file.seek(position);
+        while (!file.atEnd() && !m_stopBuild) {
+            {
+                const QByteArray raw = file.readLine();
+                QString::fromAscii(raw.constData(), qstrnlen(raw.constData(), raw.size())).swap(line);
+            }
+            position += line.size();
+            m_recoveryMutex.lock();
+            m_recoveryPrintSize = position;
+            m_recoveryMutex.unlock();
+            line.trimmed().swap(line);
+            if (line.mid(0, 1) == ";") {
+                continue;
+            }
+
+            if (line.contains("G1") || line.contains("G0") || line.contains("G2") || line.contains("G3")) {
+                if (line.contains("X")) {
+                    ParseXYZEFField(line, "X").swap(x);
+                    m_s15c = x;
+                }
+                if (line.contains("Y")) {
+                    ParseXYZEFField(line, "Y").swap(y);
+                    m_s160 = y;
+                }
+                if (line.contains("Z")) {
+                    ParseXYZEFField(line, "Z").swap(z);
+                    m_s164 = z;
+                }
+                if (line.contains("E")) {
+                    ParseXYZEFField(line, "E").swap(e);
+                    m_s168 = e;
+                }
+                if (line.contains("F")) {
+                    ParseXYZEFField(line, "F").swap(feed);
+                    m_s16c = feed;
+                }
+            }
+
+            const QString lineZText = QString().number(z.toDouble(), 'f', 2);
+            const QString primaryZText = QString().number(primaryZ, 'f', 2);
+            const QString secondaryZText = QString().number(secondaryZ, 'f', 2);
+            const double lineZ = lineZText.toDouble();
+            lineXY = formatXY(x.toDouble(), y.toDouble());
+            if (lineXY == secondaryXY) {
+                if (lineZText == secondaryZText) {
+                    m_recoveryZ = lineZText;
+                    qDebug() << __func__ << "gz2=checkz2 recovery find line";
+                    foundSecondary = true;
+                    secondaryPosition = position;
+                    break;
+                }
+                if (lineZ - secondaryZ > 0.09) {
+                    m_recoveryZ = secondaryZText;
+                    qDebug() << __func__ << "gz2!=checkz2 recovery find line ";
+                    foundSecondary = true;
+                    secondaryPosition = position;
+                    break;
+                }
+            }
+            if (lineXY == primaryXY) {
+                if (lineZText == primaryZText) {
+                    m_recoveryZ = lineZText;
+                    qDebug() << __func__ << "gz=checkz recovery find line";
+                    foundPrimary = true;
+                    primaryPosition = position;
+                    break;
+                }
+                if (lineZ - primaryZ > 0.09) {
+                    m_recoveryZ = primaryZText;
+                    qDebug() << __func__ << "gz!=checkz recovery find line ";
+                    foundPrimary = true;
+                    primaryPosition = position;
+                    break;
+                }
+            }
+            if (position >= savedPosition) {
+                m_recoveryZ = lineZText;
+                break;
+            }
+        }
+    }
+    file.close();
+    sync();
+    closeRecoveryProgressDialog();
+    m_recoveryPrintSize = 0;
+
+    const int resumePosition = foundPrimary ? primaryPosition
+                             : foundSecondary ? secondaryPosition : savedPosition;
+    qDebug() << __func__ << " find1:" << foundPrimary << " find2:" << foundSecondary
+             << " size1:" << primaryPosition << " size2:" << secondaryPosition
+             << " realSize:" << resumePosition;
+    return resumePosition;
+}
+
+
+int SerialObject::getRecoveryPrintSeekFromFile(QString fileName, int savedPosition)
+{
+    const int seekPosition = savedPosition >= 0x2000 ? savedPosition - 0x2000 : 0;
+    int position = seekPosition;
+    QString line("");
+    QString x("0.0");
+    QString y("0.0");
+    QString e("0.0");
+    QString markerZ("0.0");
+    QString feed("0.0");
+    QString savedXY("");
+    QString lineXY;
+    QRegExp trailingZeros;
+    trailingZeros.setPattern("(\\.){0,1}0+$");
+
+    const QString extension = fileName.split("/").last().split(QChar('.')).last().trimmed();
+    if (extension == "gx") {
+        QFile headerFile(fileName);
+        headerFile.open(QIODevice::ReadOnly);
+        GXFileHeader header;
+        if (headerFile.read(reinterpret_cast<char *>(&header), sizeof(header))
+            >= static_cast<qint64>(sizeof(header))) {
+            position = header.gcodeStart;
+        }
+        headerFile.close();
+    }
+
+    const auto formatCoordinate = [&trailingZeros](double value) {
+        return QString("%1").arg(value, 0, 'f', 3).replace(trailingZeros, "");
+    };
+    const auto formatXY = [&formatCoordinate](double coordX, double coordY) {
+        return "X" + formatCoordinate(coordX) + " Y" + formatCoordinate(coordY);
+    };
+    const QStringList saved = m_powerCfg.s1.split(",");
+    const double savedX = QString().number(saved.value(0).toDouble(), 'f', 3).toDouble();
+    const double savedY = QString().number(saved.value(1).toDouble(), 'f', 3).toDouble();
+    const double savedZ = QString().number(saved.value(2).toDouble(), 'f', 3).toDouble();
+    QString savedXText = formatCoordinate(savedX);
+    QString savedYText = formatCoordinate(savedY);
+    if (savedX < 1.0 && savedX > -1.0) {
+        savedXText.replace("0.", ".");
+    }
+    if (savedY < 1.0 && savedY > -1.0) {
+        savedYText.replace("0.", ".");
+    }
+    savedXY = formatXY(savedX, savedY);
+    qDebug() << __func__ << " gCodePowerStr: " << savedXY << " gz: " << savedZ;
+
+    QFile file(fileName);
+    int resumePosition = -1;
+    if (file.open(QIODevice::ReadOnly)) {
+        file.seek(seekPosition);
+        QStringList recentLines;
+        recentLines.clear();
+        bool found = false;
+        bool foundZMarker = false;
+        bool reachedLimit = false;
+        while (!file.atEnd()) {
+            if (m_stopBuild) {
+                resumePosition = -1;
+                break;
+            }
+            {
+                const QByteArray raw = file.readLine();
+                QString::fromAscii(raw.constData(), qstrnlen(raw.constData(), raw.size())).swap(line);
+            }
+            qDebug() << __func__ << "gcode_cmd: " << line;
+            recentLines.prepend(line);
+            if (recentLines.size() > 9000) {
+                recentLines.clear();
+            }
+            position += line.size();
+            line.trimmed().swap(line);
+
+            if (line.contains(";Z:")) {
+                const QString layerZ = line.split(";Z:").last();
+                m_recoveryZ = layerZ;
+                m_s164 = layerZ;
+                qDebug() << __func__ << "strGcodez: " << layerZ;
+                foundZMarker = true;
+            }
+            if (line.mid(0, 1) == ";") {
+                continue;
+            }
+
+            if (line.contains("G1") || line.contains("G0") || line.contains("G2")
+                || line.contains("G3") || line.contains("G92")) {
+                if (line.contains("X")) {
+                    ParseXYZEFField(line, "X").swap(x);
+                    m_s15c = x;
+                }
+                if (line.contains("Y")) {
+                    ParseXYZEFField(line, "Y").swap(y);
+                    m_s160 = y;
+                }
+                if (line.contains("E")) {
+                    ParseXYZEFField(line, "E").swap(e);
+                    m_s168 = e;
+                }
+                if (line.contains("F")) {
+                    ParseXYZEFField(line, "F").swap(feed);
+                    m_s16c = feed;
+                }
+                lineXY = formatXY(x.toDouble(), y.toDouble());
+                qDebug() << __func__ << "gCodePowerStr: " << savedXY << " gcodeStr:" << lineXY
+                         << " strGcodez: " << markerZ << "gcode_e:" << e;
+            }
+            if (lineXY == savedXY) {
+                qDebug() << __func__ << "realSize: " << position;
+                resumePosition = position;
+                found = true;
+            }
+            if (static_cast<qint64>(position) > static_cast<qint64>(savedPosition) + 0x80) {
+                reachedLimit = true;
+                break;
+            }
+        }
+
+        if (reachedLimit) {
+            if (found) {
+                const int rowsToScan = (position <= savedPosition || feed.toInt() <= 6000) ? 5 : 30;
+                qDebug() << __func__ << "size: " << rowsToScan << "gcode_f:" << feed;
+                int backtrack = 0;
+                for (int i = 0; i + 1 < recentLines.size(); ++i) {
+                    const QString &previous = recentLines.at(i + 1);
+                    const bool move = previous.contains("G1");
+                    const bool hasX = previous.contains("X");
+                    const bool hasY = previous.contains("Y");
+                    if (move && hasX && hasY) {
+                        ParseXYZEFField(previous, "X").swap(x);
+                        ParseXYZEFField(previous, "Y").swap(y);
+                        x.trimmed().swap(m_s15c);
+                        y.trimmed().swap(m_s160);
+                    }
+                    if (move && previous.contains("E")) {
+                        ParseXYZEFField(previous, "E").swap(e);
+                        m_s168 = e;
+                    }
+                    qDebug() << __func__ << "i: " << i << "gLenStr.at(i)" << previous << "gcode_e:" << e;
+                    if ((move && previous.contains("Z") && !hasX && !hasY) || i > rowsToScan) {
+                        break;
+                    }
+                    backtrack += previous.size();
+                }
+                resumePosition -= backtrack;
+                qDebug() << __func__ << "realSize: " << position << "seekSize:" << seekPosition
+                         << "gLen:" << backtrack;
+            } else {
+                resumePosition = savedPosition;
+            }
+            if (!foundZMarker) {
+                QString().number(savedZ, 'f', 2).swap(m_s164);
+                m_recoveryZ = m_s164;
+            }
+        }
+    }
+
+    file.close();
+    sync();
+    return resumePosition;
 }

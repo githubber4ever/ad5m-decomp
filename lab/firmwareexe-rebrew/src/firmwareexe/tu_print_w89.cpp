@@ -83,6 +83,9 @@ public:
     Value &operator[](const char *key);
     unsigned int size() const;
     bool isObject() const;
+    bool isArray() const;
+    bool isMember(const char *key) const;
+    std::string asString() const;
     float asFloat() const;
 };
 
@@ -529,11 +532,10 @@ public:
 struct EXCLUDE_OBJECT {
     std::string name;      // +0x00
     bool flag04;           // +0x04
-    int f08;               // +0x08
-    int f0c;               // +0x0c
+    struct { int f08, f0c; } fields; // +0x08
     bool flag10;           // +0x10
     std::string path;      // +0x14
-    EXCLUDE_OBJECT() : f08(0), f0c(0) {}
+    EXCLUDE_OBJECT() : fields{} {}
 };
 
 template <> void QList<EXCLUDE_OBJECT>::clear();
@@ -664,6 +666,7 @@ public:
     void continuePrint();
     void saveExcludeObjectsToRecovery();
     void updateExcludeList(QList<EXCLUDE_OBJECT> list);
+    void doAppExcludeObjects(std::string objectJsonStr);
 };
 
 // CONTEXT-ONLY (0x0012f108 _ZN5Print17doPrintStateClearESs)
@@ -1107,19 +1110,23 @@ void Print::resetChamberFan()
 {
     if (m_chamberFan < 0.1) {
         m_chamberFan = 0.0f;
-    } else if (m_chamberFan > 1.0f) {
+    } else if (m_chamberFan >= 1.0f) {
         m_chamberFan = 1.0f;
     }
-    qDebug() << QString(__func__) << QString("chamberFan:") << m_chamberFan;
+    qDebug() << __FUNCTION__ << "chamberFan:" << m_chamberFan;
     PrintSetInfo info;
     getPrintSetInfo(info);
-    info.m_chamberFan = static_cast<int>(m_chamberFan * 100.0f);
+    info.m_chamberFan = (int)(m_chamberFan * 100.0f);
     setPrintSetInfo(info);
     m_serial->setChamberFanControl(m_chamberFan);
-    ui->label_chamberFan->setText(QString().number(static_cast<int>(m_chamberFan * 100.0f)) + "%");
-    m_serial->setAsynGcodeAdjustChamberFan(
-        "SET_FAN_SPEED FAN=chamber_fan SPEED=" + QString().number(m_chamberFan),
-        QString().number(m_chamberFan));
+    ui->label_chamberFan->setText(QString().number((int)(m_chamberFan * 100.0f)) + "%");
+    {
+        const QString speed = QString().number(m_chamberFan);
+        QString command = QString::fromAscii("SET_FAN_SPEED FAN=chamber_fan SPEED=");
+        command.append(speed);
+        const QString value = QString().number(m_chamberFan);
+        m_serial->setAsynGcodeAdjustChamberFan(command, value);
+    }
     if (m_chamberFan > 0.0f) {
         ffsdk::Singleton<FanRunInfo>::getInstance()->getFanInfo().isChamberFanOpen = true;
     } else {
@@ -1481,43 +1488,49 @@ int Print::do3MfPrintFile()
 // CONTEXT-UNPROMOTED_SYMBOL: _ZN5Print18getBedMeshMapValueEv
 void Print::getBedMeshMapValue()
 {
-    QString str = m_serial->sendGcodeCmd("BED_MESH_MAP", true, API_TYPE_0, false, false);
-    str = QString(str.replace("mesh_map_output", ""));
-    str = QString(str.replace("ok", ""));
-    qDebug() << __func__ << "bed_mesh_map: " << str;
+    QString response = m_serial->sendGcodeCmd("BED_MESH_MAP", true, API_TYPE_0, false, false);
+    response = response.replace("mesh_map_output", "").trimmed();
+    response = response.replace("ok", "").trimmed();
+    qDebug() << __func__ << "bed_mesh_map: " << response;
 
     Json::Value root;
-    float zValues[25] = {0};
-    Json::Reader reader;
-    if (!reader.parse(str.toStdString(), root)) {
+    float zValues[25] = {};
+    bool parsed;
+    {
+        Json::Reader reader;
+        parsed = reader.parse(response.toStdString(), root);
+    }
+    if (!parsed) {
         qDebug() << __func__ << "parse register response data error\n";
         return;
     }
 
     if (root.isObject()) {
         Json::Value zPositions = root["z_positions"];
-        int arrayNum = 0;
-        for (unsigned int i = 0; i < zPositions.size(); ++i) {
-            for (int j = 0; j < 5; ++j) {
-                qDebug() << QString("arrayNum") << zPositions[i][j].asFloat();
-                if (arrayNum <= 24) {
-                    zValues[arrayNum] = zPositions[i][j].asFloat();
-                }
-                ++arrayNum;
+        int count = 0;
+        for (unsigned int row = 0; row < zPositions.size(); ++row) {
+            float *next = zValues + count;
+            for (unsigned int column = 0; column < 5; ++column) {
+                qDebug() << "arrayNum" << zPositions[row][column].asFloat();
+                if (count == 25)
+                    break;
+                *next++ = zPositions[row][column].asFloat();
+                ++count;
             }
         }
     }
 
-    for (int i = 24; i >= 0; --i) {
-        for (int j = 0; j < i; ++j) {
-            if (zValues[j] > zValues[j + 1]) {
-                float tmp = zValues[j];
-                zValues[j] = zValues[j + 1];
-                zValues[j + 1] = tmp;
+    for (int end = 24; end >= 0; --end) {
+        float *current = zValues;
+        for (int i = 0; i < end; ++i, ++current) {
+            const float left = current[0];
+            const float right = current[1];
+            if (left > right) {
+                current[0] = right;
+                current[1] = left;
             }
         }
     }
-
     ui->label_min->setText(tr("Min: ") + QString().number(zValues[0]));
     ui->label_max->setText(tr("Max: ") + QString().number(zValues[24]));
 }
@@ -1607,7 +1620,17 @@ void Print::continuePrint()
     getPrintFileDetailMsg(temp);
 }
 
-// CONTEXT-ONLY: FIRMWAREEXE 0x001371b4 _ZN5Print17collectPrintImageEib
+// Stock calls the destination QString destructor out of line.
+extern "C" void destroyImagePath(QString *) __asm__("_ZN7QStringD1Ev");
+
+struct ImagePath {
+    union { QString value; };
+    explicit ImagePath(const char *path) : value(path) {}
+    ~ImagePath() { destroyImagePath(&value); }
+};
+
+// ADDRESS: FIRMWAREEXE 0x001371b4
+// SYMBOL: _ZN5Print17collectPrintImageEib
 void Print::collectPrintImage(int progress, bool flag)
 {
     if (flag) {
@@ -1632,7 +1655,7 @@ void Print::collectPrintImage(int progress, bool flag)
     filePath = QString("/data/camera") + "/camera.jpg";
     int ret = 0;
     for (int i = 0; i < 5; i++) {
-        ret = ffsdk::FileManager::copy(filePath.toStdString(), std::string(buf));
+        ret = ffsdk::FileManager::copy(filePath.toStdString(), ImagePath(buf).value.toStdString());
         if (ret == 0) {
             break;
         }
@@ -1646,26 +1669,28 @@ void Print::collectPrintImage(int progress, bool flag)
 
 // UNPROMOTED: FIRMWAREEXE 0x0013bbd4
 // UNPROMOTED_SYMBOL: _ZN5Print17updateExcludeListE5QListI14EXCLUDE_OBJECTE
+// ADDRESS: FIRMWAREEXE 0x0013bbd4
+// SYMBOL: _ZN5Print17updateExcludeListE5QListI14EXCLUDE_OBJECTE
 void Print::updateExcludeList(QList<EXCLUDE_OBJECT> list)
 {
     m_excludeList.clear();
     m_excludeList = list;
     for (int i = 0; i < m_excludeList.size(); i++) {
-        std::string name = m_excludeList.at(i).name;
-        bool flag04 = m_excludeList.at(i).flag04;
-        bool flag10 = m_excludeList.at(i).flag10;
-        qDebug() << QString::fromStdString(name) << flag04 << flag10;
-        if (flag04 && !flag10) {
+        const EXCLUDE_OBJECT &entry = m_excludeList.at(i);
+        const bool flag04 = entry.flag04;
+        const bool flag10 = entry.flag10;
+        const std::string name = entry.name;
+        qDebug() << QString().fromStdString(name) << flag04 << flag10;
+        if (static_cast<unsigned>(flag04) > static_cast<unsigned>(flag10)) {
             EXCLUDE_OBJECT newObj;
-            newObj.name = name;
+            newObj.fields = m_excludeList.at(i).fields;
             newObj.flag04 = flag04;
-            newObj.f08 = m_excludeList.at(i).f08;
-            newObj.f0c = m_excludeList.at(i).f0c;
+            newObj.name = name;
             newObj.flag10 = true;
             newObj.path = m_excludeList.at(i).path;
             m_excludeList.removeAt(i);
             m_excludeList.insert(i, newObj);
-            QString cmd = "EXCLUDE_OBJECT NAME=" + QString::fromStdString(name);
+            QString cmd = "EXCLUDE_OBJECT NAME=" + QString().fromStdString(name);
             QString response = m_serial->sendGcodeCmd(cmd, true, API_TYPE_0, false, false);
             qDebug() << "../source/UI/print.cpp" << __func__ << "cmd: " << cmd;
             qDebug() << "../source/UI/print.cpp" << __func__ << "response: " << response;
@@ -1678,4 +1703,70 @@ void Print::updateExcludeList(QList<EXCLUDE_OBJECT> list)
     }
 }
 
+void Print::doAppExcludeObjects(std::string objectJsonStr)
+{
+    qDebug() << "../source/UI/print.cpp" << __func__
+             << "objectJsonStr: " << QString::fromStdString(objectJsonStr);
+    if (m_printState != Print_State_Play && m_printState != Print_State_Paused) {
+        qDebug() << "print state not play or paused, exclude object not allowed";
+        return;
+    }
 
+    Json::Reader reader;
+    Json::Value root;
+    if (!reader.parse(objectJsonStr, root, true)) {
+        qWarning() << __func__ << "parse JSON fail";
+        return;
+    }
+    if (!root.isMember("objects") || !root["objects"].isArray()) {
+        qWarning() << __func__ << "no objects array";
+        return;
+    }
+
+    Json::Value objects = root["objects"];
+    const unsigned int count = objects.size();
+    if (count == 0) {
+        return;
+    }
+
+    std::vector<std::string> names;
+    for (unsigned int index = 0; index < count; ++index) {
+        names.emplace_back(objects[index].asString());
+        qDebug() << __func__ << "exclude object: "
+                    << QString::fromStdString(objects[index].asString());
+    }
+
+    for (int index = 0; index < m_excludeList.size(); ++index) {
+        const EXCLUDE_OBJECT &entry = m_excludeList.at(index);
+        const std::string name = entry.name;
+        for (const std::string &requested : names) {
+            if (name != requested) {
+                continue;
+            }
+            if (!entry.flag10 && !name.empty()
+                && name.find_first_of(" \t\r\n") == std::string::npos
+                && name.find('\0') == std::string::npos) {
+                EXCLUDE_OBJECT excluded;
+                excluded.fields = entry.fields;
+                excluded.flag04 = true;
+                excluded.name = name;
+                excluded.flag10 = true;
+                excluded.path = entry.path;
+                m_excludeList.removeAt(index);
+                m_excludeList.insert(index, excluded);
+                QString command = QString::fromAscii("EXCLUDE_OBJECT NAME=")
+                                      .append(QString::fromStdString(name));
+                m_serial->sendGcodeCmd(command, true, API_TYPE_0, false, false);
+                qDebug() << "../source/UI/print.cpp" << __func__
+                            << "exclude gcode sent: " << command;
+            }
+            break;
+        }
+    }
+
+    saveExcludeObjectsToRecovery();
+    ui->btn_d0->setStyleSheet("QToolButton{\nbackground-image: url(:/res/icon/dump/buildDump_c.png);\nborder:none;\n}");
+    if (MainWindow::instMainWindow && MainWindow::instMainWindow->m_appClient) {
+        MainWindow::instMainWindow->m_appClient->appFastUpdateStatus();
+    }
+}

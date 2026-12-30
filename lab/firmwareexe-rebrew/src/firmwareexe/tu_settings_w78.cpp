@@ -1210,8 +1210,8 @@ void Settings::setCalibratonButtonEnable(bool enable, bool status)
     }
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x0007934c
-// UNPROMOTED_SYMBOL: _ZN8Settings12doRemainTimeEv
+// ADDRESS: FIRMWAREEXE 0x0007934c
+// SYMBOL: _ZN8Settings12doRemainTimeEv
 void Settings::doRemainTime()
 {
     if (m_calibrating) {
@@ -1219,8 +1219,9 @@ void Settings::doRemainTime()
         int nozTarget = (int)m_serial->getNozzleRightTargetTemp();
         int bedReal = (int)m_serial->getBedRealTemp();
         int bedTarget = (int)m_serial->getBedTargetTemp();
-        ui->remain->setText(tr("Extruder: ") + QString::number((int)nozReal) + "/" + QString::number(nozTarget) + "\xe2\x84\x83" + "\n" +
-                            tr("Platform: ") + QString::number(bedReal) + "/" + QString::number(bedTarget) + "\xe2\x84\x83");
+        QLabel *label = ui->remain;
+        label->setText(tr("Extruder: ") + QString().number((int)nozReal) + "/" + QString().number(nozTarget) + "\xe2\x84\x83" + "\n" +
+                            tr("Platform: ") + QString().number(bedReal) + "/" + QString().number(bedTarget) + "\xe2\x84\x83");
         ui->remain->setStyleSheet("color: #FFFFFF;font: 23px;font-weight:bold;");
         update();
     } else {
@@ -1232,11 +1233,12 @@ void Settings::doRemainTime()
         int sec = m_remainSeconds % 60;
         QString secStr = "";
         if (sec < 10) {
-            secStr = "0" + QString::number(sec);
+            secStr = "0" + QString().number(sec);
         } else {
-            secStr = QString::number(sec);
+            secStr = QString().number(sec);
         }
-        ui->remain->setText(QString::number(min) + " : " + secStr);
+        QLabel *label = ui->remain;
+        label->setText(QString().number(min) + " : " + secStr);
         ui->remain->setStyleSheet("color: #FFFFFF;font: 28px;font-weight:bold;");
         update();
     }
@@ -2071,7 +2073,7 @@ Settings::Settings(QWidget *parent)
     : QDialog(parent)
     , ui(new Ui_Settings)
 {
-    qDebug() << "../source/UI/settings.cpp" << __func__;
+    qCritical() << "../source/UI/settings.cpp" << __func__;
     ui->setupUi(this);
     setAttribute(Qt::WA_DeleteOnClose, true);
     setWindowFlags(Qt::FramelessWindowHint);
@@ -2115,6 +2117,7 @@ Settings::Settings(QWidget *parent)
     m_meshLabels[11] = ui->point12;
     m_meshLabels[12] = ui->point13;
     m_meshLabels[13] = ui->point14;
+    m_zVal = 0.0f;
     m_meshLabels[14] = ui->point15;
     m_meshLabels[15] = ui->point16;
     m_meshLabels[16] = ui->point17;
@@ -2127,7 +2130,6 @@ Settings::Settings(QWidget *parent)
     m_meshLabels[23] = ui->point24;
     m_meshLabels[24] = ui->point25;
 
-    m_zVal = 0.0f;
     m_xPos = 0.0f;
     m_yPos = 0.0f;
     m_zPos = 0.0f;
