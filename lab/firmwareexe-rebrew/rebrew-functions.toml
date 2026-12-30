@@ -355532,3 +355532,33 @@ similarity = 78.117299
 status = "RELOC"
 writer = "test"
 measured_at = "2026-12-30T23:40:46+00:00"
+
+["FIRMWAREEXE.0x00168da4"]
+size = 2460
+updated_by = "test"
+updated_at = "2026-12-30T23:42:40+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -Iinclude/qt_outline_overrides -DREBREW_OUTLINE_QDEBUG_CTOR -DREBREW_OUTLINE_QDEBUG_DTOR -DREBREW_OUTLINE_QDEBUG_STR -DREBREW_OUTLINE_QDEBUG_QSTR -DREBREW_OUTLINE_QSTRING_DTOR -DQT_NO_EXCEPTIONS --param inline-unit-growth=24 -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
+status = "RELOC"
+similarity = 74.83146
+
+["FIRMWAREEXE.0x00168da4".verification]
+source_hash = "8b8b8411118838264e69c4b4401651018386b6f655f9238fd8ae5ad89a4812d1"
+reference_hash = "266358b797a5cbd82dfb9bcb8238cfef59c55a61cb8ee1ca519894dc8720ac3e"
+reference_size = "2460"
+headers_hash = "244b5217fcad7fcdb7412940c0330c8a410a9fdea40dddb9bc91c4d4febfa69a"
+compiler_hash = "1f1801838d32f9bdadc218de481fd2d99a4b32fe0e80b3fe34503dd31fa18634"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -Iinclude/qt_outline_overrides -DREBREW_OUTLINE_QDEBUG_CTOR -DREBREW_OUTLINE_QDEBUG_DTOR -DREBREW_OUTLINE_QDEBUG_STR -DREBREW_OUTLINE_QDEBUG_QSTR -DREBREW_OUTLINE_QSTRING_DTOR -DQT_NO_EXCEPTIONS --param inline-unit-growth=24 -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork"
+module = "FIRMWAREEXE"
+va = "0x168da4"
+context_hash = ""
+defines = "(none)"
+input_hash = "e9711ffb195d73ccb615256b30d2cbb350fffa379151d3a83d4929b8c62e427d"
+aligned_pairs = 666
+target_instructions = 890
+candidate_instructions = 890
+hunks = 162
+similarity = 74.83146
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-30T23:42:40+00:00"
