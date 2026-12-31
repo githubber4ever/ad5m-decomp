@@ -17,7 +17,6 @@
    40/42          5,346      33,706  networkWifi.cpp
    47/49          4,798      38,122  showCameraPicture.cpp
    22/24          4,464      15,680  drawWidget.cpp
-   47/49          4,364      38,322  FlashClient.cpp
    21/22          3,226      18,654  guiderQrencode.cpp
   201/202         2,704      49,422  Config.cpp
    12/13          2,298      14,572  OutputHttp.cpp
@@ -26,6 +25,7 @@
    69/70          1,596      30,456  mqttManager.cpp
    14/15          1,576       7,500  hotPlug.cpp
   163/164         1,454      33,942  Utils.cpp
+   48/49          1,318      38,322  FlashClient.cpp
    19/20          1,224      14,964  scanner.cpp
    18/19            890      20,130  networkStatic.cpp
    19/20            692       5,928  CameraControl.cpp
