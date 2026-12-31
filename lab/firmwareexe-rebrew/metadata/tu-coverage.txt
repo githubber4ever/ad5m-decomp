@@ -7,15 +7,14 @@
    28/29          9,482      17,876  main.cpp
   299/300         8,890     115,862  mainWindow.cpp
    31/32          8,690      26,414  GlobalDomainManager.cpp
-   43/45          8,396      35,260  printList.cpp
    20/21          7,764      14,700  CameraFacade.cpp
    43/45          7,178      35,346  InputCamera.cpp
   483/485         6,566     162,454  orcaServer.cpp
   101/104         5,370      90,362  settings.cpp
    40/42          5,346      33,706  networkWifi.cpp
-   89/91          5,008      56,454  showFileList.cpp
    47/49          4,798      38,122  showCameraPicture.cpp
    22/24          4,464      15,680  drawWidget.cpp
+   44/45          3,292      35,260  printList.cpp
    21/22          3,226      18,654  guiderQrencode.cpp
    12/13          2,298      14,572  OutputHttp.cpp
    21/22          1,792      18,636  networkHot.cpp
@@ -23,6 +22,7 @@
    69/70          1,596      30,456  mqttManager.cpp
    14/15          1,576       7,500  hotPlug.cpp
    58/59          1,440      35,710  Wifi.cpp
+   90/91          1,326      56,454  showFileList.cpp
    48/49          1,318      38,322  FlashClient.cpp
    19/20          1,224      14,964  scanner.cpp
    18/19            890      20,130  networkStatic.cpp
