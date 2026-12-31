@@ -11,7 +11,6 @@
    43/45          7,178      35,346  InputCamera.cpp
   483/485         6,566     162,454  orcaServer.cpp
    40/42          5,346      33,706  networkWifi.cpp
-   22/24          4,464      15,680  drawWidget.cpp
    44/45          3,292      35,260  printList.cpp
    21/22          3,226      18,654  guiderQrencode.cpp
    12/13          2,298      14,572  OutputHttp.cpp
@@ -23,6 +22,7 @@
    90/91          1,326      56,454  showFileList.cpp
    48/49          1,318      38,322  FlashClient.cpp
    19/20          1,224      14,964  scanner.cpp
+   23/24          1,158      15,680  drawWidget.cpp
    18/19            890      20,130  networkStatic.cpp
    28/28              0      27,920  home.cpp
   117/117             0      53,350  moreInfo.cpp
