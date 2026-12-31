@@ -357044,3 +357044,34 @@ similarity = 76.358897
 status = "RELOC"
 writer = "test"
 measured_at = "2026-12-31T19:15:44+00:00"
+
+["FIRMWAREEXE.0x0024403c"]
+size = 1158
+updated_by = "test"
+updated_at = "2026-12-31T23:33:10+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11"
+toolchain = "linaro-arm-4.9.4-g++"
+status = "RELOC"
+similarity = 83.544303
+
+["FIRMWAREEXE.0x0024403c".verification]
+source_hash = "a1654273d548e39bdb72bb0dacbac31b8d0e3d79ca1fbbee285aecf6a66f2281"
+reference_hash = "39a5925985c17291f08d795ff513ecd7fe52d155677f46a60ec16e651e320c26"
+reference_size = "1158"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "1f1801838d32f9bdadc218de481fd2d99a4b32fe0e80b3fe34503dd31fa18634"
+toolchain = "linaro-arm-4.9.4-g++"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11"
+module = "FIRMWAREEXE"
+va = "0x24403c"
+context_hash = ""
+defines = "(none)"
+input_hash = "567f3b99abd0b651cc4f7ea31021dea3908218608960a09edcbed08ccd7fc43f"
+aligned_pairs = 330
+target_instructions = 395
+candidate_instructions = 395
+hunks = 65
+similarity = 83.544303
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-31T23:33:10+00:00"
