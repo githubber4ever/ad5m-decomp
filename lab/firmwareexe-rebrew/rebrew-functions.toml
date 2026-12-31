@@ -355712,3 +355712,33 @@ similarity = 82.125603
 status = "RELOC"
 writer = "test"
 measured_at = "2026-12-31T00:55:24+00:00"
+
+["FIRMWAREEXE.0x00040234"]
+size = 1208
+updated_by = "test"
+updated_at = "2026-12-31T00:56:46+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -Iinclude/paho_outline_overrides -I../../third_party/paho.mqtt.cpp/src -I../../third_party/paho.mqtt.c/src -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork --param large-unit-insns=100 --param max-inline-insns-auto=43 --param inline-unit-growth=72"
+status = "RELOC"
+similarity = 79.787234
+
+["FIRMWAREEXE.0x00040234".verification]
+source_hash = "e072c09b0229b9fa0f22b0e6d1b61828ce281c3c67096918b057d59fe530c0a5"
+reference_hash = "ef56c612be9981b99b8a798c82664b4550ce5effa9be881998972a00f11f87d7"
+reference_size = "1208"
+headers_hash = "c662692ae0366f6d85967a4a5059b8fd63c008ed59a1565c22bb42b04544d94e"
+compiler_hash = "1f1801838d32f9bdadc218de481fd2d99a4b32fe0e80b3fe34503dd31fa18634"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -Iinclude/paho_outline_overrides -I../../third_party/paho.mqtt.cpp/src -I../../third_party/paho.mqtt.c/src -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork --param large-unit-insns=100 --param max-inline-insns-auto=43 --param inline-unit-growth=72"
+module = "FIRMWAREEXE"
+va = "0x40234"
+context_hash = ""
+defines = "(none)"
+input_hash = "b123329c56ab29de8c04661f47d12cc2c794b19d0852f7c7a9a9a3f7c772243c"
+aligned_pairs = 225
+target_instructions = 282
+candidate_instructions = 282
+hunks = 37
+similarity = 79.787234
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-31T00:56:46+00:00"
