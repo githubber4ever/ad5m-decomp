@@ -25,7 +25,6 @@
    48/49          1,318      38,322  FlashClient.cpp
    19/20          1,224      14,964  scanner.cpp
    18/19            890      20,130  networkStatic.cpp
-   19/20            692       5,928  CameraControl.cpp
    28/28              0      27,920  home.cpp
   117/117             0      53,350  moreInfo.cpp
    30/30              0      33,810  common.cpp
@@ -110,6 +109,7 @@
     3/3               0       1,098  UrlSaveBase64.cpp
    28/28              0      27,900  orcaMulticast.cpp
    21/21              0      22,720  RTMPControl.cpp
+   20/20              0       5,928  CameraControl.cpp
    11/11              0       4,698  completePrintDialog.cpp
     9/9               0       4,386  errorDialog.cpp
     9/9               0       4,388  resumeDialog.cpp
