@@ -14,7 +14,6 @@
    43/45          7,178      35,346  InputCamera.cpp
    56/59          6,982      35,710  Wifi.cpp
   483/485         6,566     162,454  orcaServer.cpp
-   11/13          6,206      14,572  OutputHttp.cpp
    46/49          5,626      38,322  FlashClient.cpp
   101/104         5,370      90,362  settings.cpp
    67/70          5,192      30,456  mqttManager.cpp
@@ -24,6 +23,7 @@
    21/22          3,226      18,654  guiderQrencode.cpp
   201/202         2,704      49,422  Config.cpp
    29/30          2,348      33,810  common.cpp
+   12/13          2,298      14,572  OutputHttp.cpp
    21/22          1,792      18,636  networkHot.cpp
    15/16          1,688      11,386  polarConfig.cpp
    27/28          1,496      27,900  orcaMulticast.cpp
