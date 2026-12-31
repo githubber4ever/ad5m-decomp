@@ -356769,3 +356769,33 @@ similarity = 77.99043
 status = "RELOC"
 writer = "test"
 measured_at = "2026-12-31T06:40:32+00:00"
+
+["FIRMWAREEXE.0x001f1320"]
+size = 4822
+updated_by = "test"
+updated_at = "2026-12-31T06:51:10+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -DQT_NO_EXCEPTIONS -Isrc/firmwareexe -Iinclude -Iinclude/qt_outline_overrides -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork -I../../build/upstream-libs/qt-4.8.6/include/QtXml -I../../build/upstream-libs/qt-4.8.6/include/QtDBus -I../../build/stock-opt-libs/build/boost_1_58_0 -I../../build/stock-opt-libs/build/openssl-1.0.2d/include -DREBREW_OUTLINE_QDEBUG_DTOR -DREBREW_OUTLINE_QDEBUG_STR -DREBREW_OUTLINE_QSTRING_DTOR --param large-unit-insns=100 --param inline-unit-growth=26"
+status = "RELOC"
+similarity = 77.291791
+
+["FIRMWAREEXE.0x001f1320".verification]
+source_hash = "1a7aa4ec4f26c8b61c638583ef28e65a1264d9185127c3d4ee3bd1349494db4d"
+reference_hash = "cac865dd88c8774086a0a583aa7f8cbc509203e6be387bcdb4bf4ca5cad0cf7d"
+reference_size = "4822"
+headers_hash = "73b7f38bcabb090a566f73c6fb6bcd1aadf2146dda12c760989be648ec73bd63"
+compiler_hash = "1f1801838d32f9bdadc218de481fd2d99a4b32fe0e80b3fe34503dd31fa18634"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -DQT_NO_EXCEPTIONS -Isrc/firmwareexe -Iinclude -Iinclude/qt_outline_overrides -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork -I../../build/upstream-libs/qt-4.8.6/include/QtXml -I../../build/upstream-libs/qt-4.8.6/include/QtDBus -I../../build/stock-opt-libs/build/boost_1_58_0 -I../../build/stock-opt-libs/build/openssl-1.0.2d/include -DREBREW_OUTLINE_QDEBUG_DTOR -DREBREW_OUTLINE_QDEBUG_STR -DREBREW_OUTLINE_QSTRING_DTOR --param large-unit-insns=100 --param inline-unit-growth=26"
+module = "FIRMWAREEXE"
+va = "0x1f1320"
+context_hash = ""
+defines = "(none)"
+input_hash = "ffdb1a3edc6c39aa0c95b86220c6824ffdc8fe90f884159010ee0fd99f1212b4"
+aligned_pairs = 1290
+target_instructions = 1669
+candidate_instructions = 1669
+hunks = 264
+similarity = 77.291791
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-31T06:51:43+00:00"
