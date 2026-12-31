@@ -3,13 +3,13 @@
   115/117        25,100      96,210  SerialObject.cpp
   211/212        16,736     143,024  appClient.cpp
    28/29          9,482      17,876  main.cpp
-   24/26          8,704      37,478  HttpCmdManager.cpp
    20/21          7,764      14,700  CameraFacade.cpp
    43/45          7,178      35,346  InputCamera.cpp
    41/42          3,294      33,706  networkWifi.cpp
    44/45          3,292      35,260  printList.cpp
    21/22          3,226      18,654  guiderQrencode.cpp
    12/13          2,298      14,572  OutputHttp.cpp
+   25/26          1,908      37,478  HttpCmdManager.cpp
    21/22          1,792      18,636  networkHot.cpp
    69/70          1,596      30,456  mqttManager.cpp
    58/59          1,440      35,710  Wifi.cpp
