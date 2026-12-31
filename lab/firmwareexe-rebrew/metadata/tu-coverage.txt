@@ -1,6 +1,6 @@
     Matched   Rem Bytes   Tot Bytes  STT_FILE
 ------------------------------------------------------------------------------
-  111/117        44,136      96,210  SerialObject.cpp
+  112/117        38,912      96,210  SerialObject.cpp
   208/212        36,416     143,024  appClient.cpp
   145/149        24,342     138,328  print.cpp
    23/26         17,548      37,478  HttpCmdManager.cpp
