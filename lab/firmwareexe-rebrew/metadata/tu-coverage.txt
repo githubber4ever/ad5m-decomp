@@ -8,7 +8,7 @@
    31/32          8,690      26,414  GlobalDomainManager.cpp
    20/21          7,764      14,700  CameraFacade.cpp
    43/45          7,178      35,346  InputCamera.cpp
-  483/485         6,566     162,454  orcaServer.cpp
+  484/485         4,822     162,454  orcaServer.cpp
    41/42          3,294      33,706  networkWifi.cpp
    44/45          3,292      35,260  printList.cpp
    21/22          3,226      18,654  guiderQrencode.cpp
