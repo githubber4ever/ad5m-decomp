@@ -355929,3 +355929,33 @@ similarity = 79.392212
 status = "RELOC"
 writer = "test"
 measured_at = "2026-12-31T02:03:21+00:00"
+
+["FIRMWAREEXE.0x0006cf30"]
+size = 3876
+updated_by = "test"
+updated_at = "2026-12-31T02:10:41+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -DQT_NO_EXCEPTIONS -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -Iinclude -fno-ipa-pure-const"
+status = "RELOC"
+similarity = 80.33749
+
+["FIRMWAREEXE.0x0006cf30".verification]
+source_hash = "1bdd174aadb9f670cee30ab3ff1b4e6d8dfb3fd3b52f275b33b60868b5e6273d"
+reference_hash = "8cbc71872d3bb738adc6115a8803aa9417d4131fc8ee5dd1e842131276467f2d"
+reference_size = "3876"
+headers_hash = "30db38e22560b461656dc236c841126ac964482647bf4c38b5625af96e4bfcd5"
+compiler_hash = "1f1801838d32f9bdadc218de481fd2d99a4b32fe0e80b3fe34503dd31fa18634"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -DQT_NO_EXCEPTIONS -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -Iinclude -fno-ipa-pure-const"
+module = "FIRMWAREEXE"
+va = "0x6cf30"
+context_hash = ""
+defines = "(none)"
+input_hash = "2c8c9fd215c346034c83f6581b1307624f4020a494b65c0faec15eea6a4362b4"
+aligned_pairs = 1095
+target_instructions = 1363
+candidate_instructions = 1363
+hunks = 234
+similarity = 80.33749
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-31T02:10:41+00:00"

@@ -6,7 +6,6 @@
    23/26         17,548      37,478  HttpCmdManager.cpp
    28/29          9,482      17,876  main.cpp
   299/300         8,890     115,862  mainWindow.cpp
-   88/91          8,884      56,454  showFileList.cpp
    31/32          8,690      26,414  GlobalDomainManager.cpp
    43/45          8,396      35,260  printList.cpp
    20/21          7,764      14,700  CameraFacade.cpp
@@ -15,6 +14,7 @@
   483/485         6,566     162,454  orcaServer.cpp
   101/104         5,370      90,362  settings.cpp
    40/42          5,346      33,706  networkWifi.cpp
+   89/91          5,008      56,454  showFileList.cpp
    47/49          4,798      38,122  showCameraPicture.cpp
    22/24          4,464      15,680  drawWidget.cpp
    21/22          3,226      18,654  guiderQrencode.cpp
