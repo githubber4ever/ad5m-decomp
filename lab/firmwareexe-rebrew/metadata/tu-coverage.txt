@@ -10,7 +10,6 @@
    20/21          7,764      14,700  CameraFacade.cpp
    43/45          7,178      35,346  InputCamera.cpp
   483/485         6,566     162,454  orcaServer.cpp
-  101/104         5,370      90,362  settings.cpp
    40/42          5,346      33,706  networkWifi.cpp
    47/49          4,798      38,122  showCameraPicture.cpp
    22/24          4,464      15,680  drawWidget.cpp
@@ -62,6 +61,7 @@
    16/16              0       2,270  string_collection.cpp
    30/30              0       6,598  token.cpp
    14/14              0       4,756  will_options.cpp
+  104/104             0      90,362  settings.cpp
    14/14              0       5,664  filament.cpp
    27/27              0      34,762  preBuild.cpp
    12/12              0       4,612  selectDialog.cpp
