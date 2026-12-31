@@ -356379,3 +356379,63 @@ similarity = 74.708171
 status = "RELOC"
 writer = "test"
 measured_at = "2026-12-31T04:23:00+00:00"
+
+["FIRMWAREEXE.0x0016e064"]
+size = 2646
+updated_by = "test"
+updated_at = "2026-12-31T04:25:05+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -ffunction-sections -std=gnu++11 -I/home/maci/Projects/ad5m-decomp/build/upstream-libs/qt-4.8.6/include -I/home/maci/Projects/ad5m-decomp/build/upstream-libs/qt-4.8.6/include/QtCore -I/home/maci/Projects/ad5m-decomp/build/upstream-libs/qt-4.8.6/include/QtGui -I/home/maci/Projects/ad5m-decomp/build/upstream-libs/qt-4.8.6/include/QtNetwork"
+status = "RELOC"
+similarity = 80.338266
+
+["FIRMWAREEXE.0x0016e064".verification]
+source_hash = "3fbf55bdae9f0e8f7abe209740cec7bfdca6bafa47dfc095543786c28f4213bd"
+reference_hash = "2a209d2f4741c453402f7e721100c8bcf768fd1e607daea2572af0d7a5ec75d3"
+reference_size = "2646"
+headers_hash = "b3046e3a8c7deaafe9a1693362526ad3a2a5169fb72061dd85f7221b8c225eb0"
+compiler_hash = "1f1801838d32f9bdadc218de481fd2d99a4b32fe0e80b3fe34503dd31fa18634"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -ffunction-sections -std=gnu++11 -I/home/maci/Projects/ad5m-decomp/build/upstream-libs/qt-4.8.6/include -I/home/maci/Projects/ad5m-decomp/build/upstream-libs/qt-4.8.6/include/QtCore -I/home/maci/Projects/ad5m-decomp/build/upstream-libs/qt-4.8.6/include/QtGui -I/home/maci/Projects/ad5m-decomp/build/upstream-libs/qt-4.8.6/include/QtNetwork"
+module = "FIRMWAREEXE"
+va = "0x16e064"
+context_hash = ""
+defines = "(none)"
+input_hash = "fc5a5f06a3fd913b7a3161848fb5e1dc00df664bb53564bbbe051cffa9c29993"
+aligned_pairs = 760
+target_instructions = 946
+candidate_instructions = 946
+hunks = 160
+similarity = 80.338266
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-31T04:25:05+00:00"
+
+["FIRMWAREEXE.0x001740ac"]
+size = 2152
+updated_by = "test"
+updated_at = "2026-12-31T04:25:14+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -ffunction-sections -std=gnu++11 -I/home/maci/Projects/ad5m-decomp/build/upstream-libs/qt-4.8.6/include -I/home/maci/Projects/ad5m-decomp/build/upstream-libs/qt-4.8.6/include/QtCore -I/home/maci/Projects/ad5m-decomp/build/upstream-libs/qt-4.8.6/include/QtGui -I/home/maci/Projects/ad5m-decomp/build/upstream-libs/qt-4.8.6/include/QtNetwork"
+status = "RELOC"
+similarity = 73.076923
+
+["FIRMWAREEXE.0x001740ac".verification]
+source_hash = "aa846c56c0e51175d2cc9a215c9b4439ae519024c5b4b0895e9955de2ef46c3b"
+reference_hash = "61566afe0645e496b4100a1a864e0658f8b61c5f64669c9e5b2c92010e7b5283"
+reference_size = "2152"
+headers_hash = "b3046e3a8c7deaafe9a1693362526ad3a2a5169fb72061dd85f7221b8c225eb0"
+compiler_hash = "1f1801838d32f9bdadc218de481fd2d99a4b32fe0e80b3fe34503dd31fa18634"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -ffunction-sections -std=gnu++11 -I/home/maci/Projects/ad5m-decomp/build/upstream-libs/qt-4.8.6/include -I/home/maci/Projects/ad5m-decomp/build/upstream-libs/qt-4.8.6/include/QtCore -I/home/maci/Projects/ad5m-decomp/build/upstream-libs/qt-4.8.6/include/QtGui -I/home/maci/Projects/ad5m-decomp/build/upstream-libs/qt-4.8.6/include/QtNetwork"
+module = "FIRMWAREEXE"
+va = "0x1740ac"
+context_hash = ""
+defines = "(none)"
+input_hash = "05f6e21e36cb0eec5e077ba467ec05c0e506446139cecafd30a05d396a160bef"
+aligned_pairs = 551
+target_instructions = 754
+candidate_instructions = 754
+hunks = 150
+similarity = 73.076923
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-31T04:25:14+00:00"
