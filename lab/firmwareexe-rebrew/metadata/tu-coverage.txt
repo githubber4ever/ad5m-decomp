@@ -17,7 +17,6 @@
    47/49          4,798      38,122  showCameraPicture.cpp
    22/24          4,464      15,680  drawWidget.cpp
    21/22          3,226      18,654  guiderQrencode.cpp
-  201/202         2,704      49,422  Config.cpp
    12/13          2,298      14,572  OutputHttp.cpp
    21/22          1,792      18,636  networkHot.cpp
    15/16          1,688      11,386  polarConfig.cpp
@@ -72,6 +71,7 @@
    12/12              0       3,346  progressdialog.cpp
     7/7               0       1,912  oneLableDialog.cpp
    50/50              0      31,124  keyboard.cpp
+  202/202             0      49,422  Config.cpp
     6/6               0         176  GetConfigFile.cpp
    66/66              0      35,144  ServerListener.cpp
    27/27              0      12,252  setTempDialog.cpp
