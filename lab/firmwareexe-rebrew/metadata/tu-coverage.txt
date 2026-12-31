@@ -13,11 +13,11 @@
    43/45          7,178      35,346  InputCamera.cpp
    56/59          6,982      35,710  Wifi.cpp
   483/485         6,566     162,454  orcaServer.cpp
-   46/49          5,626      38,322  FlashClient.cpp
   101/104         5,370      90,362  settings.cpp
    40/42          5,346      33,706  networkWifi.cpp
    47/49          4,798      38,122  showCameraPicture.cpp
    22/24          4,464      15,680  drawWidget.cpp
+   47/49          4,364      38,322  FlashClient.cpp
    21/22          3,226      18,654  guiderQrencode.cpp
   201/202         2,704      49,422  Config.cpp
    12/13          2,298      14,572  OutputHttp.cpp
