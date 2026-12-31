@@ -13,7 +13,6 @@
    12/13          2,298      14,572  OutputHttp.cpp
    21/22          1,792      18,636  networkHot.cpp
    69/70          1,596      30,456  mqttManager.cpp
-   14/15          1,576       7,500  hotPlug.cpp
    58/59          1,440      35,710  Wifi.cpp
    90/91          1,326      56,454  showFileList.cpp
    48/49          1,318      38,322  FlashClient.cpp
@@ -30,3 +29,4 @@
    11/11              0       8,138  flashConfig.cpp
    13/13              0       9,416  clientAPI.cpp
    51/51              0      36,600  UpdateManager.cpp
+   16/16              0      11,386  polarConfig.cpp
