@@ -20,7 +20,6 @@
    22/24          4,464      15,680  drawWidget.cpp
    21/22          3,226      18,654  guiderQrencode.cpp
   201/202         2,704      49,422  Config.cpp
-   29/30          2,348      33,810  common.cpp
    12/13          2,298      14,572  OutputHttp.cpp
    21/22          1,792      18,636  networkHot.cpp
    15/16          1,688      11,386  polarConfig.cpp
@@ -32,6 +31,7 @@
    19/20            692       5,928  CameraControl.cpp
    28/28              0      27,920  home.cpp
   117/117             0      53,350  moreInfo.cpp
+   30/30              0      33,810  common.cpp
    20/20              0       9,508  Serial.cpp
     9/9               0       2,242  QtLog.cpp
     9/9               0       5,462  cameraRun.cpp
