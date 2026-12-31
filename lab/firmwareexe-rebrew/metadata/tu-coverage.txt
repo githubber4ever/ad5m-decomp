@@ -2,9 +2,9 @@
 ------------------------------------------------------------------------------
   208/212        36,416     143,024  appClient.cpp
   114/117        26,704      96,210  SerialObject.cpp
-   23/26         17,548      37,478  HttpCmdManager.cpp
    28/29          9,482      17,876  main.cpp
   299/300         8,890     115,862  mainWindow.cpp
+   24/26          8,704      37,478  HttpCmdManager.cpp
    31/32          8,690      26,414  GlobalDomainManager.cpp
    20/21          7,764      14,700  CameraFacade.cpp
    43/45          7,178      35,346  InputCamera.cpp

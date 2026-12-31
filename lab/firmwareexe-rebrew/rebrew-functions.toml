@@ -356679,3 +356679,33 @@ similarity = 75.129533
 status = "RELOC"
 writer = "test"
 measured_at = "2026-12-31T06:10:49+00:00"
+
+["FIRMWAREEXE.0x001d8b18"]
+size = 8844
+updated_by = "test"
+updated_at = "2026-12-31T06:32:48+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I/home/maci/Projects/ad5m-decomp/build/upstream-libs/qt-4.8.6/include -DQT_NO_EXCEPTIONS"
+status = "RELOC"
+similarity = 86.544637
+
+["FIRMWAREEXE.0x001d8b18".verification]
+source_hash = "b9e8757105b5e6d1ab4c6c6cf095c0696e3e5f9ff96a884da5253f4a04c33f56"
+reference_hash = "7e9fe1305d16e0c4b36bd8866c2164d67fee4a53a380a7651f38d1f31dddb8dc"
+reference_size = "8844"
+headers_hash = "b89e98a5cabd99c0668c38b99f9df63d5f9002fa117388297eaaf768751cbeac"
+compiler_hash = "1f1801838d32f9bdadc218de481fd2d99a4b32fe0e80b3fe34503dd31fa18634"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I/home/maci/Projects/ad5m-decomp/build/upstream-libs/qt-4.8.6/include -DQT_NO_EXCEPTIONS"
+module = "FIRMWAREEXE"
+va = "0x1d8b18"
+context_hash = ""
+defines = "(none)"
+input_hash = "3007a8dd92f63f3a26ff8ef853361641f7e1b4750aad9ec1abdfed0a3a37dd2b"
+aligned_pairs = 2695
+target_instructions = 3114
+candidate_instructions = 3114
+hunks = 354
+similarity = 86.544637
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-31T06:32:48+00:00"
