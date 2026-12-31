@@ -1,6 +1,6 @@
     Matched   Rem Bytes   Tot Bytes  STT_FILE
 ------------------------------------------------------------------------------
-  208/212        36,416     143,024  appClient.cpp
+  209/212        34,544     143,024  appClient.cpp
   114/117        26,704      96,210  SerialObject.cpp
    28/29          9,482      17,876  main.cpp
   299/300         8,890     115,862  mainWindow.cpp
