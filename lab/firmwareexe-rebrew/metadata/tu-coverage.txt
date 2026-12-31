@@ -9,7 +9,7 @@
    20/21          7,764      14,700  CameraFacade.cpp
    43/45          7,178      35,346  InputCamera.cpp
   483/485         6,566     162,454  orcaServer.cpp
-   40/42          5,346      33,706  networkWifi.cpp
+   41/42          3,294      33,706  networkWifi.cpp
    44/45          3,292      35,260  printList.cpp
    21/22          3,226      18,654  guiderQrencode.cpp
    12/13          2,298      14,572  OutputHttp.cpp
