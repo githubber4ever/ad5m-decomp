@@ -1236,12 +1236,16 @@ void NetworkWifi::getShowList(int page) {
     m_wifiListSize = m_wifiInfoList18.size();
     int lastPage = m_wifiListSize / m_perPage;
     m_pageCount = lastPage + 1;
-    int start = page * m_perPage;
-    int count = qMin(m_wifiListSize - start, m_perPage);
-    for (int i = 0; i < count; ++i) {
-        m_wifiInfoList1c.append(m_wifiInfoList18.at(start + i));
+    const int start = page * m_perPage;
+    const int count = qMin(m_wifiListSize - start, m_perPage);
+    if (count > 0) {
+        int i = start;
+        do {
+            m_wifiInfoList1c.append(m_wifiInfoList18.at(i));
+        } while (++i != start + count);
+        lastPage = m_wifiListSize / m_perPage;
     }
-    if (page == m_wifiListSize / m_perPage)
+    if (page == lastPage)
         m_wifiInfoList1c.append(m_otherWifiInfo);
 
 #line 252 "../source/UI/networkWifi.cpp"

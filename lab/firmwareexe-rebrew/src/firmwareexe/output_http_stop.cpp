@@ -1,0 +1,89 @@
+#include <stdint.h>
+#include <stddef.h>
+#include <unistd.h>
+#include <pthread.h>
+
+#include <QtCore/QDebug>
+#include <QtCore/QString>
+
+// Prime .rodata .LANCHOR0+0 so __FUNCTION__ pools via ldr [pc].
+static const char *__attribute__((used)) s_output_http_rodata_anchor() { return __func__; }
+
+struct global_control_camera {
+    uint32_t field_00;
+    uint32_t field_04;
+    int client_count;           // +0x08
+    pthread_mutex_t client_mtx; // +0x0c (24 bytes -> +0x24)
+    pthread_mutex_t db;         // +0x24
+};
+
+struct HttpServerInfo {
+    pthread_t thread_id;        // +0x00
+    int m_socket_fd;            // +0x04
+    volatile int running;       // +0x08
+};
+
+struct HttpClientInfo {
+    pthread_t thread_id;        // +0x00
+    int fd;                     // +0x04
+    global_control_camera *pglobal; // +0x08
+    volatile int running;       // +0x0c
+};
+
+class OutputHttp {
+public:
+    int stopHttpServerPthread();
+
+    HttpServerInfo m_httpserver;        // +0x00 (12 bytes)
+    HttpClientInfo m_httpclient;        // +0x0c (16 bytes)
+    global_control_camera *m_userBuf;   // +0x1c
+};
+
+// Draft for 0x0022d0ec (_ZN10OutputHttp21stopHttpServerPthreadEv)
+int OutputHttp::stopHttpServerPthread() {
+    qCritical() << __FUNCTION__ << 82;
+    global_control_camera *camera = m_userBuf;
+
+    if (m_httpserver.thread_id) {
+        if (m_httpserver.running) {
+            pthread_cancel(m_httpserver.thread_id);
+            for (int remaining = 20; remaining && m_httpserver.running; --remaining) {
+                usleep(50000);
+            }
+            if (m_httpserver.running) {
+                qCritical() << __FUNCTION__ << 94 << "server thread still alive, pid:"
+                            << m_httpserver.thread_id;
+            }
+        }
+        m_httpserver.thread_id = 0;
+    }
+    if (m_httpserver.m_socket_fd > 0) {
+        qCritical() << __FUNCTION__ << 101 << "m_httpserver: " << m_httpserver.m_socket_fd;
+        close(m_httpserver.m_socket_fd);
+    }
+    m_httpserver.m_socket_fd = -1;
+
+    if (m_httpclient.thread_id && m_httpclient.running) {
+        pthread_cancel(m_httpclient.thread_id);
+        for (int remaining = 20; remaining && m_httpclient.running; --remaining) {
+            usleep(50000);
+        }
+        if (m_httpclient.running) {
+            qCritical() << __FUNCTION__ << 117 << "client thread still alive, pid:"
+                        << m_httpclient.thread_id;
+        }
+        m_httpclient.thread_id = 0;
+    }
+    if (m_httpclient.fd > 0) {
+        qCritical() << __FUNCTION__ << 123 << "m_http_client_fd: " << m_httpclient.fd;
+        close(m_httpclient.fd);
+    }
+    m_httpclient.fd = -1;
+
+    if (camera) {
+        pthread_mutex_lock(&camera->client_mtx);
+        camera->client_count = 0;
+        pthread_mutex_unlock(&camera->client_mtx);
+    }
+    return 0;
+}

@@ -46,11 +46,11 @@ public:
     void setMainJustNetworkIp(std::string ip);
 };
 QString strToUtf_8(const QString &s);
+void restartWifiDevice();
 namespace WIFINAMESPACE {
 static bool __attribute__((noinline)) isCountryKeyLine(const std::string &line);
 static size_t wifiCountryWriteCb(void *ptr, size_t size, size_t nmemb, void *userdata);
 void *Wifi_Monite(void *arg);
-void restartWifiDevice();
 static int waitWlanReady(const std::string &iface, int timeoutMs = 10000, int intervalMs = 100);
 static bool runWpaScanRounds(const std::string &iface, int maxRounds = 3);
 void *pthreadScanWifi(void *arg);
@@ -1001,7 +1001,7 @@ int Wifi::scan(std::list<wifi_ap_t> &aps)
 
 int Wifi::HotPointManager()
 {
-    QMutexLocker locker(&m_mutex);
+    QMutexLocker locker(&m_3c);
 #line 874
     qDebug() << "../source/common/Wifi.cpp" << __func__ << __LINE__ << "WifiStaRunning=" << m_wifiStaRunning;
     if (!m_wifiStaRunning)
@@ -1029,7 +1029,7 @@ int Wifi::HotPointManager()
     std::string line;
     std::istringstream iss(buf);
     while (std::getline(iss, line)) {
-        if (!line.empty() && line.at(0) >= '0' && line.at(0) <= '9') {
+        if (!line.empty() && line[0] >= '0' && line[0] <= '9') {
             QStringList fields = QString::fromStdString(line).split('\t', QString::SkipEmptyParts);
             if (fields.size() > 3) {
                 wifi_ap_t ap;
